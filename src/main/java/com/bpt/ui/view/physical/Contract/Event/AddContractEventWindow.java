@@ -1,0 +1,243 @@
+package com.bpt.ui.view.physical.Contract.Event;
+
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.StringTokenizer;
+import java.util.Vector;
+import java.util.regex.Pattern;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.entity.Commodity;
+import com.bpt.entity.Contract;
+import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
+import com.bpt.entity.Place;
+import com.bpt.entity.PriceComponent;
+import com.bpt.entity.ResourcePriceQp;
+import com.bpt.entity.Ship;
+import com.bpt.service.CommodityService;
+import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourceService;
+import com.bpt.service.ItemService;
+import com.bpt.service.PlaceService;
+import com.bpt.service.PriceComponentService;
+import com.bpt.service.ResourcePriceQPService;
+import com.bpt.service.ShipService;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.vaadin.data.Property;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.event.ItemClickEvent;
+import com.vaadin.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.DateField;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.OptionGroup;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Table.ColumnGenerator;
+
+@SuppressWarnings("serial")
+public class AddContractEventWindow extends Window {
+
+	private ComboBox eventTypeValue;
+	private TextField eventNameValue;
+	private DateField EventDateValue;
+	private OptionGroup NeedUpdateValue;
+	private ComboBox eventPlaceValue ;
+	private ComboBox vesslValue ;
+	private TextField detailValue;
+	private Button submit;
+	
+	private ItemService itemService;
+	
+	private ShipService shipService;
+	
+	private PlaceService placeService;
+	
+	private ContractShipmentEventService contractShipmentEventService;
+	
+	private ApplicationContext context;
+
+	private Label ResourceRef;
+	
+	private Contract contract;
+	
+	private ContractShipmentEvent contractShipmentEvent;
+	
+	public AddContractEventWindow(@Autowired ApplicationContext context)  {  
+		super(); // Set window caption			
+		center();
+		
+		itemService = context.getBean(ItemService.class);
+		
+		shipService = context.getBean(ShipService.class);
+		
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		
+		placeService = context.getBean(PlaceService.class);
+		
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		// 表单布局
+		// 表单布局
+		GridLayout gridLayout = new GridLayout(2, 7);
+		gridLayout.setSpacing(true);
+		gridLayout.setWidth("80%");
+
+		Label Commodity = new Label("Event Type");
+		gridLayout.addComponent(Commodity, 0, 0);
+
+		eventTypeValue = new ComboBox();
+		ItemGroup CommodityValueGroup = new ItemGroup();
+		CommodityValueGroup.setId(9);
+		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
+		BeanItemContainer<Item> CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
+		CommodityValueContainer.addAll(CommodityValueList);
+		eventTypeValue.setContainerDataSource(CommodityValueContainer);
+		eventTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		eventTypeValue.setItemCaptionPropertyId("name");
+		eventTypeValue.setNullSelectionAllowed(false);
+		gridLayout.addComponent(eventTypeValue, 1, 0);
+		
+
+		Label EventName = new Label("Event Name");
+		gridLayout.addComponent(EventName, 0, 1);
+		gridLayout.setComponentAlignment(EventName, Alignment.MIDDLE_CENTER);
+		eventNameValue = new TextField();
+		gridLayout.addComponent(eventNameValue, 1, 1);
+		
+
+		Label EventTime = new Label("Event Time");
+		gridLayout.addComponent(EventTime, 0, 2);
+		gridLayout.setComponentAlignment(EventTime, Alignment.MIDDLE_CENTER);
+		EventDateValue = new DateField();
+		gridLayout.addComponent(EventDateValue, 1, 2);	
+		
+		Label NeedUpdate = new Label("Need Update Parameter");
+		gridLayout.addComponent(NeedUpdate, 0, 3);
+		gridLayout.setComponentAlignment(NeedUpdate, Alignment.MIDDLE_CENTER);
+		NeedUpdateValue = new OptionGroup();
+		NeedUpdateValue.addItem("Yes");
+		NeedUpdateValue.addItem("No");
+		NeedUpdateValue.setValue("No");
+		NeedUpdateValue.addStyleName("horizontal");
+		gridLayout.addComponent(NeedUpdateValue, 1, 3);	
+		
+		Label eventPlace = new Label("Event Place");
+		gridLayout.addComponent(eventPlace, 0, 4);
+
+		eventPlaceValue = new ComboBox();
+		List<Place> eventPlaceValueList = placeService.findAll();
+		BeanItemContainer<Place> eventPlaceValueContainer = new BeanItemContainer<Place>(Place.class);
+		eventPlaceValueContainer.addAll(eventPlaceValueList);
+		eventPlaceValue.setContainerDataSource(eventPlaceValueContainer);
+		eventPlaceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		eventPlaceValue.setItemCaptionPropertyId("city");
+		gridLayout.addComponent(eventPlaceValue, 1, 4);
+		
+		Label vessel = new Label("Vessel Name");
+		gridLayout.addComponent(vessel, 0, 5);
+
+		vesslValue = new ComboBox();
+		List<Ship> vesslValueList = shipService.findAll();
+		BeanItemContainer<Ship> vesslValueContainer = new BeanItemContainer<Ship>(Ship.class);
+		vesslValueContainer.addAll(vesslValueList);
+		vesslValue.setContainerDataSource(vesslValueContainer);
+		vesslValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		vesslValue.setItemCaptionPropertyId("name");
+		gridLayout.addComponent(vesslValue, 1, 5);
+		
+		Label detail = new Label("Detail");
+		gridLayout.addComponent(detail, 0, 6);
+		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
+		detailValue = new TextField();
+		gridLayout.addComponent(detailValue, 1, 6);
+		
+		// 提交
+		submit = new Button("Submit");
+		submit.setWidth("100px");
+		
+		submit.addClickListener(e -> {
+			
+			submit.setEnabled(false);
+			
+			if(contractShipmentEvent == null){
+				contractShipmentEvent = new ContractShipmentEvent();
+				contractShipmentEvent.setContract(contract);
+			}
+			
+			contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
+			contractShipmentEvent.setEventName(eventNameValue.getValue());
+			contractShipmentEvent.setEventTime(EventDateValue.getValue());
+			if(NeedUpdateValue.getValue().equals("Yes")){
+				contractShipmentEvent.setParamenterUpdateNeed(1);
+			}else{
+				contractShipmentEvent.setParamenterUpdateNeed(0);
+			}
+			contractShipmentEvent.setLocation((Place) eventPlaceValue.getValue());
+			contractShipmentEvent.setVessel((Ship) vesslValue.getValue());
+			contractShipmentEvent.setDetail(detailValue.getValue());
+			
+			contractShipmentEventService.save(contractShipmentEvent);
+				
+		    commitAfter();						
+		});
+		
+		mainLayout.addComponents(gridLayout,submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+
+		Panel panel = new Panel();
+		panel.setContent(mainLayout);
+		setContent(panel);
+		setModal(true);
+	}
+
+
+	public void initNewEvent(Contract contract) {
+			this.contract = contract;
+	}
+	
+	public void initEditData(ContractShipmentEvent contractShipmentEvent){
+		
+		this.contractShipmentEvent = contractShipmentEvent;
+		this.contract = contractShipmentEvent.getContract();
+		eventTypeValue.setValue(contractShipmentEvent.getEventId());
+		eventNameValue.setValue(contractShipmentEvent.getEventName());
+		EventDateValue.setValue(contractShipmentEvent.getEventTime());
+		detailValue.setValue(contractShipmentEvent.getDetail());
+		vesslValue.setValue(contractShipmentEvent.getVessel());
+		eventPlaceValue.setValue(contractShipmentEvent.getLocation());
+		
+		
+		if(contractShipmentEvent.getParamenterUpdateNeed()!=null&&contractShipmentEvent.getParamenterUpdateNeed()==1){	
+			NeedUpdateValue.setValue("Yes");
+		}else{
+			NeedUpdateValue.setValue("No");
+		}
+	}
+	
+
+    //提交后关闭
+	public void commitAfter() {
+		close();	
+		ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+		view.getContractCostView().initDate(contract);
+	}
+		
+}

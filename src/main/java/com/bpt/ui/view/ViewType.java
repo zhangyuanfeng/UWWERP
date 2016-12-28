@@ -1,0 +1,69 @@
+package com.bpt.ui.view;
+
+
+import com.bpt.ui.view.home.HomeView;
+import com.bpt.ui.view.physical.PhysicalView;
+import com.constant.DisplayConstants;
+import com.vaadin.navigator.View;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.Resource;
+
+/**
+ * 视图类型，对视图资源的封装
+ * 
+ * @author 宋永
+ *
+ */
+public enum ViewType {
+
+	HOME(HomeView.HOME_VIEW, DisplayConstants.home, HomeView.class, FontAwesome.HOME, true),
+	PHYISCAL(PhysicalView.PHYSICAL_VIEW, DisplayConstants.physical, PhysicalView.class, FontAwesome.HOME, true);
+	
+
+	private final String viewName;
+	private final String caption;
+	private final Class<? extends View> viewClass;
+	private final Resource viewIcon;
+	private final boolean stateful;
+
+	private ViewType(final String viewName, final String caption, final Class<? extends View> viewClass,
+			final Resource viewIcon, final boolean stateful) {
+		this.viewName = viewName;
+		this.caption = caption;
+		this.viewClass = viewClass;
+		this.viewIcon = viewIcon;
+		this.stateful = stateful;
+	}
+
+	public boolean isStateful() {
+		return stateful;
+	}
+
+	public String getViewName() {
+		return viewName;
+	}
+
+	public Class<? extends View> getViewClass() {
+		return viewClass;
+	}
+
+	public Resource getIcon() {
+		return viewIcon;
+	}
+
+	public String getCaption() {
+		return caption;
+	}
+
+	public static ViewType getByViewName(final String viewName) {
+		ViewType result = null;
+		for (ViewType viewType : values()) {
+			if (viewType.getViewName().equals(viewName)) {
+				result = viewType;
+				break;
+			}
+		}
+		return result;
+	}
+
+}

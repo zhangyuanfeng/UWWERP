@@ -1,0 +1,191 @@
+package com.bpt.ui;
+
+import java.util.Locale;
+
+import javax.servlet.http.Cookie;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.entity.User;
+import com.bpt.service.UserService;
+import com.bpt.ui.event.LoginEvent;
+import com.bpt.ui.event.LogoutEvent;
+import com.bpt.ui.page.MainPage;
+import com.bpt.ui.page.login.LoginPage;
+import com.constant.DisplayConstants;
+import com.google.common.eventbus.EventBus;
+import com.google.common.eventbus.Subscribe;
+
+
+
+
+import com.vaadin.annotations.Theme;
+import com.vaadin.server.Page;
+import com.vaadin.server.VaadinRequest;
+import com.vaadin.server.VaadinService;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.spring.annotation.SpringUI;
+import com.vaadin.spring.navigator.SpringViewProvider;
+import com.vaadin.ui.UI;
+
+/**
+ * 主窗体，用来加载登录界面或者主界面
+ * 
+ * @author 宋永
+ *
+ */
+@SuppressWarnings("serial")
+@Theme("steward")
+@SpringUI(path = "main")
+public class MainUI extends UI {
+
+	@Autowired
+	private UserService userservice;
+	@Autowired
+	private SpringViewProvider provider;
+	// 事件总线
+	private EventBus eventBus = new EventBus();
+	@Autowired
+	private ApplicationContext context;
+
+	// 读取到用户的cookie
+	private LoginEvent event;
+
+	@Override
+	protected void init(VaadinRequest request) {
+		// 设置页面标题
+		getPage().setTitle(DisplayConstants.pageTitle);
+		// 设置语言环境
+		setLocale(Locale.CHINA);
+		// 设置全屏显示
+		setSizeFull();
+		// 注册事件监听
+		eventBus.register(this);
+		// 读取用户的cookies
+		event = readCookie(request);
+		// 显示界面内容
+		updateContent();
+
+	}
+
+	private LoginEvent readCookie(VaadinRequest request) {
+		event = new LoginEvent();
+		Cookie[] cookies = VaadinService.getCurrentRequest().getCookies();
+		for (Cookie cookie : cookies) {
+			switch (cookie.getName()) {
+			case "email":
+				event.setEmail(cookie.getValue());
+				break;
+			case "password":
+				event.setPassword(cookie.getValue());
+				break;
+			case "pictureURL":
+				event.setPictureURL(cookie.getValue());
+				break;
+			case "keep":
+				event.setKeep(cookie.getValue());
+				break;
+			default:
+				break;
+			}
+		}
+		return event;
+	}
+
+	/**
+	 * 如果用户已经登录，则显示主界面；否则显示登录界面
+	 */
+	private void updateContent() {
+		// 从Session中试图获取用户信息
+		User user = (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+		if (user == null) {
+			loadLoginPage();
+		} else {
+			loadMainPage();
+		}
+	}
+
+	/**
+	 * 登录界面
+	 */
+	private void loadLoginPage() {
+		LoginPage loginPage = context.getBean(LoginPage.class);
+		loginPage.init(event);
+		setContent(loginPage);
+		addStyleName("loginview");
+		
+	}
+
+	/**
+	 * 主界面
+	 */
+	private void loadMainPage() {
+		// 先移除用于显示登录界面的样式
+		removeStyleName("loginview");
+		setContent(context.getBean(MainPage.class));
+		// 不知道干嘛？
+		getNavigator().navigateTo(getNavigator().getState());
+	}
+
+	/**
+	 * 获取事件处理器
+	 * 
+	 * @return
+	 */
+	public static EventBus getEventBus() {
+		return ((MainUI) getCurrent()).eventBus;
+	}
+
+	/**
+	 * 获取视图提供者
+	 * 
+	 * @return
+	 */
+	public static SpringViewProvider getProvider() {
+		return ((MainUI) getCurrent()).provider;
+	}
+
+	/**
+	 * 登录事件，如果用户登录成功则将用户信息保存到会话中
+	 * 
+	 * @param event
+	 */
+	@Subscribe
+	public void userLoginEvent(final LoginEvent event) {
+		User user = userservice.findByNameAndPassword(event.getEmail(), event.getPassword());
+		if (user != null) {
+			VaadinSession.getCurrent().setAttribute(User.class.getName(), user);
+
+			if (event.getKeep().equals("Y")) {
+				Cookie email = new Cookie("userid", user.getUserid());
+				email.setMaxAge(60 * 60);
+				email.setPath("/");
+				VaadinService.getCurrentResponse().addCookie(email);
+
+				Cookie password = new Cookie("password", user.getPassword());
+				password.setMaxAge(60 * 60);
+				password.setPath("/");
+				VaadinService.getCurrentResponse().addCookie(password);
+
+				Cookie keep = new Cookie("keep", event.getKeep());
+				keep.setMaxAge(60 * 60);
+				keep.setPath("/");
+				VaadinService.getCurrentResponse().addCookie(keep);
+			}
+		}
+		updateContent();
+	}
+
+	/**
+	 * 注销事件，如果用户退出则清除用户会话并刷新刷新界面
+	 * 
+	 * @param event
+	 */
+	@Subscribe
+	public void userLogoutEvent(final LogoutEvent event) {
+		VaadinSession.getCurrent().close();
+		Page.getCurrent().reload();
+	}
+
+}

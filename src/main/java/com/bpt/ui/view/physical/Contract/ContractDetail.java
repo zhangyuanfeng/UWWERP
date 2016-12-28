@@ -1,0 +1,122 @@
+package com.bpt.ui.view.physical.Contract;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.entity.Contract;
+import com.bpt.ui.view.physical.Contract.Cost.ContractCostEventView;
+import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
+import com.bpt.ui.view.physical.Contract.LC.ContractDetailLCView;
+import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailMainView;
+import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
+import com.vaadin.navigator.View;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.TabSheet;
+
+
+@SuppressWarnings("serial")
+@UIScope
+@SpringView(name = ContractDetail.CONTRACT_DETAIL)
+public class ContractDetail extends TabSheet implements View {
+
+	public final static String CONTRACT_DETAIL = "contractDetail";
+	
+	private Contract contract;
+	
+	private ContractDetailMainView mainSheet;
+	
+	private ContractDetailLCView lcSheet;
+	
+	private ContractDetailParameterView parameterSheet;
+	
+	private ContractDetailEventView contractDetailEventView;
+	
+	private ContractCostEventView contractCostView;
+	
+	public ContractDetail(@Autowired ApplicationContext context) {
+		setSizeFull();
+		setCaption("Contract Book");
+		mainSheet = context.getBean(ContractDetailMainView.class);
+		addTab(mainSheet);
+		lcSheet = context.getBean(ContractDetailLCView.class);
+		addTab(lcSheet);
+		parameterSheet = context.getBean(ContractDetailParameterView.class);
+		addTab(parameterSheet);
+		contractDetailEventView  = context.getBean(ContractDetailEventView.class);
+		addTab(contractDetailEventView);
+		contractCostView  = context.getBean(ContractCostEventView.class);
+		addTab(contractCostView);
+	}
+	
+	public void initData(Contract contract){
+		this.contract = contract;
+		mainSheet.initDate(contract);
+		this.addSelectedTabChangeListener( new TabSheet.SelectedTabChangeListener() {
+		    public void selectedTabChange(SelectedTabChangeEvent event) {
+		    	//initData(contract)	;
+		    	TabSheet tabsheet = event.getTabSheet();
+		    	String caption = tabsheet.getSelectedTab().getCaption();
+		    	if(caption.equals("LC")){
+		    		lcSheet.initDate(contract);
+		    	}
+		    	if(caption.equals("Parameter")){
+		    		parameterSheet.initDate(contract);
+		    	}
+		    	if(caption.equals("Contract Cost")){
+		    		contractCostView.initDate(contract);
+		    	}
+		    	if(caption.equals("Contract Event")){
+		    		contractDetailEventView.initDate(contract);
+		    	}
+		    }
+		});
+	}
+	
+	public void refresh() {
+		ContractDetailRefresh districtRefresh = (ContractDetailRefresh) getSelectedTab();
+		districtRefresh.refresh();		
+	}
+
+	@Override
+	public void enter(ViewChangeEvent event) {
+
+	}
+
+	public ContractDetailMainView getMainSheet() {
+		return mainSheet;
+	}
+
+	public void setMainSheet(ContractDetailMainView mainSheet) {
+		this.mainSheet = mainSheet;
+	}
+
+	public ContractDetailLCView getLcSheet() {
+		return lcSheet;
+	}
+
+	public void setLcSheet(ContractDetailLCView lcSheet) {
+		this.lcSheet = lcSheet;
+	}
+
+	public ContractDetailEventView getContractDetailEventView() {
+		return contractDetailEventView;
+	}
+
+	public void setContractDetailEventView(ContractDetailEventView contractDetailEventView) {
+		this.contractDetailEventView = contractDetailEventView;
+	}
+
+	public ContractCostEventView getContractCostView() {
+		return contractCostView;
+	}
+
+	public void setContractCostView(ContractCostEventView contractCostView) {
+		this.contractCostView = contractCostView;
+	}
+
+	
+
+	
+}

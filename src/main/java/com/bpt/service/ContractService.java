@@ -1,0 +1,59 @@
+package com.bpt.service;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+
+import com.bpt.entity.Contract;
+import com.bpt.repository.ContractRepository;
+
+@Service
+public class ContractService {
+
+	@Autowired
+	private ContractRepository contractRepository;
+
+	@Autowired
+    private JdbcTemplate jdbcTemplate;
+
+	public Contract findById(Integer id) {
+		return contractRepository.findById(id);
+	}
+
+	public Contract findByContractId(String contractid){
+		return contractRepository.findByContractId(contractid);
+	}
+
+	public List<Contract> findAll() {
+		return contractRepository.findAll();
+	}
+
+	public Contract save(Contract contract) {
+		return contractRepository.save(contract);
+	}
+	
+	public void delete(Contract contract) {
+		contractRepository.delete(contract);
+	}
+	
+	public String findContractSequeue(){
+		
+		String contract_ref = new String("BP");
+		Date current = new Date();
+		SimpleDateFormat sdf=new SimpleDateFormat("yyMM"); 
+		contract_ref = contract_ref + sdf.format(current);
+		
+        
+		
+		String number = jdbcTemplate.queryForObject("select nextval()", String.class);
+		if(number.length() == 1){
+			number = "0"+number;
+		}
+		contract_ref = contract_ref + number;
+		
+		return contract_ref;
+	}
+}

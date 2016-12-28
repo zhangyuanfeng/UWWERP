@@ -1,0 +1,299 @@
+package com.bpt.entity;
+
+import java.io.Serializable;
+import javax.persistence.*;
+import java.util.Date;
+import java.util.List;
+
+
+/**
+ * The persistent class for the contract database table.
+ * 
+ */
+@Entity
+@NamedQuery(name="Contract.findAll", query="SELECT c FROM Contract c")
+public class Contract implements Serializable {
+	private static final long serialVersionUID = 1L;
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	private int id;
+
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name="contract_date")
+	private Date contractDate;
+
+	@Column(name="contract_id")
+	private String contractId;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "contract_type_id")
+	private Item contractTypeId;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="counterparty_id")
+	private Company counterpartyId;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="currency_id")
+	private Item currencyId;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="invoice_counterparty_id")
+	private Company invoiceCounterpartyId;
+
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name="last_update_time")
+	private Date lastUpdateTime;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="operation_user_id")
+	private User operationUserId;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="payment_term_id")
+	private Item paymentTermId;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="role_id")
+	private Item roleId;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="ship_counterparty_id")
+	private Company shipCounterpartyId;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="status_id")
+	private ContractStatus statusId;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="broker_id")
+	private Company  broker;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="trader_id")
+	private User traderId;
+	
+	@Column(name="io_number")
+	private String ioNumber;
+	
+	@Column(name="counterparty_ref")
+	private String counterpartyRef;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="load_location_id")
+	private Port loadLocation;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="unload_location_id")
+	private Port unloadLocation;
+	
+	
+	@Temporal(TemporalType.DATE)
+	@Column(name="load_date_start")
+	private Date latestUnloadDate;
+
+	@Temporal(TemporalType.DATE)
+	@Column(name="load_date_end")
+	private Date loadEndDate;
+
+	@Temporal(TemporalType.DATE)
+	@Column(name="unload_date_end")
+	private Date loadStartDate;	
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="incoterms_type_id")
+	private Item incorterms;
+
+
+
+	public Contract() {
+	}
+
+	public int getId() {
+		return id;
+	}
+
+	public void setId(int id) {
+		this.id = id;
+	}
+
+	public Date getContractDate() {
+		return contractDate;
+	}
+
+	public void setContractDate(Date contractDate) {
+		this.contractDate = contractDate;
+	}
+
+	public String getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(String contractId) {
+		this.contractId = contractId;
+	}
+
+	public Item getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Item contractTypeId) {
+		this.contractTypeId = contractTypeId;
+	}
+
+	public Company getCounterpartyId() {
+		return counterpartyId;
+	}
+
+	public void setCounterpartyId(Company counterpartyId) {
+		this.counterpartyId = counterpartyId;
+	}
+
+	public Item getCurrencyId() {
+		return currencyId;
+	}
+
+	public void setCurrencyId(Item currencyId) {
+		this.currencyId = currencyId;
+	}
+
+	public Company getInvoiceCounterpartyId() {
+		return invoiceCounterpartyId;
+	}
+
+	public void setInvoiceCounterpartyId(Company invoiceCounterpartyId) {
+		this.invoiceCounterpartyId = invoiceCounterpartyId;
+	}
+
+	public Date getLastUpdateTime() {
+		return lastUpdateTime;
+	}
+
+	public void setLastUpdateTime(Date lastUpdateTime) {
+		this.lastUpdateTime = lastUpdateTime;
+	}
+
+	public User getOperationUserId() {
+		return operationUserId;
+	}
+
+	public void setOperationUserId(User operationUserId) {
+		this.operationUserId = operationUserId;
+	}
+
+	public Item getPaymentTermId() {
+		return paymentTermId;
+	}
+
+	public void setPaymentTermId(Item paymentTermId) {
+		this.paymentTermId = paymentTermId;
+	}
+
+	public Item getRoleId() {
+		return roleId;
+	}
+
+	public void setRoleId(Item roleId) {
+		this.roleId = roleId;
+	}
+
+	public Company getShipCounterpartyId() {
+		return shipCounterpartyId;
+	}
+
+	public void setShipCounterpartyId(Company shipCounterpartyId) {
+		this.shipCounterpartyId = shipCounterpartyId;
+	}
+
+	public ContractStatus getStatusId() {
+		return statusId;
+	}
+
+	public void setStatusId(ContractStatus statusId) {
+		this.statusId = statusId;
+	}
+
+	public Company getBroker() {
+		return  broker;
+	}
+
+	public void setBroker(Company broker) {
+		this.broker = broker;
+	}
+
+	public User getTraderId() {
+		return traderId;
+	}
+
+	public void setTraderId(User traderId) {
+		this.traderId = traderId;
+	}
+
+	public String getIoNumber() {
+		return ioNumber;
+	}
+
+	public void setIoNumber(String ioNumber) {
+		this.ioNumber = ioNumber;
+	}
+
+	public Port getLoadLocation() {
+		return loadLocation;
+	}
+
+	public void setLoadLocation(Port loadLocation) {
+		this.loadLocation = loadLocation;
+	}
+
+	public Port getUnloadLocation() {
+		return unloadLocation;
+	}
+
+	public void setUnloadLocation(Port unloadLocation) {
+		this.unloadLocation = unloadLocation;
+	}
+
+	public Date getLatestUnloadDate() {
+		return latestUnloadDate;
+	}
+
+	public void setLatestUnloadDate(Date latestUnloadDate) {
+		this.latestUnloadDate = latestUnloadDate;
+	}
+
+	public Date getLoadEndDate() {
+		return loadEndDate;
+	}
+
+	public void setLoadEndDate(Date loadEndDate) {
+		this.loadEndDate = loadEndDate;
+	}
+
+	public Date getLoadStartDate() {
+		return loadStartDate;
+	}
+
+	public void setLoadStartDate(Date loadStartDate) {
+		this.loadStartDate = loadStartDate;
+	}
+
+	public Item getIncorterms() {
+		return incorterms;
+	}
+
+	public void setIncorterms(Item incorterms) {
+		this.incorterms = incorterms;
+	}
+
+	public String getCounterpartyRef() {
+		return counterpartyRef;
+	}
+
+	public void setCounterpartyRef(String counterpartyRef) {
+		this.counterpartyRef = counterpartyRef;
+	}
+	
+	
+
+}
