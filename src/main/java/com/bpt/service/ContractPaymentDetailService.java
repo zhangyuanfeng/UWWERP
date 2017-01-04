@@ -13,7 +13,7 @@ import com.bpt.repository.ContractPaymentDetailRepository;
 import com.bpt.repository.ContractPaymentRepository;
 
 @Service
-public class ContractPaymentServiceDetail {
+public class ContractPaymentDetailService {
 
 	@Autowired
 	private ContractPaymentDetailRepository contractPaymentDetailRepository;

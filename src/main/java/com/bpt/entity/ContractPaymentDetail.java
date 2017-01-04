@@ -14,7 +14,9 @@ import java.util.List;
 @NamedQuery(name="ContractPaymentDetail.findAll", query="SELECT c FROM ContractPaymentDetail c")
 public class ContractPaymentDetail implements Serializable {
 	private static final long serialVersionUID = 1L;
-	
+	@Id
+	@GeneratedValue(strategy=GenerationType.AUTO)
+	@Column(unique=true, nullable=false)
 	private Integer id;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
@@ -34,16 +36,52 @@ public class ContractPaymentDetail implements Serializable {
 	public ContractPaymentDetail() {
 	}
 
-
-	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	@Column(unique=true, nullable=false)
 	public Integer getId() {
 		return this.id;
 	}
 
 	public void setId(Integer id) {
 		this.id = id;
+	}
+
+
+	public ContractPayment getPayment() {
+		return payment;
+	}
+
+
+	public void setPayment(ContractPayment payment) {
+		this.payment = payment;
+	}
+
+
+	public ContractCost getContractCost() {
+		return contractCost;
+	}
+
+
+	public void setContractCost(ContractCost contractCost) {
+		this.contractCost = contractCost;
+	}
+
+
+	public Double getAmount() {
+		return amount;
+	}
+
+
+	public void setAmount(Double amount) {
+		this.amount = amount;
+	}
+
+
+	public Item getCurrency() {
+		return currency;
+	}
+
+
+	public void setCurrency(Item currency) {
+		this.currency = currency;
 	}
 
 
