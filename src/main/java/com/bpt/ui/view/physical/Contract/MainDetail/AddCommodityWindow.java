@@ -165,8 +165,8 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addComponent(PriceFormulaValue, 1,3,2,3);
 		
 		Label Currency = new Label("Currency"); 
-		gridLayout.addComponent(PriceFormula, 0, 4);
-		gridLayout.setComponentAlignment(PriceFormula, Alignment.MIDDLE_CENTER);
+		gridLayout.addComponent(Currency, 0, 4);
+		gridLayout.setComponentAlignment(Currency, Alignment.MIDDLE_CENTER);
 		currencyValue = new ComboBox();
 		ItemGroup currencyValueGroup = new ItemGroup();
 		currencyValueGroup.setId(2);

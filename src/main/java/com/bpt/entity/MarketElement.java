@@ -12,7 +12,8 @@ import java.util.List;
  * 
  */
 @Entity
-@NamedQuery(name="Place.findAll", query="SELECT p FROM Place p")
+@Table(name="market_element_data")
+@NamedQuery(name="MarketElement.findAll", query="SELECT p FROM MarketElement p")
 public class MarketElement implements Serializable {
 	private static final long serialVersionUID = 1L;
 

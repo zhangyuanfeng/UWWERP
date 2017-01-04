@@ -63,7 +63,6 @@ public class AddContractCostWindow extends Window {
 	private DateField costDateValue;
 	private TextField amountValue;
 	private ComboBox currencyValue ;
-	private ComboBox paymentTermValue ;
 	private TextField detailValue;
 	private Button submit;
 	
@@ -157,26 +156,12 @@ public class AddContractCostWindow extends Window {
 		currencyValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(currencyValue, 1, 4);
 		
-		Label PaymentTerm = new Label("Payment Term"); 
-		gridLayout.addComponent(PaymentTerm, 0, 5);
-		paymentTermValue = new ComboBox();
-		ItemGroup paymentTermValueGroup = new ItemGroup();
-		paymentTermValueGroup.setId(7);
-		List<Item> paymentTermValueList = itemService.findByItemGroup(paymentTermValueGroup);
-		BeanItemContainer<Item> paymentTermValueContainer = new BeanItemContainer<Item>(Item.class);
-		paymentTermValueContainer.addAll(paymentTermValueList);
-		paymentTermValue.setContainerDataSource(paymentTermValueContainer);
-		paymentTermValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		paymentTermValue.setItemCaptionPropertyId("name");
-		paymentTermValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(paymentTermValue, 1, 5);
-		
-		
+	
 		Label detail = new Label("Detail");
-		gridLayout.addComponent(detail, 0, 6);
+		gridLayout.addComponent(detail, 0, 5);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
-		gridLayout.addComponent(detailValue, 1, 6);
+		gridLayout.addComponent(detailValue, 1, 5);
 		
 		// 提交
 		submit = new Button("Submit");
@@ -196,7 +181,6 @@ public class AddContractCostWindow extends Window {
 			contractCost.setDate(costDateValue.getValue());
 			contractCost.setAmount(new Double(amountValue.getValue()));
 			contractCost.setCurrency((Item) currencyValue.getValue());
-			contractCost.setPaymentTerm((Item) paymentTermValue.getValue());
 			contractCost.setDetail(detailValue.getValue());		
 			
 			contractCostService.save(contractCost);
@@ -227,7 +211,6 @@ public class AddContractCostWindow extends Window {
 		detailValue.setValue(contractCost.getDetail());
 		amountValue.setValue(contractCost.getAmount().toString());
 		currencyValue.setValue(contractCost.getCurrency());
-		paymentTermValue.setValue(contractCost.getPaymentTerm());
 	}
 	
 

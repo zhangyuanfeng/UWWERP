@@ -91,7 +91,6 @@ public class ContractCostEventView extends CustomComponent {
 		table.setColumnHeader("date","Charge Time");
 		table.setColumnHeader("amount","Amount");
 		table.setColumnHeader("currency","Currency");
-		table.setColumnHeader("paymentTerm","Payment Term");
 		table.setColumnHeader("detail","Detail");
 		table.setColumnHeader("Action","Action");
 		
@@ -125,14 +124,6 @@ public class ContractCostEventView extends CustomComponent {
 		    }
 		});
 		
-		table.addGeneratedColumn("paymentTerm", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractCost elementData = (ContractCost) itemId;
-		    	return new Label(elementData.getPaymentTerm().getName());
-		    }
-		});
 		
 		table.addGeneratedColumn("Action", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
@@ -155,7 +146,7 @@ public class ContractCostEventView extends CustomComponent {
 		    }
 		});
 		
-		table.setVisibleColumns("costType","counterparty","date", "amount","currency","paymentTerm","detail","Action");
+		table.setVisibleColumns("costType","counterparty","date", "amount","currency","detail","Action");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);

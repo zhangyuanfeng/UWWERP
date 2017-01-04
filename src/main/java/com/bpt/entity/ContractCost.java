@@ -34,10 +34,6 @@ public class ContractCost implements Serializable {
 
 	private String detail;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="payment_term_id")
-	private Item paymentTerm;
-
 	//bi-directional many-to-one association to Company
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="counterparty_id")
@@ -99,13 +95,6 @@ public class ContractCost implements Serializable {
 		this.detail = detail;
 	}
 
-	public Item getPaymentTerm() {
-		return paymentTerm;
-	}
-
-	public void setPaymentTerm(Item paymentTerm) {
-		this.paymentTerm = paymentTerm;
-	}
 
 	public Company getCompany() {
 		return company;
