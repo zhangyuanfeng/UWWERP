@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
-import com.bpt.repository.ContractRepository;
 import com.bpt.repository.ContractresourceRepository;
 
 @Service
@@ -15,12 +14,11 @@ public class ContractresourceService {
 	@Autowired
 	private ContractresourceRepository contractresourceRepository;
 
-
 	public Contractresource findById(Integer id) {
 		return contractresourceRepository.findById(id);
 	}
 
-	public List<Contractresource> findByContract(Contract contractid){
+	public List<Contractresource> findByContract(Contract contractid) {
 		return contractresourceRepository.findByContract(contractid);
 	}
 
@@ -31,7 +29,7 @@ public class ContractresourceService {
 	public Contractresource save(Contractresource contract) {
 		return contractresourceRepository.save(contract);
 	}
-	
+
 	public void delete(Contractresource contract) {
 		contractresourceRepository.delete(contract);
 	}

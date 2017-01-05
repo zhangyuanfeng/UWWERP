@@ -1,7 +1,5 @@
 package com.bpt.ui.menu;
 
-import java.io.File;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -13,7 +11,6 @@ import com.bpt.ui.event.UpdateUserEvent;
 import com.bpt.ui.menu.user.UpdateUserWindow;
 import com.bpt.ui.view.ViewType;
 import com.google.common.eventbus.Subscribe;
-import com.vaadin.server.FileResource;
 import com.vaadin.server.ThemeResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Button;

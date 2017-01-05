@@ -1,6 +1,5 @@
 package com.bpt.ui.view.physical;
 
-
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.spring.annotation.SpringView;
@@ -8,16 +7,15 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.Label;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = PhysicalView.PHYSICAL_VIEW)
-public class PhysicalView extends CustomComponent implements View{
-	
+public class PhysicalView extends CustomComponent implements View {
+
 	public final static String PHYSICAL_VIEW = "physicalView";
-	
+
 	public PhysicalView() {
 		setSizeFull();
 
@@ -44,8 +42,7 @@ public class PhysicalView extends CustomComponent implements View{
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		
-		
+
 	}
 
 }

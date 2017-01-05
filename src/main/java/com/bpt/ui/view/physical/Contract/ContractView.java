@@ -5,14 +5,12 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Contract;
 import com.bpt.service.ContractService;
-import com.bpt.service.ContractresourceService;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
@@ -25,20 +23,15 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = ContractView.CONTRACT_VIEW)
-public class ContractView extends CustomComponent implements View
-{
+public class ContractView extends CustomComponent implements View {
 	public final static String CONTRACT_VIEW = "contractView";
-	
+
 	private BeanItemContainer<Contract> container;
-	
-	private ApplicationContext context;
-	
+
 	private ContractService contractService;
 
-
-
 	public ContractView(@Autowired ApplicationContext context) {
-		this.context = context;
+
 		contractService = context.getBean(ContractService.class);
 		init();
 	}
@@ -55,115 +48,133 @@ public class ContractView extends CustomComponent implements View
 		mainLayout.addComponent(contentLayout);
 		//
 		Table table = buildTable();
-		
+
 		Button addContract = new Button("New Contract");
 		addContract.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(ContractDetailAddView.CONTRACT_ADD);
-			ContractDetailAddView view = (ContractDetailAddView) UI.getCurrent().getNavigator().getCurrentView();
+			//ContractDetailAddView view = (ContractDetailAddView) UI.getCurrent().getNavigator().getCurrentView();
 		});
 		table.setWidth("100%");
 		table.setPageLength(5);
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1.0f);
 		mainLayout.addComponent(addContract);
-		
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
-		
-		
+
 	}
-	
+
 	private Table buildTable() {
 
 		Table table = new Table();
 
 		container = new BeanItemContainer<Contract>(Contract.class);
 		table.setContainerDataSource(container);
-		
-		// Allow selecting items from the table.
-		table.setSelectable(true); 
 
-		table.setColumnHeader("contractRef","Ref #");
-		table.setColumnHeader("contractDate","Ctr Date");
-		table.setColumnHeader("status","Status");
-		table.setColumnHeader("role","Role");
-		table.setColumnHeader("counterparty","CounterParty");
-		//table.setColumnHeader("commodity","Cmdty");
-		//table.setColumnHeader("brand","brand");
-		table.setColumnHeader("trader","Trader");
-		
-		table.addGeneratedColumn("contractRef", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Contract elementData = (Contract) itemId;
-		    	HorizontalLayout operationLayout = new HorizontalLayout();
+		// Allow selecting items from the table.
+		table.setSelectable(true);
+
+		table.setColumnHeader("contractRef", "Ref #");
+		table.setColumnHeader("contractDate", "Ctr Date");
+		table.setColumnHeader("status", "Status");
+		table.setColumnHeader("role", "Role");
+		table.setColumnHeader("counterparty", "CounterParty");
+		// table.setColumnHeader("commodity","Cmdty");
+		// table.setColumnHeader("brand","brand");
+		table.setColumnHeader("trader", "Trader");
+
+		table.addGeneratedColumn("contractRef", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Contract elementData = (Contract) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editButton = new Button(elementData.getContractId());
-				
+
 				editButton.addClickListener(e -> {
 					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 					view.initData(elementData);
 				});
-				
+
 				editButton.setStyleName("link");
 				operationLayout.addComponents(editButton);
 				return operationLayout;
-		    }
+			}
 		});
-		
-		
-		
-		table.addGeneratedColumn("status", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Contract elementData = (Contract) itemId;
-		    	if(elementData.getStatusId() !=null){
-		    		return new Label(elementData.getStatusId().getStatusName());
-		    	}else return new Label();
-		    }
+
+		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Contract elementData = (Contract) itemId;
+				if (elementData.getStatusId() != null) {
+					return new Label(elementData.getStatusId().getStatusName());
+				} else
+					return new Label();
+			}
 		});
-		
-		table.addGeneratedColumn("role", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Contract elementData = (Contract) itemId;
+
+		table.addGeneratedColumn("role", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Contract elementData = (Contract) itemId;
 				return new Label(elementData.getRoleId().getName());
-		    }
+			}
 		});
-		
-		table.addGeneratedColumn("counterparty", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Contract elementData = (Contract) itemId;
-		    	if(elementData.getCounterpartyId() !=null){
-		    		return new Label(elementData.getCounterpartyId().getCompanyCode());
-		    	}else return new Label();
-		    }
+
+		table.addGeneratedColumn("counterparty", new ColumnGenerator() { // or
+																			// instead
+																			// of
+																			// "Action"
+																			// you
+																			// can
+																			// add
+																			// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Contract elementData = (Contract) itemId;
+				if (elementData.getCounterpartyId() != null) {
+					return new Label(elementData.getCounterpartyId().getCompanyCode());
+				} else
+					return new Label();
+			}
 		});
-		
-		table.addGeneratedColumn("trader", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Contract elementData = (Contract) itemId;
-		    	if(elementData.getTraderId()!=null){
-		    		return new Label(elementData.getTraderId().getUserid());
-		    	}else return new Label();
-		    }
+
+		table.addGeneratedColumn("trader", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Contract elementData = (Contract) itemId;
+				if (elementData.getTraderId() != null) {
+					return new Label(elementData.getTraderId().getUserid());
+				} else
+					return new Label();
+			}
 		});
-		
-		
-		table.setVisibleColumns("contractRef","contractDate", "status","role","counterparty","trader");
-		
+
+		table.setVisibleColumns("contractRef", "contractDate", "status", "role", "counterparty", "trader");
+
 		container.addAll(contractService.findAll());
 		return table;
 	}
-	
 
 	@Override
 	public void enter(ViewChangeEvent event) {

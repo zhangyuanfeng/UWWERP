@@ -6,4 +6,7 @@
   // Output the actual theme selectors
   @include addons;
   @include steward;
+  
+  @include crm-ui;
+  @include crm-layout;
 }

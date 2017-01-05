@@ -23,7 +23,7 @@ public class ContractDetail extends TabSheet implements View {
 
 	public final static String CONTRACT_DETAIL = "contractDetail";
 	
-	private Contract contract;
+	//private Contract contract;
 	
 	private ContractDetailMainView mainSheet;
 	
@@ -51,7 +51,7 @@ public class ContractDetail extends TabSheet implements View {
 	}
 	
 	public void initData(Contract contract){
-		this.contract = contract;
+		//this.contract = contract;
 		mainSheet.initDate(contract);
 		this.addSelectedTabChangeListener( new TabSheet.SelectedTabChangeListener() {
 		    public void selectedTabChange(SelectedTabChangeEvent event) {

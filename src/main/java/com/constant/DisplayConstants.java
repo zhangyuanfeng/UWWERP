@@ -6,6 +6,13 @@ package com.constant;
  */
 public class DisplayConstants {
 
+	// 菜单
+	public static final String HOME = "Home Page";
+	public static final String PHYSICAL = "Phyiscal Book";
+	public static final String COMPANY = "Company List";
+	public static final String EXCEL = "Excel Import";
+	public static final String MANAGE = "Data Manage";
+
 	public static String myTasks = "My Tasks";
 	public static String board = "Board";
 	public static String customers = "Customers";
