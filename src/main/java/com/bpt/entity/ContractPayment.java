@@ -21,6 +21,8 @@ public class ContractPayment implements Serializable {
 
 	private Double amount;
 	
+	private String detail;
+	
 	@Column(name="payment_ref")
 	private String paymentRef;
 
@@ -182,6 +184,14 @@ public class ContractPayment implements Serializable {
 
 	public void setEstPaymentDate(Date estPaymentDate) {
 		this.estPaymentDate = estPaymentDate;
+	}
+
+	public String getDetail() {
+		return detail;
+	}
+
+	public void setDetail(String detail) {
+		this.detail = detail;
 	}
 
 

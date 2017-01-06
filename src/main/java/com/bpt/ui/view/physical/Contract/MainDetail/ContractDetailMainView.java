@@ -775,6 +775,13 @@ public class ContractDetailMainView extends CustomComponent {
 					resourcePriceQPService.deleteByContractresource(resourceItem);
 					resourceComponentService.deleteByContractresource(resourceItem);
 					contractresourceService.delete(resourceItem);
+					Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+					if(useAmount !=null){
+						resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity() - useAmount);
+					}else{
+						resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity());
+					}
+					contractresourceService.save(resourceItem.getCounterpartyResource());
 					refreshCommodity();
 				});
 				

@@ -18,6 +18,9 @@ public class Contractresource implements Serializable {
 	private int id;
 
 	private Double quantity;
+	
+	@Column(name="balance_qty")
+	private Double balQty;
 
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name = "contract_id")
@@ -141,5 +144,14 @@ public class Contractresource implements Serializable {
 		this.currency = currency;
 	}
 
+	public Double getBalQty() {
+		return balQty;
+	}
+
+	public void setBalQty(Double balQty) {
+		this.balQty = balQty;
+	}
+
+	
 	
 }

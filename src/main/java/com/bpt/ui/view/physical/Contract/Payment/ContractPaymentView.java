@@ -77,47 +77,58 @@ public class ContractPaymentView extends CustomComponent {
 		
 		table = new Table();
 		
-		Button addContract = new Button("New Cost");
+		Button addContract = new Button("New Payment");
 		/*
 		addContract.addClickListener(e -> {
 			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context);
 			addContractEventWindow.initNewEvent(contract);
-			addContractEventWindow.setWidth("500");
+			addContractEventWindow.setWidth("800");
 			UI.getCurrent().addWindow(addContractEventWindow);
 		});
 		*/
 		container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
 		table.setContainerDataSource(container);
 		
-		table.setColumnHeader("paymentref","Payment Ref");
-		table.setColumnHeader("counterparty","Counterparty");
-		table.setColumnHeader("paymentterm","Payment Term");
+		table.setColumnHeader("paymentRef","Payment Ref");
+		table.setColumnHeader("counterParty","Counterparty");
+		table.setColumnHeader("paymentTerm","Payment Term");
 		table.setColumnHeader("amount","Amount");
 		table.setColumnHeader("currency","Currency");
-		table.setColumnHeader("requestPayDate","Request Date");
-		table.setColumnHeader("estPayDate","Est. Payment Date");
-		table.setColumnHeader("payDate","Payment Date");
-		table.setColumnHeader("requestPayDate","Request Date");
+		table.setColumnHeader("status","Status");
+		table.setColumnHeader("estPaymentDate","Est. Payment Date");
+		table.setColumnHeader("paymentDate","Payment Date");
+		table.setColumnHeader("requestPaymentDate","Request Date");
 		table.setColumnHeader("requestBy","Request By");
 		table.setColumnHeader("detail","Detail");
 		table.setColumnHeader("Action","Action");
 		
-		table.addGeneratedColumn("costType", new ColumnGenerator()
+		
+		table.addGeneratedColumn("counterParty", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractCost elementData = (ContractCost) itemId;
-	    		return new Label(elementData.getCostType().getName());
+		    	ContractPayment elementData = (ContractPayment) itemId;
+	    		return new Label(elementData.getCounterparty().getCompanyName());
 		    	
 		    }
 		});
 		
-		table.addGeneratedColumn("counterparty", new ColumnGenerator()
+		table.addGeneratedColumn("paymentTerm", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractCost elementData = (ContractCost) itemId;
-	    		return new Label(elementData.getCompany().getCompanyCode());
+		    	ContractPayment elementData = (ContractPayment) itemId;
+	    		return new Label(elementData.getPaymentTerm().getName());
+		    	
+		    }
+		});
+		
+		table.addGeneratedColumn("status", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	ContractPayment elementData = (ContractPayment) itemId;
+	    		return new Label(elementData.getPaymentStatus().getName());
 		    	
 		    }
 		});
@@ -126,12 +137,21 @@ public class ContractPaymentView extends CustomComponent {
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractCost elementData = (ContractCost) itemId;
-		    		return new Label(elementData.getCurrency().getName());
+		    	ContractPayment elementData = (ContractPayment) itemId;
+	    		return new Label(elementData.getCurrency().getName());
 		    	
 		    }
 		});
 		
+		table.addGeneratedColumn("requestBy", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	ContractPayment elementData = (ContractPayment) itemId;
+	    		return new Label(elementData.getRequester().getFirstname() + elementData.getRequester().getLastname());
+		    	
+		    }
+		});
 		
 		table.addGeneratedColumn("Action", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
@@ -154,7 +174,7 @@ public class ContractPaymentView extends CustomComponent {
 		    }
 		});
 		
-		table.setVisibleColumns("costType","counterparty","date", "amount","currency","detail","Action");
+		table.setVisibleColumns("paymentRef","counterParty","paymentTerm", "amount","currency","estPaymentDate","paymentDate","requestPaymentDate","requestBy","detail","Action");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);

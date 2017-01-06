@@ -7,8 +7,10 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.Item;
 import com.bpt.entity.User;
 
 
@@ -23,8 +25,18 @@ public interface ContractresourceRepository extends CrudRepository<Contractresou
 
 	public Contractresource findById(Integer id);
 	
+	public Contractresource findByResourceRef(String resourceRef);
+	
 	public List<Contractresource> findByContract(Contract contract);
+	
+	public List<Contractresource> findByCommodity(Commodity commodity);
+	
+	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.balQty >0")
+	public List<Contractresource> findCounterPartyResource(Item Role,Commodity commodity);
 
+	@Query("select SUM(quantity) from Contractresource c where c.counterpartyResource = ?1")
+	public Double findCounterPartyAmnout(Contractresource contractresource);
+	
 	public List<Contractresource> findAll();
 
 }

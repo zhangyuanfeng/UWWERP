@@ -51,8 +51,11 @@ public class AddCommodityWindow extends Window {
 	private TextField TolerPlusValue ;
 	private TextField TolerMinusValue ;
 	private TextField PriceShortFormValue ;
+	private TextField CounterpartyResourceValue ;
 	private TextField PriceFormulaValue;
 	private ComboBox currencyValue;
+	private Label CounterpartyBal;
+	private Button EdidCounterparty;
 	private Button submit;
 	
 	private ItemService itemService;
@@ -72,6 +75,8 @@ public class AddCommodityWindow extends Window {
 	private Table table ;
 	
 	private List<ResourcePriceQp> container;
+	
+	private Contractresource counterpartyResource;
 	
 	private boolean updatePriceQP = false;
 	
@@ -98,9 +103,9 @@ public class AddCommodityWindow extends Window {
 		mainLayout.addComponent(ResourceRef);
 		ResourceRef.setValue("Resource Ref.: ");
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(4, 5);
+		GridLayout gridLayout = new GridLayout(4, 6);
 		gridLayout.setSpacing(true);
-		gridLayout.setWidth("80%");
+		gridLayout.setWidth("100%");
 
 		Label Commodity = new Label("Commodity");
 		gridLayout.addComponent(Commodity, 0, 0);
@@ -125,12 +130,31 @@ public class AddCommodityWindow extends Window {
 		BrandValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(BrandValue, 3, 0);
 		
+		Label CounterParty = new Label("CounterParty Resource:");
+		gridLayout.addComponent(CounterParty, 0, 1);
+		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
+		CounterpartyResourceValue = new TextField();
+		CounterpartyResourceValue.setEnabled(false);
+		gridLayout.addComponent(CounterpartyResourceValue, 1, 1);
+		
+		EdidCounterparty = new Button("Edit");
+
+		gridLayout.addComponent(EdidCounterparty, 2,1);
+		
+		EdidCounterparty.addClickListener(e -> {
+			EditCounterpartyResourceWindow editCounterpartyResourceWindow = new EditCounterpartyResourceWindow(context);
+			UI.getCurrent().addWindow(editCounterpartyResourceWindow);
+			editCounterpartyResourceWindow.inint((com.bpt.entity.Commodity) BrandValue.getValue());
+		});
+		
+		CounterpartyBal = new Label();
+		gridLayout.addComponent(CounterpartyBal, 3, 1);
 
 		Label Quantity = new Label("Quantity");
-		gridLayout.addComponent(Quantity, 0, 1);
+		gridLayout.addComponent(Quantity, 0, 2);
 		gridLayout.setComponentAlignment(Quantity, Alignment.MIDDLE_CENTER);
 		QuantityValue = new TextField();
-		gridLayout.addComponent(QuantityValue, 1, 1);	
+		gridLayout.addComponent(QuantityValue, 1, 2);	
 		
 		HorizontalLayout ToleranceLayout = new HorizontalLayout();
 		
@@ -148,24 +172,26 @@ public class AddCommodityWindow extends Window {
 		ToleranceLayout.addComponent(TolerMinusValue);
 		ToleranceLayout.addComponent(TolerEnd);
 		
-		gridLayout.addComponent(ToleranceLayout, 2, 1 , 3,1);
+		gridLayout.addComponent(ToleranceLayout, 2, 2 , 3,2);
 		
 		Label PriceShortForm = new Label("Price Short Form:");
-		gridLayout.addComponent(PriceShortForm, 0, 2);
+		gridLayout.addComponent(PriceShortForm, 0, 3);
 		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
 		PriceShortFormValue = new TextField();
-		gridLayout.addComponent(PriceShortFormValue, 1, 2, 2 , 2);
+		PriceShortFormValue.setWidth("300");
+		gridLayout.addComponent(PriceShortFormValue, 1, 3, 2 , 3);
 		
 		
 		Label PriceFormula = new Label("Final Price Formula");
-		gridLayout.addComponent(PriceFormula, 0, 3);
+		gridLayout.addComponent(PriceFormula, 0, 4);
 		gridLayout.setComponentAlignment(PriceFormula, Alignment.MIDDLE_CENTER);
 		PriceFormulaValue = new TextField();
 		PriceFormulaValue.setEnabled(false);
-		gridLayout.addComponent(PriceFormulaValue, 1,3,2,3);
+		PriceFormulaValue.setWidth("300");
+		gridLayout.addComponent(PriceFormulaValue, 1,4,2,4);
 		
 		Label Currency = new Label("Currency"); 
-		gridLayout.addComponent(Currency, 0, 4);
+		gridLayout.addComponent(Currency, 0, 5);
 		gridLayout.setComponentAlignment(Currency, Alignment.MIDDLE_CENTER);
 		currencyValue = new ComboBox();
 		ItemGroup currencyValueGroup = new ItemGroup();
@@ -177,10 +203,10 @@ public class AddCommodityWindow extends Window {
 		currencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		currencyValue.setItemCaptionPropertyId("name");
 		currencyValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(currencyValue, 1, 4);;
+		gridLayout.addComponent(currencyValue, 1, 5);;
 		
 		Button EdidFormula = new Button("Edit");
-		gridLayout.addComponent(EdidFormula, 3,3);
+		gridLayout.addComponent(EdidFormula, 3,4);
 		
 		EdidFormula.addClickListener(e -> {
 			EditPriceFormulaWindow addShipPartyWindow = new EditPriceFormulaWindow(context);
@@ -297,13 +323,21 @@ public class AddCommodityWindow extends Window {
 			
 			resourceItem.setCommodity((Commodity) BrandValue.getValue());
 			resourceItem.setQuantity(new Double(QuantityValue.getValue()));
+			resourceItem.setBalQty(new Double(QuantityValue.getValue()));
 			resourceItem.setTolerancePlus(new Double(TolerPlusValue.getValue()));
 			resourceItem.setToleranceMinus(new Double(TolerMinusValue.getValue()));
 			resourceItem.setPriceDetail(PriceShortFormValue.getValue());
 			resourceItem.setPriceFormula(PriceFormulaValue.getValue());
 			resourceItem.setResourceRef(resourceItem.getContract().getContractId()+((Commodity)BrandValue.getValue()).getShortName());
 			resourceItem.setCurrency((Item) currencyValue.getValue());
+			resourceItem.setCounterpartyResource(contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()));
 			contractresourceService.save(resourceItem);
+			
+			refreshCounterPartyResourceBal(resourceItem.getCounterpartyResource());
+			
+			if(counterpartyResource !=null){
+				refreshCounterPartyResourceBal(counterpartyResource);
+			}
 			
 			for (Iterator i = table.getItemIds().iterator(); i.hasNext();) {
 			    int iid = (Integer) i.next();
@@ -342,6 +376,9 @@ public class AddCommodityWindow extends Window {
 	
 	public void initData(Contractresource resourceItem){
 		this.resourceItem = resourceItem;
+		if(resourceItem.getContract().getRoleId().getId() == 1){
+			EdidCounterparty.setEnabled(false);;
+		}
 		if(resourceItem.getCommodity()!=null)
 			CommodityValue.setValue(resourceItem.getCommodity().getGroupId());
 		if(resourceItem.getResourceRef()!=null){
@@ -356,13 +393,17 @@ public class AddCommodityWindow extends Window {
 		PriceShortFormValue.setValue(resourceItem.getPriceDetail()); ;
 		PriceFormulaValue.setValue(resourceItem.getPriceFormula());;
 		currencyValue.setValue(resourceItem.getCurrency());
+		CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());
+		counterpartyResource = resourceItem.getCounterpartyResource();
 		
 		PriceFormulaValue.addValueChangeListener(e -> {
 			rebuildQPtable();
 		});
 		
 		BrandValue.addValueChangeListener(e -> {
-			ResourceRef.setValue("Resource Ref.: "+resourceItem.getContract().getContractId()+((Commodity)BrandValue.getValue()).getShortName());
+			if(BrandValue.getValue()!=null){
+				ResourceRef.setValue("Resource Ref.: "+resourceItem.getContract().getContractId()+((Commodity)BrandValue.getValue()).getShortName());
+			}
 		});
 		
 		container = resourcePriceQPService.findByContractresource(resourceItem);
@@ -371,6 +412,9 @@ public class AddCommodityWindow extends Window {
 	
 	public void initNewData(Contractresource resourceItem){
 		this.resourceItem = resourceItem;
+		if(resourceItem.getContract().getRoleId().getId() == 1){
+			EdidCounterparty.setEnabled(false);
+		}
 		TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
 		TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
 		ResourceRef.setValue("Resource Ref.: "+resourceItem.getContract().getContractId());
@@ -387,6 +431,15 @@ public class AddCommodityWindow extends Window {
 		PriceFormulaValue.setValue(formula);;
 	}
 
+	public void refreshCounterPartyResourceBal(Contractresource resource){
+		Double useAmount = contractresourceService.findCounterPartyAmnout(resource);
+		if(useAmount !=null){
+			resource.setBalQty(resource.getQuantity() - useAmount);
+		}else{
+			resource.setBalQty(resource.getQuantity());
+		}
+		contractresourceService.save(resource);
+	}
     //提交后关闭
 	public void commitAfter() {
 		close();	
@@ -463,5 +516,22 @@ public class AddCommodityWindow extends Window {
 			}
 			table.setPageLength(table.getItemIds().size());
 		}
+
+	public TextField getCounterpartyResourceValue() {
+		return CounterpartyResourceValue;
+	}
+
+	public void setCounterpartyResourceValue(TextField counterpartyResourceValue) {
+		CounterpartyResourceValue = counterpartyResourceValue;
+	}
+
+	public Label getCounterpartyBal() {
+		return CounterpartyBal;
+	}
+
+	public void setCounterpartyBal(Label counterpartyBal) {
+		CounterpartyBal = counterpartyBal;
+	}
 		
+	
 }

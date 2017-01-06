@@ -9,6 +9,7 @@ import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
 import com.bpt.ui.view.physical.Contract.LC.ContractDetailLCView;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailMainView;
 import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
+import com.bpt.ui.view.physical.Contract.Payment.ContractPaymentView;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.spring.annotation.SpringView;
@@ -35,6 +36,8 @@ public class ContractDetail extends TabSheet implements View {
 	
 	private ContractCostEventView contractCostView;
 	
+	private ContractPaymentView contractPaymentView;
+	
 	public ContractDetail(@Autowired ApplicationContext context) {
 		setSizeFull();
 		setCaption("Contract Book");
@@ -48,6 +51,8 @@ public class ContractDetail extends TabSheet implements View {
 		addTab(contractDetailEventView);
 		contractCostView  = context.getBean(ContractCostEventView.class);
 		addTab(contractCostView);
+		contractPaymentView  = context.getBean(ContractPaymentView.class);
+		addTab(contractPaymentView);
 	}
 	
 	public void initData(Contract contract){
@@ -69,6 +74,9 @@ public class ContractDetail extends TabSheet implements View {
 		    	}
 		    	if(caption.equals("Contract Event")){
 		    		contractDetailEventView.initDate(contract);
+		    	}
+		    	if(caption.equals("Payment")){
+		    		contractPaymentView.initDate(contract);
 		    	}
 		    }
 		});
@@ -114,6 +122,14 @@ public class ContractDetail extends TabSheet implements View {
 
 	public void setContractCostView(ContractCostEventView contractCostView) {
 		this.contractCostView = contractCostView;
+	}
+
+	public ContractPaymentView getContractPaymentView() {
+		return contractPaymentView;
+	}
+
+	public void setContractPaymentView(ContractPaymentView contractPaymentView) {
+		this.contractPaymentView = contractPaymentView;
 	}
 
 	
