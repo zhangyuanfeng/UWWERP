@@ -1,0 +1,63 @@
+package com.bpt.ui.view.manage;
+
+import com.vaadin.navigator.View;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.VerticalLayout;
+
+/**
+ * 管理总界面
+ * 
+ * @author 宋永
+ *
+ */
+@SuppressWarnings("serial")
+@UIScope
+@SpringView(name = ManageView.MANAGE_VIEW)
+public class ManageView extends CustomComponent implements View {
+
+	public final static String MANAGE_VIEW = "manageView";
+
+	public ManageView() {
+		init();
+	}
+
+	private void init() {
+		setSizeFull();
+		
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("crm-box-block");
+		mainLayout.setSizeFull();
+		setCompositionRoot(mainLayout);
+		
+		// 网格布局
+		GridLayout selectLayout = new GridLayout(3, 1);
+		selectLayout.setWidth("100%");
+		selectLayout.setSpacing(true);
+		selectLayout.addStyleName("grid-layout-space-large");
+		mainLayout.addComponent(selectLayout);
+		
+
+		// 添加模块
+		ManageCard card = null;
+		for (ManageType manageType : ManageType.values()) {
+			card = new ManageCard(manageType);
+			//添加模块样式类
+			card.addStyleName("crm-card crm-card-block");
+			selectLayout.addComponent(card);
+			selectLayout.setComponentAlignment(card, Alignment.MIDDLE_CENTER);
+		}
+
+	}
+
+	@Override
+	public void enter(ViewChangeEvent event) {
+		setSizeFull();
+	}
+
+}

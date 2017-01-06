@@ -10,7 +10,6 @@ import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
 import com.bpt.repository.ContractPaymentDetailRepository;
-import com.bpt.repository.ContractPaymentRepository;
 
 @Service
 public class ContractPaymentDetailService {
@@ -18,31 +17,30 @@ public class ContractPaymentDetailService {
 	@Autowired
 	private ContractPaymentDetailRepository contractPaymentDetailRepository;
 
-
 	public ContractPaymentDetail findById(Integer id) {
 		return contractPaymentDetailRepository.findById(id);
 	}
 
-	public List<ContractPaymentDetail> findByContractCostContract(Contract type){
+	public List<ContractPaymentDetail> findByContractCostContract(Contract type) {
 		return contractPaymentDetailRepository.findByContractCostContract(type);
 	}
-	
-	public List<ContractPaymentDetail> findByPayment(ContractPayment payment){
+
+	public List<ContractPaymentDetail> findByPayment(ContractPayment payment) {
 		return contractPaymentDetailRepository.findByPayment(payment);
 	}
-	
-	public Double findTotalAmountByPayment(ContractPayment payment){
+
+	public Double findTotalAmountByPayment(ContractPayment payment) {
 		return contractPaymentDetailRepository.findTotalAmountByPayment(payment);
 	}
 
-	public Double findTotalAmountByContractCostAndPaymentStatus(ContractCost type,Item Status){
-		return contractPaymentDetailRepository.findTotalAmountByContractCostAndPaymentStatus(type,Status);
+	public Double findTotalAmountByContractCostAndPaymentStatus(ContractCost type, Item Status) {
+		return contractPaymentDetailRepository.findTotalAmountByContractCostAndPaymentStatus(type, Status);
 	}
-	
+
 	public ContractPaymentDetail save(ContractPaymentDetail contract) {
 		return contractPaymentDetailRepository.save(contract);
 	}
-	
+
 	public void delete(ContractPaymentDetail contract) {
 		contractPaymentDetailRepository.delete(contract);
 	}

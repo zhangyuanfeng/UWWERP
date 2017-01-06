@@ -1,0 +1,50 @@
+package com.bpt.ui.view.manage;
+
+/**
+ * 管理类型
+ * 
+ * @author 宋永
+ *
+ */
+public enum ManageType {
+
+	DISTRICT_MANAGE("区域", null,"管理国家、省份、城市..."),
+	SHIP_MANAGE("船舶", null, "管理船舶..."),
+	PRODUCT_MANAGE("商品", null, "管理商品、扩展字段..."),
+	TRANSACTION_MANAGE("数据字典", null, "管理合同类型、货币类型...");
+
+	/**
+	 * 模块
+	 */
+	private final String module;
+
+	/**
+	 * 视图名称
+	 */
+	private final String viewName;
+
+	/**
+	 * 描述
+	 */
+	private final String description;
+
+	private ManageType(final String module, final String viewName, final String description) {
+		this.module = module;
+		this.viewName = viewName;
+		this.description = description;
+	}
+
+	public String getModule() {
+		return module;
+	}
+
+
+	public String getViewName() {
+		return viewName;
+	}
+
+	public String getDescription() {
+		return description;
+	}
+
+}

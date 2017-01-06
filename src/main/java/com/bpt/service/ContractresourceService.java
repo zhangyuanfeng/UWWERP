@@ -18,7 +18,6 @@ public class ContractresourceService {
 	@Autowired
 	private ContractresourceRepository contractresourceRepository;
 
-
 	public Contractresource findById(Integer id) {
 		return contractresourceRepository.findById(id);
 	}
@@ -27,7 +26,7 @@ public class ContractresourceService {
 		return contractresourceRepository.findByResourceRef(resourceRef);
 	}
 
-	public List<Contractresource> findByContract(Contract contractid){
+	public List<Contractresource> findByContract(Contract contractid) {
 		return contractresourceRepository.findByContract(contractid);
 	}
 
@@ -38,7 +37,7 @@ public class ContractresourceService {
 	public Contractresource save(Contractresource contract) {
 		return contractresourceRepository.save(contract);
 	}
-	
+
 	public void delete(Contractresource contract) {
 		contractresourceRepository.delete(contract);
 	}
