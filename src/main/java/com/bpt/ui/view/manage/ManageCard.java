@@ -38,7 +38,7 @@ public class ManageCard extends CustomComponent {
 			
 			@Override
 			public void layoutClick(LayoutClickEvent event) {
-				UI.getCurrent().getNavigator().navigateTo(manageType.getViewName());
+				//UI.getCurrent().getNavigator().navigateTo(manageType.getViewName());
 			}
 		});
 
