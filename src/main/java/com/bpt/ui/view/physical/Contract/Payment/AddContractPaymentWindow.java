@@ -190,7 +190,6 @@ public class AddContractPaymentWindow extends Window {
 			BankValue.setContainerDataSource(BankValueContainer);
 			BankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			BankValue.setItemCaptionPropertyId("companyCode");	
-			BankValue.setValue(contract.getPaymentTermId());
 		});
 		
 	
@@ -206,8 +205,9 @@ public class AddContractPaymentWindow extends Window {
 			AccountValue.setContainerDataSource(AccountValueContainer);
 			AccountValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			AccountValue.setItemCaptionPropertyId("accountNo");	
-			AccountValue.setValue(contract.getPaymentTermId());
 		});
+		
+		
 		
 		Label detail = new Label("Detail");
 		gridLayout.addComponent(detail, 0, 5);
