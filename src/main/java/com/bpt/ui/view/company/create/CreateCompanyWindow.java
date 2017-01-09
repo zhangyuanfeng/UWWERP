@@ -1,0 +1,14 @@
+package com.bpt.ui.view.company.create;
+
+import java.util.List;
+
+import com.bpt.entity.Item;
+
+public interface CreateCompanyWindow {
+	
+	public void submitAfter();
+	
+	public void setPresenter(CreateCompanyWindowPresenterImpl presenter);
+	
+	public void initCompanyTypeComboBox(List<Item> itemList);
+}

@@ -91,6 +91,13 @@
 			<scope>system</scope>
 			<systemPath>${basedir}/lib/expression4jCFG.jar</systemPath>
 		</dependency>
+		<dependency>
+			<groupId>org.vaadin.addon.loadpanel</groupId>
+			<artifactId>loadpanel</artifactId>
+			<version>1.0</version>
+			<scope>system</scope>
+			<systemPath>${basedir}/lib/load-panel.jar</systemPath>
+		</dependency>
 	</dependencies>
 
 	<dependencyManagement>
