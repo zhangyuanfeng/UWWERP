@@ -13,14 +13,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.UI;
 
-/**
- * 用于显示客户简要信息的卡片
- * 
- * @author 周昌旭
- * 
- * 备注：内容左右GridLayout 布局外再添加水平布局
- *
- */
 @SuppressWarnings("serial")
 public class CompanyCard extends CustomComponent {
 
