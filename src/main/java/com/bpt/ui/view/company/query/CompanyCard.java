@@ -64,74 +64,77 @@ public class CompanyCard extends CustomComponent {
 		
 		if (company.getCompanyPhone() != null && !company.getCompanyPhone().equals("")) {
 			/*Label companyPhone = new Label(company.getCompanyPhone());
-//			companyPhone.addStyleName("party-info-salesman");
+//			companyPhone.addStyleName("party-info-phone");
 			right.addComponent(companyPhone);*/
 			
 			HorizontalLayout layout = new HorizontalLayout();
 			layout.setWidth("100%");
+			layout.setStyleName("party-info-phone");
 			right.addComponent(layout);
 			
 			// 图标
 			Label icon = new Label(FontAwesome.PHONE.getHtml(), ContentMode.HTML);
-			icon.setWidth("30px");
 			icon.addStyleName("crm-menu-item-icon");
 			layout.addComponent(icon);
 			layout.setComponentAlignment(icon, Alignment.MIDDLE_CENTER);
+			layout.setExpandRatio(icon, 1.0f);
 
 			// 名称
 			Label name = new Label(company.getCompanyPhone(), ContentMode.HTML);
 			name.addStyleName("crm-menu-item-name");
 			layout.addComponent(name);
-			layout.setComponentAlignment(name, Alignment.MIDDLE_CENTER);
-			layout.setExpandRatio(name, 1.0f);
+			layout.setComponentAlignment(name, Alignment.MIDDLE_LEFT);
+			layout.setExpandRatio(name,  4 * 1.0f);
 		}
 		
 		if (company.getCompanyFax() != null && !company.getCompanyFax().equals("")) {
 			/*Label companyFax = new Label(company.getCompanyFax());
-//			companyPhone.addStyleName("party-info-salesman");
+//			companyPhone.addStyleName("party-info-fax");
 			right.addComponent(companyFax);*/
 			
 			HorizontalLayout layout = new HorizontalLayout();
 			layout.setWidth("100%");
+			layout.setStyleName("party-info-fax");
 			right.addComponent(layout);
 			
 			// 图标
 			Label icon = new Label(FontAwesome.FAX.getHtml(), ContentMode.HTML);
-			icon.setWidth("30px");
 			icon.addStyleName("crm-menu-item-icon");
 			layout.addComponent(icon);
 			layout.setComponentAlignment(icon, Alignment.MIDDLE_CENTER);
+			layout.setExpandRatio(icon, 1.0f);
 
 			// 名称
 			Label name = new Label(company.getCompanyFax(), ContentMode.HTML);
 			name.addStyleName("crm-menu-item-name");
 			layout.addComponent(name);
-			layout.setComponentAlignment(name, Alignment.MIDDLE_CENTER);
-			layout.setExpandRatio(name, 1.0f);
+			layout.setComponentAlignment(name, Alignment.MIDDLE_LEFT);
+			layout.setExpandRatio(name, 4 * 1.0f);
 		}
 		
 		if (company.getCompanyEmail() != null && !company.getCompanyEmail().equals("")) {
 			/*Label companyEmail = new Label(company.getCompanyEmail());
-//			companyPhone.addStyleName("party-info-salesman");
+//			companyPhone.addStyleName("party-info-email");
 			right.addComponent(companyEmail);*/
 			
 			HorizontalLayout layout = new HorizontalLayout();
 			layout.setWidth("100%");
+			layout.setStyleName("party-info-email");
 			right.addComponent(layout);
 			
 			// 图标
 			Label icon = new Label(FontAwesome.ENVELOPE.getHtml(), ContentMode.HTML);
-			icon.setWidth("30px");
 			icon.addStyleName("crm-menu-item-icon");
 			layout.addComponent(icon);
 			layout.setComponentAlignment(icon, Alignment.MIDDLE_CENTER);
+			layout.setExpandRatio(icon, 1.0f);
 
 			// 名称
 			Label name = new Label(company.getCompanyEmail(), ContentMode.HTML);
 			name.addStyleName("crm-menu-item-name");
 			layout.addComponent(name);
-			layout.setComponentAlignment(name, Alignment.MIDDLE_CENTER);
-			layout.setExpandRatio(name, 1.0f);
+			layout.setComponentAlignment(name, Alignment.MIDDLE_LEFT);
+			layout.setExpandRatio(name, 4 * 1.0f);
 		}
 		
 		mainLayout.addComponents(left, right);

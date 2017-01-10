@@ -109,7 +109,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 		// 搜索框
 		searchtext = new TextField();
 		searchtext.setWidth("100%");
-		searchtext.setInputPrompt("请输入搜索条件");
+		searchtext.setInputPrompt("Please enter search criteria.");
 		searchtext.addStyleName("crm-form-control");
 
 		// 搜索按钮

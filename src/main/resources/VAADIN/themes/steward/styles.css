@@ -12437,7 +12437,7 @@ div.v-layout.v-horizontal.v-widget {
 	height: 100%;
 }
 
-.steward .party-info-salesman, .steward .party-info-phone, .steward .party-info-props {
+.steward .party-info-phone, .steward .party-info-fax, .steward .party-info-email {
 	width: 100%;
 	height: 30px;
 	line-height: 30px;
@@ -12446,22 +12446,6 @@ div.v-layout.v-horizontal.v-widget {
 	background-position: 0 center;
 	text-align: left;
 	padding-left: 40px;
-}
-
-.steward .party-info-salesman {
-	background-image: url(img/party-info-salesman.png);
-}
-
-.steward .party-info-phone {
-	background-image: url(img/party-info-phone.png);
-}
-
-.steward .party-info-props {
-	background-image: url(img/party-info-props.png);
-}
-
-.steward .party-info-props > .v-slot {
-	line-height: 30px;
 }
 
 .steward .transaction-box {

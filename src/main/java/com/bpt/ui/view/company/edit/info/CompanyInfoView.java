@@ -68,7 +68,7 @@ public class CompanyInfoView extends CustomComponent implements View {
 		
 		Button fistPage = new Button(DisplayConstants.company);
 		navigationLayout.addComponent(fistPage);
-		navigationLayout.setExpandRatio(fistPage, 4 * 1.0f);
+		navigationLayout.setExpandRatio(fistPage, 5 * 1.0f);
 		
 		fistPage.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(QueryCompanyViewImpl.COMPANY_VIEW);
@@ -91,7 +91,7 @@ public class CompanyInfoView extends CustomComponent implements View {
 		Panel panel = new Panel();
 		panel.setSizeFull();
 		outLayout.addComponent(panel);
-		outLayout.setExpandRatio(panel, 15 * 1.0f);
+		outLayout.setExpandRatio(panel, 14 * 1.0f);
 		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
