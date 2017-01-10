@@ -20,7 +20,7 @@ public class DisplayConstants {
 	public static String pageTitle = "BPT ERP";
 	public static String logout = "LogOut";
 	public static String login = "LogIn";
-	public static String party = "客户";
+	public static String company = "Company";
 	public static String history = "历史";
 	public static String business = "业务";
 	public static String home = "Main Page";

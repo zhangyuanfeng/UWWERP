@@ -1,0 +1,86 @@
+package com.bpt.ui.view.company.edit;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.Company;
+import com.bpt.entity.ItemGroup;
+import com.bpt.service.CompanyService;
+import com.bpt.service.ItemService;
+import com.constant.StringConstants;
+
+@Component
+@Scope("prototype")
+public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresenter {
+
+	@Autowired
+	private CompanyService companyService;
+	@Autowired
+	private ItemService itemService;
+
+	private EditCompanyWindow view;
+
+	private Company company;
+
+	public EditCompanyWindowPresenterImpl() {
+
+	}
+
+	public EditCompanyWindowPresenterImpl(EditCompanyWindow view) {
+		this.view = view;
+	}
+
+	public Company getCompany() {
+		return company;
+	}
+
+
+	public void save() {
+		if (company.getCompanyCode().isEmpty()) {
+			view.showInfo(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
+			view.submitEnable();
+			return;
+		}
+		if (company.getCompanyTypeId() == 0) {
+			view.showInfo(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);
+			view.submitEnable();
+			return;
+		}
+		if (company.getCompanyName().isEmpty()) {
+			view.showInfo(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
+			view.submitEnable();
+			return;
+		}
+		Company tempCompany=  findByCompanyName(company.getCompanyName());
+		if (tempCompany!= null && tempCompany.getId().longValue() != company.getId().longValue()) {
+			view.showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
+			view.submitEnable();
+			return;
+		}
+		
+		companyService.save(company);
+		view.submitAfter();
+	}
+
+	@Override
+	public void initUI() {
+		ItemGroup gourpid = new ItemGroup();
+		gourpid.setId(1);
+		gourpid.setGroupName("Company Type");
+		
+		view.initCompanyTypeComboBox(itemService.findByItemGroup(gourpid));
+	}
+
+	@Override
+	public void initCompany(Integer id) {
+		company = companyService.findById(id);
+		
+		view.initCompany(company, itemService.findById(company.getCompanyTypeId()));
+	}
+	
+	@Override
+	public Company findByCompanyName(String companyName){
+		return companyService.findByCompanyName(companyName);
+	}
+}

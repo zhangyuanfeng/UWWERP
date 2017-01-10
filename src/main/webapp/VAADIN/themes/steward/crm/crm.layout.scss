@@ -440,9 +440,9 @@
     width:100%;
     height:100%;
   }
-  .party-info-salesman,
   .party-info-phone,
-  .party-info-props{
+  .party-info-fax,
+  .party-info-email{
     width:100%;
     height:30px;
     line-height: 30px;
@@ -451,19 +451,6 @@
     background-position:0 center;
     text-align: left;
     padding-left: 40px;
-  }
-  .party-info-salesman{
-    background-image: url(../img/party-info-salesman.png);
-  }
-  .party-info-phone{
-    background-image: url(../img/party-info-phone.png);
-  }
-  .party-info-props{
-    background-image: url(../img/party-info-props.png);
-  }
-
-  .party-info-props >.v-slot{
-    line-height: 30px;
   }
 
   /*------------------------------------------------------------------------------------*/

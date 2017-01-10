@@ -15,13 +15,17 @@ public class Company implements Serializable {
 	private static final long serialVersionUID = 1L;
 	private Integer id;
 	private String companyCode;
-	private String companyName;
-	private String companyNameCn;
 	private int companyTypeId;
+	private String companyName;
+	
+	private String companyNameCn;
+	private String companyAddress;
+	private String companyPhone;
+	private String companyFax;
+	private String companyEmail;
 
 	public Company() {
 	}
-
 
 	@Id
 	@GeneratedValue(strategy=GenerationType.AUTO)
@@ -72,6 +76,42 @@ public class Company implements Serializable {
 
 	public void setCompanyTypeId(int companyTypeId) {
 		this.companyTypeId = companyTypeId;
+	}
+
+	@Column(name="company_address", length=255)
+	public String getCompanyAddress() {
+		return companyAddress;
+	}
+
+	public void setCompanyAddress(String companyAddress) {
+		this.companyAddress = companyAddress;
+	}
+
+	@Column(name="company_phone", length=255)
+	public String getCompanyPhone() {
+		return companyPhone;
+	}
+
+	public void setCompanyPhone(String companyPhone) {
+		this.companyPhone = companyPhone;
+	}
+
+	@Column(name="company_fax", length=255)
+	public String getCompanyFax() {
+		return companyFax;
+	}
+
+	public void setCompanyFax(String companyFax) {
+		this.companyFax = companyFax;
+	}
+
+	@Column(name="company_email", length=255)
+	public String getCompanyEmail() {
+		return companyEmail;
+	}
+
+	public void setCompanyEmail(String companyEmail) {
+		this.companyEmail = companyEmail;
 	}
 
 	@Override
