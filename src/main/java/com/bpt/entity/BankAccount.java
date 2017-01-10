@@ -29,7 +29,7 @@ public class BankAccount implements Serializable {
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="account_type")
-	private Item companyTypeId;
+	private Item accountType;
 
 	public BankAccount() {
 	}
@@ -77,13 +77,13 @@ public class BankAccount implements Serializable {
 	}
 
 
-	public Item getCompanyTypeId() {
-		return companyTypeId;
+	public Item getAccountType() {
+		return accountType;
 	}
 
 
-	public void setCompanyTypeId(Item companyTypeId) {
-		this.companyTypeId = companyTypeId;
+	public void setAccountType(Item accountType) {
+		this.accountType = accountType;
 	}
 
 

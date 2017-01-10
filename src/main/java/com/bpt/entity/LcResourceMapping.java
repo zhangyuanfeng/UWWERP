@@ -14,76 +14,64 @@ import javax.persistence.*;
 public class LcResourceMapping implements Serializable {
 	private static final long serialVersionUID = 1L;
 
-	private double amount;
+	private Double amount;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
-	private int id;
+	private Integer id;
 
-	private double qunatity;
+	private Double qunatity;
 
-	//bi-directional many-to-one association to Contract
-	@ManyToOne(fetch=FetchType.LAZY)
-	private Contract contract;
-
-	//bi-directional many-to-one association to Letterofcredit
-	@ManyToOne(fetch=FetchType.LAZY)
+	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="lc_id")
 	private Letterofcredit letterofcredit;
 
-	//bi-directional many-to-one association to Resource
-	@ManyToOne(fetch=FetchType.LAZY)
-	private Resource resource;
+	@ManyToOne(fetch=FetchType.EAGER)
+	@JoinColumn(name="resource_id")
+	private Contractresource resource;
 
 	public LcResourceMapping() {
 	}
 
-	public double getAmount() {
-		return this.amount;
+	public Double getAmount() {
+		return amount;
 	}
 
-	public void setAmount(double amount) {
+	public void setAmount(Double amount) {
 		this.amount = amount;
 	}
 
-	public int getId() {
-		return this.id;
+	public Integer getId() {
+		return id;
 	}
 
-	public void setId(int id) {
+	public void setId(Integer id) {
 		this.id = id;
 	}
 
-	public double getQunatity() {
-		return this.qunatity;
+	public Double getQunatity() {
+		return qunatity;
 	}
 
-	public void setQunatity(double qunatity) {
+	public void setQunatity(Double qunatity) {
 		this.qunatity = qunatity;
 	}
 
-	public Contract getContract() {
-		return this.contract;
-	}
-
-	public void setContract(Contract contract) {
-		this.contract = contract;
-	}
-
 	public Letterofcredit getLetterofcredit() {
-		return this.letterofcredit;
+		return letterofcredit;
 	}
 
 	public void setLetterofcredit(Letterofcredit letterofcredit) {
 		this.letterofcredit = letterofcredit;
 	}
 
-	public Resource getResource() {
-		return this.resource;
+	public Contractresource getResource() {
+		return resource;
 	}
 
-	public void setResource(Resource resource) {
+	public void setResource(Contractresource resource) {
 		this.resource = resource;
 	}
+
 
 }

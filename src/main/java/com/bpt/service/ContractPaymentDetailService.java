@@ -44,4 +44,8 @@ public class ContractPaymentDetailService {
 	public void delete(ContractPaymentDetail contract) {
 		contractPaymentDetailRepository.delete(contract);
 	}
+	
+	public void deleteByPayment(ContractPayment payment) {
+		contractPaymentDetailRepository.deleteByPayment(payment);
+	}
 }

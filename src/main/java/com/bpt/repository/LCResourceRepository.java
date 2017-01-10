@@ -1,0 +1,38 @@
+package com.bpt.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import com.bpt.entity.Commodity;
+import com.bpt.entity.Contract;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
+import com.bpt.entity.LcResourceMapping;
+import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.ResourcePriceQp;
+import com.bpt.entity.User;
+
+
+
+/**
+ * @author 周昌旭
+ *
+ */
+@Repository
+
+public interface LCResourceRepository extends CrudRepository<LcResourceMapping, Integer> {
+
+	public LcResourceMapping findById(Integer id);
+	
+	public List<LcResourceMapping> findByLetterofcredit(Letterofcredit lc);
+
+	public List<LcResourceMapping> findByResource(Contractresource resource);
+	
+	@Query("select distinct c.letterofcredit from LcResourceMapping c where c.resource.contract = ?1 ")
+	public List<Letterofcredit> findLCByContract(Contract contract);
+}

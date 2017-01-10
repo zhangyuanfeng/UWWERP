@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
@@ -26,6 +27,9 @@ public interface ContractPaymentDetailRepository extends CrudRepository<Contract
 
 	public List<ContractPaymentDetail> findByPayment(ContractPayment type);
 
+	@Transactional
+	public void deleteByPayment(ContractPayment payment);
+	
 	@Query("select SUM(amount) from ContractPaymentDetail o where o.payment = ?1")
 	public Double findTotalAmountByPayment(ContractPayment payment_id);
 

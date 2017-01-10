@@ -29,7 +29,7 @@ public class ContractPaymentDetail implements Serializable {
 	private Double amount;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="currency_id")
+	@JoinColumn(name="currency")
 	private Item currency;
 
 	public ContractPaymentDetail() {

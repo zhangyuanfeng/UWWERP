@@ -58,6 +58,7 @@ public class ContractPaymentView extends CustomComponent {
 	
 	private Label ContractReference;
 	
+	private AddContractPaymentWindow addContractPaymentWindow;
 
 	public ContractPaymentView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -78,14 +79,14 @@ public class ContractPaymentView extends CustomComponent {
 		table = new Table();
 		
 		Button addContract = new Button("New Payment");
-		/*
+		
 		addContract.addClickListener(e -> {
-			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context);
-			addContractEventWindow.initNewEvent(contract);
-			addContractEventWindow.setWidth("800");
-			UI.getCurrent().addWindow(addContractEventWindow);
+			addContractPaymentWindow = new AddContractPaymentWindow(context);
+			addContractPaymentWindow.initNewEvent(contract);
+			addContractPaymentWindow.setWidth("1200");
+			UI.getCurrent().addWindow(addContractPaymentWindow);
 		});
-		*/
+		
 		container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
 		table.setContainerDataSource(container);
 		
@@ -99,6 +100,7 @@ public class ContractPaymentView extends CustomComponent {
 		table.setColumnHeader("paymentDate","Payment Date");
 		table.setColumnHeader("requestPaymentDate","Request Date");
 		table.setColumnHeader("requestBy","Request By");
+		table.setColumnHeader("status","Status");
 		table.setColumnHeader("detail","Detail");
 		table.setColumnHeader("Action","Action");
 		
@@ -153,28 +155,36 @@ public class ContractPaymentView extends CustomComponent {
 		    }
 		});
 		
+		table.addGeneratedColumn("status", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	ContractPayment elementData = (ContractPayment) itemId;
+	    		return new Label(elementData.getPaymentStatus().getName());
+		    	
+		    }
+		});
+		
 		table.addGeneratedColumn("Action", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractCost elementData = (ContractCost) itemId;
+		    	ContractPayment elementData = (ContractPayment) itemId;
 		    	HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editButton = new Button("Edit");
-				/*
 				editButton.addClickListener(e -> {
-					AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context);
-					addContractEventWindow.initEditData(elementData);
-					addContractEventWindow.setWidth("500");
-					UI.getCurrent().addWindow(addContractEventWindow);
+					addContractPaymentWindow = new AddContractPaymentWindow(context);
+					addContractPaymentWindow.initEditData(elementData);
+					addContractPaymentWindow.setWidth("1200");
+					UI.getCurrent().addWindow(addContractPaymentWindow);
 				});
-				*/
 				editButton.setStyleName("link");
 				operationLayout.addComponents(editButton);
 				return operationLayout;
 		    }
 		});
 		
-		table.setVisibleColumns("paymentRef","counterParty","paymentTerm", "amount","currency","estPaymentDate","paymentDate","requestPaymentDate","requestBy","detail","Action");
+		table.setVisibleColumns("paymentRef","counterParty","paymentTerm", "amount","currency","estPaymentDate","paymentDate","requestPaymentDate","requestBy","status","detail","Action");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
@@ -201,6 +211,16 @@ public class ContractPaymentView extends CustomComponent {
 
 	public void setContract(Contract contract) {
 		this.contract = contract;
+	}
+
+
+	public AddContractPaymentWindow getAddContractPaymentWindow() {
+		return addContractPaymentWindow;
+	}
+
+
+	public void setAddContractPaymentWindow(AddContractPaymentWindow addContractPaymentWindow) {
+		this.addContractPaymentWindow = addContractPaymentWindow;
 	}
 
 

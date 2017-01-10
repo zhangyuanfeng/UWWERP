@@ -20,6 +20,12 @@ public class ContractCost implements Serializable {
 	private Integer id;
 
 	private Double amount;
+	
+	@Column(name="payed_amount")
+	private Double payedAmount;
+	
+	@Column(name="requested_amount")
+	private Double requestedAmount;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="cost_type")
@@ -110,6 +116,22 @@ public class ContractCost implements Serializable {
 
 	public void setContract(Contract contract) {
 		this.contract = contract;
+	}
+
+	public Double getPayedAmount() {
+		return payedAmount;
+	}
+
+	public void setPayedAmount(Double payedAmount) {
+		this.payedAmount = payedAmount;
+	}
+
+	public Double getRequestedAmount() {
+		return requestedAmount;
+	}
+
+	public void setRequestedAmount(Double requestedAmount) {
+		this.requestedAmount = requestedAmount;
 	}
 
 	
