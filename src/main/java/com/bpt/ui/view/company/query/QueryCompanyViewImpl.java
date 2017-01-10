@@ -12,6 +12,7 @@ import com.bpt.entity.Company;
 import com.bpt.ui.view.company.create.CreateCompanyWindowImpl;
 import com.bpt.ui.view.company.create.CreateCompanyWindowPresenterImpl;
 import com.constant.DisplayConstants;
+import com.constant.StringConstants;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
 import com.vaadin.navigator.View;
@@ -129,7 +130,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 		headerLayout.addComponent(operationLayout, 1, 0);
 		headerLayout.setComponentAlignment(operationLayout, Alignment.MIDDLE_RIGHT);
 
-		plus = new Button("新增客户");
+		plus = new Button(StringConstants.ADD_COMPANY);
 		plus.setIcon(FontAwesome.PLUS);
 		plus.addStyleName("crm-btn crm-dark");
 		operationLayout.addComponent(plus);

@@ -10,5 +10,9 @@ public interface CreateCompanyWindow {
 	
 	public void setPresenter(CreateCompanyWindowPresenterImpl presenter);
 	
+	public void showInfo(String info);
+	
+	public void submitEnable();
+	
 	public void initCompanyTypeComboBox(List<Item> itemList);
 }

@@ -36,9 +36,14 @@ public class CompanyInfoView extends CustomComponent implements View {
 	private ApplicationContext context;
 
 	private Label companyCode;
-	private Label companyName;
-	private Label companyNameCn;
 	private Label companyType;
+	private Label companyName;
+	
+	private Label companyNameCn;
+	private Label companyAddress;
+	private Label companyPhone;
+	private Label companyFax;
+	private Label companyEmail;
 	
 	private Button editComapny;
 
@@ -74,7 +79,7 @@ public class CompanyInfoView extends CustomComponent implements View {
 		navigationLayout.setComponentAlignment(spaceLabel, Alignment.MIDDLE_RIGHT);
 		navigationLayout.setExpandRatio(spaceLabel, 1.0f);
 		
-		Button currentPage = new Button("客户详情");
+		Button currentPage = new Button(StringConstants.COMPANY_INFO);
 		navigationLayout.addComponent(currentPage);
 		navigationLayout.setExpandRatio(currentPage, 4 * 1.0f);
 		
@@ -107,11 +112,11 @@ public class CompanyInfoView extends CustomComponent implements View {
 		VerticalLayout ver = new VerticalLayout();
 
 		HorizontalLayout optionLayout = new HorizontalLayout();
-		// 关联客户
-		Label partyInfo = new Label(StringConstants.PARTY_INFO);
+
+		Label partyInfo = new Label(StringConstants.COMPANY_INFO);
 		partyInfo.addStyleName("crm-fs-16 crm-fb crm-txt-blue");
 		// 编辑
-		editComapny = new Button(StringConstants.EDIT_PARTY);
+		editComapny = new Button(StringConstants.EDIT_COMPANY);
 		editComapny.addStyleName(ValoTheme.BUTTON_PRIMARY);
 		editComapny.addStyleName("crm-btn crm-secondary");
 
@@ -122,42 +127,70 @@ public class CompanyInfoView extends CustomComponent implements View {
 		ver.addComponent(optionLayout);
 
 		// 客户基本信息
-		parytInfo = new GridLayout(4, 6);
+		parytInfo = new GridLayout(2, 8);
 		parytInfo.addStyleName("crm-form-view");
 		parytInfo.setWidth("700px");
 		parytInfo.setSpacing(false);
-		ver.addComponent(partyInfo);
+		parytInfo.setColumnExpandRatio(0, 1.0f);
+		parytInfo.setColumnExpandRatio(1, 6 * 1.0f);
+		ver.addComponent(parytInfo);
 
-		Label nameLabel = new Label(StringConstants.PARTY_NAME+":");
-		nameLabel.addStyleName("crm-control-label");
+		Label codeLabel = new Label(StringConstants.COMPANY_CODE+":");
+		codeLabel.addStyleName("crm-control-label");
 		companyCode = new Label();
 		companyCode.addStyleName("crm-form-control");
-		parytInfo.addComponent(nameLabel, 0, 0);
-		parytInfo.addComponent(companyCode, 1, 0, 3, 0);
-
-		Label typeLabel = new Label(StringConstants.PARTY_TYPE+":");
+		parytInfo.addComponent(codeLabel, 0, 0);
+		parytInfo.addComponent(companyCode, 1, 0);
+		
+		Label typeLabel = new Label(StringConstants.COMPANY_TYPE+":");
 		typeLabel.addStyleName("crm-control-label");
-		companyName = new Label();
-		companyName.addStyleName("crm-form-control");
-		parytInfo.addComponent(typeLabel, 0, 1);
-		parytInfo.addComponent(companyName, 1, 1);
-
-		// 性质
-		Label natureLabel = new Label(StringConstants.PARTY_NATURE+":");
-		natureLabel.addStyleName("crm-control-label");
-		companyNameCn = new Label();
-		companyNameCn.addStyleName("crm-form-control");
-		parytInfo.addComponent(natureLabel, 2, 1);
-		parytInfo.addComponent(companyNameCn, 3, 1);
-
-		// 种类
-		Label kindLabel = new Label(StringConstants.PARTY_KIND+":");
-		kindLabel.addStyleName("crm-control-label");
 		companyType = new Label();
 		companyType.addStyleName("crm-form-control");
-		parytInfo.addComponent(kindLabel, 0, 2);
-		parytInfo.addComponent(companyType, 1, 2);
+		parytInfo.addComponent(typeLabel, 0, 1);
+		parytInfo.addComponent(companyType, 1, 1);
 
+		Label nameLabel = new Label(StringConstants.COMPANY_NAME+":");
+		nameLabel.addStyleName("crm-control-label");
+		companyName = new Label();
+		companyName.addStyleName("crm-form-control");
+		parytInfo.addComponent(nameLabel, 0, 2);
+		parytInfo.addComponent(companyName, 1, 2);
+
+		Label nameCnLabel = new Label(StringConstants.COMPANY_NAME_CN+":");
+		nameCnLabel.addStyleName("crm-control-label");
+		companyNameCn = new Label();
+		companyNameCn.addStyleName("crm-form-control");
+		parytInfo.addComponent(nameCnLabel, 0, 3);
+		parytInfo.addComponent(companyNameCn, 1, 3);
+		
+		Label addressLabel = new Label(StringConstants.COMPANY_ADDRESS+":");
+		addressLabel.addStyleName("crm-control-label");
+		companyAddress = new Label();
+		companyAddress.addStyleName("crm-form-control");
+		parytInfo.addComponent(addressLabel, 0, 4);
+		parytInfo.addComponent(companyAddress, 1, 4);
+
+		Label phoneLabel = new Label(StringConstants.COMPANY_PHONE+":");
+		phoneLabel.addStyleName("crm-control-label");
+		companyPhone = new Label();
+		companyPhone.addStyleName("crm-form-control");
+		parytInfo.addComponent(phoneLabel, 0, 5);
+		parytInfo.addComponent(companyPhone, 1, 5);
+		
+		Label faxLabel = new Label(StringConstants.COMPANY_FAX+":");
+		faxLabel.addStyleName("crm-control-label");
+		companyFax = new Label();
+		companyFax.addStyleName("crm-form-control");
+		parytInfo.addComponent(faxLabel, 0, 6);
+		parytInfo.addComponent(companyFax, 1, 6);
+		
+		Label emailLabel = new Label(StringConstants.COMPANY_EMAIL+":");
+		emailLabel.addStyleName("crm-control-label");
+		companyEmail = new Label();
+		companyEmail.addStyleName("crm-form-control");
+		parytInfo.addComponent(emailLabel, 0, 7);
+		parytInfo.addComponent(companyEmail, 1, 7);
+		
 		return ver;
 	}
 
@@ -166,17 +199,29 @@ public class CompanyInfoView extends CustomComponent implements View {
 		if (company.getCompanyCode() != null)
 			companyCode.setValue(company.getCompanyCode());
 		
+		if (company.getCompanyTypeId() != 0 && type != null && type.getName() != null)
+			companyType.setValue(type.getName());
+		else
+			companyType.setValue("");
+		
 		if (company.getCompanyName() != null)
 			companyName.setValue(company.getCompanyName());
 		
 		if (company.getCompanyNameCn() != null)
 			companyNameCn.setValue(company.getCompanyNameCn());
 		
-		// 类型
-		if (company.getCompanyTypeId() != 0 && type != null && type.getName() != null)
-			companyType.setValue(type.getName());
-		else
-			companyType.setValue("");
+		if (company.getCompanyAddress() != null)
+			companyAddress.setValue(company.getCompanyAddress());
+		
+		if (company.getCompanyPhone() != null)
+			companyPhone.setValue(company.getCompanyPhone());
+		
+		if (company.getCompanyFax() != null)
+			companyFax.setValue(company.getCompanyFax());
+		
+		if (company.getCompanyEmail()!= null)
+			companyEmail.setValue(company.getCompanyEmail());
+		
 	}
 
 	private void initEvent() {

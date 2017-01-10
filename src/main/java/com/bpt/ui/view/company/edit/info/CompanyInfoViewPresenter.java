@@ -32,9 +32,10 @@ public class CompanyInfoViewPresenter {
 	}
 
 	public void findOne(Integer companyId) {
-		// 查找客户
 		company = companyService.findById(companyId);
 		companyType = itemService.findById(company.getCompanyTypeId());
+		
+		companyInfoView.initCompanyInfo(company, companyType);
 	}
 
 	public Company getCompany() {
@@ -48,7 +49,7 @@ public class CompanyInfoViewPresenter {
 	/**
 	 * 更新客户信息
 	 */
-	public void updateParty() {
+	public void updateCompany() {
 		company = companyService.findById(company.getId());
 		companyType = itemService.findById(company.getCompanyTypeId());
 		

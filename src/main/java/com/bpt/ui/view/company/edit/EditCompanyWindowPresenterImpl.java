@@ -8,6 +8,7 @@ import com.bpt.entity.Company;
 import com.bpt.entity.ItemGroup;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
+import com.constant.StringConstants;
 
 @Component
 @Scope("prototype")
@@ -36,6 +37,28 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 
 
 	public void save() {
+		if (company.getCompanyCode().isEmpty()) {
+			view.showInfo(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
+			view.submitEnable();
+			return;
+		}
+		if (company.getCompanyTypeId() == 0) {
+			view.showInfo(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);
+			view.submitEnable();
+			return;
+		}
+		if (company.getCompanyName().isEmpty()) {
+			view.showInfo(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
+			view.submitEnable();
+			return;
+		}
+		Company tempCompany=  findByCompanyName(company.getCompanyName());
+		if (tempCompany!= null && tempCompany.getId().longValue() != company.getId().longValue()) {
+			view.showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
+			view.submitEnable();
+			return;
+		}
+		
 		companyService.save(company);
 		view.submitAfter();
 	}
@@ -52,6 +75,8 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 	@Override
 	public void initCompany(Integer id) {
 		company = companyService.findById(id);
+		
+		view.initCompany(company, itemService.findById(company.getCompanyTypeId()));
 	}
 	
 	@Override

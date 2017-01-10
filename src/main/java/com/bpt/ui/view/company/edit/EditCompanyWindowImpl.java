@@ -13,6 +13,8 @@ import com.bpt.ui.component.CustomTextField;
 import com.bpt.ui.view.company.edit.info.CompanyInfoView;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.Page;
+import com.vaadin.shared.Position;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -32,10 +34,14 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 	private Button submit;
 	
 	private CustomTextField companyCode;
-	private CustomTextField companyName;
-	private CustomTextField companyNameCn;
-	
 	private CustomComboBox companyTypeComboBox;
+	private CustomTextField companyName;
+	
+	private CustomTextField companyNameCn;
+	private CustomTextField companyAddress;
+	private CustomTextField companyPhone;
+	private CustomTextField companyFax;
+	private CustomTextField companyEmail;
 
 	private GridLayout grid;
 
@@ -60,7 +66,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		setContent(mainLayout);
 
 		// 替代panel并使垂直布局具有滚动条的效果，
-		VerticalLayout replacePanel =buildPanel();
+		VerticalLayout replacePanel = buildPanel();
 		mainLayout.addComponent(replacePanel);
 
 		//保存按钮
@@ -71,11 +77,13 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
 	}
-	//放置一个垂直布局，代替Panel，使具有滚动条的效果
+	
 	public  VerticalLayout buildPanel(){
+		//放置一个垂直布局，代替Panel，使具有滚动条的效果
 		VerticalLayout replacePanel = new VerticalLayout();
 		replacePanel.setWidth("400px");
 		replacePanel.addStyleName("vertical-layout-scroll-hight");
+		
 		//用于放置GridLayout的布局
 		VerticalLayout replacePanelItem = buildInfo();
 		replacePanel.addComponent(replacePanelItem);		
@@ -97,25 +105,36 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 
 	public GridLayout buildGrid(){	
 		// 表格布局
-		grid = new GridLayout(2, 6);
+		grid = new GridLayout(2, 8);
 		grid.setWidth("100%");
+		grid.setColumnExpandRatio(0, 4 * 1.0f);
+		grid.setColumnExpandRatio(1, 1.0f);
 
-		companyCode = new CustomTextField("*" + StringConstants.PARTY_NAME);
-		companyName = new CustomTextField("*" + StringConstants.PARTY_NAME);
-		companyNameCn = new CustomTextField("*" + StringConstants.PARTY_NAME);
+		companyCode = new CustomTextField("*" + StringConstants.COMPANY_CODE);
 
-		// 类型
-		companyTypeComboBox = new CustomComboBox("*" + StringConstants.PARTY_TYPE);
+		companyTypeComboBox = new CustomComboBox("*" + StringConstants.COMPANY_TYPE);
 		companyTypeContainer = new BeanItemContainer<Item>(Item.class);
 		companyTypeComboBox.getField().setContainerDataSource(companyTypeContainer);
 		companyTypeComboBox.getField().setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		companyTypeComboBox.getField().setItemCaptionPropertyId("name");
 		companyTypeComboBox.getField().setNullSelectionItemId("");
+		
+		companyName = new CustomTextField("*" + StringConstants.COMPANY_NAME);
+		
+		companyNameCn = new CustomTextField(StringConstants.COMPANY_NAME_CN);
+		companyAddress = new CustomTextField(StringConstants.COMPANY_ADDRESS);
+		companyPhone = new CustomTextField(StringConstants.COMPANY_PHONE);
+		companyFax = new CustomTextField(StringConstants.COMPANY_FAX);
+		companyEmail = new CustomTextField(StringConstants.COMPANY_EMAIL);
 
 		grid.addComponent(companyCode, 0, 0); 
-		grid.addComponent(companyName, 0, 1);
-		grid.addComponent(companyNameCn, 0, 2);
-		grid.addComponent(companyTypeComboBox, 0, 3); 
+		grid.addComponent(companyTypeComboBox, 0, 1); 
+		grid.addComponent(companyName, 0, 2);
+		grid.addComponent(companyNameCn, 0, 3);
+		grid.addComponent(companyAddress, 0, 4);
+		grid.addComponent(companyPhone, 0, 5);
+		grid.addComponent(companyFax, 0, 6);
+		grid.addComponent(companyEmail, 0, 7);
 
 		return grid;		
 	}
@@ -131,11 +150,16 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 			Company company = presenter.getCompany();
 			
 			company.setCompanyCode(companyCode.getField().getValue());
-			company.setCompanyName(companyName.getField().getValue());
-			company.setCompanyNameCn(companyNameCn.getField().getValue());
 			
 			Item item = (Item) companyTypeComboBox.getField().getValue();
 			company.setCompanyTypeId(item.getId().intValue());
+			
+			company.setCompanyName(companyName.getField().getValue());
+			company.setCompanyNameCn(companyNameCn.getField().getValue());
+			company.setCompanyAddress(companyAddress.getField().getValue());
+			company.setCompanyPhone(companyPhone.getField().getValue());
+			company.setCompanyFax(companyFax.getField().getValue());
+			company.setCompanyEmail(companyEmail.getField().getValue());
 
 			presenter.save();
 
@@ -147,7 +171,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		close();
 		// 更新详情界面
 		CompanyInfoView view = (CompanyInfoView) UI.getCurrent().getNavigator().getCurrentView();
-		view.getPresenter().updateParty();
+		view.getPresenter().updateCompany();
 	}
 
 	/**
@@ -159,15 +183,63 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		companyTypeContainer.removeAllItems();
 		companyTypeContainer.addAll(companyTypeList);
 	};
-
-	public void showError(String info) {
-		Notification.show(info);
+	
+	@Override
+	public void initCompany(Company company, Item companyType) {
+		if (company.getCompanyCode() == null)
+			companyCode.getField().clear();
+		else
+			companyCode.getField().setValue(company.getCompanyCode());
+		
+		if (company.getCompanyTypeId() > 0 && companyType != null && companyType.getName() != null)
+			companyTypeComboBox.getField().setValue(companyType);
+		else
+			companyTypeComboBox.getField().clear();
+		
+		if (company.getCompanyName() == null)
+			companyName.getField().clear();
+		else
+			companyName.getField().setValue(company.getCompanyName());
+		
+		if (company.getCompanyNameCn() == null)
+			companyNameCn.getField().clear();
+		else
+			companyNameCn.getField().setValue(company.getCompanyNameCn());
+		
+		if (company.getCompanyAddress() == null)
+			companyAddress.getField().clear();
+		else
+			companyAddress.getField().setValue(company.getCompanyAddress());
+		
+		if (company.getCompanyPhone() == null)
+			companyPhone.getField().clear();
+		else
+			companyPhone.getField().setValue(company.getCompanyPhone());
+		
+		if (company.getCompanyFax() == null)
+			companyFax.getField().clear();
+		else
+			companyFax.getField().setValue(company.getCompanyFax());
+		
+		if (company.getCompanyEmail() == null)
+			companyEmail.getField().clear();
+		else
+			companyEmail.getField().setValue(company.getCompanyEmail());
 	}
 
 
 	@Override
 	public void showInfo(String info) {
-		Notification.show(info);
+//		Notification.show(info);
+		Notification note = new Notification(info);
+		note.setDelayMsec(800);
+		note.setPosition(Position.MIDDLE_CENTER);
+		note.show(Page.getCurrent());
+	}
+	
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
 	}
 
 	@Override
@@ -178,29 +250,37 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 	//提交前的判断
 	public boolean submitBefore(){
 		boolean flag=true;
-		if (companyName.getField().getValue().isEmpty()) {
-			companyName.getInfo().setValue(StringConstants.PARTY_NAME_CANNOT_BE_NULL);
-			companyName.addStyleName("crm-form-group error");
+		if (companyCode.getField().getValue().isEmpty()) {
+			companyCode.getInfo().setValue(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
+			companyCode.addStyleName("crm-form-group error");
 			flag= false;
 		}else{
-			Company company = presenter.getCompany();
-			Company tempCompany= presenter.findByCompanyName(companyName.getField().getValue());
-			if (tempCompany!= null && tempCompany.getId().longValue() != company.getId().longValue()) {
-				companyName.getInfo().setValue(StringConstants.PARTY_NAME_ALREADY_EXISTS);
-				flag= false;
-			}else{			
-				companyName.getInfo().setValue("");
-				companyName.getField().removeStyleName("crm-form-group error");
-			}
-		}		
+			companyCode.getInfo().setValue("");
+			companyCode.removeStyleName("crm-form-group error");
+		}
 		if (companyTypeComboBox.getField().getValue() == null) {
-			companyTypeComboBox.getInfo().setValue(StringConstants.PARTY_NATURE_CANNOT_BE_NULL);
+			companyTypeComboBox.getInfo().setValue(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);
 			companyTypeComboBox.addStyleName("crm-form-group error");
 			flag= false;
 		}else{
 			companyTypeComboBox.getInfo().setValue("");
 			companyTypeComboBox.removeStyleName("crm-form-group error");
 		}
+		if (companyName.getField().getValue().isEmpty()) {
+			companyName.getInfo().setValue(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
+			companyName.addStyleName("crm-form-group error");
+			flag= false;
+		}else{
+			Company company = presenter.getCompany();
+			Company tempCompany= presenter.findByCompanyName(companyName.getField().getValue());
+			if (tempCompany!= null && tempCompany.getId().longValue() != company.getId().longValue()) {
+				companyName.getInfo().setValue(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
+				flag= false;
+			}else{			
+				companyName.getInfo().setValue("");
+				companyName.getField().removeStyleName("crm-form-group error");
+			}
+		}		
 
 		return flag;		
 	}

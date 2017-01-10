@@ -8,6 +8,7 @@ import com.bpt.entity.Company;
 import com.bpt.entity.ItemGroup;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
+import com.constant.StringConstants;
 
 @Component
 @Scope("prototype")
@@ -47,22 +48,28 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 	}
 
 	public void newCompany(Company company) {
+		if (company.getCompanyCode().isEmpty()) {
+			newCompanyWindow.showInfo(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
+			newCompanyWindow.submitEnable();
+			return;
+		}
+		if (company.getCompanyTypeId() == 0) {
+			newCompanyWindow.showInfo(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);
+			newCompanyWindow.submitEnable();
+			return;
+		}
 		if (company.getCompanyName().isEmpty()) {
-			newCompanyWindow.showError("名称不能为空");
+			newCompanyWindow.showInfo(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
 			newCompanyWindow.submitEnable();
 			return;
 		}
 		if (companyService.countByCompanyName(company.getCompanyName()) > 0) {
-			newCompanyWindow.showError("客户已存在");
-			newCompanyWindow.submitEnable();
-			return;
-		}
-		if (company.getCompanyTypeId() > 0) {
-			newCompanyWindow.showError("类型不能为空");
+			newCompanyWindow.showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
 			newCompanyWindow.submitEnable();
 			return;
 		}
 
+		companyService.save(company);
 		newCompanyWindow.submitAfter();
 	}
 	
