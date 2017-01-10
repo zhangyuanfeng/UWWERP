@@ -88,10 +88,10 @@ public class StringConstants {
 	public static final String COMPANY_NAME = "Name";
 	public static final String COMPANY_NAME_CN = "Name CN";
 	public static final String COMPANY_TYPE = "Type";
-	public static final String COMPANY_ADDRESS = "address";
-	public static final String COMPANY_PHONE = "phone";
-	public static final String COMPANY_FAX = "fax";
-	public static final String COMPANY_EMAIL = "email";
+	public static final String COMPANY_ADDRESS = "Address";
+	public static final String COMPANY_PHONE = "Phone";
+	public static final String COMPANY_FAX = "Fax";
+	public static final String COMPANY_EMAIL = "E-mail";
 	public static final String ADD_COMPANY="Add Company";
     public static final String EDIT_COMPANY="Edit Company Details";
 
