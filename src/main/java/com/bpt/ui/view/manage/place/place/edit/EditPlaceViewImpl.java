@@ -132,9 +132,9 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 				Place place = presenter.getPlace();
 				
 				place.setCity(city.getValue());
-				place.set__province(province.getValue());
+				place.setProvince(province.getValue());
 				place.setCountry(country.getValue());
-				place.setDesc(desc.getValue());
+				place.setDescription(desc.getValue());
 				
 				presenter.save();
 			});
@@ -159,20 +159,20 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 		else
 			city.setValue(place.getCity());
 		
-		if (place.get__province() == null)
+		if (place.getProvince() == null)
 			province.clear();
 		else
-			province.setValue(place.get__province());
+			province.setValue(place.getProvince());
 		
 		if (place.getCountry() == null)
 			country.clear();
 		else
 			country.setValue(place.getCountry());
 		
-		if (place.getDesc() == null)
+		if (place.getDescription() == null)
 			desc.clear();
 		else
-			desc.setValue(place.getDesc());
+			desc.setValue(place.getDescription());
 	}
 
 	@Override

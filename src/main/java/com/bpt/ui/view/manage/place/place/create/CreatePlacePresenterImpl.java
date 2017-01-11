@@ -15,7 +15,7 @@ public class CreatePlacePresenterImpl implements CreatePlacePresenter {
 	private CreatePlaceWindow view;
 
 	@Autowired
-	private PlaceService PlaceService;
+	private PlaceService placeService;
 
 	private Place place;
 
@@ -31,8 +31,8 @@ public class CreatePlacePresenterImpl implements CreatePlacePresenter {
 
 	@Override
 	public void submit() {
-		if (PlaceService.findByPlace(place) == null) {
-			PlaceService.save(place);
+		if (placeService.findByPlace(place) == null) {
+			placeService.save(place);
 			view.submitAfter();
 		} else {
 			view.showInfo(StringConstants.PLACE_ALREADY_EXISTS);

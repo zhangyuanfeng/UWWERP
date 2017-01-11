@@ -18,14 +18,13 @@ public class Place implements Serializable {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	@Column(name="`\r\nprovince`")
-	private String __province;
+	private String province;
 
 	private String city;
 
 	private String country;
 
-	private String desc;
+	private String description;
 
 	//bi-directional many-to-one association to Port
 	@OneToMany(mappedBy="place")
@@ -42,12 +41,12 @@ public class Place implements Serializable {
 		this.id = id;
 	}
 
-	public String get__province() {
-		return this.__province;
+	public String getProvince() {
+		return province;
 	}
 
-	public void set__province(String __province) {
-		this.__province = __province;
+	public void setProvince(String province) {
+		this.province = province;
 	}
 
 	public String getCity() {
@@ -66,12 +65,12 @@ public class Place implements Serializable {
 		this.country = country;
 	}
 
-	public String getDesc() {
-		return this.desc;
+	public String getDescription() {
+		return description;
 	}
 
-	public void setDesc(String desc) {
-		this.desc = desc;
+	public void setDescription(String description) {
+		this.description = description;
 	}
 
 	public List<Port> getPorts() {

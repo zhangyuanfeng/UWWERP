@@ -21,9 +21,9 @@ public interface PlaceRepository extends CrudRepository<Place, Integer> {
 	
 	public Place findById(Integer id);
 
-	@Query("select t from Place t where lower(t.city) like :condition% or lower(t.__province) like :condition% or lower(t.country) like :condition% or lower(t.desc) like :condition%")
+	@Query("select t from Place t where lower(t.city) like :condition% or lower(t.province) like :condition% or lower(t.country) like :condition% or lower(t.description) like :condition%")
 	public List<Place> queryByCondition(@Param("condition") String condition);
 
-	@Query("select t from Place t where lower(t.city)= lower(:city) and lower(t.__province)= lower(:province) and lower(t.country)= lower(:country)")
+	@Query("select t from Place t where lower(t.city)= lower(:city) and lower(t.province)= lower(:province) and lower(t.country)= lower(:country)")
 	public List<Place> queryByCriteria(@Param("city") String city, @Param("province") String province, @Param("country")  String country);
 }
