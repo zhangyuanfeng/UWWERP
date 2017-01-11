@@ -1,5 +1,7 @@
 package com.bpt.ui.view.manage;
 
+import com.bpt.ui.view.manage.place.PlaceManageView;
+
 /**
  * 管理类型
  * 
@@ -8,7 +10,8 @@ package com.bpt.ui.view.manage;
  */
 public enum ManageType {
 
-	DISTRICT_MANAGE("区域", null,"管理国家、省份、城市..."),
+	DISTRICT_MANAGE("区域", PlaceManageView.PLACE_MANAGE_VIEW,"管理国家、省份、城市..."),
+	PORT_MANAGE("港口", null,"管理港口..."),
 	SHIP_MANAGE("船舶", null, "管理船舶..."),
 	PRODUCT_MANAGE("商品", null, "管理商品、扩展字段..."),
 	TRANSACTION_MANAGE("数据字典", null, "管理合同类型、货币类型...");
