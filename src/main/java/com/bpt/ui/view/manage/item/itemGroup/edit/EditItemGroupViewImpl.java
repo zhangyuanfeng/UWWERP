@@ -73,18 +73,18 @@ public class EditItemGroupViewImpl extends CustomComponent implements View, Edit
 		name = new TextField();
 		nameLayout.addComponent(name);
 		
-		VerticalLayout codeLayout = new VerticalLayout();
-		mainLayout.addComponent(codeLayout);
+		VerticalLayout descLayout = new VerticalLayout();
+		mainLayout.addComponent(descLayout);
 		Label descriptionLabel = new Label(StringConstants.GROUP_DESC);
-		codeLayout.addComponent(descriptionLabel);
+		descLayout.addComponent(descriptionLabel);
 		desc = new TextField();
-		codeLayout.addComponent(desc);
+		descLayout.addComponent(desc);
 
-		codeLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
+		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 
 		commit = new Button(StringConstants.SUBMIT);
 		commit.setWidth("400px");
-		codeLayout.addComponent(commit);
+		descLayout.addComponent(commit);
 
 		setSizeFull();
 		setCompositionRoot(panel);

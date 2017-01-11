@@ -28,8 +28,8 @@ public class ItemManageView extends CustomComponent implements View {
 	
 		setCompositionRoot(tabSheet);
 		
-		QueryItemGroupSheetImpl countrySheet = context.getBean(QueryItemGroupSheetImpl.class);
-		tabSheet.addTab(countrySheet);
+		QueryItemGroupSheetImpl itemGroupSheet = context.getBean(QueryItemGroupSheetImpl.class);
+		tabSheet.addTab(itemGroupSheet);
 
 		QueryItemSheetImpl itemSheet = context.getBean(QueryItemSheetImpl.class);
 		tabSheet.addTab(itemSheet);

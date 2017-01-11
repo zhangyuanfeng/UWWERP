@@ -30,9 +30,9 @@ public class ItemGroupCard extends CustomComponent{
 		Label name=new Label(itemGroup.getGroupName());
 		name.addStyleName(ValoTheme.LABEL_HUGE);
 		
-		Label code=new Label(itemGroup.getGroupDesc());
-		code.addStyleName(ValoTheme.LABEL_LARGE);
-		mainlay.addComponents(name,code);
+		Label desc=new Label(itemGroup.getGroupDesc());
+		desc.addStyleName(ValoTheme.LABEL_LARGE);
+		mainlay.addComponents(name,desc);
 		panel.setContent(mainlay);
 		
 		panel.addClickListener(e-> {

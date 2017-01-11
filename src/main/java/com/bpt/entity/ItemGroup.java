@@ -1,6 +1,7 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -8,6 +9,7 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.NamedQuery;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 
@@ -32,8 +34,8 @@ public class ItemGroup implements Serializable {
 	private String groupName;
 
 	//bi-directional many-to-one association to Item
-//	@OneToMany(mappedBy="itemGroup")
-//	private List<Item> items;
+	@OneToMany(mappedBy="itemGroup")
+	private List<Item> items;
 
 	public ItemGroup() {
 	}
@@ -61,7 +63,7 @@ public class ItemGroup implements Serializable {
 	public void setGroupName(String groupName) {
 		this.groupName = groupName;
 	}
-/*
+
 	public List<Item> getItems() {
 		return this.items;
 	}
@@ -83,14 +85,13 @@ public class ItemGroup implements Serializable {
 
 		return item;
 	}
-*/
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		result = prime * result + ((groupName == null) ? 0 : groupName.hashCode());
-		result = prime * result + ((groupDesc == null) ? 0 : groupDesc.hashCode());
 		return result;
 	}
 
@@ -112,11 +113,6 @@ public class ItemGroup implements Serializable {
 			if (other.groupName != null)
 				return false;
 		} else if (!groupName.equals(other.groupName))
-			return false;
-		if (groupDesc == null) {
-			if (other.groupDesc != null)
-				return false;
-		} else if (!groupDesc.equals(other.groupDesc))
 			return false;
 		return true;
 	}

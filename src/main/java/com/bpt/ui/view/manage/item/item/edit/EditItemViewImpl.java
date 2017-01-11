@@ -76,8 +76,8 @@ public class EditItemViewImpl extends CustomComponent implements View, EditItemV
 		VerticalLayout countryLayout = new VerticalLayout();
 		mainLayout.addComponent(countryLayout);
 		
-		Label countryLabel = new Label(StringConstants.ITEM_GROUP);
-		countryLayout.addComponent(countryLabel);
+		Label itemGroupLabel = new Label(StringConstants.ITEM_GROUP);
+		countryLayout.addComponent(itemGroupLabel);
 		itemGroupComboBox = new ComboBox();
 		itemGroupContainer = new BeanItemContainer<ItemGroup>(ItemGroup.class);
 		itemGroupComboBox.setContainerDataSource(itemGroupContainer);
@@ -93,18 +93,18 @@ public class EditItemViewImpl extends CustomComponent implements View, EditItemV
 		itemName = new TextField();
 		nameLayout.addComponent(itemName);
 
-		VerticalLayout codeLayout = new VerticalLayout();
-		mainLayout.addComponent(codeLayout);
+		VerticalLayout descLayout = new VerticalLayout();
+		mainLayout.addComponent(descLayout);
 		Label descriptionLabel = new Label(StringConstants.ITEM_DESC);
-		codeLayout.addComponent(descriptionLabel);
+		descLayout.addComponent(descriptionLabel);
 		itemDesc = new TextField();
-		codeLayout.addComponent(itemDesc);
+		descLayout.addComponent(itemDesc);
        
-		codeLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
+		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 
 		commit = new Button(StringConstants.SUBMIT);
 		commit.setWidth("400px");
-		codeLayout.addComponent(commit);
+		descLayout.addComponent(commit);
 
 		setSizeFull();
 		setCompositionRoot(panel);
@@ -119,7 +119,6 @@ public class EditItemViewImpl extends CustomComponent implements View, EditItemV
 				item.setItemGroup((ItemGroup) itemGroupComboBox.getValue());
 				item.setName(itemName.getValue());
 				item.setDescription(itemDesc.getValue());
-				
 				
 				if (itemGroupComboBox.getValue() != null) {
 					if (itemName.getValue().isEmpty()) 
@@ -145,8 +144,11 @@ public class EditItemViewImpl extends CustomComponent implements View, EditItemV
 	}
 
 	// 将卡片上的信息带过来
-	public void initItem(Item item, ItemGroup itemGroup) {
-		itemGroupComboBox.setValue(itemGroup);
+	public void initItem(Item item) {
+		if (item.getItemGroup()==null)
+			itemGroupComboBox.clear();
+		else
+			itemGroupComboBox.setValue(item.getItemGroup());
 		
 		if (item.getName()==null)
 			itemName.clear();

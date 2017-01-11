@@ -79,8 +79,8 @@ public class CreateItemWindowImpl extends Window implements CreateItemWindow {
 		VerticalLayout dataTypeLayout = new VerticalLayout();
 		mainLayout.addComponent(dataTypeLayout);
 		
-		Label countryNameLabel = new Label(StringConstants.ITEM_GROUP);
-		dataTypeLayout.addComponent(countryNameLabel);
+		Label itemGroupNameLabel = new Label(StringConstants.ITEM_GROUP);
+		dataTypeLayout.addComponent(itemGroupNameLabel);
 		itemGroupComboBox = new ComboBox();
 		itemGroupContainer = new BeanItemContainer<ItemGroup>(ItemGroup.class);
 		itemGroupComboBox.setContainerDataSource(itemGroupContainer);
@@ -95,20 +95,20 @@ public class CreateItemWindowImpl extends Window implements CreateItemWindow {
 		name = new TextField();
 		nameLayout.addComponent(name);
 		
-		VerticalLayout codeLayout = new VerticalLayout();
-		mainLayout.addComponent(codeLayout);
+		VerticalLayout descLayout = new VerticalLayout();
+		mainLayout.addComponent(descLayout);
 		Label descriptionLabel = new Label(StringConstants.ITEM_DESC);
-		codeLayout.addComponent(descriptionLabel);
+		descLayout.addComponent(descriptionLabel);
 		desc = new TextField();
-		codeLayout.addComponent(desc);
+		descLayout.addComponent(desc);
 		
 		// 留白
-		codeLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
+		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 		
 		// 保存按钮
 		submit = new Button(StringConstants.SAVE);
 		submit.setWidth("100%");
-		codeLayout.addComponent(submit);
+		descLayout.addComponent(submit);
 
 		panel.setContent(mainLayout);
 		setContent(panel);

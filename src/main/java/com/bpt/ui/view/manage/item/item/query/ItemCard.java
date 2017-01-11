@@ -29,9 +29,9 @@ public class ItemCard extends CustomComponent{
 		Label name=new Label(item.getName());
 		name.addStyleName(ValoTheme.LABEL_HUGE);
 		
-		Label code=new Label(item.getDescription());
-		code.addStyleName(ValoTheme.LABEL_LARGE);
-		mainlay.addComponents(name,code);
+		Label desc=new Label(item.getDescription());
+		desc.addStyleName(ValoTheme.LABEL_LARGE);
+		mainlay.addComponents(name,desc);
 				
 		panel.setContent(mainlay);
 		panel.addClickListener(e-> {

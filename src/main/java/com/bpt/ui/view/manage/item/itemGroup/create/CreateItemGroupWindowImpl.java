@@ -67,19 +67,19 @@ public class CreateItemGroupWindowImpl extends Window implements CreateItemGroup
 		name = new TextField();
 		nameLayout.addComponent(name);
 		
-		VerticalLayout codeLayout = new VerticalLayout();
-		mainLayout.addComponent(codeLayout);
+		VerticalLayout descLayout = new VerticalLayout();
+		mainLayout.addComponent(descLayout);
 		Label descriptionLabel = new Label(StringConstants.GROUP_DESC);
-		codeLayout.addComponent(descriptionLabel);
+		descLayout.addComponent(descriptionLabel);
 		desc = new TextField();
-		codeLayout.addComponent(desc);
+		descLayout.addComponent(desc);
 		
-		codeLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
+		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 
 		// 保存按钮
 		submit = new Button(StringConstants.SAVE);
 		submit.setWidth("100%");
-		codeLayout.addComponent(submit);
+		descLayout.addComponent(submit);
 		panel.setContent(mainLayout);
 
 		setContent(panel);
