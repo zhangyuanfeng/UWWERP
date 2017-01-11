@@ -32,7 +32,7 @@ public class EditItemPresenterImpl implements EditItemPresenter {
 		editItemView.initItemGroupCombox(itemGroupService.findAll());
 		
 		item = itemService.findOne(id);
-		editItemView.initItem(item);
+		editItemView.initItem(item, item.getItemGroup());
 	}
 
 	public boolean isExist() {

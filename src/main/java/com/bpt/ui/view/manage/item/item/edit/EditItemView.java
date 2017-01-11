@@ -9,7 +9,7 @@ public interface EditItemView {
 	
 	public void init(Integer id);
 	
-	public void initItem(Item item);
+	public void initItem(Item item, ItemGroup itemGroup);
 	
 	public void initItemGroupCombox(List<ItemGroup> itemGroupList);
 	

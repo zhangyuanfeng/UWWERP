@@ -68,11 +68,11 @@ public class EditItemViewImpl extends CustomComponent implements View, EditItemV
 		back = new Button(StringConstants.BACK);
 		operation.addComponent(back);
 		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
-		
+/*		
 		delete = new Button(StringConstants.DELETE);
 		operation.addComponent(delete);
 		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
-
+*/
 		VerticalLayout countryLayout = new VerticalLayout();
 		mainLayout.addComponent(countryLayout);
 		
@@ -145,11 +145,8 @@ public class EditItemViewImpl extends CustomComponent implements View, EditItemV
 	}
 
 	// 将卡片上的信息带过来
-	public void initItem(Item item) {
-		if (item.getItemGroup() == null)
-			itemGroupComboBox.clear();
-		else 
-			itemGroupComboBox.setValue(item.getItemGroup());
+	public void initItem(Item item, ItemGroup itemGroup) {
+		itemGroupComboBox.setValue(itemGroup);
 		
 		if (item.getName()==null)
 			itemName.clear();
