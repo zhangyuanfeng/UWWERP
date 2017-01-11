@@ -26,12 +26,12 @@ public class EditPlacePresenterImpl implements EditPlacePresenter {
 	}
 
 	public void findOne(Integer id) {
-		place = placeService.findOne(id);
+		place = placeService.findById(id);
 		editPlaceView.initPlace(place);
 	}
 
 	public boolean isExist() {
-		Place temp = placeService.findByName(place.getName());
+		Place temp = placeService.findByPlace(place);
 		
 		if (temp != null && temp.getId() != temp.getId()) {
 			return false;
@@ -46,7 +46,7 @@ public class EditPlacePresenterImpl implements EditPlacePresenter {
 			placeService.save(place);
 			editPlaceView.showInfo(StringConstants.EDIT_SUCESSFUL);
 		} else {
-			editPlaceView.showInfo(StringConstants.ITEM_NAME_ALREADY_EXISTS);
+			editPlaceView.showInfo(StringConstants.PLACE_ALREADY_EXISTS);
 		}
 	}
 

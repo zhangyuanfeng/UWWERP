@@ -1,4 +1,4 @@
-package com.bpt.ui.view.manage.Place.Place.create;
+package com.bpt.ui.view.manage.place.place.create;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -17,7 +17,7 @@ public class CreatePlacePresenterImpl implements CreatePlacePresenter {
 	@Autowired
 	private PlaceService PlaceService;
 
-	private Place Place;
+	private Place place;
 
 	public CreatePlacePresenterImpl(CreatePlaceWindow view) {
 		this.view = view;
@@ -25,22 +25,22 @@ public class CreatePlacePresenterImpl implements CreatePlacePresenter {
 
 	@Override
 	public void init() {
-		Place = new Place();
-		view.setPlace(Place);
+		place = new Place();
+		view.setPlace(place);
 	}
 
 	@Override
 	public void submit() {
-		if (PlaceService.findByName(Place.getName()) == null) {
-			PlaceService.save(Place);
+		if (PlaceService.findByPlace(place) == null) {
+			PlaceService.save(place);
 			view.submitAfter();
 		} else {
-			view.showError(StringConstants.ITEM_NAME_ALREADY_EXISTS);
+			view.showInfo(StringConstants.PLACE_ALREADY_EXISTS);
 		}
 	}
 
 	@Override
 	public Place getPlace() {
-		return this.Place;
+		return this.place;
 	}
 }

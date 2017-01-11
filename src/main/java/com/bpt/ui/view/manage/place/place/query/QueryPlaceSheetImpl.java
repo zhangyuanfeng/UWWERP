@@ -7,8 +7,8 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Place;
-import com.bpt.ui.view.manage.Place.Place.create.CreatePlaceWindow;
 import com.bpt.ui.view.manage.place.PlaceRefresh;
+import com.bpt.ui.view.manage.place.place.create.CreatePlaceWindow;
 import com.constant.DisplayConstants;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;

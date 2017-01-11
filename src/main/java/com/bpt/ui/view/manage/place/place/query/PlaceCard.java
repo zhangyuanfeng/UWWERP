@@ -30,7 +30,7 @@ public class PlaceCard extends CustomComponent{
 		Label city = new Label(palce.getCity());
 		city.addStyleName(ValoTheme.LABEL_HUGE);
 		
-		Label province = new Label(palce.get__province() + "" + palce.getCountry());
+		Label province = new Label(palce.get__province() + " , " + palce.getCountry());
 		province.addStyleName(ValoTheme.LABEL_LARGE);
 		
 		mainlay.addComponents(city, province);

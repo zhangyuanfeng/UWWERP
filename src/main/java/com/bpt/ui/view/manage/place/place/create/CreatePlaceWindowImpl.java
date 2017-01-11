@@ -1,21 +1,15 @@
 package com.bpt.ui.view.manage.place.place.create;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Place;
-import com.bpt.entity.PlaceGroup;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanPlaceContainer;
 import com.vaadin.shared.ui.label.ContentMode;
-import com.vaadin.ui.AbstractSelect.PlaceCaptionMode;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
@@ -29,11 +23,11 @@ import com.vaadin.ui.Window;
 @SuppressWarnings("serial")
 public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 
-	private TextField name;
+	private TextField city;
+	private TextField province;
+	private TextField country;
 	private TextField desc;
 	private CreatePlacePresenter presenter;
-	private ComboBox placeGroupComboBox;
-	private BeanPlaceContainer<PlaceGroup> placeGroupContainer;
 	private Button submit;
 
 	public CreatePlaceWindowImpl(@Autowired ApplicationContext context) {
@@ -46,21 +40,29 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 
 	private void initEvent() {
 		submit.addClickListener(e -> {
-			if (placeGroupComboBox.getValue() == null) {
-				showError(StringConstants.ITEM_GROUP_CANNOT_BE_NULL);
-				return;
+			boolean has = true;
+			
+			if (city.getValue().isEmpty()) {
+				has = false;
 			}
-
-			if (name.getValue().isEmpty()) {
-				showError(StringConstants.ITEM_NAME_CANNOT_BE_NULL);
+			if (province.getValue().isEmpty()) {
+				has = false;
+			}
+			if (country.getValue().isEmpty()) {
+				has = false;
+			}
+			
+			if (!has) {
+				showInfo(StringConstants.PLACE_CANNOT_BE_NULL);
 				return;
 			}
 
 			Place place = presenter.getPlace();
 			
-			place.setPlaceGroup((PlaceGroup) placeGroupComboBox.getValue());
-			place.setName(name.getValue());
-			place.setDescription(desc.getValue());
+			place.setCity(city.getValue());
+			place.set__province(province.getValue());
+			place.setCountry(country.getValue());
+			place.setDesc(desc.getValue());
 			
 			presenter.submit();
 
@@ -79,25 +81,30 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 		VerticalLayout dataTypeLayout = new VerticalLayout();
 		mainLayout.addComponent(dataTypeLayout);
 		
-		Label countryNameLabel = new Label(StringConstants.ITEM_GROUP);
-		dataTypeLayout.addComponent(countryNameLabel);
-		placeGroupComboBox = new ComboBox();
-		placeGroupContainer = new BeanPlaceContainer<PlaceGroup>(PlaceGroup.class);
-		placeGroupComboBox.setContainerDataSource(placeGroupContainer);
-		placeGroupComboBox.setPlaceCaptionMode(PlaceCaptionMode.PROPERTY);
-		placeGroupComboBox.setPlaceCaptionPropertyId("groupName");
-		dataTypeLayout.addComponent(placeGroupComboBox);
+		VerticalLayout cityLayout = new VerticalLayout();
+		mainLayout.addComponent(cityLayout);
+		Label cityLabel = new Label(StringConstants.PLACE_CITY);
+		cityLayout.addComponent(cityLabel);
+		city = new TextField();
+		cityLayout.addComponent(city);
 		
-		VerticalLayout nameLayout = new VerticalLayout();
-		mainLayout.addComponent(nameLayout);
-		Label nameLabel = new Label(StringConstants.ITEM_NAME);
-		nameLayout.addComponent(nameLabel);
-		name = new TextField();
-		nameLayout.addComponent(name);
+		VerticalLayout provinceLayout = new VerticalLayout();
+		mainLayout.addComponent(provinceLayout);
+		Label provinceLabel = new Label(StringConstants.PLACE_PROVINCE);
+		provinceLayout.addComponent(provinceLabel);
+		province = new TextField();
+		provinceLayout.addComponent(province);
+		
+		VerticalLayout countryLayout = new VerticalLayout();
+		mainLayout.addComponent(countryLayout);
+		Label countryLabel = new Label(StringConstants.PLACE_COUNTRY);
+		countryLayout.addComponent(countryLabel);
+		country = new TextField();
+		countryLayout.addComponent(country);
 		
 		VerticalLayout codeLayout = new VerticalLayout();
 		mainLayout.addComponent(codeLayout);
-		Label descriptionLabel = new Label(StringConstants.ITEM_DESC);
+		Label descriptionLabel = new Label(StringConstants.PLACE_DESC);
 		codeLayout.addComponent(descriptionLabel);
 		desc = new TextField();
 		codeLayout.addComponent(desc);
@@ -119,17 +126,23 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 	}
 
 	@Override
-	public void showError(String info) {
+	public void showInfo(String info) {
 		Notification.show(info);
 	}
 
 	@Override
 	public void setPlace(Place place) {
-		if (place.getName() != null)
-			name.setValue(place.getName());
+		if (place.getCity() != null)
+			city.setValue(place.getCity());
 		
-		if (place.getDescription() != null)
-			desc.setValue(place.getDescription());
+		if (place.get__province() != null)
+			province.setValue(place.get__province());
+		
+		if (place.getCountry() != null)
+			country.setValue(place.getCountry());
+		
+		if (place.getDesc() != null)
+			desc.setValue(place.getDesc());
 	}
 
 	@Override

@@ -3,8 +3,7 @@ package com.bpt.ui.view.manage.place;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.ui.view.manage.Place.Place.query.QueryPlaceSheetImpl;
-import com.bpt.ui.view.manage.Place.PlaceGroup.query.QueryPlaceGroupSheetImpl;
+import com.bpt.ui.view.manage.place.place.query.QueryPlaceSheetImpl;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.spring.annotation.SpringView;

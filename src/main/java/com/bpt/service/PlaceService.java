@@ -16,6 +16,19 @@ public class PlaceService {
 	public Place findById(int id) {
 		return placeRepository.findById(id);
 	}
+	
+	public Place findByPlace(Place place) {
+		List<Place> list = 
+				placeRepository.queryByCriteria(place.getCity() == null ? "" : place.getCity()
+				, place.get__province() == null ? "" : place.get__province()
+				, place.getCountry() == null ? "" : place.getCountry());
+		
+		if (list == null || list.size() == 0) {
+			return null;
+		}
+		
+		return list.get(0);
+	}
 
 	public List<Place> findAll() {
 		return placeRepository.findAll();
@@ -27,5 +40,9 @@ public class PlaceService {
 
 	public void delete(Place contract) {
 		placeRepository.delete(contract);
+	}
+	
+	public List<Place> queryByCondition(String condition) {
+		return placeRepository.queryByCondition(condition.toLowerCase());
 	}
 }
