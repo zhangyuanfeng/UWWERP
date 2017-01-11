@@ -1,0 +1,150 @@
+package com.bpt.ui.view.manage.item.item.create;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
+import com.bpt.ui.view.manage.item.ItemManageView;
+import com.constant.StringConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.shared.ui.label.ContentMode;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+
+@Component
+@Scope("prototype")
+@SuppressWarnings("serial")
+public class CreateItemWindowImpl extends Window implements CreateItemWindow {
+
+	private TextField name;
+	private TextField desc;
+	private CreateItemPresenter presenter;
+	private ComboBox itemGroupComboBox;
+	private BeanItemContainer<ItemGroup> itemGroupContainer;
+	private Button submit;
+
+	public CreateItemWindowImpl(@Autowired ApplicationContext context) {
+		initUI();
+		initEvent();
+
+		presenter = context.getBean(CreateItemPresenter.class, this);
+		presenter.init();
+	}
+
+	private void initEvent() {
+		submit.addClickListener(e -> {
+			if (itemGroupComboBox.getValue() == null) {
+				showError(StringConstants.ITEM_GROUP_CANNOT_BE_NULL);
+				return;
+			}
+
+			if (name.getValue().isEmpty()) {
+				showError(StringConstants.ITEM_NAME_CANNOT_BE_NULL);
+				return;
+			}
+
+			Item item = presenter.getItem();
+			
+			item.setItemGroup((ItemGroup) itemGroupComboBox.getValue());
+			item.setName(name.getValue());
+			item.setDescription(desc.getValue());
+			
+			presenter.submit();
+
+		});
+
+	}
+
+	private void initUI() {
+		addStyleName("default-textfield");
+
+		Panel panel = new Panel();
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+
+		VerticalLayout dataTypeLayout = new VerticalLayout();
+		mainLayout.addComponent(dataTypeLayout);
+		
+		Label countryNameLabel = new Label(StringConstants.ITEM_GROUP);
+		dataTypeLayout.addComponent(countryNameLabel);
+		itemGroupComboBox = new ComboBox();
+		itemGroupContainer = new BeanItemContainer<ItemGroup>(ItemGroup.class);
+		itemGroupComboBox.setContainerDataSource(itemGroupContainer);
+		itemGroupComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		itemGroupComboBox.setItemCaptionPropertyId("groupName");
+		dataTypeLayout.addComponent(itemGroupComboBox);
+		
+		VerticalLayout nameLayout = new VerticalLayout();
+		mainLayout.addComponent(nameLayout);
+		Label nameLabel = new Label(StringConstants.ITEM_NAME);
+		nameLayout.addComponent(nameLabel);
+		name = new TextField();
+		nameLayout.addComponent(name);
+		
+		VerticalLayout codeLayout = new VerticalLayout();
+		mainLayout.addComponent(codeLayout);
+		Label descriptionLabel = new Label(StringConstants.ITEM_DESC);
+		codeLayout.addComponent(descriptionLabel);
+		desc = new TextField();
+		codeLayout.addComponent(desc);
+		
+		// 留白
+		codeLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
+		
+		// 保存按钮
+		submit = new Button(StringConstants.SAVE);
+		submit.setWidth("100%");
+		codeLayout.addComponent(submit);
+
+		panel.setContent(mainLayout);
+		setContent(panel);
+
+		setCaption("Add Item");
+		center();
+		setModal(true);
+	}
+
+	@Override
+	public void setItemGroupList(List<ItemGroup> itemGroupList) {
+		itemGroupContainer.removeAllItems();
+		itemGroupContainer.addAll(itemGroupList);
+	}
+
+	@Override
+	public void showError(String info) {
+		Notification.show(info);
+	}
+
+	@Override
+	public void setItem(Item item) {
+		if (item.getItemGroup() != null)
+			itemGroupComboBox.setValue(item.getItemGroup());
+		
+		if (item.getName() != null)
+			name.setValue(item.getName());
+		
+		if (item.getDescription() != null)
+			desc.setValue(item.getDescription());
+	}
+
+	@Override
+	public void submitAfter() {
+		close();
+		ItemManageView itemManageView = (ItemManageView) UI.getCurrent().getNavigator().getCurrentView();
+		itemManageView.refresh();
+	}
+}

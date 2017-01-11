@@ -22,7 +22,7 @@ public class Item implements Serializable {
 	private String name;
 
 	//bi-directional many-to-one association to ItemGroup
-	@ManyToOne(fetch=FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name="group_id")
 	private ItemGroup itemGroup;
 
