@@ -112,4 +112,5 @@ public class DisplayConstants {
 	// manager
 	public static final String place = "Place";
 	public static final String port = "Port";
+	public static final String ship = "Ship";
 }
