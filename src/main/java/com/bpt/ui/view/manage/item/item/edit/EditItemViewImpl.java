@@ -73,17 +73,17 @@ public class EditItemViewImpl extends CustomComponent implements View, EditItemV
 //		operation.addComponent(delete);
 //		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
 
-		VerticalLayout countryLayout = new VerticalLayout();
-		mainLayout.addComponent(countryLayout);
+		VerticalLayout itemGroupLayout = new VerticalLayout();
+		mainLayout.addComponent(itemGroupLayout);
 		
 		Label itemGroupLabel = new Label(StringConstants.ITEM_GROUP);
-		countryLayout.addComponent(itemGroupLabel);
+		itemGroupLayout.addComponent(itemGroupLabel);
 		itemGroupComboBox = new ComboBox();
 		itemGroupContainer = new BeanItemContainer<ItemGroup>(ItemGroup.class);
 		itemGroupComboBox.setContainerDataSource(itemGroupContainer);
 		itemGroupComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		itemGroupComboBox.setItemCaptionPropertyId("groupName");
-		countryLayout.addComponent(itemGroupComboBox);
+		itemGroupLayout.addComponent(itemGroupComboBox);
 
 		VerticalLayout nameLayout = new VerticalLayout();
 		mainLayout.addComponent(nameLayout);

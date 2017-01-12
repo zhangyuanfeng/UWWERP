@@ -76,17 +76,17 @@ public class CreateItemWindowImpl extends Window implements CreateItemWindow {
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 
-		VerticalLayout dataTypeLayout = new VerticalLayout();
-		mainLayout.addComponent(dataTypeLayout);
+		VerticalLayout itemGroupLayout = new VerticalLayout();
+		mainLayout.addComponent(itemGroupLayout);
 		
 		Label itemGroupNameLabel = new Label(StringConstants.ITEM_GROUP);
-		dataTypeLayout.addComponent(itemGroupNameLabel);
+		itemGroupLayout.addComponent(itemGroupNameLabel);
 		itemGroupComboBox = new ComboBox();
 		itemGroupContainer = new BeanItemContainer<ItemGroup>(ItemGroup.class);
 		itemGroupComboBox.setContainerDataSource(itemGroupContainer);
 		itemGroupComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		itemGroupComboBox.setItemCaptionPropertyId("groupName");
-		dataTypeLayout.addComponent(itemGroupComboBox);
+		itemGroupLayout.addComponent(itemGroupComboBox);
 		
 		VerticalLayout nameLayout = new VerticalLayout();
 		mainLayout.addComponent(nameLayout);
