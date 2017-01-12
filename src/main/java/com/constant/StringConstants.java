@@ -200,7 +200,7 @@ public class StringConstants {
 	public static final String ITEM_USED_CANNOT_DELETE = "The Item is used and can not be deleted.";
 	
 	public static final String AUTHORITY = "权限";
-//	public static final String addUser = "新增用户";
+	public static final String addUser = "新增用户";
 	public static final String PRODUCT = "商品";
 	public static final String PASSWORD = "密码";
 	public static final String SUR_NAME = "姓氏";
@@ -208,7 +208,7 @@ public class StringConstants {
 	public static final String COUNTRY_CODE = "国家编号";
 	public static final String PERSONAL_DESCRIPTION = "个人说明";
 	public static final String WEIGHT_UNIT = "重量单位";
-	public static final String CURRENCY_UNIT = "货币单位";/*
+	public static final String CURRENCY_UNIT = "货币单位";
 	public static final String addProduct = "新增商品";
 	public static final String addWeightUnit = "新增重量单位";
 	public static final String addCurrencyUnit = "新增货币单位";
@@ -225,12 +225,10 @@ public class StringConstants {
 	public static final String addRequireSource = "新增需求来源";
 	public static final String addTag = "新增标签";
 	public static final String addStrategy = "新增策略手段";
-	public static final String addIndicato = "添加指标";*/
+	public static final String addIndicato = "添加指标";
 	public static final String EXTRA_FIELD = "扩展字段";
 	public static final String DEFALUT_VALUE = "默认值";
 	public static final String DATA_TYPE = "数据类型";
-/*	public static final String PARTY_KIND = "客户种类";
-	public static final String PARTY_NATURE = "客户性质";*/	
     public static final String INDUSTRY_TYPE= "行业类型"; 
 	public static final String RELATED_PARTY_TYPE = "关联客户类型";
 	public static final String RELATION_ROLE = "关系角色";
