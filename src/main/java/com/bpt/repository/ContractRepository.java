@@ -6,6 +6,8 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractStatus;
+import com.bpt.entity.Item;
 
 /**
  * @author 周昌旭
@@ -18,6 +20,8 @@ public interface ContractRepository extends CrudRepository<Contract, Integer> {
 	public Contract findById(Integer id);
 
 	public Contract findByContractId(String contractid);
+	
+	public List<Contract> findByPaymentTermIdAndStatusId(Item paymentTerm,ContractStatus statusId);
 
 	public List<Contract> findAll();
 

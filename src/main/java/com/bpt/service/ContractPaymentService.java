@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.repository.ContractPaymentRepository;
 
 @Service
@@ -26,6 +27,10 @@ public class ContractPaymentService {
 	
 	public List<ContractPayment> findByPaymentStatus(Item status){
 		return contractPaymentRepository.findByPaymentStatus(status);
+	}
+	
+	public Double findTotalAmountByLC(Letterofcredit lc){
+		return contractPaymentRepository.findTotalAmountByLC(lc);
 	}
 
 	public ContractPayment save(ContractPayment contract) {

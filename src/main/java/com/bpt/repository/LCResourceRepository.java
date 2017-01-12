@@ -35,4 +35,11 @@ public interface LCResourceRepository extends CrudRepository<LcResourceMapping, 
 	
 	@Query("select distinct c.letterofcredit from LcResourceMapping c where c.resource.contract = ?1 ")
 	public List<Letterofcredit> findLCByContract(Contract contract);
+	
+	
+	@Query("select SUM(amount) from LcResourceMapping o where o.letterofcredit = ?1")
+	public Double findTotalAmountByLC(Letterofcredit lc);
+	
+	@Query("select SUM(amount) from LcResourceMapping o where o.letterofcredit = ?1 AND o.resource.contract = ?2")
+	public Double findTotalAmountByLCAndContract(Letterofcredit lc, Contract contract);
 }

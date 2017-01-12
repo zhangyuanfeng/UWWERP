@@ -8,6 +8,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractStatus;
+import com.bpt.entity.Item;
 import com.bpt.repository.ContractRepository;
 
 @Service
@@ -33,6 +35,10 @@ public class ContractService {
 
 	public Contract save(Contract contract) {
 		return contractRepository.save(contract);
+	}
+	
+	public List<Contract> findByPaymentTermIdAndStatusId(Item paymentTerm,ContractStatus statusId){
+		return contractRepository.findByPaymentTermIdAndStatusId(paymentTerm, statusId);
 	}
 	
 	public void delete(Contract contract) {

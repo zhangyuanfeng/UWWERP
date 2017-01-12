@@ -2,32 +2,53 @@ package com.bpt.service;
 
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.Contract;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.repository.LCRepository;
+import com.bpt.repository.LCResourceRepository;
 
 
 @Service
 public class LCResourceService {
 
 	@Autowired
-	private LCRepository lcRepository;
+	private LCResourceRepository lcResourceRepository;
 
-	public Letterofcredit findById(Integer id) {
-		return lcRepository.findById(id);
+	public LcResourceMapping findById(Integer id) {
+		return lcResourceRepository.findById(id);
 	}
 
-	public List<Letterofcredit> findByStatus(Item status) {
-		return lcRepository.findByStatus(status);
+	public List<LcResourceMapping> findByLetterofcredit(Letterofcredit lc) {
+		return lcResourceRepository.findByLetterofcredit(lc);
+	}
+	
+	public List<LcResourceMapping> findByResource(Contractresource resource){
+		return lcResourceRepository.findByResource(resource);
+	}
+	
+	public List<Letterofcredit> findLCByContract(Contract contract){
+		return lcResourceRepository.findLCByContract(contract);
 	}
 
-	public Letterofcredit save(Letterofcredit lc) {
-		return lcRepository.save(lc);
+	public Double findTotalAmountByLC(Letterofcredit lc){
+		return lcResourceRepository.findTotalAmountByLC(lc);
+	}
+	
+	public Double findTotalAmountByLCAndContract(Letterofcredit lc, Contract contract){
+		return lcResourceRepository.findTotalAmountByLCAndContract(lc, contract);
 	}
 
-	public void delete(Letterofcredit lc) {
-		lcRepository.delete(lc);
+	public LcResourceMapping save(LcResourceMapping lc) {
+		return lcResourceRepository.save(lc);
+	}
+
+	public void delete(LcResourceMapping lc) {
+		lcResourceRepository.delete(lc);
 	}
 }

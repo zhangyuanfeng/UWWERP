@@ -36,11 +36,11 @@ public class Letterofcredit implements Serializable {
 	private Company issueBank;
 
 	@Column(name="lc_amount")
-	private double lcAmount;
+	private Double lcAmount;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="lc_currency_id")
-	private int lcCurrency;
+	private Item lcCurrency;
 
 	@Temporal(TemporalType.DATE)
 	@Column(name="lc_date")
@@ -65,6 +65,12 @@ public class Letterofcredit implements Serializable {
 	private Item legalEntity;
 	
 	private String tag;
+	
+	@Column(name="doc_credit")
+	private String docCredit;
+	
+	@Column(name="sight_usance")
+	private String sightUsance;
 	
 	@Column(name="back_to_back")
 	private String backToBack;
@@ -215,22 +221,22 @@ public class Letterofcredit implements Serializable {
 	}
 
 
-	public double getLcAmount() {
+	public Double getLcAmount() {
 		return lcAmount;
 	}
 
 
-	public void setLcAmount(double lcAmount) {
+	public void setLcAmount(Double lcAmount) {
 		this.lcAmount = lcAmount;
 	}
 
 
-	public int getLcCurrency() {
+	public Item getLcCurrency() {
 		return lcCurrency;
 	}
 
 
-	public void setLcCurrency(int lcCurrency) {
+	public void setLcCurrency(Item lcCurrency) {
 		this.lcCurrency = lcCurrency;
 	}
 
@@ -582,6 +588,26 @@ public class Letterofcredit implements Serializable {
 
 	public void setChargesAccount(BankAccount chargesAccount) {
 		this.chargesAccount = chargesAccount;
+	}
+
+
+	public String getDocCredit() {
+		return docCredit;
+	}
+
+
+	public void setDocCredit(String docCredit) {
+		this.docCredit = docCredit;
+	}
+
+
+	public String getSightUsance() {
+		return sightUsance;
+	}
+
+
+	public void setSightUsance(String sightUsance) {
+		this.sightUsance = sightUsance;
 	}
 
 
