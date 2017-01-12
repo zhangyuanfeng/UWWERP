@@ -133,7 +133,6 @@ public class StringConstants {
 	public static final String COMPANY_NAME = "公司名";
 	public static final String ENGLISH_NAME = "英文名";
 	public static final String COMPANY_TYPE = "公司类型";
-	public static final String SHIP_NAME = "船名";
 	public static final String SHIP_RADIO = "船舶无线电";
 	public static final String CARRYING_WEIGHT = "载重";
 	public static final String DRAUGHT = "吃水";
@@ -210,6 +209,14 @@ public class StringConstants {
 	public static final String PORT_NAME_CANNOT_BE_NULL = "Port Name can not be null.";
 	public static final String PORT_NAME_ALREADY_EXISTS = "Port Name already exists.";
 	public static final String PORT_USED_CANNOT_DELETE = "The Port is used and can not be deleted.";
+	public static final String SHIP_OWNER = "Ship Owner";
+	public static final String SHIP_TYPE = "Ship Type";
+	public static final String SHIP_IMO = "Ship IMO";
+	public static final String SHIP_MMSI = "Ship MMSI";
+	public static final String SHIP_NAME = "Ship Name";
+	public static final String SHIP_NAME_CANNOT_BE_NULL = "Ship Name can not be null.";
+	public static final String SHIP_NAME_ALREADY_EXISTS = "Ship Name already exists.";
+	public static final String SHIP_USED_CANNOT_DELETE = "The Ship is used and can not be deleted.";
 	
 	public static final String AUTHORITY = "权限";
 //	public static final String addUser = "新增用户";

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ship;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
@@ -32,7 +33,10 @@ public class CreateShipPresenterImpl implements CreateShipPresenter {
 
 	@Override
 	public void init() {
-		view.setShipTypeOwnerList(itemService.findAll(), companyService.findAll());
+		ItemGroup itemGroup = new ItemGroup();
+		itemGroup.setId(17);
+		
+		view.setShipTypeOwnerList(itemService.findByItemGroup(itemGroup), companyService.findAll());
 		
 		ship = new Ship();
 		view.setShip(ship, new Item(), new Company());
@@ -44,7 +48,7 @@ public class CreateShipPresenterImpl implements CreateShipPresenter {
 			shipService.save(ship);
 			view.submitAfter();
 		} else {
-			view.showError(StringConstants.ITEM_NAME_ALREADY_EXISTS);
+			view.showError(StringConstants.SHIP_NAME_ALREADY_EXISTS);
 		}
 	}
 

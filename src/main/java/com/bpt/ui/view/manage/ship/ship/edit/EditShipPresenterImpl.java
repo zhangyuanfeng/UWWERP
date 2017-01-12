@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ship;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
@@ -31,7 +32,10 @@ public class EditShipPresenterImpl implements EditShipPresenter {
 	}
 
 	public void findOne(Integer id) {
-		editShipView.initShipTypeOwnerCombox(itemService.findAll(), companyService.findAll());
+		ItemGroup itemGroup = new ItemGroup();
+		itemGroup.setId(17);
+		
+		editShipView.initShipTypeOwnerCombox(itemService.findByItemGroup(itemGroup), companyService.findAll());
 		
 		ship = shipService.findById(id);
 		Item type = ship.getShipTypeId() == null ? null : itemService.findById(ship.getShipTypeId());
@@ -56,17 +60,13 @@ public class EditShipPresenterImpl implements EditShipPresenter {
 			shipService.save(ship);
 			editShipView.showInfo(StringConstants.EDIT_SUCESSFUL);
 		} else {
-			editShipView.showInfo(StringConstants.ITEM_NAME_ALREADY_EXISTS);
+			editShipView.showInfo(StringConstants.SHIP_NAME_ALREADY_EXISTS);
 		}
 	}
 
 	@Override
 	public void delete() {
-		if (companyService.findByCompanyTypeId(ship.getId()).size() > 0) {
-			editShipView.showInfo(StringConstants.ITEM_USED_CANNOT_DELETE);
-		} else {
-			shipService.delete(ship);
-		}
+
 	}
 
 	@Override

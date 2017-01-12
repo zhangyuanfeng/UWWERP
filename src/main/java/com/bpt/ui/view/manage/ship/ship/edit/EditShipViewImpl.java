@@ -80,7 +80,7 @@ public class EditShipViewImpl extends CustomComponent implements View, EditShipV
 		VerticalLayout shipOwnerLayout = new VerticalLayout();
 		mainLayout.addComponent(shipOwnerLayout);
 		
-		Label shipOwnerLabel = new Label(StringConstants.ITEM_GROUP);
+		Label shipOwnerLabel = new Label(StringConstants.SHIP_OWNER);
 		shipOwnerLayout.addComponent(shipOwnerLabel);
 		shipOwnerComboBox = new ComboBox();
 		shipOwnerContainer = new BeanItemContainer<Company>(Company.class);
@@ -92,7 +92,7 @@ public class EditShipViewImpl extends CustomComponent implements View, EditShipV
 		VerticalLayout shipTypeLayout = new VerticalLayout();
 		mainLayout.addComponent(shipTypeLayout);
 		
-		Label shipTypeLabel = new Label(StringConstants.ITEM_GROUP);
+		Label shipTypeLabel = new Label(StringConstants.SHIP_TYPE);
 		shipTypeLayout.addComponent(shipTypeLabel);
 		shipTypeComboBox = new ComboBox();
 		shipTypeContainer = new BeanItemContainer<Item>(Item.class);
@@ -103,14 +103,14 @@ public class EditShipViewImpl extends CustomComponent implements View, EditShipV
 		
 		VerticalLayout imoLayout = new VerticalLayout();
 		mainLayout.addComponent(imoLayout);
-		Label imoLabel = new Label(StringConstants.ITEM_DESC);
+		Label imoLabel = new Label(StringConstants.SHIP_IMO);
 		imoLayout.addComponent(imoLabel);
 		imo = new TextField();
 		imoLayout.addComponent(imo);
 		
 		VerticalLayout mmsiLayout = new VerticalLayout();
 		mainLayout.addComponent(mmsiLayout);
-		Label mmsiLabel = new Label(StringConstants.ITEM_DESC);
+		Label mmsiLabel = new Label(StringConstants.SHIP_MMSI);
 		mmsiLayout.addComponent(mmsiLabel);
 		mmsi = new TextField();
 		mmsiLayout.addComponent(mmsi);
@@ -118,7 +118,7 @@ public class EditShipViewImpl extends CustomComponent implements View, EditShipV
 		VerticalLayout nameLayout = new VerticalLayout();
 		mainLayout.addComponent(nameLayout);
 		
-		Label nameLabel = new Label(StringConstants.ITEM_NAME);
+		Label nameLabel = new Label(StringConstants.SHIP_NAME);
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
 		nameLayout.addComponent(name);
@@ -158,7 +158,7 @@ public class EditShipViewImpl extends CustomComponent implements View, EditShipV
 				ship.setName(name.getValue());
 				
 				if (name.getValue().isEmpty()) 
-					showInfo(StringConstants.ITEM_NAME_CANNOT_BE_NULL);
+					showInfo(StringConstants.SHIP_NAME_CANNOT_BE_NULL);
 				 else {
 					presenter.save();
 				}
