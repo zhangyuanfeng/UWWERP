@@ -7,11 +7,7 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.bpt.entity.Company;
-import com.bpt.entity.Contract;
-import com.bpt.entity.Contractresource;
 import com.bpt.entity.Port;
-import com.bpt.entity.User;
 
 
 
@@ -24,7 +20,13 @@ import com.bpt.entity.User;
 public interface PortRepository extends CrudRepository<Port, Integer> {
 
 	public Port findById(Integer id);
+	
+	@Query("select t from Port t where lower(t.name)= lower(:name)")
+	public Port findByName(@Param("name") String name);
 
 	public List<Port> findAll();
+	
+	@Query("select t from Port t where lower(t.name) like :condition% or lower(t.desc) like :condition% or lower(t.place.city) like :condition% or lower(t.place.province) like :condition% or lower(t.place.country) like :condition%")
+	public List<Port> queryByCondition(@Param("condition") String condition);
 
 }

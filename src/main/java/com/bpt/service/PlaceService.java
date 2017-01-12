@@ -16,16 +16,33 @@ public class PlaceService {
 	public Place findById(int id) {
 		return placeRepository.findById(id);
 	}
+	
+	public Place findByPlace(Place place) {
+		List<Place> list = 
+				placeRepository.queryByCriteria(place.getCity() == null ? "" : place.getCity()
+				, place.getProvince() == null ? "" : place.getProvince()
+				, place.getCountry() == null ? "" : place.getCountry());
+		
+		if (list == null || list.size() == 0) {
+			return null;
+		}
+		
+		return list.get(0);
+	}
 
 	public List<Place> findAll() {
 		return placeRepository.findAll();
 	}
 
-	public Place save(Place contract) {
-		return placeRepository.save(contract);
+	public Place save(Place place) {
+		return placeRepository.save(place);
 	}
 
-	public void delete(Place contract) {
-		placeRepository.delete(contract);
+	public void delete(Place place) {
+		placeRepository.delete(place);
+	}
+	
+	public List<Place> queryByCondition(String condition) {
+		return placeRepository.queryByCondition(condition.toLowerCase());
 	}
 }

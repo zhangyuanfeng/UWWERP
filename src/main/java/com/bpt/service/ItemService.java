@@ -19,6 +19,10 @@ public class ItemService {
 		return itemRepository.findAll();
 	}
 	
+	public List<Item> findAll() {
+		return itemRepository.findAll();
+	}
+
 	public List<Item> findByItemGroup(ItemGroup gourpid) {
 		return itemRepository.findByItemGroup(gourpid);
 	}

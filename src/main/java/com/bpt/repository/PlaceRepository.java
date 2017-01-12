@@ -14,18 +14,16 @@ import com.bpt.entity.Place;
 import com.bpt.entity.Port;
 import com.bpt.entity.User;
 
-
-
-/**
- * @author 周昌旭
- *
- */
 @Repository
-
 public interface PlaceRepository extends CrudRepository<Place, Integer> {
 
+	public List<Place> findAll();
+	
 	public Place findById(Integer id);
 
-	public List<Place> findAll();
+	@Query("select t from Place t where lower(t.city) like :condition% or lower(t.province) like :condition% or lower(t.country) like :condition% or lower(t.desc) like :condition%")
+	public List<Place> queryByCondition(@Param("condition") String condition);
 
+	@Query("select t from Place t where lower(t.city)= lower(:city) and lower(t.province)= lower(:province) and lower(t.country)= lower(:country)")
+	public List<Place> queryByCriteria(@Param("city") String city, @Param("province") String province, @Param("country")  String country);
 }

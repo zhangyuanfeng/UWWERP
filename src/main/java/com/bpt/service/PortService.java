@@ -1,6 +1,7 @@
 package com.bpt.service;
 
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +17,14 @@ public class PortService {
 	public Port findById(int id) {
 		return portRepository.findById(id);
 	}
+	
+	public Port findByName(String name) {
+		if (name == null || name.isEmpty()) {
+			return null;
+		}
+		
+		return portRepository.findByName(name);
+	}
 
 	public List<Port> findAll() {
 		return portRepository.findAll();
@@ -27,5 +36,9 @@ public class PortService {
 
 	public void delete(Port contract) {
 		portRepository.delete(contract);
+	}
+	
+	public List<Port> queryByCondition(String condition) {
+		return portRepository.queryByCondition(condition.toLowerCase());
 	}
 }

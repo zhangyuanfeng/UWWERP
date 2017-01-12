@@ -110,6 +110,10 @@ public class DisplayConstants {
 	public static final String ship_Type = "种类";
 
 	// manager
+	public static final String place = "Place";
+	public static final String port = "Port";
+	public static final String ship = "Ship";
+	// manager
 	public static final String item_group = "Item Group";
 	public static final String item = "Item";
 }
