@@ -18,10 +18,12 @@ public class StringConstants {
 	public static final String MANAGE = "管理";
 
 	//
+	public static final String BACK = "Back";
 	public static final String ADD = "Add";
 	public static final String EDIT = "Edit";
 	public static final String DELETE = "Delete";
 	public static final String SAVE = "Save";
+	public static final String SUBMIT = "Submit";
 
 	public static final String LASTNAME = "姓";
 	public static final String FIRSTNAME = "名";
@@ -83,17 +85,20 @@ public class StringConstants {
 	public static final String CONTACT_PERSON = "联系人";
 
 	// 客户详情
-	public static final String COMPANY_INFO = "Information";
-	public static final String COMPANY_CODE = "Code";
-	public static final String COMPANY_NAME = "Name";
-	public static final String COMPANY_NAME_CN = "Name CN";
-	public static final String COMPANY_TYPE = "Type";
-	public static final String COMPANY_ADDRESS = "Address";
-	public static final String COMPANY_PHONE = "Phone";
-	public static final String COMPANY_FAX = "Fax";
-	public static final String COMPANY_EMAIL = "E-mail";
-	public static final String ADD_COMPANY="Add Company";
-    public static final String EDIT_COMPANY="Edit Company Details";
+	public static final String PARTY_INFO = "客户详情";
+	public static final String PARTY_NAME = "名称";
+	public static final String PARTY_NATURE = "性质";
+	public static final String PARTY_TYPE="类型";
+	public static final String PARTY_KIND = "种类";
+	public static final String COUNTRY = "国家";
+	public static final String PROVINCE = "省份";
+	public static final String CITY = "城市";
+	public static final String ADDRESS = "地址";
+	public static final String POST_CODE = "邮编";
+	public static final String SALES_MAN = "业务员";
+	public static final String RELATED_PARTY = "关联客户";
+	public static final String RELATED_PARTY_CODE="关联客户编号";
+    public static final String EDIT_PARTY="编辑客户详情";
 
 	public static final String RELATION_SHIP = "关系";
 	public static final String ROLE = "角色";
@@ -112,6 +117,7 @@ public class StringConstants {
 
 	// 记录;
 	public static final String PORT_INFO = "港口信息";
+	public static final String COMPANY_INFO = "公司信息";
 	public static final String SHIP_INFO = "船舶信息";
 	public static final String ORE_INFO = "品种信息";
 	public static final String LOAD_PORT_DETAIL = "装港明细";
@@ -125,7 +131,9 @@ public class StringConstants {
 	public static final String MAX_BERTH = "最大泊位";
 	public static final String MAX_OUT_TURN = "最大卸货量";
 	public static final String MAX_CLEAR_HARBOUR = "最大疏港量";
+	public static final String COMPANY_NAME = "公司名";
 	public static final String ENGLISH_NAME = "英文名";
+	public static final String COMPANY_TYPE = "公司类型";
 	public static final String SHIP_NAME = "船名";
 	public static final String SHIP_RADIO = "船舶无线电";
 	public static final String CARRYING_WEIGHT = "载重";
@@ -178,9 +186,21 @@ public class StringConstants {
 	public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";
 
 	// 管理
+	public static final String GROUP_NAME = "Group Name";
+	public static final String GROUP_DESC = "Group Description";
+	public static final String GROUP_NAME_CANNOT_BE_NULL = "Group Name can not be null.";
+	public static final String GROUP_NAME_ALREADY_EXISTS = "Group Name already exists.";
+	public static final String GROUP_USED_CANNOT_DELETE = "The Item Group is used and can not be deleted.";
+	public static final String ITEM_GROUP = "Item Group";
+	public static final String ITEM_NAME = "Item Name";
+	public static final String ITEM_DESC = "Item Description";
+	public static final String ITEM_GROUP_CANNOT_BE_NULL = "Item Group can not be null.";
+	public static final String ITEM_NAME_CANNOT_BE_NULL = "Item Name can not be null.";
+	public static final String ITEM_NAME_ALREADY_EXISTS = "Item Name already exists.";
+	public static final String ITEM_USED_CANNOT_DELETE = "The Item is used and can not be deleted.";
+	
 	public static final String AUTHORITY = "权限";
 //	public static final String addUser = "新增用户";
-	public static final String BACK = "返回";
 	public static final String PRODUCT = "商品";
 	public static final String PASSWORD = "密码";
 	public static final String SUR_NAME = "姓氏";
@@ -221,9 +241,9 @@ public class StringConstants {
 	public static final String DECRIPTION = "描述";
 
 	// 提示信息
-	public static final String ADD_SUCESSFUL = "新增成功";
-	public static final String EDIT_SUCESSFUL = "编辑成功";
-	public static final String DELETE_SUCESSFUL = "删除成功";
+	public static final String ADD_SUCESSFUL = "New success.";
+	public static final String EDIT_SUCESSFUL = "Successfully modified.";
+	public static final String DELETE_SUCESSFUL = "Successfully deleted.";
 	public static final String UPDATE_SUCESSFUL = "更新成功";
 	public static final String ADD_FALSE = "新增失败";
 	public static final String EDIT_FALSE = "编辑失败";
@@ -258,10 +278,10 @@ public class StringConstants {
 	public static final String SELECT_AT_LEAT_ONE_MATCH = "至少选择一条进行撮合";
 
 	// EditPartyWindowPresenterImpl提示信息
-	public static final String COMPANY_CODE_CANNOT_BE_NULL = "Company Code can not be null.";
-	public static final String COMPANY_NAME_CANNOT_BE_NULL = "Company Name can not be null.";
-	public static final String COMPANY_NAME_ALREADY_EXISTS = "Company Name already exists.";
-	public static final String COMPANY_TYPE_CANNOT_BE_NULL = "Company Type can not be null.";
+	public static final String PARTY_NAME_CANNOT_BE_NULL = "名称不能为空";
+	public static final String PARTY_NAME_ALREADY_EXISTS = "客户名称已存在";
+	public static final String PARTY_TYPE_CANNOT_BE_NULL = "类型不能为空";
+	public static final String PARTY_NATURE_CANNOT_BE_NULL = "性质不能为空";
 
 	// SavePartyShipPresenter提示信息
 	public static final String ROLE_CANNOT_BE_NULL = "角色不能为空";

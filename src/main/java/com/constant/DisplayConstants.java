@@ -109,4 +109,7 @@ public class DisplayConstants {
 	public static final String size = "尺寸";
 	public static final String ship_Type = "种类";
 
+	// manager
+	public static final String item_group = "Item Group";
+	public static final String item = "Item";
 }

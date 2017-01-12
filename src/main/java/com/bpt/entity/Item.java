@@ -22,7 +22,7 @@ public class Item implements Serializable {
 	private String name;
 
 	//bi-directional many-to-one association to ItemGroup
-	@ManyToOne(fetch=FetchType.LAZY)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="group_id")
 	private ItemGroup itemGroup;
 
@@ -66,6 +66,8 @@ public class Item implements Serializable {
 		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
+		result = prime * result + ((itemGroup == null) ? 0 : itemGroup.hashCode());
+		result = prime * result + ((name == null) ? 0 : name.hashCode());
 		return result;
 	}
 
@@ -82,6 +84,16 @@ public class Item implements Serializable {
 			if (other.id != null)
 				return false;
 		} else if (!id.equals(other.id))
+			return false;
+		if (itemGroup == null) {
+			if (other.itemGroup != null)
+				return false;
+		} else if (!itemGroup.equals(other.itemGroup))
+			return false;
+		if (name == null) {
+			if (other.name != null)
+				return false;
+		} else if (!name.equals(other.name))
 			return false;
 		return true;
 	}
