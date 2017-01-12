@@ -68,11 +68,11 @@ public class EditItemViewImpl extends CustomComponent implements View, EditItemV
 		back = new Button(StringConstants.BACK);
 		operation.addComponent(back);
 		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
-/*		
+		
 		delete = new Button(StringConstants.DELETE);
-		operation.addComponent(delete);
-		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
-*/
+//		operation.addComponent(delete);
+//		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
+
 		VerticalLayout countryLayout = new VerticalLayout();
 		mainLayout.addComponent(countryLayout);
 		
