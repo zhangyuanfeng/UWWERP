@@ -127,6 +127,8 @@ public class EditPortViewImpl extends CustomComponent implements View, EditPortV
 					place.setId(placeVo.getId());
 					
 					port.setPlace(place);
+				} else {
+					port.setPlace(null);
 				}
 				
 				port.setName(portName.getValue());
