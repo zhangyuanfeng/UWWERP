@@ -24,12 +24,13 @@ public class Place implements Serializable {
 
 	private String country;
 
-	private String description;
+	@Column(name="description")
+	private String desc;
 
 	//bi-directional many-to-one association to Port
 	@OneToMany(mappedBy="place")
 	private List<Port> ports;
-
+	
 	public Place() {
 	}
 
@@ -65,12 +66,12 @@ public class Place implements Serializable {
 		this.country = country;
 	}
 
-	public String getDescription() {
-		return description;
+	public String getDesc() {
+		return desc;
 	}
 
-	public void setDescription(String description) {
-		this.description = description;
+	public void setDesc(String desc) {
+		this.desc = desc;
 	}
 
 	public List<Port> getPorts() {

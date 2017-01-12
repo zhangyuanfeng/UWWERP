@@ -124,7 +124,6 @@ public class StringConstants {
 	public static final String DISCHARGE_PORT_DETAIL = "卸港明细";
 	public static final String PORT_INVENTORY_DETAIL = "港存明细";
 	public static final String TRADE_DETAIL = "交易明细";
-	public static final String PORT_NAME = "港口名称";
 	public static final String LOCATION = "位置";
 	public static final String DISTRICT = "区域";
 	public static final String YARD = "堆场";
@@ -205,6 +204,12 @@ public class StringConstants {
 	public static final String PLACE_CANNOT_BE_NULL = "City, Province, Country at least one of them should be filled.";
 	public static final String PLACE_ALREADY_EXISTS = "The Place already exists.";
 	public static final String PLACE_CANNOT_DELETE = "The Place is used and can not be deleted.";
+	public static final String PORT_PLACE = "Port Place";
+	public static final String PORT_NAME = "Port Name";
+	public static final String PORT_DESC = "Port Description";
+	public static final String PORT_NAME_CANNOT_BE_NULL = "Port Name can not be null.";
+	public static final String PORT_NAME_ALREADY_EXISTS = "Port Name already exists.";
+	public static final String PORT_USED_CANNOT_DELETE = "The Port is used and can not be deleted.";
 	
 	public static final String AUTHORITY = "权限";
 //	public static final String addUser = "新增用户";

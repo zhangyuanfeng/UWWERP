@@ -1,7 +1,15 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
 
 
 /**
@@ -17,12 +25,13 @@ public class Port implements Serializable {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
+	@Column(name="description")
 	private String desc;
 
 	private String name;
 
 	//bi-directional many-to-one association to Place
-	@ManyToOne(fetch=FetchType.LAZY)
+	@ManyToOne(fetch=FetchType.EAGER)
 	private Place place;
 
 	public Port() {
@@ -37,7 +46,7 @@ public class Port implements Serializable {
 	}
 
 	public String getDesc() {
-		return this.desc;
+		return desc;
 	}
 
 	public void setDesc(String desc) {

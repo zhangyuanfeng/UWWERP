@@ -62,7 +62,7 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 			place.setCity(city.getValue());
 			place.setProvince(province.getValue());
 			place.setCountry(country.getValue());
-			place.setDescription(desc.getValue());
+			place.setDesc(desc.getValue());
 			
 			presenter.submit();
 
@@ -141,8 +141,8 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 		if (place.getCountry() != null)
 			country.setValue(place.getCountry());
 		
-		if (place.getDescription() != null)
-			desc.setValue(place.getDescription());
+		if (place.getDesc() != null)
+			desc.setValue(place.getDesc());
 	}
 
 	@Override
