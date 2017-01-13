@@ -16,9 +16,10 @@ public interface ItemGroupRepository extends CrudRepository<ItemGroup, Integer> 
 	
 	public List<ItemGroup> queryByGroupName(String GroupName);
 	
-	public ItemGroup findByGroupName(String groupName);
+	@Query("select t from ItemGroup t where lower(t.groupName)= lower(:groupName)")
+	public ItemGroup findByGroupName(@Param("groupName") String groupName);
 	
-	@Query("select t from ItemGroup t where t.groupName like :condition% or t.groupDesc like :condition% ")
+	@Query("select t from ItemGroup t where lower(t.groupName) like :condition% or lower(t.groupDesc) like :condition% ")
     public List<ItemGroup>  queryByCondition(@Param("condition")  String condition);
 
 }

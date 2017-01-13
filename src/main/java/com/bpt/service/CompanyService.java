@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.Company;
 import com.bpt.repository.CompanyRepository;
 import com.bpt.util.Condition;
+import com.bpt.util.StringUtils;
 
 @Service
 public class CompanyService {
@@ -30,7 +31,11 @@ public class CompanyService {
 	}
 	
 	public Company findByCompanyName(String companyName) {
-		return companyRepository.findByCompanyName(companyName);
+		if (StringUtils.isEmpty(companyName)) {
+			return null;
+		}
+		
+		return companyRepository.findByCompanyName(StringUtils.trimSpaces(companyName));
 	}
 	
 	public List<Company> findByCompanyTypeId(int gourpid){
