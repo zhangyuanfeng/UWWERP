@@ -117,24 +117,19 @@ public class StringConstants {
  
     // 记录;
     public static final String PORT_INFO = "港口信息";
-    public static final String COMPANY_INFO = "公司信息";
     public static final String SHIP_INFO = "船舶信息";
     public static final String ORE_INFO = "品种信息";
     public static final String LOAD_PORT_DETAIL = "装港明细";
     public static final String DISCHARGE_PORT_DETAIL = "卸港明细";
     public static final String PORT_INVENTORY_DETAIL = "港存明细";
     public static final String TRADE_DETAIL = "交易明细";
-    public static final String PORT_NAME = "港口名称";
     public static final String LOCATION = "位置";
     public static final String DISTRICT = "区域";
     public static final String YARD = "堆场";
     public static final String MAX_BERTH = "最大泊位";
     public static final String MAX_OUT_TURN = "最大卸货量";
     public static final String MAX_CLEAR_HARBOUR = "最大疏港量";
-    public static final String COMPANY_NAME = "公司名";
     public static final String ENGLISH_NAME = "英文名";
-    public static final String COMPANY_TYPE = "公司类型";
-    public static final String SHIP_NAME = "船名";
     public static final String SHIP_RADIO = "船舶无线电";
     public static final String CARRYING_WEIGHT = "载重";
     public static final String DRAUGHT = "吃水";
@@ -206,6 +201,7 @@ public class StringConstants {
     public static final String PLACE_ALREADY_EXISTS = "The Place already exists.";
     public static final String PLACE_CANNOT_DELETE = "The Place is used and can not be deleted.";
     public static final String PORT_PLACE = "Port Place";
+    public static final String PORT_NAME = "Port Name";
     public static final String PORT_DESC = "Port Description";
     public static final String PORT_NAME_CANNOT_BE_NULL = "Port Name can not be null.";
     public static final String PORT_NAME_ALREADY_EXISTS = "Port Name already exists.";
@@ -214,6 +210,7 @@ public class StringConstants {
     public static final String SHIP_TYPE = "Ship Type";
     public static final String SHIP_IMO = "Ship IMO";
     public static final String SHIP_MMSI = "Ship MMSI";
+    public static final String SHIP_NAME = "Ship Name";
     public static final String SHIP_NAME_CANNOT_BE_NULL = "Ship Name can not be null.";
     public static final String SHIP_NAME_ALREADY_EXISTS = "Ship Name already exists.";
     public static final String SHIP_USED_CANNOT_DELETE = "The Ship is used and can not be deleted.";
@@ -436,7 +433,10 @@ public class StringConstants {
     public static final String COMPANY_TYPE_CANNOT_BE_NULL = "Company Type can not be null.";
     
     // 客户详情
+    public static final String COMPANY_INFO = "Information";
     public static final String COMPANY_CODE = "Code";
+    public static final String COMPANY_TYPE = "Type";
+    public static final String COMPANY_NAME = "Name";
     public static final String COMPANY_NAME_CN = "Name CN";
     public static final String COMPANY_ADDRESS = "Address";
     public static final String COMPANY_PHONE = "Phone";
@@ -444,6 +444,4 @@ public class StringConstants {
     public static final String COMPANY_EMAIL = "E-mail";
     public static final String ADD_COMPANY="Add Company";
     public static final String EDIT_COMPANY="Edit Company Details";
-
-    
 }
