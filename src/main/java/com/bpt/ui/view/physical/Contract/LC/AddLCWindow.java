@@ -89,6 +89,8 @@ public class AddLCWindow extends Window {
 	private TextField TaglValue;
 	private TextField InternalRefValue;
 	private TextField DocCreditValue;
+	private OptionGroup SightUsanceValue;
+	private OptionGroup BackToBackValue;
 	
 	private Button submit;
 	
@@ -199,6 +201,27 @@ public class AddLCWindow extends Window {
 		
 		Label SightUsance = new Label("Sight/Usance");
 		gridLayout.addComponent(SightUsance, 2, 2);
+		
+		SightUsanceValue = new OptionGroup();
+		SightUsanceValue.addItem("Usance");
+		SightUsanceValue.addItem("Sight");
+		SightUsanceValue.setValue("Usance");
+		gridLayout.addComponent(SightUsanceValue, 3, 2);
+		
+		Label BackToBack = new Label("Back-to-Back");
+		gridLayout.addComponent(BackToBack, 4, 2);
+		
+		BackToBackValue = new OptionGroup();
+		BackToBackValue.addItem("Yes");
+		BackToBackValue.addItem("No");
+		BackToBackValue.setValue("No");
+		gridLayout.addComponent(BackToBackValue, 3, 2);
+		
+		SightUsanceValue = new OptionGroup();
+		SightUsanceValue.addItem("Usance");
+		SightUsanceValue.addItem("Sight");
+		gridLayout.addComponent(SightUsanceValue, 3, 2);		
+		
 		
 		
 		Label Requestor = new Label("Requestor");

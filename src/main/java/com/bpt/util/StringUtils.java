@@ -501,20 +501,5 @@ public abstract class StringUtils
 		return tmp;
 	}
 	
-    public static void main(String[] args)
-	{
-		System.out.println(md5String("123456"));
-		
-		System.out.println(replaceRegex("   asdf，，，，啊foi额、啊舒：服；的看。见啊:dsa sajfdlsa      foiwafj   "));
-	
-		String regEx ="(memberadmin(s)?)|(membertrader(s)?)|(memberfinance(s)?)|(memberobserver(s)?)";
-		Pattern p = Pattern.compile(regEx);
-		Matcher m = p.matcher("membertraders");
-		boolean result = m.find();
-		
-		System.out.print(result);
-		
-		System.out.print("result".equals(""));
-	}
 
 }

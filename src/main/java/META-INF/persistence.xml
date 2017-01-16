@@ -31,4 +31,11 @@
 		<class>com.bpt.entity.Ship</class>
 		<class>com.bpt.entity.User</class>
 	</persistence-unit>
+	<properties>
+ 		<property name="hibernate.hbm2ddl.auto" value="update"/>
+ 		<!--显示最终执行的sql-->
+		<property name="hibernate.show_sql" value="true"/>
+		<!--格式化显示最终执行的sql-->
+		<property name="hibernate.formate_sql" value="true"/>
+	 </properties>
 </persistence>
