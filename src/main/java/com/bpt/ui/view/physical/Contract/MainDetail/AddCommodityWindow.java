@@ -333,8 +333,9 @@ public class AddCommodityWindow extends Window {
 			resourceItem.setCounterpartyResource(contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()));
 			contractresourceService.save(resourceItem);
 			
-			refreshCounterPartyResourceBal(resourceItem.getCounterpartyResource());
-			
+			if(resourceItem.getCounterpartyResource()!=null){
+				refreshCounterPartyResourceBal(resourceItem.getCounterpartyResource());
+			}
 			if(counterpartyResource !=null){
 				refreshCounterPartyResourceBal(counterpartyResource);
 			}
@@ -388,12 +389,15 @@ public class AddCommodityWindow extends Window {
 		}
 		BrandValue.setValue(resourceItem.getCommodity());
 		QuantityValue.setValue(resourceItem.getQuantity().toString());
-		TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
-		TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
+		if(resourceItem.getTolerancePlus()!=null)
+			TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
+		if(resourceItem.getToleranceMinus()!=null)
+				TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
 		PriceShortFormValue.setValue(resourceItem.getPriceDetail()); ;
 		PriceFormulaValue.setValue(resourceItem.getPriceFormula());;
 		currencyValue.setValue(resourceItem.getCurrency());
-		CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());
+		if(resourceItem.getCounterpartyResource()!=null)
+			CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());
 		counterpartyResource = resourceItem.getCounterpartyResource();
 		
 		PriceFormulaValue.addValueChangeListener(e -> {

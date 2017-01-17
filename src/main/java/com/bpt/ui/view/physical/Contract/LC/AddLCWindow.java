@@ -91,6 +91,25 @@ public class AddLCWindow extends Window {
 	private TextField DocCreditValue;
 	private OptionGroup SightUsanceValue;
 	private OptionGroup BackToBackValue;
+	private OptionGroup RedClauseValue;
+	private ComboBox LCTypeValue;
+	private ComboBox FormOfCreditValue;
+	private ComboBox ApplicationRuleValue;
+	private ComboBox ApplicantValue;
+	private ComboBox BeneficiaryValue;
+	private OptionGroup ReImbursementValue;
+	private ComboBox DayTypeValue;
+	private ComboBox HolidayTypeValue;
+	private OptionGroup RevolvingLCValue;
+	private ComboBox IssuingBankValue;
+	private TextField ExternalRefValue;
+	private ComboBox ConfirmingBankValue;
+	private ComboBox AdvisingBankValue;
+	private ComboBox ReimbursingBankValue;
+	private ComboBox NegotiatingBankValue;
+	private ComboBox AvailableByValue;
+	private OptionGroup PaymentAssuredValue;
+	
 	
 	private Button submit;
 	
@@ -215,12 +234,212 @@ public class AddLCWindow extends Window {
 		BackToBackValue.addItem("Yes");
 		BackToBackValue.addItem("No");
 		BackToBackValue.setValue("No");
-		gridLayout.addComponent(BackToBackValue, 3, 2);
+		gridLayout.addComponent(BackToBackValue, 5, 2);
 		
-		SightUsanceValue = new OptionGroup();
-		SightUsanceValue.addItem("Usance");
-		SightUsanceValue.addItem("Sight");
-		gridLayout.addComponent(SightUsanceValue, 3, 2);		
+		Label RedClause = new Label("Red Clause");
+		gridLayout.addComponent(RedClause, 0, 3);
+		
+		RedClauseValue = new OptionGroup();
+		RedClauseValue.addItem("Yes");
+		RedClauseValue.addItem("No");
+		BackToBackValue.setValue("No");
+		gridLayout.addComponent(RedClauseValue, 1, 3);		
+		
+		Label LCType = new Label("L/C Type");
+		gridLayout.addComponent(LCType, 2, 3);
+		
+		LCTypeValue = new ComboBox();
+		ItemGroup LCTypeValueGroup = new ItemGroup();
+		LCTypeValueGroup.setId(30);
+		List<Item> LCTypeValueList = itemService.findByItemGroup(LCTypeValueGroup);
+		BeanItemContainer<Item> LCTypeValueContainer = new BeanItemContainer<Item>(Item.class);
+		LCTypeValueContainer.addAll(LCTypeValueList);
+		LCTypeValue.setContainerDataSource(LCTypeValueContainer);
+		LCTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		LCTypeValue.setItemCaptionPropertyId("name");	
+		gridLayout.addComponent(LCTypeValue, 3, 3);		
+		
+		Label FormOfCredit = new Label("Form of Credit");
+		gridLayout.addComponent(FormOfCredit, 4, 3);
+		
+		FormOfCreditValue = new ComboBox();
+		ItemGroup FormOfCreditValueGroup = new ItemGroup();
+		FormOfCreditValueGroup.setId(22);
+		List<Item> FormOfCreditValueList = itemService.findByItemGroup(FormOfCreditValueGroup);
+		BeanItemContainer<Item> FormOfCreditValueContainer = new BeanItemContainer<Item>(Item.class);
+		FormOfCreditValueContainer.addAll(FormOfCreditValueList);
+		FormOfCreditValue.setContainerDataSource(FormOfCreditValueContainer);
+		FormOfCreditValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		FormOfCreditValue.setItemCaptionPropertyId("name");	
+		gridLayout.addComponent(FormOfCreditValue, 5, 3);	
+		
+		Label ApplicationRule = new Label("Applicable Rule");
+		gridLayout.addComponent(ApplicationRule, 0, 4);
+		
+		ApplicationRuleValue = new ComboBox();
+		ItemGroup ApplicationRuleValueGroup = new ItemGroup();
+		ApplicationRuleValueGroup.setId(23);
+		List<Item> ApplicationRuleValueList = itemService.findByItemGroup(ApplicationRuleValueGroup);
+		BeanItemContainer<Item> ApplicationRuleValueContainer = new BeanItemContainer<Item>(Item.class);
+		ApplicationRuleValueContainer.addAll(ApplicationRuleValueList);
+		ApplicationRuleValue.setContainerDataSource(ApplicationRuleValueContainer);
+		ApplicationRuleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		ApplicationRuleValue.setItemCaptionPropertyId("name");	
+		gridLayout.addComponent(ApplicationRuleValue, 1, 4);	
+		
+		
+		Label Applicant = new Label("Applicant");
+		gridLayout.addComponent(Applicant, 2, 4);
+		
+		ApplicantValue = new ComboBox();
+		List<Company> ApplicantValueList = companyService.findByCompanyTypeId(10);
+		BeanItemContainer<Company> ApplicantValueContainer = new BeanItemContainer<Company>(Company.class);
+		ApplicantValueContainer.addAll(ApplicantValueList);
+		ApplicantValue.setContainerDataSource(ApplicantValueContainer);
+		ApplicantValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		ApplicantValue.setItemCaptionPropertyId("companyCode");	
+		gridLayout.addComponent(ApplicantValue, 3,4);
+		
+		Label Beneficiary = new Label("Beneficiary");
+		gridLayout.addComponent(Beneficiary, 4, 4);
+		
+		BeneficiaryValue = new ComboBox();
+		List<Company> BeneficiaryValueList = companyService.findByCompanyTypeId(10);
+		BeanItemContainer<Company> BeneficiaryValueContainer = new BeanItemContainer<Company>(Company.class);
+		BeneficiaryValueContainer.addAll(BeneficiaryValueList);
+		BeneficiaryValue.setContainerDataSource(BeneficiaryValueContainer);
+		BeneficiaryValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		BeneficiaryValue.setItemCaptionPropertyId("companyCode");	
+		gridLayout.addComponent(BeneficiaryValue, 5,4);
+		
+		Label ReImbursement = new Label("Re-imbursement Allowed");
+		gridLayout.addComponent(ReImbursement, 0, 5);
+		
+		ReImbursementValue = new OptionGroup();
+		ReImbursementValue.addItem("Yes");
+		ReImbursementValue.addItem("No");
+		ReImbursementValue.setValue("No");
+		gridLayout.addComponent(ReImbursementValue, 1, 5);		
+		
+		Label DayType = new Label("Day Type");
+		gridLayout.addComponent(DayType, 2, 5);
+		
+		DayTypeValue = new ComboBox();
+		ItemGroup DayTypeValueGroup = new ItemGroup();
+		DayTypeValueGroup.setId(24);
+		List<Item> DayTypeValueList = itemService.findByItemGroup(DayTypeValueGroup);
+		BeanItemContainer<Item> DayTypeContainer = new BeanItemContainer<Item>(Item.class);
+		DayTypeContainer.addAll(DayTypeValueList);
+		DayTypeValue.setContainerDataSource(DayTypeContainer);
+		DayTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		DayTypeValue.setItemCaptionPropertyId("name");	
+		gridLayout.addComponent(DayTypeValue, 3, 5);
+		
+		Label HolidayType = new Label("Holiday Calendar");
+		gridLayout.addComponent(HolidayType, 4, 5);
+		
+		HolidayTypeValue = new ComboBox();
+		ItemGroup HolidayTypeValueGroup = new ItemGroup();
+		HolidayTypeValueGroup.setId(25);
+		List<Item> HolidayTypeValueList = itemService.findByItemGroup(HolidayTypeValueGroup);
+		BeanItemContainer<Item> HolidayTypeContainer = new BeanItemContainer<Item>(Item.class);
+		HolidayTypeContainer.addAll(HolidayTypeValueList);
+		HolidayTypeValue.setContainerDataSource(HolidayTypeContainer);
+		HolidayTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		HolidayTypeValue.setItemCaptionPropertyId("name");	
+		gridLayout.addComponent(HolidayTypeValue, 5, 5);
+		
+		Label RevolvingLC = new Label("Revolving LC");
+		gridLayout.addComponent(RevolvingLC, 0, 6);
+		
+		RevolvingLCValue = new OptionGroup();
+		RevolvingLCValue.addItem("Yes");
+		RevolvingLCValue.addItem("No");
+		RevolvingLCValue.setValue("No");
+		gridLayout.addComponent(RevolvingLCValue, 1, 6);	
+		
+		Label IssuingBank = new Label("Issuing Bank");
+		gridLayout.addComponent(IssuingBank, 2, 6);
+		
+		IssuingBankValue = new ComboBox();
+		List<Company> IssuingBankValueList = companyService.findByCompanyTypeId(34);
+		BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
+		IssuingBankValueContainer.addAll(IssuingBankValueList);
+		IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);
+		IssuingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		IssuingBankValue.setItemCaptionPropertyId("companyCode");	
+		gridLayout.addComponent(IssuingBankValue, 3,6);
+		
+		Label ExternalRef = new Label("External Ref.");
+		gridLayout.addComponent(ExternalRef, 4, 6);
+		
+		ExternalRefValue = new TextField();
+		gridLayout.addComponent(ExternalRefValue, 5, 6);
+		
+		Label ConfirmingBank = new Label("Confirming Bank");
+		gridLayout.addComponent(ConfirmingBank, 0, 7);
+		
+		ConfirmingBankValue = new ComboBox();
+		List<Company> ConfirmingBankValueList = companyService.findByCompanyTypeId(34);
+		BeanItemContainer<Company> ConfirmingBankValueContainer = new BeanItemContainer<Company>(Company.class);
+		ConfirmingBankValueContainer.addAll(ConfirmingBankValueList);
+		ConfirmingBankValue.setContainerDataSource(ConfirmingBankValueContainer);
+		ConfirmingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		ConfirmingBankValue.setItemCaptionPropertyId("companyCode");	
+		gridLayout.addComponent(ConfirmingBankValue, 1,7);
+		
+		Label AdvisingBank = new Label("Advising Bank");
+		gridLayout.addComponent(AdvisingBank, 2, 7);
+		
+		AdvisingBankValue = new ComboBox();
+		List<Company> AdvisingBankValueList = companyService.findByCompanyTypeId(34);
+		BeanItemContainer<Company> AdvisingBankValueContainer = new BeanItemContainer<Company>(Company.class);
+		AdvisingBankValueContainer.addAll(AdvisingBankValueList);
+		AdvisingBankValue.setContainerDataSource(AdvisingBankValueContainer);
+		AdvisingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		AdvisingBankValue.setItemCaptionPropertyId("companyCode");	
+		gridLayout.addComponent(AdvisingBankValue, 3,7);
+		
+		Label ReimbursingBank = new Label("Reimbursing Bank");
+		gridLayout.addComponent(ReimbursingBank, 4, 7);
+		
+		ReimbursingBankValue = new ComboBox();
+		List<Company> ReimbursingBankValueList = companyService.findByCompanyTypeId(34);
+		BeanItemContainer<Company> ReimbursingBankValueContainer = new BeanItemContainer<Company>(Company.class);
+		ReimbursingBankValueContainer.addAll(ReimbursingBankValueList);
+		ReimbursingBankValue.setContainerDataSource(ReimbursingBankValueContainer);
+		ReimbursingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		ReimbursingBankValue.setItemCaptionPropertyId("companyCode");	
+		gridLayout.addComponent(ReimbursingBankValue, 5,7);
+		
+		Label NegotiatingBank = new Label("Negotiating Bank");
+		gridLayout.addComponent(NegotiatingBank, 0, 8);
+		
+		NegotiatingBankValue = new ComboBox();
+		List<Company> NegotiatingBankValueList = companyService.findByCompanyTypeId(34);
+		BeanItemContainer<Company> NegotiatingBankValueContainer = new BeanItemContainer<Company>(Company.class);
+		NegotiatingBankValueContainer.addAll(NegotiatingBankValueList);
+		NegotiatingBankValue.setContainerDataSource(NegotiatingBankValueContainer);
+		NegotiatingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		NegotiatingBankValue.setItemCaptionPropertyId("companyCode");	
+		gridLayout.addComponent(NegotiatingBankValue, 1,8);
+		
+		Label AvailableBy = new Label("Available By");
+		gridLayout.addComponent(AvailableBy, 2, 8);
+		
+		AvailableByValue = new ComboBox();
+		ItemGroup AvailableByValueGroup = new ItemGroup();
+		AvailableByValueGroup.setId(26);
+		List<Item> AvailableByValueList = itemService.findByItemGroup(AvailableByValueGroup);
+		BeanItemContainer<Item> AvailableByContainer = new BeanItemContainer<Item>(Item.class);
+		AvailableByContainer.addAll(AvailableByValueList);
+		AvailableByValue.setContainerDataSource(AvailableByContainer);
+		AvailableByValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		AvailableByValue.setItemCaptionPropertyId("name");	
+		gridLayout.addComponent(AvailableByValue, 3, 8);
+		
+		
+		
 		
 		
 		
