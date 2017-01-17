@@ -1,18 +1,28 @@
 package com.bpt.ui.view.manage.place.place.edit;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.City;
+import com.bpt.entity.Country;
 import com.bpt.entity.Place;
+import com.bpt.entity.Province;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
+import com.vaadin.data.Property.ValueChangeEvent;
+import com.vaadin.data.Property.ValueChangeListener;
+import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
@@ -28,9 +38,13 @@ import com.vaadin.ui.VerticalLayout;
 public class EditPlaceViewImpl extends CustomComponent implements View, EditPlaceView {
 	public final static String EDITPLACE_VIEW = "editPlaceIdView";
 	private EditPlacePresenter presenter;
-	private TextField city;
-	private TextField province;
-	private TextField country;
+	private ComboBox countryComboBox;
+	private BeanItemContainer<Country> countryContainer;
+	private ComboBox provinceComboBox;
+	private BeanItemContainer<Province> provinceContainer;
+	private ComboBox cityComboBox;
+	private BeanItemContainer<City> cityContainer;
+	private TextField name;
 	private TextField desc;
 	private Button commit;
 	private Button back;
@@ -67,42 +81,61 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 //		operation.addComponent(delete);
 //		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
 
-		VerticalLayout nameLayout = new VerticalLayout();
-		mainLayout.addComponent(nameLayout);
-		
-		VerticalLayout cityLayout = new VerticalLayout();
-		mainLayout.addComponent(cityLayout);
-		Label cityLabel = new Label(StringConstants.PLACE_CITY);
-		cityLayout.addComponent(cityLabel);
-		city = new TextField();
-		cityLayout.addComponent(city);
-		
-		VerticalLayout provinceLayout = new VerticalLayout();
-		mainLayout.addComponent(provinceLayout);
-		Label provinceLabel = new Label(StringConstants.PLACE_PROVINCE);
-		provinceLayout.addComponent(provinceLabel);
-		province = new TextField();
-		provinceLayout.addComponent(province);
-		
+		// 国家名称Lab及国家下拉框
 		VerticalLayout countryLayout = new VerticalLayout();
 		mainLayout.addComponent(countryLayout);
 		Label countryLabel = new Label(StringConstants.PLACE_COUNTRY);
 		countryLayout.addComponent(countryLabel);
-		country = new TextField();
-		countryLayout.addComponent(country);
+		countryComboBox = new ComboBox();
+		countryContainer = new BeanItemContainer<Country>(Country.class);
+		countryComboBox.setContainerDataSource(countryContainer);
+		countryComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		countryComboBox.setItemCaptionPropertyId("name");
+		countryLayout.addComponent(countryComboBox);
 		
-		VerticalLayout codeLayout = new VerticalLayout();
-		mainLayout.addComponent(codeLayout);
-		Label descriptionLabel = new Label(StringConstants.PLACE_DESC);
-		codeLayout.addComponent(descriptionLabel);
+		// 省份名称Lab及省份下拉框
+		VerticalLayout provinceLayout = new VerticalLayout();
+		mainLayout.addComponent(provinceLayout);
+		Label provinceLabel = new Label(StringConstants.PLACE_PROVINCE);
+		provinceLayout.addComponent(provinceLabel);
+		provinceComboBox = new ComboBox();
+		provinceContainer = new BeanItemContainer<Province>(Province.class);
+		provinceComboBox.setContainerDataSource(provinceContainer);
+		provinceComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		provinceComboBox.setItemCaptionPropertyId("name");
+		provinceLayout.addComponent(provinceComboBox);
+		
+		// 国家名称Lab及国家下拉框
+		VerticalLayout cityLayout = new VerticalLayout();
+		mainLayout.addComponent(cityLayout);
+		Label cityLabel = new Label(StringConstants.PLACE_CITY);
+		cityLayout.addComponent(cityLabel);
+		cityComboBox = new ComboBox();
+		cityContainer = new BeanItemContainer<City>(City.class);
+		cityComboBox.setContainerDataSource(cityContainer);
+		cityComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		cityComboBox.setItemCaptionPropertyId("name");
+		cityLayout.addComponent(cityComboBox);
+		
+		VerticalLayout nameLayout = new VerticalLayout();
+		mainLayout.addComponent(nameLayout);
+		Label nameLabel = new Label(StringConstants.PLACE_DESC);
+		nameLayout.addComponent(nameLabel);
+		name = new TextField();
+		nameLayout.addComponent(name);
+		
+		VerticalLayout descLayout = new VerticalLayout();
+		mainLayout.addComponent(descLayout);
+		Label descLabel = new Label(StringConstants.PLACE_DESC);
+		descLayout.addComponent(descLabel);
 		desc = new TextField();
-		codeLayout.addComponent(desc);
+		descLayout.addComponent(desc);
        
-		codeLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
+		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 
 		commit = new Button(StringConstants.SUBMIT);
 		commit.setWidth("400px");
-		codeLayout.addComponent(commit);
+		descLayout.addComponent(commit);
 
 		setSizeFull();
 		setCompositionRoot(panel);
@@ -110,30 +143,35 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 	}
 
 	public void initEvent() {
+		// 国家值改变时，省份下拉框的值对应到当前国家
+		countryComboBox.addValueChangeListener(new ValueChangeListener() {
+			@Override
+			public void valueChange(ValueChangeEvent event) {
+				Country country = (Country) event.getProperty().getValue();
+				presenter.initProvinceList(country);
+				cityContainer.removeAllItems();
+			}
+		});
+		
+		provinceComboBox.addValueChangeListener(new ValueChangeListener() {
+			@Override
+			public void valueChange(ValueChangeEvent event) {
+				Province province = (Province) event.getProperty().getValue();
+				presenter.initCityList(province);
+			}
+		});
 		// 保存
 		commit.addClickListener(e-> {
-				boolean has = true;
-				
-				if (city.getValue().isEmpty()) {
-					has = false;
-				}
-				if (province.getValue().isEmpty()) {
-					has = false;
-				}
-				if (country.getValue().isEmpty()) {
-					has = false;
-				}
-				
-				if (!has) {
-					showInfo(StringConstants.PLACE_CANNOT_BE_NULL);
-					return;
-				}
-			
+			if (name.getValue().isEmpty()) {
+				showInfo(StringConstants.PLACE_NAME_CANNOT_BE_NULL);
+				return;
+			}
 				Place place = presenter.getPlace();
 				
-				place.setCity(city.getValue());
-				place.setProvince(province.getValue());
-				place.setCountry(country.getValue());
+				place.setCity((City) cityComboBox.getValue());
+				place.setProvince((Province) provinceComboBox.getValue());
+				place.setCountry((Country) countryComboBox.getValue());
+				place.setName(name.getValue());
 				place.setDesc(desc.getValue());
 				
 				presenter.save();
@@ -154,20 +192,42 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 	// 将卡片上的信息带过来
 	public void initPlace(Place place) {
 		
-		if (place.getCity() == null)
-			city.clear();
-		else
-			city.setValue(place.getCity());
+		if (place.getCity() != null) {
+			if (place.getCity().getProvince() != null) {
+				countryComboBox.setValue(place.getCity().getProvince().getCountry());
+				provinceComboBox.setValue(place.getCity().getProvince());
+				cityComboBox.setValue(place.getCity());
+			} else {
+				provinceComboBox.clear();
+
+			}
+		} else {
+			cityComboBox.clear();
+		}
 		
-		if (place.getProvince() == null)
-			province.clear();
-		else
-			province.setValue(place.getProvince());
+		if (place.getProvince() != null) {
+			if (place.getProvince().getCountry() != null) {
+				countryComboBox.setValue(place.getProvince().getCountry());
+				provinceComboBox.setValue(place.getProvince());
+			} else {
+				countryComboBox.clear();
+
+			}
+		} else {
+			provinceComboBox.clear();
+		}
 		
-		if (place.getCountry() == null)
-			country.clear();
-		else
-			country.setValue(place.getCountry());
+		if (place.getCountry() != null) {
+			countryComboBox.setValue(place.getCountry());
+		} else {
+			provinceComboBox.clear();
+		}
+
+		if (place.getName() != null) {
+			name.setValue(place.getName());
+		} else {
+			name.clear();
+		}
 		
 		if (place.getDesc() == null)
 			desc.clear();
@@ -197,4 +257,21 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 		Notification.show(info);
 	}
 
+	@Override
+	public void setProvinceList(List<Province> provinceList) {
+		provinceContainer.removeAllItems();
+		provinceContainer.addAll(provinceList);
+	}
+
+	@Override
+	public void setCountryList(List<Country> countryList) {
+		countryContainer.removeAllItems();
+		countryContainer.addAll(countryList);
+	}
+	
+	@Override
+	public void setCityList(List<City> CityList) {
+		cityContainer.removeAllItems();
+		cityContainer.addAll(CityList);
+	}
 }

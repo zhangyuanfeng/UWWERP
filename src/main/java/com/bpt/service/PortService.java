@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.Place;
 import com.bpt.entity.Port;
 import com.bpt.repository.PortRepository;
 
@@ -40,5 +41,9 @@ public class PortService {
 	
 	public List<Port> queryByCondition(String condition) {
 		return portRepository.queryByCondition(condition.toLowerCase());
+	}
+	
+	public int countByName(Place place) {
+		return portRepository.countByPlace(place);
 	}
 }

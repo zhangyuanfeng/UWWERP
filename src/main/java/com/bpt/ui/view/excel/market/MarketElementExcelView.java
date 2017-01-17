@@ -1,0 +1,224 @@
+package com.bpt.ui.view.excel.market;
+
+import java.io.File;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.entity.MarketElement;
+import com.bpt.service.MarketElementService;
+import com.bpt.ui.component.ExcelBuilder;
+import com.bpt.util.FileReceiver;
+import com.bpt.util.TemplateDownload;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.navigator.View;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.Page;
+import com.vaadin.server.StreamResource;
+import com.vaadin.shared.Position;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.Upload;
+import com.vaadin.ui.Upload.FinishedEvent;
+import com.vaadin.ui.Upload.FinishedListener;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
+import com.vaadin.ui.VerticalLayout;
+
+@SuppressWarnings("serial")
+@UIScope
+@SpringView(name = MarketElementExcelView.MARKET_ELEMENT_EXCEL_VIEW)
+public class MarketElementExcelView extends CustomComponent implements View {
+	public final static String MARKET_ELEMENT_EXCEL_VIEW = "marketElementExcelView";
+	@Autowired
+	private MarketElementService marketElementService;
+
+	private ApplicationContext context;
+
+	private BeanItemContainer<MarketElement> container;
+
+	public MarketElementExcelView(@Autowired ApplicationContext context) {
+		this.context = context;
+		marketElementService = context.getBean(MarketElementService.class);
+		init();
+	}
+
+	private void init() {
+		// 主布局
+
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSizeFull();
+		mainLayout.addStyleName("crm-box-block");
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		// mainLayout.setHeight("100%");
+
+		VerticalLayout title = buildTitle();
+		title.setHeight("40px");
+		mainLayout.addComponent(title);
+
+		Table table = buildTable();
+		table.setWidth("100%");
+		mainLayout.addComponent(table);
+		mainLayout.setExpandRatio(table, 1.0f);
+
+		CssLayout operation = buildOperation();
+		operation.setHeight("40px");
+		mainLayout.addComponent(operation);
+
+		setSizeFull();
+		setCompositionRoot(mainLayout);
+	}
+
+	private Table buildTable() {
+
+		Table table = new Table();
+		table.addStyleName("crm-table crm-table-striped crm-table-hover");
+		container = new BeanItemContainer<MarketElement>(MarketElement.class);
+		table.setContainerDataSource(container);
+        // 加入基础字段的列标题
+		table.setColumnHeader("id", "序号");
+		table.setColumnHeader("date", "日期");
+		table.setColumnHeader("element", "元素名称");
+		table.setColumnHeader("value", "元素值");
+
+		table.addGeneratedColumn("element", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				MarketElement marketElement = (MarketElement) itemId;
+				return new Label(marketElement.getElement().getComponentName());
+			}
+		});
+
+		return table;
+	}
+
+	private CssLayout buildOperation() {
+		CssLayout mainLayout = new CssLayout();
+		mainLayout.addStyleName("crm-transactionExcel-upload");
+		//mainLayout.setSizeFull();
+		
+		Label label = new Label("Excel文件上传:");
+		label.setStyleName("crm-texcel-upload-caption");
+		mainLayout.addComponent(label);
+		
+		FileReceiver receiver = new FileReceiver("temp");
+		Upload upload = new Upload(null, receiver);
+		upload.setStyleName("upload-button");
+		mainLayout.addComponent(upload);
+		
+		upload.addSucceededListener(new SucceededListener() {
+
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
+				System.out.println("SucceededEvent");
+				File file = receiver.getFile();
+				MarketElementExcelHandler handler = context.getBean(MarketElementExcelHandler.class);
+				try {
+					List<MarketElement> marketElementList = handler.decodeExcelFile(file);
+					container.removeAllItems();
+					container.addAll(marketElementList);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+		});
+		
+		upload.addFinishedListener(new FinishedListener() {
+
+			@Override
+			public void uploadFinished(FinishedEvent event) {
+				System.out.println("FinishedEvent");
+
+			}
+		});
+
+		Button uploadBtn = new Button("开始上传");
+		//uploadBtn.setWidth("100px");
+		uploadBtn.addStyleName("crm-btn crm-warning crm-btn-xs");
+		mainLayout.addComponent(uploadBtn);
+		
+		uploadBtn.addClickListener(e -> {
+			upload.submitUpload();
+		});
+
+		Button save = new Button("提交");
+		save.addStyleName("crm-btn crm-danger crm-btn-xs");
+		//save.addStyleName(ValoTheme.BUTTON_FRIENDLY);
+		//save.setWidth("100px");
+		mainLayout.addComponent(save);
+		
+		save.addClickListener(e -> {
+			List<MarketElement> marketElementList = container.getItemIds();
+
+			if (marketElementList.isEmpty()) {
+				Notification success = new Notification("列表为空,数据导入失败！");
+				success.setDelayMsec(1000);
+				success.setStyleName("bar error small");
+				success.setPosition(Position.BOTTOM_CENTER);
+				success.show(Page.getCurrent());
+			} else {
+				try{
+					marketElementService.save(marketElementList);
+					Notification success = new Notification("数据导入成功！");
+					success.setDelayMsec(1000);
+					success.setStyleName("bar success small");
+					success.setPosition(Position.BOTTOM_CENTER);
+					success.show(Page.getCurrent());
+				}catch (Exception er) {
+					Notification success = new Notification("数据导入失败！");
+					success.setDelayMsec(1000);
+					success.setStyleName("bar error small");
+					success.setPosition(Position.BOTTOM_CENTER);
+					success.show(Page.getCurrent());
+				}
+			}
+		});
+
+		return mainLayout;
+	}
+
+	private VerticalLayout buildTitle() {
+		VerticalLayout mainLayout = new VerticalLayout();
+
+		CssLayout titleLayout = new CssLayout();
+		titleLayout.addStyleName("crm-page-header");
+		mainLayout.addComponent(titleLayout);
+		
+		Label titleLabel = new Label("市场数据导入");
+		titleLabel.addStyleName("crm-ph-title");
+		titleLayout.addComponent(titleLabel);
+		
+		// Excel下载模板
+		TemplateDownload templateDownload = new TemplateDownload();
+		templateDownload.addStyleName("crm-ph-controls");
+		titleLayout.addComponent(templateDownload);
+		
+		String name = "marketData";
+		ExcelBuilder builder = context.getBean(ExcelBuilder.class);
+		builder.build("MarketElement");
+		//2007版本下载
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(builder, name + ".xlsx"));
+		xlsxDownloader.extend(templateDownload.getXlsxButton());
+		//2003版本下载
+		FileDownloader xlsDownloader = new FileDownloader(new StreamResource(builder, name + ".xls"));
+		xlsDownloader.extend(templateDownload.getXlsButton());
+
+		return mainLayout;
+	}
+
+	@Override
+	public void enter(ViewChangeEvent event) {
+
+	}
+}

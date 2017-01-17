@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ItemGroup;
 import com.bpt.repository.ItemGroupRepository;
+import com.bpt.util.StringUtils;
 
 @Service
 public class ItemGroupService {
@@ -19,6 +21,10 @@ public class ItemGroupService {
 	}
    
 	public List<ItemGroup> queryByCondition(String condition){
+		if (StringUtils.isEmpty(condition)) {
+			return new ArrayList<ItemGroup>();
+		}
+		
 		return itemGroupRepository.queryByCondition(condition);
 	}
 	
@@ -27,7 +33,11 @@ public class ItemGroupService {
 	}
 	
 	public ItemGroup findByName(String groupName){
-		return itemGroupRepository.findByGroupName(groupName);		
+		if (StringUtils.isEmpty(groupName)) {
+			return null;
+		}
+		
+		return itemGroupRepository.findByGroupName(StringUtils.trimSpaces(groupName));		
 	}
    
 	public ItemGroup findById(Integer id){

@@ -1,0 +1,165 @@
+package com.bpt.ui.view.manage.place.country.edit;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.entity.Country;
+import com.bpt.ui.view.manage.place.PlaceManageView;
+import com.constant.StringConstants;
+import com.vaadin.navigator.View;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.shared.ui.label.ContentMode;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+
+@SuppressWarnings("serial")
+@UIScope
+@SpringView(name = EditCountryViewImpl.EDITCOUNTRY_VIEW)
+public class EditCountryViewImpl extends CustomComponent implements View, EditCountryView {
+
+	public final static String EDITCOUNTRY_VIEW = "editCountryView";
+	private EditCountryPresenter presenter;
+	private TextField name;
+	private TextField code;
+	private TextField desc;
+	private Button commit;
+	private Button delete;
+	private Button back;
+
+	public EditCountryViewImpl(@Autowired ApplicationContext context) {
+		presenter = context.getBean(EditCountryPresenter.class, this);
+
+		initUI();
+		initEvent();
+	}
+
+	public void initUI() {
+		addStyleName("default-textfield");
+
+		Panel panel = new Panel();
+		panel.setSizeFull();
+
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		panel.setContent(mainLayout);
+
+		HorizontalLayout operation = new HorizontalLayout();
+		mainLayout.addComponent(operation);
+		operation.setWidth("400px");
+
+		back = new Button(StringConstants.BACK);
+		operation.addComponent(back);
+		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
+		delete = new Button(StringConstants.DELETE);
+		operation.addComponent(delete);
+		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
+
+		VerticalLayout nameLayout = new VerticalLayout();
+		mainLayout.addComponent(nameLayout);
+		Label nameLabel = new Label(StringConstants.COUNTRY_NAME);
+		nameLayout.addComponent(nameLabel);
+		name = new TextField();
+		nameLayout.addComponent(name);
+
+		// 国家编号
+		VerticalLayout codeLayout = new VerticalLayout();
+		mainLayout.addComponent(codeLayout);
+		Label codeLabel = new Label(StringConstants.COUNTRY_CODE);
+		codeLayout.addComponent(codeLabel);
+		code = new TextField();
+		codeLayout.addComponent(code);
+		
+		VerticalLayout descLayout = new VerticalLayout();
+		mainLayout.addComponent(descLayout);
+		Label descLabel = new Label(StringConstants.COUNTRY_DESC);
+		descLayout.addComponent(descLabel);
+		desc = new TextField();
+		descLayout.addComponent(desc);
+
+		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
+
+		commit = new Button(StringConstants.SUBMIT);
+		commit.setWidth("400px");
+		descLayout.addComponent(commit);
+
+		setSizeFull();
+		setCompositionRoot(panel);
+	}
+
+	public void initEvent() {
+		// 保存
+		commit.addClickListener(e -> {
+			if (name.getValue().isEmpty()) {
+				showInfo(StringConstants.COUNTRY_NAME_CANNOT_BE_NULL);
+			} else {
+				Country country = presenter.getCountry();
+				country.setCode(code.getValue());
+				country.setName(name.getValue());
+				country.setDesc(desc.getValue());
+				presenter.save();
+			}
+		});
+		// 删除
+		delete.addClickListener(e -> {
+			presenter.delete();
+		});
+		// 返回
+		back.addClickListener(e -> back());
+	}
+
+	// 显示国家信息
+	@Override
+	public void initCountry(Country country) {
+		if (country.getName() != null) {
+			name.setValue(country.getName());
+		} else {
+			name.clear();
+		}
+
+		if (country.getCode() != null) {
+			code.setValue(country.getCode());
+		} else {
+			code.clear();
+		}
+
+		if (country.getDesc() != null) {
+			desc.setValue(country.getDesc());
+		} else {
+			desc.clear();
+		}
+	}
+
+	@Override
+	public void enter(ViewChangeEvent event) {
+	}
+
+	// 返回之前的界面并刷新
+	public void back() {
+		UI.getCurrent().getNavigator().navigateTo(PlaceManageView.PLACE_MANAGE_VIEW);
+		PlaceManageView placeManageView = (PlaceManageView) UI.getCurrent().getNavigator().getCurrentView();
+		placeManageView.refresh();
+	}
+
+	@Override
+	public void init(Integer id) {
+		presenter.findOne(id);
+	}
+
+	@Override
+	public void showInfo(String info) {
+		Notification.show(info);
+	}
+
+}

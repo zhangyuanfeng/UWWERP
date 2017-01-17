@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Company;
 import com.bpt.entity.ItemGroup;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.constant.StringConstants;
 
@@ -16,6 +17,8 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 
 	@Autowired
 	private CompanyService companyService;
+	@Autowired
+	private ItemGroupService itemGroupService;
 	@Autowired
 	private ItemService itemService;
 	
@@ -40,9 +43,7 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 	 * 初始化新增客户界面
 	 */
 	public void initNewCompanyWindow() {
-		ItemGroup gourpid = new ItemGroup();
-		gourpid.setId(1);
-		gourpid.setGroupName("Company Type");
+		ItemGroup gourpid = itemGroupService.findByName("Company Type");
 		
 		newCompanyWindow.initCompanyTypeComboBox(itemService.findByItemGroup(gourpid));
 	}

@@ -1,9 +1,9 @@
 package com.bpt.ui.view.manage.port.port.query;
 
 import com.bpt.entity.Port;
-import com.bpt.ui.view.manage.port.port.PlaceVo;
 import com.bpt.ui.view.manage.port.port.edit.EditPortView;
 import com.bpt.ui.view.manage.port.port.edit.EditPortViewImpl;
+import com.bpt.util.StringUtils;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
@@ -30,11 +30,9 @@ public class PortCard extends CustomComponent{
 		Label name=new Label(port.getName());
 		name.addStyleName(ValoTheme.LABEL_HUGE);
 		
-		PlaceVo placeVo = new PlaceVo(port.getPlace());
+		String str = port.getPlace() == null ? "" : port.getPlace().getName();
 		
-		String indication = placeVo.getIndication();
-		
-		Label desc=new Label(indication.isEmpty() ? port.getDesc() : indication);
+		Label desc=new Label(StringUtils.isTrimEmpty(str) ? port.getDesc() : str);
 		desc.addStyleName(ValoTheme.LABEL_LARGE);
 		mainlay.addComponents(name,desc);
 				

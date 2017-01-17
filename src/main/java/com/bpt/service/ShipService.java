@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Ship;
 import com.bpt.repository.ShipRepository;
+import com.bpt.util.StringUtils;
 
 @Service
 public class ShipService {
@@ -20,11 +21,11 @@ public class ShipService {
 	}
 	
 	public Ship findByName(String name) {
-		if (name == null || name.isEmpty()) {
+		if (StringUtils.isEmpty(name)) {
 			return null;
 		}
 		
-		return shipRepository.findByName(name);
+		return shipRepository.findByName(StringUtils.trimSpaces(name));
 	}
 
 	public List<Ship> findAll() {
@@ -40,6 +41,10 @@ public class ShipService {
 	}
 	
 	public List<Object[]> queryByCondition(String condition) {
+		if (StringUtils.isEmpty(condition)) {
+			return new ArrayList<Object[]>();
+		}
+		
 		return shipRepository.queryByCondition(condition.toLowerCase());
 	}
 	

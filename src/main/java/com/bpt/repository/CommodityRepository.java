@@ -15,6 +15,8 @@ public interface CommodityRepository extends CrudRepository<Commodity, Integer> 
 	public Commodity findById(Integer id);
 
 	public List<Commodity> findByGroupId(Item type);
+	
+	public List<Commodity> findByCountryId(Integer countryId);
 
 	public List<Commodity> findAll();
 
