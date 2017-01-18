@@ -1,6 +1,7 @@
 package com.bpt.service;
 
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -36,5 +37,9 @@ public class PriceComponentService {
 
 	public PriceComponent findByComponentCode(String componentCode) {
 		return priceComponentRepository.findByComponentCode(componentCode);
+	}
+	
+	public PriceComponent findByCriteria(String criteria) {
+		return priceComponentRepository.findByCriteria(criteria);
 	}
 }

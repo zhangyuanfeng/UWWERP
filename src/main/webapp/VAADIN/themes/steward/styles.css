@@ -10977,6 +10977,22 @@ div.v-layout.v-horizontal.v-widget {
 	height: 100px;
 }
 
+.steward .upload-caption {
+	font-weight: bold;
+	font-size: 16px;
+	width: 100px;
+	text-align: right;
+	padding-right: 10px;
+}
+
+.steward .upload-button .v-upload {
+	display: none;
+}
+
+.steward .upload-button .v-button {
+	display: none;
+}
+
 .steward .crm-fs-14 {
 	font-size: 14px;
 }

@@ -3,7 +3,10 @@ package com.bpt.ui.view.manage.place;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.ui.view.manage.place.city.query.QueryCitySheetImpl;
+import com.bpt.ui.view.manage.place.country.query.QueryCountrySheetImpl;
 import com.bpt.ui.view.manage.place.place.query.QueryPlaceSheetImpl;
+import com.bpt.ui.view.manage.place.province.query.QueryProvinceSheetImpl;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.spring.annotation.SpringView;
@@ -29,7 +32,15 @@ public class PlaceManageView extends CustomComponent implements View {
 		
 		QueryPlaceSheetImpl placeSheet = context.getBean(QueryPlaceSheetImpl.class);
 		tabSheet.addTab(placeSheet);
+		
+		QueryCitySheetImpl citySheet = context.getBean(QueryCitySheetImpl.class);
+		tabSheet.addTab(citySheet);
+		
+		QueryProvinceSheetImpl provinceSheet = context.getBean(QueryProvinceSheetImpl.class);
+		tabSheet.addTab(provinceSheet);
 
+		QueryCountrySheetImpl countrySheet = context.getBean(QueryCountrySheetImpl.class);
+		tabSheet.addTab(countrySheet);
 	}
 	
 	public void refresh() {

@@ -21,6 +21,10 @@ public class CommodityService {
 	public List<Commodity> findByGroupId(Item gourpid) {
 		return commodityRepository.findByGroupId(gourpid);
 	}
+	
+	public List<Commodity> findByCountryId(int countryId) {
+		return commodityRepository.findByCountryId(countryId);
+	}
 
 	public Commodity save(Commodity contract) {
 		return commodityRepository.save(contract);

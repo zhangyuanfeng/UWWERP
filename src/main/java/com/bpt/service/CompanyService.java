@@ -35,7 +35,7 @@ public class CompanyService {
 			return null;
 		}
 		
-		return companyRepository.findByCompanyName(StringUtils.trimSpaces(companyName));
+		return companyRepository.findByCompanyName(StringUtils.formatSpaces(companyName));
 	}
 	
 	public List<Company> findByCompanyTypeId(int gourpid){
@@ -84,11 +84,14 @@ public class CompanyService {
 						int dataType = condition.getDataType();
 						if (dataType == 3) {// 3：字符型
 							// Code
-							Predicate codePredicate = cb.like(root.get("companyCode"), "%" + new String(str) + "%");
+							Predicate codePredicate = cb.like(cb.lower(root.get("companyCode")), 
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
 							// Name
-							Predicate namePredicate = cb.like(root.get("companyName"), "%" + new String(str) + "%");
+							Predicate namePredicate = cb.like(cb.lower(root.get("companyName")), 
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
 							// NameCn
-							Predicate nameCnPredicate = cb.like(root.get("companyNameCn"), "%" + new String(str) + "%");
+							Predicate nameCnPredicate = cb.like(cb.lower(root.get("companyNameCn")), 
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
 							
 							predicateList.add(cb.or(codePredicate, namePredicate, nameCnPredicate));
 						}else{

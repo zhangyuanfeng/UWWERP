@@ -115,4 +115,7 @@ public class DisplayConstants {
 	public static final String ship = "Ship";
 	public static final String item_group = "Item Group";
 	public static final String item = "Item";
+	public static final String country = "Country";
+	public static final String province = "Province";
+	public static final String city = "City";
 }

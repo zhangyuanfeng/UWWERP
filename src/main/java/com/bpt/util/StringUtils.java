@@ -6,8 +6,7 @@ import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public abstract class StringUtils
-{
+public abstract class StringUtils{
 
     public StringUtils()
     {
@@ -422,84 +421,102 @@ public abstract class StringUtils
     }
     
     /**
-     * 过滤字符串前面空格
+     * 过滤字符串前缀空格
      * @param str
      * @return
      */
-    public static String trimFrontSpaces(String str) {
+    public static String trimPrefixSpaces(String str) {
     	return filterSpaces(str, true , false, false);
     }
     
     /**
-     * 字符串中间多空格转成一个空格
+     * 过滤字符串后缀空格
      * @param str
      * @return
      */
-    public static String trimMiddleSpaces(String str) {
-    	return filterSpaces(str, false , true, false);
-    }
-    
-    /**
-     * 过滤字符串后面含有空格
-     * @param str
-     * @return
-     */
-    public static String trimBackSpaces(String str) {
+    public static String trimSuffixSpaces(String str) {
     	return filterSpaces(str, false , false, true);
     }
     
     /**
-     * 过滤空格
+     * 过滤前后空格
      * @param str
      * @return
      */
     public static String trimSpaces(String str) {
+    	return filterSpaces(str, true , false, true);
+    }
+    
+    /**
+     * 多空格转成一个空格
+     * @param str
+     * @return
+     */
+    public static String replaceSpaces(String str) {
+    	return filterSpaces(str, false , true, false);
+    }
+    
+    /**
+     * 过滤字符串前后空格，多空格转成一个空格
+     * @param str
+     * @return
+     */
+    public static String formatSpaces(String str) {
     	return filterSpaces(str, true , true, true);
     }
     
     /**
-	 * 过滤字符串前后空格，中间多空格
+	 * 提供方法：过滤字符串前后空格，多空格
 	 * @param str
-	 * @param front 过滤字符串前面含有空格
-	 * @param middle 字符串中间多空格转成一个空格
-	 * @param back 过滤字符串后面含有空格
+	 * @param prefix 过滤字符串前缀含有空格
+	 * @param multiple 字符串多空格转成一个空格
+	 * @param suffix 过滤字符串后缀含有空格
 	 * @return
 	 */
-	public static String filterSpaces(String str, boolean front, boolean middle, boolean back) {
+	public static String filterSpaces(String str, boolean prefix, boolean multiple, boolean suffix) {
 		
 		if (isTrimEmpty(str)) {
 			return "";
 		}
 		
-		String ragex_F = "^\\s+";
+		if (Pattern.matches("^\\s+$", str)) {
+			return "";
+		}
+		
+		String ragex_P = "^\\s+";
 		String ragex_M = "\\s+";
-		String ragex_B = "\\s+$";
+		String ragex_S = "\\s+$";
 		
 		String tmp = str;
 		
-		if (front) {
-			Pattern p = Pattern.compile(ragex_F);
-			Matcher m = p.matcher(tmp);
-	        
-			tmp = m.replaceAll("");
+		if (prefix && suffix) {
+			tmp = tmp.trim();
+		} else {
+			if (prefix) {
+				Pattern p = Pattern.compile(ragex_P);
+				Matcher m = p.matcher(tmp);
+		        
+				tmp = m.replaceAll("");
+			}
+			
+			if (suffix) {
+				Pattern p = Pattern.compile(ragex_S);
+				Matcher m = p.matcher(tmp);
+		        
+				tmp = m.replaceAll("");
+			}
 		}
 		
-		if (middle) {
+		if (multiple) {
 			Pattern p = Pattern.compile(ragex_M);
 			Matcher m = p.matcher(tmp);
 	        
 			tmp = m.replaceAll(" ");
 		}
-		
-		if (front) {
-			Pattern p = Pattern.compile(ragex_B);
-			Matcher m = p.matcher(tmp);
-	        
-			tmp = m.replaceAll("");
-		}
 
 		return tmp;
 	}
 	
+
 
 }

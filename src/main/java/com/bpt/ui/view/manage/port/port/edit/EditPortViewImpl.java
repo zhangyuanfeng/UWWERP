@@ -1,6 +1,5 @@
 package com.bpt.ui.view.manage.port.port.edit;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,7 +8,6 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Place;
 import com.bpt.entity.Port;
 import com.bpt.ui.view.manage.port.PortManageView;
-import com.bpt.ui.view.manage.port.port.PlaceVo;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
@@ -37,7 +35,7 @@ import com.vaadin.ui.VerticalLayout;
 public class EditPortViewImpl extends CustomComponent implements View, EditPortView {
 	public final static String EDITPORT_VIEW = "editPortIdView";
 	private EditPortPresenter presenter;
-	private BeanItemContainer<PlaceVo> placeContainer;
+	private BeanItemContainer<Place> placeContainer;
 	private ComboBox placeComboBox;
 	private TextField portName;
 	private TextField portDesc;
@@ -82,10 +80,10 @@ public class EditPortViewImpl extends CustomComponent implements View, EditPortV
 		Label placeLabel = new Label(StringConstants.PORT_PLACE);
 		countryLayout.addComponent(placeLabel);
 		placeComboBox = new ComboBox();
-		placeContainer = new BeanItemContainer<PlaceVo>(PlaceVo.class);
+		placeContainer = new BeanItemContainer<Place>(Place.class);
 		placeComboBox.setContainerDataSource(placeContainer);
 		placeComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		placeComboBox.setItemCaptionPropertyId("indication");
+		placeComboBox.setItemCaptionPropertyId("name");
 		placeComboBox.setFilteringMode(FilteringMode.CONTAINS);
 		countryLayout.addComponent(placeComboBox);
 
@@ -121,10 +119,8 @@ public class EditPortViewImpl extends CustomComponent implements View, EditPortV
 				Port port = presenter.getPort();
 				
 				if (placeComboBox.getValue() != null) {
-					PlaceVo placeVo = (PlaceVo) placeComboBox.getValue();
-					
-					Place place = new Place();
-					place.setId(placeVo.getId());
+					Place place = (Place) placeComboBox.getValue();
+					place.setId(place.getId());
 					
 					port.setPlace(place);
 				} else {
@@ -158,7 +154,7 @@ public class EditPortViewImpl extends CustomComponent implements View, EditPortV
 		if (port.getPlace()==null)
 			placeComboBox.clear();
 		else
-			placeComboBox.setValue(new PlaceVo(port.getPlace()));
+			placeComboBox.setValue(port.getPlace());
 		
 		if (port.getName()==null)
 			portName.clear();
@@ -174,16 +170,7 @@ public class EditPortViewImpl extends CustomComponent implements View, EditPortV
 	// 初始化国家下拉框
 	public void initPlaceCombox(List<Place> placeList) {
 		placeContainer.removeAllItems();
-		
-		List<PlaceVo> list = new ArrayList<PlaceVo>();
-		
-		if (placeList != null  && placeList.size() > 0) {
-			for (Place place : placeList) {
-				list.add(new PlaceVo(place));
-			}
-		}
-		
-		placeContainer.addAll(list);
+		placeContainer.addAll(placeList);
 	}
 
 	@Override

@@ -1,8 +1,10 @@
 package com.bpt.ui.view.excel;
 
+import com.bpt.ui.view.excel.market.MarketElementExcelView;
+
 public enum ExcelType {
 
-	TRANSACTION_EXCEL("需求", null, "需求Excel导入、模版");
+	MARKET_EXCEL("需求", MarketElementExcelView.MARKET_ELEMENT_EXCEL_VIEW, "需求Excel导入、模版");
 
 	/**
 	 * 模块
