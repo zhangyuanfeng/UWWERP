@@ -24,6 +24,8 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.LcResourceMapping;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Place;
 import com.bpt.entity.PriceComponent;
 import com.bpt.entity.ResourcePriceQp;
@@ -38,12 +40,15 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
+import com.bpt.service.LCResourceService;
+import com.bpt.service.LCService;
 import com.bpt.service.PlaceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.ShipService;
 import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentDetailWindow;
 import com.vaadin.data.Property;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.event.ItemClickEvent;
@@ -68,22 +73,8 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @SuppressWarnings("serial")
 public class AddLCWindow extends Window {
 	
-	private TextField LCRefValue;	
-	private ComboBox CounterpartyValue;
-	private ComboBox OperationUserValue;
-	private TextField AmountValue;
-	private Item currencyItem;
-	private TextField CurrencyValue;
-	private ComboBox PaymentTermsValue;
-	private ComboBox BankValue;
-	private ComboBox AccountValue;
-	private DateField estimatePaymentDateValue;
-	private DateField PaymentDateValue;
-	private Label requestDateValue;
-	private TextField detailValue;
-	
-	private ComboBox ImportedValue;
-	private Label RequestDateValue;
+	private OptionGroup ImportedValue;
+	private DateField RequestDateValue;
 	private Label StatusValue;
 	private ComboBox LegalEntityValue;
 	private TextField TaglValue;
@@ -109,7 +100,21 @@ public class AddLCWindow extends Window {
 	private ComboBox NegotiatingBankValue;
 	private ComboBox AvailableByValue;
 	private OptionGroup PaymentAssuredValue;
-	
+	private DateField LCDateValue;
+	private DateField ExpiryDateValue;
+	private DateField EffectiveDateValue;
+	private TextField PlaceOfExpiryValue;
+	private TextField LCAmountValue;
+	private TextField UsanceDaysValue;
+	private TextField RedClauseAmountValue;
+	private TextField PositiveToleranceValue;
+	private TextField NegativeToleranceValue;
+	private TextField DocPresentationDaysValue;
+	private OptionGroup PresentationValue;
+	private ComboBox PresentationBasisValue;
+	private OptionGroup PartialShipmentAllowedValue;
+	private OptionGroup TranshipmentAllowedValue;
+	private ComboBox AccountValue;
 	
 	private Button submit;
 	
@@ -119,9 +124,9 @@ public class AddLCWindow extends Window {
 	
 	private UserService userService;
 	
-	private ContractCostService contractCostService;
+	private LCService lcService;
 	
-	private ContractPaymentService contractPaymentService;
+	private LCResourceService lcResourceService;
 	
 	private BankAccountService bankAccountService;
 	
@@ -135,11 +140,11 @@ public class AddLCWindow extends Window {
 	
 	private Contract contract;
 	
-	private ContractPayment contractPayment;
+	private Letterofcredit lc;
 	
-	private BeanItemContainer<ContractPaymentDetail> contractCostContainer;
+	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
 	
-	private List<ContractPaymentDetail> PaymentDetailList;
+	private List<LcResourceMapping> LcResourceMappingList;
 	
 	public AddLCWindow(@Autowired ApplicationContext context)  {  
 		super(); // Set window caption			
@@ -151,35 +156,38 @@ public class AddLCWindow extends Window {
 		
 		userService = context.getBean(UserService.class);
 		
-		contractCostService = context.getBean(ContractCostService.class);
+		lcService = context.getBean(LCService.class);
 		
-		contractPaymentService = context.getBean(ContractPaymentService.class);
+		lcResourceService = context.getBean(LCResourceService.class);
 		
 		bankAccountService = context.getBean(BankAccountService.class);
 		
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
+		
+		LcResourceMappingList = new Vector(); 
 		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		// 表单布局
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(6, 6);
+		GridLayout gridLayout = new GridLayout(6, 15);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
 		Label Imported = new Label("Import/Export");
 		gridLayout.addComponent(Imported, 0, 0);
 		
-		ImportedValue = new ComboBox();
+		ImportedValue = new OptionGroup();
 		ImportedValue.addItem("Import");
 		ImportedValue.addItem("Export");
+		ImportedValue.addStyleName("horizontal");
 		gridLayout.addComponent(ImportedValue, 1, 0);
 		
 		Label RequestDate = new Label("Request Date");
 		gridLayout.addComponent(RequestDate, 2, 0);
 		
-		RequestDateValue = new Label();
+		RequestDateValue = new DateField();
 		gridLayout.addComponent(RequestDateValue, 3,0);
 		
 		Label Status = new Label("L/C Contract Status");
@@ -225,6 +233,7 @@ public class AddLCWindow extends Window {
 		SightUsanceValue.addItem("Usance");
 		SightUsanceValue.addItem("Sight");
 		SightUsanceValue.setValue("Usance");
+		SightUsanceValue.addStyleName("horizontal");
 		gridLayout.addComponent(SightUsanceValue, 3, 2);
 		
 		Label BackToBack = new Label("Back-to-Back");
@@ -234,6 +243,7 @@ public class AddLCWindow extends Window {
 		BackToBackValue.addItem("Yes");
 		BackToBackValue.addItem("No");
 		BackToBackValue.setValue("No");
+		BackToBackValue.addStyleName("horizontal");
 		gridLayout.addComponent(BackToBackValue, 5, 2);
 		
 		Label RedClause = new Label("Red Clause");
@@ -242,7 +252,8 @@ public class AddLCWindow extends Window {
 		RedClauseValue = new OptionGroup();
 		RedClauseValue.addItem("Yes");
 		RedClauseValue.addItem("No");
-		BackToBackValue.setValue("No");
+		RedClauseValue.setValue("No");
+		RedClauseValue.addStyleName("horizontal");
 		gridLayout.addComponent(RedClauseValue, 1, 3);		
 		
 		Label LCType = new Label("L/C Type");
@@ -319,6 +330,7 @@ public class AddLCWindow extends Window {
 		ReImbursementValue.addItem("Yes");
 		ReImbursementValue.addItem("No");
 		ReImbursementValue.setValue("No");
+		ReImbursementValue.addStyleName("horizontal");
 		gridLayout.addComponent(ReImbursementValue, 1, 5);		
 		
 		Label DayType = new Label("Day Type");
@@ -356,6 +368,7 @@ public class AddLCWindow extends Window {
 		RevolvingLCValue.addItem("Yes");
 		RevolvingLCValue.addItem("No");
 		RevolvingLCValue.setValue("No");
+		RevolvingLCValue.addStyleName("horizontal");
 		gridLayout.addComponent(RevolvingLCValue, 1, 6);	
 		
 		Label IssuingBank = new Label("Issuing Bank");
@@ -438,70 +451,127 @@ public class AddLCWindow extends Window {
 		AvailableByValue.setItemCaptionPropertyId("name");	
 		gridLayout.addComponent(AvailableByValue, 3, 8);
 		
+		Label PaymentAssured = new Label("Payment Assured");
+		gridLayout.addComponent(PaymentAssured, 4, 8);
 		
+		PaymentAssuredValue = new OptionGroup();
+		PaymentAssuredValue.addItem("Yes");
+		PaymentAssuredValue.addItem("No");
+		PaymentAssuredValue.setValue("No");
+		PaymentAssuredValue.addStyleName("horizontal");
+		gridLayout.addComponent(PaymentAssuredValue, 5, 8);	
 		
+		Label LCDate = new Label("Date of Issue");
+		gridLayout.addComponent(LCDate, 0, 9);
 		
+		LCDateValue = new DateField();
+		gridLayout.addComponent(LCDateValue, 1, 9);	
 		
+		Label ExpiryDate = new Label("Date of Expiry");
+		gridLayout.addComponent(ExpiryDate, 2, 9);
 		
-		Label Requestor = new Label("Requestor");
-		gridLayout.addComponent(Requestor, 4, 0);
-		OperationUserValue = new ComboBox();
-		List<User> OperationUserValueList = userService.findAll();
-		BeanItemContainer<User> OperationUserValueContainer = new BeanItemContainer<User>(User.class);
-		OperationUserValueContainer.addAll(OperationUserValueList);
-		OperationUserValue.setContainerDataSource(OperationUserValueContainer);
-		OperationUserValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		OperationUserValue.setItemCaptionPropertyId("userid");	
-		gridLayout.addComponent(OperationUserValue, 5,0);
+		ExpiryDateValue = new DateField();
+		gridLayout.addComponent(ExpiryDateValue, 3, 9);	
 		
+		Label PlaceOfExpiry = new Label("Place of Expiry");
+		gridLayout.addComponent(PlaceOfExpiry, 4, 9);
+		
+		PlaceOfExpiryValue = new TextField();
+		gridLayout.addComponent(PlaceOfExpiryValue, 5, 9);
+		
+		Label LCAmount = new Label("L/C Amount");
+		gridLayout.addComponent(LCAmount, 0, 10);
+		
+		LCAmountValue = new TextField();
+		LCAmountValue.setEnabled(false);
+		gridLayout.addComponent(LCAmountValue, 1, 10);
+		
+		Label LCCurrency = new Label("L/C Currency");
+		gridLayout.addComponent(LCCurrency, 2, 10);
+		
+		Label LCAmountValue = new Label("USD");
+		gridLayout.addComponent(LCAmountValue, 3, 10);
+		
+		Label UsanceDays = new Label("Usance Days");
+		gridLayout.addComponent(UsanceDays, 4, 10);
+		
+		UsanceDaysValue = new TextField();
+		gridLayout.addComponent(UsanceDaysValue, 5, 10);
+		
+		Label RedClauseAmount = new Label("Red Clause Amount");
+		gridLayout.addComponent(RedClauseAmount, 0, 11);
+		
+		RedClauseAmountValue = new TextField();
+		gridLayout.addComponent(RedClauseAmountValue, 1, 11);
+		
+		Label PositiveTolerance = new Label("Positive Tolerance %");
+		gridLayout.addComponent(PositiveTolerance, 2, 11);
+		
+		PositiveToleranceValue = new TextField();
+		gridLayout.addComponent(PositiveToleranceValue, 3, 11);
+		
+		Label NegativeTolerance = new Label("Negative Tolerance %");
+		gridLayout.addComponent(NegativeTolerance, 4, 11);
+		
+		NegativeToleranceValue = new TextField();
+		gridLayout.addComponent(NegativeToleranceValue, 5, 11);
+		
+		Label DocPresentationDays = new Label("Doc. Presentation Days");
+		gridLayout.addComponent(DocPresentationDays, 0, 12);
+		
+		DocPresentationDaysValue = new TextField();
+		gridLayout.addComponent(DocPresentationDaysValue, 1, 12);
+		
+		Label Presentation = new Label("Presentation");
+		gridLayout.addComponent(Presentation, 2, 12);
+		
+		PresentationValue = new OptionGroup();
+		PresentationValue.addItem("Before");
+		PresentationValue.addItem("After");
+		PresentationValue.addStyleName("horizontal");
+		gridLayout.addComponent(PresentationValue, 3, 12);	
+		
+		Label PresentationBasis = new Label("Presentation Basis");
+		gridLayout.addComponent(PresentationBasis, 4, 12);
+		
+		PresentationBasisValue = new ComboBox();
+		ItemGroup PresentationBasisValueGroup = new ItemGroup();
+		PresentationBasisValueGroup.setId(27);
+		List<Item> PresentationBasisValueList = itemService.findByItemGroup(PresentationBasisValueGroup);
+		BeanItemContainer<Item> PresentationBasisContainer = new BeanItemContainer<Item>(Item.class);
+		PresentationBasisContainer.addAll(PresentationBasisValueList);
+		PresentationBasisValue.setContainerDataSource(PresentationBasisContainer);
+		PresentationBasisValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		PresentationBasisValue.setItemCaptionPropertyId("name");	
+		gridLayout.addComponent(PresentationBasisValue, 5, 12);
 
-		Label Amount = new Label("Amount");
-		gridLayout.addComponent(Amount, 0, 1);
-		AmountValue = new TextField();
-		AmountValue.setEnabled(false);
-		gridLayout.addComponent(AmountValue, 1, 1);	
+		Label PartialShipmentAllowed = new Label("Partial Shipment Allowed");
+		gridLayout.addComponent(PartialShipmentAllowed, 0, 13);
 		
-		Label Currency = new Label("Currency"); 
-		gridLayout.addComponent(Currency, 2, 1);
-		CurrencyValue = new TextField();
-		CurrencyValue.setEnabled(false);
-		gridLayout.addComponent(CurrencyValue, 3, 1);	
+		PartialShipmentAllowedValue = new OptionGroup();
+		PartialShipmentAllowedValue.addItem("Yes");
+		PartialShipmentAllowedValue.addItem("No");
+		PartialShipmentAllowedValue.setValue("Yes");
+		PartialShipmentAllowedValue.addStyleName("horizontal");
+		gridLayout.addComponent(PartialShipmentAllowedValue, 1, 13);	
 		
-		Label PaymentTerms = new Label("Payment Terms:");
-		PaymentTermsValue = new ComboBox();
-		ItemGroup PaymentTermsValueGroup = new ItemGroup();
-		PaymentTermsValueGroup.setId(7);
-		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
-		BeanItemContainer<Item> PaymentTermsValueContainer = new BeanItemContainer<Item>(Item.class);
-		PaymentTermsValueContainer.addAll(PaymentTermsValueList);
-		PaymentTermsValue.setContainerDataSource(PaymentTermsValueContainer);
-		PaymentTermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		PaymentTermsValue.setItemCaptionPropertyId("name");	
-		gridLayout.addComponent(PaymentTerms, 4,1);
-		gridLayout.addComponent(PaymentTermsValue, 5,1);
+		Label TranshipmentAllowed = new Label("Transhipment Allowed");
+		gridLayout.addComponent(TranshipmentAllowed, 2, 13);
 		
-		Label Bank = new Label("Bank:");
-		gridLayout.addComponent(Bank, 0,2);
-		BankValue = new ComboBox();
-		gridLayout.addComponent(BankValue, 1,2);
+		TranshipmentAllowedValue = new OptionGroup();
+		TranshipmentAllowedValue.addItem("Yes");
+		TranshipmentAllowedValue.addItem("No");
+		TranshipmentAllowedValue.setValue("Yes");
+		TranshipmentAllowedValue.addStyleName("horizontal");
+		gridLayout.addComponent(TranshipmentAllowedValue, 3, 13);	
 		
-		CounterpartyValue.addValueChangeListener(e -> {
-			List<Company> BankValueList = bankAccountService.findCompanyBank((Company) CounterpartyValue.getValue());
-			BeanItemContainer<Company> BankValueContainer = new BeanItemContainer<Company>(Company .class);
-			BankValueContainer.addAll(BankValueList);
-			BankValue.setContainerDataSource(BankValueContainer);
-			BankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			BankValue.setItemCaptionPropertyId("companyCode");	
-		});
-		
-	
-		Label Account = new Label("Account:");
-		gridLayout.addComponent(Account, 2,2);
+		Label Account = new Label("L/C Charges Account");
+		gridLayout.addComponent(Account, 4,13);
 		AccountValue = new ComboBox();
-		gridLayout.addComponent(AccountValue, 3,2);
+		gridLayout.addComponent(AccountValue, 5,13);
 		
-		BankValue.addValueChangeListener(e -> {
-			List<BankAccount> AccountValueList = bankAccountService.findByCompanyAndBank((Company) CounterpartyValue.getValue(),(Company)BankValue.getValue());
+		LegalEntityValue.addValueChangeListener(e -> {
+			List<BankAccount> AccountValueList = bankAccountService.findByCompany((Company) LegalEntityValue.getValue());
 			BeanItemContainer<BankAccount> AccountValueContainer = new BeanItemContainer<BankAccount>(BankAccount .class);
 			AccountValueContainer.addAll(AccountValueList);
 			AccountValue.setContainerDataSource(AccountValueContainer);
@@ -509,114 +579,99 @@ public class AddLCWindow extends Window {
 			AccountValue.setItemCaptionPropertyId("accountNo");	
 		});
 		
-
-		
-		Label estimatePaymentDate = new Label("Est Payment Date:");
-		estimatePaymentDateValue = new DateField();
-		estimatePaymentDateValue.setDateFormat("yyyy-MM-dd");
-		gridLayout.addComponent(estimatePaymentDate, 0,3);
-		gridLayout.addComponent(estimatePaymentDateValue, 1,3);
-		
-		Label PaymentDate = new Label("Payment Date:");
-		PaymentDateValue = new DateField();
-		PaymentDateValue.setDateFormat("yyyy-MM-dd");
-		gridLayout.addComponent(PaymentDate, 2,3);
-		gridLayout.addComponent(PaymentDateValue, 3,3);
-
-		
-		Label detail = new Label("Detail");
-		gridLayout.addComponent(detail, 0, 4);
-		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
-		detailValue = new TextField();
-		gridLayout.addComponent(detailValue, 1, 4,5,4);
-		
-		Label costDetail = new Label("Cost Detail:");
-		gridLayout.addComponent(costDetail, 0,5);
+		Label costDetail = new Label("L/C Resource Detail:");
+		gridLayout.addComponent(costDetail, 0,14);
 		
 		Button 	edit = new Button("Edit");
-		gridLayout.addComponent(edit, 3,5);
+		gridLayout.addComponent(edit, 3,14);
 		
-
-		
+		edit.addClickListener(e -> {
+			AddContractPaymentDetailWindow addContractPaymentDetailWindow = new AddContractPaymentDetailWindow(context);
+			//addContractPaymentDetailWindow.initData(contract,PaymentDetailList);
+			addContractPaymentDetailWindow.setWidth("1000");
+			UI.getCurrent().addWindow(addContractPaymentDetailWindow);
+		});
 		
 		mainLayout.addComponents(gridLayout);
 		
 		
 		table = new Table();
 		
-		contractCostContainer = new BeanItemContainer<ContractPaymentDetail>(ContractPaymentDetail.class);
-		table.setContainerDataSource(contractCostContainer);
+		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
+		table.setContainerDataSource(LcResourceMappingContainer);
 		
-		table.setColumnHeader("costType","Cost Type");
-		table.setColumnHeader("date","Charge Time");
-		table.setColumnHeader("amount","Total Amount");
-		table.setColumnHeader("payamount","Pay Amount");
-		table.setColumnHeader("currency","Currency");
-		table.setColumnHeader("detail","Detail");
+		table.setColumnHeader("contractRef","Contract Ref");
+		table.setColumnHeader("resourceRef","Resource Ref");
+		table.setColumnHeader("quantity","Total Quantity");
+		table.setColumnHeader("allquantity","Quantity");
+		table.setColumnHeader("price","Unit Price");
+		table.setColumnHeader("totalamount","Total Amount");
 				
-		table.addGeneratedColumn("costType", new ColumnGenerator()
+		table.addGeneratedColumn("contractRef", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractPaymentDetail elementData = (ContractPaymentDetail) itemId;
-	    		return new Label(elementData.getContractCost().getCostType().getName());
+		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
+	    		return new Label(elementData.getResource().getContract().getContractId());
 		    	
 		    }
 		});
 		
-		table.addGeneratedColumn("date", new ColumnGenerator()
+		table.addGeneratedColumn("resourceRef", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractPaymentDetail elementData = (ContractPaymentDetail) itemId;
-		    	SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM-dd"); 
-	    		return new Label(sdf.format(elementData.getContractCost().getDate()));
-		    }
-		});
-		
-		table.addGeneratedColumn("amount", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractPaymentDetail elementData = (ContractPaymentDetail) itemId;
-	    		return new Label(elementData.getContractCost().getAmount().toString());
-		    	
-		    }
-		});
-		
-		table.addGeneratedColumn("payamount", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractPaymentDetail elementData = (ContractPaymentDetail) itemId;
-	    		return new Label(elementData.getAmount().toString());
+		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
+	    		return new Label(elementData.getResource().getResourceRef());
 		    	
 		    }
 		});
 		
 		
-		table.addGeneratedColumn("currency", new ColumnGenerator()
+		table.addGeneratedColumn("quantity", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractPaymentDetail elementData = (ContractPaymentDetail) itemId;
-		    		return new Label(elementData.getCurrency().getName());
+		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
+	    		return new Label(elementData.getResource().getQuantity().toString());
 		    	
 		    }
 		});
 		
-		table.addGeneratedColumn("detail", new ColumnGenerator()
+		table.addGeneratedColumn("allquantity", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractPaymentDetail elementData = (ContractPaymentDetail) itemId;
-		    		return new Label(elementData.getContractCost().getDetail());
+		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
+	    		return new Label(elementData.getQunatity().toString());
 		    	
 		    }
 		});
 		
 		
-		table.setVisibleColumns("costType","date","amount","payamount", "currency","detail");
+		table.addGeneratedColumn("price", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
+		    		return new Label(elementData.getAmount().toString());
+		    	
+		    }
+		});
+		
+		table.addGeneratedColumn("totalamount", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
+		    		Double totalAmount = elementData.getAmount()*elementData.getQunatity();
+		    		return new Label(totalAmount.toString());
+		    	
+		    }
+		});
+		
+		
+		table.setVisibleColumns("contractRef","resourceRef","quantity","allquantity", "price","totalamount");
 		table.setPageLength(table.getItemIds().size());
 		mainLayout.addComponent(table);
 		
@@ -628,36 +683,6 @@ public class AddLCWindow extends Window {
 		save.addClickListener(e -> {
 			
 			save.setEnabled(false);
-			
-			if(contractPayment == null){
-				contractPayment = new ContractPayment();
-				contractPayment.setContract(contract);
-				contractPayment.setRequestPaymentDate(new Date());
-			}
-			
-
-			contractPayment.setCounterparty((Company) CounterpartyValue.getValue());
-			contractPayment.setRequester((User) OperationUserValue.getValue());
-			contractPayment.setAmount(new Double(AmountValue.getValue()));
-			contractPayment.setCurrency(currencyItem);
-			contractPayment.setPaymentTerm((Item) PaymentTermsValue.getValue());
-			contractPayment.setBankAccount((BankAccount) AccountValue.getValue());
-			contractPayment.setEstPaymentDate(estimatePaymentDateValue.getValue());
-			contractPayment.setPaymentDate(PaymentDateValue.getValue());
-			
-			Item paymentStatus = new Item();
-			paymentStatus.setId(35);
-			contractPayment.setPaymentStatus(paymentStatus);
-			
-			contractPayment = contractPaymentService.save(contractPayment);
-			
-			contractPaymentDetailService.deleteByPayment(contractPayment);
-			
-			for(ContractPaymentDetail paymentDetail:PaymentDetailList){
-				paymentDetail.setPayment(contractPayment);
-				contractPaymentDetailService.save(paymentDetail);
-			}
-				
 		    commitAfter();						
 		});
 
@@ -668,37 +693,60 @@ public class AddLCWindow extends Window {
 			
 			submit.setEnabled(false);
 			
-			if(contractPayment == null){
-				contractPayment = new ContractPayment();
-				contractPayment.setContract(contract);
-				contractPayment.setRequestPaymentDate(new Date());
+			if(lc == null){
+				lc = new Letterofcredit();
 			}
 			
-
-			contractPayment.setCounterparty((Company) CounterpartyValue.getValue());
-			contractPayment.setRequester((User) OperationUserValue.getValue());
-			contractPayment.setAmount(new Double(AmountValue.getValue()));
-			contractPayment.setCurrency(currencyItem);
-			contractPayment.setPaymentTerm((Item) PaymentTermsValue.getValue());
-			contractPayment.setBankAccount((BankAccount) AccountValue.getValue());
-			contractPayment.setEstPaymentDate(estimatePaymentDateValue.getValue());
-			contractPayment.setPaymentDate(PaymentDateValue.getValue());
+			lc.setImported((String) ImportedValue.getValue());
+			lc.setRequestDate(RequestDateValue.getValue());
+			lc.setLegalEntity((Company) LegalEntityValue.getValue());
+			lc.setTag(TaglValue.getValue());
+			lc.setLcReference(InternalRefValue.getValue());
+			lc.setDocCredit(DocCreditValue.getValue());
+			lc.setSightUsance((String) SightUsanceValue.getValue());
+			lc.setBackToBack((String) BackToBackValue.getValue());
+			lc.setRedClause((String) RedClauseValue.getValue());
+			lc.setLcType((Item) LCTypeValue.getValue());
+			lc.setFormOfCredit((Item) FormOfCreditValue.getValue());
+			lc.setApplicationRule((Item) ApplicationRuleValue.getValue());
+			lc.setApplicant((Company) ApplicantValue.getValue());
+			lc.setCounterparty((Company) BeneficiaryValue.getValue());
+			lc.setReImbursement((String) ReImbursementValue.getValue());
+			lc.setDayType((Item) DayTypeValue.getValue());
+			lc.setHolidayType((Item) HolidayTypeValue.getValue());
+			lc.setRevolvingLC((String) RevolvingLCValue.getValue());
+			lc.setIssueBank((Company) IssuingBankValue.getValue());
+			lc.setExternalRef(ExternalRefValue.getValue());
+			lc.setConfirmingBank((Company) ConfirmingBankValue.getValue());
+			lc.setAdvisingBank((Company) AdvisingBankValue.getValue());
+			lc.setReimbursingBank((Company) ReimbursingBankValue.getValue());
+			lc.setNegotiatingBank((Company) NegotiatingBankValue.getValue());
+			lc.setAvailableBy((Item) AvailableByValue.getValue());
+			lc.setPaymentAssured((String) PaymentAssuredValue.getValue());
+			lc.setLcDate(LCDateValue.getValue());
+			lc.setExpiryDate(ExpiryDateValue.getValue());
+			lc.setPlaceOfExpiry(PlaceOfExpiryValue.getValue());
+			if(LCAmountValue!=null)
+				lc.setLcAmount(new Double(LCAmountValue.getValue()));
+			if(UsanceDaysValue!=null)
+				lc.setUsanceDays(new Integer(UsanceDaysValue.getValue()));
+			if(RedClauseAmountValue!=null)
+				lc.setRedClauseAmount(new Double(RedClauseAmountValue.getValue()));
+			if(PositiveToleranceValue!=null)
+				lc.setPositiveTolerance(new Double(PositiveToleranceValue.getValue()));
+			if(NegativeToleranceValue!=null)
+				lc.setNegativeTolerance(new Double(NegativeToleranceValue.getValue()));
+			if(DocPresentationDaysValue!=null)
+				lc.setDocPresentationDays(new Integer(DocPresentationDaysValue.getValue()));
+			lc.setPresentation((String) PresentationValue.getValue());
+			lc.setPresentationBasis((Item) PresentationBasisValue.getValue());
+			lc.setPartialShipmentAllowed((String) PartialShipmentAllowedValue.getValue());
+			lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());
+			lc.setChargesAccount((BankAccount) AccountValue.getValue());
 			
-			Item paymentStatus = new Item();
-			paymentStatus.setId(36);
-			contractPayment.setPaymentStatus(paymentStatus);
 			
-			contractPayment = contractPaymentService.save(contractPayment);
+			lcService.save(lc);
 			
-			contractPaymentDetailService.deleteByPayment(contractPayment);
-			
-			for(ContractPaymentDetail paymentDetail:PaymentDetailList){
-				paymentDetail.setPayment(contractPayment);
-				contractPaymentDetailService.save(paymentDetail);
-				ContractCost contractCost = paymentDetail.getContractCost();
-				contractCost.setRequestedAmount(contractCost.getRequestedAmount() + paymentDetail.getAmount());
-				contractCostService.save(contractCost);
-			}
 				
 		    commitAfter();						
 		});
@@ -718,85 +766,99 @@ public class AddLCWindow extends Window {
 
 	public void initNewEvent(Contract contract) {
 		this.contract = contract;
-		contractPayment = new ContractPayment();
-		contractPayment.setContract(contract);
-		PaymentDetailList = new Vector();
-}
+		//ImportedValue.setValue(contract.getRoleId());
+		initNewEvent();
+	}
 	
-	public void initEditData(ContractPayment contractPayment){
-		this.contractPayment = contractPayment;
-		this.contract = contractPayment.getContract();
-		PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
-		contractCostContainer.removeAllItems();
-		contractCostContainer.addAll(PaymentDetailList);
-		Double amount = 0.0;
-		for(ContractPaymentDetail paymentDetail:PaymentDetailList){
-			CurrencyValue.setValue(paymentDetail.getCurrency().getName());
-			currencyItem = paymentDetail.getCurrency();
-			amount = amount + paymentDetail.getAmount();
-		}
-		AmountValue.setValue(amount.toString());
-		table.setPageLength(table.getItemIds().size());
-		
-		
-		CounterpartyValue.setValue(contractPayment.getCounterparty());
-		OperationUserValue.setValue(contractPayment.getRequester());
-		PaymentTermsValue.setValue(contractPayment.getPaymentTerm());
-		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
-		if(contractPayment.getBankAccount()!=null){
-			AccountValue.setValue(contractPayment.getBankAccount());
-			BankValue.setValue(contractPayment.getBankAccount().getBank());
-		}
-		estimatePaymentDateValue.setValue(contractPayment.getEstPaymentDate());
-		PaymentDateValue.setValue(contractPayment.getPaymentDate());
-		SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM-dd"); 
-		requestDateValue.setValue(sdf.format(contractPayment.getRequestPaymentDate()));
-		if(contractPayment.getDetail()!=null){
-			detailValue.setValue(contractPayment.getDetail());
-		}
+	public void initNewEvent() {
 		
 	}
 	
-	public void initEditPaymentData(){
-		contractCostContainer.removeAllItems();
-		contractCostContainer.addAll(PaymentDetailList);
+	public void initEditData(ContractPayment contractPayment){
+
+		this.contract = contractPayment.getContract();
 		Double amount = 0.0;
-		for(ContractPaymentDetail paymentDetail:PaymentDetailList){
-			CurrencyValue.setValue(paymentDetail.getCurrency().getName());
-			currencyItem = paymentDetail.getCurrency();
-			amount = amount + paymentDetail.getAmount();
-		}
-		AmountValue.setValue(amount.toString());
-		table.setPageLength(table.getItemIds().size());
+		
+	}
+	
+	public void initEditLCData(Letterofcredit lc){
+			this.lc = lc ;
+			
+			ImportedValue.setValue(lc.getImported());
+			RequestDateValue.setValue(lc.getRequestDate());
+			StatusValue.setValue(lc.getStatus().getName());
+			LegalEntityValue.setValue(lc.getLegalEntity());
+			TaglValue.setValue(lc.getTag());
+			InternalRefValue.setValue(lc.getLcReference());
+			DocCreditValue.setValue(lc.getDocCredit());;
+			SightUsanceValue.setValue(lc.getSightUsance());;
+			BackToBackValue.setValue(lc.getBackToBack());;
+			RedClauseValue.setValue(lc.getRedClause());;
+			LCTypeValue.setValue(lc.getLcType());;
+			FormOfCreditValue.setValue(lc.getFormOfCredit());;
+			ApplicationRuleValue.setValue(lc.getApplicationRule());;
+			ApplicantValue.setValue(lc.getApplicant());;
+			BeneficiaryValue.setValue(lc.getCounterparty());;
+			ReImbursementValue.setValue(lc.getReImbursement());;
+			DayTypeValue.setValue(lc.getDayType());;
+			HolidayTypeValue.setValue(lc.getHolidayType());;
+			RevolvingLCValue.setValue(lc.getRevolvingLC());;
+			IssuingBankValue.setValue(lc.getIssueBank());;
+			ExternalRefValue.setValue(lc.getExternalRef());;
+			ConfirmingBankValue.setValue(lc.getConfirmingBank());;
+			AdvisingBankValue.setValue(lc.getAdvisingBank());;
+			ReimbursingBankValue.setValue(lc.getReimbursingBank());;
+			NegotiatingBankValue.setValue(lc.getNegotiatingBank());;
+			AvailableByValue.setValue(lc.getAvailableBy());;
+			PaymentAssuredValue.setValue(lc.getPaymentAssured());;
+			LCDateValue.setValue(lc.getLcDate());;
+			ExpiryDateValue.setValue(lc.getExpiryDate());;
+			PlaceOfExpiryValue.setValue(lc.getPlaceOfExpiry());;
+			if(lc.getLcAmount()!=null)
+				LCAmountValue.setValue(lc.getLcAmount().toString());;
+			if(lc.getUsanceDays()!=null)
+				UsanceDaysValue.setValue(lc.getUsanceDays().toString());;
+			if(lc.getRedClauseAmount()!=null)
+				RedClauseAmountValue.setValue(lc.getRedClauseAmount().toString());;
+			if(lc.getPositiveTolerance()!=null)	
+				PositiveToleranceValue.setValue(lc.getPositiveTolerance().toString());;
+			if(lc.getNegativeTolerance()!=null)	
+				NegativeToleranceValue.setValue(lc.getNegativeTolerance().toString());;
+			if(lc.getDocPresentationDays()!=null)		
+				DocPresentationDaysValue.setValue(lc.getDocPresentationDays().toString());;
+			PresentationValue.setValue(lc.getPresentation());;
+			PresentationBasisValue.setValue(lc.getPresentationBasis());;
+			PartialShipmentAllowedValue.setValue(lc.getPartialShipmentAllowed());;
+			TranshipmentAllowedValue.setValue(lc.getTranshipmentAllowed());;
+			AccountValue.setValue(lc.getChargesAccount());
+			
+			LcResourceMappingList = lcResourceService.findByLetterofcredit(lc);
+			
+			LcResourceMappingContainer.removeAllItems();
+			LcResourceMappingContainer.addAll(LcResourceMappingList);
+			
+			table.setPageLength(table.getItemIds().size());
 	}
 	
 
     //提交后关闭
 	public void commitAfter() {
+		
+		
 		close();	
 		ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 		view.getContractPaymentView().initDate(contract);
 	}
 
+	public BeanItemContainer<LcResourceMapping> getLcResourceMappingContainer() {
+		return LcResourceMappingContainer;
+	}
 
-	public BeanItemContainer<ContractPaymentDetail> getContractCostContainer() {
-		return contractCostContainer;
+	public void setLcResourceMappingContainer(BeanItemContainer<LcResourceMapping> lcResourceMappingContainer) {
+		LcResourceMappingContainer = lcResourceMappingContainer;
 	}
 
 
-	public void setContractCostContainer(BeanItemContainer<ContractPaymentDetail> contractCostContainer) {
-		this.contractCostContainer = contractCostContainer;
-	}
 
-
-	public List<ContractPaymentDetail> getPaymentDetailList() {
-		return PaymentDetailList;
-	}
-
-
-	public void setPaymentDetailList(List<ContractPaymentDetail> paymentDetailList) {
-		PaymentDetailList = paymentDetailList;
-	}
-		
 	
 }

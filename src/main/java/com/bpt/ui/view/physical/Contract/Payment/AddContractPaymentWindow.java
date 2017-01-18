@@ -448,7 +448,7 @@ public class AddContractPaymentWindow extends Window {
 		contractPayment = new ContractPayment();
 		contractPayment.setContract(contract);
 		PaymentDetailList = new Vector();
-}
+	}
 	
 	public void initEditData(ContractPayment contractPayment){
 		this.contractPayment = contractPayment;

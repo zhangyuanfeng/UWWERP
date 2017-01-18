@@ -30,6 +30,10 @@ public class Letterofcredit implements Serializable {
 	@Temporal(TemporalType.DATE)
 	@Column(name="expiry_date")
 	private Date expiryDate;
+	
+	@Temporal(TemporalType.DATE)
+	@Column(name="request_date")
+	private Date requestDate;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="issue_bank_id")
@@ -62,7 +66,7 @@ public class Letterofcredit implements Serializable {
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="legal_entity")
-	private Item legalEntity;
+	private Company legalEntity;
 	
 	private String tag;
 	
@@ -291,12 +295,12 @@ public class Letterofcredit implements Serializable {
 	}
 
 
-	public Item getLegalEntity() {
+	public Company getLegalEntity() {
 		return legalEntity;
 	}
 
 
-	public void setLegalEntity(Item legalEntity) {
+	public void setLegalEntity(Company legalEntity) {
 		this.legalEntity = legalEntity;
 	}
 
@@ -608,6 +612,16 @@ public class Letterofcredit implements Serializable {
 
 	public void setSightUsance(String sightUsance) {
 		this.sightUsance = sightUsance;
+	}
+
+
+	public Date getRequestDate() {
+		return requestDate;
+	}
+
+
+	public void setRequestDate(Date requestDate) {
+		this.requestDate = requestDate;
 	}
 
 
