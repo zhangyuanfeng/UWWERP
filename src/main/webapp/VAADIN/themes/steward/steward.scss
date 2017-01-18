@@ -9,6 +9,8 @@
 @import "views/manage/authority/user/query";
 @import "views/manage";
 
+@import "upload";
+
 
 // Optimize the CSS output
 $v-included-components: remove($v-included-components, accordion);
@@ -43,4 +45,5 @@ $v-border-radius: 8px;
   @include steward-party-view;
   @include steward-manage-authority-user-view;
   @include steward-manage-view;
+  @include steward-upload;
 }

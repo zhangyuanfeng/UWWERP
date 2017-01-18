@@ -1,6 +1,5 @@
 package com.bpt.ui.view.manage.port.port.create;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +10,6 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Place;
 import com.bpt.entity.Port;
 import com.bpt.ui.view.manage.port.PortManageView;
-import com.bpt.ui.view.manage.port.port.PlaceVo;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.shared.ui.combobox.FilteringMode;
@@ -36,7 +34,7 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 	private TextField desc;
 	private CreatePortPresenter presenter;
 	private ComboBox placeComboBox;
-	private BeanItemContainer<PlaceVo> placeContainer;
+	private BeanItemContainer<Place> placeContainer;
 	private Button submit;
 
 	public CreatePortWindowImpl(@Autowired ApplicationContext context) {
@@ -57,10 +55,8 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 			Port port = presenter.getPort();
 			
 			if (placeComboBox.getValue() != null) {
-				PlaceVo placeVo = (PlaceVo) placeComboBox.getValue();
-				
-				Place place = new Place();
-				place.setId(placeVo.getId());
+				Place place = (Place) placeComboBox.getValue();
+				place.setId(place.getId());
 				
 				port.setPlace(place);
 			}
@@ -88,10 +84,10 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 		Label placeNameLabel = new Label(StringConstants.PORT_PLACE);
 		dataTypeLayout.addComponent(placeNameLabel);
 		placeComboBox = new ComboBox();
-		placeContainer = new BeanItemContainer<PlaceVo>(PlaceVo.class);
+		placeContainer = new BeanItemContainer<Place>(Place.class);
 		placeComboBox.setContainerDataSource(placeContainer);
 		placeComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		placeComboBox.setItemCaptionPropertyId("indication");
+		placeComboBox.setItemCaptionPropertyId("name");
 		placeComboBox.setFilteringMode(FilteringMode.CONTAINS);
 		dataTypeLayout.addComponent(placeComboBox);
 		
@@ -129,15 +125,7 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 	public void setPlaceList(List<Place> placeList) {
 		placeContainer.removeAllItems();
 		
-		List<PlaceVo> list = new ArrayList<PlaceVo>();
-		
-		if (placeList != null  && placeList.size() > 0) {
-			for (Place place : placeList) {
-				list.add(new PlaceVo(place));
-			}
-		}
-		
-		placeContainer.addAll(list);
+		placeContainer.addAll(placeList);
 	}
 
 	@Override
@@ -148,7 +136,7 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 	@Override
 	public void setPort(Port port) {
 		if (port.getPlace() != null)
-			placeComboBox.setValue(new PlaceVo(port.getPlace()));
+			placeComboBox.setValue(port.getPlace());
 		
 		if (port.getName() != null)
 			name.setValue(port.getName());

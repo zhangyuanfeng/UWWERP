@@ -180,12 +180,14 @@ public class StringConstants {
     // 历史
     public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";
  
-    // 管理
+    // manager
+    // Item Group
     public static final String GROUP_NAME = "Group Name";
     public static final String GROUP_DESC = "Group Description";
     public static final String GROUP_NAME_CANNOT_BE_NULL = "Group Name can not be null.";
     public static final String GROUP_NAME_ALREADY_EXISTS = "Group Name already exists.";
     public static final String GROUP_USED_CANNOT_DELETE = "The Item Group is used and can not be deleted.";
+    // Item
     public static final String ITEM_GROUP = "Item Group";
     public static final String ITEM_NAME = "Item Name";
     public static final String ITEM_DESC = "Item Description";
@@ -193,19 +195,22 @@ public class StringConstants {
     public static final String ITEM_NAME_CANNOT_BE_NULL = "Item Name can not be null.";
     public static final String ITEM_NAME_ALREADY_EXISTS = "Item Name already exists.";
     public static final String ITEM_USED_CANNOT_DELETE = "The Item is used and can not be deleted.";
+    // Place
     public static final String PLACE_CITY = "Place City";
     public static final String PLACE_PROVINCE = "Place Province";
     public static final String PLACE_COUNTRY = "Place Country";
     public static final String PLACE_DESC = "Place Description";
-    public static final String PLACE_CANNOT_BE_NULL = "City, Province, Country at least one of them should be filled.";
-    public static final String PLACE_ALREADY_EXISTS = "The Place already exists.";
+    public static final String PLACE_NAME_CANNOT_BE_NULL = "Place Name can not be null.";
+    public static final String PLACE_NAME_ALREADY_EXISTS = "The Place Name already exists.";
     public static final String PLACE_CANNOT_DELETE = "The Place is used and can not be deleted.";
+    // Port
     public static final String PORT_PLACE = "Port Place";
     public static final String PORT_NAME = "Port Name";
     public static final String PORT_DESC = "Port Description";
     public static final String PORT_NAME_CANNOT_BE_NULL = "Port Name can not be null.";
     public static final String PORT_NAME_ALREADY_EXISTS = "Port Name already exists.";
     public static final String PORT_USED_CANNOT_DELETE = "The Port is used and can not be deleted.";
+    // Ship
     public static final String SHIP_OWNER = "Ship Owner";
     public static final String SHIP_TYPE = "Ship Type";
     public static final String SHIP_IMO = "Ship IMO";
@@ -214,14 +219,37 @@ public class StringConstants {
     public static final String SHIP_NAME_CANNOT_BE_NULL = "Ship Name can not be null.";
     public static final String SHIP_NAME_ALREADY_EXISTS = "Ship Name already exists.";
     public static final String SHIP_USED_CANNOT_DELETE = "The Ship is used and can not be deleted.";
+    // Country
+    public static final String COUNTRY_NAME = "Country Name";
+    public static final String COUNTRY_CODE = "Country Code";
+    public static final String COUNTRY_DESC = "Country Description";
+    public static final String COUNTRY_NAME_CANNOT_BE_NULL = "Country Name can not be null.";
+    public static final String COUNTRY_NAME_ALREADY_EXISTS = "Country Name already exists.";
+    public static final String COUNTRY_USED_CANNOT_DELETE = "The Country is used and can not be deleted.";
+	// Province
+    public static final String PROVINCE_COUNTRY = "Select Country";
+    public static final String PROVINCE_NAME = "Province Name";
+    public static final String PROVINCE_CODE = "Province Code";
+    public static final String PROVINCE_DESC = "Province Description";
+    public static final String COUNTRY_CANNOT_BE_NULL = "Country can not be null.";
+    public static final String PROVINCE_NAME_CANNOT_BE_NULL = "Province Name can not be null.";
+    public static final String PROVINCE_NAME_ALREADY_EXISTS = "Province Name already exists.";
+    public static final String PROVINCE_USED_CANNOT_DELETE = "The Province is used and can not be deleted.";
+    // City
+    public static final String CITY_PROVINCE = "Select Province";
+    public static final String CITY_NAME = "City Name";
+    public static final String CITY_CODE = "City Code";
+    public static final String CITY_DESC = "City Description";
+    public static final String PROVINCE_CANNOT_BE_NULL = "Province can not be null.";
+    public static final String CITY_NAME_CANNOT_BE_NULL = "City Name can not be null.";
+    public static final String CITY_NAME_ALREADY_EXISTS = "City Name already exists.";
+    public static final String CITY_USED_CANNOT_DELETE = "The City is used and can not be deleted.";
     
     public static final String AUTHORITY = "权限";
 //    public static final String addUser = "新增用户";
     public static final String PRODUCT = "商品";
     public static final String PASSWORD = "密码";
     public static final String SUR_NAME = "姓氏";
-    public static final String COUNTRY_NAME = "国家名称";
-    public static final String COUNTRY_CODE = "国家编号";
     public static final String PERSONAL_DESCRIPTION = "个人说明";
     public static final String WEIGHT_UNIT = "重量单位";
     public static final String CURRENCY_UNIT = "货币单位";/*
@@ -333,30 +361,6 @@ public class StringConstants {
     public static final String productType = "商品种类";
     public static final String this_productType_does_not_exist_productType = "该商品不存在于商品种类";
     public static final String inside = "中";
- 
-    // EditProvinceViewImpl提示信息
-    public static final String province_cannot_be_null = "省份名称不能为空";
-    public static final String country_cannot_be_null = "国家名称不能为空";
-    public static final String provinceName_exist = "该名称已经存在";
-    public static final String used_cannot_delete = "已使用,不能删除";
- 
-    // CreateProvinceWindowImpl提示信息
-    public static final String province_exist = "省份已存在";
- 
-    // EditCountryPresenterImpl提示信息
-    public static final String exist_cannot_be_edit = "该名称已经存在，不能修改";
- 
-    // CreateCountryPresenterImpl提示信息
-    public static final String country_exist = "该国家已经存在";
- 
-    // EditCityViewImpl提示信息
-    public static final String city_cannot_be_null = "城市名称不能为空";
- 
-    // EditCityPresenterImpl提示信息
-    public static final String city_name_repetition = "城市名字重复";
- 
-    // CreateCityWindowImpl提示信息
-    public static final String city_exist = "城市已存在";
  
     // EditPartyTypePresenterImpl提示信息
     public static final String partyType_exist = "类型已存在";

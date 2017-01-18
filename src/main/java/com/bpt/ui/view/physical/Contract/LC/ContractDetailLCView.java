@@ -56,7 +56,7 @@ public class ContractDetailLCView extends CustomComponent {
 	
 	private BeanItemContainer<Letterofcredit> container;
 	
-	private AddContractPaymentWindow addContractPaymentWindow;
+	private AddLCWindow addLCWindow;
 	
 	public ContractDetailLCView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -82,13 +82,13 @@ public class ContractDetailLCView extends CustomComponent {
 		
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		
-		Button newLC = new Button();
+		Button newLC = new Button("New L/C");
 		
 		newLC.addClickListener(e -> {
-			addContractPaymentWindow = new AddContractPaymentWindow(context);
-			addContractPaymentWindow.initNewEvent(contract);
-			addContractPaymentWindow.setWidth("1200");
-			UI.getCurrent().addWindow(addContractPaymentWindow);
+			addLCWindow = new AddLCWindow(context);
+			addLCWindow.initNewEvent(contract);
+			addLCWindow.setWidth("1200");
+			UI.getCurrent().addWindow(addLCWindow);
 		});
 		
 		ActionLayout.addComponent(newLC);
@@ -199,6 +199,9 @@ public class ContractDetailLCView extends CustomComponent {
 
 	public void initDate(Contract contract){
 		this.contract = contract;
+		container.removeAllItems();
+		container.addAll(lcResourceService.findLCByContract(contract));
+		
 		
 	}
 	

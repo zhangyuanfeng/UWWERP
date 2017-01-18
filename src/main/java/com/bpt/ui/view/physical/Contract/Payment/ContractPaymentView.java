@@ -100,7 +100,6 @@ public class ContractPaymentView extends CustomComponent {
 		table.setColumnHeader("paymentDate","Payment Date");
 		table.setColumnHeader("requestPaymentDate","Request Date");
 		table.setColumnHeader("requestBy","Request By");
-		table.setColumnHeader("status","Status");
 		table.setColumnHeader("detail","Detail");
 		table.setColumnHeader("Action","Action");
 		
@@ -155,15 +154,6 @@ public class ContractPaymentView extends CustomComponent {
 		    }
 		});
 		
-		table.addGeneratedColumn("status", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractPayment elementData = (ContractPayment) itemId;
-	    		return new Label(elementData.getPaymentStatus().getName());
-		    	
-		    }
-		});
 		
 		table.addGeneratedColumn("Action", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
@@ -184,7 +174,7 @@ public class ContractPaymentView extends CustomComponent {
 		    }
 		});
 		
-		table.setVisibleColumns("paymentRef","counterParty","paymentTerm", "amount","currency","estPaymentDate","paymentDate","requestPaymentDate","requestBy","status","detail","Action");
+		table.setVisibleColumns("paymentRef","counterParty","paymentTerm", "amount","currency","status","estPaymentDate","paymentDate","requestPaymentDate","requestBy","detail","Action");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);

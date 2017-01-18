@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.repository.ItemRepository;
+import com.bpt.util.StringUtils;
 
 @Service
 public class ItemService {
@@ -32,7 +34,11 @@ public class ItemService {
 	}
 	
 	public Item findByName(String name){
-		return itemRepository.findByName(name);
+		if (StringUtils.isEmpty(name)) {
+			return null;
+		}
+		
+		return itemRepository.findByName(StringUtils.trimSpaces(name));
 	}
 
 	public Item save(Item contract) {
@@ -44,6 +50,10 @@ public class ItemService {
 	}
 	
 	public List<Item> queryByCondition(String condition) {
-		return itemRepository.queryByCondition(condition);
+		if (StringUtils.isEmpty(condition)) {
+			return new ArrayList<Item>();
+		}
+
+		return itemRepository.queryByCondition(condition.toLowerCase());
 	}
 }

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Place;
 import com.bpt.service.PlaceService;
+import com.bpt.util.KeyDecodeUtil;
 
 @Component
 @Scope("prototype")
@@ -26,7 +27,7 @@ public class QueryPlacePresenterImpl implements QueryPlacePresenter {
 		if (condition.isEmpty()) {//判断查询条件是否为空，为空则全查
 			queryPlaceSheet.setPlaceList(placeService.findAll());
 		} else {
-			queryPlaceSheet.setPlaceList(placeService.queryByCondition(condition));
+			queryPlaceSheet.setPlaceList(placeService.queryByCondition(KeyDecodeUtil.decode(condition)));
 		}
 	}
 

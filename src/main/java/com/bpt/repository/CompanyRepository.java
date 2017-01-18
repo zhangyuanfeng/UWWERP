@@ -3,7 +3,9 @@ package com.bpt.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Company;
@@ -13,7 +15,8 @@ public interface CompanyRepository extends CrudRepository<Company, Integer>, Jpa
 
 	public Company findById(Integer id);
 	
-	public Company findByCompanyName(String companyName);
+	@Query("select t from Company t where lower(t.companyName)= lower(:companyName)")
+	public Company findByCompanyName(@Param("companyName") String companyName);
 	
 	public List<Company> findByCompanyTypeId(int type);
 

@@ -9,6 +9,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ship;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.ShipService;
 import com.constant.StringConstants;
@@ -23,6 +24,8 @@ public class CreateShipPresenterImpl implements CreateShipPresenter {
 	@Autowired
 	private ShipService shipService;
 	@Autowired
+	private ItemGroupService itemGroupService;
+	@Autowired
 	private ItemService itemService;
 	@Autowired
 	private CompanyService companyService;
@@ -33,8 +36,7 @@ public class CreateShipPresenterImpl implements CreateShipPresenter {
 
 	@Override
 	public void init() {
-		ItemGroup itemGroup = new ItemGroup();
-		itemGroup.setId(17);
+		ItemGroup itemGroup = itemGroupService.findByName("Ship Type");
 		
 		view.setShipTypeOwnerList(itemService.findByItemGroup(itemGroup), companyService.findAll());
 		
