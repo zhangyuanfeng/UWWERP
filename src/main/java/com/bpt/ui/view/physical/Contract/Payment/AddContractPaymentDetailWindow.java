@@ -178,7 +178,7 @@ public class AddContractPaymentDetailWindow extends Window {
 			CheckBox select = new CheckBox();
 			Label costType = new Label(contractCost.getCostType().getName());
 			Label costDetail = new Label(contractCost.getDetail());
-			Label counterParty = new Label(contractCost.getDetail());
+			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
 			Label amount = new Label(contractCost.getAmount().toString());
 			Double bal = contractCost.getAmount() - contractCost.getPayedAmount() - contractCost.getRequestedAmount();
 			Label balAmount = new Label(bal.toString());

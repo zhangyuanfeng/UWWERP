@@ -174,6 +174,8 @@ public class AddContractCostWindow extends Window {
 			if(contractCost == null){
 				contractCost = new ContractCost();
 				contractCost.setContract(contract);
+				contractCost.setPayedAmount(0.0);
+				contractCost.setRequestedAmount(0.0);
 			}
 			
 			contractCost.setCostType((Item) costTypeValue.getValue());
