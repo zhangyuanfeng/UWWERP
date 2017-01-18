@@ -96,7 +96,7 @@ public class MarketElementExcelView extends CustomComponent implements View {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				MarketElement marketElement = (MarketElement) itemId;
-				return new Label(marketElement.getElement().getComponentName());
+				return new Label(marketElement.getElement().getComponentCode());
 			}
 		});
 
