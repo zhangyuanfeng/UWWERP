@@ -34,6 +34,10 @@ public class Commodity implements Serializable {
 	
 	@Column(name="short_Name")
 	private String shortName;
+	
+	private Company manufactory;
+	
+	private String grade;
 
 	public Commodity() {
 	}
@@ -82,7 +86,6 @@ public class Commodity implements Serializable {
 		this.groupId = groupId;
 	}
 
-
 	public String getName() {
 		return this.name;
 	}
@@ -97,6 +100,22 @@ public class Commodity implements Serializable {
 
 	public void setShortName(String shortName) {
 		this.shortName = shortName;
+	}
+
+	public Company getManufactory() {
+		return manufactory;
+	}
+
+	public void setManufactory(Company manufactory) {
+		this.manufactory = manufactory;
+	}
+
+	public String getGrade() {
+		return grade;
+	}
+
+	public void setGrade(String grade) {
+		this.grade = grade;
 	}
 
 	@Override
