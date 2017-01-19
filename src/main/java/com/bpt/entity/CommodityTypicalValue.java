@@ -24,7 +24,7 @@ public class CommodityTypicalValue implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy=GenerationType.AUTO)
-	@Column(unique=true, nullable=false)
+	@Column(unique=true)
 	public Integer getId() {
 		return this.id;
 	}

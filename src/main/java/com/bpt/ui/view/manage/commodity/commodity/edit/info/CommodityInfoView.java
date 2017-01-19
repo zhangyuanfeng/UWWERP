@@ -1,4 +1,5 @@
 package com.bpt.ui.view.manage.commodity.commodity.edit.info;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -111,9 +112,9 @@ public class CommodityInfoView extends CustomComponent implements View {
 		lft.addComponent(partyInfoLayout);
 		
 		// TypicalValue布局
-		BPTPanel shipPartyLayout = buildPartyLayout();
+		BPTPanel typicalValueLayout = buildTypicalValueLayout();
 		//mainLayout.addComponent(shipPartyLayout,1,0);
-		rgt.addComponent(shipPartyLayout);
+		rgt.addComponent(typicalValueLayout);
 
 		setSizeFull();
 		setCompositionRoot(outLayout);
@@ -195,7 +196,7 @@ public class CommodityInfoView extends CustomComponent implements View {
 		return panel;
 	}
 	
-	private BPTPanel buildPartyLayout() {
+	private BPTPanel buildTypicalValueLayout() {
 		BPTPanel panel = new BPTPanel();
 		panel.setHeader(DisplayConstants.typicalValue);
 		
@@ -211,10 +212,20 @@ public class CommodityInfoView extends CustomComponent implements View {
 		typicalValueList.addStyleName("crm-table crm-table-striped crm-table-hover");
 		panel.addBodyContent(typicalValueList);
 		
+		typicalValueList.setColumnHeader("id", "ID");
+		typicalValueList.setColumnHeader("commodity", StringConstants.TYPICALVALUE_COMMODITY);
 		typicalValueList.setColumnHeader("priceComponent", StringConstants.TYPICALVALUE_PARAMETERCODE);
 		typicalValueList.setColumnHeader("standardValue", StringConstants.TYPICALVALUE_STANDARDVALUE);
 		typicalValueList.setColumnHeader("operation", StringConstants.OPERATION);
 
+		typicalValueList.addGeneratedColumn("commodity", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				CommodityTypicalValue typicalValue = (CommodityTypicalValue) itemId;
+				return new Label(typicalValue.getCommodity().getName());
+			}
+		});
+		
 		typicalValueList.addGeneratedColumn("priceComponent", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -222,6 +233,15 @@ public class CommodityInfoView extends CustomComponent implements View {
 				return new Label(typicalValue.getPriceComponent().getComponentCode());
 			}
 		});
+		
+		typicalValueList.addGeneratedColumn("standardValue", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				CommodityTypicalValue typicalValue = (CommodityTypicalValue) itemId;
+				return new Label(typicalValue.getStandardValue().toString());
+			}
+		});
+		
 		// 编辑、删除
 		typicalValueList.addGeneratedColumn("operation", new ColumnGenerator() {
 
@@ -250,13 +270,13 @@ public class CommodityInfoView extends CustomComponent implements View {
 			}
 		});
 		
-/*		List<String> visibleColumns = new ArrayList<String>();
+		List<String> visibleColumns = new ArrayList<String>();
 		visibleColumns.add("priceComponent");
 		visibleColumns.add("standardValue");
 		visibleColumns.add("operation");
 		
 		typicalValueList.setVisibleColumns(visibleColumns.toArray());
-*/
+
 		typicalValueList.setPageLength(8);
 		typicalValueList.setWidth("100%");
 		typicalValueContainer = new BeanItemContainer<CommodityTypicalValue>(CommodityTypicalValue.class);
