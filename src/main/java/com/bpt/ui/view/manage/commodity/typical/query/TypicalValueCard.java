@@ -38,7 +38,7 @@ public class TypicalValueCard extends CustomComponent {
 		panel.setExpandRatio(lftLayout, 0.8f);
 
 		// 模块
-		Label modluleLabel = new Label(typicalValue.getPriceComponent().getComponentCode() + " " + typicalValue.getStandardValue().toString());
+		Label modluleLabel = new Label(typicalValue.getPriceComponent().getComponentCode() + " : " + typicalValue.getStandardValue().toString());
 		modluleLabel.addStyleName(ValoTheme.LABEL_HUGE);
 		lftLayout.addComponent(modluleLabel);
 		
@@ -63,8 +63,7 @@ public class TypicalValueCard extends CustomComponent {
 		panel.addLayoutClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(EditTypicalValueViewImpl.EDIT_TYPICALVALUE_VIEW);
 			EditTypicalValueView view = (EditTypicalValueView) UI.getCurrent().getNavigator().getCurrentView();
-			view.getPresenter().init(id);
-
+			view.init(id);
 		});
 	}
 

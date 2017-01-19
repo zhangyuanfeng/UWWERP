@@ -8,6 +8,7 @@ import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.service.CommodityService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.PriceComponentService;
+import com.constant.StringConstants;
 
 @Component
 @Scope("prototype")
@@ -37,15 +38,16 @@ public class EditTypicalValuePresenterImpl implements EditTypicalValuePresenter 
 
 	@Override
 	public void submit() {
-		if (isEnableDeal()) {
-			if (isExist()) {
-				typicalValueService.save(typicalValue);
-				view.showInfo("修改成功");
-			} else {
-				view.showInfo("该名称已经存在");
-			}
+/*		if (isEnableDeal()) {
 		} else {
 			view.showInfo("该商品已经被使用，不能修改");
+		}
+*/		
+		if (isExist()) {
+			typicalValueService.save(typicalValue);
+			view.showInfo(StringConstants.EDIT_SUCESSFUL);
+		} else {
+			view.showInfo(StringConstants.TYPICALVALUE_ALREADY_EXISTS);
 		}
 	}
 
@@ -65,18 +67,21 @@ public class EditTypicalValuePresenterImpl implements EditTypicalValuePresenter 
 
 	@Override
 	public void delete() {
-		if (isEnableDeal()) {
-			typicalValueService.delete(typicalValue);
-			view.goBack();
+/*		if (isEnableDeal()) {
 		} else {
 			view.showInfo("该字段已经被使用，不能删除");
 		}
+*/	
+		typicalValueService.delete(typicalValue);
+		view.goBack();
 	}
 
 	public boolean isEnableDeal() {
-		/*if (productInfoDoubleService.findByIndicator(productInfoType).size() != 0)
-			return false;*/
 		return true;
 	}
 
+	@Override
+	public CommodityTypicalValue findByTypicalValue(CommodityTypicalValue typicalValue) {
+		return typicalValueService.findByTypicalValue(typicalValue);
+	}
 }

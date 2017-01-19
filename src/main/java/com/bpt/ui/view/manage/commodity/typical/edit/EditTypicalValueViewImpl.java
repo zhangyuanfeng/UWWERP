@@ -7,9 +7,11 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
+import com.bpt.entity.ItemGroup;
 import com.bpt.entity.PriceComponent;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
 import com.bpt.util.NumberUtils;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -32,8 +34,8 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditTypicalValueViewImpl.EDIT_TYPICALVALUE_VIEW)
-public abstract class EditTypicalValueViewImpl extends CustomComponent implements View, EditTypicalValueView {
-	public final static String EDIT_TYPICALVALUE_VIEW = "editTypicalValueViewImpl";
+public class EditTypicalValueViewImpl extends CustomComponent implements View, EditTypicalValueView {
+	public final static String EDIT_TYPICALVALUE_VIEW = "editTypicalValueView";
 
 	private EditTypicalValuePresenter presenter;
 
@@ -57,18 +59,18 @@ public abstract class EditTypicalValueViewImpl extends CustomComponent implement
 	private void initEvent() {
 		submit.addClickListener(e -> {
 			if (commodityComboBox.getValue() == null) {
-				showInfo("数据类型不能为空");
+				showInfo(StringConstants.TYPICALVALUE_COMMODITY_CANNOT_BE_NULL);
 				return;
 			}
 			
 			if (priceComponentComboBox.getValue() == null) {
-				showInfo("名称不能为空");
+				showInfo(StringConstants.TYPICALVALUE_PARAMETERCODE_CANNOT_BE_NULL);
 				return;
 			}
 			
 			double value = NumberUtils.parseDouble(standardValue.getValue());
-			if (value == 0D) {
-				showInfo("名称不能为空");
+			if (value <= 0D) {
+				showInfo(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
 				return;
 			}
 
@@ -78,6 +80,13 @@ public abstract class EditTypicalValueViewImpl extends CustomComponent implement
 			typicalValue.setPriceComponent((PriceComponent) priceComponentComboBox.getValue());
 			typicalValue.setStandardValue(Double.valueOf(value));
 
+			CommodityTypicalValue temp = presenter.findByTypicalValue(typicalValue);
+			
+			if (temp != null && temp.getId() != typicalValue.getId()) {
+				showInfo(StringConstants.TYPICALVALUE_ALREADY_EXISTS);
+				return;
+			}
+			
 			presenter.submit();
 		});
 
@@ -105,16 +114,16 @@ public abstract class EditTypicalValueViewImpl extends CustomComponent implement
 		mainLayout.addComponent(operation);
 		operation.setWidth("400px");
 
-		back = new Button("返回");
+		back = new Button(StringConstants.BACK);
 		operation.addComponent(back);
 		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
-		delete = new Button("删除");
+		delete = new Button(StringConstants.DELETE);
 		operation.addComponent(delete);
 		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
 
 		VerticalLayout commodityLayout = new VerticalLayout();
 		mainLayout.addComponent(commodityLayout);
-		Label commodityLabel = new Label("数据类型");
+		Label commodityLabel = new Label(StringConstants.TYPICALVALUE_COMMODITY);
 		commodityLayout.addComponent(commodityLabel);
 		commodityComboBox = new ComboBox();
 		commodityContainer = new BeanItemContainer<Commodity>(Commodity.class);
@@ -125,18 +134,18 @@ public abstract class EditTypicalValueViewImpl extends CustomComponent implement
 		
 		VerticalLayout priceComponentLayout = new VerticalLayout();
 		mainLayout.addComponent(priceComponentLayout);
-		Label priceComponentLabel = new Label("数据类型");
+		Label priceComponentLabel = new Label(StringConstants.TYPICALVALUE_PARAMETERCODE);
 		priceComponentLayout.addComponent(priceComponentLabel);
-		commodityComboBox = new ComboBox();
+		priceComponentComboBox = new ComboBox();
 		priceComponentContainer = new BeanItemContainer<PriceComponent>(PriceComponent.class);
-		commodityComboBox.setContainerDataSource(commodityContainer);
-		commodityComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		commodityComboBox.setItemCaptionPropertyId("name");
-		priceComponentLayout.addComponent(commodityComboBox);
+		priceComponentComboBox.setContainerDataSource(priceComponentContainer);
+		priceComponentComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		priceComponentComboBox.setItemCaptionPropertyId("componentCode");
+		priceComponentLayout.addComponent(priceComponentComboBox);
 
 		VerticalLayout standardValueLayout = new VerticalLayout();
 		mainLayout.addComponent(standardValueLayout);
-		Label descriptionLabel = new Label("描述");
+		Label descriptionLabel = new Label(StringConstants.TYPICALVALUE_STANDARDVALUE);
 		standardValueLayout.addComponent(descriptionLabel);
 		standardValue = new TextField();
 		standardValueLayout.addComponent(standardValue);
@@ -144,7 +153,7 @@ public abstract class EditTypicalValueViewImpl extends CustomComponent implement
 		// 留白
 		standardValueLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 
-		submit = new Button("提交");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.setWidth("400px");
 		standardValueLayout.addComponent(submit);
 

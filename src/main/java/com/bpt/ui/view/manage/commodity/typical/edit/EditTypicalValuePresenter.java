@@ -11,4 +11,6 @@ public interface EditTypicalValuePresenter {
 	public void submit();
 	
 	public void delete();
+	
+	public CommodityTypicalValue findByTypicalValue(CommodityTypicalValue typicalValue);
 }
