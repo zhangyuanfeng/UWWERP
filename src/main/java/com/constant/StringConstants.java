@@ -74,7 +74,7 @@ public class StringConstants {
     public static final String NOMINATION_STATE = "撮合状态";
     public static final String REQUIREMENT_CODE = "需求编号";
     public static final String FOLLOW_UP = "跟进";
-    public static final String OPERATION = "操作";
+    public static final String OPERATION = "Operation";
     public static final String NOMINATION = "撮合";
     public static final String NO_TAG = "暂无标签";
  
@@ -246,35 +246,14 @@ public class StringConstants {
     public static final String CITY_USED_CANNOT_DELETE = "The City is used and can not be deleted.";
     
     public static final String AUTHORITY = "权限";
-//    public static final String addUser = "新增用户";
     public static final String PRODUCT = "商品";
     public static final String PASSWORD = "密码";
     public static final String SUR_NAME = "姓氏";
     public static final String PERSONAL_DESCRIPTION = "个人说明";
     public static final String WEIGHT_UNIT = "重量单位";
-    public static final String CURRENCY_UNIT = "货币单位";/*
-    public static final String addProduct = "新增商品";
-    public static final String addWeightUnit = "新增重量单位";
-    public static final String addCurrencyUnit = "新增货币单位";
-    public static final String addprovince = "新增省份";
-    public static final String addCity = "新增城市";
-    public static final String addCountry = "新增国家";
-    public static final String addExtraField = "新增扩展字段";
-    public static final String addPartyKind = "新增客户种类";
-    public static final String addPartyNature = "新增企业性质";
-    public static final String addPartyType = "新增行业类型";
-    public static final String addRelatedType = "新增关联类型";
-    public static final String addRelatedRole = "新增关系角色";
-    public static final String addfixFloat = "新增定价方式";
-    public static final String addRequireSource = "新增需求来源";
-    public static final String addTag = "新增标签";
-    public static final String addStrategy = "新增策略手段";
-    public static final String addIndicato = "添加指标";*/
     public static final String EXTRA_FIELD = "扩展字段";
     public static final String DEFALUT_VALUE = "默认值";
     public static final String DATA_TYPE = "数据类型";
-/*    public static final String PARTY_KIND = "客户种类";
-    public static final String PARTY_NATURE = "客户性质";*/    
     public static final String INDUSTRY_TYPE= "行业类型"; 
     public static final String RELATED_PARTY_TYPE = "关联客户类型";
     public static final String RELATION_ROLE = "关系角色";
@@ -448,4 +427,29 @@ public class StringConstants {
     public static final String COMPANY_EMAIL = "E-mail";
     public static final String ADD_COMPANY="Add Company";
     public static final String EDIT_COMPANY="Edit Company Details";
+    
+    public static final String COMMODITY_INFO = "Information";
+    public static final String COMMODITY_GROUP = "Class";
+    public static final String COMMODITY_NAME = "Name";
+    public static final String COMMODITY_NAME_SHORT = "Short Name";
+    public static final String COMMODITY_NAME_CN = "Name CN";
+    public static final String COMMODITY_COUNTRY = "Origin";
+    public static final String COMMODITY_MANUFACTORY = "Manufactory";
+    public static final String COMMODITY_GRADE = "Grade";
+    public static final String COMMODITY_DESC = "Description";
+    public static final String ADD_COMMODITY ="Add Comodity";
+    public static final String EDIT_COMMODITY ="Edit Comodity Details";
+    public static final String COMMODITY_NAME_CANNOT_BE_NULL = "Comodity Name can not be null.";
+    public static final String COMMODITY_NAME_ALREADY_EXISTS = "Comodity Name already exists.";
+    public static final String COMMODITY_NAME_SHORT_CANNOT_BE_NULL = "Comodity Short Name can not be null.";
+    
+    public static final String TYPICALVALUE_COMMODITY = "Comodity";
+    public static final String TYPICALVALUE_PARAMETERCODE = "Parameter Code";
+    public static final String TYPICALVALUE_STANDARDVALUE = "Standard Value";
+    public static final String ADD_TYPICALVALUE="Add Typical Value";
+    public static final String EDIT_TYPICALVALUE="Edit Typical Value";
+    public static final String TYPICALVALUE_COMMODITY_CANNOT_BE_NULL = "Comodity can not be null.";
+    public static final String TYPICALVALUE_PARAMETERCODE_CANNOT_BE_NULL = "Parameter Code can not be null.";
+    public static final String TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL = "Standard Value can not be null and greater than 0.";
+    public static final String TYPICALVALUE_ALREADY_EXISTS = "The Parameter Code of the Comodity already exists.";
 }

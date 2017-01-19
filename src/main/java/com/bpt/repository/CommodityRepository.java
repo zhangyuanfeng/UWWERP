@@ -2,7 +2,10 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Commodity;
@@ -10,9 +13,12 @@ import com.bpt.entity.Item;
 
 @Repository
 
-public interface CommodityRepository extends CrudRepository<Commodity, Integer> {
+public interface CommodityRepository extends CrudRepository<Commodity, Integer>, JpaSpecificationExecutor<Commodity> {
 
 	public Commodity findById(Integer id);
+	
+	@Query("select t from Commodity t where lower(t.name)= lower(:name)")
+	public Commodity findByName(@Param("name") String name);
 
 	public List<Commodity> findByGroupId(Item type);
 	

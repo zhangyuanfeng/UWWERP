@@ -118,4 +118,6 @@ public class DisplayConstants {
 	public static final String country = "Country";
 	public static final String province = "Province";
 	public static final String city = "City";
+	public static final String commodity = "Commodity";
+	public static final String typicalValue = "Typical Value";
 }

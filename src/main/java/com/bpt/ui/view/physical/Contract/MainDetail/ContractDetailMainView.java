@@ -669,7 +669,7 @@ public class ContractDetailMainView extends CustomComponent {
 				
 				commodityInfo.setCaption("Resource"+i+": "+resourceItem.getResourceRef());
 				Label Commodity = new Label("Commodity:");
-				Label CommodityValue = new Label(resourceItem.getCommodity().getGroupId().getName());
+				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
 				commodityInfo.addComponent(Commodity, 0,0);
 				commodityInfo.addComponent(CommodityValue, 1,0);
 				
@@ -803,7 +803,7 @@ public class ContractDetailMainView extends CustomComponent {
 				
 				commodityInfo.setCaption("Resource"+i+": "+resourceItem.getResourceRef());
 				Label Commodity = new Label("Commodity:");
-				Label CommodityValue = new Label(resourceItem.getCommodity().getGroupId().getName());
+				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
 				commodityInfo.addComponent(Commodity, 0,0);
 				commodityInfo.addComponent(CommodityValue, 1,0);
 				

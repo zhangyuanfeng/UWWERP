@@ -5,7 +5,7 @@
 
   /*颜色*/
   $crm-font: #373a3c;
-  $crm-font-light:#55595C;
+  $crm-font-light: #55595C;
   $crm-primary: #3366cc;
   $crm-primary-light: #467ee1;
   $crm-warning: #F59345;
@@ -23,82 +23,213 @@
   /*------------------------------------------------------------------------------------*/
 
   /*无边框*/
-  .crm-noborder{
-    border:none !important;
+  .crm-noborder {
+    border: none !important;
   }
-/*无圆角*/
-  .crm-noborderradius{
-    border-radius:0 !important;
+  .crm-noborder-t {
+    bordert-top: none !important;
+  }
+  .crm-noborder-r {
+    bordert-right: none !important;
+  }
+  .crm-noborder-b {
+    bordert-bottom: none !important;
+  }
+  .crm-noborder-l {
+    bordert-left: none !important;
+  }
+  /*无背景*/
+  .crm-nobackground {
+    background: none !important;
   }
   /*无圆角*/
-  .crm-noshadow{
-    box-shadow:none !important;
+  .crm-noborderradius {
+    border-radius: 0 !important;
+  }
+  /*无圆角*/
+  .crm-noshadow {
+    box-shadow: none !important;
   }
   /*居中靠左靠右*/
-  .txt-center{text-align:center;}
-  .txt-left{text-align:left;}
-  .txt-right{text-align:right;}
+  .txt-center {
+    text-align: center;
+  }
+  .txt-left {
+    text-align: left;
+  }
+  .txt-right {
+    text-align: right;
+  }
+  .crm-pull-left {
+    float: left;
+  }
+  .crm-pull-right {
+    float: right;
+  }
   /*两边自动*/
-  .m-lr-auto{
-    margin-left:auto;
-    margin-right:auto;
+  .m-lr-auto {
+    margin-left: auto;
+    margin-right: auto;
   }
   /*padding*/
-  .crm-p-0{padding:0!important;}
-  .crm-p-5{padding:5px!important;}
-  .crm-p-10{padding:10px!important;}
-  .crm-p-15{padding:15px!important;}
-  .crm-p-20{padding:20px!important;}
-  .crm-pt-0{padding-top:0px!important;}
-  .crm-pt-5{padding-top:5px!important;}
-  .crm-pt-10{padding-top:10px!important;}
-  .crm-pt-15{padding-top:15px!important;}
-  .crm-pt-20{padding-top:20px!important;}
-  .crm-pr-0{padding-right:0px!important;}
-  .crm-pr-5{padding-right:5px!important;}
-  .crm-pr-10{padding-right:10px!important;}
-  .crm-pr-15{padding-right:15px!important;}
-  .crm-pr-20{padding-right:20px!important;}
-  .crm-pb-0{padding-bottom:0px!important;}
-  .crm-pb-5{padding-bottom:5px!important;}
-  .crm-pb-10{padding-bottom:10px!important;}
-  .crm-pb-15{padding-bottom:15px!important;}
-  .crm-pb-20{padding-bottom:20px!important;}
-  .crm-pl-0{padding-left:0px!important;}
-  .crm-pl-5{padding-left:5px!important;}
-  .crm-pl-10{padding-left:10px!important;}
-  .crm-pl-15{padding-left:15px!important;}
-  .crm-pl-20{padding-left:20px!important;}
+  .crm-p-0 {
+    padding: 0 !important;
+  }
+  .crm-p-5 {
+    padding: 5px !important;
+  }
+  .crm-p-10 {
+    padding: 10px !important;
+  }
+  .crm-p-15 {
+    padding: 15px !important;
+  }
+  .crm-p-20 {
+    padding: 20px !important;
+  }
+  .crm-pt-0 {
+    padding-top: 0 !important;
+  }
+  .crm-pt-5 {
+    padding-top: 5px !important;
+  }
+  .crm-pt-10 {
+    padding-top: 10px !important;
+  }
+  .crm-pt-15 {
+    padding-top: 15px !important;
+  }
+  .crm-pt-20 {
+    padding-top: 20px !important;
+  }
+  .crm-pr-0 {
+    padding-right: 0 !important;
+  }
+  .crm-pr-5 {
+    padding-right: 5px !important;
+  }
+  .crm-pr-10 {
+    padding-right: 10px !important;
+  }
+  .crm-pr-15 {
+    padding-right: 15px !important;
+  }
+  .crm-pr-20 {
+    padding-right: 20px !important;
+  }
+  .crm-pb-0 {
+    padding-bottom: 0 !important;
+  }
+  .crm-pb-5 {
+    padding-bottom: 5px !important;
+  }
+  .crm-pb-10 {
+    padding-bottom: 10px !important;
+  }
+  .crm-pb-15 {
+    padding-bottom: 15px !important;
+  }
+  .crm-pb-20 {
+    padding-bottom: 20px !important;
+  }
+  .crm-pl-0 {
+    padding-left: 0 !important;
+  }
+  .crm-pl-5 {
+    padding-left: 5px !important;
+  }
+  .crm-pl-10 {
+    padding-left: 10px !important;
+  }
+  .crm-pl-15 {
+    padding-left: 15px !important;
+  }
+  .crm-pl-20 {
+    padding-left: 20px !important;
+  }
   /*margin*/
-  .crm-m-0{margin:0!important;}
-  .crm-m-5{margin:5px!important;}
-  .crm-m-10{margin:10px!important;}
-  .crm-m-15{margin:15px!important;}
-  .crm-m-20{margin:20px!important;}
-  .crm-mt-0{margin-top:0px!important;}
-  .crm-mt-5{margin-top:5px!important;}
-  .crm-mt-10{margin-top:10px!important;}
-  .crm-mt-15{margin-top:15px!important;}
-  .crm-mt-20{margin-top:20px!important;}
-  .crm-mr-0{margin-right:0px!important;}
-  .crm-mr-5{margin-right:5px!important;}
-  .crm-mr-10{margin-right:10px!important;}
-  .crm-mr-15{margin-right:15px!important;}
-  .crm-mr-20{margin-right:20px!important;}
-  .crm-mb-0{margin-bottom:0px!important;}
-  .crm-mb-5{margin-bottom:5px!important;}
-  .crm-mb-10{margin-bottom:10px!important;}
-  .crm-mb-15{margin-bottom:15px!important;}
-  .crm-mb-20{margin-bottom:20px!important;}
-  .crm-ml-0{margin-left:0px!important;}
-  .crm-ml-5{margin-left:5px!important;}
-  .crm-ml-10{margin-left:10px!important;}
-  .crm-ml-15{margin-left:15px!important;}
-  .crm-ml-20{margin-left:20px!important;}
-
+  .crm-m-0 {
+    margin: 0 !important;
+  }
+  .crm-m-5 {
+    margin: 5px !important;
+  }
+  .crm-m-10 {
+    margin: 10px !important;
+  }
+  .crm-m-15 {
+    margin: 15px !important;
+  }
+  .crm-m-20 {
+    margin: 20px !important;
+  }
+  .crm-mt-0 {
+    margin-top: 0 !important;
+  }
+  .crm-mt-5 {
+    margin-top: 5px !important;
+  }
+  .crm-mt-10 {
+    margin-top: 10px !important;
+  }
+  .crm-mt-15 {
+    margin-top: 15px !important;
+  }
+  .crm-mt-20 {
+    margin-top: 20px !important;
+  }
+  .crm-mr-0 {
+    margin-right: 0!important;
+  }
+  .crm-mr-5 {
+    margin-right: 5px !important;
+  }
+  .crm-mr-10 {
+    margin-right: 10px !important;
+  }
+  .crm-mr-15 {
+    margin-right: 15px !important;
+  }
+  .crm-mr-20 {
+    margin-right: 20px !important;
+  }
+  .crm-mb-0 {
+    margin-bottom: 0 !important;
+  }
+  .crm-mb-5 {
+    margin-bottom: 5px !important;
+  }
+  .crm-mb-10 {
+    margin-bottom: 10px !important;
+  }
+  .crm-mb-15 {
+    margin-bottom: 15px !important;
+  }
+  .crm-mb-20 {
+    margin-bottom: 20px !important;
+  }
+  .crm-ml-0 {
+    margin-left: 0 !important;
+  }
+  .crm-ml-5 {
+    margin-left: 5px !important;
+  }
+  .crm-ml-10 {
+    margin-left: 10px !important;
+  }
+  .crm-ml-15 {
+    margin-left: 15px !important;
+  }
+  .crm-ml-20 {
+    margin-left: 20px !important;
+  }
+  .crm-mrl-auto {
+    margin: 0 auto;
+    display: block;
+  }
   /*------------------------------------------------------------------------------------*/
   /*grid*/
-  .crm-row{
+  .crm-row {
     margin-left: -10px;
     margin-right: -10px;
     display: block;
@@ -107,121 +238,121 @@
     position: relative;
     min-height: 1px;
     padding-left: 10px;
-    padding-right: 10px
+    padding-right: 10px;
   }
   .crm-col-md-1, .crm-col-md-2, .crm-col-md-3, .crm-col-md-4, .crm-col-md-5, .crm-col-md-6, .crm-col-md-7, .crm-col-md-8, .crm-col-md-9, .crm-col-md-10, .crm-col-md-11, .crm-col-md-12 {
-    float: left
+    float: left;
   }
   .crm-col-md-12 {
-    width: 100%
+    width: 100%;
   }
   .crm-col-md-11 {
-    width: 91.66666667%
+    width: 91.66666667%;
   }
   .crm-col-md-10 {
-    width: 83.33333333%
+    width: 83.33333333%;
   }
   .crm-col-md-9 {
-    width: 75%
+    width: 75%;
   }
   .crm-col-md-8 {
-    width: 66.66666667%
+    width: 66.66666667%;
   }
   .crm-col-md-7 {
-    width: 58.33333333%
+    width: 58.33333333%;
   }
   .crm-col-md-6 {
-    width: 50%
+    width: 50%;
   }
   .crm-col-md-5 {
-    width: 41.66666667%
+    width: 41.66666667%;
   }
   .crm-col-md-4 {
-    width: 33.33333333%
+    width: 33.33333333%;
   }
   .crm-col-md-3 {
-    width: 25%
+    width: 25%;
   }
   .crm-col-md-2 {
-    width: 16.66666667%
+    width: 16.66666667%;
   }
   .crm-col-md-1 {
-    width: 8.33333333%
+    width: 8.33333333%;
   }
   .crm-col-md-pull-12 {
-    right: 100%
+    right: 100%;
   }
   .crm-col-md-pull-11 {
-    right: 91.66666667%
+    right: 91.66666667%;
   }
   .crm-col-md-pull-10 {
-    right: 83.33333333%
+    right: 83.33333333%;
   }
   .crm-col-md-pull-9 {
-    right: 75%
+    right: 75%;
   }
   .crm-col-md-pull-8 {
-    right: 66.66666667%
+    right: 66.66666667%;
   }
   .crm-col-md-pull-7 {
-    right: 58.33333333%
+    right: 58.33333333%;
   }
   .crm-col-md-pull-6 {
-    right: 50%
+    right: 50%;
   }
   .crm-col-md-pull-5 {
-    right: 41.66666667%
+    right: 41.66666667%;
   }
   .crm-col-md-pull-4 {
-    right: 33.33333333%
+    right: 33.33333333%;
   }
   .crm-col-md-pull-3 {
-    right: 25%
+    right: 25%;
   }
   .crm-col-md-pull-2 {
-    right: 16.66666667%
+    right: 16.66666667%;
   }
   .crm-col-md-pull-1 {
-    right: 8.33333333%
+    right: 8.33333333%;
   }
   .crm-col-md-pull-0 {
-    right: 0
+    right: 0;
   }
   .crm-col-md-push-12 {
-    left: 100%
+    left: 100%;
   }
   .crm-col-md-push-11 {
-    left: 91.66666667%
+    left: 91.66666667%;
   }
   .crm-col-md-push-10 {
-    left: 83.33333333%
+    left: 83.33333333%;
   }
   .crm-col-md-push-9 {
-    left: 75%
+    left: 75%;
   }
   .crm-col-md-push-8 {
-    left: 66.66666667%
+    left: 66.66666667%;
   }
   .crm-col-md-push-7 {
-    left: 58.33333333%
+    left: 58.33333333%;
   }
   .crm-col-md-push-6 {
-    left: 50%
+    left: 50%;
   }
   .crm-col-md-push-5 {
-    left: 41.66666667%
+    left: 41.66666667%;
   }
   .crm-col-md-push-4 {
-    left: 33.33333333%
+    left: 33.33333333%;
   }
   .crm-col-md-push-3 {
-    left: 25%
+    left: 25%;
   }
   .crm-col-md-push-2 {
-    left: 16.66666667%
+    left: 16.66666667%;
   }
   .crm-col-md-push-1 {
-    left: 8.33333333%
+    left: 8.33333333%;
   }
   .crm-col-md-push-0 {
     left: 0
@@ -267,162 +398,223 @@
   }
   /*------------------------------------------------------------------------------------*/
   /*登录*/
-  .crm-login-bg{
+  .crm-login-bg {
     background: #212330;
   }
-  .crm-login-header{
-    padding-top:56px;
-    padding-bottom:56px;
-    margin-bottom:56px;
-    background-color:rgba(255,255,255,0.05);
-    text-align:center;
+  .crm-login-header {
+    padding-top: 56px;
+    padding-bottom: 56px;
+    margin-bottom: 56px;
+    background-color: rgba(255, 255, 255, 0.05);
+    text-align: center;
   }
-  .crm-login-header .v-label{text-align:center;}
-  .crm-login-header .v-label.logo{color:#fff;margin-bottom:19px; font-size:18px;font-weight: bold;}
-  .crm-login-header .v-label.welcome{color:rgba(255,255,255,0.7);}
+  .crm-login-header .v-label {
+    text-align: center;
+  }
+  .crm-login-header .v-label.logo {
+    color: #fff;
+    margin-bottom: 19px;
+    font-size: 18px;
+    font-weight: bold;
+  }
+  .crm-login-header .v-label.welcome {
+    color: rgba(255, 255, 255, 0.7);
+  }
 
-  .crm-login-warp{
-    padding-left:15px;
-    padding-right:15px;
-    margin:0 auto;
+  .crm-login-warp {
+    padding-left: 15px;
+    padding-right: 15px;
+    margin: 0 auto;
     display: block;
     box-sizing: initial;
   }
-  .crm-login-form{
-   display: block;
-    margin:0 auto;
+  .crm-login-form {
+    display: block;
+    margin: 0 auto;
   }
-  .crm-login-auth{
-    width:90px;
-    height:90px;
-    border-radius:10px;
-    margin-bottom:10px;
+  .crm-login-auth {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    margin-bottom: 10px;
   }
-  .crm-login-form .crm-form-control{
-    background:rgba(255,255,255,0.8);
-    border-color:rgba(255,255,255,0.8);
+  .crm-login-form .crm-form-control {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: rgba(255, 255, 255, 0.8);
     transition: all 0.2s ease-in-out;
+    border-radius: 2px;
   }
-  .crm-login-form .v-icon{color:#555;}
-  .crm-login-form .crm-checkbox > input ~ label{color:#fff;}
-  .crm-login-form .crm-btn-link{color:#fff;height:auto;padding:0;}
-  .crm-login-form .crm-btn-link:hover{color:rgba(255,255,255,0.7);}
-
+  .crm-login-form .v-icon {
+    color: #555;
+  }
+  .crm-login-form .crm-checkbox > input ~ label {
+    color: #fff;
+  }
+  .crm-login-form .crm-btn-link {
+    color: #fff;
+    height: auto;
+    padding: 0;
+  }
+  .crm-login-form .crm-btn-link:hover {
+    color: rgba(255, 255, 255, 0.7);
+  }
   /*------------------------------------------------------------------------------------*/
-  /*左侧菜单*/
-  .crm-sidebar{
+  /*忘记密码*/
+  .crm-forgetPassword-bg {
     background: #212330;
   }
-  .crm-sidebar-header{
-    color:#fff;
-    display: inline-block;
-    margin:0;
-    padding:16px 0 0;
+  .crm-forgetPassword-form {
+  }
+  .crm-forgetPassword-title {
     height:60px;
-    text-align:center;
+    line-height:60px;
+    margin-top:50px;
+  }
+  .crm-forgetPassword-title2{height:30px;}
+  .crm-forgetPassword-form .crm-form-control {
+    background: rgba(255, 255, 255, 0.8);
+    border-color: rgba(255, 255, 255, 0.8);
+    transition: all 0.2s ease-in-out;
+    text-align: center;
+  }
+  /*------------------------------------------------------------------------------------*/
+  /*左侧菜单*/
+  .crm-sidebar {
+    background: #212330;
+    font-size: 13px;
+    border:none;
+    height:100%;
+    line-height: 30px;
+  }
+  .crm-sidebar-header {
+    color: #fff;
+    display: inline-block;
+    margin: 0;
+    padding: 16px 0 0;
+    height: 60px;
+    text-align: center;
     font-size: 18px;
     font-weight: bold;
-    border-bottom:1px solid rgba(255,255,255,0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   }
   /*菜单*/
-  .crm-menu{
+  .crm-menu {
 
   }
-  .crm-menu-item{
-    color:rgba(255,255,255,0.7);
-    padding:9px 48px;
-    margin:0;
+  .crm-menu-item {
+    color: rgba(255, 255, 255, 0.7);
+    padding: 9px 10px;
+    margin: 0;
     display: block;
-    -webkit-transition:all 0.2s ease-in-out;
-    -moz-transition:all 0.2s ease-in-out;
-    -o-transition:all 0.2s ease-in-out;
-    -ms-transition:all 0.2s ease-in-out;
-    transition:all 0.2s ease-in-out;
+    -webkit-transition: all 0.2s ease-in-out;
+    -moz-transition: all 0.2s ease-in-out;
+    -o-transition: all 0.2s ease-in-out;
+    transition: all 0.2s ease-in-out;
+    border-left: 3px solid transparent;
   }
-  
+
   /*选中*/
-  .crm-menu-item-selected{
-  	color:#fff;
+  .crm-menu-item-selected {
+    color: #fff;
+    background: #131524;
+    border-left:3px solid $crm-danger;
+    position: relative;
+    z-index: 333;
   }
-  
-  /*鼠标悬停样式*/  
-  .crm-menu-item:hover{
-    color:#fff;
-    cursor:pointer;
+
+  /*鼠标悬停样式*/
+  .crm-menu-item:hover {
+    color: #fff;
+    cursor: pointer;
+  }
+  .crm-menu-item-selected.crm-menu-item:hover{
+    color:#55595C;
   }
   /*菜单图标*/
-  .crm-menu-item-icon{
-    text-align:center;
-    .v-icon{
- 	  font-size: 14px;
-      -webkit-mask-image:none;
-      -moz-mask-image:none;
-      -o-mask-image:none;
+  .crm-menu-item-icon {
+    text-align: center;
+    display: inline-block;
+    .v-icon {
+      font-size: 14px;
+      -webkit-mask-image: none;
     }
   }
   /*菜单名称*/
-  .crm-menu-item-name{
-  	text-align:center;
+  .crm-menu-item-name {
+    text-align: center;
+    display: inline-block;
   }
-  /*菜单提示*/
-  .crm-menu-item-hint{
-  
-  }
-  
-  /*------------------------------------------------------------------------------------*/
-  /*主内容容器*/
-  .crm-view-container{
-    padding:13px 15px;
-  }
-  .crm-view-container.crm-view-container-block{
-    border:1px solid #bdbcbb;
-    background:#fff;
-    padding:6px 9px;
+  .crm-menu-item-selected .crm-menu-item-name{
+    font-weight:bold;
   }
 
-  .crm-box-block{
-    border:1px solid rgba(0, 0, 0, 0.125);
-    padding:16px;
-    background-color:#fff;
+  /*菜单提示*/
+  .crm-menu-item-hint {
+
+  }
+  /*------------------------------------------------------------------------------------*/
+  /*顶部控制栏*/
+  .crm-topheader {
+    display: block;
+    height: 60px;
+    background: #fff;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+  /*------------------------------------------------------------------------------------*/
+  /*主内容容器*/
+  .crm-view-container {
+    padding: 13px 15px;
+    box-shadow: 0px 0px 2px 3px rgba(0,0,0,0.5);
+  }
+  .crm-view-container.crm-view-container-block {
+    border: 1px solid #bdbcbb;
+    background: #fff;
+    padding: 6px 9px;
+  }
+
+  .crm-box-block {
+    border: 1px solid rgba(0, 0, 0, 0.125);
+    padding: 16px;
+    background-color: #fff;
     -webkit-box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
     -moz-box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
     -o-box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
-    -ms-box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
-    box-shadow:0 2px 3px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
   }
 
   /*用户头像编辑*/
-  .crm-userImagebox{
-    border:1px solid rgba(0,0,0,0.125);
-    background:#fff;
+  .crm-userImagebox {
+    border: 1px solid rgba(0, 0, 0, 0.125);
+    background: #fff;
   }
-
 
   /*------------------------------------------------------------------------------------*/
   /*客户名片*/
-  .crm-party-box{
-    border:1px solid #ccc;
-    height:180px;
-    width:100%;
-    cursor:pointer;
+  .crm-party-box {
+    border: 1px solid #fff;
+    height: 180px;
+    width: 100%;
+    cursor: pointer;
+    box-shadow: 0 2px 2px rgba(0, 0, 0, 0.5);
   }
-  .crm-party-box> .v-slot{
-    width:50%;
-    height:100%;
+  .crm-party-box > .v-slot {
+    width: 50%;
+    height: 100%;
   }
-  .crm-party-company{
-    font-size:16px;
-    padding:20px;
+  .crm-party-company {
+    font-size: 16px;
+    padding: 20px;
     background-color: #323333;
-    background-image: url("../img/party-left-bar.png");
+    //background-image: url("../img/party-left-bar.png");
     background-repeat: no-repeat;
     background-position: 0 center;
-    color:#fff;
-    width:100%;
-    height:100%;
-    display:table;
+    color: #fff;
+    width: 100%;
+    height: 100%;
+    display: table;
+    position: relative;
   }
-  .party-company-desc{
+  .party-company-desc {
     white-space: normal;
     height: auto;
     line-height: normal;
@@ -430,172 +622,256 @@
     vertical-align: middle;
     text-align: center;
   }
-  .crm-party-info{
-    font-size:$crm-font-size;
-    padding:40px 30px 40px 20px;
+  .crm-party-info {
+    font-size: $crm-font-size;
+    padding: 30px 30px 30px 20px;
     background: #fff;
     background-image: url("../img/party-right-bar.png");
     background-repeat: no-repeat;
     background-position: right center;
-    width:100%;
-    height:100%;
+    width: 100%;
+    height: 100%;
   }
+  .party-info-salesman,
   .party-info-phone,
-  .party-info-fax,
-  .party-info-email{
-    width:100%;
-    height:30px;
+  .party-info-props {
+    width: 100%;
+    height: 30px;
     line-height: 30px;
-    margin:5px 0;
-    background-repeat:no-repeat;
-    background-position:0 center;
+    margin: 5px 0;
+    background-repeat: no-repeat;
+    background-position: 0 center;
     text-align: left;
     padding-left: 40px;
+  }
+  .party-info-salesman {
+    background-image: url(../img/party-info-salesman.png);
+  }
+  .party-info-phone {
+    background-image: url(../img/party-info-phone.png);
+  }
+  .party-info-props {
+    background-image: url(../img/party-info-props.png);
+  }
+
+  .party-info-props > .v-slot {
+    line-height: 30px;
   }
 
   /*------------------------------------------------------------------------------------*/
   /*需求卡片*/
-  .transaction-box{padding:16px !important;}
-  .crm-transaction-sell .crm-card{
+  .transaction-box {
+    padding: 16px !important;
+  }
+  .crm-transaction-sell .crm-card {
   }
   /*对比选项*/
-  .v-slot-crm-transaction-compareBtn{
+  .v-slot-crm-transaction-compareBtn {
+    position: absolute;
+    right: 0;
+    top: 0;
+    padding: 0 !important;
+    border-top: 25px solid $crm-warning;
+    border-right: 25px solid $crm-warning;
+    border-bottom: 25px solid transparent;
+    border-left: 25px solid transparent;
+  }
+  .crm-transaction-compareBtn {
+    position: absolute;
+    right: -5px;
+    top: -20px;
+    padding-left: 0 !important;
+  }
+  .crm-transaction-compareBtn > input ~ label:before {
+    border: none !important;
+    background-image: none !important;
+    -webkit-border-radius: 50px !important;
+    -moz-border-radius: 50px !important;
+    border-radius: 50px !important;
+  }
+  .crm-transaction-compareBtn > input:checked ~ label:before {
+    background: transparent !important;
+  }
+  /*区分买卖盘颜色*/
+  .crm-transaction-sell .v-slot-crm-transaction-compareBtn {
+    border-top: 25px solid $crm-primary;
+    border-right: 25px solid $crm-primary;
+  }
+  /*对比栏*/
+  .crm-transaction-compareBox {
+    border: none;
+    background: none;
+    height: 200px;
+  }
+  .crm-tcBox-header {
+    position: relative;
+    z-index: 3;
+  }
+  .crm-tcBox-title {
+    width: 80px !important;
+    line-height: 36px;
+    height: 36px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    border-bottom: none;
+    margin-bottom: -1px;
+  }
+  .crm-tcBox-otherBtn {
+    float: right;
+  }
+
+  .crm-tcBox-body {
+    width: 100%;
+    height: 164px;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+  }
+  /*按钮区*/
+  .crm-tcBox-controls {
+    width: 12% !important;
+    height: 70px;
+    padding: 40px 10px 40px 20px;
+  }
+  .crm-tcBox-controls > .crm-btn {
+    display: block;
+  }
+  /*对比栏内的卡片*/
+  .crm-tcBox-content {
+    position: relative;
+    z-index: 2;
+    width: 88% !important;
+    height: 100% !important;
+    background: url(../img/compare-cards-bg.png);
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: 0 center;
+  }
+
+  .crm-compare-card-container {
+    width: 100%;
+    position: relative;
+  }
+  .crm-compare-card-container:before {
+    content: "";
+  }
+  .crm-ccard-closeBtn,
+  .compare-buy .crm-compare-card-container:before,
+  .compare-sell .crm-compare-card-container:before {
+    position: absolute;
+    padding: 0;
+    right: 0;
+    top: 0;
+    border-top: 15px solid $crm-warning;
+    border-right: 15px solid $crm-warning;
+    border-bottom: 15px solid transparent;
+    border-left: 15px solid transparent;
+  }
+  .crm-ccard-closeBtn {
+    width: 30px;
+    height: 30px;
+  }
+  .crm-ccard-closeBtn:after {
+    display: none;
+  }
+  .crm-ccard-closeBtn > .v-button-wrap {
+    position: absolute;
+    top: -15px;
+    right: -10px;
+    color: #fff;
+  }
+  .crm-ccard-closeBtn:hover {
+    border-top: 15px solid $crm-warning-light;
+    border-right: 15px solid $crm-warning-light;
+  }
+  .crm-ccard-closeBtn:hover > .v-button-wrap {
+    color: #eee;
+  }
+  /*对比栏中卖盘颜色*/
+  .crm-compare-sell .crm-ccard-closeBtn,
+  .compare-sell .crm-compare-card-container:before {
+    border-top: 15px solid $crm-primary;
+    border-right: 15px solid $crm-primary;
+  }
+  .crm-compare-sell .crm-ccard-closeBtn:hover {
+    border-top: 15px solid $crm-primary-light;
+    border-right: 15px solid $crm-primary-light;
+  }
+
+  .crm-compare-card {
+    text-align: center;
+    height: 130px;
+    vertical-align: middle;
+    border-right: 1px dashed #ccc;
+    padding: 15% 25%;
+    width: 100%;
+  }
+  .crm-compare-card > .v-label {
+    width: auto !important;
+    display: table-cell;
+    margin: 0 10px 0 0;
+    vertical-align: middle;
+    float: left;
+  }
+
+  /*对比详情*/
+  .crm-compare-detail{
+    border:none;
+    box-shadow:none;
+  }
+  .crm-compare-detail-cardbox {
+    padding-left: 100px;
+  }
+  .crm-compare-detail .crm-compare-detail-label {
+    width: 100px;
+    text-align: center;
+  }
+  .crm-compare-detail .crm-compare-detail-label{color:#555;}
+  .crm-compare-detail .crm-compare-detail-label,
+  .crm-compare-detail .crm-compare-detail-grid {
+    padding: 14px 0px;
+  }
+  .crm-compare-detail-gridbox >.v-slot:nth-child(2n+1){
+    background:#f6f5f5;
+    min-height:48px;
+  }
+  /*------------------------------------------------------------------------------------*/
+  /*需求详情*/
+  .crm-transactionInfo-taggebox{
+
+  }
+  .crm-transactionInfo-tagge{
+    background:#20B9AE;
+    color:#fff;
+    padding:2px 16px;
+    float:left;
+    border-radius: 60px;
+    margin: 0 10px 0 0;
+  }
+  /*------------------------------------------------------------------------------------*/
+  /*洽谈-意向卡片*/
+  .transaction-discuss-box{
+    padding-top:16px !important;
+    padding-bottom:16px !important;
+    position:relative;
+  }
+  .transaction-discuss-box:before{
+    content:"";
     position:absolute;
     right:0px;
     top:0px;
     padding:0 !important;
-    border-top:25px solid $crm-primary;
-    border-right:25px solid $crm-primary;
+    border-top:25px solid transparent;
+    border-right:25px solid transparent;
     border-bottom:25px solid transparent;
     border-left:25px solid transparent;
   }
-  .crm-transaction-compareBtn{
-    position: absolute;
-    right:-5px;
-    top:-20px;
-    padding-left:0 !important;
+  .transaction-discuss-box.discuss-sell:before{
+    border-top:25px solid $crm-primary;
+    border-right:25px solid $crm-primary;
   }
-  .crm-transaction-compareBtn > input ~ label:before{
-    border:none !important;
-    background-image:none !important;
-    -webkit-border-radius:50px !important;
-    -moz-border-radius:50px !important;
-    border-radius:50px !important;
-  }
-  .crm-transaction-compareBtn > input:checked ~ label:before{
-    background:transparent !important;
-  }
-  /*区分买卖盘颜色*/
-  .crm-transaction-sell  .v-slot-crm-transaction-compareBtn{
+  .transaction-discuss-box.discuss-buy:before{
     border-top:25px solid $crm-warning;
     border-right:25px solid $crm-warning;
-  }
-  /*对比栏*/
-  .crm-transaction-compareBox{
-    border:none;
-    background: none;
-    height:200px;
-  }
-  .crm-tcBox-header{
-    position:relative;
-    z-index: 3;
-  }
-  .crm-tcBox-title{
-    width:80px !important;
-    line-height: 36px;
-    height:36px;
-    text-align:center;
-    background:#fff;
-    border:1px solid rgba(0,0,0,0.35);
-    border-bottom:none;
-    margin-bottom:-1px;
-  }
-  .crm-tcBox-otherBtn{
-    float: right;
-  }
-
-  .crm-tcBox-body{
-    width: 100%;
-    height:164px;
-    border: 1px solid rgba(0,0,0,0.35);
-  }
-  /*按钮区*/
-  .crm-tcBox-controls{
-    width:12% !important;
-    height:70px;
-    padding:40px 10px 40px 20px;
-  }
-  .crm-tcBox-controls>.crm-btn{
-    display:block;
-  }
-  /*对比栏内的卡片*/
-  .crm-tcBox-content{
-    position:relative;
-    z-index: 2;
-    width:88% !important;
-    height:100% !important;
-    background: url(../img/compare-cards-bg.png);
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position:0 center;
-  }
-
-  .crm-compare-card-container{
-    width: 100%;
-    position:relative;
-  }
-  .crm-ccard-closeBtn{
-    position:absolute;
-    width:30px;
-    height:30px;
-    padding:0;
-    right:0;
-    top:0;
-    border-top:15px solid $crm-primary;
-    border-right:15px solid $crm-primary;
-    border-bottom:15px solid transparent;
-    border-left:15px solid transparent;
-  }
-  .crm-ccard-closeBtn:after{
-    display: none;
-  }
-  .crm-ccard-closeBtn >.v-button-wrap{
-    position: absolute;
-    top:-15px;
-    right:-10px;
-    color:#fff;
-  }
-  .crm-ccard-closeBtn:hover{
-    border-top:15px solid $crm-primary-light;
-    border-right:15px solid $crm-primary-light;
-  }
-  .crm-ccard-closeBtn:hover >.v-button-wrap{
-    color:#eee;
-  }
-  /*对比栏中买盘颜色*/
-  .crm-compare-sell .crm-ccard-closeBtn{
-    border-top:15px solid $crm-warning;
-    border-right:15px solid $crm-warning;
-  }
-  .crm-compare-sell .crm-ccard-closeBtn:hover{
-    border-top:15px solid $crm-warning-light;
-    border-right:15px solid $crm-warning-light;
-  }
-
-  .crm-compare-card{
-    text-align: center;
-    height: 130px;
-    vertical-align: middle;
-    border-right:1px dashed #ccc;
-    padding: 15% 25%;
-    width: 100%;
-  }
-  .crm-compare-card > .v-label{
-    width:auto !important;
-    display: table-cell;
-    margin:0 10px 0 0;
-    vertical-align:middle;
-    float:left;
   }
   /*------------------------------------------------------------------------------------*/
   /*导入*/
@@ -627,10 +903,10 @@
   .crm-hcard-buy{
     background:#eee;
   }
-  .crm-hcard-sell{color:$crm-warning; text-align:left;}
-  .crm-hcard-buy{color: $crm-primary; text-align:left; border-right:1px solid #fff;}
+  .crm-hcard-sell{color:$crm-primary; text-align:right; background:#eee;}
+  .crm-hcard-buy{color: $crm-warning; text-align:left; border-left:2px dashed #fff; background:#eee;}
 
-  .crm-hcard-status-wrap{text-align: right;width:100%}
+  .crm-hcard-status-wrap{text-align: right;width:100%;}
   .crm-hcard-status{
     color:#fff;
     border-radius:4px;
@@ -640,4 +916,131 @@
     padding:2px 4px;
   }
 
+  /*------------------------------------------------------------------------------------*/
+  /*左侧菜单显示个人信息*/
+  .crm-user-menu{
+    margin: 19px 7px;
+    display: block;
+    overflow: hidden;
+    text-align: center;
+    height: auto;
+    color: inherit;
+    border: none;
+    background: transparent;
+    position:relative;
+  }
+  .crm-user-menu  .crm-user-menu-label{
+    color:#fff;
+    font-size: 14px;
+    text-align: center;
+  }
+  .crm-user-menu  img.crm-user-menu-img{
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    margin-bottom:10px;
+  }
+  .crm-user-menu  .crm-user-menu-btn,
+  .crm-user-menu  .crm-user-menu-btn:focus:after{
+      background: #212330;
+      border-radius:50%;
+      width:20px;
+      height:20px;
+      color: #fff;
+      position: absolute;
+      right:60px;
+      top: 70px;
+      padding: 2px 0 0 2px;
+    box-shadow:-1px -1px 0 #d8d8d8;
+  }
+  .crm-menu-signout{
+    padding: 9px 10px;
+    width: 100%;
+    text-align: center;
+    position:absolute;
+    bottom:0;
+  }
+  .crm-menu-signout .crm-menu-item-icon{
+    color: $crm-danger;
+  }
+
+  /*用户个人信息*/
+  .crm-user-profile{border-radius:4px;}
+  .crm-user-profile,
+  .crm-user-profile .crm-card-header,
+  .crm-user-profile .crm-card-footer{
+    background: #212330;
+    color:#848799;
+  }
+  .crm-user-profile .crm-card-header {
+    border: none;
+  }
+  .crm-user-profile .crm-formLayout .v-formlayout-captioncell{
+    color:#848799;
+  }
+  .crm-user-profile .crm-formLayout .crm-form-control{
+    background:#373A4D;
+    color:#fff;
+  }
+  .crm-user-profile .v-window-contents  > .v-scrollable:before,
+  .crm-user-profile .v-window-outerheader:after{
+    border:none;
+  }
+  .crm-user-profile .v-window-outerheader:after{
+    border-top: 1px solid rgba(147, 153, 162, 0.3);
+  }
+  .crm-user-profile .v-window-maximizebox,
+  .crm-user-profile .v-window-maximizebox,
+  .crm-user-profile .v-window-closebox{
+    background: #131524;
+    color: #fff;
+    border-top: 1px solid rgba(147, 153, 162, 0.3);
+  }
+
+  /*------------------------------------------------------------------------------------*/
+  /*管理模块片卡*/
+  .crm-manage-gridlayout{
+
+  }
+  .crm-manage-card{
+    padding:0 20px 20px 00px !important;
+  }
+  .crm-manage-card > .crm-card{
+    border-radius:4px;
+    border:1px solid rgba(33,35,48,0.18);
+    //box-shadow: 0 12px 10px rgba(34,23,20,0.23);
+  }
+  .crm-manage-card:before,
+  .crm-manage-card:after{
+    content:"";
+    display: table;
+  }
+  .crm-manage-card:after{
+    clear:both;
+  }
+  .crm-manage-card-name{
+    color:$crm-font;
+    font-size:16px;
+    padding: 10px 0;
+    font-size: 18px;
+  }
+  .crm-manage-card-desc{
+    color:#888;
+    font-size:12px;
+  }
+  .crm-manage-card-imgbox{
+    width:92px;
+    height:100%;
+    background: url("../img/img-shadow.png") no-repeat center bottom;
+  }
+  .crm-manage-card-imgbox.no-shadow{
+    background: none;
+  }
+  .crm-manage-card-img{
+    margin-bottom:-5px;
+  }
+  .crm-manage-card-imgbox.no-shadow .crm-manage-card-img{
+    margin:0;
+    padding-top:20px;
+  }
 }

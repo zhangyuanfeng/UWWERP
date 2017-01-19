@@ -2,6 +2,7 @@
 //@import "addons.scss";
 
 @import "steward.scss";
+@import "crm/gridLayout";
 @import "crm/crm.ui";
 @import "crm/crm.layout";
 
@@ -9,7 +10,8 @@
   // Output the actual theme selectors
   //@include addons;
   
-  @include steward;  
+  @include steward;
+  @include gridLayout;  
   @include crm-ui;
   @include crm-layout;
 }
