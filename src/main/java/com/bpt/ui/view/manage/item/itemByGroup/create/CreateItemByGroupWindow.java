@@ -14,5 +14,5 @@ public interface CreateItemByGroupWindow {
 
 	public void submitAfter();
 	
-	public void initItemGroup(Integer itemGroupId);
+	public void initItem(Integer itemGroupId);
 }

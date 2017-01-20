@@ -39,7 +39,7 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 		initEvent();
 
 		presenter = context.getBean(CreateItemByGroupPresenter.class, this);
-		presenter.init();
+//		presenter.init();
 	}
 
 	private void initEvent() {
@@ -150,7 +150,7 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 		itemManageView.refresh();
 	}
 	
-	public void initItemGroup(Integer itemGroupId) {
-		presenter.initItemGroup(itemGroupId);
+	public void initItem(Integer itemGroupId) {
+		presenter.initItem(itemGroupId);
 	}
 }

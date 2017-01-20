@@ -11,7 +11,7 @@ public interface CreateItemByGroupPresenter {
 	
 	public Item getItem();
 
-	public void initItemGroup(Integer itemGroupId);
+	public void initItem(Integer itemGroupId);
 	
 	public ItemGroup getItemGroup();
 }

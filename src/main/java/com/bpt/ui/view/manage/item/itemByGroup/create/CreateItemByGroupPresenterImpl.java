@@ -55,7 +55,12 @@ public class CreateItemByGroupPresenterImpl implements CreateItemByGroupPresente
 		return this.itemGroup;
 	}
 	
-	public void initItemGroup(Integer itemGroupId) {
+	public void initItem(Integer itemGroupId) {
+		item = new Item();
+		
 		itemGroup = itemGroupService.findById(itemGroupId);
+		item.setItemGroup(itemGroup);
+		
+		view.setItem(item);
 	}
 }

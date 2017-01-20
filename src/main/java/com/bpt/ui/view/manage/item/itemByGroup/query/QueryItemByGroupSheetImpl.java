@@ -56,7 +56,7 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 
 		// 搜索框
 		searchText = new TextField();
-		searchText.setInputPrompt("group/name/description");
+		searchText.setInputPrompt("name/description");
 		searchText.setWidth("500px");
 		// 文本框回车查询
 		searchText.addValueChangeListener(e -> search());
@@ -82,7 +82,7 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 			CreateItemByGroupWindowImpl window = (CreateItemByGroupWindowImpl) context.getBean(CreateItemByGroupWindowImpl.class);
 			UI.getCurrent().addWindow(window);
 			
-			window.initItemGroup(queryItemPresenter.getItemGroup().getId());
+			window.initItem(queryItemPresenter.getItemGroup().getId());
 		});
 
 		// 下方卡片布局
