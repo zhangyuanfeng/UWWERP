@@ -33,13 +33,22 @@ public interface LCResourceRepository extends CrudRepository<LcResourceMapping, 
 
 	public List<LcResourceMapping> findByResource(Contractresource resource);
 	
+	public void deleteByLetterofcredit(Letterofcredit lc);
+	
 	@Query("select distinct c.letterofcredit from LcResourceMapping c where c.resource.contract = ?1 ")
 	public List<Letterofcredit> findLCByContract(Contract contract);
 	
 	
-	@Query("select SUM(amount) from LcResourceMapping o where o.letterofcredit = ?1")
+	@Query("select SUM(amount*qunatity) from LcResourceMapping o where o.letterofcredit = ?1")
 	public Double findTotalAmountByLC(Letterofcredit lc);
 	
-	@Query("select SUM(amount) from LcResourceMapping o where o.letterofcredit = ?1 AND o.resource.contract = ?2")
+	@Query("select SUM(amount*qunatity) from LcResourceMapping o where o.letterofcredit = ?1 AND o.resource.contract = ?2")
 	public Double findTotalAmountByLCAndContract(Letterofcredit lc, Contract contract);
+	
+	@Query("select SUM(qunatity) from LcResourceMapping o where o.letterofcredit.status != ?1 AND o.resource = ?2")
+	public Double findTotalAmountByLCAndResource(Item lcstatus, Contractresource resource);
+	
+	@Query("select SUM(qunatity) from LcResourceMapping o where o.letterofcredit.status != ?1 AND o.resource = ?2 AND o.letterofcredit != ?3")
+	public Double findTotalAmountByLCAndResourceAndLC(Item lcstatus, Contractresource resource, Letterofcredit lc);
+	
 }

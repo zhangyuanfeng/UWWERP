@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
+import java.text.DecimalFormat;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -86,7 +87,7 @@ public class ContractDetailLCView extends CustomComponent {
 		
 		newLC.addClickListener(e -> {
 			addLCWindow = new AddLCWindow(context);
-			addLCWindow.initNewEvent(contract);
+			//addLCWindow.initNewEvent(contract);
 			addLCWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addLCWindow);
 		});
@@ -115,6 +116,25 @@ public class ContractDetailLCView extends CustomComponent {
 		table.setColumnHeader("expiryDate","Expiry Date");
 		table.setColumnHeader("allocatedCurrValue","Allocation to Curr Contract");
 		
+		table.addGeneratedColumn("lcReference", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Letterofcredit elementData = (Letterofcredit) itemId;
+		    	Button reference = new Button(elementData.getLcReference());
+		    	reference.setStyleName("link");
+		    	reference.addClickListener(e->{
+					addLCWindow = new AddLCWindow(context);
+					addLCWindow.initEditLCData(elementData);
+					addLCWindow.setWidth("1200");
+					UI.getCurrent().addWindow(addLCWindow);
+		    	});
+		    		
+	    		return reference;
+		    	
+		    }
+		});
+		
 		table.addGeneratedColumn("status", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
@@ -125,12 +145,29 @@ public class ContractDetailLCView extends CustomComponent {
 		    }
 		});
 		
+
+		table.addGeneratedColumn("lcAmount", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Letterofcredit elementData = (Letterofcredit) itemId;
+				DecimalFormat format = new DecimalFormat("#.00");
+				String sMoney = format.format(elementData.getLcAmount());
+	    		return new Label(sMoney);
+		    	
+		    }
+		});
+		
 		table.addGeneratedColumn("issuingBank", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Letterofcredit elementData = (Letterofcredit) itemId;
-	    		return new Label(elementData.getIssueBank().getCompanyCode());
+		    	if(elementData.getIssueBank()!= null){
+		    		return new Label(elementData.getIssueBank().getCompanyCode());
+		    	}else{
+		    		return new Label();
+		    	}
 		    	
 		    }
 		});
@@ -139,8 +176,16 @@ public class ContractDetailLCView extends CustomComponent {
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Letterofcredit elementData = (Letterofcredit) itemId;
-	    		return new Label(lcResourceService.findTotalAmountByLC(elementData).toString());
+		    	Letterofcredit elementData = (Letterofcredit) itemId; 		
+		    	Double currValue = lcResourceService.findTotalAmountByLC(elementData);
+		    	if(currValue!= null){
+		    		DecimalFormat format = new DecimalFormat("#.00");
+		    		String sMoney = format.format(currValue);
+		    		return new Label(sMoney);
+		    	}else{
+		    		return new Label();
+		    	}
+		    	
 		    	
 		    }
 		});
@@ -150,8 +195,13 @@ public class ContractDetailLCView extends CustomComponent {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Letterofcredit elementData = (Letterofcredit) itemId;
-		    	Double bal = elementData.getLcAmount() - lcResourceService.findTotalAmountByLC(elementData);
-	    		return new Label(bal.toString());
+		    	Double bal = elementData.getLcAmount();
+				Double used = lcResourceService.findTotalAmountByLC(elementData);
+				if(used !=null)
+						bal = bal - used;
+				DecimalFormat format = new DecimalFormat("#.00");
+				String sMoney = format.format(bal);
+	    		return new Label(sMoney);
 		    	
 		    }
 		});
@@ -161,7 +211,12 @@ public class ContractDetailLCView extends CustomComponent {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Letterofcredit elementData = (Letterofcredit) itemId;
-	    		return new Label(elementData.getLcCurrency().getName());
+		    	if(elementData.getLcCurrency()!= null){
+		    		return new Label(elementData.getLcCurrency().getName());
+		    	}else{
+		    		return new Label();
+		    	}
+
 		    	
 		    }
 		});
@@ -171,7 +226,11 @@ public class ContractDetailLCView extends CustomComponent {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Letterofcredit elementData = (Letterofcredit) itemId;
-	    		return new Label(elementData.getLcType().getName());
+		    	if(elementData.getLcType()!= null){
+		    		return new Label(elementData.getLcType().getName());
+		    	}else{
+		    		return new Label();
+		    	}
 		    	
 		    }
 		});
@@ -181,7 +240,14 @@ public class ContractDetailLCView extends CustomComponent {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Letterofcredit elementData = (Letterofcredit) itemId;
-	    		return new Label(lcResourceService.findTotalAmountByLCAndContract(elementData, contract).toString());
+		    	Double currValue = lcResourceService.findTotalAmountByLCAndContract(elementData, contract);
+		    	if(currValue!= null){
+		    		DecimalFormat format = new DecimalFormat("#.00");
+		    		String sMoney = format.format(lcResourceService.findTotalAmountByLCAndContract(elementData, contract));
+		    		return new Label(sMoney);
+		    	}else{
+		    		return new Label();
+		    	}
 		    	
 		    }
 		});
@@ -211,6 +277,14 @@ public class ContractDetailLCView extends CustomComponent {
 
 	public void setContract(Contract contract) {
 		this.contract = contract;
+	}
+
+	public AddLCWindow getAddLCWindow() {
+		return addLCWindow;
+	}
+
+	public void setAddLCWindow(AddLCWindow addLCWindow) {
+		this.addLCWindow = addLCWindow;
 	}
 
 

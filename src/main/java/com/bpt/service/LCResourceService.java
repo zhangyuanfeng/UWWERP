@@ -51,4 +51,16 @@ public class LCResourceService {
 	public void delete(LcResourceMapping lc) {
 		lcResourceRepository.delete(lc);
 	}
+	
+	public void deleteByLetterofcredit(Letterofcredit lc){
+		lcResourceRepository.deleteByLetterofcredit(lc);
+	}
+	
+	public Double findTotalAmountByLCAndResource(Item lcstatus, Contractresource resource){
+		return lcResourceRepository.findTotalAmountByLCAndResource(lcstatus, resource);
+	}
+	
+	public Double findTotalAmountByLCAndResourceAndLC(Item lcstatus, Contractresource resource, Letterofcredit lc){
+		return lcResourceRepository.findTotalAmountByLCAndResourceAndLC(lcstatus, resource, lc);
+	}
 }

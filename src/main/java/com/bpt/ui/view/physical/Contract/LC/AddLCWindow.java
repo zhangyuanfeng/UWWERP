@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -145,6 +146,8 @@ public class AddLCWindow extends Window {
 	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
 	
 	private List<LcResourceMapping> LcResourceMappingList;
+	
+	private AddLCDetailWindow addLCDetailWindow;
 	
 	public AddLCWindow(@Autowired ApplicationContext context)  {  
 		super(); // Set window caption			
@@ -489,8 +492,8 @@ public class AddLCWindow extends Window {
 		Label LCCurrency = new Label("L/C Currency");
 		gridLayout.addComponent(LCCurrency, 2, 10);
 		
-		Label LCAmountValue = new Label("USD");
-		gridLayout.addComponent(LCAmountValue, 3, 10);
+		Label LCCurrencyValue = new Label("USD");
+		gridLayout.addComponent(LCCurrencyValue, 3, 10);
 		
 		Label UsanceDays = new Label("Usance Days");
 		gridLayout.addComponent(UsanceDays, 4, 10);
@@ -586,10 +589,12 @@ public class AddLCWindow extends Window {
 		gridLayout.addComponent(edit, 3,14);
 		
 		edit.addClickListener(e -> {
-			AddContractPaymentDetailWindow addContractPaymentDetailWindow = new AddContractPaymentDetailWindow(context);
+			addLCDetailWindow = new AddLCDetailWindow(context);
+			addLCDetailWindow.setLc(lc);
+			addLCDetailWindow.initData(LcResourceMappingList);
 			//addContractPaymentDetailWindow.initData(contract,PaymentDetailList);
-			addContractPaymentDetailWindow.setWidth("1000");
-			UI.getCurrent().addWindow(addContractPaymentDetailWindow);
+			addLCDetailWindow.setWidth("1500");
+			UI.getCurrent().addWindow(addLCDetailWindow);
 		});
 		
 		mainLayout.addComponents(gridLayout);
@@ -665,7 +670,8 @@ public class AddLCWindow extends Window {
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
 		    		Double totalAmount = elementData.getAmount()*elementData.getQunatity();
-		    		return new Label(totalAmount.toString());
+		    		DecimalFormat format = new DecimalFormat("#.00");
+		    		return new Label(format.format(totalAmount));
 		    	
 		    }
 		});
@@ -683,6 +689,77 @@ public class AddLCWindow extends Window {
 		save.addClickListener(e -> {
 			
 			save.setEnabled(false);
+			
+			if(lc == null){
+				lc = new Letterofcredit();
+			}
+			
+			Item lcstatus = new Item();
+			lcstatus.setId(43);
+			lc.setStatus(lcstatus);
+			
+			Item usdCurreny = new Item();
+			usdCurreny.setId(27);
+			
+			lc.setLcCurrency(usdCurreny);
+			
+			lc.setImported((String) ImportedValue.getValue());
+			lc.setRequestDate(RequestDateValue.getValue());
+			lc.setLegalEntity((Company) LegalEntityValue.getValue());
+			lc.setTag(TaglValue.getValue());
+			lc.setLcReference(InternalRefValue.getValue());
+			lc.setDocCredit(DocCreditValue.getValue());
+			lc.setSightUsance((String) SightUsanceValue.getValue());
+			lc.setBackToBack((String) BackToBackValue.getValue());
+			lc.setRedClause((String) RedClauseValue.getValue());
+			lc.setLcType((Item) LCTypeValue.getValue());
+			lc.setFormOfCredit((Item) FormOfCreditValue.getValue());
+			lc.setApplicationRule((Item) ApplicationRuleValue.getValue());
+			lc.setApplicant((Company) ApplicantValue.getValue());
+			lc.setCounterparty((Company) BeneficiaryValue.getValue());
+			lc.setReImbursement((String) ReImbursementValue.getValue());
+			lc.setDayType((Item) DayTypeValue.getValue());
+			lc.setHolidayType((Item) HolidayTypeValue.getValue());
+			lc.setRevolvingLC((String) RevolvingLCValue.getValue());
+			lc.setIssueBank((Company) IssuingBankValue.getValue());
+			lc.setExternalRef(ExternalRefValue.getValue());
+			lc.setConfirmingBank((Company) ConfirmingBankValue.getValue());
+			lc.setAdvisingBank((Company) AdvisingBankValue.getValue());
+			lc.setReimbursingBank((Company) ReimbursingBankValue.getValue());
+			lc.setNegotiatingBank((Company) NegotiatingBankValue.getValue());
+			lc.setAvailableBy((Item) AvailableByValue.getValue());
+			lc.setPaymentAssured((String) PaymentAssuredValue.getValue());
+			lc.setLcDate(LCDateValue.getValue());
+			lc.setExpiryDate(ExpiryDateValue.getValue());
+			lc.setPlaceOfExpiry(PlaceOfExpiryValue.getValue());
+			if(LCAmountValue!=null&&!LCAmountValue.isEmpty())
+				lc.setLcAmount(new Double(LCAmountValue.getValue()));
+			if(UsanceDaysValue!=null&&!UsanceDaysValue.isEmpty())
+				lc.setUsanceDays(new Integer(UsanceDaysValue.getValue()));
+			if(RedClauseAmountValue!=null&&!RedClauseAmountValue.isEmpty())
+				lc.setRedClauseAmount(new Double(RedClauseAmountValue.getValue()));
+			if(PositiveToleranceValue!=null&&!PositiveToleranceValue.isEmpty())
+				lc.setPositiveTolerance(new Double(PositiveToleranceValue.getValue()));
+			if(NegativeToleranceValue!=null&&!NegativeToleranceValue.isEmpty())
+				lc.setNegativeTolerance(new Double(NegativeToleranceValue.getValue()));
+			if(DocPresentationDaysValue!=null&&!DocPresentationDaysValue.isEmpty())
+				lc.setDocPresentationDays(new Integer(DocPresentationDaysValue.getValue()));
+			lc.setPresentation((String) PresentationValue.getValue());
+			lc.setPresentationBasis((Item) PresentationBasisValue.getValue());
+			lc.setPartialShipmentAllowed((String) PartialShipmentAllowedValue.getValue());
+			lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());
+			lc.setChargesAccount((BankAccount) AccountValue.getValue());
+			
+			
+			lc = lcService.save(lc);
+			
+			lcResourceService.deleteByLetterofcredit(lc);
+			
+			for(LcResourceMapping lcresource:LcResourceMappingList){
+				lcresource.setLetterofcredit(lc);
+				lcResourceService.save(lcresource);
+			}
+			
 		    commitAfter();						
 		});
 
@@ -697,6 +774,14 @@ public class AddLCWindow extends Window {
 				lc = new Letterofcredit();
 			}
 			
+			Item lcstatus = new Item();
+			lcstatus.setId(44);
+			
+			Item usdCurreny = new Item();
+			usdCurreny.setId(27);
+			
+			lc.setLcCurrency(usdCurreny);
+			lc.setStatus(lcstatus);
 			lc.setImported((String) ImportedValue.getValue());
 			lc.setRequestDate(RequestDateValue.getValue());
 			lc.setLegalEntity((Company) LegalEntityValue.getValue());
@@ -745,9 +830,16 @@ public class AddLCWindow extends Window {
 			lc.setChargesAccount((BankAccount) AccountValue.getValue());
 			
 			
-			lcService.save(lc);
+			lc = lcService.save(lc);
 			
-				
+			lcResourceService.deleteByLetterofcredit(lc);
+			
+			for(LcResourceMapping lcresource:LcResourceMappingList){
+				lcresource.setLetterofcredit(lc);
+				lcResourceService.save(lcresource);
+			}
+			
+			
 		    commitAfter();						
 		});
 		
@@ -764,21 +856,18 @@ public class AddLCWindow extends Window {
 		setModal(true);
 	}
 
-	public void initNewEvent(Contract contract) {
-		this.contract = contract;
-		//ImportedValue.setValue(contract.getRoleId());
-		initNewEvent();
-	}
 	
-	public void initNewEvent() {
-		
-	}
-	
-	public void initEditData(ContractPayment contractPayment){
-
-		this.contract = contractPayment.getContract();
-		Double amount = 0.0;
-		
+	public void refreshEditData(){
+		LcResourceMappingContainer.removeAllItems();
+		LcResourceMappingContainer.addAll(LcResourceMappingList);
+		table.setPageLength(table.getItemIds().size());
+		Double totalAmount = 0.0;
+		for(LcResourceMapping lcresource:LcResourceMappingList){
+			totalAmount = totalAmount + lcresource.getAmount()*lcresource.getQunatity();
+		}
+		DecimalFormat format = new DecimalFormat("#.00");
+		String sMoney = format.format(totalAmount);
+		LCAmountValue.setValue(sMoney);
 	}
 	
 	public void initEditLCData(Letterofcredit lc){
@@ -814,8 +903,10 @@ public class AddLCWindow extends Window {
 			LCDateValue.setValue(lc.getLcDate());;
 			ExpiryDateValue.setValue(lc.getExpiryDate());;
 			PlaceOfExpiryValue.setValue(lc.getPlaceOfExpiry());;
-			if(lc.getLcAmount()!=null)
-				LCAmountValue.setValue(lc.getLcAmount().toString());;
+			if(lc.getLcAmount()!=null){
+				DecimalFormat format = new DecimalFormat("#.00");
+				LCAmountValue.setValue(format.format(lc.getLcAmount()));
+			}
 			if(lc.getUsanceDays()!=null)
 				UsanceDaysValue.setValue(lc.getUsanceDays().toString());;
 			if(lc.getRedClauseAmount()!=null)
@@ -842,9 +933,7 @@ public class AddLCWindow extends Window {
 	
 
     //提交后关闭
-	public void commitAfter() {
-		
-		
+	public void commitAfter() {		
 		close();	
 		ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 		view.getContractPaymentView().initDate(contract);
@@ -856,6 +945,22 @@ public class AddLCWindow extends Window {
 
 	public void setLcResourceMappingContainer(BeanItemContainer<LcResourceMapping> lcResourceMappingContainer) {
 		LcResourceMappingContainer = lcResourceMappingContainer;
+	}
+
+	public List<LcResourceMapping> getLcResourceMappingList() {
+		return LcResourceMappingList;
+	}
+
+	public void setLcResourceMappingList(List<LcResourceMapping> lcResourceMappingList) {
+		LcResourceMappingList = lcResourceMappingList;
+	}
+
+	public AddLCDetailWindow getAddLCDetailWindow() {
+		return addLCDetailWindow;
+	}
+
+	public void setAddLCDetailWindow(AddLCDetailWindow addLCDetailWindow) {
+		this.addLCDetailWindow = addLCDetailWindow;
 	}
 
 
