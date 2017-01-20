@@ -487,6 +487,7 @@ public class AddLCWindow extends Window {
 		
 		LCAmountValue = new TextField();
 		LCAmountValue.setEnabled(false);
+		LCAmountValue.setValue("0");
 		gridLayout.addComponent(LCAmountValue, 1, 10);
 		
 		Label LCCurrency = new Label("L/C Currency");
