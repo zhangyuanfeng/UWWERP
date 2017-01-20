@@ -11,6 +11,8 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.ui.view.manage.item.ItemRefresh;
 import com.bpt.ui.view.manage.item.itemByGroup.create.CreateItemByGroupWindowImpl;
 import com.constant.DisplayConstants;
+import com.vaadin.event.FieldEvents.TextChangeEvent;
+import com.vaadin.event.FieldEvents.TextChangeListener;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -34,6 +36,8 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 	private GridLayout grid;
 	private ApplicationContext context;
 	private TextField searchText;
+	private Button searchBtn;
+	private Button add;
 	
 	public QueryItemByGroupSheetImpl(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -43,13 +47,11 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 
 	private void init() {
 		setCaption(DisplayConstants.item);
-		setSizeFull();
 		// 主布局
 		VerticalLayout mainlayout = new VerticalLayout();
 		mainlayout.setSizeFull();
-		setCompositionRoot(mainlayout);
 
-		GridLayout operationLayout = new GridLayout(3, 1);
+		GridLayout operationLayout = new GridLayout(2, 1);
 		operationLayout.setWidth("100%");
 		operationLayout.setHeight("80px");
 		mainlayout.addComponent(operationLayout);
@@ -57,27 +59,59 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 		// 搜索框
 		searchText = new TextField();
 		searchText.setInputPrompt("name/description");
-		searchText.setWidth("500px");
+		searchText.setWidth("100%");
+		searchText.addStyleName("crm-form-control");
 		// 文本框回车查询
 		searchText.addValueChangeListener(e -> search());
-		Button searchBtn = new Button(FontAwesome.SEARCH);
+		
+		searchBtn = new Button(FontAwesome.SEARCH);
+		searchBtn.addStyleName("crm-input-addon");
 		// 搜索按钮
 		searchBtn.addClickListener(e -> {
 			search();
 		});
-		CssLayout grouplayout = new CssLayout();
-		grouplayout.addComponents(searchText, searchBtn);
+		CssLayout grouplayout = new CssLayout(searchText, searchBtn);
+		grouplayout.setWidth("500px");
 		grouplayout.setStyleName(ValoTheme.LAYOUT_COMPONENT_GROUP);
-		operationLayout.addComponent(grouplayout, 1, 0);
-		operationLayout.setComponentAlignment(grouplayout, Alignment.MIDDLE_CENTER);
-
+		grouplayout.addStyleName("crm-input-group");
+		operationLayout.addComponent(grouplayout, 0, 0);
+		operationLayout.setComponentAlignment(grouplayout, Alignment.MIDDLE_LEFT);
 		// 添加
 		HorizontalLayout btnLayout = new HorizontalLayout();
-		operationLayout.addComponent(btnLayout, 2, 0);
+		operationLayout.setWidth("100%");
+		operationLayout.addComponent(btnLayout, 1, 0);
 		operationLayout.setComponentAlignment(btnLayout, Alignment.MIDDLE_RIGHT);
-		Button add = new Button(FontAwesome.PLUS);
-		add.addStyleName(ValoTheme.BUTTON_BORDERLESS);
+		
+		add = new Button("Add Item");
+		add.setIcon(FontAwesome.PLUS);
+		add.addStyleName("crm-btn crm-dark");
 		btnLayout.addComponent(add);
+		btnLayout.setComponentAlignment(add, Alignment.MIDDLE_RIGHT);
+
+		// 下方卡片布局
+		Panel panel = new Panel();
+		panel.setSizeFull();
+		panel.addStyleName("crm-box-block crm-noborder crm-p-0");
+		
+		grid = new GridLayout(3, 1);
+		grid.setWidth("100%");
+		grid.setPrimaryStyleName("crm-gridLayout");
+		
+		panel.setContent(grid);
+
+		mainlayout.addComponent(panel);
+		mainlayout.setExpandRatio(panel, 1.0f);
+		
+		setCompositionRoot(mainlayout);
+		initEvent();
+	}
+
+	public void initEvent() {
+		// 搜索按钮
+		searchBtn.addClickListener(e -> {
+			search();
+		});
+		// 添加
 		add.addClickListener(e -> {
 			CreateItemByGroupWindowImpl window = (CreateItemByGroupWindowImpl) context.getBean(CreateItemByGroupWindowImpl.class);
 			UI.getCurrent().addWindow(window);
@@ -85,19 +119,17 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 			window.initItem(queryItemPresenter.getItemGroup().getId());
 		});
 
-		// 下方卡片布局
-		Panel panel = new Panel();
-		grid = new GridLayout(3, 1);
-		grid.setMargin(true);
-		grid.setSpacing(true);
-		grid.setWidth("100%");
-		panel.setSizeFull();
-		panel.setContent(grid);
-
-		mainlayout.addComponent(panel);
-		mainlayout.setExpandRatio(panel, 1.0f);
+		// 搜索框的值改变事件
+		searchText.addTextChangeListener( new TextChangeListener() {
+			
+			@Override
+			public void textChange(TextChangeEvent event) {
+				String str = event.getText();
+				queryItemPresenter.queryByCondition(queryItemPresenter.getItemGroup(), str);;
+			}
+		});
 	}
-
+	
 	@Override
 	public void setItemList(List<Item> itemList) {
 		grid.removeAllComponents();
@@ -122,5 +154,7 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 		ItemGroup itemGroup = queryItemPresenter.getItemGroup();
 		
 		this.setCaption(itemGroup.getGroupName() + " " + DisplayConstants.item);
+	
+		add.setCaption("Add " + itemGroup.getGroupName() + " Item");
 	}
 }

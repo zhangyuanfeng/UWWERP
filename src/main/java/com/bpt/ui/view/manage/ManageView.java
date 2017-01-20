@@ -48,6 +48,9 @@ public class ManageView extends CustomComponent implements View {
 		Panel panel = new Panel();
 		mainLayout.addComponent(panel);
 		
+		panel.setSizeFull();
+		panel.addStyleName("crm-box-block crm-noborder crm-p-0");
+		
 		// 网格布局
 		GridLayout selectLayout = new GridLayout(3, 1);
 		panel.setContent(selectLayout);
