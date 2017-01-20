@@ -27,6 +27,8 @@ public interface LCRepository extends CrudRepository<Letterofcredit, Integer> {
 
 	public Letterofcredit findById(Integer id);
 	
+	public List<Letterofcredit> findAll();
+	
 	public List<Letterofcredit> findByStatus(Item status);
 
 

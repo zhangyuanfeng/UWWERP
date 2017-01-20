@@ -124,6 +124,8 @@ public class ContractDetailAddView extends CustomComponent implements View {
 	
 	private Button Submit;
 	
+	private TextField ContractRefValue;
+	
 	private OptionGroup roleValue;
 	
 	private DateField contractDateValue;
@@ -241,7 +243,8 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.setCaption("Main Detail");
 		
 		Label ContractReference = new Label("Contract Reference:");
-		refName = new Label(contract.getContractId());
+		ContractRefValue = new TextField();
+		ContractRefValue.setValue(contract.getContractId());
 		mainInfo.addComponent(ContractReference, 0,0);
 		mainInfo.addComponent(refName, 1,0);
 		
@@ -446,6 +449,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 
 	private void UpdateMainInfo() {
 		
+		contract.setContractId(ContractRefValue.getValue());
 		contract.setRoleId((Item) roleValue.getValue());
 		contract.setContractDate(contractDateValue.getValue());
 		contract.setContractTypeId((Item) contractTypeValue.getValue());
@@ -465,7 +469,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		contract.setLoadEndDate(LoadEndDateValue.getValue());
 		contract.setLatestUnloadDate(UnloadEndDateValue.getValue());
 		
-		contract.setContractId(contractService.findContractSequeue());
+		//contract.setContractId(contractService.findContractSequeue());
 		contract = contractService.save(contract);
 	}
 

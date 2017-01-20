@@ -24,6 +24,8 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.LcResourceMapping;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Place;
 import com.bpt.entity.PriceComponent;
 import com.bpt.entity.ResourcePriceQp;
@@ -38,6 +40,7 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
+import com.bpt.service.LCResourceService;
 import com.bpt.service.PlaceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourcePriceQPService;
@@ -77,6 +80,7 @@ public class AddContractPaymentWindow extends Window {
 	private ComboBox PaymentTermsValue;
 	private ComboBox BankValue;
 	private ComboBox AccountValue;
+	private ComboBox LCValue;
 	private Label StatusValue;
 	private DateField estimatePaymentDateValue;
 	private DateField PaymentDateValue;
@@ -92,6 +96,8 @@ public class AddContractPaymentWindow extends Window {
 	private UserService userService;
 	
 	private ContractCostService contractCostService;
+	
+	private LCResourceService lcResourceService;
 	
 	private ContractPaymentService contractPaymentService;
 	
@@ -128,6 +134,8 @@ public class AddContractPaymentWindow extends Window {
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		
 		bankAccountService = context.getBean(BankAccountService.class);
+		
+		lcResourceService = context.getBean(LCResourceService.class);
 		
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
 		
@@ -246,11 +254,16 @@ public class AddContractPaymentWindow extends Window {
 		gridLayout.addComponent(RequestDate, 4,3);
 		gridLayout.addComponent(requestDateValue, 5,3);
 		
+		Label LCNo = new Label("L/C No:");
+		LCValue = new ComboBox();
+		gridLayout.addComponent(LCNo, 0,4);
+		gridLayout.addComponent(LCValue, 1,4);
+		
 		Label detail = new Label("Detail");
-		gridLayout.addComponent(detail, 0, 4);
+		gridLayout.addComponent(detail, 2, 4);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
-		gridLayout.addComponent(detailValue, 1, 4,5,4);
+		gridLayout.addComponent(detailValue, 3, 4,5,4);
 		
 		Label costDetail = new Label("Cost Detail:");
 		gridLayout.addComponent(costDetail, 0,5);
@@ -378,7 +391,15 @@ public class AddContractPaymentWindow extends Window {
 			
 			contractPayment = contractPaymentService.save(contractPayment);
 			
-			contractPaymentDetailService.deleteByPayment(contractPayment);
+			//contractPaymentDetailService.deleteByPayment(contractPayment);
+			
+			List<ContractPaymentDetail> LcOldResourceMappingList = contractPaymentDetailService.findByPayment(contractPayment);
+			
+			for(ContractPaymentDetail lcresource :LcOldResourceMappingList){
+				if(!PaymentDetailList.contains(lcresource)){
+					contractPaymentDetailService.delete(lcresource);
+				}
+			}
 			
 			for(ContractPaymentDetail paymentDetail:PaymentDetailList){
 				paymentDetail.setPayment(contractPayment);
@@ -417,7 +438,16 @@ public class AddContractPaymentWindow extends Window {
 			
 			contractPayment = contractPaymentService.save(contractPayment);
 			
-			contractPaymentDetailService.deleteByPayment(contractPayment);
+//			contractPaymentDetailService.deleteByPayment(contractPayment);
+			
+			List<ContractPaymentDetail> LcOldResourceMappingList = contractPaymentDetailService.findByPayment(contractPayment);
+			
+			for(ContractPaymentDetail lcresource :LcOldResourceMappingList){
+				if(!PaymentDetailList.contains(lcresource)){
+					contractPaymentDetailService.delete(lcresource);
+				}
+			}
+			
 			
 			for(ContractPaymentDetail paymentDetail:PaymentDetailList){
 				paymentDetail.setPayment(contractPayment);
@@ -448,6 +478,12 @@ public class AddContractPaymentWindow extends Window {
 		contractPayment = new ContractPayment();
 		contractPayment.setContract(contract);
 		PaymentDetailList = new Vector();
+		List<Letterofcredit> LCValueList = lcResourceService.findLCByContract(contract);
+		BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
+		LCValueContainer.addAll(LCValueList);
+		LCValue.setContainerDataSource(LCValueContainer);
+		LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		LCValue.setItemCaptionPropertyId("lcReference");	
 	}
 	
 	public void initEditData(ContractPayment contractPayment){
@@ -481,6 +517,12 @@ public class AddContractPaymentWindow extends Window {
 		if(contractPayment.getDetail()!=null){
 			detailValue.setValue(contractPayment.getDetail());
 		}
+		List<Letterofcredit> LCValueList = lcResourceService.findLCByContract(contract);
+		BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
+		LCValueContainer.addAll(LCValueList);
+		LCValue.setContainerDataSource(LCValueContainer);
+		LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		LCValue.setItemCaptionPropertyId("lcReference");	
 		
 	}
 	

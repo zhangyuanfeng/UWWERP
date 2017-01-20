@@ -753,7 +753,14 @@ public class AddLCWindow extends Window {
 			
 			lc = lcService.save(lc);
 			
-			lcResourceService.deleteByLetterofcredit(lc);
+			List<LcResourceMapping> LcOldResourceMappingList = lcResourceService.findByLetterofcredit(lc);
+			
+			for(LcResourceMapping lcresource :LcOldResourceMappingList){
+				if(!LcResourceMappingList.contains(lcresource)){
+					lcResourceService.delete(lcresource);
+				}
+			}
+			
 			
 			for(LcResourceMapping lcresource:LcResourceMappingList){
 				lcresource.setLetterofcredit(lc);
@@ -832,11 +839,17 @@ public class AddLCWindow extends Window {
 			
 			lc = lcService.save(lc);
 			
-			lcResourceService.deleteByLetterofcredit(lc);
+			List<LcResourceMapping> LcOldResourceMappingList = lcResourceService.findByLetterofcredit(lc);
+			
+			for(LcResourceMapping lcresource :LcOldResourceMappingList){
+				if(!LcResourceMappingList.contains(lcresource)){
+					lcResourceService.delete(lcresource);
+				}
+			}
 			
 			for(LcResourceMapping lcresource:LcResourceMappingList){
-				lcresource.setLetterofcredit(lc);
-				lcResourceService.save(lcresource);
+					lcresource.setLetterofcredit(lc);
+					lcResourceService.save(lcresource);
 			}
 			
 			
@@ -935,8 +948,6 @@ public class AddLCWindow extends Window {
     //提交后关闭
 	public void commitAfter() {		
 		close();	
-		ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-		view.getContractPaymentView().initDate(contract);
 	}
 
 	public BeanItemContainer<LcResourceMapping> getLcResourceMappingContainer() {

@@ -30,4 +30,8 @@ public class LCService {
 	public void delete(Letterofcredit lc) {
 		lcRepository.delete(lc);
 	}
+	
+	public List<Letterofcredit> findAll(){
+		return lcRepository.findAll();
+	}
 }

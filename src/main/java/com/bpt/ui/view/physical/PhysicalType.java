@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical;
 
 import com.bpt.ui.view.physical.Contract.ContractView;
+import com.bpt.ui.view.physical.Contract.LC.LCView;
 
 /**
  * Excel类型
@@ -11,8 +12,8 @@ import com.bpt.ui.view.physical.Contract.ContractView;
 public enum PhysicalType {
 
 //	ELEMENTDATA_HISTORY("指数", ElementDataView.ElementData_VIEW, "历史指数值"),
-	TRADEPRICE_HISTORY("Contract", ContractView.CONTRACT_VIEW, "Contract Book");
-
+	CONTRACT_VIEW("Contract", ContractView.CONTRACT_VIEW, "Contract Book"),
+	LC_VIEW("LC", LCView.LC_VIEW, "L/C Book");
 	/**
 	 * 模块
 	 */

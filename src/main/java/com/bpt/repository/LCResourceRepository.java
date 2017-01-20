@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
@@ -33,6 +34,7 @@ public interface LCResourceRepository extends CrudRepository<LcResourceMapping, 
 
 	public List<LcResourceMapping> findByResource(Contractresource resource);
 	
+	@Transactional
 	public void deleteByLetterofcredit(Letterofcredit lc);
 	
 	@Query("select distinct c.letterofcredit from LcResourceMapping c where c.resource.contract = ?1 ")

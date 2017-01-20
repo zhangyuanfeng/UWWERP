@@ -261,13 +261,13 @@ public class AddCommodityWindow extends Window {
 		    if(!element.equals("Round")){
 		    	Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?"); 		    	
 		    	if(!pattern.matcher(element).matches()){
-		    		if(!elements.contains(element)){
-		    			elements.addElement(element);
-		    			PriceComponent component = priceComponentService.findByComponentCode(element);
-		    			if(component!=null){
-		    				if(component.getComponentType().getId()==14){
-		    					PriceComponentList.add(component);
-		    				}
+	    			PriceComponent component = priceComponentService.findByComponentCode(element);
+	    			if(component!=null){
+	    				if(component.getComponentType().getId()==14){
+	    					if(!elements.contains(element)){
+		    					elements.addElement(element);
+	    					}
+	       					PriceComponentList.add(component);
 		    			}
 		    		}
 		    	}
