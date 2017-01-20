@@ -15,7 +15,6 @@ import com.google.gson.internal.LinkedTreeMap;
 public class BPTSettings {
 
 	private String excelTitle;
-	
 	private String exportTitle;
 
 	public String getExcelTitle() {

@@ -26,7 +26,6 @@ import org.springframework.stereotype.Component;
 import com.bpt.BPTSettings;
 import com.bpt.entity.MarketElement;
 import com.bpt.entity.PriceComponent;
-import com.bpt.service.MarketElementService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.util.FileUtil;
 import com.bpt.util.NotificationUtil;
@@ -37,8 +36,6 @@ public class MarketElementExcelHandler {
 
 	@Autowired
 	private PriceComponentService priceComponentService;
-	@Autowired
-	private MarketElementService marketElementService;
 	@Autowired  
 	BPTSettings bptSettings;
 	

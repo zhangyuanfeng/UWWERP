@@ -139,7 +139,6 @@ public class MarketElementExcelView extends CustomComponent implements View {
 			@Override
 			public void uploadFinished(FinishedEvent event) {
 				System.out.println("FinishedEvent");
-
 			}
 		});
 
@@ -154,8 +153,6 @@ public class MarketElementExcelView extends CustomComponent implements View {
 
 		Button save = new Button("提交");
 		save.addStyleName("crm-btn crm-danger crm-btn-xs");
-		//save.addStyleName(ValoTheme.BUTTON_FRIENDLY);
-		//save.setWidth("100px");
 		mainLayout.addComponent(save);
 		
 		save.addClickListener(e -> {

@@ -38,5 +38,4 @@ public enum ExcelType {
 	public String getDescription() {
 		return description;
 	}
-
 }
