@@ -1,10 +1,9 @@
 package com.bpt.ui.view.manage;
 
+import com.bpt.ui.view.manage.item.ItemGroupManageView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.bpt.ui.view.manage.port.PortManageView;
 import com.bpt.ui.view.manage.ship.ShipManageView;
-
-import com.bpt.ui.view.manage.item.ItemManageView;
 
 /**
  * 管理类型
@@ -18,7 +17,7 @@ public enum ManageType {
 	PORT_MANAGE("港口", PortManageView.PORT_MANAGE_VIEW,"管理港口..."),
 	SHIP_MANAGE("船舶", ShipManageView.SHIP_MANAGE_VIEW, "管理船舶..."),
 	PRODUCT_MANAGE("商品", null, "管理商品、扩展字段..."),
-	TRANSACTION_MANAGE("数据字典", ItemManageView.ITEM_MANAGE_VIEW, "管理合同类型、货币类型...");
+	TRANSACTION_MANAGE("数据字典", ItemGroupManageView.ITEM_GROUP_MANAGE_VIEW, "管理合同类型、货币类型...");
 
 	/**
 	 * 模块

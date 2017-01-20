@@ -56,4 +56,12 @@ public class ItemService {
 
 		return itemRepository.queryByCondition(condition.toLowerCase());
 	}
+	
+	public List<Item> queryByGroupAndCondition(Integer itemGroupId, String condition) {
+		if (StringUtils.isEmpty(condition)) {
+			return new ArrayList<Item>();
+		}
+
+		return itemRepository.queryByGroupAndCondition(itemGroupId, condition.toLowerCase());
+	}
 }

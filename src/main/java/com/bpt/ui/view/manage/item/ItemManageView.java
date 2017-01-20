@@ -3,8 +3,8 @@ package com.bpt.ui.view.manage.item;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.ui.view.manage.item.item.query.QueryItemSheetImpl;
-import com.bpt.ui.view.manage.item.itemGroup.query.QueryItemGroupSheetImpl;
+import com.bpt.ui.view.manage.item.itemByGroup.query.QueryItemByGroupSheet;
+import com.bpt.ui.view.manage.item.itemByGroup.query.QueryItemByGroupSheetImpl;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.spring.annotation.SpringView;
@@ -19,6 +19,8 @@ public class ItemManageView extends CustomComponent implements View {
 
 	public final static String ITEM_MANAGE_VIEW = "itemManageView";
 	private TabSheet tabSheet;
+	
+	private QueryItemByGroupSheetImpl itemSheet;
 
 	public ItemManageView(@Autowired ApplicationContext context) {
 		setSizeFull();
@@ -28,17 +30,13 @@ public class ItemManageView extends CustomComponent implements View {
 	
 		setCompositionRoot(tabSheet);
 		
-		QueryItemGroupSheetImpl itemGroupSheet = context.getBean(QueryItemGroupSheetImpl.class);
-		tabSheet.addTab(itemGroupSheet);
-
-		QueryItemSheetImpl itemSheet = context.getBean(QueryItemSheetImpl.class);
+		itemSheet = context.getBean(QueryItemByGroupSheetImpl.class);
 		tabSheet.addTab(itemSheet);
-
 	}
 	
 	public void refresh() {
-		ItemRefresh districtRefresh = (ItemRefresh) tabSheet.getSelectedTab();
-		districtRefresh.refresh();		
+		ItemRefresh itemRefresh = (ItemRefresh) tabSheet.getSelectedTab();
+		itemRefresh.refresh();		
 	}
 
 	@Override
@@ -46,4 +44,7 @@ public class ItemManageView extends CustomComponent implements View {
 
 	}
 
+	public void setItemGroupId(int itemGroupId) {
+		itemSheet.initItemGroup(itemGroupId);
+	}
 }
