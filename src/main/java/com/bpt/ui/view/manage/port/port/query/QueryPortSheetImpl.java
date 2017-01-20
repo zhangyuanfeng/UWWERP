@@ -10,6 +10,8 @@ import com.bpt.entity.Port;
 import com.bpt.ui.view.manage.port.PortRefresh;
 import com.bpt.ui.view.manage.port.port.create.CreatePortWindow;
 import com.constant.DisplayConstants;
+import com.vaadin.event.FieldEvents.TextChangeEvent;
+import com.vaadin.event.FieldEvents.TextChangeListener;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -34,6 +36,8 @@ public class QueryPortSheetImpl extends CustomComponent implements QueryPortShee
 	private GridLayout grid;
 	private ApplicationContext context;
 	private TextField searchText;
+	private Button searchBtn;
+	private Button add;
 
 	public QueryPortSheetImpl(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -43,13 +47,11 @@ public class QueryPortSheetImpl extends CustomComponent implements QueryPortShee
 
 	private void init() {
 		setCaption(DisplayConstants.port);
-		setSizeFull();
 		// 主布局
 		VerticalLayout mainlayout = new VerticalLayout();
 		mainlayout.setSizeFull();
-		setCompositionRoot(mainlayout);
 
-		GridLayout operationLayout = new GridLayout(3, 1);
+		GridLayout operationLayout = new GridLayout(2, 1);
 		operationLayout.setWidth("100%");
 		operationLayout.setHeight("80px");
 		mainlayout.addComponent(operationLayout);
@@ -57,45 +59,75 @@ public class QueryPortSheetImpl extends CustomComponent implements QueryPortShee
 		// 搜索框
 		searchText = new TextField();
 		searchText.setInputPrompt("place/name/description");
-		searchText.setWidth("500px");
+		searchText.setWidth("100%");
+		searchText.addStyleName("crm-form-control");
 		// 文本框回车查询
 		searchText.addValueChangeListener(e -> search());
-		Button searchBtn = new Button(FontAwesome.SEARCH);
+		
+		searchBtn = new Button(FontAwesome.SEARCH);
+		searchBtn.addStyleName("crm-input-addon");
 		// 搜索按钮
 		searchBtn.addClickListener(e -> {
 			search();
 		});
-		CssLayout grouplayout = new CssLayout();
-		grouplayout.addComponents(searchText, searchBtn);
+		CssLayout grouplayout = new CssLayout(searchText, searchBtn);
+		grouplayout.setWidth("500px");
 		grouplayout.setStyleName(ValoTheme.LAYOUT_COMPONENT_GROUP);
-		operationLayout.addComponent(grouplayout, 1, 0);
-		operationLayout.setComponentAlignment(grouplayout, Alignment.MIDDLE_CENTER);
-
+		grouplayout.addStyleName("crm-input-group");
+		operationLayout.addComponent(grouplayout, 0, 0);
+		operationLayout.setComponentAlignment(grouplayout, Alignment.MIDDLE_LEFT);
 		// 添加
 		HorizontalLayout btnLayout = new HorizontalLayout();
-		operationLayout.addComponent(btnLayout, 2, 0);
+		operationLayout.setWidth("100%");
+		operationLayout.addComponent(btnLayout, 1, 0);
 		operationLayout.setComponentAlignment(btnLayout, Alignment.MIDDLE_RIGHT);
-		Button add = new Button(FontAwesome.PLUS);
-		add.addStyleName(ValoTheme.BUTTON_BORDERLESS);
+		
+		add = new Button("Add Port");
+		add.setIcon(FontAwesome.PLUS);
+		add.addStyleName("crm-btn crm-dark");
 		btnLayout.addComponent(add);
+		btnLayout.setComponentAlignment(add, Alignment.MIDDLE_RIGHT);
+
+		// 下方卡片布局
+		Panel panel = new Panel();
+		panel.setSizeFull();
+		panel.addStyleName("crm-box-block crm-noborder crm-p-0");
+		
+		grid = new GridLayout(3, 1);
+		grid.setWidth("100%");
+		grid.setPrimaryStyleName("crm-gridLayout");
+		
+		panel.setContent(grid);
+
+		mainlayout.addComponent(panel);
+		mainlayout.setExpandRatio(panel, 1.0f);
+		
+		setCompositionRoot(mainlayout);
+		initEvent();
+	}
+
+	public void initEvent() {
+		// 搜索按钮
+		searchBtn.addClickListener(e -> {
+			search();
+		});
+		// 添加
 		add.addClickListener(e -> {
 			Window window = (Window) context.getBean(CreatePortWindow.class);
 			UI.getCurrent().addWindow(window);
 		});
 
-		// 下方卡片布局
-		Panel panel = new Panel();
-		grid = new GridLayout(3, 1);
-		grid.setMargin(true);
-		grid.setSpacing(true);
-		grid.setWidth("100%");
-		panel.setSizeFull();
-		panel.setContent(grid);
-
-		mainlayout.addComponent(panel);
-		mainlayout.setExpandRatio(panel, 1.0f);
+		// 搜索框的值改变事件
+		searchText.addTextChangeListener( new TextChangeListener() {
+			
+			@Override
+			public void textChange(TextChangeEvent event) {
+				String str = event.getText();
+				queryPortPresenter.queryByCondition(str);
+			}
+		});
 	}
-
+	
 	@Override
 	public void setPortList(List<Port> portList) {
 		grid.removeAllComponents();

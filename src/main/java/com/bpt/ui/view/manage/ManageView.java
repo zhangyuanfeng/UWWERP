@@ -1,5 +1,11 @@
 package com.bpt.ui.view.manage;
 
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.entity.ItemGroup;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.spring.annotation.SpringView;
@@ -7,6 +13,7 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.Panel;
 import com.vaadin.ui.VerticalLayout;
 
 /**
@@ -22,7 +29,10 @@ public class ManageView extends CustomComponent implements View {
 
 	public final static String MANAGE_VIEW = "manageView";
 
-	public ManageView() {
+	private ItemGroupPresenter presenter;
+	
+	public ManageView(@Autowired ApplicationContext context) {
+		presenter = context.getBean(ItemGroupPresenter.class, this);
 		init();
 	}
 
@@ -35,13 +45,20 @@ public class ManageView extends CustomComponent implements View {
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 		
+		Panel panel = new Panel();
+		mainLayout.addComponent(panel);
+		
+		panel.setSizeFull();
+		panel.addStyleName("crm-box-block crm-noborder crm-p-0");
+		
 		// 网格布局
 		GridLayout selectLayout = new GridLayout(3, 1);
+		panel.setContent(selectLayout);
+		
 		selectLayout.setWidth("100%");
 		selectLayout.setSpacing(true);
 		selectLayout.addStyleName("grid-layout-space-large");
-		mainLayout.addComponent(selectLayout);
-		
+//		mainLayout.addComponent(selectLayout);
 
 		// 添加模块
 		ManageCard card = null;
@@ -53,6 +70,16 @@ public class ManageView extends CustomComponent implements View {
 			selectLayout.setComponentAlignment(card, Alignment.MIDDLE_CENTER);
 		}
 
+		ItemGroupCard itemGroupCard = null;
+		
+		List<ItemGroup> list = presenter.itemGroupList();
+		for (ItemGroup tmp : list) {
+			itemGroupCard = new ItemGroupCard(tmp);
+			//添加模块样式类
+			itemGroupCard.addStyleName("crm-card crm-card-block");
+			selectLayout.addComponent(itemGroupCard);
+			selectLayout.setComponentAlignment(card, Alignment.MIDDLE_CENTER);
+		}
 	}
 
 	@Override

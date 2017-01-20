@@ -46,4 +46,5 @@
 			<property name="hibernate.formate_sql" value="true" />
 		</properties>
 	</persistence-unit>
+	</persistence-unit>
 </persistence>

@@ -9,7 +9,6 @@ import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
-import com.bpt.entity.Port;
 
 @Repository
 public interface ItemRepository extends CrudRepository<Item, Integer> {
@@ -27,4 +26,7 @@ public interface ItemRepository extends CrudRepository<Item, Integer> {
 	
 	@Query("select t from Item t where lower(t.name) like :condition% or lower(t.description) like :condition% or lower(t.itemGroup.groupName) like :condition%")
 	public List<Item> queryByCondition(@Param("condition")  String condition);
+	
+	@Query("select t from Item t where t.itemGroup.id= :itemGroupId and (lower(t.name) like :condition% or lower(t.description) like :condition%)")
+	public List<Item> queryByGroupAndCondition(@Param("itemGroupId") Integer itemGroupId, @Param("condition") String condition);
 }

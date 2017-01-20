@@ -7,7 +7,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Item;
-import com.bpt.ui.view.manage.item.ItemRefresh;
+import com.bpt.ui.view.manage.item.ItemGroupRefresh;
 import com.bpt.ui.view.manage.item.item.create.CreateItemWindow;
 import com.constant.DisplayConstants;
 import com.vaadin.server.FontAwesome;
@@ -28,7 +28,7 @@ import com.vaadin.ui.themes.ValoTheme;
 @SuppressWarnings("serial")
 @Component
 @UIScope
-public class QueryItemSheetImpl extends CustomComponent implements QueryItemSheet, ItemRefresh {
+public class QueryItemSheetImpl extends CustomComponent implements QueryItemSheet, ItemGroupRefresh {
 
 	private QueryItemPresenter queryItemPresenter;
 	private GridLayout grid;
