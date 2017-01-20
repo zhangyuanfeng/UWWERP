@@ -161,7 +161,7 @@ public class EditCounterpartyResourceWindow extends Window  {
 		Item Role = new Item();
 		Role.setId(1);
 		container.addAll(contractresourceService.findCounterPartyResource(Role, commodity));
-		Commodity.setValue("Commodity: "+commodity.getGroupId().getName());
+		Commodity.setValue("Commodity: "+commodity.getGroup().getName());
 		Barnd.setValue("Brand: "+commodity.getName());
 	}
 }

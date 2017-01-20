@@ -20,20 +20,27 @@ public class Commodity implements Serializable {
 	@Column(name="cn_name")
 	private String cnName;
 	
-	@Column(name="country_id")
-	private Integer countryId;
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="country_id")
+	private Country country;
 	
 	@Column(name="description")
 	private String description;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="group_id")
-	private Item groupId;
+	private Item group;
 	
 	private String name;
 	
 	@Column(name="short_Name")
 	private String shortName;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="manufactory")
+	private Company manufactory;
+	
+	private String grade;
 
 	public Commodity() {
 	}
@@ -55,13 +62,12 @@ public class Commodity implements Serializable {
 		this.cnName = cnName;
 	}
 
-
-	public Integer getCountryId() {
-		return this.countryId;
+	public Country getCountry() {
+		return country;
 	}
 
-	public void setCountryId(Integer countryId) {
-		this.countryId = countryId;
+	public void setCountry(Country country) {
+		this.country = country;
 	}
 
 
@@ -73,15 +79,14 @@ public class Commodity implements Serializable {
 		this.description = description;
 	}
 
-
-	public Item getGroupId() {
-		return this.groupId;
+	public Item getGroup() {
+		return group;
 	}
 
-	public void setGroupId(Item groupId) {
-		this.groupId = groupId;
-	}
 
+	public void setGroup(Item group) {
+		this.group = group;
+	}
 
 	public String getName() {
 		return this.name;
@@ -97,6 +102,22 @@ public class Commodity implements Serializable {
 
 	public void setShortName(String shortName) {
 		this.shortName = shortName;
+	}
+
+	public Company getManufactory() {
+		return manufactory;
+	}
+
+	public void setManufactory(Company manufactory) {
+		this.manufactory = manufactory;
+	}
+
+	public String getGrade() {
+		return grade;
+	}
+
+	public void setGrade(String grade) {
+		this.grade = grade;
 	}
 
 	@Override

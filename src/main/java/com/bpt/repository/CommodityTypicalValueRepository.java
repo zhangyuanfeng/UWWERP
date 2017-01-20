@@ -2,20 +2,28 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
+import com.bpt.entity.PriceComponent;
 
 @Repository
 
-public interface CommodityTypicalValueRepository extends CrudRepository<CommodityTypicalValue, Integer> {
+public interface CommodityTypicalValueRepository extends CrudRepository<CommodityTypicalValue, Integer>, JpaSpecificationExecutor<CommodityTypicalValue> {
 
 	public CommodityTypicalValue findById(Integer id);
+	
+	@Query("select t from CommodityTypicalValue t where t.commodity.id= :commodityId and t.priceComponent.id = :priceComponentId")
+	public CommodityTypicalValue findByTypicalValue(@Param("commodityId") Integer commodityId, @Param("priceComponentId") Integer priceComponentId);
 
-	public List<CommodityTypicalValue> findByCommodity(Commodity type);
+	public List<CommodityTypicalValue> findByCommodity(Commodity commodity);
+	
+	public List<CommodityTypicalValue> findByPriceComponent(PriceComponent priceComponent);
 
 	public List<CommodityTypicalValue> findAll();
-
 }

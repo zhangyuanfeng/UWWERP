@@ -1,12 +1,23 @@
 package com.bpt.service;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import javax.persistence.criteria.CriteriaBuilder;
+import javax.persistence.criteria.CriteriaQuery;
+import javax.persistence.criteria.Predicate;
+import javax.persistence.criteria.Root;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
+import com.bpt.entity.PriceComponent;
 import com.bpt.repository.CommodityTypicalValueRepository;
+import com.bpt.util.Condition;
+import com.bpt.util.StringUtils;
 
 @Service
 public class CommodityTypicalValueService {
@@ -17,16 +28,88 @@ public class CommodityTypicalValueService {
 	public CommodityTypicalValue findById(int id) {
 		return commodityTypicalValueRepository.findById(id);
 	}
-
-	public List<CommodityTypicalValue> findByCommodity(Commodity type) {
-		return commodityTypicalValueRepository.findByCommodity(type);
+	
+	public CommodityTypicalValue findByTypicalValue(CommodityTypicalValue typicalValue) {
+		if (typicalValue == null) {
+			return null;
+		}
+		
+		if (typicalValue.getCommodity() == null || typicalValue.getCommodity().getId() == null) {
+			return null;
+		}
+		
+		if (typicalValue.getPriceComponent() == null || typicalValue.getPriceComponent().getId() == null) {
+			return null;
+		}
+		
+		return commodityTypicalValueRepository.findByTypicalValue(typicalValue.getCommodity().getId(), typicalValue.getPriceComponent().getId());
 	}
 
-	public CommodityTypicalValue save(CommodityTypicalValue contract) {
-		return commodityTypicalValueRepository.save(contract);
+	public List<CommodityTypicalValue> findByCommodity(Commodity commodity) {
+		return commodityTypicalValueRepository.findByCommodity(commodity);
+	}
+	
+	public List<CommodityTypicalValue> findByPriceComponent(PriceComponent priceComponent) {
+		return commodityTypicalValueRepository.findByPriceComponent(priceComponent);
 	}
 
-	public void delete(CommodityTypicalValue contract) {
-		commodityTypicalValueRepository.delete(contract);
+	public CommodityTypicalValue save(CommodityTypicalValue typicalValue) {
+		return commodityTypicalValueRepository.save(typicalValue);
+	}
+
+	public void delete(CommodityTypicalValue typicalValue) {
+		commodityTypicalValueRepository.delete(typicalValue);
+	}
+	
+	public List<CommodityTypicalValue> findAll(){
+		return commodityTypicalValueRepository.findAll();
+	}
+	
+	public List<CommodityTypicalValue> queryByCondition(List<Condition> conditionList) {
+		 return commodityTypicalValueRepository.findAll(new Specification<CommodityTypicalValue>(){
+
+			@Override
+			public Predicate toPredicate(Root<CommodityTypicalValue> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
+
+				// 条件集合
+				List<Predicate> predicateList = new ArrayList<Predicate>();
+				// 其他条件
+				for (Condition condition : conditionList) {
+					// 获取范围类型
+					int scopeType = condition.getScopeType();
+					if (scopeType == 4)  {// 4：等于（整形、浮点型）或者包含于（字符型）
+						int dataType = condition.getDataType();
+						String str = condition.getStrList().get(0);
+						if (dataType == 1) {// 1：整形
+							Predicate standardValuePredicate = cb.equal(root.get("standardValue"), new Double(str));
+							predicateList.add(cb.or(standardValuePredicate));
+
+						} else if(dataType==3){// 3 字符
+							Predicate namePredicate = cb.like(cb.lower(root.get("commodity").get("name")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+							
+							Predicate componentCodePredicate = cb.like(cb.lower(root.get("priceComponent").get("componentCode")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+							
+							Predicate componentNamePredicate = cb.like(cb.lower(root.get("priceComponent").get("componentName")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+							
+							Predicate manufactoryPredicate = cb.like(cb.lower(root.get("manufactory").get("companyName")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+							
+							predicateList.add(cb.or(namePredicate, componentCodePredicate, componentNamePredicate, manufactoryPredicate));
+						}
+
+					}
+				}	
+				// 返回特殊条件组合
+				Predicate[] pre = new Predicate[predicateList.size()];
+				// 排序
+				//Order order = cb.desc(root.get("id"));
+				
+				return query.where(predicateList.toArray(pre)).getRestriction();
+			}
+			 
+		 });
 	}
 }

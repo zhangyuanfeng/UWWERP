@@ -10993,6 +10993,22 @@ div.v-layout.v-horizontal.v-widget {
 	display: none;
 }
 
+.steward .crm-gridLayout {
+	padding: 10px 0px 10px 0px;
+}
+
+.steward .crm-gridLayout > .v-gridlayout-slot > .v-customcomponent.v-widget, .steward .crm-gridLayout > .v-gridlayout-slot > .v-csslayout.v-widget, .steward .crm-gridLayout > .v-gridlayout-slot > .crm-form-view.v-widget {
+	padding: 0 20px 20px 0;
+}
+
+.steward .crm-gridLayout > .v-gridlayout-slot > .v-customcomponent.v-widget > .v-panel {
+	box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.2);
+}
+
+.steward .crm-hidden {
+	display: none;
+}
+
 .steward .crm-fs-14 {
 	font-size: 14px;
 }
@@ -11047,6 +11063,10 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .crm-bg-green {
 	background: #43B968 !important;
+}
+
+.steward .crm-bg-green-dark {
+	background: #1E7B3B !important;
 }
 
 .steward .crm-txt-green {
@@ -11137,8 +11157,9 @@ div.v-layout.v-horizontal.v-widget {
 	background: none;
 }
 
-.steward .crm-btn:focus, .steward .crm-btn:active:focus, .steward .crm-btn.active:focus {
+.steward .crm-btn:focus, .steward .crm-btn:active:focus, .steward .crm-btn.active:focus, .steward .crm-btn:focus:after {
 	outline: 0 !important;
+	border: none !important;
 }
 
 .steward .crm-btn.crm-btn-xs {
@@ -11217,7 +11238,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .crm-btn-link {
 	color: #3c6ab3;
-	text-decoration: none;
+	text-decoration: underline;
 }
 
 .steward .crm-btn-link:hover {
@@ -11268,6 +11289,10 @@ div.v-layout.v-horizontal.v-widget {
 	transition: all 0.2s ease-in-out;
 }
 
+.steward textarea.crm-form-control {
+	height: auto;
+}
+
 .steward .crm-form-help {
 	color: #555;
 	display: block;
@@ -11281,26 +11306,42 @@ div.v-layout.v-horizontal.v-widget {
 .steward .crm-form-view .crm-control-label {
 	background: #f6f5f5;
 	padding: 6px 12px;
-	height: 29px;
+	height: 100%;
 	border-top: 1px solid #e9e9e9;
 	color: #373a3c;
 	line-height: normal;
+	position: relative !important;
+	top: 0 !important;
 }
 
 .steward .crm-form-view .crm-form-control {
-	display: inline-block;
+	word-break: break-all;
+	display: block;
+}
+
+.steward .crm-form-view .crm-form-control, .steward .crm-form-view .crm-form-comboBox {
+	display: block;
 	height: auto;
 	line-height: normal;
 	border: none;
 	border-top: 1px solid #e9e9e9;
 	padding: 6px 12px;
-	height: 29px;
 	color: #55595c;
 	-webkit-box-shadow: 0px 1px 0px 0px #fff inset;
 	-moz-box-shadow: 0px 1px 0px 0px #fff inset;
 	-o-box-shadow: 0px 1px 0px 0px #fff inset;
 	-ms-box-shadow: 0px 1px 0px 0px #fff inset;
 	box-shadow: 0px 1px 0px 0px #fff inset;
+}
+
+.steward .crm-form-view .crm-form-control.crm-form-combobox {
+	width: auto !important;
+	padding: 0;
+}
+
+.steward .crm-form-view .crm-form-control.crm-form-combobox > .v-filterselect {
+	width: auto;
+	height: auto;
 }
 
 .steward .crm-form-error {
@@ -11317,6 +11358,10 @@ div.v-layout.v-horizontal.v-widget {
 	font-style: italic;
 }
 
+.steward .crm-form-control.v-filterselect {
+	width: auto !important;
+}
+
 .steward .crm-form-control .v-filterselect-input {
 	border: none !important;
 	-moz-box-shadow: none !important;
@@ -11326,11 +11371,11 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: none !important;
 }
 
-.steward .crm-form-control .v-filterselect-suggestmenu {
+.steward .crm-form-control .v-filterselect-suggestmenu, .steward .v-filterselect-suggestpopup [class$="suggestmenu"] {
 	border-radius: 0;
 }
 
-.steward .v-filterselect-suggestpopup-crm-form-control .gwt-MenuItem-selected {
+.steward .v-filterselect-suggestpopup-crm-form-control .gwt-MenuItem-selected, .steward .v-filterselect-suggestpopup .gwt-MenuItem-selected {
 	background-color: #3c6ab3;
 	background-image: none;
 	border-radius: 0;
@@ -11367,12 +11412,13 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .crm-input-group .crm-input-addon {
 	border: 1px solid rgba(0, 0, 0, 0.15);
-	height: 34px;
+	height: auto;
 	line-height: 1.25;
 	background: none;
 	border-left: none;
 	box-shadow: none;
 	text-shadow: none;
+	border-radius: 0;
 }
 
 .steward .crm-input-group .crm-input-addon:after {
@@ -11392,9 +11438,9 @@ div.v-layout.v-horizontal.v-widget {
 	left: 0;
 }
 
-.steward .crm-checkbox > input ~ label:before {
+.steward .crm-checkbox > input ~ label:before, .steward .crm-radio .v-radiobutton > input ~ label:before {
 	border: 1px solid rgba(0, 0, 0, 0.15) !important;
-	background: #ffffff !important;
+	background: transparent !important;
 	box-shadow: none !important;
 	text-shadow: none !important;
 }
@@ -11407,20 +11453,51 @@ div.v-layout.v-horizontal.v-widget {
 	color: #ffffff !important;
 }
 
+.steward .crm-radio .v-radiobutton > input ~ label:before {
+	width: 16px;
+	height: 16px;
+}
+
+.steward .crm-radio .v-radiobutton > input:checked ~ label:after {
+	width: 8px;
+	height: 8px;
+	top: 4px;
+	left: 4px;
+}
+
+.steward .crm-radio .v-radiobutton > input ~ label:before {
+	border: 2px solid rgba(0, 0, 0, 0.45) !important;
+}
+
+.steward .crm-radio .v-radiobutton > input:checked ~ label:before {
+	border: 2px solid #3e70c9 !important;
+}
+
+.steward .crm-radio .v-radiobutton > input:checked ~ label:after {
+	background: #3e70c9 !important;
+}
+
+.steward .crm-radio.crm-radio-horizontal .v-radiobutton {
+	display: inline-block;
+}
+
+.steward .v-caption.v-caption-crm-upload {
+	display: none;
+}
+
 .steward .crm-upload {
 	display: block;
 	width: 100%;
 }
 
-.steward .crm-upload > div {
-	border-top: 1px solid rgba(0, 0, 0, 0.125);
-}
-
 .steward .crm-upload .v-button {
-	color: #3c6ab3;
-	background: #fff;
+	color: #fff;
+	background: #373a3c;
 	display: block;
 	text-align: center;
+	padding: 6px 13px;
+	line-height: 1.25;
+	border-radius: 2px;
 }
 
 .steward .crm-upload input[type=file] {
@@ -11457,6 +11534,15 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .crm-form-group.success .crm-form-help {
 	color: #43B968;
+}
+
+.steward .crm-formLayout .v-formlayout-captioncell {
+	text-align: right;
+	color: #363a3c;
+}
+
+.steward .crm-formLayout .crm-form-control {
+	color: #55585c;
 }
 
 .steward .crm-page-header {
@@ -11500,21 +11586,40 @@ div.v-layout.v-horizontal.v-widget {
 	background: #fff;
 	cursor: pointer;
 	border-radius: 2px;
+	box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.2);
 }
 
 .steward .crm-card .crm-card-header {
-	font-size: 22px;
 	margin-bottom: 0px;
 	border-bottom: 1px solid rgba(0, 0, 0, 0.125);
 	background: #f5f5f5;
 	padding: 9px 16px;
-	height: 42px;
 	display: block;
+}
+
+.steward .crm-card .crm-card-header:before, .steward .crm-card .crm-card-header:after {
+	content: "";
+	display: table;
+}
+
+.steward .crm-card .crm-card-header:after {
+	clear: both;
 }
 
 .steward .crm-card .crm-card-body {
 	font-size: 13px;
 	padding: 16px;
+	display: block;
+	overflow: auto;
+}
+
+.steward .crm-card .crm-card-body:before, .steward .crm-card .crm-card-body:after {
+	content: "";
+	display: table;
+}
+
+.steward .crm-card .crm-card-body:after {
+	clear: both;
 }
 
 .steward .crm-card .crm-card-content {
@@ -11748,8 +11853,143 @@ div.v-layout.v-horizontal.v-widget {
 	height: 128px !important;
 }
 
+.steward .crm-scrollpanel {
+	border-top: 1px solid #eee;
+	border-bottom: 1px solid #eee;
+}
+
+.steward .crm-navigation {
+	padding: 10px 2px;
+}
+
+.steward .crm-navigation-link {
+	font-size: 13px;
+	color: #1d6db7;
+	padding: 0 0px;
+}
+
+.steward .crm-navigation .crm-navigation-link:hover:after {
+	background: none !important;
+	background-image: none !important;
+}
+
+.steward .crm-navigation-link:after {
+	position: relative;
+	content: "/";
+	padding: 0 10px;
+	color: #808990;
+}
+
+.steward .crm-navigation-link-current {
+	color: #808990;
+	cursor: default;
+}
+
+.steward .crm-navigation-link-current:after {
+	content: "";
+}
+
+.steward .crm-navigation .crm-navigation-link:focus:after {
+	border: none;
+	box-shadow: none;
+}
+
+.steward .v-spacing {
+	width: 12px;
+	height: 12px;
+}
+
+.steward ::-webkit-scrollbar {
+	width: 8px;
+}
+
+.steward ::-webkit-scrollbar:horizontal {
+	height: 8px;
+}
+
+.steward ::-webkit-scrollbar-track {
+	-webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+	-webkit-border-radius: 10px;
+	border-radius: 0px;
+}
+
+.steward ::-webkit-scrollbar-thumb {
+	-webkit-border-radius: 0px;
+	border-radius: 0px;
+	background: rgba(98, 98, 98, 0.5);
+	-webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.5);
+}
+
+.steward ::-webkit-scrollbar-thumb:vertical {
+	border-width: 1px 1px 1px 2px;
+	min-height: 24px;
+	box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+}
+
+.steward ::-webkit-scrollbar-thumb:horizontal {
+	border-width: 2px 1px 1px 1px;
+	min-width: 24px;
+	box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.1), inset -1px 0 0 rgba(0, 0, 0, 0.1);
+}
+
+.steward ::-webkit-scrollbar-thumb:vertical:hover {
+	background-color: rgba(0, 0, 0, 0.6);
+	box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.steward ::-webkit-scrollbar-thumb:horizontal:hover {
+	background-color: rgba(0, 0, 0, 0.6);
+	box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.5), inset -1px 0 0 rgba(0, 0, 0, 0.3);
+}
+
+.steward ::-webkit-scrollbar-thumb:window-inactive {
+	background: rgba(0, 0, 0, 0.4);
+}
+
+.steward .crm-nodata-box {
+	display: table;
+}
+
+.steward .crm-nodata-box .crm-nodata-label, .steward .crm-nodata-box .v-caption-crm-nodata-label {
+	display: table-cell;
+	vertical-align: middle;
+	text-align: center;
+	text-shadow: 0 1px 0 #fff;
+	color: #bbb;
+}
+
+.steward .crm-circle-image {
+	border-radius: 50%;
+}
+
+.steward .crm-hor-line {
+	width: 100%;
+	height: 2px;
+	border-bottom: 1px solid #ccc;
+}
+
 .steward .crm-noborder {
 	border: none !important;
+}
+
+.steward .crm-noborder-t {
+	bordert-top: none !important;
+}
+
+.steward .crm-noborder-r {
+	bordert-right: none !important;
+}
+
+.steward .crm-noborder-b {
+	bordert-bottom: none !important;
+}
+
+.steward .crm-noborder-l {
+	bordert-left: none !important;
+}
+
+.steward .crm-nobackground {
+	background: none !important;
 }
 
 .steward .crm-noborderradius {
@@ -11770,6 +12010,14 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .txt-right {
 	text-align: right;
+}
+
+.steward .crm-pull-left {
+	float: left;
+}
+
+.steward .crm-pull-right {
+	float: right;
 }
 
 .steward .m-lr-auto {
@@ -11798,7 +12046,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .crm-pt-0 {
-	padding-top: 0px !important;
+	padding-top: 0 !important;
 }
 
 .steward .crm-pt-5 {
@@ -11818,7 +12066,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .crm-pr-0 {
-	padding-right: 0px !important;
+	padding-right: 0 !important;
 }
 
 .steward .crm-pr-5 {
@@ -11838,7 +12086,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .crm-pb-0 {
-	padding-bottom: 0px !important;
+	padding-bottom: 0 !important;
 }
 
 .steward .crm-pb-5 {
@@ -11858,7 +12106,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .crm-pl-0 {
-	padding-left: 0px !important;
+	padding-left: 0 !important;
 }
 
 .steward .crm-pl-5 {
@@ -11898,7 +12146,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .crm-mt-0 {
-	margin-top: 0px !important;
+	margin-top: 0 !important;
 }
 
 .steward .crm-mt-5 {
@@ -11918,7 +12166,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .crm-mr-0 {
-	margin-right: 0px !important;
+	margin-right: 0 !important;
 }
 
 .steward .crm-mr-5 {
@@ -11938,7 +12186,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .crm-mb-0 {
-	margin-bottom: 0px !important;
+	margin-bottom: 0 !important;
 }
 
 .steward .crm-mb-5 {
@@ -11958,7 +12206,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .crm-ml-0 {
-	margin-left: 0px !important;
+	margin-left: 0 !important;
 }
 
 .steward .crm-ml-5 {
@@ -11975,6 +12223,11 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .crm-ml-20 {
 	margin-left: 20px !important;
+}
+
+.steward .crm-mrl-auto {
+	margin: 0 auto;
+	display: block;
 }
 
 .steward .crm-row {
@@ -12239,9 +12492,9 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .crm-login-auth {
-	width: 90px;
-	height: 90px;
-	border-radius: 10px;
+	width: 120px;
+	height: 120px;
+	border-radius: 50%;
 	margin-bottom: 10px;
 }
 
@@ -12249,6 +12502,7 @@ div.v-layout.v-horizontal.v-widget {
 	background: rgba(255, 255, 255, 0.8);
 	border-color: rgba(255, 255, 255, 0.8);
 	transition: all 0.2s ease-in-out;
+	border-radius: 2px;
 }
 
 .steward .crm-login-form .v-icon {
@@ -12269,8 +12523,33 @@ div.v-layout.v-horizontal.v-widget {
 	color: rgba(255, 255, 255, 0.7);
 }
 
+.steward .crm-forgetPassword-bg {
+	background: #212330;
+}
+
+.steward .crm-forgetPassword-title {
+	height: 60px;
+	line-height: 60px;
+	margin-top: 50px;
+}
+
+.steward .crm-forgetPassword-title2 {
+	height: 30px;
+}
+
+.steward .crm-forgetPassword-form .crm-form-control {
+	background: rgba(255, 255, 255, 0.8);
+	border-color: rgba(255, 255, 255, 0.8);
+	transition: all 0.2s ease-in-out;
+	text-align: center;
+}
+
 .steward .crm-sidebar {
 	background: #212330;
+	font-size: 13px;
+	border: none;
+	height: 100%;
+	line-height: 30px;
 }
 
 .steward .crm-sidebar-header {
@@ -12287,18 +12566,22 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .crm-menu-item {
 	color: rgba(255, 255, 255, 0.7);
-	padding: 9px 48px;
+	padding: 9px 10px;
 	margin: 0;
 	display: block;
 	-webkit-transition: all 0.2s ease-in-out;
 	-moz-transition: all 0.2s ease-in-out;
 	-o-transition: all 0.2s ease-in-out;
-	-ms-transition: all 0.2s ease-in-out;
 	transition: all 0.2s ease-in-out;
+	border-left: 3px solid transparent;
 }
 
 .steward .crm-menu-item-selected {
 	color: #fff;
+	background: #131524;
+	border-left: 3px solid #F44236;
+	position: relative;
+	z-index: 333;
 }
 
 .steward .crm-menu-item:hover {
@@ -12306,23 +12589,39 @@ div.v-layout.v-horizontal.v-widget {
 	cursor: pointer;
 }
 
+.steward .crm-menu-item-selected.crm-menu-item:hover {
+	color: #55595C;
+}
+
 .steward .crm-menu-item-icon {
 	text-align: center;
+	display: inline-block;
 }
 
 .steward .crm-menu-item-icon .v-icon {
 	font-size: 14px;
 	-webkit-mask-image: none;
-	-moz-mask-image: none;
-	-o-mask-image: none;
 }
 
 .steward .crm-menu-item-name {
 	text-align: center;
+	display: inline-block;
+}
+
+.steward .crm-menu-item-selected .crm-menu-item-name {
+	font-weight: bold;
+}
+
+.steward .crm-topheader {
+	display: block;
+	height: 60px;
+	background: #fff;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .steward .crm-view-container {
 	padding: 13px 15px;
+	box-shadow: 0px 0px 2px 3px rgba(0, 0, 0, 0.5);
 }
 
 .steward .crm-view-container.crm-view-container-block {
@@ -12338,7 +12637,6 @@ div.v-layout.v-horizontal.v-widget {
 	-webkit-box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 	-moz-box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 	-o-box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
-	-ms-box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 }
 
@@ -12348,10 +12646,11 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .crm-party-box {
-	border: 1px solid #ccc;
+	border: 1px solid #fff;
 	height: 180px;
 	width: 100%;
 	cursor: pointer;
+	box-shadow: 0 2px 2px rgba(0, 0, 0, 0.5);
 }
 
 .steward .crm-party-box > .v-slot {
@@ -12363,13 +12662,13 @@ div.v-layout.v-horizontal.v-widget {
 	font-size: 16px;
 	padding: 20px;
 	background-color: #323333;
-	background-image: url(img/party-left-bar.png);
 	background-repeat: no-repeat;
 	background-position: 0 center;
 	color: #fff;
 	width: 100%;
 	height: 100%;
 	display: table;
+	position: relative;
 }
 
 .steward .party-company-desc {
@@ -12383,7 +12682,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .crm-party-info {
 	font-size: 12px;
-	padding: 40px 30px 40px 20px;
+	padding: 30px 30px 30px 20px;
 	background: #fff;
 	background-image: url(img/party-right-bar.png);
 	background-repeat: no-repeat;
@@ -12392,7 +12691,7 @@ div.v-layout.v-horizontal.v-widget {
 	height: 100%;
 }
 
-.steward .party-info-phone, .steward .party-info-fax, .steward .party-info-email {
+.steward .party-info-salesman, .steward .party-info-phone, .steward .party-info-props {
 	width: 100%;
 	height: 30px;
 	line-height: 30px;
@@ -12403,17 +12702,33 @@ div.v-layout.v-horizontal.v-widget {
 	padding-left: 40px;
 }
 
+.steward .party-info-salesman {
+	background-image: url(img/party-info-salesman.png);
+}
+
+.steward .party-info-phone {
+	background-image: url(img/party-info-phone.png);
+}
+
+.steward .party-info-props {
+	background-image: url(img/party-info-props.png);
+}
+
+.steward .party-info-props > .v-slot {
+	line-height: 30px;
+}
+
 .steward .transaction-box {
 	padding: 16px !important;
 }
 
 .steward .v-slot-crm-transaction-compareBtn {
 	position: absolute;
-	right: 0px;
-	top: 0px;
+	right: 0;
+	top: 0;
 	padding: 0 !important;
-	border-top: 25px solid #3366cc;
-	border-right: 25px solid #3366cc;
+	border-top: 25px solid #F59345;
+	border-right: 25px solid #F59345;
 	border-bottom: 25px solid transparent;
 	border-left: 25px solid transparent;
 }
@@ -12438,8 +12753,8 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .crm-transaction-sell .v-slot-crm-transaction-compareBtn {
-	border-top: 25px solid #F59345;
-	border-right: 25px solid #F59345;
+	border-top: 25px solid #3366cc;
+	border-right: 25px solid #3366cc;
 }
 
 .steward .crm-transaction-compareBox {
@@ -12500,17 +12815,24 @@ div.v-layout.v-horizontal.v-widget {
 	position: relative;
 }
 
-.steward .crm-ccard-closeBtn {
+.steward .crm-compare-card-container:before {
+	content: "";
+}
+
+.steward .crm-ccard-closeBtn, .steward .compare-buy .crm-compare-card-container:before, .steward .compare-sell .crm-compare-card-container:before {
 	position: absolute;
-	width: 30px;
-	height: 30px;
 	padding: 0;
 	right: 0;
 	top: 0;
-	border-top: 15px solid #3366cc;
-	border-right: 15px solid #3366cc;
+	border-top: 15px solid #F59345;
+	border-right: 15px solid #F59345;
 	border-bottom: 15px solid transparent;
 	border-left: 15px solid transparent;
+}
+
+.steward .crm-ccard-closeBtn {
+	width: 30px;
+	height: 30px;
 }
 
 .steward .crm-ccard-closeBtn:after {
@@ -12525,22 +12847,22 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .crm-ccard-closeBtn:hover {
-	border-top: 15px solid #467ee1;
-	border-right: 15px solid #467ee1;
+	border-top: 15px solid #FA9646;
+	border-right: 15px solid #FA9646;
 }
 
 .steward .crm-ccard-closeBtn:hover > .v-button-wrap {
 	color: #eee;
 }
 
-.steward .crm-compare-sell .crm-ccard-closeBtn {
-	border-top: 15px solid #F59345;
-	border-right: 15px solid #F59345;
+.steward .crm-compare-sell .crm-ccard-closeBtn, .steward .compare-sell .crm-compare-card-container:before {
+	border-top: 15px solid #3366cc;
+	border-right: 15px solid #3366cc;
 }
 
 .steward .crm-compare-sell .crm-ccard-closeBtn:hover {
-	border-top: 15px solid #FA9646;
-	border-right: 15px solid #FA9646;
+	border-top: 15px solid #467ee1;
+	border-right: 15px solid #467ee1;
 }
 
 .steward .crm-compare-card {
@@ -12558,6 +12880,70 @@ div.v-layout.v-horizontal.v-widget {
 	margin: 0 10px 0 0;
 	vertical-align: middle;
 	float: left;
+}
+
+.steward .crm-compare-detail {
+	border: none;
+	box-shadow: none;
+}
+
+.steward .crm-compare-detail-cardbox {
+	padding-left: 100px;
+}
+
+.steward .crm-compare-detail .crm-compare-detail-label {
+	width: 100px;
+	text-align: center;
+}
+
+.steward .crm-compare-detail .crm-compare-detail-label {
+	color: #555;
+}
+
+.steward .crm-compare-detail .crm-compare-detail-label, .steward .crm-compare-detail .crm-compare-detail-grid {
+	padding: 14px 0px;
+}
+
+.steward .crm-compare-detail-gridbox > .v-slot:nth-child(2n+1) {
+	background: #f6f5f5;
+	min-height: 48px;
+}
+
+.steward .crm-transactionInfo-tagge {
+	background: #20B9AE;
+	color: #fff;
+	padding: 2px 16px;
+	float: left;
+	border-radius: 60px;
+	margin: 0 10px 0 0;
+}
+
+.steward .transaction-discuss-box {
+	padding-top: 16px !important;
+	padding-bottom: 16px !important;
+	position: relative;
+}
+
+.steward .transaction-discuss-box:before {
+	content: "";
+	position: absolute;
+	right: 0px;
+	top: 0px;
+	padding: 0 !important;
+	border-top: 25px solid transparent;
+	border-right: 25px solid transparent;
+	border-bottom: 25px solid transparent;
+	border-left: 25px solid transparent;
+}
+
+.steward .transaction-discuss-box.discuss-sell:before {
+	border-top: 25px solid #3366cc;
+	border-right: 25px solid #3366cc;
+}
+
+.steward .transaction-discuss-box.discuss-buy:before {
+	border-top: 25px solid #F59345;
+	border-right: 25px solid #F59345;
 }
 
 .steward .crm-transactionExcel-upload {
@@ -12585,14 +12971,16 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .crm-hcard-sell {
-	color: #F59345;
-	text-align: left;
+	color: #3366cc;
+	text-align: right;
+	background: #eee;
 }
 
 .steward .crm-hcard-buy {
-	color: #3366cc;
+	color: #F59345;
 	text-align: left;
-	border-right: 1px solid #fff;
+	border-left: 2px dashed #fff;
+	background: #eee;
 }
 
 .steward .crm-hcard-status-wrap {
@@ -12607,4 +12995,139 @@ div.v-layout.v-horizontal.v-widget {
 	width: auto !important;
 	text-align: center;
 	padding: 2px 4px;
+}
+
+.steward .crm-user-menu {
+	margin: 19px 7px;
+	display: block;
+	overflow: hidden;
+	text-align: center;
+	height: auto;
+	color: inherit;
+	border: none;
+	background: transparent;
+	position: relative;
+}
+
+.steward .crm-user-menu .crm-user-menu-label {
+	color: #fff;
+	font-size: 14px;
+	text-align: center;
+}
+
+.steward .crm-user-menu img.crm-user-menu-img {
+	width: 90px;
+	height: 90px;
+	border-radius: 50%;
+	margin-bottom: 10px;
+}
+
+.steward .crm-user-menu .crm-user-menu-btn, .steward .crm-user-menu .crm-user-menu-btn:focus:after {
+	background: #212330;
+	border-radius: 50%;
+	width: 20px;
+	height: 20px;
+	color: #fff;
+	position: absolute;
+	right: 60px;
+	top: 70px;
+	padding: 2px 0 0 2px;
+	box-shadow: -1px -1px 0 #d8d8d8;
+}
+
+.steward .crm-menu-signout {
+	padding: 9px 10px;
+	width: 100%;
+	text-align: center;
+	position: absolute;
+	bottom: 0;
+}
+
+.steward .crm-menu-signout .crm-menu-item-icon {
+	color: #F44236;
+}
+
+.steward .crm-user-profile {
+	border-radius: 4px;
+}
+
+.steward .crm-user-profile, .steward .crm-user-profile .crm-card-header, .steward .crm-user-profile .crm-card-footer {
+	background: #212330;
+	color: #848799;
+}
+
+.steward .crm-user-profile .crm-card-header {
+	border: none;
+}
+
+.steward .crm-user-profile .crm-formLayout .v-formlayout-captioncell {
+	color: #848799;
+}
+
+.steward .crm-user-profile .crm-formLayout .crm-form-control {
+	background: #373A4D;
+	color: #fff;
+}
+
+.steward .crm-user-profile .v-window-contents > .v-scrollable:before, .steward .crm-user-profile .v-window-outerheader:after {
+	border: none;
+}
+
+.steward .crm-user-profile .v-window-outerheader:after {
+	border-top: 1px solid rgba(147, 153, 162, 0.3);
+}
+
+.steward .crm-user-profile .v-window-maximizebox, .steward .crm-user-profile .v-window-closebox {
+	background: #131524;
+	color: #fff;
+	border-top: 1px solid rgba(147, 153, 162, 0.3);
+}
+
+.steward .crm-manage-card {
+	padding: 0 20px 20px 0px !important;
+}
+
+.steward .crm-manage-card > .crm-card {
+	border-radius: 4px;
+	border: 1px solid rgba(33, 35, 48, 0.18);
+}
+
+.steward .crm-manage-card:before, .steward .crm-manage-card:after {
+	content: "";
+	display: table;
+}
+
+.steward .crm-manage-card:after {
+	clear: both;
+}
+
+.steward .crm-manage-card-name {
+	color: #373a3c;
+	font-size: 16px;
+	padding: 10px 0;
+	font-size: 18px;
+}
+
+.steward .crm-manage-card-desc {
+	color: #888;
+	font-size: 12px;
+}
+
+.steward .crm-manage-card-imgbox {
+	width: 92px;
+	height: 100%;
+	background: url(img/img-shadow.png) no-repeat center bottom;
+}
+
+.steward .crm-manage-card-imgbox.no-shadow {
+	background: none;
+}
+
+.steward .crm-manage-card-img {
+	margin-bottom: -5px;
+}
+
+.steward .crm-manage-card-imgbox.no-shadow .crm-manage-card-img {
+	margin: 0;
+	padding-top: 20px;
 }

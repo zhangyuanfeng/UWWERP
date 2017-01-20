@@ -381,7 +381,7 @@ public class AddCommodityWindow extends Window {
 			EdidCounterparty.setEnabled(false);;
 		}
 		if(resourceItem.getCommodity()!=null)
-			CommodityValue.setValue(resourceItem.getCommodity().getGroupId());
+			CommodityValue.setValue(resourceItem.getCommodity().getGroup());
 		if(resourceItem.getResourceRef()!=null){
 			ResourceRef.setValue("Resource Ref.: "+resourceItem.getResourceRef());
 		}else{

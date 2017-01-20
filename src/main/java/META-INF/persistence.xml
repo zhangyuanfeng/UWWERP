@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<persistence version="2.1" xmlns="http://xmlns.jcp.org/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence http://xmlns.jcp.org/xml/ns/persistence/persistence_2_1.xsd">
+<persistence version="2.1"
+	xmlns="http://xmlns.jcp.org/xml/ns/persistence" 
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence http://xmlns.jcp.org/xml/ns/persistence/persistence_2_1.xsd">
 	<persistence-unit name="erp">
 		<class>com.bpt.entity.Commodity</class>
 		<class>com.bpt.entity.CommodityTypicalValue</class>
@@ -30,12 +33,17 @@
 		<class>com.bpt.entity.ResourcePriceQp</class>
 		<class>com.bpt.entity.Ship</class>
 		<class>com.bpt.entity.User</class>
+		<class>com.bpt.entity.City</class>
+		<class>com.bpt.entity.Country</class>
+		<class>com.bpt.entity.MarketElement</class>
+		<class>com.bpt.entity.Province</class>
+		
+		<properties>
+			<property name="hibernate.hbm2ddl.auto" value="update" />
+			<!--显示最终执行的sql -->
+			<property name="hibernate.show_sql" value="true" />
+			<!--格式化显示最终执行的sql -->
+			<property name="hibernate.formate_sql" value="true" />
+		</properties>
 	</persistence-unit>
-	<properties>
- 		<property name="hibernate.hbm2ddl.auto" value="update"/>
- 		<!--显示最终执行的sql-->
-		<property name="hibernate.show_sql" value="true"/>
-		<!--格式化显示最终执行的sql-->
-		<property name="hibernate.formate_sql" value="true"/>
-	 </properties>
 </persistence>
