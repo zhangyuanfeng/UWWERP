@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.Item;
 import com.bpt.entity.PriceComponent;
 import com.bpt.repository.PriceComponentRepository;
+import com.bpt.util.StringUtils;
 
 @Service
 public class PriceComponentService {
@@ -39,7 +40,11 @@ public class PriceComponentService {
 		return priceComponentRepository.findByComponentCode(componentCode);
 	}
 	
-	public PriceComponent findByCriteria(String criteria) {
-		return priceComponentRepository.findByCriteria(criteria);
+	public PriceComponent findByCode(String code) {
+		if (StringUtils.isTrimEmpty(code)) {
+			return null;
+		}
+		
+		return priceComponentRepository.findByCode(code);
 	}
 }

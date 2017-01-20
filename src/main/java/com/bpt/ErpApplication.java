@@ -7,8 +7,6 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.ServletComponentScan;
 
-
-
 @SpringBootApplication
 @EnableAutoConfiguration
 @EnableConfigurationProperties({BPTSettings.class}) 

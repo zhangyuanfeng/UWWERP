@@ -15,7 +15,6 @@ import com.google.gson.internal.LinkedTreeMap;
 public class BPTSettings {
 
 	private String excelTitle;
-	
 	private String exportTitle;
 
 	public String getExcelTitle() {
@@ -99,18 +98,33 @@ public class BPTSettings {
 		Gson gson = new Gson();
 		
 		@SuppressWarnings("unchecked")
-		HashMap<String, List<HashMap<String, String>>> propertyMap = gson.fromJson(exportTitle, HashMap.class );
+		HashMap<String, List<LinkedTreeMap<String, String>>> map = gson.fromJson(exportTitle, HashMap.class );
 		
-		if (!propertyMap.containsKey(className)) {
+		if (!map.containsKey(className)) {
 			return new ArrayList<HashMap<String, String>> ();
 		}
 		
-		List<HashMap<String, String>> list = propertyMap.get(className);
+		List<LinkedTreeMap<String, String>> list = map.get(className);
 		
 		if (list == null) {
 			return new ArrayList<HashMap<String, String>> ();
 		}
 		
-		return list;
+		List<HashMap<String, String>> titleList = new ArrayList<HashMap<String, String>>();
+		
+		for (LinkedTreeMap<String, String> tmp : list) {
+			HashMap<String, String> titleMap = new HashMap<String, String>();
+			
+			Iterator<Entry<String, String>> iterator = tmp.entrySet().iterator();
+			while (iterator.hasNext()) {
+				Entry<String, String> entry = iterator.next();
+				
+				titleMap.put(entry.getKey(), entry.getValue());
+			}
+			
+			titleList.add(titleMap);
+		}
+		
+		return titleList;
 	}
 }

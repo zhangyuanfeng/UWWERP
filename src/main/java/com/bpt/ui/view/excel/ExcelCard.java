@@ -37,5 +37,4 @@ public class ExcelCard extends CustomComponent {
 
 		setCompositionRoot(panel);
 	}
-
 }
