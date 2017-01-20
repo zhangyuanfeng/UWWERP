@@ -49,7 +49,9 @@ import com.bpt.service.ShipService;
 import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.vaadin.data.Property;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.event.ItemClickEvent;
 import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.ui.Alignment;
@@ -61,6 +63,7 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
@@ -131,6 +134,7 @@ public class AddLCDetailWindow extends Window {
 				Label resourceRef = (Label) (item.getItemProperty("resourceRef").getValue());
 				TextField allquantity = (TextField) (item.getItemProperty("allquantity").getValue());
 				TextField price = (TextField) (item.getItemProperty("price").getValue());
+					        
 				LcResourceMapping LCDetail = new LcResourceMapping();
 				LCDetail.setAmount(new Double(price.getValue()));
 				LCDetail.setQunatity(new Double(allquantity.getValue()));
@@ -196,8 +200,10 @@ public class AddLCDetailWindow extends Window {
 			Label balquantity = new Label(format.format(bal));
 			TextField allquantity = new TextField();
 			allquantity.setValue(LCDetail.getQunatity().toString());
+			allquantity.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Libility must be a decimal up to two places precision"));
 			TextField price = new TextField();
 			price.setValue(LCDetail.getAmount().toString());
+			price.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Libility must be a decimal up to two places precision"));
 			Double totalAmount = LCDetail.getAmount()*LCDetail.getQunatity();
 			Label totalamount = new Label(format.format(totalAmount));
 			Button remove = new Button("Remove");
@@ -211,6 +217,15 @@ public class AddLCDetailWindow extends Window {
 						totalamount.setValue(sMoney);
 					}
 				}
+		        try {
+		        	price.validate();
+		        	submit.setEnabled(true);
+		        	
+		        } catch (InvalidValueException e2) {
+		            Notification.show(e2.getMessage());
+		            allquantity.setValidationVisible(true);
+		            submit.setEnabled(false);
+		        }
 			});
 						
 			allquantity.addValueChangeListener(e -> {
@@ -220,7 +235,16 @@ public class AddLCDetailWindow extends Window {
 			    		String sMoney = format.format(newtotalAmount);
 						totalamount.setValue(sMoney);
 					}
-				}
+				}		       
+				try {
+					allquantity.validate();
+		        	submit.setEnabled(true);
+		        	
+		        } catch (InvalidValueException e2) {
+		            Notification.show(e2.getMessage());
+		            allquantity.setValidationVisible(true);
+		            submit.setEnabled(false);
+		        }
 			});
 			
 			
@@ -264,7 +288,9 @@ public class AddLCDetailWindow extends Window {
 				bal = bal - used;
 		Label balquantity = new Label(format.format(bal));
 		TextField allquantity = new TextField();
+		allquantity.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Libility must be a decimal up to two places precision"));
 		TextField price = new TextField();
+		price.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Libility must be a decimal up to two places precision"));
 		Label totalamount = new Label();
 		Button remove = new Button("Remove");
 		
@@ -276,6 +302,16 @@ public class AddLCDetailWindow extends Window {
 					totalamount.setValue(sMoney);
 				}
 			}
+			
+	        try {
+	        	price.validate();
+	        	submit.setEnabled(true);
+	        	
+	        } catch (InvalidValueException e2) {
+	            Notification.show(e2.getMessage());
+	            allquantity.setValidationVisible(true);
+	            submit.setEnabled(false);
+	        }
 		});
 					
 		allquantity.addValueChangeListener(e -> {
@@ -286,6 +322,15 @@ public class AddLCDetailWindow extends Window {
 					totalamount.setValue(sMoney);
 				}
 			}
+			try {
+				allquantity.validate();
+	        	submit.setEnabled(true);
+	        	
+	        } catch (InvalidValueException e2) {
+	            Notification.show(e2.getMessage());
+	            allquantity.setValidationVisible(true);
+	            submit.setEnabled(false);
+	        }
 		});
 		
 		

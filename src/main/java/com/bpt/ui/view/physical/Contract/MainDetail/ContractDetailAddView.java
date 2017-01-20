@@ -54,11 +54,7 @@ import com.vaadin.ui.themes.ValoTheme;
 public class ContractDetailAddView extends CustomComponent implements View {
 
 	public final static String CONTRACT_ADD = "contractAdd";
-	private GridLayout grid;
-	
 	private VerticalLayout mainInfoLayout;
-	
-	private ApplicationContext context;
 	
 	private Contract contract;
 	
@@ -80,49 +76,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 	
 	private HorizontalLayout operation;
 	
-	private Label refName;
-	
-	private Label role;
-
-	private Label contractDate;
-	
-	private Label contractType;
-	
-	private Label incoterms;
-	
-	private Label counterparty;
-	
-	private Label scounterparty;
-	
-	private Label trader;
-	
-	private Label operationUser;
-	
-	private Label icounterparty;
-	
-	private Label broker;
-	
-	private Label counterpartyRef;
-	
-	private Label paymentTerm;
-	
-	private Label loadLocation;
-	
-	private Label unloadLocation;
-	
-	private Label ionumber;
-	
-	private Label loadDateStart;
-	
-	private Label loadDateEnd;
-	
-	private Label unloadDateEnd;
-	
 	private Button Edit;
-	
-	private Button Cancel;
-	
-	private Button Submit;
 	
 	private TextField ContractRefValue;
 	
@@ -165,8 +119,6 @@ public class ContractDetailAddView extends CustomComponent implements View {
 	private AddCommodityWindow addShipPartyWindow;
 
 	public ContractDetailAddView(@Autowired ApplicationContext context) {
-		this.context = context;
-		
 		contract = new Contract();
 		
 		contractService = context.getBean(ContractService.class);
@@ -244,9 +196,10 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		
 		Label ContractReference = new Label("Contract Reference:");
 		ContractRefValue = new TextField();
-		ContractRefValue.setValue(contract.getContractId());
+		if(ContractRefValue!=null)
+			ContractRefValue.setValue(contract.getContractId());
 		mainInfo.addComponent(ContractReference, 0,0);
-		mainInfo.addComponent(refName, 1,0);
+		mainInfo.addComponent(ContractRefValue, 1,0);
 		
 		Label Role = new Label("Role:");
 		roleValue = new OptionGroup();
