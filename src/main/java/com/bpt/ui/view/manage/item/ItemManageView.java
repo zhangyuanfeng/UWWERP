@@ -3,7 +3,6 @@ package com.bpt.ui.view.manage.item;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.ui.view.manage.item.itemByGroup.query.QueryItemByGroupSheet;
 import com.bpt.ui.view.manage.item.itemByGroup.query.QueryItemByGroupSheetImpl;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;

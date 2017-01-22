@@ -8,17 +8,15 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
-import com.bpt.ui.component.CustomComboBox;
 import com.bpt.ui.component.CustomTextField;
 import com.bpt.ui.view.company.edit.info.CompanyInfoView;
 import com.constant.StringConstants;
-import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.Page;
 import com.vaadin.shared.Position;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -29,12 +27,12 @@ import com.vaadin.ui.Window;
 @Scope("prototype")
 public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 
-	private BeanItemContainer<Item> companyTypeContainer;
-
 	private Button submit;
 	
 	private CustomTextField companyCode;
-	private CustomComboBox companyTypeComboBox;
+//	private CustomComboBox companyTypeComboBox;
+//	private BeanItemContainer<Item> companyTypeContainer;
+	private Label companyType;
 	private CustomTextField companyName;
 	
 	private CustomTextField companyNameCn;
@@ -110,15 +108,18 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		grid.setColumnExpandRatio(0, 4 * 1.0f);
 		grid.setColumnExpandRatio(1, 1.0f);
 
+		companyType = new Label();
+		companyType.setCaption(StringConstants.COMPANY_TYPE);
+		
 		companyCode = new CustomTextField("*" + StringConstants.COMPANY_CODE);
 
-		companyTypeComboBox = new CustomComboBox("*" + StringConstants.COMPANY_TYPE);
+/*		companyTypeComboBox = new CustomComboBox("*" + StringConstants.COMPANY_TYPE);
 		companyTypeContainer = new BeanItemContainer<Item>(Item.class);
 		companyTypeComboBox.getField().setContainerDataSource(companyTypeContainer);
 		companyTypeComboBox.getField().setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		companyTypeComboBox.getField().setItemCaptionPropertyId("name");
 		companyTypeComboBox.getField().setNullSelectionItemId("");
-		
+*/		
 		companyName = new CustomTextField("*" + StringConstants.COMPANY_NAME);
 		
 		companyNameCn = new CustomTextField(StringConstants.COMPANY_NAME_CN);
@@ -127,8 +128,10 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		companyFax = new CustomTextField(StringConstants.COMPANY_FAX);
 		companyEmail = new CustomTextField(StringConstants.COMPANY_EMAIL);
 
-		grid.addComponent(companyCode, 0, 0); 
-		grid.addComponent(companyTypeComboBox, 0, 1); 
+//		grid.addComponent(companyCode, 0, 0); 
+//		grid.addComponent(companyTypeComboBox, 0, 1); 
+		grid.addComponent(companyType, 0, 0); 
+		grid.addComponent(companyCode, 0, 1); 
 		grid.addComponent(companyName, 0, 2);
 		grid.addComponent(companyNameCn, 0, 3);
 		grid.addComponent(companyAddress, 0, 4);
@@ -151,8 +154,8 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 			
 			company.setCompanyCode(companyCode.getField().getValue());
 			
-			Item item = (Item) companyTypeComboBox.getField().getValue();
-			company.setCompanyTypeId(item.getId().intValue());
+//			Item item = (Item) companyTypeComboBox.getField().getValue();
+//			company.setCompanyTypeId(item.getId().intValue());
 			
 			company.setCompanyName(companyName.getField().getValue());
 			company.setCompanyNameCn(companyNameCn.getField().getValue());
@@ -180,22 +183,23 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 	 * @param companyTypeList
 	 */
 	public void initCompanyTypeComboBox(List<Item> companyTypeList) {
-		companyTypeContainer.removeAllItems();
-		companyTypeContainer.addAll(companyTypeList);
+//		companyTypeContainer.removeAllItems();
+//		companyTypeContainer.addAll(companyTypeList);
 	};
 	
 	@Override
-	public void initCompany(Company company, Item companyType) {
+	public void initCompany(Company company, Item type) {
+		companyType.setValue(type.getName());
 		if (company.getCompanyCode() == null)
 			companyCode.getField().clear();
 		else
 			companyCode.getField().setValue(company.getCompanyCode());
 		
-		if (company.getCompanyTypeId() > 0 && companyType != null && companyType.getName() != null)
+/*		if (company.getCompanyTypeId() > 0 && companyType != null && companyType.getName() != null)
 			companyTypeComboBox.getField().setValue(companyType);
 		else
 			companyTypeComboBox.getField().clear();
-		
+*/		
 		if (company.getCompanyName() == null)
 			companyName.getField().clear();
 		else
@@ -258,14 +262,14 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 			companyCode.getInfo().setValue("");
 			companyCode.removeStyleName("crm-form-group error");
 		}
-		if (companyTypeComboBox.getField().getValue() == null) {
+		/*if (companyTypeComboBox.getField().getValue() == null) {
 			companyTypeComboBox.getInfo().setValue(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);
 			companyTypeComboBox.addStyleName("crm-form-group error");
 			flag= false;
 		}else{
 			companyTypeComboBox.getInfo().setValue("");
 			companyTypeComboBox.removeStyleName("crm-form-group error");
-		}
+		}*/
 		if (companyName.getField().getValue().isEmpty()) {
 			companyName.getInfo().setValue(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
 			companyName.addStyleName("crm-form-group error");

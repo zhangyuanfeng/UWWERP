@@ -7,6 +7,8 @@ import com.bpt.entity.Company;
 
 public interface QueryCompanyView {
 
+	public void initCompanyType(Integer companyTypeId);
+	
 	public void setPresenter(QueryCompanyViewPresenterImpl presenter);
 
 	public void delete(Integer companyId);

@@ -10,7 +10,6 @@ import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.City;
 import com.bpt.entity.Country;
-import com.bpt.entity.Item;
 import com.bpt.entity.Place;
 import com.bpt.entity.Province;
 

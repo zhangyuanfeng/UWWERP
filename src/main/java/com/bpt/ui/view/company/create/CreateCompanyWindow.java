@@ -15,4 +15,6 @@ public interface CreateCompanyWindow {
 	public void submitEnable();
 	
 	public void initCompanyTypeComboBox(List<Item> itemList);
+	
+	public void initCompanyType(Integer companyTypeId);
 }

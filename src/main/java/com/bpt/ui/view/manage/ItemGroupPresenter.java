@@ -12,6 +12,7 @@ import com.bpt.service.ItemGroupService;
 @Component
 @Scope("prototype")
 public class ItemGroupPresenter {
+	@SuppressWarnings("unused")
 	private ManageView manageView;
 	
 	public ItemGroupPresenter() {

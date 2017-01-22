@@ -1,7 +1,7 @@
 package com.bpt.ui.view;
 
 
-import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
+import com.bpt.ui.view.company.CompanyTypeView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.ui.view.home.HomeView;
 import com.bpt.ui.view.manage.ManageView;
@@ -21,7 +21,7 @@ public enum ViewType {
 
 	HOME(HomeView.HOME_VIEW, DisplayConstants.HOME, HomeView.class, FontAwesome.HOME, true),
 	PHYISCAL(PhysicalView.PHYSICAL_VIEW, DisplayConstants.PHYSICAL, PhysicalView.class, FontAwesome.LIST, true),
-	COMPANY(QueryCompanyViewImpl.COMPANY_VIEW, DisplayConstants.COMPANY, HomeView.class, FontAwesome.USER, true),
+	COMPANY(CompanyTypeView.COMPANYTYPE_VIEW, DisplayConstants.COMPANY, HomeView.class, FontAwesome.USER, true),
 	EXCEL(ExcelView.EXCEL_VIEW, DisplayConstants.EXCEL, HomeView.class, FontAwesome.FILE_EXCEL_O, true),
 	MANAGE(ManageView.MANAGE_VIEW, DisplayConstants.MANAGE, HomeView.class, FontAwesome.TH_LARGE, true);
 	

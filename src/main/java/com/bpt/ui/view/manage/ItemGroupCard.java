@@ -2,7 +2,6 @@ package com.bpt.ui.view.manage;
 
 import com.bpt.entity.ItemGroup;
 import com.bpt.ui.view.manage.item.ItemManageView;
-import com.bpt.ui.view.manage.item.item.edit.EditItemView;
 import com.vaadin.event.LayoutEvents.LayoutClickEvent;
 import com.vaadin.event.LayoutEvents.LayoutClickListener;
 import com.vaadin.ui.Button;

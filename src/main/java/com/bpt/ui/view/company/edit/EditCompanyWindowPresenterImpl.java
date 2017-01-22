@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ItemGroupService;
@@ -63,6 +64,8 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 		}
 		
 		companyService.save(company);
+		view.showInfo(StringConstants.EDIT_SUCESSFUL);
+		
 		view.submitAfter();
 	}
 
@@ -77,7 +80,10 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 	public void initCompany(Integer id) {
 		company = companyService.findById(id);
 		
-		view.initCompany(company, itemService.findById(company.getCompanyTypeId()));
+		Item companyType = itemService.findById(company.getCompanyTypeId());
+		company.setCompanyTypeId(companyType.getId());
+		
+		view.initCompany(company, companyType);
 	}
 	
 	@Override

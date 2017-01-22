@@ -1,6 +1,12 @@
 package com.bpt.ui.view.company.query;
 
+import com.bpt.entity.Item;
+
 public interface QueryCompanyViewPresneter {
+	
+	public void initCompanyType(Integer companyTypeId);
+	
+	public Item getCompanyType();
 	
 	public void findAll() ;
 	

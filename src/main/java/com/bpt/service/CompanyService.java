@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.Company;
 import com.bpt.repository.CompanyRepository;
 import com.bpt.util.Condition;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 
 @Service
@@ -76,6 +77,61 @@ public class CompanyService {
 				List<Predicate> predicateList = new ArrayList<Predicate>();
 				// 其他条件
 				for (Condition condition : conditionList) {
+					// 获取范围类型
+					int scopeType = condition.getScopeType();
+					if (scopeType == 4) {// 4：等于（整形、浮点型）或者包含于（字符型）
+						String str = condition.getStrList().get(0);
+
+						int dataType = condition.getDataType();
+						if (dataType == 3) {// 3：字符型
+							// Code
+							Predicate codePredicate = cb.like(cb.lower(root.get("companyCode")), 
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+							// Name
+							Predicate namePredicate = cb.like(cb.lower(root.get("companyName")), 
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+							// NameCn
+							Predicate nameCnPredicate = cb.like(cb.lower(root.get("companyNameCn")), 
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+							
+							predicateList.add(cb.or(codePredicate, namePredicate, nameCnPredicate));
+						}else{
+							
+						}
+					}
+
+				}
+
+				// 返回特殊条件组合
+				Predicate[] pre = new Predicate[predicateList.size()];
+				return query.where(predicateList.toArray(pre)).getRestriction();
+			}
+		}, pageable);
+	}
+	
+	public Page<Company> findByCompanyTypeId(int gourpid, Pageable pageable){
+		return companyRepository.findByCompanyTypeId(gourpid, pageable);
+	}
+	
+	public Page<Company> findByCompanyTypeAndCondition(List<Condition> conditionList, Pageable pageable) {
+
+		return companyRepository.findAll(new Specification<Company>() {
+
+			@Override
+			public Predicate toPredicate(Root<Company> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
+				// 条件集合
+				List<Predicate> predicateList = new ArrayList<Predicate>();
+				// 其他条件
+				int i = 0;
+				for (Condition condition : conditionList) {
+					if (i == 0) {
+						String str = condition.getStrList().get(0);
+						Predicate typePredicate = cb.equal(root.get("companyTypeId"),NumberUtils.parseInt(str));
+						predicateList.add(cb.and(typePredicate));
+						
+						i ++;
+						continue;
+					}
 					// 获取范围类型
 					int scopeType = condition.getScopeType();
 					if (scopeType == 4) {// 4：等于（整形、浮点型）或者包含于（字符型）

@@ -7,7 +7,6 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.ItemGroup;
 import com.bpt.service.CommodityService;
-import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.CountryService;
 import com.bpt.service.ItemGroupService;

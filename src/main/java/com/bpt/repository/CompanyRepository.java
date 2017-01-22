@@ -2,6 +2,8 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -24,4 +26,5 @@ public interface CompanyRepository extends CrudRepository<Company, Integer>, Jpa
 	
 	public int countByCompanyName(String companyName);
 
+	public Page<Company> findByCompanyTypeId(int gourpid, Pageable pageable);
 }

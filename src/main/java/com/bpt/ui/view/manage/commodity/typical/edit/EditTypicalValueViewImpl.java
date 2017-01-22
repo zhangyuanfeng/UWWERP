@@ -7,7 +7,6 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
-import com.bpt.entity.ItemGroup;
 import com.bpt.entity.PriceComponent;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
 import com.bpt.util.NumberUtils;

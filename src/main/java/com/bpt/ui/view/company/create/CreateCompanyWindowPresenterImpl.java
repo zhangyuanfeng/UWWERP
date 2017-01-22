@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ItemGroupService;
@@ -25,6 +26,7 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 	private CreateCompanyWindowImpl newCompanyWindow;
 
 	private Company company;
+	private Item companyType;
 	
 	public CreateCompanyWindowPresenterImpl() {
 
@@ -32,16 +34,16 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 
 	public CreateCompanyWindowPresenterImpl(CreateCompanyWindowImpl newCompanyWindow) {
 		this.newCompanyWindow = newCompanyWindow;
-		company = new Company();
 	}
 
 	public Company getCompany() {
 		return company;
 	}
 	
-	/**
-	 * 初始化新增客户界面
-	 */
+	public Item getCompanyType() {
+		return companyType;
+	}
+	
 	public void initNewCompanyWindow() {
 		ItemGroup gourpid = itemGroupService.findByName("Company Type");
 		
@@ -76,5 +78,15 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 	
 	public int countByCompanyName(String companyName) {		
 		return companyService.countByCompanyName(company.getCompanyName());		
+	}
+
+	@Override
+	public void initCompanyType(Integer companyTypeId) {
+		company = new Company();
+		
+		companyType = itemService.findById(companyTypeId);
+		company.setCompanyTypeId(companyType.getId());
+		
+		newCompanyWindow.setCompany(company, companyType);
 	}
 }

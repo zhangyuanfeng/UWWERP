@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.ItemGroup;
 import com.bpt.ui.view.manage.item.ItemGroupRefresh;
 import com.bpt.ui.view.manage.item.itemGroup.create.CreateItemGroupWindow;
-import com.bpt.ui.view.manage.place.province.create.CreateProvinceWindow;
 import com.constant.DisplayConstants;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;

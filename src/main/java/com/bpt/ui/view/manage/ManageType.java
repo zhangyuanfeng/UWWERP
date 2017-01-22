@@ -4,7 +4,6 @@ import com.bpt.ui.view.manage.item.ItemGroupManageView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.bpt.ui.view.manage.port.PortManageView;
 import com.bpt.ui.view.manage.ship.ShipManageView;
-import com.bpt.ui.view.manage.commodity.CommodityManageView;
 /**
  * 管理类型
  * 

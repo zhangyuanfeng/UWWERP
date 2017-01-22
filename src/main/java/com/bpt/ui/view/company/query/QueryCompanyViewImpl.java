@@ -9,8 +9,8 @@ import org.vaadin.addon.loadpanel.LoadHandler;
 import org.vaadin.addon.loadpanel.LoadPanel;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.Item;
 import com.bpt.ui.view.company.create.CreateCompanyWindowImpl;
-import com.bpt.ui.view.company.create.CreateCompanyWindowPresenterImpl;
 import com.constant.DisplayConstants;
 import com.constant.StringConstants;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
@@ -42,6 +42,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 
 	private QueryCompanyViewPresenterImpl presenter;
 	private ApplicationContext context;
+	Button currentPage;
 	private Button search;
 	private Button plus;
 	private TextField searchtext;
@@ -69,7 +70,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 		navigationLayout.setWidth("400px");
 		mainLayout.addComponent(navigationLayout);
 		
-		Button currentPage= new Button(DisplayConstants.company);
+		currentPage = new Button(DisplayConstants.company);
 		navigationLayout.addComponent(currentPage);
 
 		VerticalLayout bodyLayout = buildInfo();
@@ -213,13 +214,10 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 
 		// 添加
 		plus.addClickListener(e -> {
-
-			CreateCompanyWindowImpl newCompanyWindow = new CreateCompanyWindowImpl();
-			CreateCompanyWindowPresenterImpl newCompanyWindowPresenter = context
-					.getBean(CreateCompanyWindowPresenterImpl.class, newCompanyWindow);
-			newCompanyWindow.setPresenter(newCompanyWindowPresenter);
-
-			UI.getCurrent().addWindow(newCompanyWindow);
+			CreateCompanyWindowImpl window = (CreateCompanyWindowImpl) context.getBean(CreateCompanyWindowImpl.class);
+			UI.getCurrent().addWindow(window);
+			
+			window.initCompanyType(presenter.getCompanyType().getId());
 		});
 	}
 
@@ -273,5 +271,16 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 			}
 
 		});
+	}
+
+	@Override
+	public void initCompanyType(Integer companyTypeId) {
+		presenter.initCompanyType(companyTypeId);;
+		
+		Item companyType = presenter.getCompanyType();
+		
+		currentPage.setCaption(companyType.getName() + " " + DisplayConstants.company);
+	
+		plus.setCaption("Add " + companyType.getName() + " Company");
 	}
 }
