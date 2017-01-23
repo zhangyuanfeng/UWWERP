@@ -156,9 +156,6 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 		
 		this.setCaption(itemGroup.getGroupName() + " " + DisplayConstants.item);
 		
-		ItemManageView window = (ItemManageView) this.getUI().getCurrent().getParent();
-		window.setCaption(itemGroup.getGroupName() + " " + DisplayConstants.item);
-	
 		add.setCaption("Add " + itemGroup.getGroupName() + " Item");
 		
 		grid.removeAllComponents();
