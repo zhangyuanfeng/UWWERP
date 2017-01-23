@@ -46,4 +46,8 @@ public class ItemManageView extends CustomComponent implements View {
 	public void setItemGroupId(int itemGroupId) {
 		itemSheet.initItemGroup(itemGroupId);
 	}
+	
+	public void setCaption(String caption) {
+		itemSheet.setCaption(caption);
+	}
 }

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.ui.view.manage.item.ItemManageView;
 import com.bpt.ui.view.manage.item.ItemRefresh;
 import com.bpt.ui.view.manage.item.itemByGroup.create.CreateItemByGroupWindowImpl;
 import com.constant.DisplayConstants;
@@ -154,6 +155,9 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 		ItemGroup itemGroup = queryItemPresenter.getItemGroup();
 		
 		this.setCaption(itemGroup.getGroupName() + " " + DisplayConstants.item);
+		
+		ItemManageView window = (ItemManageView) this.getUI().getCurrent().getParent();
+		window.setCaption(itemGroup.getGroupName() + " " + DisplayConstants.item);
 	
 		add.setCaption("Add " + itemGroup.getGroupName() + " Item");
 		
