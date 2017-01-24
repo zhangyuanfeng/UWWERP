@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -55,7 +56,7 @@ public class ContractInvoiceView extends CustomComponent {
 	
 	private ContractInvoiceService contractInvoiceService;
 	
-	private BeanItemContainer<ContractPayment> container;
+	private BeanItemContainer<ContractInvoice> container;
 	
 	private Label ContractReference;
 	
@@ -88,7 +89,7 @@ public class ContractInvoiceView extends CustomComponent {
 			UI.getCurrent().addWindow(addContractPaymentWindow);
 		});
 		
-		container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
+		container = new BeanItemContainer<ContractInvoice>(ContractInvoice.class);
 		table.setContainerDataSource(container);
 		
 		table.setColumnHeader("inoviceRef","Inovice Ref");
@@ -189,7 +190,7 @@ public class ContractInvoiceView extends CustomComponent {
 		this.contract = contract;
 		ContractReference.setValue("Contract Reference: "+contract.getContractId());
 		container.removeAllItems();
-		container.addAll(contractPaymentService.findByContract(contract));
+		container.addAll(contractInvoiceService.findByContract(contract));
 	}
 	
 	public Contract getContract() {
