@@ -17,12 +17,16 @@ public class ContractInvoice implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
-	private int id;
+	private Integer id;
 
-	private double amount;
+	private Double amount;
+	
+	@Column(name="invoice_ref")
+	private String invoiceRef;
 
-	@Column(name="counterparty_id")
-	private int counterpartyId;
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="counterparty_id")
+	private Company counterpartyId;
 
 	@Temporal(TemporalType.DATE)
 	@Column(name="create_date")
@@ -31,68 +35,112 @@ public class ContractInvoice implements Serializable {
 	private String detail;
 
 	@Column(name="invoice_status_id")
-	private int invoiceStatusId;
+	private Item invoiceStatusId;
 
-	@Column(name="invoice_type_id")
-	private int invoiceTypeId;
-
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="currency")
+	private Item currency;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="contract_id")
+	private Contract contract;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="invoice_type_id")
+	private Item invoiceType;
+	
 	public ContractInvoice() {
 	}
 
-	public int getId() {
-		return this.id;
+
+	public Integer getId() {
+		return id;
 	}
 
-	public void setId(int id) {
+
+	public void setId(Integer id) {
 		this.id = id;
 	}
 
-	public double getAmount() {
-		return this.amount;
+
+	public Double getAmount() {
+		return amount;
 	}
 
-	public void setAmount(double amount) {
+
+	public void setAmount(Double amount) {
 		this.amount = amount;
 	}
 
-	public int getCounterpartyId() {
-		return this.counterpartyId;
+
+	public String getInvoiceRef() {
+		return invoiceRef;
 	}
 
-	public void setCounterpartyId(int counterpartyId) {
+
+	public void setInvoiceRef(String invoiceRef) {
+		this.invoiceRef = invoiceRef;
+	}
+
+
+	public Company getCounterpartyId() {
+		return counterpartyId;
+	}
+
+
+	public void setCounterpartyId(Company counterpartyId) {
 		this.counterpartyId = counterpartyId;
 	}
 
+
 	public Date getCreateDate() {
-		return this.createDate;
+		return createDate;
 	}
+
 
 	public void setCreateDate(Date createDate) {
 		this.createDate = createDate;
 	}
 
+
 	public String getDetail() {
-		return this.detail;
+		return detail;
 	}
+
 
 	public void setDetail(String detail) {
 		this.detail = detail;
 	}
 
-	public int getInvoiceStatusId() {
-		return this.invoiceStatusId;
+
+	public Item getInvoiceStatusId() {
+		return invoiceStatusId;
 	}
 
-	public void setInvoiceStatusId(int invoiceStatusId) {
+
+	public void setInvoiceStatusId(Item invoiceStatusId) {
 		this.invoiceStatusId = invoiceStatusId;
 	}
 
-	public int getInvoiceTypeId() {
-		return this.invoiceTypeId;
+
+	public Contract getContract() {
+		return contract;
 	}
 
-	public void setInvoiceTypeId(int invoiceTypeId) {
-		this.invoiceTypeId = invoiceTypeId;
+
+	public void setContract(Contract contract) {
+		this.contract = contract;
 	}
+
+
+	public Item getInvoiceType() {
+		return invoiceType;
+	}
+
+
+	public void setInvoiceType(Item invoiceType) {
+		this.invoiceType = invoiceType;
+	}
+
 
 }

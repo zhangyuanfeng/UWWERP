@@ -128,7 +128,7 @@ public class ContractDetailEventView extends CustomComponent {
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
 		    	if(elementData.getLocation()!=null)
-		    		return new Label(elementData.getLocation().getCity()+","+elementData.getLocation().getCountry());
+		    		return new Label(elementData.getLocation().getCity().getName()+","+elementData.getLocation().getCountry().getName());
 		    	else return new Label();
 		    	
 		    }
