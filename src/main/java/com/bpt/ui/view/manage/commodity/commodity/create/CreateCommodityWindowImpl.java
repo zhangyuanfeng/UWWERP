@@ -11,17 +11,18 @@ import com.bpt.entity.Commodity;
 import com.bpt.entity.Company;
 import com.bpt.entity.Country;
 import com.bpt.entity.Item;
-import com.bpt.ui.component.CustomComboBox;
-import com.bpt.ui.component.CustomTextField;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Notification;
+import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -32,17 +33,17 @@ import com.vaadin.ui.Window;
 public class CreateCommodityWindowImpl extends Window implements CreateCommodityWindow {
 	private CreateCommodityPresenter presenter;
 
-	private CustomComboBox groupComboBox;
+	private ComboBox groupComboBox;
 	private BeanItemContainer<Item> groupContainer;
-	private CustomTextField name;
-	private CustomTextField shortName;
-	private CustomTextField cnName;
-	private CustomComboBox countryComboBox;
+	private TextField name;
+	private TextField shortName;
+	private TextField cnName;
+	private ComboBox countryComboBox;
 	private BeanItemContainer<Country> countryContainer;
-	private CustomComboBox manufactoryComboBox;
+	private ComboBox manufactoryComboBox;
 	private BeanItemContainer<Company> manufactoryContainer;
-	private CustomTextField grade;
-	private CustomTextField description;
+	private TextField grade;
+	private TextField description;
 
 	private Button submit;
 	
@@ -63,14 +64,14 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 				return;				
 			}
 			Commodity commodity = presenter.getCommodity();
-			commodity.setName(name.getField().getValue());
-			commodity.setShortName(shortName.getField().getValue());
-			commodity.setCnName(cnName.getField().getValue());
-			commodity.setGroup((Item) groupComboBox.getField().getValue());
-			commodity.setCountry((Country) countryComboBox.getField().getValue());
-			commodity.setManufactory((Company) manufactoryComboBox.getField().getValue());
-			commodity.setGrade(grade.getField().getValue());
-			commodity.setDescription(description.getField().getValue());
+			commodity.setName(name.getValue());
+			commodity.setShortName(shortName.getValue());
+			commodity.setCnName(cnName.getValue());
+			commodity.setGroup((Item) groupComboBox.getValue());
+			commodity.setCountry((Country) countryComboBox.getValue());
+			commodity.setManufactory((Company) manufactoryComboBox.getValue());
+			commodity.setGrade(grade.getValue());
+			commodity.setDescription(description.getValue());
 			
 			presenter.submit();
 		});
@@ -79,29 +80,29 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 	//提交前的判断
 	public boolean submitBefore(){
 		boolean flag=true;
-		if (name.getField().getValue().isEmpty()) {
-			name.getInfo().setValue(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
-			name.getField().addStyleName("crm-form-group error");
+		if (name.getValue().isEmpty()) {
+			name.setValue(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
+			name.addStyleName("crm-form-group error");
 			flag= false;
 		}else{
 			Commodity party = presenter.getCommodity();
-			Commodity tmp = presenter.findByCommodity(name.getField().getValue());
+			Commodity tmp = presenter.findByCommodity(name.getValue());
 			if (tmp!= null && tmp.getId().longValue() != party.getId().longValue()) {
-				name.getInfo().setValue(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
+				name.setValue(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
 				flag= false;
 			}else{			
-				name.getInfo().setValue("");
-				name.getField().removeStyleName("crm-form-group error");
+				name.setValue("");
+				name.removeStyleName("crm-form-group error");
 			}
 		}
 		
-		if (shortName.getField().getValue().isEmpty()) {
-			shortName.getInfo().setValue(StringConstants.COMMODITY_NAME_SHORT_CANNOT_BE_NULL);
-			shortName.getField().addStyleName("crm-form-group error");
+		if (shortName.getValue().isEmpty()) {
+			shortName.setValue(StringConstants.COMMODITY_NAME_SHORT_CANNOT_BE_NULL);
+			shortName.addStyleName("crm-form-group error");
 			flag= false;
 		}else{
-			shortName.getInfo().setValue("");
-			shortName.getField().removeStyleName("crm-form-group error");
+			shortName.setValue("");
+			shortName.removeStyleName("crm-form-group error");
 		}
 		
 		return flag;		
@@ -158,36 +159,44 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		grid = new GridLayout(2, 6);
 		grid.setWidth("100%");
 
-		name = new CustomTextField("*"+StringConstants.COMMODITY_NAME);
+		name = new TextField(StringConstants.COMMODITY_NAME);
+		name.setRequired(true);
+		name.setRequiredError(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
+		name.addValidator(new StringLengthValidator("The Company Code must be 1-50 letters.", 1, 50, false));
+		name.setImmediate(true);
 
-		shortName = new CustomTextField("*"+StringConstants.COMMODITY_NAME_SHORT);
+		shortName = new TextField(StringConstants.COMMODITY_NAME_SHORT);
+		shortName.setRequired(true);
+		shortName.setRequiredError(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
+		shortName.addValidator(new StringLengthValidator("The Company Code must be 1-50 letters.", 1, 50, false));
+		shortName.setImmediate(true);
 		
-		cnName = new CustomTextField(StringConstants.COMMODITY_NAME_CN);
+		cnName = new TextField(StringConstants.COMMODITY_NAME_CN);
 		
-		groupComboBox = new CustomComboBox(StringConstants.COMMODITY_GROUP);
+		groupComboBox = new ComboBox(StringConstants.COMMODITY_GROUP);
 		groupContainer = new BeanItemContainer<Item>(Item.class);
-		groupComboBox.getField().setContainerDataSource(groupContainer);
-		groupComboBox.getField().setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		groupComboBox.getField().setItemCaptionPropertyId("name");
-		groupComboBox.getField().setNullSelectionItemId("");
+		groupComboBox.setContainerDataSource(groupContainer);
+		groupComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		groupComboBox.setItemCaptionPropertyId("name");
+		groupComboBox.setNullSelectionItemId("");
 		
-		grade = new CustomTextField(StringConstants.COMMODITY_GRADE);
+		grade = new TextField(StringConstants.COMMODITY_GRADE);
 		
-		countryComboBox = new CustomComboBox(StringConstants.COMMODITY_COUNTRY);
+		countryComboBox = new ComboBox(StringConstants.COMMODITY_COUNTRY);
 		countryContainer = new BeanItemContainer<Country>(Country.class);
-		countryComboBox.getField().setContainerDataSource(countryContainer);
-		countryComboBox.getField().setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		countryComboBox.getField().setItemCaptionPropertyId("name");
-		countryComboBox.getField().setNullSelectionItemId("");
+		countryComboBox.setContainerDataSource(countryContainer);
+		countryComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		countryComboBox.setItemCaptionPropertyId("name");
+		countryComboBox.setNullSelectionItemId("");
 		
-		manufactoryComboBox = new CustomComboBox(StringConstants.COMMODITY_MANUFACTORY);
+		manufactoryComboBox = new ComboBox(StringConstants.COMMODITY_MANUFACTORY);
 		manufactoryContainer = new BeanItemContainer<Company>(Company.class);
-		manufactoryComboBox.getField().setContainerDataSource(manufactoryContainer);
-		manufactoryComboBox.getField().setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		manufactoryComboBox.getField().setItemCaptionPropertyId("companyName");
-		manufactoryComboBox.getField().setNullSelectionItemId("");
+		manufactoryComboBox.setContainerDataSource(manufactoryContainer);
+		manufactoryComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		manufactoryComboBox.setItemCaptionPropertyId("companyName");
+		manufactoryComboBox.setNullSelectionItemId("");
 
-		description = new CustomTextField(StringConstants.COMMODITY_DESC);
+		description = new TextField(StringConstants.COMMODITY_DESC);
 
 		grid.addComponent(name, 0, 0, 1, 0);
 		grid.addComponent(shortName,0,1);
@@ -219,28 +228,28 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 	@Override
 	public void setCommodity(Commodity commodity) {
 		if (commodity.getName() != null)
-			name.getField().setValue(commodity.getName());
+			name.setValue(commodity.getName());
 		
 		if (commodity.getGroup() != null)
-			groupComboBox.getField().setValue(commodity.getGroup());
+			groupComboBox.setValue(commodity.getGroup());
 		
 		if (!StringUtils.isTrimEmpty(commodity.getShortName()))
-			shortName.getField().setValue(commodity.getShortName());
+			shortName.setValue(commodity.getShortName());
 		
 		if (!StringUtils.isTrimEmpty(commodity.getCnName()))
-			cnName.getField().setValue(commodity.getCnName());
+			cnName.setValue(commodity.getCnName());
 
 		if (commodity.getCountry() != null)
-			countryComboBox.getField().setValue(commodity.getCountry());
+			countryComboBox.setValue(commodity.getCountry());
 		
 		if (commodity.getManufactory()!= null)
-			manufactoryComboBox.getField().setValue(commodity.getManufactory());
+			manufactoryComboBox.setValue(commodity.getManufactory());
 		
 		if (!StringUtils.isTrimEmpty(commodity.getGrade()))
-			grade.getField().setValue(commodity.getGrade());
+			grade.setValue(commodity.getGrade());
 		
 		if (!StringUtils.isTrimEmpty(commodity.getDescription()))
-			description.getField().setValue(commodity.getDescription());
+			description.setValue(commodity.getDescription());
 	}
 
 	@Override
