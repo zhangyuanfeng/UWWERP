@@ -9,9 +9,11 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
-import com.bpt.ui.component.CustomTextField;
 import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
+import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.Page;
 import com.vaadin.shared.Position;
 import com.vaadin.ui.Alignment;
@@ -19,6 +21,7 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
+import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -30,17 +33,17 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 
 	private Button submit;
 	
-	private CustomTextField companyCode;
+	private TextField companyCode;
 //	private CustomComboBox companyTypeComboBox;
 //	private BeanItemContainer<Item> companyTypeContainer;
 	private Label companyType;
-	private CustomTextField companyName;
+	private TextField companyName;
 	
-	private CustomTextField companyNameCn;
-	private CustomTextField companyAddress;
-	private CustomTextField companyPhone;
-	private CustomTextField companyFax;
-	private CustomTextField companyEmail;
+	private TextField companyNameCn;
+	private TextField companyAddress;
+	private TextField companyPhone;
+	private TextField companyFax;
+	private TextField companyEmail;
 
 	private GridLayout grid;
 
@@ -111,22 +114,46 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		companyType = new Label();
 		companyType.setCaption(StringConstants.COMPANY_TYPE);
 		
-		companyCode = new CustomTextField("*" + StringConstants.COMPANY_CODE);
+		companyCode = new TextField(StringConstants.COMPANY_CODE);
+		companyCode.setWidth("300px");
+		companyCode.setRequired(true);
+		companyCode.setRequiredError(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
+		companyCode.addValidator(new StringLengthValidator("The Company Code must be 1-20 letters.", 1, 20, false));
+		companyCode.setImmediate(true);
 
 /*		companyTypeComboBox = new CustomComboBox("*" + StringConstants.COMPANY_TYPE);
 		companyTypeContainer = new BeanItemContainer<Item>(Item.class);
-		companyTypeComboBox.getField().setContainerDataSource(companyTypeContainer);
-		companyTypeComboBox.getField().setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		companyTypeComboBox.getField().setItemCaptionPropertyId("name");
-		companyTypeComboBox.getField().setNullSelectionItemId("");
+		companyTypeComboBox.setContainerDataSource(companyTypeContainer);
+		companyTypeComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		companyTypeComboBox.setItemCaptionPropertyId("name");
+		companyTypeComboBox.setNullSelectionItemId("");
 */		
-		companyName = new CustomTextField("*" + StringConstants.COMPANY_NAME);
+		companyName = new TextField(StringConstants.COMPANY_NAME);
+		companyName.setWidth("300px");
+		companyName.setRequired(true);
+		companyName.setRequiredError(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
+		companyName.addValidator(new StringLengthValidator("The Company Name must be 1-255 letters.", 1, 255, false));
+		companyName.setImmediate(true);
 		
-		companyNameCn = new CustomTextField(StringConstants.COMPANY_NAME_CN);
-		companyAddress = new CustomTextField(StringConstants.COMPANY_ADDRESS);
-		companyPhone = new CustomTextField(StringConstants.COMPANY_PHONE);
-		companyFax = new CustomTextField(StringConstants.COMPANY_FAX);
-		companyEmail = new CustomTextField(StringConstants.COMPANY_EMAIL);
+		companyNameCn = new TextField(StringConstants.COMPANY_NAME_CN);
+		companyNameCn.setWidth("300px");
+		companyNameCn.addValidator(new StringLengthValidator("The Company Name Cn must be 1-255 letters.", 0, 255, true));
+		
+		companyAddress = new TextField(StringConstants.COMPANY_ADDRESS);
+		companyAddress.setWidth("300px");
+		companyAddress.addValidator(new StringLengthValidator("The Company Address must be 1-255 letters.", 0, 255, true));
+		
+		companyPhone = new TextField(StringConstants.COMPANY_PHONE);
+		companyPhone.setWidth("300px");
+		companyPhone.addValidator(new StringLengthValidator("The Company Phone must be 1-50 letters.", 0, 50, true));
+		
+		companyFax = new TextField(StringConstants.COMPANY_FAX);
+		companyFax.setWidth("300px");
+		companyFax.addValidator(new StringLengthValidator("The Company Fax must be 1-50 letters.", 0, 50, true));
+		
+		companyEmail = new TextField(StringConstants.COMPANY_EMAIL);
+		companyEmail.setWidth("300px");
+		companyEmail.addValidator(new StringLengthValidator("The Company Email must be 1-100 letters.", 0, 100, true));
 
 //		grid.addComponent(companyCode, 0, 0); 
 //		grid.addComponent(companyTypeComboBox, 0, 1); 
@@ -145,29 +172,54 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	private void initEvent() {
 		// 提交
 		submit.addClickListener(e -> {
+			/*companyCode.setValidationVisible(false);
+			companyName.setValidationVisible(false);
+			companyNameCn.setValidationVisible(false);
+			companyAddress.setValidationVisible(false);
+			companyPhone.setValidationVisible(false);
+			companyFax.setValidationVisible(false);
+			companyEmail.setValidationVisible(false);*/
 
 			if (!submitBefore()) {
 				return;
 			}
 
-			Company company = presenter.getCompany();
-			
-			company.setCompanyCode(companyCode.getField().getValue());
-			
-//			Item item = (Item) companyTypeComboBox.getField().getValue();
-//			company.setCompanyTypeId(item.getId().intValue());
-			
-			company.setCompanyName(companyName.getField().getValue());
-			company.setCompanyNameCn(companyNameCn.getField().getValue());
-			company.setCompanyAddress(companyAddress.getField().getValue());
-			company.setCompanyPhone(companyPhone.getField().getValue());
-			company.setCompanyFax(companyFax.getField().getValue());
-			company.setCompanyEmail(companyEmail.getField().getValue());
-
-			presenter.newCompany(company);
-
+			try {
+				companyCode.validate();
+				companyName.validate();
+				companyNameCn.validate();
+				companyAddress.validate();
+				companyPhone.validate();
+				companyFax.validate();
+				companyEmail.validate();
+				
+				Company company = presenter.getCompany();
+				
+				company.setCompanyCode(companyCode.getValue());
+				
+//				Item item = (Item) companyTypeComboBox.getValue();
+//				company.setCompanyTypeId(item.getId().intValue());
+				
+				company.setCompanyName(companyName.getValue());
+				company.setCompanyNameCn(companyNameCn.getValue());
+				company.setCompanyAddress(companyAddress.getValue());
+				company.setCompanyPhone(companyPhone.getValue());
+				company.setCompanyFax(companyFax.getValue());
+				company.setCompanyEmail(companyEmail.getValue());
+				
+				presenter.newCompany(company);
+			} catch (InvalidValueException invalidValueException) {
+				showInfo(invalidValueException.getMessage());
+				
+				companyCode.setValidationVisible(true);
+				companyName.setValidationVisible(true);
+				companyNameCn.setValidationVisible(true);
+				companyAddress.setValidationVisible(true);
+				companyPhone.setValidationVisible(true);
+				companyFax.setValidationVisible(true);
+				companyEmail.setValidationVisible(true);
+			}
 		});
-
 	}
 
 	public void submitAfter() {
@@ -209,32 +261,31 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	//提交前的判断
 	public boolean submitBefore() {
 		boolean flag = true;
-		if (companyCode.getField().getValue().isEmpty()) {
-			companyCode.getInfo().setValue(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
+		if (StringUtils.isTrimEmpty(companyCode.getValue())) {
+//			companyCode.setValue(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
 			companyCode.addStyleName("crm-form-group error");
 			flag= false;
 		}else{
-			companyCode.getInfo().setValue("");
 			companyCode.removeStyleName("crm-form-group error");
 		}	
-/*		if (companyTypeComboBox.getField().getValue() == null) {
-			companyTypeComboBox.getInfo().setValue(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);
+/*		if (companyTypeComboBox.getValue() == null) {
+			companyTypeComboBox.setValue(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);
 			companyTypeComboBox.addStyleName("crm-form-group error");
 			flag= false;
 		}else{
-			companyTypeComboBox.getInfo().setValue("");
+			companyTypeComboBox.setValue("");
 			companyTypeComboBox.removeStyleName("crm-form-group error");
 		}
-*/		if (companyName.getField().getValue().isEmpty()) {
-			companyName.getInfo().setValue(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
+*/		if (StringUtils.isTrimEmpty(companyName.getValue())) {
+//			companyName.setValue(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
 			companyName.addStyleName("crm-form-group error");
 			flag= false;
 		}else{
-			if (presenter.countByCompanyName(companyName.getField().getValue()) > 0) {
-				companyName.getInfo().setValue(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
+			if (presenter.countByCompanyName(companyName.getValue()) > 0) {
+				showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
+//				companyName.setValue(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
 				flag= false;
 			}else{			
-				companyName.getInfo().setValue("");
 				companyName.removeStyleName("crm-form-group error");
 			}
 		}		
@@ -251,27 +302,27 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		companyType.setValue(type.getName());
 		
 		if (company.getCompanyCode() != null)
-			companyCode.getField().setValue(company.getCompanyCode());
+			companyCode.setValue(company.getCompanyCode());
 		
 /*		if (company.getCompanyTypeId() > 0 && companyType != null && companyType.getName() != null)
-			companyTypeComboBox.getField().setValue(companyType);
+			companyTypeComboBox.setValue(companyType);
 */		
 		if (company.getCompanyName() != null)
-			companyName.getField().setValue(company.getCompanyName());
+			companyName.setValue(company.getCompanyName());
 		
 		if (company.getCompanyNameCn() != null)
-			companyNameCn.getField().setValue(company.getCompanyNameCn());
+			companyNameCn.setValue(company.getCompanyNameCn());
 		
 		if (company.getCompanyAddress() != null)
-			companyAddress.getField().setValue(company.getCompanyAddress());
+			companyAddress.setValue(company.getCompanyAddress());
 		
 		if (company.getCompanyPhone() != null)
-			companyPhone.getField().setValue(company.getCompanyPhone());
+			companyPhone.setValue(company.getCompanyPhone());
 		
 		if (company.getCompanyFax() != null)
-			companyFax.getField().setValue(company.getCompanyFax());
+			companyFax.setValue(company.getCompanyFax());
 		
 		if (company.getCompanyEmail() != null)
-			companyEmail.getField().setValue(company.getCompanyEmail());
+			companyEmail.setValue(company.getCompanyEmail());
 	}
 }
