@@ -143,4 +143,14 @@ public class ContractInvoice implements Serializable {
 	}
 
 
+	public Item getCurrency() {
+		return currency;
+	}
+
+
+	public void setCurrency(Item currency) {
+		this.currency = currency;
+	}
+
+
 }
