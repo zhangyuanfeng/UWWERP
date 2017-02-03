@@ -8,6 +8,8 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Country;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Label;
@@ -40,6 +42,19 @@ public class CreateCountryWindowImpl extends Window implements CreateCountryWind
 
 	private void initEvent() {
 		submit.addClickListener(e -> {
+			try {
+				name.validate();
+				code.validate();
+				desc.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				name.setValidationVisible(true);
+				code.setValidationVisible(true);
+				desc.setValidationVisible(true);
+			}
+			
 			if (name.getValue().isEmpty()) {
 				Notification.show(StringConstants.COUNTRY_NAME_CANNOT_BE_NULL);
 			} else {
@@ -66,6 +81,10 @@ public class CreateCountryWindowImpl extends Window implements CreateCountryWind
 		Label nameLabel = new Label(StringConstants.COUNTRY_NAME);
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.setRequired(true);
+		name.setRequiredError(StringConstants.COUNTRY_NAME_CANNOT_BE_NULL);
+		name.addValidator(new StringLengthValidator("The Country Name must be 1-255 letters.", 1, 255, false));
+		name.setImmediate(true);
 		nameLayout.addComponent(name);
 
 		VerticalLayout codeLayout = new VerticalLayout();
@@ -73,6 +92,7 @@ public class CreateCountryWindowImpl extends Window implements CreateCountryWind
 		Label codeLabel = new Label(StringConstants.COUNTRY_CODE);
 		codeLayout.addComponent(codeLabel);
 		code = new TextField();
+		code.addValidator(new StringLengthValidator("The Country Code must be 0-255 letters.", 0, 255, true));
 		codeLayout.addComponent(code);
 		
 		VerticalLayout descLayout = new VerticalLayout();
@@ -80,6 +100,7 @@ public class CreateCountryWindowImpl extends Window implements CreateCountryWind
 		Label descLabel = new Label(StringConstants.COUNTRY_DESC);
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
+		desc.addValidator(new StringLengthValidator("The Country Description must be 0-255 letters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));

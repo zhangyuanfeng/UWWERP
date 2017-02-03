@@ -10,7 +10,9 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ship;
 import com.bpt.ui.view.manage.ship.ShipManageView;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.shared.ui.label.ContentMode;
@@ -121,6 +123,10 @@ public class EditShipViewImpl extends CustomComponent implements View, EditShipV
 		Label nameLabel = new Label(StringConstants.SHIP_NAME);
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.setRequired(true);
+		name.setRequiredError(StringConstants.SHIP_NAME_CANNOT_BE_NULL);
+		name.addValidator(new StringLengthValidator("The Ship Name must be 1-255 letters.", 1, 255, false));
+		name.setImmediate(true);
 		nameLayout.addComponent(name);
 
 		nameLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
@@ -136,34 +142,43 @@ public class EditShipViewImpl extends CustomComponent implements View, EditShipV
 
 	public void initEvent() {
 		// 保存
-		commit.addClickListener(e-> {
-				Ship ship = presenter.getShip();
-				
-				if (shipTypeComboBox.getValue() != null) {
-					Item type = (Item) shipTypeComboBox.getValue();
-					ship.setShipTypeId(type.getId());
-				} else {
-					ship.setShipTypeId(null);
-				}
-				
-				if (shipOwnerComboBox.getValue() != null) {
-					Company owner = (Company) shipOwnerComboBox.getValue();
-					ship.setOwnerId(owner.getId());
-				} else {
-					ship.setOwnerId(null);
-				}
-				
-				ship.setMmsi(mmsi.getValue());
-				ship.setImo(imo.getValue());
-				ship.setName(name.getValue());
-				
-				if (name.getValue().isEmpty()) 
-					showInfo(StringConstants.SHIP_NAME_CANNOT_BE_NULL);
-				 else {
-					presenter.save();
-				}
-				
-			});
+		commit.addClickListener(e -> {
+			try {
+				name.validate();
+
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+
+				name.setValidationVisible(true);
+			}
+
+			Ship ship = presenter.getShip();
+
+			if (shipTypeComboBox.getValue() != null) {
+				Item type = (Item) shipTypeComboBox.getValue();
+				ship.setShipTypeId(type.getId());
+			} else {
+				ship.setShipTypeId(null);
+			}
+
+			if (shipOwnerComboBox.getValue() != null) {
+				Company owner = (Company) shipOwnerComboBox.getValue();
+				ship.setOwnerId(owner.getId());
+			} else {
+				ship.setOwnerId(null);
+			}
+
+			ship.setMmsi(mmsi.getValue());
+			ship.setImo(imo.getValue());
+			ship.setName(name.getValue());
+
+			if (name.getValue().isEmpty())
+				showInfo(StringConstants.SHIP_NAME_CANNOT_BE_NULL);
+			else {
+				presenter.save();
+			}
+
+		});
 		// 删除
 		delete.addClickListener(e-> {
 				presenter.delete();

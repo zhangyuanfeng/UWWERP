@@ -9,6 +9,8 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.ui.view.manage.item.ItemManageView;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.shared.ui.label.ContentMode;
@@ -91,6 +93,10 @@ public class EditItemByGroupViewImpl extends CustomComponent implements View, Ed
 		Label nameLabel = new Label(StringConstants.ITEM_NAME);
 		nameLayout.addComponent(nameLabel);
 		itemName = new TextField();
+		itemName.setRequired(true);
+		itemName.setRequiredError(StringConstants.GROUP_NAME_CANNOT_BE_NULL);
+		itemName.addValidator(new StringLengthValidator("The Item Name must be 1-50 letters.", 1, 50, false));
+		itemName.setImmediate(true);
 		nameLayout.addComponent(itemName);
 
 		VerticalLayout descLayout = new VerticalLayout();
@@ -98,6 +104,7 @@ public class EditItemByGroupViewImpl extends CustomComponent implements View, Ed
 		Label descriptionLabel = new Label(StringConstants.ITEM_DESC);
 		descLayout.addComponent(descriptionLabel);
 		itemDesc = new TextField();
+		itemDesc.addValidator(new StringLengthValidator("The Item Description must be 0-255 letters.", 0, 255, true));
 		descLayout.addComponent(itemDesc);
        
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
@@ -113,24 +120,34 @@ public class EditItemByGroupViewImpl extends CustomComponent implements View, Ed
 
 	public void initEvent() {
 		// 保存
-		commit.addClickListener(e-> {
-				Item item = presenter.getItem();
-				
-//				item.setItemGroup((ItemGroup) itemGroupComboBox.getValue());
-				item.setName(itemName.getValue());
-				item.setDescription(itemDesc.getValue());
-				
-/*				if (itemGroupComboBox.getValue() != null) {
-				} else {
-					showInfo(StringConstants.ITEM_GROUP_CANNOT_BE_NULL);
-				}*/
-				
-				if (itemName.getValue().isEmpty()) 
-					showInfo(StringConstants.ITEM_NAME_CANNOT_BE_NULL);
-				 else {
-					presenter.save();
-				}
-			});
+		commit.addClickListener(e -> {
+			try {
+				itemName.validate();
+				itemDesc.validate();
+
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+
+				itemName.setValidationVisible(true);
+				itemDesc.setValidationVisible(true);
+			}
+			Item item = presenter.getItem();
+
+			// item.setItemGroup((ItemGroup) itemGroupComboBox.getValue());
+			item.setName(itemName.getValue());
+			item.setDescription(itemDesc.getValue());
+
+			/*
+			 * if (itemGroupComboBox.getValue() != null) { } else {
+			 * showInfo(StringConstants.ITEM_GROUP_CANNOT_BE_NULL); }
+			 */
+
+			if (itemName.getValue().isEmpty())
+				showInfo(StringConstants.ITEM_NAME_CANNOT_BE_NULL);
+			else {
+				presenter.save();
+			}
+		});
 		// 删除
 		delete.addClickListener(e-> {
 				presenter.delete();

@@ -13,7 +13,9 @@ import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.shared.ui.label.ContentMode;
@@ -91,6 +93,7 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 		countryComboBox.setContainerDataSource(countryContainer);
 		countryComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		countryComboBox.setItemCaptionPropertyId("name");
+		countryComboBox.setNullSelectionItemId("");
 		countryLayout.addComponent(countryComboBox);
 		
 		// 省份名称Lab及省份下拉框
@@ -103,6 +106,7 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 		provinceComboBox.setContainerDataSource(provinceContainer);
 		provinceComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		provinceComboBox.setItemCaptionPropertyId("name");
+		provinceComboBox.setNullSelectionItemId("");
 		provinceLayout.addComponent(provinceComboBox);
 		
 		// 国家名称Lab及国家下拉框
@@ -115,6 +119,7 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 		cityComboBox.setContainerDataSource(cityContainer);
 		cityComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		cityComboBox.setItemCaptionPropertyId("name");
+		cityComboBox.setNullSelectionItemId("");
 		cityLayout.addComponent(cityComboBox);
 		
 		VerticalLayout nameLayout = new VerticalLayout();
@@ -122,6 +127,10 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 		Label nameLabel = new Label(StringConstants.PLACE_DESC);
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.setRequired(true);
+		name.setRequiredError(StringConstants.PLACE_NAME_CANNOT_BE_NULL);
+		name.addValidator(new StringLengthValidator("The Place Name must be 1-255 letters.", 1, 255, false));
+		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
 		VerticalLayout descLayout = new VerticalLayout();
@@ -129,6 +138,7 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 		Label descLabel = new Label(StringConstants.PLACE_DESC);
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
+		desc.addValidator(new StringLengthValidator("The Place Description must be 0-255 letters.", 0, 255, true));
 		descLayout.addComponent(desc);
        
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
@@ -162,6 +172,17 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 		});
 		// 保存
 		commit.addClickListener(e-> {
+			try {
+				name.validate();
+				desc.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				name.setValidationVisible(true);
+				desc.setValidationVisible(true);
+			}
+			
 			if (name.getValue().isEmpty()) {
 				showInfo(StringConstants.PLACE_NAME_CANNOT_BE_NULL);
 				return;

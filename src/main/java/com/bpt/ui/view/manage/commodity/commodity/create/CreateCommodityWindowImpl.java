@@ -14,6 +14,7 @@ import com.bpt.entity.Item;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
@@ -60,9 +61,28 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 
 	private void initEvent() {
 		submit.addClickListener(e -> {
+			
+			try {
+				name.validate();
+				shortName.validate();
+				cnName.validate();
+				grade.validate();
+				description.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				showInfo(invalidValueException.getMessage());
+				
+				name.setValidationVisible(true);
+				shortName.setValidationVisible(true);
+				cnName.setValidationVisible(true);
+				grade.setValidationVisible(true);
+				description.setValidationVisible(true);
+			}
+			
 			if(!submitBefore()){
 				return;				
 			}
+			
 			Commodity commodity = presenter.getCommodity();
 			commodity.setName(name.getValue());
 			commodity.setShortName(shortName.getValue());
@@ -81,14 +101,15 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 	public boolean submitBefore(){
 		boolean flag=true;
 		if (name.getValue().isEmpty()) {
-			name.setValue(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
+//			name.setValue(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
 			name.addStyleName("crm-form-group error");
 			flag= false;
 		}else{
 			Commodity party = presenter.getCommodity();
 			Commodity tmp = presenter.findByCommodity(name.getValue());
 			if (tmp!= null && tmp.getId().longValue() != party.getId().longValue()) {
-				name.setValue(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
+				showInfo(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
+//				name.setValue(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
 				flag= false;
 			}else{			
 				name.setValue("");
@@ -97,7 +118,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		}
 		
 		if (shortName.getValue().isEmpty()) {
-			shortName.setValue(StringConstants.COMMODITY_NAME_SHORT_CANNOT_BE_NULL);
+//			shortName.setValue(StringConstants.COMMODITY_NAME_SHORT_CANNOT_BE_NULL);
 			shortName.addStyleName("crm-form-group error");
 			flag= false;
 		}else{
@@ -162,16 +183,17 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		name = new TextField(StringConstants.COMMODITY_NAME);
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The Company Code must be 1-50 letters.", 1, 50, false));
+		name.addValidator(new StringLengthValidator("The Comodity Code must be 1-50 letters.", 1, 50, false));
 		name.setImmediate(true);
 
 		shortName = new TextField(StringConstants.COMMODITY_NAME_SHORT);
 		shortName.setRequired(true);
 		shortName.setRequiredError(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
-		shortName.addValidator(new StringLengthValidator("The Company Code must be 1-50 letters.", 1, 50, false));
+		shortName.addValidator(new StringLengthValidator("The Comodity Short Name must be 1-50 letters.", 1, 50, false));
 		shortName.setImmediate(true);
 		
 		cnName = new TextField(StringConstants.COMMODITY_NAME_CN);
+		cnName.addValidator(new StringLengthValidator("The Comodity Name CN must be 0-50 letters.", 0, 50, true));
 		
 		groupComboBox = new ComboBox(StringConstants.COMMODITY_GROUP);
 		groupContainer = new BeanItemContainer<Item>(Item.class);
@@ -181,6 +203,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		groupComboBox.setNullSelectionItemId("");
 		
 		grade = new TextField(StringConstants.COMMODITY_GRADE);
+		grade.addValidator(new StringLengthValidator("The Comodity Grade must be 0-50 letters.", 0, 50, true));
 		
 		countryComboBox = new ComboBox(StringConstants.COMMODITY_COUNTRY);
 		countryContainer = new BeanItemContainer<Country>(Country.class);
@@ -197,7 +220,8 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		manufactoryComboBox.setNullSelectionItemId("");
 
 		description = new TextField(StringConstants.COMMODITY_DESC);
-
+		description.addValidator(new StringLengthValidator("The Comodity Description must be 0-255 letters.", 0, 255, true));
+		
 		grid.addComponent(name, 0, 0, 1, 0);
 		grid.addComponent(shortName,0,1);
 		grid.addComponent(cnName, 1, 1);

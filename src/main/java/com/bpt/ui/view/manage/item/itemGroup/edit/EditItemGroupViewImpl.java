@@ -6,6 +6,8 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.ItemGroup;
 import com.bpt.ui.view.manage.item.ItemManageView;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.shared.ui.label.ContentMode;
@@ -71,6 +73,10 @@ public class EditItemGroupViewImpl extends CustomComponent implements View, Edit
 		Label nameLabel = new Label(StringConstants.GROUP_NAME);
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.setRequired(true);
+		name.setRequiredError(StringConstants.GROUP_NAME_CANNOT_BE_NULL);
+		name.addValidator(new StringLengthValidator("The Group Name must be 1-50 letters.", 1, 50, false));
+		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
 		VerticalLayout descLayout = new VerticalLayout();
@@ -78,6 +84,7 @@ public class EditItemGroupViewImpl extends CustomComponent implements View, Edit
 		Label descriptionLabel = new Label(StringConstants.GROUP_DESC);
 		descLayout.addComponent(descriptionLabel);
 		desc = new TextField();
+		desc.addValidator(new StringLengthValidator("The Group Description must be 0-255 letters.", 0, 255, true));
 		descLayout.addComponent(desc);
 
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
@@ -93,6 +100,17 @@ public class EditItemGroupViewImpl extends CustomComponent implements View, Edit
 	public void initEvent() {
 		// 保存
 		commit.addClickListener(e -> {
+			try {
+				name.validate();
+				desc.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				name.setValidationVisible(true);
+				desc.setValidationVisible(true);
+			}
+			
 			if (name.getValue().isEmpty()) {
 				showInfo(StringConstants.GROUP_NAME_CANNOT_BE_NULL);
 			} else {
