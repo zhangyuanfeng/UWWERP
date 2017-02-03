@@ -30,7 +30,7 @@ public class ResourcePriceQp implements Serializable {
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="price_index_name_id")
-	private PriceComponent priceIndexNameId;
+	private PriceIndex priceIndexNameId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="reference_event_id")
@@ -60,11 +60,11 @@ public class ResourcePriceQp implements Serializable {
 		this.periodTypeId = periodTypeId;
 	}
 
-	public PriceComponent getPriceIndexNameId() {
+	public PriceIndex getPriceIndexNameId() {
 		return priceIndexNameId;
 	}
 
-	public void setPriceIndexNameId(PriceComponent priceIndexNameId) {
+	public void setPriceIndexNameId(PriceIndex priceIndexNameId) {
 		this.priceIndexNameId = priceIndexNameId;
 	}
 

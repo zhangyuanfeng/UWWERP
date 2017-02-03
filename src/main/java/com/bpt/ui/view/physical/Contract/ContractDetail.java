@@ -6,6 +6,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Contract;
 import com.bpt.ui.view.physical.Contract.Cost.ContractCostEventView;
 import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
+import com.bpt.ui.view.physical.Contract.Invoice.ContractInvoiceView;
 import com.bpt.ui.view.physical.Contract.LC.ContractDetailLCView;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailMainView;
 import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
@@ -38,6 +39,8 @@ public class ContractDetail extends TabSheet implements View {
 	
 	private ContractPaymentView contractPaymentView;
 	
+	private ContractInvoiceView contractInvoiceView;
+	
 	public ContractDetail(@Autowired ApplicationContext context) {
 		setSizeFull();
 		setCaption("Contract Book");
@@ -53,6 +56,8 @@ public class ContractDetail extends TabSheet implements View {
 		addTab(contractCostView);
 		contractPaymentView  = context.getBean(ContractPaymentView.class);
 		addTab(contractPaymentView);
+		contractInvoiceView = context.getBean(ContractInvoiceView.class);
+		addTab(contractInvoiceView);
 	}
 	
 	public void initData(Contract contract){
@@ -77,6 +82,9 @@ public class ContractDetail extends TabSheet implements View {
 		    	}
 		    	if(caption.equals("Payment")){
 		    		contractPaymentView.initDate(contract);
+		    	}
+		    	if(caption.equals("Invoice")){
+		    		contractInvoiceView.initDate(contract);
 		    	}
 		    }
 		});

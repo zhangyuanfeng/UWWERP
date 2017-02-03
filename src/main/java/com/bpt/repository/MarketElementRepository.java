@@ -6,14 +6,14 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.MarketElement;
-import com.bpt.entity.PriceComponent;
+import com.bpt.entity.PriceIndex;
 
 @Repository
 public interface MarketElementRepository extends CrudRepository<MarketElement, Integer> {
 
 	public MarketElement findById(Integer id);
 	
-	public List<MarketElement> findByElement(PriceComponent element);
+	public List<MarketElement> findByElement(PriceIndex element);
 
 	public List<MarketElement> findAll();
 }

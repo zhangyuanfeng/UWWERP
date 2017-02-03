@@ -29,7 +29,7 @@ public class ResourceComponent implements Serializable {
 
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="component_id")
-	private PriceComponent priceComponent;
+	private PriceIndex priceComponent;
 	
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="contractresource_id")
@@ -74,11 +74,11 @@ public class ResourceComponent implements Serializable {
 		this.value = value;
 	}
 
-	public PriceComponent getPriceComponent() {
+	public PriceIndex getPriceComponent() {
 		return priceComponent;
 	}
 
-	public void setPriceComponent(PriceComponent priceComponent) {
+	public void setPriceComponent(PriceIndex priceComponent) {
 		this.priceComponent = priceComponent;
 	}
 

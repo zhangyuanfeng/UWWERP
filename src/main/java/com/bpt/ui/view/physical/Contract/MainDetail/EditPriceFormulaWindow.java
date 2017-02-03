@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Commodity;
-import com.bpt.entity.PriceComponent;
+import com.bpt.entity.PriceIndex;
 import com.bpt.repository.PriceComponentRepository;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentService;
@@ -160,7 +160,7 @@ public class EditPriceFormulaWindow extends Window  {
 		ComboBox elementNameBox = new ComboBox();
 		elementLayout.addComponent(elementNameBox);
 
-		BeanItemContainer<PriceComponent> elementName = new BeanItemContainer<PriceComponent>(PriceComponent.class);
+		BeanItemContainer<PriceIndex> elementName = new BeanItemContainer<PriceIndex>(PriceIndex.class);
 		elementName.addAll(priceComponentService.findAll());
 		elementNameBox.setContainerDataSource(elementName);
 		elementNameBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -172,7 +172,7 @@ public class EditPriceFormulaWindow extends Window  {
 		
 
 		addElement.addClickListener(e -> {
-			expressionAdd(((PriceComponent)elementNameBox.getValue()).getComponentCode());	
+			expressionAdd(((PriceIndex)elementNameBox.getValue()).getComponentCode());	
 		});
 				
 		// 提交

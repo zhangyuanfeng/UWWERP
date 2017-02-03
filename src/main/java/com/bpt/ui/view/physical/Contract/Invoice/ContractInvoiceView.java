@@ -1,11 +1,14 @@
-package com.bpt.ui.view.physical.Contract.Invoice;
+﻿package com.bpt.ui.view.physical.Contract.Invoice;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
+import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.vaadin.data.util.BeanItemContainer;
@@ -40,11 +43,13 @@ public class ContractInvoiceView extends CustomComponent {
 	
 	private ContractPaymentService contractPaymentService;
 	
-	private BeanItemContainer<ContractPayment> container;
+	private ContractInvoiceService contractInvoiceService;
+	
+	private BeanItemContainer<ContractInvoice> container;
 	
 	private Label ContractReference;
 	
-	private AddContractInvoiceWindow addContractPaymentWindow;
+	private AddContractInvoiceWindow addContractInvoiceWindow;
 
 	public ContractInvoiceView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -52,6 +57,8 @@ public class ContractInvoiceView extends CustomComponent {
 		setCaption("Invoice");
 		
 		contractPaymentService = context.getBean(ContractPaymentService.class);
+		
+		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		
 		Panel panel = new Panel();
 		
@@ -67,51 +74,41 @@ public class ContractInvoiceView extends CustomComponent {
 		Button addContract = new Button("New Invoice");
 		
 		addContract.addClickListener(e -> {
-			addContractPaymentWindow = new AddContractInvoiceWindow(context);
-			addContractPaymentWindow.initNewEvent(contract);
-			addContractPaymentWindow.setWidth("1200");
-			UI.getCurrent().addWindow(addContractPaymentWindow);
+			addContractInvoiceWindow = new AddContractInvoiceWindow(context);
+			addContractInvoiceWindow.initNewEvent(contract);
+			addContractInvoiceWindow.setWidth("1200");
+			UI.getCurrent().addWindow(addContractInvoiceWindow);
 		});
 		
-		container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
+		container = new BeanItemContainer<ContractInvoice>(ContractInvoice.class);
 		table.setContainerDataSource(container);
 		
-		table.setColumnHeader("inoviceRef","Inovice Ref");
+		table.setColumnHeader("invoiceRef","Invoice Ref");
+		table.setColumnHeader("invoiceType","Invoice Type");
 		table.setColumnHeader("counterParty","Counterparty");
 		table.setColumnHeader("amount","Amount");
 		table.setColumnHeader("currency","Currency");
 		table.setColumnHeader("status","Status");
-		table.setColumnHeader("invoiceDate","Invoice Date");
+		table.setColumnHeader("createDate","Invoice Date");
 		table.setColumnHeader("detail","Detail");
 		table.setColumnHeader("Action","Action");
 		
+		table.addGeneratedColumn("invoiceType", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	ContractInvoice elementData = (ContractInvoice) itemId;
+	    		return new Label(elementData.getInvoiceType().getName());
+		    	
+		    }
+		});
 		
 		table.addGeneratedColumn("counterParty", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractPayment elementData = (ContractPayment) itemId;
-	    		return new Label(elementData.getCounterparty().getCompanyName());
-		    	
-		    }
-		});
-		
-		table.addGeneratedColumn("paymentTerm", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractPayment elementData = (ContractPayment) itemId;
-	    		return new Label(elementData.getPaymentTerm().getName());
-		    	
-		    }
-		});
-		
-		table.addGeneratedColumn("status", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractPayment elementData = (ContractPayment) itemId;
-	    		return new Label(elementData.getPaymentStatus().getName());
+		    	ContractInvoice elementData = (ContractInvoice) itemId;
+	    		return new Label(elementData.getCounterpartyId().getCompanyName());
 		    	
 		    }
 		});
@@ -120,35 +117,35 @@ public class ContractInvoiceView extends CustomComponent {
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractPayment elementData = (ContractPayment) itemId;
+		    	ContractInvoice elementData = (ContractInvoice) itemId;
 	    		return new Label(elementData.getCurrency().getName());
 		    	
 		    }
 		});
 		
-		table.addGeneratedColumn("requestBy", new ColumnGenerator()
+		table.addGeneratedColumn("status", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractPayment elementData = (ContractPayment) itemId;
-	    		return new Label(elementData.getRequester().getFirstname() + elementData.getRequester().getLastname());
+		    	ContractInvoice elementData = (ContractInvoice) itemId;
+	    		return new Label(elementData.getInvoiceStatusId().getName());
 		    	
 		    }
 		});
-		
+
 		
 		table.addGeneratedColumn("Action", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractPayment elementData = (ContractPayment) itemId;
+		    	ContractInvoice elementData = (ContractInvoice) itemId;
 		    	HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editButton = new Button("Edit");
 				editButton.addClickListener(e -> {
-					addContractPaymentWindow = new AddContractInvoiceWindow(context);
-					addContractPaymentWindow.initEditData(elementData);
-					addContractPaymentWindow.setWidth("1200");
-					UI.getCurrent().addWindow(addContractPaymentWindow);
+					addContractInvoiceWindow = new AddContractInvoiceWindow(context);
+					addContractInvoiceWindow.initEditData(elementData);
+					addContractInvoiceWindow.setWidth("1200");
+					UI.getCurrent().addWindow(addContractInvoiceWindow);
 				});
 				editButton.setStyleName("link");
 				operationLayout.addComponents(editButton);
@@ -156,7 +153,7 @@ public class ContractInvoiceView extends CustomComponent {
 		    }
 		});
 		
-		table.setVisibleColumns("paymentRef","counterParty","paymentTerm", "amount","currency","status","estPaymentDate","paymentDate","requestPaymentDate","requestBy","detail","Action");
+		table.setVisibleColumns("invoiceRef","invoiceType","counterParty", "amount","currency","status","createDate","detail","Action");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
@@ -174,7 +171,7 @@ public class ContractInvoiceView extends CustomComponent {
 		this.contract = contract;
 		ContractReference.setValue("Contract Reference: "+contract.getContractId());
 		container.removeAllItems();
-		container.addAll(contractPaymentService.findByContract(contract));
+		container.addAll(contractInvoiceService.findByContract(contract));
 	}
 	
 	public Contract getContract() {
@@ -186,14 +183,17 @@ public class ContractInvoiceView extends CustomComponent {
 	}
 
 
-	public AddContractInvoiceWindow getAddContractPaymentWindow() {
-		return addContractPaymentWindow;
+	public AddContractInvoiceWindow getAddContractInvoiceWindow() {
+		return addContractInvoiceWindow;
 	}
 
 
-	public void setAddContractPaymentWindow(AddContractInvoiceWindow addContractPaymentWindow) {
-		this.addContractPaymentWindow = addContractPaymentWindow;
+	public void setAddContractInvoiceWindow(AddContractInvoiceWindow addContractInvoiceWindow) {
+		this.addContractInvoiceWindow = addContractInvoiceWindow;
 	}
+
+
+
 
 
 }

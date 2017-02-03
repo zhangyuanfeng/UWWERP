@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
-import com.bpt.entity.PriceComponent;
+import com.bpt.entity.PriceIndex;
 
 @Repository
 
@@ -23,7 +23,7 @@ public interface CommodityTypicalValueRepository extends CrudRepository<Commodit
 
 	public List<CommodityTypicalValue> findByCommodity(Commodity commodity);
 	
-	public List<CommodityTypicalValue> findByPriceComponent(PriceComponent priceComponent);
+	public List<CommodityTypicalValue> findByPriceComponent(PriceIndex priceComponent);
 
 	public List<CommodityTypicalValue> findAll();
 }

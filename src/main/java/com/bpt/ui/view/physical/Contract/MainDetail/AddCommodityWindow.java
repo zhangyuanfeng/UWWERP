@@ -15,7 +15,7 @@ import com.bpt.entity.Commodity;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
-import com.bpt.entity.PriceComponent;
+import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.service.CommodityService;
 import com.bpt.service.ContractresourceService;
@@ -255,13 +255,13 @@ public class AddCommodityWindow extends Window {
 		// TODO Auto-generated method stub
 		StringTokenizer st = new StringTokenizer(PriceFormulaValue.getValue(), "(,)+-*/"); 
 		Vector elements = new Vector();
-		List<PriceComponent> PriceComponentList = new Vector();
+		List<PriceIndex> PriceComponentList = new Vector();
 		while( st.hasMoreElements() ){
 		    String element = st.nextToken().trim();
 		    if(!element.equals("Round")){
 		    	Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?"); 		    	
 		    	if(!pattern.matcher(element).matches()){
-	    			PriceComponent component = priceComponentService.findByComponentCode(element);
+		    		PriceIndex component = priceComponentService.findByComponentCode(element);
 	    			if(component!=null){
 	    				if(component.getComponentType().getId()==14){
 	    					if(!elements.contains(element)){
@@ -281,7 +281,7 @@ public class AddCommodityWindow extends Window {
 		}
 		for(ResourcePriceQp qp:container){
 			boolean has = false;
-			for(PriceComponent component:PriceComponentList){
+			for(PriceIndex component:PriceComponentList){
 				if(qp.getPriceIndexNameId().equals(component)){
 					has = true;
 					break;
@@ -293,7 +293,7 @@ public class AddCommodityWindow extends Window {
 			}
 		}
 		
-		for(PriceComponent component:PriceComponentList){
+		for(PriceIndex component:PriceComponentList){
 			boolean has = false;
 			for(ResourcePriceQp qp:container){
 				if(qp.getPriceIndexNameId().equals(component)){

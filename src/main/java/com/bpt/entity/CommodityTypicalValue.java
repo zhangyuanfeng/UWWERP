@@ -16,7 +16,7 @@ public class CommodityTypicalValue implements Serializable {
 	private Integer id;
 	private Double standardValue;
 	private Commodity commodity;
-	private PriceComponent priceComponent;
+	private PriceIndex priceComponent;
 
 	public CommodityTypicalValue() {
 	}
@@ -59,11 +59,11 @@ public class CommodityTypicalValue implements Serializable {
 	//bi-directional many-to-one association to PriceComponent
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="parameter_code_id")
-	public PriceComponent getPriceComponent() {
+	public PriceIndex getPriceComponent() {
 		return this.priceComponent;
 	}
 
-	public void setPriceComponent(PriceComponent priceComponent) {
+	public void setPriceComponent(PriceIndex priceComponent) {
 		this.priceComponent = priceComponent;
 	}
 

@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Item;
-import com.bpt.entity.PriceComponent;
+import com.bpt.entity.PriceIndex;
 import com.bpt.repository.PriceComponentRepository;
 import com.bpt.util.StringUtils;
 
@@ -16,31 +16,31 @@ public class PriceComponentService {
 	@Autowired
 	private PriceComponentRepository priceComponentRepository;
 
-	public PriceComponent findById(int id) {
+	public PriceIndex findById(int id) {
 		return priceComponentRepository.findById(id);
 	}
 
-	public List<PriceComponent> findByComponentType(Item gourpid) {
+	public List<PriceIndex> findByComponentType(Item gourpid) {
 		return priceComponentRepository.findByComponentType(gourpid);
 	}
 
-	public PriceComponent save(PriceComponent contract) {
+	public PriceIndex save(PriceIndex contract) {
 		return priceComponentRepository.save(contract);
 	}
 
-	public void delete(PriceComponent contract) {
+	public void delete(PriceIndex contract) {
 		priceComponentRepository.delete(contract);
 	}
 
-	public List<PriceComponent> findAll() {
+	public List<PriceIndex> findAll() {
 		return priceComponentRepository.findAll();
 	}
 
-	public PriceComponent findByComponentCode(String componentCode) {
+	public PriceIndex findByComponentCode(String componentCode) {
 		return priceComponentRepository.findByComponentCode(componentCode);
 	}
 	
-	public PriceComponent findByCode(String code) {
+	public PriceIndex findByCode(String code) {
 		if (StringUtils.isTrimEmpty(code)) {
 			return null;
 		}

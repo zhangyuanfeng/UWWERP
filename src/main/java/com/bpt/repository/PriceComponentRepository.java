@@ -8,19 +8,19 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Item;
-import com.bpt.entity.PriceComponent;
+import com.bpt.entity.PriceIndex;
 
 @Repository
-public interface PriceComponentRepository extends CrudRepository<PriceComponent, Integer> {
+public interface PriceComponentRepository extends CrudRepository<PriceIndex, Integer> {
 
-	public PriceComponent findById(Integer id);
+	public PriceIndex findById(Integer id);
 	
-	public PriceComponent findByComponentCode(String componentCode);
+	public PriceIndex findByComponentCode(String componentCode);
 	
 	@Query("select t from PriceComponent t where lower(t.componentCode)= lower(:code)")
-    public PriceComponent findByCode(@Param("code") String code);
+    public PriceIndex findByCode(@Param("code") String code);
 	
-	public List<PriceComponent> findByComponentType(Item type);
+	public List<PriceIndex> findByComponentType(Item type);
 
-	public List<PriceComponent> findAll();
+	public List<PriceIndex> findAll();
 }

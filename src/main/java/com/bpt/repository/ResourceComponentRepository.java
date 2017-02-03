@@ -15,7 +15,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
-import com.bpt.entity.PriceComponent;
+import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 
@@ -33,7 +33,7 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	
 	public List<ResourceComponent> findByContractresourceAndEvent(Contractresource contractresource,ContractShipmentEvent event);
 	
-	public ResourceComponent findByContractresourceAndEventAndPriceComponent(Contractresource contractresource,ContractShipmentEvent event, PriceComponent priceComponent);
+	public ResourceComponent findByContractresourceAndEventAndPriceComponent(Contractresource contractresource,ContractShipmentEvent event, PriceIndex priceComponent);
 
 	public List<ResourceComponent> findAll();
 	
@@ -41,5 +41,5 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	public void deleteByContractresource(Contractresource contractid);
 
 	@Query("select distinct r.priceComponent FROM ResourceComponent r WHERE r.contractresource=?1 AND NOT EXISTS (select c FROM CommodityTypicalValue c WHERE c.priceComponent = r.priceComponent AND c.commodity=?2)")
-	public List<PriceComponent> QueryDistinctCompontByContractresource(Contractresource contractresource,Commodity commodity);
+	public List<PriceIndex> QueryDistinctCompontByContractresource(Contractresource contractresource,Commodity commodity);
 }
