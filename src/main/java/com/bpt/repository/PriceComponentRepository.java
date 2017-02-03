@@ -17,7 +17,7 @@ public interface PriceComponentRepository extends CrudRepository<PriceIndex, Int
 	
 	public PriceIndex findByComponentCode(String componentCode);
 	
-	@Query("select t from PriceComponent t where lower(t.componentCode)= lower(:code)")
+	@Query("select t from PriceIndex t where lower(t.componentCode)= lower(:code)")
     public PriceIndex findByCode(@Param("code") String code);
 	
 	public List<PriceIndex> findByComponentType(Item type);

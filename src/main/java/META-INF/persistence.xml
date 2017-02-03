@@ -26,7 +26,7 @@
 		<class>com.bpt.entity.Letterofcredit</class>
 		<class>com.bpt.entity.Place</class>
 		<class>com.bpt.entity.Port</class>
-		<class>com.bpt.entity.PriceComponent</class>
+		<class>com.bpt.entity.PriceIndex</class>
 		<class>com.bpt.entity.PriceFormule</class>
 		<class>com.bpt.entity.Resource</class>
 		<class>com.bpt.entity.ResourceComponent</class>
