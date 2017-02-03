@@ -9,22 +9,22 @@ import javax.persistence.*;
  * 
  */
 @Entity
-@Table(name="price_component")
-@NamedQuery(name="PriceComponent.findAll", query="SELECT p FROM PriceComponent p")
-public class PriceComponent implements Serializable {
+@Table(name="price_index")
+@NamedQuery(name="PriceIndex.findAll", query="SELECT p FROM PriceIndex p")
+public class PriceIndex implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	@Column(name="component_code")
+	@Column(name="index_code")
 	private String componentCode;
 
-	@Column(name="component_desc")
+	@Column(name="index_desc")
 	private String componentDesc;
 
-	@Column(name="component_name")
+	@Column(name="index_name")
 	private String componentName;
 
 	@ManyToOne(fetch = FetchType.EAGER)
@@ -32,7 +32,7 @@ public class PriceComponent implements Serializable {
 	private Item componentType;
 
 
-	public PriceComponent() {
+	public PriceIndex() {
 	}
 
 	public Integer getId() {
@@ -91,7 +91,7 @@ public class PriceComponent implements Serializable {
 			return false;
 		if (getClass() != obj.getClass())
 			return false;
-		PriceComponent other = (PriceComponent) obj;
+		PriceIndex other = (PriceIndex) obj;
 		if (id == null) {
 			if (other.id != null)
 				return false;

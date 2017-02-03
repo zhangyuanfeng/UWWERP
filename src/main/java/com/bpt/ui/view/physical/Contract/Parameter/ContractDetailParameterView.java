@@ -1,10 +1,8 @@
 package com.bpt.ui.view.physical.Contract.Parameter;
 
 import java.text.DecimalFormat;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,18 +14,15 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
-import com.bpt.entity.PriceComponent;
+import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.service.CommodityTypicalValueService;
-import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
@@ -37,12 +32,8 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")
 @Component
@@ -125,7 +116,7 @@ public class ContractDetailParameterView extends CustomComponent {
 			table.setColumnHeader("MaxValue","Max Value");
 			table.setColumnHeader("MinValue","Min Value");
 			
-			BeanItemContainer<PriceComponent> elementName = new BeanItemContainer<PriceComponent>(PriceComponent.class);
+			BeanItemContainer<PriceIndex> elementName = new BeanItemContainer<PriceIndex>(PriceIndex.class);
 			Item componentGroup = new Item();
 			componentGroup.setId(15);
 			elementName.addAll(priceComponentService.findByComponentType(componentGroup));
@@ -141,7 +132,7 @@ public class ContractDetailParameterView extends CustomComponent {
 			ParameterName.setContainerDataSource(elementName);
 			ParameterName.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			ParameterName.setItemCaptionPropertyId("componentCode");	
-			PriceComponent WMT = priceComponentService.findById(4);
+			PriceIndex WMT = priceComponentService.findById(4);
 			ParameterName.setValue(WMT);
 			ParameterName.setEnabled(false);
 			Label TypicalValue = new Label();
@@ -232,12 +223,12 @@ public class ContractDetailParameterView extends CustomComponent {
 	    		j++;
 			}
 			
-			List<PriceComponent> addtionItemList = resourceComponentService.QueryDistinctCompontByContractresource(resourceItem,resourceItem.getCommodity());
+			List<PriceIndex> addtionItemList = resourceComponentService.QueryDistinctCompontByContractresource(resourceItem,resourceItem.getCommodity());
 			
 			if(addtionItemList!=null)
 				System.out.println(addtionItemList.size());
 			
-			for(PriceComponent addtionItem: addtionItemList){
+			for(PriceIndex addtionItem: addtionItemList){
 				if(!addtionItem.getComponentCode().equals("WMT")){
 				ComboBox ParameterNameTypical = new ComboBox();
 				ParameterNameTypical.setContainerDataSource(elementName);
@@ -338,7 +329,7 @@ public class ContractDetailParameterView extends CustomComponent {
 				    
 				    ComboBox priceComponentValue = (ComboBox) (item.getItemProperty("ParameterName").getValue());
 				    
-				    PriceComponent priceComponent = (PriceComponent) priceComponentValue.getValue();
+				    PriceIndex priceComponent = (PriceIndex) priceComponentValue.getValue();
 				    
 				    if(iid != 0){
 						ResourceComponent resourcecomponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent,priceComponent);

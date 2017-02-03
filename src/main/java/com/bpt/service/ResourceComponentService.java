@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
-import com.bpt.entity.PriceComponent;
+import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.repository.ResourceComponentRepository;
 
@@ -27,7 +27,7 @@ public class ResourceComponentService {
 	}
 
 	public ResourceComponent findByContractresourceAndEventAndPriceComponent(Contractresource contractresource,
-			ContractShipmentEvent event, PriceComponent priceComponent) {
+			ContractShipmentEvent event, PriceIndex priceComponent) {
 		return resourceComponentRepository.findByContractresourceAndEventAndPriceComponent(contractresource, event,
 				priceComponent);
 	}
@@ -44,7 +44,7 @@ public class ResourceComponentService {
 		resourceComponentRepository.deleteByContractresource(contractresource);
 	}
 
-	public List<PriceComponent> QueryDistinctCompontByContractresource(Contractresource contractresource,
+	public List<PriceIndex> QueryDistinctCompontByContractresource(Contractresource contractresource,
 			Commodity commodity) {
 		return resourceComponentRepository.QueryDistinctCompontByContractresource(contractresource, commodity);
 	}

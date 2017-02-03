@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
-import com.bpt.entity.PriceComponent;
+import com.bpt.entity.PriceIndex;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
@@ -36,7 +36,7 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 	private ComboBox commodityComboBox;
 	private BeanItemContainer<Commodity> commodityContainer;
 	private ComboBox priceComponentComboBox;
-	private BeanItemContainer<PriceComponent> priceComponentContainer;
+	private BeanItemContainer<PriceIndex> priceComponentContainer;
 	private TextField standardValue;
 
 	private Button submit;
@@ -71,7 +71,7 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 			CommodityTypicalValue typicalValue = presenter.getTypicalValue();
 			
 			typicalValue.setCommodity((Commodity) commodityComboBox.getValue());
-			typicalValue.setPriceComponent((PriceComponent) priceComponentComboBox.getValue());
+			typicalValue.setPriceComponent((PriceIndex) priceComponentComboBox.getValue());
 			typicalValue.setStandardValue(Double.valueOf(value));
 			
 			if (presenter.findByTypicalValue(typicalValue) != null) {
@@ -110,7 +110,7 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 		Label priceComponentLabel = new Label(StringConstants.TYPICALVALUE_PARAMETERCODE);
 		priceComponentLayout.addComponent(priceComponentLabel);
 		priceComponentComboBox = new ComboBox();
-		priceComponentContainer = new BeanItemContainer<PriceComponent>(PriceComponent.class);
+		priceComponentContainer = new BeanItemContainer<PriceIndex>(PriceIndex.class);
 		priceComponentComboBox.setContainerDataSource(priceComponentContainer);
 		priceComponentComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		priceComponentComboBox.setItemCaptionPropertyId("componentCode");
@@ -161,15 +161,17 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 		commodityContainer.addAll(commodityList);
 	}
 	
-	@Override
-	public void initPriceComponent(List<PriceComponent> priceComponentList) {
-		priceComponentContainer.removeAllItems();
-		priceComponentContainer.addAll(priceComponentList);
-	}
 
 	@Override
 	public void showInfo(String info) {
 		Notification.show(info);
 	}
+
+	@Override
+	public void initPriceComponent(List<PriceIndex> priceComponentList) {
+		priceComponentContainer.removeAllItems();
+		priceComponentContainer.addAll(priceComponentList);
+	}
+
 
 }

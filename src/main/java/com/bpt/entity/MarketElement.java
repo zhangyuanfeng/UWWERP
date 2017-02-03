@@ -22,7 +22,7 @@ public class MarketElement implements Serializable {
 
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="element_id")
-	private PriceComponent element;
+	private PriceIndex element;
 
 	@Column(name="element_value")
 	private Double value;
@@ -40,11 +40,11 @@ public class MarketElement implements Serializable {
 		this.id = id;
 	}
 
-	public PriceComponent getElement() {
+	public PriceIndex getElement() {
 		return element;
 	}
 
-	public void setElement(PriceComponent element) {
+	public void setElement(PriceIndex element) {
 		this.element = element;
 	}
 

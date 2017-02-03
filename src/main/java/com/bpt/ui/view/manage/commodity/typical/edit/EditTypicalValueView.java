@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
-import com.bpt.entity.PriceComponent;
+import com.bpt.entity.PriceIndex;
 
 public interface EditTypicalValueView {
 	public void init(Integer id);
@@ -16,7 +16,7 @@ public interface EditTypicalValueView {
 	public void goBack();
 
 	public void initCommodity(List<Commodity> commodityList);
-	public void initPriceComponent(List<PriceComponent> priceComponentList);
+	public void initPriceComponent(List<PriceIndex> priceComponentList);
 
 	public EditTypicalValuePresenter getPresenter();
 }

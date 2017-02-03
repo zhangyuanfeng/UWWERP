@@ -25,7 +25,8 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.BPTSettings;
 import com.bpt.entity.MarketElement;
-import com.bpt.entity.PriceComponent;
+import com.bpt.entity.PriceIndex;
+import com.bpt.entity.PriceIndex;
 import com.bpt.service.PriceComponentService;
 import com.bpt.util.FileUtil;
 import com.bpt.util.NotificationUtil;
@@ -322,7 +323,7 @@ public class MarketElementExcelHandler {
 		switch (excelColumn.get("name")) {
 		case "element":
 			String criteria = dataCell.getStringCellValue();
-			PriceComponent element = priceComponentService.findByCode(criteria);
+			PriceIndex element = priceComponentService.findByCode(criteria);
 			if (element == null) {
 				// errorInfo(dataCell, "客户[" + partyName + "]不存在");
 				NotificationUtil.error("客户[" + criteria + "]不存在");

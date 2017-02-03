@@ -3,7 +3,7 @@ package com.bpt.ui.view.manage.commodity.commodity.edit.typical;
 import java.util.List;
 
 import com.bpt.entity.CommodityTypicalValue;
-import com.bpt.entity.PriceComponent;
+import com.bpt.entity.PriceIndex;
 import com.bpt.ui.component.CustomComboBox;
 import com.bpt.ui.view.manage.commodity.commodity.edit.info.CommodityInfoView;
 import com.bpt.util.NumberUtils;
@@ -26,7 +26,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 	private SaveTypicalValuePresenter presenter;
 
 	private CustomComboBox priceComponentComboBox;
-	private BeanItemContainer<PriceComponent> priceComponentContainer;
+	private BeanItemContainer<PriceIndex> priceComponentContainer;
 	private TextField standardValue;
 	
 	private Button submit;
@@ -65,7 +65,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		gridLayout.setWidth("100%");
 
 		priceComponentComboBox = new CustomComboBox(StringConstants.TYPICALVALUE_PARAMETERCODE);
-		priceComponentContainer= new BeanItemContainer<PriceComponent>(PriceComponent.class);
+		priceComponentContainer= new BeanItemContainer<PriceIndex>(PriceIndex.class);
 		priceComponentComboBox.getField().setContainerDataSource(priceComponentContainer);
 		priceComponentComboBox.getField().setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		priceComponentComboBox.getField().setItemCaptionPropertyId("componentCode");
@@ -105,7 +105,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 			
 			CommodityTypicalValue typicalValue = presenter.getCommodityTypicalValue();
 			
-			typicalValue.setPriceComponent((PriceComponent) priceComponentComboBox.getField().getValue());
+			typicalValue.setPriceComponent((PriceIndex) priceComponentComboBox.getField().getValue());
 			typicalValue.setStandardValue(Double.valueOf(value));
 			
 			presenter.submit(typicalValue);	
@@ -113,12 +113,12 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 			});
 	}
 
-	public void updatePriceComponentList(List<PriceComponent> priceComponentList) {
+	public void updatePriceComponentList(List<PriceIndex> priceComponentList) {
 		priceComponentContainer.removeAllItems();
 		priceComponentContainer.addAll(priceComponentList);
 	}
 
-	public void setPriceComponent(PriceComponent priceComponent) {
+	public void setPriceComponent(PriceIndex priceComponent) {
 		priceComponentComboBox.getField().setValue(priceComponent);
 	}
 	

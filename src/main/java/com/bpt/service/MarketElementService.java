@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.MarketElement;
-import com.bpt.entity.PriceComponent;
+import com.bpt.entity.PriceIndex;
 import com.bpt.repository.MarketElementRepository;
 
 @Service
@@ -35,7 +35,7 @@ public class MarketElementService {
 		return marketElementRepository.findAll();
 	}
 
-	public List<MarketElement> findByElement(PriceComponent element) {
+	public List<MarketElement> findByElement(PriceIndex element) {
 		return marketElementRepository.findByElement(element);
 	}
 }
