@@ -37,7 +37,7 @@ public class CommodityService {
 	}
 
 	public List<Commodity> findByGroupId(Item gourpid) {
-		return commodityRepository.findByGroupId(gourpid);
+		return commodityRepository.findByGroup(gourpid);
 	}
 	
 	public List<Commodity> findByCountryId(int countryId) {

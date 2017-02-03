@@ -8,6 +8,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
+import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.vaadin.data.util.BeanItemContainer;
@@ -42,6 +43,8 @@ public class ContractInvoiceView extends CustomComponent {
 	
 	private ContractPaymentService contractPaymentService;
 	
+	private ContractInvoiceService contractInvoiceService;
+	
 	private BeanItemContainer<ContractInvoice> container;
 	
 	private Label ContractReference;
@@ -54,6 +57,8 @@ public class ContractInvoiceView extends CustomComponent {
 		setCaption("Invoice");
 		
 		contractPaymentService = context.getBean(ContractPaymentService.class);
+		
+		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		
 		Panel panel = new Panel();
 		
@@ -78,8 +83,8 @@ public class ContractInvoiceView extends CustomComponent {
 		container = new BeanItemContainer<ContractInvoice>(ContractInvoice.class);
 		table.setContainerDataSource(container);
 		
-		table.setColumnHeader("inoviceRef","Inovice Ref");
-		table.setColumnHeader("inoviceType","Inovice Type");
+		table.setColumnHeader("invoiceRef","Invoice Ref");
+		table.setColumnHeader("invoiceType","Invoice Type");
 		table.setColumnHeader("counterParty","Counterparty");
 		table.setColumnHeader("amount","Amount");
 		table.setColumnHeader("currency","Currency");
@@ -88,7 +93,7 @@ public class ContractInvoiceView extends CustomComponent {
 		table.setColumnHeader("detail","Detail");
 		table.setColumnHeader("Action","Action");
 		
-		table.addGeneratedColumn("inoviceType", new ColumnGenerator()
+		table.addGeneratedColumn("invoiceType", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -148,7 +153,7 @@ public class ContractInvoiceView extends CustomComponent {
 		    }
 		});
 		
-		table.setVisibleColumns("inoviceRef","inoviceType","counterParty", "amount","currency","status","createDate","detail","Action");
+		table.setVisibleColumns("invoiceRef","invoiceType","counterParty", "amount","currency","status","createDate","detail","Action");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);

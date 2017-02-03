@@ -150,13 +150,12 @@ public class AddContractInvoiceWindow extends Window {
 		InvoiceTypeValue.setContainerDataSource(InvoiceTypeValueContainer);
 		InvoiceTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		InvoiceTypeValue.setItemCaptionPropertyId("name");	
-		gridLayout.addComponent(InvoiceType, 4,1);
-		gridLayout.addComponent(InvoiceTypeValue, 5,1);
+		gridLayout.addComponent(InvoiceType, 4,0);
+		gridLayout.addComponent(InvoiceTypeValue, 5,0);
 		
 		Label Amount = new Label("Amount");
 		gridLayout.addComponent(Amount, 0, 1);
 		AmountValue = new TextField();
-		AmountValue.setEnabled(false);
 		gridLayout.addComponent(AmountValue, 1, 1);	
 		
 		Label Currency = new Label("Currency"); 
