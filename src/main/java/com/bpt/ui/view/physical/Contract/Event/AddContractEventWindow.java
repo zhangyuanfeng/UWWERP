@@ -127,7 +127,7 @@ public class AddContractEventWindow extends Window {
 		eventPlaceValueContainer.addAll(eventPlaceValueList);
 		eventPlaceValue.setContainerDataSource(eventPlaceValueContainer);
 		eventPlaceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		eventPlaceValue.setItemCaptionPropertyId("city");
+		eventPlaceValue.setItemCaptionPropertyId("name");
 		gridLayout.addComponent(eventPlaceValue, 1, 4);
 		
 		Label vessel = new Label("Vessel Name");

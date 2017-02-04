@@ -138,10 +138,18 @@ public class ContractCostEventView extends CustomComponent {
 					addContractEventWindow.initEditData(elementData);
 					addContractEventWindow.setWidth("500");
 					UI.getCurrent().addWindow(addContractEventWindow);
-				});
-				
+				});				
 				editButton.setStyleName("link");
-				operationLayout.addComponents(editButton);
+				
+				Button BrowseBtn=new Button("Browse");
+				BrowseBtn.setStyleName("link");
+				BrowseBtn.addClickListener(e->{
+					BrowseContractCostWindow browseContractCostWindow =new BrowseContractCostWindow();
+					browseContractCostWindow.initBrowseData(elementData);
+					browseContractCostWindow.setWidth("500px");
+					UI.getCurrent().addWindow(browseContractCostWindow);
+				});
+				operationLayout.addComponents(editButton,BrowseBtn);
 				return operationLayout;
 		    }
 		});
