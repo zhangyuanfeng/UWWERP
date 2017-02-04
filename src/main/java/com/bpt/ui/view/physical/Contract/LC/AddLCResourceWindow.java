@@ -14,6 +14,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.util.KeyDecodeUtil;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
@@ -74,7 +75,8 @@ public class AddLCResourceWindow extends Window {
 		serachLayout.addComponent(search);
 		
 		search.addClickListener(e->{
-			ResourceList = contractResourceService.findByContract(contractService.findByContractId(contractRefValue.getValue()));
+			ResourceList = contractResourceService.queryByCondition(KeyDecodeUtil.decode(contractRefValue.getValue()));
+//			ResourceList = contractResourceService.findByContract(contractService.findByContractId(contractRefValue.getValue()));
 			initData();
 		});
 		
