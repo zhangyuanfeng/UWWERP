@@ -23,11 +23,11 @@ public class ContractInvoice implements Serializable {
 	
 	@Column(name="invoice_ref")
 	private String invoiceRef;
-
+/*
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="counterparty_id")
 	private Company counterpartyId;
-
+*/
 	@Temporal(TemporalType.DATE)
 	@Column(name="create_date")
 	private Date createDate;
@@ -82,7 +82,7 @@ public class ContractInvoice implements Serializable {
 		this.invoiceRef = invoiceRef;
 	}
 
-
+/*
 	public Company getCounterpartyId() {
 		return counterpartyId;
 	}
@@ -91,7 +91,7 @@ public class ContractInvoice implements Serializable {
 	public void setCounterpartyId(Company counterpartyId) {
 		this.counterpartyId = counterpartyId;
 	}
-
+*/
 
 	public Date getCreateDate() {
 		return createDate;

@@ -22,7 +22,9 @@ import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserService;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -33,6 +35,7 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
@@ -261,6 +264,8 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		Label Role = new Label("Role:");
 		roleValue = new OptionGroup();
+		roleValue.setRequired(true);
+		roleValue.setRequiredError("Role can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
 		roleValueGroup.setId(18);
 		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
@@ -283,6 +288,8 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		Label ContractType = new Label("Contract Type:");
 		contractTypeValue = new ComboBox();
+		contractTypeValue.setRequired(true);
+		contractTypeValue.setRequiredError("Contract Type can not be null.");
 		ItemGroup contractTypeGroup = new ItemGroup();
 		contractTypeGroup.setId(19);
 		List<Item> contractTypeList = itemService.findByItemGroup(contractTypeGroup);
@@ -297,6 +304,8 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		Label INCOTERMS = new Label("INCOTERMS:");
 		incotermsValue = new ComboBox();
+		incotermsValue.setRequired(true);
+		incotermsValue.setRequiredError("INCOTERMS can not be null.");
 		ItemGroup incotermsGroup = new ItemGroup();
 		incotermsGroup.setId(15);
 		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsGroup);
@@ -385,6 +394,7 @@ public class ContractDetailMainView extends CustomComponent {
 		CounterpartyRefValue = new TextField();
 		if(contract.getCounterpartyRef()!=null)
 			CounterpartyRefValue.setValue(contract.getCounterpartyRef());
+		CounterpartyRefValue.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 letters.", 0, 50, true));
 		mainInfo.addComponent(CounterpartyRef, 2,4);
 		mainInfo.addComponent(CounterpartyRefValue, 3,4);
 		
@@ -428,6 +438,7 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		Label IONumber = new Label("IO Number:");
 		IONumberValue = new TextField();
+		IONumberValue.addValidator(new StringLengthValidator("The IO Number must be 0-50 letters.", 0, 50, true));
 		IONumberValue.setValue(contract.getIoNumber());
 		if(contract.getIoNumber()!=null)
 			mainInfo.addComponent(IONumber, 4,5);
@@ -461,6 +472,22 @@ public class ContractDetailMainView extends CustomComponent {
 		Submit = new Button("Submit");
 		
 		Submit.addClickListener(e -> {
+			try {
+				roleValue.validate();
+				contractTypeValue.validate();
+				incotermsValue.validate();
+				CounterpartyRefValue.validate();
+				IONumberValue.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				roleValue.setValidationVisible(true);
+				contractTypeValue.setValidationVisible(true);
+				incotermsValue.setValidationVisible(true);
+				CounterpartyRefValue.setValidationVisible(true);
+				IONumberValue.setValidationVisible(true);
+			}
 			UpdateMainInfo();
 			mainInfoLayout.removeAllComponents();
 			buildMainInfo();

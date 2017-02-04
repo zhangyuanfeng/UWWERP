@@ -78,7 +78,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		standardValue = new TextField(StringConstants.TYPICALVALUE_STANDARDVALUE);
 		standardValue.setRequired(true);
 		standardValue.setRequiredError(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
-		standardValue.addValidator(new RegexpValidator("^\\d{1,2}(.\\d{0,3})?$","The Standard Value format: 1 to 3 decimal places."));
+		standardValue.addValidator(new RegexpValidator("^\\d{1,2}(.\\d{0,3})?$","The Standard Value is a Double and has 1-3 decimal places."));
 		standardValue.setImmediate(true);
 		
 		gridLayout.addComponent(priceComponentComboBox);

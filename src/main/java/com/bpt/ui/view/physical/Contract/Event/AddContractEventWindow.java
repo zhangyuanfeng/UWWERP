@@ -15,13 +15,16 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PlaceService;
 import com.bpt.service.ShipService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
@@ -99,6 +102,7 @@ public class AddContractEventWindow extends Window {
 		gridLayout.addComponent(EventName, 0, 1);
 		gridLayout.setComponentAlignment(EventName, Alignment.MIDDLE_CENTER);
 		eventNameValue = new TextField();
+		eventNameValue.addValidator(new StringLengthValidator("The Event Name must be 0-50 letters.", 0, 50, true));
 		gridLayout.addComponent(eventNameValue, 1, 1);
 		
 
@@ -146,6 +150,7 @@ public class AddContractEventWindow extends Window {
 		gridLayout.addComponent(detail, 0, 6);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
+		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-50 letters.", 0, 50, true));
 		gridLayout.addComponent(detailValue, 1, 6);
 		
 		// 提交
@@ -153,6 +158,17 @@ public class AddContractEventWindow extends Window {
 		submit.setWidth("100px");
 		
 		submit.addClickListener(e -> {
+			
+			try {
+				eventNameValue.validate();
+				detailValue.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				eventNameValue.setValidationVisible(true);
+				detailValue.setValidationVisible(true);
+			}
 			
 			submit.setEnabled(false);
 			

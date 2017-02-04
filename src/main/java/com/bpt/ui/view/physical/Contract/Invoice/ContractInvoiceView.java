@@ -85,7 +85,7 @@ public class ContractInvoiceView extends CustomComponent {
 		
 		table.setColumnHeader("invoiceRef","Invoice Ref");
 		table.setColumnHeader("invoiceType","Invoice Type");
-		table.setColumnHeader("counterParty","Counterparty");
+//		table.setColumnHeader("counterParty","Counterparty");
 		table.setColumnHeader("amount","Amount");
 		table.setColumnHeader("currency","Currency");
 		table.setColumnHeader("status","Status");
@@ -102,7 +102,7 @@ public class ContractInvoiceView extends CustomComponent {
 		    	
 		    }
 		});
-		
+/*		
 		table.addGeneratedColumn("counterParty", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
@@ -112,7 +112,7 @@ public class ContractInvoiceView extends CustomComponent {
 		    	
 		    }
 		});
-		
+*/		
 		table.addGeneratedColumn("currency", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
@@ -153,7 +153,8 @@ public class ContractInvoiceView extends CustomComponent {
 		    }
 		});
 		
-		table.setVisibleColumns("invoiceRef","invoiceType","counterParty", "amount","currency","status","createDate","detail","Action");
+//		table.setVisibleColumns("invoiceRef","invoiceType","counterParty", "amount","currency","status","createDate","detail","Action");
+		table.setVisibleColumns("invoiceRef","invoiceType", "amount","currency","status","createDate","detail","Action");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);

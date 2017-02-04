@@ -24,7 +24,10 @@ import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.vaadin.data.Property;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.event.ItemClickEvent;
 import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.ui.Alignment;
@@ -33,6 +36,7 @@ import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
@@ -134,6 +138,7 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addComponent(CounterParty, 0, 1);
 		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
 		CounterpartyResourceValue = new TextField();
+		CounterpartyResourceValue.addValidator(new RegexpValidator("^\\d{1,10}$","The CounterParty Resource is a positive integer."));
 		CounterpartyResourceValue.setEnabled(false);
 		gridLayout.addComponent(CounterpartyResourceValue, 1, 1);
 		
@@ -154,15 +159,18 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addComponent(Quantity, 0, 2);
 		gridLayout.setComponentAlignment(Quantity, Alignment.MIDDLE_CENTER);
 		QuantityValue = new TextField();
+		QuantityValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Quantity is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(QuantityValue, 1, 2);	
 		
 		HorizontalLayout ToleranceLayout = new HorizontalLayout();
 		
 		Label Tolerplus = new Label("+");
 		TolerPlusValue = new TextField();
+		TolerPlusValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Plus is a Double and has 1-3 decimal places."));
 		TolerPlusValue.setWidth("100");
 		Label TolerMinus = new Label("%/-");
 		TolerMinusValue = new TextField();
+		TolerMinusValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Minus is a Double and has 1-3 decimal places."));
 		TolerMinusValue.setWidth("100");
 		Label TolerEnd = new Label("%");
 			
@@ -178,6 +186,7 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addComponent(PriceShortForm, 0, 3);
 		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
 		PriceShortFormValue = new TextField();
+		PriceShortFormValue.addValidator(new StringLengthValidator("The Price Short Form must be 0-250 letters.", 0, 250, true));
 		PriceShortFormValue.setWidth("300");
 		gridLayout.addComponent(PriceShortFormValue, 1, 3, 2 , 3);
 		
@@ -186,6 +195,7 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addComponent(PriceFormula, 0, 4);
 		gridLayout.setComponentAlignment(PriceFormula, Alignment.MIDDLE_CENTER);
 		PriceFormulaValue = new TextField();
+		PriceFormulaValue.addValidator(new StringLengthValidator("The Final Price Formula must be 0-255 letters.", 0, 255, true));
 		PriceFormulaValue.setEnabled(false);
 		PriceFormulaValue.setWidth("300");
 		gridLayout.addComponent(PriceFormulaValue, 1,4,2,4);
@@ -319,18 +329,39 @@ public class AddCommodityWindow extends Window {
 
 	private void initEvent() {
 		submit.addClickListener(e -> {
+			
+			try {
+				QuantityValue.validate();
+				TolerPlusValue.validate();
+				TolerMinusValue.validate();
+				PriceShortFormValue.validate();
+				PriceFormulaValue.validate();
+				CounterpartyResourceValue.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				QuantityValue.setValidationVisible(true);
+				TolerPlusValue.setValidationVisible(true);
+				TolerMinusValue.setValidationVisible(true);
+				PriceShortFormValue.setValidationVisible(true);
+				PriceFormulaValue.setValidationVisible(true);
+				CounterpartyResourceValue.setValidationVisible(true);
+			}
+			
 			submit.setEnabled(false);
 			
 			resourceItem.setCommodity((Commodity) BrandValue.getValue());
-			resourceItem.setQuantity(new Double(QuantityValue.getValue()));
-			resourceItem.setBalQty(new Double(QuantityValue.getValue()));
-			resourceItem.setTolerancePlus(new Double(TolerPlusValue.getValue()));
-			resourceItem.setToleranceMinus(new Double(TolerMinusValue.getValue()));
+			resourceItem.setQuantity(new Double(QuantityValue.getValue() == null ? "0" : QuantityValue.getValue()));
+			resourceItem.setBalQty(new Double(QuantityValue.getValue() == null ? "0" : QuantityValue.getValue()));
+			resourceItem.setTolerancePlus(new Double(TolerPlusValue.getValue() == null ? "0" : TolerPlusValue.getValue()));
+			resourceItem.setToleranceMinus(new Double(TolerMinusValue.getValue() == null ? "0" : TolerMinusValue.getValue()));
 			resourceItem.setPriceDetail(PriceShortFormValue.getValue());
 			resourceItem.setPriceFormula(PriceFormulaValue.getValue());
 			resourceItem.setResourceRef(resourceItem.getContract().getContractId()+((Commodity)BrandValue.getValue()).getShortName());
 			resourceItem.setCurrency((Item) currencyValue.getValue());
 			resourceItem.setCounterpartyResource(contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()));
+			
 			contractresourceService.save(resourceItem);
 			
 			if(resourceItem.getCounterpartyResource()!=null){
