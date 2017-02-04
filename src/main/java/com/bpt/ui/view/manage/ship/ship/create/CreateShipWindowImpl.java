@@ -12,7 +12,9 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ship;
 import com.bpt.ui.view.manage.ship.ShipManageView;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
@@ -50,6 +52,15 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 
 	private void initEvent() {
 		submit.addClickListener(e -> {
+			try {
+				name.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				name.setValidationVisible(true);
+			}
+			
 			if (name.getValue().isEmpty()) {
 				showError(StringConstants.SHIP_NAME_CANNOT_BE_NULL);
 				return;
@@ -133,6 +144,10 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		Label nameLabel = new Label(StringConstants.SHIP_NAME);
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.setRequired(true);
+		name.setRequiredError(StringConstants.SHIP_NAME_CANNOT_BE_NULL);
+		name.addValidator(new StringLengthValidator("The Ship Name must be 1-255 letters.", 1, 255, false));
+		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
 		// 留白

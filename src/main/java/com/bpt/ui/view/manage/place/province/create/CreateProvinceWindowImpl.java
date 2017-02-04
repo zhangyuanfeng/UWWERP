@@ -11,7 +11,9 @@ import com.bpt.entity.Country;
 import com.bpt.entity.Province;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
@@ -47,6 +49,21 @@ public class CreateProvinceWindowImpl extends Window implements CreateProvinceWi
 
 	private void initEvent() {
 		submit.addClickListener(e -> {
+			try {
+				countryComboBox.validate();
+				name.validate();
+				code.validate();
+				desc.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				countryComboBox.setValidationVisible(true);
+				name.setValidationVisible(true);
+				code.setValidationVisible(true);
+				desc.setValidationVisible(true);
+			}
+			
 			if (countryComboBox.getValue() == null) {
 				showError(StringConstants.COUNTRY_CANNOT_BE_NULL);
 				return;
@@ -82,6 +99,8 @@ public class CreateProvinceWindowImpl extends Window implements CreateProvinceWi
 		Label countryNameLabel = new Label(StringConstants.PROVINCE_COUNTRY);
 		countryLayout.addComponent(countryNameLabel);
 		countryComboBox = new ComboBox();
+		countryComboBox.setRequired(true);
+		countryComboBox.setRequiredError(StringConstants.COUNTRY_CANNOT_BE_NULL);
 		countryContainer = new BeanItemContainer<Country>(Country.class);
 		countryComboBox.setContainerDataSource(countryContainer);
 		countryComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -94,6 +113,10 @@ public class CreateProvinceWindowImpl extends Window implements CreateProvinceWi
 		Label nameLabel = new Label(StringConstants.PROVINCE_NAME);
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.setRequired(true);
+		name.setRequiredError(StringConstants.PROVINCE_NAME_CANNOT_BE_NULL);
+		name.addValidator(new StringLengthValidator("The Province Name must be 1-255 letters.", 1, 255, false));
+		name.setImmediate(true);
 		nameLayout.addComponent(name);
 
 		// 编号输入框
@@ -102,6 +125,7 @@ public class CreateProvinceWindowImpl extends Window implements CreateProvinceWi
 		Label descriptionLabel = new Label(StringConstants.PROVINCE_CODE);
 		codeLayout.addComponent(descriptionLabel);
 		code = new TextField();
+		code.addValidator(new StringLengthValidator("The Province Code must be 0-255 letters.", 0, 255, true));
 		codeLayout.addComponent(code);
 		
 		VerticalLayout descLayout = new VerticalLayout();
@@ -109,6 +133,7 @@ public class CreateProvinceWindowImpl extends Window implements CreateProvinceWi
 		Label descLabel = new Label(StringConstants.PROVINCE_DESC);
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
+		desc.addValidator(new StringLengthValidator("The Province Description must be 0-255 letters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
 		// 留白
