@@ -17,10 +17,8 @@ public class User implements Serializable {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	@Column(name="firstname")
 	private String firstname;
 	
-	@Column(name="lastname")
 	private String lastname;
 
 	private String mobile;
@@ -28,6 +26,12 @@ public class User implements Serializable {
 	private String email;
 	
 	private String password;
+	
+	private String team;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "role_id", nullable=false)
+	private Item role;
 
 	@Column(name="userid")
 	private String userid;
@@ -47,8 +51,8 @@ public class User implements Serializable {
 		return this.firstname;
 	}
 
-	public void setFirstname(String name) {
-		this.firstname = name;
+	public void setFirstname(String firstname) {
+		this.firstname = firstname;
 	}
 
 	public String getPassword() {
@@ -89,6 +93,22 @@ public class User implements Serializable {
 
 	public void setEmail(String email) {
 		this.email = email;
+	}
+
+	public String getTeam() {
+		return team;
+	}
+
+	public void setTeam(String team) {
+		this.team = team;
+	}
+
+	public Item getRole() {
+		return role;
+	}
+
+	public void setRole(Item role) {
+		this.role = role;
 	}
 
 	@Override

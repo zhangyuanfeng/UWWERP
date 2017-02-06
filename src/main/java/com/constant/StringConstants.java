@@ -452,4 +452,19 @@ public class StringConstants {
     public static final String TYPICALVALUE_PARAMETERCODE_CANNOT_BE_NULL = "Parameter Code can not be null.";
     public static final String TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL = "Standard Value can not be null and greater than 0.";
     public static final String TYPICALVALUE_ALREADY_EXISTS = "The Parameter Code of the Comodity already exists.";
+    
+    public static final String USER_INFO = "Information";
+    public static final String USER_ACCOUNT = "Account";
+    public static final String USER_PWD = "password";
+    public static final String USER_FIRSTNAME = "First Name";
+    public static final String USER_LASTNAME = "Last Name";
+    public static final String USER_MOBILE = "Mobile";
+    public static final String USER_EMAIL = "E-mail";
+    public static final String USER_ROLE = "User Role";
+    public static final String USER_TEAM = "User Team";
+    public static final String USER_ACCOUNT_CANNOT_BE_NULL = "Account can not be null.";
+    public static final String USER_PWD_CANNOT_BE_NULL = "password can not be null.";
+    public static final String USER_ACCOUNT_ALREADY_EXISTS = "The Account already exists.";
+    public static final String ADD_USER="Add User";
+    public static final String EDIT_USER="Edit User Details";
 }

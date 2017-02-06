@@ -11,6 +11,7 @@ public class DisplayConstants {
 	public static final String PHYSICAL = "Phyiscal Book";
 	public static final String COMPANY = "Company List";
 	public static final String EXCEL = "Excel Import";
+	public static final String USER = "User Manage";
 	public static final String MANAGE = "Data Manage";
 
 	public static String myTasks = "My Tasks";
@@ -120,4 +121,5 @@ public class DisplayConstants {
 	public static final String city = "City";
 	public static final String commodity = "Commodity";
 	public static final String typicalValue = "Typical Value";
+	public static final String user = "User";
 }

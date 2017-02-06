@@ -2,6 +2,7 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -17,12 +18,17 @@ import com.bpt.entity.User;
  */
 @Repository
 
-public interface UserRepository extends CrudRepository<User, Integer> {
+public interface UserRepository extends CrudRepository<User, Integer>, JpaSpecificationExecutor<User> {
 
 	public User findById(Integer id);
+	
+	@Query("select t from User t where lower(t.userid)= lower(:userid)")
+    public User findByUserid(@Param("userid") String userid);
 
 	public User findByUseridAndPassword(String email, String password);
 
 	public List<User> findAll();
 
+	@Query("select count(t.id) from User t where lower(t.userid)= lower(:userid)")
+	public int countByUserid(@Param("userid") String userid);
 }

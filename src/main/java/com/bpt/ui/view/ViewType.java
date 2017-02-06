@@ -6,6 +6,7 @@ import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.ui.view.home.HomeView;
 import com.bpt.ui.view.manage.ManageView;
 import com.bpt.ui.view.physical.PhysicalView;
+import com.bpt.ui.view.user.query.QueryUserViewImpl;
 import com.constant.DisplayConstants;
 import com.vaadin.navigator.View;
 import com.vaadin.server.FontAwesome;
@@ -23,6 +24,7 @@ public enum ViewType {
 	PHYISCAL(PhysicalView.PHYSICAL_VIEW, DisplayConstants.PHYSICAL, PhysicalView.class, FontAwesome.LIST, true),
 	COMPANY(CompanyTypeView.COMPANYTYPE_VIEW, DisplayConstants.COMPANY, HomeView.class, FontAwesome.USER, true),
 	EXCEL(ExcelView.EXCEL_VIEW, DisplayConstants.EXCEL, HomeView.class, FontAwesome.FILE_EXCEL_O, true),
+	USER_MANAGE(QueryUserViewImpl.USER_VIEW, DisplayConstants.USER, HomeView.class, FontAwesome.USER, true),
 	MANAGE(ManageView.MANAGE_VIEW, DisplayConstants.MANAGE, HomeView.class, FontAwesome.TH_LARGE, true);
 	
 
