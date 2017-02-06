@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Cost;
 
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -14,19 +15,23 @@ import com.bpt.service.ContractCostService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PlaceService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
+import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 public class AddContractCostWindow extends Window {
@@ -113,6 +118,7 @@ public class AddContractCostWindow extends Window {
 		Label Amount = new Label("Amount"); 
 		gridLayout.addComponent(Amount, 0, 3);
 		amountValue = new TextField();
+		amountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Amount is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(amountValue, 1, 3);
 
 		Label Currency = new Label("Currency"); 
@@ -134,6 +140,7 @@ public class AddContractCostWindow extends Window {
 		gridLayout.addComponent(detail, 0, 5);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
+		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 letters.", 0, 255, true));
 		gridLayout.addComponent(detailValue, 1, 5);
 		
 		// 提交
@@ -141,6 +148,17 @@ public class AddContractCostWindow extends Window {
 		submit.setWidth("100px");
 		
 		submit.addClickListener(e -> {
+			
+			try {
+				amountValue.validate();
+				detailValue.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				amountValue.setValidationVisible(true);
+				detailValue.setValidationVisible(true);
+			}
 			
 			submit.setEnabled(false);
 			
@@ -154,7 +172,7 @@ public class AddContractCostWindow extends Window {
 			contractCost.setCostType((Item) costTypeValue.getValue());
 			contractCost.setCompany((Company)counterpartyValue.getValue());
 			contractCost.setDate(costDateValue.getValue());
-			contractCost.setAmount(new Double(amountValue.getValue()));
+			contractCost.setAmount(new Double(amountValue.getValue() == null ? "0" : amountValue.getValue()));
 			contractCost.setCurrency((Item) currencyValue.getValue());
 			contractCost.setDetail(detailValue.getValue());		
 			

@@ -21,7 +21,9 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -29,6 +31,7 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
@@ -296,7 +299,10 @@ public class ContractDetailParameterView extends CustomComponent {
 				ParameterNameTypical.setNullSelectionAllowed(false);
 				Label TypicalValueTypical = new Label();
 				TextField MaxValueTypical = new TextField();
+				MaxValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Max Value is a Double and has 1-3 decimal places."));
+				
 				TextField MinValueTypical = new TextField();
+				MinValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Min Value is a Double and has 1-3 decimal places."));
 				
 				List<Object> titleListTypical = new Vector();
 				titleListTypical.add(ParameterNameTypical);
@@ -322,6 +328,38 @@ public class ContractDetailParameterView extends CustomComponent {
 			);
 			
 			save.addClickListener(e -> {
+				try {
+					for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+						 int iid = (Integer) ids.next();
+						 
+						 if(iid != 0){
+							 com.vaadin.data.Item item = table.getItem(iid);
+							 
+							 TextField MaxValueValue = (TextField) (item.getItemProperty("MaxValue").getValue());
+							 TextField MinValueValue = (TextField) (item.getItemProperty("MinValue").getValue());
+							 
+							 MaxValueValue.validate();
+							 MinValueValue.validate();
+						 }
+					}
+				} catch (InvalidValueException invalidValueException) {
+					Notification.show(invalidValueException.getMessage());
+					
+					for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+						 int iid = (Integer) ids.next();
+						 
+						 if(iid != 0){
+							 com.vaadin.data.Item item = table.getItem(iid);
+							 
+							 TextField MaxValueValue = (TextField) (item.getItemProperty("MaxValue").getValue());
+							 TextField MinValueValue = (TextField) (item.getItemProperty("MinValue").getValue());
+							 
+							 MaxValueValue.setValidationVisible(true);
+							 MinValueValue.setValidationVisible(true);
+						 }
+					}
+				}
+				
 				for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 				    int iid = (Integer) ids.next();
 				    

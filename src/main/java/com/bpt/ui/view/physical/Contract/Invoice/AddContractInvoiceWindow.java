@@ -14,7 +14,10 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -22,6 +25,7 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
@@ -84,6 +88,7 @@ public class AddContractInvoiceWindow extends Window {
 		gridLayout.addComponent(InvoiceRef, 0, 0);
 		
 		InvoiceRefValue = new TextField();
+		InvoiceRefValue.addValidator(new StringLengthValidator("The Invoice Ref must be 0-100 letters.", 0, 100, true));
 		gridLayout.addComponent(InvoiceRefValue, 1, 0);
 		
 		
@@ -115,6 +120,7 @@ public class AddContractInvoiceWindow extends Window {
 		Label Amount = new Label("Amount");
 		gridLayout.addComponent(Amount, 0, 1);
 		AmountValue = new TextField();
+		AmountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Amount is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(AmountValue, 1, 1);	
 		
 		Label Currency = new Label("Currency"); 
@@ -146,6 +152,7 @@ public class AddContractInvoiceWindow extends Window {
 		gridLayout.addComponent(detail, 2, 2);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
+		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 letters.", 0, 255, true));
 		gridLayout.addComponent(detailValue, 3, 2,5,2);
 		
 			
@@ -158,6 +165,19 @@ public class AddContractInvoiceWindow extends Window {
 		save.setWidth("100px");
 		save.addClickListener(e -> {
 			
+			try {
+				InvoiceRefValue.validate();
+				AmountValue.validate();
+				detailValue.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				InvoiceRefValue.setValidationVisible(true);
+				AmountValue.setValidationVisible(true);
+				detailValue.setValidationVisible(true);
+			}
+			
 			save.setEnabled(false);
 			
 			if(contractInvoice == null){
@@ -166,8 +186,8 @@ public class AddContractInvoiceWindow extends Window {
 			}
 			
 			contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
-			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
-			contractInvoice.setAmount(new Double(AmountValue.getValue()));
+//			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
+			contractInvoice.setAmount(new Double(AmountValue.getValue() == null ? "0" : AmountValue.getValue()));
 			contractInvoice.setCurrency((Item) CurrencyValue.getValue());
 			contractInvoice.setCreateDate(InvoiceDateValue.getValue());
 			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
@@ -196,7 +216,7 @@ public class AddContractInvoiceWindow extends Window {
 			}
 			
 			contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
-			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
+//			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
 			contractInvoice.setAmount(new Double(AmountValue.getValue()));
 			contractInvoice.setCurrency((Item) CurrencyValue.getValue());
 			contractInvoice.setCreateDate(InvoiceDateValue.getValue());
@@ -237,7 +257,7 @@ public class AddContractInvoiceWindow extends Window {
 		SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM-dd"); 
 		AmountValue.setValue(amount.toString());
 		InvoiceRefValue.setValue(contractInvoice.getInvoiceRef());
-		CounterpartyValue.setValue(contractInvoice.getCounterpartyId());
+//		CounterpartyValue.setValue(contractInvoice.getCounterpartyId());
 		StatusValue.setValue(contractInvoice.getInvoiceStatusId().getName());
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate());
 		if(contractInvoice.getDetail()!=null){
