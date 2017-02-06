@@ -87,6 +87,8 @@ public class ContractresourceService {
 							predicateList.add(cb.or(contractPredicate, counterpartyResourcePredicate));
 						}
 						if(dataType==3) {// 3 字符
+							Predicate contractPredicate = cb.like(cb.upper(root.get("contract").get("id")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
 						}
 					}
 				}	

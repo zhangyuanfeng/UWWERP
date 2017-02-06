@@ -67,10 +67,12 @@ public class AddLCResourceWindow extends Window {
 		HorizontalLayout serachLayout = new HorizontalLayout();
 		mainLayout.addComponent(serachLayout);	
 		
-		Label contractRef = new Label("Contract Ref");
+		Label contractRef = new Label("Contract ID / Resource ID ");
+		contractRef.setWidth("180px");
 		TextField contractRefValue = new TextField();
 		Button search = new Button("Search");
 		serachLayout.addComponent(contractRef);
+		serachLayout.setComponentAlignment(contractRef, Alignment.MIDDLE_RIGHT);
 		serachLayout.addComponent(contractRefValue);
 		serachLayout.addComponent(search);
 		
