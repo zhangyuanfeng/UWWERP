@@ -1,0 +1,142 @@
+package com.bpt.ui.view.manage.price.create;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.Item;
+import com.bpt.entity.PriceComponentDetail;
+import com.bpt.ui.view.manage.price.PriceManageView;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.shared.ui.label.ContentMode;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
+
+@Component
+@Scope("prototype")
+@SuppressWarnings("serial")
+public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
+	
+	private ComboBox componentTypeBox;
+	private BeanItemContainer<Item> componentTypeContainer;
+	private TextField componentName;
+	private TextField componentDetail;
+	private Button submit;
+	private CreatePricePresenter presenter;
+	
+	public CreatePriceWindowImpl(@Autowired ApplicationContext context){
+		initUI();
+		initEvent();
+		
+		presenter=context.getBean(CreatePricePresenter.class,this);
+		presenter.init();
+	}
+	
+	private void initUI(){
+		addStyleName("default-textfield");
+		// 主布局
+		Panel panel = new Panel();
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		panel.setContent(mainLayout);
+		
+		Label componentType=new Label("Component Type");
+		mainLayout.addComponent(componentType);
+		componentTypeBox=new ComboBox();
+		componentTypeContainer=new BeanItemContainer<Item>(Item.class);
+		componentTypeBox.setContainerDataSource(componentTypeContainer);
+		componentTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		componentTypeBox.setItemCaptionPropertyId("name");
+		mainLayout.addComponent(componentTypeBox);
+		
+		Label componentNameLabel=new Label("Component Name");
+		componentName =new TextField();
+		mainLayout.addComponent(componentNameLabel);
+		mainLayout.addComponent(componentName);
+		
+		Label componentDetailLabel=new Label("Component Detail");
+		mainLayout.addComponent(componentDetailLabel);
+		componentDetail =new TextField();
+		mainLayout.addComponent(componentDetail);
+		
+		mainLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
+		
+		submit=new Button("submit");
+		mainLayout.addComponent(submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+		
+		
+		setCaption("Add Price Component Detail");
+		center();
+		setContent(panel);
+		setModal(true);
+
+	}
+	
+	private void initEvent(){
+		submit.addClickListener(e->{
+			
+			if(componentTypeBox.getValue()==null){
+				Notification.show("componentType cannot be null");
+				return;
+			}
+			
+			if(componentName.getValue().isEmpty()){
+				Notification.show("componentName cannot be null");
+				return;
+			}
+							
+			PriceComponentDetail priceComponentDetail=presenter.getPriceComponentDetail();
+			priceComponentDetail.setComponentDetail(componentDetail.getValue());
+			priceComponentDetail.setComponentName(componentName.getValue());
+			priceComponentDetail.setComponentType((Item) componentTypeBox.getValue());
+			presenter.submit();
+		});
+	}
+
+
+	@Override
+	public void showError(String info) {
+		Notification.show(info);
+		
+	}
+
+	@Override
+	public void submitAfter() {
+		close();
+		PriceManageView priceManageView=(PriceManageView) UI.getCurrent().getNavigator().getCurrentView();
+		priceManageView.refresh();
+	}
+
+
+	@Override
+	public void setPrice(PriceComponentDetail priceComponentDetail) {
+		if(priceComponentDetail.getComponentType()!=null)
+		componentTypeBox.setValue(priceComponentDetail.getComponentType());
+		if(priceComponentDetail.getComponentName()!=null)
+		componentName.setValue(priceComponentDetail.getComponentName());
+		if(priceComponentDetail.getComponentDetail()!=null)
+		componentDetail.setValue(priceComponentDetail.getComponentDetail());
+	}
+
+	@Override
+	public void setPriceComponentTypeList(List<Item> ItemList) {
+		componentTypeContainer.removeAllItems();
+		componentTypeContainer.addAll(ItemList);
+		
+	}
+
+}
