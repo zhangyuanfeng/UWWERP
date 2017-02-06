@@ -24,6 +24,8 @@ public interface ContractShipmentEventRepository extends CrudRepository<Contract
 
 	public ContractShipmentEvent findById(Integer id);
 	
+	public ContractShipmentEvent findByContractAndEventName (Contract contract,String eventName);
+	
 	public List<ContractShipmentEvent> findByContractOrderByEventTime(Contract contract);
 	
 	public List<ContractShipmentEvent> findByContractAndParamenterUpdateNeed(Contract contract,Integer need);

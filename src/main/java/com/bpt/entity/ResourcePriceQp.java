@@ -31,14 +31,17 @@ public class ResourcePriceQp implements Serializable {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="price_index_name_id")
 	private PriceIndex priceIndexNameId;
+	
+	@Column(name="price_index_name")
+	private String priceIndexName;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="reference_event_id")
-	private Item referenceEventId;
+	private ContractShipmentEvent referenceEventId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="contractresource_id")
-	private Contractresource contractresource;
+	@JoinColumn(name="contractresource_price_id")
+	private ContractResourcePrice contractResourcePrice;
 
 	public ResourcePriceQp() {
 	}
@@ -68,20 +71,21 @@ public class ResourcePriceQp implements Serializable {
 		this.priceIndexNameId = priceIndexNameId;
 	}
 
-	public Item getReferenceEventId() {
+	public ContractShipmentEvent getReferenceEventId() {
 		return referenceEventId;
 	}
 
-	public void setReferenceEventId(Item referenceEventId) {
+	public void setReferenceEventId(ContractShipmentEvent referenceEventId) {
 		this.referenceEventId = referenceEventId;
 	}
 
-	public Contractresource getContractresource() {
-		return contractresource;
+
+	public ContractResourcePrice getContractResourcePrice() {
+		return contractResourcePrice;
 	}
 
-	public void setContractresource(Contractresource contractresource) {
-		this.contractresource = contractresource;
+	public void setContractResourcePrice(ContractResourcePrice contractResourcePrice) {
+		this.contractResourcePrice = contractResourcePrice;
 	}
 
 	public Integer getDayAfter() {
@@ -98,6 +102,14 @@ public class ResourcePriceQp implements Serializable {
 
 	public void setDayBefore(Integer dayBefore) {
 		this.dayBefore = dayBefore;
+	}
+
+	public String getPriceIndexName() {
+		return priceIndexName;
+	}
+
+	public void setPriceIndexName(String priceIndexName) {
+		this.priceIndexName = priceIndexName;
 	}
 
 

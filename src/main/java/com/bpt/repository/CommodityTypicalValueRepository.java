@@ -18,6 +18,8 @@ public interface CommodityTypicalValueRepository extends CrudRepository<Commodit
 
 	public CommodityTypicalValue findById(Integer id);
 	
+	public CommodityTypicalValue findByCommodityAndPriceComponent(Commodity commodity, PriceIndex priceComponentId);
+	
 	@Query("select t from CommodityTypicalValue t where t.commodity.id= :commodityId and t.priceComponent.id = :priceComponentId")
 	public CommodityTypicalValue findByTypicalValue(@Param("commodityId") Integer commodityId, @Param("priceComponentId") Integer priceComponentId);
 

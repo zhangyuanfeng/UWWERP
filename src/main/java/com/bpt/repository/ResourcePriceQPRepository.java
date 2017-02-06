@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
@@ -16,7 +17,7 @@ import com.bpt.entity.User;
 
 
 /**
- * @author 周昌旭
+ * @author zyf
  *
  */
 @Repository
@@ -25,11 +26,17 @@ public interface ResourcePriceQPRepository extends CrudRepository<ResourcePriceQ
 
 	public ResourcePriceQp findById(Integer id);
 	
-	public List<ResourcePriceQp> findByContractresource(Contractresource contractid);
+	public ResourcePriceQp findByContractResourcePriceAndPriceIndexName(ContractResourcePrice contractResourcePrice,String priceIndexName);
+	
+	public List<ResourcePriceQp> findByContractResourcePrice(ContractResourcePrice contractid);
 
 	public List<ResourcePriceQp> findAll();
 	
 	@Transactional 
-	public void deleteByContractresource(Contractresource contractid);
+	public void deleteByContractResourcePrice(ContractResourcePrice contractid);
+	
+	@Transactional
+	@Query("delete from ResourcePriceQp o where o.contractResourcePrice.contractResource = ?1")
+	public void deleteByContractResource(Contractresource contractid);
 	
 }

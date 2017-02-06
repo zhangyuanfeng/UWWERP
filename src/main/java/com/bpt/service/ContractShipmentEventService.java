@@ -38,4 +38,9 @@ public class ContractShipmentEventService {
 	public void delete(ContractShipmentEvent contract) {
 		contractShipmentEventRepository.delete(contract);
 	}
+
+	public ContractShipmentEvent findByContractAndEventName(Contract contract, String string) {
+		// TODO Auto-generated method stub
+		return contractShipmentEventRepository.findByContractAndEventName(contract, string);
+	}
 }

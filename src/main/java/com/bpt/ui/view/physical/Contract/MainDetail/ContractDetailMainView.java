@@ -16,6 +16,7 @@ import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
@@ -72,6 +73,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private ContractresourceService contractresourceService;
 	
 	private ResourcePriceQPService resourcePriceQPService;
+	
+	private ContractresourcePriceService contractresourcePriceService;
 	
 	private ResourceComponentService resourceComponentService;
 	
@@ -173,6 +176,8 @@ public class ContractDetailMainView extends CustomComponent {
 		contractresourceService = context.getBean(ContractresourceService.class);
 		
 		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
+		
+		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
 		
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 		
@@ -690,7 +695,7 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(priceshortform, 0,2);
 				commodityInfo.addComponent(priceshortformValue, 1,2,3,2);
 				
-				Label priceformula = new Label("Price Formula:");
+				Label priceformula = new Label("Price Detail:");
 				Label priceformulaValue = new Label(resourceItem.getPriceFormula());
 				commodityInfo.addComponent(priceformula, 0,3);
 				commodityInfo.addComponent(priceformulaValue, 1,3);
@@ -701,7 +706,7 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(cuurencyValue, 3,3);
 				
 				commodityLayout.addComponent(commodityInfo);
-				
+/*				
 				Table table = new Table();
 				
 				table.setCaption("QP Detail");
@@ -751,7 +756,7 @@ public class ContractDetailMainView extends CustomComponent {
 				table.setPageLength(table.getItemIds().size());
 				
 				commodityLayout.addComponent(table);
-				
+*/				
 				HorizontalLayout commoperation = new HorizontalLayout();
 				commodityLayout.addComponent(commoperation);
 				commoperation.setWidth("100%");
@@ -774,6 +779,7 @@ public class ContractDetailMainView extends CustomComponent {
 				commDel.addClickListener(e -> {
 					resourcePriceQPService.deleteByContractresource(resourceItem);
 					resourceComponentService.deleteByContractresource(resourceItem);
+					contractresourcePriceService.deleteByContractResource(resourceItem);
 					contractresourceService.delete(resourceItem);
 					Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 					if(useAmount !=null){
@@ -830,7 +836,7 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(priceformulaValue, 1,3,3,3);
 				
 				commodityLayout.addComponent(commodityInfo);
-				
+		/*		
 				Table table = new Table();
 				
 				table.setCaption("QP Detail");
@@ -880,7 +886,7 @@ public class ContractDetailMainView extends CustomComponent {
 				table.setPageLength(table.getItemIds().size());
 				
 				commodityLayout.addComponent(table);
-				
+				*/		
 				HorizontalLayout commoperation = new HorizontalLayout();
 				commodityLayout.addComponent(commoperation);
 				commoperation.setWidth("100%");
@@ -902,6 +908,7 @@ public class ContractDetailMainView extends CustomComponent {
 				
 				commDel.addClickListener(e -> {
 					resourcePriceQPService.deleteByContractresource(resourceItem);
+					contractresourcePriceService.deleteByContractResource(resourceItem);
 					resourceComponentService.deleteByContractresource(resourceItem);
 					contractresourceService.delete(resourceItem);
 					refreshCommodity();

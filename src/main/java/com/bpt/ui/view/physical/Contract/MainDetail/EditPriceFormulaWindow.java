@@ -187,7 +187,7 @@ public class EditPriceFormulaWindow extends Window  {
 			submitButton.setEnabled(false);
 			
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-			view.getMainSheet().getAddShipPartyWindow().refreshPriceFormula(newExpression.getValue());
+			view.getMainSheet().getAddShipPartyWindow().getEditPriceComponentWindow().refreshPriceFormula(newExpression.getValue());
 			close();
 		});
 		

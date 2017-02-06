@@ -13,18 +13,28 @@ import javax.persistence.*;
 @NamedQuery(name="CommodityTypicalValue.findAll", query="SELECT c FROM CommodityTypicalValue c")
 public class CommodityTypicalValue implements Serializable {
 	private static final long serialVersionUID = 1L;
+	
+	@Id
+	@GeneratedValue(strategy=GenerationType.AUTO)
+	@Column(unique=true)
 	private Integer id;
+	
+	@Column(name="standard_value")
 	private Double standardValue;
+	
+	@ManyToOne(fetch=FetchType.EAGER)
+	@JoinColumn(name="commodity_id")
 	private Commodity commodity;
+	
+	@ManyToOne(fetch=FetchType.EAGER)
+	@JoinColumn(name="parameter_code_id")
 	private PriceIndex priceComponent;
 
 	public CommodityTypicalValue() {
 	}
 
 
-	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	@Column(unique=true)
+
 	public Integer getId() {
 		return this.id;
 	}
@@ -33,8 +43,6 @@ public class CommodityTypicalValue implements Serializable {
 		this.id = id;
 	}
 
-
-	@Column(name="standard_value")
 	public Double getStandardValue() {
 		return this.standardValue;
 	}
@@ -43,10 +51,6 @@ public class CommodityTypicalValue implements Serializable {
 		this.standardValue = standardValue;
 	}
 
-
-	//bi-directional many-to-one association to Commodity
-	@ManyToOne(fetch=FetchType.EAGER)
-	@JoinColumn(name="commodity_id")
 	public Commodity getCommodity() {
 		return this.commodity;
 	}
@@ -55,10 +59,6 @@ public class CommodityTypicalValue implements Serializable {
 		this.commodity = commodity;
 	}
 
-
-	//bi-directional many-to-one association to PriceComponent
-	@ManyToOne(fetch=FetchType.EAGER)
-	@JoinColumn(name="parameter_code_id")
 	public PriceIndex getPriceComponent() {
 		return this.priceComponent;
 	}
