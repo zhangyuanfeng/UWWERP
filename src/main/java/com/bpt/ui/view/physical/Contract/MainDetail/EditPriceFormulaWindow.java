@@ -70,7 +70,7 @@ public class EditPriceFormulaWindow extends Window  {
 		mainLayout.addComponent(priceExpressionLabel);
 		
 		newExpression = new TextField();
-		
+		newExpression.setWidth("60%");
 		mainLayout.addComponent(newExpression);
 		
         HorizontalLayout numLayout = new HorizontalLayout();

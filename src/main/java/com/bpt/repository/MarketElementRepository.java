@@ -21,7 +21,7 @@ public interface MarketElementRepository extends CrudRepository<MarketElement, I
 	public Double findByElementAndPeriod(PriceIndex element,Date Start, Date End);
 	
 	@Query("SELECT p FROM MarketElement p where element = ?1 AND date >= ?2 AND date < ?3")
-	public List<MarketElement> findListByElementAndPeriod(PriceIndex element,Date Start, Date End);
+	public List<MarketElement> findListByElementAndPeriodOrderByDate(PriceIndex element,Date Start, Date End);
 	
 	public List<MarketElement> findAll();
 }

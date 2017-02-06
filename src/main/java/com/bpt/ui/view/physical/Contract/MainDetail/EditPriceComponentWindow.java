@@ -125,6 +125,7 @@ public class EditPriceComponentWindow extends Window  {
 		EdidFormula.addClickListener(e -> {
 			EditPriceFormulaWindow addShipPartyWindow = new EditPriceFormulaWindow(context);
 			addShipPartyWindow.initValue(PriceFormulaValue.getValue());
+			addShipPartyWindow.setWidth("800");
 			UI.getCurrent().addWindow(addShipPartyWindow);
 		});
 		
@@ -208,12 +209,15 @@ public class EditPriceComponentWindow extends Window  {
 			    ComboBox periodTypeValue = (ComboBox) (item.getItemProperty("periodType").getValue());
 			    ComboBox referenceEventValue = (ComboBox) (item.getItemProperty("referenceEvent").getValue());
 			    TextField daysBefore = (TextField) (item.getItemProperty("daysBefore").getValue());
-			    TextField daysAfter = (TextField) (item.getItemProperty("daysAfter").getValue());	    
+			    TextField daysAfter = (TextField) (item.getItemProperty("daysAfter").getValue());	
+			    Label indexName = (Label) (item.getItemProperty("priceIndexName").getValue());
 			    
+			    PriceIndex priceIndex = priceComponentService.findByComponentCode(indexName.getValue());
 			    ResourcePriceQp resourcePriceQp = container.get(iid);
 			    resourcePriceQp.setPeriodTypeId((Item) periodTypeValue.getValue());
 			    resourcePriceQp.setReferenceEventId((ContractShipmentEvent) referenceEventValue.getValue());
-			    resourcePriceQp.setPriceIndexName(((Item) referenceEventValue.getValue()).getName());
+			    resourcePriceQp.setPriceIndexName(priceIndex.getComponentCode());
+			    resourcePriceQp.setPriceIndexNameId(priceIndex);
 			    
 			    if(daysBefore.getValue()!=null && !daysBefore.getValue().isEmpty()){
 			    	resourcePriceQp.setDayBefore(new Integer(daysBefore.getValue()));
@@ -320,6 +324,8 @@ public class EditPriceComponentWindow extends Window  {
 		    		if(item.getId() == 21 || item.getId() == 22 ){
 		    			daysBefore.setEnabled(true);
 		    			daysAfter.setEnabled(true);
+		    			daysAfter.setValue(elementData.getDayAfter().toString());
+		    			daysBefore.setValue(elementData.getDayBefore().toString());
 		    		}else{
 		    			daysBefore.setValue("");
 		    			daysAfter.setValue("");	
@@ -332,6 +338,8 @@ public class EditPriceComponentWindow extends Window  {
 		    		if(elementData.getPeriodTypeId().getId() == 22 || elementData.getPeriodTypeId().getId() == 21 ){
 		    			daysBefore.setEnabled(true);
 		    			daysAfter.setEnabled(true);
+		    			daysAfter.setValue(elementData.getDayAfter().toString());
+		    			daysBefore.setValue(elementData.getDayBefore().toString());
 		    		}else{
 		    			daysBefore.setValue("");;
 		    			daysAfter.setValue("");	

@@ -45,6 +45,6 @@ public class MarketElementService {
 	}
 	
 	public List<MarketElement> findListByElementAndPeriod(PriceIndex element,Date Start, Date End){
-		return marketElementRepository.findListByElementAndPeriod(element, Start, End);
+		return marketElementRepository.findListByElementAndPeriodOrderByDate(element, Start, End);
 	}
 }
