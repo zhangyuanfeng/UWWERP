@@ -1,22 +1,14 @@
 package com.bpt.ui.view.physical.Contract.Event;
 
-import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
-import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.ui.view.physical.Contract.MainDetail.AddCommodityWindow;
-import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
@@ -27,10 +19,7 @@ import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")
 @Component

@@ -1,10 +1,13 @@
 package com.bpt.ui.view.physical.Contract.Event;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
@@ -15,20 +18,26 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PlaceService;
 import com.bpt.service.ShipService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.util.FtpFileReceiver;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
+
 
 @SuppressWarnings("serial")
 public class AddContractEventWindow extends Window {
@@ -41,6 +50,12 @@ public class AddContractEventWindow extends Window {
 	private ComboBox vesslValue ;
 	private TextField detailValue;
 	private Button submit;
+	// 上传
+	private Upload upload;
+	// 接收器
+	private FtpFileReceiver receiver;
+	
+	private VerticalLayout tagLayout;
 	
 	private ItemService itemService;
 	
@@ -58,8 +73,14 @@ public class AddContractEventWindow extends Window {
 	
 	private ContractShipmentEvent contractShipmentEvent;
 	
+	private FtpSource ftpSource;
+	
+	private Map<ContractEventFile, FileNameCard> cardMap = new HashMap<ContractEventFile, FileNameCard>();
+	
 	public AddContractEventWindow(@Autowired ApplicationContext context)  {  
-		super(); // Set window caption			
+		super(); // Set window caption	
+		this.context=context;
+			
 		center();
 		
 		itemService = context.getBean(ItemService.class);
@@ -71,13 +92,16 @@ public class AddContractEventWindow extends Window {
 		placeService = context.getBean(PlaceService.class);
 		
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setWidth("100%");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		// 表单布局
-		// 表单布局
+		// 水平布局
+		HorizontalLayout contentLayout = new HorizontalLayout();
+		mainLayout.addComponent(contentLayout);
+		// 左边表单布局
 		GridLayout gridLayout = new GridLayout(2, 7);
 		gridLayout.setSpacing(true);
-		gridLayout.setWidth("80%");
+		gridLayout.setWidth("400px");
 
 		Label Commodity = new Label("Event Type");
 		gridLayout.addComponent(Commodity, 0, 0);
@@ -147,7 +171,51 @@ public class AddContractEventWindow extends Window {
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
 		gridLayout.addComponent(detailValue, 1, 6);
+		// 右边的上传文件文件布局
+		VerticalLayout rightlayout = new VerticalLayout();
 		
+		Label name = new Label("Attachment upload");
+		
+		receiver = new FtpFileReceiver();
+		
+		upload = new Upload(null, receiver);
+		// 已经选择上传的文件
+		tagLayout = new VerticalLayout();
+		tagLayout.setSpacing(true);
+		rightlayout.addComponents(name,upload,tagLayout);
+		// 添加左、右布局
+		contentLayout.addComponents(gridLayout,rightlayout);
+		// 点击上传
+		ftpSource = context.getBean(FtpSource.class,receiver);
+		upload.addSucceededListener(new SucceededListener() {
+			
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
+				// 上传至FTP
+				ftpSource.getStream();
+				System.out.println(receiver.getOldName()+"上传成功！更名为："+receiver.getNewName());
+				// 创建对象
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				// 添加卡片
+				FileNameCard fileNameCard = new FileNameCard(contractEventFile);
+				
+				cardMap.put(contractEventFile, fileNameCard);
+				tagLayout.addComponent(fileNameCard);
+				System.out.println("数量为:"+cardMap.size());
+				// 删除的点击事件
+				fileNameCard.addClickListener(e -> {
+					FileNameCard deleCard = cardMap.get(contractEventFile);
+					tagLayout.removeComponent(deleCard);
+					cardMap.remove(contractEventFile);
+					// 从FTP上删除此文件
+					ftpSource.deleteFileFtp(receiver.getNewName());
+					System.out.println("删除后数量为："+cardMap.size());
+				});
+			
+			}
+		});
 		// 提交
 		submit = new Button("Submit");
 		submit.setWidth("100px");
@@ -178,7 +246,7 @@ public class AddContractEventWindow extends Window {
 		    commitAfter();						
 		});
 		
-		mainLayout.addComponents(gridLayout,submit);
+		mainLayout.addComponents(contentLayout,submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
 		Panel panel = new Panel();
@@ -211,7 +279,6 @@ public class AddContractEventWindow extends Window {
 		}
 	}
 	
-
     //提交后关闭
 	public void commitAfter() {
 		close();	
