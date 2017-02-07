@@ -14,11 +14,11 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.themes.ValoTheme;
 import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
@@ -51,8 +51,6 @@ public class ContractDetailEventView extends CustomComponent {
 		
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		
-		Panel panel = new Panel();
-		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
@@ -63,15 +61,16 @@ public class ContractDetailEventView extends CustomComponent {
 		table = new Table();
 		
 		Button addContract = new Button("New Event");
+		addContract.addStyleName(ValoTheme.BUTTON_PRIMARY);
 		addContract.addClickListener(e -> {
 			AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);
 			addContractEventWindow.initNewEvent(contract);
-			addContractEventWindow.setWidth("500");
 			UI.getCurrent().addWindow(addContractEventWindow);
 		});
 		
 		container = new BeanItemContainer<ContractShipmentEvent>(ContractShipmentEvent.class);
 		table.setContainerDataSource(container);
+		table.setPageLength(12);
 		
 		table.setColumnHeader("eventType","Event Type");
 		table.setColumnHeader("eventName","Event Name");
@@ -146,7 +145,6 @@ public class ContractDetailEventView extends CustomComponent {
 				editButton.addClickListener(e -> {
 					AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);
 					addContractEventWindow.initEditData(elementData);
-					addContractEventWindow.setWidth("500");
 					UI.getCurrent().addWindow(addContractEventWindow);
 				});
 				
@@ -162,11 +160,7 @@ public class ContractDetailEventView extends CustomComponent {
 		mainLayout.setExpandRatio(table, 1.0f);
 		mainLayout.addComponent(addContract);
 		
-		
-		panel.setSizeFull();
-		panel.setContent(mainLayout);
-		
-		setCompositionRoot(panel);
+		setCompositionRoot(mainLayout);
 	}
 
 

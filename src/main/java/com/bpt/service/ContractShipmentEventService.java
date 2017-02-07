@@ -1,12 +1,16 @@
 package com.bpt.service;
 
 import java.util.List;
+import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
+import com.bpt.repository.ContractEventFileRepository;
 import com.bpt.repository.ContractShipmentEventRepository;
 
 @Service
@@ -14,6 +18,10 @@ public class ContractShipmentEventService {
 
 	@Autowired
 	private ContractShipmentEventRepository contractShipmentEventRepository;
+	
+	@Autowired
+	private ContractEventFileRepository contractEventFileRepository;
+
 
 	public ContractShipmentEvent findById(int id) {
 		return contractShipmentEventRepository.findById(id);
@@ -30,9 +38,19 @@ public class ContractShipmentEventService {
 	public ContractShipmentEvent findByContractAndEventId(Contract type, Item event) {
 		return contractShipmentEventRepository.findByContractAndEventId(type, event);
 	}
-
-	public ContractShipmentEvent save(ContractShipmentEvent contract) {
-		return contractShipmentEventRepository.save(contract);
+    //---
+	public ContractShipmentEvent save(ContractShipmentEvent contract ,Set<ContractEventFile> contractEventFileLis) {
+		
+		for (ContractEventFile textInfoField : contractEventFileLis) {
+			textInfoField.setContractShipmentEvent(contract);
+			}
+		contract.setContractEventFileList(contractEventFileLis);
+		
+		contractShipmentEventRepository.save(contract);
+		
+		contractEventFileRepository.save(contractEventFileLis);
+		
+		return contract;
 	}
 
 	public void delete(ContractShipmentEvent contract) {

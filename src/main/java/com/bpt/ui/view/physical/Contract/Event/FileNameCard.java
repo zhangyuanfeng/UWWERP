@@ -22,14 +22,16 @@ public class FileNameCard extends CustomComponent {
 		this.contractEventFile=contractEventFile;
 
 		Panel panel = new Panel();
-
+		panel.setWidth("290px");
 		HorizontalLayout mainLayout = new HorizontalLayout();
-		mainLayout.setWidth("100%");;
+		mainLayout.setWidth("100%");
 		panel.setContent(mainLayout);
+		
 		Label iocnLabel = new Label();
+		iocnLabel.setWidth("30px");
 		iocnLabel.setIcon(FontAwesome.FILE_TEXT);
 		mainLayout.addComponent(iocnLabel);
-		
+
 		// 标签名称
 		Label nameLabel = new Label(contractEventFile.getFileName());
 		mainLayout.addComponent(nameLabel);
