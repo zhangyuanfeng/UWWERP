@@ -209,4 +209,9 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		ShipManageView shipManageView = (ShipManageView) UI.getCurrent().getNavigator().getCurrentView();
 		shipManageView.refresh();
 	}
+	
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
+	}
 }

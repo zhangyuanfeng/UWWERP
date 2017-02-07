@@ -219,4 +219,8 @@ public class EditPortViewImpl extends CustomComponent implements View, EditPortV
 		Notification.show(info);
 	}
 
+	@Override
+	public void submitEnable() {
+		commit.setEnabled(true);
+	}
 }

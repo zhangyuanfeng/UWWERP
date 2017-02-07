@@ -146,4 +146,9 @@ public class CreateCountryWindowImpl extends Window implements CreateCountryWind
 		if (country.getDesc() != null)
 			desc.setValue(country.getDesc());
 	}
+	
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
+	}
 }

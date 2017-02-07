@@ -244,4 +244,8 @@ public class EditTypicalValueViewImpl extends CustomComponent implements View, E
 	public void enter(ViewChangeEvent event) {
 	}
 
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
+	}
 }

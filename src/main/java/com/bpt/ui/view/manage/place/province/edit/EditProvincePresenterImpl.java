@@ -51,6 +51,7 @@ public class EditProvincePresenterImpl implements EditProvincePresenter {
 			editProvinceView.showInfo(StringConstants.EDIT_SUCESSFUL);
 		} else {
 			editProvinceView.showInfo(StringConstants.PROVINCE_NAME_ALREADY_EXISTS);
+			editProvinceView.submitEnable();
 		}
 	}
 

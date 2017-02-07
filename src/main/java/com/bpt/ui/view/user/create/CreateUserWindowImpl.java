@@ -67,6 +67,7 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 				email.validate();
 				team.validate();
 
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 
@@ -77,8 +78,12 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 				mobile.setValidationVisible(true);
 				email.setValidationVisible(true);
 				team.setValidationVisible(true);
+				
+				submit.setEnabled(false);
 			}
 
+			submit.setEnabled(false);
+			
 			User user = presenter.getUser();
 			
 			user.setUserid(StringUtils.trimSpaces(userid.getValue()));
@@ -108,7 +113,6 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 			}
 			
 			presenter.submit();
-
 		});
 
 	}
@@ -139,7 +143,7 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 	public VerticalLayout buildPanel() {
 	   //替代panel并使垂直布局具有滚动条的效果，
 		VerticalLayout replacePanel = new VerticalLayout();
-		replacePanel.setWidth("400px");
+		replacePanel.setWidth("300px");
 		replacePanel.addStyleName("vertical-layout-scroll-hight");
 
 		//用于放置GridLayout的布局
@@ -189,7 +193,8 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
         
 		email = new TextField(StringConstants.USER_EMAIL);
 		email.addValidator(new RegexpValidator("\\w+([-+.]\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*","The E-Mail is not in the correct format."));
-        
+		email.setWidth("250px");
+		
 		roleComboBox = new ComboBox(StringConstants.USER_ROLE);
 		roleContainer = new BeanItemContainer<Item>(Item.class);
 		roleComboBox.setContainerDataSource(roleContainer);
@@ -254,5 +259,10 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 		close();
 		QueryUserViewImpl partyView = (QueryUserViewImpl) UI.getCurrent().getNavigator().getCurrentView();
 		partyView.search();;
+	}
+	
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
 	}
 }

@@ -13,4 +13,6 @@ public interface CreatePortWindow {
 	public void setPort(Port port);
 
 	public void submitAfter();
+	
+	public void submitEnable();
 }

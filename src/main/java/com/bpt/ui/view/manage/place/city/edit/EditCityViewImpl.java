@@ -285,4 +285,8 @@ public class EditCityViewImpl extends CustomComponent implements View, EditCityV
 		presenter.init(id);
 	}
 
+	@Override
+	public void submitEnable() {
+		commit.setEnabled(true);
+	}
 }

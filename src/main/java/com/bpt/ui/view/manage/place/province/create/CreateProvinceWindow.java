@@ -13,4 +13,6 @@ public interface CreateProvinceWindow {
 	public void setProvince(Province province);
 
 	public void submitAfter();
+	
+	public void submitEnable();
 }

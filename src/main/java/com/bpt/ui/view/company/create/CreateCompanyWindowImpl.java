@@ -82,7 +82,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	public VerticalLayout buildPanel() {
 	   //替代panel并使垂直布局具有滚动条的效果，
 		VerticalLayout replacePanel = new VerticalLayout();
-		replacePanel.setWidth("400px");
+		replacePanel.setWidth("300px");
 		replacePanel.addStyleName("vertical-layout-scroll-hight");
 
 		//用于放置GridLayout的布局
@@ -115,7 +115,6 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		companyType.setCaption(StringConstants.COMPANY_TYPE);
 		
 		companyCode = new TextField(StringConstants.COMPANY_CODE);
-		companyCode.setWidth("300px");
 		companyCode.setRequired(true);
 		companyCode.setRequiredError(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
 		companyCode.addValidator(new StringLengthValidator("The Company Code must be 1-20 characters.", 1, 20, false));
@@ -129,30 +128,28 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		companyTypeComboBox.setNullSelectionItemId("");
 */		
 		companyName = new TextField(StringConstants.COMPANY_NAME);
-		companyName.setWidth("300px");
+		companyName.setWidth("250px");
 		companyName.setRequired(true);
 		companyName.setRequiredError(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
 		companyName.addValidator(new StringLengthValidator("The Company Name must be 1-255 characters.", 1, 255, false));
 		companyName.setImmediate(true);
 		
 		companyNameCn = new TextField(StringConstants.COMPANY_NAME_CN);
-		companyNameCn.setWidth("300px");
+		companyNameCn.setWidth("250px");
 		companyNameCn.addValidator(new StringLengthValidator("The Company Name Cn must be 1-255 characters.", 0, 255, true));
 		
 		companyAddress = new TextField(StringConstants.COMPANY_ADDRESS);
-		companyAddress.setWidth("300px");
+		companyAddress.setWidth("250px");
 		companyAddress.addValidator(new StringLengthValidator("The Company Address must be 1-255 characters.", 0, 255, true));
 		
 		companyPhone = new TextField(StringConstants.COMPANY_PHONE);
-		companyPhone.setWidth("300px");
 		companyPhone.addValidator(new StringLengthValidator("The Company Phone must be 1-50 characters.", 0, 50, true));
 		
 		companyFax = new TextField(StringConstants.COMPANY_FAX);
-		companyFax.setWidth("300px");
 		companyFax.addValidator(new StringLengthValidator("The Company Fax must be 1-50 characters.", 0, 50, true));
 		
 		companyEmail = new TextField(StringConstants.COMPANY_EMAIL);
-		companyEmail.setWidth("300px");
+		companyEmail.setWidth("250px");
 		companyEmail.addValidator(new StringLengthValidator("The Company Email must be 1-100 characters.", 0, 100, true));
 
 //		grid.addComponent(companyCode, 0, 0); 

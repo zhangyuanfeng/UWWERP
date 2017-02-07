@@ -19,4 +19,6 @@ public interface EditCityView {
 	public void init(Integer id);
 	
 	public void back();
+	
+	public void submitEnable();
 }

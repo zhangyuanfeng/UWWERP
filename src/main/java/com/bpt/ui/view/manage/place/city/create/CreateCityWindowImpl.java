@@ -228,4 +228,8 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 
 	}
 
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
+	}
 }

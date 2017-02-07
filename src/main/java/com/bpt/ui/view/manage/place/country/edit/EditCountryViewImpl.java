@@ -188,4 +188,8 @@ public class EditCountryViewImpl extends CustomComponent implements View, EditCo
 		Notification.show(info);
 	}
 
+	@Override
+	public void submitEnable() {
+		commit.setEnabled(true);
+	}
 }

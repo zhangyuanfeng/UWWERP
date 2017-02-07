@@ -176,4 +176,9 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 	public void initItem(Integer itemGroupId) {
 		presenter.initItem(itemGroupId);
 	}
+	
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
+	}
 }

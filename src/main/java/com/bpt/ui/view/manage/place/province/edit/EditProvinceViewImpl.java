@@ -231,4 +231,8 @@ public class EditProvinceViewImpl extends CustomComponent implements View, EditP
 		
 	}
 
+	@Override
+	public void submitEnable() {
+		commit.setEnabled(true);
+	}
 }

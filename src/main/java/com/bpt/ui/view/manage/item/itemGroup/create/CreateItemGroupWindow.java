@@ -9,4 +9,6 @@ public interface CreateItemGroupWindow {
 	public void showError(String info);
 	
 	public void submitAfter();
+	
+	public void submitEnable();
 }

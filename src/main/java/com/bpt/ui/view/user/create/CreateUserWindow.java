@@ -13,4 +13,6 @@ public interface CreateUserWindow {
 	public void setUser(User item);
 	
 	public void submitAfter();
+	
+	public void submitEnable();
 }

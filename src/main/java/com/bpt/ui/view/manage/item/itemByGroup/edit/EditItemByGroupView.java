@@ -16,4 +16,6 @@ public interface EditItemByGroupView {
 	public void  back();
 	
 	public void showInfo(String info);
+	
+	public void submitEnable();
 }

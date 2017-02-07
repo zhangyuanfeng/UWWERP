@@ -134,4 +134,9 @@ public class CreateItemGroupWindowImpl extends Window implements CreateItemGroup
 			desc.setValue(itemGroup.getGroupDesc());
 		}
 	}
+	
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
+	}
 }

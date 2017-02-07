@@ -54,8 +54,11 @@ public class EditUserPresenterImpl implements EditUserPresenter {
 		if (isExist()) {
 			userService.save(user);
 			editUserView.showInfo(StringConstants.EDIT_SUCESSFUL);
+			
+			editUserView.submitAfter();
 		} else {
 			editUserView.showInfo(StringConstants.USER_ACCOUNT_ALREADY_EXISTS);
+			editUserView.submitEnable();
 		}
 	}
 

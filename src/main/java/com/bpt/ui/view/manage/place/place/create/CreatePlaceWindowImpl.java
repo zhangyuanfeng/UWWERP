@@ -248,4 +248,9 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 		cityContainer.removeAllItems();
 		cityContainer.addAll(CityList);
 	}
+	
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
+	}
 }

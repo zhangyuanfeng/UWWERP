@@ -59,6 +59,7 @@ public class CreatePlacePresenterImpl implements CreatePlacePresenter {
 			view.submitAfter();
 		} else {
 			view.showInfo(StringConstants.PLACE_NAME_ALREADY_EXISTS);
+			view.submitEnable();
 		}
 	}
 

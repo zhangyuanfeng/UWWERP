@@ -185,4 +185,9 @@ public class CreateProvinceWindowImpl extends Window implements CreateProvinceWi
 		PlaceManageView placeManageView = (PlaceManageView) UI.getCurrent().getNavigator().getCurrentView();
 		placeManageView.refresh();
 	}
+	
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
+	}
 }

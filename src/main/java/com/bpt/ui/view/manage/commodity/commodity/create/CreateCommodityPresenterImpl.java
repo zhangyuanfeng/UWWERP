@@ -42,6 +42,7 @@ public class CreateCommodityPresenterImpl implements CreateCommodityPresenter {
 			view.submitAfter();
 		} else {
 			view.showInfo(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
+			view.submitEnable();
 		}
 
 	}

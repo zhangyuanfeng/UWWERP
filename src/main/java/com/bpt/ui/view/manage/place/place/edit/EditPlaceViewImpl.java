@@ -300,4 +300,9 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 		cityContainer.removeAllItems();
 		cityContainer.addAll(CityList);
 	}
+	
+	@Override
+	public void submitEnable() {
+		commit.setEnabled(true);
+	}
 }

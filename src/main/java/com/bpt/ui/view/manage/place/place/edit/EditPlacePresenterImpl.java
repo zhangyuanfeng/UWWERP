@@ -70,6 +70,7 @@ public class EditPlacePresenterImpl implements EditPlacePresenter {
 			editPlaceView.showInfo(StringConstants.EDIT_SUCESSFUL);
 		} else {
 			editPlaceView.showInfo(StringConstants.PLACE_NAME_ALREADY_EXISTS);
+			editPlaceView.submitEnable();
 		}
 	}
 

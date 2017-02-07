@@ -110,9 +110,8 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 			name.addStyleName("crm-form-group error");
 			flag= false;
 		}else{
-			Commodity party = presenter.getCommodity();
 			Commodity tmp = presenter.findByCommodity(name.getValue());
-			if (tmp!= null && tmp.getId().longValue() != party.getId().longValue()) {
+			if (tmp!= null) {
 				showInfo(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
 //				name.setValue(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
 				flag= false;
@@ -291,5 +290,10 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 	@Override
 	public void showInfo(String info) {
 		Notification.show(info);
+	}
+	
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
 	}
 }

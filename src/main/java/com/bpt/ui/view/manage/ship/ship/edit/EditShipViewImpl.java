@@ -256,4 +256,8 @@ public class EditShipViewImpl extends CustomComponent implements View, EditShipV
 		Notification.show(info);
 	}
 
+	@Override
+	public void submitEnable() {
+		commit.setEnabled(true);
+	}
 }

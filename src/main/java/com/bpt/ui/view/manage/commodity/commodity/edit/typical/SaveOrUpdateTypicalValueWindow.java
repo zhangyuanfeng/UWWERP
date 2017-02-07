@@ -105,7 +105,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 				
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				showError(invalidValueException.getMessage());
+				showInfo(invalidValueException.getMessage());
 				
 				priceComponentComboBox.setValidationVisible(true);
 				standardValue.setValidationVisible(true);
@@ -116,13 +116,13 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 			submit.setEnabled(false);
 			
 			if (priceComponentComboBox.getValue() == null) {
-				showError(StringConstants.TYPICALVALUE_PARAMETERCODE_CANNOT_BE_NULL);
+				showInfo(StringConstants.TYPICALVALUE_PARAMETERCODE_CANNOT_BE_NULL);
 				return;
 			}
 			
 			double value = NumberUtils.parseDouble(standardValue.getValue());
 			if (value <= 0D ) {
-				showError(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
+				showInfo(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
 				return;
 			}
 			
@@ -149,7 +149,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		standardValue.setValue(value);
 	}
 
-	public void showError(String info){
+	public void showInfo(String info){
 		Notification.show(info);
 	}
 	
@@ -157,5 +157,9 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		close();
 		CommodityInfoView commodityInfoView = (CommodityInfoView) UI.getCurrent().getNavigator().getCurrentView();
 		commodityInfoView.getPresenter().updateTypicalValueList();
+	}
+	
+	public void submitEnable() {
+		submit.setEnabled(true);
 	}
 }

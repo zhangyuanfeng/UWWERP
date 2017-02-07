@@ -169,4 +169,8 @@ public class EditItemGroupViewImpl extends CustomComponent implements View, Edit
 		Notification.show(info);
 	}
 
+	@Override
+	public void submitEnable() {
+		commit.setEnabled(true);
+	}
 }

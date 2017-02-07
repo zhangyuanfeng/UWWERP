@@ -53,6 +53,7 @@ public class CreateCityPresenterImpl implements CreateCityPresenter {
 			view.submitAfter();
 		} else {
 			view.showError(StringConstants.CITY_NAME_ALREADY_EXISTS);
+			view.submitEnable();
 		}
 	}
 

@@ -71,6 +71,7 @@ public class EditCountryPresenterImpl implements EditCountryPresenter {
 			editCountryView.showInfo(StringConstants.EDIT_SUCESSFUL);
 		} else {
 			editCountryView.showInfo(StringConstants.COUNTRY_NAME_ALREADY_EXISTS);
+			editCountryView.submitEnable();
 		}
 	}
 

@@ -314,4 +314,9 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 		
 		return flag;		
 	}
+	
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
+	}
 }

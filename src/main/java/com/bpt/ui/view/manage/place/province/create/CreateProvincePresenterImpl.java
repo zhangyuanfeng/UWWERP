@@ -41,6 +41,7 @@ public class CreateProvincePresenterImpl implements CreateProvincePresenter {
 			view.submitAfter();
 		} else {
 			view.showError(StringConstants.PROVINCE_NAME_ALREADY_EXISTS);
+			view.submitEnable();
 		}
 	}
 

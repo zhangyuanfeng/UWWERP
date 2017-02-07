@@ -47,6 +47,7 @@ public class CreateUserPresenterImpl implements CreateUserPresenter {
 			view.submitAfter();
 		} else {
 			view.showInfo(StringConstants.USER_ACCOUNT_ALREADY_EXISTS);
+			view.submitEnable();
 		}
 	}
 

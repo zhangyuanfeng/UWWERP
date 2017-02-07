@@ -56,6 +56,7 @@ public class EditCommodityPresenterImpl implements EditCommodityPresenter {
 			view.showInfo(StringConstants.EDIT_SUCESSFUL);
 		} else {
 			view.showInfo(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
+			view.submitEnable();
 		}
 	}
 

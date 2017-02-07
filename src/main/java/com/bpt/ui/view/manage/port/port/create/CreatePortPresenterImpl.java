@@ -40,6 +40,7 @@ public class CreatePortPresenterImpl implements CreatePortPresenter {
 			view.submitAfter();
 		} else {
 			view.showError(StringConstants.PORT_NAME_ALREADY_EXISTS);
+			view.submitEnable();
 		}
 	}
 

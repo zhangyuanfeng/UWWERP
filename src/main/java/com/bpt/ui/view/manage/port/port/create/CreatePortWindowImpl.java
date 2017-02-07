@@ -175,4 +175,9 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 		PortManageView portManageView = (PortManageView) UI.getCurrent().getNavigator().getCurrentView();
 		portManageView.refresh();
 	}
+	
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
+	}
 }

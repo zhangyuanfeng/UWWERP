@@ -201,5 +201,8 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 		priceComponentContainer.addAll(priceComponentList);
 	}
 
-
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
+	}
 }

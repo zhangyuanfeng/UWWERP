@@ -11,4 +11,6 @@ public interface EditCountryView {
 	public void initCountry(Country country);
 	
 	public void showInfo(String info);
+	
+	public void submitEnable();
 }
