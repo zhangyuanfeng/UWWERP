@@ -130,26 +130,52 @@ public class EditProvinceViewImpl extends CustomComponent implements View, EditP
 	}
 
 	public void initEvent() {
-		// 保存
-		commit.addClickListener(e -> {
+		countryComboBox.addValueChangeListener(e -> {
 			try {
 				countryComboBox.validate();
-				name.validate();
-				code.validate();
-				desc.validate();
-
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-
 				countryComboBox.setValidationVisible(true);
-				name.setValidationVisible(true);
-				code.setValidationVisible(true);
-				desc.setValidationVisible(true);
-
 				commit.setEnabled(false);
 			}
-
+		});
+		
+		name.addValueChangeListener(e -> {
+			try {
+				name.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				name.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		code.addValueChangeListener(e -> {
+			try {
+				code.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				code.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		desc.addValueChangeListener(e -> {
+			try {
+				desc.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				desc.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		// 保存
+		commit.addClickListener(e -> {
 			commit.setEnabled(false);
 
 			Province province = presenter.getProvince();

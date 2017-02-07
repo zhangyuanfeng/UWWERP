@@ -120,6 +120,17 @@ public class AddContractCostWindow extends Window {
 		amountValue = new TextField();
 		amountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Amount is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(amountValue, 1, 3);
+		
+		amountValue.addValueChangeListener(e -> {
+			try {
+				amountValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				amountValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		Label Currency = new Label("Currency"); 
 		gridLayout.addComponent(Currency, 0, 4);
@@ -143,27 +154,22 @@ public class AddContractCostWindow extends Window {
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 characters.", 0, 255, true));
 		gridLayout.addComponent(detailValue, 1, 5);
 		
+		detailValue.addValueChangeListener(e -> {
+			try {
+				detailValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				detailValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
 		// 提交
 		submit = new Button("Submit");
 		submit.setWidth("100px");
 		
 		submit.addClickListener(e -> {
-			
-			try {
-				amountValue.validate();
-				detailValue.validate();
-				
-				submit.setEnabled(true);
-				
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				
-				amountValue.setValidationVisible(true);
-				detailValue.setValidationVisible(true);
-				
-				submit.setEnabled(false);
-			}
-			
 			submit.setEnabled(false);
 			
 			if(contractCost == null){

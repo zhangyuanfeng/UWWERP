@@ -167,33 +167,85 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 	}
 
 	private void initEvent() {
-		// 提交
-		submit.addClickListener(e -> {
-
+		companyCode.addValueChangeListener(e -> {
 			try {
 				companyCode.validate();
-				companyName.validate();
-				companyNameCn.validate();
-				companyAddress.validate();
-				companyPhone.validate();
-				companyFax.validate();
-				companyEmail.validate();
-				
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				showInfo(invalidValueException.getMessage());
-				
+				Notification.show(invalidValueException.getMessage());
 				companyCode.setValidationVisible(true);
-				companyName.setValidationVisible(true);
-				companyNameCn.setValidationVisible(true);
-				companyAddress.setValidationVisible(true);
-				companyPhone.setValidationVisible(true);
-				companyFax.setValidationVisible(true);
-				companyEmail.setValidationVisible(true);
-				
 				submit.setEnabled(false);
 			}
-			
+		});
+		
+		companyName.addValueChangeListener(e -> {
+			try {
+				companyName.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				companyName.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		companyNameCn.addValueChangeListener(e -> {
+			try {
+				companyNameCn.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				companyNameCn.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		companyAddress.addValueChangeListener(e -> {
+			try {
+				companyAddress.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				companyAddress.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		companyPhone.addValueChangeListener(e -> {
+			try {
+				companyPhone.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				companyPhone.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		companyFax.addValueChangeListener(e -> {
+			try {
+				companyFax.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				companyFax.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		companyEmail.addValueChangeListener(e -> {
+			try {
+				companyEmail.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				companyEmail.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		// 提交
+		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 			
 			if(!submitBefore()){

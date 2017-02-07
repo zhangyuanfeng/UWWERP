@@ -51,19 +51,40 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 	}
 
 	private void initEvent() {
-		submit.addClickListener(e -> {
+		name.addValueChangeListener(e -> {
 			try {
 				name.validate();
-				
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-				
 				name.setValidationVisible(true);
-				
 				submit.setEnabled(false);
 			}
-			
+		});
+		
+		imo.addValueChangeListener(e -> {
+			try {
+				imo.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				imo.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		mmsi.addValueChangeListener(e -> {
+			try {
+				mmsi.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				mmsi.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 			
 			if (name.getValue().isEmpty()) {
@@ -134,6 +155,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		Label imoLabel = new Label(StringConstants.SHIP_IMO);
 		imoLayout.addComponent(imoLabel);
 		imo = new TextField();
+		imo.addValidator(new StringLengthValidator("The Ship IMO must be 0-50 characters.", 0, 50, true));
 		imoLayout.addComponent(imo);
 		
 		VerticalLayout mmsiLayout = new VerticalLayout();
@@ -141,6 +163,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		Label mmsiLabel = new Label(StringConstants.SHIP_MMSI);
 		mmsiLayout.addComponent(mmsiLabel);
 		mmsi = new TextField();
+		mmsi.addValidator(new StringLengthValidator("The Ship MMSI must be 0-50 characters.", 0, 50, true));
 		mmsiLayout.addComponent(mmsi);
 		
 		VerticalLayout nameLayout = new VerticalLayout();

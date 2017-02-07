@@ -140,26 +140,53 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 				presenter.initProvinceList(country);
 			}
 		});
-		// 提交
-		submit.addClickListener(e -> {
+		
+		provinceComboBox.addValueChangeListener(e -> {
 			try {
 				provinceComboBox.validate();
-				name.validate();
-				code.validate();
-				desc.validate();
-				
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-				
 				provinceComboBox.setValidationVisible(true);
-				name.setValidationVisible(true);
-				code.setValidationVisible(true);
-				desc.setValidationVisible(true);
-				
 				submit.setEnabled(false);
 			}
-			
+		});
+		
+		name.addValueChangeListener(e -> {
+			try {
+				name.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				name.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		code.addValueChangeListener(e -> {
+			try {
+				code.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				code.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		desc.addValueChangeListener(e -> {
+			try {
+				desc.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				desc.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		// 提交
+		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 			
 			if (provinceComboBox.getValue() == null) {

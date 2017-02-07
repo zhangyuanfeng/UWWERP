@@ -284,6 +284,17 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(Role, 2,0);
 		mainInfo.addComponent(roleValue, 3,0,5,0);
 		
+		roleValue.addValueChangeListener(e -> {
+			try {
+				roleValue.validate();
+				Submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				roleValue.setValidationVisible(true);
+				Submit.setEnabled(false);
+			}
+		});
+		
 		Label ContractDate = new Label("Contract Date:");
 		contractDateValue = new DateField();
 		contractDateValue.setDateFormat("yyyy-MM-dd");
@@ -307,6 +318,17 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(ContractType, 2,1);
 		mainInfo.addComponent(contractTypeValue, 3,1);
 		
+		contractTypeValue.addValueChangeListener(e -> {
+			try {
+				contractTypeValue.validate();
+				Submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				contractTypeValue.setValidationVisible(true);
+				Submit.setEnabled(false);
+			}
+		});
+		
 		Label INCOTERMS = new Label("INCOTERMS:");
 		incotermsValue = new ComboBox();
 		incotermsValue.setRequired(true);
@@ -321,7 +343,18 @@ public class ContractDetailMainView extends CustomComponent {
 		incotermsValue.setItemCaptionPropertyId("name");	
 		incotermsValue.setValue(contract.getIncorterms());
 		mainInfo.addComponent(INCOTERMS, 4,1);
-		mainInfo.addComponent(incotermsValue, 5,1);		
+		mainInfo.addComponent(incotermsValue, 5,1);
+		
+		incotermsValue.addValueChangeListener(e -> {
+			try {
+				incotermsValue.validate();
+				Submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				incotermsValue.setValidationVisible(true);
+				Submit.setEnabled(false);
+			}
+		});
 		
 		Label Counterparty = new Label("Counterparty:");
 		CounterpartyValue = new ComboBox();
@@ -403,6 +436,17 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(CounterpartyRef, 2,4);
 		mainInfo.addComponent(CounterpartyRefValue, 3,4);
 		
+		CounterpartyRefValue.addValueChangeListener(e -> {
+			try {
+				CounterpartyRefValue.validate();
+				Submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				CounterpartyRefValue.setValidationVisible(true);
+				Submit.setEnabled(false);
+			}
+		});
+		
 		Label PaymentTerms = new Label("Payment Terms:");
 		PaymentTermsValue = new ComboBox();
 		ItemGroup PaymentTermsValueGroup = new ItemGroup();
@@ -449,6 +493,17 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfo.addComponent(IONumber, 4,5);
 		mainInfo.addComponent(IONumberValue, 5,5);
 		
+		IONumberValue.addValueChangeListener(e -> {
+			try {
+				IONumberValue.validate();
+				Submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				IONumberValue.setValidationVisible(true);
+				Submit.setEnabled(false);
+			}
+		});
+		
 		Label LoadDateStart = new Label("Load Date Start:");
 		LoadStartDateValue = new DateField();
 		LoadStartDateValue.setDateFormat("yyyy-MM-dd");
@@ -477,26 +532,6 @@ public class ContractDetailMainView extends CustomComponent {
 		Submit = new Button("Submit");
 		
 		Submit.addClickListener(e -> {
-			try {
-				roleValue.validate();
-				contractTypeValue.validate();
-				incotermsValue.validate();
-				CounterpartyRefValue.validate();
-				IONumberValue.validate();
-				
-				Submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				
-				roleValue.setValidationVisible(true);
-				contractTypeValue.setValidationVisible(true);
-				incotermsValue.setValidationVisible(true);
-				CounterpartyRefValue.setValidationVisible(true);
-				IONumberValue.setValidationVisible(true);
-				
-				Submit.setEnabled(false);
-			}
-			
 			Submit.setEnabled(false);
 			
 			UpdateMainInfo();

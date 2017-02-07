@@ -158,6 +158,9 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 
 
 	public void showPartyList(Page<Company> list) {
+		partyListLayout.removeAllComponents();	
+		panel.init();
+		
 		page = list;
 		for (Company entity : list.getContent()) {
 			showPartyInfo(entity);

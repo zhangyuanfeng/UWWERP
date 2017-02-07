@@ -105,6 +105,16 @@ public class AddContractEventWindow extends Window {
 		eventNameValue.addValidator(new StringLengthValidator("The Event Name must be 0-50 characters.", 0, 50, true));
 		gridLayout.addComponent(eventNameValue, 1, 1);
 		
+		eventNameValue.addValueChangeListener(e -> {
+			try {
+				eventNameValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				eventNameValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		Label EventTime = new Label("Event Time");
 		gridLayout.addComponent(EventTime, 0, 2);
@@ -153,26 +163,22 @@ public class AddContractEventWindow extends Window {
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-50 characters.", 0, 50, true));
 		gridLayout.addComponent(detailValue, 1, 6);
 		
+		detailValue.addValueChangeListener(e -> {
+			try {
+				detailValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				detailValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
 		// 提交
 		submit = new Button("Submit");
 		submit.setWidth("100px");
 		
 		submit.addClickListener(e -> {
-			
-			try {
-				eventNameValue.validate();
-				detailValue.validate();
-				
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				
-				eventNameValue.setValidationVisible(true);
-				detailValue.setValidationVisible(true);
-				
-				submit.setEnabled(false);
-			}
-			
 			submit.setEnabled(false);
 			
 			if(contractShipmentEvent == null){

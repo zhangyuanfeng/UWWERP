@@ -465,6 +465,7 @@ public class StringConstants {
     public static final String USER_TEAM = "User Team";
     public static final String USER_ACCOUNT_CANNOT_BE_NULL = "Account can not be null.";
     public static final String USER_PWD_CANNOT_BE_NULL = "password can not be null.";
+    public static final String USER_ROLE_CANNOT_BE_NULL = "User Role can not be null.";
     public static final String USER_ACCOUNT_ALREADY_EXISTS = "The Account already exists.";
     public static final String ADD_USER="Add User";
     public static final String EDIT_USER="Edit User Details";

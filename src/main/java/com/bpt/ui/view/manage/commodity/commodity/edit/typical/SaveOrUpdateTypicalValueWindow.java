@@ -97,22 +97,30 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 	}
 
 	public void initEvent() {
-		// 提交
-		submit.addClickListener(e -> {
+		priceComponentComboBox.addValueChangeListener(e -> {
 			try {
 				priceComponentComboBox.validate();
-				standardValue.validate();
-				
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				showInfo(invalidValueException.getMessage());
-				
+				Notification.show(invalidValueException.getMessage());
 				priceComponentComboBox.setValidationVisible(true);
-				standardValue.setValidationVisible(true);
-				
 				submit.setEnabled(false);
 			}
-			
+		});
+		
+		standardValue.addValueChangeListener(e -> {
+			try {
+				standardValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				standardValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		// 提交
+		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 			
 			if (priceComponentComboBox.getValue() == null) {

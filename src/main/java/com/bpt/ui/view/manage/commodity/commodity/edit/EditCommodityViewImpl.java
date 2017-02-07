@@ -206,29 +206,62 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 	}
 
 	private void initEvent() {
-		// 提交
-		submit.addClickListener(e -> {
-			
+		name.addValueChangeListener(e -> {
 			try {
 				name.validate();
-				shortName.validate();
-				cnName.validate();
-				grade.validate();
-				description.validate();
-				
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				showInfo(invalidValueException.getMessage());
-				
+				Notification.show(invalidValueException.getMessage());
 				name.setValidationVisible(true);
-				shortName.setValidationVisible(true);
-				cnName.setValidationVisible(true);
-				grade.setValidationVisible(true);
-				description.setValidationVisible(true);
-				
 				submit.setEnabled(false);
 			}
-			
+		});
+		
+		shortName.addValueChangeListener(e -> {
+			try {
+				shortName.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				shortName.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		cnName.addValueChangeListener(e -> {
+			try {
+				cnName.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				cnName.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		grade.addValueChangeListener(e -> {
+			try {
+				grade.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				grade.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		description.addValueChangeListener(e -> {
+			try {
+				description.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				description.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 			
 			if(!submitBefore()){

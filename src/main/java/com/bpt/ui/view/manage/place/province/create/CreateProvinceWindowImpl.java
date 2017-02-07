@@ -48,6 +48,50 @@ public class CreateProvinceWindowImpl extends Window implements CreateProvinceWi
 	}
 
 	private void initEvent() {
+		countryComboBox.addValueChangeListener(e -> {
+			try {
+				countryComboBox.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				countryComboBox.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		name.addValueChangeListener(e -> {
+			try {
+				name.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				name.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		code.addValueChangeListener(e -> {
+			try {
+				code.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				code.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		desc.addValueChangeListener(e -> {
+			try {
+				desc.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				desc.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
 		submit.addClickListener(e -> {
 			try {
 				countryComboBox.validate();

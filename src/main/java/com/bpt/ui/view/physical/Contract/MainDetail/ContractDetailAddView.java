@@ -205,6 +205,17 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(ContractReference, 0,0);
 		mainInfo.addComponent(ContractRefValue, 1,0);
 		
+		ContractRefValue.addValueChangeListener(e -> {
+			try {
+				ContractRefValue.validate();
+				Edit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				ContractRefValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
+		
 		Label Role = new Label("Role:");
 		roleValue = new OptionGroup();
 		roleValue.setRequired(true);
@@ -221,6 +232,17 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		roleValue.addStyleName("horizontal");
 		mainInfo.addComponent(Role, 2,0);
 		mainInfo.addComponent(roleValue, 3,0,5,0);
+		
+		roleValue.addValueChangeListener(e -> {
+			try {
+				roleValue.validate();
+				Edit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				roleValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
 		
 		Label ContractDate = new Label("Contract Date:");
 		contractDateValue = new DateField();
@@ -245,6 +267,17 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(ContractType, 2,1);
 		mainInfo.addComponent(contractTypeValue, 3,1);
 		
+		contractTypeValue.addValueChangeListener(e -> {
+			try {
+				contractTypeValue.validate();
+				Edit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				contractTypeValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
+		
 		Label INCOTERMS = new Label("INCOTERMS:");
 		incotermsValue = new ComboBox();
 		incotermsValue.setRequired(true);
@@ -259,7 +292,18 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		incotermsValue.setItemCaptionPropertyId("name");	
 		incotermsValue.setValue(contract.getIncorterms());
 		mainInfo.addComponent(INCOTERMS, 4,1);
-		mainInfo.addComponent(incotermsValue, 5,1);		
+		mainInfo.addComponent(incotermsValue, 5,1);	
+		
+		incotermsValue.addValueChangeListener(e -> {
+			try {
+				incotermsValue.validate();
+				Edit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				incotermsValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
 		
 		Label Counterparty = new Label("Counterparty:");
 		CounterpartyValue = new ComboBox();
@@ -340,6 +384,17 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(CounterpartyRef, 2,4);
 		mainInfo.addComponent(CounterpartyRefValue, 3,4);
 		
+		CounterpartyRefValue.addValueChangeListener(e -> {
+			try {
+				CounterpartyRefValue.validate();
+				Edit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				CounterpartyRefValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
+		
 		Label PaymentTerms = new Label("Payment Terms:");
 		PaymentTermsValue = new ComboBox();
 		ItemGroup PaymentTermsValueGroup = new ItemGroup();
@@ -384,6 +439,17 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		IONumberValue.setValue(contract.getIoNumber());
 		mainInfo.addComponent(IONumber, 4,5);
 		mainInfo.addComponent(IONumberValue, 5,5);
+		
+		IONumberValue.addValueChangeListener(e -> {
+			try {
+				IONumberValue.validate();
+				Edit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				IONumberValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
 		
 		Label LoadDateStart = new Label("Load Date Start:");
 		LoadStartDateValue = new DateField();
@@ -458,28 +524,6 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		contract = new Contract();
 		buildEditMainInfo();
 		Edit.addClickListener(e -> {
-			try {
-				ContractRefValue.validate();
-				roleValue.validate();
-				contractTypeValue.validate();
-				incotermsValue.validate();
-				CounterpartyRefValue.validate();
-				IONumberValue.validate();
-				
-				Edit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				
-				ContractRefValue.setValidationVisible(true);
-				roleValue.setValidationVisible(true);
-				contractTypeValue.setValidationVisible(true);
-				incotermsValue.setValidationVisible(true);
-				CounterpartyRefValue.setValidationVisible(true);
-				IONumberValue.setValidationVisible(true);
-				
-				Edit.setEnabled(false);
-			}
-			
 			Edit.setEnabled(false);
 			
 			UpdateMainInfo();

@@ -142,6 +142,17 @@ public class AddCommodityWindow extends Window {
 		CounterpartyResourceValue.setEnabled(false);
 		gridLayout.addComponent(CounterpartyResourceValue, 1, 1);
 		
+		CounterpartyResourceValue.addValueChangeListener(e -> {
+			try {
+				CounterpartyResourceValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				CounterpartyResourceValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
 		EdidCounterparty = new Button("Edit");
 
 		gridLayout.addComponent(EdidCounterparty, 2,1);
@@ -160,7 +171,18 @@ public class AddCommodityWindow extends Window {
 		gridLayout.setComponentAlignment(Quantity, Alignment.MIDDLE_CENTER);
 		QuantityValue = new TextField();
 		QuantityValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Quantity is a Double and has 1-3 decimal places."));
-		gridLayout.addComponent(QuantityValue, 1, 2);	
+		gridLayout.addComponent(QuantityValue, 1, 2);
+		
+		QuantityValue.addValueChangeListener(e -> {
+			try {
+				QuantityValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				QuantityValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 		
 		HorizontalLayout ToleranceLayout = new HorizontalLayout();
 		
@@ -168,10 +190,34 @@ public class AddCommodityWindow extends Window {
 		TolerPlusValue = new TextField();
 		TolerPlusValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Plus is a Double and has 1-3 decimal places."));
 		TolerPlusValue.setWidth("100");
+		
+		TolerPlusValue.addValueChangeListener(e -> {
+			try {
+				TolerPlusValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				TolerPlusValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
 		Label TolerMinus = new Label("%/-");
 		TolerMinusValue = new TextField();
 		TolerMinusValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Minus is a Double and has 1-3 decimal places."));
 		TolerMinusValue.setWidth("100");
+		
+		TolerMinusValue.addValueChangeListener(e -> {
+			try {
+				TolerMinusValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				TolerMinusValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
 		Label TolerEnd = new Label("%");
 			
 		ToleranceLayout.addComponent(Tolerplus);
@@ -189,6 +235,17 @@ public class AddCommodityWindow extends Window {
 		PriceShortFormValue.addValidator(new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
 		PriceShortFormValue.setWidth("300");
 		gridLayout.addComponent(PriceShortFormValue, 1, 3, 2 , 3);
+		
+		PriceShortFormValue.addValueChangeListener(e -> {
+			try {
+				PriceShortFormValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				PriceShortFormValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 		
 		Label Currency = new Label("Currency"); 
 		gridLayout.addComponent(Currency, 0, 4);
@@ -343,10 +400,21 @@ public class AddCommodityWindow extends Window {
 		mainLayout.addComponent(addFinal);
 		
 		PriceFormulaValue = new TextArea("Price Detail");
+		PriceFormulaValue.addValidator(new StringLengthValidator("The Price Detail Form must be 0-500 characters.", 0, 500, true));
 		PriceFormulaValue.setHeight("200");
 		PriceFormulaValue.setWidth("500");
 		mainLayout.addComponent(PriceFormulaValue);
 		
+		PriceFormulaValue.addValueChangeListener(e -> {
+			try {
+				PriceFormulaValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				PriceFormulaValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 		
 		// 提交
 		submit = new Button("Submit");
@@ -365,29 +433,6 @@ public class AddCommodityWindow extends Window {
 
 	private void initEvent() {
 		submit.addClickListener(e -> {
-			
-			try {
-				QuantityValue.validate();
-				TolerPlusValue.validate();
-				TolerMinusValue.validate();
-				PriceShortFormValue.validate();
-				PriceFormulaValue.validate();
-				CounterpartyResourceValue.validate();
-				
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				
-				QuantityValue.setValidationVisible(true);
-				TolerPlusValue.setValidationVisible(true);
-				TolerMinusValue.setValidationVisible(true);
-				PriceShortFormValue.setValidationVisible(true);
-				PriceFormulaValue.setValidationVisible(true);
-				CounterpartyResourceValue.setValidationVisible(true);
-				
-				submit.setEnabled(false);
-			}
-			
 			submit.setEnabled(false);
 			
 			resourceItem.setCommodity((Commodity) BrandValue.getValue());

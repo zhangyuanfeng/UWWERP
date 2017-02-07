@@ -91,6 +91,16 @@ public class AddContractInvoiceWindow extends Window {
 		InvoiceRefValue.addValidator(new StringLengthValidator("The Invoice Ref must be 0-100 characters.", 0, 100, true));
 		gridLayout.addComponent(InvoiceRefValue, 1, 0);
 		
+		InvoiceRefValue.addValueChangeListener(e -> {
+			try {
+				InvoiceRefValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				InvoiceRefValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 		
 		Label CounterParty = new Label("Counter Party");
 		gridLayout.addComponent(CounterParty, 2, 0);
@@ -122,6 +132,17 @@ public class AddContractInvoiceWindow extends Window {
 		AmountValue = new TextField();
 		AmountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Amount is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(AmountValue, 1, 1);	
+		
+		AmountValue.addValueChangeListener(e -> {
+			try {
+				AmountValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				AmountValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 		
 		Label Currency = new Label("Currency"); 
 		gridLayout.addComponent(Currency, 2, 1);
@@ -155,7 +176,17 @@ public class AddContractInvoiceWindow extends Window {
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 characters.", 0, 255, true));
 		gridLayout.addComponent(detailValue, 3, 2,5,2);
 		
-			
+		detailValue.addValueChangeListener(e -> {
+			try {
+				detailValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				detailValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
 		mainLayout.addComponents(gridLayout);
 		
 		// 提交
@@ -164,23 +195,6 @@ public class AddContractInvoiceWindow extends Window {
 		Button save = new Button("Save");
 		save.setWidth("100px");
 		save.addClickListener(e -> {
-			
-			try {
-				InvoiceRefValue.validate();
-				AmountValue.validate();
-				detailValue.validate();
-				
-				save.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				
-				InvoiceRefValue.setValidationVisible(true);
-				AmountValue.setValidationVisible(true);
-				detailValue.setValidationVisible(true);
-				
-				save.setEnabled(false);
-			}
-			
 			save.setEnabled(false);
 			
 			if(contractInvoice == null){

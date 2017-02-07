@@ -45,21 +45,29 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 	}
 
 	private void initEvent() {
-		submit.addClickListener(e -> {
+		name.addValueChangeListener(e -> {
 			try {
 				name.validate();
-				desc.validate();
-				
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-				
 				name.setValidationVisible(true);
-				desc.setValidationVisible(true);
-				
 				submit.setEnabled(false);
 			}
-			
+		});
+		
+		desc.addValueChangeListener(e -> {
+			try {
+				desc.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				desc.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 			
 /*			if (itemGroupComboBox.getValue() == null) {

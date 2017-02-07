@@ -170,38 +170,48 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 				presenter.initCityList(province);
 			}
 		});
-		// 保存
-		commit.addClickListener(e-> {
+		
+		name.addValueChangeListener(e -> {
 			try {
 				name.validate();
-				desc.validate();
-				
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-				
 				name.setValidationVisible(true);
-				desc.setValidationVisible(true);
-				
 				commit.setEnabled(false);
 			}
-			
+		});
+		
+		desc.addValueChangeListener(e -> {
+			try {
+				desc.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				desc.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		// 保存
+		commit.addClickListener(e -> {
 			commit.setEnabled(false);
-			
+
 			if (name.getValue().isEmpty()) {
 				showInfo(StringConstants.PLACE_NAME_CANNOT_BE_NULL);
 				return;
 			}
-				Place place = presenter.getPlace();
-				
-				place.setCity((City) cityComboBox.getValue());
-				place.setProvince((Province) provinceComboBox.getValue());
-				place.setCountry((Country) countryComboBox.getValue());
-				place.setName(name.getValue());
-				place.setDesc(desc.getValue());
-				
-				presenter.save();
-			});
+			
+			Place place = presenter.getPlace();
+
+			place.setCity((City) cityComboBox.getValue());
+			place.setProvince((Province) provinceComboBox.getValue());
+			place.setCountry((Country) countryComboBox.getValue());
+			place.setName(name.getValue());
+			place.setDesc(desc.getValue());
+
+			presenter.save();
+		});
 		// 删除
 		delete.addClickListener(e-> {
 				presenter.delete();

@@ -119,22 +119,29 @@ public class EditItemByGroupViewImpl extends CustomComponent implements View, Ed
 	}
 
 	public void initEvent() {
-		// 保存
-		commit.addClickListener(e -> {
+		itemName.addValueChangeListener(e -> {
 			try {
 				itemName.validate();
-				itemDesc.validate();
-
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-
 				itemName.setValidationVisible(true);
-				itemDesc.setValidationVisible(true);
-				
 				commit.setEnabled(false);
 			}
-			
+		});
+		
+		itemDesc.addValueChangeListener(e -> {
+			try {
+				itemDesc.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				itemDesc.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		commit.addClickListener(e -> {
 			commit.setEnabled(false);
 			
 			Item item = presenter.getItem();

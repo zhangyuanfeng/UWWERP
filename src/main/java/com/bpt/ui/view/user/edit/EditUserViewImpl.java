@@ -133,6 +133,8 @@ public class EditUserViewImpl extends Window implements EditUserView {
 		email.setWidth("250px");
 		
 		roleComboBox = new ComboBox(StringConstants.USER_ROLE);
+		roleComboBox.setRequired(true);
+		roleComboBox.setRequiredError(StringConstants.USER_ROLE_CANNOT_BE_NULL);
 		roleContainer = new BeanItemContainer<Item>(Item.class);
 		roleComboBox.setContainerDataSource(roleContainer);
 		roleComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -154,34 +156,96 @@ public class EditUserViewImpl extends Window implements EditUserView {
 	}
 
 	public void initEvent() {
-		// 保存
-		submit.addClickListener(e -> {
+		userid.addValueChangeListener(e -> {
 			try {
 				userid.validate();
-				password.validate();
-				firstname.validate();
-				lastname.validate();
-				mobile.validate();
-				email.validate();
-				team.validate();
-				
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-
 				userid.setValidationVisible(true);
-				password.setValidationVisible(true);
-				firstname.setValidationVisible(true);
-				lastname.setValidationVisible(true);
-				mobile.setValidationVisible(true);
-				email.setValidationVisible(true);
-				team.setValidationVisible(true);
-				
 				submit.setEnabled(false);
 			}
-			
+		});
+		
+		password.addValueChangeListener(e -> {
+			try {
+				password.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				password.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		firstname.addValueChangeListener(e -> {
+			try {
+				firstname.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				firstname.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		lastname.addValueChangeListener(e -> {
+			try {
+				lastname.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				lastname.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		mobile.addValueChangeListener(e -> {
+			try {
+				mobile.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				mobile.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		email.addValueChangeListener(e -> {
+			try {
+				email.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				email.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		roleComboBox.addValueChangeListener(e -> {
+			try {
+				roleComboBox.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				roleComboBox.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		team.addValueChangeListener(e -> {
+			try {
+				team.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				team.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		submit.addClickListener(e -> {
 			submit.setEnabled(false);
-
 			User user = presenter.getUser();
 
 			user.setUserid(StringUtils.trimSpaces(userid.getValue()));

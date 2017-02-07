@@ -122,22 +122,30 @@ public class EditPortViewImpl extends CustomComponent implements View, EditPortV
 	}
 
 	public void initEvent() {
-		// 保存
-		commit.addClickListener(e -> {
+		portName.addValueChangeListener(e -> {
 			try {
 				portName.validate();
-				portDesc.validate();
-
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-
 				portName.setValidationVisible(true);
-				portDesc.setValidationVisible(true);
-				
 				commit.setEnabled(false);
 			}
-			
+		});
+		
+		portDesc.addValueChangeListener(e -> {
+			try {
+				portDesc.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				portDesc.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		// 保存
+		commit.addClickListener(e -> {
 			commit.setEnabled(false);
 
 			Port port = presenter.getPort();

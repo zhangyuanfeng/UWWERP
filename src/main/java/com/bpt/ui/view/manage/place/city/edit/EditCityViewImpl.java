@@ -72,26 +72,53 @@ public class EditCityViewImpl extends CustomComponent implements View, EditCityV
 		back.addClickListener(e -> {
 			back();
 		});
-		// 保存
-		commit.addClickListener(e -> {
+		
+		provinceComboBox.addValueChangeListener(e -> {
 			try {
 				provinceComboBox.validate();
-				name.validate();
-				code.validate();
-				desc.validate();
-				
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-				
 				provinceComboBox.setValidationVisible(true);
-				name.setValidationVisible(true);
-				code.setValidationVisible(true);
-				desc.setValidationVisible(true);
-				
 				commit.setEnabled(false);
 			}
-			
+		});
+		
+		name.addValueChangeListener(e -> {
+			try {
+				name.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				name.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		code.addValueChangeListener(e -> {
+			try {
+				code.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				code.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		desc.addValueChangeListener(e -> {
+			try {
+				desc.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				desc.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		// 保存
+		commit.addClickListener(e -> {
 			commit.setEnabled(false);
 			
 			if (provinceComboBox.getValue() == null) {

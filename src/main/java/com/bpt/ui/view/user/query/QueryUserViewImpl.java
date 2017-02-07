@@ -157,6 +157,9 @@ public class QueryUserViewImpl extends CustomComponent implements View, QueryUse
 
 
 	public void showPartyList(Page<User> list) {
+		partyListLayout.removeAllComponents();	
+		panel.init();
+		
 		page = list;
 		for (User entity : list.getContent()) {
 			showPartyInfo(entity);
