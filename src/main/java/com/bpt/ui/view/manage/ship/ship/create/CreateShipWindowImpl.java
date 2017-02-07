@@ -55,11 +55,16 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 			try {
 				name.validate();
 				
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				
 				name.setValidationVisible(true);
+				
+				submit.setEnabled(false);
 			}
+			
+			submit.setEnabled(false);
 			
 			if (name.getValue().isEmpty()) {
 				showError(StringConstants.SHIP_NAME_CANNOT_BE_NULL);
@@ -146,7 +151,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		name = new TextField();
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.SHIP_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The Ship Name must be 1-255 letters.", 1, 255, false));
+		name.addValidator(new StringLengthValidator("The Ship Name must be 1-255 characters.", 1, 255, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		

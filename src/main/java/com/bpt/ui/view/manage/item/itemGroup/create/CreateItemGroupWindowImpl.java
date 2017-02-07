@@ -45,12 +45,17 @@ public class CreateItemGroupWindowImpl extends Window implements CreateItemGroup
 				name.validate();
 				desc.validate();
 				
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				
 				name.setValidationVisible(true);
 				desc.setValidationVisible(true);
+				
+				submit.setEnabled(false);
 			}
+			
+			submit.setEnabled(false);
 			
 			if (name.getValue().isEmpty()) {
 				Notification.show(StringConstants.GROUP_NAME_CANNOT_BE_NULL);
@@ -80,7 +85,7 @@ public class CreateItemGroupWindowImpl extends Window implements CreateItemGroup
 		name = new TextField();
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.GROUP_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The Group Name must be 1-50 letters.", 1, 50, false));
+		name.addValidator(new StringLengthValidator("The Group Name must be 1-50 characters.", 1, 50, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
@@ -89,7 +94,7 @@ public class CreateItemGroupWindowImpl extends Window implements CreateItemGroup
 		Label descriptionLabel = new Label(StringConstants.GROUP_DESC);
 		descLayout.addComponent(descriptionLabel);
 		desc = new TextField();
-		desc.addValidator(new StringLengthValidator("The Group Description must be 0-255 letters.", 0, 255, true));
+		desc.addValidator(new StringLengthValidator("The Group Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));

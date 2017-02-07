@@ -125,7 +125,7 @@ public class EditShipViewImpl extends CustomComponent implements View, EditShipV
 		name = new TextField();
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.SHIP_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The Ship Name must be 1-255 letters.", 1, 255, false));
+		name.addValidator(new StringLengthValidator("The Ship Name must be 1-255 characters.", 1, 255, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 
@@ -146,11 +146,16 @@ public class EditShipViewImpl extends CustomComponent implements View, EditShipV
 			try {
 				name.validate();
 
+				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 
 				name.setValidationVisible(true);
+				
+				commit.setEnabled(false);
 			}
+			
+			commit.setEnabled(false);
 
 			Ship ship = presenter.getShip();
 

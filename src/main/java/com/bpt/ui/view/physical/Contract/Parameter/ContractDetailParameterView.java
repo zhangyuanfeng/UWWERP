@@ -342,6 +342,8 @@ public class ContractDetailParameterView extends CustomComponent {
 							 MinValueValue.validate();
 						 }
 					}
+					
+					save.setEnabled(true);
 				} catch (InvalidValueException invalidValueException) {
 					Notification.show(invalidValueException.getMessage());
 					
@@ -358,7 +360,11 @@ public class ContractDetailParameterView extends CustomComponent {
 							 MinValueValue.setValidationVisible(true);
 						 }
 					}
+					
+					save.setEnabled(false);
 				}
+				
+				save.setEnabled(false);
 				
 				for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 				    int iid = (Integer) ids.next();

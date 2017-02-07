@@ -336,7 +336,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		Label CounterpartyRef = new Label("Counterparty Ref:");
 		CounterpartyRefValue = new TextField();
 		CounterpartyRefValue.setValue(contract.getCounterpartyRef());
-		CounterpartyRefValue.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 letters.", 0, 50, true));
+		CounterpartyRefValue.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
 		mainInfo.addComponent(CounterpartyRef, 2,4);
 		mainInfo.addComponent(CounterpartyRefValue, 3,4);
 		
@@ -380,7 +380,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		
 		Label IONumber = new Label("IO Number:");
 		IONumberValue = new TextField();
-		IONumberValue.addValidator(new StringLengthValidator("The IO Number must be 0-50 letters.", 0, 50, true));
+		IONumberValue.addValidator(new StringLengthValidator("The IO Number must be 0-50 characters.", 0, 50, true));
 		IONumberValue.setValue(contract.getIoNumber());
 		mainInfo.addComponent(IONumber, 4,5);
 		mainInfo.addComponent(IONumberValue, 5,5);
@@ -466,6 +466,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 				CounterpartyRefValue.validate();
 				IONumberValue.validate();
 				
+				Edit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				
@@ -475,7 +476,12 @@ public class ContractDetailAddView extends CustomComponent implements View {
 				incotermsValue.setValidationVisible(true);
 				CounterpartyRefValue.setValidationVisible(true);
 				IONumberValue.setValidationVisible(true);
+				
+				Edit.setEnabled(false);
 			}
+			
+			Edit.setEnabled(false);
+			
 			UpdateMainInfo();
 			UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();

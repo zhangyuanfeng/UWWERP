@@ -75,7 +75,7 @@ public class EditCountryViewImpl extends CustomComponent implements View, EditCo
 		name = new TextField();
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.COUNTRY_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The Country Name must be 1-255 letters.", 1, 255, false));
+		name.addValidator(new StringLengthValidator("The Country Name must be 1-255 characters.", 1, 255, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 
@@ -85,7 +85,7 @@ public class EditCountryViewImpl extends CustomComponent implements View, EditCo
 		Label codeLabel = new Label(StringConstants.COUNTRY_CODE);
 		codeLayout.addComponent(codeLabel);
 		code = new TextField();
-		code.addValidator(new StringLengthValidator("The Country Code must be 0-255 letters.", 0, 255, true));
+		code.addValidator(new StringLengthValidator("The Country Code must be 0-255 characters.", 0, 255, true));
 		codeLayout.addComponent(code);
 		
 		VerticalLayout descLayout = new VerticalLayout();
@@ -93,7 +93,7 @@ public class EditCountryViewImpl extends CustomComponent implements View, EditCo
 		Label descLabel = new Label(StringConstants.COUNTRY_DESC);
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
-		desc.addValidator(new StringLengthValidator("The Country Description must be 0-255 letters.", 0, 255, true));
+		desc.addValidator(new StringLengthValidator("The Country Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
@@ -114,13 +114,18 @@ public class EditCountryViewImpl extends CustomComponent implements View, EditCo
 				code.validate();
 				desc.validate();
 				
+				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				
 				name.setValidationVisible(true);
 				code.setValidationVisible(true);
 				desc.setValidationVisible(true);
+				
+				commit.setEnabled(false);
 			}
+			
+			commit.setEnabled(false);
 			
 			if (name.getValue().isEmpty()) {
 				showInfo(StringConstants.COUNTRY_NAME_CANNOT_BE_NULL);

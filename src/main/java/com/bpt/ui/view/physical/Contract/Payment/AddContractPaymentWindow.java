@@ -133,7 +133,7 @@ public class AddContractPaymentWindow extends Window {
 		PaymentRefValue = new TextField();
 		PaymentRefValue.setRequired(true);
 		PaymentRefValue.setRequiredError("Payment Ref can not be null");
-		PaymentRefValue.addValidator(new StringLengthValidator("The Payment Ref must be 1-50 letters.", 1, 50, false));
+		PaymentRefValue.addValidator(new StringLengthValidator("The Payment Ref must be 1-50 characters.", 1, 50, false));
 		PaymentRefValue.setImmediate(true);
 		gridLayout.addComponent(PaymentRefValue, 1, 0);
 		
@@ -248,7 +248,7 @@ public class AddContractPaymentWindow extends Window {
 		gridLayout.addComponent(detail, 2, 4);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
-		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-500 letters.", 0, 500, true));
+		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-500 characters.", 0, 500, true));
 		gridLayout.addComponent(detailValue, 3, 4,5,4);
 		
 		Label costDetail = new Label("Cost Detail:");
@@ -358,6 +358,7 @@ public class AddContractPaymentWindow extends Window {
 				CurrencyValue.validate();
 				CurrencyValue.validate();
 				
+				save.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				
@@ -365,6 +366,8 @@ public class AddContractPaymentWindow extends Window {
 				AmountValue.setValidationVisible(true);
 				CurrencyValue.setValidationVisible(true);
 				CurrencyValue.setValidationVisible(true);
+				
+				save.setEnabled(false);
 			}
 			
 			save.setEnabled(false);

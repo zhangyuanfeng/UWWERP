@@ -103,12 +103,17 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 				priceComponentComboBox.validate();
 				standardValue.validate();
 				
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				showError(invalidValueException.getMessage());
 				
 				priceComponentComboBox.setValidationVisible(true);
 				standardValue.setValidationVisible(true);
+				
+				submit.setEnabled(false);
 			}
+			
+			submit.setEnabled(false);
 			
 			if (priceComponentComboBox.getValue() == null) {
 				showError(StringConstants.TYPICALVALUE_PARAMETERCODE_CANNOT_BE_NULL);

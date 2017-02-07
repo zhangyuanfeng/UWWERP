@@ -55,6 +55,7 @@ public class CreateProvinceWindowImpl extends Window implements CreateProvinceWi
 				code.validate();
 				desc.validate();
 				
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				
@@ -62,7 +63,11 @@ public class CreateProvinceWindowImpl extends Window implements CreateProvinceWi
 				name.setValidationVisible(true);
 				code.setValidationVisible(true);
 				desc.setValidationVisible(true);
+				
+				submit.setEnabled(false);
 			}
+			
+			submit.setEnabled(false);
 			
 			if (countryComboBox.getValue() == null) {
 				showError(StringConstants.COUNTRY_CANNOT_BE_NULL);
@@ -115,7 +120,7 @@ public class CreateProvinceWindowImpl extends Window implements CreateProvinceWi
 		name = new TextField();
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.PROVINCE_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The Province Name must be 1-255 letters.", 1, 255, false));
+		name.addValidator(new StringLengthValidator("The Province Name must be 1-255 characters.", 1, 255, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 
@@ -125,7 +130,7 @@ public class CreateProvinceWindowImpl extends Window implements CreateProvinceWi
 		Label descriptionLabel = new Label(StringConstants.PROVINCE_CODE);
 		codeLayout.addComponent(descriptionLabel);
 		code = new TextField();
-		code.addValidator(new StringLengthValidator("The Province Code must be 0-255 letters.", 0, 255, true));
+		code.addValidator(new StringLengthValidator("The Province Code must be 0-255 characters.", 0, 255, true));
 		codeLayout.addComponent(code);
 		
 		VerticalLayout descLayout = new VerticalLayout();
@@ -133,7 +138,7 @@ public class CreateProvinceWindowImpl extends Window implements CreateProvinceWi
 		Label descLabel = new Label(StringConstants.PROVINCE_DESC);
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
-		desc.addValidator(new StringLengthValidator("The Province Description must be 0-255 letters.", 0, 255, true));
+		desc.addValidator(new StringLengthValidator("The Province Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
 		// 留白

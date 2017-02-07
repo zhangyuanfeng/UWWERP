@@ -399,7 +399,7 @@ public class ContractDetailMainView extends CustomComponent {
 		CounterpartyRefValue = new TextField();
 		if(contract.getCounterpartyRef()!=null)
 			CounterpartyRefValue.setValue(contract.getCounterpartyRef());
-		CounterpartyRefValue.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 letters.", 0, 50, true));
+		CounterpartyRefValue.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
 		mainInfo.addComponent(CounterpartyRef, 2,4);
 		mainInfo.addComponent(CounterpartyRefValue, 3,4);
 		
@@ -443,7 +443,7 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		Label IONumber = new Label("IO Number:");
 		IONumberValue = new TextField();
-		IONumberValue.addValidator(new StringLengthValidator("The IO Number must be 0-50 letters.", 0, 50, true));
+		IONumberValue.addValidator(new StringLengthValidator("The IO Number must be 0-50 characters.", 0, 50, true));
 		IONumberValue.setValue(contract.getIoNumber());
 		if(contract.getIoNumber()!=null)
 			mainInfo.addComponent(IONumber, 4,5);

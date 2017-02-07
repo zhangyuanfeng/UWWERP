@@ -80,15 +80,22 @@ public class ContractresourceService {
 						int dataType = condition.getDataType();
 						String str = condition.getStrList().get(0);
 						if(dataType==1) {
-							Predicate contractPredicate = cb.equal(root.get("contract").get("id"), new Integer(StringUtils.trimSpaces(str)));
-							
-							Predicate counterpartyResourcePredicate = cb.equal(root.get("counterpartyResource").get("id"), new Integer(StringUtils.trimSpaces(str)));
-							
-							predicateList.add(cb.or(contractPredicate, counterpartyResourcePredicate));
-						}
-						if(dataType==3) {// 3 字符
-							Predicate contractPredicate = cb.like(cb.upper(root.get("contract").get("id")),
+							Predicate contractRefPredicate = cb.like(root.get("contract").get("contractId"), 
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+							
+							Predicate resourceRefPredicate = cb.equal(root.get("resourceRef"), 
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+							
+							predicateList.add(cb.or(contractRefPredicate, resourceRefPredicate));
+						}
+						else if(dataType==3) {// 3 字符
+							Predicate contractRefPredicate = cb.like(cb.upper(root.get("contract").get("contractId")), 
+									"%" + StringUtils.trimSpaces(str).toUpperCase() + "%");
+							
+							Predicate resourceRefPredicate = cb.equal(cb.upper(root.get("resourceRef")), 
+									"%" + StringUtils.trimSpaces(str).toUpperCase() + "%");
+							
+							predicateList.add(cb.or(contractRefPredicate, resourceRefPredicate));
 						}
 					}
 				}	

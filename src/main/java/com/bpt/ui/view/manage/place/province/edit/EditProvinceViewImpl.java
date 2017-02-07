@@ -97,7 +97,7 @@ public class EditProvinceViewImpl extends CustomComponent implements View, EditP
 		name = new TextField();
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.PROVINCE_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The Province Name must be 1-255 letters.", 1, 255, false));
+		name.addValidator(new StringLengthValidator("The Province Name must be 1-255 characters.", 1, 255, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 
@@ -107,7 +107,7 @@ public class EditProvinceViewImpl extends CustomComponent implements View, EditP
 		Label descriptionLabel = new Label(StringConstants.PROVINCE_CODE);
 		codeLayout.addComponent(descriptionLabel);
 		code = new TextField();
-		code.addValidator(new StringLengthValidator("The Province Code must be 0-255 letters.", 0, 255, true));
+		code.addValidator(new StringLengthValidator("The Province Code must be 0-255 characters.", 0, 255, true));
 		codeLayout.addComponent(code);
 		
 		VerticalLayout descLayout = new VerticalLayout();
@@ -115,7 +115,7 @@ public class EditProvinceViewImpl extends CustomComponent implements View, EditP
 		Label descLabel = new Label(StringConstants.PROVINCE_DESC);
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
-		desc.addValidator(new StringLengthValidator("The Province Description must be 0-255 letters.", 0, 255, true));
+		desc.addValidator(new StringLengthValidator("The Province Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
        
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
@@ -131,37 +131,42 @@ public class EditProvinceViewImpl extends CustomComponent implements View, EditP
 
 	public void initEvent() {
 		// 保存
-		commit.addClickListener(e-> {
+		commit.addClickListener(e -> {
 			try {
 				countryComboBox.validate();
 				name.validate();
 				code.validate();
 				desc.validate();
-				
+
+				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-				
+
 				countryComboBox.setValidationVisible(true);
 				name.setValidationVisible(true);
 				code.setValidationVisible(true);
 				desc.setValidationVisible(true);
+
+				commit.setEnabled(false);
 			}
-			
-				Province province = presenter.getProvince();
-				province.setName(name.getValue());
-				province.setCode(code.getValue());
-				province.setDesc(desc.getValue());
-				province.setCountry((Country) countryComboBox.getValue());
-				if (countryComboBox.getValue() != null) {
-					if (name.getValue().isEmpty()) 
-						showInfo(StringConstants.PROVINCE_NAME_CANNOT_BE_NULL);
-					 else {
-						presenter.save();
-					}
-				} else {
-					showInfo(StringConstants.COUNTRY_CANNOT_BE_NULL);
+
+			commit.setEnabled(false);
+
+			Province province = presenter.getProvince();
+			province.setName(name.getValue());
+			province.setCode(code.getValue());
+			province.setDesc(desc.getValue());
+			province.setCountry((Country) countryComboBox.getValue());
+			if (countryComboBox.getValue() != null) {
+				if (name.getValue().isEmpty())
+					showInfo(StringConstants.PROVINCE_NAME_CANNOT_BE_NULL);
+				else {
+					presenter.save();
 				}
-			});
+			} else {
+				showInfo(StringConstants.COUNTRY_CANNOT_BE_NULL);
+			}
+		});
 		// 删除
 		delete.addClickListener(e-> {
 				presenter.delete();

@@ -111,17 +111,17 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 		name = new TextField(StringConstants.COMMODITY_NAME);
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The Comodity Code must be 1-50 letters.", 1, 50, false));
+		name.addValidator(new StringLengthValidator("The Comodity Code must be 1-50 characters.", 1, 50, false));
 		name.setImmediate(true);
 
 		shortName = new TextField(StringConstants.COMMODITY_NAME_SHORT);
 		shortName.setRequired(true);
 		shortName.setRequiredError(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
-		shortName.addValidator(new StringLengthValidator("The Comodity Short Name must be 1-50 letters.", 1, 50, false));
+		shortName.addValidator(new StringLengthValidator("The Comodity Short Name must be 1-50 characters.", 1, 50, false));
 		shortName.setImmediate(true);
 		
 		cnName = new TextField(StringConstants.COMMODITY_NAME_CN);
-		cnName.addValidator(new StringLengthValidator("The Comodity Name CN must be 0-50 letters.", 0, 50, true));
+		cnName.addValidator(new StringLengthValidator("The Comodity Name CN must be 0-50 characters.", 0, 50, true));
 		
 		groupComboBox = new ComboBox(StringConstants.COMMODITY_GROUP);
 		groupContainer = new BeanItemContainer<Item>(Item.class);
@@ -131,7 +131,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 		groupComboBox.setNullSelectionItemId("");
 		
 		grade = new TextField(StringConstants.COMMODITY_GRADE);
-		grade.addValidator(new StringLengthValidator("The Comodity Grade must be 0-50 letters.", 0, 50, true));
+		grade.addValidator(new StringLengthValidator("The Comodity Grade must be 0-50 characters.", 0, 50, true));
 		
 		countryComboBox = new ComboBox(StringConstants.COMMODITY_COUNTRY);
 		countryContainer = new BeanItemContainer<Country>(Country.class);
@@ -148,7 +148,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 		manufactoryComboBox.setNullSelectionItemId("");
 
 		description = new TextField(StringConstants.COMMODITY_DESC);
-		description.addValidator(new StringLengthValidator("The Comodity Description must be 0-255 letters.", 0, 255, true));
+		description.addValidator(new StringLengthValidator("The Comodity Description must be 0-255 characters.", 0, 255, true));
 
 		grid.addComponent(name, 0, 0, 1, 0);
 		grid.addComponent(shortName,0,1);
@@ -216,6 +216,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 				grade.validate();
 				description.validate();
 				
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				showInfo(invalidValueException.getMessage());
 				
@@ -224,7 +225,11 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 				cnName.setValidationVisible(true);
 				grade.setValidationVisible(true);
 				description.setValidationVisible(true);
+				
+				submit.setEnabled(false);
 			}
+			
+			submit.setEnabled(false);
 			
 			if(!submitBefore()){
 				return;				

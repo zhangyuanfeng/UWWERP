@@ -102,7 +102,7 @@ public class AddContractEventWindow extends Window {
 		gridLayout.addComponent(EventName, 0, 1);
 		gridLayout.setComponentAlignment(EventName, Alignment.MIDDLE_CENTER);
 		eventNameValue = new TextField();
-		eventNameValue.addValidator(new StringLengthValidator("The Event Name must be 0-50 letters.", 0, 50, true));
+		eventNameValue.addValidator(new StringLengthValidator("The Event Name must be 0-50 characters.", 0, 50, true));
 		gridLayout.addComponent(eventNameValue, 1, 1);
 		
 
@@ -150,7 +150,7 @@ public class AddContractEventWindow extends Window {
 		gridLayout.addComponent(detail, 0, 6);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
-		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-50 letters.", 0, 50, true));
+		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-50 characters.", 0, 50, true));
 		gridLayout.addComponent(detailValue, 1, 6);
 		
 		// 提交
@@ -163,11 +163,14 @@ public class AddContractEventWindow extends Window {
 				eventNameValue.validate();
 				detailValue.validate();
 				
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				
 				eventNameValue.setValidationVisible(true);
 				detailValue.setValidationVisible(true);
+				
+				submit.setEnabled(false);
 			}
 			
 			submit.setEnabled(false);

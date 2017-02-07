@@ -75,7 +75,7 @@ public class EditItemGroupViewImpl extends CustomComponent implements View, Edit
 		name = new TextField();
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.GROUP_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The Group Name must be 1-50 letters.", 1, 50, false));
+		name.addValidator(new StringLengthValidator("The Group Name must be 1-50 characters.", 1, 50, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
@@ -84,7 +84,7 @@ public class EditItemGroupViewImpl extends CustomComponent implements View, Edit
 		Label descriptionLabel = new Label(StringConstants.GROUP_DESC);
 		descLayout.addComponent(descriptionLabel);
 		desc = new TextField();
-		desc.addValidator(new StringLengthValidator("The Group Description must be 0-255 letters.", 0, 255, true));
+		desc.addValidator(new StringLengthValidator("The Group Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
@@ -104,12 +104,17 @@ public class EditItemGroupViewImpl extends CustomComponent implements View, Edit
 				name.validate();
 				desc.validate();
 				
+				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				
 				name.setValidationVisible(true);
 				desc.setValidationVisible(true);
+				
+				commit.setEnabled(false);
 			}
+			
+			commit.setEnabled(false);
 			
 			if (name.getValue().isEmpty()) {
 				showInfo(StringConstants.GROUP_NAME_CANNOT_BE_NULL);

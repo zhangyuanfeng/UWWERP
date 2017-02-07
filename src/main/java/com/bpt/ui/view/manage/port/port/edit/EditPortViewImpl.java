@@ -98,7 +98,7 @@ public class EditPortViewImpl extends CustomComponent implements View, EditPortV
 		portName = new TextField();
 		portName.setRequired(true);
 		portName.setRequiredError(StringConstants.PORT_NAME_CANNOT_BE_NULL);
-		portName.addValidator(new StringLengthValidator("The Port Name must be 1-255 letters.", 1, 255, false));
+		portName.addValidator(new StringLengthValidator("The Port Name must be 1-255 characters.", 1, 255, false));
 		portName.setImmediate(true);
 		nameLayout.addComponent(portName);
 
@@ -107,7 +107,7 @@ public class EditPortViewImpl extends CustomComponent implements View, EditPortV
 		Label descriptionLabel = new Label(StringConstants.PORT_DESC);
 		descLayout.addComponent(descriptionLabel);
 		portDesc = new TextField();
-		portDesc.addValidator(new StringLengthValidator("The Port Description must be 0-255 letters.", 0, 255, true));
+		portDesc.addValidator(new StringLengthValidator("The Port Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(portDesc);
        
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
@@ -128,12 +128,17 @@ public class EditPortViewImpl extends CustomComponent implements View, EditPortV
 				portName.validate();
 				portDesc.validate();
 
+				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 
 				portName.setValidationVisible(true);
 				portDesc.setValidationVisible(true);
+				
+				commit.setEnabled(false);
 			}
+			
+			commit.setEnabled(false);
 
 			Port port = presenter.getPort();
 

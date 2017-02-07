@@ -78,12 +78,17 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 				name.validate();
 				desc.validate();
 				
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				
 				name.setValidationVisible(true);
 				desc.setValidationVisible(true);
+				
+				submit.setEnabled(false);
 			}
+			
+			submit.setEnabled(false);
 			
 			if (name.getValue().isEmpty()) {
 				showInfo(StringConstants.PLACE_NAME_CANNOT_BE_NULL);
@@ -158,7 +163,7 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 		name = new TextField();
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.PLACE_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The Place Name must be 1-255 letters.", 1, 255, false));
+		name.addValidator(new StringLengthValidator("The Place Name must be 1-255 characters.", 1, 255, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
@@ -167,7 +172,7 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 		Label descLabel = new Label(StringConstants.PLACE_DESC);
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
-		desc.addValidator(new StringLengthValidator("The Place Description must be 0-255 letters.", 0, 255, true));
+		desc.addValidator(new StringLengthValidator("The Place Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
 		// 留白

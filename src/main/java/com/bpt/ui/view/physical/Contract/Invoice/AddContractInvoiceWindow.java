@@ -88,7 +88,7 @@ public class AddContractInvoiceWindow extends Window {
 		gridLayout.addComponent(InvoiceRef, 0, 0);
 		
 		InvoiceRefValue = new TextField();
-		InvoiceRefValue.addValidator(new StringLengthValidator("The Invoice Ref must be 0-100 letters.", 0, 100, true));
+		InvoiceRefValue.addValidator(new StringLengthValidator("The Invoice Ref must be 0-100 characters.", 0, 100, true));
 		gridLayout.addComponent(InvoiceRefValue, 1, 0);
 		
 		
@@ -152,7 +152,7 @@ public class AddContractInvoiceWindow extends Window {
 		gridLayout.addComponent(detail, 2, 2);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
-		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 letters.", 0, 255, true));
+		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 characters.", 0, 255, true));
 		gridLayout.addComponent(detailValue, 3, 2,5,2);
 		
 			
@@ -170,12 +170,15 @@ public class AddContractInvoiceWindow extends Window {
 				AmountValue.validate();
 				detailValue.validate();
 				
+				save.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				
 				InvoiceRefValue.setValidationVisible(true);
 				AmountValue.setValidationVisible(true);
 				detailValue.setValidationVisible(true);
+				
+				save.setEnabled(false);
 			}
 			
 			save.setEnabled(false);

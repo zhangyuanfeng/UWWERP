@@ -129,7 +129,7 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 		name = new TextField();
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.PLACE_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The Place Name must be 1-255 letters.", 1, 255, false));
+		name.addValidator(new StringLengthValidator("The Place Name must be 1-255 characters.", 1, 255, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
@@ -138,7 +138,7 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 		Label descLabel = new Label(StringConstants.PLACE_DESC);
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
-		desc.addValidator(new StringLengthValidator("The Place Description must be 0-255 letters.", 0, 255, true));
+		desc.addValidator(new StringLengthValidator("The Place Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
        
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
@@ -176,12 +176,17 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 				name.validate();
 				desc.validate();
 				
+				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				
 				name.setValidationVisible(true);
 				desc.setValidationVisible(true);
+				
+				commit.setEnabled(false);
 			}
+			
+			commit.setEnabled(false);
 			
 			if (name.getValue().isEmpty()) {
 				showInfo(StringConstants.PLACE_NAME_CANNOT_BE_NULL);

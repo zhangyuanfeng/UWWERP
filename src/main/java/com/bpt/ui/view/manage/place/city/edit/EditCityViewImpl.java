@@ -80,6 +80,7 @@ public class EditCityViewImpl extends CustomComponent implements View, EditCityV
 				code.validate();
 				desc.validate();
 				
+				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				
@@ -87,7 +88,11 @@ public class EditCityViewImpl extends CustomComponent implements View, EditCityV
 				name.setValidationVisible(true);
 				code.setValidationVisible(true);
 				desc.setValidationVisible(true);
+				
+				commit.setEnabled(false);
 			}
+			
+			commit.setEnabled(false);
 			
 			if (provinceComboBox.getValue() == null) {
 				showError(StringConstants.PROVINCE_CANNOT_BE_NULL);
@@ -181,7 +186,7 @@ public class EditCityViewImpl extends CustomComponent implements View, EditCityV
 		name = new TextField();
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.CITY_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The City Name must be 1-255 letters.", 1, 255, false));
+		name.addValidator(new StringLengthValidator("The City Name must be 1-255 characters.", 1, 255, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
@@ -191,7 +196,7 @@ public class EditCityViewImpl extends CustomComponent implements View, EditCityV
 		Label descriptionLabel = new Label(StringConstants.CITY_CODE);
 		codeLayout.addComponent(descriptionLabel);
 		code = new TextField();
-		code.addValidator(new StringLengthValidator("The City Code must be 0-255 letters.", 0, 255, true));
+		code.addValidator(new StringLengthValidator("The City Code must be 0-255 characters.", 0, 255, true));
 		codeLayout.addComponent(code);
 		
 		VerticalLayout descLayout = new VerticalLayout();
@@ -199,7 +204,7 @@ public class EditCityViewImpl extends CustomComponent implements View, EditCityV
 		Label descLabel = new Label(StringConstants.CITY_DESC);
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
-		desc.addValidator(new StringLengthValidator("The City Description must be 0-255 letters.", 0, 255, true));
+		desc.addValidator(new StringLengthValidator("The City Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));

@@ -186,21 +186,21 @@ public class AddLCWindow extends Window {
 		gridLayout.addComponent(Tag, 2, 1);
 		
 		TaglValue = new TextField();
-		TaglValue.addValidator(new StringLengthValidator("The Tag must be 0-20 letters.", 0, 20, true));
+		TaglValue.addValidator(new StringLengthValidator("The Tag must be 0-20 characters.", 0, 20, true));
 		gridLayout.addComponent(TaglValue, 3, 1);
 		
 		Label InternalRef = new Label("Internal Ref.");
 		gridLayout.addComponent(InternalRef, 4, 1);
 		
 		InternalRefValue = new TextField();
-		InternalRefValue.addValidator(new StringLengthValidator("The Internal Ref. must be 0-50 letters.", 0, 50, true));
+		InternalRefValue.addValidator(new StringLengthValidator("The Internal Ref. must be 0-50 characters.", 0, 50, true));
 		gridLayout.addComponent(InternalRefValue, 5, 1);
 		
 		Label DocCredit = new Label("Doc. Credit Number");
 		gridLayout.addComponent(DocCredit, 0, 2);
 		
 		DocCreditValue = new TextField();
-		DocCreditValue.addValidator(new StringLengthValidator("The Doc. Credit Number must be 0-50 letters.", 0, 50, true));
+		DocCreditValue.addValidator(new StringLengthValidator("The Doc. Credit Number must be 0-50 characters.", 0, 50, true));
 		gridLayout.addComponent(DocCreditValue, 1, 2);
 		
 		Label SightUsance = new Label("Sight/Usance");
@@ -364,7 +364,7 @@ public class AddLCWindow extends Window {
 		gridLayout.addComponent(ExternalRef, 4, 6);
 		
 		ExternalRefValue = new TextField();
-		ExternalRefValue.addValidator(new StringLengthValidator("The External Ref. must be 0-50 letters.", 0, 50, true));
+		ExternalRefValue.addValidator(new StringLengthValidator("The External Ref. must be 0-50 characters.", 0, 50, true));
 		gridLayout.addComponent(ExternalRefValue, 5, 6);
 		
 		Label ConfirmingBank = new Label("Confirming Bank");
@@ -455,7 +455,7 @@ public class AddLCWindow extends Window {
 		gridLayout.addComponent(PlaceOfExpiry, 4, 9);
 		
 		PlaceOfExpiryValue = new TextField();
-		PlaceOfExpiryValue.addValidator(new StringLengthValidator("The Place of Expiry must be 0-255 letters.", 0, 255, true));
+		PlaceOfExpiryValue.addValidator(new StringLengthValidator("The Place of Expiry must be 0-255 characters.", 0, 255, true));
 		gridLayout.addComponent(PlaceOfExpiryValue, 5, 9);
 		
 		Label LCAmount = new Label("L/C Amount");
@@ -684,6 +684,7 @@ public class AddLCWindow extends Window {
 				NegativeToleranceValue.validate();
 				DocPresentationDaysValue.validate();
 				
+				save.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				
@@ -698,6 +699,8 @@ public class AddLCWindow extends Window {
 				PositiveToleranceValue.setValidationVisible(true);
 				NegativeToleranceValue.setValidationVisible(true);
 				DocPresentationDaysValue.setValidationVisible(true);
+				
+				save.setEnabled(false);
 			}
 			
 			save.setEnabled(false);

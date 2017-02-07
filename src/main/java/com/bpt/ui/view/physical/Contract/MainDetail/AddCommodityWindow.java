@@ -186,7 +186,7 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addComponent(PriceShortForm, 0, 3);
 		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
 		PriceShortFormValue = new TextField();
-		PriceShortFormValue.addValidator(new StringLengthValidator("The Price Short Form must be 0-250 letters.", 0, 250, true));
+		PriceShortFormValue.addValidator(new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
 		PriceShortFormValue.setWidth("300");
 		gridLayout.addComponent(PriceShortFormValue, 1, 3, 2 , 3);
 		
@@ -374,6 +374,7 @@ public class AddCommodityWindow extends Window {
 				PriceFormulaValue.validate();
 				CounterpartyResourceValue.validate();
 				
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				
@@ -383,6 +384,8 @@ public class AddCommodityWindow extends Window {
 				PriceShortFormValue.setValidationVisible(true);
 				PriceFormulaValue.setValidationVisible(true);
 				CounterpartyResourceValue.setValidationVisible(true);
+				
+				submit.setEnabled(false);
 			}
 			
 			submit.setEnabled(false);

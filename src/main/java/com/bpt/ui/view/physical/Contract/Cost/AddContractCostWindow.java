@@ -140,7 +140,7 @@ public class AddContractCostWindow extends Window {
 		gridLayout.addComponent(detail, 0, 5);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
-		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 letters.", 0, 255, true));
+		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 characters.", 0, 255, true));
 		gridLayout.addComponent(detailValue, 1, 5);
 		
 		// 提交
@@ -153,11 +153,15 @@ public class AddContractCostWindow extends Window {
 				amountValue.validate();
 				detailValue.validate();
 				
+				submit.setEnabled(true);
+				
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				
 				amountValue.setValidationVisible(true);
 				detailValue.setValidationVisible(true);
+				
+				submit.setEnabled(false);
 			}
 			
 			submit.setEnabled(false);

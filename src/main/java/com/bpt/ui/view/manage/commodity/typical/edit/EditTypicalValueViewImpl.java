@@ -64,13 +64,18 @@ public class EditTypicalValueViewImpl extends CustomComponent implements View, E
 				priceComponentComboBox.validate();
 				standardValue.validate();
 				
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				showInfo(invalidValueException.getMessage());
 				
 				commodityComboBox.setValidationVisible(true);
 				priceComponentComboBox.setValidationVisible(true);
 				standardValue.setValidationVisible(true);
+				
+				submit.setEnabled(false);
 			}
+			
+			submit.setEnabled(false);
 			
 			if (commodityComboBox.getValue() == null) {
 				showInfo(StringConstants.TYPICALVALUE_COMMODITY_CANNOT_BE_NULL);
