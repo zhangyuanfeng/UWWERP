@@ -24,12 +24,15 @@ import com.bpt.service.PriceComponentDetailService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
@@ -168,10 +171,10 @@ public class EditPriceComponentWindow extends Window  {
 		
 		table.addStyleName("components-inside");
 
-		table.addContainerProperty("priceIndexName", Label.class,  null);
-		table.addContainerProperty("periodType", ComboBox.class,  null);
-		table.addContainerProperty("daysBefore",       TextField.class, null);
-		table.addContainerProperty("daysAfter",        TextField.class,    null);
+		table.addContainerProperty("priceIndexName", Label.class, null);
+		table.addContainerProperty("periodType", ComboBox.class, null);
+		table.addContainerProperty("daysBefore", TextField.class, null);
+		table.addContainerProperty("daysAfter", TextField.class, null);
 		table.addContainerProperty("referenceEvent", ComboBox.class,  null);
 
 		table.setVisibleColumns("priceIndexName","periodType", "referenceEvent","daysBefore","daysAfter");
@@ -313,11 +316,37 @@ public class EditPriceComponentWindow extends Window  {
 		    	if(elementData.getDayBefore()!=null)
 		    		daysBefore = new TextField(elementData.getDayBefore().toString());
 		    	else daysBefore = new TextField();
-			
+		    	
+		    	daysBefore.addValidator(new RegexpValidator("^\\d{1,10}$","The daysBefore Value is a positive Integer"));
+		    	daysBefore.addValueChangeListener(e -> {
+			        try {
+			        	daysBefore.validate();
+			        	submitButton.setEnabled(true);
+			        	
+			        } catch (InvalidValueException e2) {
+			            Notification.show(e2.getMessage());
+			            daysBefore.setValidationVisible(true);
+			            submitButton.setEnabled(false);
+			        }
+				});
+		    	
 			TextField daysAfter;
 		    	if(elementData.getDayAfter()!=null)
 		    		daysAfter = new TextField(elementData.getDayAfter().toString());
 		    	else daysAfter = new TextField();
+		    	
+		    	daysAfter.addValidator(new RegexpValidator("^\\d{1,10}$","The daysAfter Value is a positive Integer"));
+		    	daysAfter.addValueChangeListener(e -> {
+			        try {
+			        	daysAfter.validate();
+			        	submitButton.setEnabled(true);
+			        	
+			        } catch (InvalidValueException e2) {
+			            Notification.show(e2.getMessage());
+			            daysAfter.setValidationVisible(true);
+			            submitButton.setEnabled(false);
+			        }
+				});
 		    	
 		    	periodTypeValue.addValueChangeListener(e -> {
 		    		Item item = (Item) periodTypeValue.getValue();

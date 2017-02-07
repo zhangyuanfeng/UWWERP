@@ -484,6 +484,7 @@ public class ContractDetailMainView extends CustomComponent {
 				CounterpartyRefValue.validate();
 				IONumberValue.validate();
 				
+				Submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				
@@ -492,7 +493,12 @@ public class ContractDetailMainView extends CustomComponent {
 				incotermsValue.setValidationVisible(true);
 				CounterpartyRefValue.setValidationVisible(true);
 				IONumberValue.setValidationVisible(true);
+				
+				Submit.setEnabled(false);
 			}
+			
+			Submit.setEnabled(false);
+			
 			UpdateMainInfo();
 			mainInfoLayout.removeAllComponents();
 			buildMainInfo();

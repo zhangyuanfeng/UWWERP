@@ -113,6 +113,8 @@ public class ContractDetailParameterView extends CustomComponent {
 			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService.findByCommodity(resourceItem.getCommodity());
 			
 			Table table = new Table();
+			Button addOneRow = new Button("Add Component");
+			Button save = new Button("Save");
 			
 			table.setColumnHeader("ParameterName","Parameter Name");
 			table.setColumnHeader("TypicalValue","Typical Value");
@@ -126,10 +128,10 @@ public class ContractDetailParameterView extends CustomComponent {
 			
 			table.addStyleName("components-inside");
 			
-			table.addContainerProperty("ParameterName", ComboBox.class,  null);
-			table.addContainerProperty("TypicalValue", Label.class,  null);
-			table.addContainerProperty("MaxValue",       TextField.class, null);
-			table.addContainerProperty("MinValue",        TextField.class,    null);
+			table.addContainerProperty("ParameterName", ComboBox.class, null);
+			table.addContainerProperty("TypicalValue", Label.class, null);
+			table.addContainerProperty("MaxValue", TextField.class, null);
+			table.addContainerProperty("MinValue", TextField.class, null);
 			
 			ComboBox ParameterName = new ComboBox();
 			ParameterName.setContainerDataSource(elementName);
@@ -195,9 +197,34 @@ public class ContractDetailParameterView extends CustomComponent {
 				
 				
 				TextField MaxValueTypical = new TextField();
+				MaxValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Max Value is a Double and has 1-3 decimal places."));
+				MaxValueTypical.addValueChangeListener(e1 -> {
+			        try {
+			        	MaxValueTypical.validate();
+			        	save.setEnabled(true);
+			        	
+			        } catch (InvalidValueException e2) {
+			            Notification.show(e2.getMessage());
+			            MaxValueTypical.setValidationVisible(true);
+			            save.setEnabled(false);
+			        }
+				});
 				if (resourcecomponent!=null && resourcecomponent.getMaxValue()!=null)
 					MaxValueTypical.setValue(df.format(resourcecomponent.getMaxValue()));	
+				
 				TextField MinValueTypical = new TextField();
+				MinValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Max Value is a Double and has 1-3 decimal places."));
+				MinValueTypical.addValueChangeListener(e1 -> {
+			        try {
+			        	MinValueTypical.validate();
+			        	save.setEnabled(true);
+			        	
+			        } catch (InvalidValueException e2) {
+			            Notification.show(e2.getMessage());
+			            MinValueTypical.setValidationVisible(true);
+			            save.setEnabled(false);
+			        }
+				});
 				if (resourcecomponent!=null && resourcecomponent.getMinValue()!=null)
 					MinValueTypical.setValue(df.format(resourcecomponent.getMinValue()));	
 				
@@ -244,9 +271,34 @@ public class ContractDetailParameterView extends CustomComponent {
 				ResourceComponent resourcecomponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent,addtionItem);
 
 				TextField MaxValueTypical = new TextField();
+				MaxValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Max Value is a Double and has 1-3 decimal places."));
+				MaxValueTypical.addValueChangeListener(e1 -> {
+			        try {
+			        	MaxValueTypical.validate();
+			        	save.setEnabled(true);
+			        	
+			        } catch (InvalidValueException e2) {
+			            Notification.show(e2.getMessage());
+			            MaxValueTypical.setValidationVisible(true);
+			            save.setEnabled(false);
+			        }
+				});
 				if (resourcecomponent!=null && resourcecomponent.getMaxValue()!=null)
 					MaxValueTypical.setValue(df.format(resourcecomponent.getMaxValue()));	
+				
 				TextField MinValueTypical = new TextField();
+				MinValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Max Value is a Double and has 1-3 decimal places."));
+				MinValueTypical.addValueChangeListener(e1 -> {
+			        try {
+			        	MinValueTypical.validate();
+			        	save.setEnabled(true);
+			        	
+			        } catch (InvalidValueException e2) {
+			            Notification.show(e2.getMessage());
+			            MinValueTypical.setValidationVisible(true);
+			            save.setEnabled(false);
+			        }
+				});
 				if (resourcecomponent!=null && resourcecomponent.getMinValue()!=null)
 					MinValueTypical.setValue(df.format(resourcecomponent.getMinValue()));	
 				
@@ -284,8 +336,6 @@ public class ContractDetailParameterView extends CustomComponent {
 			
 			table.setVisibleColumns(title);
 			mainLayout.addComponent(table);
-			Button addOneRow = new Button("Add Component");
-			Button save = new Button("Save");
 			
 			HorizontalLayout operation = new HorizontalLayout();
 			mainLayout.addComponent(operation);
@@ -300,10 +350,30 @@ public class ContractDetailParameterView extends CustomComponent {
 				Label TypicalValueTypical = new Label();
 				TextField MaxValueTypical = new TextField();
 				MaxValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Max Value is a Double and has 1-3 decimal places."));
-				
+				MaxValueTypical.addValueChangeListener(e1 -> {
+			        try {
+			        	MaxValueTypical.validate();
+			        	save.setEnabled(true);
+			        	
+			        } catch (InvalidValueException e2) {
+			            Notification.show(e2.getMessage());
+			            MaxValueTypical.setValidationVisible(true);
+			            save.setEnabled(false);
+			        }
+				});
 				TextField MinValueTypical = new TextField();
 				MinValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Min Value is a Double and has 1-3 decimal places."));
-				
+				MaxValueTypical.addValueChangeListener(e1 -> {
+			        try {
+			        	MinValueTypical.validate();
+			        	save.setEnabled(true);
+			        	
+			        } catch (InvalidValueException e2) {
+			            Notification.show(e2.getMessage());
+			            MinValueTypical.setValidationVisible(true);
+			            save.setEnabled(false);
+			        }
+				});
 				List<Object> titleListTypical = new Vector();
 				titleListTypical.add(ParameterNameTypical);
 				titleListTypical.add(TypicalValueTypical);
@@ -328,41 +398,6 @@ public class ContractDetailParameterView extends CustomComponent {
 			);
 			
 			save.addClickListener(e -> {
-				try {
-					for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
-						 int iid = (Integer) ids.next();
-						 
-						 if(iid != 0){
-							 com.vaadin.data.Item item = table.getItem(iid);
-							 
-							 TextField MaxValueValue = (TextField) (item.getItemProperty("MaxValue").getValue());
-							 TextField MinValueValue = (TextField) (item.getItemProperty("MinValue").getValue());
-							 
-							 MaxValueValue.validate();
-							 MinValueValue.validate();
-						 }
-					}
-					
-					save.setEnabled(true);
-				} catch (InvalidValueException invalidValueException) {
-					Notification.show(invalidValueException.getMessage());
-					
-					for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
-						 int iid = (Integer) ids.next();
-						 
-						 if(iid != 0){
-							 com.vaadin.data.Item item = table.getItem(iid);
-							 
-							 TextField MaxValueValue = (TextField) (item.getItemProperty("MaxValue").getValue());
-							 TextField MinValueValue = (TextField) (item.getItemProperty("MinValue").getValue());
-							 
-							 MaxValueValue.setValidationVisible(true);
-							 MinValueValue.setValidationVisible(true);
-						 }
-					}
-					
-					save.setEnabled(false);
-				}
 				
 				save.setEnabled(false);
 				
