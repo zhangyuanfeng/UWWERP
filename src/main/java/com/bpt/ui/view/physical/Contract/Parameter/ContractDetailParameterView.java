@@ -21,10 +21,13 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
+import com.vaadin.data.Property;
+import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
@@ -36,7 +39,6 @@ import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 @Component
@@ -350,29 +352,33 @@ public class ContractDetailParameterView extends CustomComponent {
 				Label TypicalValueTypical = new Label();
 				TextField MaxValueTypical = new TextField();
 				MaxValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Max Value is a Double and has 1-3 decimal places."));
-				MaxValueTypical.addValueChangeListener(e1 -> {
-			        try {
-			        	MaxValueTypical.validate();
-			        	save.setEnabled(true);
-			        	
-			        } catch (InvalidValueException e2) {
-			            Notification.show(e2.getMessage());
-			            MaxValueTypical.setValidationVisible(true);
-			            save.setEnabled(false);
-			        }
+				MaxValueTypical.addValueChangeListener(new Property.ValueChangeListener() {
+					public void valueChange(ValueChangeEvent event) {
+				        try {
+				        	MaxValueTypical.validate();
+				        	save.setEnabled(true);
+				        	
+				        } catch (InvalidValueException e2) {
+				            Notification.show(e2.getMessage());
+				            MaxValueTypical.setValidationVisible(true);
+				            save.setEnabled(false);
+				        }
+					}
 				});
 				TextField MinValueTypical = new TextField();
 				MinValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Min Value is a Double and has 1-3 decimal places."));
-				MaxValueTypical.addValueChangeListener(e1 -> {
-			        try {
-			        	MinValueTypical.validate();
-			        	save.setEnabled(true);
-			        	
-			        } catch (InvalidValueException e2) {
-			            Notification.show(e2.getMessage());
-			            MinValueTypical.setValidationVisible(true);
-			            save.setEnabled(false);
-			        }
+				MinValueTypical.addValueChangeListener(new Property.ValueChangeListener() {
+					public void valueChange(ValueChangeEvent event) {
+				        try {
+				        	MinValueTypical.validate();
+				        	save.setEnabled(true);
+				        	
+				        } catch (InvalidValueException e2) {
+				            Notification.show(e2.getMessage());
+				            MinValueTypical.setValidationVisible(true);
+				            save.setEnabled(false);
+				        }
+					}
 				});
 				List<Object> titleListTypical = new Vector();
 				titleListTypical.add(ParameterNameTypical);

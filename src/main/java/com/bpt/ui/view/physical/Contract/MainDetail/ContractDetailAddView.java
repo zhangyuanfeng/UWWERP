@@ -201,6 +201,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		ContractRefValue = new TextField();
 		ContractRefValue.setRequired(true);
 		ContractRefValue.setRequiredError("Contract Reference can not be null.");
+		ContractRefValue.addValidator(new StringLengthValidator("The Contract Reference must be 1-50 characters.", 1, 50, false));
 		ContractRefValue.setValue(contract.getContractId());
 		mainInfo.addComponent(ContractReference, 0,0);
 		mainInfo.addComponent(ContractRefValue, 1,0);
