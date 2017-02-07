@@ -311,6 +311,7 @@ public class ContractPriceCenterView extends CustomComponent {
 						 totalvalue.setValue(totalamount.toString());	
 					}
 				}
+				totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();	 
 				provisionaltotalValueLabel.setValue(totalValue.toString());  
 			});
 
@@ -511,6 +512,7 @@ public class ContractPriceCenterView extends CustomComponent {
 						 totalvalue.setValue(totalamount.toString());	
 					}
 				}
+				totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();	 
 				finaltotalValueLabel.setValue(totalValue.toString());  
 			});
 

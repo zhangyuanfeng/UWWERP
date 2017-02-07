@@ -8,10 +8,12 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PlaceService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
@@ -43,12 +45,13 @@ public class AddContractCostWindow extends Window {
 	private ComboBox currencyValue ;
 	private TextField detailValue;
 	private Button submit;
+	private ComboBox costCenterValue;
 	
 	private ItemService itemService;
 	
 	private CompanyService companyService;
 	
-	private PlaceService placeService;
+	private ContractresourceService contractresourceService;
 	
 	private ContractCostService contractCostService;
 	
@@ -68,6 +71,8 @@ public class AddContractCostWindow extends Window {
 		
 		companyService = context.getBean(CompanyService.class);
 		
+		contractresourceService = context.getBean(ContractresourceService.class);
+		
 		contractCostService = context.getBean(ContractCostService.class);
 		
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -79,8 +84,15 @@ public class AddContractCostWindow extends Window {
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("80%");
 
+		Label CostCenter = new Label("Cost Center");
+		gridLayout.addComponent(CostCenter, 0, 0);
+		
+		costCenterValue = new ComboBox();
+		costCenterValue.setNullSelectionAllowed(false);
+		gridLayout.addComponent(costCenterValue, 1, 0);
+		
 		Label Commodity = new Label("Cost Type");
-		gridLayout.addComponent(Commodity, 0, 0);
+		gridLayout.addComponent(Commodity, 0, 1);
 
 		costTypeValue = new ComboBox();
 		ItemGroup CommodityValueGroup = new ItemGroup();
@@ -92,11 +104,11 @@ public class AddContractCostWindow extends Window {
 		costTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		costTypeValue.setItemCaptionPropertyId("name");
 		costTypeValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(costTypeValue, 1, 0);
+		gridLayout.addComponent(costTypeValue, 1, 1);
 		
 
 		Label Counterparty = new Label("Counterparty");
-		gridLayout.addComponent(Counterparty, 0, 1);
+		gridLayout.addComponent(Counterparty, 0, 2);
 		counterpartyValue = new ComboBox();
 		List<Company> counterpartyValueList = companyService.findAll();
 		BeanItemContainer<Company> counterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
@@ -105,24 +117,24 @@ public class AddContractCostWindow extends Window {
 		counterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		counterpartyValue.setItemCaptionPropertyId("companyCode");
 		counterpartyValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(counterpartyValue, 1, 1);
+		gridLayout.addComponent(counterpartyValue, 1, 2);
 		
 
 		Label ChargeTime = new Label("Charge Time");
-		gridLayout.addComponent(ChargeTime, 0, 2);
+		gridLayout.addComponent(ChargeTime, 0, 3);
 		gridLayout.setComponentAlignment(ChargeTime, Alignment.MIDDLE_CENTER);
 		costDateValue = new DateField();
-		gridLayout.addComponent(costDateValue, 1, 2);	
+		gridLayout.addComponent(costDateValue, 1, 3);	
 		
 		
 		Label Amount = new Label("Amount"); 
-		gridLayout.addComponent(Amount, 0, 3);
+		gridLayout.addComponent(Amount, 0, 4);
 		amountValue = new TextField();
 		amountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Amount is a Double and has 1-3 decimal places."));
-		gridLayout.addComponent(amountValue, 1, 3);
+		gridLayout.addComponent(amountValue, 1, 4);
 
 		Label Currency = new Label("Currency"); 
-		gridLayout.addComponent(Currency, 0, 4);
+		gridLayout.addComponent(Currency, 0, 5);
 		currencyValue = new ComboBox();
 		ItemGroup currencyValueGroup = new ItemGroup();
 		currencyValueGroup.setId(2);
@@ -133,15 +145,15 @@ public class AddContractCostWindow extends Window {
 		currencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		currencyValue.setItemCaptionPropertyId("name");
 		currencyValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(currencyValue, 1, 4);
+		gridLayout.addComponent(currencyValue, 1, 5);
 		
 	
 		Label detail = new Label("Detail");
-		gridLayout.addComponent(detail, 0, 5);
+		gridLayout.addComponent(detail, 0, 6);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 letters.", 0, 255, true));
-		gridLayout.addComponent(detailValue, 1, 5);
+		gridLayout.addComponent(detailValue, 1, 6);
 		
 		// 提交
 		submit = new Button("Submit");
@@ -176,6 +188,11 @@ public class AddContractCostWindow extends Window {
 			contractCost.setCurrency((Item) currencyValue.getValue());
 			contractCost.setDetail(detailValue.getValue());		
 			
+			if(!costCenterValue.getValue().toString().equals(contract.getContractId())){
+				Contractresource contractresource = contractresourceService.findByResourceRef(costCenterValue.getValue().toString());
+				contractCost.setContractresource(contractresource);
+			}
+			
 			contractCostService.save(contractCost);
 				
 		    commitAfter();						
@@ -193,11 +210,28 @@ public class AddContractCostWindow extends Window {
 
 	public void initNewEvent(Contract contract) {
 			this.contract = contract;
+			List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
+			costCenterValue.removeAllItems();
+			costCenterValue.addItem(contract.getContractId());
+			for(Contractresource contractresource:ContractresourceList){
+				costCenterValue.addItem(contractresource.getResourceRef());
+			}
 	}
 	
 	public void initEditData(ContractCost contractCost){
 		this.contractCost = contractCost;
 		this.contract = contractCost.getContract();
+		List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
+		costCenterValue.removeAllItems();
+		costCenterValue.addItem(contract.getContractId());
+		for(Contractresource contractresource:ContractresourceList){
+			costCenterValue.addItem(contractresource.getResourceRef());
+		}
+		if(contractCost.getContractresource()!=null){
+			costCenterValue.setValue(contractCost.getContractresource().getResourceRef());
+		}else{
+			costCenterValue.setValue(contract.getContractId());
+		}
 		costTypeValue.setValue(contractCost.getCostType());
 		counterpartyValue.setValue(contractCost.getCompany());
 		costDateValue.setValue(contractCost.getDate());

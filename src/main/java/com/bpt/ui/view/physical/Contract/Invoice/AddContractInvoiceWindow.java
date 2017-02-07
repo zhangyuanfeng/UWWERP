@@ -216,7 +216,7 @@ public class AddContractInvoiceWindow extends Window {
 			}
 			
 			contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
-//			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
+			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
 			contractInvoice.setAmount(new Double(AmountValue.getValue()));
 			contractInvoice.setCurrency((Item) CurrencyValue.getValue());
 			contractInvoice.setCreateDate(InvoiceDateValue.getValue());
@@ -257,7 +257,7 @@ public class AddContractInvoiceWindow extends Window {
 		SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM-dd"); 
 		AmountValue.setValue(amount.toString());
 		InvoiceRefValue.setValue(contractInvoice.getInvoiceRef());
-//		CounterpartyValue.setValue(contractInvoice.getCounterpartyId());
+		CounterpartyValue.setValue(contractInvoice.getCounterpartyId());
 		StatusValue.setValue(contractInvoice.getInvoiceStatusId().getName());
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate());
 		if(contractInvoice.getDetail()!=null){

@@ -324,8 +324,10 @@ public class EditPriceComponentWindow extends Window  {
 		    		if(item.getId() == 21 || item.getId() == 22 ){
 		    			daysBefore.setEnabled(true);
 		    			daysAfter.setEnabled(true);
-		    			daysAfter.setValue(elementData.getDayAfter().toString());
-		    			daysBefore.setValue(elementData.getDayBefore().toString());
+		    			if(elementData.getDayAfter()!=null)
+		    				daysAfter.setValue(elementData.getDayAfter().toString());
+		    			if(elementData.getDayBefore()!=null)
+		    				daysBefore.setValue(elementData.getDayBefore().toString());
 		    		}else{
 		    			daysBefore.setValue("");
 		    			daysAfter.setValue("");	
@@ -338,8 +340,10 @@ public class EditPriceComponentWindow extends Window  {
 		    		if(elementData.getPeriodTypeId().getId() == 22 || elementData.getPeriodTypeId().getId() == 21 ){
 		    			daysBefore.setEnabled(true);
 		    			daysAfter.setEnabled(true);
-		    			daysAfter.setValue(elementData.getDayAfter().toString());
-		    			daysBefore.setValue(elementData.getDayBefore().toString());
+		    			if(elementData.getDayAfter()!=null)
+		    				daysAfter.setValue(elementData.getDayAfter().toString());
+		    			if(elementData.getDayBefore()!=null)
+		    				daysBefore.setValue(elementData.getDayBefore().toString());
 		    		}else{
 		    			daysBefore.setValue("");;
 		    			daysAfter.setValue("");	

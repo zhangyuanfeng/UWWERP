@@ -151,7 +151,7 @@ public class ViewPriceComponentQPWindow extends Window {
 			}
 		});
 		
-		QPtable.setVisibleColumns("priceIndexName","periodType", "referenceEvent","daysBefore","daysAfter");
+		QPtable.setVisibleColumns("priceIndexName","periodType", "referenceEvent","referenceEventDate","daysBefore","daysAfter");
 		QPtable.setPageLength(QPtable.getItemIds().size());
 		
 		QPValuetable = new Table();
@@ -234,13 +234,16 @@ public class ViewPriceComponentQPWindow extends Window {
 		}else if(resourcePriceQp.getPeriodTypeId().getName().equals("Uncontinue Period")){
 			Date eventDate = event.getEventTime();
 	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+	        
 	        gcLast.setTime(eventDate);
 	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());  
 	        startDay = gcLast.getTime();
-	        endDay = eventDate;
-	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
 	        gcLast.setTime(eventDate);
-	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());  
+	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE));  
+	        endDay = gcLast.getTime();
+	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
+
+	        
 	        gcLast.setTime(eventDate);
 	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) +1);  
 	        startDay = gcLast.getTime();
@@ -248,6 +251,8 @@ public class ViewPriceComponentQPWindow extends Window {
 	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter()+1);  
 	        endDay = gcLast.getTime();
 	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
+	        
+
 		}
 		QPtable.setPageLength(QPtable.getItemIds().size());
 		QPValuetable.setPageLength(QPValuetable.getItemIds().size());
