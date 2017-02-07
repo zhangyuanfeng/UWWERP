@@ -9,7 +9,9 @@ import com.bpt.entity.Place;
 import com.bpt.entity.Port;
 import com.bpt.ui.view.manage.port.PortManageView;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.shared.ui.combobox.FilteringMode;
@@ -85,6 +87,7 @@ public class EditPortViewImpl extends CustomComponent implements View, EditPortV
 		placeComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		placeComboBox.setItemCaptionPropertyId("name");
 		placeComboBox.setFilteringMode(FilteringMode.CONTAINS);
+		placeComboBox.setNullSelectionItemId("");
 		countryLayout.addComponent(placeComboBox);
 
 		VerticalLayout nameLayout = new VerticalLayout();
@@ -93,6 +96,10 @@ public class EditPortViewImpl extends CustomComponent implements View, EditPortV
 		Label nameLabel = new Label(StringConstants.PORT_NAME);
 		nameLayout.addComponent(nameLabel);
 		portName = new TextField();
+		portName.setRequired(true);
+		portName.setRequiredError(StringConstants.PORT_NAME_CANNOT_BE_NULL);
+		portName.addValidator(new StringLengthValidator("The Port Name must be 1-255 letters.", 1, 255, false));
+		portName.setImmediate(true);
 		nameLayout.addComponent(portName);
 
 		VerticalLayout descLayout = new VerticalLayout();
@@ -100,6 +107,7 @@ public class EditPortViewImpl extends CustomComponent implements View, EditPortV
 		Label descriptionLabel = new Label(StringConstants.PORT_DESC);
 		descLayout.addComponent(descriptionLabel);
 		portDesc = new TextField();
+		portDesc.addValidator(new StringLengthValidator("The Port Description must be 0-255 letters.", 0, 255, true));
 		descLayout.addComponent(portDesc);
        
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
@@ -115,27 +123,38 @@ public class EditPortViewImpl extends CustomComponent implements View, EditPortV
 
 	public void initEvent() {
 		// 保存
-		commit.addClickListener(e-> {
-				Port port = presenter.getPort();
-				
-				if (placeComboBox.getValue() != null) {
-					Place place = (Place) placeComboBox.getValue();
-					place.setId(place.getId());
-					
-					port.setPlace(place);
-				} else {
-					port.setPlace(null);
-				}
-				
-				port.setName(portName.getValue());
-				port.setDesc(portDesc.getValue());
-				
-				if (portName.getValue().isEmpty()) 
-					showInfo(StringConstants.PORT_NAME_CANNOT_BE_NULL);
-				 else {
-					presenter.save();
-				}
-			});
+		commit.addClickListener(e -> {
+			try {
+				portName.validate();
+				portDesc.validate();
+
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+
+				portName.setValidationVisible(true);
+				portDesc.setValidationVisible(true);
+			}
+
+			Port port = presenter.getPort();
+
+			if (placeComboBox.getValue() != null) {
+				Place place = (Place) placeComboBox.getValue();
+				place.setId(place.getId());
+
+				port.setPlace(place);
+			} else {
+				port.setPlace(null);
+			}
+
+			port.setName(portName.getValue());
+			port.setDesc(portDesc.getValue());
+
+			if (portName.getValue().isEmpty())
+				showInfo(StringConstants.PORT_NAME_CANNOT_BE_NULL);
+			else {
+				presenter.save();
+			}
+		});
 		// 删除
 		delete.addClickListener(e-> {
 				presenter.delete();

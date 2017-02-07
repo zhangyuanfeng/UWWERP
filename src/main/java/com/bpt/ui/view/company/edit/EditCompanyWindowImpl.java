@@ -173,10 +173,6 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		// 提交
 		submit.addClickListener(e -> {
 
-			if(!submitBefore()){
-				return;				
-			}
-		
 			try {
 				companyCode.validate();
 				companyName.validate();
@@ -185,22 +181,6 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 				companyPhone.validate();
 				companyFax.validate();
 				companyEmail.validate();
-				
-				Company company = presenter.getCompany();
-				
-				company.setCompanyCode(companyCode.getValue());
-				
-//				Item item = (Item) companyTypeComboBox.getValue();
-//				company.setCompanyTypeId(item.getId().intValue());
-				
-				company.setCompanyName(companyName.getValue());
-				company.setCompanyNameCn(companyNameCn.getValue());
-				company.setCompanyAddress(companyAddress.getValue());
-				company.setCompanyPhone(companyPhone.getValue());
-				company.setCompanyFax(companyFax.getValue());
-				company.setCompanyEmail(companyEmail.getValue());
-
-				presenter.save();
 			} catch (InvalidValueException invalidValueException) {
 				showInfo(invalidValueException.getMessage());
 				
@@ -212,7 +192,26 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 				companyFax.setValidationVisible(true);
 				companyEmail.setValidationVisible(true);
 			}
+			
+			if(!submitBefore()){
+				return;				
+			}
+			
+			Company company = presenter.getCompany();
+			
+			company.setCompanyCode(companyCode.getValue());
+			
+//			Item item = (Item) companyTypeComboBox.getValue();
+//			company.setCompanyTypeId(item.getId().intValue());
+			
+			company.setCompanyName(companyName.getValue());
+			company.setCompanyNameCn(companyNameCn.getValue());
+			company.setCompanyAddress(companyAddress.getValue());
+			company.setCompanyPhone(companyPhone.getValue());
+			company.setCompanyFax(companyFax.getValue());
+			company.setCompanyEmail(companyEmail.getValue());
 
+			presenter.save();
 		});
 
 	}

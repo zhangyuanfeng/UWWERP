@@ -180,10 +180,6 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			companyFax.setValidationVisible(false);
 			companyEmail.setValidationVisible(false);*/
 
-			if (!submitBefore()) {
-				return;
-			}
-
 			try {
 				companyCode.validate();
 				companyName.validate();
@@ -192,22 +188,6 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 				companyPhone.validate();
 				companyFax.validate();
 				companyEmail.validate();
-				
-				Company company = presenter.getCompany();
-				
-				company.setCompanyCode(companyCode.getValue());
-				
-//				Item item = (Item) companyTypeComboBox.getValue();
-//				company.setCompanyTypeId(item.getId().intValue());
-				
-				company.setCompanyName(companyName.getValue());
-				company.setCompanyNameCn(companyNameCn.getValue());
-				company.setCompanyAddress(companyAddress.getValue());
-				company.setCompanyPhone(companyPhone.getValue());
-				company.setCompanyFax(companyFax.getValue());
-				company.setCompanyEmail(companyEmail.getValue());
-				
-				presenter.newCompany(company);
 			} catch (InvalidValueException invalidValueException) {
 				showInfo(invalidValueException.getMessage());
 				
@@ -219,6 +199,26 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 				companyFax.setValidationVisible(true);
 				companyEmail.setValidationVisible(true);
 			}
+			
+			if (!submitBefore()) {
+				return;
+			}
+			
+			Company company = presenter.getCompany();
+			
+			company.setCompanyCode(companyCode.getValue());
+			
+//			Item item = (Item) companyTypeComboBox.getValue();
+//			company.setCompanyTypeId(item.getId().intValue());
+			
+			company.setCompanyName(companyName.getValue());
+			company.setCompanyNameCn(companyNameCn.getValue());
+			company.setCompanyAddress(companyAddress.getValue());
+			company.setCompanyPhone(companyPhone.getValue());
+			company.setCompanyFax(companyFax.getValue());
+			company.setCompanyEmail(companyEmail.getValue());
+			
+			presenter.newCompany(company);
 		});
 	}
 

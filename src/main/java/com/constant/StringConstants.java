@@ -199,6 +199,7 @@ public class StringConstants {
     public static final String PLACE_CITY = "Place City";
     public static final String PLACE_PROVINCE = "Place Province";
     public static final String PLACE_COUNTRY = "Place Country";
+    public static final String PLACE_NAME = "Place Name";
     public static final String PLACE_DESC = "Place Description";
     public static final String PLACE_NAME_CANNOT_BE_NULL = "Place Name can not be null.";
     public static final String PLACE_NAME_ALREADY_EXISTS = "The Place Name already exists.";

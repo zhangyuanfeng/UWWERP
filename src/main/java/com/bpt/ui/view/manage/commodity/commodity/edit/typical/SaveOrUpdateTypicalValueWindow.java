@@ -4,14 +4,16 @@ import java.util.List;
 
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.PriceIndex;
-import com.bpt.ui.component.CustomComboBox;
 import com.bpt.ui.view.manage.commodity.commodity.edit.info.CommodityInfoView;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
@@ -25,7 +27,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 
 	private SaveTypicalValuePresenter presenter;
 
-	private CustomComboBox priceComponentComboBox;
+	private ComboBox priceComponentComboBox;
 	private BeanItemContainer<PriceIndex> priceComponentContainer;
 	private TextField standardValue;
 	
@@ -64,14 +66,20 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		GridLayout gridLayout = new GridLayout(1, 2);
 		gridLayout.setWidth("100%");
 
-		priceComponentComboBox = new CustomComboBox(StringConstants.TYPICALVALUE_PARAMETERCODE);
+		priceComponentComboBox = new ComboBox(StringConstants.TYPICALVALUE_PARAMETERCODE);
+		priceComponentComboBox.setRequired(true);
+		priceComponentComboBox.setRequiredError(StringConstants.TYPICALVALUE_PARAMETERCODE_CANNOT_BE_NULL);
 		priceComponentContainer= new BeanItemContainer<PriceIndex>(PriceIndex.class);
-		priceComponentComboBox.getField().setContainerDataSource(priceComponentContainer);
-		priceComponentComboBox.getField().setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		priceComponentComboBox.getField().setItemCaptionPropertyId("componentCode");
-		priceComponentComboBox.getField().setNullSelectionItemId("");
+		priceComponentComboBox.setContainerDataSource(priceComponentContainer);
+		priceComponentComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		priceComponentComboBox.setItemCaptionPropertyId("componentCode");
+		priceComponentComboBox.setNullSelectionItemId("");
 		
 		standardValue = new TextField(StringConstants.TYPICALVALUE_STANDARDVALUE);
+		standardValue.setRequired(true);
+		standardValue.setRequiredError(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
+		standardValue.addValidator(new RegexpValidator("^\\d{1,2}(.\\d{0,3})?$","The Standard Value is a Double and has 1-3 decimal places."));
+		standardValue.setImmediate(true);
 		
 		gridLayout.addComponent(priceComponentComboBox);
 		gridLayout.addComponent(standardValue);
@@ -91,8 +99,18 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 	public void initEvent() {
 		// 提交
 		submit.addClickListener(e -> {
+			try {
+				priceComponentComboBox.validate();
+				standardValue.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				showError(invalidValueException.getMessage());
+				
+				priceComponentComboBox.setValidationVisible(true);
+				standardValue.setValidationVisible(true);
+			}
 			
-			if (priceComponentComboBox.getField().getValue() == null) {
+			if (priceComponentComboBox.getValue() == null) {
 				showError(StringConstants.TYPICALVALUE_PARAMETERCODE_CANNOT_BE_NULL);
 				return;
 			}
@@ -105,7 +123,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 			
 			CommodityTypicalValue typicalValue = presenter.getCommodityTypicalValue();
 			
-			typicalValue.setPriceComponent((PriceIndex) priceComponentComboBox.getField().getValue());
+			typicalValue.setPriceComponent((PriceIndex) priceComponentComboBox.getValue());
 			typicalValue.setStandardValue(Double.valueOf(value));
 			
 			presenter.submit(typicalValue);	
@@ -119,7 +137,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 	}
 
 	public void setPriceComponent(PriceIndex priceComponent) {
-		priceComponentComboBox.getField().setValue(priceComponent);
+		priceComponentComboBox.setValue(priceComponent);
 	}
 	
 	public void setStandardValue(String value) {

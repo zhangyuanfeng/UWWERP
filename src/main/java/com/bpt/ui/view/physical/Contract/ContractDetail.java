@@ -11,6 +11,7 @@ import com.bpt.ui.view.physical.Contract.LC.ContractDetailLCView;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailMainView;
 import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
 import com.bpt.ui.view.physical.Contract.Payment.ContractPaymentView;
+import com.bpt.ui.view.physical.Contract.PriceCenter.ContractPriceCenterView;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.spring.annotation.SpringView;
@@ -41,6 +42,8 @@ public class ContractDetail extends TabSheet implements View {
 	
 	private ContractInvoiceView contractInvoiceView;
 	
+	private ContractPriceCenterView contractPriceCenterView;
+	
 	public ContractDetail(@Autowired ApplicationContext context) {
 		setSizeFull();
 		setCaption("Contract Book");
@@ -58,6 +61,8 @@ public class ContractDetail extends TabSheet implements View {
 		addTab(contractPaymentView);
 		contractInvoiceView = context.getBean(ContractInvoiceView.class);
 		addTab(contractInvoiceView);
+		contractPriceCenterView = context.getBean(ContractPriceCenterView.class);
+		addTab(contractPriceCenterView);
 	}
 	
 	public void initData(Contract contract){
@@ -85,6 +90,9 @@ public class ContractDetail extends TabSheet implements View {
 		    	}
 		    	if(caption.equals("Invoice")){
 		    		contractInvoiceView.initDate(contract);
+		    	}
+		    	if(caption.equals("Price Center")){
+		    		contractPriceCenterView.initDate(contract);
 		    	}
 		    }
 		});

@@ -26,7 +26,10 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -34,6 +37,7 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
@@ -127,6 +131,10 @@ public class AddContractPaymentWindow extends Window {
 		gridLayout.addComponent(PaymentRef, 0, 0);
 		
 		PaymentRefValue = new TextField();
+		PaymentRefValue.setRequired(true);
+		PaymentRefValue.setRequiredError("Payment Ref can not be null");
+		PaymentRefValue.addValidator(new StringLengthValidator("The Payment Ref must be 1-50 letters.", 1, 50, false));
+		PaymentRefValue.setImmediate(true);
 		gridLayout.addComponent(PaymentRefValue, 1, 0);
 		
 		Label CounterParty = new Label("Counter Party");
@@ -156,12 +164,14 @@ public class AddContractPaymentWindow extends Window {
 		Label Amount = new Label("Amount");
 		gridLayout.addComponent(Amount, 0, 1);
 		AmountValue = new TextField();
+		AmountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Amount is a Double and has 1-3 decimal places."));
 		AmountValue.setEnabled(false);
 		gridLayout.addComponent(AmountValue, 1, 1);	
 		
 		Label Currency = new Label("Currency"); 
 		gridLayout.addComponent(Currency, 2, 1);
 		CurrencyValue = new TextField();
+		CurrencyValue.addValidator(new RegexpValidator("^\\d{1,10}$","The Currency is a positive integer."));
 		CurrencyValue.setEnabled(false);
 		gridLayout.addComponent(CurrencyValue, 3, 1);	
 		
@@ -238,6 +248,7 @@ public class AddContractPaymentWindow extends Window {
 		gridLayout.addComponent(detail, 2, 4);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
+		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-500 letters.", 0, 500, true));
 		gridLayout.addComponent(detailValue, 3, 4,5,4);
 		
 		Label costDetail = new Label("Cost Detail:");
@@ -341,6 +352,20 @@ public class AddContractPaymentWindow extends Window {
 		Button save = new Button("Save");
 		save.setWidth("100px");
 		save.addClickListener(e -> {
+			try {
+				PaymentRefValue.validate();
+				AmountValue.validate();
+				CurrencyValue.validate();
+				CurrencyValue.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				PaymentRefValue.setValidationVisible(true);
+				AmountValue.setValidationVisible(true);
+				CurrencyValue.setValidationVisible(true);
+				CurrencyValue.setValidationVisible(true);
+			}
 			
 			save.setEnabled(false);
 			
@@ -400,7 +425,7 @@ public class AddContractPaymentWindow extends Window {
 			contractPayment.setPaymentRef(PaymentRefValue.getValue());
 			contractPayment.setCounterparty((Company) CounterpartyValue.getValue());
 			contractPayment.setRequester((User) OperationUserValue.getValue());
-			contractPayment.setAmount(new Double(AmountValue.getValue()));
+			contractPayment.setAmount(new Double(AmountValue.getValue() == null ? "0" : AmountValue.getValue()));
 			contractPayment.setCurrency(currencyItem);
 			contractPayment.setPaymentTerm((Item) PaymentTermsValue.getValue());
 			contractPayment.setBankAccount((BankAccount) AccountValue.getValue());

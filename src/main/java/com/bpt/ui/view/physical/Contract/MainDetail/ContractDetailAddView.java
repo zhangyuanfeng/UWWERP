@@ -22,7 +22,9 @@ import com.bpt.service.PortService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -36,6 +38,7 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
@@ -196,13 +199,16 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		
 		Label ContractReference = new Label("Contract Reference:");
 		ContractRefValue = new TextField();
-		if(ContractRefValue!=null)
-			ContractRefValue.setValue(contract.getContractId());
+		ContractRefValue.setRequired(true);
+		ContractRefValue.setRequiredError("Contract Reference can not be null.");
+		ContractRefValue.setValue(contract.getContractId());
 		mainInfo.addComponent(ContractReference, 0,0);
 		mainInfo.addComponent(ContractRefValue, 1,0);
 		
 		Label Role = new Label("Role:");
 		roleValue = new OptionGroup();
+		roleValue.setRequired(true);
+		roleValue.setRequiredError("Role can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
 		roleValueGroup.setId(18);
 		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
@@ -225,6 +231,8 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		
 		Label ContractType = new Label("Contract Type:");
 		contractTypeValue = new ComboBox();
+		contractTypeValue.setRequired(true);
+		contractTypeValue.setRequiredError("Contract Type can not be null.");
 		ItemGroup contractTypeGroup = new ItemGroup();
 		contractTypeGroup.setId(19);
 		List<Item> contractTypeList = itemService.findByItemGroup(contractTypeGroup);
@@ -239,6 +247,8 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		
 		Label INCOTERMS = new Label("INCOTERMS:");
 		incotermsValue = new ComboBox();
+		incotermsValue.setRequired(true);
+		incotermsValue.setRequiredError("INCOTERMS can not be null.");
 		ItemGroup incotermsGroup = new ItemGroup();
 		incotermsGroup.setId(15);
 		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsGroup);
@@ -325,8 +335,8 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		
 		Label CounterpartyRef = new Label("Counterparty Ref:");
 		CounterpartyRefValue = new TextField();
-		if(contract.getCounterpartyRef()!=null)
-			CounterpartyRefValue.setValue(contract.getCounterpartyRef());
+		CounterpartyRefValue.setValue(contract.getCounterpartyRef());
+		CounterpartyRefValue.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 letters.", 0, 50, true));
 		mainInfo.addComponent(CounterpartyRef, 2,4);
 		mainInfo.addComponent(CounterpartyRefValue, 3,4);
 		
@@ -370,8 +380,8 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		
 		Label IONumber = new Label("IO Number:");
 		IONumberValue = new TextField();
-		if(contract.getIoNumber()!=null)
-			IONumberValue.setValue(contract.getIoNumber());
+		IONumberValue.addValidator(new StringLengthValidator("The IO Number must be 0-50 letters.", 0, 50, true));
+		IONumberValue.setValue(contract.getIoNumber());
 		mainInfo.addComponent(IONumber, 4,5);
 		mainInfo.addComponent(IONumberValue, 5,5);
 		
@@ -448,6 +458,24 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		contract = new Contract();
 		buildEditMainInfo();
 		Edit.addClickListener(e -> {
+			try {
+				ContractRefValue.validate();
+				roleValue.validate();
+				contractTypeValue.validate();
+				incotermsValue.validate();
+				CounterpartyRefValue.validate();
+				IONumberValue.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				ContractRefValue.setValidationVisible(true);
+				roleValue.setValidationVisible(true);
+				contractTypeValue.setValidationVisible(true);
+				incotermsValue.setValidationVisible(true);
+				CounterpartyRefValue.setValidationVisible(true);
+				IONumberValue.setValidationVisible(true);
+			}
 			UpdateMainInfo();
 			UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();

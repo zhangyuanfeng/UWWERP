@@ -11,7 +11,9 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.shared.ui.label.ContentMode;
@@ -57,6 +59,19 @@ public class EditTypicalValueViewImpl extends CustomComponent implements View, E
 
 	private void initEvent() {
 		submit.addClickListener(e -> {
+			try {
+				commodityComboBox.validate();
+				priceComponentComboBox.validate();
+				standardValue.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				showInfo(invalidValueException.getMessage());
+				
+				commodityComboBox.setValidationVisible(true);
+				priceComponentComboBox.setValidationVisible(true);
+				standardValue.setValidationVisible(true);
+			}
+			
 			if (commodityComboBox.getValue() == null) {
 				showInfo(StringConstants.TYPICALVALUE_COMMODITY_CANNOT_BE_NULL);
 				return;
@@ -125,6 +140,8 @@ public class EditTypicalValueViewImpl extends CustomComponent implements View, E
 		Label commodityLabel = new Label(StringConstants.TYPICALVALUE_COMMODITY);
 		commodityLayout.addComponent(commodityLabel);
 		commodityComboBox = new ComboBox();
+		commodityComboBox.setRequired(true);
+		commodityComboBox.setRequiredError(StringConstants.TYPICALVALUE_COMMODITY_CANNOT_BE_NULL);
 		commodityContainer = new BeanItemContainer<Commodity>(Commodity.class);
 		commodityComboBox.setContainerDataSource(commodityContainer);
 		commodityComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -136,6 +153,8 @@ public class EditTypicalValueViewImpl extends CustomComponent implements View, E
 		Label priceComponentLabel = new Label(StringConstants.TYPICALVALUE_PARAMETERCODE);
 		priceComponentLayout.addComponent(priceComponentLabel);
 		priceComponentComboBox = new ComboBox();
+		priceComponentComboBox.setRequired(true);
+		priceComponentComboBox.setRequiredError(StringConstants.TYPICALVALUE_PARAMETERCODE_CANNOT_BE_NULL);
 		priceComponentContainer = new BeanItemContainer<PriceIndex>(PriceIndex.class);
 		priceComponentComboBox.setContainerDataSource(priceComponentContainer);
 		priceComponentComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -146,7 +165,11 @@ public class EditTypicalValueViewImpl extends CustomComponent implements View, E
 		mainLayout.addComponent(standardValueLayout);
 		Label descriptionLabel = new Label(StringConstants.TYPICALVALUE_STANDARDVALUE);
 		standardValueLayout.addComponent(descriptionLabel);
-		standardValue = new TextField();
+		standardValue = new TextField(StringConstants.TYPICALVALUE_STANDARDVALUE);
+		standardValue.setRequired(true);
+		standardValue.setRequiredError(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
+		standardValue.addValidator(new RegexpValidator("^\\d{1,2}(.\\d{0,3})?$","The Standard Value is a Double and has 1-3 decimal places."));
+		standardValue.setImmediate(true);
 		standardValueLayout.addComponent(standardValue);
 		
 		// 留白

@@ -11,7 +11,9 @@ import com.bpt.entity.Place;
 import com.bpt.entity.Port;
 import com.bpt.ui.view.manage.port.PortManageView;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.shared.ui.combobox.FilteringMode;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
@@ -47,6 +49,17 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 
 	private void initEvent() {
 		submit.addClickListener(e -> {
+			try {
+				name.validate();
+				desc.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				name.setValidationVisible(true);
+				desc.setValidationVisible(true);
+			}
+			
 			if (name.getValue().isEmpty()) {
 				showError(StringConstants.PORT_NAME_CANNOT_BE_NULL);
 				return;
@@ -89,6 +102,7 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 		placeComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		placeComboBox.setItemCaptionPropertyId("name");
 		placeComboBox.setFilteringMode(FilteringMode.CONTAINS);
+		placeComboBox.setNullSelectionItemId("");
 		dataTypeLayout.addComponent(placeComboBox);
 		
 		VerticalLayout nameLayout = new VerticalLayout();
@@ -96,6 +110,10 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 		Label nameLabel = new Label(StringConstants.PORT_NAME);
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.setRequired(true);
+		name.setRequiredError(StringConstants.PORT_NAME_CANNOT_BE_NULL);
+		name.addValidator(new StringLengthValidator("The Port Name must be 1-255 letters.", 1, 255, false));
+		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
 		VerticalLayout descLayout = new VerticalLayout();
@@ -103,6 +121,7 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 		Label descriptionLabel = new Label(StringConstants.PORT_DESC);
 		descLayout.addComponent(descriptionLabel);
 		desc = new TextField();
+		desc.addValidator(new StringLengthValidator("The Port Description must be 0-255 letters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
 		// 留白

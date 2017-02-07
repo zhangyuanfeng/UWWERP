@@ -1,0 +1,427 @@
+package com.bpt.ui.view.physical.Contract.MainDetail;
+
+import java.util.Iterator;
+import java.util.List;
+import java.util.StringTokenizer;
+import java.util.Vector;
+import java.util.regex.Pattern;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.entity.ContractResourcePrice;
+import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
+import com.bpt.entity.PriceComponentDetail;
+import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourcePriceQp;
+import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourcePriceService;
+import com.bpt.service.ItemService;
+import com.bpt.service.PriceComponentDetailService;
+import com.bpt.service.PriceComponentService;
+import com.bpt.service.ResourcePriceQPService;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+
+@SuppressWarnings("serial")
+public class EditPriceComponentWindow extends Window  {
+	public final static String ADD_TradePriceComponent_VIEW = "addTradePriceCompnent";
+	
+	private PriceComponentDetailService priceComponentDetailService;
+	
+	private PriceComponentService priceComponentService;
+	
+	private ContractresourcePriceService contractresourcePriceService;
+	
+	private ItemService itemService;
+	
+	private ComboBox ComponentNameValue;
+	
+	private TextField PriceFormulaValue;
+	
+	private TextField PrecisionValue;
+	
+	private ComboBox uomTypeValue;
+	
+	private Item PriceType;
+	// 提交
+	private Button submitButton;
+	
+	private Table table;
+	
+	// 返回
+	private Button back;
+	
+	private ApplicationContext context;
+	
+	private ResourcePriceQPService resourcePriceQPService;
+	
+	private ContractResourcePrice contractResourcePrice;
+	
+	private ContractShipmentEventService contractShipmentEventService;
+	
+	private List<ResourcePriceQp> container;
+
+	private boolean updatePriceQP = false;
+	
+	
+	public EditPriceComponentWindow(@Autowired ApplicationContext context) {
+		super(); // Set window caption			
+		center();
+		
+		this.context = context;
+		priceComponentDetailService = context.getBean(PriceComponentDetailService.class);
+		priceComponentService = context.getBean(PriceComponentService.class);
+		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
+		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		itemService =  context.getBean(ItemService.class);
+
+		Panel panel = new Panel();
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		
+		GridLayout gridLayout = new GridLayout(3, 4);
+		gridLayout.setSpacing(true);
+		gridLayout.setWidth("100%");
+		
+		Label ComponentName = new Label("Component Name");
+		gridLayout.addComponent(ComponentName, 0,0);
+		
+		ComponentNameValue = new ComboBox();
+		gridLayout.addComponent(ComponentNameValue, 1, 0);
+		
+		Label PriceFormula = new Label("Detail");
+		gridLayout.addComponent(PriceFormula, 0,1);
+		PriceFormulaValue = new TextField();
+		PriceFormulaValue.setEnabled(false);
+		PriceFormulaValue.setWidth("500");
+		gridLayout.addComponent(PriceFormulaValue, 1,1);
+		
+		PriceFormulaValue.addValueChangeListener(e -> {
+			if(PriceFormulaValue.getValue()!=null)
+				rebuildQPtable();
+		});
+		
+		Button EdidFormula = new Button("Edit");
+		gridLayout.addComponent(EdidFormula, 2,1);
+		
+		EdidFormula.addClickListener(e -> {
+			EditPriceFormulaWindow addShipPartyWindow = new EditPriceFormulaWindow(context);
+			addShipPartyWindow.initValue(PriceFormulaValue.getValue());
+			addShipPartyWindow.setWidth("800");
+			UI.getCurrent().addWindow(addShipPartyWindow);
+		});
+		
+		Label uomType = new Label("UOM Type");
+		gridLayout.addComponent(uomType, 0,2);
+		
+		uomTypeValue = new ComboBox();
+		ItemGroup uomTypeValueGroup = new ItemGroup();
+		uomTypeValueGroup.setId(36);
+		List<Item> uomTypeValueList = itemService.findByItemGroup(uomTypeValueGroup);
+		BeanItemContainer<Item> uomTypeValueContainer = new BeanItemContainer<Item>(Item.class);
+		uomTypeValueContainer.addAll(uomTypeValueList);
+		uomTypeValue.setContainerDataSource(uomTypeValueContainer);
+		uomTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		uomTypeValue.setItemCaptionPropertyId("name");
+		uomTypeValue.setNullSelectionAllowed(false);
+		gridLayout.addComponent(uomTypeValue, 1, 2);
+		
+		
+		Label precision = new Label("Precision");
+		gridLayout.addComponent(precision, 0,3);
+		PrecisionValue = new TextField();
+		PrecisionValue.setWidth("300");
+		gridLayout.addComponent(PrecisionValue, 1,3);
+		
+		
+		
+		mainLayout.addComponent(gridLayout);
+				
+		
+		table = new Table();
+		
+		table.setCaption("QP Detail");
+		
+		table.setColumnHeader("priceIndexName","Index Name");
+		table.setColumnHeader("periodType","QP Type");
+		table.setColumnHeader("referenceEvent","QP Event");
+		table.setColumnHeader("daysBefore","Before Days");
+		table.setColumnHeader("daysAfter","After Days");
+		
+		table.addStyleName("components-inside");
+
+		table.addContainerProperty("priceIndexName", Label.class,  null);
+		table.addContainerProperty("periodType", ComboBox.class,  null);
+		table.addContainerProperty("daysBefore",       TextField.class, null);
+		table.addContainerProperty("daysAfter",        TextField.class,    null);
+		table.addContainerProperty("referenceEvent", ComboBox.class,  null);
+
+		table.setVisibleColumns("priceIndexName","periodType", "referenceEvent","daysBefore","daysAfter");
+		table.setPageLength(table.getItemIds().size());
+		mainLayout.addComponent(table);
+		// 提交
+		submitButton = new Button("Submit");
+		submitButton.setWidth("100px");
+		
+		mainLayout.addComponents(submitButton);
+		mainLayout.setComponentAlignment(submitButton, Alignment.MIDDLE_CENTER);
+		
+		submitButton.addClickListener(e -> {
+			
+			submitButton.setEnabled(false);
+			
+			PriceComponentDetail priceComponentDetail = (PriceComponentDetail)ComponentNameValue.getValue();
+			contractResourcePrice.setComponentName(priceComponentDetail.getComponentName());
+			contractResourcePrice.setComponentDetail(PriceFormulaValue.getValue());
+			contractResourcePrice.setUomType((Item) uomTypeValue.getValue());
+			contractResourcePrice.setPrecision(new Integer(PrecisionValue.getValue()));
+			
+			contractResourcePrice = contractresourcePriceService.save(contractResourcePrice);
+			
+			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+			view.getMainSheet().getAddShipPartyWindow().addProvisionalPrice(contractResourcePrice);
+			view.getMainSheet().getAddShipPartyWindow().addFinalPrice(contractResourcePrice);
+			
+			resourcePriceQPService.deleteByContractResourcePrice(contractResourcePrice);
+			
+			for (Iterator i = table.getItemIds().iterator(); i.hasNext();) {
+			    int iid = (Integer) i.next();
+			    
+			    com.vaadin.data.Item item = table.getItem(iid);
+			    ComboBox periodTypeValue = (ComboBox) (item.getItemProperty("periodType").getValue());
+			    ComboBox referenceEventValue = (ComboBox) (item.getItemProperty("referenceEvent").getValue());
+			    TextField daysBefore = (TextField) (item.getItemProperty("daysBefore").getValue());
+			    TextField daysAfter = (TextField) (item.getItemProperty("daysAfter").getValue());	
+			    Label indexName = (Label) (item.getItemProperty("priceIndexName").getValue());
+			    
+			    PriceIndex priceIndex = priceComponentService.findByComponentCode(indexName.getValue());
+			    ResourcePriceQp resourcePriceQp = container.get(iid);
+			    resourcePriceQp.setPeriodTypeId((Item) periodTypeValue.getValue());
+			    resourcePriceQp.setReferenceEventId((ContractShipmentEvent) referenceEventValue.getValue());
+			    resourcePriceQp.setPriceIndexName(priceIndex.getComponentCode());
+			    resourcePriceQp.setPriceIndexNameId(priceIndex);
+			    
+			    if(daysBefore.getValue()!=null && !daysBefore.getValue().isEmpty()){
+			    	resourcePriceQp.setDayBefore(new Integer(daysBefore.getValue()));
+			    }
+			    if(daysAfter.getValue()!=null && !daysAfter.getValue().isEmpty()){
+			    	resourcePriceQp.setDayAfter(new Integer(daysAfter.getValue()));
+			    }
+			    
+			    resourcePriceQPService.save(resourcePriceQp);
+			}
+					
+			close();
+		});
+		
+		panel.setContent(mainLayout);
+		setContent(panel);
+		setModal(true);
+	}
+	
+	public void initValue(ContractResourcePrice contractResourcePrice){
+		this.contractResourcePrice = contractResourcePrice; 
+		List<PriceComponentDetail> ComponentNameList = priceComponentDetailService.findByPriceType(contractResourcePrice.getPriceType());
+		BeanItemContainer<PriceComponentDetail> ComponentNameContainer = new BeanItemContainer<PriceComponentDetail>(PriceComponentDetail.class);
+		ComponentNameContainer.addAll(ComponentNameList);
+		ComponentNameValue.setContainerDataSource(ComponentNameContainer);
+		ComponentNameValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		ComponentNameValue.setItemCaptionPropertyId("componentName");
+		ComponentNameValue.setNullSelectionAllowed(false);
+		
+		ComponentNameValue.addValueChangeListener(e -> {
+			PriceComponentDetail priceComponentDetail = (PriceComponentDetail)ComponentNameValue.getValue();
+			PriceFormulaValue.setValue(priceComponentDetail.getComponentDetail());
+		});
+		
+		ComponentNameValue.setValue(priceComponentDetailService.findByComponentName(contractResourcePrice.getComponentName()));
+		uomTypeValue.setValue(contractResourcePrice.getUomType());
+		PrecisionValue.setValue(contractResourcePrice.getPrecision().toString());
+		PriceFormulaValue.setValue(contractResourcePrice.getComponentDetail());
+		container = resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
+		refreshQPTable();
+	}
+	
+	public void initNewValue(Item PriceType,Contractresource resourceItem ){
+		this.contractResourcePrice = new ContractResourcePrice(); 
+		contractResourcePrice.setPriceType(PriceType);
+		contractResourcePrice.setContractResource(resourceItem);
+		this.PriceType = PriceType;
+		List<PriceComponentDetail> ComponentNameList = priceComponentDetailService.findByPriceType(PriceType);
+		BeanItemContainer<PriceComponentDetail> ComponentNameContainer = new BeanItemContainer<PriceComponentDetail>(PriceComponentDetail.class);
+		ComponentNameContainer.addAll(ComponentNameList);
+		ComponentNameValue.setContainerDataSource(ComponentNameContainer);
+		ComponentNameValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		ComponentNameValue.setItemCaptionPropertyId("componentName");
+		ComponentNameValue.setNullSelectionAllowed(false);
+		
+		ComponentNameValue.addValueChangeListener(e -> {
+			PriceComponentDetail priceComponentDetail = (PriceComponentDetail)ComponentNameValue.getValue();
+			if(priceComponentDetail.getComponentDetail()!=null){
+				PriceFormulaValue.setValue(priceComponentDetail.getComponentDetail());
+			}else{
+				PriceFormulaValue.setValue("");
+			}
+		});
+	}
+	
+	private void refreshQPTable(){
+		table.removeAllItems();
+		
+		for (int i=0; i<container.size(); i++) {
+			ResourcePriceQp elementData = container.get(i);
+			Label priceIndexName = new Label(elementData.getPriceIndexNameId().getComponentCode());
+		    ComboBox periodTypeValue = new ComboBox();
+				ItemGroup periodTypeValueGroup = new ItemGroup();
+				periodTypeValueGroup.setId(16);
+				List<Item> periodTypeValueList = itemService.findByItemGroup(periodTypeValueGroup);
+				BeanItemContainer<Item> periodTypeValueContainer = new BeanItemContainer<Item>(Item.class);
+				periodTypeValueContainer.addAll(periodTypeValueList);
+				periodTypeValue.setContainerDataSource(periodTypeValueContainer);
+				periodTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+				periodTypeValue.setItemCaptionPropertyId("name");	
+				periodTypeValue.setValue(elementData.getPeriodTypeId());
+				
+		    ComboBox referenceEventValue = new ComboBox();
+				List<ContractShipmentEvent> referenceEventValueGroupList = contractShipmentEventService.findByContractAndParamenterUpdateNeed(contractResourcePrice.getContractResource().getContract(), 1);
+				BeanItemContainer<ContractShipmentEvent> referenceEventValueGroupListContainer = new BeanItemContainer<ContractShipmentEvent>(ContractShipmentEvent.class);
+				referenceEventValueGroupListContainer.addAll(referenceEventValueGroupList);
+				referenceEventValue.setContainerDataSource(referenceEventValueGroupListContainer);
+				referenceEventValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+				referenceEventValue.setItemCaptionPropertyId("eventName");	
+				referenceEventValue.setValue(elementData.getReferenceEventId());
+				
+			TextField daysBefore;
+		    	if(elementData.getDayBefore()!=null)
+		    		daysBefore = new TextField(elementData.getDayBefore().toString());
+		    	else daysBefore = new TextField();
+			
+			TextField daysAfter;
+		    	if(elementData.getDayAfter()!=null)
+		    		daysAfter = new TextField(elementData.getDayAfter().toString());
+		    	else daysAfter = new TextField();
+		    	
+		    	periodTypeValue.addValueChangeListener(e -> {
+		    		Item item = (Item) periodTypeValue.getValue();
+		    		if(item.getId() == 21 || item.getId() == 22 ){
+		    			daysBefore.setEnabled(true);
+		    			daysAfter.setEnabled(true);
+		    			daysAfter.setValue(elementData.getDayAfter().toString());
+		    			daysBefore.setValue(elementData.getDayBefore().toString());
+		    		}else{
+		    			daysBefore.setValue("");
+		    			daysAfter.setValue("");	
+		    			daysBefore.setEnabled(false);
+		    			daysAfter.setEnabled(false);
+		    		}
+		    	});
+		    	
+		    	if(elementData.getPeriodTypeId()!=null){	
+		    		if(elementData.getPeriodTypeId().getId() == 22 || elementData.getPeriodTypeId().getId() == 21 ){
+		    			daysBefore.setEnabled(true);
+		    			daysAfter.setEnabled(true);
+		    			daysAfter.setValue(elementData.getDayAfter().toString());
+		    			daysBefore.setValue(elementData.getDayBefore().toString());
+		    		}else{
+		    			daysBefore.setValue("");;
+		    			daysAfter.setValue("");	
+		    			daysBefore.setEnabled(false);
+		    			daysAfter.setEnabled(false);
+		    		}
+		    	}
+		    	
+	    		table.addItem(new Object[] {priceIndexName, periodTypeValue,
+				  referenceEventValue, daysBefore , daysAfter }, new Integer(i));
+	    		
+			}
+			table.setPageLength(table.getItemIds().size());
+		}
+
+    private void rebuildQPtable() {
+        // TODO Auto-generated method stub
+        StringTokenizer st = new StringTokenizer(PriceFormulaValue.getValue(), "(,)+-*/"); 
+        Vector elements = new Vector();
+        List<PriceIndex> PriceComponentList = new Vector();
+        while( st.hasMoreElements() ){
+            String element = st.nextToken().trim();
+            if(!element.equals("Round")){
+                Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");                 
+                if(!pattern.matcher(element).matches()){
+                    PriceIndex component = priceComponentService.findByComponentCode(element);
+                    if(component!=null){
+                        if(component.getComponentType().getId()==14){
+                            if(!elements.contains(element)){
+                                elements.addElement(element);
+                            }
+                               PriceComponentList.add(component);
+                        }
+                    }
+                }
+            }
+        }
+        
+        boolean tableupdate = false;
+        
+        if(container == null){
+            container = new Vector();
+        }
+        for(ResourcePriceQp qp:container){
+            boolean has = false;
+            for(PriceIndex component:PriceComponentList){
+                if(qp.getPriceIndexNameId().equals(component)){
+                    has = true;
+                    break;
+                }
+            }
+            if(!has){
+                container.remove(qp);
+                tableupdate = true;
+            }
+        }
+        
+        for(PriceIndex component:PriceComponentList){
+            boolean has = false;
+            for(ResourcePriceQp qp:container){
+                if(qp.getPriceIndexNameId().equals(component)){
+                    has = true;
+                    break;
+                }
+            }
+            if(!has){
+                ResourcePriceQp newQP = new ResourcePriceQp();
+                newQP.setPriceIndexNameId(component);
+                newQP.setContractResourcePrice(contractResourcePrice);
+                container.add(newQP);
+                tableupdate = true;
+            }
+        }
+        
+        if(tableupdate){
+            updatePriceQP = true;
+            refreshQPTable();
+        }
+ 
+    }
+    
+    public void refreshPriceFormula(String formula){
+        PriceFormulaValue.setValue(formula);;
+    }
+}

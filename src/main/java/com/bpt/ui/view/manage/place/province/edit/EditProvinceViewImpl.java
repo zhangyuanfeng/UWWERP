@@ -9,7 +9,9 @@ import com.bpt.entity.Country;
 import com.bpt.entity.Province;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.shared.ui.label.ContentMode;
@@ -79,6 +81,8 @@ public class EditProvinceViewImpl extends CustomComponent implements View, EditP
 		Label countryLabel = new Label(StringConstants.PROVINCE_COUNTRY);
 		countryLayout.addComponent(countryLabel);
 		countryComboBox = new ComboBox();
+		countryComboBox.setRequired(true);
+		countryComboBox.setRequiredError(StringConstants.COUNTRY_CANNOT_BE_NULL);
 		countryContainer = new BeanItemContainer<Country>(Country.class);
 		countryComboBox.setContainerDataSource(countryContainer);
 		countryComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -91,6 +95,10 @@ public class EditProvinceViewImpl extends CustomComponent implements View, EditP
 		Label nameLabel = new Label(StringConstants.PROVINCE_NAME);
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.setRequired(true);
+		name.setRequiredError(StringConstants.PROVINCE_NAME_CANNOT_BE_NULL);
+		name.addValidator(new StringLengthValidator("The Province Name must be 1-255 letters.", 1, 255, false));
+		name.setImmediate(true);
 		nameLayout.addComponent(name);
 
 		// 省份编号Lab及输入框
@@ -99,6 +107,7 @@ public class EditProvinceViewImpl extends CustomComponent implements View, EditP
 		Label descriptionLabel = new Label(StringConstants.PROVINCE_CODE);
 		codeLayout.addComponent(descriptionLabel);
 		code = new TextField();
+		code.addValidator(new StringLengthValidator("The Province Code must be 0-255 letters.", 0, 255, true));
 		codeLayout.addComponent(code);
 		
 		VerticalLayout descLayout = new VerticalLayout();
@@ -106,6 +115,7 @@ public class EditProvinceViewImpl extends CustomComponent implements View, EditP
 		Label descLabel = new Label(StringConstants.PROVINCE_DESC);
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
+		desc.addValidator(new StringLengthValidator("The Province Description must be 0-255 letters.", 0, 255, true));
 		descLayout.addComponent(desc);
        
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
@@ -122,6 +132,21 @@ public class EditProvinceViewImpl extends CustomComponent implements View, EditP
 	public void initEvent() {
 		// 保存
 		commit.addClickListener(e-> {
+			try {
+				countryComboBox.validate();
+				name.validate();
+				code.validate();
+				desc.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				countryComboBox.setValidationVisible(true);
+				name.setValidationVisible(true);
+				code.setValidationVisible(true);
+				desc.setValidationVisible(true);
+			}
+			
 				Province province = presenter.getProvince();
 				province.setName(name.getValue());
 				province.setCode(code.getValue());

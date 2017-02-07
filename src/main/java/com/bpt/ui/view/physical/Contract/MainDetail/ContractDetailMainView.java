@@ -16,13 +16,16 @@ import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserService;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -33,6 +36,7 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
@@ -72,6 +76,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private ContractresourceService contractresourceService;
 	
 	private ResourcePriceQPService resourcePriceQPService;
+	
+	private ContractresourcePriceService contractresourcePriceService;
 	
 	private ResourceComponentService resourceComponentService;
 	
@@ -174,6 +180,8 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
 		
+		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
+		
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 		
 		companyService = context.getBean(CompanyService.class);
@@ -261,6 +269,8 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		Label Role = new Label("Role:");
 		roleValue = new OptionGroup();
+		roleValue.setRequired(true);
+		roleValue.setRequiredError("Role can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
 		roleValueGroup.setId(18);
 		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
@@ -283,6 +293,8 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		Label ContractType = new Label("Contract Type:");
 		contractTypeValue = new ComboBox();
+		contractTypeValue.setRequired(true);
+		contractTypeValue.setRequiredError("Contract Type can not be null.");
 		ItemGroup contractTypeGroup = new ItemGroup();
 		contractTypeGroup.setId(19);
 		List<Item> contractTypeList = itemService.findByItemGroup(contractTypeGroup);
@@ -297,6 +309,8 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		Label INCOTERMS = new Label("INCOTERMS:");
 		incotermsValue = new ComboBox();
+		incotermsValue.setRequired(true);
+		incotermsValue.setRequiredError("INCOTERMS can not be null.");
 		ItemGroup incotermsGroup = new ItemGroup();
 		incotermsGroup.setId(15);
 		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsGroup);
@@ -385,6 +399,7 @@ public class ContractDetailMainView extends CustomComponent {
 		CounterpartyRefValue = new TextField();
 		if(contract.getCounterpartyRef()!=null)
 			CounterpartyRefValue.setValue(contract.getCounterpartyRef());
+		CounterpartyRefValue.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 letters.", 0, 50, true));
 		mainInfo.addComponent(CounterpartyRef, 2,4);
 		mainInfo.addComponent(CounterpartyRefValue, 3,4);
 		
@@ -428,6 +443,7 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		Label IONumber = new Label("IO Number:");
 		IONumberValue = new TextField();
+		IONumberValue.addValidator(new StringLengthValidator("The IO Number must be 0-50 letters.", 0, 50, true));
 		IONumberValue.setValue(contract.getIoNumber());
 		if(contract.getIoNumber()!=null)
 			mainInfo.addComponent(IONumber, 4,5);
@@ -461,6 +477,22 @@ public class ContractDetailMainView extends CustomComponent {
 		Submit = new Button("Submit");
 		
 		Submit.addClickListener(e -> {
+			try {
+				roleValue.validate();
+				contractTypeValue.validate();
+				incotermsValue.validate();
+				CounterpartyRefValue.validate();
+				IONumberValue.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				roleValue.setValidationVisible(true);
+				contractTypeValue.setValidationVisible(true);
+				incotermsValue.setValidationVisible(true);
+				CounterpartyRefValue.setValidationVisible(true);
+				IONumberValue.setValidationVisible(true);
+			}
 			UpdateMainInfo();
 			mainInfoLayout.removeAllComponents();
 			buildMainInfo();
@@ -690,7 +722,7 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(priceshortform, 0,2);
 				commodityInfo.addComponent(priceshortformValue, 1,2,3,2);
 				
-				Label priceformula = new Label("Price Formula:");
+				Label priceformula = new Label("Price Detail:");
 				Label priceformulaValue = new Label(resourceItem.getPriceFormula());
 				commodityInfo.addComponent(priceformula, 0,3);
 				commodityInfo.addComponent(priceformulaValue, 1,3);
@@ -701,7 +733,7 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(cuurencyValue, 3,3);
 				
 				commodityLayout.addComponent(commodityInfo);
-				
+/*				
 				Table table = new Table();
 				
 				table.setCaption("QP Detail");
@@ -751,7 +783,7 @@ public class ContractDetailMainView extends CustomComponent {
 				table.setPageLength(table.getItemIds().size());
 				
 				commodityLayout.addComponent(table);
-				
+*/				
 				HorizontalLayout commoperation = new HorizontalLayout();
 				commodityLayout.addComponent(commoperation);
 				commoperation.setWidth("100%");
@@ -774,6 +806,7 @@ public class ContractDetailMainView extends CustomComponent {
 				commDel.addClickListener(e -> {
 					resourcePriceQPService.deleteByContractresource(resourceItem);
 					resourceComponentService.deleteByContractresource(resourceItem);
+					contractresourcePriceService.deleteByContractResource(resourceItem);
 					contractresourceService.delete(resourceItem);
 					Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 					if(useAmount !=null){
@@ -830,7 +863,7 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(priceformulaValue, 1,3,3,3);
 				
 				commodityLayout.addComponent(commodityInfo);
-				
+		/*		
 				Table table = new Table();
 				
 				table.setCaption("QP Detail");
@@ -880,7 +913,7 @@ public class ContractDetailMainView extends CustomComponent {
 				table.setPageLength(table.getItemIds().size());
 				
 				commodityLayout.addComponent(table);
-				
+				*/		
 				HorizontalLayout commoperation = new HorizontalLayout();
 				commodityLayout.addComponent(commoperation);
 				commoperation.setWidth("100%");
@@ -902,6 +935,7 @@ public class ContractDetailMainView extends CustomComponent {
 				
 				commDel.addClickListener(e -> {
 					resourcePriceQPService.deleteByContractresource(resourceItem);
+					contractresourcePriceService.deleteByContractResource(resourceItem);
 					resourceComponentService.deleteByContractresource(resourceItem);
 					contractresourceService.delete(resourceItem);
 					refreshCommodity();

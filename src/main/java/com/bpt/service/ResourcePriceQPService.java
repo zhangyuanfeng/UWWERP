@@ -4,6 +4,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.repository.ResourcePriceQPRepository;
@@ -18,8 +19,8 @@ public class ResourcePriceQPService {
 		return resourcePriceQPRepository.findById(id);
 	}
 
-	public List<ResourcePriceQp> findByContractresource(Contractresource contractid) {
-		return resourcePriceQPRepository.findByContractresource(contractid);
+	public List<ResourcePriceQp> findByContractResourcePrice(ContractResourcePrice contractid) {
+		return resourcePriceQPRepository.findByContractResourcePrice(contractid);
 	}
 
 	public List<ResourcePriceQp> findAll() {
@@ -35,6 +36,15 @@ public class ResourcePriceQPService {
 	}
 
 	public void deleteByContractresource(Contractresource contractid) {
-		resourcePriceQPRepository.deleteByContractresource(contractid);
+		resourcePriceQPRepository.deleteByContractResource(contractid);
+	}
+	
+	public void deleteByContractResourcePrice(ContractResourcePrice contractid) {
+		resourcePriceQPRepository.deleteByContractResourcePrice(contractid);
+	}
+
+	public ResourcePriceQp findByContractResourcePriceAndPriceIndexName(ContractResourcePrice contractResourcePrice,
+			String indexName) {
+		return resourcePriceQPRepository.findByContractResourcePriceAndPriceIndexName(contractResourcePrice, indexName);
 	}
 }

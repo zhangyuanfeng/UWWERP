@@ -49,6 +49,10 @@ public class ContractCost implements Serializable {
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="contract_id")
 	private Contract contract;
+	
+	@ManyToOne(fetch=FetchType.EAGER)
+	@JoinColumn(name="contractresource_id")
+	private Contractresource contractresource;
 
 	public ContractCost() {
 	}
@@ -132,6 +136,14 @@ public class ContractCost implements Serializable {
 
 	public void setRequestedAmount(Double requestedAmount) {
 		this.requestedAmount = requestedAmount;
+	}
+
+	public Contractresource getContractresource() {
+		return contractresource;
+	}
+
+	public void setContractresource(Contractresource contractresource) {
+		this.contractresource = contractresource;
 	}
 
 	

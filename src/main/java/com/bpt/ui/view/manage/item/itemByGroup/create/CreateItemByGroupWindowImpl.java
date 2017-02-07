@@ -11,6 +11,8 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.ui.view.manage.item.ItemManageView;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Label;
@@ -44,6 +46,17 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 
 	private void initEvent() {
 		submit.addClickListener(e -> {
+			try {
+				name.validate();
+				desc.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				name.setValidationVisible(true);
+				desc.setValidationVisible(true);
+			}
+			
 /*			if (itemGroupComboBox.getValue() == null) {
 				showError(StringConstants.ITEM_GROUP_CANNOT_BE_NULL);
 				return;
@@ -93,6 +106,10 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 		Label nameLabel = new Label(StringConstants.ITEM_NAME);
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.setRequired(true);
+		name.setRequiredError(StringConstants.GROUP_NAME_CANNOT_BE_NULL);
+		name.addValidator(new StringLengthValidator("The Item Name must be 1-50 letters.", 1, 50, false));
+		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
 		VerticalLayout descLayout = new VerticalLayout();
@@ -100,6 +117,7 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 		Label descriptionLabel = new Label(StringConstants.ITEM_DESC);
 		descLayout.addComponent(descriptionLabel);
 		desc = new TextField();
+		desc.addValidator(new StringLengthValidator("The Item Description must be 0-255 letters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
 		// 留白

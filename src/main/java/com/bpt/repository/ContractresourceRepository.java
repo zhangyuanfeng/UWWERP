@@ -2,6 +2,7 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
@@ -10,7 +11,6 @@ import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
-import com.bpt.entity.User;
 
 
 
@@ -20,7 +20,7 @@ import com.bpt.entity.User;
  */
 @Repository
 
-public interface ContractresourceRepository extends CrudRepository<Contractresource, Integer> {
+public interface ContractresourceRepository extends CrudRepository<Contractresource, Integer>, JpaSpecificationExecutor<Contractresource> {
 
 	public Contractresource findById(Integer id);
 	

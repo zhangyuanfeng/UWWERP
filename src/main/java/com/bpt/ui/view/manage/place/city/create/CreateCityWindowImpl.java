@@ -14,7 +14,9 @@ import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
@@ -77,6 +79,8 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 		Label provinceLabel = new Label(StringConstants.CITY_PROVINCE);
 		provinceLayout.addComponent(provinceLabel);
 		provinceComboBox = new ComboBox();
+		provinceComboBox.setRequired(true);
+		provinceComboBox.setRequiredError(StringConstants.PROVINCE_CANNOT_BE_NULL);
 		provinceContainer = new BeanItemContainer<Province>(Province.class);
 		provinceComboBox.setContainerDataSource(provinceContainer);
 		provinceComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -89,14 +93,19 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 		Label nameLabel = new Label(StringConstants.CITY_NAME);
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.setRequired(true);
+		name.setRequiredError(StringConstants.CITY_NAME_CANNOT_BE_NULL);
+		name.addValidator(new StringLengthValidator("The City Name must be 1-255 letters.", 1, 255, false));
+		name.setImmediate(true);
 		nameLayout.addComponent(name);
 
 		// 城市及编号输入框
 		VerticalLayout codeLayout = new VerticalLayout();
 		mainLayout.addComponent(codeLayout);
-		Label descriptionLabel = new Label(StringConstants.CITY_DESC);
+		Label descriptionLabel = new Label(StringConstants.CITY_CODE);
 		codeLayout.addComponent(descriptionLabel);
 		code = new TextField();
+		code.addValidator(new StringLengthValidator("The City Code must be 0-255 letters.", 0, 255, true));
 		codeLayout.addComponent(code);
 		
 		VerticalLayout descLayout = new VerticalLayout();
@@ -104,6 +113,7 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 		Label descLabel = new Label(StringConstants.CITY_DESC);
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
+		desc.addValidator(new StringLengthValidator("The City Description must be 0-255 letters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
@@ -132,6 +142,21 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 		});
 		// 提交
 		submit.addClickListener(e -> {
+			try {
+				provinceComboBox.validate();
+				name.validate();
+				code.validate();
+				desc.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				provinceComboBox.setValidationVisible(true);
+				name.setValidationVisible(true);
+				code.setValidationVisible(true);
+				desc.setValidationVisible(true);
+			}
+			
 			if (provinceComboBox.getValue() == null) {
 				Notification.show(StringConstants.PROVINCE_CANNOT_BE_NULL);
 				return;
@@ -141,11 +166,13 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 				Notification.show(StringConstants.PROVINCE_NAME_CANNOT_BE_NULL);
 				return;
 			}
+			
 			City city = presenter.getCity();
 			city.setName(name.getValue());
 			city.setCode(code.getValue());
 			city.setDesc(desc.getValue());
 			city.setProvince((Province) provinceComboBox.getValue());
+			
 			presenter.submit();
 		});
 	}

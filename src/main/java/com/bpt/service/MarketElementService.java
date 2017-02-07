@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,5 +38,13 @@ public class MarketElementService {
 
 	public List<MarketElement> findByElement(PriceIndex element) {
 		return marketElementRepository.findByElement(element);
+	}
+	
+	public Double findByElementAndPeriod(PriceIndex element,Date Start, Date End){
+		return marketElementRepository.findByElementAndPeriod(element, Start, End);
+	}
+	
+	public List<MarketElement> findListByElementAndPeriod(PriceIndex element,Date Start, Date End){
+		return marketElementRepository.findListByElementAndPeriodOrderByDate(element, Start, End);
 	}
 }

@@ -28,7 +28,7 @@ public class PriceIndex implements Serializable {
 	private String componentName;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="component_type_id")
+	@JoinColumn(name="index_type_id")
 	private Item componentType;
 
 

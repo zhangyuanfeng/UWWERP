@@ -2,6 +2,8 @@ package com.bpt.ui.view.physical.Contract.LC;
 
 import java.text.DecimalFormat;
 import java.util.List;
+
+import org.apache.poi.ss.formula.functions.Column;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -62,10 +64,13 @@ public class ContractDetailLCView extends CustomComponent {
 	public ContractDetailLCView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contract = new Contract();
+		setSizeFull();
 		setCaption("LC");
-		
+
 		Panel panel = new Panel();
-		
+		panel.setSizeFull();
+		setCompositionRoot(panel);
+
 		contractService = context.getBean(ContractService.class);
 		
 		lcService = context.getBean(LCService.class);
@@ -115,6 +120,7 @@ public class ContractDetailLCView extends CustomComponent {
 		table.setColumnHeader("effectiveDate","Effective Date");
 		table.setColumnHeader("expiryDate","Expiry Date");
 		table.setColumnHeader("allocatedCurrValue","Allocation to Curr Contract");
+		table.setColumnHeader("action","Action");
 		
 		table.addGeneratedColumn("lcReference", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
@@ -252,15 +258,33 @@ public class ContractDetailLCView extends CustomComponent {
 		    }
 		});
 		
-		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","allocatedValue","balValue","currency","type","effectiveDate","expiryDate","allocatedCurrValue");
-		table.setWidth("100%");
-		mainLayout.addComponent(table);
-		mainLayout.setExpandRatio(table, 1.0f);
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Letterofcredit elementData = (Letterofcredit) itemId;
+				HorizontalLayout horLayout=new HorizontalLayout();				
+				Button BrowseBtn=new Button("Browse");
+				BrowseBtn.addStyleName("link");
+				BrowseBtn.addClickListener(e->{
+					BrowseLCWindow browseLCWindow =new BrowseLCWindow(context);	
+					browseLCWindow.initBrowseData(elementData);
+					browseLCWindow.setWidth("1200px");
+					UI.getCurrent().addWindow(browseLCWindow);
+				});
+				horLayout.addComponents(BrowseBtn);
+				return horLayout;
+			}
+		});
 		
-		panel.setSizeFull();
+		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","allocatedValue","balValue","currency","type","effectiveDate","expiryDate","allocatedCurrValue","action");
+		table.setWidth("100%");
+		table.setPageLength(14);
+		mainLayout.addComponent(table);
+		//mainLayout.setExpandRatio(table, 1.0f);
+		
 		panel.setContent(mainLayout);
 		
-		setCompositionRoot(panel);
 	}
 
 	public void initDate(Contract contract){

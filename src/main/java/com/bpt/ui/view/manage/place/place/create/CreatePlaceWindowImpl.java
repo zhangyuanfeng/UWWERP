@@ -15,7 +15,9 @@ import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
@@ -72,6 +74,17 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 		});
 				
 		submit.addClickListener(e -> {
+			try {
+				name.validate();
+				desc.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				
+				name.setValidationVisible(true);
+				desc.setValidationVisible(true);
+			}
+			
 			if (name.getValue().isEmpty()) {
 				showInfo(StringConstants.PLACE_NAME_CANNOT_BE_NULL);
 				return;
@@ -109,6 +122,7 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 		countryComboBox.setContainerDataSource(countryContainer);
 		countryComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		countryComboBox.setItemCaptionPropertyId("name");
+		countryComboBox.setNullSelectionItemId("");
 		countryLayout.addComponent(countryComboBox);
 		
 		// 省份名称Lab及省份下拉框
@@ -121,6 +135,7 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 		provinceComboBox.setContainerDataSource(provinceContainer);
 		provinceComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		provinceComboBox.setItemCaptionPropertyId("name");
+		provinceComboBox.setNullSelectionItemId("");
 		provinceLayout.addComponent(provinceComboBox);
 		
 		// 国家名称Lab及国家下拉框
@@ -133,13 +148,18 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 		cityComboBox.setContainerDataSource(cityContainer);
 		cityComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		cityComboBox.setItemCaptionPropertyId("name");
+		cityComboBox.setNullSelectionItemId("");
 		cityLayout.addComponent(cityComboBox);
 		
 		VerticalLayout nameLayout = new VerticalLayout();
 		mainLayout.addComponent(nameLayout);
-		Label nameLabel = new Label(StringConstants.PLACE_DESC);
+		Label nameLabel = new Label(StringConstants.PLACE_NAME);
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.setRequired(true);
+		name.setRequiredError(StringConstants.PLACE_NAME_CANNOT_BE_NULL);
+		name.addValidator(new StringLengthValidator("The Place Name must be 1-255 letters.", 1, 255, false));
+		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
 		VerticalLayout descLayout = new VerticalLayout();
@@ -147,6 +167,7 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 		Label descLabel = new Label(StringConstants.PLACE_DESC);
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
+		desc.addValidator(new StringLengthValidator("The Place Description must be 0-255 letters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
 		// 留白
