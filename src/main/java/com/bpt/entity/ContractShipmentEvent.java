@@ -3,6 +3,7 @@ package com.bpt.entity;
 import java.io.Serializable;
 import javax.persistence.*;
 import java.util.Date;
+import java.util.Set;
 import java.sql.Timestamp;
 
 
@@ -54,6 +55,20 @@ public class ContractShipmentEvent implements Serializable {
 	
 	@Column(name="paramenter_update")
 	private Integer paramenterUpdateNeed;
+	
+	/**
+	 * 附件
+	 */
+	@OneToMany(mappedBy = "contractShipmentEvent", fetch = FetchType.EAGER)
+	private Set<ContractEventFile> contractEventFileList;
+ 
+	public Set<ContractEventFile> getContractEventFileList() {
+		return contractEventFileList;
+	}
+
+	public void setContractEventFileList(Set<ContractEventFile> contractEventFileList) {
+		this.contractEventFileList = contractEventFileList;
+	}
 
 	public ContractShipmentEvent() {
 	}
@@ -73,8 +88,6 @@ public class ContractShipmentEvent implements Serializable {
 	public void setEventTime(Date eventTime) {
 		this.eventTime = eventTime;
 	}
-
-
 
 	public User getUpdatedBy() {
 		return updatedBy;

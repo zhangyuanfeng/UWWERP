@@ -21,7 +21,7 @@ public class FileReceiver implements Receiver {
 	/**
 	 * 存储上传资源的主文件夹"src/main/resources/"
 	 */
-	private static final String RESOURCES_PATH = "./";
+	private static final String RESOURCES_PATH = "." + File.pathSeparator;
 
 	/**
 	 * 存放上传文件的主文件夹
