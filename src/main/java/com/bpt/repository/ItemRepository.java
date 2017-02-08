@@ -29,4 +29,9 @@ public interface ItemRepository extends CrudRepository<Item, Integer> {
 	
 	@Query("select t from Item t where t.itemGroup.id= :itemGroupId and (lower(t.name) like :condition% or lower(t.description) like :condition%)")
 	public List<Item> queryByGroupAndCondition(@Param("itemGroupId") Integer itemGroupId, @Param("condition") String condition);
+
+	@Query("select t from Item t where t.itemGroup.id= :itemGroupId")
+	public List<Item> findByGroup(@Param("itemGroupId")  Integer itemGroupId);
+
+    
 }

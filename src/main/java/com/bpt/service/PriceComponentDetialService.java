@@ -1,0 +1,100 @@
+package com.bpt.service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.persistence.criteria.CriteriaBuilder;
+import javax.persistence.criteria.CriteriaQuery;
+import javax.persistence.criteria.Predicate;
+import javax.persistence.criteria.Root;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+
+import com.bpt.entity.Item;
+import com.bpt.entity.PriceComponentDetail;
+import com.bpt.repository.ItemRepository;
+import com.bpt.repository.PriceComponentDetialRepository;
+import com.bpt.util.Condition;
+import com.bpt.util.StringUtils;
+@Service
+public class PriceComponentDetialService {
+	
+	@Autowired
+	private PriceComponentDetialRepository priceComponentDetialRepository;
+	
+	@Autowired
+	private ItemRepository itemRepository;
+	
+	public  List<PriceComponentDetail>  findAll(){
+		return priceComponentDetialRepository.findAll();		
+	}
+	
+	public PriceComponentDetail findBycomponentName(String name){
+		if(StringUtils.isEmpty(name)) {
+			return null;
+		}
+		return priceComponentDetialRepository.findBycomponentName(StringUtils.formatSpaces(name));
+		
+	}
+	
+	public void save(PriceComponentDetail priceComponentDetail){
+		priceComponentDetialRepository.save(priceComponentDetail);
+		
+	}
+	
+	public void delete(PriceComponentDetail priceComponentDetail){
+		priceComponentDetialRepository.delete(priceComponentDetail);
+	}
+	
+	public PriceComponentDetail findOne(Integer id){
+		return priceComponentDetialRepository.findOne(id);
+	}
+	
+	public List<Item> find(Integer gourpid){
+		return  itemRepository.findByGroup(gourpid);
+	}
+
+    public List<PriceComponentDetail> queryByCondition(List<Condition> conditionList) {
+		 return priceComponentDetialRepository.findAll(new Specification<PriceComponentDetail>(){
+
+			@Override
+			public Predicate toPredicate(Root<PriceComponentDetail> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
+
+				// 条件集合
+				List<Predicate> predicateList = new ArrayList<Predicate>();
+				// 其他条件
+				for (Condition condition : conditionList) {
+					// 获取范围类型
+					int scopeType = condition.getScopeType();
+					if (scopeType == 4)  {// 4：等于（整形、浮点型）或者包含于（字符型）
+						int dataType = condition.getDataType();
+						String str = condition.getStrList().get(0);
+						if(dataType==1){
+							Predicate codePredicate = cb.like(root.get("id"), "%" + new Integer(str) + "%");
+							predicateList.add(codePredicate);
+						}
+						if(dataType==3){// 3 字符
+							Predicate componentNamePredicate = cb.like(cb.lower(root.get("componentName")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase()+ "%");
+							Predicate componentDetailPredicate = cb.like(cb.lower(root.get("componentDetail")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase()+ "%");
+							
+							predicateList.add(cb.or(componentNamePredicate,componentDetailPredicate));
+						}
+
+					}
+				}	
+				// 返回特殊条件组合
+				Predicate[] pre = new Predicate[predicateList.size()];
+				// 排序
+				//Order order = cb.desc(root.get("id"));
+				
+				return query.where(predicateList.toArray(pre)).getRestriction();
+			}
+			 
+		 });
+	}
+	
+}
