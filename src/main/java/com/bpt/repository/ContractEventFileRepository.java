@@ -15,5 +15,6 @@ public interface ContractEventFileRepository extends CrudRepository<ContractEven
 
 	public ContractEventFile findById(Integer id);
 	
+	public void deleteByFileLocation(String locationName);
 
 }
