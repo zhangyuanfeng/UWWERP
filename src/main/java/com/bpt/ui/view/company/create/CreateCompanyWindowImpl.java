@@ -267,7 +267,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			flag= false;
 		}else{
 			if (presenter.countByCompanyCode(companyCode.getValue()) > 0) {
-				showInfo(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
+				showInfo(StringConstants.COMPANY_CODE_ALREADY_EXISTS);
 //				companyName.setValue(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
 				flag= false;
 			}else{			

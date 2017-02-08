@@ -305,7 +305,14 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 			companyCode.addStyleName("crm-form-group error");
 			flag= false;
 		}else{
-			companyCode.removeStyleName("crm-form-group error");
+			Company company = presenter.getCompany();
+			Company tempCompany= presenter.findByCompanyCode(companyCode.getValue());
+			if (tempCompany!= null && tempCompany.getId().longValue() != company.getId().longValue()) {
+				showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
+				flag= false;
+			}else{			
+				companyCode.removeStyleName("crm-form-group error");
+			}
 		}
 		/*if (companyTypeComboBox.getValue() == null) {
 			companyTypeComboBox.setValue(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);

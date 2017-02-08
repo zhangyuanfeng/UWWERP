@@ -38,6 +38,7 @@ import com.bpt.service.DerivativeProductService;
 import com.bpt.service.ItemService;
 import com.bpt.util.FileUtil;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.StringUtils;
 
 @Component
 @Scope("prototype")
@@ -316,7 +317,7 @@ public class DerivativeTransactionExcelHandler {
 	private void setBasicColumn(DerivativeTransaction derivativeTransaction, HashMap<String, String> excelColumn, Cell dataCell) {
 		switch (excelColumn.get("name")) {
 		case "positionType":
-			derivativeTransaction.setPositionType(dataCell.getStringCellValue());
+			derivativeTransaction.setPositionType(StringUtils.formatSpaces(dataCell.getStringCellValue()));
 			break;
 		case "lot":
 			derivativeTransaction.setLot((int) dataCell.getNumericCellValue());
@@ -358,7 +359,7 @@ public class DerivativeTransactionExcelHandler {
 	}
 
 	private void setForeignColumn(DerivativeTransaction derivativeTransaction, HashMap<String, String> excelColumn, Cell dataCell) {
-		String criteria = dataCell.getStringCellValue();
+		String criteria = StringUtils.formatSpaces(dataCell.getStringCellValue());
 		
 		switch (excelColumn.get("name")) {
 		case "account":
