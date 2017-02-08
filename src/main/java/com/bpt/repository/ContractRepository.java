@@ -24,5 +24,7 @@ public interface ContractRepository extends CrudRepository<Contract, Integer> {
 	public List<Contract> findByPaymentTermIdAndStatusId(Item paymentTerm,ContractStatus statusId);
 
 	public List<Contract> findAll();
+	
+	public List<Contract> findByStatusId(ContractStatus statusId);
 
 }

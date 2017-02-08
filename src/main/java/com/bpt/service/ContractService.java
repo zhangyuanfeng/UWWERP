@@ -41,6 +41,11 @@ public class ContractService {
 		return contractRepository.findByPaymentTermIdAndStatusId(paymentTerm, statusId);
 	}
 	
+	public List<Contract> findByStatusId(ContractStatus statusId){
+		return contractRepository.findByStatusId(statusId);
+	}
+
+	
 	public void delete(Contract contract) {
 		contractRepository.delete(contract);
 	}

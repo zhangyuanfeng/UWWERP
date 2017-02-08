@@ -1,10 +1,14 @@
 package com.bpt.ui.view.physical.Contract;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractStatus;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractStatusService;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
@@ -15,6 +19,9 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.MenuBar;
+import com.vaadin.ui.MenuBar.Command;
+import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -30,9 +37,14 @@ public class ContractView extends CustomComponent implements View {
 
 	private ContractService contractService;
 
+	private ContractStatusService contractStatusService;
+	
+	private MenuBar status;
+
 	public ContractView(@Autowired ApplicationContext context) {
 
 		contractService = context.getBean(ContractService.class);
+		contractStatusService = context.getBean(ContractStatusService.class);
 		init();
 	}
 
@@ -41,6 +53,9 @@ public class ContractView extends CustomComponent implements View {
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		// mainLayout.setHeight("100%");
+
+		MenuBar menuBar = buildMenuBar();
+		mainLayout.addComponent(menuBar);
 
 		HorizontalLayout contentLayout = new HorizontalLayout();
 		contentLayout.setSpacing(true);
@@ -52,7 +67,8 @@ public class ContractView extends CustomComponent implements View {
 		Button addContract = new Button("New Contract");
 		addContract.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(ContractDetailAddView.CONTRACT_ADD);
-			//ContractDetailAddView view = (ContractDetailAddView) UI.getCurrent().getNavigator().getCurrentView();
+			// ContractDetailAddView view = (ContractDetailAddView)
+			// UI.getCurrent().getNavigator().getCurrentView();
 		});
 		table.setWidth("100%");
 		table.setPageLength(5);
@@ -180,6 +196,39 @@ public class ContractView extends CustomComponent implements View {
 	public void enter(ViewChangeEvent event) {
 		// TODO Auto-generated method stub
 		init();
+	}
+
+	private MenuBar buildMenuBar() {
+
+		status = new MenuBar();
+		List<ContractStatus> contractStatusList = contractStatusService.findAll();
+		for (ContractStatus contractStatus : contractStatusList) {
+			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);
+		
+		}
+		return status;
+
+	}
+
+	class SearchCommand implements Command {
+
+		private ContractStatus contractStatus;
+
+		public SearchCommand(ContractStatus contractStatus) {
+			this.contractStatus = contractStatus;
+		}
+
+		@Override
+		public void menuSelected(MenuItem selectedItem) {
+			
+			for (MenuItem item : status.getItems()) {
+                item.setChecked(false);
+            }
+			selectedItem.setChecked(true);
+			container.removeAllItems();
+			container.addAll(contractService.findByStatusId(contractStatus));
+		}
+
 	}
 
 }
