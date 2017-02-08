@@ -58,19 +58,41 @@ public class EditTypicalValueViewImpl extends CustomComponent implements View, E
 	}
 
 	private void initEvent() {
-		submit.addClickListener(e -> {
+		commodityComboBox.addValueChangeListener(e -> {
 			try {
 				commodityComboBox.validate();
-				priceComponentComboBox.validate();
-				standardValue.validate();
-				
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				showInfo(invalidValueException.getMessage());
-				
+				Notification.show(invalidValueException.getMessage());
 				commodityComboBox.setValidationVisible(true);
-				priceComponentComboBox.setValidationVisible(true);
-				standardValue.setValidationVisible(true);
+				submit.setEnabled(false);
 			}
+		});
+		
+		priceComponentComboBox.addValueChangeListener(e -> {
+			try {
+				priceComponentComboBox.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				priceComponentComboBox.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		standardValue.addValueChangeListener(e -> {
+			try {
+				standardValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				standardValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		submit.addClickListener(e -> {
+			submit.setEnabled(false);
 			
 			if (commodityComboBox.getValue() == null) {
 				showInfo(StringConstants.TYPICALVALUE_COMMODITY_CANNOT_BE_NULL);
@@ -239,4 +261,8 @@ public class EditTypicalValueViewImpl extends CustomComponent implements View, E
 	public void enter(ViewChangeEvent event) {
 	}
 
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
+	}
 }

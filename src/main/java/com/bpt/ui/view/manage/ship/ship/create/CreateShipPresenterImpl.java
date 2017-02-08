@@ -51,6 +51,7 @@ public class CreateShipPresenterImpl implements CreateShipPresenter {
 			view.submitAfter();
 		} else {
 			view.showError(StringConstants.SHIP_NAME_ALREADY_EXISTS);
+			view.submitEnable();
 		}
 	}
 

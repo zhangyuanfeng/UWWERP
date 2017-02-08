@@ -7,9 +7,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.PriceComponentService;
-import com.bpt.ui.view.manage.commodity.commodity.edit.info.CommodityInfoView;
 import com.constant.StringConstants;
-import com.vaadin.ui.UI;
 
 @Component
 @Scope("prototype")
@@ -53,18 +51,16 @@ public class SaveTypicalValuePresenter {
 	}
 
 	public void submit(CommodityTypicalValue typicalValue) {
-		typicalValueService.save(typicalValue);
-		typicalValueWindow.submitAfter();
+		if (typicalValueService.findByTypicalValue(typicalValue) == null) {
+			typicalValueService.save(typicalValue);
+			typicalValueWindow.submitAfter();
+		} else {
+			typicalValueWindow.showInfo(StringConstants.TYPICALVALUE_ALREADY_EXISTS);
+			typicalValueWindow.submitAfter();
+		}
 	}
 
 	public void updatePriceComponentList() {
 		typicalValueWindow.updatePriceComponentList(priceComponentService.findAll());;
 	}
-
-	public void save(CommodityTypicalValue typicalValue) {
-		typicalValueService.save(typicalValue);
-		CommodityInfoView commodityInfoView = (CommodityInfoView) UI.getCurrent().getNavigator().getCurrentView();
-		commodityInfoView.getPresenter().updateTypicalValueList();
-	}
-
 }

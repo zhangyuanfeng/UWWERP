@@ -14,11 +14,14 @@ import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
@@ -74,6 +77,7 @@ public class AddContractPaymentDetailWindow extends Window {
 		submit.setWidth("100px");
 		
 		submit.addClickListener(e -> {
+			submit.setEnabled(false);
 			PaymentDetailList.clear();
 			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 				int iid = (Integer) ids.next();
@@ -128,7 +132,7 @@ public class AddContractPaymentDetailWindow extends Window {
 		table.addContainerProperty("costDetail", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class,  null);
 		table.addContainerProperty("amount",Label.class, null);
-		table.addContainerProperty("payAmount",TextField.class,    null);
+		table.addContainerProperty("payAmount",TextField.class, null);
 		table.addContainerProperty("currency",Label.class, null);
 		table.addContainerProperty("id", Label.class, null);
 		
@@ -145,6 +149,18 @@ public class AddContractPaymentDetailWindow extends Window {
 			Label currency = new Label(contractCost.getCurrency().getName());
 			Label id = new Label(contractCost.getId().toString());
 			TextField payAmount = new TextField();
+			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Pay Amount Value is a Double and has 1-3 decimal places."));
+			payAmount.addValueChangeListener(e -> {
+		        try {
+		        	payAmount.validate();
+		        	submit.setEnabled(true);
+		        	
+		        } catch (InvalidValueException e2) {
+		            Notification.show(e2.getMessage());
+		            payAmount.setValidationVisible(true);
+		            submit.setEnabled(false);
+		        }
+			});
 			
 			if(bal <= 0){
 				select.setEnabled(false);

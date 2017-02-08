@@ -186,22 +186,55 @@ public class AddLCWindow extends Window {
 		gridLayout.addComponent(Tag, 2, 1);
 		
 		TaglValue = new TextField();
-		TaglValue.addValidator(new StringLengthValidator("The Tag must be 0-20 letters.", 0, 20, true));
+		TaglValue.addValidator(new StringLengthValidator("The Tag must be 0-20 characters.", 0, 20, true));
 		gridLayout.addComponent(TaglValue, 3, 1);
+		
+		TaglValue.addValueChangeListener(e -> {
+			try {
+				TaglValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				TaglValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 		
 		Label InternalRef = new Label("Internal Ref.");
 		gridLayout.addComponent(InternalRef, 4, 1);
 		
 		InternalRefValue = new TextField();
-		InternalRefValue.addValidator(new StringLengthValidator("The Internal Ref. must be 0-50 letters.", 0, 50, true));
+		InternalRefValue.addValidator(new StringLengthValidator("The Internal Ref. must be 0-50 characters.", 0, 50, true));
 		gridLayout.addComponent(InternalRefValue, 5, 1);
+		
+		InternalRefValue.addValueChangeListener(e -> {
+			try {
+				InternalRefValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				InternalRefValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 		
 		Label DocCredit = new Label("Doc. Credit Number");
 		gridLayout.addComponent(DocCredit, 0, 2);
 		
 		DocCreditValue = new TextField();
-		DocCreditValue.addValidator(new StringLengthValidator("The Doc. Credit Number must be 0-50 letters.", 0, 50, true));
+		DocCreditValue.addValidator(new StringLengthValidator("The Doc. Credit Number must be 0-50 characters.", 0, 50, true));
 		gridLayout.addComponent(DocCreditValue, 1, 2);
+		
+		DocCreditValue.addValueChangeListener(e -> {
+			try {
+				DocCreditValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				DocCreditValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 		
 		Label SightUsance = new Label("Sight/Usance");
 		gridLayout.addComponent(SightUsance, 2, 2);
@@ -364,8 +397,19 @@ public class AddLCWindow extends Window {
 		gridLayout.addComponent(ExternalRef, 4, 6);
 		
 		ExternalRefValue = new TextField();
-		ExternalRefValue.addValidator(new StringLengthValidator("The External Ref. must be 0-50 letters.", 0, 50, true));
+		ExternalRefValue.addValidator(new StringLengthValidator("The External Ref. must be 0-50 characters.", 0, 50, true));
 		gridLayout.addComponent(ExternalRefValue, 5, 6);
+		
+		ExternalRefValue.addValueChangeListener(e -> {
+			try {
+				ExternalRefValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				ExternalRefValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 		
 		Label ConfirmingBank = new Label("Confirming Bank");
 		gridLayout.addComponent(ConfirmingBank, 0, 7);
@@ -455,8 +499,19 @@ public class AddLCWindow extends Window {
 		gridLayout.addComponent(PlaceOfExpiry, 4, 9);
 		
 		PlaceOfExpiryValue = new TextField();
-		PlaceOfExpiryValue.addValidator(new StringLengthValidator("The Place of Expiry must be 0-255 letters.", 0, 255, true));
+		PlaceOfExpiryValue.addValidator(new StringLengthValidator("The Place of Expiry must be 0-255 characters.", 0, 255, true));
 		gridLayout.addComponent(PlaceOfExpiryValue, 5, 9);
+		
+		PlaceOfExpiryValue.addValueChangeListener(e -> {
+			try {
+				PlaceOfExpiryValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				PlaceOfExpiryValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 		
 		Label LCAmount = new Label("L/C Amount");
 		gridLayout.addComponent(LCAmount, 0, 10);
@@ -466,6 +521,17 @@ public class AddLCWindow extends Window {
 		LCAmountValue.setEnabled(false);
 		LCAmountValue.setValue("0");
 		gridLayout.addComponent(LCAmountValue, 1, 10);
+		
+		LCAmountValue.addValueChangeListener(e -> {
+			try {
+				LCAmountValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				LCAmountValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 		
 		Label LCCurrency = new Label("L/C Currency");
 		gridLayout.addComponent(LCCurrency, 2, 10);
@@ -480,12 +546,34 @@ public class AddLCWindow extends Window {
 		UsanceDaysValue.addValidator(new RegexpValidator("^\\d{1,10}$","The Usance Days is a positive Integer."));
 		gridLayout.addComponent(UsanceDaysValue, 5, 10);
 		
+		UsanceDaysValue.addValueChangeListener(e -> {
+			try {
+				UsanceDaysValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				UsanceDaysValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
 		Label RedClauseAmount = new Label("Red Clause Amount");
 		gridLayout.addComponent(RedClauseAmount, 0, 11);
 		
 		RedClauseAmountValue = new TextField();
 		RedClauseAmountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Red Clause Amount is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(RedClauseAmountValue, 1, 11);
+		
+		RedClauseAmountValue.addValueChangeListener(e -> {
+			try {
+				RedClauseAmountValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				RedClauseAmountValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 		
 		Label PositiveTolerance = new Label("Positive Tolerance %");
 		gridLayout.addComponent(PositiveTolerance, 2, 11);
@@ -494,6 +582,17 @@ public class AddLCWindow extends Window {
 		PositiveToleranceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Positive Tolerance is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(PositiveToleranceValue, 3, 11);
 		
+		PositiveToleranceValue.addValueChangeListener(e -> {
+			try {
+				PositiveToleranceValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				PositiveToleranceValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
 		Label NegativeTolerance = new Label("Negative Tolerance %");
 		gridLayout.addComponent(NegativeTolerance, 4, 11);
 		
@@ -501,12 +600,34 @@ public class AddLCWindow extends Window {
 		NegativeToleranceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Negative Tolerance is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(NegativeToleranceValue, 5, 11);
 		
+		NegativeToleranceValue.addValueChangeListener(e -> {
+			try {
+				NegativeToleranceValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				NegativeToleranceValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
 		Label DocPresentationDays = new Label("Doc. Presentation Days");
 		gridLayout.addComponent(DocPresentationDays, 0, 12);
 		
 		DocPresentationDaysValue = new TextField();
 		DocPresentationDaysValue.addValidator(new RegexpValidator("^\\d{1,10}$","The Doc. Presentation Days is a positive integer."));
 		gridLayout.addComponent(DocPresentationDaysValue, 1, 12);
+		
+		DocPresentationDaysValue.addValueChangeListener(e -> {
+			try {
+				DocPresentationDaysValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				DocPresentationDaysValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 		
 		Label Presentation = new Label("Presentation");
 		gridLayout.addComponent(Presentation, 2, 12);
@@ -670,36 +791,6 @@ public class AddLCWindow extends Window {
 		Button save = new Button("Save");
 		save.setWidth("100px");
 		save.addClickListener(e -> {
-			
-			try {
-				TaglValue.validate();
-				InternalRefValue.validate();
-				DocCreditValue.validate();
-				ExternalRefValue.validate();
-				PlaceOfExpiryValue.validate();
-				LCAmountValue.validate();
-				UsanceDaysValue.validate();
-				RedClauseAmountValue.validate();
-				PositiveToleranceValue.validate();
-				NegativeToleranceValue.validate();
-				DocPresentationDaysValue.validate();
-				
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				
-				TaglValue.setValidationVisible(true);
-				InternalRefValue.setValidationVisible(true);
-				DocCreditValue.setValidationVisible(true);
-				ExternalRefValue.setValidationVisible(true);
-				PlaceOfExpiryValue.setValidationVisible(true);
-				LCAmountValue.setValidationVisible(true);
-				UsanceDaysValue.setValidationVisible(true);
-				RedClauseAmountValue.setValidationVisible(true);
-				PositiveToleranceValue.setValidationVisible(true);
-				NegativeToleranceValue.setValidationVisible(true);
-				DocPresentationDaysValue.setValidationVisible(true);
-			}
-			
 			save.setEnabled(false);
 			
 			if(lc == null){

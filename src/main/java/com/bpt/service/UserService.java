@@ -1,11 +1,23 @@
 package com.bpt.service;
 
+import java.util.ArrayList;
 import java.util.List;
+
+import javax.persistence.criteria.CriteriaBuilder;
+import javax.persistence.criteria.CriteriaQuery;
+import javax.persistence.criteria.Predicate;
+import javax.persistence.criteria.Root;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.User;
 import com.bpt.repository.UserRepository;
+import com.bpt.util.Condition;
+import com.bpt.util.StringUtils;
 
 @Service
 public class UserService {
@@ -25,12 +37,80 @@ public class UserService {
 	public List<User> findAll() {
 		return userRepository.findAll();
 	}
+	
+	public Page<User> findAll(Pageable pageable) {
+		return userRepository.findAll(null,pageable);
+	}
 
 	public User save(User user) {
 		return userRepository.save(user);
 	}
 	
+	public void delete(Integer companyId) {
+		userRepository.delete(companyId);
+	}
+	
 	public void delete(User user) {
 		userRepository.delete(user);
+	}
+	
+	public User findByUserid(String userid){
+    	if (StringUtils.isEmpty(userid)) {
+			return null;
+		}
+    	
+    	return userRepository.findByUserid(StringUtils.formatSpaces(userid));
+    }
+	
+	public Page<User> queryByCondition(List<Condition> conditionList, Pageable pageable) {
+		 return userRepository.findAll(new Specification<User>(){
+
+			@Override
+			public Predicate toPredicate(Root<User> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
+
+				// 条件集合
+				List<Predicate> predicateList = new ArrayList<Predicate>();
+				// 其他条件
+				for (Condition condition : conditionList) {
+					// 获取范围类型
+					int scopeType = condition.getScopeType();
+					if (scopeType == 4)  {// 4：等于（整形、浮点型）或者包含于（字符型）
+						int dataType = condition.getDataType();
+						String str = condition.getStrList().get(0);
+						if(dataType==1){
+							Predicate mobilePredicate = cb.like(root.get("mobile"), "%" + new Integer(str) + "%");
+							predicateList.add(cb.or(mobilePredicate));
+						}
+						if(dataType==3){// 3 字符
+							Predicate firstnamePredicate = cb.like(cb.lower(root.get("firstname")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase()+ "%");
+							
+							Predicate lastnamePredicate = cb.like(cb.lower(root.get("lastname")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+							
+							Predicate emailPredicate = cb.like(cb.lower(root.get("email")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+							
+							Predicate useridPredicate = cb.like(cb.lower(root.get("userid")), 
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+							
+							predicateList.add(cb.or(firstnamePredicate,lastnamePredicate,emailPredicate,useridPredicate));
+						}
+
+					}
+				}	
+				// 返回特殊条件组合
+				Predicate[] pre = new Predicate[predicateList.size()];
+				// 排序
+				//Order order = cb.desc(root.get("id"));
+				
+				return query.where(predicateList.toArray(pre)).getRestriction();
+			}
+			 
+		 }, pageable);
+	}
+	
+	public int countByUserid(String userid) {
+		return userRepository.countByUserid(userid);
 	}
 }

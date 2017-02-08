@@ -129,7 +129,7 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 		name = new TextField();
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.PLACE_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The Place Name must be 1-255 letters.", 1, 255, false));
+		name.addValidator(new StringLengthValidator("The Place Name must be 1-255 characters.", 1, 255, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
@@ -138,7 +138,7 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 		Label descLabel = new Label(StringConstants.PLACE_DESC);
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
-		desc.addValidator(new StringLengthValidator("The Place Description must be 0-255 letters.", 0, 255, true));
+		desc.addValidator(new StringLengthValidator("The Place Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
        
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
@@ -170,33 +170,48 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 				presenter.initCityList(province);
 			}
 		});
-		// 保存
-		commit.addClickListener(e-> {
+		
+		name.addValueChangeListener(e -> {
 			try {
 				name.validate();
-				desc.validate();
-				
+				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-				
 				name.setValidationVisible(true);
-				desc.setValidationVisible(true);
+				commit.setEnabled(false);
 			}
-			
+		});
+		
+		desc.addValueChangeListener(e -> {
+			try {
+				desc.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				desc.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		// 保存
+		commit.addClickListener(e -> {
+			commit.setEnabled(false);
+
 			if (name.getValue().isEmpty()) {
 				showInfo(StringConstants.PLACE_NAME_CANNOT_BE_NULL);
 				return;
 			}
-				Place place = presenter.getPlace();
-				
-				place.setCity((City) cityComboBox.getValue());
-				place.setProvince((Province) provinceComboBox.getValue());
-				place.setCountry((Country) countryComboBox.getValue());
-				place.setName(name.getValue());
-				place.setDesc(desc.getValue());
-				
-				presenter.save();
-			});
+			
+			Place place = presenter.getPlace();
+
+			place.setCity((City) cityComboBox.getValue());
+			place.setProvince((Province) provinceComboBox.getValue());
+			place.setCountry((Country) countryComboBox.getValue());
+			place.setName(name.getValue());
+			place.setDesc(desc.getValue());
+
+			presenter.save();
+		});
 		// 删除
 		delete.addClickListener(e-> {
 				presenter.delete();
@@ -294,5 +309,10 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 	public void setCityList(List<City> CityList) {
 		cityContainer.removeAllItems();
 		cityContainer.addAll(CityList);
+	}
+	
+	@Override
+	public void submitEnable() {
+		commit.setEnabled(true);
 	}
 }

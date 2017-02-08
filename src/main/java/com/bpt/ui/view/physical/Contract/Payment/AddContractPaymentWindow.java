@@ -126,6 +126,9 @@ public class AddContractPaymentWindow extends Window {
 		GridLayout gridLayout = new GridLayout(6, 6);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
+		
+		Button save = new Button("Save");
+		submit = new Button("Submit");
 
 		Label PaymentRef = new Label("Payment Ref");
 		gridLayout.addComponent(PaymentRef, 0, 0);
@@ -133,9 +136,22 @@ public class AddContractPaymentWindow extends Window {
 		PaymentRefValue = new TextField();
 		PaymentRefValue.setRequired(true);
 		PaymentRefValue.setRequiredError("Payment Ref can not be null");
-		PaymentRefValue.addValidator(new StringLengthValidator("The Payment Ref must be 1-50 letters.", 1, 50, false));
+		PaymentRefValue.addValidator(new StringLengthValidator("The Payment Ref must be 1-50 characters.", 1, 50, false));
 		PaymentRefValue.setImmediate(true);
 		gridLayout.addComponent(PaymentRefValue, 1, 0);
+		
+		PaymentRefValue.addValueChangeListener(e1 -> {
+	        try {
+	        	PaymentRefValue.validate();
+	        	save.setEnabled(true);
+	        	submit.setEnabled(true);
+	        } catch (InvalidValueException e2) {
+	            Notification.show(e2.getMessage());
+	            PaymentRefValue.setValidationVisible(true);
+	            save.setEnabled(false);
+	            submit.setEnabled(true);
+	        }
+		});
 		
 		Label CounterParty = new Label("Counter Party");
 		gridLayout.addComponent(CounterParty, 2, 0);
@@ -168,12 +184,38 @@ public class AddContractPaymentWindow extends Window {
 		AmountValue.setEnabled(false);
 		gridLayout.addComponent(AmountValue, 1, 1);	
 		
+		AmountValue.addValueChangeListener(e1 -> {
+	        try {
+	        	AmountValue.validate();
+	        	save.setEnabled(true);
+	        	submit.setEnabled(true);
+	        } catch (InvalidValueException e2) {
+	            Notification.show(e2.getMessage());
+	            AmountValue.setValidationVisible(true);
+	            save.setEnabled(false);
+	            submit.setEnabled(true);
+	        }
+		});
+		
 		Label Currency = new Label("Currency"); 
 		gridLayout.addComponent(Currency, 2, 1);
 		CurrencyValue = new TextField();
 		CurrencyValue.addValidator(new RegexpValidator("^\\d{1,10}$","The Currency is a positive integer."));
 		CurrencyValue.setEnabled(false);
 		gridLayout.addComponent(CurrencyValue, 3, 1);	
+		
+		CurrencyValue.addValueChangeListener(e1 -> {
+	        try {
+	        	CurrencyValue.validate();
+	        	save.setEnabled(true);
+	        	submit.setEnabled(true);
+	        } catch (InvalidValueException e2) {
+	            Notification.show(e2.getMessage());
+	            CurrencyValue.setValidationVisible(true);
+	            save.setEnabled(false);
+	            submit.setEnabled(true);
+	        }
+		});
 		
 		Label PaymentTerms = new Label("Payment Terms:");
 		PaymentTermsValue = new ComboBox();
@@ -248,7 +290,7 @@ public class AddContractPaymentWindow extends Window {
 		gridLayout.addComponent(detail, 2, 4);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
-		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-500 letters.", 0, 500, true));
+		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-500 characters.", 0, 500, true));
 		gridLayout.addComponent(detailValue, 3, 4,5,4);
 		
 		Label costDetail = new Label("Cost Detail:");
@@ -349,24 +391,8 @@ public class AddContractPaymentWindow extends Window {
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		
-		Button save = new Button("Save");
 		save.setWidth("100px");
 		save.addClickListener(e -> {
-			try {
-				PaymentRefValue.validate();
-				AmountValue.validate();
-				CurrencyValue.validate();
-				CurrencyValue.validate();
-				
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				
-				PaymentRefValue.setValidationVisible(true);
-				AmountValue.setValidationVisible(true);
-				CurrencyValue.setValidationVisible(true);
-				CurrencyValue.setValidationVisible(true);
-			}
-			
 			save.setEnabled(false);
 			
 			if(contractPayment == null){
@@ -409,7 +435,6 @@ public class AddContractPaymentWindow extends Window {
 		    commitAfter();						
 		});
 
-		submit = new Button("Submit");
 		submit.setWidth("100px");
 		
 		submit.addClickListener(e -> {

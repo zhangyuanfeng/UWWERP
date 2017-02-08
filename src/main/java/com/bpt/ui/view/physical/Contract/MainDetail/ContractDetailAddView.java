@@ -1,10 +1,11 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
-import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -14,7 +15,6 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Place;
 import com.bpt.entity.Port;
-import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.Ship;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
@@ -28,12 +28,13 @@ import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.DateRangeValidator;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
-import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -45,15 +46,9 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
-import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -201,9 +196,21 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		ContractRefValue = new TextField();
 		ContractRefValue.setRequired(true);
 		ContractRefValue.setRequiredError("Contract Reference can not be null.");
+		ContractRefValue.addValidator(new StringLengthValidator("The Contract Reference must be 1-50 characters.", 1, 50, false));
 		ContractRefValue.setValue(contract.getContractId());
 		mainInfo.addComponent(ContractReference, 0,0);
 		mainInfo.addComponent(ContractRefValue, 1,0);
+		
+		ContractRefValue.addValueChangeListener(e -> {
+			try {
+				ContractRefValue.validate();
+				Edit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				ContractRefValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
 		
 		Label Role = new Label("Role:");
 		roleValue = new OptionGroup();
@@ -221,6 +228,17 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		roleValue.addStyleName("horizontal");
 		mainInfo.addComponent(Role, 2,0);
 		mainInfo.addComponent(roleValue, 3,0,5,0);
+		
+		roleValue.addValueChangeListener(e -> {
+			try {
+				roleValue.validate();
+				Edit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				roleValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
 		
 		Label ContractDate = new Label("Contract Date:");
 		contractDateValue = new DateField();
@@ -245,6 +263,17 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(ContractType, 2,1);
 		mainInfo.addComponent(contractTypeValue, 3,1);
 		
+		contractTypeValue.addValueChangeListener(e -> {
+			try {
+				contractTypeValue.validate();
+				Edit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				contractTypeValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
+		
 		Label INCOTERMS = new Label("INCOTERMS:");
 		incotermsValue = new ComboBox();
 		incotermsValue.setRequired(true);
@@ -259,7 +288,18 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		incotermsValue.setItemCaptionPropertyId("name");	
 		incotermsValue.setValue(contract.getIncorterms());
 		mainInfo.addComponent(INCOTERMS, 4,1);
-		mainInfo.addComponent(incotermsValue, 5,1);		
+		mainInfo.addComponent(incotermsValue, 5,1);	
+		
+		incotermsValue.addValueChangeListener(e -> {
+			try {
+				incotermsValue.validate();
+				Edit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				incotermsValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
 		
 		Label Counterparty = new Label("Counterparty:");
 		CounterpartyValue = new ComboBox();
@@ -336,9 +376,20 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		Label CounterpartyRef = new Label("Counterparty Ref:");
 		CounterpartyRefValue = new TextField();
 		CounterpartyRefValue.setValue(contract.getCounterpartyRef());
-		CounterpartyRefValue.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 letters.", 0, 50, true));
+		CounterpartyRefValue.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
 		mainInfo.addComponent(CounterpartyRef, 2,4);
 		mainInfo.addComponent(CounterpartyRefValue, 3,4);
+		
+		CounterpartyRefValue.addValueChangeListener(e -> {
+			try {
+				CounterpartyRefValue.validate();
+				Edit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				CounterpartyRefValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
 		
 		Label PaymentTerms = new Label("Payment Terms:");
 		PaymentTermsValue = new ComboBox();
@@ -380,13 +431,34 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		
 		Label IONumber = new Label("IO Number:");
 		IONumberValue = new TextField();
-		IONumberValue.addValidator(new StringLengthValidator("The IO Number must be 0-50 letters.", 0, 50, true));
+		IONumberValue.addValidator(new StringLengthValidator("The IO Number must be 0-50 characters.", 0, 50, true));
 		IONumberValue.setValue(contract.getIoNumber());
 		mainInfo.addComponent(IONumber, 4,5);
 		mainInfo.addComponent(IONumberValue, 5,5);
 		
+		IONumberValue.addValueChangeListener(e -> {
+			try {
+				IONumberValue.validate();
+				Edit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				IONumberValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
+		
+		Calendar startCalendar = Calendar.getInstance();
+		startCalendar.add(Calendar.YEAR, -2);
+		
+		Calendar endCalendar = Calendar.getInstance();
+		endCalendar.add(Calendar.YEAR, 8);
+		
+		DateRangeValidator startValidator = new DateRangeValidator("The Load Date Start is less than or equal to The Load Date End.", startCalendar.getTime(), endCalendar.getTime(), null);
+		DateRangeValidator endValidator = new DateRangeValidator("The Load Date End is greater than or equal to The Load Date Start.", startCalendar.getTime(), endCalendar.getTime(), null);
+		
 		Label LoadDateStart = new Label("Load Date Start:");
 		LoadStartDateValue = new DateField();
+		LoadStartDateValue.addValidator(startValidator);
 		LoadStartDateValue.setDateFormat("yyyy-MM-dd");
 		LoadStartDateValue.setValue(contract.getLoadStartDate());
 		mainInfo.addComponent(LoadDateStart, 0,6);
@@ -394,6 +466,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		
 		Label LoadDateEnd = new Label("Load Date End:");
 		LoadEndDateValue = new DateField();
+		LoadEndDateValue.addValidator(endValidator);
 		LoadEndDateValue.setDateFormat("yyyy-MM-dd");
 		LoadEndDateValue.setValue(contract.getLoadEndDate());
 		mainInfo.addComponent(LoadDateEnd, 2,6);
@@ -405,6 +478,32 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		UnloadEndDateValue.setValue(contract.getLatestUnloadDate());
 		mainInfo.addComponent(UnloadDateEnd, 4,6);
 		mainInfo.addComponent(UnloadEndDateValue, 5,6);
+		
+		LoadStartDateValue.addValueChangeListener(e -> {
+			try {
+				LoadStartDateValue.validate();
+				Edit.setEnabled(true);
+				
+				endValidator.setMinValue(LoadStartDateValue.getValue());
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				LoadStartDateValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
+		
+		LoadEndDateValue.addValueChangeListener(e -> {
+			try {
+				LoadEndDateValue.validate();
+				Edit.setEnabled(true);
+				
+				startValidator.setMaxValue(LoadEndDateValue.getValue());
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				LoadEndDateValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
 		
 		mainInfoLayout.addComponent(mainInfo);
 			
@@ -482,24 +581,8 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		contract = new Contract();
 		buildEditMainInfo();
 		Edit.addClickListener(e -> {
-			try {
-				ContractRefValue.validate();
-				roleValue.validate();
-				contractTypeValue.validate();
-				incotermsValue.validate();
-				CounterpartyRefValue.validate();
-				IONumberValue.validate();
-				
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				
-				ContractRefValue.setValidationVisible(true);
-				roleValue.setValidationVisible(true);
-				contractTypeValue.setValidationVisible(true);
-				incotermsValue.setValidationVisible(true);
-				CounterpartyRefValue.setValidationVisible(true);
-				IONumberValue.setValidationVisible(true);
-			}
+			Edit.setEnabled(false);
+			
 			UpdateMainInfo();
 			UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();

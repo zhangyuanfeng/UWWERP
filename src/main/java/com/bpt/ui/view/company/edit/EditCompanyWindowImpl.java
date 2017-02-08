@@ -82,7 +82,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 	public  VerticalLayout buildPanel(){
 		//放置一个垂直布局，代替Panel，使具有滚动条的效果
 		VerticalLayout replacePanel = new VerticalLayout();
-		replacePanel.setWidth("400px");
+		replacePanel.setWidth("300px");
 		replacePanel.addStyleName("vertical-layout-scroll-hight");
 		
 		//用于放置GridLayout的布局
@@ -115,10 +115,9 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		companyType.setCaption(StringConstants.COMPANY_TYPE);
 		
 		companyCode = new TextField(StringConstants.COMPANY_CODE);
-		companyCode.setWidth("300px");
 		companyCode.setRequired(true);
 		companyCode.setRequiredError(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
-		companyCode.addValidator(new StringLengthValidator("The Company Code must be 1-20 letters.", 1, 20, false));
+		companyCode.addValidator(new StringLengthValidator("The Company Code must be 1-20 characters.", 1, 20, false));
 		companyCode.setImmediate(true);
 
 /*		companyTypeComboBox = new CustomComboBox("*" + StringConstants.COMPANY_TYPE);
@@ -129,31 +128,29 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		companyTypeComboBox.setNullSelectionItemId("");
 */		
 		companyName = new TextField(StringConstants.COMPANY_NAME);
-		companyName.setWidth("300px");
+		companyName.setWidth("250px");
 		companyName.setRequired(true);
 		companyName.setRequiredError(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
-		companyName.addValidator(new StringLengthValidator("The Company Name must be 1-255 letters.", 1, 255, false));
+		companyName.addValidator(new StringLengthValidator("The Company Name must be 1-255 characters.", 1, 255, false));
 		companyName.setImmediate(true);
 		
 		companyNameCn = new TextField(StringConstants.COMPANY_NAME_CN);
-		companyNameCn.setWidth("300px");
-		companyNameCn.addValidator(new StringLengthValidator("The Company Name Cn must be 1-255 letters.", 1, 255, true));
+		companyNameCn.setWidth("250px");
+		companyNameCn.addValidator(new StringLengthValidator("The Company Name Cn must be 1-255 characters.", 1, 255, true));
 		
 		companyAddress = new TextField(StringConstants.COMPANY_ADDRESS);
 		companyAddress.setWidth("300px");
-		companyAddress.addValidator(new StringLengthValidator("The Company Address must be 1-255 letters.", 1, 255, true));
+		companyAddress.addValidator(new StringLengthValidator("The Company Address must be 1-255 characters.", 1, 255, true));
 		
 		companyPhone = new TextField(StringConstants.COMPANY_PHONE);
-		companyPhone.setWidth("300px");
-		companyPhone.addValidator(new StringLengthValidator("The Company Phone must be 1-50 letters.", 1, 50, true));
+		companyPhone.addValidator(new StringLengthValidator("The Company Phone must be 1-50 characters.", 1, 50, true));
 		
 		companyFax = new TextField(StringConstants.COMPANY_FAX);
-		companyFax.setWidth("300px");
-		companyFax.addValidator(new StringLengthValidator("The Company Fax must be 1-50 letters.", 1, 50, true));
+		companyFax.addValidator(new StringLengthValidator("The Company Fax must be 1-50 characters.", 1, 50, true));
 		
 		companyEmail = new TextField(StringConstants.COMPANY_EMAIL);
-		companyEmail.setWidth("300px");
-		companyEmail.addValidator(new StringLengthValidator("The Company Email must be 1-100 letters.", 1, 100, true));
+		companyEmail.setWidth("250px");
+		companyEmail.addValidator(new StringLengthValidator("The Company Email must be 1-100 characters.", 1, 100, true));
 
 //		grid.addComponent(companyCode, 0, 0); 
 //		grid.addComponent(companyTypeComboBox, 0, 1); 
@@ -170,28 +167,86 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 	}
 
 	private void initEvent() {
-		// 提交
-		submit.addClickListener(e -> {
-
+		companyCode.addValueChangeListener(e -> {
 			try {
 				companyCode.validate();
-				companyName.validate();
-				companyNameCn.validate();
-				companyAddress.validate();
-				companyPhone.validate();
-				companyFax.validate();
-				companyEmail.validate();
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				showInfo(invalidValueException.getMessage());
-				
+				Notification.show(invalidValueException.getMessage());
 				companyCode.setValidationVisible(true);
-				companyName.setValidationVisible(true);
-				companyNameCn.setValidationVisible(true);
-				companyAddress.setValidationVisible(true);
-				companyPhone.setValidationVisible(true);
-				companyFax.setValidationVisible(true);
-				companyEmail.setValidationVisible(true);
+				submit.setEnabled(false);
 			}
+		});
+		
+		companyName.addValueChangeListener(e -> {
+			try {
+				companyName.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				companyName.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		companyNameCn.addValueChangeListener(e -> {
+			try {
+				companyNameCn.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				companyNameCn.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		companyAddress.addValueChangeListener(e -> {
+			try {
+				companyAddress.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				companyAddress.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		companyPhone.addValueChangeListener(e -> {
+			try {
+				companyPhone.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				companyPhone.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		companyFax.addValueChangeListener(e -> {
+			try {
+				companyFax.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				companyFax.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		companyEmail.addValueChangeListener(e -> {
+			try {
+				companyEmail.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				companyEmail.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		// 提交
+		submit.addClickListener(e -> {
+			submit.setEnabled(false);
 			
 			if(!submitBefore()){
 				return;				

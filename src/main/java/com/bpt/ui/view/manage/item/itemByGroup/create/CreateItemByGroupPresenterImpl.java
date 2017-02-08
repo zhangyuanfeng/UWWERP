@@ -42,6 +42,7 @@ public class CreateItemByGroupPresenterImpl implements CreateItemByGroupPresente
 			view.submitAfter();
 		} else {
 			view.showError(StringConstants.ITEM_NAME_ALREADY_EXISTS);
+			view.submitEnable();
 		}
 	}
 

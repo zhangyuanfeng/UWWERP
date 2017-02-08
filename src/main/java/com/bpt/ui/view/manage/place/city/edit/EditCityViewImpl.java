@@ -72,22 +72,54 @@ public class EditCityViewImpl extends CustomComponent implements View, EditCityV
 		back.addClickListener(e -> {
 			back();
 		});
-		// 保存
-		commit.addClickListener(e -> {
+		
+		provinceComboBox.addValueChangeListener(e -> {
 			try {
 				provinceComboBox.validate();
-				name.validate();
-				code.validate();
-				desc.validate();
-				
+				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-				
 				provinceComboBox.setValidationVisible(true);
-				name.setValidationVisible(true);
-				code.setValidationVisible(true);
-				desc.setValidationVisible(true);
+				commit.setEnabled(false);
 			}
+		});
+		
+		name.addValueChangeListener(e -> {
+			try {
+				name.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				name.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		code.addValueChangeListener(e -> {
+			try {
+				code.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				code.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		desc.addValueChangeListener(e -> {
+			try {
+				desc.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				desc.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		// 保存
+		commit.addClickListener(e -> {
+			commit.setEnabled(false);
 			
 			if (provinceComboBox.getValue() == null) {
 				showError(StringConstants.PROVINCE_CANNOT_BE_NULL);
@@ -181,7 +213,7 @@ public class EditCityViewImpl extends CustomComponent implements View, EditCityV
 		name = new TextField();
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.CITY_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The City Name must be 1-255 letters.", 1, 255, false));
+		name.addValidator(new StringLengthValidator("The City Name must be 1-255 characters.", 1, 255, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
@@ -191,7 +223,7 @@ public class EditCityViewImpl extends CustomComponent implements View, EditCityV
 		Label descriptionLabel = new Label(StringConstants.CITY_CODE);
 		codeLayout.addComponent(descriptionLabel);
 		code = new TextField();
-		code.addValidator(new StringLengthValidator("The City Code must be 0-255 letters.", 0, 255, true));
+		code.addValidator(new StringLengthValidator("The City Code must be 0-255 characters.", 0, 255, true));
 		codeLayout.addComponent(code);
 		
 		VerticalLayout descLayout = new VerticalLayout();
@@ -199,7 +231,7 @@ public class EditCityViewImpl extends CustomComponent implements View, EditCityV
 		Label descLabel = new Label(StringConstants.CITY_DESC);
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
-		desc.addValidator(new StringLengthValidator("The City Description must be 0-255 letters.", 0, 255, true));
+		desc.addValidator(new StringLengthValidator("The City Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
@@ -280,4 +312,8 @@ public class EditCityViewImpl extends CustomComponent implements View, EditCityV
 		presenter.init(id);
 	}
 
+	@Override
+	public void submitEnable() {
+		commit.setEnabled(true);
+	}
 }

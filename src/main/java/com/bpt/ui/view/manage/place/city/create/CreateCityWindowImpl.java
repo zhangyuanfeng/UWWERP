@@ -95,7 +95,7 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 		name = new TextField();
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.CITY_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The City Name must be 1-255 letters.", 1, 255, false));
+		name.addValidator(new StringLengthValidator("The City Name must be 1-255 characters.", 1, 255, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 
@@ -105,7 +105,7 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 		Label descriptionLabel = new Label(StringConstants.CITY_CODE);
 		codeLayout.addComponent(descriptionLabel);
 		code = new TextField();
-		code.addValidator(new StringLengthValidator("The City Code must be 0-255 letters.", 0, 255, true));
+		code.addValidator(new StringLengthValidator("The City Code must be 0-255 characters.", 0, 255, true));
 		codeLayout.addComponent(code);
 		
 		VerticalLayout descLayout = new VerticalLayout();
@@ -113,7 +113,7 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 		Label descLabel = new Label(StringConstants.CITY_DESC);
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
-		desc.addValidator(new StringLengthValidator("The City Description must be 0-255 letters.", 0, 255, true));
+		desc.addValidator(new StringLengthValidator("The City Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
@@ -140,22 +140,54 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 				presenter.initProvinceList(country);
 			}
 		});
-		// 提交
-		submit.addClickListener(e -> {
+		
+		provinceComboBox.addValueChangeListener(e -> {
 			try {
 				provinceComboBox.validate();
-				name.validate();
-				code.validate();
-				desc.validate();
-				
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-				
 				provinceComboBox.setValidationVisible(true);
-				name.setValidationVisible(true);
-				code.setValidationVisible(true);
-				desc.setValidationVisible(true);
+				submit.setEnabled(false);
 			}
+		});
+		
+		name.addValueChangeListener(e -> {
+			try {
+				name.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				name.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		code.addValueChangeListener(e -> {
+			try {
+				code.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				code.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		desc.addValueChangeListener(e -> {
+			try {
+				desc.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				desc.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		// 提交
+		submit.addClickListener(e -> {
+			submit.setEnabled(false);
 			
 			if (provinceComboBox.getValue() == null) {
 				Notification.show(StringConstants.PROVINCE_CANNOT_BE_NULL);
@@ -223,4 +255,8 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 
 	}
 
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
+	}
 }

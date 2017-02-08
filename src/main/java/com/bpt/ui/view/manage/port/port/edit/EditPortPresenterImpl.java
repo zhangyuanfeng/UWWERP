@@ -49,6 +49,7 @@ public class EditPortPresenterImpl implements EditPortPresenter {
 			editPortView.showInfo(StringConstants.EDIT_SUCESSFUL);
 		} else {
 			editPortView.showInfo(StringConstants.PORT_NAME_ALREADY_EXISTS);
+			editPortView.submitEnable();
 		}
 	}
 

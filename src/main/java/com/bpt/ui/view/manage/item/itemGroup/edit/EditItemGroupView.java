@@ -11,4 +11,6 @@ public interface EditItemGroupView {
 	public void initItemGroup(ItemGroup itemGroup);
 	
 	public void showInfo(String info);
+	
+	public void submitEnable();
 }

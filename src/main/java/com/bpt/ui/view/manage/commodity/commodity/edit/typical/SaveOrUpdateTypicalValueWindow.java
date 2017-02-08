@@ -97,27 +97,40 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 	}
 
 	public void initEvent() {
-		// 提交
-		submit.addClickListener(e -> {
+		priceComponentComboBox.addValueChangeListener(e -> {
 			try {
 				priceComponentComboBox.validate();
-				standardValue.validate();
-				
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				showError(invalidValueException.getMessage());
-				
+				Notification.show(invalidValueException.getMessage());
 				priceComponentComboBox.setValidationVisible(true);
-				standardValue.setValidationVisible(true);
+				submit.setEnabled(false);
 			}
+		});
+		
+		standardValue.addValueChangeListener(e -> {
+			try {
+				standardValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				standardValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		// 提交
+		submit.addClickListener(e -> {
+			submit.setEnabled(false);
 			
 			if (priceComponentComboBox.getValue() == null) {
-				showError(StringConstants.TYPICALVALUE_PARAMETERCODE_CANNOT_BE_NULL);
+				showInfo(StringConstants.TYPICALVALUE_PARAMETERCODE_CANNOT_BE_NULL);
 				return;
 			}
 			
 			double value = NumberUtils.parseDouble(standardValue.getValue());
 			if (value <= 0D ) {
-				showError(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
+				showInfo(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
 				return;
 			}
 			
@@ -144,7 +157,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		standardValue.setValue(value);
 	}
 
-	public void showError(String info){
+	public void showInfo(String info){
 		Notification.show(info);
 	}
 	
@@ -152,5 +165,9 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		close();
 		CommodityInfoView commodityInfoView = (CommodityInfoView) UI.getCurrent().getNavigator().getCurrentView();
 		commodityInfoView.getPresenter().updateTypicalValueList();
+	}
+	
+	public void submitEnable() {
+		submit.setEnabled(true);
 	}
 }

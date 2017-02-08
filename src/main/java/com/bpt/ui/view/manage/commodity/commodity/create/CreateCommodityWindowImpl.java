@@ -60,24 +60,63 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 	}
 
 	private void initEvent() {
-		submit.addClickListener(e -> {
-			
+		name.addValueChangeListener(e -> {
 			try {
 				name.validate();
-				shortName.validate();
-				cnName.validate();
-				grade.validate();
-				description.validate();
-				
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				showInfo(invalidValueException.getMessage());
-				
+				Notification.show(invalidValueException.getMessage());
 				name.setValidationVisible(true);
-				shortName.setValidationVisible(true);
-				cnName.setValidationVisible(true);
-				grade.setValidationVisible(true);
-				description.setValidationVisible(true);
+				submit.setEnabled(false);
 			}
+		});
+		
+		shortName.addValueChangeListener(e -> {
+			try {
+				shortName.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				shortName.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		cnName.addValueChangeListener(e -> {
+			try {
+				cnName.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				cnName.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		grade.addValueChangeListener(e -> {
+			try {
+				grade.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				grade.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		description.addValueChangeListener(e -> {
+			try {
+				description.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				description.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		submit.addClickListener(e -> {
+			submit.setEnabled(false);
 			
 			if(!submitBefore()){
 				return;				
@@ -105,9 +144,8 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 			name.addStyleName("crm-form-group error");
 			flag= false;
 		}else{
-			Commodity party = presenter.getCommodity();
 			Commodity tmp = presenter.findByCommodity(name.getValue());
-			if (tmp!= null && tmp.getId().longValue() != party.getId().longValue()) {
+			if (tmp!= null) {
 				showInfo(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
 //				name.setValue(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
 				flag= false;
@@ -183,17 +221,17 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		name = new TextField(StringConstants.COMMODITY_NAME);
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The Comodity Code must be 1-50 letters.", 1, 50, false));
+		name.addValidator(new StringLengthValidator("The Comodity Code must be 1-50 characters.", 1, 50, false));
 		name.setImmediate(true);
 
 		shortName = new TextField(StringConstants.COMMODITY_NAME_SHORT);
 		shortName.setRequired(true);
 		shortName.setRequiredError(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
-		shortName.addValidator(new StringLengthValidator("The Comodity Short Name must be 1-50 letters.", 1, 50, false));
+		shortName.addValidator(new StringLengthValidator("The Comodity Short Name must be 1-50 characters.", 1, 50, false));
 		shortName.setImmediate(true);
 		
 		cnName = new TextField(StringConstants.COMMODITY_NAME_CN);
-		cnName.addValidator(new StringLengthValidator("The Comodity Name CN must be 0-50 letters.", 0, 50, true));
+		cnName.addValidator(new StringLengthValidator("The Comodity Name CN must be 0-50 characters.", 0, 50, true));
 		
 		groupComboBox = new ComboBox(StringConstants.COMMODITY_GROUP);
 		groupContainer = new BeanItemContainer<Item>(Item.class);
@@ -203,7 +241,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		groupComboBox.setNullSelectionItemId("");
 		
 		grade = new TextField(StringConstants.COMMODITY_GRADE);
-		grade.addValidator(new StringLengthValidator("The Comodity Grade must be 0-50 letters.", 0, 50, true));
+		grade.addValidator(new StringLengthValidator("The Comodity Grade must be 0-50 characters.", 0, 50, true));
 		
 		countryComboBox = new ComboBox(StringConstants.COMMODITY_COUNTRY);
 		countryContainer = new BeanItemContainer<Country>(Country.class);
@@ -220,7 +258,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		manufactoryComboBox.setNullSelectionItemId("");
 
 		description = new TextField(StringConstants.COMMODITY_DESC);
-		description.addValidator(new StringLengthValidator("The Comodity Description must be 0-255 letters.", 0, 255, true));
+		description.addValidator(new StringLengthValidator("The Comodity Description must be 0-255 characters.", 0, 255, true));
 		
 		grid.addComponent(name, 0, 0, 1, 0);
 		grid.addComponent(shortName,0,1);
@@ -286,5 +324,10 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 	@Override
 	public void showInfo(String info) {
 		Notification.show(info);
+	}
+	
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
 	}
 }

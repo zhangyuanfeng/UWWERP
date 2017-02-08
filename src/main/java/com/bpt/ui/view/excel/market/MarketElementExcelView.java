@@ -1,6 +1,7 @@
 package com.bpt.ui.view.excel.market;
 
 import java.io.File;
+import java.text.SimpleDateFormat;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,8 +11,8 @@ import com.bpt.entity.MarketElement;
 import com.bpt.service.MarketElementService;
 import com.bpt.ui.component.ExcelBuilder;
 import com.bpt.util.FileReceiver;
+import com.bpt.util.ObjectUtils;
 import com.bpt.util.TemplateDownload;
-import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
@@ -26,7 +27,6 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.Upload.FinishedEvent;
 import com.vaadin.ui.Upload.FinishedListener;
@@ -44,7 +44,9 @@ public class MarketElementExcelView extends CustomComponent implements View {
 
 	private ApplicationContext context;
 
-	private BeanItemContainer<MarketElement> container;
+//	private BeanItemContainer<MarketElement> container;
+	private Table table;
+	private List<MarketElement> marketElementList;
 
 	public MarketElementExcelView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -81,17 +83,17 @@ public class MarketElementExcelView extends CustomComponent implements View {
 
 	private Table buildTable() {
 
-		Table table = new Table();
+		table = new Table();
 		table.addStyleName("crm-table crm-table-striped crm-table-hover");
-		container = new BeanItemContainer<MarketElement>(MarketElement.class);
-		table.setContainerDataSource(container);
+//		container = new BeanItemContainer<MarketElement>(MarketElement.class);
+//		table.setContainerDataSource(container);
         // 加入基础字段的列标题
-		table.setColumnHeader("id", "序号");
+//		table.setColumnHeader("id", "序号");
 		table.setColumnHeader("date", "日期");
 		table.setColumnHeader("element", "元素名称");
 		table.setColumnHeader("value", "元素值");
-
-		table.addGeneratedColumn("element", new ColumnGenerator() {
+		
+/*		table.addGeneratedColumn("element", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -99,7 +101,13 @@ public class MarketElementExcelView extends CustomComponent implements View {
 				return new Label(marketElement.getElement().getComponentCode());
 			}
 		});
-
+*/		
+		table.addContainerProperty("date", Label.class, null);
+		table.addContainerProperty("element", Label.class, null);
+		table.addContainerProperty("value", Label.class, null);
+		
+		table.setVisibleColumns("date", "element","value");
+		
 		return table;
 	}
 
@@ -125,9 +133,30 @@ public class MarketElementExcelView extends CustomComponent implements View {
 				File file = receiver.getFile();
 				MarketElementExcelHandler handler = context.getBean(MarketElementExcelHandler.class);
 				try {
-					List<MarketElement> marketElementList = handler.decodeExcelFile(file);
-					container.removeAllItems();
-					container.addAll(marketElementList);
+					marketElementList = handler.decodeExcelFile(file);
+					
+//					container.removeAllItems();
+//					container.addAll(marketElementList);
+					
+					if (!ObjectUtils.isEmpty(marketElementList)) {
+						SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"); 
+						
+						int j = 0;
+						for(MarketElement tmp : marketElementList){
+							Label date = new Label(sdf.format(tmp.getDate()));
+							Label element = new Label(tmp.getElement().getComponentCode());
+							Label value = new Label(tmp.getValue().toString());
+
+							Object[] linesTypical = new Object[3] ;
+							linesTypical[0] = date;
+							linesTypical[1] = element;
+							linesTypical[2] = value;
+							
+				    		table.addItem(linesTypical , new Integer(j));
+				    		
+				    		j++;
+						}
+					}
 				} catch (Exception e) {
 					e.printStackTrace();
 				}
@@ -156,7 +185,7 @@ public class MarketElementExcelView extends CustomComponent implements View {
 		mainLayout.addComponent(save);
 		
 		save.addClickListener(e -> {
-			List<MarketElement> marketElementList = container.getItemIds();
+//			List<MarketElement> marketElementList = container.getItemIds();
 
 			if (marketElementList.isEmpty()) {
 				Notification success = new Notification("列表为空,数据导入失败！");

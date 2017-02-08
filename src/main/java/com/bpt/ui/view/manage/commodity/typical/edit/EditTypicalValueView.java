@@ -19,4 +19,6 @@ public interface EditTypicalValueView {
 	public void initPriceComponent(List<PriceIndex> priceComponentList);
 
 	public EditTypicalValuePresenter getPresenter();
+	
+	public void submitEnable();
 }

@@ -22,4 +22,6 @@ public interface EditPlaceView {
 	public void setCountryList(List<Country> countryList);
 	
 	public void setCityList(List<City> CityList);
+	
+	public void submitEnable();
 }

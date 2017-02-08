@@ -14,4 +14,6 @@ public interface CreateShipWindow {
 	public void setShip(Ship item, Item type, Company owner);
 
 	public void submitAfter();
+	
+	public void submitEnable();
 }

@@ -63,6 +63,7 @@ public class EditCityPresenterImpl implements EditCityPresenter {
 			view.showError(StringConstants.EDIT_SUCESSFUL);
 		} else {
 			view.showError(StringConstants.CITY_NAME_ALREADY_EXISTS);
+			view.submitEnable();
 		}
 	}
 

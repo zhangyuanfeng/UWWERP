@@ -17,4 +17,6 @@ public interface EditShipView {
 	public void  back();
 	
 	public void showInfo(String info);
+	
+	public void submitEnable();
 }

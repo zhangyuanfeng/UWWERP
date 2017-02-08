@@ -1,20 +1,21 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Vector;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
-import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.KeyDecodeUtil;
+import com.bpt.util.StringUtils;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
@@ -67,8 +68,8 @@ public class AddLCResourceWindow extends Window {
 		HorizontalLayout serachLayout = new HorizontalLayout();
 		mainLayout.addComponent(serachLayout);	
 		
-		Label contractRef = new Label("Contract ID / Resource ID ");
-		contractRef.setWidth("180px");
+		Label contractRef = new Label("Contract Ref / Resource Ref ");
+		contractRef.setWidth("200px");
 		TextField contractRefValue = new TextField();
 		Button search = new Button("Search");
 		serachLayout.addComponent(contractRef);
@@ -77,8 +78,12 @@ public class AddLCResourceWindow extends Window {
 		serachLayout.addComponent(search);
 		
 		search.addClickListener(e->{
-			ResourceList = contractResourceService.queryByCondition(KeyDecodeUtil.decode(contractRefValue.getValue()));
-//			ResourceList = contractResourceService.findByContract(contractService.findByContractId(contractRefValue.getValue()));
+			if (StringUtils.isTrimEmpty(contractRefValue.getValue())) {
+				ResourceList = new ArrayList<Contractresource>();
+			} else {
+				ResourceList = contractResourceService.queryByCondition(KeyDecodeUtil.decode(contractRefValue.getValue()));
+//				ResourceList = contractResourceService.findByContract(contractService.findByContractId(contractRefValue.getValue()));
+			}
 			initData();
 		});
 		

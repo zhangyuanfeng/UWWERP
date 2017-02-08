@@ -108,6 +108,7 @@ public class EditShipViewImpl extends CustomComponent implements View, EditShipV
 		Label imoLabel = new Label(StringConstants.SHIP_IMO);
 		imoLayout.addComponent(imoLabel);
 		imo = new TextField();
+		imo.addValidator(new StringLengthValidator("The Ship IMO must be 0-50 characters.", 0, 50, true));
 		imoLayout.addComponent(imo);
 		
 		VerticalLayout mmsiLayout = new VerticalLayout();
@@ -115,6 +116,7 @@ public class EditShipViewImpl extends CustomComponent implements View, EditShipV
 		Label mmsiLabel = new Label(StringConstants.SHIP_MMSI);
 		mmsiLayout.addComponent(mmsiLabel);
 		mmsi = new TextField();
+		mmsi.addValidator(new StringLengthValidator("The Ship MMSI must be 0-50 characters.", 0, 50, true));
 		mmsiLayout.addComponent(mmsi);
 		
 		VerticalLayout nameLayout = new VerticalLayout();
@@ -125,7 +127,7 @@ public class EditShipViewImpl extends CustomComponent implements View, EditShipV
 		name = new TextField();
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.SHIP_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The Ship Name must be 1-255 letters.", 1, 255, false));
+		name.addValidator(new StringLengthValidator("The Ship Name must be 1-255 characters.", 1, 255, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 
@@ -141,16 +143,41 @@ public class EditShipViewImpl extends CustomComponent implements View, EditShipV
 	}
 
 	public void initEvent() {
-		// 保存
-		commit.addClickListener(e -> {
+		name.addValueChangeListener(e -> {
 			try {
 				name.validate();
-
+				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-
 				name.setValidationVisible(true);
+				commit.setEnabled(false);
 			}
+		});
+		
+		imo.addValueChangeListener(e -> {
+			try {
+				imo.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				imo.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		mmsi.addValueChangeListener(e -> {
+			try {
+				mmsi.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				mmsi.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		commit.addClickListener(e -> {
+			commit.setEnabled(false);
 
 			Ship ship = presenter.getShip();
 
@@ -251,4 +278,8 @@ public class EditShipViewImpl extends CustomComponent implements View, EditShipV
 		Notification.show(info);
 	}
 
+	@Override
+	public void submitEnable() {
+		commit.setEnabled(true);
+	}
 }

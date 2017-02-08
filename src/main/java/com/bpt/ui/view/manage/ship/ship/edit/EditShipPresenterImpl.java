@@ -63,6 +63,7 @@ public class EditShipPresenterImpl implements EditShipPresenter {
 			editShipView.showInfo(StringConstants.EDIT_SUCESSFUL);
 		} else {
 			editShipView.showInfo(StringConstants.SHIP_NAME_ALREADY_EXISTS);
+			editShipView.submitEnable();
 		}
 	}
 

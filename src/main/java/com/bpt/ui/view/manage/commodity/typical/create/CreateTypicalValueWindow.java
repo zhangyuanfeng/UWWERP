@@ -15,4 +15,6 @@ public interface CreateTypicalValueWindow {
 	public void initPriceComponent(List<PriceIndex> priceComponentList);
 
 	public void showInfo(String info);
+	
+	public void submitEnable();
 }

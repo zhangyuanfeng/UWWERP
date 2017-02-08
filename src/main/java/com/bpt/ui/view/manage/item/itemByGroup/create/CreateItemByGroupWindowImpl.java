@@ -45,17 +45,30 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 	}
 
 	private void initEvent() {
-		submit.addClickListener(e -> {
+		name.addValueChangeListener(e -> {
 			try {
 				name.validate();
-				desc.validate();
-				
+				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-				
 				name.setValidationVisible(true);
-				desc.setValidationVisible(true);
+				submit.setEnabled(false);
 			}
+		});
+		
+		desc.addValueChangeListener(e -> {
+			try {
+				desc.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				desc.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		submit.addClickListener(e -> {
+			submit.setEnabled(false);
 			
 /*			if (itemGroupComboBox.getValue() == null) {
 				showError(StringConstants.ITEM_GROUP_CANNOT_BE_NULL);
@@ -108,7 +121,7 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 		name = new TextField();
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.GROUP_NAME_CANNOT_BE_NULL);
-		name.addValidator(new StringLengthValidator("The Item Name must be 1-50 letters.", 1, 50, false));
+		name.addValidator(new StringLengthValidator("The Item Name must be 1-50 characters.", 1, 50, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
@@ -117,7 +130,7 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 		Label descriptionLabel = new Label(StringConstants.ITEM_DESC);
 		descLayout.addComponent(descriptionLabel);
 		desc = new TextField();
-		desc.addValidator(new StringLengthValidator("The Item Description must be 0-255 letters.", 0, 255, true));
+		desc.addValidator(new StringLengthValidator("The Item Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
 		// 留白
@@ -170,5 +183,10 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 	
 	public void initItem(Integer itemGroupId) {
 		presenter.initItem(itemGroupId);
+	}
+	
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
 	}
 }

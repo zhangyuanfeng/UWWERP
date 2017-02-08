@@ -95,7 +95,7 @@ public class EditItemByGroupViewImpl extends CustomComponent implements View, Ed
 		itemName = new TextField();
 		itemName.setRequired(true);
 		itemName.setRequiredError(StringConstants.GROUP_NAME_CANNOT_BE_NULL);
-		itemName.addValidator(new StringLengthValidator("The Item Name must be 1-50 letters.", 1, 50, false));
+		itemName.addValidator(new StringLengthValidator("The Item Name must be 1-50 characters.", 1, 50, false));
 		itemName.setImmediate(true);
 		nameLayout.addComponent(itemName);
 
@@ -104,7 +104,7 @@ public class EditItemByGroupViewImpl extends CustomComponent implements View, Ed
 		Label descriptionLabel = new Label(StringConstants.ITEM_DESC);
 		descLayout.addComponent(descriptionLabel);
 		itemDesc = new TextField();
-		itemDesc.addValidator(new StringLengthValidator("The Item Description must be 0-255 letters.", 0, 255, true));
+		itemDesc.addValidator(new StringLengthValidator("The Item Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(itemDesc);
        
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
@@ -119,18 +119,31 @@ public class EditItemByGroupViewImpl extends CustomComponent implements View, Ed
 	}
 
 	public void initEvent() {
-		// 保存
-		commit.addClickListener(e -> {
+		itemName.addValueChangeListener(e -> {
 			try {
 				itemName.validate();
-				itemDesc.validate();
-
+				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-
 				itemName.setValidationVisible(true);
-				itemDesc.setValidationVisible(true);
+				commit.setEnabled(false);
 			}
+		});
+		
+		itemDesc.addValueChangeListener(e -> {
+			try {
+				itemDesc.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				itemDesc.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		commit.addClickListener(e -> {
+			commit.setEnabled(false);
+			
 			Item item = presenter.getItem();
 
 			// item.setItemGroup((ItemGroup) itemGroupComboBox.getValue());
@@ -210,4 +223,8 @@ public class EditItemByGroupViewImpl extends CustomComponent implements View, Ed
 		Notification.show(info);
 	}
 
+	@Override
+	public void submitEnable() {
+		commit.setEnabled(true);
+	}
 }

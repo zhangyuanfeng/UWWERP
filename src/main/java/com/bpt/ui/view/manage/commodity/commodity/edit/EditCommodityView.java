@@ -22,4 +22,6 @@ public interface EditCommodityView {
 	public void initCommodity(Commodity commodity);
 	
 	public EditCommodityPresenter getPresenter();
+	
+	public void submitEnable();
 }

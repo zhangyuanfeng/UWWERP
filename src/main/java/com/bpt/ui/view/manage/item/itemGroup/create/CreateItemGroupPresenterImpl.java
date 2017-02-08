@@ -26,6 +26,7 @@ public class CreateItemGroupPresenterImpl implements CreateItemGroupPresenter {
 			view.submitAfter();
 		} else {
 			view.showError(StringConstants.GROUP_NAME_ALREADY_EXISTS);
+			view.submitEnable();
 		}
 	}
 

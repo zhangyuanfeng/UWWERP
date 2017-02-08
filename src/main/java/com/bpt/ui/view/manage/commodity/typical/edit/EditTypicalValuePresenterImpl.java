@@ -48,6 +48,7 @@ public class EditTypicalValuePresenterImpl implements EditTypicalValuePresenter 
 			view.showInfo(StringConstants.EDIT_SUCESSFUL);
 		} else {
 			view.showInfo(StringConstants.TYPICALVALUE_ALREADY_EXISTS);
+			view.submitEnable();
 		}
 	}
 

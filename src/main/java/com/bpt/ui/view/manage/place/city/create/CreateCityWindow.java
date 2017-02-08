@@ -18,4 +18,5 @@ public interface CreateCityWindow {
 	
 	public void submitAfter();
 
+	public void submitEnable();
 }

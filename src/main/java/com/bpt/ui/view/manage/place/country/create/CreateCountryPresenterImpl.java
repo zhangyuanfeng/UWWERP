@@ -26,6 +26,7 @@ public class CreateCountryPresenterImpl implements CreateCountryPresenter {
 			view.submitAfter();
 		} else {
 			view.showError(StringConstants.COUNTRY_NAME_ALREADY_EXISTS);
+			view.submitEnable();
 		}
 	}
 

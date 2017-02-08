@@ -36,6 +36,7 @@ public class CreateTypicalValuePresenterImpl implements CreateTypicalValuePresen
 			view.submitAfter();
 		} else {
 			view.showInfo(StringConstants.TYPICALVALUE_ALREADY_EXISTS);
+			view.submitEnable();
 		}
 	}
 

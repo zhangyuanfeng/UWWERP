@@ -19,4 +19,6 @@ public interface CreateCommodityWindow {
 	public void submitAfter();
 	
 	public void showInfo(String info);
+	
+	public void submitEnable();
 }

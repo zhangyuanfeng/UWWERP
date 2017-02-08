@@ -58,6 +58,7 @@ public class EditItemGroupPresenterImpl implements EditItemGroupPresenter {
 			editItemGroupView.showInfo(StringConstants.EDIT_SUCESSFUL);
 		} else {
 			editItemGroupView.showInfo(StringConstants.GROUP_NAME_ALREADY_EXISTS);
+			editItemGroupView.submitEnable();
 		}
 	}
 

@@ -81,6 +81,7 @@ public class AddLCDetailWindow extends Window {
 		submit.setWidth("100px");
 		
 		submit.addClickListener(e -> {
+			submit.setEnabled(false);
 			LCDetailList.clear();
 			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 				int iid = (Integer) ids.next();
@@ -124,12 +125,12 @@ public class AddLCDetailWindow extends Window {
 		table.setColumnHeader("totalamount","Total Amount");
 		table.setColumnHeader("action","Action");
 		
-		table.addContainerProperty("contractRef", Label.class,  null);
-		table.addContainerProperty("resourceRef",Label.class,  null);
+		table.addContainerProperty("contractRef", Label.class, null);
+		table.addContainerProperty("resourceRef",Label.class, null);
 		table.addContainerProperty("quantity", Label.class, null);
-		table.addContainerProperty("balquantity", Label.class,  null);
+		table.addContainerProperty("balquantity", Label.class, null);
 		table.addContainerProperty("allquantity",TextField.class, null);
-		table.addContainerProperty("price",TextField.class,    null);
+		table.addContainerProperty("price",TextField.class, null);
 		table.addContainerProperty("totalamount",Label.class, null);
 		table.addContainerProperty("action", Button.class, null);
 		
@@ -177,7 +178,7 @@ public class AddLCDetailWindow extends Window {
 		        	
 		        } catch (InvalidValueException e2) {
 		            Notification.show(e2.getMessage());
-		            allquantity.setValidationVisible(true);
+		            price.setValidationVisible(true);
 		            submit.setEnabled(false);
 		        }
 			});
