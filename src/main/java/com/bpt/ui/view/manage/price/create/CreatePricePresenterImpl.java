@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.PriceComponentDetail;
-import com.bpt.service.PriceComponentDetialService;
+import com.bpt.service.PriceComponentDetailService;
 
 @Component
 @Scope("prototype")
@@ -14,7 +14,7 @@ public class CreatePricePresenterImpl implements CreatePricePresenter{
 	private CreatePriceWindow createPriceWindow;
 	
 	@Autowired
-	private PriceComponentDetialService priceComponentDetialService;
+	private PriceComponentDetailService priceComponentDetialService;
 	
 	private PriceComponentDetail priceComponentDetail;
 	
@@ -45,7 +45,7 @@ public class CreatePricePresenterImpl implements CreatePricePresenter{
 	}
 
 	public boolean isExist() {
-		PriceComponentDetail temp = priceComponentDetialService.findBycomponentName(priceComponentDetail.getComponentName());
+		PriceComponentDetail temp = priceComponentDetialService.findByComponentName(priceComponentDetail.getComponentName());
 		if (temp != null && temp.getId() != priceComponentDetail.getId())
 			return false;
 		return true;

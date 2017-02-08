@@ -290,7 +290,7 @@ public class EditPriceComponentWindow extends Window  {
 	public void initValue(ContractResourcePrice contractResourcePrice){
 		this.contractResourcePrice = contractResourcePrice; 
 		this.contractResource = contractResourcePrice.getContractResource();
-		List<PriceComponentDetail> ComponentNameList = priceComponentDetailService.findByPriceType(contractResourcePrice.getPriceType());
+		List<PriceComponentDetail> ComponentNameList = priceComponentDetailService.findByComponentType(contractResourcePrice.getPriceType());
 		BeanItemContainer<PriceComponentDetail> ComponentNameContainer = new BeanItemContainer<PriceComponentDetail>(PriceComponentDetail.class);
 		ComponentNameContainer.addAll(ComponentNameList);
 		ComponentNameValue.setContainerDataSource(ComponentNameContainer);
@@ -317,7 +317,7 @@ public class EditPriceComponentWindow extends Window  {
 		this.contractResource = resourceItem;
 		contractResourcePrice.setContractResource(resourceItem);
 		this.PriceType = PriceType;
-		List<PriceComponentDetail> ComponentNameList = priceComponentDetailService.findByPriceType(PriceType);
+		List<PriceComponentDetail> ComponentNameList = priceComponentDetailService.findByComponentType(PriceType);
 		BeanItemContainer<PriceComponentDetail> ComponentNameContainer = new BeanItemContainer<PriceComponentDetail>(PriceComponentDetail.class);
 		ComponentNameContainer.addAll(ComponentNameList);
 		ComponentNameValue.setContainerDataSource(ComponentNameContainer);

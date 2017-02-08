@@ -2,7 +2,9 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.ContractResourcePrice;
@@ -24,8 +26,10 @@ public interface PriceComponentDetailRepository extends CrudRepository<PriceComp
 	
 	public PriceComponentDetail findByComponentName(String componentName);
 	
-	public List<PriceComponentDetail> findByPriceType(Item priceType);
+	public List<PriceComponentDetail> findByComponentType(Item priceType);
 		
 	public List<PriceComponentDetail> findAll();
 
+    @Query("select p from PriceComponentDetail p where lower(p.componentName)= lower(:name)")
+    public PriceComponentDetail findBycomponentName(@Param("name") String name );
 }

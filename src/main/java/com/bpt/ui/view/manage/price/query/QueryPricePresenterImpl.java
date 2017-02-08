@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.PriceComponentDetail;
-import com.bpt.service.PriceComponentDetialService;
+import com.bpt.service.PriceComponentDetailService;
 import com.bpt.util.KeyDecodeUtil;
 
 @Component
@@ -17,7 +17,7 @@ public class QueryPricePresenterImpl implements QueryPricePresenter {
 	private QueryPriceSheet queryPriceSheet;
 
 	@Autowired
-	private PriceComponentDetialService priceComponentDetialService;
+	private PriceComponentDetailService priceComponentDetialService;
 
 	public QueryPricePresenterImpl(QueryPriceSheet queryPriceSheet) {
 		this.queryPriceSheet = queryPriceSheet;

@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.PriceComponentDetail;
-import com.bpt.service.PriceComponentDetialService;
+import com.bpt.service.PriceComponentDetailService;
 
 @Component
 @Scope("prototype")
@@ -16,7 +16,7 @@ public class EditPricePresenterImpl implements EditPricePresenter{
 	private PriceComponentDetail priceComponentDetail;
 	
 	@Autowired
-	private PriceComponentDetialService priceComponentDetialService;
+	private PriceComponentDetailService priceComponentDetialService;
 
 	public EditPricePresenterImpl(EditPriceView editPriceView){
 		this.editPriceView=editPriceView;		

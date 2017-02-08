@@ -544,7 +544,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		loadEvent.setParamenterUpdateNeed(1);
 		loadEvent.setLocation(((Port) LoadLocationValue.getValue()).getPlace());
 		
-		contractShipmentEventService.save(loadEvent);
+		contractShipmentEventService.save(loadEvent,null);
 		
 		ContractShipmentEvent unloadEvent = new ContractShipmentEvent();
 		loadEvent.setContract(contract);
@@ -556,7 +556,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		unloadEvent.setParamenterUpdateNeed(1);
 		unloadEvent.setLocation(((Port) UnloadLocationValue.getValue()).getPlace());
 		
-		contractShipmentEventService.save(unloadEvent);		
+		contractShipmentEventService.save(unloadEvent,null);		
 	}
 
 	public Contract getContract() {

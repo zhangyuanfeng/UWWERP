@@ -26,7 +26,7 @@ public class PriceComponentDetail implements Serializable {
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="component_type")
-	private Item priceType;
+	private Item componentType;
 	
 	
 	public PriceComponentDetail() {
@@ -63,13 +63,13 @@ public class PriceComponentDetail implements Serializable {
 	}
 
 
-	public Item getPriceType() {
-		return priceType;
+	public Item getComponentType() {
+		return componentType;
 	}
 
 
-	public void setPriceType(Item priceType) {
-		this.priceType = priceType;
+	public void setComponentType(Item componentType) {
+		this.componentType = componentType;
 	}
 
 
