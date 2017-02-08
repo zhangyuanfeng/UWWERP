@@ -1,18 +1,17 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
-import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
-import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Port;
-import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
@@ -24,12 +23,13 @@ import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.DateRangeValidator;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
-import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -41,15 +41,9 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
-import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -452,8 +446,18 @@ public class ContractDetailAddView extends CustomComponent implements View {
 			}
 		});
 		
+		Calendar startCalendar = Calendar.getInstance();
+		startCalendar.add(Calendar.YEAR, -2);
+		
+		Calendar endCalendar = Calendar.getInstance();
+		endCalendar.add(Calendar.YEAR, 8);
+		
+		DateRangeValidator startValidator = new DateRangeValidator("The Load Date Start is less than or equal to The Load Date End.", startCalendar.getTime(), endCalendar.getTime(), null);
+		DateRangeValidator endValidator = new DateRangeValidator("The Load Date End is greater than or equal to The Load Date Start.", startCalendar.getTime(), endCalendar.getTime(), null);
+		
 		Label LoadDateStart = new Label("Load Date Start:");
 		LoadStartDateValue = new DateField();
+		LoadStartDateValue.addValidator(startValidator);
 		LoadStartDateValue.setDateFormat("yyyy-MM-dd");
 		LoadStartDateValue.setValue(contract.getLoadStartDate());
 		mainInfo.addComponent(LoadDateStart, 0,6);
@@ -461,6 +465,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		
 		Label LoadDateEnd = new Label("Load Date End:");
 		LoadEndDateValue = new DateField();
+		LoadEndDateValue.addValidator(endValidator);
 		LoadEndDateValue.setDateFormat("yyyy-MM-dd");
 		LoadEndDateValue.setValue(contract.getLoadEndDate());
 		mainInfo.addComponent(LoadDateEnd, 2,6);
@@ -472,6 +477,32 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		UnloadEndDateValue.setValue(contract.getLatestUnloadDate());
 		mainInfo.addComponent(UnloadDateEnd, 4,6);
 		mainInfo.addComponent(UnloadEndDateValue, 5,6);
+		
+		LoadStartDateValue.addValueChangeListener(e -> {
+			try {
+				LoadStartDateValue.validate();
+				Edit.setEnabled(true);
+				
+				endValidator.setMinValue(LoadStartDateValue.getValue());
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				LoadStartDateValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
+		
+		LoadEndDateValue.addValueChangeListener(e -> {
+			try {
+				LoadEndDateValue.validate();
+				Edit.setEnabled(true);
+				
+				startValidator.setMaxValue(LoadEndDateValue.getValue());
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				LoadEndDateValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
 		
 		mainInfoLayout.addComponent(mainInfo);
 			

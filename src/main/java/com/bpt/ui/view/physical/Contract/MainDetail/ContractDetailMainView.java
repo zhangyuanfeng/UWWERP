@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -25,6 +26,7 @@ import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserService;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.DateRangeValidator;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
@@ -504,8 +506,35 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 		});
 		
+		Calendar startCalendar = Calendar.getInstance();
+		startCalendar.add(Calendar.YEAR, -2);
+		
+		Calendar endCalendar = Calendar.getInstance();
+		endCalendar.add(Calendar.YEAR, 8);
+		
+		DateRangeValidator startValidator = new DateRangeValidator("The Load Date Start is less than or equal to The Load Date End.", startCalendar.getTime(), endCalendar.getTime(), null);
+		DateRangeValidator endValidator = new DateRangeValidator("The Load Date End is greater than or equal to The Load Date Start.", startCalendar.getTime(), endCalendar.getTime(), null);
+		
+		if (contract.getLoadStartDate() != null && contract.getLoadEndDate() != null) {
+			
+			endValidator.setMinValue(contract.getLoadStartDate());
+			
+			if (contract.getLoadEndDate().compareTo(contract.getLoadStartDate()) > 0) {
+				startValidator.setMaxValue(contract.getLoadEndDate());
+			}
+		} else {
+			if (contract.getLoadStartDate() != null) {
+				endValidator.setMinValue(contract.getLoadStartDate());
+			}
+			
+			if (contract.getLoadEndDate() != null) {
+				startValidator.setMaxValue(contract.getLoadEndDate());
+			}
+		}
+		
 		Label LoadDateStart = new Label("Load Date Start:");
 		LoadStartDateValue = new DateField();
+		LoadStartDateValue.addValidator(startValidator);
 		LoadStartDateValue.setDateFormat("yyyy-MM-dd");
 		LoadStartDateValue.setValue(contract.getLoadStartDate());
 		mainInfo.addComponent(LoadDateStart, 0,6);
@@ -513,6 +542,7 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		Label LoadDateEnd = new Label("Load Date End:");
 		LoadEndDateValue = new DateField();
+		LoadEndDateValue.addValidator(endValidator);
 		LoadEndDateValue.setDateFormat("yyyy-MM-dd");
 		LoadEndDateValue.setValue(contract.getLoadEndDate());
 		mainInfo.addComponent(LoadDateEnd, 2,6);
@@ -524,6 +554,38 @@ public class ContractDetailMainView extends CustomComponent {
 		UnloadEndDateValue.setValue(contract.getLatestUnloadDate());
 		mainInfo.addComponent(UnloadDateEnd, 4,6);
 		mainInfo.addComponent(UnloadEndDateValue, 5,6);
+		
+		LoadStartDateValue.addValueChangeListener(e -> {
+			try {
+				LoadStartDateValue.validate();
+				
+				endValidator.setMinValue(LoadStartDateValue.getValue());
+//				LoadEndDateValue.validate();
+				
+				Edit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				LoadStartDateValue.setValidationVisible(true);
+//				LoadEndDateValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
+		
+		LoadEndDateValue.addValueChangeListener(e -> {
+			try {
+				LoadEndDateValue.validate();
+				
+				startValidator.setMaxValue(LoadEndDateValue.getValue());
+//				LoadStartDateValue.validate();
+				
+				Edit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+//				LoadStartDateValue.setValidationVisible(true);
+				LoadEndDateValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
 		
 		mainInfoLayout.addComponent(mainInfo);
 		
