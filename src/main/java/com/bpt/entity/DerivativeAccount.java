@@ -31,8 +31,8 @@ public class DerivativeAccount implements Serializable {
 	private List<DerivativePosition> derivativePositions;
 
 	//bi-directional many-to-one association to DerivativeTransaction
-	@OneToMany(mappedBy="derivativeAccount")
-	private List<DerivativeTransaction> derivativeTransactions;
+//	@OneToMany(mappedBy="derivativeAccount")
+//	private List<DerivativeTransaction> derivativeTransactions;
 
 	public DerivativeAccount() {
 	}
@@ -97,7 +97,7 @@ public class DerivativeAccount implements Serializable {
 		return derivativePosition;
 	}
 
-	public List<DerivativeTransaction> getDerivativeTransactions() {
+/*	public List<DerivativeTransaction> getDerivativeTransactions() {
 		return this.derivativeTransactions;
 	}
 
@@ -118,5 +118,5 @@ public class DerivativeAccount implements Serializable {
 
 		return derivativeTransaction;
 	}
-
+*/
 }

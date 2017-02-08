@@ -46,6 +46,12 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 			view.submitEnable();
 			return;
 		}
+		Company tempCompany = findByCompanyCode(company.getCompanyCode());
+		if (tempCompany!= null && tempCompany.getId().longValue() != company.getId().longValue()) {
+			view.showInfo(StringConstants.COMPANY_CODE_ALREADY_EXISTS);
+			view.submitEnable();
+			return;
+		}
 		if (company.getCompanyTypeId() == 0) {
 			view.showInfo(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);
 			view.submitEnable();
@@ -56,7 +62,7 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 			view.submitEnable();
 			return;
 		}
-		Company tempCompany=  findByCompanyName(company.getCompanyName());
+		tempCompany = findByCompanyName(company.getCompanyName());
 		if (tempCompany!= null && tempCompany.getId().longValue() != company.getId().longValue()) {
 			view.showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
 			view.submitEnable();
@@ -87,7 +93,12 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 	}
 	
 	@Override
-	public Company findByCompanyName(String companyName){
+	public Company findByCompanyName(String companyName) {
 		return companyService.findByCompanyName(companyName);
+	}
+	
+	@Override
+	public Company findByCompanyCode(String companyCode) {
+		return companyService.findByCode(companyCode);
 	}
 }

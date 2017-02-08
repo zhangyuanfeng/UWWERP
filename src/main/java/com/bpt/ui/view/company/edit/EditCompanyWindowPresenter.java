@@ -14,4 +14,5 @@ public interface EditCompanyWindowPresenter {
 
 	public Company findByCompanyName(String companyName);
 
+	public Company findByCompanyCode(String companyCode);
 }

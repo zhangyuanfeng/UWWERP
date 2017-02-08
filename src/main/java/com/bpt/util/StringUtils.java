@@ -473,7 +473,7 @@ public abstract class StringUtils{
 	 * @param suffix 过滤字符串后缀含有空格
 	 * @return
 	 */
-	public static String filterSpaces(String str, boolean prefix, boolean multiple, boolean suffix) {
+	private static String filterSpaces(String str, boolean prefix, boolean multiple, boolean suffix) {
 		
 		if (isTrimEmpty(str)) {
 			return "";

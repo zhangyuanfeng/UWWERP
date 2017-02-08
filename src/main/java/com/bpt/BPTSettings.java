@@ -25,6 +25,11 @@ public class BPTSettings {
 		this.excelTitle = excelTitle;
 	}
 	
+	/**
+	 * 根据Class Name获取Import Excel每列属性
+	 * @param className
+	 * @return
+	 */
 	public HashMap<String, HashMap<String, String>> getExcelTitlePropertyByClassName(String className) {
 		Gson gson = new Gson();
 		
@@ -57,6 +62,11 @@ public class BPTSettings {
 		return propertyMap;
 	}
 	
+	/**
+	 * 根据Class Name获取Import Title
+	 * @param className
+	 * @return
+	 */
 	public HashMap<String, String> getExcelTitleMapByClassName(String className) {
 		Gson gson = new Gson();
 		
@@ -94,6 +104,11 @@ public class BPTSettings {
 		this.exportTitle = exportTitle;
 	}
 	
+	/**
+	 * 根据Class Name获取Export Title
+	 * @param className
+	 * @return
+	 */
 	public List<HashMap<String, String>> getExportTitleByClassName(String className) {
 		Gson gson = new Gson();
 		
