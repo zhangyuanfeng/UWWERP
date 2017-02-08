@@ -3,6 +3,7 @@ package com.bpt.ui.view.excel.derivativeTransaction;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.math.BigDecimal;
 import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -229,8 +230,11 @@ public class DerivativeTransactionExcelHandler {
 			checkCell(excelColumn, cell);
 			// 根据数据类型分别处理
 			switch (excelColumn.get("type")) {
-			case "BasicColumn":
-				setBasicColumn(derivativeTransaction, excelColumn, cell);
+			case "NumberColumn":
+				setNumberColumn(derivativeTransaction, excelColumn, cell);
+				break;
+			case "StringColumn":
+				setStringColumn(derivativeTransaction, excelColumn, cell);
 				break;
 			case "ForeignColumn":
 				setForeignColumn(derivativeTransaction, excelColumn, cell);
@@ -283,15 +287,43 @@ public class DerivativeTransactionExcelHandler {
 					isEmpty = false;
 				}
 			}
-		} else {
+		} else if (excelColumn.get("type").equals("NumberColumn")) {
 			switch (cell.getCellType()) {
 			case Cell.CELL_TYPE_NUMERIC: // 数字
 				if (cell.getNumericCellValue() != 0)
 					isEmpty = false;
 				break;
 			case Cell.CELL_TYPE_STRING: // 字符串
+				if (cell.getStringCellValue() != null) {
+					String value = StringUtils.formatSpaces(cell.getStringCellValue());
+					if (Pattern.matches("^\\d+(\\.d*)?$", value)) {
+						BigDecimal d = new BigDecimal(value);
+						
+						if (d.compareTo(new BigDecimal("0")) != 0) {
+							cell.setCellType(Cell.CELL_TYPE_STRING);
+							cell.setCellValue(value);
+							
+							isEmpty = false;
+						}
+					}
+				}
+				break;
+			default:
+				break;
+			}
+		} else if (excelColumn.get("type").equals("StringColumn")) {
+			switch (cell.getCellType()) {
+			case Cell.CELL_TYPE_NUMERIC: // 数字
+				if (cell.getNumericCellValue() != 0) {
+					cell.setCellType(Cell.CELL_TYPE_STRING);
+					isEmpty = false;
+				}
+				break;
+			case Cell.CELL_TYPE_STRING: // 字符串
 				if (cell.getStringCellValue() != null)
 					isEmpty = false;
+				break;
+			default:
 				break;
 			}
 		}
@@ -314,11 +346,8 @@ public class DerivativeTransactionExcelHandler {
 		throw new RuntimeException(buffer.toString());
 	}
 
-	private void setBasicColumn(DerivativeTransaction derivativeTransaction, HashMap<String, String> excelColumn, Cell dataCell) {
+	private void setNumberColumn(DerivativeTransaction derivativeTransaction, HashMap<String, String> excelColumn, Cell dataCell) {
 		switch (excelColumn.get("name")) {
-		case "positionType":
-			derivativeTransaction.setPositionType(StringUtils.formatSpaces(dataCell.getStringCellValue()));
-			break;
 		case "lot":
 			derivativeTransaction.setLot((int) dataCell.getNumericCellValue());
 			break;
@@ -327,6 +356,16 @@ public class DerivativeTransactionExcelHandler {
 			break;
 		case "clearingFee":
 			derivativeTransaction.setClearingFee(dataCell.getNumericCellValue());
+			break;
+		default:
+			break;
+		}
+	}
+	
+	private void setStringColumn(DerivativeTransaction derivativeTransaction, HashMap<String, String> excelColumn, Cell dataCell) {
+		switch (excelColumn.get("name")) {
+		case "positionType":
+			derivativeTransaction.setPositionType(StringUtils.formatSpaces(dataCell.getStringCellValue()));
 			break;
 		default:
 			break;
