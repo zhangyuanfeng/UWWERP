@@ -8,14 +8,18 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.Place;
 import com.bpt.entity.Port;
 import com.bpt.entity.ResourcePriceQp;
+import com.bpt.entity.Ship;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
@@ -71,9 +75,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 	
 	private PortService portService;
 	
-	private ContractresourceService contractresourceService;
-	
-	private ResourcePriceQPService resourcePriceQPService;
+	private ContractShipmentEventService contractShipmentEventService;
 	
 	private VerticalLayout commodityLayout;
 	
@@ -128,9 +130,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		
 		itemService = context.getBean(ItemService.class);
 		
-		contractresourceService = context.getBean(ContractresourceService.class);
-		
-		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		
 		companyService = context.getBean(CompanyService.class);
 		
@@ -434,6 +434,30 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		
 		//contract.setContractId(contractService.findContractSequeue());
 		contract = contractService.save(contract);
+		
+		ContractShipmentEvent loadEvent = new ContractShipmentEvent();
+		loadEvent.setContract(contract);
+		Item loadItem = new Item();
+		loadItem.setId(20);
+		loadEvent.setEventId(loadItem);
+		loadEvent.setEventName("Load");
+		loadEvent.setEventTime(LoadEndDateValue.getValue());
+		loadEvent.setParamenterUpdateNeed(1);
+		loadEvent.setLocation(((Port) LoadLocationValue.getValue()).getPlace());
+		
+		contractShipmentEventService.save(loadEvent);
+		
+		ContractShipmentEvent unloadEvent = new ContractShipmentEvent();
+		loadEvent.setContract(contract);
+		Item unloadItem = new Item();
+		unloadItem.setId(18);
+		unloadEvent.setEventId(unloadItem);
+		unloadEvent.setEventName("Unload");
+		unloadEvent.setEventTime(UnloadEndDateValue.getValue());
+		unloadEvent.setParamenterUpdateNeed(1);
+		unloadEvent.setLocation(((Port) UnloadLocationValue.getValue()).getPlace());
+		
+		contractShipmentEventService.save(unloadEvent);		
 	}
 
 	public Contract getContract() {
