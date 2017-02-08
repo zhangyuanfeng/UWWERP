@@ -1,10 +1,12 @@
 package com.bpt.ui.view.excel;
 
+import com.bpt.ui.view.excel.derivativeTransaction.DerivativeTransactionExcelView;
 import com.bpt.ui.view.excel.market.MarketElementExcelView;
 
 public enum ExcelType {
 
-	MARKET_EXCEL("市场数据", MarketElementExcelView.MARKET_ELEMENT_EXCEL_VIEW, "市场数据Excel导入、模版");
+	MARKET_EXCEL("市场数据", MarketElementExcelView.MARKET_ELEMENT_EXCEL_VIEW, "市场数据Excel导入、模版"),
+	DERIVATIVE_TRANSACTION_EXCEL("每日期货交易", DerivativeTransactionExcelView.DERIVATIVE_TRANSACTION_EXCEL_VIEW, "每日期货交易数据Excel导入、模版");
 
 	/**
 	 * 模块

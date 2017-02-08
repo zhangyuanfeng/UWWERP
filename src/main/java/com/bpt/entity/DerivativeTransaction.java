@@ -31,15 +31,17 @@ public class DerivativeTransaction implements Serializable {
 
 	private double price;
 
-	@Column(name="product_id")
-	private int productId;
+	@ManyToOne(fetch=FetchType.LAZY)
+	@JoinColumn(name="product_id")
+	private DerivativeProduct product;
 
 	@Temporal(TemporalType.DATE)
 	@Column(name="trade_date")
 	private Date tradeDate;
 
-	@Column(name="trade_type_id")
-	private int tradeTypeId;
+	@ManyToOne(fetch=FetchType.LAZY)
+	@JoinColumn(name="trade_type_id")
+	private Item tradeType;
 
 	//bi-directional many-to-one association to Company
 	@ManyToOne(fetch=FetchType.LAZY)
@@ -49,13 +51,13 @@ public class DerivativeTransaction implements Serializable {
 	//bi-directional many-to-one association to DerivativeAccount
 	@ManyToOne(fetch=FetchType.LAZY)
 	@JoinColumn(name="account_id")
-	private DerivativeAccount derivativeAccount;
+	private DerivativeAccount account;
 
 	public DerivativeTransaction() {
 	}
 
 	public int getId() {
-		return this.id;
+		return id;
 	}
 
 	public void setId(int id) {
@@ -63,7 +65,7 @@ public class DerivativeTransaction implements Serializable {
 	}
 
 	public double getClearingFee() {
-		return this.clearingFee;
+		return clearingFee;
 	}
 
 	public void setClearingFee(double clearingFee) {
@@ -71,7 +73,7 @@ public class DerivativeTransaction implements Serializable {
 	}
 
 	public double getCommission() {
-		return this.commission;
+		return commission;
 	}
 
 	public void setCommission(double commission) {
@@ -79,7 +81,7 @@ public class DerivativeTransaction implements Serializable {
 	}
 
 	public int getLot() {
-		return this.lot;
+		return lot;
 	}
 
 	public void setLot(int lot) {
@@ -87,7 +89,7 @@ public class DerivativeTransaction implements Serializable {
 	}
 
 	public String getPositionType() {
-		return this.positionType;
+		return positionType;
 	}
 
 	public void setPositionType(String positionType) {
@@ -95,51 +97,50 @@ public class DerivativeTransaction implements Serializable {
 	}
 
 	public double getPrice() {
-		return this.price;
+		return price;
 	}
 
 	public void setPrice(double price) {
 		this.price = price;
 	}
 
-	public int getProductId() {
-		return this.productId;
+	public DerivativeProduct getProduct() {
+		return product;
 	}
 
-	public void setProductId(int productId) {
-		this.productId = productId;
+	public void setProduct(DerivativeProduct product) {
+		this.product = product;
 	}
 
 	public Date getTradeDate() {
-		return this.tradeDate;
+		return tradeDate;
 	}
 
 	public void setTradeDate(Date tradeDate) {
 		this.tradeDate = tradeDate;
 	}
 
-	public int getTradeTypeId() {
-		return this.tradeTypeId;
+	public Item getTradeType() {
+		return tradeType;
 	}
 
-	public void setTradeTypeId(int tradeTypeId) {
-		this.tradeTypeId = tradeTypeId;
+	public void setTradeType(Item tradeType) {
+		this.tradeType = tradeType;
 	}
 
 	public Company getCompany() {
-		return this.company;
+		return company;
 	}
 
 	public void setCompany(Company company) {
 		this.company = company;
 	}
 
-	public DerivativeAccount getDerivativeAccount() {
-		return this.derivativeAccount;
+	public DerivativeAccount getAccount() {
+		return account;
 	}
 
-	public void setDerivativeAccount(DerivativeAccount derivativeAccount) {
-		this.derivativeAccount = derivativeAccount;
+	public void setAccount(DerivativeAccount account) {
+		this.account = account;
 	}
-
 }

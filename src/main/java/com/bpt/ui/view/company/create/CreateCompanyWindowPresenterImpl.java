@@ -76,8 +76,12 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 		newCompanyWindow.submitAfter();
 	}
 	
+	public int countByCompanyCode(String companyCode) {
+		return companyService.countByCode(company.getCompanyCode());	
+	}
+	
 	public int countByCompanyName(String companyName) {		
-		return companyService.countByCompanyName(company.getCompanyName());		
+		return companyService.countByName(company.getCompanyName());		
 	}
 
 	@Override

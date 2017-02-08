@@ -266,7 +266,13 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			companyCode.addStyleName("crm-form-group error");
 			flag= false;
 		}else{
-			companyCode.removeStyleName("crm-form-group error");
+			if (presenter.countByCompanyCode(companyCode.getValue()) > 0) {
+				showInfo(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
+//				companyName.setValue(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
+				flag= false;
+			}else{			
+				companyCode.removeStyleName("crm-form-group error");
+			}
 		}	
 /*		if (companyTypeComboBox.getValue() == null) {
 			companyTypeComboBox.setValue(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);

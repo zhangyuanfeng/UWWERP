@@ -413,6 +413,7 @@ public class StringConstants {
     // EditPartyWindowPresenterImpl提示信息
     public static final String COMPANY_CODE_CANNOT_BE_NULL = "Company Code can not be null.";
     public static final String COMPANY_NAME_CANNOT_BE_NULL = "Company Name can not be null.";
+    public static final String COMPANY_CODE_ALREADY_EXISTS = "Company Code already exists.";
     public static final String COMPANY_NAME_ALREADY_EXISTS = "Company Name already exists.";
     public static final String COMPANY_TYPE_CANNOT_BE_NULL = "Company Type can not be null.";
     

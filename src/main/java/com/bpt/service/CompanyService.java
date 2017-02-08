@@ -163,4 +163,20 @@ public class CompanyService {
 			}
 		}, pageable);
 	}
+
+	public int countByName(String companyName){
+		return companyRepository.countByName(companyName);
+	}
+	
+	public int countByCode(String companyCode){
+		return companyRepository.countByCode(companyCode);
+	}
+	
+	public Company findByCode(String companyCode) {
+		if (StringUtils.isEmpty(companyCode)) {
+			return null;
+		}
+		
+		return companyRepository.findByCode(StringUtils.formatSpaces(companyCode));
+	}
 }

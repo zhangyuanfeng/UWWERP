@@ -1,0 +1,21 @@
+package com.bpt.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import com.bpt.entity.DerivativeProduct;
+
+@Repository
+public interface DerivativeProductRepository extends CrudRepository<DerivativeProduct, Integer> {
+
+	public DerivativeProduct findById(int id);
+	
+	@Query("select t from DerivativeProduct t where lower(t.productCode)= lower(:code)")
+    public DerivativeProduct findByCode(@Param("code") String code);
+	
+	public List<DerivativeProduct> findAll();
+}
