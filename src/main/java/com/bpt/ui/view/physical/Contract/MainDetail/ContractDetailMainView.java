@@ -733,57 +733,6 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(cuurencyValue, 3,3);
 				
 				commodityLayout.addComponent(commodityInfo);
-/*				
-				Table table = new Table();
-				
-				table.setCaption("QP Detail");
-
-				BeanItemContainer<ResourcePriceQp> container;
-				
-				container = new BeanItemContainer<ResourcePriceQp>(ResourcePriceQp.class);
-				table.setContainerDataSource(container);
-
-				table.setColumnHeader("priceIndexName","Index Name");
-				table.setColumnHeader("periodType","QP Type");
-				table.setColumnHeader("referenceEvent","QP Event");
-				table.setColumnHeader("dayBefore","Before Days");
-				table.setColumnHeader("dayAfter","After Days");
-				
-				table.addGeneratedColumn("priceIndexName", new ColumnGenerator()
-				{ // or instead of "Action" you can add ""
-				    @Override
-				    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				    	ResourcePriceQp elementData = (ResourcePriceQp) itemId;
-						return new Label(elementData.getPriceIndexNameId().getComponentCode());
-				    }
-				});
-				
-				table.addGeneratedColumn("periodType", new ColumnGenerator()
-				{ // or instead of "Action" you can add ""
-				    @Override
-				    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				    	ResourcePriceQp elementData = (ResourcePriceQp) itemId;
-						return new Label(elementData.getPeriodTypeId().getName());
-				    }
-				});
-				
-				table.addGeneratedColumn("referenceEvent", new ColumnGenerator()
-				{ // or instead of "Action" you can add ""
-				    @Override
-				    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				    	ResourcePriceQp elementData = (ResourcePriceQp) itemId;
-						return new Label(elementData.getReferenceEventId().getName());
-				    }
-				});
-				
-				table.setVisibleColumns("priceIndexName","periodType", "referenceEvent","dayBefore","dayAfter");
-				
-				container.addAll(resourcePriceQPService.findByContractresource(resourceItem));
-				
-				table.setPageLength(table.getItemIds().size());
-				
-				commodityLayout.addComponent(table);
-*/				
 				HorizontalLayout commoperation = new HorizontalLayout();
 				commodityLayout.addComponent(commoperation);
 				commoperation.setWidth("100%");

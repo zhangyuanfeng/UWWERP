@@ -488,6 +488,8 @@ public class AddCommodityWindow extends Window {
 		TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
 		TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
 		ResourceRef.setValue("Resource Ref.: "+resourceItem.getContract().getContractId());
+		provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
+		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
 		
 		BrandValue.addValueChangeListener(e -> {
 			ResourceRef.setValue("Resource Ref.: "+resourceItem.getContract().getContractId()+((Commodity)BrandValue.getValue()).getShortName());
@@ -511,19 +513,11 @@ public class AddCommodityWindow extends Window {
 	}
 	
 	public void addProvisionalPrice(ContractResourcePrice contractResourcePrice){
-		provisionalPriceContainer.removeAllItems();
-		Item provisionalPriceType = new Item();
-		provisionalPriceType.setId(49);
-		provisionalPriceContainer.addAll(contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
-		provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
+		provisionalPriceContainer.addBean(contractResourcePrice);
 	}
 	
 	public void addFinalPrice(ContractResourcePrice contractResourcePrice){
-		finalPriceContainer.removeAllItems();
-		Item finalPriceType = new Item();
-		finalPriceType.setId(50);
-		finalPriceContainer.addAll(contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
-		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
+		finalPriceContainer.addBean(contractResourcePrice);
 	}
 	
 	public TextField getCounterpartyResourceValue() {

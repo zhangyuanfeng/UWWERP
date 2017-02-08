@@ -79,6 +79,8 @@ public class EditPriceComponentWindow extends Window  {
 
 	private boolean updatePriceQP = false;
 	
+	private Contractresource contractResource;
+	
 	
 	public EditPriceComponentWindow(@Autowired ApplicationContext context) {
 		super(); // Set window caption			
@@ -193,12 +195,24 @@ public class EditPriceComponentWindow extends Window  {
 			contractResourcePrice.setComponentDetail(PriceFormulaValue.getValue());
 			contractResourcePrice.setUomType((Item) uomTypeValue.getValue());
 			contractResourcePrice.setPrecision(new Integer(PrecisionValue.getValue()));
+					
+			if(contractResourcePrice.getContractResource().getId()==null){
+				contractResourcePrice.setContractResource(null);
+			}
 			
 			contractResourcePrice = contractresourcePriceService.save(contractResourcePrice);
 			
+			contractResourcePrice.setContractResource(contractResource);
+			
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-			view.getMainSheet().getAddShipPartyWindow().addProvisionalPrice(contractResourcePrice);
-			view.getMainSheet().getAddShipPartyWindow().addFinalPrice(contractResourcePrice);
+			
+			if(contractResourcePrice.getPriceType().getName().equals("Provisional Price")){
+				view.getMainSheet().getAddShipPartyWindow().addProvisionalPrice(contractResourcePrice);
+			}
+			
+			if(contractResourcePrice.getPriceType().getName().equals("Final Price")){
+				view.getMainSheet().getAddShipPartyWindow().addFinalPrice(contractResourcePrice);
+			}
 			
 			resourcePriceQPService.deleteByContractResourcePrice(contractResourcePrice);
 			
@@ -239,6 +253,7 @@ public class EditPriceComponentWindow extends Window  {
 	
 	public void initValue(ContractResourcePrice contractResourcePrice){
 		this.contractResourcePrice = contractResourcePrice; 
+		this.contractResource = contractResourcePrice.getContractResource();
 		List<PriceComponentDetail> ComponentNameList = priceComponentDetailService.findByPriceType(contractResourcePrice.getPriceType());
 		BeanItemContainer<PriceComponentDetail> ComponentNameContainer = new BeanItemContainer<PriceComponentDetail>(PriceComponentDetail.class);
 		ComponentNameContainer.addAll(ComponentNameList);
@@ -263,6 +278,7 @@ public class EditPriceComponentWindow extends Window  {
 	public void initNewValue(Item PriceType,Contractresource resourceItem ){
 		this.contractResourcePrice = new ContractResourcePrice(); 
 		contractResourcePrice.setPriceType(PriceType);
+		this.contractResource = resourceItem;
 		contractResourcePrice.setContractResource(resourceItem);
 		this.PriceType = PriceType;
 		List<PriceComponentDetail> ComponentNameList = priceComponentDetailService.findByPriceType(PriceType);

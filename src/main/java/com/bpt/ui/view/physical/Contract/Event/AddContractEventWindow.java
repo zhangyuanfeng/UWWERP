@@ -232,7 +232,7 @@ public class AddContractEventWindow extends Window {
 	public void commitAfter() {
 		close();	
 		ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-		view.getContractCostView().initDate(contract);
+		view.getContractDetailEventView().initDate(contract);
 	}
 		
 }
