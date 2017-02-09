@@ -7,12 +7,16 @@ import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.Item;
 
 @Repository
 
 public interface ContractCostRepository extends CrudRepository<ContractCost, Integer> {
 
 	public ContractCost findById(Integer id);
+	
+	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource,Item costType);
 
 	public List<ContractCost> findByContract(Contract contract);
 

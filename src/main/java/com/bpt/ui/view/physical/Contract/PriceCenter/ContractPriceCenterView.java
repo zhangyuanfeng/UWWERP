@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.PriceCenter;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Vector;
@@ -11,7 +12,9 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.CommodityTypicalValue;
+import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -20,6 +23,7 @@ import com.bpt.entity.PriceComponentDetail;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.service.CommodityTypicalValueService;
+import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
@@ -67,6 +71,9 @@ public class ContractPriceCenterView extends CustomComponent {
 	private ContractresourcePriceService contractresourcePriceService;
 	
 	private ExpressionCalculateService expressionCalculateService;
+	
+	private ContractCostService contractCostService;
+	
 	// 主布局
 	private	VerticalLayout mainLayout ;
 			
@@ -87,6 +94,8 @@ public class ContractPriceCenterView extends CustomComponent {
 		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
 		
 		expressionCalculateService = context.getBean(ExpressionCalculateService.class);
+		
+		contractCostService = context.getBean(ContractCostService.class);
 		
 		setCaption("Price Center");		
 		Panel panel = new Panel();		
@@ -187,10 +196,33 @@ public class ContractPriceCenterView extends CustomComponent {
 			HorizontalLayout provisionalsummaryLayout = new HorizontalLayout();
 			Label provisionaltotalLabel = new Label("Total Price: ");
 			Label provisionaltotalValueLabel = new Label("");
-			Button provisionalapprove = new Button("Approve");
+			Button provisionalapprove = new Button("Approve Price");
 			provisionalsummaryLayout.addComponent(provisionaltotalLabel);
 			provisionalsummaryLayout.addComponent(provisionaltotalValueLabel);
 			provisionalsummaryLayout.addComponent(provisionalapprove);
+			
+			provisionalapprove.addClickListener(e->{
+				Item costType = new Item();
+				costType.setId(29);
+				ContractCost contractCost;
+				List<ContractCost> contractCosts = contractCostService.findByContractresourceAndCostType(resourceItem, costType);
+				if(contractCosts.size() > 0){
+					contractCost = contractCosts.get(0);
+					contractCost.setDate(new Date());
+					contractCost.setAmount(new Double(provisionaltotalValueLabel.getValue()));
+					contractCost.setDetail("Provisional Price Base on "+provisionalparameterPeriod.getValue());		
+				}else{
+					contractCost = new ContractCost();
+					contractCost.setCostType(costType);
+					contractCost.setCompany(contract.getCounterpartyId());
+					contractCost.setDate(new Date());
+					contractCost.setAmount(new Double(provisionaltotalValueLabel.getValue()));
+					contractCost.setCurrency(resourceItem.getCurrency());
+					contractCost.setContractresource(resourceItem);
+					contractCost.setDetail("Provisional Price Base on "+provisionalparameterPeriod.getValue());		
+				}
+				contractCostService.save(contractCost);
+			});
 			
 			provisionalparameterPeriod.addValueChangeListener(e -> {
 				Double totalValue = 0.0;
@@ -388,10 +420,33 @@ public class ContractPriceCenterView extends CustomComponent {
 			HorizontalLayout finalsummaryLayout = new HorizontalLayout();
 			Label finaltotalLabel = new Label("Total Price: ");
 			Label finaltotalValueLabel = new Label("");
-			Button finalapprove = new Button("Approve");
+			Button finalapprove = new Button("Approve Price");
 			finalsummaryLayout.addComponent(finaltotalLabel);
 			finalsummaryLayout.addComponent(finaltotalValueLabel);
 			finalsummaryLayout.addComponent(finalapprove);
+			
+			finalapprove.addClickListener(e->{
+				Item costType = new Item();
+				costType.setId(29);
+				ContractCost contractCost;
+				List<ContractCost> contractCosts = contractCostService.findByContractresourceAndCostType(resourceItem, costType);
+				if(contractCosts.size() > 0){
+					contractCost = contractCosts.get(0);
+					contractCost.setDate(new Date());
+					contractCost.setAmount(new Double(finaltotalValueLabel.getValue()));
+					contractCost.setDetail("Final Price Base on "+finalparameterPeriod.getValue());		
+				}else{
+					contractCost = new ContractCost();
+					contractCost.setCostType(costType);
+					contractCost.setCompany(contract.getCounterpartyId());
+					contractCost.setDate(new Date());
+					contractCost.setAmount(new Double(finaltotalValueLabel.getValue()));
+					contractCost.setCurrency(resourceItem.getCurrency());
+					contractCost.setContractresource(resourceItem);
+					contractCost.setDetail("Final Price Base on "+finalparameterPeriod.getValue());		
+				}
+				contractCostService.save(contractCost);
+			});
 			
 			finalparameterPeriod.addValueChangeListener(e -> {
 				Double totalValue = 0.0;
