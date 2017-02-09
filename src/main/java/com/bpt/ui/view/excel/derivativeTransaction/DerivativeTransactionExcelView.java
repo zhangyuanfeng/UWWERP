@@ -222,6 +222,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements V
 					success.setStyleName("bar error small");
 					success.setPosition(Position.BOTTOM_CENTER);
 					success.show(Page.getCurrent());
+					er.printStackTrace();
 				}
 			}
 		});
