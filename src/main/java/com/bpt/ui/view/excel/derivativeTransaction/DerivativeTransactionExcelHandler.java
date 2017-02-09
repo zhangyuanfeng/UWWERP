@@ -311,13 +311,11 @@ public class DerivativeTransactionExcelHandler {
 			default:
 				break;
 			}
-		} else if (excelColumn.get("type").equals("StringColumn")) {
+		} else {
 			switch (cell.getCellType()) {
 			case Cell.CELL_TYPE_NUMERIC: // 数字
-				if (cell.getNumericCellValue() != 0) {
-					cell.setCellType(Cell.CELL_TYPE_STRING);
+				if (cell.getNumericCellValue() != 0)
 					isEmpty = false;
-				}
 				break;
 			case Cell.CELL_TYPE_STRING: // 字符串
 				if (cell.getStringCellValue() != null)
@@ -352,20 +350,39 @@ public class DerivativeTransactionExcelHandler {
 			derivativeTransaction.setLot((int) dataCell.getNumericCellValue());
 			break;
 		case "price":
-			derivativeTransaction.setPrice(dataCell.getNumericCellValue());
+			derivativeTransaction.setPrice((double) dataCell.getNumericCellValue());
+			break;
+		case "commission":
+			derivativeTransaction.setCommission((double) dataCell.getNumericCellValue());;
 			break;
 		case "clearingFee":
-			derivativeTransaction.setClearingFee(dataCell.getNumericCellValue());
+			derivativeTransaction.setClearingFee((double) dataCell.getNumericCellValue());
 			break;
 		default:
 			break;
 		}
 	}
 	
+	@SuppressWarnings("deprecation")
 	private void setStringColumn(DerivativeTransaction derivativeTransaction, HashMap<String, String> excelColumn, Cell dataCell) {
+		String criteria = "";
+		
+		switch (dataCell.getCellType()) {
+//		case Cell.CELL_TYPE_NUMERIC: // 数字
+//			criteria = dataCell.getNumericCellValue() + "";
+//			break;
+		case Cell.CELL_TYPE_STRING: // 字符串
+			criteria = StringUtils.formatSpaces(dataCell.getStringCellValue());
+			break;
+		default:
+			dataCell.setCellType(Cell.CELL_TYPE_STRING);
+			criteria = StringUtils.formatSpaces(dataCell.toString());
+			break;
+		}
+		
 		switch (excelColumn.get("name")) {
 		case "positionType":
-			derivativeTransaction.setPositionType(StringUtils.formatSpaces(dataCell.getStringCellValue()));
+			derivativeTransaction.setPositionType(criteria);
 			break;
 		default:
 			break;
@@ -397,8 +414,22 @@ public class DerivativeTransactionExcelHandler {
 		}
 	}
 
+	@SuppressWarnings("deprecation")
 	private void setForeignColumn(DerivativeTransaction derivativeTransaction, HashMap<String, String> excelColumn, Cell dataCell) {
-		String criteria = StringUtils.formatSpaces(dataCell.getStringCellValue());
+		String criteria = "";
+		
+		switch (dataCell.getCellType()) {
+//		case Cell.CELL_TYPE_NUMERIC: // 数字
+//			criteria = dataCell.getNumericCellValue() + "";
+//			break;
+		case Cell.CELL_TYPE_STRING: // 字符串
+			criteria = StringUtils.formatSpaces(dataCell.getStringCellValue());
+			break;
+		default:
+			dataCell.setCellType(Cell.CELL_TYPE_STRING);
+			criteria = StringUtils.formatSpaces(dataCell.toString());
+			break;
+		}
 		
 		switch (excelColumn.get("name")) {
 		case "account":
