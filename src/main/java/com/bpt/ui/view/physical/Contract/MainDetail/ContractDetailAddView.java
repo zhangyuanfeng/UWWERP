@@ -197,7 +197,11 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		ContractRefValue.setRequired(true);
 		ContractRefValue.setRequiredError("Contract Reference can not be null.");
 		ContractRefValue.addValidator(new StringLengthValidator("The Contract Reference must be 1-50 characters.", 1, 50, false));
-		ContractRefValue.setValue(contract.getContractId());
+		if(contract.getContractId()!=null){
+			ContractRefValue.setValue(contract.getContractId());
+		}else{
+			ContractRefValue.setValue(contractService.findContractSequeue());
+		}
 		mainInfo.addComponent(ContractReference, 0,0);
 		mainInfo.addComponent(ContractRefValue, 1,0);
 		
@@ -432,7 +436,8 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		Label IONumber = new Label("IO Number:");
 		IONumberValue = new TextField();
 		IONumberValue.addValidator(new StringLengthValidator("The IO Number must be 0-50 characters.", 0, 50, true));
-		IONumberValue.setValue(contract.getIoNumber());
+		if(contract.getIoNumber()!=null)
+			IONumberValue.setValue(contract.getIoNumber());
 		mainInfo.addComponent(IONumber, 4,5);
 		mainInfo.addComponent(IONumberValue, 5,5);
 		

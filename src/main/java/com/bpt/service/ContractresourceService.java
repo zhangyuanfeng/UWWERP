@@ -20,6 +20,7 @@ import com.bpt.entity.Item;
 import com.bpt.repository.ContractRepository;
 import com.bpt.repository.ContractresourceRepository;
 import com.bpt.util.Condition;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 
 @Service
@@ -108,5 +109,30 @@ public class ContractresourceService {
 			}
 			 
 		 });
+	}
+	
+	public String findResourceRef(Contract contract,Commodity commodity){
+		
+		String findResourceRef = contract.getContractId()+commodity.getShortName();
+		
+		String maxRef = contractresourceRepository.findforResourceRef(contract, commodity);
+		
+		String num = "01";
+		
+		if(maxRef!=null&&maxRef.length()>2){
+			num = maxRef.substring(maxRef.length()-2, maxRef.length());
+		
+			if(num !=null&&NumberUtils.isIntegerNumber(num)){		
+				int runningnum = NumberUtils.parseInt(num);
+				runningnum = runningnum + 1;
+				num = new Integer(runningnum).toString();
+				if(num.length() == 1){
+					num = "0"+num;
+				}
+			}else{
+				num = "01";
+			}
+		}
+		return findResourceRef+num;
 	}
 }

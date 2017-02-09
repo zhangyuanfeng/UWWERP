@@ -49,20 +49,20 @@ public class ContractDetail extends TabSheet implements View {
 		setCaption("Contract Book");
 		mainSheet = context.getBean(ContractDetailMainView.class);
 		addTab(mainSheet);
-		lcSheet = context.getBean(ContractDetailLCView.class);
-		addTab(lcSheet);
-		parameterSheet = context.getBean(ContractDetailParameterView.class);
-		addTab(parameterSheet);
 		contractDetailEventView  = context.getBean(ContractDetailEventView.class);
 		addTab(contractDetailEventView);
+		parameterSheet = context.getBean(ContractDetailParameterView.class);
+		addTab(parameterSheet);
+		contractPriceCenterView = context.getBean(ContractPriceCenterView.class);
+		addTab(contractPriceCenterView);
 		contractCostView  = context.getBean(ContractCostEventView.class);
 		addTab(contractCostView);
 		contractPaymentView  = context.getBean(ContractPaymentView.class);
 		addTab(contractPaymentView);
 		contractInvoiceView = context.getBean(ContractInvoiceView.class);
 		addTab(contractInvoiceView);
-		contractPriceCenterView = context.getBean(ContractPriceCenterView.class);
-		addTab(contractPriceCenterView);
+		lcSheet = context.getBean(ContractDetailLCView.class);
+		addTab(lcSheet);
 	}
 	
 	public void initData(Contract contract){

@@ -115,9 +115,9 @@ public class EditCounterpartyResourceWindow extends Window  {
 				Button editButton = new Button("Select");
 				
 				editButton.addClickListener(e -> {
-					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-					view.getMainSheet().getAddShipPartyWindow().getCounterpartyResourceValue().setValue(elementData.getResourceRef());
-					view.getMainSheet().getAddShipPartyWindow().getCounterpartyBal().setValue("Balance: "+elementData.getBalQty());
+					//ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+					//view.getMainSheet().getAddShipPartyWindow().getCounterpartyResourceValue().setValue(elementData.getResourceRef());
+					//view.getMainSheet().getAddShipPartyWindow().getCounterpartyBal().setValue("Balance: "+elementData.getBalQty());
 					close();
 				});
 				

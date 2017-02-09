@@ -26,6 +26,8 @@ public interface ContractResourcePriceRepository extends CrudRepository<Contract
 	
 	public List<ContractResourcePrice> findByContractResourceAndPriceType(Contractresource resource, Item priceType);
 	
+	public List<ContractResourcePrice> findByContractResource(Contractresource resource);
+	
 	public List<ContractResourcePrice> findAll();
 
 	@Transactional 

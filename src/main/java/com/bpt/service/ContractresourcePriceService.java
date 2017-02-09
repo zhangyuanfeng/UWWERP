@@ -7,13 +7,18 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.ResourcePriceQp;
 import com.bpt.repository.ContractResourcePriceRepository;
+import com.bpt.repository.ResourcePriceQPRepository;
 
 @Service
 public class ContractresourcePriceService {
 
 	@Autowired
 	private ContractResourcePriceRepository contractResourcePriceRepository;
+	
+	@Autowired
+	private ResourcePriceQPRepository resourcePriceQPRepository;
 
 	public ContractResourcePrice findById(Integer id) {
 		return contractResourcePriceRepository.findById(id);
@@ -41,5 +46,38 @@ public class ContractresourcePriceService {
 	
 	public void deleteByContractResource(Contractresource contractid){
 		contractResourcePriceRepository.deleteByContractResource(contractid);
+	}
+	
+	public void copyPrice(Contractresource oldone,Contractresource newone){
+		List<ContractResourcePrice> oldList = contractResourcePriceRepository.findByContractResource(oldone) ;
+		
+		for(ContractResourcePrice item:oldList){
+			ContractResourcePrice newItem = new ContractResourcePrice();
+			newItem.setComponentDetail(item.getComponentDetail());
+			newItem.setComponentName(item.getComponentName());
+			newItem.setContractResource(newone);
+			newItem.setPrecision(item.getPrecision());
+			newItem.setPriceType(item.getPriceType());
+			newItem.setUomType(item.getUomType());
+			
+			newItem = contractResourcePriceRepository.save(newItem);
+			
+			List<ResourcePriceQp> oldQPList = resourcePriceQPRepository.findByContractResourcePrice(item);
+			
+			for(ResourcePriceQp QPItem:oldQPList){
+				ResourcePriceQp newQP = new ResourcePriceQp();
+				newQP.setContractResourcePrice(newItem);
+				newQP.setDayAfter(QPItem.getDayAfter());
+				newQP.setDayBefore(QPItem.getDayBefore());
+				newQP.setPeriodTypeId(QPItem.getPeriodTypeId());
+				newQP.setPriceIndexName(QPItem.getPriceIndexName());
+				newQP.setPriceIndexNameId(QPItem.getPriceIndexNameId());
+				newQP.setReferenceEventId(QPItem.getReferenceEventId());
+				
+				resourcePriceQPRepository.save(newQP);		
+			}
+			
+		}
+		
 	}
 }

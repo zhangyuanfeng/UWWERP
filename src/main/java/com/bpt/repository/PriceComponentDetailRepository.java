@@ -2,6 +2,7 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -20,7 +21,7 @@ import com.bpt.entity.PriceComponentDetail;
  */
 @Repository
 
-public interface PriceComponentDetailRepository extends CrudRepository<PriceComponentDetail, Integer> {
+public interface PriceComponentDetailRepository extends CrudRepository<PriceComponentDetail, Integer> ,JpaSpecificationExecutor<PriceComponentDetail>{
 
 	public PriceComponentDetail findById(Integer id);
 	

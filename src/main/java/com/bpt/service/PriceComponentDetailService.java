@@ -53,8 +53,45 @@ public class PriceComponentDetailService {
 	}
 	
 	public List<PriceComponentDetail> queryByCondition(List<Condition> conditionList) {
-        return priceComponentDetailRepository.findAll();
-	}
+        return priceComponentDetailRepository.findAll(new Specification<PriceComponentDetail>(){
+
+           @Override
+           public Predicate toPredicate(Root<PriceComponentDetail> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
+
+               // 条件集合
+               List<Predicate> predicateList = new ArrayList<Predicate>();
+               // 其他条件
+               for (Condition condition : conditionList) {
+                   // 获取范围类型
+                   int scopeType = condition.getScopeType();
+                   if (scopeType == 4)  {// 4：等于（整形、浮点型）或者包含于（字符型）
+                       int dataType = condition.getDataType();
+                       String str = condition.getStrList().get(0);
+                       if(dataType==1){
+                           Predicate codePredicate = cb.like(root.get("id"), "%" + new Integer(str) + "%");
+                           predicateList.add(codePredicate);
+                       }
+                       if(dataType==3){// 3 字符
+                           Predicate componentNamePredicate = cb.like(cb.lower(root.get("componentName")),
+                                   "%" + StringUtils.trimSpaces(str).toLowerCase()+ "%");
+                           Predicate componentDetailPredicate = cb.like(cb.lower(root.get("componentDetail")),
+                                   "%" + StringUtils.trimSpaces(str).toLowerCase()+ "%");
+                           
+                           predicateList.add(cb.or(componentNamePredicate,componentDetailPredicate));
+                       }
+
+                   }
+               }    
+               // 返回特殊条件组合
+               Predicate[] pre = new Predicate[predicateList.size()];
+               // 排序
+               //Order order = cb.desc(root.get("id"));
+               
+               return query.where(predicateList.toArray(pre)).getRestriction();
+           }
+            
+        });
+   }
        
         public PriceComponentDetail findOne(Integer id){
             return priceComponentDetailRepository.findOne(id);

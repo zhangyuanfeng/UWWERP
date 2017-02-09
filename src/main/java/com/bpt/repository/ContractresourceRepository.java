@@ -37,5 +37,8 @@ public interface ContractresourceRepository extends CrudRepository<Contractresou
 	public Double findCounterPartyAmnout(Contractresource contractresource);
 	
 	public List<Contractresource> findAll();
+	
+	@Query("select max(c.resourceRef) from Contractresource c where c.commodity = ?2 and c.contract = ?1 ")
+	public String findforResourceRef(Contract contract,Commodity commodity);
 
 }
