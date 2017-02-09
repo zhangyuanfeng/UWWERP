@@ -1,8 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Event;
 
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -26,6 +25,7 @@ import com.bpt.util.NotificationUtil;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -37,12 +37,14 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
 
@@ -63,8 +65,6 @@ public class AddContractEventWindow extends Window {
 	// 接收器
 	private FtpFileReceiver receiver;
 
-	private VerticalLayout tagLayout;
-
 	private ItemService itemService;
 
 	private ShipService shipService;
@@ -74,7 +74,10 @@ public class AddContractEventWindow extends Window {
 	private ContractShipmentEventService contractShipmentEventService;
 	
 	private ContractEventFileService contractEventFileService;
+	
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
+	@SuppressWarnings("unused")
 	private ApplicationContext context;
 
 	@SuppressWarnings("unused")
@@ -86,7 +89,9 @@ public class AddContractEventWindow extends Window {
 
 	private FtpSource ftpSource;
 
-	private Map<ContractEventFile, FileNameCard> cardMap = new HashMap<ContractEventFile, FileNameCard>();
+	//private Map<ContractEventFile, FileNameCard> cardMap = new HashMap<ContractEventFile, FileNameCard>();
+	
+	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 
 	public AddContractEventWindow(@Autowired ApplicationContext context)  {  
 		super(); // Set window caption	
@@ -221,9 +226,78 @@ public class AddContractEventWindow extends Window {
 
 		upload = new Upload(null, receiver);
 		// 已经选择上传的文件
-		tagLayout = new VerticalLayout();
-		tagLayout.setSpacing(true);
-		rightlayout.addComponents(name,upload,tagLayout);
+//		tagLayout = new VerticalLayout();
+//		tagLayout.setSpacing(true);
+		/**
+		 * 文件表格展示
+		 */
+		Table table = new Table();
+		table.addStyleName("crm-table crm-table-striped crm-table-hover");
+		table.setPageLength(7);
+		table.setWidth("100%");
+
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		table.setContainerDataSource(contractEventFileContainer);
+		table.setColumnHeader("fileName","File Name");
+		table.setColumnHeader("fileDescription","File Description");
+		table.setColumnHeader("action","Action");
+		
+		table.setWidth("100%");
+		// 附件 描述
+		table.addGeneratedColumn("fileDescription", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				
+				TextField descriptiontxt=new TextField();  
+				
+				descriptiontxt.setValue(contractEventFile.getFileDescription());
+			    
+				descriptiontxt.addValueChangeListener(e->{
+					contractEventFile.setFileDescription(descriptiontxt.getValue());
+					
+				});
+				return descriptiontxt;
+			}
+		});
+		table.addGeneratedColumn("action", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				downloadButton.addClickListener(e -> {
+					String oldname = contractEventFile.getFileName();
+					String newName = contractEventFile.getFileLocation();
+					FileDownloader fileDownloader = new FileDownloader(new StreamResource(context.getBean(FtpSource.class,newName),oldname));
+					fileDownloader.extend(downloadButton);
+				});				
+				// Delete Button
+				Button deleteBtn=new Button(FontAwesome.TRASH_O);
+				deleteBtn.addClickListener(e->{
+					// 删除 
+					if(contractEventFile.getId()==null){
+						// Delete this file from FTP 
+						ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+					}else{
+						// Delete this file from FTP 
+						ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+						// Delete this file from FTP 
+						contractEventFileService.delete(contractEventFile);
+					}
+					contractEventFileList.remove(contractEventFile);
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
+				});
+				operationLayout.addComponents(downloadButton,deleteBtn);
+				return operationLayout;
+			}
+		});
+		table.setVisibleColumns("fileName","fileDescription", "action");
+		rightlayout.addComponents(name,upload,table);
 		// 添加左、右布局
 		contentLayout.addComponents(gridLayout,rightlayout);
 		// 点击上传
@@ -238,26 +312,12 @@ public class AddContractEventWindow extends Window {
 				contractEventFile.setFileName(receiver.getOldName());
 				contractEventFile.setFileLocation(receiver.getNewName());
 				if(!contractEventFile.getFileName().equals("") && contractEventFile.getFileName()!=null){
-					// Upload to FTP 
 					ftpSource.uploadFileFtp();
-					// Add card
-					FileNameCard fileNameCard = new FileNameCard(contractEventFile);
-					fileNameCard.getDownloadBtn().setVisible(false);
-					cardMap.put(contractEventFile, fileNameCard);
-					tagLayout.addComponent(fileNameCard);
-					// Delete click event 
-					fileNameCard.getCloseButton().addClickListener(e -> {
-						FileNameCard deleCard = cardMap.get(contractEventFile);
-						tagLayout.removeComponent(deleCard);
-						cardMap.remove(contractEventFile);
-						// Delete this file from FTP 
-						ftpSource.deleteFileFtp(receiver.getNewName());
-						
-					});
+					contractEventFileList.add(contractEventFile);
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
+					System.out.println(contractEventFile.getFileName()+"上传成功！更名为:->"+contractEventFile.getFileLocation());
 				}else{
-					String aa="Hello";
-					String b=aa.substring(0,10);
-					System.out.println(b);
 					NotificationUtil.error("Please select the correct file upload ");
 				}
 
@@ -288,9 +348,7 @@ public class AddContractEventWindow extends Window {
 			contractShipmentEvent.setDetail(detailValue.getValue());
 			// save attachment
 
-			Set<ContractEventFile> contractEventFileLis = cardMap.keySet();
-
-			contractShipmentEventService.save(contractShipmentEvent,contractEventFileLis);
+			contractShipmentEventService.save(contractShipmentEvent,contractEventFileList);
 
 			commitAfter();						
 		});
@@ -329,27 +387,9 @@ public class AddContractEventWindow extends Window {
         // Init already exists attachment
 		if(contractShipmentEvent.getContractEventFileList()!=null){
 			for (ContractEventFile contractEventFile : contractShipmentEvent.getContractEventFileList()) {
-				FileNameCard fileNameCard = new FileNameCard(contractEventFile);
-				cardMap.put(contractEventFile, fileNameCard);
-				tagLayout.addComponent(fileNameCard);
-				// delete attachment and card
-				fileNameCard.getCloseButton().addClickListener(e -> {
-					FileNameCard deleCard = cardMap.get(contractEventFile);
-					tagLayout.removeComponent(deleCard);
-					cardMap.remove(contractEventFile);
-					// Delete this file from FTP 
-					ftpSource.deleteFileFtp(fileNameCard.getContractEventFile().getFileLocation());
-					// Delete this file from DB table
-					contractEventFileService.delete(contractEventFile);
-				});
-				// download attachment
-				fileNameCard.getDownloadBtn().addClickListener(e ->{
-					System.out.println("Start download ......");
-					String oldname = fileNameCard.getContractEventFile().getFileName();
-					String newName = fileNameCard.getContractEventFile().getFileLocation();
-					FileDownloader fileDownloader = new FileDownloader(new StreamResource(context.getBean(FtpSource.class,newName),oldname));
-					fileDownloader.extend(fileNameCard.getDownloadBtn());
-				});
+				contractEventFileList.add(contractEventFile);
+				contractEventFileContainer.removeAllItems();
+				contractEventFileContainer.addAll(contractEventFileList);
 			}
 		}
 	}
