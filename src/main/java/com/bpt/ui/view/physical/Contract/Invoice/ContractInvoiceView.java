@@ -29,15 +29,9 @@ import com.vaadin.ui.VerticalLayout;
 public class ContractInvoiceView extends CustomComponent {
 
 
-	private GridLayout grid;
-	private ApplicationContext context;
-	private TextField searchText;
-	
 	private Contract contract;
 	
 	private Table table ;
-	
-	private ContractService contractService;
 	
 	private ContractPaymentService contractPaymentService;
 	
@@ -50,7 +44,6 @@ public class ContractInvoiceView extends CustomComponent {
 	private AddContractInvoiceWindow addContractInvoiceWindow;
 
 	public ContractInvoiceView(@Autowired ApplicationContext context) {
-		this.context = context;
 		contract = new Contract();
 		setCaption("Invoice");
 		
@@ -152,7 +145,6 @@ public class ContractInvoiceView extends CustomComponent {
 		});
 		
 		table.setVisibleColumns("invoiceRef","invoiceType","counterParty", "amount","currency","status","createDate","detail","Action");
-//		table.setVisibleColumns("invoiceRef","invoiceType", "amount","currency","status","createDate","detail","Action");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
