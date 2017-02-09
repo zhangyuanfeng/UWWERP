@@ -68,6 +68,7 @@ public class ContractDetail extends TabSheet implements View {
 	public void initData(Contract contract){
 		//this.contract = contract;
 		mainSheet.initDate(contract);
+		this.setSelectedTab(mainSheet);
 		this.addSelectedTabChangeListener( new TabSheet.SelectedTabChangeListener() {
 		    public void selectedTabChange(SelectedTabChangeEvent event) {
 		    	//initData(contract)	;

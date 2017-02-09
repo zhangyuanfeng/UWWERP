@@ -43,6 +43,11 @@ public class PriceComponentDetailService {
 	public List<PriceComponentDetail> findByComponentType(Item priceType){
 		return priceComponentDetailRepository.findByComponentType(priceType);
 	}
+	
+	public List<PriceComponentDetail> findByPriceType(Item priceType){
+		return priceComponentDetailRepository.findByComponentType(priceType);
+	}
+
 
 	public PriceComponentDetail save(PriceComponentDetail contract) {
 		return priceComponentDetailRepository.save(contract);
