@@ -147,9 +147,9 @@ public class ContractDetailEventView extends CustomComponent {
 				Button BrowseBtn=new Button("Browse");
 				BrowseBtn.addStyleName("link");
 				BrowseBtn.addClickListener(e->{
-					BrowseContractEventWindow browseContractEventWindow =new BrowseContractEventWindow();
+					BrowseContractEventWindow browseContractEventWindow =new BrowseContractEventWindow(context);
+					browseContractEventWindow.setCaption("Browse");
 					browseContractEventWindow.initBrowseData(elementData);
-					browseContractEventWindow.setWidth("500px");
 					UI.getCurrent().addWindow(browseContractEventWindow);
 				});
 				operationLayout.addComponents(editButton,BrowseBtn);

@@ -16,4 +16,11 @@ public class ContractEventFileService {
 	public void delete(ContractEventFile  contractEventFile) {
 		contractEventFileRepository.delete(contractEventFile);
 	}
+	
+	
+	public ContractEventFile findByFileLocation(String fileLocation){
+		return contractEventFileRepository.findByFileLocation(fileLocation);
+	}
+	
+	
 }
