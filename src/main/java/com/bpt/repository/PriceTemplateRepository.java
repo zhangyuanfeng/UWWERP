@@ -2,12 +2,14 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.bpt.entity.ContractResourcePrice;
-import com.bpt.entity.Contractresource;
-import com.bpt.entity.Item;
 import com.bpt.entity.PriceTemplate;
 
 
@@ -18,10 +20,15 @@ import com.bpt.entity.PriceTemplate;
  */
 @Repository
 
-public interface PriceTemplateRepository extends CrudRepository<PriceTemplate, Integer> {
+public interface PriceTemplateRepository extends CrudRepository<PriceTemplate, Integer>,JpaSpecificationExecutor<PriceTemplate> {
 
 	public PriceTemplate findById(Integer id);
 
 	public List<PriceTemplate> findAll();
+	
+	@Query("select p from PriceTemplate p  where p.templateName like :condition%")
+	public Page<PriceTemplate> findByTemplateName(@Param("condition")  String condition,Pageable pageable);
 
+	@Query("select p from PriceTemplate p  where p.templateName like :condition%")
+	public List<PriceTemplate> findByTemplateName(@Param("condition")  String condition);
 }
