@@ -64,4 +64,9 @@ public class ItemService {
 
 		return itemRepository.queryByGroupAndCondition(itemGroupId, condition.toLowerCase());
 	}
+	
+	public List<Item>  findByGroup(Integer groupId){
+		return itemRepository.findByGroup(groupId);
+		
+	}
 }

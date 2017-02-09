@@ -27,8 +27,8 @@ public class PriceTemplate implements Serializable {
 	@Column(name="component_name")
 	private String componentName;
 	
-	@Column(name="precision")
-	private Integer precision;
+	@Column(name="accuracy")
+	private Integer accuracy;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="price_type")
@@ -68,16 +68,14 @@ public class PriceTemplate implements Serializable {
 		this.templateName = templateName;
 	}
 
-
-
-	public Integer getPrecision() {
-		return precision;
+	public Integer getAccuracy() {
+		return accuracy;
 	}
 
 
 
-	public void setPrecision(Integer precision) {
-		this.precision = precision;
+	public void setAccuracy(Integer accuracy) {
+		this.accuracy = accuracy;
 	}
 
 
