@@ -30,6 +30,10 @@ public class ContractShipmentEventService {
 	public List<ContractShipmentEvent> findByContract(Contract type) {
 		return contractShipmentEventRepository.findByContractOrderByEventTime(type);
 	}
+	
+	public List<ContractShipmentEvent> findEventByContract(Contract contract) {
+		return contractShipmentEventRepository.findByContract(contract);
+	}
 
 	public List<ContractShipmentEvent> findByContractAndParamenterUpdateNeed(Contract type, Integer need) {
 		return contractShipmentEventRepository.findByContractAndParamenterUpdateNeed(type, need);

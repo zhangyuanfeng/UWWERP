@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Contract;
+import com.bpt.ui.view.physical.Contract.AttachmentBrowseCenter.BrowseCenterView;
 import com.bpt.ui.view.physical.Contract.Cost.ContractCostEventView;
 import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
 import com.bpt.ui.view.physical.Contract.Invoice.ContractInvoiceView;
@@ -44,6 +45,8 @@ public class ContractDetail extends TabSheet implements View {
 	
 	private ContractPriceCenterView contractPriceCenterView;
 	
+	private BrowseCenterView browseCenterView;
+	
 	public ContractDetail(@Autowired ApplicationContext context) {
 		setSizeFull();
 		setCaption("Contract Book");
@@ -63,6 +66,8 @@ public class ContractDetail extends TabSheet implements View {
 		addTab(contractInvoiceView);
 		lcSheet = context.getBean(ContractDetailLCView.class);
 		addTab(lcSheet);
+		browseCenterView =context.getBean(BrowseCenterView.class);
+		addTab(browseCenterView);
 	}
 	
 	public void initData(Contract contract){
@@ -94,6 +99,9 @@ public class ContractDetail extends TabSheet implements View {
 		    	}
 		    	if(caption.equals("Price Center")){
 		    		contractPriceCenterView.initDate(contract);
+		    	}
+		    	if(caption.equals("Attachment Center")){
+		    		browseCenterView.initDate(contract);
 		    	}
 		    }
 		});

@@ -1,0 +1,103 @@
+package com.bpt.ui.view.physical.Contract.AttachmentBrowseCenter;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
+import com.bpt.configure.FtpSource;
+import com.bpt.entity.Contract;
+import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.service.ContractShipmentEventService;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Table.ColumnGenerator;
+
+@SuppressWarnings("serial")
+@Component
+@UIScope
+public class BrowseCenterView extends CustomComponent {
+
+	private ApplicationContext context;
+
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+
+	private ContractShipmentEventService contractShipmentEventService;
+
+	private List<ContractEventFile> allContractEventFile = new ArrayList<ContractEventFile>();
+
+	private Table table;
+
+	public BrowseCenterView(@Autowired ApplicationContext context) {
+		this.context = context;
+		setCaption("Attachment Center");
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		// main
+		VerticalLayout main = new VerticalLayout();
+		main.setSizeFull();
+		table = new Table();
+		main.addComponent(table);
+		table.addStyleName("crm-table crm-table-striped crm-table-hover");
+		//table.setPageLength(7);
+		table.setWidth("100%");
+
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		table.setContainerDataSource(contractEventFileContainer);
+		table.setColumnHeader("fileName","File Name");
+		table.setColumnHeader("fileDescription","File Description");
+		table.setColumnHeader("action","Action");
+		table.setWidth("100%");
+		table.addGeneratedColumn("action", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				downloadButton.addClickListener(e -> {
+					String oldname = contractEventFile.getFileName();
+					String newName = contractEventFile.getFileLocation();
+					FileDownloader fileDownloader = new FileDownloader(new StreamResource(context.getBean(FtpSource.class,newName),oldname));
+					fileDownloader.extend(downloadButton);
+				});				
+				operationLayout.addComponents(downloadButton);
+				return operationLayout;
+			}
+		});
+		table.setVisibleColumns("fileName","fileDescription", "action");
+		setCompositionRoot(main);
+
+	}
+ 
+
+	public void initDate(Contract contract) {
+		allContractEventFile.clear();
+		
+		List<ContractShipmentEvent> contractEventList=contractShipmentEventService.findEventByContract(contract);
+
+		for(ContractShipmentEvent contractEvent:contractEventList){
+			
+			if(contractEvent.getContractEventFileList()!=null){
+				
+				allContractEventFile.addAll(contractEvent.getContractEventFileList());
+				
+			}
+		}
+		contractEventFileContainer.removeAllItems();
+		
+		contractEventFileContainer.addAll(allContractEventFile);
+
+	}
+
+
+}
