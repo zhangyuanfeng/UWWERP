@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
@@ -47,5 +48,10 @@ public class ContractPaymentDetailService {
 	
 	public void deleteByPayment(ContractPayment payment) {
 		contractPaymentDetailRepository.deleteByPayment(payment);
+	}
+
+	public ContractPaymentDetail findByContractCostAndContractPayment(ContractCost contractCost,
+			ContractPayment contractPayment) {
+		return contractPaymentDetailRepository.findByContractCostAndPayment(contractCost, contractPayment);
 	}
 }

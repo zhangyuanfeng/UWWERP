@@ -21,6 +21,4 @@ public interface ContractInvoiceRepository extends CrudRepository<ContractInvoic
 
 	public List<ContractInvoice> findByInvoiceStatusId(Item status);
 
-	public List<ContractInvoice> findByContract(Contract contract);
-
 }

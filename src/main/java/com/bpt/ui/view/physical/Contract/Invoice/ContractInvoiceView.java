@@ -67,7 +67,8 @@ public class ContractInvoiceView extends CustomComponent {
 		addContract.addClickListener(e -> {
 			addContractInvoiceWindow = new AddContractInvoiceWindow(context);
 			addContractInvoiceWindow.initNewEvent(contract);
-			addContractInvoiceWindow.setWidth("1200");
+			addContractInvoiceWindow.setContract(contract);
+			addContractInvoiceWindow.setWidth("1500");
 			UI.getCurrent().addWindow(addContractInvoiceWindow);
 		});
 		
@@ -89,7 +90,11 @@ public class ContractInvoiceView extends CustomComponent {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	ContractInvoice elementData = (ContractInvoice) itemId;
-	    		return new Label(elementData.getInvoiceType().getName());
+		    	if(elementData.getInvoiceType()!=null){
+		    		return new Label(elementData.getInvoiceType().getName());
+		    	}else{
+		    		return new Label();
+		    	}
 		    	
 		    }
 		});
@@ -99,8 +104,12 @@ public class ContractInvoiceView extends CustomComponent {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	ContractInvoice elementData = (ContractInvoice) itemId;
-	    		return new Label(elementData.getCounterpartyId().getCompanyName());
-		    	
+			    	if(elementData.getCounterpartyId()!=null){
+			    		return new Label(elementData.getCounterpartyId().getCompanyName());
+			    	}else{
+			    		return new Label();
+			    	}
+			    	
 		    }
 		});
 	
@@ -109,7 +118,11 @@ public class ContractInvoiceView extends CustomComponent {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	ContractInvoice elementData = (ContractInvoice) itemId;
-	    		return new Label(elementData.getCurrency().getName());
+		    	if(elementData.getCurrency()!=null){
+		    		return new Label(elementData.getCurrency().getName());
+		    	}else{
+		    		return new Label();
+		    	}
 		    	
 		    }
 		});
@@ -135,7 +148,8 @@ public class ContractInvoiceView extends CustomComponent {
 				editButton.addClickListener(e -> {
 					addContractInvoiceWindow = new AddContractInvoiceWindow(context);
 					addContractInvoiceWindow.initEditData(elementData);
-					addContractInvoiceWindow.setWidth("1200");
+					addContractInvoiceWindow.setContract(contract);
+					addContractInvoiceWindow.setWidth("1500");
 					UI.getCurrent().addWindow(addContractInvoiceWindow);
 				});
 				editButton.setStyleName("link");

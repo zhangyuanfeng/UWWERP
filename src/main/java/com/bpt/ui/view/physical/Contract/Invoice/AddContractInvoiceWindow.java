@@ -1,25 +1,39 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
 import java.text.SimpleDateFormat;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Vector;
+
+import org.jsoup.helper.StringUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractCostService;
+import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.LC.AddLCDetailWindow.RowDeleteListener;
+import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentDetailWindow;
+import com.bpt.util.NumberUtils;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
@@ -27,11 +41,14 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 public class AddContractInvoiceWindow extends Window {
@@ -54,6 +71,9 @@ public class AddContractInvoiceWindow extends Window {
 	
 	private ContractInvoiceService contractInvoiceService;
 	
+	private ContractInvoiceDetailService contractInvoiceDetailService;
+		
+	private ContractCostService contractCostService;
 	
 	private ApplicationContext context;
 
@@ -63,6 +83,13 @@ public class AddContractInvoiceWindow extends Window {
 	
 	private ContractInvoice contractInvoice;
 		
+	private BeanItemContainer<ContractInvoiceDetail> contractInvoiceContainer;
+	
+	private List<ContractInvoiceDetail> InvoiceDetailList;
+	
+	private Table table;
+	
+	private int j;
 	
 	public AddContractInvoiceWindow(@Autowired ApplicationContext context)  {  
 		super(); // Set window caption			
@@ -74,13 +101,16 @@ public class AddContractInvoiceWindow extends Window {
 			
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		
+		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
+		
+		contractCostService = context.getBean(ContractCostService.class);
 		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		// 表单布局
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(6, 3);
+		GridLayout gridLayout = new GridLayout(6, 4);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
@@ -130,6 +160,7 @@ public class AddContractInvoiceWindow extends Window {
 		Label Amount = new Label("Amount");
 		gridLayout.addComponent(Amount, 0, 1);
 		AmountValue = new TextField();
+		AmountValue.setEnabled(false);
 		AmountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Amount is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(AmountValue, 1, 1);	
 		
@@ -154,6 +185,7 @@ public class AddContractInvoiceWindow extends Window {
 		currencyValueContainer.addAll(currencyValueList);
 		CurrencyValue.setContainerDataSource(currencyValueContainer);
 		CurrencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		CurrencyValue.setEnabled(false);
 		CurrencyValue.setItemCaptionPropertyId("name");
 		
 		gridLayout.addComponent(CurrencyValue, 3, 1);	
@@ -187,7 +219,50 @@ public class AddContractInvoiceWindow extends Window {
 			}
 		});
 		
+		Label costDetail = new Label("Cost Detail:");
+		gridLayout.addComponent(costDetail, 0,3);
+		
+		Button 	edit = new Button("Add Cost");
+		gridLayout.addComponent(edit, 3,3);
+		
+		edit.addClickListener(e -> {
+			AddContractInvoiceDetailWindow addContractInvoiceDetailWindow = new AddContractInvoiceDetailWindow(context);
+			addContractInvoiceDetailWindow.initData(contract,InvoiceDetailList);
+			addContractInvoiceDetailWindow.setWidth("1200");
+			UI.getCurrent().addWindow(addContractInvoiceDetailWindow);
+		});
+		
 		mainLayout.addComponents(gridLayout);
+			
+		table = new Table();
+		
+		table.setColumnHeader("contractRef","Contract Id");
+		table.setColumnHeader("resrouceRef","Resource Ref");
+		table.setColumnHeader("costId","Cost Id");
+		table.setColumnHeader("costType","Cost Type");
+		table.setColumnHeader("counterParty","Counter Party");
+		table.setColumnHeader("costDetail","Cost Detail");
+		table.setColumnHeader("amount","Total Amount");
+		table.setColumnHeader("balAmount","Bal. Amount");
+		table.setColumnHeader("payAmount","Pay Amount");
+		table.setColumnHeader("currency","Currency");
+		table.setColumnHeader("action","Action");
+		
+		table.addContainerProperty("contractRef", Label.class, null);
+		table.addContainerProperty("resrouceRef", Label.class, null);
+		table.addContainerProperty("costType", Label.class, null);
+		table.addContainerProperty("counterParty",Label.class, null);
+		table.addContainerProperty("costDetail", Label.class, null);
+		table.addContainerProperty("balAmount", Label.class, null);
+		table.addContainerProperty("amount",Label.class, null);
+		table.addContainerProperty("payAmount",TextField.class, null);
+		table.addContainerProperty("currency",Label.class, null);
+		table.addContainerProperty("costId",Label.class, null);
+		table.addContainerProperty("action",Button.class, null);
+		
+		table.setVisibleColumns("contractRef","resrouceRef","costId","costType","counterParty", "costDetail","amount","balAmount","payAmount","currency","action");
+		table.setWidth("90%");
+		mainLayout.addComponent(table);
 		
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
@@ -199,11 +274,10 @@ public class AddContractInvoiceWindow extends Window {
 			
 			if(contractInvoice == null){
 				contractInvoice = new ContractInvoice();
-				contractInvoice.setContract(contract);
 			}
 			
 			contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
-//			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
+			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
 			contractInvoice.setAmount(new Double(AmountValue.getValue() == null ? "0" : AmountValue.getValue()));
 			contractInvoice.setCurrency((Item) CurrencyValue.getValue());
 			contractInvoice.setCreateDate(InvoiceDateValue.getValue());
@@ -211,11 +285,31 @@ public class AddContractInvoiceWindow extends Window {
 			contractInvoice.setDetail(detailValue.getValue());
 			
 			Item invoiceStatus = new Item();
-			invoiceStatus.setId(35);
+			invoiceStatus.setId(61);
 			contractInvoice.setInvoiceStatusId(invoiceStatus);
 			
 			contractInvoice = contractInvoiceService.save(contractInvoice);
-			
+					
+			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+				int iid = (Integer) ids.next();
+				com.vaadin.data.Item item = table.getItem(iid);
+				TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
+				Label contractCostid = (Label) (item.getItemProperty("costId").getValue());
+				ContractCost contractCost = contractCostService.findById(new Integer(contractCostid.getValue()).intValue());
+				ContractInvoiceDetail InvoiceDetail = contractInvoiceDetailService.findByContractCostAndContractInvoice(contractCost, contractInvoice);
+				if(InvoiceDetail!=null){
+					InvoiceDetail.setCurrency(contractCost.getCurrency());
+					InvoiceDetail.setAmount(new Double(payAmount.getValue()));
+				}else{
+					InvoiceDetail = new ContractInvoiceDetail();
+					InvoiceDetail.setAmount(new Double(payAmount.getValue()));
+					InvoiceDetail.setContractCost(contractCost);
+					InvoiceDetail.setContractInvoice(contractInvoice);
+					InvoiceDetail.setCurrency(contractCost.getCurrency());
+				}
+				contractInvoiceDetailService.save(InvoiceDetail);
+
+			}
 				
 		    commitAfter();						
 		});
@@ -229,7 +323,6 @@ public class AddContractInvoiceWindow extends Window {
 			
 			if(contractInvoice == null){
 				contractInvoice = new ContractInvoice();
-				contractInvoice.setContract(contract);
 			}
 			
 			contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
@@ -241,10 +334,32 @@ public class AddContractInvoiceWindow extends Window {
 			contractInvoice.setDetail(detailValue.getValue());
 			
 			Item invoiceStatus = new Item();
-			invoiceStatus.setId(36);
+			invoiceStatus.setId(62);
 			contractInvoice.setInvoiceStatusId(invoiceStatus);
 			
 			contractInvoice = contractInvoiceService.save(contractInvoice);
+					
+			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+				int iid = (Integer) ids.next();
+				com.vaadin.data.Item item = table.getItem(iid);
+				TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
+				Label contractCostid = (Label) (item.getItemProperty("costId").getValue());
+				ContractCost contractCost = contractCostService.findById(new Integer(contractCostid.getValue()).intValue());
+				ContractInvoiceDetail InvoiceDetail = contractInvoiceDetailService.findByContractCostAndContractInvoice(contractCost, contractInvoice);
+				if(InvoiceDetail!=null){
+					InvoiceDetail.setCurrency(contractCost.getCurrency());
+					InvoiceDetail.setAmount(new Double(payAmount.getValue()));
+				}else{
+					InvoiceDetail = new ContractInvoiceDetail();
+					InvoiceDetail.setAmount(new Double(payAmount.getValue()));
+					InvoiceDetail.setContractCost(contractCost);
+					InvoiceDetail.setContractInvoice(contractInvoice);
+					InvoiceDetail.setCurrency(contractCost.getCurrency());
+				}
+				contractInvoiceDetailService.save(InvoiceDetail);
+
+			}
+			
 		    commitAfter();						
 		});
 		
@@ -263,35 +378,219 @@ public class AddContractInvoiceWindow extends Window {
 	public void initNewEvent(Contract contract) {
 		this.contract = contract;
 		contractInvoice = new ContractInvoice();
-		contractInvoice.setContract(contract);
+		InvoiceDetailList = new Vector();
+		table.setPageLength(table.getItemIds().size());
+		j = 1;
 	}
 	
 	public void initEditData(ContractInvoice contractInvoice){
 		this.contractInvoice = contractInvoice;
-		this.contract = contractInvoice.getContract();
 
-		Double amount = 0.0;
+		InvoiceDetailList = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
+		j = 1;
+		for(ContractInvoiceDetail invoiceDetail:InvoiceDetailList){
+			Label contractRef = new Label(invoiceDetail.getContractCost().getContract().getContractId());
+			Contractresource contractresource = invoiceDetail.getContractCost().getContractresource();
+			Label resourceRef;
+			if(contractresource!=null){
+				resourceRef = new Label(invoiceDetail.getContractCost().getContractresource().getResourceRef());
+			}else{
+				resourceRef = new Label(invoiceDetail.getContractCost().getContract().getContractId());
+			}
+			Label costType = new Label(invoiceDetail.getContractCost().getCostType().getName());
+			Label costDetail = new Label(invoiceDetail.getContractCost().getDetail());
+			Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
+			Label amount = new Label(invoiceDetail.getContractCost().getAmount().toString());
+			
+			Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
+			Label balAmount = new Label(bal.toString());
+			Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
+			TextField payAmount = new TextField();
+			payAmount.setValue(invoiceDetail.getAmount().toString());
+			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Pay Amount Value is a Double and has 1-3 decimal places."));
+			payAmount.addValueChangeListener(e -> {
+		        try {
+		        	payAmount.validate();
+		        	Double totalAmount = 0.0;
+					for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+						int iid = (Integer) ids.next();
+						com.vaadin.data.Item item = table.getItem(iid);
+						TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
+						totalAmount +=NumberUtils.parseDouble(payAmountSelect.getValue());
+					}
+					AmountValue.setValue(totalAmount.toString());
+		        	submit.setEnabled(true);
+		        	
+		        } catch (InvalidValueException e2) {
+		            Notification.show(e2.getMessage());
+		            payAmount.setValidationVisible(true);
+		            submit.setEnabled(false);
+		        }
+			});
+			Label costId =  new Label(invoiceDetail.getContractCost().getId().toString());
+			
+			Button remove = new Button("Remove");
+			remove.addClickListener(new RowDeleteListener(new Integer(j)));
+			
+			Object[] linesTypical = new Object[11] ;
+			linesTypical[0] = contractRef;
+			linesTypical[1] = resourceRef;
+			linesTypical[2] = costId;
+			linesTypical[3] = costType;
+			linesTypical[5] = costDetail;
+			linesTypical[4] = counterParty;
+			linesTypical[6] = amount;
+			linesTypical[7] = balAmount;
+			linesTypical[8] = payAmount;
+			linesTypical[9] = currency;
+			linesTypical[10] = remove;
+    		table.addItem(linesTypical , new Integer(j));
+    		j++;
+		}
+		table.setPageLength(table.getItemIds().size());
+		
+		Double amount = contractInvoice.getAmount();
 		SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM-dd"); 
 		AmountValue.setValue(amount.toString());
 		InvoiceRefValue.setValue(contractInvoice.getInvoiceRef());
 		CounterpartyValue.setValue(contractInvoice.getCounterpartyId());
 		StatusValue.setValue(contractInvoice.getInvoiceStatusId().getName());
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate());
+		CurrencyValue.setValue(contractInvoice.getCurrency());
 		if(contractInvoice.getDetail()!=null){
 			detailValue.setValue(contractInvoice.getDetail());
 		}
-
-		
+	
+	}
+	
+	public void initEditInvoiceData(List<ContractInvoiceDetail> InvoiceDetailList){
+		for(ContractInvoiceDetail invoiceDetail:InvoiceDetailList){
+			Boolean has = false;
+			for(ContractInvoiceDetail invoiceOldDetail:this.InvoiceDetailList){
+				if(invoiceOldDetail.getContractCost().getId()==invoiceDetail.getContractCost().getId()){
+					has = true;
+				}
+			}
+			if(!has){			
+				Label contractRef = new Label(invoiceDetail.getContractCost().getContract().getContractId());
+				Contractresource contractresource = invoiceDetail.getContractCost().getContractresource();
+				Label resourceRef;
+				if(contractresource!=null){
+					resourceRef = new Label(invoiceDetail.getContractCost().getContractresource().getResourceRef());
+				}else{
+					resourceRef = new Label(invoiceDetail.getContractCost().getContract().getContractId());
+				}
+				Label costType = new Label(invoiceDetail.getContractCost().getCostType().getName());
+				Label costDetail = new Label(invoiceDetail.getContractCost().getDetail());
+				Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
+				Label amount = new Label(invoiceDetail.getContractCost().getAmount().toString());
+				
+				Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
+				Label balAmount = new Label(bal.toString());
+				Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
+				CurrencyValue.setValue(invoiceDetail.getContractCost().getCurrency());
+				Label id = new Label(invoiceDetail.getContractCost().getId().toString());
+				TextField payAmount = new TextField();
+				payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Pay Amount Value is a Double and has 1-3 decimal places."));
+				payAmount.addValueChangeListener(e -> {
+			        try {
+			        	payAmount.validate();
+			        	Double totalAmount = 0.0;
+						for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+							int iid = (Integer) ids.next();
+							com.vaadin.data.Item item = table.getItem(iid);
+							TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
+							totalAmount +=NumberUtils.parseDouble(payAmountSelect.getValue());
+						}
+						AmountValue.setValue(totalAmount.toString());
+			        	submit.setEnabled(true);
+			        	
+			        } catch (InvalidValueException e2) {
+			            Notification.show(e2.getMessage());
+			            payAmount.setValidationVisible(true);
+			            submit.setEnabled(false);
+			        }
+				});
+				Label costId =  new Label(invoiceDetail.getContractCost().getId().toString());
+				Button remove = new Button("Remove");
+				remove.addClickListener(new RowDeleteListener(new Integer(j)));
+				
+				
+				Object[] linesTypical = new Object[11] ;
+				linesTypical[0] = contractRef;
+				linesTypical[1] = resourceRef;
+				linesTypical[2] = costId;
+				linesTypical[3] = costType;
+				linesTypical[5] = costDetail;
+				linesTypical[4] = counterParty;
+				linesTypical[6] = amount;
+				linesTypical[7] = balAmount;
+				linesTypical[8] = payAmount;
+				linesTypical[9] = currency;
+				linesTypical[10] = remove;
+	    		table.addItem(linesTypical , new Integer(j));
+	    		j++;
+			}
+		}
+		table.setPageLength(table.getItemIds().size());
+		this.InvoiceDetailList.addAll(InvoiceDetailList);
 	}
 	
     //提交后关闭
 	public void commitAfter() {
 		close();	
 		ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-		view.getContractPaymentView().initDate(contract);
+		view.getContractInvoiceView().initDate(contract);
 	}
 
+	public List<ContractInvoiceDetail> getInvoiceDetailList() {
+		return InvoiceDetailList;
+	}
 
-		
-	
+	public void setInvoiceDetailList(List<ContractInvoiceDetail> invoiceDetailList) {
+		InvoiceDetailList = invoiceDetailList;
+	}
+
+	public Contract getContract() {
+		return contract;
+	}
+
+	public void setContract(Contract contract) {
+		this.contract = contract;
+	}
+
+	public class RowDeleteListener implements Button.ClickListener {
+		Object rowId;
+
+    	public RowDeleteListener(Object rowId) {
+    		this.rowId = rowId;
+    	}    
+
+    	public void buttonClick(ClickEvent event) {
+			com.vaadin.data.Item item = table.getItem(rowId);
+			Label contractCostid = (Label) (item.getItemProperty("costId").getValue());
+			ContractCost contractCost = contractCostService.findById(new Integer(contractCostid.getValue()).intValue());
+			ContractInvoiceDetail InvoiceDetail = contractInvoiceDetailService.findByContractCostAndContractInvoice(contractCost, contractInvoice);
+			if(InvoiceDetail!=null){
+				contractInvoiceDetailService.delete(InvoiceDetail);
+			}
+    		table.removeItem(rowId);
+        	Double totalAmount = 0.0;
+			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+				int iid = (Integer) ids.next();
+				com.vaadin.data.Item items = table.getItem(iid);
+				TextField payAmountSelect = (TextField) (items.getItemProperty("payAmount").getValue());
+				totalAmount +=NumberUtils.parseDouble(payAmountSelect.getValue());
+			}
+			for(ContractInvoiceDetail InvoiceDetailOld:InvoiceDetailList){
+				if(InvoiceDetailOld.getContractCost().getId() == new Integer(contractCostid.getValue()).intValue()){
+					InvoiceDetailList.remove(InvoiceDetailOld);
+					break;
+				}
+			}
+			AmountValue.setValue(totalAmount.toString());
+			table.setPageLength(table.getItemIds().size());
+    	}
+	}
+
 }

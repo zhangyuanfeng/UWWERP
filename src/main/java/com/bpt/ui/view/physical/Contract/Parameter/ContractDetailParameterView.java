@@ -62,6 +62,8 @@ public class ContractDetailParameterView extends CustomComponent {
 	
 	private PriceComponentService priceComponentService;
 	
+	private Boolean isSell;
+	
 	// 主布局
 	private	VerticalLayout mainLayout ;
 			
@@ -95,12 +97,19 @@ public class ContractDetailParameterView extends CustomComponent {
 		
 		this.contract = contract;
 		
+		if(contract.getRoleId().getId() == 1){
+			isSell = false;
+		}else{
+			isSell = true;
+		}
+		
 		mainLayout.removeAllComponents();
 		
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		
 		List<ContractShipmentEvent> shipeventList = contractShipmentEventService.findByContractAndParamenterUpdateNeed(contract,1);
 		
+
 		Item contractEvent = new Item();
 		contractEvent.setId(26); 
 		
@@ -108,8 +117,21 @@ public class ContractDetailParameterView extends CustomComponent {
 		
 		int i = 1;
 		for(Contractresource resourceItem:resourceList){
+			List<ContractShipmentEvent> resourceeventList = new Vector() ;
+			if(resourceItem.getCounterpartyResource() !=null){
+				resourceeventList = contractShipmentEventService.findByContractAndParamenterUpdateNeed(resourceItem.getCounterpartyResource().getContract(),1);
+			}
 			
-			Label Commodity = new Label("Commodity:"+resourceItem.getResourceRef());
+			Label Commodity = new Label();
+			if(!isSell){
+				Commodity.setValue("Commodity "+i+" Resource Id:"+resourceItem.getResourceRef());
+			}else{
+				if(resourceItem.getCounterpartyResource()!=null){
+					Commodity.setValue("Commodity "+i+" Batch Id:"+resourceItem.getResourceRef()+" Resource Id:"+resourceItem.getCounterpartyResource().getResourceRef());
+				}else{
+					Commodity.setValue("Commodity "+i+" Batch Id:"+resourceItem.getResourceRef()+" No Resource Allocate.");
+				}
+			}
 			mainLayout.addComponent(Commodity);
 			
 			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService.findByCommodity(resourceItem.getCommodity());
@@ -164,17 +186,33 @@ public class ContractDetailParameterView extends CustomComponent {
 			visableList.add("MaxValue");
 			visableList.add("MinValue");
 			
-			if(shipeventList.size()>0){
-				for(ContractShipmentEvent shipevent:shipeventList){
-					ResourceComponent resourcecomponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem,shipevent, WMT);			
-					table.setColumnHeader(shipevent.getEventName(),shipevent.getEventName());
-					table.addContainerProperty(shipevent.getEventName(), TextField.class,  null);
-					TextField oneTextField = new TextField();
-					if(resourcecomponent!=null && resourcecomponent.getValue()!=null)
-						oneTextField.setValue(df.format(resourcecomponent.getValue()));
-					titleList.add(oneTextField);
-					visableList.add(shipevent.getEventName());
+			if(!isSell){
+				if(shipeventList.size()>0){
+					for(ContractShipmentEvent shipevent:shipeventList){
+						ResourceComponent resourcecomponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem,shipevent, WMT);			
+						table.setColumnHeader(shipevent.getEventName(),shipevent.getEventName());
+						table.addContainerProperty(shipevent.getEventName(), TextField.class,  null);
+						TextField oneTextField = new TextField();
+						if(resourcecomponent!=null && resourcecomponent.getValue()!=null)
+							oneTextField.setValue(df.format(resourcecomponent.getValue()));
+						titleList.add(oneTextField);
+						visableList.add(shipevent.getEventName());
+					}
 				}
+			}else{
+				if(resourceeventList !=null){
+					for(ContractShipmentEvent shipevent:resourceeventList){
+						ResourceComponent resourcecomponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem,shipevent, WMT);			
+						table.setColumnHeader(shipevent.getEventName(),shipevent.getEventName());
+						table.addContainerProperty(shipevent.getEventName(), TextField.class,  null);
+						TextField oneTextField = new TextField();
+						if(resourcecomponent!=null && resourcecomponent.getValue()!=null)
+							oneTextField.setValue(df.format(resourcecomponent.getValue()));
+						titleList.add(oneTextField);
+						visableList.add(shipevent.getEventName());
+					}
+				}
+				
 			}
 				
 			Object[] lines = new Object[titleList.size()] ;
@@ -227,6 +265,8 @@ public class ContractDetailParameterView extends CustomComponent {
 			            save.setEnabled(false);
 			        }
 				});
+				
+				
 				if (resourcecomponent!=null && resourcecomponent.getMinValue()!=null)
 					MinValueTypical.setValue(df.format(resourcecomponent.getMinValue()));	
 				
@@ -236,13 +276,26 @@ public class ContractDetailParameterView extends CustomComponent {
 				titleListTypical.add(MaxValueTypical);
 				titleListTypical.add(MinValueTypical);
 				
-				if(shipeventList.size()>0){
-					for(ContractShipmentEvent shipevent:shipeventList){
-						ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem, shipevent,typicalValue.getPriceComponent());
-						TextField oneTextField = new TextField();
-						if(resourcecomponentEvent!=null && resourcecomponentEvent.getValue()!=null)
-							oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
-						titleListTypical.add(oneTextField);
+				if(!isSell){
+					if(shipeventList.size()>0){
+						for(ContractShipmentEvent shipevent:shipeventList){
+							ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem, shipevent,typicalValue.getPriceComponent());
+							TextField oneTextField = new TextField();
+							if(resourcecomponentEvent!=null && resourcecomponentEvent.getValue()!=null)
+								oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+							titleListTypical.add(oneTextField);
+						}
+					}
+				}else{
+					if(resourceeventList !=null){
+						for(ContractShipmentEvent shipevent:resourceeventList){
+							ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem.getCounterpartyResource(), shipevent,typicalValue.getPriceComponent());
+							TextField oneTextField = new TextField();
+							oneTextField.setEnabled(false);
+							if(resourcecomponentEvent!=null && resourcecomponentEvent.getValue()!=null)
+								oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+							titleListTypical.add(oneTextField);
+						}
 					}
 				}
 				
@@ -254,12 +307,12 @@ public class ContractDetailParameterView extends CustomComponent {
 	    		table.addItem(linesTypical , new Integer(j));
 	    		j++;
 			}
-			
-			List<PriceIndex> addtionItemList = resourceComponentService.QueryDistinctCompontByContractresource(resourceItem,resourceItem.getCommodity());
-			
-			if(addtionItemList!=null)
-				System.out.println(addtionItemList.size());
-			
+			List<PriceIndex> addtionItemList;
+			if(isSell){
+				addtionItemList = resourceComponentService.QueryDistinctCompontByContractresource(resourceItem.getCounterpartyResource(),resourceItem.getCommodity());
+			}else{
+				addtionItemList = resourceComponentService.QueryDistinctCompontByContractresource(resourceItem,resourceItem.getCommodity());
+			}		
 			for(PriceIndex addtionItem: addtionItemList){
 				if(!addtionItem.getComponentCode().equals("WMT")){
 				ComboBox ParameterNameTypical = new ComboBox();
@@ -310,13 +363,26 @@ public class ContractDetailParameterView extends CustomComponent {
 				titleListTypical.add(MaxValueTypical);
 				titleListTypical.add(MinValueTypical);
 				
-				if(shipeventList.size()>0){
-					for(ContractShipmentEvent shipevent:shipeventList){
-						ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem, shipevent,addtionItem);
-						TextField oneTextField = new TextField();
-						if(resourcecomponentEvent!=null && resourcecomponentEvent.getValue()!=null)
-							oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
-						titleListTypical.add(oneTextField);
+				if(!isSell){
+					if(shipeventList.size()>0){
+						for(ContractShipmentEvent shipevent:shipeventList){
+							ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem, shipevent,addtionItem);
+							TextField oneTextField = new TextField();
+							if(resourcecomponentEvent!=null && resourcecomponentEvent.getValue()!=null)
+								oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+							titleListTypical.add(oneTextField);
+						}
+					}
+				}else{
+					if(resourceeventList !=null){
+						for(ContractShipmentEvent shipevent:resourceeventList){
+							ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem.getCounterpartyResource(), shipevent,addtionItem);
+							TextField oneTextField = new TextField();
+							oneTextField.setEnabled(false);
+							if(resourcecomponentEvent!=null && resourcecomponentEvent.getValue()!=null)
+								oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+							titleListTypical.add(oneTextField);
+						}
 					}
 				}
 				
@@ -343,6 +409,11 @@ public class ContractDetailParameterView extends CustomComponent {
 			mainLayout.addComponent(operation);
 			operation.addComponent(addOneRow);
 			operation.addComponent(save);
+			
+			if(isSell){
+				addOneRow.setVisible(false);
+			}
+			
 			addOneRow.addClickListener(e -> {
 				ComboBox ParameterNameTypical = new ComboBox();
 				ParameterNameTypical.setContainerDataSource(elementName);
@@ -404,9 +475,7 @@ public class ContractDetailParameterView extends CustomComponent {
 			);
 			
 			save.addClickListener(e -> {
-				
-				save.setEnabled(false);
-				
+								
 				for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 				    int iid = (Integer) ids.next();
 				    
@@ -440,26 +509,51 @@ public class ContractDetailParameterView extends CustomComponent {
 					    	resourceComponentService.save(newresourcecomponent);
 					    }
 				    }
+				    if(!isSell){
 						if(shipeventList.size()>0){
-							for(ContractShipmentEvent shipevent:shipeventList){
-								ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem,shipevent,priceComponent);
-								TextField ComponentValue = (TextField) (item.getItemProperty(shipevent.getEventName()).getValue());
-								if(resourcecomponentEvent!=null){
-							    	if(ComponentValue.getValue()!=null&&!ComponentValue.getValue().isEmpty())
-							    		resourcecomponentEvent.setValue(new Double(ComponentValue.getValue()));
-							    	resourceComponentService.save(resourcecomponentEvent);
-							    }else{
-							    	ResourceComponent newresourcecomponentEvent = new ResourceComponent();
-							    	newresourcecomponentEvent.setContractresource(resourceItem);
-							    	newresourcecomponentEvent.setPriceComponent(priceComponent);
-							    	newresourcecomponentEvent.setEvent(shipevent);
-							    	if(ComponentValue.getValue()!=null&&!ComponentValue.getValue().isEmpty())
-							    		newresourcecomponentEvent.setValue(new Double(ComponentValue.getValue()));
-							    	resourceComponentService.save(newresourcecomponentEvent);
-							    }
+								for(ContractShipmentEvent shipevent:shipeventList){
+									ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem,shipevent,priceComponent);
+									TextField ComponentValue = (TextField) (item.getItemProperty(shipevent.getEventName()).getValue());
+									if(resourcecomponentEvent!=null){
+								    	if(ComponentValue.getValue()!=null&&!ComponentValue.getValue().isEmpty())
+								    		resourcecomponentEvent.setValue(new Double(ComponentValue.getValue()));
+								    	resourceComponentService.save(resourcecomponentEvent);
+								    }else{
+								    	ResourceComponent newresourcecomponentEvent = new ResourceComponent();
+								    	newresourcecomponentEvent.setContractresource(resourceItem);
+								    	newresourcecomponentEvent.setPriceComponent(priceComponent);
+								    	newresourcecomponentEvent.setEvent(shipevent);
+								    	if(ComponentValue.getValue()!=null&&!ComponentValue.getValue().isEmpty())
+								    		newresourcecomponentEvent.setValue(new Double(ComponentValue.getValue()));
+								    	resourceComponentService.save(newresourcecomponentEvent);
+								    }
+								}
 							}
-						}
-				    }
+					 }else{
+							if(resourceItem.getCounterpartyResource() !=null){
+								if(priceComponent.getComponentCode().equals("WMT")){
+									List<ContractShipmentEvent> resourceeventsaveList = contractShipmentEventService.findByContractAndParamenterUpdateNeed(resourceItem.getCounterpartyResource().getContract(),1);
+									for(ContractShipmentEvent shipevent:resourceeventsaveList){
+										ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem,shipevent,priceComponent);
+										TextField ComponentValue = (TextField) (item.getItemProperty(shipevent.getEventName()).getValue());
+										if(resourcecomponentEvent!=null){
+									    	if(ComponentValue.getValue()!=null&&!ComponentValue.getValue().isEmpty())
+									    		resourcecomponentEvent.setValue(new Double(ComponentValue.getValue()));
+									    	resourceComponentService.save(resourcecomponentEvent);
+									    }else{
+									    	ResourceComponent newresourcecomponentEvent = new ResourceComponent();
+									    	newresourcecomponentEvent.setContractresource(resourceItem);
+									    	newresourcecomponentEvent.setPriceComponent(priceComponent);
+									    	newresourcecomponentEvent.setEvent(shipevent);
+									    	if(ComponentValue.getValue()!=null&&!ComponentValue.getValue().isEmpty())
+									    		newresourcecomponentEvent.setValue(new Double(ComponentValue.getValue()));
+									    	resourceComponentService.save(newresourcecomponentEvent);
+									    }
+									}
+								}
+							}
+					 }
+				}
 				    
 			});
 			table.setPageLength(table.getItemIds().size());

@@ -149,6 +149,22 @@ public class ContractDetail extends TabSheet implements View {
 		this.contractPaymentView = contractPaymentView;
 	}
 
+	public ContractInvoiceView getContractInvoiceView() {
+		return contractInvoiceView;
+	}
+
+	public void setContractInvoiceView(ContractInvoiceView contractInvoiceView) {
+		this.contractInvoiceView = contractInvoiceView;
+	}
+
+	public ContractPriceCenterView getContractPriceCenterView() {
+		return contractPriceCenterView;
+	}
+
+	public void setContractPriceCenterView(ContractPriceCenterView contractPriceCenterView) {
+		this.contractPriceCenterView = contractPriceCenterView;
+	}
+
 	
 
 	

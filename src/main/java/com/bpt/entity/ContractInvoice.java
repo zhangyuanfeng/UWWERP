@@ -34,17 +34,14 @@ public class ContractInvoice implements Serializable {
 
 	private String detail;
 
-	@Column(name="invoice_status_id")
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="invoice_status_id")
 	private Item invoiceStatusId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="currency")
 	private Item currency;
-	
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="contract_id")
-	private Contract contract;
-	
+		
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="invoice_type_id")
 	private Item invoiceType;
@@ -121,17 +118,6 @@ public class ContractInvoice implements Serializable {
 	public void setInvoiceStatusId(Item invoiceStatusId) {
 		this.invoiceStatusId = invoiceStatusId;
 	}
-
-
-	public Contract getContract() {
-		return contract;
-	}
-
-
-	public void setContract(Contract contract) {
-		this.contract = contract;
-	}
-
 
 	public Item getInvoiceType() {
 		return invoiceType;

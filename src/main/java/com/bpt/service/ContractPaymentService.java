@@ -8,6 +8,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.repository.ContractPaymentDetailRepository;
 import com.bpt.repository.ContractPaymentRepository;
 
 @Service
@@ -16,13 +17,15 @@ public class ContractPaymentService {
 	@Autowired
 	private ContractPaymentRepository contractPaymentRepository;
 
-
+	@Autowired
+	private ContractPaymentDetailRepository contractPaymentDetailRepository;
+	
 	public ContractPayment findById(Integer id) {
 		return contractPaymentRepository.findById(id);
 	}
 
-	public List<ContractPayment> findByContract(Contract type){
-		return contractPaymentRepository.findByContract(type);
+	public List<ContractPayment> findByContract(Contract contract){
+		return contractPaymentDetailRepository.findContractPaymentByContract(contract);
 	}
 	
 	public List<ContractPayment> findByPaymentStatus(Item status){

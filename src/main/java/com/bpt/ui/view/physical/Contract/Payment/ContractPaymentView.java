@@ -83,7 +83,8 @@ public class ContractPaymentView extends CustomComponent {
 		addContract.addClickListener(e -> {
 			addContractPaymentWindow = new AddContractPaymentWindow(context);
 			addContractPaymentWindow.initNewEvent(contract);
-			addContractPaymentWindow.setWidth("1200");
+			addContractPaymentWindow.setContract(contract);
+			addContractPaymentWindow.setWidth("1500");
 			UI.getCurrent().addWindow(addContractPaymentWindow);
 		});
 		
@@ -165,7 +166,8 @@ public class ContractPaymentView extends CustomComponent {
 				editButton.addClickListener(e -> {
 					addContractPaymentWindow = new AddContractPaymentWindow(context);
 					addContractPaymentWindow.initEditData(elementData);
-					addContractPaymentWindow.setWidth("1200");
+					addContractPaymentWindow.setContract(contract);
+					addContractPaymentWindow.setWidth("1500");
 					UI.getCurrent().addWindow(addContractPaymentWindow);
 				});
 				editButton.setStyleName("link");

@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
@@ -35,5 +36,11 @@ public interface ContractPaymentDetailRepository extends CrudRepository<Contract
 
 	@Query("select SUM(amount) from ContractPaymentDetail o where o.contractCost = ?1 and o.payment.paymentStatus = ?2")
 	public Double findTotalAmountByContractCostAndPaymentStatus(ContractCost type, Item Status);
+	
+	@Query("select distinct o.payment from ContractPaymentDetail o  where o.contractCost.contract = ?1 ")
+	public List<ContractPayment> findContractPaymentByContract(Contract contract);
+	
+	public ContractPaymentDetail findByContractCostAndPayment(ContractCost contractCost,
+			ContractPayment contractPayment);
 
 }

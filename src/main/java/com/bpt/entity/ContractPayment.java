@@ -50,10 +50,6 @@ public class ContractPayment implements Serializable {
 	@JoinColumn(name="lc")
 	private Letterofcredit lc;
 	
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="contract_id")
-	private Contract contract;
-
 	@Temporal(TemporalType.DATE)
 	@Column(name="estimate_payment_date")
 	private Date estPaymentDate;
@@ -168,14 +164,6 @@ public class ContractPayment implements Serializable {
 
 	public void setCounterparty(Company counterparty) {
 		Counterparty = counterparty;
-	}
-
-	public Contract getContract() {
-		return contract;
-	}
-
-	public void setContract(Contract contract) {
-		this.contract = contract;
 	}
 
 	public Date getEstPaymentDate() {
