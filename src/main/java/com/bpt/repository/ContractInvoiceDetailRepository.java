@@ -1,0 +1,46 @@
+package com.bpt.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.ContractPayment;
+import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.entity.Item;
+import com.bpt.entity.Letterofcredit;
+
+/**
+ * @author zyf
+ *
+ */
+@Repository
+
+public interface ContractInvoiceDetailRepository extends CrudRepository<ContractInvoiceDetail, Integer> {
+
+	public ContractInvoiceDetail findById(Integer id);
+
+	public List<ContractInvoiceDetail> findByContractCostContract(Contract type);
+
+	public List<ContractInvoiceDetail> findByContractInvoice(ContractInvoice contractInvoice);
+	
+	public ContractInvoiceDetail findByContractCostAndContractInvoice(ContractCost contractCost,ContractInvoice contractInvoice) ;
+
+	@Transactional
+	public void deleteByContractInvoice(ContractInvoice contractInvoice);
+	
+	@Query("select SUM(amount) from ContractInvoiceDetail o where o.contractInvoice = ?1")
+	public Double findTotalAmountByContractInvoice(ContractInvoice contractInvoice);
+
+	@Query("select SUM(amount) from ContractInvoiceDetail o where o.contractCost = ?1 and o.contractInvoice.invoiceStatusId = ?2")
+	public Double findTotalAmountByContractCostAndInvoiceStatus(ContractCost type, Item Status);
+
+	@Query("select distinct o.contractInvoice from ContractInvoiceDetail o  where o.contractCost.contract = ?1 ")
+	public List<ContractInvoice> findContractInvoiceByContract(Contract contract);
+}
