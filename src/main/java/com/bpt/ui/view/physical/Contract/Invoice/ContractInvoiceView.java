@@ -7,19 +7,15 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.service.ContractInvoiceService;
-import com.bpt.service.ContractPaymentService;
-import com.bpt.service.ContractService;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
@@ -33,8 +29,6 @@ public class ContractInvoiceView extends CustomComponent {
 	
 	private Table table ;
 	
-	private ContractPaymentService contractPaymentService;
-	
 	private ContractInvoiceService contractInvoiceService;
 	
 	private BeanItemContainer<ContractInvoice> container;
@@ -46,9 +40,7 @@ public class ContractInvoiceView extends CustomComponent {
 	public ContractInvoiceView(@Autowired ApplicationContext context) {
 		contract = new Contract();
 		setCaption("Invoice");
-		
-		contractPaymentService = context.getBean(ContractPaymentService.class);
-		
+			
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		
 		Panel panel = new Panel();

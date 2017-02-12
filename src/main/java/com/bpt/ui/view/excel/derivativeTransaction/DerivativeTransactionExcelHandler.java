@@ -33,6 +33,7 @@ import com.bpt.entity.DerivativeAccount;
 import com.bpt.entity.DerivativeProduct;
 import com.bpt.entity.DerivativeTransaction;
 import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
 import com.bpt.service.CompanyService;
 import com.bpt.service.DerivativeAccountService;
 import com.bpt.service.DerivativeProductService;
@@ -455,7 +456,9 @@ public class DerivativeTransactionExcelHandler {
 			derivativeTransaction.setProduct(product);
 			break;
 		case "tradeType":
-			Item tradeType = itemService.findByName(criteria);
+			ItemGroup tradeTypeGroup = new ItemGroup();
+			tradeTypeGroup.setId(12);
+			Item tradeType = itemService.findByItemGroupAndName(tradeTypeGroup,criteria);
 			if (tradeType == null) {
 				NotificationUtil.error("Trade Type [" + criteria + "] does not exist.");
 			}

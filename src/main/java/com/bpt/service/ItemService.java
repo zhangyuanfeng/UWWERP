@@ -33,7 +33,11 @@ public class ItemService {
 		return itemRepository.findById(id);
 	}
 	
-	public Item findByName(String name){
+	public Item findByItemGroupAndName(ItemGroup gourpid,String name) {
+		return itemRepository.findByItemGroupAndName(gourpid,name);
+	}
+	
+	public List<Item> findByName(String name){
 		if (StringUtils.isEmpty(name)) {
 			return null;
 		}

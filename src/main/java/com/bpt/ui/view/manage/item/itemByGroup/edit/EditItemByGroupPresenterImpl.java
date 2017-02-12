@@ -36,7 +36,7 @@ public class EditItemByGroupPresenterImpl implements EditItemByGroupPresenter {
 	}
 
 	public boolean isExist() {
-		Item temp = itemService.findByName(item.getName());
+		Item temp = itemService.findByItemGroupAndName(item.getItemGroup(),item.getName());;
 		
 		if (temp != null && temp.getId() != temp.getId()) {
 			return false;

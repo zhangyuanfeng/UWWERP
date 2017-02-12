@@ -1,0 +1,15 @@
+@mixin gridLayout {
+  .crm-gridLayout{
+    padding:10px 0px 10px 0px;
+  }
+  .crm-gridLayout > .v-gridlayout-slot > .v-customcomponent.v-widget,
+  .crm-gridLayout > .v-gridlayout-slot > .v-csslayout.v-widget,
+  .crm-gridLayout > .v-gridlayout-slot > .crm-form-view.v-widget{
+    padding:0 20px 20px 0;
+  }
+
+  .crm-gridLayout > .v-gridlayout-slot > .v-customcomponent.v-widget > .v-panel{
+    box-shadow: 0px 0px 10px 0px rgba(0,0,0,0.2);
+  }
+
+}
