@@ -122,4 +122,6 @@ public class DisplayConstants {
 	public static final String commodity = "Commodity";
 	public static final String typicalValue = "Typical Value";
 	public static final String user = "User";
+	public static final String department = "Department";
+	public static final String team = "Team";
 }

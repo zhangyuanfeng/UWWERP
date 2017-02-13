@@ -4,8 +4,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Company;
+import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
+import com.bpt.service.CompanyDepartmentService;
+import com.bpt.service.CompanyService;
+import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserService;
@@ -24,6 +29,12 @@ public class EditUserPresenterImpl implements EditUserPresenter {
 	private ItemGroupService itemGroupService;
 	@Autowired
 	private ItemService itemService;
+	@Autowired
+	private CompanyService companyService;
+	@Autowired
+	private CompanyDepartmentService departmentService;
+	@Autowired
+	private CompanyTeamService teamService;
 
 	public EditUserPresenterImpl(EditUserView editUserView) {
 		this.editUserView = editUserView;
@@ -34,9 +45,24 @@ public class EditUserPresenterImpl implements EditUserPresenter {
 		
 		editUserView.initRole(itemService.findByItemGroup(itemGroup));
 		
+		editUserView.initCompanyList(companyService.findAll());
+		
 		user = userService.findById(id);
 		
 		editUserView.initUser(user);
+		
+		if (user.getTeam() != null) {
+			editUserView.initDepartmentList(departmentService.findByCompany(user.getTeam().getDepartment().getCompany()));
+			editUserView.initTeamList(teamService.findByDepartment(user.getTeam().getDepartment()));
+		}
+	}
+	
+	public void initDepartmentList(Company company) {
+		editUserView.initDepartmentList(departmentService.findByCompany(company));
+	}
+	
+	public void initTeamList(CompanyDepartment department) {
+		editUserView.initTeamList(teamService.findByDepartment(department));
 	}
 
 	public boolean isExist() {

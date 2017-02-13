@@ -27,14 +27,16 @@ public class User implements Serializable {
 	
 	private String password;
 	
-	private String team;
-	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "role_id", nullable=false)
 	private Item role;
 
 	@Column(name="userid")
 	private String userid;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "team_id", nullable=false)
+	private CompanyTeam team;
 
 	public User() {
 	}
@@ -95,11 +97,11 @@ public class User implements Serializable {
 		this.email = email;
 	}
 
-	public String getTeam() {
+	public CompanyTeam getTeam() {
 		return team;
 	}
 
-	public void setTeam(String team) {
+	public void setTeam(CompanyTeam team) {
 		this.team = team;
 	}
 
