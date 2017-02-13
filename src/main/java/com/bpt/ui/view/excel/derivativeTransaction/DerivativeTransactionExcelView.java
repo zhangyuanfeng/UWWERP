@@ -246,7 +246,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements V
 		templateDownload.addStyleName("crm-ph-controls");
 		titleLayout.addComponent(templateDownload);
 		
-		String name = "Derivative Transaction Data";
+		String name = "Derivative_Transaction_Data";
 		ExcelBuilder builder = context.getBean(ExcelBuilder.class);
 		builder.build("DerivativeTransaction");
 		//2007版本下载

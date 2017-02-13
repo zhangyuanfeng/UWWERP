@@ -1,6 +1,7 @@
 package com.bpt.ui.view.manage;
 
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
+import com.bpt.ui.view.manage.department.DepartmentManageView;
 import com.bpt.ui.view.manage.item.ItemGroupManageView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.bpt.ui.view.manage.port.PortManageView;
@@ -21,7 +22,8 @@ public enum ManageType {
 	PRODUCT_MANAGE("商品", CommodityManageView.COMMODITY_MANAGE_VIEW, "管理商品、扩展字段..."),
 	PRICE_MANAGE("价格",PriceManageView.PRICE_MANAGE_VIEW,"管理价格..."),
 	PRICE_TEMPLATE("Price Template",PriceTemplateManageView.PRICETEMPLATE_MANAGE_VIEW,"管理价格模版..."),
-	TRANSACTION_MANAGE("数据字典", ItemGroupManageView.ITEM_GROUP_MANAGE_VIEW, "管理合同类型、货币类型...");
+	TRANSACTION_MANAGE("数据字典", ItemGroupManageView.ITEM_GROUP_MANAGE_VIEW, "管理合同类型、货币类型..."),
+	DEPARTMENT_MANAGE("Company Department", DepartmentManageView.DEPARTMENT_MANAGE_VIEW, "Manage Company Department");
 
 	/**
 	 * 模块
