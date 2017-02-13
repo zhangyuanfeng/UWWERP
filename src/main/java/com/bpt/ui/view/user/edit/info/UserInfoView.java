@@ -216,7 +216,7 @@ public class UserInfoView extends CustomComponent implements View {
 			role.setValue(user.getRole().getName());
 		
 		if (user.getTeam()!=null)
-			team.setValue(user.getTeam());
+			team.setValue(user.getTeam().getName());
 		
 	}
 

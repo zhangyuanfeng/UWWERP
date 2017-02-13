@@ -1,13 +1,18 @@
 package com.bpt.ui.view.manage;
 
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
+
 import com.bpt.ui.view.manage.group.GroupManageView;
 import com.bpt.ui.view.manage.item.ItemManageView;
+
+import com.bpt.ui.view.manage.department.DepartmentManageView;
+
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.bpt.ui.view.manage.port.PortManageView;
 import com.bpt.ui.view.manage.price.PriceManageView;
 import com.bpt.ui.view.manage.pricetemplate.PriceTemplateManageView;
 import com.bpt.ui.view.manage.ship.ShipManageView;
+import com.bpt.ui.view.manage.team.TeamManageView;
 /**
  * 管理类型
  * 
@@ -21,9 +26,13 @@ public enum ManageType {
 	SHIP_MANAGE("船舶", ShipManageView.SHIP_MANAGE_VIEW, "管理船舶..."),
 	PRODUCT_MANAGE("商品", CommodityManageView.COMMODITY_MANAGE_VIEW, "管理商品、扩展字段..."),
 	PRICE_MANAGE("价格",PriceManageView.PRICE_MANAGE_VIEW,"管理价格..."),
+
 	PRICE_TEMPLATE("价格模板",PriceTemplateManageView.PRICETEMPLATE_MANAGE_VIEW,"管理价格模版..."),
 	MANAGE_GROUP("管理Group", GroupManageView.GROUP_MANAGE_VIEW, "管理参数类型..."),
-	MANAGE_ITEM("管理Item", ItemManageView.MANAGE_ITEM, "管理合同类型、货币类型...");
+	MANAGE_ITEM("管理Item", ItemManageView.MANAGE_ITEM, "管理合同类型、货币类型..."),
+	DEPARTMENT_MANAGE("Company Department", DepartmentManageView.DEPARTMENT_MANAGE_VIEW, "Manage Company Department"),
+	TEAM_MANAGE("Company Team",TeamManageView.TEAM_MANAGE_VIEW, "Manage Company Team");
+
 
 	/**
 	 * 模块
