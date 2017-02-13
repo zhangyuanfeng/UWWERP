@@ -19,5 +19,9 @@ public class ContractStatusService {
 	
 	}
 	
+	public List<ContractStatus> findStatusName(String name){
+		return contractStatusRepository.findByStatusName(name);
+		
+	}
 	
 }
