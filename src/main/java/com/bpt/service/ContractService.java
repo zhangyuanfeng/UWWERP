@@ -45,6 +45,10 @@ public class ContractService {
 		return contractRepository.findByStatusId(statusId);
 	}
 
+	public List<Contract> findByStatusId(String name){
+		return contractRepository.findByStatusId(name);
+	}
+
 	
 	public void delete(Contract contract) {
 		contractRepository.delete(contract);

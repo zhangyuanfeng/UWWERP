@@ -1,0 +1,336 @@
+package com.bpt.ui.view.physical.intention.detail;
+
+import java.util.Calendar;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.entity.Company;
+import com.bpt.entity.Contract;
+import com.bpt.entity.ContractStatus;
+import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
+import com.bpt.entity.Port;
+import com.bpt.entity.User;
+import com.bpt.service.CompanyService;
+import com.bpt.service.ContractService;
+import com.bpt.service.ContractStatusService;
+import com.bpt.service.ItemService;
+import com.bpt.service.PortService;
+import com.bpt.service.UserService;
+import com.bpt.ui.view.physical.intention.IntentionView;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.DateRangeValidator;
+import com.vaadin.navigator.View;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.DateField;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.OptionGroup;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.themes.ValoTheme;
+
+import com.vaadin.ui.Button;
+
+@SuppressWarnings("serial")
+@UIScope
+@SpringView(name = IntentionDetailAddView.INTENTION_ADD)
+public class IntentionDetailAddView extends CustomComponent implements View{
+	
+	public final static String INTENTION_ADD = "intentionAdd";
+	private Contract contract;
+	private ContractService contractService;	
+	private ItemService itemService;	
+	private CompanyService companyService;	
+	private UserService userService;	
+	private PortService portService;	
+	private TextField  intentionRef;
+	private OptionGroup roleValue;
+	private ComboBox counterpartyBox;
+    private ComboBox  incotermsBox;	
+    private ComboBox traderBox;
+    private ComboBox operationUserBox;
+    private ComboBox brokerBox;
+    private ComboBox loadLocationBox;
+    private ComboBox unloadLocationBox;
+    private DateField loadStartDateValue;
+    private DateField loadEndDateValue;
+    private DateField unloadEndDateValue;
+    private Button submitBtn;   
+    private Button cancelBtn;
+    private ComboBox contractTypeValue;  
+    private VerticalLayout mainLayout;
+    private ComboBox statusBox;
+	private ContractStatusService contractStatusService;
+	
+    public IntentionDetailAddView(@Autowired ApplicationContext context){
+		contract = new Contract();
+		contractService = context.getBean(ContractService.class);
+		
+		itemService = context.getBean(ItemService.class);
+				
+		companyService = context.getBean(CompanyService.class);
+		
+		userService = context.getBean(UserService.class);
+		
+		portService = context.getBean(PortService.class);
+		
+		contractStatusService=context.getBean(ContractStatusService.class);
+			
+		initUI();	
+	}
+	
+	public void initUI(){
+		setCaption("New Intention");
+		setSizeFull();
+		Panel panel=new Panel();
+		panel.setSizeFull();
+		setCompositionRoot(panel);
+		
+		mainLayout =new VerticalLayout();
+		mainLayout.setMargin(true);
+		panel.setContent(mainLayout);			
+		
+		buildInfo();
+		buildBtn();				
+	}
+	
+	public void buildInfo(){
+		mainLayout.removeAllComponents();
+		GridLayout infoGrid=new GridLayout(6,8);
+		mainLayout.addComponent(infoGrid);
+		infoGrid.setCaption("Intention Detail");
+		infoGrid.setWidth("100%");
+		infoGrid.setSpacing(true);
+		
+		//意向号
+		Label ContractReference = new Label("Intention Reference:");
+		infoGrid.addComponent(ContractReference, 0,0);		
+		intentionRef=new TextField();
+		infoGrid.addComponent(intentionRef, 1, 0);
+		
+		//合同角色
+		Label roleLabel = new Label("Role:");
+		infoGrid.addComponent(roleLabel, 2, 0);
+		roleValue = new OptionGroup();
+		roleValue.setRequired(true);
+		roleValue.setRequiredError("Role can not be null.");
+		ItemGroup roleValueGroup = new ItemGroup();
+		roleValueGroup.setId(18);
+		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
+		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
+		roleValueContainer.addAll(roleValueList);
+		roleValue.setContainerDataSource(roleValueContainer);
+		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		roleValue.setItemCaptionPropertyId("name");	
+		roleValue.setValue(contract.getRoleId());
+		roleValue.addStyleName("horizontal");
+		infoGrid.addComponent(roleValue, 3, 0, 5, 0);
+		
+		Label counterpartyLabel = new Label("Counterparty:");
+		infoGrid.addComponent(counterpartyLabel, 0, 1);
+		counterpartyBox = new ComboBox();
+		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
+		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		CounterpartyValueContainer.addAll(CounterpartyValueList);
+		counterpartyBox.setContainerDataSource(CounterpartyValueContainer);
+		counterpartyBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		counterpartyBox.setItemCaptionPropertyId("companyCode");	
+		infoGrid.addComponent(counterpartyBox, 1, 1);
+		
+		Label incotermsLabel = new Label("Incoterms:");
+		infoGrid.addComponent(incotermsLabel, 2, 1);
+		incotermsBox = new ComboBox();
+		ItemGroup incotermsGroup = new ItemGroup();
+		incotermsGroup.setId(15);
+		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsGroup);
+		BeanItemContainer<Item> incotermsValueContainer = new BeanItemContainer<Item>(Item.class);
+		incotermsValueContainer.addAll(incotermsValueList);
+		incotermsBox.setContainerDataSource(incotermsValueContainer);
+		incotermsBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		incotermsBox.setItemCaptionPropertyId("name");	
+		infoGrid.addComponent(incotermsBox, 3, 1);
+		
+		Label traderLabel = new Label("Trader:");
+		infoGrid.addComponent(traderLabel, 0, 2);
+		traderBox = new ComboBox();
+		List<User> TraderValueList = userService.findAll();
+		BeanItemContainer<User> TraderValueContainer  = new BeanItemContainer<User>(User.class);
+		TraderValueContainer.addAll(TraderValueList);
+		traderBox.setContainerDataSource(TraderValueContainer);
+		traderBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		traderBox.setItemCaptionPropertyId("userid");	
+		infoGrid.addComponent(traderBox, 1, 2);
+
+		Label operationUserLabel = new Label("Operation User:");
+		infoGrid.addComponent(operationUserLabel, 2, 2);
+		operationUserBox = new ComboBox();
+		List<User> OperationUserValueList = userService.findAll();
+		BeanItemContainer<User> OperationUserValueContainer  = new BeanItemContainer<User>(User.class);
+		OperationUserValueContainer.addAll(OperationUserValueList);
+		operationUserBox.setContainerDataSource(OperationUserValueContainer);
+		operationUserBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		operationUserBox.setItemCaptionPropertyId("userid");	
+		infoGrid.addComponent(operationUserBox, 3, 2);
+		
+		Label brokerLabel = new Label("Broker:");
+		infoGrid.addComponent(brokerLabel, 4, 2);
+		brokerBox = new ComboBox();
+		List<Company> BrokerValueList = companyService.findByCompanyTypeId(19);
+		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
+		BrokerValueContainer.addAll(BrokerValueList);
+		brokerBox.setContainerDataSource(BrokerValueContainer);
+		brokerBox.setItemCaptionPropertyId("companyCode");	
+		infoGrid.addComponent(brokerBox, 5, 2);
+		
+		Label loadLocationLabel = new Label("Load Location:");
+		infoGrid.addComponent(loadLocationLabel, 0, 3);
+		loadLocationBox = new ComboBox();
+		List<Port> LoadLocationValueList = portService.findAll();
+		BeanItemContainer<Port> LoadLocationValueContainer = new BeanItemContainer<Port>(Port.class);
+		LoadLocationValueContainer.addAll(LoadLocationValueList);
+		loadLocationBox.setContainerDataSource(LoadLocationValueContainer);
+		loadLocationBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		loadLocationBox.setItemCaptionPropertyId("name");	
+		infoGrid.addComponent(loadLocationBox, 1, 3);
+		
+		Label unloadLocationLabel = new Label("Unload Location:");
+		infoGrid.addComponent(unloadLocationLabel, 2, 3);
+		unloadLocationBox = new ComboBox();
+		List<Port> UnloadLocationValueList = portService.findAll();
+	    BeanItemContainer<Port> UnloadLocationValueContainer = new BeanItemContainer<Port>(Port.class);
+		UnloadLocationValueContainer.addAll(UnloadLocationValueList);
+		unloadLocationBox.setContainerDataSource(UnloadLocationValueContainer);
+		unloadLocationBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		unloadLocationBox.setItemCaptionPropertyId("name");	
+		infoGrid.addComponent(unloadLocationBox, 3, 3);
+		
+		Calendar startCalendar = Calendar.getInstance();
+		startCalendar.add(Calendar.YEAR, -2);
+		
+		Calendar endCalendar = Calendar.getInstance();
+		endCalendar.add(Calendar.YEAR, 8);
+		
+		DateRangeValidator startValidator = new DateRangeValidator("The Load Date Start is less than or equal to The Load Date End.", startCalendar.getTime(), endCalendar.getTime(), null);
+		DateRangeValidator endValidator = new DateRangeValidator("The Load Date End is greater than or equal to The Load Date Start.", startCalendar.getTime(), endCalendar.getTime(), null);
+		
+		Label loadDateStartLabel = new Label("Load Date Start:");
+		infoGrid.addComponent(loadDateStartLabel, 0, 4);
+		loadStartDateValue = new DateField();
+		loadStartDateValue.addValidator(startValidator);
+		loadStartDateValue.setDateFormat("yyyy-MM-dd");
+		infoGrid.addComponent(loadStartDateValue, 1, 4);
+		
+		Label loadDateEndLabel = new Label("Load Date End:");
+		infoGrid.addComponent(loadDateEndLabel, 2, 4);
+		loadEndDateValue = new DateField();
+		loadEndDateValue.addValidator(endValidator);
+		loadEndDateValue.setDateFormat("yyyy-MM-dd");
+		infoGrid.addComponent(loadEndDateValue, 3, 4);
+		
+		Label unloadDateEndLabel = new Label("Unload Date End:");
+		infoGrid.addComponent(unloadDateEndLabel, 4, 4);
+		unloadEndDateValue = new DateField();
+		unloadEndDateValue.setDateFormat("yyyy-MM-dd");
+		infoGrid.addComponent(unloadEndDateValue, 5, 4);		
+		
+	    Label ContractType = new Label("Contract Type:");
+		contractTypeValue = new ComboBox();
+		contractTypeValue.setRequired(true);
+		contractTypeValue.setRequiredError("Contract Type can not be null.");
+		ItemGroup contractTypeGroup = new ItemGroup();
+		contractTypeGroup.setId(19);
+		List<Item> contractTypeList = itemService.findByItemGroup(contractTypeGroup);
+		BeanItemContainer<Item> contractTypeValueContainer= new BeanItemContainer<Item>(Item.class);
+		contractTypeValueContainer.addAll(contractTypeList);
+		contractTypeValue.setContainerDataSource(contractTypeValueContainer);
+		contractTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		contractTypeValue.setItemCaptionPropertyId("name");	
+		infoGrid.addComponent(ContractType, 4, 3);
+		infoGrid.addComponent(contractTypeValue, 5, 3);		
+		
+		Label status=new Label("Status");
+		infoGrid.addComponent(status, 4, 1);
+		statusBox=new ComboBox();
+		 BeanItemContainer<ContractStatus> contractStatusContainer=new BeanItemContainer<ContractStatus>(ContractStatus.class);
+		List<ContractStatus> contractStatusList=contractStatusService.findStatusName("Offer");
+		contractStatusContainer.addAll(contractStatusList);
+		statusBox.setContainerDataSource(contractStatusContainer);
+		statusBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		statusBox.setItemCaptionPropertyId("statusName");	
+
+		infoGrid.addComponent(statusBox, 5, 1);
+	}
+	
+	public void buildBtn(){
+		HorizontalLayout btnLayout=new HorizontalLayout();
+		btnLayout.setWidth("100%");
+		submitBtn =new Button("Submit");
+		submitBtn.addStyleName("crm-btn crm-dark");
+		submitBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		btnLayout.addComponent(submitBtn);
+		
+		cancelBtn=new Button("Cancel");
+		cancelBtn.addStyleName("crm-btn crm-dark");
+		cancelBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		btnLayout.addComponent(cancelBtn);
+		mainLayout.addComponent(btnLayout);
+		initEvent();	
+	}
+	
+	public void initEvent(){
+		submitBtn.addClickListener(e->{
+		contract.setContractId(intentionRef.getValue());
+		if(roleValue.getValue()==null||roleValue.getValue().equals("")){
+			com.vaadin.ui.Notification.show("role can not be null");
+			return;
+		}else
+		contract.setRoleId((Item) roleValue.getValue());
+		contract.setCounterpartyId((Company) counterpartyBox.getValue());
+		contract.setTraderId((User) traderBox.getValue());
+		contract.setOperationUserId((User) operationUserBox.getValue());
+		contract.setBroker((Company) brokerBox.getValue());
+		contract.setStatusId((ContractStatus) statusBox.getValue());
+		contract.setLoadLocation((Port) loadLocationBox.getValue());
+		contract.setUnloadLocation((Port) unloadLocationBox.getValue());
+		contract.setLoadStartDate(loadStartDateValue.getValue());
+		contract.setLoadEndDate(loadEndDateValue.getValue());
+		contract.setLatestUnloadDate(unloadEndDateValue.getValue());
+		if(contractTypeValue.getValue()==null || contractTypeValue.getValue().equals("")){
+			com.vaadin.ui.Notification.show("Contract Type can not be null");
+			return;
+		}else
+		contract.setContractTypeId((Item) contractTypeValue.getValue());
+		contractService.save(contract);
+		submitAfter();
+		});
+
+		cancelBtn.addClickListener(e->{
+			buildInfo();
+			buildBtn();
+			UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
+		});
+	}
+	
+	@Override
+	public void enter(ViewChangeEvent event) {
+        		
+	}
+	
+	public void submitAfter(){
+		UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
+		IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
+		view.refresh();
+	}
+
+}

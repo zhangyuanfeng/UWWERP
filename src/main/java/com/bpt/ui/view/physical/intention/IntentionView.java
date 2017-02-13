@@ -1,0 +1,248 @@
+package com.bpt.ui.view.physical.intention;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.entity.Contract;
+import com.bpt.entity.ContractStatus;
+import com.bpt.service.ContractService;
+import com.bpt.service.ContractStatusService;
+import com.bpt.ui.view.physical.intention.detail.IntentionDetailAddView;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.navigator.View;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.MenuBar;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.MenuBar.Command;
+import com.vaadin.ui.MenuBar.MenuItem;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.themes.ValoTheme;
+import com.vaadin.ui.UI;
+
+@SuppressWarnings("serial")
+@UIScope
+@SpringView(name = IntentionView.INTENTION_VIEW)
+public class IntentionView extends CustomComponent implements View {
+	
+	public final static String INTENTION_VIEW = "IntentionView";
+	
+	private BeanItemContainer<Contract> container;	
+	private ContractService contractService;
+	private Button addIntention;
+	private MenuBar status;
+	private ContractStatusService contractStatusService;
+	
+	public IntentionView(@Autowired ApplicationContext context){
+		
+		contractService = context.getBean(ContractService.class);
+		contractStatusService=context.getBean(ContractStatusService.class);
+		
+		initUI();
+		initEvent();
+		
+	}
+	
+	public void initUI(){
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		
+		MenuBar menuBar = buildMenuBar();
+		mainLayout.addComponent(menuBar);
+
+		HorizontalLayout contentLayout = new HorizontalLayout();
+		contentLayout.setSpacing(true);
+		contentLayout.setWidth("100%");
+		mainLayout.addComponent(contentLayout);
+						
+		Table table = buildTable();
+		table.setWidth("100%");
+		table.setPageLength(5);
+		contentLayout.addComponent(table);
+		contentLayout.setExpandRatio(table, 1.0f);
+		
+		addIntention = new Button("New Intention");
+		addIntention.addStyleName("crm-btn crm-dark");
+		addIntention.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		mainLayout.addComponent(addIntention);
+
+		setSizeFull();
+		setCompositionRoot(mainLayout);
+
+	}
+	
+	private Table buildTable() {
+
+		Table table = new Table();
+
+		container = new BeanItemContainer<Contract>(Contract.class);
+		table.setContainerDataSource(container);
+
+		// Allow selecting items from the table.
+		table.setSelectable(true);
+
+		table.setColumnHeader("contractRef", "Ref #");
+		table.setColumnHeader("status", "Status");
+		table.setColumnHeader("role", "Role");
+		table.setColumnHeader("counterparty", "CounterParty");
+		table.setColumnHeader("trader", "Trader");
+
+		table.addGeneratedColumn("contractRef", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Contract contract = (Contract) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				Button editButton = new Button(contract.getContractId());
+
+				editButton.addClickListener(e -> {
+					UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
+					IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+					view.initData(contract);
+				});
+
+				editButton.setStyleName("link");
+				operationLayout.addComponents(editButton);
+				return operationLayout;
+			}
+		});
+
+		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Contract elementData = (Contract) itemId;
+				if (elementData.getStatusId() != null) {
+					return new Label(elementData.getStatusId().getStatusName());
+				} else
+					return new Label();
+			}
+		});
+
+		table.addGeneratedColumn("role", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Contract elementData = (Contract) itemId;
+				return new Label(elementData.getRoleId().getName());
+			}
+		});
+
+		table.addGeneratedColumn("counterparty", new ColumnGenerator() { // or
+																			// instead
+																			// of
+																			// "Action"
+																			// you
+																			// can
+																			// add
+																			// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Contract elementData = (Contract) itemId;
+				if (elementData.getCounterpartyId() != null) {
+					return new Label(elementData.getCounterpartyId().getCompanyCode());
+				} else
+					return new Label();
+			}
+		});
+
+		table.addGeneratedColumn("trader", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Contract elementData = (Contract) itemId;
+				if (elementData.getTraderId() != null) {
+					return new Label(elementData.getTraderId().getUserid());
+				} else
+					return new Label();
+			}
+		});
+
+		table.setVisibleColumns("contractRef", "status", "role", "counterparty", "trader");
+
+		container.addAll(contractService.findByStatusId("Offer"));
+		return table;
+	}
+
+	
+	public void initEvent(){
+		addIntention.addClickListener(e -> {
+			UI.getCurrent().getNavigator().navigateTo(IntentionDetailAddView.INTENTION_ADD);
+			IntentionDetailAddView view = (IntentionDetailAddView) UI.getCurrent().getNavigator().getCurrentView();
+			view.buildInfo();
+			view.buildBtn();				
+
+		});
+
+	}
+
+	@Override
+	public void enter(ViewChangeEvent event) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	
+	public void refresh(){
+		container.removeAllItems();
+		container.addAll(contractService.findByStatusId("Offer"));
+	}
+	
+	private MenuBar buildMenuBar() {
+
+		status = new MenuBar();
+		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Offer");
+		for (ContractStatus contractStatus : contractStatusList) {
+			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);
+		
+		}
+		return status;
+
+	}
+
+	class SearchCommand implements Command {
+
+		private ContractStatus contractStatus;
+
+		public SearchCommand(ContractStatus contractStatus) {
+			this.contractStatus = contractStatus;
+		}
+
+		@Override
+		public void menuSelected(MenuItem selectedItem) {
+			
+			for (MenuItem item : status.getItems()) {
+                item.setChecked(false);
+            }
+			selectedItem.setChecked(true);
+			container.removeAllItems();
+			container.addAll(contractService.findByStatusId(contractStatus));
+		}
+
+	}
+
+}
