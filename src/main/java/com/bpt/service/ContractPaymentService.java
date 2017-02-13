@@ -32,6 +32,10 @@ public class ContractPaymentService {
 		return contractPaymentRepository.findByPaymentStatus(status);
 	}
 	
+	public List<ContractPayment> findAll(){
+		return (List<ContractPayment>) contractPaymentRepository.findAll();
+	}
+	
 	public Double findTotalAmountByLC(Letterofcredit lc){
 		return contractPaymentRepository.findTotalAmountByLC(lc);
 	}
