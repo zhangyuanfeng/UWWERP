@@ -28,14 +28,14 @@ public class User implements Serializable {
 	private String password;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "role_id", nullable=false)
+	@JoinColumn(name = "role_id")
 	private Item role;
 
 	@Column(name="userid")
 	private String userid;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "team_id", nullable=false)
+	@JoinColumn(name = "team_id")
 	private CompanyTeam team;
 
 	public User() {
