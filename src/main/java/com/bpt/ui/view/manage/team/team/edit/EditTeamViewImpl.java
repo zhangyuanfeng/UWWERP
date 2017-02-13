@@ -85,6 +85,7 @@ public abstract class EditTeamViewImpl extends CustomComponent implements View, 
 		
 		Label companyLabel = new Label(StringConstants.TEAM_COMPANY);
 		companyLayout.addComponent(companyLabel);
+		companyComboBox = new ComboBox();
 		companyContainer = new BeanItemContainer<Company>(Company.class);
 		companyComboBox.setContainerDataSource(companyContainer);
 		companyComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
