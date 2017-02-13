@@ -2,6 +2,8 @@ package com.bpt.ui.view.physical.Contract.LC;
 
 import java.text.DecimalFormat;
 
+import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 

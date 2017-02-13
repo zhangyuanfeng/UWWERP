@@ -40,46 +40,48 @@ import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
 public class AddContractInvoiceDetailWindow extends Window {
-	
+
 	private Button submit;
-		
+
 	private ContractCostService contractCostService;
-	
+
 	private ContractInvoiceDetailService contractInvoiceDetailService;
-	
+
 	private ApplicationContext context;
 
 	private Label ResourceRef;
-	
+
 	private TextField contractRefValue;
-	
+
 	private Table table;
-	
+
 	private BeanItemContainer<ContractInvoiceDetail> contractInvoiceContainer;
-	
+
 	private List<ContractInvoiceDetail> selectInvoiceDetailList;
-	
+
 	private List<ContractInvoiceDetail> InvoiceDetailList;
-	
+
 	private List<ContractCost> contractCostList;
 	
-	public AddContractInvoiceDetailWindow(@Autowired ApplicationContext context)  {  
-		super(); // Set window caption			
+	private InvoiceSelect invoiceSelect;
+
+	public AddContractInvoiceDetailWindow(@Autowired ApplicationContext context, InvoiceSelect invoiceSelect) {
+		super(); // Set window caption
 		center();
-	
+		this.invoiceSelect = invoiceSelect;
 		contractCostService = context.getBean(ContractCostService.class);
-		
-		contractInvoiceDetailService= context.getBean(ContractInvoiceDetailService.class);
-				
+
+		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
+
 		InvoiceDetailList = new Vector();
-		
+
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		
+
 		HorizontalLayout serachLayout = new HorizontalLayout();
-		mainLayout.addComponent(serachLayout);	
-		
+		mainLayout.addComponent(serachLayout);
+
 		Label contractRef = new Label("Contract Ref");
 		contractRef.setWidth("200px");
 		contractRefValue = new TextField();
@@ -88,39 +90,39 @@ public class AddContractInvoiceDetailWindow extends Window {
 		serachLayout.setComponentAlignment(contractRef, Alignment.MIDDLE_RIGHT);
 		serachLayout.addComponent(contractRefValue);
 		serachLayout.addComponent(search);
-		
-		search.addClickListener(e->{
+
+		search.addClickListener(e -> {
 			contractCostList = contractCostService.findByContractContractId(contractRefValue.getValue());
 			initData();
 		});
-		
-		
+
 		table = new Table();
-		
-		table.setColumnHeader("select"," ");
-		table.setColumnHeader("id","id");
-		table.setColumnHeader("costType","Cost Type");
-		table.setColumnHeader("counterParty","Counter Party");
-		table.setColumnHeader("costDetail","Cost Detail");
-		table.setColumnHeader("amount","Total Amount");
-		table.setColumnHeader("balAmount","Bal. Amount");
-		table.setColumnHeader("currency","Currency");
-		
+
+		table.setColumnHeader("select", " ");
+		table.setColumnHeader("id", "id");
+		table.setColumnHeader("costType", "Cost Type");
+		table.setColumnHeader("counterParty", "Counter Party");
+		table.setColumnHeader("costDetail", "Cost Detail");
+		table.setColumnHeader("amount", "Total Amount");
+		table.setColumnHeader("balAmount", "Bal. Amount");
+		table.setColumnHeader("currency", "Currency");
+
 		table.addContainerProperty("select", CheckBox.class, null);
 		table.addContainerProperty("costType", Label.class, null);
-		table.addContainerProperty("counterParty",Label.class, null);
+		table.addContainerProperty("counterParty", Label.class, null);
 		table.addContainerProperty("costDetail", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class, null);
-		table.addContainerProperty("amount",Label.class, null);
-		table.addContainerProperty("currency",Label.class, null);
+		table.addContainerProperty("amount", Label.class, null);
+		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("id", Label.class, null);
-		
-		table.setVisibleColumns("select","id","costType","counterParty", "costDetail","amount","balAmount","currency");
-		mainLayout.addComponent(table);	
+
+		table.setVisibleColumns("select", "id", "costType", "counterParty", "costDetail", "amount", "balAmount",
+				"currency");
+		mainLayout.addComponent(table);
 		// 提交
 		submit = new Button("Submit");
 		submit.setWidth("100px");
-		
+
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 			InvoiceDetailList.clear();
@@ -129,20 +131,23 @@ public class AddContractInvoiceDetailWindow extends Window {
 				com.vaadin.data.Item item = table.getItem(iid);
 				CheckBox select = (CheckBox) (item.getItemProperty("select").getValue());
 				Label contractCostid = (Label) (item.getItemProperty("id").getValue());
-				ContractCost contractCost = contractCostService.findById(new Integer(contractCostid.getValue()).intValue());
-				if(select.getValue() == true){
+				ContractCost contractCost = contractCostService
+						.findById(new Integer(contractCostid.getValue()).intValue());
+				if (select.getValue() == true) {
 					ContractInvoiceDetail InvoiceDetail = new ContractInvoiceDetail();
 					InvoiceDetail.setContractCost(contractCost);
 					InvoiceDetail.setCurrency(contractCost.getCurrency());
 					InvoiceDetailList.add(InvoiceDetail);
 				}
 			}
+
+//			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+//			view.getContractInvoiceView().getAddContractInvoiceWindow().initEditInvoiceData(InvoiceDetailList);
 			
-			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-			view.getContractInvoiceView().getAddContractInvoiceWindow().initEditInvoiceData(InvoiceDetailList);
+			invoiceSelect.initEditInvoiceData(InvoiceDetailList);
 			close();
 		});
-	
+
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 		Panel panel = new Panel();
@@ -151,30 +156,30 @@ public class AddContractInvoiceDetailWindow extends Window {
 		setModal(true);
 	}
 
-
-	public void initData(){
+	public void initData() {
 		int j = 1;
 		table.removeAllItems();
-		for(ContractCost contractCost:contractCostList){
+		for (ContractCost contractCost : contractCostList) {
 			CheckBox select = new CheckBox();
-			for(ContractInvoiceDetail selectinvoice:selectInvoiceDetailList){
-				if(selectinvoice.getContractCost().getId() == contractCost.getId()){
+			for (ContractInvoiceDetail selectinvoice : selectInvoiceDetailList) {
+				if (selectinvoice.getContractCost().getId() == contractCost.getId()) {
 					select.setValue(true);
 					select.setEnabled(false);
 				}
 			}
-			
+
 			Label costType = new Label(contractCost.getCostType().getName());
 			Label costDetail = new Label(contractCost.getDetail());
 			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
 			Label amount = new Label(contractCost.getAmount().toString());
-			
-			Double bal = contractCost.getAmount() - contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost);
+
+			Double bal = contractCost.getAmount()
+					- contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost);
 			Label balAmount = new Label(bal.toString());
 			Label currency = new Label(contractCost.getCurrency().getName());
 			Label id = new Label(contractCost.getId().toString());
-				
-			Object[] linesTypical = new Object[8] ;
+
+			Object[] linesTypical = new Object[8];
 			linesTypical[0] = select;
 			linesTypical[1] = id;
 			linesTypical[2] = costType;
@@ -183,20 +188,21 @@ public class AddContractInvoiceDetailWindow extends Window {
 			linesTypical[5] = amount;
 			linesTypical[6] = balAmount;
 			linesTypical[7] = currency;
-    		table.addItem(linesTypical , new Integer(j));
-    		j++;
+			table.addItem(linesTypical, new Integer(j));
+			j++;
 		}
 		table.setPageLength(table.getItemIds().size());
 	}
-	
-	public void initData(Contract contract,List<ContractInvoiceDetail> selectInvoiceDetailList ){
+
+	public void initData(Contract contract, List<ContractInvoiceDetail> selectInvoiceDetailList) {
 		contractCostList = contractCostService.findByContract(contract);
 		this.selectInvoiceDetailList = selectInvoiceDetailList;
-		contractRefValue.setValue(contract.getContractId());
+		if (contract != null)
+			contractRefValue.setValue(contract.getContractId());
 		initData();
 	}
-	
-	public void initData(List<ContractInvoiceDetail> selectInvoiceDetailList ){
+
+	public void initData(List<ContractInvoiceDetail> selectInvoiceDetailList) {
 		contractCostList = new ArrayList<ContractCost>();
 		this.selectInvoiceDetailList = selectInvoiceDetailList;
 		initData();
