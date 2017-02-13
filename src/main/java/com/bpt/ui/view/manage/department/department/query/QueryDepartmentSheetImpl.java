@@ -15,6 +15,7 @@ import com.constant.DisplayConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
+import com.vaadin.navigator.View;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -138,6 +139,7 @@ public class QueryDepartmentSheetImpl extends CustomComponent implements QueryDe
 				editButton.setStyleName("link");
 				editButton.addClickListener(e -> {
 					UI.getCurrent().getNavigator().navigateTo(EditDepartmentViewImpl.EDITDEPARTMENT_VIEW);
+					View view = UI.getCurrent().getNavigator().getCurrentView();
 					EditDepartmentView editView = (EditDepartmentView) UI.getCurrent().getNavigator()
 							.getCurrentView();
 					editView.init(elementData.getId());	

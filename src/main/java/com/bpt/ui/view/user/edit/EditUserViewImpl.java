@@ -7,11 +7,16 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Company;
+import com.bpt.entity.CompanyDepartment;
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Item;
 import com.bpt.entity.User;
 import com.bpt.ui.view.user.edit.info.UserInfoView;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
+import com.vaadin.data.Property.ValueChangeEvent;
+import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -21,6 +26,7 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
@@ -41,7 +47,12 @@ public class EditUserViewImpl extends Window implements EditUserView {
 	private TextField email;
 	private BeanItemContainer<Item> roleContainer;
 	private ComboBox roleComboBox;
-	private TextField team;
+	private BeanItemContainer<Company> companyContainer;
+	private ComboBox companyComboBox;
+	private BeanItemContainer<CompanyDepartment> departmentContainer;
+	private ComboBox departmentComboBox;
+	private BeanItemContainer<CompanyTeam> teamContainer;
+	private ComboBox teamComboBox;
 	
 	private Button submit;
 	
@@ -71,7 +82,7 @@ public class EditUserViewImpl extends Window implements EditUserView {
 
 		// 保存按钮
 		submit = new Button(StringConstants.SAVE);
-		submit.setWidth("200px");
+		submit.setWidth("300px");
 		submit.addStyleName("crm-btn crm-primary");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
@@ -80,7 +91,7 @@ public class EditUserViewImpl extends Window implements EditUserView {
 	public VerticalLayout buildPanel() {
 	   //替代panel并使垂直布局具有滚动条的效果，
 		VerticalLayout replacePanel = new VerticalLayout();
-		replacePanel.setWidth("300px");
+		replacePanel.setWidth("500px");
 		replacePanel.addStyleName("vertical-layout-scroll-hight");
 
 		//用于放置GridLayout的布局
@@ -133,6 +144,7 @@ public class EditUserViewImpl extends Window implements EditUserView {
 		email.setWidth("250px");
 		
 		roleComboBox = new ComboBox(StringConstants.USER_ROLE);
+		roleComboBox.setWidth("150px");
 		roleComboBox.setRequired(true);
 		roleComboBox.setRequiredError(StringConstants.USER_ROLE_CANNOT_BE_NULL);
 		roleContainer = new BeanItemContainer<Item>(Item.class);
@@ -140,8 +152,29 @@ public class EditUserViewImpl extends Window implements EditUserView {
 		roleComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		roleComboBox.setItemCaptionPropertyId("name");
 		
-		team = new TextField(StringConstants.USER_TEAM);
-		team.addValidator(new StringLengthValidator("The Team must be 0-20 characters.", 0, 20, true));
+		HorizontalLayout teamLayout = new HorizontalLayout();
+		
+		companyComboBox = new ComboBox(StringConstants.TEAM_COMPANY);
+		companyContainer = new BeanItemContainer<Company>(Company.class);
+		companyComboBox.setContainerDataSource(companyContainer);
+		companyComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		companyComboBox.setItemCaptionPropertyId("companyName");
+		
+		departmentComboBox = new ComboBox(StringConstants.TEAM_DEPARTMENT);
+		departmentComboBox.setWidth("150px");
+		departmentContainer = new BeanItemContainer<CompanyDepartment>(CompanyDepartment.class);
+		departmentComboBox.setContainerDataSource(departmentContainer);
+		departmentComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		departmentComboBox.setItemCaptionPropertyId("name");
+		
+		teamComboBox = new ComboBox(StringConstants.USER_TEAM);
+		teamComboBox.setWidth("150px");
+		teamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
+		teamComboBox.setContainerDataSource(teamContainer);
+		teamComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		teamComboBox.setItemCaptionPropertyId("name");
+		
+		teamLayout.addComponents(companyComboBox, departmentComboBox, teamComboBox);
 		
 		grid.addComponent(userid, 0, 0); 
 		grid.addComponent(password, 0, 1); 
@@ -150,7 +183,7 @@ public class EditUserViewImpl extends Window implements EditUserView {
 		grid.addComponent(mobile, 0, 4);
 		grid.addComponent(email, 0, 5);
 		grid.addComponent(roleComboBox, 0, 6);
-		grid.addComponent(team, 0, 7);
+		grid.addComponent(teamLayout, 0, 7);
 		
 		return grid;
 	}
@@ -233,14 +266,20 @@ public class EditUserViewImpl extends Window implements EditUserView {
 			}
 		});
 		
-		team.addValueChangeListener(e -> {
-			try {
-				team.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				team.setValidationVisible(true);
-				submit.setEnabled(false);
+		companyComboBox.addValueChangeListener(new ValueChangeListener() {
+			@Override
+			public void valueChange(ValueChangeEvent event) {
+				Company company = (Company) event.getProperty().getValue();
+				presenter.initDepartmentList(company);
+				teamContainer.removeAllItems();
+			}
+		});
+		
+		departmentComboBox.addValueChangeListener(new ValueChangeListener() {
+			@Override
+			public void valueChange(ValueChangeEvent event) {
+				CompanyDepartment department = (CompanyDepartment) event.getProperty().getValue();
+				presenter.initTeamList(department);
 			}
 		});
 		
@@ -258,19 +297,24 @@ public class EditUserViewImpl extends Window implements EditUserView {
 			if (roleComboBox.getValue() != null) {
 				Item role = (Item) roleComboBox.getValue();
 				user.setRole(role);
+			}
+			
+			if (teamComboBox.getValue() != null) {
+				CompanyTeam team = (CompanyTeam) teamComboBox.getValue();
+				user.setTeam(team);
 			} else {
 				user.setRole(null);
 			}
 
-			user.setTeam(StringUtils.trimSpaces(team.getValue()));
-
 			if (StringUtils.isTrimEmpty(userid.getValue())) {
 				showInfo(StringConstants.USER_ACCOUNT_CANNOT_BE_NULL);
+				submitEnable();
 				return;
 			}
 
 			if (password.getValue().isEmpty()) {
 				showInfo(StringConstants.USER_PWD_CANNOT_BE_NULL);
+				submitEnable();
 				return;
 			}
 
@@ -320,14 +364,32 @@ public class EditUserViewImpl extends Window implements EditUserView {
 			roleComboBox.setValue(user.getRole());
 		
 		if (user.getTeam()==null)
-			team.clear();
+			teamComboBox.clear();
 		else
-			team.setValue(user.getTeam());
+			teamComboBox.setValue(user.getTeam());
 	}
 
 	public void initRole(List<Item> roleList) {
 		roleContainer.removeAllItems();
 		roleContainer.addAll(roleList);
+	}
+	
+	@Override
+	public void initCompanyList(List<Company> companyList) {
+		companyContainer.removeAllItems();
+		companyContainer.addAll(companyList);
+	}
+	
+	@Override
+	public void initDepartmentList(List<CompanyDepartment> departmentList){
+		departmentContainer.removeAllItems();
+		departmentContainer.addAll(departmentList);
+	}
+	
+	@Override
+	public void initTeamList(List<CompanyTeam> teamList){
+		teamContainer.removeAllItems();
+		teamContainer.addAll(teamList);
 	}
 
 	public void submitAfter() {

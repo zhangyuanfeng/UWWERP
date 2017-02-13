@@ -36,12 +36,12 @@ public class CompanyTeamService {
 		teamRepository.save(team);
 	}
 
-    public CompanyTeam findByName(String name){
-    	if (StringUtils.isEmpty(name)) {
+    public CompanyTeam findByName(String name, int companyId){
+    	if (StringUtils.isEmpty(name) || companyId == 0) {
 			return null;
 		}
     	
-    	return teamRepository.findByName(StringUtils.formatSpaces(name));
+    	return teamRepository.findByNameAndCompany(StringUtils.formatSpaces(name), companyId);
     }
 
     public List<CompanyTeam> queryByCondition(List<Condition> conditionList) {
@@ -97,8 +97,8 @@ public class CompanyTeamService {
 		 });
 	};
 	
-	public int countByName(String name) {
-		return teamRepository.countByName(name);
+	public int countByName(String name, int companyId) {
+		return teamRepository.countByNameAndCompany(name, companyId);
 	}
     
 	public CompanyTeam findOne(Integer id){

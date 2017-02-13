@@ -435,17 +435,17 @@ public class StringConstants {
     public static final String DEPARTMENT_COMPANY_CANNOT_BE_NULL = "Company can not be null.";
     public static final String DEPARTMENT_NAME_CANNOT_BE_NULL = "Department Name can not be null.";
     public static final String DEPARTMENT_NAME_ALREADY_EXISTS = "Department Name already exists.";
-    public static final String ADD_DEPARTMENT="Add Department";
-    public static final String EDIT_DEPARTMENT="Edit Department Details";
+    public static final String ADD_DEPARTMENT ="Add Department";
+    public static final String EDIT_DEPARTMENT ="Edit Department Details";
     
-    public static final String Team_COMPANY = "Company";
-    public static final String Team_DEPARTMENT = "Department";
-    public static final String Team_NAME = "Team Name";
-    public static final String Team_DEPARTMENT_CANNOT_BE_NULL = "Department can not be null.";
-    public static final String Team_NAME_CANNOT_BE_NULL = "Team Name can not be null.";
-    public static final String Team_NAME_ALREADY_EXISTS = "Team Name already exists.";
-    public static final String ADD_Team="Add Team";
-    public static final String EDIT_Team="Edit Team Details";
+    public static final String TEAM_COMPANY = "Select Company";
+    public static final String TEAM_DEPARTMENT = "Department";
+    public static final String TEAM_NAME = "Team Name";
+    public static final String TEAM_DEPARTMENT_CANNOT_BE_NULL = "Department can not be null.";
+    public static final String TEAM_NAME_CANNOT_BE_NULL = "Team Name can not be null.";
+    public static final String TEAM_NAME_ALREADY_EXISTS = "Team Name already exists.";
+    public static final String ADD_TEAM ="Add Team";
+    public static final String EDIT_TEAM ="Edit Team Details";
     
     public static final String COMMODITY_INFO = "Information";
     public static final String COMMODITY_GROUP = "Class";
@@ -480,7 +480,7 @@ public class StringConstants {
     public static final String USER_MOBILE = "Mobile";
     public static final String USER_EMAIL = "E-mail";
     public static final String USER_ROLE = "User Role";
-    public static final String USER_TEAM = "User Team";
+    public static final String USER_TEAM = "Team";
     public static final String USER_ACCOUNT_CANNOT_BE_NULL = "Account can not be null.";
     public static final String USER_PWD_CANNOT_BE_NULL = "password can not be null.";
     public static final String USER_ROLE_CANNOT_BE_NULL = "User Role can not be null.";

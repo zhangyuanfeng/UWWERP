@@ -193,7 +193,6 @@ public abstract class EditDepartmentViewImpl extends CustomComponent implements 
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
 	}
 
 	// 返回并刷新
