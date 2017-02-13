@@ -1,41 +1,70 @@
 package com.bpt.ui.view.manage.item;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
+import java.util.List;
 
-import com.bpt.ui.view.manage.item.itemByGroup.query.QueryItemByGroupSheetImpl;
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+
+import com.bpt.entity.ItemGroup;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.TabSheet;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
-@SpringView(name = ItemManageView.ITEM_MANAGE_VIEW)
+@SpringView(name = ItemManageView.MANAGE_ITEM)
 public class ItemManageView extends CustomComponent implements View {
 
-	public final static String ITEM_MANAGE_VIEW = "itemManageView";
-	private TabSheet tabSheet;
-	
-	private QueryItemByGroupSheetImpl itemSheet;
+	public final static String MANAGE_ITEM = "itemManageView";
 
-	public ItemManageView(@Autowired ApplicationContext context) {
-		setSizeFull();
-		tabSheet=new TabSheet();
-		tabSheet.setSizeFull();
-		addStyleName("crm-tabs");
-	
-		setCompositionRoot(tabSheet);
-		
-		itemSheet = context.getBean(QueryItemByGroupSheetImpl.class);
-		tabSheet.addTab(itemSheet);
+	@Autowired
+	private ItemGroupPresenter presenter;
+
+	@PostConstruct
+	private void init() {
+		initUI();
 	}
-	
-	public void refresh() {
-		ItemRefresh itemRefresh = (ItemRefresh) tabSheet.getSelectedTab();
-		itemRefresh.refresh();		
+
+	private void initUI() {
+		setSizeFull();
+
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("crm-box-block");
+		mainLayout.setSizeFull();
+		setCompositionRoot(mainLayout);
+
+		Panel panel = new Panel();
+		mainLayout.addComponent(panel);
+
+		panel.setSizeFull();
+		panel.addStyleName("crm-box-block crm-noborder crm-p-0");
+
+		// 网格布局
+		GridLayout selectLayout = new GridLayout(3, 1);
+		panel.setContent(selectLayout);
+
+		selectLayout.setWidth("100%");
+		selectLayout.setSpacing(true);
+		selectLayout.addStyleName("grid-layout-space-large");
+
+		ItemGroupCard itemGroupCard = null;
+		List<ItemGroup> list = presenter.itemGroupList();
+		for (ItemGroup tmp : list) {
+			itemGroupCard = new ItemGroupCard(tmp);
+			// 添加模块样式类
+			itemGroupCard.addStyleName("crm-card crm-card-block");
+			selectLayout.addComponent(itemGroupCard);
+			selectLayout.setComponentAlignment(itemGroupCard, Alignment.MIDDLE_CENTER);
+		}
+
 	}
 
 	@Override
@@ -43,11 +72,4 @@ public class ItemManageView extends CustomComponent implements View {
 
 	}
 
-	public void setItemGroupId(int itemGroupId) {
-		itemSheet.initItemGroup(itemGroupId);
-	}
-	
-	public void setCaption(String caption) {
-		itemSheet.setCaption(caption);
-	}
 }
