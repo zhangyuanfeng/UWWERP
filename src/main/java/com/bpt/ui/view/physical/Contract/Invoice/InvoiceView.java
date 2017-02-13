@@ -1,0 +1,174 @@
+package com.bpt.ui.view.physical.Contract.Invoice;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.entity.ContractInvoice;
+import com.bpt.service.ContractInvoiceService;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.navigator.View;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.UI;
+
+@SuppressWarnings("serial")
+@UIScope
+@SpringView(name = InvoiceView.INVOICE_VIEW)
+public class InvoiceView extends CustomComponent implements View, InvoiceRefresh {
+
+	public final static String INVOICE_VIEW = "InvoiceView";
+	private Table table;
+	@Autowired
+	private ContractInvoiceService contractInvoiceService;
+	private BeanItemContainer<ContractInvoice> container;
+	private AddContractInvoiceWindow addContractInvoiceWindow;
+	private Button addContract;
+	@Autowired
+	private ApplicationContext context;
+
+	@Override
+	public void enter(ViewChangeEvent event) {
+		initData();
+	}
+
+	@PostConstruct
+	private void init() {
+		initUI();
+		initData();
+		initEvent();
+	}
+
+	private void initData() {
+		container.removeAllItems();
+		container.addAll(contractInvoiceService.findAll());
+
+	}
+
+	private void initUI() {
+		setCaption("Invoice");
+
+		Panel panel = new Panel();
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setWidth("100%");
+		addContract = new Button("New Invoice");
+		mainLayout.addComponent(addContract);
+
+		table = new Table();
+		container = new BeanItemContainer<ContractInvoice>(ContractInvoice.class);
+		table.setContainerDataSource(container);
+		table.setColumnHeader("invoiceRef", "Invoice Ref");
+		table.setColumnHeader("invoiceType", "Invoice Type");
+		table.setColumnHeader("counterParty", "Counterparty");
+		table.setColumnHeader("amount", "Amount");
+		table.setColumnHeader("currency", "Currency");
+		table.setColumnHeader("status", "Status");
+		table.setColumnHeader("createDate", "Invoice Date");
+		table.setColumnHeader("detail", "Detail");
+		table.setColumnHeader("Action", "Action");
+
+		table.addGeneratedColumn("invoiceType", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				if (elementData.getInvoiceType() != null) {
+					return new Label(elementData.getInvoiceType().getName());
+				} else {
+					return new Label();
+				}
+
+			}
+		});
+
+		table.addGeneratedColumn("counterParty", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				if (elementData.getCounterpartyId() != null) {
+					return new Label(elementData.getCounterpartyId().getCompanyName());
+				} else {
+					return new Label();
+				}
+
+			}
+		});
+
+		table.addGeneratedColumn("currency", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				if (elementData.getCurrency() != null) {
+					return new Label(elementData.getCurrency().getName());
+				} else {
+					return new Label();
+				}
+
+			}
+		});
+
+		table.addGeneratedColumn("status", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				return new Label(elementData.getInvoiceStatusId().getName());
+
+			}
+		});
+
+		table.addGeneratedColumn("Action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				Button editButton = new Button("Edit");
+				editButton.addClickListener(e -> {
+					addContractInvoiceWindow = new AddContractInvoiceWindow(context, InvoiceView.this);
+					addContractInvoiceWindow.initEditData(elementData);
+					addContractInvoiceWindow.setContract(null);
+					addContractInvoiceWindow.setWidth("1500");
+					UI.getCurrent().addWindow(addContractInvoiceWindow);
+				});
+				editButton.setStyleName("link");
+				operationLayout.addComponents(editButton);
+				return operationLayout;
+			}
+		});
+
+		table.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "amount", "currency", "status",
+				"createDate", "detail", "Action");
+		table.setWidth("100%");
+		mainLayout.addComponent(table);
+		mainLayout.setExpandRatio(table, 1.0f);
+
+		panel.setSizeFull();
+		panel.setContent(mainLayout);
+		setSizeFull();
+		setCompositionRoot(panel);
+	}
+
+	private void initEvent() {
+		addContract.addClickListener(e -> {
+			addContractInvoiceWindow = new AddContractInvoiceWindow(context, this);
+			addContractInvoiceWindow.initNewEvent(null);
+			addContractInvoiceWindow.setContract(null);
+			addContractInvoiceWindow.setWidth("1500");
+			UI.getCurrent().addWindow(addContractInvoiceWindow);
+		});
+	}
+
+	@Override
+	public void refresh() {
+		initData();
+	}
+}

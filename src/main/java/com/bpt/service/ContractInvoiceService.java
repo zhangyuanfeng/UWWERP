@@ -42,4 +42,8 @@ public class ContractInvoiceService {
 	public void delete(ContractInvoice contract) {
 		contractInvoiceRepository.delete(contract);
 	}
+	
+	public List<ContractInvoice> findAll(){
+		return (List<ContractInvoice>) contractInvoiceRepository.findAll();
+	}
 }

@@ -1,0 +1,171 @@
+package com.bpt.ui.view.physical.Contract.Payment;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.entity.ContractPayment;
+import com.bpt.service.ContractPaymentService;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.navigator.View;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Table.ColumnGenerator;
+
+@SuppressWarnings("serial")
+@UIScope
+@SpringView(name = PaymentView.PAYMENT_VIEW)
+public class PaymentView extends CustomComponent implements View, PaymentRefresh {
+
+	public final static String PAYMENT_VIEW = "PaymentView";
+	@Autowired
+	private ContractPaymentService contractPaymentService;
+	@Autowired
+	private ApplicationContext context;
+	private Table table;
+	private BeanItemContainer<ContractPayment> container;
+	private AddContractPaymentWindow addContractPaymentWindow;
+	private Button addContract;
+
+	@PostConstruct
+	private void init() {
+		initUI();
+		initEvent();
+	}
+
+	private void initEvent() {
+		addContract.addClickListener(e -> {
+			addContractPaymentWindow = new AddContractPaymentWindow(context, this);
+			addContractPaymentWindow.initNewEvent(null);
+			addContractPaymentWindow.setContract(null);
+			addContractPaymentWindow.setWidth("1500");
+			UI.getCurrent().addWindow(addContractPaymentWindow);
+		});
+	}
+
+	private void initData() {
+		container.removeAllItems();
+		container.addAll(contractPaymentService.findAll());
+	}
+
+	private void initUI() {
+		setCaption("Payment");
+		Panel panel = new Panel();
+
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setWidth("100%");
+
+		addContract = new Button("New Payment");
+		mainLayout.addComponent(addContract);
+
+		table = new Table();
+		container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
+		table.setContainerDataSource(container);
+		table.setColumnHeader("paymentRef", "Payment Ref");
+		table.setColumnHeader("counterParty", "Counterparty");
+		table.setColumnHeader("paymentTerm", "Payment Term");
+		table.setColumnHeader("amount", "Amount");
+		table.setColumnHeader("currency", "Currency");
+		table.setColumnHeader("status", "Status");
+		table.setColumnHeader("estPaymentDate", "Est. Payment Date");
+		table.setColumnHeader("paymentDate", "Payment Date");
+		table.setColumnHeader("requestPaymentDate", "Request Date");
+		table.setColumnHeader("requestBy", "Request By");
+		table.setColumnHeader("detail", "Detail");
+		table.setColumnHeader("Action", "Action");
+		table.addGeneratedColumn("counterParty", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				return new Label(elementData.getCounterparty().getCompanyName());
+
+			}
+		});
+		table.addGeneratedColumn("paymentTerm", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				return new Label(elementData.getPaymentTerm().getName());
+
+			}
+		});
+		table.addGeneratedColumn("status", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				return new Label(elementData.getPaymentStatus().getName());
+
+			}
+		});
+		table.addGeneratedColumn("currency", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				if(elementData.getCurrency()==null)
+					return new Label("");
+				return new Label(elementData.getCurrency().getName());
+
+			}
+		});
+		table.addGeneratedColumn("requestBy", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				if (elementData.getRequester() == null)
+					return new Label("");
+				return new Label(elementData.getRequester().getFirstname() + elementData.getRequester().getLastname());
+
+			}
+		});
+		table.addGeneratedColumn("Action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				Button editButton = new Button("Edit");
+				editButton.addClickListener(e -> {
+					addContractPaymentWindow = new AddContractPaymentWindow(context, PaymentView.this);
+					addContractPaymentWindow.initEditData(elementData);
+					addContractPaymentWindow.setContract(null);
+					addContractPaymentWindow.setWidth("1500");
+					UI.getCurrent().addWindow(addContractPaymentWindow);
+				});
+				editButton.setStyleName("link");
+				operationLayout.addComponents(editButton);
+				return operationLayout;
+			}
+		});
+		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "status",
+				"estPaymentDate", "paymentDate", "requestPaymentDate", "requestBy", "detail", "Action");
+		table.setWidth("100%");
+		mainLayout.addComponent(table);
+		mainLayout.setExpandRatio(table, 1.0f);
+
+		panel.setSizeFull();
+		panel.setContent(mainLayout);
+
+		setSizeFull();
+		setCompositionRoot(panel);
+	}
+
+	@Override
+	public void enter(ViewChangeEvent event) {
+		initData();
+	}
+
+	@Override
+	public void refresh() {
+		initData();
+	}
+}
