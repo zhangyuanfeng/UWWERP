@@ -32,12 +32,12 @@ public class UserCard extends CustomComponent{
 		description.append(user.getFirstname() == null ? "" : user.getFirstname());
 		
 		if (user.getLastname() != null) {
-			description.append(description.equals("") ? "" : " ")
+			description.append(description.toString().equals("") ? "" : " ")
 				.append(user.getLastname());
 		}
 		
 		if (user.getRole() != null) {
-			description.append(description.equals("") ? "" : " / ")
+			description.append(description.toString().equals("") ? "" : " / ")
 				.append(user.getRole().getName() == null ? "" : user.getRole().getName());
 		}
 		
