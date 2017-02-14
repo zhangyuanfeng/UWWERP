@@ -164,6 +164,7 @@
 	</dependencyManagement>
 
 	<build>
+		<finalName>erp</finalName>
 		<!-- 配置资源 -->
 		<resources>
 			<resource>
@@ -193,6 +194,7 @@
 
 			<!-- 配置Vaadin插件 -->
 			<plugin>
+				
 				<groupId>com.vaadin</groupId>
 				<artifactId>vaadin-maven-plugin</artifactId>
 				<version>${vaadin.plugin.version}</version>
