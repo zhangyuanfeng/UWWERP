@@ -37,7 +37,8 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditTeamViewImpl.EDITTEAM_VIEW)
-public abstract class EditTeamViewImpl extends CustomComponent implements View, EditTeamView {
+public class EditTeamViewImpl extends CustomComponent implements View, EditTeamView 
+{
 	public final static String EDITTEAM_VIEW = "editTeamIdView";
 	private EditTeamPresenter presenter;
 	private BeanItemContainer<Company> companyContainer;
@@ -81,7 +82,7 @@ public abstract class EditTeamViewImpl extends CustomComponent implements View, 
 //		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
 		
 		VerticalLayout companyLayout = new VerticalLayout();
-		mainLayout.addComponent(companyLayout);
+//		mainLayout.addComponent(companyLayout);
 		
 		Label companyLabel = new Label(StringConstants.TEAM_COMPANY);
 		companyLayout.addComponent(companyLabel);
@@ -93,11 +94,12 @@ public abstract class EditTeamViewImpl extends CustomComponent implements View, 
 		companyLayout.addComponent(companyComboBox);
 
 		VerticalLayout departmentLayout = new VerticalLayout();
-		mainLayout.addComponent(departmentLayout);
+//		mainLayout.addComponent(departmentLayout);
 		
-		Label departmentLabel = new Label(StringConstants.TEAM_COMPANY);
+		Label departmentLabel = new Label(StringConstants.TEAM_DEPARTMENT);
 		departmentLayout.addComponent(departmentLabel);
 		departmentComboBox = new ComboBox();
+		departmentComboBox.setWidth("150px");
 		departmentComboBox.setRequired(true);
 		departmentComboBox.setRequiredError(StringConstants.TEAM_DEPARTMENT_CANNOT_BE_NULL);
 		departmentComboBox.setImmediate(true);
@@ -106,6 +108,10 @@ public abstract class EditTeamViewImpl extends CustomComponent implements View, 
 		departmentComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		departmentComboBox.setItemCaptionPropertyId("name");
 		departmentLayout.addComponent(departmentComboBox);
+		
+		HorizontalLayout horizontalLayout = new HorizontalLayout();
+		mainLayout.addComponent(horizontalLayout);
+		horizontalLayout.addComponents(companyLayout, departmentLayout);
 
 		VerticalLayout nameLayout = new VerticalLayout();
 		mainLayout.addComponent(nameLayout);
@@ -136,6 +142,7 @@ public abstract class EditTeamViewImpl extends CustomComponent implements View, 
 			public void valueChange(ValueChangeEvent event) {
 				Company company = (Company) event.getProperty().getValue();
 				presenter.initDepartmentList(company);
+				departmentComboBox.setValue(null);
 			}
 		});
 		
@@ -201,8 +208,10 @@ public abstract class EditTeamViewImpl extends CustomComponent implements View, 
 	public void initTeam(CompanyTeam team) {
 		if (team.getDepartment() == null)
 			departmentComboBox.clear();
-		else
+		else {
+			companyComboBox.setValue(team.getDepartment().getCompany());
 			departmentComboBox.setValue(team.getDepartment());
+		}
 		
 		if (team.getName()==null)
 			name.clear();
