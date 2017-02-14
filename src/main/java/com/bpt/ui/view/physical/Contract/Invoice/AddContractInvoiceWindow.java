@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Vector;
@@ -16,6 +17,7 @@ import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
@@ -26,8 +28,11 @@ import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
@@ -40,8 +45,6 @@ import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Button.ClickEvent;
 
 @SuppressWarnings("serial")
 public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
@@ -271,8 +274,15 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 		save.addClickListener(e -> {
 			save.setEnabled(false);
 
+			// 2017-02-14 BE-34
 			if (contractInvoice == null) {
 				contractInvoice = new ContractInvoice();
+				
+				contractInvoice.setCreateBy(getCurrentUser());
+				contractInvoice.setCreateTime(new Date());
+			} else {
+				contractInvoice.setUpdateBy(getCurrentUser());
+				contractInvoice.setUpdateTime(new Date());
 			}
 
 			contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
@@ -322,8 +332,15 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 
 			submit.setEnabled(false);
 
+			// 2017-02-14 BE-34
 			if (contractInvoice == null) {
 				contractInvoice = new ContractInvoice();
+				
+				contractInvoice.setCreateBy(getCurrentUser());
+				contractInvoice.setCreateTime(new Date());
+			} else {
+				contractInvoice.setUpdateBy(getCurrentUser());
+				contractInvoice.setUpdateTime(new Date());
 			}
 
 			contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
@@ -601,4 +618,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 		}
 	}
 
+	private User getCurrentUser() {
+        return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+    }
 }

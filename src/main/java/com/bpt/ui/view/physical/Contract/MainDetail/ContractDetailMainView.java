@@ -2,7 +2,9 @@ package com.bpt.ui.view.physical.Contract.MainDetail;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -13,7 +15,6 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Port;
-import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
@@ -28,8 +29,9 @@ import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.DateRangeValidator;
 import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.server.FontAwesome;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -41,15 +43,9 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
-import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")
 @Component
@@ -643,6 +639,10 @@ public class ContractDetailMainView extends CustomComponent {
 		contract.setLoadStartDate(LoadStartDateValue.getValue());
 		contract.setLoadEndDate(LoadEndDateValue.getValue());
 		contract.setLatestUnloadDate(UnloadEndDateValue.getValue());
+		
+		// 2017-02-14 BE-30
+		contract.setUpdateBy(getCurrentUser());
+		contract.setUpdateTime(new Date());
 	
 		contractService.save(contract);
 	}
@@ -1015,7 +1015,7 @@ public class ContractDetailMainView extends CustomComponent {
 		this.addShipPartyWindow = addShipPartyWindow;
 	}
 	
-	
-
-
+	private User getCurrentUser() {
+        return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+    }
 }

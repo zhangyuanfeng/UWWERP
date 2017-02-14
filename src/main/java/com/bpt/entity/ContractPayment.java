@@ -66,6 +66,21 @@ public class ContractPayment implements Serializable {
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="counterparty")
 	private Company Counterparty;
+	
+	// 2017-02-14 BE-33
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="create_by")
+	private User createBy;
+	
+	@Column(name="create_time")
+	private Date createTime;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="update_by")
+	private User updateBy;
+	
+	@Column(name="update_time")
+	private Date updateTime;
 
 	public ContractPayment() {
 	}
@@ -182,6 +197,35 @@ public class ContractPayment implements Serializable {
 		this.detail = detail;
 	}
 
+	public User getCreateBy() {
+		return createBy;
+	}
 
+	public void setCreateBy(User createBy) {
+		this.createBy = createBy;
+	}
 
+	public Date getCreateTime() {
+		return createTime;
+	}
+
+	public void setCreateTime(Date createTime) {
+		this.createTime = createTime;
+	}
+
+	public User getUpdateBy() {
+		return updateBy;
+	}
+
+	public void setUpdateBy(User updateBy) {
+		this.updateBy = updateBy;
+	}
+
+	public Date getUpdateTime() {
+		return updateTime;
+	}
+
+	public void setUpdateTime(Date updateTime) {
+		this.updateTime = updateTime;
+	}
 }
