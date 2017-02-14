@@ -2,7 +2,9 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Contract;
@@ -26,5 +28,8 @@ public interface ContractRepository extends CrudRepository<Contract, Integer> {
 	public List<Contract> findAll();
 	
 	public List<Contract> findByStatusId(ContractStatus statusId);
+
+	@Query("select c from Contract c where c.statusId.statusName like :condition%")	 
+	public List<Contract> findByStatusId(@Param("condition")  String condition);
 
 }

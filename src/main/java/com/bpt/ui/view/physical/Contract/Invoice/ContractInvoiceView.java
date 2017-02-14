@@ -76,14 +76,7 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 		table.setColumnHeader("detail", "Detail");
 		table.setColumnHeader("Action", "Action");
 
-		table.addGeneratedColumn("invoiceType", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+		table.addGeneratedColumn("invoiceType", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
@@ -96,14 +89,7 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 			}
 		});
 
-		table.addGeneratedColumn("counterParty", new ColumnGenerator() { // or
-																			// instead
-																			// of
-																			// "Action"
-																			// you
-																			// can
-																			// add
-																			// ""
+		table.addGeneratedColumn("counterParty", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
@@ -116,14 +102,7 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 			}
 		});
 
-		table.addGeneratedColumn("currency", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+		table.addGeneratedColumn("currency", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
@@ -136,11 +115,7 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 			}
 		});
 
-		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("status", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
@@ -149,11 +124,7 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 			}
 		});
 
-		table.addGeneratedColumn("Action", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("Action", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
