@@ -20,7 +20,7 @@ public class CommodityTypicalValue implements Serializable {
 	private Integer id;
 	
 	@Column(name="standard_value")
-	private Double standardValue;
+	private String standardValue;
 	
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="commodity_id")
@@ -43,11 +43,11 @@ public class CommodityTypicalValue implements Serializable {
 		this.id = id;
 	}
 
-	public Double getStandardValue() {
+	public String getStandardValue() {
 		return this.standardValue;
 	}
 
-	public void setStandardValue(Double standardValue) {
+	public void setStandardValue(String standardValue) {
 		this.standardValue = standardValue;
 	}
 

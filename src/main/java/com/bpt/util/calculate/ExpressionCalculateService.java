@@ -176,7 +176,7 @@ public class ExpressionCalculateService {
     		if(ParameterPeriod.equals("Typical Value")){
     			CommodityTypicalValue commodityTypicalValue = commodityTypicalValueRepository.findByCommodityAndPriceComponent(contractResourcePrice.getContractResource().getCommodity(), priceIndex);
     			if(commodityTypicalValue!=null){
-    				value = commodityTypicalValue.getStandardValue();
+    				value = new Double(commodityTypicalValue.getStandardValue());;
     			}
     		}else{
     			ContractShipmentEvent event = contractShipmentEventRepository.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), ParameterPeriod);

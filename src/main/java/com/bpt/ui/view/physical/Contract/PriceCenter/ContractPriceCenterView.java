@@ -303,7 +303,7 @@ public class ContractPriceCenterView extends CustomComponent {
 							PriceIndex priceIndex = priceComponentService.findByComponentCode("Fe");
 							CommodityTypicalValue commodityTypicalValue = commodityTypicalValueService.findByCommodityAndPriceComponent(contractResourcePrice.getContractResource().getCommodity(), priceIndex);
 				    		if(commodityTypicalValue!=null){
-				    			unit = commodityTypicalValue.getStandardValue();
+				    			unit = new Double(commodityTypicalValue.getStandardValue());
 				    		}
 						 }else{
 							PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
@@ -331,7 +331,7 @@ public class ContractPriceCenterView extends CustomComponent {
 							PriceIndex priceIndex = priceComponentService.findByComponentCode("Fe");
 							CommodityTypicalValue commodityTypicalValue = commodityTypicalValueService.findByCommodityAndPriceComponent(contractResourcePrice.getContractResource().getCommodity(), priceIndex);
 				    		if(commodityTypicalValue!=null){
-				    			unit = commodityTypicalValue.getStandardValue();
+				    			unit = new Double(commodityTypicalValue.getStandardValue());
 				    		}
 						 }else{
 							PriceIndex priceIndex = priceComponentService.findByComponentCode("DMT");
@@ -538,7 +538,7 @@ public class ContractPriceCenterView extends CustomComponent {
 							PriceIndex priceIndex = priceComponentService.findByComponentCode("Fe");
 							CommodityTypicalValue commodityTypicalValue = commodityTypicalValueService.findByCommodityAndPriceComponent(contractResourcePrice.getContractResource().getCommodity(), priceIndex);
 				    		if(commodityTypicalValue!=null){
-				    			unit = commodityTypicalValue.getStandardValue();
+				    			unit = new Double(commodityTypicalValue.getStandardValue());
 				    		}
 						 }else{
 							PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
@@ -566,7 +566,7 @@ public class ContractPriceCenterView extends CustomComponent {
 							PriceIndex priceIndex = priceComponentService.findByComponentCode("Fe");
 							CommodityTypicalValue commodityTypicalValue = commodityTypicalValueService.findByCommodityAndPriceComponent(contractResourcePrice.getContractResource().getCommodity(), priceIndex);
 				    		if(commodityTypicalValue!=null){
-				    			unit = commodityTypicalValue.getStandardValue();
+				    			unit = new Double(commodityTypicalValue.getStandardValue());
 				    		}
 						 }else{
 							PriceIndex priceIndex = priceComponentService.findByComponentCode("DMT");

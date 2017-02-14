@@ -104,17 +104,11 @@ public class EditTypicalValueViewImpl extends CustomComponent implements View, E
 				return;
 			}
 			
-			double value = NumberUtils.parseDouble(standardValue.getValue());
-			if (value <= 0D) {
-				showInfo(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
-				return;
-			}
-
 			CommodityTypicalValue typicalValue = presenter.getTypicalValue();
 			
 			typicalValue.setCommodity((Commodity) commodityComboBox.getValue());
 			typicalValue.setPriceComponent((PriceIndex) priceComponentComboBox.getValue());
-			typicalValue.setStandardValue(Double.valueOf(value));
+			typicalValue.setStandardValue(standardValue.getValue());
 
 			CommodityTypicalValue temp = presenter.findByTypicalValue(typicalValue);
 			
