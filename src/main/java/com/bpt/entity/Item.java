@@ -1,7 +1,17 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
 
 
 /**
@@ -25,6 +35,20 @@ public class Item implements Serializable {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="group_id")
 	private ItemGroup itemGroup;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="create_by")
+	private User createBy;
+	
+	@Column(name="create_time")
+	private Date createTime;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="update_by")
+	private User updateBy;
+	
+	@Column(name="update_time")
+	private Date updateTime;
 
 	public Item() {
 	}
@@ -59,6 +83,38 @@ public class Item implements Serializable {
 
 	public void setItemGroup(ItemGroup itemGroup) {
 		this.itemGroup = itemGroup;
+	}
+
+	public User getCreateBy() {
+		return createBy;
+	}
+
+	public void setCreateBy(User createBy) {
+		this.createBy = createBy;
+	}
+
+	public Date getCreateTime() {
+		return createTime;
+	}
+
+	public void setCreateTime(Date createTime) {
+		this.createTime = createTime;
+	}
+
+	public User getUpdateBy() {
+		return updateBy;
+	}
+
+	public void setUpdateBy(User updateBy) {
+		this.updateBy = updateBy;
+	}
+
+	public Date getUpdateTime() {
+		return updateTime;
+	}
+
+	public void setUpdateTime(Date updateTime) {
+		this.updateTime = updateTime;
 	}
 
 	@Override
@@ -97,6 +153,4 @@ public class Item implements Serializable {
 			return false;
 		return true;
 	}
-
-	
 }

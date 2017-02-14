@@ -8,10 +8,14 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
-import com.bpt.ui.view.manage.item.item.ItemView;
 import com.bpt.ui.view.manage.item.item.ItemRefresh;
 import com.bpt.ui.view.manage.item.item.create.CreateItemByGroupWindowImpl;
+import com.bpt.ui.view.manage.item.item.edit.EditItemByGroupView;
+import com.bpt.ui.view.manage.item.item.edit.EditItemByGroupViewImpl;
+import com.bpt.ui.view.manage.team.team.edit.EditTeamView;
+import com.bpt.ui.view.manage.team.team.edit.EditTeamViewImpl;
 import com.constant.DisplayConstants;
+import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
 import com.vaadin.server.FontAwesome;
@@ -22,7 +26,9 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Panel;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -34,7 +40,8 @@ import com.vaadin.ui.themes.ValoTheme;
 public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryItemByGroupSheet, ItemRefresh {
 
 	private QueryItemByGroupPresenter queryItemPresenter;
-	private GridLayout grid;
+	private Table table;
+	private BeanItemContainer<Item> container;
 	private ApplicationContext context;
 	private TextField searchText;
 	private Button searchBtn;
@@ -89,22 +96,92 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 		btnLayout.addComponent(add);
 		btnLayout.setComponentAlignment(add, Alignment.MIDDLE_RIGHT);
 
-		// 下方卡片布局
-		Panel panel = new Panel();
-		panel.setSizeFull();
-		panel.addStyleName("crm-box-block crm-noborder crm-p-0");
-		
-		grid = new GridLayout(3, 1);
-		grid.setWidth("100%");
-		grid.setPrimaryStyleName("crm-gridLayout");
-		
-		panel.setContent(grid);
-
-		mainlayout.addComponent(panel);
-		mainlayout.setExpandRatio(panel, 1.0f);
+		Table table = buildTable();
+		table.setWidth("100%");
+		mainlayout.addComponent(table);
+		mainlayout.setExpandRatio(table, 1.0f);
 		
 		setCompositionRoot(mainlayout);
 		initEvent();
+	}
+	
+	private Table buildTable() {
+
+		table = new Table();
+		table.addStyleName("crm-table crm-table-striped crm-table-hover");
+		table.setPageLength(10);
+		
+		container = new BeanItemContainer<Item>(Item.class);
+		table.setContainerDataSource(container);
+		
+        // 加入基础字段的列标题
+		table.setColumnHeader("name", "name");
+		table.setColumnHeader("group", "group");
+		table.setColumnHeader("createBy", "create by");
+		table.setColumnHeader("createTime", "create time");
+		table.setColumnHeader("updateBy", "update by");
+		table.setColumnHeader("updateTime", "update time");
+		table.setColumnHeader("Action", "Action");
+		
+		table.addGeneratedColumn("group", new ColumnGenerator()
+		{
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Item elementData = (Item) itemId;
+		    	return new Label(elementData.getItemGroup().getGroupName());
+		    }
+		});
+		
+		table.addGeneratedColumn("createBy", new ColumnGenerator()
+		{
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Item elementData = (Item) itemId;
+		    	if (elementData.getCreateBy() == null)
+		    		return new Label();
+		    	else
+		    		return new Label(elementData.getCreateBy().getUserid());
+		    }
+		});
+		
+		table.addGeneratedColumn("updateBy", new ColumnGenerator()
+		{
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Item elementData = (Item) itemId;
+		    	if (elementData.getUpdateBy() == null)
+		    		return new Label();
+		    	else
+		    		return new Label(elementData.getUpdateBy().getUserid());
+		    }
+		});
+		
+		table.addGeneratedColumn("Action", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Item elementData = (Item) itemId;
+		    	
+		    	HorizontalLayout operationLayout = new HorizontalLayout();
+		    	
+				Button editButton = new Button("Edit");
+				editButton.setStyleName("link");
+				editButton.addClickListener(e -> {
+					UI.getCurrent().getNavigator().navigateTo(EditItemByGroupViewImpl.EDITITEMBYGROUP_VIEW);
+					EditItemByGroupView editView = (EditItemByGroupView) UI.getCurrent().getNavigator()
+							.getCurrentView();
+					editView.init(elementData.getId());	
+				});				
+				
+				operationLayout.addComponents(editButton);
+				
+				return operationLayout;
+		    }
+		});
+		
+		table.setVisibleColumns("name", "group", "createBy", "createTime", "updateBy", "updateTime", "Action");
+		
+		return table;
 	}
 
 	public void initEvent() {
@@ -133,11 +210,8 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 	
 	@Override
 	public void setItemList(List<Item> itemList) {
-		grid.removeAllComponents();
-		for (Item item : itemList) {
-			ItemByGroupCard itemCard = new ItemByGroupCard(item);
-			grid.addComponent(itemCard);
-		}
+		container.removeAllItems();
+		container.addAll(itemList);
 	}
 
 	@Override
@@ -158,6 +232,6 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 		
 		add.setCaption("Add " + itemGroup.getGroupName() + " Item");
 		
-		grid.removeAllComponents();
+		container.removeAllItems();
 	}
 }

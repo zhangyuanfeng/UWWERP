@@ -1,14 +1,18 @@
 package com.bpt.ui.view.manage.item.item.create;
 
+import java.util.Date;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.User;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.constant.StringConstants;
+import com.vaadin.server.VaadinSession;
 
 @Component
 @Scope("prototype")
@@ -38,6 +42,11 @@ public class CreateItemByGroupPresenterImpl implements CreateItemByGroupPresente
 	@Override
 	public void submit() {
 		if (itemService.findByName(item.getName()).size() == 0) {
+			item.setCreateBy(getCurrentUser());
+			item.setCreateTime(new Date());
+			item.setUpdateBy(getCurrentUser());
+			item.setUpdateTime(new Date());
+			
 			itemService.save(item);
 			view.submitAfter();
 		} else {
@@ -63,5 +72,9 @@ public class CreateItemByGroupPresenterImpl implements CreateItemByGroupPresente
 		item.setItemGroup(itemGroup);
 		
 		view.setItem(item);
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 }

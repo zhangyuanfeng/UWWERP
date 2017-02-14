@@ -1,5 +1,6 @@
 package com.bpt.ui.view.manage.item.item.edit;
 
+import java.text.SimpleDateFormat;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +39,10 @@ public class EditItemByGroupViewImpl extends CustomComponent implements View, Ed
 	private Label itemGroup;
 	private TextField itemName;
 	private TextField itemDesc;
+	private Label createBy;
+	private Label createTime;
+	private Label updateBy;
+	private Label updateTime;
 	private Button commit;
 	private Button back;
 	private Button delete;
@@ -106,12 +111,55 @@ public class EditItemByGroupViewImpl extends CustomComponent implements View, Ed
 		itemDesc = new TextField();
 		itemDesc.addValidator(new StringLengthValidator("The Item Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(itemDesc);
+		
+		VerticalLayout createByLayout = new VerticalLayout();
+//		mainLayout.addComponent(itemGroupLayout);
+		Label createByLabel = new Label("Create By");
+		createByLabel.setWidth("150px");
+		createByLayout.addComponent(createByLabel);
+		createBy = new Label();
+		createByLayout.addComponent(createBy);
+		
+		VerticalLayout createTimeLayout = new VerticalLayout();
+//		mainLayout.addComponent(itemGroupLayout);
+		Label createTimeLabel = new Label("Create Time");
+		createTimeLabel.setWidth("150px");
+		createTimeLayout.addComponent(createTimeLabel);
+		createTime = new Label();
+		createTimeLayout.addComponent(createTime);
+		
+		HorizontalLayout createlLayout = new HorizontalLayout();
+		mainLayout.addComponent(createlLayout);
+		createlLayout.addComponents(createByLayout, createTimeLayout);
+		
+		VerticalLayout updateByLayout = new VerticalLayout();
+//		mainLayout.addComponent(itemGroupLayout);
+		Label updateByLabel = new Label("Last Update By");
+		updateByLabel.setWidth("150px");
+		updateByLayout.addComponent(updateByLabel);
+		updateBy = new Label();
+		updateByLayout.addComponent(updateBy);
+		
+		VerticalLayout updateTimeLayout = new VerticalLayout();
+//		mainLayout.addComponent(itemGroupLayout);
+		Label updateTimeLabel = new Label("Last Update Time");
+		updateTimeLabel.setWidth("150px");
+		updateTimeLayout.addComponent(updateTimeLabel);
+		updateTime = new Label();
+		updateTimeLayout.addComponent(updateTime);
+		
+		HorizontalLayout updatelLayout = new HorizontalLayout();
+		mainLayout.addComponent(updatelLayout);
+		updatelLayout.addComponents(updateByLayout, updateTimeLayout);
+		
+		VerticalLayout commitLayout = new VerticalLayout();
+		mainLayout.addComponent(commitLayout);
        
-		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
+		commitLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 
 		commit = new Button(StringConstants.SUBMIT);
 		commit.setWidth("400px");
-		descLayout.addComponent(commit);
+		commitLayout.addComponent(commit);
 
 		setSizeFull();
 		setCompositionRoot(panel);
@@ -192,6 +240,26 @@ public class EditItemByGroupViewImpl extends CustomComponent implements View, Ed
 			itemDesc.clear();
 		else
 			itemDesc.setValue(item.getDescription());
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"); 
+		
+		if (item.getCreateBy() == null) {
+			createBy.setValue("");
+			createTime.setValue("");
+		}
+		else {
+			createBy.setValue(item.getCreateBy().getUserid());
+			createTime.setValue(sdf.format(item.getCreateTime()));
+		}
+		
+		if (item.getUpdateBy() == null) {
+			updateBy.setValue("");
+			updateTime.setValue("");
+		}
+		else {
+			updateBy.setValue(item.getUpdateBy().getUserid());
+			updateTime.setValue(sdf.format(item.getUpdateTime()));
+		}
 	}
 
 	// 初始化国家下拉框
