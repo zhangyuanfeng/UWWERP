@@ -40,11 +40,11 @@ public class CompanyService {
 	}
 	
 	public List<Company> findByCompanyTypeId(int gourpid){
-		return companyRepository.findByCompanyTypeId(gourpid);
+		return companyRepository.findByCompanyTypeIdOrderByCompanyCode(gourpid);
 	}
 	
 	public List<Company> findAll(){
-		return companyRepository.findAll();
+		return companyRepository.findAllOrderByCompanyCode();
 	}
 	
 	public Page<Company> findAll(Pageable pageable) {
@@ -110,7 +110,7 @@ public class CompanyService {
 	}
 	
 	public Page<Company> findByCompanyTypeId(int gourpid, Pageable pageable){
-		return companyRepository.findByCompanyTypeId(gourpid, pageable);
+		return companyRepository.findByCompanyTypeIdOrderByCompanyCode(gourpid, pageable);
 	}
 	
 	public Page<Company> findByCompanyTypeAndCondition(List<Condition> conditionList, Pageable pageable) {
