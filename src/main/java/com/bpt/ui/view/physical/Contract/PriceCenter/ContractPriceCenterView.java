@@ -5,23 +5,21 @@ import java.text.DecimalFormat;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.CommodityTypicalValue;
-import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
-import com.bpt.entity.PriceComponentDetail;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
+import com.bpt.entity.User;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractShipmentEventService;
@@ -29,9 +27,8 @@ import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
-import com.bpt.ui.view.physical.Contract.MainDetail.AddCommodityWindow;
 import com.bpt.util.calculate.ExpressionCalculateService;
-import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -44,7 +41,6 @@ import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 @Component
@@ -210,7 +206,12 @@ public class ContractPriceCenterView extends CustomComponent {
 					contractCost = contractCosts.get(0);
 					contractCost.setDate(new Date());
 					contractCost.setAmount(new Double(provisionaltotalValueLabel.getValue()));
-					contractCost.setDetail("Provisional Price Base on "+provisionalparameterPeriod.getValue());		
+					contractCost.setDetail("Provisional Price Base on "+provisionalparameterPeriod.getValue());	
+					
+					// 2017-02-14 BE-32
+					contractCost.setUpdateBy(getCurrentUser());
+					contractCost.setUpdateTime(new Date());
+					
 				}else{
 					contractCost = new ContractCost();
 					contractCost.setCostType(costType);
@@ -219,8 +220,15 @@ public class ContractPriceCenterView extends CustomComponent {
 					contractCost.setAmount(new Double(provisionaltotalValueLabel.getValue()));
 					contractCost.setCurrency(resourceItem.getCurrency());
 					contractCost.setContractresource(resourceItem);
-					contractCost.setDetail("Provisional Price Base on "+provisionalparameterPeriod.getValue());		
+					contractCost.setDetail("Provisional Price Base on "+provisionalparameterPeriod.getValue());
+					
+					// 2017-02-14 BE-32
+					contractCost.setCreateBy(getCurrentUser());
+					contractCost.setCreateTime(new Date());
+					contractCost.setUpdateBy(getCurrentUser());
+					contractCost.setUpdateTime(new Date());
 				}
+				
 				contractCostService.save(contractCost);
 			});
 			
@@ -434,7 +442,11 @@ public class ContractPriceCenterView extends CustomComponent {
 					contractCost = contractCosts.get(0);
 					contractCost.setDate(new Date());
 					contractCost.setAmount(new Double(finaltotalValueLabel.getValue()));
-					contractCost.setDetail("Final Price Base on "+finalparameterPeriod.getValue());		
+					contractCost.setDetail("Final Price Base on "+finalparameterPeriod.getValue());	
+					
+					// 2017-02-14 BE-32
+					contractCost.setUpdateBy(getCurrentUser());
+					contractCost.setUpdateTime(new Date());
 				}else{
 					contractCost = new ContractCost();
 					contractCost.setCostType(costType);
@@ -444,7 +456,14 @@ public class ContractPriceCenterView extends CustomComponent {
 					contractCost.setCurrency(resourceItem.getCurrency());
 					contractCost.setContractresource(resourceItem);
 					contractCost.setDetail("Final Price Base on "+finalparameterPeriod.getValue());		
+					
+					// 2017-02-14 BE-32
+					contractCost.setCreateBy(getCurrentUser());
+					contractCost.setCreateTime(new Date());
+					contractCost.setUpdateBy(getCurrentUser());
+					contractCost.setUpdateTime(new Date());
 				}
+				
 				contractCostService.save(contractCost);
 			});
 			
@@ -590,5 +609,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		this.contract = contract;
 	}
 
-
+	private User getCurrentUser() {
+        return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+    }
 }

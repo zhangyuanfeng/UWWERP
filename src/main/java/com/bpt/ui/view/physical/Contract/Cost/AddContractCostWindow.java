@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Cost;
 
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,16 +12,17 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
-import com.bpt.service.PlaceService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -189,7 +191,15 @@ public class AddContractCostWindow extends Window {
 				contractCost.setContract(contract);
 				contractCost.setPayedAmount(0.0);
 				contractCost.setRequestedAmount(0.0);
+				
+				// 2017-02-14 BE-32
+				contractCost.setCreateBy(getCurrentUser());
+				contractCost.setCreateTime(new Date());
 			}
+			
+			// 2017-02-14 BE-32
+			contractCost.setUpdateBy(getCurrentUser());
+			contractCost.setUpdateTime(new Date());
 			
 			contractCost.setCostType((Item) costTypeValue.getValue());
 			contractCost.setCompany((Company)counterpartyValue.getValue());
@@ -258,4 +268,7 @@ public class AddContractCostWindow extends Window {
 		view.getContractCostView().initDate(contract);
 	}
 		
+	private User getCurrentUser() {
+        return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+    }
 }

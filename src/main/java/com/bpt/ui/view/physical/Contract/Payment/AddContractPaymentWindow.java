@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Vector;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -32,8 +33,11 @@ import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
@@ -46,8 +50,6 @@ import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Button.ClickEvent;
 
 @SuppressWarnings("serial")
 public class AddContractPaymentWindow extends Window implements PaymentSelect {
@@ -342,7 +344,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			if (contractPayment == null) {
 				contractPayment = new ContractPayment();
 				contractPayment.setRequestPaymentDate(new Date());
+				
+				// 2017-02-14 BE-33
+				contractPayment.setCreateBy(getCurrentUser());
+				contractPayment.setCreateTime(new Date());
 			}
+			
+			// 2017-02-14 BE-33
+			contractPayment.setUpdateBy(getCurrentUser());
+			contractPayment.setUpdateTime(new Date());
 
 			contractPayment.setPaymentRef(PaymentRefValue.getValue());
 			contractPayment.setCounterparty((Company) CounterpartyValue.getValue());
@@ -369,6 +379,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						.findById(new Integer(contractCostid.getValue()).intValue());
 				ContractPaymentDetail PaymentDetail = contractPaymentDetailService
 						.findByContractCostAndContractPayment(contractCost, contractPayment);
+				
+				// 2017-02-14 BE-32
+				contractCost.setUpdateBy(getCurrentUser());
+				contractCost.setUpdateTime(new Date());
+				
 				if (PaymentDetail != null) {
 					Double diff = new Double(payAmount.getValue()) - PaymentDetail.getAmount();
 					PaymentDetail.setAmount(new Double(payAmount.getValue()));
@@ -400,7 +415,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			if (contractPayment == null) {
 				contractPayment = new ContractPayment();
 				contractPayment.setRequestPaymentDate(new Date());
+				
+				// 2017-02-14 BE-33
+				contractPayment.setCreateBy(getCurrentUser());
+				contractPayment.setCreateTime(new Date());
 			}
+			
+			// 2017-02-14 BE-33
+			contractPayment.setUpdateBy(getCurrentUser());
+			contractPayment.setUpdateTime(new Date());
 
 			contractPayment.setPaymentRef(PaymentRefValue.getValue());
 			contractPayment.setCounterparty((Company) CounterpartyValue.getValue());
@@ -427,6 +450,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						.findById(new Integer(contractCostid.getValue()).intValue());
 				ContractPaymentDetail PaymentDetail = contractPaymentDetailService
 						.findByContractCostAndContractPayment(contractCost, contractPayment);
+				
+				// 2017-02-14 BE-32
+				contractCost.setUpdateBy(getCurrentUser());
+				contractCost.setUpdateTime(new Date());
+				
 				if (PaymentDetail != null) {
 					Double diff = new Double(payAmount.getValue()) - PaymentDetail.getAmount();
 					PaymentDetail.setAmount(new Double(payAmount.getValue()));
@@ -705,6 +733,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			ContractCost contractCost = contractCostService.findById(new Integer(contractCostid.getValue()).intValue());
 			ContractPaymentDetail PaymentDetail = contractPaymentDetailService
 					.findByContractCostAndContractPayment(contractCost, contractPayment);
+			
+			// 2017-02-14 BE-32
+			contractCost.setUpdateBy(getCurrentUser());
+			contractCost.setUpdateTime(new Date());
+			
 			if (PaymentDetail != null) {
 				contractCost.setRequestedAmount(contractCost.getRequestedAmount() - PaymentDetail.getAmount());
 				contractCostService.save(contractCost);
@@ -737,4 +770,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		this.contract = contract;
 	}
 
+	private User getCurrentUser() {
+        return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+    }
 }

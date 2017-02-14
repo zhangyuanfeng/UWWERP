@@ -10,20 +10,15 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
-import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
-import com.bpt.entity.Place;
 import com.bpt.entity.Port;
-import com.bpt.entity.Ship;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
-import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -32,6 +27,7 @@ import com.vaadin.data.validator.DateRangeValidator;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
@@ -537,6 +533,13 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		contract.setLatestUnloadDate(UnloadEndDateValue.getValue());
 		
 		//contract.setContractId(contractService.findContractSequeue());
+		
+		// 2017-02-14 BE-30
+		contract.setCreateBy(getCurrentUser());
+		contract.setCreateTime(new Date());
+		contract.setUpdateBy(getCurrentUser());
+		contract.setUpdateTime(new Date());
+        
 		contract = contractService.save(contract);
 		
 		ContractShipmentEvent loadEvent = new ContractShipmentEvent();
@@ -595,5 +598,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		});
 	}
 
-
+	private User getCurrentUser() {
+        return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+    }
 }

@@ -46,6 +46,21 @@ public class ContractInvoice implements Serializable {
 	@JoinColumn(name="invoice_type_id")
 	private Item invoiceType;
 	
+	// 2017-02-14 BE-34
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="create_by")
+	private User createBy;
+	
+	@Column(name="create_time")
+	private Date createTime;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="update_by")
+	private User updateBy;
+	
+	@Column(name="update_time")
+	private Date updateTime;
+	
 	public ContractInvoice() {
 	}
 
@@ -149,4 +164,42 @@ public class ContractInvoice implements Serializable {
 	}
 
 
+	public User getCreateBy() {
+		return createBy;
+	}
+
+
+	public void setCreateBy(User createBy) {
+		this.createBy = createBy;
+	}
+
+
+	public Date getCreateTime() {
+		return createTime;
+	}
+
+
+	public void setCreateTime(Date createTime) {
+		this.createTime = createTime;
+	}
+
+
+	public User getUpdateBy() {
+		return updateBy;
+	}
+
+
+	public void setUpdateBy(User updateBy) {
+		this.updateBy = updateBy;
+	}
+
+
+	public Date getUpdateTime() {
+		return updateTime;
+	}
+
+
+	public void setUpdateTime(Date updateTime) {
+		this.updateTime = updateTime;
+	}
 }
