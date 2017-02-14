@@ -1,4 +1,4 @@
-﻿package com.bpt.ui.view.physical.Contract.Invoice;
+package com.bpt.ui.view.physical.Contract.Invoice;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
