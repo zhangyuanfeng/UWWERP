@@ -177,13 +177,17 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 			if (roleComboBox.getValue() != null) {
 				Item role = (Item) roleComboBox.getValue();
 				user.setRole(role);
+			} else {
+				showInfo(StringConstants.USER_ROLE_CANNOT_BE_NULL);
+				submitEnable();
+				return;
 			}
 
 			if (teamComboBox.getValue() != null) {
 				CompanyTeam team = (CompanyTeam) teamComboBox.getValue();
 				user.setTeam(team);
 			} else {
-				user.setRole(null);
+				user.setTeam(null);
 			}
 
 			if (StringUtils.isTrimEmpty(userid.getValue())) {

@@ -34,7 +34,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditDepartmentViewImpl.EDITDEPARTMENT_VIEW)
-public abstract class EditDepartmentViewImpl extends CustomComponent implements View, EditDepartmentView {
+public class EditDepartmentViewImpl extends CustomComponent implements View, EditDepartmentView {
 	public final static String EDITDEPARTMENT_VIEW = "editDepartmentIdView";
 	private EditDepartmentPresenter presenter;
 	private BeanItemContainer<Company> companyContainer;

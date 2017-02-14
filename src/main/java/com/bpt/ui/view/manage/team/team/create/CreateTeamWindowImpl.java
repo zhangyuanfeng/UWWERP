@@ -22,6 +22,7 @@ import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
@@ -60,7 +61,7 @@ public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
 		mainLayout.setMargin(true);
 		
 		VerticalLayout companyLayout = new VerticalLayout();
-		mainLayout.addComponent(companyLayout);
+//		mainLayout.addComponent(companyLayout);
 		
 		Label companyLabel = new Label(StringConstants.TEAM_COMPANY);
 		companyLayout.addComponent(companyLabel);
@@ -72,11 +73,12 @@ public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
 		companyLayout.addComponent(companyComboBox);
 
 		VerticalLayout departmentLayout = new VerticalLayout();
-		mainLayout.addComponent(departmentLayout);
+//		mainLayout.addComponent(departmentLayout);
 		
-		Label departmentLabel = new Label(StringConstants.TEAM_COMPANY);
+		Label departmentLabel = new Label(StringConstants.TEAM_DEPARTMENT);
 		departmentLayout.addComponent(departmentLabel);
 		departmentComboBox = new ComboBox();
+		departmentComboBox.setWidth("150px");
 		departmentComboBox.setRequired(true);
 		departmentComboBox.setRequiredError(StringConstants.TEAM_DEPARTMENT_CANNOT_BE_NULL);
 		departmentComboBox.setImmediate(true);
@@ -85,6 +87,10 @@ public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
 		departmentComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		departmentComboBox.setItemCaptionPropertyId("name");
 		departmentLayout.addComponent(departmentComboBox);
+		
+		HorizontalLayout horizontalLayout = new HorizontalLayout();
+		mainLayout.addComponent(horizontalLayout);
+		horizontalLayout.addComponents(companyLayout, departmentLayout);
 
 		VerticalLayout nameLayout = new VerticalLayout();
 		mainLayout.addComponent(nameLayout);
@@ -120,6 +126,7 @@ public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
 			public void valueChange(ValueChangeEvent event) {
 				Company company = (Company) event.getProperty().getValue();
 				presenter.initDepartmentList(company);
+				departmentComboBox.setValue(null);
 			}
 		});
 		

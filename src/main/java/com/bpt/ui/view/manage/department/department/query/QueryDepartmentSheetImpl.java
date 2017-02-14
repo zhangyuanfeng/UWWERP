@@ -139,7 +139,6 @@ public class QueryDepartmentSheetImpl extends CustomComponent implements QueryDe
 				editButton.setStyleName("link");
 				editButton.addClickListener(e -> {
 					UI.getCurrent().getNavigator().navigateTo(EditDepartmentViewImpl.EDITDEPARTMENT_VIEW);
-					View view = UI.getCurrent().getNavigator().getCurrentView();
 					EditDepartmentView editView = (EditDepartmentView) UI.getCurrent().getNavigator()
 							.getCurrentView();
 					editView.init(elementData.getId());	
