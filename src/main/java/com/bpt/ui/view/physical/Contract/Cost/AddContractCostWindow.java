@@ -186,19 +186,20 @@ public class AddContractCostWindow extends Window {
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 			
-			// 2017-02-14 BE-32
 			if(contractCost == null){
 				contractCost = new ContractCost();
 				contractCost.setContract(contract);
 				contractCost.setPayedAmount(0.0);
 				contractCost.setRequestedAmount(0.0);
 				
+				// 2017-02-14 BE-32
 				contractCost.setCreateBy(getCurrentUser());
 				contractCost.setCreateTime(new Date());
-			} else {
-				contractCost.setUpdateBy(getCurrentUser());
-				contractCost.setUpdateTime(new Date());
 			}
+			
+			// 2017-02-14 BE-32
+			contractCost.setUpdateBy(getCurrentUser());
+			contractCost.setUpdateTime(new Date());
 			
 			contractCost.setCostType((Item) costTypeValue.getValue());
 			contractCost.setCompany((Company)counterpartyValue.getValue());

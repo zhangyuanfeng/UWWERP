@@ -225,6 +225,8 @@ public class ContractPriceCenterView extends CustomComponent {
 					// 2017-02-14 BE-32
 					contractCost.setCreateBy(getCurrentUser());
 					contractCost.setCreateTime(new Date());
+					contractCost.setUpdateBy(getCurrentUser());
+					contractCost.setUpdateTime(new Date());
 				}
 				
 				contractCostService.save(contractCost);
@@ -458,6 +460,8 @@ public class ContractPriceCenterView extends CustomComponent {
 					// 2017-02-14 BE-32
 					contractCost.setCreateBy(getCurrentUser());
 					contractCost.setCreateTime(new Date());
+					contractCost.setUpdateBy(getCurrentUser());
+					contractCost.setUpdateTime(new Date());
 				}
 				
 				contractCostService.save(contractCost);

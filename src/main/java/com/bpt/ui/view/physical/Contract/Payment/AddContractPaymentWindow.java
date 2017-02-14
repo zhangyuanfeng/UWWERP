@@ -341,17 +341,18 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		save.addClickListener(e -> {
 			save.setEnabled(false);
 
-			// 2017-02-14 BE-33
 			if (contractPayment == null) {
 				contractPayment = new ContractPayment();
 				contractPayment.setRequestPaymentDate(new Date());
 				
+				// 2017-02-14 BE-33
 				contractPayment.setCreateBy(getCurrentUser());
 				contractPayment.setCreateTime(new Date());
-			} else {
-				contractPayment.setUpdateBy(getCurrentUser());
-				contractPayment.setUpdateTime(new Date());
 			}
+			
+			// 2017-02-14 BE-33
+			contractPayment.setUpdateBy(getCurrentUser());
+			contractPayment.setUpdateTime(new Date());
 
 			contractPayment.setPaymentRef(PaymentRefValue.getValue());
 			contractPayment.setCounterparty((Company) CounterpartyValue.getValue());
@@ -411,17 +412,18 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			submit.setEnabled(false);
 
-			// 2017-02-14 BE-33
 			if (contractPayment == null) {
 				contractPayment = new ContractPayment();
 				contractPayment.setRequestPaymentDate(new Date());
 				
+				// 2017-02-14 BE-33
 				contractPayment.setCreateBy(getCurrentUser());
 				contractPayment.setCreateTime(new Date());
-			} else {
-				contractPayment.setUpdateBy(getCurrentUser());
-				contractPayment.setUpdateTime(new Date());
 			}
+			
+			// 2017-02-14 BE-33
+			contractPayment.setUpdateBy(getCurrentUser());
+			contractPayment.setUpdateTime(new Date());
 
 			contractPayment.setPaymentRef(PaymentRefValue.getValue());
 			contractPayment.setCounterparty((Company) CounterpartyValue.getValue());

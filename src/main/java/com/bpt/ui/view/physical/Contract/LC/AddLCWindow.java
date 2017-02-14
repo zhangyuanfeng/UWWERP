@@ -797,16 +797,17 @@ public class AddLCWindow extends Window {
 		save.addClickListener(e -> {
 			save.setEnabled(false);
 			
-			// 2017-02-14 BE-31
 			if(lc == null){
 				lc = new Letterofcredit();
 				
+				// 2017-02-14 BE-31
 				lc.setCreateBy(getCurrentUser());
 				lc.setCreateTime(new Date());
-			} else {
-				lc.setUpdateBy(getCurrentUser());
-				lc.setUpdateTime(new Date());
 			}
+			
+			// 2017-02-14 BE-31
+			lc.setUpdateBy(getCurrentUser());
+			lc.setUpdateTime(new Date());
 			
 			Item lcstatus = new Item();
 			lcstatus.setId(43);
@@ -891,16 +892,17 @@ public class AddLCWindow extends Window {
 			
 			submit.setEnabled(false);
 			
-			// 2017-02-14 BE-31
 			if(lc == null){
 				lc = new Letterofcredit();
 				
+				// 2017-02-14 BE-31
 				lc.setCreateBy(getCurrentUser());
 				lc.setCreateTime(new Date());
-			} else {
-				lc.setUpdateBy(getCurrentUser());
-				lc.setUpdateTime(new Date());
 			}
+			
+			// 2017-02-14 BE-31
+			lc.setUpdateBy(getCurrentUser());
+			lc.setUpdateTime(new Date());
 			
 			Item lcstatus = new Item();
 			lcstatus.setId(44);

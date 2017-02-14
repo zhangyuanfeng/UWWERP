@@ -274,17 +274,18 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 		save.addClickListener(e -> {
 			save.setEnabled(false);
 
-			// 2017-02-14 BE-34
 			if (contractInvoice == null) {
 				contractInvoice = new ContractInvoice();
 				
+				// 2017-02-14 BE-34
 				contractInvoice.setCreateBy(getCurrentUser());
 				contractInvoice.setCreateTime(new Date());
-			} else {
-				contractInvoice.setUpdateBy(getCurrentUser());
-				contractInvoice.setUpdateTime(new Date());
 			}
-
+			
+			// 2017-02-14 BE-34
+			contractInvoice.setUpdateBy(getCurrentUser());
+			contractInvoice.setUpdateTime(new Date());
+			
 			contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
 			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
 			contractInvoice.setAmount(new Double(AmountValue.getValue() == null ? "0" : AmountValue.getValue()));
@@ -332,16 +333,17 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 
 			submit.setEnabled(false);
 
-			// 2017-02-14 BE-34
 			if (contractInvoice == null) {
 				contractInvoice = new ContractInvoice();
 				
+				// 2017-02-14 BE-34
 				contractInvoice.setCreateBy(getCurrentUser());
 				contractInvoice.setCreateTime(new Date());
-			} else {
-				contractInvoice.setUpdateBy(getCurrentUser());
-				contractInvoice.setUpdateTime(new Date());
 			}
+			
+			// 2017-02-14 BE-34
+			contractInvoice.setUpdateBy(getCurrentUser());
+			contractInvoice.setUpdateTime(new Date());
 
 			contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
 			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());

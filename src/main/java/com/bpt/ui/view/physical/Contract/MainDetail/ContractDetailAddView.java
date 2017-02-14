@@ -537,6 +537,8 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		// 2017-02-14 BE-30
 		contract.setCreateBy(getCurrentUser());
 		contract.setCreateTime(new Date());
+		contract.setUpdateBy(getCurrentUser());
+		contract.setUpdateTime(new Date());
         
 		contract = contractService.save(contract);
 		
