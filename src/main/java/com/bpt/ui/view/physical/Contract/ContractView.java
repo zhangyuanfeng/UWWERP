@@ -13,9 +13,11 @@ import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
@@ -50,31 +52,45 @@ public class ContractView extends CustomComponent implements View {
 
 	public void init() {
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		// mainLayout.setHeight("100%");
-
+		
+		//工具条布局
+		CssLayout barlayout = new CssLayout();
+		barlayout.setWidth("100%");
+		mainLayout.addComponent(barlayout);
+		
+		//选项
 		MenuBar menuBar = buildMenuBar();
-		mainLayout.addComponent(menuBar);
-
-		HorizontalLayout contentLayout = new HorizontalLayout();
-		contentLayout.setSpacing(true);
-		contentLayout.setWidth("100%");
-		mainLayout.addComponent(contentLayout);
-		//
-		Table table = buildTable();
-
+		barlayout.addComponent(menuBar);
+		
+		//添加
 		Button addContract = new Button("New Contract");
+		addContract.setIcon(FontAwesome.PLUS);
+		addContract.addStyleName("erp-btn erp-primary erp-pull-right");
 		addContract.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(ContractDetailAddView.CONTRACT_ADD);
 			// ContractDetailAddView view = (ContractDetailAddView)
 			// UI.getCurrent().getNavigator().getCurrentView();
 		});
-		table.setWidth("100%");
-		table.setPageLength(5);
+		barlayout.addComponent(addContract);
+		
+		//表格数据布局
+		VerticalLayout contentLayout = new VerticalLayout();
+		contentLayout.setSpacing(true);
+		contentLayout.setSizeFull();
+		mainLayout.addComponent(contentLayout);
+		mainLayout.setExpandRatio(contentLayout,1f);
+		
+		//数据表
+		Table table = buildTable();
+		table.setSizeFull();
+		//table.setPageLength(18);
 		contentLayout.addComponent(table);
-		contentLayout.setExpandRatio(table, 1.0f);
-		mainLayout.addComponent(addContract);
+		contentLayout.setExpandRatio(table,1f);
+		
+		
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -87,6 +103,8 @@ public class ContractView extends CustomComponent implements View {
 
 		container = new BeanItemContainer<Contract>(Contract.class);
 		table.setContainerDataSource(container);
+		//表格样式
+		table.addStyleName("erp-table erp-table-striped");
 
 		// Allow selecting items from the table.
 		table.setSelectable(true);
@@ -201,6 +219,7 @@ public class ContractView extends CustomComponent implements View {
 	private MenuBar buildMenuBar() {
 
 		status = new MenuBar();
+		status.addStyleName("erp-menubar");
 		List<ContractStatus> contractStatusList = contractStatusService.findAll();
 		for (ContractStatus contractStatus : contractStatusList) {
 			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);

@@ -11,12 +11,16 @@ import com.bpt.ui.event.UpdateUserEvent;
 import com.bpt.ui.menu.user.UpdateUserWindow;
 import com.bpt.ui.view.ViewType;
 import com.google.common.eventbus.Subscribe;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.ThemeResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.Image;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
@@ -35,13 +39,18 @@ import com.vaadin.ui.themes.ValoTheme;
 public final class MainMenu extends CustomComponent {
 
 	private MenuItem menuItem;
-
+	private Label userName;
 	private ApplicationContext context;
+	
+	//当前选中菜单
+	private MenuItemButton selectedButton;
 
 	public MainMenu(@Autowired ApplicationContext context) {
 		this.context = context;
 		// 设置菜单样式
 		setPrimaryStyleName("valo-menu");
+		//添加样式
+		setStyleName("erp-sidebar");
 		setSizeUndefined();
 		// 为菜单页添加内容
 		setCompositionRoot(buildMenuContent());
@@ -64,17 +73,29 @@ public final class MainMenu extends CustomComponent {
 	private Component buildMenuContent() {
 
 		final CssLayout menuContent = new CssLayout();
-		menuContent.addStyleName("sidebar");
+		menuContent.addStyleName("erp-sidebar");
 		menuContent.addStyleName(ValoTheme.MENU_PART);
 		menuContent.addStyleName("no-vertical-drag-hints");
 		menuContent.addStyleName("no-horizontal-drag-hints");
-		menuContent.setWidth(null);
+		menuContent.setWidth("200px");
 		menuContent.setHeight("100%");
+		
+		//添加系统logo
+		menuContent.addComponent(buildSidebarHeader());
 
 		menuContent.addComponent(buildUserMenu());
 		menuContent.addComponent(buildMenuItems());
 
 		return menuContent;
+	}
+	
+	/**
+	 * 创建系统标题 logo栏,展示当前系统名称logo
+	 */
+	private Component buildSidebarHeader(){
+		final Label title = new Label("ERP");
+		title.addStyleName("erp-sidebar-header");
+		return title;
 	}
 
 	/**
@@ -83,13 +104,32 @@ public final class MainMenu extends CustomComponent {
 	 * @return
 	 */
 	private Component buildUserMenu() {
-		// 创建菜单条
-		final MenuBar userMenu = new MenuBar();
-		userMenu.addStyleName("user-menu");
-
+		CssLayout bar = new CssLayout();
+		bar.addStyleName("erp-user-menu");
+		
+		//头像
+		Image picture = new Image(null,new ThemeResource("img/profile-pie-300px.jpg"));
+		picture.addStyleName("erp-user-menu-img");
+		bar.addComponent(picture);
+		
 		// 获取当前用户
 		User user = getCurrentUser();
 		VaadinSession.getCurrent().setAttribute(User.class.getName(), user);
+		userName = new Label(user.getLastname() + user.getFirstname());
+		userName.addStyleName("erp-user-menu-label");
+		bar.addComponent(userName);
+		
+		//头像编辑
+		Button edit = new Button();
+		edit.setIcon(FontAwesome.COG);
+		edit.addStyleName("erp-btn erp-user-menu-btn");
+		bar.addComponent(edit);
+		
+		/*
+		// 创建菜单条
+		final MenuBar userMenu = new MenuBar();
+		userMenu.addStyleName("erp-user-menu");
+		
 		menuItem = userMenu.addItem("", new ThemeResource("img/profile-pic-300px.jpg"), null);
 		// 创建二级菜单
 		menuItem.addItem("Edit", new Command() {
@@ -107,13 +147,16 @@ public final class MainMenu extends CustomComponent {
 			}
 		});
 		return userMenu;
+		*/
+		
+		return bar;
 	}
 
 	public void initUser() {
 		User user = getCurrentUser();
 		if (user.getFirstname() != null)
-			menuItem.setText(user.getFirstname() + user.getLastname());
-
+			//menuItem.setText(user.getFirstname() + user.getLastname());
+			userName.setValue(user.getLastname() + user.getFirstname());
 		// 同时修改用户的cookie
 	}
 
@@ -125,10 +168,20 @@ public final class MainMenu extends CustomComponent {
 	private Component buildMenuItems() {
 		CssLayout menuItems = new CssLayout();
 		menuItems.addStyleName("valo-menuitems");
+		menuItems.addStyleName("erp-menu");
 
 		for (final ViewType view : ViewType.values()) {
-			Component menuItemComponent = new MenuItemButton(view);
+			MenuItemButton menuItemComponent = new MenuItemButton(view);
 			menuItems.addComponent(menuItemComponent);
+			
+			if(view==ViewType.HOME){
+				selectedButton = menuItemComponent;
+				selectedButton.addStyleName("erp-menu-item-selected");
+			}
+			// 注销
+			if(view.getViewName().equals("signout")){
+				menuItemComponent.addStyleName("erp-menu-signout");
+			}
 		}
 		return menuItems;
 
@@ -140,20 +193,42 @@ public final class MainMenu extends CustomComponent {
 	 * @author dell9010
 	 *
 	 */
-	public final class MenuItemButton extends Button {
+	public final class MenuItemButton extends CustomComponent {
 
 		@SuppressWarnings("unused")
 		private final ViewType view;
 
 		public MenuItemButton(final ViewType view) {
 			this.view = view;
-			setPrimaryStyleName("valo-menu-item");
-			setIcon(view.getIcon());
-			setCaption(view.getCaption());
-
-			addClickListener(new ClickListener() {
-				@Override
-				public void buttonClick(final ClickEvent event) {
+			setStyleName("erp-menu-item");
+			
+			CssLayout layout = new CssLayout();
+			layout.addStyleName("txt-center");
+			layout.setWidth("100%");
+			setCompositionRoot(layout);
+			
+			// 图标
+			Label icon = new Label(((FontAwesome) view.getIcon()).getHtml(), ContentMode.HTML);
+			icon.setWidth("30px");
+			icon.addStyleName("erp-menu-item-icon");
+			layout.addComponent(icon);
+			
+			//名称
+			Label name = new Label(view.getCaption(), ContentMode.HTML);
+			name.setWidth("");
+			name.addStyleName("erp-menu-item-name");
+			layout.addComponent(name);
+			
+			//提示
+			layout.addLayoutClickListener(e -> {
+				if(view.getViewName().equals("signout")){
+					MainUI.getEventBus().post(new LogoutEvent());
+				}else{
+					if (this != selectedButton) {
+						selectedButton.removeStyleName("erp-menu-item-selected");
+						selectedButton = this;
+						addStyleName("erp-menu-item-selected");					
+					}
 					UI.getCurrent().getNavigator().navigateTo(view.getViewName());
 				}
 			});

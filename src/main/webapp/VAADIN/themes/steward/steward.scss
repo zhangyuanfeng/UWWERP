@@ -47,3 +47,17 @@ $v-border-radius: 8px;
   @include steward-manage-view;
   @include steward-upload;
 }
+
+/**/
+$v-font-family:"Open Sans", "Microsoft YaHei", sans-serif;
+$v-font-size:13px;
+$v-font-weight:400;
+$v-font-color: #373a3c;
+$v-background-color: #bbc2ce;
+$v-app-background-color:#e8ebf0;
+$v-border-radius: 0px;
+
+$v-layout-margin-top:10px;
+$v-layout-margin-right:10px;
+$v-layout-margin-bottom:10px;
+$v-layout-margin-left:10px;

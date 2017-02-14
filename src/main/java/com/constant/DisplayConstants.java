@@ -13,6 +13,8 @@ public class DisplayConstants {
 	public static final String EXCEL = "Excel Import";
 	public static final String USER = "User Manage";
 	public static final String MANAGE = "Data Manage";
+	public static final String MEMU_SIGNOUT = "Sign out";
+
 
 	public static String myTasks = "My Tasks";
 	public static String board = "Board";

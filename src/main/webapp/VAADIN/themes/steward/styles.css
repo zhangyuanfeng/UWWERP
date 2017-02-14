@@ -1580,16 +1580,16 @@ div.v-layout.v-horizontal.v-widget {
 	}
 
 .steward.v-app, .steward.v-app-loading {
-	font: 300 16px/1.55 "Open Sans", sans-serif;
-	color: #464646;
-	background-color: #fafafa;
+	font: 400 13px/1.55 "Open Sans", "Microsoft YaHei", sans-serif;
+	color: #373a3c;
+	background-color: #e8ebf0;
 	cursor: default;
 }
 
 .steward .v-app-loading {
 	width: 100%;
 	height: 100%;
-	background: #fafafa;
+	background: #e8ebf0;
 }
 
 .steward .v-app-loading:before {
@@ -1604,7 +1604,7 @@ div.v-layout.v-horizontal.v-widget {
 	margin-top: -24px;
 	margin-left: -24px;
 	background: #fff url(../valo/shared/img/spinner.gif) no-repeat 50%;
-	border-radius: 8px;
+	border-radius: 0px;
 }
 
 .steward .v-loading-indicator {
@@ -1665,7 +1665,7 @@ div.v-layout.v-horizontal.v-widget {
 	height: 28px;
 	padding: 9px;
 	background: #fff url(../valo/shared/img/spinner.gif) no-repeat 50%;
-	border-radius: 8px;
+	border-radius: 0px;
 	top: 9px;
 	right: 9px;
 	left: auto;
@@ -1692,7 +1692,6 @@ div.v-layout.v-horizontal.v-widget {
 	font-size: 14px;
 	font-weight: 400;
 	padding-bottom: 0.3em;
-	padding-left: 2px;
 }
 
 .steward .v-caption-on-left .v-caption, .steward .v-caption-on-right .v-caption {
@@ -1730,12 +1729,12 @@ div.v-layout.v-horizontal.v-widget {
 	line-height: inherit;
 	padding: 5px;
 	margin: 0;
-	border-radius: 8px;
-	border: 1px solid #c5c5c5;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
-	color: #464646;
+	border-radius: 0px;
+	border: 1px solid #9399a2;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
+	color: #31363d;
 }
 
 .steward select:focus {
@@ -1774,11 +1773,11 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-drag-element {
-	background: #fafafa;
-	color: #464646;
+	background: #e8ebf0;
+	color: #39404b;
 	-webkit-box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-	border-radius: 8px;
+	border-radius: 0px;
 	overflow: hidden;
 	opacity: 0.5;
 	filter: alpha(opacity=50) ;
@@ -1809,7 +1808,7 @@ div.v-layout.v-horizontal.v-widget {
 	padding: 5px 9px;
 	max-height: 10em;
 	overflow: auto;
-	font-weight: 400;
+	font-weight: 500;
 }
 
 .steward .v-tooltip .v-errormessage h2:only-child {
@@ -1911,7 +1910,7 @@ div.v-layout.v-horizontal.v-widget {
 	padding: 12px 15px;
 	background-color: #444;
 	background-color: rgba(68, 68, 68, 0.9);
-	line-height: 22px;
+	line-height: 18px;
 	text-align: center;
 }
 
@@ -1940,7 +1939,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .v-ie8 .steward .v-reconnect-dialog .spinner, .v-ie9 .steward .v-reconnect-dialog .spinner {
 	border: none;
-	border-radius: 8px;
+	border-radius: 0px;
 	background: #fff url(../valo/shared/img/spinner.gif) no-repeat 50% 50%;
 	background-size: 80%;
 }
@@ -1973,19 +1972,19 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-margin-top {
-	padding-top: 37px;
+	padding-top: 10px;
 }
 
 .steward .v-margin-right {
-	padding-right: 37px;
+	padding-right: 10px;
 }
 
 .steward .v-margin-bottom {
-	padding-bottom: 37px;
+	padding-bottom: 10px;
 }
 
 .steward .v-margin-left {
-	padding-left: 37px;
+	padding-left: 10px;
 }
 
 .steward .v-spacing {
@@ -1994,12 +1993,12 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-verticallayout-well, .steward .v-horizontallayout-well {
-	background: #f5f5f5;
-	color: #454545;
+	background: #b5bdca;
+	color: #30343b;
 	-webkit-box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.05), inset 0 2px 3px rgba(0, 0, 0, 0.05);
 	box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.05), inset 0 2px 3px rgba(0, 0, 0, 0.05);
-	border-radius: 8px;
-	border: 1px solid #c5c5c5;
+	border-radius: 0px;
+	border: 1px solid #9399a2;
 }
 
 .steward .v-verticallayout-well  > div > [class*="-caption"], .steward .v-horizontallayout-well  > div > [class*="-caption"] {
@@ -2027,8 +2026,8 @@ div.v-layout.v-horizontal.v-widget {
 .steward .v-verticallayout-card, .steward .v-horizontallayout-card {
 	background: white;
 	color: #474747;
-	border-radius: 8px;
-	border: 1px solid #d5d5d5;
+	border-radius: 0px;
+	border: 1px solid #c5c8cc;
 	-webkit-box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 }
@@ -2070,20 +2069,20 @@ div.v-layout.v-horizontal.v-widget {
 	-webkit-touch-callout: none;
 	cursor: pointer;
 	height: 37px;
-	padding: 0 18px;
-	color: #191919;
-	font-weight: 400;
+	padding: 0 15px;
+	color: #121315;
+	font-weight: 500;
 	
 	
-	border-radius: 8px;
-	border: 1px solid #c5c5c5;
-	border-top-color: #c5c5c5;
-	border-bottom-color: #bcbcbc;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
-	-webkit-box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	border-radius: 0px;
+	border: 1px solid #9399a2;
+	border-top-color: #979ca5;
+	border-bottom-color: #888e98;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
+	-webkit-box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
@@ -2148,7 +2147,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-button:hover:after {
-	background-color: rgba(186, 186, 186, 0.1);
+	background-color: rgba(113, 128, 153, 0.1);
 }
 
 .steward .v-button:focus:after {
@@ -2158,17 +2157,17 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-button:active:after {
-	background-color: rgba(125, 125, 125, 0.2);
+	background-color: rgba(69, 91, 128, 0.2);
 }
 
 .steward .v-button-primary {
 	height: 37px;
-	padding: 0 18px;
+	padding: 0 15px;
 	color: #ecf2f8;
-	font-weight: 400;
+	font-weight: 500;
 	
 	
-	border-radius: 8px;
+	border-radius: 0px;
 	border: 1px solid #1362b1;
 	border-top-color: #156ab3;
 	border-bottom-color: #1156a8;
@@ -2211,12 +2210,12 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-button-friendly {
 	height: 37px;
-	padding: 0 18px;
+	padding: 0 15px;
 	color: #eaf4e9;
-	font-weight: 400;
+	font-weight: 500;
 	
 	
-	border-radius: 8px;
+	border-radius: 0px;
 	border: 1px solid #227719;
 	border-top-color: #257d1a;
 	border-bottom-color: #1e6b15;
@@ -2252,12 +2251,12 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-button-danger {
 	height: 37px;
-	padding: 0 18px;
+	padding: 0 15px;
 	color: #f9f0ef;
-	font-weight: 400;
+	font-weight: 500;
 	
 	
-	border-radius: 8px;
+	border-radius: 0px;
 	border: 1px solid #bb382e;
 	border-top-color: #bc3c31;
 	border-bottom-color: #b13028;
@@ -2392,12 +2391,12 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-button-tiny {
 	height: 28px;
-	padding: 0 15px;
+	padding: 0 12px;
 	
 	
 	font-size: 12px;
 	
-	border-radius: 8px;
+	border-radius: 0px;
 }
 
 .steward .v-button-tiny:after {
@@ -2410,12 +2409,12 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-button-small {
 	height: 31px;
-	padding: 0 16px;
+	padding: 0 13px;
 	
 	
 	font-size: 14px;
 	
-	border-radius: 8px;
+	border-radius: 0px;
 }
 
 .steward .v-button-small:after {
@@ -2428,12 +2427,12 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-button-large {
 	height: 44px;
-	padding: 0 21px;
+	padding: 0 18px;
 	
 	
 	font-size: 20px;
 	
-	border-radius: 8px;
+	border-radius: 0px;
 }
 
 .steward .v-button-large:after {
@@ -2446,12 +2445,12 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-button-huge {
 	height: 59px;
-	padding: 0 28px;
+	padding: 0 25px;
 	
 	
 	font-size: 26px;
 	
-	border-radius: 8px;
+	border-radius: 0px;
 }
 
 .steward .v-button-huge:after {
@@ -2555,8 +2554,8 @@ div.v-layout.v-horizontal.v-widget {
 	border-color: #197de1;
 	-webkit-box-shadow: 0 0 0 0px orange;
 	box-shadow: 0 0 0 0px orange;
-	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 }
 
 :root .steward .v-checkbox > input ~ label:before, :root .steward .v-checkbox > input ~ label:after {
@@ -2570,27 +2569,27 @@ div.v-layout.v-horizontal.v-widget {
 	position: absolute;
 	top: 0;
 	left: 0;
-	border-radius: 6px;
-	font-size: 13px;
+	border-radius: 0px;
+	font-size: 10px;
 	text-align: center;
 }
 
 :root .steward .v-checkbox > input ~ label:before {
 	height: 18.5px;
-	padding: 0 10px;
-	color: #191919;
-	font-weight: 400;
+	padding: 0 8px;
+	color: #121315;
+	font-weight: 500;
 	
 	
-	border-radius: 6px;
-	border: 1px solid #c5c5c5;
-	border-top-color: #c5c5c5;
-	border-bottom-color: #bcbcbc;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
-	-webkit-box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	border-radius: 0px;
+	border: 1px solid #9399a2;
+	border-top-color: #979ca5;
+	border-bottom-color: #888e98;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
+	-webkit-box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
 	padding: 0;
 	height: 19px;
@@ -2606,7 +2605,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 :root .steward .v-checkbox > input:active ~ label:after {
-	background-color: rgba(125, 125, 125, 0.2);
+	background-color: rgba(69, 91, 128, 0.2);
 }
 
 :root .steward .v-checkbox > input:checked ~ label:after {
@@ -2685,8 +2684,8 @@ div.v-layout.v-horizontal.v-widget {
 	border-color: #197de1;
 	-webkit-box-shadow: 0 0 0 0px orange;
 	box-shadow: 0 0 0 0px orange;
-	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 }
 
 :root .steward .v-checkbox-small > input ~ label:before, :root .steward .v-checkbox-small > input ~ label:after {
@@ -2700,27 +2699,27 @@ div.v-layout.v-horizontal.v-widget {
 	position: absolute;
 	top: 0;
 	left: 0;
-	border-radius: 5px;
-	font-size: 11px;
+	border-radius: 0px;
+	font-size: 9px;
 	text-align: center;
 }
 
 :root .steward .v-checkbox-small > input ~ label:before {
 	height: 15.5px;
-	padding: 0 8px;
-	color: #191919;
-	font-weight: 400;
+	padding: 0 6px;
+	color: #121315;
+	font-weight: 500;
 	
 	
-	border-radius: 5px;
-	border: 1px solid #c5c5c5;
-	border-top-color: #c5c5c5;
-	border-bottom-color: #bcbcbc;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
-	-webkit-box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	border-radius: 0px;
+	border: 1px solid #9399a2;
+	border-top-color: #979ca5;
+	border-bottom-color: #888e98;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
+	-webkit-box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
 	padding: 0;
 	height: 16px;
@@ -2736,7 +2735,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 :root .steward .v-checkbox-small > input:active ~ label:after {
-	background-color: rgba(125, 125, 125, 0.2);
+	background-color: rgba(69, 91, 128, 0.2);
 }
 
 :root .steward .v-checkbox-small > input:checked ~ label:after {
@@ -2815,8 +2814,8 @@ div.v-layout.v-horizontal.v-widget {
 	border-color: #197de1;
 	-webkit-box-shadow: 0 0 0 0px orange;
 	box-shadow: 0 0 0 0px orange;
-	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 }
 
 :root .steward .v-checkbox-large > input ~ label:before, :root .steward .v-checkbox-large > input ~ label:after {
@@ -2830,27 +2829,27 @@ div.v-layout.v-horizontal.v-widget {
 	position: absolute;
 	top: 0;
 	left: 0;
-	border-radius: 7px;
-	font-size: 15px;
+	border-radius: 0px;
+	font-size: 12px;
 	text-align: center;
 }
 
 :root .steward .v-checkbox-large > input ~ label:before {
 	height: 22px;
-	padding: 0 11px;
-	color: #191919;
-	font-weight: 400;
+	padding: 0 9px;
+	color: #121315;
+	font-weight: 500;
 	
 	
-	border-radius: 7px;
-	border: 1px solid #c5c5c5;
-	border-top-color: #c5c5c5;
-	border-bottom-color: #bcbcbc;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
-	-webkit-box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	border-radius: 0px;
+	border: 1px solid #9399a2;
+	border-top-color: #979ca5;
+	border-bottom-color: #888e98;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
+	-webkit-box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
 	padding: 0;
 	height: 22px;
@@ -2866,7 +2865,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 :root .steward .v-checkbox-large > input:active ~ label:after {
-	background-color: rgba(125, 125, 125, 0.2);
+	background-color: rgba(69, 91, 128, 0.2);
 }
 
 :root .steward .v-checkbox-large > input:checked ~ label:after {
@@ -2939,7 +2938,7 @@ div.v-layout.v-horizontal.v-widget {
 	height: 37px;
 	border-radius: 4px;
 	padding: 4px 9px;
-	border: 1px solid #c5c5c5;
+	border: 1px solid #b7b9bd;
 	background: white;
 	color: #474747;
 	-webkit-box-shadow: inset 0 1px 0 #f7f7f7, 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -3011,7 +3010,6 @@ div.v-layout.v-horizontal.v-widget {
 	bottom: 1px;
 	border-left: 1px solid #e4e4e4;
 	color: #a3a3a3;
-	border-radius: 0 7px 7px 0;
 }
 
 .v-ie8 .steward .v-filterselect [class$="button"] {
@@ -3180,13 +3178,13 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-filterselect-suggestpopup [class$="status"] {
 	position: absolute;
-	right: 8px;
-	background: rgba(212, 212, 212, 0.9);
-	color: #3b3b3b;
-	border-radius: 0 0 8px 8px;
+	right: 0px;
+	background: rgba(153, 163, 181, 0.9);
+	color: #2a2d34;
+	border-radius: 0 0 0px 0px;
 	height: 23px;
 	bottom: -23px;
-	font-size: 12px;
+	font-size: 10px;
 	line-height: 23px;
 	padding: 0 6px;
 	cursor: default;
@@ -3197,7 +3195,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-filterselect-suggestpopup [class$="status"]  > * {
-	color: #3b3b3b;
+	color: #2a2d34;
 	text-decoration: none;
 }
 
@@ -3221,7 +3219,7 @@ div.v-layout.v-horizontal.v-widget {
 	-ms-transform: scale(0.8);
 	-o-transform: scale(0.8);
 	transform: scale(0.8);
-	color: #464646;
+	color: #31363d;
 }
 
 .steward .v-filterselect-suggestpopup div[class*="page"]:after {
@@ -3234,7 +3232,7 @@ div.v-layout.v-horizontal.v-widget {
 .steward .v-filterselect-suggestpopup div[class*="page"]:hover {
 	opacity: 1;
 	filter: none ;
-	background: rgba(250, 250, 250, 0.5);
+	background: rgba(187, 194, 206, 0.5);
 }
 
 .steward .v-filterselect-suggestpopup div[class*="page"]:hover:after {
@@ -3263,7 +3261,7 @@ div.v-layout.v-horizontal.v-widget {
 	-ms-transform-origin: 100% 0%;
 	-o-transform-origin: 100% 0%;
 	transform-origin: 100% 0%;
-	border-radius: 0 8px 0 8px;
+	border-radius: 0 0px 0 0px;
 }
 
 .steward .v-filterselect-suggestpopup div[class*="prev"]:before {
@@ -3277,7 +3275,7 @@ div.v-layout.v-horizontal.v-widget {
 	-ms-transform-origin: 100% 100%;
 	-o-transform-origin: 100% 100%;
 	transform-origin: 100% 100%;
-	border-radius: 8px 0 8px 0;
+	border-radius: 0px 0 0px 0;
 }
 
 .steward .v-filterselect-suggestpopup div[class*="next"]:before {
@@ -3291,7 +3289,7 @@ div.v-layout.v-horizontal.v-widget {
 .steward .v-filterselect-no-input {
 	cursor: pointer;
 	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
-	border-radius: 8px;
+	border-radius: 0px;
 }
 
 .steward .v-filterselect-no-input [class*="input"] {
@@ -3299,15 +3297,15 @@ div.v-layout.v-horizontal.v-widget {
 	-moz-user-select: none;
 	-ms-user-select: none;
 	user-select: none;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
 	cursor: inherit;
-	-webkit-box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	border: 1px solid #c5c5c5;
-	border-top-color: #c5c5c5;
-	border-bottom-color: #bcbcbc;
+	-webkit-box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	border: 1px solid #9399a2;
+	border-top-color: #979ca5;
+	border-bottom-color: #888e98;
 	text-shadow: inherit;
 	text-overflow: ellipsis;
 	border-radius: inherit;
@@ -3319,8 +3317,8 @@ div.v-layout.v-horizontal.v-widget {
 	-moz-transition: none;
 	transition: none;
 	border-color: #197de1;
-	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 	-webkit-box-shadow: 0 0 0 0px orange;
 	box-shadow: 0 0 0 0px orange;
 }
@@ -3440,7 +3438,6 @@ div.v-layout.v-horizontal.v-widget {
 	cursor: pointer;
 	position: absolute;
 	width: 28px;
-	border-radius: 0 8px 8px 0;
 }
 
 .steward .v-filterselect-tiny [class$="button"]:before {
@@ -3567,7 +3564,6 @@ div.v-layout.v-horizontal.v-widget {
 	cursor: pointer;
 	position: absolute;
 	width: 31px;
-	border-radius: 0 8px 8px 0;
 }
 
 .steward .v-filterselect-compact [class$="button"]:before, .steward .v-filterselect-small [class$="button"]:before {
@@ -3699,7 +3695,6 @@ div.v-layout.v-horizontal.v-widget {
 	cursor: pointer;
 	position: absolute;
 	width: 44px;
-	border-radius: 0 8px 8px 0;
 }
 
 .steward .v-filterselect-large [class$="button"]:before {
@@ -3827,7 +3822,6 @@ div.v-layout.v-horizontal.v-widget {
 	cursor: pointer;
 	position: absolute;
 	width: 59px;
-	border-radius: 0 8px 8px 0;
 }
 
 .steward .v-filterselect-huge [class$="button"]:before {
@@ -3890,12 +3884,12 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-csslayout-well {
-	background: #f5f5f5;
-	color: #454545;
+	background: #b5bdca;
+	color: #30343b;
 	-webkit-box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.05), inset 0 2px 3px rgba(0, 0, 0, 0.05);
 	box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.05), inset 0 2px 3px rgba(0, 0, 0, 0.05);
-	border-radius: 8px;
-	border: 1px solid #c5c5c5;
+	border-radius: 0px;
+	border: 1px solid #9399a2;
 }
 
 .steward .v-csslayout-well  > div > [class*="-caption"] {
@@ -3923,8 +3917,8 @@ div.v-layout.v-horizontal.v-widget {
 .steward .v-csslayout-card {
 	background: white;
 	color: #474747;
-	border-radius: 8px;
-	border: 1px solid #d5d5d5;
+	border-radius: 0px;
+	border: 1px solid #c5c8cc;
 	-webkit-box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 }
@@ -3948,28 +3942,6 @@ div.v-layout.v-horizontal.v-widget {
 .steward .v-csslayout-v-component-group {
 	white-space: nowrap;
 	position: relative;
-}
-
-.steward .v-csslayout-v-component-group .v-widget ~ .v-widget:not(:last-child) {
-	border-radius: 0;
-}
-
-.steward .v-csslayout-v-component-group .v-widget:last-child {
-	border-top-left-radius: 0;
-	border-bottom-left-radius: 0;
-}
-
-.steward .v-csslayout-v-component-group .v-widget:first-child, .steward .v-csslayout-v-component-group .v-caption:first-child + .v-widget {
-	border-top-right-radius: 0;
-	border-bottom-right-radius: 0;
-}
-
-.steward .v-csslayout-v-component-group .v-widget ~ .v-widget.first.first {
-	border-radius: 8px 0 0 8px;
-}
-
-.steward .v-csslayout-v-component-group .v-widget ~ .v-widget.last.last {
-	border-radius: 0 8px 8px 0;
 }
 
 .steward .v-csslayout-v-component-group .v-widget {
@@ -4009,27 +3981,27 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward [class*="margin-top"] > tbody > [class*="firstrow"] > td {
-	padding-top: 37px;
+	padding-top: 10px;
 }
 
 .steward [class*="margin-bottom"] > tbody > [class*="lastrow"] > td {
-	padding-bottom: 37px;
+	padding-bottom: 10px;
 }
 
 .steward [class*="margin-left"] > tbody > [class*="row"] > [class*="captioncell"] {
-	padding-left: 37px;
+	padding-left: 10px;
 }
 
 .steward [class*="margin-left"] > tbody > [class*="row"] > [class*="contentcell"]  > .v-label-h2, .steward [class*="margin-left"] > tbody > [class*="row"] > [class*="contentcell"]  > .v-label-h3, .steward [class*="margin-left"] > tbody > [class*="row"] > [class*="contentcell"]  > .v-label-h4 {
-	left: 37px;
+	left: 10px;
 }
 
 .steward [class*="margin-right"] > tbody > [class*="row"] > [class*="contentcell"] {
-	padding-right: 37px;
+	padding-right: 10px;
 }
 
 .steward [class*="margin-right"] > tbody > [class*="row"] > [class*="contentcell"]  > .v-label-h2, .steward [class*="margin-right"] > tbody > [class*="row"] > [class*="contentcell"]  > .v-label-h3, .steward [class*="margin-right"] > tbody > [class*="row"] > [class*="contentcell"]  > .v-label-h4 {
-	right: 37px;
+	right: 10px;
 }
 
 .steward .v-formlayout > table {
@@ -4059,7 +4031,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-formlayout-contentcell .v-checkbox, .steward .v-formlayout-contentcell .v-radiobutton {
-	font-weight: 400;
+	font-weight: 500;
 }
 
 .steward .v-formlayout-contentcell  > .v-label-h2, .steward .v-formlayout-contentcell  > .v-label-h3, .steward .v-formlayout-contentcell  > .v-label-h4 {
@@ -4069,7 +4041,7 @@ div.v-layout.v-horizontal.v-widget {
 	width: auto !important;
 	margin-top: -0.5em;
 	padding-bottom: 0.5em;
-	border-bottom: 1px solid #dfdfdf;
+	border-bottom: 1px solid #cfd2d6;
 }
 
 .steward .v-formlayout.light  > table {
@@ -4079,7 +4051,7 @@ div.v-layout.v-horizontal.v-widget {
 .steward .v-formlayout.light  > table > tbody > tr > td {
 	padding-top: 0;
 	height: 37px;
-	border-bottom: 1px solid #eaeaea;
+	border-bottom: 1px solid #d9dce0;
 }
 
 .steward .v-formlayout.light  > table > tbody > [class*="lastrow"] > td {
@@ -4087,7 +4059,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-formlayout.light  > table > tbody > tr > [class*="captioncell"] {
-	color: #7d7d7d;
+	color: #565f6e;
 	text-align: right;
 	padding-left: 13px;
 	line-height: 37px;
@@ -4214,7 +4186,7 @@ div.v-layout.v-horizontal.v-widget {
 	height: 37px;
 	border-radius: 4px;
 	padding: 4px 9px;
-	border: 1px solid #c5c5c5;
+	border: 1px solid #b7b9bd;
 	background: white;
 	color: #474747;
 	-webkit-box-shadow: inset 0 1px 0 #f7f7f7, 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -4433,7 +4405,6 @@ div.v-layout.v-horizontal.v-widget {
 	font-size: 14px;
 	font-weight: 400;
 	padding-bottom: 0.3em;
-	padding-left: 2px;
 	margin: 0;
 }
 
@@ -4448,7 +4419,7 @@ div.v-layout.v-horizontal.v-widget {
 	width: 37px;
 	line-height: 35px;
 	text-align: center;
-	font-size: 16px;
+	font-size: 13px;
 }
 
 .steward .v-caption-inline-icon img.v-icon {
@@ -4472,7 +4443,6 @@ div.v-layout.v-horizontal.v-widget {
 	font-size: 14px;
 	font-weight: 400;
 	padding-bottom: 0.3em;
-	padding-left: 2px;
 	margin: 0;
 }
 
@@ -4511,7 +4481,6 @@ div.v-layout.v-horizontal.v-widget {
 	font-size: 14px;
 	font-weight: 400;
 	padding-bottom: 0.3em;
-	padding-left: 2px;
 	margin: 0;
 }
 
@@ -4526,7 +4495,7 @@ div.v-layout.v-horizontal.v-widget {
 	width: 31px;
 	line-height: 29px;
 	text-align: center;
-	font-size: 16px;
+	font-size: 13px;
 }
 
 .steward .v-caption-inline-icon.v-caption-compact img.v-icon {
@@ -4550,7 +4519,6 @@ div.v-layout.v-horizontal.v-widget {
 	font-size: 14px;
 	font-weight: 400;
 	padding-bottom: 0.3em;
-	padding-left: 2px;
 	margin: 0;
 }
 
@@ -4589,7 +4557,6 @@ div.v-layout.v-horizontal.v-widget {
 	font-size: 14px;
 	font-weight: 400;
 	padding-bottom: 0.3em;
-	padding-left: 2px;
 	margin: 0;
 }
 
@@ -4628,7 +4595,6 @@ div.v-layout.v-horizontal.v-widget {
 	font-size: 14px;
 	font-weight: 400;
 	padding-bottom: 0.3em;
-	padding-left: 2px;
 	margin: 0;
 }
 
@@ -4681,7 +4647,7 @@ div.v-layout.v-horizontal.v-widget {
 	height: 37px;
 	border-radius: 4px;
 	padding: 6px;
-	border: 1px solid #c5c5c5;
+	border: 1px solid #b7b9bd;
 	background: white;
 	color: #474747;
 	-webkit-box-shadow: inset 0 1px 0 #f7f7f7, 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -4970,7 +4936,7 @@ div.v-layout.v-horizontal.v-widget {
 	height: 37px;
 	border-radius: 4px;
 	padding: 4px 9px;
-	border: 1px solid #c5c5c5;
+	border: 1px solid #b7b9bd;
 	background: white;
 	color: #474747;
 	-webkit-box-shadow: inset 0 1px 0 #f7f7f7, 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -5109,7 +5075,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-datefield-full {
-	width: 240px;
+	width: 195px;
 }
 
 .steward .v-datefield-day {
@@ -5117,11 +5083,11 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-datefield-month {
-	width: 120px;
+	width: 98px;
 }
 
 .steward .v-datefield-year {
-	width: 104px;
+	width: 85px;
 }
 
 .steward .v-datefield-popup {
@@ -5165,7 +5131,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-datefield-popup .v-datefield-calendarpanel {
-	font-size: 16px;
+	font-size: 13px;
 	text-align: center;
 }
 
@@ -5182,9 +5148,8 @@ div.v-layout.v-horizontal.v-widget {
 	border: 1px solid transparent;
 	line-height: 26px;
 	text-align: center;
-	font-size: 14px;
-	background: #fafafa;
-	border-radius: 4px;
+	font-size: 12px;
+	background: #bbc2ce;
 	-webkit-transition: color 200ms;
 	-moz-transition: color 200ms;
 	transition: color 200ms;
@@ -5200,14 +5165,14 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-datefield-popup .v-datefield-calendarpanel-day-offmonth {
-	color: #a0a0a0;
+	color: #767c85;
 	background: transparent;
 }
 
 .steward .v-datefield-popup .v-datefield-calendarpanel-day-today {
-	color: #191919;
+	color: #121315;
 	font-weight: 600;
-	border-color: #afafaf;
+	border-color: #79859a;
 }
 
 .steward .v-datefield-popup .v-datefield-calendarpanel-day.v-datefield-calendarpanel-day-selected, .steward .v-datefield-popup .v-datefield-calendarpanel-day.v-datefield-calendarpanel-day-selected:hover {
@@ -5230,18 +5195,18 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-datefield-popup .v-datefield-calendarpanel-day.v-datefield-calendarpanel-day-outside-range, .steward .v-datefield-popup .v-datefield-calendarpanel-day.v-datefield-calendarpanel-day-outside-range:hover {
-	color: #a0a0a0;
+	color: #767c85;
 	cursor: not-allowed;
 }
 
 .steward .v-datefield-popup .v-datefield-calendarpanel-weekdays {
 	height: 26px;
-	color: rgba(133, 133, 133, 0.85);
+	color: rgba(97, 103, 111, 0.85);
 }
 
 .steward .v-datefield-popup .v-datefield-calendarpanel-weekdays strong {
 	font: inherit;
-	font-size: 14px;
+	font-size: 12px;
 }
 
 .steward .v-datefield-popup .v-datefield-calendarpanel-header {
@@ -5269,9 +5234,9 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-datefield-popup td[class*="year"] button:before, .steward .v-datefield-popup td[class*="month"] button:before {
-	color: #a0a0a0;
-	font-size: 21px;
-	line-height: 24px;
+	color: #767c85;
+	font-size: 17px;
+	line-height: 20px;
 	-webkit-transition: color 200ms;
 	-moz-transition: color 200ms;
 	transition: color 200ms;
@@ -5288,7 +5253,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-datefield-popup td[class*="year"] button.outside-range:hover:before, .steward .v-datefield-popup td[class*="month"] button.outside-range:hover:before {
-	color: #a0a0a0;
+	color: #767c85;
 }
 
 .steward .v-datefield-popup .v-button-prevyear:before {
@@ -5322,8 +5287,8 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-datefield-popup .v-datefield-calendarpanel-weeknumber, .steward .v-datefield-popup .v-datefield-calendarpanel-weekdays.v-datefield-calendarpanel-weeknumbers td:first-child {
 	width: 30px;
-	color: rgba(133, 133, 133, 0.85);
-	font-size: 14px;
+	color: rgba(97, 103, 111, 0.85);
+	font-size: 12px;
 	display: inline-block;
 	text-align: left;
 }
@@ -5339,16 +5304,16 @@ div.v-layout.v-horizontal.v-widget {
 	bottom: 0;
 	left: 0;
 	width: 34px;
-	border-top: 1px solid #eaeaea;
-	border-right: 1px solid #eaeaea;
-	border-top-right-radius: 8px;
-	border-bottom-left-radius: 8px;
-	background: #fafafa;
+	border-top: 1px solid #d9dce0;
+	border-right: 1px solid #d9dce0;
+	border-top-right-radius: 0px;
+	border-bottom-left-radius: 0px;
+	background: #e8ebf0;
 }
 
 .steward .v-datefield-popup td.v-datefield-calendarpanel-time {
 	width: 100%;
-	font-size: 14px;
+	font-size: 12px;
 }
 
 .steward .v-datefield-popup td.v-datefield-calendarpanel-time .v-label {
@@ -5358,7 +5323,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-datefield-calendarpanel {
-	font-size: 16px;
+	font-size: 13px;
 	text-align: center;
 }
 
@@ -5375,9 +5340,8 @@ div.v-layout.v-horizontal.v-widget {
 	border: 1px solid transparent;
 	line-height: 26px;
 	text-align: center;
-	font-size: 14px;
-	background: #fafafa;
-	border-radius: 4px;
+	font-size: 12px;
+	background: #bbc2ce;
 	-webkit-transition: color 200ms;
 	-moz-transition: color 200ms;
 	transition: color 200ms;
@@ -5393,14 +5357,14 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-datefield-calendarpanel-day-offmonth {
-	color: #a0a0a0;
+	color: #767c85;
 	background: transparent;
 }
 
 .steward .v-datefield-calendarpanel-day-today {
-	color: #191919;
+	color: #121315;
 	font-weight: 600;
-	border-color: #afafaf;
+	border-color: #79859a;
 }
 
 .steward .v-datefield-calendarpanel-day.v-datefield-calendarpanel-day-selected, .steward .v-datefield-calendarpanel-day.v-datefield-calendarpanel-day-selected:hover {
@@ -5423,18 +5387,18 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-datefield-calendarpanel-day.v-datefield-calendarpanel-day-outside-range, .steward .v-datefield-calendarpanel-day.v-datefield-calendarpanel-day-outside-range:hover {
-	color: #a0a0a0;
+	color: #767c85;
 	cursor: not-allowed;
 }
 
 .steward .v-datefield-calendarpanel-weekdays {
 	height: 26px;
-	color: rgba(133, 133, 133, 0.85);
+	color: rgba(97, 103, 111, 0.85);
 }
 
 .steward .v-datefield-calendarpanel-weekdays strong {
 	font: inherit;
-	font-size: 14px;
+	font-size: 12px;
 }
 
 .steward .v-datefield-calendarpanel-header {
@@ -5462,9 +5426,9 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward td[class*="year"] button:before, .steward td[class*="month"] button:before {
-	color: #a0a0a0;
-	font-size: 21px;
-	line-height: 24px;
+	color: #767c85;
+	font-size: 17px;
+	line-height: 20px;
 	-webkit-transition: color 200ms;
 	-moz-transition: color 200ms;
 	transition: color 200ms;
@@ -5481,7 +5445,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward td[class*="year"] button.outside-range:hover:before, .steward td[class*="month"] button.outside-range:hover:before {
-	color: #a0a0a0;
+	color: #767c85;
 }
 
 .steward .v-button-prevyear:before {
@@ -5515,8 +5479,8 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-datefield-calendarpanel-weeknumber, .steward .v-datefield-calendarpanel-weekdays.v-datefield-calendarpanel-weeknumbers td:first-child {
 	width: 30px;
-	color: rgba(133, 133, 133, 0.85);
-	font-size: 14px;
+	color: rgba(97, 103, 111, 0.85);
+	font-size: 12px;
 	display: inline-block;
 	text-align: left;
 }
@@ -5532,16 +5496,16 @@ div.v-layout.v-horizontal.v-widget {
 	bottom: 0;
 	left: 0;
 	width: 34px;
-	border-top: 1px solid #eaeaea;
-	border-right: 1px solid #eaeaea;
-	border-top-right-radius: 8px;
-	border-bottom-left-radius: 8px;
-	background: #fafafa;
+	border-top: 1px solid #d9dce0;
+	border-right: 1px solid #d9dce0;
+	border-top-right-radius: 0px;
+	border-bottom-left-radius: 0px;
+	background: #e8ebf0;
 }
 
 .steward td.v-datefield-calendarpanel-time {
 	width: 100%;
-	font-size: 14px;
+	font-size: 12px;
 }
 
 .steward td.v-datefield-calendarpanel-time .v-label {
@@ -6053,7 +6017,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-inline-datefield-calendarpanel {
-	font-size: 16px;
+	font-size: 13px;
 	text-align: center;
 }
 
@@ -6070,9 +6034,8 @@ div.v-layout.v-horizontal.v-widget {
 	border: 1px solid transparent;
 	line-height: 26px;
 	text-align: center;
-	font-size: 14px;
-	background: #fafafa;
-	border-radius: 4px;
+	font-size: 12px;
+	background: #bbc2ce;
 	-webkit-transition: color 200ms;
 	-moz-transition: color 200ms;
 	transition: color 200ms;
@@ -6088,14 +6051,14 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-inline-datefield-calendarpanel-day-offmonth {
-	color: #a0a0a0;
+	color: #767c85;
 	background: transparent;
 }
 
 .steward .v-inline-datefield-calendarpanel-day-today {
-	color: #191919;
+	color: #121315;
 	font-weight: 600;
-	border-color: #afafaf;
+	border-color: #79859a;
 }
 
 .steward .v-inline-datefield-calendarpanel-day.v-inline-datefield-calendarpanel-day-selected, .steward .v-inline-datefield-calendarpanel-day.v-inline-datefield-calendarpanel-day-selected:hover {
@@ -6118,18 +6081,18 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-inline-datefield-calendarpanel-day.v-inline-datefield-calendarpanel-day-outside-range, .steward .v-inline-datefield-calendarpanel-day.v-inline-datefield-calendarpanel-day-outside-range:hover {
-	color: #a0a0a0;
+	color: #767c85;
 	cursor: not-allowed;
 }
 
 .steward .v-inline-datefield-calendarpanel-weekdays {
 	height: 26px;
-	color: rgba(133, 133, 133, 0.85);
+	color: rgba(97, 103, 111, 0.85);
 }
 
 .steward .v-inline-datefield-calendarpanel-weekdays strong {
 	font: inherit;
-	font-size: 14px;
+	font-size: 12px;
 }
 
 .steward .v-inline-datefield-calendarpanel-header {
@@ -6157,9 +6120,9 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward td[class*="year"] button:before, .steward td[class*="month"] button:before {
-	color: #a0a0a0;
-	font-size: 21px;
-	line-height: 24px;
+	color: #767c85;
+	font-size: 17px;
+	line-height: 20px;
 	-webkit-transition: color 200ms;
 	-moz-transition: color 200ms;
 	transition: color 200ms;
@@ -6176,7 +6139,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward td[class*="year"] button.outside-range:hover:before, .steward td[class*="month"] button.outside-range:hover:before {
-	color: #a0a0a0;
+	color: #767c85;
 }
 
 .steward .v-button-prevyear:before {
@@ -6210,8 +6173,8 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-inline-datefield-calendarpanel-weeknumber, .steward .v-inline-datefield-calendarpanel-weekdays.v-inline-datefield-calendarpanel-weeknumbers td:first-child {
 	width: 30px;
-	color: rgba(133, 133, 133, 0.85);
-	font-size: 14px;
+	color: rgba(97, 103, 111, 0.85);
+	font-size: 12px;
 	display: inline-block;
 	text-align: left;
 }
@@ -6227,16 +6190,16 @@ div.v-layout.v-horizontal.v-widget {
 	bottom: 0;
 	left: 0;
 	width: 34px;
-	border-top: 1px solid #eaeaea;
-	border-right: 1px solid #eaeaea;
-	border-top-right-radius: 8px;
-	border-bottom-left-radius: 8px;
-	background: #fafafa;
+	border-top: 1px solid #d9dce0;
+	border-right: 1px solid #d9dce0;
+	border-top-right-radius: 0px;
+	border-bottom-left-radius: 0px;
+	background: #e8ebf0;
 }
 
 .steward td.v-inline-datefield-calendarpanel-time {
 	width: 100%;
-	font-size: 14px;
+	font-size: 12px;
 }
 
 .steward td.v-inline-datefield-calendarpanel-time .v-label {
@@ -6252,19 +6215,19 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-gridlayout-margin-top {
-	padding-top: 37px;
+	padding-top: 10px;
 }
 
 .steward .v-gridlayout-margin-bottom {
-	padding-bottom: 37px;
+	padding-bottom: 10px;
 }
 
 .steward .v-gridlayout-margin-left {
-	padding-left: 37px;
+	padding-left: 10px;
 }
 
 .steward .v-gridlayout-margin-right {
-	padding-right: 37px;
+	padding-right: 10px;
 }
 
 .steward .v-gridlayout-spacing-on {
@@ -6281,20 +6244,20 @@ div.v-layout.v-horizontal.v-widget {
 	-webkit-touch-callout: none;
 	cursor: pointer;
 	height: 37px;
-	padding: 0 18px;
-	color: #191919;
-	font-weight: 400;
+	padding: 0 15px;
+	color: #121315;
+	font-weight: 500;
 	
 	cursor: default;
-	border-radius: 8px;
-	border: 1px solid #c5c5c5;
-	border-top-color: #c5c5c5;
-	border-bottom-color: #bcbcbc;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
-	-webkit-box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	border-radius: 0px;
+	border: 1px solid #9399a2;
+	border-top-color: #979ca5;
+	border-bottom-color: #888e98;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
+	-webkit-box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
 	padding: 0;
 	text-align: left;
@@ -6365,18 +6328,18 @@ div.v-layout.v-horizontal.v-widget {
 	height: 37px;
 	padding: 0 15px;
 	color: inherit;
-	font-weight: 400;
+	font-weight: 500;
 	
 	cursor: pointer;
 	border-radius: 0;
-	border: 1px solid #c5c5c5;
-	border-top-color: #c5c5c5;
-	border-bottom-color: #bcbcbc;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
-	-webkit-box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7;
-	box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7;
+	border: 1px solid #9399a2;
+	border-top-color: #979ca5;
+	border-bottom-color: #888e98;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
+	-webkit-box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb;
+	box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb;
 	background: transparent;
 	-webkit-box-shadow: none;
 	box-shadow: none;
@@ -6390,16 +6353,10 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-menubar > .v-menubar-menuitem:first-child {
 	border-left-width: 0;
-	border-radius: 7px 0 0 7px;
 }
 
 .steward .v-menubar > .v-menubar-menuitem:last-child {
-	border-radius: 0 7px 7px 0;
 	border-right-width: 0;
-}
-
-.steward .v-menubar > .v-menubar-menuitem:first-child:last-child {
-	border-radius: 7px;
 }
 
 .steward .v-menubar > .v-menubar-menuitem:before {
@@ -6417,12 +6374,12 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-menubar > .v-menubar-menuitem:hover:before {
-	background-color: rgba(186, 186, 186, 0.1);
+	background-color: rgba(113, 128, 153, 0.1);
 	border: none;
 }
 
 .steward .v-menubar > .v-menubar-menuitem:active:before {
-	background-color: rgba(125, 125, 125, 0.2);
+	background-color: rgba(69, 91, 128, 0.2);
 }
 
 .steward .v-menubar > .v-menubar-menuitem .v-icon {
@@ -6442,10 +6399,10 @@ div.v-layout.v-horizontal.v-widget {
 .steward .v-menubar > .v-menubar-menuitem-checked {
 	-webkit-box-shadow: none;
 	box-shadow: none;
-	background-color: #ededed;
-	background-image: -webkit-linear-gradient(bottom, #ededed 2%, #e9e9e9 98%);
-	background-image: linear-gradient(to top,#ededed 2%, #e9e9e9 98%);
-	color: #181818;
+	background-color: #b0b8c5;
+	background-image: -webkit-linear-gradient(bottom, #b1b9c6 2%, #acb4c1 98%);
+	background-image: linear-gradient(to top,#b1b9c6 2%, #acb4c1 98%);
+	color: #111214;
 }
 
 .steward .v-disabled > .v-menubar-menuitem, .steward .v-menubar > .v-menubar-menuitem-disabled {
@@ -6613,12 +6570,12 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-menubar-small {
 	height: 31px;
-	padding: 0 16px;
+	padding: 0 13px;
 	
-	font-weight: 400;
+	font-weight: 500;
 	
 	cursor: default;
-	border-radius: 8px;
+	border-radius: 0px;
 	padding: 0;
 	text-align: left;
 	line-height: 29px;
@@ -6661,7 +6618,7 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: none;
 	border: none;
 	margin-right: 1px;
-	border-radius: 8px;
+	border-radius: 0px;
 	color: #197de1;
 	padding: 0 12px;
 	-webkit-transition: color 140ms;
@@ -6670,7 +6627,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-menubar-borderless .v-menubar-menuitem:first-child, .steward .v-menubar-borderless .v-menubar-menuitem:last-child, .steward .v-menubar-borderless .v-menubar-menuitem:first-child:last-child {
-	border-radius: 8px;
+	border-radius: 0px;
 }
 
 .steward .v-menubar-borderless .v-menubar-menuitem:before {
@@ -6686,7 +6643,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-menubar-borderless .v-menubar-menuitem-checked, .steward .v-menubar-borderless .v-menubar-menuitem-checked:first-child {
-	border: 1px solid #c5c5c5;
+	border: 1px solid #9399a2;
 	color: #197de1;
 }
 
@@ -6742,8 +6699,8 @@ div.v-layout.v-horizontal.v-widget {
 	border-color: #197de1;
 	-webkit-box-shadow: 0 0 0 0px orange;
 	box-shadow: 0 0 0 0px orange;
-	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 }
 
 :root .steward .v-radiobutton > input ~ label:before, :root .steward .v-radiobutton > input ~ label:after {
@@ -6757,27 +6714,27 @@ div.v-layout.v-horizontal.v-widget {
 	position: absolute;
 	top: 0;
 	left: 0;
-	border-radius: 6px;
-	font-size: 13px;
+	border-radius: 0px;
+	font-size: 10px;
 	text-align: center;
 }
 
 :root .steward .v-radiobutton > input ~ label:before {
 	height: 18.5px;
-	padding: 0 10px;
-	color: #191919;
-	font-weight: 400;
+	padding: 0 8px;
+	color: #121315;
+	font-weight: 500;
 	
 	
-	border-radius: 6px;
-	border: 1px solid #c5c5c5;
-	border-top-color: #c5c5c5;
-	border-bottom-color: #bcbcbc;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
-	-webkit-box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	border-radius: 0px;
+	border: 1px solid #9399a2;
+	border-top-color: #979ca5;
+	border-bottom-color: #888e98;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
+	-webkit-box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
 	padding: 0;
 	height: 19px;
@@ -6793,7 +6750,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 :root .steward .v-radiobutton > input:active ~ label:after {
-	background-color: rgba(125, 125, 125, 0.2);
+	background-color: rgba(69, 91, 128, 0.2);
 }
 
 :root .steward .v-radiobutton > input:checked ~ label:after {
@@ -6852,7 +6809,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-select-optiongroup .v-radiobutton, .steward .v-select-optiongroup .v-checkbox {
 	display: block;
-	margin: 9px 16px 0 0;
+	margin: 9px 13px 0 0;
 }
 
 .steward .v-select-optiongroup .v-radiobutton:first-child, .steward .v-select-optiongroup .v-checkbox:first-child {
@@ -6905,8 +6862,8 @@ div.v-layout.v-horizontal.v-widget {
 	border-color: #197de1;
 	-webkit-box-shadow: 0 0 0 0px orange;
 	box-shadow: 0 0 0 0px orange;
-	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 }
 
 :root .steward .v-select-optiongroup-small .v-checkbox > input ~ label:before, :root .steward .v-select-optiongroup-small .v-checkbox > input ~ label:after {
@@ -6920,27 +6877,27 @@ div.v-layout.v-horizontal.v-widget {
 	position: absolute;
 	top: 0;
 	left: 0;
-	border-radius: 5px;
-	font-size: 11px;
+	border-radius: 0px;
+	font-size: 9px;
 	text-align: center;
 }
 
 :root .steward .v-select-optiongroup-small .v-checkbox > input ~ label:before {
 	height: 15.5px;
-	padding: 0 8px;
-	color: #191919;
-	font-weight: 400;
+	padding: 0 6px;
+	color: #121315;
+	font-weight: 500;
 	
 	
-	border-radius: 5px;
-	border: 1px solid #c5c5c5;
-	border-top-color: #c5c5c5;
-	border-bottom-color: #bcbcbc;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
-	-webkit-box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	border-radius: 0px;
+	border: 1px solid #9399a2;
+	border-top-color: #979ca5;
+	border-bottom-color: #888e98;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
+	-webkit-box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
 	padding: 0;
 	height: 16px;
@@ -6956,7 +6913,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 :root .steward .v-select-optiongroup-small .v-checkbox > input:active ~ label:after {
-	background-color: rgba(125, 125, 125, 0.2);
+	background-color: rgba(69, 91, 128, 0.2);
 }
 
 :root .steward .v-select-optiongroup-small .v-checkbox > input:checked ~ label:after {
@@ -7034,8 +6991,8 @@ div.v-layout.v-horizontal.v-widget {
 	border-color: #197de1;
 	-webkit-box-shadow: 0 0 0 0px orange;
 	box-shadow: 0 0 0 0px orange;
-	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 }
 
 :root .steward .v-select-optiongroup-small .v-radiobutton > input ~ label:before, :root .steward .v-select-optiongroup-small .v-radiobutton > input ~ label:after {
@@ -7049,27 +7006,27 @@ div.v-layout.v-horizontal.v-widget {
 	position: absolute;
 	top: 0;
 	left: 0;
-	border-radius: 5px;
-	font-size: 11px;
+	border-radius: 0px;
+	font-size: 9px;
 	text-align: center;
 }
 
 :root .steward .v-select-optiongroup-small .v-radiobutton > input ~ label:before {
 	height: 15.5px;
-	padding: 0 8px;
-	color: #191919;
-	font-weight: 400;
+	padding: 0 6px;
+	color: #121315;
+	font-weight: 500;
 	
 	
-	border-radius: 5px;
-	border: 1px solid #c5c5c5;
-	border-top-color: #c5c5c5;
-	border-bottom-color: #bcbcbc;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
-	-webkit-box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	border-radius: 0px;
+	border: 1px solid #9399a2;
+	border-top-color: #979ca5;
+	border-bottom-color: #888e98;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
+	-webkit-box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
 	padding: 0;
 	height: 16px;
@@ -7085,7 +7042,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 :root .steward .v-select-optiongroup-small .v-radiobutton > input:active ~ label:after {
-	background-color: rgba(125, 125, 125, 0.2);
+	background-color: rgba(69, 91, 128, 0.2);
 }
 
 :root .steward .v-select-optiongroup-small .v-radiobutton > input:checked ~ label:after {
@@ -7144,7 +7101,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-select-optiongroup-small .v-radiobutton, .steward .v-select-optiongroup-small .v-checkbox {
 	display: block;
-	margin: 8px 16px 0 0;
+	margin: 8px 13px 0 0;
 }
 
 .steward .v-select-optiongroup-small .v-radiobutton:first-child, .steward .v-select-optiongroup-small .v-checkbox:first-child {
@@ -7197,8 +7154,8 @@ div.v-layout.v-horizontal.v-widget {
 	border-color: #197de1;
 	-webkit-box-shadow: 0 0 0 0px orange;
 	box-shadow: 0 0 0 0px orange;
-	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 }
 
 :root .steward .v-select-optiongroup-large .v-checkbox > input ~ label:before, :root .steward .v-select-optiongroup-large .v-checkbox > input ~ label:after {
@@ -7212,27 +7169,27 @@ div.v-layout.v-horizontal.v-widget {
 	position: absolute;
 	top: 0;
 	left: 0;
-	border-radius: 7px;
-	font-size: 15px;
+	border-radius: 0px;
+	font-size: 12px;
 	text-align: center;
 }
 
 :root .steward .v-select-optiongroup-large .v-checkbox > input ~ label:before {
 	height: 22px;
-	padding: 0 11px;
-	color: #191919;
-	font-weight: 400;
+	padding: 0 9px;
+	color: #121315;
+	font-weight: 500;
 	
 	
-	border-radius: 7px;
-	border: 1px solid #c5c5c5;
-	border-top-color: #c5c5c5;
-	border-bottom-color: #bcbcbc;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
-	-webkit-box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	border-radius: 0px;
+	border: 1px solid #9399a2;
+	border-top-color: #979ca5;
+	border-bottom-color: #888e98;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
+	-webkit-box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
 	padding: 0;
 	height: 22px;
@@ -7248,7 +7205,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 :root .steward .v-select-optiongroup-large .v-checkbox > input:active ~ label:after {
-	background-color: rgba(125, 125, 125, 0.2);
+	background-color: rgba(69, 91, 128, 0.2);
 }
 
 :root .steward .v-select-optiongroup-large .v-checkbox > input:checked ~ label:after {
@@ -7326,8 +7283,8 @@ div.v-layout.v-horizontal.v-widget {
 	border-color: #197de1;
 	-webkit-box-shadow: 0 0 0 0px orange;
 	box-shadow: 0 0 0 0px orange;
-	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: 0 0 0 0px orange, inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	-webkit-box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: 0 0 0 0px orange, inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 }
 
 :root .steward .v-select-optiongroup-large .v-radiobutton > input ~ label:before, :root .steward .v-select-optiongroup-large .v-radiobutton > input ~ label:after {
@@ -7341,27 +7298,27 @@ div.v-layout.v-horizontal.v-widget {
 	position: absolute;
 	top: 0;
 	left: 0;
-	border-radius: 7px;
-	font-size: 15px;
+	border-radius: 0px;
+	font-size: 12px;
 	text-align: center;
 }
 
 :root .steward .v-select-optiongroup-large .v-radiobutton > input ~ label:before {
 	height: 22px;
-	padding: 0 11px;
-	color: #191919;
-	font-weight: 400;
+	padding: 0 9px;
+	color: #121315;
+	font-weight: 500;
 	
 	
-	border-radius: 7px;
-	border: 1px solid #c5c5c5;
-	border-top-color: #c5c5c5;
-	border-bottom-color: #bcbcbc;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
-	-webkit-box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
-	box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7, 0 2px 3px rgba(0, 0, 0, 0.05);
+	border-radius: 0px;
+	border: 1px solid #9399a2;
+	border-top-color: #979ca5;
+	border-bottom-color: #888e98;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
+	-webkit-box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
+	box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb, 0 2px 3px rgba(0, 0, 0, 0.05);
 	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
 	padding: 0;
 	height: 22px;
@@ -7377,7 +7334,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 :root .steward .v-select-optiongroup-large .v-radiobutton > input:active ~ label:after {
-	background-color: rgba(125, 125, 125, 0.2);
+	background-color: rgba(69, 91, 128, 0.2);
 }
 
 :root .steward .v-select-optiongroup-large .v-radiobutton > input:checked ~ label:after {
@@ -7436,7 +7393,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-select-optiongroup-large .v-radiobutton, .steward .v-select-optiongroup-large .v-checkbox {
 	display: block;
-	margin: 11px 16px 0 0;
+	margin: 11px 13px 0 0;
 }
 
 .steward .v-select-optiongroup-large .v-radiobutton:first-child, .steward .v-select-optiongroup-large .v-checkbox:first-child {
@@ -7602,8 +7559,8 @@ div.v-layout.v-horizontal.v-widget {
 	right: 0;
 	left: 0;
 	height: 0;
-	border-top: 1px solid #dfdfdf;
-	border-color: rgba(197, 197, 197, 0.5);
+	border-top: 1px solid #a7adb8;
+	border-color: rgba(147, 153, 162, 0.5);
 }
 
 .steward .v-window-header {
@@ -7638,7 +7595,7 @@ div.v-layout.v-horizontal.v-widget {
 	line-height: 34px;
 	text-align: center;
 	cursor: pointer;
-	font-size: 21px;
+	font-size: 17px;
 	color: #999999;
 	-webkit-transition: color 140ms;
 	-moz-transition: color 140ms;
@@ -7704,7 +7661,7 @@ div.v-layout.v-horizontal.v-widget {
 	-webkit-box-sizing: border-box;
 	-moz-box-sizing: border-box;
 	box-sizing: border-box;
-	border-radius: 8px;
+	border-radius: 0px;
 	margin-top: 0 !important;
 }
 
@@ -7768,7 +7725,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-window-contents  > .v-scrollable .v-panel-captionwrap:after {
-	border-color: #dfdfdf;
+	border-color: #a7adb8;
 }
 
 .steward .v-window-contents  > .v-scrollable .v-panel-content:before {
@@ -7820,9 +7777,9 @@ div.v-layout.v-horizontal.v-widget {
 	padding: 7px 12px;
 	position: relative;
 	z-index: 2;
-	border-top: 1px solid #dfdfdf;
-	border-bottom: 1px solid #dfdfdf;
-	background-color: #fafafa;
+	border-top: 1px solid #a7adb8;
+	border-bottom: 1px solid #a7adb8;
+	background-color: #bbc2ce;
 }
 
 .steward .v-window-top-toolbar.v-menubar {
@@ -7837,11 +7794,11 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-window-bottom-toolbar.v-layout {
 	padding: 7px 12px;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #f0f0f0 0, #fafafa 4px);
-	background-image: linear-gradient(to bottom,#f0f0f0 0, #fafafa 4px);
-	border-top: 1px solid #dfdfdf;
-	border-radius: 0 0 8px 8px;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #afb7c5 0, #bbc2ce 4px);
+	background-image: linear-gradient(to bottom,#afb7c5 0, #bbc2ce 4px);
+	border-top: 1px solid #a7adb8;
+	border-radius: 0 0 0px 0px;
 }
 
 .steward .v-margin-left.v-margin-right.v-margin-top .v-window-top-toolbar.v-layout {
@@ -7869,25 +7826,25 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-table {
 	position: relative;
-	background: #fafafa;
-	color: #464646;
+	background: #bbc2ce;
+	color: #31363d;
 	overflow: hidden;
 }
 
 .steward .v-table-header table, .steward .v-table-footer table, .steward .v-table-table {
-	-webkit-box-shadow: 0 0 0 1px #d4d4d4;
-	box-shadow: 0 0 0 1px #d4d4d4;
+	-webkit-box-shadow: 0 0 0 1px #a0a5ae;
+	box-shadow: 0 0 0 1px #a0a5ae;
 }
 
 .v-ie8 .steward .v-table-header table, .v-ie8 .steward .v-table-footer table, .v-ie8 .steward .v-table-table {
-	outline: 1px solid #d4d4d4;
+	outline: 1px solid #a0a5ae;
 }
 
 .steward .v-table-header-wrap, .steward .v-table-footer-wrap, .steward .v-table-header-drag {
-	border: 1px solid #d4d4d4;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
+	border: 1px solid #a0a5ae;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
 	white-space: nowrap;
 	font-size: 14px;
 	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
@@ -7903,7 +7860,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-table-footer td {
-	border-left: 1px solid #d4d4d4;
+	border-left: 1px solid #a0a5ae;
 }
 
 .steward .v-table-footer-container, .steward .v-table-caption-container {
@@ -7930,7 +7887,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-table-caption-container, .steward .v-table-header-drag {
 	padding: 12px 12px 11px;
-	border-left: 1px solid #d4d4d4;
+	border-left: 1px solid #a0a5ae;
 }
 
 .steward .v-table-caption-container-align-right {
@@ -7949,7 +7906,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-table-cell-content {
-	border-left: 1px solid #d4d4d4;
+	border-left: 1px solid #a0a5ae;
 	overflow: hidden;
 	height: 37px;
 	vertical-align: middle;
@@ -7987,7 +7944,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-table-body {
-	border: 1px solid #d4d4d4;
+	border: 1px solid #a0a5ae;
 	-webkit-user-select: text;
 	-moz-user-select: text;
 	-ms-user-select: text;
@@ -7995,12 +7952,12 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-table-table {
-	background-color: white;
+	background-color: #c1c7d2;
 	white-space: nowrap;
 }
 
 .steward .v-table-table td {
-	border-top: 1px solid #d4d4d4;
+	border-top: 1px solid #a0a5ae;
 }
 
 .steward .v-table-table tr:first-child > td {
@@ -8008,12 +7965,12 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-table-row {
-	background-color: white;
+	background-color: #c1c7d2;
 	cursor: pointer;
 }
 
 .steward .v-table-row-odd {
-	background-color: #f5f5f5;
+	background-color: #b8bfcc;
 	cursor: pointer;
 }
 
@@ -8110,20 +8067,20 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-table-column-selector {
 	height: 37px;
-	padding: 0 18px;
-	color: #191919;
-	font-weight: 400;
+	padding: 0 15px;
+	color: #121315;
+	font-weight: 500;
 	
 	
-	border-radius: 8px;
-	border: 1px solid #c5c5c5;
-	border-top-color: #c5c5c5;
-	border-bottom-color: #bcbcbc;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
-	-webkit-box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7;
-	box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7;
+	border-radius: 0px;
+	border: 1px solid #9399a2;
+	border-top-color: #979ca5;
+	border-bottom-color: #888e98;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
+	-webkit-box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb;
+	box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb;
 	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
 	position: absolute;
 	z-index: 2;
@@ -8135,7 +8092,7 @@ div.v-layout.v-horizontal.v-widget {
 	padding: 0;
 	border-top-width: 0;
 	border-right-width: 0;
-	border-radius: 0 0 0 8px;
+	border-radius: 0 0 0 0px;
 	cursor: pointer;
 	text-align: center;
 	opacity: 0;
@@ -8154,7 +8111,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-table-column-selector:hover:after {
-	background-color: rgba(186, 186, 186, 0.1);
+	background-color: rgba(113, 128, 153, 0.1);
 }
 
 .steward .v-table-column-selector:focus:after {
@@ -8164,7 +8121,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-table-column-selector:active:after {
-	background-color: rgba(125, 125, 125, 0.2);
+	background-color: rgba(69, 91, 128, 0.2);
 }
 
 .steward .v-table-column-selector:after {
@@ -8178,7 +8135,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-table-column-selector:active:after {
-	background-color: rgba(125, 125, 125, 0.2);
+	background-color: rgba(69, 91, 128, 0.2);
 }
 
 .steward .v-table-column-selector:before {
@@ -8230,11 +8187,11 @@ div.v-layout.v-horizontal.v-widget {
 	
 	-webkit-box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-	border-radius: 8px;
+	border-radius: 0px;
 	overflow: hidden;
 	opacity: 0.5;
 	filter: alpha(opacity=50) ;
-	background: white;
+	background: #c1c7d2;
 }
 
 .steward .v-table-body {
@@ -8271,8 +8228,8 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-table-row-drag-middle .v-table-cell-content {
-	background-color: #d1e5f9;
-	color: #214060;
+	background-color: #9fb8d5;
+	color: #273341;
 }
 
 .steward .v-table-row-drag-bottom td.v-table-cell-content {
@@ -8324,11 +8281,11 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-table-borderless .v-table-header-wrap {
-	border-bottom: 1px solid #d9d9d9;
+	border-bottom: 1px solid #a4a9b3;
 }
 
 .steward .v-table-borderless .v-table-footer-wrap {
-	border-top: 1px solid #d9d9d9;
+	border-top: 1px solid #a4a9b3;
 }
 
 .steward .v-table-compact .v-table-header-wrap, .steward .v-table-compact .v-table-footer-wrap, .steward .v-table-compact .v-table-header-drag, .steward .v-table-small .v-table-header-wrap, .steward .v-table-small .v-table-footer-wrap, .steward .v-table-small .v-table-header-drag {
@@ -8388,7 +8345,7 @@ div.v-layout.v-horizontal.v-widget {
 .steward .v-table-compact.v-treetable .v-table-cell-wrapper, .steward .v-table-small.v-treetable .v-table-cell-wrapper {
 	padding-left: 0;
 	padding-right: 0;
-	min-height: 16px;
+	min-height: 13px;
 }
 
 .steward .v-table-compact.v-treetable .v-table-cell-content, .steward .v-table-small.v-treetable .v-table-cell-content {
@@ -8436,7 +8393,7 @@ div.v-layout.v-horizontal.v-widget {
 	content: "";
 	position: absolute;
 	height: 0;
-	border-top: 1px solid #dfdfdf;
+	border-top: 1px solid #cfd2d6;
 	bottom: 0;
 	left: 0;
 	right: 0;
@@ -8464,9 +8421,9 @@ div.v-layout.v-horizontal.v-widget {
 	cursor: pointer;
 	text-align: center;
 	line-height: 37px;
-	font-size: 15px;
-	font-weight: 300;
-	color: #696969;
+	font-size: 12px;
+	font-weight: 400;
+	color: #545f72;
 	width: auto !important;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -8514,7 +8471,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-tabsheet-tabitemcell .v-caption-closable {
-	padding-right: 22px;
+	padding-right: 18px;
 }
 
 .steward .v-tabsheet-tabitemcell.icons-on-top .v-caption-closable {
@@ -8525,13 +8482,13 @@ div.v-layout.v-horizontal.v-widget {
 	position: absolute;
 	right: 0;
 	top: 50%;
-	margin: -8px 0 0;
-	font-size: 18px;
-	line-height: 18px;
-	width: 18px;
+	margin: -7px 0 0;
+	font-size: 14px;
+	line-height: 14px;
+	width: 14px;
 	text-align: center;
-	border-radius: 4px;
-	color: #969696;
+	border-radius: 0px;
+	color: #7b89a1;
 }
 
 .steward .v-tabsheet-tabitemcell .v-tabsheet-caption-close:hover {
@@ -8551,8 +8508,8 @@ div.v-layout.v-horizontal.v-widget {
 	bottom: 0;
 	padding-left: 19px;
 	background-color: transparent;
-	background-image: -webkit-linear-gradient(right, #fafafa 70%, rgba(250, 250, 250, 0) 100%);
-	background-image: linear-gradient(to left,#fafafa 70%, rgba(250, 250, 250, 0) 100%);
+	background-image: -webkit-linear-gradient(right, #bbc2ce 70%, rgba(187, 194, 206, 0) 100%);
+	background-image: linear-gradient(to left,#bbc2ce 70%, rgba(187, 194, 206, 0) 100%);
 	pointer-events: none;
 }
 
@@ -8565,16 +8522,16 @@ div.v-layout.v-horizontal.v-widget {
 	right: 0;
 	display: block;
 	background-color: transparent;
-	background-image: -webkit-linear-gradient(right, #dfdfdf 70%, rgba(223, 223, 223, 0) 100%);
-	background-image: linear-gradient(to left,#dfdfdf 70%, rgba(223, 223, 223, 0) 100%);
+	background-image: -webkit-linear-gradient(right, #a7adb8 70%, rgba(167, 173, 184, 0) 100%);
+	background-image: linear-gradient(to left,#a7adb8 70%, rgba(167, 173, 184, 0) 100%);
 }
 
 .v-ie8 .steward .v-tabsheet-scroller, .v-ie9 .steward .v-tabsheet-scroller {
-	background-color: #fafafa;
+	background-color: #bbc2ce;
 }
 
 .v-ie8 .steward .v-tabsheet-scroller:after, .v-ie9 .steward .v-tabsheet-scroller:after {
-	background-color: #dfdfdf;
+	background-color: #a7adb8;
 }
 
 .steward .v-tabsheet-scroller button {
@@ -8670,7 +8627,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .v-ie8 .steward .v-tabsheet-deco, .v-ie9 .steward .v-tabsheet-deco {
 	border: none;
-	border-radius: 8px;
+	border-radius: 0px;
 	background: #fff url(../valo/shared/img/spinner.gif) no-repeat 50% 50%;
 	background-size: 80%;
 }
@@ -8705,32 +8662,32 @@ div.v-layout.v-horizontal.v-widget {
 .steward .v-tabsheet-framed  > .v-tabsheet-tabcontainer .v-caption {
 	margin-left: 4px;
 	padding: 0 2px;
-	background-color: #fafafa;
+	background-color: #e8ebf0;
 	border: 1px solid transparent;
 	line-height: 36px;
-	border-radius: 8px 8px 0 0;
-	font-weight: 400;
+	border-radius: 0px 0px 0 0;
+	font-weight: 500;
 	-webkit-transition: background-color 160ms;
 	-moz-transition: background-color 160ms;
 	transition: background-color 160ms;
 }
 
 .steward .v-tabsheet-framed  > .v-tabsheet-tabcontainer .v-caption:hover {
-	background-color: #f2f2f2;
-	border-bottom-color: #dfdfdf;
+	background-color: #dfe3ea;
+	border-bottom-color: #cfd2d6;
 }
 
 .steward .v-tabsheet-framed  > .v-tabsheet-tabcontainer .v-caption.v-disabled:hover {
-	background-color: #fafafa;
+	background-color: #e8ebf0;
 }
 
 .steward .v-tabsheet-framed  > .v-tabsheet-tabcontainer .v-caption-closable {
-	padding-right: 20px;
+	padding-right: 16px;
 }
 
 .steward .v-tabsheet-framed  > .v-tabsheet-tabcontainer .v-tabsheet-caption-close {
-	top: 4px;
-	right: 4px;
+	top: 3px;
+	right: 3px;
 	margin-top: 0;
 }
 
@@ -8739,18 +8696,18 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-tabsheet-framed  > .v-tabsheet-tabcontainer .v-tabsheet-tabitem .v-caption {
-	border-color: #dfdfdf;
+	border-color: #cfd2d6;
 }
 
 .steward .v-tabsheet-framed  > .v-tabsheet-tabcontainer .v-tabsheet-tabitem-selected .v-caption {
 	background: white;
-	border-color: #dfdfdf;
+	border-color: #cfd2d6;
 	border-bottom: none;
 	padding-bottom: 1px;
 }
 
 .steward .v-tabsheet-framed  > .v-tabsheet-content {
-	border: 1px solid #dfdfdf;
+	border: 1px solid #cfd2d6;
 	border-top: none;
 }
 
@@ -8759,9 +8716,9 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-tabsheet-framed.padded-tabbar  > .v-tabsheet-tabcontainer {
-	border: 1px solid #dfdfdf;
+	border: 1px solid #cfd2d6;
 	border-bottom: none;
-	background: #fafafa;
+	background: #bbc2ce;
 	padding-top: 6px;
 }
 
@@ -8800,7 +8757,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-tabsheet-icons-on-top  > .v-tabsheet-tabcontainer .v-tabsheet-caption-close {
-	top: 4px;
+	top: 3px;
 	margin-top: 0;
 }
 
@@ -8819,8 +8776,8 @@ div.v-layout.v-horizontal.v-widget {
 .steward .v-panel {
 	background: white;
 	color: #474747;
-	border-radius: 8px;
-	border: 1px solid #d5d5d5;
+	border-radius: 0px;
+	border: 1px solid #c5c8cc;
 	-webkit-box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 	overflow: visible !important;
@@ -8832,17 +8789,17 @@ div.v-layout.v-horizontal.v-widget {
 	box-sizing: border-box;
 	padding: 0 12px;
 	line-height: 36px;
-	border-bottom: 1px solid #d5d5d5;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #f6f6f6 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #f6f6f6 98%);
-	color: #464646;
+	border-bottom: 1px solid #9fa5af;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #bcc3ce 2%, #b7beca 98%);
+	background-image: linear-gradient(to bottom,#bcc3ce 2%, #b7beca 98%);
+	color: #31363d;
 	font-weight: 400;
 	font-size: 14px;
-	-webkit-box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #eeeeee;
-	box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #eeeeee;
+	-webkit-box-shadow: inset 0 1px 0 #d8d8d8, inset 0 -1px 0 #b1b8c4;
+	box-shadow: inset 0 1px 0 #d8d8d8, inset 0 -1px 0 #b1b8c4;
 	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
-	border-radius: 7px 7px 0 0;
+	border-radius: -1px -1px 0 0;
 }
 
 .steward .v-panel-content {
@@ -8889,12 +8846,12 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-panel-well {
-	background: #f5f5f5;
-	color: #454545;
+	background: #b5bdca;
+	color: #30343b;
 	-webkit-box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.05), inset 0 2px 3px rgba(0, 0, 0, 0.05);
 	box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.05), inset 0 2px 3px rgba(0, 0, 0, 0.05);
-	border-radius: 8px;
-	border: 1px solid #c5c5c5;
+	border-radius: 0px;
+	border: 1px solid #9399a2;
 }
 
 .steward .v-panel-well  > div > [class*="-caption"] {
@@ -8915,8 +8872,8 @@ div.v-layout.v-horizontal.v-widget {
 	right: 0;
 	left: 0;
 	height: 0;
-	border-top: 1px solid #dfdfdf;
-	border-color: rgba(197, 197, 197, 0.5);
+	border-top: 1px solid #cfd2d6;
+	border-color: rgba(183, 185, 189, 0.5);
 }
 
 .steward .v-panel-scroll-divider  > [class*="-content"]:before {
@@ -8925,7 +8882,7 @@ div.v-layout.v-horizontal.v-widget {
 	z-index: 2;
 	top: 0;
 	height: 0;
-	border-top: 1px solid #fafafa;
+	border-top: 1px solid #e8ebf0;
 	left: 0;
 	right: 0;
 }
@@ -8944,11 +8901,11 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-select select {
-	border: 1px solid #c5c5c5;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
-	color: #464646;
+	border: 1px solid #9399a2;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
+	color: #31363d;
 }
 
 .steward .v-select select:focus {
@@ -8978,7 +8935,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-calendar-header-day {
-	font-weight: 400;
+	font-weight: 500;
 	text-align: center;
 	padding: 7px 0;
 }
@@ -9056,7 +9013,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-calendar-bottom-spacer, .steward .v-calendar-spacer, .steward .v-calendar-bottom-spacer-empty {
-	height: 19px;
+	height: 16px;
 	margin-bottom: 3px;
 }
 
@@ -9072,11 +9029,11 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-calendar-day-number {
 	line-height: 25px;
-	font-size: 16px;
+	font-size: 13px;
 	text-align: right;
 	margin: 0 5px;
 	white-space: nowrap;
-	border-top: 1px solid #f2f2f2;
+	border-top: 1px solid #b2bac8;
 	cursor: pointer;
 }
 
@@ -9085,11 +9042,11 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-calendar-month-day-today {
-	background: #eef3f8;
+	background: #b2bece;
 }
 
 .steward .v-calendar-month-day-today .v-calendar-day-number {
-	font-weight: 400;
+	font-weight: 500;
 	color: #197de1;
 	border-top: 2px solid #197de1;
 	line-height: 24px;
@@ -9098,7 +9055,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-calendar-month-day-selected {
-	background-color: #e3edf7;
+	background-color: #aabbcf;
 }
 
 .steward .v-calendar-month-day-dragemphasis {
@@ -9111,11 +9068,11 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-calendar-weekly-longevents {
 	margin-left: 50px;
-	border-bottom: 3px solid #e0e0e0;
+	border-bottom: 3px solid #9da7b9;
 }
 
 .steward .v-calendar-weekly-longevents .v-calendar-event-all-day {
-	height: 22px;
+	height: 18px;
 	line-height: 1.6;
 	margin-bottom: 3px;
 }
@@ -9138,8 +9095,8 @@ div.v-layout.v-horizontal.v-widget {
 .steward .v-calendar-time {
 	text-align: right;
 	padding-right: 9px;
-	margin-top: -6px;
-	padding-bottom: 6px;
+	margin-top: -5px;
+	padding-bottom: 5px;
 }
 
 .steward .v-calendar-day-times, .steward .v-calendar-day-times-today {
@@ -9152,7 +9109,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-calendar .v-datecellslot, .steward .v-calendar .v-datecellslot-even {
-	border-top: 1px solid #dfdfdf;
+	border-top: 1px solid #cfd2d6;
 }
 
 .steward .v-calendar .v-datecellslot:first-child, .steward .v-calendar .v-datecellslot-even:first-child {
@@ -9196,15 +9153,10 @@ div.v-layout.v-horizontal.v-widget {
 	background: #197de1;
 	opacity: 0.5;
 	filter: alpha(opacity=50) ;
-	border-radius: 8px 8px 0 0;
 }
 
 .steward .v-calendar .v-daterange  + .v-daterange {
 	border-color: transparent;
-}
-
-.steward .v-calendar .v-daterange  + .v-daterange:before {
-	border-radius: 0;
 }
 
 .steward .v-calendar-event {
@@ -9212,7 +9164,7 @@ div.v-layout.v-horizontal.v-widget {
 	overflow: hidden;
 	cursor: pointer;
 	outline: none;
-	border-radius: 8px;
+	border-radius: 0px;
 }
 
 .steward .v-calendar-event:focus {
@@ -9227,14 +9179,14 @@ div.v-layout.v-horizontal.v-widget {
 	margin-bottom: 3px;
 	white-space: nowrap;
 	text-overflow: ellipsis;
-	height: 19px;
-	line-height: 19px;
+	height: 16px;
+	line-height: 16px;
 }
 
 .steward .v-calendar-event-month .v-calendar-event-time {
 	float: right;
 	font-size: 0.9em;
-	line-height: 19px;
+	line-height: 16px;
 	opacity: 0.5;
 	filter: alpha(opacity=50) ;
 }
@@ -9249,8 +9201,8 @@ div.v-layout.v-horizontal.v-widget {
 	-webkit-box-sizing: border-box;
 	-moz-box-sizing: border-box;
 	box-sizing: border-box;
-	height: 19px;
-	line-height: 19px;
+	height: 16px;
+	line-height: 16px;
 	border-radius: 0;
 	margin-left: -1px;
 	white-space: nowrap;
@@ -9270,20 +9222,8 @@ div.v-layout.v-horizontal.v-widget {
 	text-overflow: ellipsis;
 }
 
-.steward .v-calendar-event-start {
-	border-top-left-radius: 8px;
-	border-bottom-left-radius: 8px;
-	margin-left: 5px;
-}
-
-.steward .v-calendar-event-end {
-	border-top-right-radius: 8px;
-	border-bottom-right-radius: 8px;
-	margin-right: 5px;
-}
-
 .steward .v-calendar-event-caption {
-	font-weight: 500;
+	font-weight: 600;
 	line-height: 1.2;
 	padding: 5px 0;
 	position: absolute;
@@ -9295,7 +9235,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-calendar-event-caption span {
-	font-weight: 300;
+	font-weight: 400;
 	white-space: nowrap;
 }
 
@@ -9305,8 +9245,8 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-calendar-week-wrapper .v-calendar-event-content {
 	margin-top: -1px;
-	border-radius: 9px;
-	border: 1px solid #fafafa;
+	border-radius: 1px;
+	border: 1px solid #e8ebf0;
 	padding-top: 3px;
 	margin-right: 5px;
 }
@@ -9316,8 +9256,8 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-calendar-event-all-day {
-	background-color: #c8eaf4;
-	background-color: rgba(200, 234, 244, 0.8);
+	background-color: #95bdd1;
+	background-color: rgba(149, 189, 209, 0.8);
 	color: #00ace0;
 }
 
@@ -9326,8 +9266,8 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-calendar-week-wrapper .v-calendar-event .v-calendar-event-content {
-	background-color: #c8eaf4;
-	background-color: rgba(200, 234, 244, 0.8);
+	background-color: #95bdd1;
+	background-color: rgba(149, 189, 209, 0.8);
 }
 
 .steward .v-calendar-event-month[class*="color2"]:before {
@@ -9335,8 +9275,8 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-calendar-event-all-day[class*="color2"] {
-	background-color: #d1e7cd;
-	background-color: rgba(209, 231, 205, 0.8);
+	background-color: #9ebba9;
+	background-color: rgba(158, 187, 169, 0.8);
 	color: #2d9f19;
 }
 
@@ -9345,8 +9285,8 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-calendar-week-wrapper .v-calendar-event[class*="color2"] .v-calendar-event-content {
-	background-color: #d1e7cd;
-	background-color: rgba(209, 231, 205, 0.8);
+	background-color: #9ebba9;
+	background-color: rgba(158, 187, 169, 0.8);
 }
 
 .steward .v-calendar-event-month[class*="color3"]:before {
@@ -9354,8 +9294,8 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-calendar-event-all-day[class*="color3"] {
-	background-color: #f1e1c8;
-	background-color: rgba(241, 225, 200, 0.8);
+	background-color: #bfb5a4;
+	background-color: rgba(191, 181, 164, 0.8);
 	color: #d18100;
 }
 
@@ -9364,8 +9304,8 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-calendar-week-wrapper .v-calendar-event[class*="color3"] .v-calendar-event-content {
-	background-color: #f1e1c8;
-	background-color: rgba(241, 225, 200, 0.8);
+	background-color: #bfb5a4;
+	background-color: rgba(191, 181, 164, 0.8);
 }
 
 .steward .v-calendar-event-month[class*="color4"]:before {
@@ -9373,8 +9313,8 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-calendar-event-all-day[class*="color4"] {
-	background-color: #f1d3cb;
-	background-color: rgba(241, 211, 203, 0.8);
+	background-color: #bea6a8;
+	background-color: rgba(190, 166, 168, 0.8);
 	color: #ce3812;
 }
 
@@ -9383,8 +9323,8 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-calendar-week-wrapper .v-calendar-event[class*="color4"] .v-calendar-event-content {
-	background-color: #f1d3cb;
-	background-color: rgba(241, 211, 203, 0.8);
+	background-color: #bea6a8;
+	background-color: rgba(190, 166, 168, 0.8);
 }
 
 .steward .v-calendar-event-month[class*="color5"]:before {
@@ -9392,8 +9332,8 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-calendar-event-all-day[class*="color5"] {
-	background-color: #d1d9f1;
-	background-color: rgba(209, 217, 241, 0.8);
+	background-color: #9eaccd;
+	background-color: rgba(158, 172, 205, 0.8);
 	color: #2d55cd;
 }
 
@@ -9402,8 +9342,8 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-calendar-week-wrapper .v-calendar-event[class*="color5"] .v-calendar-event-content {
-	background-color: #d1d9f1;
-	background-color: rgba(209, 217, 241, 0.8);
+	background-color: #9eaccd;
+	background-color: rgba(158, 172, 205, 0.8);
 }
 
 .steward .v-calendar.v-disabled * {
@@ -9429,7 +9369,7 @@ div.v-layout.v-horizontal.v-widget {
 .steward h1, .steward .v-label-h1, .steward h2, .steward .v-label-h2, .steward h3, .steward .v-label-h3 {
 	line-height: 1.1;
 	font-weight: 200;
-	color: #141414;
+	color: #111215;
 }
 
 .steward h1, .steward .v-label-h1 {
@@ -9458,9 +9398,9 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward h4, .steward .v-label-h4 {
 	line-height: 1.1;
-	font-weight: 500;
+	font-weight: 600;
 	font-size: 14px;
-	color: #414141;
+	color: #353b45;
 	text-transform: uppercase;
 	letter-spacing: 0;
 	margin-top: 2.4em;
@@ -9468,11 +9408,11 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-csslayout  > h1:first-child, .steward .v-csslayout  > h2:first-child, .steward .v-csslayout  > h3:first-child, .steward .v-csslayout  > h4 > .v-label-h1:first-child, .steward .v-csslayout  > .v-label-h2:first-child, .steward .v-csslayout  > .v-label-h3:first-child, .steward .v-csslayout  > .v-label-h4:first-child {
-	margin-top: 16px;
+	margin-top: 13px;
 }
 
 .steward .v-verticallayout > .v-slot:first-child h1, .steward .v-verticallayout > .v-slot:first-child .v-label-h1, .steward .v-verticallayout > .v-slot:first-child h2, .steward .v-verticallayout > .v-slot:first-child .v-label-h2, .steward .v-verticallayout > .v-slot:first-child h3, .steward .v-verticallayout > .v-slot:first-child .v-label-h3, .steward .v-verticallayout > .v-slot:first-child h4, .steward .v-verticallayout > .v-slot:first-child .v-label-h4, .steward .v-verticallayout > div > .v-slot:first-child h1, .steward .v-verticallayout > div > .v-slot:first-child .v-label-h1, .steward .v-verticallayout > div > .v-slot:first-child h2, .steward .v-verticallayout > div > .v-slot:first-child .v-label-h2, .steward .v-verticallayout > div > .v-slot:first-child h3, .steward .v-verticallayout > div > .v-slot:first-child .v-label-h3, .steward .v-verticallayout > div > .v-slot:first-child h4, .steward .v-verticallayout > div > .v-slot:first-child .v-label-h4 {
-	margin-top: 16px;
+	margin-top: 13px;
 }
 
 .steward .v-verticallayout > .v-slot:first-child .v-formlayout-contentcell h1, .steward .v-verticallayout > .v-slot:first-child .v-formlayout-contentcell .v-label-h1, .steward .v-verticallayout > .v-slot:first-child .v-formlayout-contentcell h2, .steward .v-verticallayout > .v-slot:first-child .v-formlayout-contentcell .v-label-h2, .steward .v-verticallayout > .v-slot:first-child .v-formlayout-contentcell h3, .steward .v-verticallayout > .v-slot:first-child .v-formlayout-contentcell .v-label-h3, .steward .v-verticallayout > .v-slot:first-child .v-formlayout-contentcell h4, .steward .v-verticallayout > .v-slot:first-child .v-formlayout-contentcell .v-label-h4, .steward .v-verticallayout > div > .v-slot:first-child .v-formlayout-contentcell h1, .steward .v-verticallayout > div > .v-slot:first-child .v-formlayout-contentcell .v-label-h1, .steward .v-verticallayout > div > .v-slot:first-child .v-formlayout-contentcell h2, .steward .v-verticallayout > div > .v-slot:first-child .v-formlayout-contentcell .v-label-h2, .steward .v-verticallayout > div > .v-slot:first-child .v-formlayout-contentcell h3, .steward .v-verticallayout > div > .v-slot:first-child .v-formlayout-contentcell .v-label-h3, .steward .v-verticallayout > div > .v-slot:first-child .v-formlayout-contentcell h4, .steward .v-verticallayout > div > .v-slot:first-child .v-formlayout-contentcell .v-label-h4 {
@@ -9504,12 +9444,11 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-label-bold {
-	font-weight: 500;
+	font-weight: 600;
 }
 
 .steward .v-label-light {
-	font-weight: 200;
-	color: #7d7d7d;
+	font-weight: 300;
 }
 
 .steward .v-label-align-right {
@@ -9538,7 +9477,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .v-ie8 .steward .v-label-spinner, .v-ie9 .steward .v-label-spinner {
 	border: none;
-	border-radius: 8px;
+	border-radius: 0px;
 	background: #fff url(../valo/shared/img/spinner.gif) no-repeat 50% 50%;
 	background-size: 80%;
 }
@@ -9552,10 +9491,10 @@ div.v-layout.v-horizontal.v-widget {
 	background: white;
 	color: #474747;
 	border: 2px solid #2c9720;
-	border-radius: 8px;
+	border-radius: 0px;
 	padding: 7px 19px 7px 37px;
-	font-weight: 400;
-	font-size: 15px;
+	font-weight: 500;
+	font-size: 12px;
 }
 
 .steward .v-label-success:before, .steward .v-label-failure:before {
@@ -9617,7 +9556,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .no-vertical-drag-hints .v-ddwrapper-over-top:after, .steward .no-vertical-drag-hints.v-ddwrapper-over-top:after {
 	border-width: 2px;
-	border-radius: 8px;
+	border-radius: 0px;
 	opacity: 0.3;
 	filter: alpha(opacity=30.0) ;
 	background: #8abef2;
@@ -9629,7 +9568,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .no-vertical-drag-hints .v-ddwrapper-over-bottom:after, .steward .no-vertical-drag-hints.v-ddwrapper-over-bottom:after {
 	border-width: 2px;
-	border-radius: 8px;
+	border-radius: 0px;
 	opacity: 0.3;
 	filter: alpha(opacity=30.0) ;
 	background: #8abef2;
@@ -9641,7 +9580,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .no-horizontal-drag-hints.v-ddwrapper-over-left:after, .steward .no-horizontal-drag-hints .v-ddwrapper-over-left:after {
 	border-width: 2px;
-	border-radius: 8px;
+	border-radius: 0px;
 	opacity: 0.3;
 	filter: alpha(opacity=30.0) ;
 	background: #8abef2;
@@ -9653,7 +9592,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .no-horizontal-drag-hints.v-ddwrapper-over-right:after, .steward .no-horizontal-drag-hints .v-ddwrapper-over-right:after {
 	border-width: 2px;
-	border-radius: 8px;
+	border-radius: 0px;
 	opacity: 0.3;
 	filter: alpha(opacity=30.0) ;
 	background: #8abef2;
@@ -9661,7 +9600,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-ddwrapper-over-middle:after, .steward .v-ddwrapper-over-center:after {
 	border-width: 2px;
-	border-radius: 8px;
+	border-radius: 0px;
 	opacity: 0.3;
 	filter: alpha(opacity=30.0) ;
 	background: #8abef2;
@@ -9677,11 +9616,11 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-select select {
-	border: 1px solid #c5c5c5;
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
-	color: #464646;
+	border: 1px solid #9399a2;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
+	color: #31363d;
 }
 
 .steward .v-select select:focus {
@@ -9728,7 +9667,7 @@ div.v-layout.v-horizontal.v-widget {
 	height: 37px;
 	border-radius: 4px;
 	padding: 0;
-	border: 1px solid #c5c5c5;
+	border: 1px solid #b7b9bd;
 	background: white;
 	color: #474747;
 	-webkit-box-shadow: inset 0 1px 0 #f7f7f7, 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -9751,13 +9690,13 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-richtextarea .gwt-RichTextToolbar {
-	background-color: #fafafa;
-	background-image: -webkit-linear-gradient(top, #fafafa 2%, #efefef 98%);
-	background-image: linear-gradient(to bottom,#fafafa 2%, #efefef 98%);
-	-webkit-box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7;
-	box-shadow: inset 0 1px 0 white, inset 0 -1px 0 #e7e7e7;
-	border-bottom: 1px solid #c5c5c5;
-	color: #464646;
+	background-color: #bbc2ce;
+	background-image: -webkit-linear-gradient(top, #c0c6d1 2%, #adb5c1 98%);
+	background-image: linear-gradient(to bottom,#c0c6d1 2%, #adb5c1 98%);
+	-webkit-box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb;
+	box-shadow: inset 0 1px 0 #dbdcdc, inset 0 -1px 0 #a7afbb;
+	border-bottom: 1px solid #9399a2;
+	color: #31363d;
 }
 
 .steward .v-richtextarea .gwt-ToggleButton, .steward .v-richtextarea .gwt-PushButton {
@@ -9773,9 +9712,9 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-richtextarea .gwt-ToggleButton-down, .steward .v-richtextarea .gwt-ToggleButton-down-hovering {
-	background-color: #e0e0e0;
-	background-image: -webkit-linear-gradient(bottom, #e0e0e0 2%, #dcdcdc 98%);
-	background-image: linear-gradient(to top,#e0e0e0 2%, #dcdcdc 98%);
+	background-color: #9da7b9;
+	background-image: -webkit-linear-gradient(bottom, #9ea8ba 2%, #99a3b5 98%);
+	background-image: linear-gradient(to top,#9ea8ba 2%, #99a3b5 98%);
 }
 
 .steward .v-richtextarea .gwt-RichTextToolbar-top img {
@@ -9859,7 +9798,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-richtextarea .gwt-RichTextToolbar-bottom {
-	font-size: 13px;
+	font-size: 10px;
 	padding: 0 9px 9px 0;
 }
 
@@ -9956,7 +9895,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-Notification {
-	border-radius: 8px;
+	border-radius: 0px;
 	text-align: center;
 	position: fixed !important;
 	-webkit-backface-visibility: hidden;
@@ -9971,7 +9910,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-Notification .v-Notification-caption {
 	color: #197de1;
-	font-size: 19px;
+	font-size: 16px;
 	line-height: 1;
 }
 
@@ -10000,11 +9939,11 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-Notification-caption ~ .v-Notification-description, .steward .v-Notification-caption ~ .v-Notification-details {
-	margin-left: 24px;
+	margin-left: 20px;
 }
 
 .steward .v-icon + .v-Notification-caption {
-	margin-left: 16px;
+	margin-left: 13px;
 }
 
 .steward .v-Notification-system {
@@ -10018,8 +9957,8 @@ div.v-layout.v-horizontal.v-widget {
 	padding: 12px 15px;
 	background-color: #444;
 	background-color: rgba(68, 68, 68, 0.9);
-	font-weight: 400;
-	line-height: 22px;
+	font-weight: 500;
+	line-height: 18px;
 }
 
 .steward .v-Notification-system .v-Notification-description, .steward .v-Notification-system .v-Notification-details {
@@ -10094,7 +10033,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-Notification.error {
 	background: #ed473b;
-	font-weight: 400;
+	font-weight: 500;
 	-webkit-box-shadow: 0px 5px 15px 0px rgba(0, 0, 0, 0.25);
 	box-shadow: 0px 5px 15px 0px rgba(0, 0, 0, 0.25);
 }
@@ -10110,8 +10049,8 @@ div.v-layout.v-horizontal.v-widget {
 .steward .v-Notification.dark {
 	background-color: #444;
 	background-color: rgba(68, 68, 68, 0.9);
-	font-weight: 400;
-	line-height: 22px;
+	font-weight: 500;
+	line-height: 18px;
 }
 
 .steward .v-Notification.dark .v-Notification-caption {
@@ -10175,11 +10114,11 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-Notification.small .v-Notification-caption {
-	font-size: 16px;
+	font-size: 13px;
 }
 
 .steward .v-Notification.small .v-Notification-description {
-	font-size: 14px;
+	font-size: 11px;
 }
 
 .steward .v-Notification.closable {
@@ -10250,7 +10189,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-Notification.success .v-Notification-caption, .steward .v-Notification.failure .v-Notification-caption {
 	color: #2c9720;
-	font-weight: 400;
+	font-weight: 500;
 }
 
 .steward .v-Notification.success .v-Notification-caption:before, .steward .v-Notification.failure .v-Notification-caption:before {
@@ -10281,7 +10220,7 @@ div.v-layout.v-horizontal.v-widget {
 	background-image: -webkit-linear-gradient(right, #38414a 0%, #414B56 9px);
 	background-image: linear-gradient(to left,#38414a 0%, #414B56 9px);
 	color: #9ca5af;
-	font-size: 14px;
+	font-size: 12px;
 	line-height: 30px;
 	border-right: 1px solid #333b43;
 	white-space: nowrap;
@@ -10327,7 +10266,7 @@ div.v-layout.v-horizontal.v-widget {
 	color: white;
 	text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.05);
 	padding: 12px 19px;
-	font-size: 14px;
+	font-size: 12px;
 	border-bottom: 1px solid #1362b1;
 	-webkit-box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
@@ -10348,7 +10287,7 @@ div.v-layout.v-horizontal.v-widget {
 	-webkit-box-shadow: inset 0 1px 0 #4d98e6, inset 0 -1px 0 #166bca;
 	box-shadow: inset 0 1px 0 #4d98e6, inset 0 -1px 0 #166bca;
 	text-shadow: inherit;
-	font-size: 16px;
+	font-size: 13px;
 	border-color: inherit;
 }
 
@@ -10384,7 +10323,7 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: none;
 	border: none;
 	margin-right: 1px;
-	border-radius: 8px;
+	border-radius: 0px;
 	color: #197de1;
 	padding: 0 12px;
 	-webkit-transition: color 140ms;
@@ -10393,7 +10332,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-menubar-user-menu .v-menubar-menuitem:first-child, .steward .v-menubar-user-menu .v-menubar-menuitem:last-child, .steward .v-menubar-user-menu .v-menubar-menuitem:first-child:last-child {
-	border-radius: 8px;
+	border-radius: 0px;
 }
 
 .steward .v-menubar-user-menu .v-menubar-menuitem:before {
@@ -10409,7 +10348,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-menubar-user-menu .v-menubar-menuitem-checked, .steward .v-menubar-user-menu .v-menubar-menuitem-checked:first-child {
-	border: 1px solid #c5c5c5;
+	border: 1px solid #9399a2;
 	color: #197de1;
 }
 
@@ -10445,7 +10384,7 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 	display: block;
 	margin: 0 auto 0.3em;
-	border: 1px solid #c5c5c5;
+	border: 1px solid #9399a2;
 }
 
 .steward .v-menubar-user-menu  > .v-menubar-menuitem:after {
@@ -10475,7 +10414,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .valo-menu-item {
 	outline: none;
-	font-weight: 400;
+	font-weight: 500;
 	padding: 0 37px 0 19px;
 	cursor: pointer;
 	position: relative;
@@ -10538,10 +10477,10 @@ div.v-layout.v-horizontal.v-widget {
 	transition: background-color 300ms;
 	line-height: 1;
 	padding: 4px 6px;
-	min-width: 11px;
+	min-width: 9px;
 	text-align: center;
-	top: 4px;
-	border-radius: 8px;
+	top: 5px;
+	border-radius: 0px;
 }
 
 .steward .valo-menu-part.large-icons {
@@ -10551,7 +10490,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .valo-menu-part.large-icons .valo-menu-title {
-	font-size: 12px;
+	font-size: 10px;
 }
 
 .steward .valo-menu-part.large-icons .valo-menu-title .v-label-undef-w {
@@ -10561,7 +10500,7 @@ div.v-layout.v-horizontal.v-widget {
 .steward .valo-menu-part.large-icons .v-menubar-user-menu {
 	margin-left: 0;
 	margin-right: 0;
-	font-size: 11px;
+	font-size: 9px;
 }
 
 .steward .valo-menu-part.large-icons .v-menubar-user-menu img.v-icon {
@@ -10577,7 +10516,7 @@ div.v-layout.v-horizontal.v-widget {
 	text-overflow: ellipsis;
 	overflow: hidden;
 	background: #343c45;
-	font-size: 13px;
+	font-size: 10px;
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 }
 
@@ -10591,7 +10530,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .valo-menu-part.large-icons .valo-menu-item {
 	display: block;
-	font-size: 26px;
+	font-size: 21px;
 	line-height: 1;
 	padding: 12px;
 	text-align: center;
@@ -10607,7 +10546,7 @@ div.v-layout.v-horizontal.v-widget {
 	width: auto;
 	margin: 0.3em 0 0;
 	padding: 0;
-	font-size: 11px;
+	font-size: 9px;
 	line-height: 1.3;
 }
 
@@ -10644,7 +10583,7 @@ div.v-layout.v-horizontal.v-widget {
 	overflow: hidden;
 	width: 44px !important;
 	height: 44px;
-	border-radius: 8px;
+	border-radius: 0px;
 	text-align: center;
 	background-color: #197de1;
 	background-image: -webkit-linear-gradient(top, #1b87e3 2%, #166ed5 98%);
@@ -10668,7 +10607,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .valo-menu-responsive[width-range~="801px-1100px"] .valo-menu-part .valo-menu-title {
-	font-size: 12px;
+	font-size: 10px;
 }
 
 .steward .valo-menu-responsive[width-range~="801px-1100px"] .valo-menu-part .valo-menu-title .v-label-undef-w {
@@ -10678,7 +10617,7 @@ div.v-layout.v-horizontal.v-widget {
 .steward .valo-menu-responsive[width-range~="801px-1100px"] .valo-menu-part .v-menubar-user-menu {
 	margin-left: 0;
 	margin-right: 0;
-	font-size: 11px;
+	font-size: 9px;
 }
 
 .steward .valo-menu-responsive[width-range~="801px-1100px"] .valo-menu-part .v-menubar-user-menu img.v-icon {
@@ -10694,7 +10633,7 @@ div.v-layout.v-horizontal.v-widget {
 	text-overflow: ellipsis;
 	overflow: hidden;
 	background: #343c45;
-	font-size: 13px;
+	font-size: 10px;
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 }
 
@@ -10708,7 +10647,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .valo-menu-responsive[width-range~="801px-1100px"] .valo-menu-part .valo-menu-item {
 	display: block;
-	font-size: 26px;
+	font-size: 21px;
 	line-height: 1;
 	padding: 12px;
 	text-align: center;
@@ -10724,7 +10663,7 @@ div.v-layout.v-horizontal.v-widget {
 	width: auto;
 	margin: 0.3em 0 0;
 	padding: 0;
-	font-size: 11px;
+	font-size: 9px;
 	line-height: 1.3;
 }
 
@@ -10827,7 +10766,7 @@ div.v-layout.v-horizontal.v-widget {
 	background-image: -webkit-linear-gradient(right, #38414a 0%, #414B56 9px);
 	background-image: linear-gradient(to left,#38414a 0%, #414B56 9px);
 	color: #9ca5af;
-	font-size: 14px;
+	font-size: 12px;
 	line-height: 30px;
 	border-right: 1px solid #333b43;
 	white-space: nowrap;
@@ -11005,136 +10944,136 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.2);
 }
 
-.steward .crm-hidden {
+.steward .erp-hidden {
 	display: none;
 }
 
-.steward .crm-fs-14 {
+.steward .erp-fs-14 {
 	font-size: 14px;
 }
 
-.steward .crm-fs-16 {
+.steward .erp-fs-16 {
 	font-size: 16px;
 }
 
-.steward .crm-fs-18 {
+.steward .erp-fs-18 {
 	font-size: 18px;
 }
 
-.steward .crm-fs-22 {
+.steward .erp-fs-22 {
 	font-size: 22px;
 }
 
-.steward .crm-fb {
+.steward .erp-fb {
 	font-weight: bold;
 }
 
-.steward .crm-bg-f5 {
+.steward .erp-bg-f5 {
 	background: #f5f5f5 !important;
 }
 
-.steward .crm-bg-gray {
+.steward .erp-bg-gray {
 	background: #f2f2f2;
 }
 
-.steward .crm-bg-gray-fa {
+.steward .erp-bg-gray-fa {
 	background: #fafafa;
 }
 
-.steward .crm-txt-gray {
+.steward .erp-txt-gray {
 	color: #555;
 }
 
-.steward .crm-bg-blue {
+.steward .erp-bg-blue {
 	background: #3c6ab3 !important;
 }
 
-.steward .crm-txt-blue {
+.steward .erp-txt-blue {
 	color: #3c6ab3 !important;
 }
 
-.steward .crm-bg-orange {
+.steward .erp-bg-orange {
 	background: #F59345 !important;
 }
 
-.steward .crm-txt-orange {
+.steward .erp-txt-orange {
 	color: #F59345 !important;
 }
 
-.steward .crm-bg-green {
+.steward .erp-bg-green {
 	background: #43B968 !important;
 }
 
-.steward .crm-bg-green-dark {
+.steward .erp-bg-green-dark {
 	background: #1E7B3B !important;
 }
 
-.steward .crm-txt-green {
+.steward .erp-txt-green {
 	color: #43B968 !important;
 }
 
-.steward .crm-bg-red {
+.steward .erp-bg-red {
 	background: #F44236 !important;
 }
 
-.steward .crm-txt-red {
+.steward .erp-txt-red {
 	color: #F44236 !important;
 }
 
-.steward .crm-bg-white {
+.steward .erp-bg-white {
 	background: #ffffff !important;
 }
 
-.steward .crm-txt-white {
+.steward .erp-txt-white {
 	color: #ffffff !important;
 }
 
-.steward .crm-txt-zs {
+.steward .erp-txt-zs {
 	color: #A567E2 !important;
 }
 
-.steward .crm-bg-zs {
+.steward .erp-bg-zs {
 	background: #A567E2 !important;
 }
 
-.steward .crm-min-xs {
+.steward .erp-min-xs {
 	min-width: 80px !important;
 }
 
-.steward .crm-min-sm {
+.steward .erp-min-sm {
 	min-width: 100px !important;
 }
 
-.steward .crm-min-md {
+.steward .erp-min-md {
 	min-width: 120px !important;
 }
 
-.steward .crm-min-lg {
+.steward .erp-min-lg {
 	min-width: 140px !important;
 }
 
-.steward .crm-notification {
+.steward .erp-notification {
 	padding: 6px 9px;
 }
 
-.steward .crm-notification .crm-notification-label {
+.steward .erp-notification .erp-notification-label {
 	font-weight: bold;
 	margin-right: 5px;
 }
 
-.steward .crm-notification.crm-success {
+.steward .erp-notification.erp-success {
 	background: #d7ecdd;
 	border: 1px solid #43B968;
 	color: #43B968;
 }
 
-.steward .crm-notification.crm-danger {
+.steward .erp-notification.erp-danger {
 	background: #fad7d5;
 	border: 1px solid #F44236;
 	color: #F44236;
 }
 
-.steward .crm-btn, .steward .v-button {
+.steward .erp-btn, .steward .v-button {
 	background: #fff;
 	line-height: 1.25;
 	white-space: nowrap;
@@ -11157,91 +11096,91 @@ div.v-layout.v-horizontal.v-widget {
 	background: none;
 }
 
-.steward .crm-btn:focus, .steward .crm-btn:active:focus, .steward .crm-btn.active:focus, .steward .crm-btn:focus:after {
+.steward .erp-btn:focus, .steward .erp-btn:active:focus, .steward .erp-btn.active:focus, .steward .erp-btn:focus:after {
 	outline: 0 !important;
 	border: none !important;
 }
 
-.steward .crm-btn.crm-btn-xs {
+.steward .erp-btn.erp-btn-xs {
 	padding: 3px 6px;
 	font-size: 10px;
 }
 
-.steward .crm-btn.crm-btn-lg {
+.steward .erp-btn.erp-btn-lg {
 	padding: 9px 19px;
 	font-size: 15px;
 }
 
-.steward .crm-btn.crm-btn-block, .steward .crm-btn-block {
+.steward .erp-btn.erp-btn-block, .steward .erp-btn-block {
 	width: 100%;
 }
 
-.steward .crm-btn.crm-primary {
+.steward .erp-btn.erp-primary {
 	background: #3c6ab3;
 	color: #fff;
 }
 
-.steward .crm-btn.crm-primary:hover {
+.steward .erp-btn.erp-primary:hover {
 	background: #4675ba;
 }
 
-.steward .crm-btn.crm-secondary {
+.steward .erp-btn.erp-secondary {
 	background: #fff;
 	color: #333;
 	border: 1px solid #ccc;
 }
 
-.steward .crm-btn.crm-secondary:hover {
+.steward .erp-btn.erp-secondary:hover {
 	background: #efeeed;
 	border: 1px solid #aaa;
 }
 
-.steward .crm-btn.crm-success {
+.steward .erp-btn.erp-success {
 	background: #43B968;
 	color: #fff;
 }
 
-.steward .crm-btn.crm-success:hover {
+.steward .erp-btn.erp-success:hover {
 	background: #4FD97A;
 }
 
-.steward .crm-btn.crm-warning {
+.steward .erp-btn.erp-warning {
 	background: #F59345;
 	color: #fff;
 }
 
-.steward .crm-btn.crm-warning:hover {
+.steward .erp-btn.erp-warning:hover {
 	background: #FA9646;
 }
 
-.steward .crm-btn.crm-danger {
+.steward .erp-btn.erp-danger {
 	background: #F44236;
 	color: #fff;
 }
 
-.steward .crm-btn.crm-danger:hover {
+.steward .erp-btn.erp-danger:hover {
 	background: #F94337;
 }
 
-.steward .crm-btn.crm-dark {
+.steward .erp-btn.erp-dark {
 	background: #373a3c;
 	color: #fff;
 }
 
-.steward .crm-btn.crm-dark:hover {
+.steward .erp-btn.erp-dark:hover {
 	background: #444444;
 }
 
-.steward .crm-buttons > .crm-btn {
+.steward .erp-buttons > .erp-btn {
 	display: inline-block;
 }
 
-.steward .crm-btn-link {
+.steward .erp-btn-link {
 	color: #3c6ab3;
 	text-decoration: underline;
 }
 
-.steward .crm-btn-link:hover {
+.steward .erp-btn-link:hover {
 	color: #4675ba;
 	background: none;
 	text-decoration: none;
@@ -11254,16 +11193,16 @@ div.v-layout.v-horizontal.v-widget {
 	color: #55595c !important;
 }
 
-.steward .crm-form-group {
+.steward .erp-form-group {
 	margin-bottom: 13px;
 	display: block;
 }
 
-.steward .crm-form-label {
+.steward .erp-form-label {
 	margin-bottom: 6px;
 }
 
-.steward .crm-form-control {
+.steward .erp-form-control {
 	display: block;
 	border: 1px solid rgba(0, 0, 0, 0.15);
 	background: #fff;
@@ -11279,7 +11218,7 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: none;
 }
 
-.steward .crm-form-control:focus {
+.steward .erp-form-control:focus {
 	border: 1px solid rgba(0, 0, 0, 0.15);
 	outline: none;
 	-webkit-transition: all 0.2s ease-in-out;
@@ -11289,21 +11228,21 @@ div.v-layout.v-horizontal.v-widget {
 	transition: all 0.2s ease-in-out;
 }
 
-.steward textarea.crm-form-control {
+.steward textarea.erp-form-control {
 	height: auto;
 }
 
-.steward .crm-form-help {
+.steward .erp-form-help {
 	color: #555;
 	display: block;
 }
 
-.steward .crm-form-view {
+.steward .erp-form-view {
 	border: 1px solid #e9e9e9;
 	border-top: none;
 }
 
-.steward .crm-form-view .crm-control-label {
+.steward .erp-form-view .erp-control-label {
 	background: #f6f5f5;
 	padding: 6px 12px;
 	height: 100%;
@@ -11314,12 +11253,12 @@ div.v-layout.v-horizontal.v-widget {
 	top: 0 !important;
 }
 
-.steward .crm-form-view .crm-form-control {
+.steward .erp-form-view .erp-form-control {
 	word-break: break-all;
 	display: block;
 }
 
-.steward .crm-form-view .crm-form-control, .steward .crm-form-view .crm-form-comboBox {
+.steward .erp-form-view .erp-form-control, .steward .erp-form-view .erp-form-comboBox {
 	display: block;
 	height: auto;
 	line-height: normal;
@@ -11334,35 +11273,35 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: 0px 1px 0px 0px #fff inset;
 }
 
-.steward .crm-form-view .crm-form-control.crm-form-combobox {
+.steward .erp-form-view .erp-form-control.erp-form-combobox {
 	width: auto !important;
 	padding: 0;
 }
 
-.steward .crm-form-view .crm-form-control.crm-form-combobox > .v-filterselect {
+.steward .erp-form-view .erp-form-control.erp-form-combobox > .v-filterselect {
 	width: auto;
 	height: auto;
 }
 
-.steward .crm-form-error {
+.steward .erp-form-error {
 	color: #FF0000;
 	display: block;
 }
 
-.steward .crm-panel {
+.steward .erp-panel {
 	background: #008080;
 	border: 2px solid #FFA500;
 }
 
-.steward .crm-italic {
+.steward .erp-italic {
 	font-style: italic;
 }
 
-.steward .crm-form-control.v-filterselect {
+.steward .erp-form-control.v-filterselect {
 	width: auto !important;
 }
 
-.steward .crm-form-control .v-filterselect-input {
+.steward .erp-form-control .v-filterselect-input {
 	border: none !important;
 	-moz-box-shadow: none !important;
 	-webkit-box-shadow: none !important;
@@ -11371,46 +11310,46 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: none !important;
 }
 
-.steward .crm-form-control .v-filterselect-suggestmenu, .steward .v-filterselect-suggestpopup [class$="suggestmenu"] {
+.steward .erp-form-control .v-filterselect-suggestmenu, .steward .v-filterselect-suggestpopup [class$="suggestmenu"] {
 	border-radius: 0;
 }
 
-.steward .v-filterselect-suggestpopup-crm-form-control .gwt-MenuItem-selected, .steward .v-filterselect-suggestpopup .gwt-MenuItem-selected {
+.steward .v-filterselect-suggestpopup-erp-form-control .gwt-MenuItem-selected, .steward .v-filterselect-suggestpopup .gwt-MenuItem-selected {
 	background-color: #3c6ab3;
 	background-image: none;
 	border-radius: 0;
 }
 
-.steward .crm-form.crm-form-vertical .crm-form-group .v-slot-crm-form-label {
+.steward .erp-form.erp-form-vertical .erp-form-group .v-slot-erp-form-label {
 	padding: 6px 15px;
 	width: 16.66667%;
 	display: block;
 	float: left;
 }
 
-.steward .crm-form.crm-form-vertical .crm-form-group .v-slot-crm-form-control {
+.steward .erp-form.erp-form-vertical .erp-form-group .v-slot-erp-form-control {
 	width: 83.33334%;
 	display: block;
 	float: left;
 }
 
-.steward .crm-input-group {
+.steward .erp-input-group {
 	position: relative;
 	width: 100%;
 	display: inline-table;
 	vertical-align: middle;
 }
 
-.steward .crm-input-group .FontAwesome, .steward .crm-input-group .crm-input-addon, .steward .crm-input-group .crm-input-btn, .steward .crm-input-group .crm-form-control {
+.steward .erp-input-group .FontAwesome, .steward .erp-input-group .erp-input-addon, .steward .erp-input-group .erp-input-btn, .steward .erp-input-group .erp-form-control {
 	display: table-cell;
 }
 
-.steward .crm-input-group .crm-input-addon, .steward .crm-input-group .crm-input-btn {
+.steward .erp-input-group .erp-input-addon, .steward .erp-input-group .erp-input-btn {
 	width: 1%;
 	vertical-align: top;
 }
 
-.steward .crm-input-group .crm-input-addon {
+.steward .erp-input-group .erp-input-addon {
 	border: 1px solid rgba(0, 0, 0, 0.15);
 	height: auto;
 	line-height: 1.25;
@@ -11421,15 +11360,15 @@ div.v-layout.v-horizontal.v-widget {
 	border-radius: 0;
 }
 
-.steward .crm-input-group .crm-input-addon:after {
+.steward .erp-input-group .erp-input-addon:after {
 	display: none;
 }
 
-.steward .crm-input-group .crm-form-control {
+.steward .erp-input-group .erp-form-control {
 	border-right: none;
 }
 
-.steward .crm-checkbox > input ~ label:before, .steward .crm-checkbox > input ~ label:after {
+.steward .erp-checkbox > input ~ label:before, .steward .erp-checkbox > input ~ label:after {
 	height: 16px !important;
 	width: 16px !important;
 	line-height: 16px;
@@ -11438,59 +11377,59 @@ div.v-layout.v-horizontal.v-widget {
 	left: 0;
 }
 
-.steward .crm-checkbox > input ~ label:before, .steward .crm-radio .v-radiobutton > input ~ label:before {
+.steward .erp-checkbox > input ~ label:before, .steward .erp-radio .v-radiobutton > input ~ label:before {
 	border: 1px solid rgba(0, 0, 0, 0.15) !important;
 	background: transparent !important;
 	box-shadow: none !important;
 	text-shadow: none !important;
 }
 
-.steward .crm-checkbox > input:checked ~ label:before {
+.steward .erp-checkbox > input:checked ~ label:before {
 	background: #3e70c9 !important;
 }
 
-.steward .crm-checkbox > input:checked ~ label:after {
+.steward .erp-checkbox > input:checked ~ label:after {
 	color: #ffffff !important;
 }
 
-.steward .crm-radio .v-radiobutton > input ~ label:before {
+.steward .erp-radio .v-radiobutton > input ~ label:before {
 	width: 16px;
 	height: 16px;
 }
 
-.steward .crm-radio .v-radiobutton > input:checked ~ label:after {
+.steward .erp-radio .v-radiobutton > input:checked ~ label:after {
 	width: 8px;
 	height: 8px;
 	top: 4px;
 	left: 4px;
 }
 
-.steward .crm-radio .v-radiobutton > input ~ label:before {
+.steward .erp-radio .v-radiobutton > input ~ label:before {
 	border: 2px solid rgba(0, 0, 0, 0.45) !important;
 }
 
-.steward .crm-radio .v-radiobutton > input:checked ~ label:before {
+.steward .erp-radio .v-radiobutton > input:checked ~ label:before {
 	border: 2px solid #3e70c9 !important;
 }
 
-.steward .crm-radio .v-radiobutton > input:checked ~ label:after {
+.steward .erp-radio .v-radiobutton > input:checked ~ label:after {
 	background: #3e70c9 !important;
 }
 
-.steward .crm-radio.crm-radio-horizontal .v-radiobutton {
+.steward .erp-radio.erp-radio-horizontal .v-radiobutton {
 	display: inline-block;
 }
 
-.steward .v-caption.v-caption-crm-upload {
+.steward .v-caption.v-caption-erp-upload {
 	display: none;
 }
 
-.steward .crm-upload {
+.steward .erp-upload {
 	display: block;
 	width: 100%;
 }
 
-.steward .crm-upload .v-button {
+.steward .erp-upload .v-button {
 	color: #fff;
 	background: #373a3c;
 	display: block;
@@ -11500,19 +11439,19 @@ div.v-layout.v-horizontal.v-widget {
 	border-radius: 2px;
 }
 
-.steward .crm-upload input[type=file] {
+.steward .erp-upload input[type=file] {
 	width: 100%;
 	text-align: center;
 }
 
-.steward .crm-hr {
+.steward .erp-hr {
 	margin: 23px 0;
 	width: 100%;
 	border-top: 1px solid rgba(0, 0, 0, 0.1);
 	text-align: center;
 }
 
-.steward .crm-hr .crm-hr-label {
+.steward .erp-hr .erp-hr-label {
 	width: auto !important;
 	padding: 0 20px;
 	margin: 0 auto;
@@ -11520,46 +11459,46 @@ div.v-layout.v-horizontal.v-widget {
 	background: #fff;
 }
 
-.steward .crm-form-group.error .crm-form-control {
+.steward .erp-form-group.error .erp-form-control {
 	border: 1px solid #F44236;
 }
 
-.steward .crm-form-group.error .crm-form-help {
+.steward .erp-form-group.error .erp-form-help {
 	color: #F44236;
 }
 
-.steward .crm-form-group.success .crm-form-control {
+.steward .erp-form-group.success .erp-form-control {
 	border: 1px solid #43B968;
 }
 
-.steward .crm-form-group.success .crm-form-help {
+.steward .erp-form-group.success .erp-form-help {
 	color: #43B968;
 }
 
-.steward .crm-formLayout .v-formlayout-captioncell {
+.steward .erp-formLayout .v-formlayout-captioncell {
 	text-align: right;
 	color: #363a3c;
 }
 
-.steward .crm-formLayout .crm-form-control {
+.steward .erp-formLayout .erp-form-control {
 	color: #55585c;
 }
 
-.steward .crm-page-header {
+.steward .erp-page-header {
 	display: block;
 	width: 100%;
 }
 
-.steward .crm-page-header:before, .steward .crm-page-header:after {
+.steward .erp-page-header:before, .steward .erp-page-header:after {
 	content: "";
 	display: table;
 }
 
-.steward .crm-page-header:after {
+.steward .erp-page-header:after {
 	clear: both;
 }
 
-.steward .crm-ph-title {
+.steward .erp-ph-title {
 	float: left;
 	height: 30px;
 	line-height: 30px;
@@ -11568,20 +11507,20 @@ div.v-layout.v-horizontal.v-widget {
 	width: auto !important;
 }
 
-.steward .crm-ph-controls {
+.steward .erp-ph-controls {
 	float: right;
 	width: auto !important;
 }
 
-.steward .crm-ph-controls .crm-btn {
+.steward .erp-ph-controls .erp-btn {
 	margin-left: 10px;
 }
 
-.steward .crm-box {
+.steward .erp-box {
 	display: block;
 }
 
-.steward .crm-card {
+.steward .erp-card {
 	border: 1px solid rgba(0, 0, 0, 0.125);
 	background: #fff;
 	cursor: pointer;
@@ -11589,7 +11528,7 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.2);
 }
 
-.steward .crm-card .crm-card-header {
+.steward .erp-card .erp-card-header {
 	margin-bottom: 0px;
 	border-bottom: 1px solid rgba(0, 0, 0, 0.125);
 	background: #f5f5f5;
@@ -11597,57 +11536,57 @@ div.v-layout.v-horizontal.v-widget {
 	display: block;
 }
 
-.steward .crm-card .crm-card-header:before, .steward .crm-card .crm-card-header:after {
+.steward .erp-card .erp-card-header:before, .steward .erp-card .erp-card-header:after {
 	content: "";
 	display: table;
 }
 
-.steward .crm-card .crm-card-header:after {
+.steward .erp-card .erp-card-header:after {
 	clear: both;
 }
 
-.steward .crm-card .crm-card-body {
+.steward .erp-card .erp-card-body {
 	font-size: 13px;
 	padding: 16px;
 	display: block;
 	overflow: auto;
 }
 
-.steward .crm-card .crm-card-body:before, .steward .crm-card .crm-card-body:after {
+.steward .erp-card .erp-card-body:before, .steward .erp-card .erp-card-body:after {
 	content: "";
 	display: table;
 }
 
-.steward .crm-card .crm-card-body:after {
+.steward .erp-card .erp-card-body:after {
 	clear: both;
 }
 
-.steward .crm-card .crm-card-content {
+.steward .erp-card .erp-card-content {
 	font-size: 13px;
 	margin-bottom: 13px;
 }
 
-.steward .crm-card.crm-card-block, .steward .crm-card.crm-card-inverse {
+.steward .erp-card.erp-card-block, .steward .erp-card.erp-card-inverse {
 	padding: 16px;
 }
 
-.steward .crm-card.crm-card-block .crm-card-header {
+.steward .erp-card.erp-card-block .erp-card-header {
 	padding: 0;
 	margin-bottom: 10px;
 	border: none;
 	background: none;
 }
 
-.steward .crm-card.crm-card-block .crm-card-body {
+.steward .erp-card.erp-card-block .erp-card-body {
 	padding: 0;
 }
 
-.steward .crm-card.crm-card-inverse {
+.steward .erp-card.erp-card-inverse {
 	background: #333;
 	border: 1px solid #333;
 }
 
-.steward .crm-card.crm-card-inverse .crm-card-header {
+.steward .erp-card.erp-card-inverse .erp-card-header {
 	color: #fff;
 	padding: 0;
 	margin-bottom: 10px;
@@ -11655,63 +11594,63 @@ div.v-layout.v-horizontal.v-widget {
 	background: none;
 }
 
-.steward .crm-card.crm-card-inverse .crm-card-body {
+.steward .erp-card.erp-card-inverse .erp-card-body {
 	padding: 0;
 	color: rgba(255, 255, 255, 0.65);
 }
 
-.steward .crm-modal {
+.steward .erp-modal {
 	padding: 0px;
 	background: #fff;
 	border-radius: 0 !important;
 }
 
-.steward .crm-modal-content {
+.steward .erp-modal-content {
 	border: 1px solid rgba(0, 0, 0, 0.125);
 }
 
-.steward .crm-modal-body {
+.steward .erp-modal-body {
 	padding: 15px;
 }
 
-.steward .crm-modal-footer {
+.steward .erp-modal-footer {
 	padding: 15px;
 	border-top: 1px solid #e5e5e5;
 	width: 100%;
 	text-align: center;
 }
 
-.steward .crm-modal .v-window-outerheader {
+.steward .erp-modal .v-window-outerheader {
 	padding: 12px 15px 10px;
 	background: #f5f5f5;
 	border-bottom: 1px solid #e5e5e5;
 	font-size: 16px;
 }
 
-.steward .crm-modal .v-window-outerheader .v-window-header {
+.steward .erp-modal .v-window-outerheader .v-window-header {
 	color: #373a3c;
 	margin: 0;
 	padding: 0;
 	line-height: normal;
 }
 
-.steward .crm-modal .v-window-outerheader .v-window-maximizebox, .steward .crm-modal .v-window-outerheader .v-window-restorebox, .steward .crm-modal .v-window-outerheader .v-window-closebox {
+.steward .erp-modal .v-window-outerheader .v-window-maximizebox, .steward .erp-modal .v-window-outerheader .v-window-restorebox, .steward .erp-modal .v-window-outerheader .v-window-closebox {
 	top: 10px;
 	background: #f5f5f5;
 	color: #333;
 }
 
-.steward .crm-tabs .v-tabsheet-tabitemcell .v-tabsheet-tabitem-selected .v-caption.v-caption {
+.steward .erp-tabs .v-tabsheet-tabitemcell .v-tabsheet-tabitem-selected .v-caption.v-caption {
 	color: #55595c;
 	background-color: #fff;
 	border-color: transparent transparent #3c6ab3;
 }
 
-.steward .crm-tabs2 .v-tabsheet-tabcontainer:before {
+.steward .erp-tabs2 .v-tabsheet-tabcontainer:before {
 	border-top: 1px solid #eee;
 }
 
-.steward .crm-tabs2 .v-tabsheet-tabitemcell .v-caption {
+.steward .erp-tabs2 .v-tabsheet-tabitemcell .v-caption {
 	border: 1px solid transparent;
 	padding: 6px 16px;
 	font-size: 13px;
@@ -11719,13 +11658,13 @@ div.v-layout.v-horizontal.v-widget {
 	margin-left: 0;
 }
 
-.steward .crm-tabs2 .v-tabsheet-tabitemcell .v-tabsheet-tabitem-selected .v-caption.v-caption {
+.steward .erp-tabs2 .v-tabsheet-tabitemcell .v-tabsheet-tabitem-selected .v-caption.v-caption {
 	color: #55595c;
 	background-color: #fff;
 	border-color: transparent transparent #3c6ab3 !important;
 }
 
-.steward .crm-table {
+.steward .erp-table {
 	border-left: 1px solid #eceeee;
 	border-right: 1px solid #eceeee;
 	border-bottom: 1px solid #eceeee;
@@ -11733,86 +11672,86 @@ div.v-layout.v-horizontal.v-widget {
 	color: #373a3c;
 }
 
-.steward .crm-table .v-table-header table, .steward .crm-table .v-table-footer table, .steward .crm-table .v-table-table {
+.steward .erp-table .v-table-header table, .steward .erp-table .v-table-footer table, .steward .erp-table .v-table-table {
 	-webkit-box-shadow: 0 0 0 1px #eceeee;
 	box-shadow: 0 0 0 1px #eceeee;
 }
 
-.steward .crm-table .v-table-body, .steward .crm-table .v-table-header-wrap, .steward .crm-table .v-table-footer-wrap {
+.steward .erp-table .v-table-body, .steward .erp-table .v-table-header-wrap, .steward .erp-table .v-table-footer-wrap {
 	border: none;
 }
 
-.steward .crm-table .v-table-footer td, .steward .crm-table td.v-table-cell-content {
+.steward .erp-table .v-table-footer td, .steward .erp-table td.v-table-cell-content {
 	background: #fff;
 }
 
-.steward .crm-table .v-table-header-wrap, .steward .crm-table .v-table-footer-wrap, .steward .crm-table .v-table-header-drag, .steward .crm-table .v-table-header td {
+.steward .erp-table .v-table-header-wrap, .steward .erp-table .v-table-footer-wrap, .steward .erp-table .v-table-header-drag, .steward .erp-table .v-table-header td {
 	background: #fff;
 }
 
-.steward .crm-table .v-table-header-wrap {
+.steward .erp-table .v-table-header-wrap {
 	border-top: 1px solid #eceeee;
 	border-bottom: 1px solid #eceeee;
 }
 
-.steward .crm-table .v-table-header td {
+.steward .erp-table .v-table-header td {
 	font-weight: bold;
 }
 
-.steward .crm-table .v-table-caption-container, .steward .crm-table .v-table-header-drag {
+.steward .erp-table .v-table-caption-container, .steward .erp-table .v-table-header-drag {
 	border-left: 1px solid #eceeee;
 }
 
-.steward .crm-table td.v-table-cell-content {
+.steward .erp-table td.v-table-cell-content {
 	border-left: 1px solid #eceeee;
 }
 
-.steward .crm-table .v-table-cell-content:first-child {
+.steward .erp-table .v-table-cell-content:first-child {
 	border-left: none;
 	padding-left: 1px;
 }
 
-.steward .crm-table .v-table-table td {
+.steward .erp-table .v-table-table td {
 	border-top: none;
 }
 
-.steward .crm-table .v-table-footer td {
+.steward .erp-table .v-table-footer td {
 	border-left: none;
 }
 
-.steward .crm-table [class*="-row"].v-selected {
+.steward .erp-table [class*="-row"].v-selected {
 	background: #96B2E3;
 	color: #373a3c;
 }
 
-.steward .crm-table [class*="-row"].v-selected .v-table-cell-content {
+.steward .erp-table [class*="-row"].v-selected .v-table-cell-content {
 	border-left-color: #96B2E3;
 }
 
-.steward .crm-table [class*="-row"].v-selected td.v-table-cell-content {
+.steward .erp-table [class*="-row"].v-selected td.v-table-cell-content {
 	background: transparent;
 }
 
-.steward .crm-table-striped .v-table-row td.v-table-cell-content {
+.steward .erp-table-striped .v-table-row td.v-table-cell-content {
 	background-color: #f6f5f5;
 }
 
-.steward .crm-table-striped .v-table-row-odd td.v-table-cell-content {
+.steward .erp-table-striped .v-table-row-odd td.v-table-cell-content {
 	background-color: #fff;
 }
 
-.steward .crm-table-hover .v-table-table tr:hover td.v-table-cell-content {
+.steward .erp-table-hover .v-table-table tr:hover td.v-table-cell-content {
 	background-color: #D1D1D4;
 }
 
-.steward .crm-table .v-table-column-selector {
+.steward .erp-table .v-table-column-selector {
 	border: 1px solid rgba(0, 0, 0, 0.125);
 	background: #fff;
 	-webkit-box-shadow: none;
 	box-shadow: none;
 }
 
-.steward .crm-table .v-table-column-selector:hover {
+.steward .erp-table .v-table-column-selector:hover {
 	background: #373a3c;
 }
 
@@ -11820,76 +11759,76 @@ div.v-layout.v-horizontal.v-widget {
 	color: #fff;
 }
 
-.steward .crm-radius-circle {
+.steward .erp-radius-circle {
 	border-radius: 50% !important;
 }
 
-.steward .crm-radius-circle-10 {
+.steward .erp-radius-circle-10 {
 	border-radius: 10px;
 }
 
-.steward .crm-img-16 {
+.steward .erp-img-16 {
 	width: 16px !important;
 	height: 16px !important;
 }
 
-.steward .crm-img-32 {
+.steward .erp-img-32 {
 	width: 32px !important;
 	height: 32px !important;
 }
 
-.steward .crm-img-48 {
+.steward .erp-img-48 {
 	width: 48px !important;
 	height: 48px !important;
 }
 
-.steward .crm-img-64 {
+.steward .erp-img-64 {
 	width: 64px !important;
 	height: 64px !important;
 }
 
-.steward .crm-img-128 {
+.steward .erp-img-128 {
 	width: 128px !important;
 	height: 128px !important;
 }
 
-.steward .crm-scrollpanel {
+.steward .erp-scrollpanel {
 	border-top: 1px solid #eee;
 	border-bottom: 1px solid #eee;
 }
 
-.steward .crm-navigation {
+.steward .erp-navigation {
 	padding: 10px 2px;
 }
 
-.steward .crm-navigation-link {
+.steward .erp-navigation-link {
 	font-size: 13px;
 	color: #1d6db7;
 	padding: 0 0px;
 }
 
-.steward .crm-navigation .crm-navigation-link:hover:after {
+.steward .erp-navigation .erp-navigation-link:hover:after {
 	background: none !important;
 	background-image: none !important;
 }
 
-.steward .crm-navigation-link:after {
+.steward .erp-navigation-link:after {
 	position: relative;
 	content: "/";
 	padding: 0 10px;
 	color: #808990;
 }
 
-.steward .crm-navigation-link-current {
+.steward .erp-navigation-link-current {
 	color: #808990;
 	cursor: default;
 }
 
-.steward .crm-navigation-link-current:after {
+.steward .erp-navigation-link-current:after {
 	content: "";
 }
 
-.steward .crm-navigation .crm-navigation-link:focus:after {
+.steward .erp-navigation .erp-navigation-link:focus:after {
 	border: none;
 	box-shadow: none;
 }
@@ -11946,11 +11885,11 @@ div.v-layout.v-horizontal.v-widget {
 	background: rgba(0, 0, 0, 0.4);
 }
 
-.steward .crm-nodata-box {
+.steward .erp-nodata-box {
 	display: table;
 }
 
-.steward .crm-nodata-box .crm-nodata-label, .steward .crm-nodata-box .v-caption-crm-nodata-label {
+.steward .erp-nodata-box .erp-nodata-label, .steward .erp-nodata-box .v-caption-erp-nodata-label {
 	display: table-cell;
 	vertical-align: middle;
 	text-align: center;
@@ -11958,45 +11897,67 @@ div.v-layout.v-horizontal.v-widget {
 	color: #bbb;
 }
 
-.steward .crm-circle-image {
+.steward .erp-circle-image {
 	border-radius: 50%;
 }
 
-.steward .crm-hor-line {
+.steward .erp-hor-line {
 	width: 100%;
 	height: 2px;
 	border-bottom: 1px solid #ccc;
 }
 
-.steward .crm-noborder {
+.steward .erp-menubar {
+	border: 1px solid #ececec;
+	background: #fff;
+	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
+	height: 32px;
+	line-height: 30px;
+}
+
+.steward .erp-menubar:focus:after {
+	border: none;
+}
+
+.steward .erp-menubar .v-menubar-menuitem {
+	border: none;
+}
+
+.steward .erp-menubar .v-menubar-menuitem.v-menubar-menuitem-checked {
+	background: #5198df;
+	background: #3c6ab3;
+	color: #fff;
+}
+
+.steward .erp-noborder {
 	border: none !important;
 }
 
-.steward .crm-noborder-t {
+.steward .erp-noborder-t {
 	bordert-top: none !important;
 }
 
-.steward .crm-noborder-r {
+.steward .erp-noborder-r {
 	bordert-right: none !important;
 }
 
-.steward .crm-noborder-b {
+.steward .erp-noborder-b {
 	bordert-bottom: none !important;
 }
 
-.steward .crm-noborder-l {
+.steward .erp-noborder-l {
 	bordert-left: none !important;
 }
 
-.steward .crm-nobackground {
+.steward .erp-nobackground {
 	background: none !important;
 }
 
-.steward .crm-noborderradius {
+.steward .erp-noborderradius {
 	border-radius: 0 !important;
 }
 
-.steward .crm-noshadow {
+.steward .erp-noshadow {
 	box-shadow: none !important;
 }
 
@@ -12012,11 +11973,11 @@ div.v-layout.v-horizontal.v-widget {
 	text-align: right;
 }
 
-.steward .crm-pull-left {
+.steward .erp-pull-left {
 	float: left;
 }
 
-.steward .crm-pull-right {
+.steward .erp-pull-right {
 	float: right;
 }
 
@@ -12025,437 +11986,437 @@ div.v-layout.v-horizontal.v-widget {
 	margin-right: auto;
 }
 
-.steward .crm-p-0 {
+.steward .erp-p-0 {
 	padding: 0 !important;
 }
 
-.steward .crm-p-5 {
+.steward .erp-p-5 {
 	padding: 5px !important;
 }
 
-.steward .crm-p-10 {
+.steward .erp-p-10 {
 	padding: 10px !important;
 }
 
-.steward .crm-p-15 {
+.steward .erp-p-15 {
 	padding: 15px !important;
 }
 
-.steward .crm-p-20 {
+.steward .erp-p-20 {
 	padding: 20px !important;
 }
 
-.steward .crm-pt-0 {
+.steward .erp-pt-0 {
 	padding-top: 0 !important;
 }
 
-.steward .crm-pt-5 {
+.steward .erp-pt-5 {
 	padding-top: 5px !important;
 }
 
-.steward .crm-pt-10 {
+.steward .erp-pt-10 {
 	padding-top: 10px !important;
 }
 
-.steward .crm-pt-15 {
+.steward .erp-pt-15 {
 	padding-top: 15px !important;
 }
 
-.steward .crm-pt-20 {
+.steward .erp-pt-20 {
 	padding-top: 20px !important;
 }
 
-.steward .crm-pr-0 {
+.steward .erp-pr-0 {
 	padding-right: 0 !important;
 }
 
-.steward .crm-pr-5 {
+.steward .erp-pr-5 {
 	padding-right: 5px !important;
 }
 
-.steward .crm-pr-10 {
+.steward .erp-pr-10 {
 	padding-right: 10px !important;
 }
 
-.steward .crm-pr-15 {
+.steward .erp-pr-15 {
 	padding-right: 15px !important;
 }
 
-.steward .crm-pr-20 {
+.steward .erp-pr-20 {
 	padding-right: 20px !important;
 }
 
-.steward .crm-pb-0 {
+.steward .erp-pb-0 {
 	padding-bottom: 0 !important;
 }
 
-.steward .crm-pb-5 {
+.steward .erp-pb-5 {
 	padding-bottom: 5px !important;
 }
 
-.steward .crm-pb-10 {
+.steward .erp-pb-10 {
 	padding-bottom: 10px !important;
 }
 
-.steward .crm-pb-15 {
+.steward .erp-pb-15 {
 	padding-bottom: 15px !important;
 }
 
-.steward .crm-pb-20 {
+.steward .erp-pb-20 {
 	padding-bottom: 20px !important;
 }
 
-.steward .crm-pl-0 {
+.steward .erp-pl-0 {
 	padding-left: 0 !important;
 }
 
-.steward .crm-pl-5 {
+.steward .erp-pl-5 {
 	padding-left: 5px !important;
 }
 
-.steward .crm-pl-10 {
+.steward .erp-pl-10 {
 	padding-left: 10px !important;
 }
 
-.steward .crm-pl-15 {
+.steward .erp-pl-15 {
 	padding-left: 15px !important;
 }
 
-.steward .crm-pl-20 {
+.steward .erp-pl-20 {
 	padding-left: 20px !important;
 }
 
-.steward .crm-m-0 {
+.steward .erp-m-0 {
 	margin: 0 !important;
 }
 
-.steward .crm-m-5 {
+.steward .erp-m-5 {
 	margin: 5px !important;
 }
 
-.steward .crm-m-10 {
+.steward .erp-m-10 {
 	margin: 10px !important;
 }
 
-.steward .crm-m-15 {
+.steward .erp-m-15 {
 	margin: 15px !important;
 }
 
-.steward .crm-m-20 {
+.steward .erp-m-20 {
 	margin: 20px !important;
 }
 
-.steward .crm-mt-0 {
+.steward .erp-mt-0 {
 	margin-top: 0 !important;
 }
 
-.steward .crm-mt-5 {
+.steward .erp-mt-5 {
 	margin-top: 5px !important;
 }
 
-.steward .crm-mt-10 {
+.steward .erp-mt-10 {
 	margin-top: 10px !important;
 }
 
-.steward .crm-mt-15 {
+.steward .erp-mt-15 {
 	margin-top: 15px !important;
 }
 
-.steward .crm-mt-20 {
+.steward .erp-mt-20 {
 	margin-top: 20px !important;
 }
 
-.steward .crm-mr-0 {
+.steward .erp-mr-0 {
 	margin-right: 0 !important;
 }
 
-.steward .crm-mr-5 {
+.steward .erp-mr-5 {
 	margin-right: 5px !important;
 }
 
-.steward .crm-mr-10 {
+.steward .erp-mr-10 {
 	margin-right: 10px !important;
 }
 
-.steward .crm-mr-15 {
+.steward .erp-mr-15 {
 	margin-right: 15px !important;
 }
 
-.steward .crm-mr-20 {
+.steward .erp-mr-20 {
 	margin-right: 20px !important;
 }
 
-.steward .crm-mb-0 {
+.steward .erp-mb-0 {
 	margin-bottom: 0 !important;
 }
 
-.steward .crm-mb-5 {
+.steward .erp-mb-5 {
 	margin-bottom: 5px !important;
 }
 
-.steward .crm-mb-10 {
+.steward .erp-mb-10 {
 	margin-bottom: 10px !important;
 }
 
-.steward .crm-mb-15 {
+.steward .erp-mb-15 {
 	margin-bottom: 15px !important;
 }
 
-.steward .crm-mb-20 {
+.steward .erp-mb-20 {
 	margin-bottom: 20px !important;
 }
 
-.steward .crm-ml-0 {
+.steward .erp-ml-0 {
 	margin-left: 0 !important;
 }
 
-.steward .crm-ml-5 {
+.steward .erp-ml-5 {
 	margin-left: 5px !important;
 }
 
-.steward .crm-ml-10 {
+.steward .erp-ml-10 {
 	margin-left: 10px !important;
 }
 
-.steward .crm-ml-15 {
+.steward .erp-ml-15 {
 	margin-left: 15px !important;
 }
 
-.steward .crm-ml-20 {
+.steward .erp-ml-20 {
 	margin-left: 20px !important;
 }
 
-.steward .crm-mrl-auto {
+.steward .erp-mrl-auto {
 	margin: 0 auto;
 	display: block;
 }
 
-.steward .crm-row {
+.steward .erp-row {
 	margin-left: -10px;
 	margin-right: -10px;
 	display: block;
 }
 
-.steward .crm-col-xs-1, .steward .crm-col-sm-1, .steward .crm-col-md-1, .steward .crm-col-lg-1, .steward .crm-col-xs-2, .steward .crm-col-sm-2, .steward .crm-col-md-2, .steward .crm-col-lg-2, .steward .crm-col-xs-3, .steward .crm-col-sm-3, .steward .crm-col-md-3, .steward .crm-col-lg-3, .steward .crm-col-xs-4, .steward .crm-col-sm-4, .steward .crm-col-md-4, .steward .crm-col-lg-4, .steward .crm-col-xs-5, .steward .crm-col-sm-5, .steward .crm-col-md-5, .steward .crm-col-lg-5, .steward .crm-col-xs-6, .steward .crm-col-sm-6, .steward .crm-col-md-6, .steward .crm-col-lg-6, .steward .crm-col-xs-7, .steward .crm-col-sm-7, .steward .crm-col-md-7, .steward .crm-col-lg-7, .steward .crm-col-xs-8, .steward .crm-col-sm-8, .steward .crm-col-md-8, .steward .crm-col-lg-8, .steward .crm-col-xs-9, .steward .crm-col-sm-9, .steward .crm-col-md-9, .steward .crm-col-lg-9, .steward .crm-col-xs-10, .steward .crm-col-sm-10, .steward .crm-col-md-10, .steward .crm-col-lg-10, .steward .crm-col-xs-11, .steward .crm-col-sm-11, .steward .crm-col-md-11, .steward .crm-col-lg-11, .steward .crm-col-xs-12, .steward .crm-col-sm-12, .steward .crm-col-md-12, .steward .crm-col-lg-12 {
+.steward .erp-col-xs-1, .steward .erp-col-sm-1, .steward .erp-col-md-1, .steward .erp-col-lg-1, .steward .erp-col-xs-2, .steward .erp-col-sm-2, .steward .erp-col-md-2, .steward .erp-col-lg-2, .steward .erp-col-xs-3, .steward .erp-col-sm-3, .steward .erp-col-md-3, .steward .erp-col-lg-3, .steward .erp-col-xs-4, .steward .erp-col-sm-4, .steward .erp-col-md-4, .steward .erp-col-lg-4, .steward .erp-col-xs-5, .steward .erp-col-sm-5, .steward .erp-col-md-5, .steward .erp-col-lg-5, .steward .erp-col-xs-6, .steward .erp-col-sm-6, .steward .erp-col-md-6, .steward .erp-col-lg-6, .steward .erp-col-xs-7, .steward .erp-col-sm-7, .steward .erp-col-md-7, .steward .erp-col-lg-7, .steward .erp-col-xs-8, .steward .erp-col-sm-8, .steward .erp-col-md-8, .steward .erp-col-lg-8, .steward .erp-col-xs-9, .steward .erp-col-sm-9, .steward .erp-col-md-9, .steward .erp-col-lg-9, .steward .erp-col-xs-10, .steward .erp-col-sm-10, .steward .erp-col-md-10, .steward .erp-col-lg-10, .steward .erp-col-xs-11, .steward .erp-col-sm-11, .steward .erp-col-md-11, .steward .erp-col-lg-11, .steward .erp-col-xs-12, .steward .erp-col-sm-12, .steward .erp-col-md-12, .steward .erp-col-lg-12 {
 	position: relative;
 	min-height: 1px;
 	padding-left: 10px;
 	padding-right: 10px;
 }
 
-.steward .crm-col-md-1, .steward .crm-col-md-2, .steward .crm-col-md-3, .steward .crm-col-md-4, .steward .crm-col-md-5, .steward .crm-col-md-6, .steward .crm-col-md-7, .steward .crm-col-md-8, .steward .crm-col-md-9, .steward .crm-col-md-10, .steward .crm-col-md-11, .steward .crm-col-md-12 {
+.steward .erp-col-md-1, .steward .erp-col-md-2, .steward .erp-col-md-3, .steward .erp-col-md-4, .steward .erp-col-md-5, .steward .erp-col-md-6, .steward .erp-col-md-7, .steward .erp-col-md-8, .steward .erp-col-md-9, .steward .erp-col-md-10, .steward .erp-col-md-11, .steward .erp-col-md-12 {
 	float: left;
 }
 
-.steward .crm-col-md-12 {
+.steward .erp-col-md-12 {
 	width: 100%;
 }
 
-.steward .crm-col-md-11 {
+.steward .erp-col-md-11 {
 	width: 91.66666%;
 }
 
-.steward .crm-col-md-10 {
+.steward .erp-col-md-10 {
 	width: 83.33334%;
 }
 
-.steward .crm-col-md-9 {
+.steward .erp-col-md-9 {
 	width: 75%;
 }
 
-.steward .crm-col-md-8 {
+.steward .erp-col-md-8 {
 	width: 66.66666%;
 }
 
-.steward .crm-col-md-7 {
+.steward .erp-col-md-7 {
 	width: 58.33333%;
 }
 
-.steward .crm-col-md-6 {
+.steward .erp-col-md-6 {
 	width: 50%;
 }
 
-.steward .crm-col-md-5 {
+.steward .erp-col-md-5 {
 	width: 41.66667%;
 }
 
-.steward .crm-col-md-4 {
+.steward .erp-col-md-4 {
 	width: 33.33333%;
 }
 
-.steward .crm-col-md-3 {
+.steward .erp-col-md-3 {
 	width: 25%;
 }
 
-.steward .crm-col-md-2 {
+.steward .erp-col-md-2 {
 	width: 16.66667%;
 }
 
-.steward .crm-col-md-1 {
+.steward .erp-col-md-1 {
 	width: 8.33333%;
 }
 
-.steward .crm-col-md-pull-12 {
+.steward .erp-col-md-pull-12 {
 	right: 100%;
 }
 
-.steward .crm-col-md-pull-11 {
+.steward .erp-col-md-pull-11 {
 	right: 91.66666%;
 }
 
-.steward .crm-col-md-pull-10 {
+.steward .erp-col-md-pull-10 {
 	right: 83.33334%;
 }
 
-.steward .crm-col-md-pull-9 {
+.steward .erp-col-md-pull-9 {
 	right: 75%;
 }
 
-.steward .crm-col-md-pull-8 {
+.steward .erp-col-md-pull-8 {
 	right: 66.66666%;
 }
 
-.steward .crm-col-md-pull-7 {
+.steward .erp-col-md-pull-7 {
 	right: 58.33333%;
 }
 
-.steward .crm-col-md-pull-6 {
+.steward .erp-col-md-pull-6 {
 	right: 50%;
 }
 
-.steward .crm-col-md-pull-5 {
+.steward .erp-col-md-pull-5 {
 	right: 41.66667%;
 }
 
-.steward .crm-col-md-pull-4 {
+.steward .erp-col-md-pull-4 {
 	right: 33.33333%;
 }
 
-.steward .crm-col-md-pull-3 {
+.steward .erp-col-md-pull-3 {
 	right: 25%;
 }
 
-.steward .crm-col-md-pull-2 {
+.steward .erp-col-md-pull-2 {
 	right: 16.66667%;
 }
 
-.steward .crm-col-md-pull-1 {
+.steward .erp-col-md-pull-1 {
 	right: 8.33333%;
 }
 
-.steward .crm-col-md-pull-0 {
+.steward .erp-col-md-pull-0 {
 	right: 0;
 }
 
-.steward .crm-col-md-push-12 {
+.steward .erp-col-md-push-12 {
 	left: 100%;
 }
 
-.steward .crm-col-md-push-11 {
+.steward .erp-col-md-push-11 {
 	left: 91.66666%;
 }
 
-.steward .crm-col-md-push-10 {
+.steward .erp-col-md-push-10 {
 	left: 83.33334%;
 }
 
-.steward .crm-col-md-push-9 {
+.steward .erp-col-md-push-9 {
 	left: 75%;
 }
 
-.steward .crm-col-md-push-8 {
+.steward .erp-col-md-push-8 {
 	left: 66.66666%;
 }
 
-.steward .crm-col-md-push-7 {
+.steward .erp-col-md-push-7 {
 	left: 58.33333%;
 }
 
-.steward .crm-col-md-push-6 {
+.steward .erp-col-md-push-6 {
 	left: 50%;
 }
 
-.steward .crm-col-md-push-5 {
+.steward .erp-col-md-push-5 {
 	left: 41.66667%;
 }
 
-.steward .crm-col-md-push-4 {
+.steward .erp-col-md-push-4 {
 	left: 33.33333%;
 }
 
-.steward .crm-col-md-push-3 {
+.steward .erp-col-md-push-3 {
 	left: 25%;
 }
 
-.steward .crm-col-md-push-2 {
+.steward .erp-col-md-push-2 {
 	left: 16.66667%;
 }
 
-.steward .crm-col-md-push-1 {
+.steward .erp-col-md-push-1 {
 	left: 8.33333%;
 }
 
-.steward .crm-col-md-push-0 {
+.steward .erp-col-md-push-0 {
 	left: 0;
 }
 
-.steward .crm-col-md-offset-12 {
+.steward .erp-col-md-offset-12 {
 	margin-left: 100%;
 }
 
-.steward .crm-col-md-offset-11 {
+.steward .erp-col-md-offset-11 {
 	margin-left: 91.66666%;
 }
 
-.steward .crm-col-md-offset-10 {
+.steward .erp-col-md-offset-10 {
 	margin-left: 83.33334%;
 }
 
-.steward .crm-col-md-offset-9 {
+.steward .erp-col-md-offset-9 {
 	margin-left: 75%;
 }
 
-.steward .crm-col-md-offset-8 {
+.steward .erp-col-md-offset-8 {
 	margin-left: 66.66666%;
 }
 
-.steward .crm-col-md-offset-7 {
+.steward .erp-col-md-offset-7 {
 	margin-left: 58.33333%;
 }
 
-.steward .crm-col-md-offset-6 {
+.steward .erp-col-md-offset-6 {
 	margin-left: 50%;
 }
 
-.steward .crm-col-md-offset-5 {
+.steward .erp-col-md-offset-5 {
 	margin-left: 41.66667%;
 }
 
-.steward .crm-col-md-offset-4 {
+.steward .erp-col-md-offset-4 {
 	margin-left: 33.33333%;
 }
 
-.steward .crm-col-md-offset-3 {
+.steward .erp-col-md-offset-3 {
 	margin-left: 25%;
 }
 
-.steward .crm-col-md-offset-2 {
+.steward .erp-col-md-offset-2 {
 	margin-left: 16.66667%;
 }
 
-.steward .crm-col-md-offset-1 {
+.steward .erp-col-md-offset-1 {
 	margin-left: 8.33333%;
 }
 
-.steward .crm-col-md-offset-0 {
+.steward .erp-col-md-offset-0 {
 	margin-left: 0;
 }
 
-.steward .crm-login-bg {
+.steward .erp-login-bg {
 	background: #212330;
 }
 
-.steward .crm-login-header {
+.steward .erp-login-header {
 	padding-top: 56px;
 	padding-bottom: 56px;
 	margin-bottom: 56px;
@@ -12463,22 +12424,22 @@ div.v-layout.v-horizontal.v-widget {
 	text-align: center;
 }
 
-.steward .crm-login-header .v-label {
+.steward .erp-login-header .v-label {
 	text-align: center;
 }
 
-.steward .crm-login-header .v-label.logo {
+.steward .erp-login-header .v-label.logo {
 	color: #fff;
 	margin-bottom: 19px;
 	font-size: 18px;
 	font-weight: bold;
 }
 
-.steward .crm-login-header .v-label.welcome {
+.steward .erp-login-header .v-label.welcome {
 	color: rgba(255, 255, 255, 0.7);
 }
 
-.steward .crm-login-warp {
+.steward .erp-login-warp {
 	padding-left: 15px;
 	padding-right: 15px;
 	margin: 0 auto;
@@ -12486,65 +12447,65 @@ div.v-layout.v-horizontal.v-widget {
 	box-sizing: initial;
 }
 
-.steward .crm-login-form {
+.steward .erp-login-form {
 	display: block;
 	margin: 0 auto;
 }
 
-.steward .crm-login-auth {
+.steward .erp-login-auth {
 	width: 120px;
 	height: 120px;
 	border-radius: 50%;
 	margin-bottom: 10px;
 }
 
-.steward .crm-login-form .crm-form-control {
+.steward .erp-login-form .erp-form-control {
 	background: rgba(255, 255, 255, 0.8);
 	border-color: rgba(255, 255, 255, 0.8);
 	transition: all 0.2s ease-in-out;
 	border-radius: 2px;
 }
 
-.steward .crm-login-form .v-icon {
+.steward .erp-login-form .v-icon {
 	color: #555;
 }
 
-.steward .crm-login-form .crm-checkbox > input ~ label {
+.steward .erp-login-form .erp-checkbox > input ~ label {
 	color: #fff;
 }
 
-.steward .crm-login-form .crm-btn-link {
+.steward .erp-login-form .erp-btn-link {
 	color: #fff;
 	height: auto;
 	padding: 0;
 }
 
-.steward .crm-login-form .crm-btn-link:hover {
+.steward .erp-login-form .erp-btn-link:hover {
 	color: rgba(255, 255, 255, 0.7);
 }
 
-.steward .crm-forgetPassword-bg {
+.steward .erp-forgetPassword-bg {
 	background: #212330;
 }
 
-.steward .crm-forgetPassword-title {
+.steward .erp-forgetPassword-title {
 	height: 60px;
 	line-height: 60px;
 	margin-top: 50px;
 }
 
-.steward .crm-forgetPassword-title2 {
+.steward .erp-forgetPassword-title2 {
 	height: 30px;
 }
 
-.steward .crm-forgetPassword-form .crm-form-control {
+.steward .erp-forgetPassword-form .erp-form-control {
 	background: rgba(255, 255, 255, 0.8);
 	border-color: rgba(255, 255, 255, 0.8);
 	transition: all 0.2s ease-in-out;
 	text-align: center;
 }
 
-.steward .crm-sidebar {
+.steward .erp-sidebar {
 	background: #212330;
 	font-size: 13px;
 	border: none;
@@ -12552,19 +12513,20 @@ div.v-layout.v-horizontal.v-widget {
 	line-height: 30px;
 }
 
-.steward .crm-sidebar-header {
+.steward .erp-sidebar-header {
 	color: #fff;
 	display: inline-block;
 	margin: 0;
-	padding: 16px 0 0;
-	height: 60px;
+	padding: 0px 0 0;
+	height: 40px;
+	line-height: 40px;
 	text-align: center;
 	font-size: 18px;
 	font-weight: bold;
 	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.steward .crm-menu-item {
+.steward .erp-menu-item {
 	color: rgba(255, 255, 255, 0.7);
 	padding: 9px 10px;
 	margin: 0;
@@ -12576,7 +12538,7 @@ div.v-layout.v-horizontal.v-widget {
 	border-left: 3px solid transparent;
 }
 
-.steward .crm-menu-item-selected {
+.steward .erp-menu-item-selected {
 	color: #fff;
 	background: #131524;
 	border-left: 3px solid #F44236;
@@ -12584,53 +12546,53 @@ div.v-layout.v-horizontal.v-widget {
 	z-index: 333;
 }
 
-.steward .crm-menu-item:hover {
+.steward .erp-menu-item:hover {
 	color: #fff;
 	cursor: pointer;
 }
 
-.steward .crm-menu-item-selected.crm-menu-item:hover {
+.steward .erp-menu-item-selected.erp-menu-item:hover {
 	color: #55595C;
 }
 
-.steward .crm-menu-item-icon {
+.steward .erp-menu-item-icon {
 	text-align: center;
 	display: inline-block;
 }
 
-.steward .crm-menu-item-icon .v-icon {
+.steward .erp-menu-item-icon .v-icon {
 	font-size: 14px;
 	-webkit-mask-image: none;
 }
 
-.steward .crm-menu-item-name {
+.steward .erp-menu-item-name {
 	text-align: center;
 	display: inline-block;
 }
 
-.steward .crm-menu-item-selected .crm-menu-item-name {
+.steward .erp-menu-item-selected .erp-menu-item-name {
 	font-weight: bold;
 }
 
-.steward .crm-topheader {
+.steward .erp-topheader {
 	display: block;
-	height: 60px;
+	height: 40px;
 	background: #fff;
 	border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
-.steward .crm-view-container {
+.steward .erp-view-container {
 	padding: 13px 15px;
 	box-shadow: 0px 0px 2px 3px rgba(0, 0, 0, 0.5);
 }
 
-.steward .crm-view-container.crm-view-container-block {
+.steward .erp-view-container.erp-view-container-block {
 	border: 1px solid #bdbcbb;
 	background: #fff;
 	padding: 6px 9px;
 }
 
-.steward .crm-box-block {
+.steward .erp-box-block {
 	border: 1px solid rgba(0, 0, 0, 0.125);
 	padding: 16px;
 	background-color: #fff;
@@ -12640,12 +12602,12 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 }
 
-.steward .crm-userImagebox {
+.steward .erp-userImagebox {
 	border: 1px solid rgba(0, 0, 0, 0.125);
 	background: #fff;
 }
 
-.steward .crm-party-box {
+.steward .erp-party-box {
 	border: 1px solid #fff;
 	height: 180px;
 	width: 100%;
@@ -12653,12 +12615,12 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: 0 2px 2px rgba(0, 0, 0, 0.5);
 }
 
-.steward .crm-party-box > .v-slot {
+.steward .erp-party-box > .v-slot {
 	width: 50%;
 	height: 100%;
 }
 
-.steward .crm-party-company {
+.steward .erp-party-company {
 	font-size: 16px;
 	padding: 20px;
 	background-color: #323333;
@@ -12680,7 +12642,7 @@ div.v-layout.v-horizontal.v-widget {
 	text-align: center;
 }
 
-.steward .crm-party-info {
+.steward .erp-party-info {
 	font-size: 12px;
 	padding: 30px 30px 30px 20px;
 	background: #fff;
@@ -12722,7 +12684,7 @@ div.v-layout.v-horizontal.v-widget {
 	padding: 16px !important;
 }
 
-.steward .v-slot-crm-transaction-compareBtn {
+.steward .v-slot-erp-transaction-compareBtn {
 	position: absolute;
 	right: 0;
 	top: 0;
@@ -12733,14 +12695,14 @@ div.v-layout.v-horizontal.v-widget {
 	border-left: 25px solid transparent;
 }
 
-.steward .crm-transaction-compareBtn {
+.steward .erp-transaction-compareBtn {
 	position: absolute;
 	right: -5px;
 	top: -20px;
 	padding-left: 0 !important;
 }
 
-.steward .crm-transaction-compareBtn > input ~ label:before {
+.steward .erp-transaction-compareBtn > input ~ label:before {
 	border: none !important;
 	background-image: none !important;
 	-webkit-border-radius: 50px !important;
@@ -12748,27 +12710,27 @@ div.v-layout.v-horizontal.v-widget {
 	border-radius: 50px !important;
 }
 
-.steward .crm-transaction-compareBtn > input:checked ~ label:before {
+.steward .erp-transaction-compareBtn > input:checked ~ label:before {
 	background: transparent !important;
 }
 
-.steward .crm-transaction-sell .v-slot-crm-transaction-compareBtn {
+.steward .erp-transaction-sell .v-slot-erp-transaction-compareBtn {
 	border-top: 25px solid #3366cc;
 	border-right: 25px solid #3366cc;
 }
 
-.steward .crm-transaction-compareBox {
+.steward .erp-transaction-compareBox {
 	border: none;
 	background: none;
 	height: 200px;
 }
 
-.steward .crm-tcBox-header {
+.steward .erp-tcBox-header {
 	position: relative;
 	z-index: 3;
 }
 
-.steward .crm-tcBox-title {
+.steward .erp-tcBox-title {
 	width: 80px !important;
 	line-height: 36px;
 	height: 36px;
@@ -12779,27 +12741,27 @@ div.v-layout.v-horizontal.v-widget {
 	margin-bottom: -1px;
 }
 
-.steward .crm-tcBox-otherBtn {
+.steward .erp-tcBox-otherBtn {
 	float: right;
 }
 
-.steward .crm-tcBox-body {
+.steward .erp-tcBox-body {
 	width: 100%;
 	height: 164px;
 	border: 1px solid rgba(0, 0, 0, 0.35);
 }
 
-.steward .crm-tcBox-controls {
+.steward .erp-tcBox-controls {
 	width: 12% !important;
 	height: 70px;
 	padding: 40px 10px 40px 20px;
 }
 
-.steward .crm-tcBox-controls > .crm-btn {
+.steward .erp-tcBox-controls > .erp-btn {
 	display: block;
 }
 
-.steward .crm-tcBox-content {
+.steward .erp-tcBox-content {
 	position: relative;
 	z-index: 2;
 	width: 88% !important;
@@ -12810,16 +12772,16 @@ div.v-layout.v-horizontal.v-widget {
 	background-position: 0 center;
 }
 
-.steward .crm-compare-card-container {
+.steward .erp-compare-card-container {
 	width: 100%;
 	position: relative;
 }
 
-.steward .crm-compare-card-container:before {
+.steward .erp-compare-card-container:before {
 	content: "";
 }
 
-.steward .crm-ccard-closeBtn, .steward .compare-buy .crm-compare-card-container:before, .steward .compare-sell .crm-compare-card-container:before {
+.steward .erp-ccard-closeBtn, .steward .compare-buy .erp-compare-card-container:before, .steward .compare-sell .erp-compare-card-container:before {
 	position: absolute;
 	padding: 0;
 	right: 0;
@@ -12830,42 +12792,42 @@ div.v-layout.v-horizontal.v-widget {
 	border-left: 15px solid transparent;
 }
 
-.steward .crm-ccard-closeBtn {
+.steward .erp-ccard-closeBtn {
 	width: 30px;
 	height: 30px;
 }
 
-.steward .crm-ccard-closeBtn:after {
+.steward .erp-ccard-closeBtn:after {
 	display: none;
 }
 
-.steward .crm-ccard-closeBtn > .v-button-wrap {
+.steward .erp-ccard-closeBtn > .v-button-wrap {
 	position: absolute;
 	top: -15px;
 	right: -10px;
 	color: #fff;
 }
 
-.steward .crm-ccard-closeBtn:hover {
+.steward .erp-ccard-closeBtn:hover {
 	border-top: 15px solid #FA9646;
 	border-right: 15px solid #FA9646;
 }
 
-.steward .crm-ccard-closeBtn:hover > .v-button-wrap {
+.steward .erp-ccard-closeBtn:hover > .v-button-wrap {
 	color: #eee;
 }
 
-.steward .crm-compare-sell .crm-ccard-closeBtn, .steward .compare-sell .crm-compare-card-container:before {
+.steward .erp-compare-sell .erp-ccard-closeBtn, .steward .compare-sell .erp-compare-card-container:before {
 	border-top: 15px solid #3366cc;
 	border-right: 15px solid #3366cc;
 }
 
-.steward .crm-compare-sell .crm-ccard-closeBtn:hover {
+.steward .erp-compare-sell .erp-ccard-closeBtn:hover {
 	border-top: 15px solid #467ee1;
 	border-right: 15px solid #467ee1;
 }
 
-.steward .crm-compare-card {
+.steward .erp-compare-card {
 	text-align: center;
 	height: 130px;
 	vertical-align: middle;
@@ -12874,7 +12836,7 @@ div.v-layout.v-horizontal.v-widget {
 	width: 100%;
 }
 
-.steward .crm-compare-card > .v-label {
+.steward .erp-compare-card > .v-label {
 	width: auto !important;
 	display: table-cell;
 	margin: 0 10px 0 0;
@@ -12882,34 +12844,34 @@ div.v-layout.v-horizontal.v-widget {
 	float: left;
 }
 
-.steward .crm-compare-detail {
+.steward .erp-compare-detail {
 	border: none;
 	box-shadow: none;
 }
 
-.steward .crm-compare-detail-cardbox {
+.steward .erp-compare-detail-cardbox {
 	padding-left: 100px;
 }
 
-.steward .crm-compare-detail .crm-compare-detail-label {
+.steward .erp-compare-detail .erp-compare-detail-label {
 	width: 100px;
 	text-align: center;
 }
 
-.steward .crm-compare-detail .crm-compare-detail-label {
+.steward .erp-compare-detail .erp-compare-detail-label {
 	color: #555;
 }
 
-.steward .crm-compare-detail .crm-compare-detail-label, .steward .crm-compare-detail .crm-compare-detail-grid {
+.steward .erp-compare-detail .erp-compare-detail-label, .steward .erp-compare-detail .erp-compare-detail-grid {
 	padding: 14px 0px;
 }
 
-.steward .crm-compare-detail-gridbox > .v-slot:nth-child(2n+1) {
+.steward .erp-compare-detail-gridbox > .v-slot:nth-child(2n+1) {
 	background: #f6f5f5;
 	min-height: 48px;
 }
 
-.steward .crm-transactionInfo-tagge {
+.steward .erp-transactionInfo-tagge {
 	background: #20B9AE;
 	color: #fff;
 	padding: 2px 16px;
@@ -12946,49 +12908,49 @@ div.v-layout.v-horizontal.v-widget {
 	border-right: 25px solid #F59345;
 }
 
-.steward .crm-transactionExcel-upload {
+.steward .erp-transactionExcel-upload {
 	text-align: right;
 	width: 100%;
 }
 
-.steward .crm-transactionExcel-upload .crm-texcel-upload-caption {
+.steward .erp-transactionExcel-upload .erp-texcel-upload-caption {
 	width: auto !important;
 	margin-right: 5px;
 	font-weight: bold;
 }
 
-.steward .crm-transactionExcel-upload .crm-btn {
+.steward .erp-transactionExcel-upload .erp-btn {
 	margin-left: 5px;
 }
 
-.steward .crm-hcard-other {
+.steward .erp-hcard-other {
 	color: #55595C;
 	padding-left: 15px;
 }
 
-.steward .crm-hcard-inner, .steward .crm-hcard-sell, .steward .crm-hcard-buy {
+.steward .erp-hcard-inner, .steward .erp-hcard-sell, .steward .erp-hcard-buy {
 	background: #eee;
 }
 
-.steward .crm-hcard-sell {
+.steward .erp-hcard-sell {
 	color: #3366cc;
 	text-align: right;
 	background: #eee;
 }
 
-.steward .crm-hcard-buy {
+.steward .erp-hcard-buy {
 	color: #F59345;
 	text-align: left;
 	border-left: 2px dashed #fff;
 	background: #eee;
 }
 
-.steward .crm-hcard-status-wrap {
+.steward .erp-hcard-status-wrap {
 	text-align: right;
 	width: 100%;
 }
 
-.steward .crm-hcard-status {
+.steward .erp-hcard-status {
 	color: #fff;
 	border-radius: 4px;
 	background: #43B968;
@@ -12997,7 +12959,7 @@ div.v-layout.v-horizontal.v-widget {
 	padding: 2px 4px;
 }
 
-.steward .crm-user-menu {
+.steward .erp-user-menu {
 	margin: 19px 7px;
 	display: block;
 	overflow: hidden;
@@ -13009,20 +12971,20 @@ div.v-layout.v-horizontal.v-widget {
 	position: relative;
 }
 
-.steward .crm-user-menu .crm-user-menu-label {
+.steward .erp-user-menu .erp-user-menu-label {
 	color: #fff;
 	font-size: 14px;
 	text-align: center;
 }
 
-.steward .crm-user-menu img.crm-user-menu-img {
+.steward .erp-user-menu img.erp-user-menu-img {
 	width: 90px;
 	height: 90px;
 	border-radius: 50%;
 	margin-bottom: 10px;
 }
 
-.steward .crm-user-menu .crm-user-menu-btn, .steward .crm-user-menu .crm-user-menu-btn:focus:after {
+.steward .erp-user-menu .erp-user-menu-btn, .steward .erp-user-menu .erp-user-menu-btn:focus:after {
 	background: #212330;
 	border-radius: 50%;
 	width: 20px;
@@ -13035,7 +12997,7 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: -1px -1px 0 #d8d8d8;
 }
 
-.steward .crm-menu-signout {
+.steward .erp-menu-signout {
 	padding: 9px 10px;
 	width: 100%;
 	text-align: center;
@@ -13043,91 +13005,133 @@ div.v-layout.v-horizontal.v-widget {
 	bottom: 0;
 }
 
-.steward .crm-menu-signout .crm-menu-item-icon {
+.steward .erp-menu-signout .erp-menu-item-icon {
 	color: #F44236;
 }
 
-.steward .crm-user-profile {
+.steward .erp-user-profile {
 	border-radius: 4px;
 }
 
-.steward .crm-user-profile, .steward .crm-user-profile .crm-card-header, .steward .crm-user-profile .crm-card-footer {
+.steward .erp-user-profile, .steward .erp-user-profile .erp-card-header, .steward .erp-user-profile .erp-card-footer {
 	background: #212330;
 	color: #848799;
 }
 
-.steward .crm-user-profile .crm-card-header {
+.steward .erp-user-profile .erp-card-header {
 	border: none;
 }
 
-.steward .crm-user-profile .crm-formLayout .v-formlayout-captioncell {
+.steward .erp-user-profile .erp-formLayout .v-formlayout-captioncell {
 	color: #848799;
 }
 
-.steward .crm-user-profile .crm-formLayout .crm-form-control {
+.steward .erp-user-profile .erp-formLayout .erp-form-control {
 	background: #373A4D;
 	color: #fff;
 }
 
-.steward .crm-user-profile .v-window-contents > .v-scrollable:before, .steward .crm-user-profile .v-window-outerheader:after {
+.steward .erp-user-profile .v-window-contents > .v-scrollable:before, .steward .erp-user-profile .v-window-outerheader:after {
 	border: none;
 }
 
-.steward .crm-user-profile .v-window-outerheader:after {
+.steward .erp-user-profile .v-window-outerheader:after {
 	border-top: 1px solid rgba(147, 153, 162, 0.3);
 }
 
-.steward .crm-user-profile .v-window-maximizebox, .steward .crm-user-profile .v-window-closebox {
+.steward .erp-user-profile .v-window-maximizebox, .steward .erp-user-profile .v-window-closebox {
 	background: #131524;
 	color: #fff;
 	border-top: 1px solid rgba(147, 153, 162, 0.3);
 }
 
-.steward .crm-manage-card {
+.steward .erp-manage-card {
 	padding: 0 20px 20px 0px !important;
 }
 
-.steward .crm-manage-card > .crm-card {
+.steward .erp-manage-card > .erp-card {
 	border-radius: 4px;
 	border: 1px solid rgba(33, 35, 48, 0.18);
 }
 
-.steward .crm-manage-card:before, .steward .crm-manage-card:after {
+.steward .erp-manage-card:before, .steward .erp-manage-card:after {
 	content: "";
 	display: table;
 }
 
-.steward .crm-manage-card:after {
+.steward .erp-manage-card:after {
 	clear: both;
 }
 
-.steward .crm-manage-card-name {
+.steward .erp-manage-card-name {
 	color: #373a3c;
 	font-size: 16px;
 	padding: 10px 0;
 	font-size: 18px;
 }
 
-.steward .crm-manage-card-desc {
+.steward .erp-manage-card-desc {
 	color: #888;
 	font-size: 12px;
 }
 
-.steward .crm-manage-card-imgbox {
+.steward .erp-manage-card-imgbox {
 	width: 92px;
 	height: 100%;
 	background: url(img/img-shadow.png) no-repeat center bottom;
 }
 
-.steward .crm-manage-card-imgbox.no-shadow {
+.steward .erp-manage-card-imgbox.no-shadow {
 	background: none;
 }
 
-.steward .crm-manage-card-img {
+.steward .erp-manage-card-img {
 	margin-bottom: -5px;
 }
 
-.steward .crm-manage-card-imgbox.no-shadow .crm-manage-card-img {
+.steward .erp-manage-card-imgbox.no-shadow .erp-manage-card-img {
 	margin: 0;
 	padding-top: 20px;
+}
+
+.steward .erp-physicalView {
+	width: auto !important;
+	margin: 0 auto;
+}
+
+.steward .erp-physicalView-item {
+	float: left;
+	width: 195px !important;
+	height: 266px;
+	background: url(img/contract.png) no-repeat 0 0;
+	margin: 0 20px;
+	cursor: pointer;
+	border: 2px solid transparent;
+	-webkit-box-shadow: 0 2px 7px 1px rgba(0, 0, 0, 0.5);
+	box-shadow: 0 2px 7px 1px rgba(0, 0, 0, 0.5);
+}
+
+.steward .erp-physicalView-item:hover {
+	border: 2px solid #5198df;
+}
+
+.steward .erp-physicalView-item-layout {
+	height: 266px;
+	padding: 50% 0;
+	display: block;
+}
+
+.steward .erp-physicalView-item .erp-physicalView-item-title, .steward .erp-physicalView-item .erp-physicalView-item-desc {
+	text-align: center;
+	text-shadow: 0 1px 0px #fff;
+}
+
+.steward .erp-physicalView-item .erp-physicalView-item-title {
+	font-size: 28px;
+	font-weight: bold;
+	color: #414B56;
+}
+
+.steward .erp-physicalView-item .erp-physicalView-item-desc {
+	font-size: 14px;
 }

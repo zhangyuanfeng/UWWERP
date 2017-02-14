@@ -25,8 +25,9 @@ public enum ViewType {
 	COMPANY(CompanyTypeView.COMPANYTYPE_VIEW, DisplayConstants.COMPANY, HomeView.class, FontAwesome.USER, true),
 	EXCEL(ExcelView.EXCEL_VIEW, DisplayConstants.EXCEL, HomeView.class, FontAwesome.FILE_EXCEL_O, true),
 	USER_MANAGE(QueryUserViewImpl.USER_VIEW, DisplayConstants.USER, HomeView.class, FontAwesome.USER, true),
-	MANAGE(ManageView.MANAGE_VIEW, DisplayConstants.MANAGE, HomeView.class, FontAwesome.TH_LARGE, true);
-	
+	MANAGE(ManageView.MANAGE_VIEW, DisplayConstants.MANAGE, HomeView.class, FontAwesome.TH_LARGE, true),
+	SIGNOUT("signout", DisplayConstants.MEMU_SIGNOUT, ManageView.class, FontAwesome.SIGN_OUT, true);
+
 
 	private final String viewName;
 	private final String caption;
