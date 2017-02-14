@@ -1,14 +1,18 @@
 package com.bpt.ui.view.manage.item.item.edit;
 
+import java.util.Date;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Item;
+import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.constant.StringConstants;
+import com.vaadin.server.VaadinSession;
 
 @Component
 @Scope("prototype")
@@ -49,6 +53,9 @@ public class EditItemByGroupPresenterImpl implements EditItemByGroupPresenter {
 	@Override
 	public void save() {
 		if (isExist()) {
+			item.setUpdateBy(getCurrentUser());
+			item.setUpdateTime(new Date());
+			
 			itemService.save(item);
 			editItemView.showInfo(StringConstants.EDIT_SUCESSFUL);
 		} else {
@@ -69,5 +76,9 @@ public class EditItemByGroupPresenterImpl implements EditItemByGroupPresenter {
 	@Override
 	public Item getItem() {
 		return item;
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 }
