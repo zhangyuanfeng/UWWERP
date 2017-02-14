@@ -44,6 +44,8 @@ public class CreateItemByGroupPresenterImpl implements CreateItemByGroupPresente
 		if (itemService.findByName(item.getName()).size() == 0) {
 			item.setCreateBy(getCurrentUser());
 			item.setCreateTime(new Date());
+			item.setUpdateBy(getCurrentUser());
+			item.setUpdateTime(new Date());
 			
 			itemService.save(item);
 			view.submitAfter();
