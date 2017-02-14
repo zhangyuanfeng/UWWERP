@@ -18,8 +18,8 @@
     	<echo message="删除tomcat的work目录"/>
     	<sshexec command="rm -rf ${tomcat}/work/*" host="${host}" username="${uname}"  password="${upwd}" trust="true"/>
     	<echo message="删除tomcat的发布目录下的web工程"/>
-		<sshexec command="rm -rf ${tomcat}/webapps/web" host="${host}" username="${uname}"  password="${upwd}" trust="true"/>
-		<sshexec command="rm -rf ${tomcat}/webapps/web.war" host="${host}" username="${uname}"  password="${upwd}" trust="true"/>
+		<sshexec command="rm -rf ${tomcat}/webapps/erp" host="${host}" username="${uname}"  password="${upwd}" trust="true"/>
+		<sshexec command="rm -rf ${tomcat}/webapps/erp.war" host="${host}" username="${uname}"  password="${upwd}" trust="true"/>
     </target>
 
 	
