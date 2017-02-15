@@ -751,29 +751,33 @@ public class IntentionDetailView extends CustomComponent{
         
 		newContract = contractService.save(newContract);
 		
-		ContractShipmentEvent loadEvent = new ContractShipmentEvent();
-		loadEvent.setContract(newContract);
-		Item loadItem = new Item();
-		loadItem.setId(20);
-		loadEvent.setEventId(loadItem);
-		loadEvent.setEventName("Load");
-		loadEvent.setEventTime(newContract.getLoadEndDate());
-		loadEvent.setParamenterUpdateNeed(1);
-		loadEvent.setLocation(newContract.getLoadLocation().getPlace());
-		
-		contractShipmentEventService.save(loadEvent,null);
-		
-		ContractShipmentEvent unloadEvent = new ContractShipmentEvent();
-		unloadEvent.setContract(newContract);
-		Item unloadItem = new Item();
-		unloadItem.setId(18);
-		unloadEvent.setEventId(unloadItem);
-		unloadEvent.setEventName("Unload");
-		unloadEvent.setEventTime(newContract.getLatestUnloadDate());
-		unloadEvent.setParamenterUpdateNeed(1);
-		unloadEvent.setLocation(newContract.getUnloadLocation().getPlace());
-		
-		contractShipmentEventService.save(unloadEvent,null);	
+		if (newContract.getLoadEndDate() != null) {
+			ContractShipmentEvent loadEvent = new ContractShipmentEvent();
+			loadEvent.setContract(newContract);
+			Item loadItem = new Item();
+			loadItem.setId(20);
+			loadEvent.setEventId(loadItem);
+			loadEvent.setEventName("Load");
+			loadEvent.setEventTime(newContract.getLoadEndDate());
+			loadEvent.setParamenterUpdateNeed(1);
+			loadEvent.setLocation(newContract.getLoadLocation().getPlace());
+			
+			contractShipmentEventService.save(loadEvent,null);
+		}
+
+		if (newContract.getLatestUnloadDate() != null) {
+			ContractShipmentEvent unloadEvent = new ContractShipmentEvent();
+			unloadEvent.setContract(newContract);
+			Item unloadItem = new Item();
+			unloadItem.setId(18);
+			unloadEvent.setEventId(unloadItem);
+			unloadEvent.setEventName("Unload");
+			unloadEvent.setEventTime(newContract.getLatestUnloadDate());
+			unloadEvent.setParamenterUpdateNeed(1);
+			unloadEvent.setLocation(newContract.getUnloadLocation().getPlace());
+			
+			contractShipmentEventService.save(unloadEvent,null);
+		}
 		
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		
