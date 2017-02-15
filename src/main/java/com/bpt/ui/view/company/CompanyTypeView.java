@@ -35,7 +35,7 @@ public class CompanyTypeView extends CustomComponent implements View {
 		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("crm-box-block");
+		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 		
