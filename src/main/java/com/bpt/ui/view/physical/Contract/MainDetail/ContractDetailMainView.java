@@ -764,7 +764,8 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		refName.setValue(contract.getContractId());
 		role.setValue(contract.getRoleId().getName());
-		contractDate.setValue(sdf.format(contract.getContractDate()));
+		if (contract.getContractDate() != null)
+			contractDate.setValue(sdf.format(contract.getContractDate()));
 		if (contract.getContractTypeId() !=null)
 			contractType.setValue(contract.getContractTypeId().getName());
 		if (contract.getIncorterms()!=null)

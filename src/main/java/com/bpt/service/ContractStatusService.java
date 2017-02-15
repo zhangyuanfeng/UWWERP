@@ -3,6 +3,7 @@ package com.bpt.service;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ContractStatus;
@@ -24,4 +25,7 @@ public class ContractStatusService {
 		
 	}
 	
+	public ContractStatus findByName(String name) {
+		return contractStatusRepository.findByName(name);
+	}
 }

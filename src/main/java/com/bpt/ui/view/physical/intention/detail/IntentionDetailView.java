@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.intention.detail;
 
 import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +10,8 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
@@ -16,15 +19,23 @@ import com.bpt.entity.Port;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.UserService;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.util.ObjectUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.DateRangeValidator;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.DateField;
@@ -36,10 +47,7 @@ import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.themes.ValoTheme;
-import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
 
 
 @Component
@@ -92,6 +100,14 @@ public class IntentionDetailView extends CustomComponent{
     private VerticalLayout commodityLayout;
     
     private AddIntentionCommodityWindow addIntentionCommodityWindow;
+    
+    // 2017-02-15 BE-40
+    private ContractShipmentEventService contractShipmentEventService;
+    private ContractStatusService contractStatusService;
+    
+    private HorizontalLayout actionLayout;
+    
+    private Button generateBtn;
 	
 	public IntentionDetailView(@Autowired ApplicationContext context){
 		this.context=context;
@@ -103,6 +119,9 @@ public class IntentionDetailView extends CustomComponent{
 		contractresourceService=context.getBean(ContractresourceService.class);
 		resourceComponentService=context.getBean(ResourceComponentService.class);
 		contractresourcePriceService=context.getBean(ContractresourcePriceService.class);
+		// 2017-02-15 BE-40
+		contractShipmentEventService=context.getBean(ContractShipmentEventService.class);
+		contractStatusService=context.getBean(ContractStatusService.class);
 		initUI();
 			
 	}
@@ -283,11 +302,21 @@ public class IntentionDetailView extends CustomComponent{
 	
 	//显示信息界面对应编辑按钮的创建
 	public void buildBtn(){
+		actionLayout = new HorizontalLayout();
+		actionLayout.setWidth("40%");
+		mainLayout.addComponent(actionLayout);	
+		
 		editBtn =new Button("Edit");
 		editBtn.addStyleName("crm-btn crm-dark");
 		editBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
-
-		mainLayout.addComponent(editBtn);	
+		actionLayout.addComponent(editBtn);
+		actionLayout.setComponentAlignment(editBtn, Alignment.MIDDLE_LEFT);
+		
+		// 2017-02-15 BE-40
+		generateBtn = new Button("Generate Contract");
+		generateBtn.addStyleName("crm-btn crm-dark");
+		generateBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		
 		initEvent();
 	}
 	
@@ -523,6 +552,11 @@ public class IntentionDetailView extends CustomComponent{
 			}
 		}
 		
+		// 2017-02-15 BE-40
+		if (contract.getStatusId() != null  && contract.getStatusId().getStatusName().equals("OfferConfirm")) {
+			actionLayout.addComponent( generateBtn);
+			actionLayout.setComponentAlignment(generateBtn, Alignment.MIDDLE_RIGHT);
+		}
 	}
 	
 	//编辑后信息的更新
@@ -550,6 +584,14 @@ public class IntentionDetailView extends CustomComponent{
     		editInfo();
     		buildEditBtn();
     		updateData(contract);
+    	});
+    	
+    	// 2017-02-15 BE-40
+    	generateBtn.addClickListener(e->{
+    		Contract newContract = UpdateMainInfo();
+			UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+			view.initData(newContract);
     	});
     }
     
@@ -675,4 +717,81 @@ public class IntentionDetailView extends CustomComponent{
 		}
 	}
 
+	// 2017-02-15 BE-40
+	private Contract UpdateMainInfo() {
+		Contract newContract = new Contract();
+
+		newContract.setContractId(contractService.findContractSequeue());
+		newContract.setRoleId(contract.getRoleId());
+		newContract.setContractTypeId(contract.getContractTypeId());
+		newContract.setCounterpartyId(contract.getShipCounterpartyId());
+		newContract.setShipCounterpartyId(contract.getShipCounterpartyId());
+		newContract.setInvoiceCounterpartyId(contract.getInvoiceCounterpartyId());
+		newContract.setTraderId(contract.getTraderId());
+		newContract.setOperationUserId(contract.getOperationUserId());
+		newContract.setIncorterms(contract.getIncorterms());
+		newContract.setBroker(contract.getBroker());
+		newContract.setCounterpartyRef(contract.getCounterpartyRef());
+		newContract.setPaymentTermId(contract.getPaymentTermId());
+		newContract.setLoadLocation(contract.getLoadLocation());
+		newContract.setUnloadLocation(contract.getUnloadLocation());
+		newContract.setIoNumber(contract.getIoNumber());
+		newContract.setLoadStartDate(contract.getLoadStartDate());
+		newContract.setLoadEndDate(contract.getLoadEndDate());
+		newContract.setLatestUnloadDate(contract.getLatestUnloadDate());
+		
+		newContract.setContractDate(new Date());
+		ContractStatus status = contractStatusService.findByName("Draft");
+		newContract.setStatusId(status);
+		
+		newContract.setCreateBy(getCurrentUser());
+		newContract.setCreateTime(new Date());
+		newContract.setUpdateBy(getCurrentUser());
+		newContract.setUpdateTime(new Date());
+        
+		newContract = contractService.save(newContract);
+		
+		ContractShipmentEvent loadEvent = new ContractShipmentEvent();
+		loadEvent.setContract(newContract);
+		Item loadItem = new Item();
+		loadItem.setId(20);
+		loadEvent.setEventId(loadItem);
+		loadEvent.setEventName("Load");
+		loadEvent.setEventTime(newContract.getLoadEndDate());
+		loadEvent.setParamenterUpdateNeed(1);
+		loadEvent.setLocation(newContract.getLoadLocation().getPlace());
+		
+		contractShipmentEventService.save(loadEvent,null);
+		
+		ContractShipmentEvent unloadEvent = new ContractShipmentEvent();
+		unloadEvent.setContract(newContract);
+		Item unloadItem = new Item();
+		unloadItem.setId(18);
+		unloadEvent.setEventId(unloadItem);
+		unloadEvent.setEventName("Unload");
+		unloadEvent.setEventTime(newContract.getLatestUnloadDate());
+		unloadEvent.setParamenterUpdateNeed(1);
+		unloadEvent.setLocation(newContract.getUnloadLocation().getPlace());
+		
+		contractShipmentEventService.save(unloadEvent,null);	
+		
+		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+		
+		if (!ObjectUtils.isEmpty(resourceList)) {
+			for (Contractresource resourceItem : resourceList) {
+				
+				resourceItem.setId(null);
+				resourceItem.setContract(newContract);
+				resourceItem.setResourceRef(contractresourceService.findResourceRef(newContract, resourceItem.getCommodity()));
+
+				contractresourceService.save(resourceItem);
+			}
+		}
+		
+		return newContract;
+	}
+
+	private User getCurrentUser() {
+        return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+    }
 }

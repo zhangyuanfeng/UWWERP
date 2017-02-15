@@ -5,6 +5,7 @@ import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
@@ -43,17 +44,19 @@ public class ContractShipmentEventService {
 		return contractShipmentEventRepository.findByContractAndEventId(type, event);
 	}
 	
-	public ContractShipmentEvent save(ContractShipmentEvent contract ,Set<ContractEventFile> contractEventFileLis) {
-		
-		for (ContractEventFile textInfoField : contractEventFileLis) {
-			textInfoField.setContractShipmentEvent(contract);
+	public ContractShipmentEvent save(ContractShipmentEvent contract, Set<ContractEventFile> contractEventFileLis) {
+		if (!ObjectUtils.isEmpty(contractEventFileLis)) {
+			for (ContractEventFile textInfoField : contractEventFileLis) {
+				textInfoField.setContractShipmentEvent(contract);
 			}
-		contract.setContractEventFileList(contractEventFileLis);
-		
+
+			contract.setContractEventFileList(contractEventFileLis);
+		}
+
 		contractShipmentEventRepository.save(contract);
-		
+
 		contractEventFileRepository.save(contractEventFileLis);
-		
+
 		return contract;
 	}
 
