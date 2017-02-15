@@ -111,7 +111,7 @@ public class EditPriceComponentWindow extends Window  {
 		gridLayout.addComponent(ComponentName, 0,0);
 		
 		ComponentNameValue = new ComboBox();
-		PriceFormulaValue.addValidator(new StringLengthValidator("The Component Name Form must be 0-255 characters.", 0, 255, true));
+		//PriceFormulaValue.addValidator(new StringLengthValidator("The Component Name Form must be 0-255 characters.", 0, 255, true));
 		gridLayout.addComponent(ComponentNameValue, 1, 0);
 		
 		ComponentNameValue.addValueChangeListener(e -> {

@@ -39,6 +39,10 @@ public class ContractresourcePriceService {
 	public ContractResourcePrice save(ContractResourcePrice contract) {
 		return contractResourcePriceRepository.save(contract);
 	}
+	
+	public List<ContractResourcePrice> save(List<ContractResourcePrice> contractResourcePrices){
+		return (List<ContractResourcePrice>) contractResourcePriceRepository.save(contractResourcePrices);
+	}
 
 	public void delete(ContractResourcePrice contract) {
 		contractResourcePriceRepository.delete(contract);

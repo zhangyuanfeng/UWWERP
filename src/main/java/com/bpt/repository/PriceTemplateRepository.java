@@ -10,9 +10,8 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.bpt.entity.Item;
 import com.bpt.entity.PriceTemplate;
-
-
 
 /**
  * @author 周昌旭
@@ -20,15 +19,20 @@ import com.bpt.entity.PriceTemplate;
  */
 @Repository
 
-public interface PriceTemplateRepository extends CrudRepository<PriceTemplate, Integer>,JpaSpecificationExecutor<PriceTemplate> {
+public interface PriceTemplateRepository
+		extends CrudRepository<PriceTemplate, Integer>, JpaSpecificationExecutor<PriceTemplate> {
 
 	public PriceTemplate findById(Integer id);
 
 	public List<PriceTemplate> findAll();
-	
-	@Query("select p from PriceTemplate p  where p.templateName like :condition%")
-	public Page<PriceTemplate> findByTemplateName(@Param("condition")  String condition,Pageable pageable);
 
 	@Query("select p from PriceTemplate p  where p.templateName like :condition%")
-	public List<PriceTemplate> findByTemplateName(@Param("condition")  String condition);
+	public Page<PriceTemplate> findByTemplateName(@Param("condition") String condition, Pageable pageable);
+
+	@Query("select p from PriceTemplate p  where p.templateName like :condition%")
+	public List<PriceTemplate> findByTemplateName(@Param("condition") String condition);
+
+	@Query("select p from PriceTemplate p  where p.templateName like :name% and p.priceType = :priceType")
+	public List<PriceTemplate> findByTemplateNameAndPriceType(@Param("name") String name,
+			@Param("priceType") Item priceType);
 }

@@ -1,0 +1,202 @@
+package com.bpt.ui.view.physical.Contract.MainDetail;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Set;
+
+import javax.annotation.PostConstruct;
+
+import org.aspectj.lang.annotation.After;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.ContractResourcePrice;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.Item;
+import com.bpt.entity.PriceTemplate;
+import com.bpt.service.ContractresourcePriceService;
+import com.bpt.service.PriceTemplateService;
+import com.vaadin.data.Property.ValueChangeEvent;
+import com.vaadin.data.Property.ValueChangeListener;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CheckBox;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class SelectPriceTempleWindow extends Window {
+
+	private TextField searchTextField;
+	private Button searchBtn;
+	private Button submit;
+	private BeanItemContainer<PriceTemplate> templeContainer;
+	@Autowired
+	private PriceTemplateService priceTemplateService;
+	@Autowired
+	private ContractresourcePriceService contractresourcePriceService;
+	private Map<Integer, PriceTemplate> tempMap = new HashMap<>();
+	private Contractresource contractResource;
+	private AfterSelectPriceTemplate after;
+	private Item priceType;
+
+	public SelectPriceTempleWindow(Item priceType, Contractresource contractResource, AfterSelectPriceTemplate after) {
+		this.priceType = priceType;
+		this.contractResource = contractResource;
+		this.after = after;
+	}
+
+	@PostConstruct
+	private void init() {
+		initUI();
+		initEvent();
+	}
+
+	private void initEvent() {
+		searchBtn.addClickListener(e -> {
+			templeContainer.removeAllItems();
+			String name = searchTextField.getValue();
+			List<PriceTemplate> list = priceTemplateService.findByTtemplateNameAndPriceType(name, priceType);
+			templeContainer.addAll(list);
+		});
+
+		submit.addClickListener(e -> {
+			submit.setEnabled(false);
+			try {
+
+				Set<Entry<Integer, PriceTemplate>> list = tempMap.entrySet();
+				List<ContractResourcePrice> contractResourcePrices = new ArrayList<>();
+				for (Entry<Integer, PriceTemplate> entry : list) {
+					PriceTemplate pt = entry.getValue();
+					ContractResourcePrice contractResourcePrice = new ContractResourcePrice();
+					contractResourcePrice.setComponentDetail(pt.getComponentDetail());
+					contractResourcePrice.setComponentName(pt.getComponentName());
+					contractResourcePrice.setPrecision(pt.getAccuracy());
+					contractResourcePrice.setPriceType(pt.getPriceType());
+					contractResourcePrice.setUomType(pt.getUomType());
+					if (contractResource.getId() != null) {
+						contractResourcePrice.setContractResource(contractResource);
+					}
+					contractResourcePrices.add(contractResourcePrice);
+				}
+				contractresourcePriceService.save(contractResourcePrices);
+				after.afterSelected(contractResourcePrices);
+			} catch (Exception se) {
+				Notification.show("Something is wrong!");
+				// System.out.println(se.getMessage());
+				submit.setEnabled(true);
+			}
+			close();
+		});
+	}
+
+	private void initUI() {
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setMargin(true);
+		mainLayout.setSpacing(true);
+
+		HorizontalLayout searchLayout = buildSearch();
+		mainLayout.addComponent(searchLayout);
+
+		Table table = buildTable();
+		mainLayout.addComponent(table);
+
+		submit = new Button("Submit");
+		mainLayout.addComponent(submit);
+
+		setCaption("Select Price Template");
+		center();
+		setModal(true);
+		setContent(mainLayout);
+
+	}
+
+	private Table buildTable() {
+		Table templeTable = new Table();
+		templeContainer = new BeanItemContainer<PriceTemplate>(PriceTemplate.class);
+		templeTable.setContainerDataSource(templeContainer);
+
+		templeTable.setColumnHeader("select", "");
+		templeTable.setColumnHeader("id", "Id");
+		templeTable.setColumnHeader("templateName", "Template Name");
+		templeTable.setColumnHeader("priceType", "Price Type");
+		templeTable.setColumnHeader("componentName", "Component Name");
+		templeTable.setColumnHeader("componentDetail", "Component Detail");
+		templeTable.setColumnHeader("uomType", "Uom Type");
+		templeTable.setColumnHeader("accuracy", "Precision");
+		templeTable.setPageLength(3);
+
+		templeTable.addGeneratedColumn("select", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				PriceTemplate priceTemplate = (PriceTemplate) itemId;
+
+				CheckBox checkBox = new CheckBox();
+				checkBox.addValueChangeListener(new ValueChangeListener() {
+
+					@Override
+					public void valueChange(ValueChangeEvent event) {
+						if (checkBox.getValue()) {
+							tempMap.put(priceTemplate.getId(), priceTemplate);
+						} else {
+							tempMap.remove(priceTemplate.getId());
+						}
+					}
+				});
+				return checkBox;
+			}
+		});
+		templeTable.addGeneratedColumn("priceType", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				PriceTemplate priceTemplate = (PriceTemplate) itemId;
+				if (priceTemplate.getUomType() == null)
+					return new Label("");
+				return new Label(priceTemplate.getUomType().getName());
+			}
+		});
+		templeTable.addGeneratedColumn("uomType", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				PriceTemplate priceTemplate = (PriceTemplate) itemId;
+				if (priceTemplate.getUomType() == null)
+					return new Label("");
+				return new Label(priceTemplate.getUomType().getName());
+			}
+		});
+		templeTable.setVisibleColumns("select", "id", "templateName", "priceType", "componentName", "componentDetail",
+				"uomType", "accuracy");
+		return templeTable;
+	}
+
+	private HorizontalLayout buildSearch() {
+		HorizontalLayout searchLayout = new HorizontalLayout();
+		searchLayout.setSpacing(true);
+
+		Label title = new Label("Temple Name:");
+		searchLayout.addComponent(title);
+
+		searchTextField = new TextField();
+		searchLayout.addComponent(searchTextField);
+
+		searchBtn = new Button("Search");
+		searchLayout.addComponent(searchBtn);
+		return searchLayout;
+	}
+
+}
