@@ -518,7 +518,8 @@
   .erp-menu-item-selected {
     color: #fff;
     background: #131524;
-    border-left:3px solid $crm-danger;
+    border-left:3px solid #5198df;
+    //$crm-danger;
     position: relative;
     z-index: 333;
   }
@@ -962,7 +963,8 @@
     bottom:0;
   }
   .erp-menu-signout .erp-menu-item-icon{
-    color: $crm-danger;
+    //color: $crm-danger;
+    color:#5198df;
   }
 
   /*用户个人信息*/

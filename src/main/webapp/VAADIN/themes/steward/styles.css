@@ -12541,7 +12541,7 @@ div.v-layout.v-horizontal.v-widget {
 .steward .erp-menu-item-selected {
 	color: #fff;
 	background: #131524;
-	border-left: 3px solid #F44236;
+	border-left: 3px solid #5198df;
 	position: relative;
 	z-index: 333;
 }
@@ -13006,7 +13006,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .erp-menu-signout .erp-menu-item-icon {
-	color: #F44236;
+	color: #5198df;
 }
 
 .steward .erp-user-profile {
