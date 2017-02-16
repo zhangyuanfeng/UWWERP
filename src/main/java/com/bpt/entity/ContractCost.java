@@ -34,6 +34,10 @@ public class ContractCost implements Serializable {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="currency_id")
 	private Item currency;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="cost_status")
+	private Item status;
 
 	@Temporal(TemporalType.DATE)
 	private Date date;
@@ -192,4 +196,14 @@ public class ContractCost implements Serializable {
 	public void setUpdateTime(Date updateTime) {
 		this.updateTime = updateTime;
 	}
+
+	public Item getStatus() {
+		return status;
+	}
+
+	public void setStatus(Item status) {
+		this.status = status;
+	}
+	
+	
 }

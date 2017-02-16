@@ -40,6 +40,8 @@ public class ItemConstants {
 	public static final int GROUP_UOM_TYPE = 36;
 	// 报价期限类型
 	public static final int GROUP_QUOTATION_PERIOD_TYPE = 16;
+	// 报价期限类型
+	public static final int GROUP_COST_STATUS = 43;
 
 /******************************************************************************/	
 	
@@ -79,5 +81,13 @@ public class ItemConstants {
 	public static final int ITEM_PAYMENT_REQUEST = 36;
 	// 采购费
 	public static final int ITEM_PURCHASE = 29;
+	
+	public static final int ITEM_COST_REQUEST = 128;
+	
+	public static final int ITEM_COST_CONFIRM = 129;
+	
+	public static final int ITEM_COST_REJECTED = 130;
+	
+	public static final int ITEM_COST_CANCEL = 131;
 	
 }
