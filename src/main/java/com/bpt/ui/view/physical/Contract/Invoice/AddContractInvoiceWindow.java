@@ -24,6 +24,7 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ItemService;
 import com.bpt.util.NumberUtils;
+import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -146,7 +147,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 		Label InvoiceType = new Label("Invoice Type");
 		InvoiceTypeValue = new ComboBox();
 		ItemGroup InvoiceTypeValueGroup = new ItemGroup();
-		InvoiceTypeValueGroup.setId(32);
+		InvoiceTypeValueGroup.setId(ItemConstants.GROUP_INVOICE_TYPE);
 		List<Item> InvoiceTypeValueList = itemService.findByItemGroup(InvoiceTypeValueGroup);
 		BeanItemContainer<Item> InvoiceTypeValueContainer = new BeanItemContainer<Item>(Item.class);
 		InvoiceTypeValueContainer.addAll(InvoiceTypeValueList);
@@ -179,7 +180,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 		gridLayout.addComponent(Currency, 2, 1);
 		CurrencyValue = new ComboBox();
 		ItemGroup currencyValueGroup = new ItemGroup();
-		currencyValueGroup.setId(2);
+		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
 		List<Item> currencyValueList = itemService.findByItemGroup(currencyValueGroup);
 		BeanItemContainer<Item> currencyValueContainer = new BeanItemContainer<Item>(Item.class);
 		currencyValueContainer.addAll(currencyValueList);
@@ -295,7 +296,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 			contractInvoice.setDetail(detailValue.getValue());
 
 			Item invoiceStatus = new Item();
-			invoiceStatus.setId(61);
+			invoiceStatus.setId(ItemConstants.ITEM_INVOICE_DRAFT);
 			contractInvoice.setInvoiceStatusId(invoiceStatus);
 
 			contractInvoice = contractInvoiceService.save(contractInvoice);
@@ -354,7 +355,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 			contractInvoice.setDetail(detailValue.getValue());
 
 			Item invoiceStatus = new Item();
-			invoiceStatus.setId(62);
+			invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
 			contractInvoice.setInvoiceStatusId(invoiceStatus);
 
 			contractInvoice = contractInvoiceService.save(contractInvoice);

@@ -41,6 +41,7 @@ import com.bpt.service.ItemService;
 import com.bpt.util.FileUtil;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 
 @Component
 @Scope("prototype")
@@ -457,7 +458,7 @@ public class DerivativeTransactionExcelHandler {
 			break;
 		case "tradeType":
 			ItemGroup tradeTypeGroup = new ItemGroup();
-			tradeTypeGroup.setId(12);
+			tradeTypeGroup.setId(ItemConstants.GROUP_DERIVATIVE_TRADE_TYPE);
 			Item tradeType = itemService.findByItemGroupAndName(tradeTypeGroup,criteria);
 			if (tradeType == null) {
 				NotificationUtil.error("Trade Type [" + criteria + "] does not exist.");

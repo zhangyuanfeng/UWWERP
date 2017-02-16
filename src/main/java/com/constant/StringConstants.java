@@ -191,7 +191,7 @@ public class StringConstants {
     public static final String ITEM_GROUP = "Item Group";
     public static final String ITEM_NAME = "Item Name";
     public static final String ITEM_DESC = "Item Description";
-    public static final String ITEM_GROUP_CANNOT_BE_NULL = "Item Group can not be null.";
+    public static final String GROUP_CANNOT_BE_NULL = "Item Group can not be null.";
     public static final String ITEM_NAME_CANNOT_BE_NULL = "Item Name can not be null.";
     public static final String ITEM_NAME_ALREADY_EXISTS = "Item Name already exists.";
     public static final String ITEM_USED_CANNOT_DELETE = "The Item is used and can not be deleted.";

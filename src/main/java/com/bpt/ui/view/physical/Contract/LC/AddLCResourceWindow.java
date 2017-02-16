@@ -16,6 +16,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.KeyDecodeUtil;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
@@ -147,7 +148,7 @@ public class AddLCResourceWindow extends Window {
 			Label brand = new Label(resourceDetail.getCommodity().getName());
 			Label quantity = new Label(resourceDetail.getQuantity().toString());
 			Item staus = new Item();
-			staus.setId(34);
+			staus.setId(ItemConstants.ITEM_BANK);
 			Double bal = resourceDetail.getQuantity();
 			Double used ;
 			if(lc==null){

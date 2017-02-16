@@ -21,6 +21,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
+import com.constant.ItemConstants;
 import com.vaadin.data.Property;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -111,7 +112,7 @@ public class ContractDetailParameterView extends CustomComponent {
 		
 
 		Item contractEvent = new Item();
-		contractEvent.setId(26); 
+		contractEvent.setId(ItemConstants.ITEM_CONTRACT); 
 		
 		ContractShipmentEvent contractShipEvent  = contractShipmentEventService.findByContractAndEventId(contract,contractEvent);
 		
@@ -147,7 +148,7 @@ public class ContractDetailParameterView extends CustomComponent {
 			
 			BeanItemContainer<PriceIndex> elementName = new BeanItemContainer<PriceIndex>(PriceIndex.class);
 			Item componentGroup = new Item();
-			componentGroup.setId(15);
+			componentGroup.setId(ItemConstants.ITEM_COMMODITY_COMPONENT);
 			elementName.addAll(priceComponentService.findByComponentType(componentGroup));
 			
 			table.addStyleName("components-inside");

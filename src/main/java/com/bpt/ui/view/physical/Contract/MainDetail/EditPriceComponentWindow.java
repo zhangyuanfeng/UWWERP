@@ -24,10 +24,12 @@ import com.bpt.service.PriceComponentDetailService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -40,7 +42,6 @@ import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 public class EditPriceComponentWindow extends Window  {
@@ -162,7 +163,7 @@ public class EditPriceComponentWindow extends Window  {
 		
 		uomTypeValue = new ComboBox();
 		ItemGroup uomTypeValueGroup = new ItemGroup();
-		uomTypeValueGroup.setId(36);
+		uomTypeValueGroup.setId(ItemConstants.GROUP_UOM_TYPE);
 		List<Item> uomTypeValueList = itemService.findByItemGroup(uomTypeValueGroup);
 		BeanItemContainer<Item> uomTypeValueContainer = new BeanItemContainer<Item>(Item.class);
 		uomTypeValueContainer.addAll(uomTypeValueList);
@@ -343,7 +344,7 @@ public class EditPriceComponentWindow extends Window  {
 			Label priceIndexName = new Label(elementData.getPriceIndexNameId().getComponentCode());
 		    ComboBox periodTypeValue = new ComboBox();
 				ItemGroup periodTypeValueGroup = new ItemGroup();
-				periodTypeValueGroup.setId(16);
+				periodTypeValueGroup.setId(ItemConstants.GROUP_QUOTATION_PERIOD_TYPE);
 				List<Item> periodTypeValueList = itemService.findByItemGroup(periodTypeValueGroup);
 				BeanItemContainer<Item> periodTypeValueContainer = new BeanItemContainer<Item>(Item.class);
 				periodTypeValueContainer.addAll(periodTypeValueList);

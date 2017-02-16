@@ -25,6 +25,7 @@ import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserService;
+import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.DateRangeValidator;
@@ -270,7 +271,7 @@ public class ContractDetailMainView extends CustomComponent {
 		roleValue.setRequired(true);
 		roleValue.setRequiredError("Role can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
-		roleValueGroup.setId(18);
+		roleValueGroup.setId(ItemConstants.GROUP_CONTRACT_ROLE);
 		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
 		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
 		roleValueContainer.addAll(roleValueList);
@@ -305,7 +306,7 @@ public class ContractDetailMainView extends CustomComponent {
 		contractTypeValue.setRequired(true);
 		contractTypeValue.setRequiredError("Contract Type can not be null.");
 		ItemGroup contractTypeGroup = new ItemGroup();
-		contractTypeGroup.setId(19);
+		contractTypeGroup.setId(ItemConstants.GROUP_CONTRACT_TYPE);
 		List<Item> contractTypeList = itemService.findByItemGroup(contractTypeGroup);
 		BeanItemContainer<Item> contractTypeValueContainer = new BeanItemContainer<Item>(Item.class);
 		contractTypeValueContainer.addAll(contractTypeList);
@@ -332,7 +333,7 @@ public class ContractDetailMainView extends CustomComponent {
 		incotermsValue.setRequired(true);
 		incotermsValue.setRequiredError("INCOTERMS can not be null.");
 		ItemGroup incotermsGroup = new ItemGroup();
-		incotermsGroup.setId(15);
+		incotermsGroup.setId(ItemConstants.GROUP_INCORTERM_TYPE);
 		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsGroup);
 		BeanItemContainer<Item> incotermsValueContainer = new BeanItemContainer<Item>(Item.class);
 		incotermsValueContainer.addAll(incotermsValueList);
@@ -448,7 +449,7 @@ public class ContractDetailMainView extends CustomComponent {
 		Label PaymentTerms = new Label("Payment Terms:");
 		PaymentTermsValue = new ComboBox();
 		ItemGroup PaymentTermsValueGroup = new ItemGroup();
-		PaymentTermsValueGroup.setId(7);
+		PaymentTermsValueGroup.setId(ItemConstants.GROUP_PAYMENT_TERM);
 		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
 		BeanItemContainer<Item> PaymentTermsValueContainer = new BeanItemContainer<Item>(Item.class);
 		PaymentTermsValueContainer.addAll(PaymentTermsValueList);

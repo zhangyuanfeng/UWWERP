@@ -22,6 +22,7 @@ import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FileDownloader;
@@ -126,7 +127,7 @@ public class AddContractEventWindow extends Window {
 
 		eventTypeValue = new ComboBox();
 		ItemGroup CommodityValueGroup = new ItemGroup();
-		CommodityValueGroup.setId(9);
+		CommodityValueGroup.setId(ItemConstants.GROUP_CONTRACT_EVENT);
 		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
 		BeanItemContainer<Item> CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
 		CommodityValueContainer.addAll(CommodityValueList);

@@ -29,6 +29,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.UserService;
 import com.bpt.util.NumberUtils;
+import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -214,7 +215,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		Label PaymentTerms = new Label("Payment Terms");
 		PaymentTermsValue = new ComboBox();
 		ItemGroup PaymentTermsValueGroup = new ItemGroup();
-		PaymentTermsValueGroup.setId(7);
+		PaymentTermsValueGroup.setId(ItemConstants.GROUP_PAYMENT_TERM);
 		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
 		BeanItemContainer<Item> PaymentTermsValueContainer = new BeanItemContainer<Item>(Item.class);
 		PaymentTermsValueContainer.addAll(PaymentTermsValueList);
@@ -365,7 +366,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setPaymentDate(PaymentDateValue.getValue());
 
 			Item paymentStatus = new Item();
-			paymentStatus.setId(35);
+			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_DRAFT);
 			contractPayment.setPaymentStatus(paymentStatus);
 
 			contractPayment = contractPaymentService.save(contractPayment);
@@ -436,7 +437,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setPaymentDate(PaymentDateValue.getValue());
 
 			Item paymentStatus = new Item();
-			paymentStatus.setId(36);
+			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_REQUEST);
 			contractPayment.setPaymentStatus(paymentStatus);
 
 			contractPayment = contractPaymentService.save(contractPayment);

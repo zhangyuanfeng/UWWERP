@@ -22,9 +22,13 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.UserService;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.DateRangeValidator;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.DateField;
@@ -36,10 +40,7 @@ import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.themes.ValoTheme;
-import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
 
 
 @Component
@@ -147,7 +148,7 @@ public class IntentionDetailView extends CustomComponent{
 		roleValue.setRequired(true);
 		roleValue.setRequiredError("Role can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
-		roleValueGroup.setId(18);
+		roleValueGroup.setId(ItemConstants.GROUP_CONTRACT_ROLE);
 		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
 		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
 		roleValueContainer.addAll(roleValueList);
@@ -172,7 +173,7 @@ public class IntentionDetailView extends CustomComponent{
 		infoGrid.addComponent(incotermsLabel, 2, 1);
 		incotermsBox = new ComboBox();
 		ItemGroup incotermsGroup = new ItemGroup();
-		incotermsGroup.setId(15);
+		incotermsGroup.setId(ItemConstants.GROUP_INCORTERM_TYPE);
 		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsGroup);
 		BeanItemContainer<Item> incotermsValueContainer = new BeanItemContainer<Item>(Item.class);
 		incotermsValueContainer.addAll(incotermsValueList);
@@ -269,7 +270,7 @@ public class IntentionDetailView extends CustomComponent{
 		contractTypeValue.setRequired(true);
 		contractTypeValue.setRequiredError("Contract Type can not be null.");
 		ItemGroup contractTypeGroup = new ItemGroup();
-		contractTypeGroup.setId(19);
+		contractTypeGroup.setId(ItemConstants.GROUP_CONTRACT_TYPE);
 		List<Item> contractTypeList = itemService.findByItemGroup(contractTypeGroup);
 		BeanItemContainer<Item> contractTypeValueContainer = new BeanItemContainer<Item>(Item.class);
 		contractTypeValueContainer.addAll(contractTypeList);

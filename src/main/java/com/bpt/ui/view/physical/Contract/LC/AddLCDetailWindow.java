@@ -4,6 +4,7 @@ import java.text.DecimalFormat;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Vector;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -14,6 +15,7 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.ui.Alignment;
@@ -142,7 +144,7 @@ public class AddLCDetailWindow extends Window {
 			DecimalFormat format = new DecimalFormat("#.00");
 			Label quantity = new Label(format.format(LCDetail.getResource().getQuantity()));
 			Item staus = new Item();
-			staus.setId(34);
+			staus.setId(ItemConstants.ITEM_BANK);
 			Double bal = LCDetail.getResource().getQuantity();
 			Double used ;
 			if(lc!=null){
@@ -230,7 +232,7 @@ public class AddLCDetailWindow extends Window {
 		DecimalFormat format = new DecimalFormat("#.00");
 		Label quantity = new Label(format.format(contractResource.getQuantity()));
 		Item staus = new Item();
-		staus.setId(34);
+		staus.setId(ItemConstants.ITEM_BANK);
 		
 		Double bal = contractResource.getQuantity();
 		Double used ;

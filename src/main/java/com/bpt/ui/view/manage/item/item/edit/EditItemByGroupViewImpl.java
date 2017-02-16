@@ -200,7 +200,7 @@ public class EditItemByGroupViewImpl extends CustomComponent implements View, Ed
 
 			/*
 			 * if (itemGroupComboBox.getValue() != null) { } else {
-			 * showInfo(StringConstants.ITEM_GROUP_CANNOT_BE_NULL); }
+			 * showInfo(StringConstants.GROUP_CANNOT_BE_NULL); }
 			 */
 
 			if (itemName.getValue().isEmpty())
