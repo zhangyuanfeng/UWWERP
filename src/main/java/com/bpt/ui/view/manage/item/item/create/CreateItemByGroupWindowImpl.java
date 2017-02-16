@@ -71,7 +71,7 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 			submit.setEnabled(false);
 			
 /*			if (itemGroupComboBox.getValue() == null) {
-				showError(StringConstants.GROUP_CANNOT_BE_NULL);
+				showError(StringConstants.ITEM_GROUP_CANNOT_BE_NULL);
 				return;
 			}
 */
