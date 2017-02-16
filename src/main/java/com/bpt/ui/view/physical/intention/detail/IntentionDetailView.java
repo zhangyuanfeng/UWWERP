@@ -323,7 +323,7 @@ public class IntentionDetailView extends CustomComponent{
 	
 	//编辑界面对应的按钮的创建
 	public void buildEditBtn(){
-		HorizontalLayout btnLayout=new HorizontalLayout();
+		HorizontalLayout btnLayout = new HorizontalLayout();
 		btnLayout.setWidth("100%");
 		submitBtn =new Button("Submit");
 		submitBtn.addStyleName("crm-btn crm-dark");
@@ -555,8 +555,10 @@ public class IntentionDetailView extends CustomComponent{
 		
 		// 2017-02-15 BE-40
 		if (contract.getStatusId() != null  && contract.getStatusId().getStatusName().equals("OfferConfirm")) {
-			actionLayout.addComponent( generateBtn);
+			actionLayout.addComponent(generateBtn);
 			actionLayout.setComponentAlignment(generateBtn, Alignment.MIDDLE_RIGHT);
+		} else {
+			actionLayout.removeComponent(generateBtn);
 		}
 	}
 	
@@ -756,7 +758,7 @@ public class IntentionDetailView extends CustomComponent{
 			ContractShipmentEvent loadEvent = new ContractShipmentEvent();
 			loadEvent.setContract(newContract);
 			Item loadItem = new Item();
-			loadItem.setId(20);
+			loadItem.setId(ItemConstants.ITEM_LOAD);
 			loadEvent.setEventId(loadItem);
 			loadEvent.setEventName("Load");
 			loadEvent.setEventTime(newContract.getLoadEndDate());
@@ -770,7 +772,7 @@ public class IntentionDetailView extends CustomComponent{
 			ContractShipmentEvent unloadEvent = new ContractShipmentEvent();
 			unloadEvent.setContract(newContract);
 			Item unloadItem = new Item();
-			unloadItem.setId(18);
+			unloadItem.setId(ItemConstants.ITEM_UNLOAD);
 			unloadEvent.setEventId(unloadItem);
 			unloadEvent.setEventName("Unload");
 			unloadEvent.setEventTime(newContract.getLatestUnloadDate());
