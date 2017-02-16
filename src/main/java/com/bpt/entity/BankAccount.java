@@ -14,6 +14,9 @@ import javax.persistence.*;
 public class BankAccount implements Serializable {
 	private static final long serialVersionUID = 1L;
 	
+	@Id
+	@GeneratedValue(strategy=GenerationType.AUTO)
+	@Column(unique=true, nullable=false)
 	private Integer id;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
@@ -34,10 +37,6 @@ public class BankAccount implements Serializable {
 	public BankAccount() {
 	}
 
-
-	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	@Column(unique=true, nullable=false)
 	public Integer getId() {
 		return this.id;
 	}

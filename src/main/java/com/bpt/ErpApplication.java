@@ -23,4 +23,6 @@ public class ErpApplication extends org.springframework.boot.context.web.SpringB
 	protected SpringApplicationBuilder configure(SpringApplicationBuilder builder) {
 		return builder.sources(ErpApplication.class);
 	}
+	
+	
 }
