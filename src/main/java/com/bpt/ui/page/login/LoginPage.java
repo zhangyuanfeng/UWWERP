@@ -14,6 +14,7 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.Component;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
@@ -49,9 +50,10 @@ public class LoginPage extends CustomComponent {
 
 	private void initUI() {
 		VerticalLayout loginLayout = new VerticalLayout();
+		loginLayout.addStyleName("erp-login-bg");
 		Component loginPanel = buildLoginPanel();
 		loginLayout.addComponent(loginPanel);
-		loginLayout.setComponentAlignment(loginPanel, Alignment.MIDDLE_CENTER);
+		loginLayout.setComponentAlignment(loginPanel, Alignment.TOP_CENTER);
 		loginLayout.setSizeFull();
 		setSizeFull();
 		setCompositionRoot(loginLayout);
@@ -60,47 +62,80 @@ public class LoginPage extends CustomComponent {
 	private Component buildLoginPanel() {
 
 		final VerticalLayout loginPanel = new VerticalLayout();
-		GridLayout grid = new GridLayout(1, 5);
-		grid.setWidth("250px");
-		grid.setSpacing(true);
+		loginPanel.addStyleName("erp-login-warp");
+		
+		VerticalLayout logo = new VerticalLayout();
+		logo.addStyleName("erp-login-logo");
+		loginPanel.addComponent(logo);
+		loginPanel.setComponentAlignment(logo, Alignment.TOP_CENTER);
+		
+		VerticalLayout loginForm = new VerticalLayout();
+		loginForm.setWidth("");
+		loginForm.addStyleName("erp-login-form");
+		loginForm.setSizeFull();
+		loginPanel.addComponent(loginForm);
+		loginPanel.setExpandRatio(loginForm, 1f);
+		
+		//添加用户名
+		loginForm.addComponent(buildName());
+		//添加密码
+		loginForm.addComponent(buildPassword());
+		//添加登录按钮
+		loginForm.addComponent(buildSign());
+		
+		//GridLayout grid = new GridLayout(1, 5);
+		//grid.setWidth("250px");
+		//grid.setSpacing(true);
 
-		picture = new Image(null, new ThemeResource("img/profile-pic-300px.jpg"));
-		picture.addStyleName("circle-image-large");
+		//picture = new Image(null, new ThemeResource("img/profile-pic-300px.jpg"));
+		//picture.addStyleName("circle-image-large");
 
-		loginPanel.setSizeUndefined();
-		loginPanel.setSpacing(true);
-		HorizontalLayout chxlay = new HorizontalLayout();
-		chxlay.setWidth("100%");
-		keep = new CheckBox("记住我");
-		keep.setValue(true);
-		Button forget = new Button("忘记密码");
-		forget.addStyleName(ValoTheme.BUTTON_LINK);
+		//loginPanel.setSizeUndefined();
+		//loginPanel.setSpacing(true);
+		//HorizontalLayout chxlay = new HorizontalLayout();
+		//chxlay.setWidth("100%");
+		//keep = new CheckBox("记住我");
+		//keep.setValue(true);
+		//Button forget = new Button("忘记密码");
+		//forget.addStyleName(ValoTheme.BUTTON_LINK);
 
-		chxlay.addComponents(keep, forget);
-		chxlay.setComponentAlignment(keep, Alignment.MIDDLE_LEFT);
-		chxlay.setComponentAlignment(forget, Alignment.MIDDLE_RIGHT);
-		grid.addComponent(picture, 0, 0);
-		grid.setComponentAlignment(picture, Alignment.MIDDLE_CENTER);
-		grid.addComponent(buildName(), 0, 1);
-		grid.addComponent(buildPassword(), 0, 2);
+		//chxlay.addComponents(keep, forget);
+		//chxlay.setComponentAlignment(keep, Alignment.MIDDLE_LEFT);
+	//	chxlay.setComponentAlignment(forget, Alignment.MIDDLE_RIGHT);
+		//grid.addComponent(picture, 0, 0);
+	//	grid.setComponentAlignment(picture, Alignment.MIDDLE_CENTER);
+	//	grid.addComponent(buildName(), 0, 1);
+		//grid.addComponent(buildPassword(), 0, 2);
 
-		grid.addComponent(chxlay, 0, 4);
+		//grid.addComponent(chxlay, 0, 4);
 
-		grid.addComponent(buildSign(), 0, 3);
-		loginPanel.addComponent(grid);
+		//grid.addComponent(buildSign(), 0, 3);
+		//loginPanel.addComponent(grid);
 		return loginPanel;
 	}
 
 	private Component buildSign() {
+		
 		HorizontalLayout signlay = new HorizontalLayout();
+		signlay.addStyleName("erp-login-sign");
 		signlay.setWidth("100%");
-
-		final Button signin = new Button("登	录");
-		signin.setWidth("100%");
-		signin.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		
+		//记住我
+		keep = new CheckBox("Remember Me");
+		keep.addStyleName("erp-checkbox");
+		keep.setValue(false);
+		signlay.addComponents(keep);
+		signlay.setComponentAlignment(keep, Alignment.MIDDLE_LEFT);
+		
+		//登录按钮
+		final Button signin = new Button("Sign in");
+		signin.setWidth("");
+		//signin.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		signin.addStyleName("erp-btn erp-primary");
 		signin.setClickShortcut(KeyCode.ENTER);
 		signin.focus();
 		signlay.addComponent(signin);
+		signlay.setComponentAlignment(signin, Alignment.MIDDLE_RIGHT);
 		signin.addClickListener(new ClickListener() {
 			@Override
 			public void buttonClick(final ClickEvent event) {
@@ -115,12 +150,16 @@ public class LoginPage extends CustomComponent {
 
 	public Component buildName() {
 		VerticalLayout fieldsName = new VerticalLayout();
+		fieldsName.addStyleName("erp-login-username");
 		fieldsName.setWidth("100%");
-		fieldsName.addStyleName("fields");
+		//fieldsName.addStyleName("fields");
 		email = new TextField();
-		email.setWidth("100%");
-		email.setIcon(FontAwesome.ENVELOPE);
-		email.addStyleName(ValoTheme.TEXTFIELD_INLINE_ICON);
+		email.setInputPrompt("Email");
+		//email.setWidth("100%");
+		//email.setIcon(FontAwesome.ENVELOPE);
+		//email.addStyleName(ValoTheme.TEXTFIELD_INLINE_ICON);
+		email.setIcon(FontAwesome.USER);
+		email.addStyleName("erp-form-control");
 		fieldsName.addComponent(email);
 		return fieldsName;
 
@@ -128,23 +167,28 @@ public class LoginPage extends CustomComponent {
 
 	public Component buildPassword() {
 		VerticalLayout fieldsPassword = new VerticalLayout();
+		fieldsPassword.addStyleName("erp-login-password");
 		fieldsPassword.setWidth("100%");
-		fieldsPassword.addStyleName("fields");
+		//fieldsPassword.addStyleName("fields");
 		password = new PasswordField();
-		password.setWidth("100%");
-		password.setIcon(FontAwesome.LOCK);
-		password.addStyleName(ValoTheme.TEXTFIELD_INLINE_ICON);
+		password.setInputPrompt("Password");
+		//password.setWidth("100%");
+		//password.setIcon(FontAwesome.LOCK);
+		//password.addStyleName(ValoTheme.TEXTFIELD_INLINE_ICON);
+		password.setIcon(FontAwesome.UNLOCK_ALT);
+		password.addStyleName("erp-form-control");
 		fieldsPassword.addComponent(password);
 		return fieldsPassword;
 	}
+	
 
 	public void init(LoginEvent event) {
 		if (event.getEmail() != null)
 			email.setValue(event.getEmail());
 		if (event.getPassword() != null)
 			password.setValue(event.getPassword());
-		if (event.getPictureURL() != null)
-			picture.setSource(new FileResource(new File("./picture", event.getPictureURL())));
+		//if (event.getPictureURL() != null)
+			//picture.setSource(new FileResource(new File("./picture", event.getPictureURL())));
 		if (event.getKeep() != null && event.getKeep().equals("1"))
 			keep.setValue(true);
 
