@@ -28,6 +28,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.util.calculate.ExpressionCalculateService;
+import com.constant.ItemConstants;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -116,7 +117,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		List<ContractShipmentEvent> shipeventList = contractShipmentEventService.findByContractAndParamenterUpdateNeed(contract,1);
 		
 		Item contractEvent = new Item();
-		contractEvent.setId(26); 
+		contractEvent.setId(ItemConstants.ITEM_CONTRACT); 
 		
 		ContractShipmentEvent contractShipEvent  = contractShipmentEventService.findByContractAndEventId(contract,contractEvent);
 		
@@ -158,7 +159,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			provisionalPriceTable.addContainerProperty("action",        Button.class,    null);
 			
 			Item provisionalPriceType = new Item();
-			provisionalPriceType.setId(49);
+			provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
 			List<ContractResourcePrice> provisionaltypicalValueList = contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, provisionalPriceType);
 			provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
 			
@@ -199,7 +200,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			
 			provisionalapprove.addClickListener(e->{
 				Item costType = new Item();
-				costType.setId(29);
+				costType.setId(ItemConstants.ITEM_PURCHASE);
 				ContractCost contractCost;
 				List<ContractCost> contractCosts = contractCostService.findByContractresourceAndCostType(resourceItem, costType);
 				if(contractCosts.size() > 0){
@@ -393,7 +394,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			finalPriceTable.addContainerProperty("action",        Button.class,    null);
 			
 			Item finalPriceType = new Item();
-			finalPriceType.setId(50);
+			finalPriceType.setId(ItemConstants.ITEM_FINAL_PRICE);
 			List<ContractResourcePrice> finaltypicalValueList = contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType);
 			finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
 			
@@ -435,7 +436,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			
 			finalapprove.addClickListener(e->{
 				Item costType = new Item();
-				costType.setId(29);
+				costType.setId(ItemConstants.ITEM_PURCHASE);
 				ContractCost contractCost;
 				List<ContractCost> contractCosts = contractCostService.findByContractresourceAndCostType(resourceItem, costType);
 				if(contractCosts.size() > 0){

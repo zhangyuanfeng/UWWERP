@@ -1,11 +1,11 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Commodity;
-import com.bpt.entity.Contract;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
@@ -17,12 +17,12 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.event.ItemClickEvent;
-import com.vaadin.event.ItemClickEvent.ItemClickListener;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -32,13 +32,12 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.TextArea;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.TextArea;
 
 @SuppressWarnings("serial")
 public class AddCommodityWindow extends Window {
@@ -124,7 +123,7 @@ public class AddCommodityWindow extends Window {
 		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
 		CommodityValue = new ComboBox();
 		ItemGroup CommodityValueGroup = new ItemGroup();
-		CommodityValueGroup.setId(3);
+		CommodityValueGroup.setId(ItemConstants.GROUP_COMMODITY_TYPE);
 		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
 		BeanItemContainer<Item> CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
 		CommodityValueContainer.addAll(CommodityValueList);
@@ -272,7 +271,7 @@ public class AddCommodityWindow extends Window {
 		gridLayout.setComponentAlignment(Currency, Alignment.MIDDLE_CENTER);
 		currencyValue = new ComboBox();
 		ItemGroup currencyValueGroup = new ItemGroup();
-		currencyValueGroup.setId(2);
+		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
 		List<Item> currencyValueList = itemService.findByItemGroup(currencyValueGroup);
 		BeanItemContainer<Item> currencyValueContainer = new BeanItemContainer<Item>(Item.class);
 		currencyValueContainer.addAll(currencyValueList);
@@ -331,7 +330,7 @@ public class AddCommodityWindow extends Window {
 					contractresourcePriceService.delete(elementData);
 					provisionalPriceContainer.removeAllItems();
 					Item provisionalPriceType = new Item();
-					provisionalPriceType.setId(49);
+					provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
 					provisionalPriceContainer.addAll(contractresourcePriceService
 							.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
 					provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
@@ -351,10 +350,9 @@ public class AddCommodityWindow extends Window {
 		proBtnLayout.addComponent(addProvisional);
 		addProvisional.addClickListener(e -> {
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
-			// Item priceType = new Item();
-			// priceType.setId(49);
-			Item priceType = itemService.findById(49);
-			editPriceComponentWindow.initNewValue(priceType, resourceItem);
+			Item priceType = new Item();
+			priceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
+			editPriceComponentWindow.initNewValue(priceType,resourceItem);
 			editPriceComponentWindow.setWidth("1000");
 			UI.getCurrent().addWindow(editPriceComponentWindow);
 		});
@@ -427,7 +425,7 @@ public class AddCommodityWindow extends Window {
 					contractresourcePriceService.delete(elementData);
 					finalPriceContainer.removeAllItems();
 					Item finalPriceType = new Item();
-					finalPriceType.setId(50);
+					finalPriceType.setId(ItemConstants.ITEM_FINAL_PRICE);
 					finalPriceContainer.addAll(contractresourcePriceService
 							.findByContractResourceAndPriceType(resourceItem, finalPriceType));
 					finalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
@@ -448,11 +446,10 @@ public class AddCommodityWindow extends Window {
 		addFinal.addClickListener(e -> {
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
 			editPriceComponentWindow.setWidth("1000");
-			// Item priceType = new Item();
-			// priceType.setId(50);
-			Item priceType = itemService.findById(50);
-			editPriceComponentWindow.initNewValue(priceType, resourceItem);
-			UI.getCurrent().addWindow(editPriceComponentWindow);
+			Item priceType = new Item();
+			priceType.setId(ItemConstants.ITEM_FINAL_PRICE);
+			editPriceComponentWindow.initNewValue(priceType,resourceItem);
+            UI.getCurrent().addWindow(editPriceComponentWindow);
 		});
 
 		Button selectFinal = new Button("Select Price Temple");
@@ -646,13 +643,13 @@ public class AddCommodityWindow extends Window {
 		});
 
 		Item provisionalPriceType = new Item();
-		provisionalPriceType.setId(49);
+		provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
 		provisionalPriceContainer.addAll(
 				contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
 		provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
 
 		Item finalPriceType = new Item();
-		finalPriceType.setId(50);
+		finalPriceType.setId(ItemConstants.ITEM_FINAL_PRICE);
 		finalPriceContainer
 				.addAll(contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
 		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());

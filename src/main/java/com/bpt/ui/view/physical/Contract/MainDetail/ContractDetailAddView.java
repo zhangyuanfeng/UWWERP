@@ -21,6 +21,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.DateRangeValidator;
@@ -217,7 +218,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		roleValue.setRequired(true);
 		roleValue.setRequiredError("Role can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
-		roleValueGroup.setId(18);
+		roleValueGroup.setId(ItemConstants.GROUP_CONTRACT_ROLE);
 		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
 		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
 		roleValueContainer.addAll(roleValueList);
@@ -252,7 +253,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		contractTypeValue.setRequired(true);
 		contractTypeValue.setRequiredError("Contract Type can not be null.");
 		ItemGroup contractTypeGroup = new ItemGroup();
-		contractTypeGroup.setId(19);
+		contractTypeGroup.setId(ItemConstants.GROUP_CONTRACT_TYPE);
 		List<Item> contractTypeList = itemService.findByItemGroup(contractTypeGroup);
 		BeanItemContainer<Item> contractTypeValueContainer = new BeanItemContainer<Item>(Item.class);
 		contractTypeValueContainer.addAll(contractTypeList);
@@ -279,7 +280,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		incotermsValue.setRequired(true);
 		incotermsValue.setRequiredError("INCOTERMS can not be null.");
 		ItemGroup incotermsGroup = new ItemGroup();
-		incotermsGroup.setId(15);
+		incotermsGroup.setId(ItemConstants.GROUP_INCORTERM_TYPE);
 		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsGroup);
 		BeanItemContainer<Item> incotermsValueContainer = new BeanItemContainer<Item>(Item.class);
 		incotermsValueContainer.addAll(incotermsValueList);
@@ -394,7 +395,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		Label PaymentTerms = new Label("Payment Terms:");
 		PaymentTermsValue = new ComboBox();
 		ItemGroup PaymentTermsValueGroup = new ItemGroup();
-		PaymentTermsValueGroup.setId(7);
+		PaymentTermsValueGroup.setId(ItemConstants.GROUP_PAYMENT_TERM);
 		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
 		BeanItemContainer<Item> PaymentTermsValueContainer = new BeanItemContainer<Item>(Item.class);
 		PaymentTermsValueContainer.addAll(PaymentTermsValueList);
@@ -545,7 +546,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		ContractShipmentEvent loadEvent = new ContractShipmentEvent();
 		loadEvent.setContract(contract);
 		Item loadItem = new Item();
-		loadItem.setId(20);
+		loadItem.setId(ItemConstants.ITEM_LOAD);
 		loadEvent.setEventId(loadItem);
 		loadEvent.setEventName("Load");
 		loadEvent.setEventTime(LoadEndDateValue.getValue());
@@ -557,7 +558,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		ContractShipmentEvent unloadEvent = new ContractShipmentEvent();
 		loadEvent.setContract(contract);
 		Item unloadItem = new Item();
-		unloadItem.setId(18);
+		unloadItem.setId(ItemConstants.ITEM_UNLOAD);
 		unloadEvent.setEventId(unloadItem);
 		unloadEvent.setEventName("Unload");
 		unloadEvent.setEventTime(UnloadEndDateValue.getValue());

@@ -23,6 +23,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.UserService;
+import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -275,7 +276,7 @@ public class AddLCWindow extends Window {
 		
 		LCTypeValue = new ComboBox();
 		ItemGroup LCTypeValueGroup = new ItemGroup();
-		LCTypeValueGroup.setId(30);
+		LCTypeValueGroup.setId(ItemConstants.GROUP_LC_TYPE);
 		List<Item> LCTypeValueList = itemService.findByItemGroup(LCTypeValueGroup);
 		BeanItemContainer<Item> LCTypeValueContainer = new BeanItemContainer<Item>(Item.class);
 		LCTypeValueContainer.addAll(LCTypeValueList);
@@ -289,7 +290,7 @@ public class AddLCWindow extends Window {
 		
 		FormOfCreditValue = new ComboBox();
 		ItemGroup FormOfCreditValueGroup = new ItemGroup();
-		FormOfCreditValueGroup.setId(22);
+		FormOfCreditValueGroup.setId(ItemConstants.GROUP_LC_FORM_OF_CREDIT);
 		List<Item> FormOfCreditValueList = itemService.findByItemGroup(FormOfCreditValueGroup);
 		BeanItemContainer<Item> FormOfCreditValueContainer = new BeanItemContainer<Item>(Item.class);
 		FormOfCreditValueContainer.addAll(FormOfCreditValueList);
@@ -303,7 +304,7 @@ public class AddLCWindow extends Window {
 		
 		ApplicationRuleValue = new ComboBox();
 		ItemGroup ApplicationRuleValueGroup = new ItemGroup();
-		ApplicationRuleValueGroup.setId(23);
+		ApplicationRuleValueGroup.setId(ItemConstants.GROUP_LC_APPLICABLE_RULE);
 		List<Item> ApplicationRuleValueList = itemService.findByItemGroup(ApplicationRuleValueGroup);
 		BeanItemContainer<Item> ApplicationRuleValueContainer = new BeanItemContainer<Item>(Item.class);
 		ApplicationRuleValueContainer.addAll(ApplicationRuleValueList);
@@ -352,7 +353,7 @@ public class AddLCWindow extends Window {
 		
 		DayTypeValue = new ComboBox();
 		ItemGroup DayTypeValueGroup = new ItemGroup();
-		DayTypeValueGroup.setId(24);
+		DayTypeValueGroup.setId(ItemConstants.GROUP_LC_DATE_TYPE);
 		List<Item> DayTypeValueList = itemService.findByItemGroup(DayTypeValueGroup);
 		BeanItemContainer<Item> DayTypeContainer = new BeanItemContainer<Item>(Item.class);
 		DayTypeContainer.addAll(DayTypeValueList);
@@ -366,7 +367,7 @@ public class AddLCWindow extends Window {
 		
 		HolidayTypeValue = new ComboBox();
 		ItemGroup HolidayTypeValueGroup = new ItemGroup();
-		HolidayTypeValueGroup.setId(25);
+		HolidayTypeValueGroup.setId(ItemConstants.GROUP_HOLIDAY_CALENDAR_TYPE);
 		List<Item> HolidayTypeValueList = itemService.findByItemGroup(HolidayTypeValueGroup);
 		BeanItemContainer<Item> HolidayTypeContainer = new BeanItemContainer<Item>(Item.class);
 		HolidayTypeContainer.addAll(HolidayTypeValueList);
@@ -468,7 +469,7 @@ public class AddLCWindow extends Window {
 		
 		AvailableByValue = new ComboBox();
 		ItemGroup AvailableByValueGroup = new ItemGroup();
-		AvailableByValueGroup.setId(26);
+		AvailableByValueGroup.setId(ItemConstants.GROUP_LC_AVAILABLE_BY);
 		List<Item> AvailableByValueList = itemService.findByItemGroup(AvailableByValueGroup);
 		BeanItemContainer<Item> AvailableByContainer = new BeanItemContainer<Item>(Item.class);
 		AvailableByContainer.addAll(AvailableByValueList);
@@ -647,7 +648,7 @@ public class AddLCWindow extends Window {
 		
 		PresentationBasisValue = new ComboBox();
 		ItemGroup PresentationBasisValueGroup = new ItemGroup();
-		PresentationBasisValueGroup.setId(27);
+		PresentationBasisValueGroup.setId(ItemConstants.GROUP_LC_PRESENTATION_BASIS);
 		List<Item> PresentationBasisValueList = itemService.findByItemGroup(PresentationBasisValueGroup);
 		BeanItemContainer<Item> PresentationBasisContainer = new BeanItemContainer<Item>(Item.class);
 		PresentationBasisContainer.addAll(PresentationBasisValueList);
@@ -810,11 +811,11 @@ public class AddLCWindow extends Window {
 			lc.setUpdateTime(new Date());
 			
 			Item lcstatus = new Item();
-			lcstatus.setId(43);
+			lcstatus.setId(ItemConstants.ITEM_LC_DRAFT);
 			lc.setStatus(lcstatus);
 			
 			Item usdCurreny = new Item();
-			usdCurreny.setId(27);
+			usdCurreny.setId(ItemConstants.ITEM_USD);
 			
 			lc.setLcCurrency(usdCurreny);
 			
@@ -905,10 +906,10 @@ public class AddLCWindow extends Window {
 			lc.setUpdateTime(new Date());
 			
 			Item lcstatus = new Item();
-			lcstatus.setId(44);
+			lcstatus.setId(ItemConstants.ITEM_LC_REQUEST);
 			
 			Item usdCurreny = new Item();
-			usdCurreny.setId(27);
+			usdCurreny.setId(ItemConstants.ITEM_USD);
 			
 			lc.setLcCurrency(usdCurreny);
 			lc.setStatus(lcstatus);

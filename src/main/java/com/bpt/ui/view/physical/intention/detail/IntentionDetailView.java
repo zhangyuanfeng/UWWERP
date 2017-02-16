@@ -27,6 +27,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.UserService;
+import com.constant.ItemConstants;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.ObjectUtils;
 import com.vaadin.data.util.BeanItemContainer;
@@ -166,7 +167,7 @@ public class IntentionDetailView extends CustomComponent{
 		roleValue.setRequired(true);
 		roleValue.setRequiredError("Role can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
-		roleValueGroup.setId(18);
+		roleValueGroup.setId(ItemConstants.GROUP_CONTRACT_ROLE);
 		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
 		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
 		roleValueContainer.addAll(roleValueList);
@@ -191,7 +192,7 @@ public class IntentionDetailView extends CustomComponent{
 		infoGrid.addComponent(incotermsLabel, 2, 1);
 		incotermsBox = new ComboBox();
 		ItemGroup incotermsGroup = new ItemGroup();
-		incotermsGroup.setId(15);
+		incotermsGroup.setId(ItemConstants.GROUP_INCORTERM_TYPE);
 		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsGroup);
 		BeanItemContainer<Item> incotermsValueContainer = new BeanItemContainer<Item>(Item.class);
 		incotermsValueContainer.addAll(incotermsValueList);
@@ -288,7 +289,7 @@ public class IntentionDetailView extends CustomComponent{
 		contractTypeValue.setRequired(true);
 		contractTypeValue.setRequiredError("Contract Type can not be null.");
 		ItemGroup contractTypeGroup = new ItemGroup();
-		contractTypeGroup.setId(19);
+		contractTypeGroup.setId(ItemConstants.GROUP_CONTRACT_TYPE);
 		List<Item> contractTypeList = itemService.findByItemGroup(contractTypeGroup);
 		BeanItemContainer<Item> contractTypeValueContainer = new BeanItemContainer<Item>(Item.class);
 		contractTypeValueContainer.addAll(contractTypeList);

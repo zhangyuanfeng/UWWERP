@@ -1,0 +1,83 @@
+package com.constant;
+
+public class ItemConstants {
+
+	// 衍生品交易类型
+	public static final int GROUP_DERIVATIVE_TRADE_TYPE = 12;
+	// 费用类型
+	public static final int GROUP_COST_TYPE = 20;
+	// 货币类型
+	public static final int GROUP_CURRENCY_TYPE = 2;
+	// 合同事件
+	public static final int GROUP_CONTRACT_EVENT = 9;
+	// 发票种类
+	public static final int GROUP_INVOICE_TYPE = 32;
+	// 信用证类型
+	public static final int GROUP_LC_TYPE = 30;
+	// 信用证形式的信贷
+	public static final int GROUP_LC_FORM_OF_CREDIT = 22;
+	// 信用证适用规则
+	public static final int GROUP_LC_APPLICABLE_RULE = 23;
+	// 信用证日期类型
+	public static final int GROUP_LC_DATE_TYPE = 24;
+	// 假期日历类型
+	public static final int GROUP_HOLIDAY_CALENDAR_TYPE = 25;
+	// 信用证可用
+	public static final int GROUP_LC_AVAILABLE_BY = 26;
+	// 信用证表示基础
+	public static final int GROUP_LC_PRESENTATION_BASIS = 27;
+	// 商品类型
+	public static final int GROUP_COMMODITY_TYPE = 3;
+	// 合同角色
+	public static final int GROUP_CONTRACT_ROLE = 18;
+	// 合同类型
+	public static final int GROUP_CONTRACT_TYPE = 19;
+	// 贸易术语
+	public static final int GROUP_INCORTERM_TYPE = 15;
+	// 付款方式
+	public static final int GROUP_PAYMENT_TERM = 7;
+	// UOM
+	public static final int GROUP_UOM_TYPE = 36;
+	// 报价期限类型
+	public static final int GROUP_QUOTATION_PERIOD_TYPE = 16;
+
+/******************************************************************************/	
+	
+	// 申请开票
+	public static final int ITEM_INVOICE_REQUEST = 62;
+	// 待开票
+	public static final int ITEM_INVOICE_APPROVED = 63;
+	// 开票完成
+	public static final int ITEM_INVOICE_COMPLETED = 64;
+	// 发票草稿
+	public static final int ITEM_INVOICE_DRAFT = 61;
+	// 银行
+	public static final int ITEM_BANK = 34;
+	// 信用证草稿
+	public static final int ITEM_LC_DRAFT = 43;
+	// 信用证申请中
+	public static final int ITEM_LC_REQUEST = 44;
+	// 美元
+	public static final int ITEM_USD = 27;
+	// 首款
+	public static final int ITEM_PROVISIONAL_PRICE = 49;
+	// 尾款
+	public static final int ITEM_FINAL_PRICE = 50;
+	// 装货
+	public static final int ITEM_LOAD = 20;
+	// 卸载
+	public static final int ITEM_UNLOAD = 18;
+	// 买方
+	public static final int ITEM_BUYER = 1;
+	// 合同
+	public static final int ITEM_CONTRACT = 26;
+	// 商品组成
+	public static final int ITEM_COMMODITY_COMPONENT = 15;
+	// 商品组成
+	public static final int ITEM_PAYMENT_DRAFT = 35;
+	// 申请付款
+	public static final int ITEM_PAYMENT_REQUEST = 36;
+	// 采购费
+	public static final int ITEM_PURCHASE = 29;
+	
+}

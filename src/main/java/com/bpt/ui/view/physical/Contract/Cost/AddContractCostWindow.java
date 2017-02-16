@@ -18,6 +18,7 @@ import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -98,7 +99,7 @@ public class AddContractCostWindow extends Window {
 
 		costTypeValue = new ComboBox();
 		ItemGroup CommodityValueGroup = new ItemGroup();
-		CommodityValueGroup.setId(20);
+		CommodityValueGroup.setId(ItemConstants.GROUP_COST_TYPE);
 		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
 		BeanItemContainer<Item> CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
 		CommodityValueContainer.addAll(CommodityValueList);
@@ -150,7 +151,7 @@ public class AddContractCostWindow extends Window {
 		gridLayout.addComponent(Currency, 0, 5);
 		currencyValue = new ComboBox();
 		ItemGroup currencyValueGroup = new ItemGroup();
-		currencyValueGroup.setId(2);
+		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
 		List<Item> currencyValueList = itemService.findByItemGroup(currencyValueGroup);
 		BeanItemContainer<Item> currencyValueContainer = new BeanItemContainer<Item>(Item.class);
 		currencyValueContainer.addAll(currencyValueList);

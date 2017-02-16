@@ -1,6 +1,7 @@
 package com.bpt.service;
 
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -8,11 +9,9 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
-import com.bpt.entity.ContractPayment;
-import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
 import com.bpt.repository.ContractInvoiceDetailRepository;
-import com.bpt.repository.ContractPaymentDetailRepository;
+import com.constant.ItemConstants;
 
 @Service
 public class ContractInvoiceDetailService {
@@ -47,11 +46,11 @@ public class ContractInvoiceDetailService {
 	public Double findTotalInvoiceAmountByContractCost(ContractCost type) {
 		Double invoiced = 0.0;
 		Item InvoiceStatusRequest = new Item();
-		InvoiceStatusRequest.setId(62);
+		InvoiceStatusRequest.setId(ItemConstants.ITEM_INVOICE_REQUEST);
 		Item InvoiceStatusApprove = new Item();
-		InvoiceStatusApprove.setId(63);
+		InvoiceStatusApprove.setId(ItemConstants.ITEM_INVOICE_APPROVED);
 		Item InvoiceStatusCompleted = new Item();
-		InvoiceStatusCompleted.setId(64);
+		InvoiceStatusCompleted.setId(ItemConstants.ITEM_INVOICE_COMPLETED);
 
 		Double requestAmount = contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type, InvoiceStatusRequest);
 		Double approveAmount = contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type, InvoiceStatusApprove);

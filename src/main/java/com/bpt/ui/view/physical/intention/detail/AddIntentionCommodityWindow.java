@@ -14,10 +14,12 @@ import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
+import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -30,7 +32,6 @@ import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 public class AddIntentionCommodityWindow extends Window {
@@ -99,7 +100,7 @@ public class AddIntentionCommodityWindow extends Window {
 		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
 		CommodityValue = new ComboBox();
 		ItemGroup CommodityValueGroup = new ItemGroup();
-		CommodityValueGroup.setId(3);
+		CommodityValueGroup.setId(ItemConstants.GROUP_COMMODITY_TYPE);
 		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
 		BeanItemContainer<Item> CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
 		CommodityValueContainer.addAll(CommodityValueList);
@@ -185,7 +186,7 @@ public class AddIntentionCommodityWindow extends Window {
 		gridLayout.setComponentAlignment(Currency, Alignment.MIDDLE_CENTER);
 		currencyValue = new ComboBox();
 		ItemGroup currencyValueGroup = new ItemGroup();
-		currencyValueGroup.setId(2);
+		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
 		List<Item> currencyValueList = itemService.findByItemGroup(currencyValueGroup);
 		BeanItemContainer<Item> currencyValueContainer = new BeanItemContainer<Item>(Item.class);
 		currencyValueContainer.addAll(currencyValueList);

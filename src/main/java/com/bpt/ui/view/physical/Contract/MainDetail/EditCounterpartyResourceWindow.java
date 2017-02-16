@@ -11,17 +11,16 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.UI;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 public class EditCounterpartyResourceWindow extends Window  {
@@ -139,7 +138,7 @@ public class EditCounterpartyResourceWindow extends Window  {
 	
 	public void inint(Commodity commodity){
 		Item Role = new Item();
-		Role.setId(1);
+		Role.setId(ItemConstants.ITEM_BUYER);
 		container.addAll(contractresourceService.findCounterPartyResource(Role, commodity));
 		Commodity.setValue("Commodity: "+commodity.getGroup().getName());
 		Barnd.setValue("Brand: "+commodity.getName());
