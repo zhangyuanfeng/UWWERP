@@ -48,8 +48,19 @@
     <target name="git" >
 		<exec executable="cmd">
 			<arg value="/c"/>
+			<arg value= "git clean -df -fx"/>
+		</exec>
+		<exec executable="cmd">
+			<arg value="/c"/>
+			<arg value= " git checkout head ."/>
+		</exec>		
+		
+		<exec executable="cmd">
+			<arg value="/c"/>
 			<arg value= "git pull"/>
 		</exec>
+		
+		
     	
     </target>
 

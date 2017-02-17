@@ -1,4 +1,4 @@
-ï»¿package com.bpt.ui.view.physical.Contract.Invoice;
+package com.bpt.ui.view.physical.Contract.Invoice;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -44,7 +44,7 @@ public class ContractInvoiceView extends CustomComponent implements InvoiceRefre
 
 		Panel panel = new Panel();
 
-		// ä¸»å¸ƒå±€
+		// Ö÷²¼¾Ö
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
 		mainLayout.addStyleName("erp-box-block erp-p-15");
