@@ -83,6 +83,17 @@ public class LoginPage extends CustomComponent {
 		//添加登录按钮
 		loginForm.addComponent(buildSign());
 		
+		
+		VerticalLayout forgetLayout = new VerticalLayout();
+		forgetLayout.addStyleName("erp-login-forget");
+		loginPanel.addComponent(forgetLayout);
+		loginPanel.setComponentAlignment(forgetLayout, Alignment.TOP_CENTER);
+		
+		Button forget = new Button("Forgot your Password?");
+		forgetLayout.addComponent(forget);
+		
+		//forget.addStyleName(ValoTheme.BUTTON_LINK);
+		
 		//GridLayout grid = new GridLayout(1, 5);
 		//grid.setWidth("250px");
 		//grid.setSpacing(true);
@@ -145,6 +156,7 @@ public class LoginPage extends CustomComponent {
 				MainUI.getEventBus().post(new LoginEvent(email.getValue(), password.getValue(), keepValue));
 			}
 		});
+		
 		return signlay;
 	}
 

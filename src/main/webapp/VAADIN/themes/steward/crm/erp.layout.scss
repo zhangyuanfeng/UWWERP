@@ -411,18 +411,7 @@
     background-color: rgba(255, 255, 255, 0.05);
     text-align: center;
   }
-  .erp-login-header .v-label {
-    text-align: center;
-  }
-  .erp-login-header .v-label.logo {
-    color: #fff;
-    margin-bottom: 19px;
-    font-size: 18px;
-    font-weight: bold;
-  }
-  .erp-login-header .v-label.welcome {
-    color: rgba(255, 255, 255, 0.7);
-  }
+
 
   .erp-login-warp {
    padding:32px 0 0;
@@ -434,9 +423,10 @@
     width:510px !important;
     background: url(../img/login-logo.png) 0 0 no-repeat;
   }
+
   .erp-login-form {
     width:510px !important;
-    height:250px;
+    height:245px;
     padding: 27px 35px;
     display: block;
     margin: 0 auto;
@@ -444,8 +434,8 @@
   .erp-login-form .v-caption-erp-form-control{
     display:inline-block;
     margin:10px 20px 0 0;
-    font-size: 24px;
-    color:rgba(255,255,255,0.5);
+    font-size: 20px;
+
   }
   .erp-login-form .v-icon {
     color:rgba(255,255,255,0.5);
@@ -460,16 +450,21 @@
     transition: all 0.2s ease-in-out;
     margin-bottom:36px;
     color:rgba(255,255,255,0.5);
-    font-size: 16px;
+    font-size: 14px;
     padding:15px 0;
     height:auto !important;
   }
-
+  .erp-login-form .erp-form-control:focus{
+    border-bottom:1px solid  rgba(255, 255, 255, 1);
+  }
+  .erp-login-form .erp-form-control:focus ~ .v-caption.v-caption-erp-form-control{
+    font-size:30px;
+  }
 
   .erp-login-form .erp-login-sign{
   }
   .erp-login-form .erp-login-sign .erp-btn{
-    font-size: 16px !important;
+    font-size: 14px !important;
     width:162px;
     height:47px;
     border-radius:4px;
@@ -500,6 +495,26 @@
     padding-left: 1px;
     padding-top: 1px;
   }
+  .erp-login-form  .erp-checkbox label:hover{
+    color:rgba(255,255,255,1);
+  }
+
+  .erp-login-warp .erp-login-forget{
+    text-align:center;
+    padding-top:160px;
+  }
+  .erp-login-warp .erp-login-forget .v-button .v-button-caption{
+    color:rgba(255,255,255,0.5);
+    border-bottom: 1px dashed rgba(255,255,255,0.5);
+    display: inline;
+  }
+  .erp-login-warp .erp-login-forget .v-button:hover:after{background:none;}
+  .erp-login-warp .erp-login-forget .v-button:hover .v-button-caption{
+    border-bottom: 1px dashed rgba(255,255,255,1);
+    color:rgba(255,255,255,1);
+  }
+  .erp-login-warp .erp-login-forget .v-button:focus:after,
+  .erp-login-warp .erp-login-forget .v-button:after{border:none;}
   /*------------------------------------------------------------------------------------*/
   /*忘记密码*/
   .erp-forgetPassword-bg {

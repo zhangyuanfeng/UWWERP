@@ -12426,21 +12426,6 @@ div.v-layout.v-horizontal.v-widget {
 	text-align: center;
 }
 
-.steward .erp-login-header .v-label {
-	text-align: center;
-}
-
-.steward .erp-login-header .v-label.logo {
-	color: #fff;
-	margin-bottom: 19px;
-	font-size: 18px;
-	font-weight: bold;
-}
-
-.steward .erp-login-header .v-label.welcome {
-	color: rgba(255, 255, 255, 0.7);
-}
-
 .steward .erp-login-warp {
 	padding: 32px 0 0;
 	margin: 0 auto;
@@ -12454,7 +12439,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-login-form {
 	width: 510px !important;
-	height: 250px;
+	height: 245px;
 	padding: 27px 35px;
 	display: block;
 	margin: 0 auto;
@@ -12463,8 +12448,7 @@ div.v-layout.v-horizontal.v-widget {
 .steward .erp-login-form .v-caption-erp-form-control {
 	display: inline-block;
 	margin: 10px 20px 0 0;
-	font-size: 24px;
-	color: rgba(255, 255, 255, 0.5);
+	font-size: 20px;
 }
 
 .steward .erp-login-form .v-icon {
@@ -12480,13 +12464,21 @@ div.v-layout.v-horizontal.v-widget {
 	transition: all 0.2s ease-in-out;
 	margin-bottom: 36px;
 	color: rgba(255, 255, 255, 0.5);
-	font-size: 16px;
+	font-size: 14px;
 	padding: 15px 0;
 	height: auto !important;
 }
 
+.steward .erp-login-form .erp-form-control:focus {
+	border-bottom: 1px solid white;
+}
+
+.steward .erp-login-form .erp-form-control:focus ~ .v-caption.v-caption-erp-form-control {
+	font-size: 30px;
+}
+
 .steward .erp-login-form .erp-login-sign .erp-btn {
-	font-size: 16px !important;
+	font-size: 14px !important;
 	width: 162px;
 	height: 47px;
 	border-radius: 4px;
@@ -12524,6 +12516,34 @@ div.v-layout.v-horizontal.v-widget {
 .steward .erp-login-form .erp-checkbox > input:checked ~ label:after {
 	padding-left: 1px;
 	padding-top: 1px;
+}
+
+.steward .erp-login-form .erp-checkbox label:hover {
+	color: white;
+}
+
+.steward .erp-login-warp .erp-login-forget {
+	text-align: center;
+	padding-top: 160px;
+}
+
+.steward .erp-login-warp .erp-login-forget .v-button .v-button-caption {
+	color: rgba(255, 255, 255, 0.5);
+	border-bottom: 1px dashed rgba(255, 255, 255, 0.5);
+	display: inline;
+}
+
+.steward .erp-login-warp .erp-login-forget .v-button:hover:after {
+	background: none;
+}
+
+.steward .erp-login-warp .erp-login-forget .v-button:hover .v-button-caption {
+	border-bottom: 1px dashed white;
+	color: white;
+}
+
+.steward .erp-login-warp .erp-login-forget .v-button:focus:after, .steward .erp-login-warp .erp-login-forget .v-button:after {
+	border: none;
 }
 
 .steward .erp-forgetPassword-bg {
