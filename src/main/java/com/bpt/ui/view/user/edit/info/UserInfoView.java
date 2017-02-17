@@ -115,28 +115,6 @@ public class UserInfoView extends CustomComponent implements View {
 		userInfoLayout.setSpacing(true);
 		mainLayout.addComponent(userInfoLayout);
 		
-		HorizontalLayout btnLayout = new HorizontalLayout();
-		mainLayout.addComponent(btnLayout);
-		btnLayout.setSpacing(true);
-		mainLayout.setComponentAlignment(btnLayout, Alignment.TOP_RIGHT);
-
-		Button selectTeam = new Button("Select Team");
-		selectTeam.setIcon(FontAwesome.PLUS);
-		btnLayout.addComponent(selectTeam);
-		selectTeam.addClickListener(e -> {
-			AfterSelectTeam prvAfter = new AfterSelectTeam() {
-				@Override
-				public void afterSelected(List<UserMemeber> userMemebers) {
-					teamsContainer.addAll(userMemebers);
-					teamsTable.setPageLength(teamsContainer.size());
-				}
-			};
-			
-			SelectTreamTempleWindow window = context.getBean(SelectTreamTempleWindow.class, 
-					presenter.getUser(), teamsContainer.getItemIds(), presenter.getRoleList(), prvAfter);
-			UI.getCurrent().addWindow(window);
-		});
-		
 		VerticalLayout teamsInfoLayout = buildTeamsInfo();
 		teamsInfoLayout.setSpacing(true);
 		mainLayout.addComponent(teamsInfoLayout);
@@ -220,6 +198,28 @@ public class UserInfoView extends CustomComponent implements View {
 	public VerticalLayout buildTeamsInfo() {
 		VerticalLayout mainLayout = new VerticalLayout();
 		
+		HorizontalLayout btnLayout = new HorizontalLayout();
+		mainLayout.addComponent(btnLayout);
+		btnLayout.setSpacing(true);
+		mainLayout.setComponentAlignment(btnLayout, Alignment.TOP_RIGHT);
+
+		Button selectTeam = new Button("Select Team");
+		selectTeam.setIcon(FontAwesome.PLUS);
+		btnLayout.addComponent(selectTeam);
+		selectTeam.addClickListener(e -> {
+			AfterSelectTeam prvAfter = new AfterSelectTeam() {
+				@Override
+				public void afterSelected(List<UserMemeber> userMemebers) {
+					teamsContainer.addAll(userMemebers);
+					teamsTable.setPageLength(teamsContainer.size());
+				}
+			};
+			
+			SelectTreamTempleWindow window = context.getBean(SelectTreamTempleWindow.class, 
+					presenter.getUser(), teamsContainer.getItemIds(), presenter.getRoleList(), prvAfter);
+			UI.getCurrent().addWindow(window);
+		});
+		
 		teamsTable = new Table();
 		mainLayout.addComponent(teamsTable);
 		teamsTable.setCaption("User Teams");
@@ -292,6 +292,7 @@ public class UserInfoView extends CustomComponent implements View {
 					AfterEditUserMemeber prvAfter = new AfterEditUserMemeber() {
 						@Override
 						public void afterEdited(UserMemeber userMemeber) {
+							teamsContainer.removeItem(userMemeber);
 							teamsContainer.addItem(userMemeber);
 						}
 					};
