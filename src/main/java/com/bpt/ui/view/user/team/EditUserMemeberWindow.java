@@ -9,8 +9,6 @@ import com.bpt.entity.UserMemeber;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserMemeberService;
-import com.constant.StringConstants;
-import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
@@ -19,8 +17,6 @@ import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -39,6 +35,7 @@ public class EditUserMemeberWindow extends Window  {
 	private Button submitButton;
 	
 	private UserMemeber userMemeber;
+	private AfterEditUserMemeber after;
 	
 	private UserMemeberService userMemeberService;
 	private ItemGroupService itemGroupService;
@@ -52,67 +49,42 @@ public class EditUserMemeberWindow extends Window  {
 		itemGroupService =  context.getBean(ItemGroupService.class);
 		itemService =  context.getBean(ItemService.class);
 
-		Panel panel = new Panel();
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		
-		GridLayout gridLayout = new GridLayout(2, 3);
-		gridLayout.setSpacing(true);
-		gridLayout.setWidth("100%");
+		GridLayout gridLayout = new GridLayout(2, 2);
+		mainLayout.addComponent(gridLayout);
+		gridLayout.setWidth("300px");
+		gridLayout.setColumnExpandRatio(0, 1.0F);
+		gridLayout.setColumnExpandRatio(1, 4.0F);
 		
-		Label teamLabel = new Label("Team");
+		Label teamLabel = new Label();
 		gridLayout.addComponent(teamLabel, 0,0);
 		
 		HorizontalLayout teamLayout = new HorizontalLayout();
-		
-		company = new Label();
-		department = new Label();
-		team = new Label();
-		
-		teamLayout.addComponents(company, department, team);
-		
 		gridLayout.addComponent(teamLayout, 1, 0);
 		
-		Label rolelabel = new Label("Role");
-		gridLayout.addComponent(rolelabel, 0,2);
+		company = new Label();
+		teamLayout.addComponents(company, new Label("  "));
+		department = new Label();
+		teamLayout.addComponents(department, new Label("  "));
+		team = new Label();
+		teamLayout.addComponents(team);
+		
+		Label rolelabel = new Label("Select Role");
+		gridLayout.addComponent(rolelabel, 0,1);
 		
 		roleComboBox = new ComboBox();
-		roleComboBox = new ComboBox(StringConstants.USER_ROLE);
-		roleComboBox.setRequired(true);
-		roleComboBox.setRequiredError(StringConstants.USER_ROLE_CANNOT_BE_NULL);
+		gridLayout.addComponent(roleComboBox, 1, 1);
 		roleContainer = new BeanItemContainer<Item>(Item.class);
 		roleComboBox.setContainerDataSource(roleContainer);
 		roleComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		roleComboBox.setItemCaptionPropertyId("name");
-		gridLayout.addComponent(roleComboBox, 1, 2);
-		
-		mainLayout.addComponent(gridLayout);
 				
 		// 提交
 		submitButton = new Button("Submit");
 		submitButton.setWidth("100px");
-		
-		mainLayout.addComponents(submitButton);
-		mainLayout.setComponentAlignment(submitButton, Alignment.MIDDLE_CENTER);
-		
-		panel.setContent(mainLayout);
-		setContent(panel);
-		setModal(true);
-	}
-	
-	public void initEvent() {
-		roleComboBox.addValueChangeListener(e -> {
-			try {
-				roleComboBox.validate();
-				submitButton.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				roleComboBox.setValidationVisible(true);
-				submitButton.setEnabled(false);
-			}
-		});
-		
 		submitButton.addClickListener(e -> {
 			
 			submitButton.setEnabled(false);
@@ -126,12 +98,21 @@ public class EditUserMemeberWindow extends Window  {
 				userMemeberService.save(userMemeber);
 			}
 			
+			after.afterEdited(userMemeber);
+			
 			close();
 		});
+		
+		mainLayout.addComponents(submitButton);
+		mainLayout.setComponentAlignment(submitButton, Alignment.MIDDLE_CENTER);
+		
+		setContent(mainLayout);
+		setModal(true);
 	}
 	
-	public void initValue(UserMemeber userMemeber){
+	public void initValue(UserMemeber userMemeber, AfterEditUserMemeber after){
 		this.userMemeber = userMemeber;
+		this.after = after;
 		
 		if (userMemeber.getTeam() == null) 
 			team.setValue(null);

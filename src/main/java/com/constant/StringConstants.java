@@ -479,7 +479,7 @@ public class StringConstants {
     public static final String USER_LASTNAME = "Last Name";
     public static final String USER_MOBILE = "Mobile";
     public static final String USER_EMAIL = "E-mail";
-    public static final String USER_ROLE = "User Role";
+    public static final String USER_ROLE = "Role";
     public static final String USER_TEAM = "Team";
     public static final String USER_ACCOUNT_CANNOT_BE_NULL = "Account can not be null.";
     public static final String USER_PWD_CANNOT_BE_NULL = "password can not be null.";

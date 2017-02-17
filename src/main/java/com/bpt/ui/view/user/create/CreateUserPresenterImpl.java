@@ -66,16 +66,4 @@ public class CreateUserPresenterImpl implements CreateUserPresenter {
 		
 		return itemService.findByItemGroup(itemGroup);
 	}
-	
-	// 2017-02-17 BE-44
-	public void initUserMemeberList() {
-		view.setUserMemeberList(userMemeberService.findByUser(user));
-	}
-	
-	// 2017-02-17 BE-44
-	public void deleteUserMemeber(UserMemeber userMemeber) {
-		userMemeberService.delete(userMemeber);
-		
-		
-	}
 }

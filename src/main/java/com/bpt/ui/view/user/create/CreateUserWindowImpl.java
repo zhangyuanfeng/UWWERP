@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
 import com.bpt.ui.view.user.query.QueryUserViewImpl;
+import com.bpt.ui.view.user.team.AfterEditUserMemeber;
 import com.bpt.ui.view.user.team.AfterSelectTeam;
 import com.bpt.ui.view.user.team.EditUserMemeberWindow;
 import com.bpt.ui.view.user.team.SelectTreamTempleWindow;
@@ -248,7 +249,7 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 			};
 			
 			SelectTreamTempleWindow window = context.getBean(SelectTreamTempleWindow.class, 
-					presenter.getUser(), presenter.getRoleList(), prvAfter);
+					presenter.getUser(), teamsContainer.getItemIds(), presenter.getRoleList(), prvAfter);
 			UI.getCurrent().addWindow(window);
 		});
 		
@@ -315,6 +316,12 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 		teamsTable.setColumnHeader("action", "Action");
 		teamsTable.setPageLength(3);
 		
+		teamsTable.setColumnExpandRatio("company", 2.5F);
+		teamsTable.setColumnExpandRatio("department", 1.0F);
+		teamsTable.setColumnExpandRatio("team", 1.0F);
+		teamsTable.setColumnExpandRatio("role", 1.0F);
+		teamsTable.setColumnExpandRatio("action", 1.5F);
+		
 		teamsTable.addGeneratedColumn("company", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -369,8 +376,16 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 				operationLayout.addComponents(editButton);
 				editButton.setStyleName("link");
 				editButton.addClickListener(e -> {
+					AfterEditUserMemeber prvAfter = new AfterEditUserMemeber() {
+						@Override
+						public void afterEdited(UserMemeber userMemeber) {
+							teamsContainer.removeItem(userMemeber);
+							teamsContainer.addItem(userMemeber);
+						}
+					};
+					
 					editUserMemeberWindow = new EditUserMemeberWindow(context);
-					editUserMemeberWindow.initValue(elementData);
+					editUserMemeberWindow.initValue(elementData, prvAfter);
 					editUserMemeberWindow.setWidth("1000");
 					UI.getCurrent().addWindow(editUserMemeberWindow);
 				});
@@ -379,9 +394,7 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 				operationLayout.addComponents(deleteButton);
 				deleteButton.setStyleName("link");
 				deleteButton.addClickListener(e -> {
-					presenter.deleteUserMemeber(elementData);
-					
-					presenter.initUserMemeberList();
+					teamsContainer.removeItem(elementData);
 				});
 
 				return operationLayout;

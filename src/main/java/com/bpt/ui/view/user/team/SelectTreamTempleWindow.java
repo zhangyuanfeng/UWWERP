@@ -2,10 +2,10 @@ package com.bpt.ui.view.user.team;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Set;
 
 import javax.annotation.PostConstruct;
@@ -24,10 +24,8 @@ import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.util.KeyDecodeUtil;
+import com.bpt.util.ObjectUtils;
 import com.constant.StringConstants;
-import com.vaadin.data.Property.ValueChangeEvent;
-import com.vaadin.data.Property.ValueChangeListener;
-import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
@@ -38,7 +36,6 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -52,10 +49,11 @@ public class SelectTreamTempleWindow extends Window {
 	private Button searchBtn;
 	private Button submit;
 	private Table table;
-	private BeanItemContainer<CompanyTeam> teamContainer;
+	private List<CompanyTeam> teamList;
+	private Map<Integer, CompanyTeam> teamMap;
+	private Set<Integer> existsMap;
 	private BeanItemContainer<Item> roleContainer;
 	
-	private Map<Integer, CompanyTeam> teamMap = new HashMap<>();
 	private User user;
 	private AfterSelectTeam after;
 	
@@ -68,9 +66,16 @@ public class SelectTreamTempleWindow extends Window {
 	@Autowired
 	private ItemService itemService;
 	
-	public SelectTreamTempleWindow(User user, List<Item> roleList, AfterSelectTeam after) {
+	public SelectTreamTempleWindow(User user, List<UserMemeber> teamList, List<Item> roleList, AfterSelectTeam after) {
 		this.user = user;
 		this.after = after;
+		
+		existsMap = new HashSet<>();
+		if (!ObjectUtils.isEmpty(teamList)) {
+			for (UserMemeber tmp : teamList) {
+				existsMap.add(tmp.getTeam().getId());
+			}
+		}
 		
 		roleContainer = new BeanItemContainer<Item>(Item.class);
 		roleContainer.addAll(roleList);
@@ -111,42 +116,42 @@ public class SelectTreamTempleWindow extends Window {
 	@SuppressWarnings("rawtypes")
 	private void initEvent() {
 		searchBtn.addClickListener(e -> {
-			teamContainer.removeAllItems();
+			teamList = teamService.queryByCondition(KeyDecodeUtil.decode(searchTextField.getValue()));
 			
-			List<CompanyTeam> list = teamService.queryByCondition(KeyDecodeUtil.decode(searchTextField.getValue()));
-			teamContainer.addAll(list);
+			initTableData(teamList);
 		});
 
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 			try {
-				Map<Integer, Item> roleMap = new HashMap<>();
+				List<UserMemeber> userMemebers = new ArrayList<>();
 				
 				for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
-				    int iid = (Integer) ids.next();
-				    
+					int iid = (Integer) ids.next();
+					
 				    com.vaadin.data.Item item = table.getItem(iid);
 				    
 				    CheckBox select = (CheckBox) (item.getItemProperty("select").getValue());
+				    Label teamIdLabel = (Label) (item.getItemProperty("id").getValue());
 				    ComboBox roleComboBox = (ComboBox) (item.getItemProperty("role").getValue());
 				    
 				    if (select.getValue()) {
-				    	CompanyTeam team = (CompanyTeam) item;
-				    	roleMap.put(team.getId(), (Item) roleComboBox.getValue());
+				    	
+				    	UserMemeber tmp = new UserMemeber();
+						
+						tmp.setUser(user);
+						
+						CompanyTeam team = teamMap.get(new Integer(teamIdLabel.getValue()).intValue());
+						tmp.setTeam(team);
+						
+						if (roleComboBox.getValue() == null) {
+							tmp.setRole(null);
+						} else {
+							tmp.setRole((Item) roleComboBox.getValue());
+						}
+						
+						userMemebers.add(tmp);
 				    }
-				}
-				
-				Set<Entry<Integer, CompanyTeam>> list = teamMap.entrySet();
-				List<UserMemeber> userMemebers = new ArrayList<>();
-				for (Entry<Integer, CompanyTeam> entry : list) {
-					UserMemeber tmp = new UserMemeber();
-					
-					tmp.setUser(user);
-					
-					tmp.setTeam(entry.getValue());
-					tmp.setRole(roleMap.get(entry.getValue().getId()));
-					
-					userMemebers.add(tmp);
 				}
 				
 				// 被User修改页面调用
@@ -157,9 +162,10 @@ public class SelectTreamTempleWindow extends Window {
 				after.afterSelected(userMemebers);
 			} catch (Exception se) {
 				Notification.show("Something is wrong!");
-				// System.out.println(se.getMessage());
+				 System.out.println(se.getMessage());
 				submit.setEnabled(true);
 			}
+			
 			close();
 		});
 	}
@@ -167,8 +173,6 @@ public class SelectTreamTempleWindow extends Window {
 	private Table buildTable() {
 		table = new Table();
 		table.setWidth("100%");
-		teamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
-		table.setContainerDataSource(teamContainer);
 
 		table.setColumnHeader("select", "");
 		table.setColumnHeader("id", "Id");
@@ -178,6 +182,13 @@ public class SelectTreamTempleWindow extends Window {
 		table.setColumnHeader("role", "Role");
 		table.setPageLength(3);
 		
+		table.addContainerProperty("select", CheckBox.class, null);
+		table.addContainerProperty("id", Label.class, null);
+		table.addContainerProperty("company", Label.class, null);
+		table.addContainerProperty("department", Label.class, null);
+		table.addContainerProperty("team", Label.class, null);
+		table.addContainerProperty("role", ComboBox.class, null);
+		
 		table.setColumnExpandRatio("select", 0.5F);
 		table.setColumnExpandRatio("id", 0.4F);
 		table.setColumnExpandRatio("company", 2.5F);
@@ -185,88 +196,8 @@ public class SelectTreamTempleWindow extends Window {
 		table.setColumnExpandRatio("team", 1.0F);
 		table.setColumnExpandRatio("role",1.6F);
 
-		table.addGeneratedColumn("select", new ColumnGenerator() {
-
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				CompanyTeam team = (CompanyTeam) itemId;
-
-				CheckBox checkBox = new CheckBox();
-				checkBox.addValueChangeListener(new ValueChangeListener() {
-
-					@Override
-					public void valueChange(ValueChangeEvent event) {
-						if (checkBox.getValue()) {
-							teamMap.put(team.getId(), team);
-						} else {
-							teamMap.remove(team.getId());
-						}
-					}
-				});
-				return checkBox;
-			}
-		});
-		table.addGeneratedColumn("company", new ColumnGenerator() {
-
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				Label label = new Label("");
-				label.setWidth("200px");
-				CompanyTeam team = (CompanyTeam) itemId;
-				if (team.getDepartment() == null
-						|| team.getDepartment().getCompany() == null)
-					return label;
-				
-				label.setValue(team.getDepartment().getCompany().getCompanyName());
-				
-				return label;
-			}
-		});
-		table.addGeneratedColumn("department", new ColumnGenerator() {
-
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				CompanyTeam team = (CompanyTeam) itemId;
-				if (team.getDepartment() == null)
-					return new Label("");
-				return new Label(team.getDepartment().getName());
-			}
-		});
-		table.addGeneratedColumn("team", new ColumnGenerator() {
-
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				CompanyTeam team = (CompanyTeam) itemId;
-				return new Label(team.getName());
-			}
-		});
-		table.addGeneratedColumn("role", new ColumnGenerator() {
-
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				ComboBox roleComboBox = new ComboBox(StringConstants.USER_ROLE);
-				roleComboBox.setWidth("150px");
-				roleComboBox.setRequired(true);
-				roleComboBox.setRequiredError(StringConstants.USER_ROLE_CANNOT_BE_NULL);
-				roleComboBox.setContainerDataSource(roleContainer);
-				roleComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-				roleComboBox.setItemCaptionPropertyId("name");
-				
-				roleComboBox.addValueChangeListener(e -> {
-					try {
-						roleComboBox.validate();
-						submit.setEnabled(true);
-					} catch (InvalidValueException invalidValueException) {
-						Notification.show(invalidValueException.getMessage());
-						roleComboBox.setValidationVisible(true);
-						submit.setEnabled(false);
-					}
-				});
-				
-				return roleComboBox;
-			}
-		});
 		table.setVisibleColumns("select", "id", "company", "department", "team", "role");
+		
 		return table;
 	}
 
@@ -286,4 +217,51 @@ public class SelectTreamTempleWindow extends Window {
 		return searchLayout;
 	}
 
+	public void initTableData(List<CompanyTeam> teamList) {
+		int j = 1;
+		
+		table.removeAllItems();
+		teamMap = new HashMap<>();
+		
+		for (CompanyTeam tmp : teamList) {
+			if (existsMap.contains(tmp.getId())) {
+				continue;
+			}
+			
+			CheckBox select = new CheckBox();
+
+			Label id = new Label(tmp.getId().toString());
+			
+			Label company = new Label();
+			if (tmp.getDepartment() != null && tmp.getDepartment().getCompany() != null) 
+				company.setValue(tmp.getDepartment().getCompany() .getCompanyName());
+			
+			Label department = new Label();
+			if (tmp.getDepartment() != null) 
+				department.setValue(tmp.getDepartment().getName());
+			
+			Label team = new Label(tmp.getName());
+			
+			ComboBox roleComboBox = new ComboBox(StringConstants.USER_ROLE);
+			roleComboBox.setWidth("150px");
+			roleComboBox.setContainerDataSource(roleContainer);
+			roleComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+			roleComboBox.setItemCaptionPropertyId("name");
+
+			Object[] linesTypical = new Object[6];
+			linesTypical[0] = select;
+			linesTypical[1] = id;
+			linesTypical[2] = company;
+			linesTypical[3] = department;
+			linesTypical[4] = team;
+			linesTypical[5] = roleComboBox;
+			
+			table.addItem(linesTypical, new Integer(j));
+			j++;
+			
+			teamMap.put(tmp.getId(), tmp);
+		}
+		
+		table.setPageLength(table.getItemIds().size());
+	}
 }

@@ -9,6 +9,7 @@ import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
 import com.bpt.ui.view.user.edit.EditUserViewImpl;
 import com.bpt.ui.view.user.query.QueryUserViewImpl;
+import com.bpt.ui.view.user.team.AfterEditUserMemeber;
 import com.bpt.ui.view.user.team.AfterSelectTeam;
 import com.bpt.ui.view.user.team.EditUserMemeberWindow;
 import com.bpt.ui.view.user.team.SelectTreamTempleWindow;
@@ -132,7 +133,7 @@ public class UserInfoView extends CustomComponent implements View {
 			};
 			
 			SelectTreamTempleWindow window = context.getBean(SelectTreamTempleWindow.class, 
-					presenter.getUser(), presenter.getRoleList(), prvAfter);
+					presenter.getUser(), teamsContainer.getItemIds(), presenter.getRoleList(), prvAfter);
 			UI.getCurrent().addWindow(window);
 		});
 		
@@ -288,8 +289,15 @@ public class UserInfoView extends CustomComponent implements View {
 				operationLayout.addComponents(editButton);
 				editButton.setStyleName("link");
 				editButton.addClickListener(e -> {
+					AfterEditUserMemeber prvAfter = new AfterEditUserMemeber() {
+						@Override
+						public void afterEdited(UserMemeber userMemeber) {
+							teamsContainer.addItem(userMemeber);
+						}
+					};
+					
 					editUserMemeberWindow = new EditUserMemeberWindow(context);
-					editUserMemeberWindow.initValue(elementData);
+					editUserMemeberWindow.initValue(elementData, prvAfter);
 					editUserMemeberWindow.setWidth("1000");
 					UI.getCurrent().addWindow(editUserMemeberWindow);
 				});

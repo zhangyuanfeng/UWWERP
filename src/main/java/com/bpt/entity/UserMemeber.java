@@ -71,6 +71,8 @@ public class UserMemeber implements Serializable {
 		final int prime = 33;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
+		result = prime * result + ((user == null) ? 0 : user.hashCode());
+		result = prime * result + ((team == null) ? 0 : team.hashCode());
 		return result;
 	}
 
@@ -87,6 +89,16 @@ public class UserMemeber implements Serializable {
 			if (other.id != null)
 				return false;
 		} else if (!id.equals(other.id))
+			return false;
+		if (user == null) {
+			if (other.user != null)
+				return false;
+		} else if (!user.equals(other.user))
+			return false;
+		if (team == null) {
+			if (other.team != null)
+				return false;
+		} else if (!team.equals(other.team))
 			return false;
 		return true;
 	}
