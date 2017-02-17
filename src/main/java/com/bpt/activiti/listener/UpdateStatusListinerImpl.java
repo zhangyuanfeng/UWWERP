@@ -1,15 +1,8 @@
 package com.bpt.activiti.listener;
 
-import java.util.ArrayList;  
-import java.util.List;
-
-import org.activiti.engine.TaskService;
 import org.activiti.engine.delegate.DelegateTask;  
 import org.activiti.engine.delegate.TaskListener;
 import org.activiti.engine.impl.el.FixedValue;
-import org.activiti.engine.test.ActivitiRule;
-import org.junit.Rule;
-import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.bpt.entity.Contract;
