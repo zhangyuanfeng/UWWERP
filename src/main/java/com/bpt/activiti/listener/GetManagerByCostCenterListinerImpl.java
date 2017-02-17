@@ -1,9 +1,5 @@
 package com.bpt.activiti.listener;
 
-import java.util.ArrayList;  
-import java.util.List;
-
-import org.activiti.engine.TaskService;
 import org.activiti.engine.delegate.DelegateTask;  
 import org.activiti.engine.delegate.TaskListener;
 import org.activiti.engine.test.ActivitiRule;
@@ -20,8 +16,8 @@ public class GetManagerByCostCenterListinerImpl implements TaskListener  {
   
     private static final long serialVersionUID = -3323445775884905692L;  
   
-	@Rule
-	public ActivitiRule activitiRule = new ActivitiRule();
+//	@Rule
+//	public ActivitiRule activitiRule = new ActivitiRule();
 	
 	@Test
     public void notify(DelegateTask delegateTask) { 

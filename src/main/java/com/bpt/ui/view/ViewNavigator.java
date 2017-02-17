@@ -17,6 +17,7 @@ public class ViewNavigator extends Navigator {
 		//设置错误的视图
 		setErrorView(provider.getView("errorView"));
 		//默认导航到主视图
-		navigateTo(ViewType.HOME.getViewName());
+		//navigateTo(ViewType.HOME.getViewName());
+		navigateTo("approvalView");
 	}
 }
