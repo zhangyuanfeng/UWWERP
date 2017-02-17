@@ -25,6 +25,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -32,12 +33,14 @@ import com.vaadin.data.validator.DateRangeValidator;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
@@ -133,67 +136,84 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		
 		portService = context.getBean(PortService.class);
 		
-		setCaption("New Contract");
+		//setCaption("New Contract");
 		
-		Panel panel = new Panel();
+		//Panel panel = new Panel();
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("100%");
+		mainLayout.addStyleName("erp-box-block erp-p-15");
+		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
 		
 		// 主信息布局
-		mainInfoLayout = new VerticalLayout();
-		buildEditMainInfo();
-		mainInfoLayout.setWidth("100%");
-		mainInfoLayout.setSpacing(true);
-		mainLayout.addComponent(mainInfoLayout);
+		//mainInfoLayout = new VerticalLayout();
+		//buildEditMainInfo();
+		//mainInfoLayout.setWidth("100%");
+		//mainInfoLayout.setSpacing(true);
+		//mainLayout.addComponent(mainInfoLayout);
 		
-		operation = new HorizontalLayout();
-
-		operation.setWidth("100%");
+		ERPPanel panel = buildEditMainInfo();
+		mainLayout.addComponent(panel);
+		
+		
 		// 主信息布局
-	    commodityLayout = new VerticalLayout();
-	    commodityLayout.setWidth("100%");
-	    commodityLayout.setSpacing(true);
-		commodityLayout.setCaption("Commodity");
+	   // commodityLayout = new VerticalLayout();
+	   // commodityLayout.setWidth("100%");
+	   // commodityLayout.setSpacing(true);
+		//commodityLayout.setCaption("Commodity");
 		//mainLayout.addComponent(commodityLayout);
 		
+		
+		//operation = new HorizontalLayout();
+		//operation.setWidth("100%");
+		//按钮
 		Edit = new Button("Save Contract");
-		operation.addComponent(Edit);
-		operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
+		Edit.setIcon(FontAwesome.SAVE);
+		Edit.addStyleName("erp-btn erp-primary");
+		//operation.addComponent(Edit);
+		//operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
+		panel.addHeaderBtns(Edit);
 		
 		Edit.addClickListener(e -> {
 			UpdateMainInfo();
 			UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 			view.initData(contract);
-		});
-			
-		mainLayout.addComponent(operation);
+		});	
+		//mainLayout.addComponent(operation);
 		
-		VerticalLayout footLayout = new VerticalLayout();
-		footLayout.setWidth("100%");
-		footLayout.setHeight("5%");
-		mainLayout.addComponent(footLayout);
+		//VerticalLayout footLayout = new VerticalLayout();
+		//footLayout.setWidth("100%");
+		//footLayout.setHeight("5%");
+		//mainLayout.addComponent(footLayout);
 		
-		panel.setSizeFull();
-		panel.setContent(mainLayout);
+		//panel.setSizeFull();
+		//panel.setContent(mainLayout);
 		
-		setCompositionRoot(panel);
+		setSizeFull();
+		setCompositionRoot(mainLayout);
 	}
 
-	private void buildEditMainInfo() {
+	private ERPPanel buildEditMainInfo() {
 		
-		mainInfoLayout.removeAllComponents();
+		//mainInfoLayout.removeAllComponents();
+		
+		//自定义面板
+		ERPPanel panel = new ERPPanel();
+		panel.setHeader("Main Detail");
 		
 		GridLayout mainInfo  = new GridLayout(6, 8);
-		
-		mainInfo.setWidth("100%");
+		mainInfo.addStyleName("erp-form");
+		panel.addBodyContent(mainInfo);	//添加grid
+		//mainInfo.setWidth("100%");
 		mainInfo.setSpacing(true);
+		mainInfo.setSizeFull();
 		
-		mainInfo.setCaption("Main Detail");
-		
+		//mainInfo.setCaption("Main Detail");
 		Label ContractReference = new Label("Contract Reference:");
+		ContractReference.addStyleName("erp-form-label");
 		ContractRefValue = new TextField();
+		ContractRefValue.addStyleName("erp-form-control");
 		ContractRefValue.setRequired(true);
 		ContractRefValue.setRequiredError("Contract Reference can not be null.");
 		ContractRefValue.addValidator(new StringLengthValidator("The Contract Reference must be 1-50 characters.", 1, 50, false));
@@ -217,7 +237,9 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		});
 		
 		Label Role = new Label("Role:");
+		Role.addStyleName("erp-form-label");
 		roleValue = new OptionGroup();
+		roleValue.addStyleName("erp-radio");
 		roleValue.setRequired(true);
 		roleValue.setRequiredError("Role can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
@@ -245,14 +267,18 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		});
 		
 		Label ContractDate = new Label("Contract Date:");
+		ContractDate.addStyleName("erp-form-label");
 		contractDateValue = new DateField();
+		contractDateValue.addStyleName("erp-form-control");
 		contractDateValue.setDateFormat("yyyy-MM-dd");
 		contractDateValue.setValue(contract.getContractDate());
 		mainInfo.addComponent(ContractDate, 0,1);
 		mainInfo.addComponent(contractDateValue, 1,1);
 		
 		Label ContractType = new Label("Contract Type:");
+		ContractType.addStyleName("erp-form-label");
 		contractTypeValue = new ComboBox();
+		contractTypeValue.addStyleName("erp-form-control");
 		contractTypeValue.setRequired(true);
 		contractTypeValue.setRequiredError("Contract Type can not be null.");
 		ItemGroup contractTypeGroup = new ItemGroup();
@@ -279,7 +305,9 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		});
 		
 		Label INCOTERMS = new Label("INCOTERMS:");
+		INCOTERMS.addStyleName("erp-form-label");
 		incotermsValue = new ComboBox();
+		incotermsValue.addStyleName("erp-form-control");
 		incotermsValue.setRequired(true);
 		incotermsValue.setRequiredError("INCOTERMS can not be null.");
 		ItemGroup incotermsGroup = new ItemGroup();
@@ -306,7 +334,9 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		});
 		
 		Label Counterparty = new Label("Counterparty:");
+		Counterparty.addStyleName("erp-form-label");
 		CounterpartyValue = new ComboBox();
+		CounterpartyValue.addStyleName("erp-form-control");
 		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
@@ -318,7 +348,9 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(CounterpartyValue, 1,2);
 		
 		Label Scounterparty = new Label("Ship to Counterparty:");
+		Scounterparty.addStyleName("erp-form-label");
 		SCounterpartyValue = new ComboBox();
+		SCounterpartyValue.addStyleName("erp-form-control");
 		List<Company> SCounterpartyValueList = companyService.findByCompanyTypeId(10);
 		BeanItemContainer<Company> SCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		SCounterpartyValueContainer.addAll(SCounterpartyValueList);
@@ -330,7 +362,9 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(SCounterpartyValue, 3,2);
 		
 		Label Icounterparty = new Label("Invoice to Counterparty:");
+		Icounterparty.addStyleName("erp-form-label");
 		ICounterpartyValue = new ComboBox();
+		ICounterpartyValue.addStyleName("erp-form-control");
 		List<Company> ICounterpartyValueList = companyService.findByCompanyTypeId(10);
 		BeanItemContainer<Company> ICounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		ICounterpartyValueContainer.addAll(ICounterpartyValueList);
@@ -342,7 +376,9 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(ICounterpartyValue, 5,2);
 		
 		Label Trader = new Label("Trader:");
+		Trader.addStyleName("erp-form-label");
 		TraderValue = new ComboBox();
+		TraderValue.addStyleName("erp-form-control");
 		List<User> TraderValueList = userService.findAll();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
 		TraderValueContainer.addAll(TraderValueList);
@@ -354,7 +390,9 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(TraderValue, 1,3);
 		
 		Label OperationUser = new Label("Operation User:");
+		OperationUser.addStyleName("erp-form-label");
 		OperationUserValue = new ComboBox();
+		OperationUserValue.addStyleName("erp-form-control");
 		List<User> OperationUserValueList = userService.findAll();
 		BeanItemContainer<User> OperationUserValueContainer = new BeanItemContainer<User>(User.class);
 		OperationUserValueContainer.addAll(OperationUserValueList);
@@ -366,7 +404,9 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(OperationUserValue, 3,3);
 		
 		Label Broker = new Label("Broker:");
+		Broker.addStyleName("erp-form-label");
 		BrokerValue = new ComboBox();
+		BrokerValue.addStyleName("erp-form-control");
 		List<Company> BrokerValueList = companyService.findByCompanyTypeId(19);
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
@@ -378,7 +418,9 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(BrokerValue, 1,4);
 		
 		Label CounterpartyRef = new Label("Counterparty Ref:");
+		CounterpartyRef.addStyleName("erp-form-label");
 		CounterpartyRefValue = new TextField();
+		CounterpartyRefValue.addStyleName("erp-form-control");
 		CounterpartyRefValue.setValue(contract.getCounterpartyRef());
 		CounterpartyRefValue.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
 		mainInfo.addComponent(CounterpartyRef, 2,4);
@@ -396,7 +438,9 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		});
 		
 		Label PaymentTerms = new Label("Payment Terms:");
+		PaymentTerms.addStyleName("erp-form-label");
 		PaymentTermsValue = new ComboBox();
+		PaymentTermsValue.addStyleName("erp-form-control");
 		ItemGroup PaymentTermsValueGroup = new ItemGroup();
 		PaymentTermsValueGroup.setId(7);
 		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
@@ -410,7 +454,9 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(PaymentTermsValue, 5,4);
 		
 		Label LoadLocation = new Label("Load Location:");
+		LoadLocation.addStyleName("erp-form-label");
 		LoadLocationValue = new ComboBox();
+		LoadLocationValue.addStyleName("erp-form-control");
 		List<Port> LoadLocationValueList = portService.findAll();
 		BeanItemContainer<Port> LoadLocationValueContainer = new BeanItemContainer<Port>(Port.class);
 		LoadLocationValueContainer.addAll(LoadLocationValueList);
@@ -422,7 +468,9 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(LoadLocationValue, 1,5);
 		
 		Label UnloadLocation = new Label("Unload Location:");
+		UnloadLocation.addStyleName("erp-form-label");
 		UnloadLocationValue = new ComboBox();
+		UnloadLocationValue.addStyleName("erp-form-control");
 		List<Port> UnloadLocationValueList = portService.findAll();
 		BeanItemContainer<Port> UnloadLocationValueContainer = new BeanItemContainer<Port>(Port.class);
 		UnloadLocationValueContainer.addAll(UnloadLocationValueList);
@@ -434,7 +482,9 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(UnloadLocationValue, 3,5);
 		
 		Label IONumber = new Label("IO Number:");
+		IONumber.addStyleName("erp-form-label");
 		IONumberValue = new TextField();
+		IONumberValue.addStyleName("erp-form-control");
 		IONumberValue.addValidator(new StringLengthValidator("The IO Number must be 0-50 characters.", 0, 50, true));
 		if(contract.getIoNumber()!=null)
 			IONumberValue.setValue(contract.getIoNumber());
@@ -462,7 +512,9 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		DateRangeValidator endValidator = new DateRangeValidator("The Load Date End is greater than or equal to The Load Date Start.", startCalendar.getTime(), endCalendar.getTime(), null);
 		
 		Label LoadDateStart = new Label("Load Date Start:");
+		LoadDateStart.addStyleName("erp-form-label");
 		LoadStartDateValue = new DateField();
+		LoadStartDateValue.addStyleName("erp-form-control");
 		LoadStartDateValue.addValidator(startValidator);
 		LoadStartDateValue.setDateFormat("yyyy-MM-dd");
 		LoadStartDateValue.setValue(contract.getLoadStartDate());
@@ -470,7 +522,9 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(LoadStartDateValue, 1,6);
 		
 		Label LoadDateEnd = new Label("Load Date End:");
+		LoadDateEnd.addStyleName("erp-form-label");
 		LoadEndDateValue = new DateField();
+		LoadEndDateValue.addStyleName("erp-form-control");
 		LoadEndDateValue.addValidator(endValidator);
 		LoadEndDateValue.setDateFormat("yyyy-MM-dd");
 		LoadEndDateValue.setValue(contract.getLoadEndDate());
@@ -478,7 +532,9 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(LoadEndDateValue, 3,6);
 		
 		Label UnloadDateEnd = new Label("Unload Date End:");
+		UnloadDateEnd.addStyleName("erp-form-label");
 		UnloadEndDateValue = new DateField();
+		UnloadEndDateValue.addStyleName("erp-form-control");
 		UnloadEndDateValue.setDateFormat("yyyy-MM-dd");
 		UnloadEndDateValue.setValue(contract.getLatestUnloadDate());
 		mainInfo.addComponent(UnloadDateEnd, 4,6);
@@ -510,8 +566,8 @@ public class ContractDetailAddView extends CustomComponent implements View {
 			}
 		});
 		
-		mainInfoLayout.addComponent(mainInfo);
-			
+		//mainInfoLayout.addComponent(mainInfo);
+		return panel;
 	}
 
 	private void UpdateMainInfo() {

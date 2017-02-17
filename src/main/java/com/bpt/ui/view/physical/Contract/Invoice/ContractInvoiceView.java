@@ -48,14 +48,16 @@ public class ContractInvoiceView extends CustomComponent {
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
+		mainLayout.addStyleName("erp-box-block erp-p-15");
 		
 		ContractReference = new Label("Contract Reference:");
 		mainLayout.addComponent(ContractReference);
 		
 		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		
 		Button addContract = new Button("New Invoice");
-		
+		addContract.addStyleName("erp-btn erp-primary erp-mt-10");
 		addContract.addClickListener(e -> {
 			addContractInvoiceWindow = new AddContractInvoiceWindow(context);
 			addContractInvoiceWindow.initNewEvent(contract);

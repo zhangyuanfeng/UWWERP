@@ -49,7 +49,9 @@ public class ContractDetail extends TabSheet implements View {
 	
 	public ContractDetail(@Autowired ApplicationContext context) {
 		setSizeFull();
-		setCaption("Contract Book");
+		//setCaption("Contract Book");
+		addStyleName("erp-tabs2");
+		
 		mainSheet = context.getBean(ContractDetailMainView.class);
 		addTab(mainSheet);
 		contractDetailEventView  = context.getBean(ContractDetailEventView.class);

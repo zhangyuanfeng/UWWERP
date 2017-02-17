@@ -46,15 +46,17 @@ public class ContractDetailEventView extends CustomComponent {
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
+		mainLayout.addStyleName("erp-box-block erp-p-15");
 
 		ContractReference = new Label("Contract Reference:");
 		mainLayout.addComponent(ContractReference);
 
 		table = new Table();
-
+		table.addStyleName("erp-table erp-table-striped");
+		
 		Button addContract = new Button("New Event");
-		addContract.addStyleName("crm-btn crm-dark");
-		addContract.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		addContract.addStyleName("erp-btn erp-primary erp-mt-10");
+		//addContract.addStyleName(ValoTheme.BUTTON_PRIMARY);
 		addContract.addClickListener(e -> {
 			AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);
 			addContractEventWindow.setCaption("New Event");

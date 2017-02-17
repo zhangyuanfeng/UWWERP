@@ -38,7 +38,7 @@ public class ERPPanel extends VerticalLayout{
 		//wrappanel.addComponent(panelStyle);
 		//头部
 		panelHeader=new CssLayout();
-		panelHeader.setHeight(headerHeight+"px");
+		//panelHeader.setHeight(headerHeight+"px");
 		panelHeader.addStyleName("erp-card-header");
 		panelHeader.setWidth("100%");
 		panelStyle.addComponent(panelHeader);

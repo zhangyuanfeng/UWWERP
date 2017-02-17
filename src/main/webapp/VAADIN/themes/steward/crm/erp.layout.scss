@@ -434,23 +434,22 @@
   .erp-login-form .v-caption-erp-form-control{
     display:inline-block;
     margin:10px 20px 0 0;
-    font-size: 20px;
+    font-size: 18px;
 
   }
   .erp-login-form .v-icon {
     color:rgba(255,255,255,0.5);
   }
   .erp-login-form .erp-form-control {
-
     width:400px;
     display: inline-block;
     background: transparent;
     border:none;
     border-bottom:1px solid  rgba(255, 255, 255, 0.5);
     transition: all 0.2s ease-in-out;
-    margin-bottom:36px;
+    margin-bottom:26px;
     color:rgba(255,255,255,0.5);
-    font-size: 14px;
+    font-size: 13px;
     padding:15px 0;
     height:auto !important;
   }
@@ -464,13 +463,10 @@
   .erp-login-form .erp-login-sign{
   }
   .erp-login-form .erp-login-sign .erp-btn{
-    font-size: 14px !important;
-    width:162px;
-    height:47px;
+    font-size: 13px;
+    width:142px;
+    height:40px;
     border-radius:4px;
-  }
-  .erp-login-form .erp-btn-link:hover {
-    color: rgba(255, 255, 255, 0.7);
   }
   .erp-login-form .erp-checkbox{padding-left:35px;}
   .erp-login-form .erp-checkbox > input ~ label {
@@ -537,7 +533,9 @@
   /*------------------------------------------------------------------------------------*/
   /*左侧菜单*/
   .erp-sidebar {
-    background: #2a2f41;
+    background-color: #2a2f41;
+    background-image: url(../img/sidebar-bg.png);
+    background-position: 0 0;
     font-size: 13px;
     border:none;
     height:100%;
@@ -574,7 +572,7 @@
   /*选中*/
   .erp-menu-item-selected {
     color: #fff;
-    background: #131524;
+    background: rgba(0,0,0,0.3);
     border-left:3px solid #5198df;
     //$crm-danger;
     position: relative;

@@ -20,6 +20,9 @@ public class CompanyTypeCard extends CustomComponent {
 
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setHeight("150px");
+		mainLayout.addStyleName("erp-card erp-card-block");
+		
 		mainLayout.addLayoutClickListener(new LayoutClickListener() {
 			
 			@Override
@@ -30,26 +33,29 @@ public class CompanyTypeCard extends CustomComponent {
 
 		// 模块
 		Label modluleLabel = new Label(item.getName());
-		modluleLabel.addStyleName(ValoTheme.LABEL_HUGE);
+		//modluleLabel.addStyleName(ValoTheme.LABEL_HUGE);
+		modluleLabel.addStyleName("erp-fs-22");
+		
 		//添加样式类
-		modluleLabel.addStyleName("crm-card-header");
+		modluleLabel.addStyleName("erp-card-header");
 		mainLayout.addComponent(modluleLabel);
 
 		//内容布局
 		VerticalLayout content = new VerticalLayout();
-		content.addStyleName("crm-card-body");
+		content.addStyleName("erp-card-body");
 		mainLayout.addComponent(content);
 		
 		// 描述
 		Label descriptionLabel = new Label(item.getDescription());
-		descriptionLabel.addStyleName(ValoTheme.LABEL_LARGE);
+		//descriptionLabel.addStyleName(ValoTheme.LABEL_LARGE);
+		descriptionLabel.addStyleName("erp-fs-14");
 		//添加样式类
-		descriptionLabel.addStyleName("crm-card-content");
+		descriptionLabel.addStyleName("erp-card-content");
 		content.addComponent(descriptionLabel);
 		
 		//按钮
 		Button moduleBtn = new Button("点击查看");
-		moduleBtn.addStyleName("crm-btn crm-primary");
+		moduleBtn.addStyleName("erp-btn erp-primary");
 		moduleBtn.addClickListener(new ClickListener(){
 			@Override
 			public void buttonClick(ClickEvent event) {

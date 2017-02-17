@@ -5,8 +5,8 @@
 
   /*颜色*/
   $crm-font: #2a2f41;
-  $crm-primary: #3d5afe;
-  $crm-primary-light: #384dcc;
+  $crm-primary: #5198df;
+  $crm-primary-light: #3D8EDF;//rgba(81,152,223,0.8);
 
   $crm-warning: #F59345;
   $crm-warning-light: #FA9646;
@@ -165,7 +165,7 @@
   .erp-btn.active:focus,
   .erp-btn:focus:after {
     outline: 0 !important;
-    border: none !important;
+    border-color:transparent;
   }
   /*不用尺寸按钮*/
   .erp-btn.erp-btn-xs {
@@ -264,7 +264,8 @@
     display: block;
   }
   .erp-form-label {
-    margin-bottom: 6px;
+    //margin-bottom: 6px;
+    margin-top:6px;
   }
   .erp-form-control {
     display: block;
@@ -272,7 +273,7 @@
     background: #fff;
     color: $crm-form-control-color;
     border-radius: 0;
-    width: 100%;
+    //width: 100%;
     /*padding:6px 9px;*/
     height: 34px;
     line-height: 1.25;
@@ -359,7 +360,7 @@
   }
   /*--------------end-----------------*/
   .erp-form-control.v-filterselect {
-    width: auto !important;
+   // width: auto !important;
   }
   .erp-form-control .v-filterselect-input {
     border: none !important;
@@ -379,6 +380,13 @@
     background-color: $crm-primary;
     background-image: none;
     border-radius: 0;
+  }
+  /*datefield*/
+  .erp-form-control.v-datefield-erp-form-control{
+    border:none;
+  }
+  .erp-form-control.v-datefield-erp-form-control [class*="textfield"]{
+    border-color:rgba(0,0,0,0.15);
   }
 
   /*水平布局*/
