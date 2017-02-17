@@ -19,11 +19,7 @@ import org.junit.Test;
 public class GetManagerByCostCenterListinerImpl implements TaskListener  {  
   
     private static final long serialVersionUID = -3323445775884905692L;  
-  
-	@Rule
-	public ActivitiRule activitiRule = new ActivitiRule();
-	
-	@Test
+
     public void notify(DelegateTask delegateTask) { 
     	
     	String value = (String) delegateTask.getVariable("costCenter");

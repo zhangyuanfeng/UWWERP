@@ -215,7 +215,7 @@ public class IntentionView extends CustomComponent implements View {
 	private MenuBar buildMenuBar() {
 
 		status = new MenuBar();
-		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Offer");
+		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Intention");
 		for (ContractStatus contractStatus : contractStatusList) {
 			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);
 		

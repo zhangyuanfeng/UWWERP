@@ -220,7 +220,7 @@ public class ContractView extends CustomComponent implements View {
 
 		status = new MenuBar();
 		status.addStyleName("erp-menubar");
-		List<ContractStatus> contractStatusList = contractStatusService.findAll();
+		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Contract");
 		for (ContractStatus contractStatus : contractStatusList) {
 			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);
 		
