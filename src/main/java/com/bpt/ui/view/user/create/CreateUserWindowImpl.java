@@ -7,27 +7,29 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.entity.Company;
-import com.bpt.entity.CompanyDepartment;
-import com.bpt.entity.CompanyTeam;
-import com.bpt.entity.Item;
 import com.bpt.entity.User;
+import com.bpt.entity.UserMemeber;
 import com.bpt.ui.view.user.query.QueryUserViewImpl;
+import com.bpt.ui.view.user.team.AfterEditUserMemeber;
+import com.bpt.ui.view.user.team.AfterSelectTeam;
+import com.bpt.ui.view.user.team.EditUserMemeberWindow;
+import com.bpt.ui.view.user.team.SelectTreamTempleWindow;
+import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
-import com.vaadin.data.Property.ValueChangeEvent;
-import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -46,20 +48,22 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 	private TextField lastname;
 	private TextField mobile;
 	private TextField email;
-	private BeanItemContainer<Item> roleContainer;
-	private ComboBox roleComboBox;
-	private BeanItemContainer<Company> companyContainer;
-	private ComboBox companyComboBox;
-	private BeanItemContainer<CompanyDepartment> departmentContainer;
-	private ComboBox departmentComboBox;
-	private BeanItemContainer<CompanyTeam> teamContainer;
-	private ComboBox teamComboBox;
 	
 	private Button submit;
 	
 	private GridLayout grid;
 	
+	// 2017-02-17 BE-44
+	private Table teamsTable;
+	private BeanItemContainer<UserMemeber> teamsContainer;
+	
+	private EditUserMemeberWindow editUserMemeberWindow;
+	
+	private ApplicationContext context;
+	
 	public CreateUserWindowImpl(@Autowired ApplicationContext context) {
+		this.context = context;
+		
 		initUI();
 		initEvent();
 
@@ -134,34 +138,6 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 			}
 		});
 		
-		roleComboBox.addValueChangeListener(e -> {
-			try {
-				roleComboBox.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				roleComboBox.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});
-		
-		companyComboBox.addValueChangeListener(new ValueChangeListener() {
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				Company company = (Company) event.getProperty().getValue();
-				presenter.initDepartmentList(company);
-				teamContainer.removeAllItems();
-			}
-		});
-		
-		departmentComboBox.addValueChangeListener(new ValueChangeListener() {
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				CompanyDepartment department = (CompanyDepartment) event.getProperty().getValue();
-				presenter.initTeamList(department);
-			}
-		});
-		
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 			
@@ -173,22 +149,6 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 			user.setLastname(StringUtils.formatSpaces(lastname.getValue()));
 			user.setMobile(StringUtils.trimSpaces(mobile.getValue()));
 			user.setEmail(StringUtils.trimSpaces(email.getValue()));
-
-			if (roleComboBox.getValue() != null) {
-				Item role = (Item) roleComboBox.getValue();
-				user.setRole(role);
-			} else {
-				showInfo(StringConstants.USER_ROLE_CANNOT_BE_NULL);
-				submitEnable();
-				return;
-			}
-
-			if (teamComboBox.getValue() != null) {
-				CompanyTeam team = (CompanyTeam) teamComboBox.getValue();
-				user.setTeam(team);
-			} else {
-				user.setTeam(null);
-			}
 
 			if (StringUtils.isTrimEmpty(userid.getValue())) {
 				showInfo(StringConstants.USER_ACCOUNT_CANNOT_BE_NULL);
@@ -202,7 +162,16 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 				return;
 			}
 			
-			presenter.submit();
+			List<UserMemeber> userMemebers = teamsContainer.getItemIds();
+			if (ObjectUtils.isEmpty(userMemebers)) {
+				if (StringUtils.isTrimEmpty(password.getValue())) {
+					showInfo(StringConstants.USER_TEAM_CANNOT_BE_NULL);
+					submitEnable();
+					return;
+				}
+			}
+			
+			presenter.submit(userMemebers);
 		});
 
 	}
@@ -237,27 +206,63 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 		replacePanel.addStyleName("vertical-layout-scroll-hight");
 
 		//用于放置GridLayout的布局
-		VerticalLayout maincontent = buildCompany();
-		replacePanel.addComponent(maincontent);
+		VerticalLayout userContent = buildUser();
+		replacePanel.addComponent(userContent);
+		
+		//用于放置Table的布局
+		VerticalLayout teamsContent = buildTeams();
+		replacePanel.addComponent(teamsContent);
 
 		return replacePanel;
 	}
 
 	// 客户信息
-	public VerticalLayout buildCompany() {
+	public VerticalLayout buildUser() {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
 		
-		grid = buildCompanyGrid();
+		grid = buildUserGrid();
 		mainLayout.addComponent(grid);
+
+		return mainLayout;
+	}
+	
+	public VerticalLayout buildTeams() {
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setWidth("100%");
+		
+		HorizontalLayout btnLayout = new HorizontalLayout();
+		mainLayout.addComponent(btnLayout);
+		btnLayout.setSpacing(true);
+		mainLayout.setComponentAlignment(btnLayout, Alignment.TOP_RIGHT);
+
+		Button selectTeam = new Button("Select Team");
+		selectTeam.setIcon(FontAwesome.PLUS);
+		btnLayout.addComponent(selectTeam);
+		selectTeam.addClickListener(e -> {
+			AfterSelectTeam prvAfter = new AfterSelectTeam() {
+				@Override
+				public void afterSelected(List<UserMemeber> userMemebers) {
+					teamsContainer.addAll(userMemebers);
+					teamsTable.setPageLength(teamsContainer.size());
+				}
+			};
+			
+			SelectTreamTempleWindow window = context.getBean(SelectTreamTempleWindow.class, 
+					presenter.getUser(), teamsContainer.getItemIds(), presenter.getRoleList(), prvAfter);
+			UI.getCurrent().addWindow(window);
+		});
+		
+		teamsTable = bulidTeamsTable();
+		mainLayout.addComponent(teamsTable);
 
 		return mainLayout;
 	}
 
 	// 放置客户信息的GridLayout
-	public GridLayout buildCompanyGrid() {
+	public GridLayout buildUserGrid() {
 		
-		grid = new GridLayout(2, 8);
+		grid = new GridLayout(2, 6);
 		grid.setWidth("100%");
 		grid.setColumnExpandRatio(0, 4 * 1.0f);
 		grid.setColumnExpandRatio(1, 1.0f);
@@ -285,73 +290,128 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 		email.addValidator(new RegexpValidator("\\w+([-+.]\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*","The E-Mail is not in the correct format."));
 		email.setWidth("250px");
 		
-		roleComboBox = new ComboBox(StringConstants.USER_ROLE);
-		roleComboBox.setWidth("150px");
-		roleComboBox.setRequired(true);
-		roleComboBox.setRequiredError(StringConstants.USER_ROLE_CANNOT_BE_NULL);
-		roleContainer = new BeanItemContainer<Item>(Item.class);
-		roleComboBox.setContainerDataSource(roleContainer);
-		roleComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		roleComboBox.setItemCaptionPropertyId("name");
-		
-		HorizontalLayout teamLayout = new HorizontalLayout();
-		
-		companyComboBox = new ComboBox(StringConstants.TEAM_COMPANY);
-		companyContainer = new BeanItemContainer<Company>(Company.class);
-		companyComboBox.setContainerDataSource(companyContainer);
-		companyComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		companyComboBox.setItemCaptionPropertyId("companyName");
-		
-		departmentComboBox = new ComboBox(StringConstants.TEAM_DEPARTMENT);
-		departmentComboBox.setWidth("150px");
-		departmentContainer = new BeanItemContainer<CompanyDepartment>(CompanyDepartment.class);
-		departmentComboBox.setContainerDataSource(departmentContainer);
-		departmentComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		departmentComboBox.setItemCaptionPropertyId("name");
-		
-		teamComboBox = new ComboBox(StringConstants.USER_TEAM);
-		teamComboBox.setWidth("150px");
-		teamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
-		teamComboBox.setContainerDataSource(teamContainer);
-		teamComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		teamComboBox.setItemCaptionPropertyId("name");
-		
-		teamLayout.addComponents(companyComboBox, departmentComboBox, teamComboBox);
-		
 		grid.addComponent(userid, 0, 0); 
 		grid.addComponent(password, 0, 1); 
 		grid.addComponent(firstname, 0, 2);
 		grid.addComponent(lastname, 0, 3);
 		grid.addComponent(mobile, 0, 4);
 		grid.addComponent(email, 0, 5);
-		grid.addComponent(roleComboBox, 0, 6);
-		grid.addComponent(teamLayout, 0, 7);
 		
 		return grid;
 	}
 
-	@Override
-	public void setRole(List<Item> roleList) {
-		roleContainer.removeAllItems();
-		roleContainer.addAll(roleList);
+	
+	public Table bulidTeamsTable() {
+		teamsTable = new Table();
+//		teamsTable.setCaption("User Teams");
+		teamsTable.setWidth("100%");
+		
+		teamsContainer = new BeanItemContainer<UserMemeber>(UserMemeber.class);
+		teamsTable.setContainerDataSource(teamsContainer);
+		
+		teamsTable.setColumnHeader("company", "Company");
+		teamsTable.setColumnHeader("department", "Department");
+		teamsTable.setColumnHeader("team", "Team");
+		teamsTable.setColumnHeader("role", "Role");
+		teamsTable.setColumnHeader("action", "Action");
+		teamsTable.setPageLength(3);
+		
+		teamsTable.setColumnExpandRatio("company", 2.5F);
+		teamsTable.setColumnExpandRatio("department", 1.0F);
+		teamsTable.setColumnExpandRatio("team", 1.0F);
+		teamsTable.setColumnExpandRatio("role", 1.0F);
+		teamsTable.setColumnExpandRatio("action", 1.5F);
+		
+		teamsTable.addGeneratedColumn("company", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				UserMemeber elementData = (UserMemeber) itemId;
+				if (elementData.getTeam() == null
+						|| elementData.getTeam().getDepartment() == null
+						|| elementData.getTeam().getDepartment().getCompany() == null)
+					return new Label("");
+				return new Label(elementData.getTeam().getDepartment().getCompany().getCompanyName());
+			}
+		});
+		
+		teamsTable.addGeneratedColumn("department", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				UserMemeber elementData = (UserMemeber) itemId;
+				if (elementData.getTeam() == null
+						|| elementData.getTeam().getDepartment() == null)
+					return new Label("");
+				return new Label(elementData.getTeam().getDepartment().getName());
+			}
+		});
+		
+		teamsTable.addGeneratedColumn("team", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				UserMemeber elementData = (UserMemeber) itemId;
+				if (elementData.getTeam() == null)
+					return new Label("");
+				return new Label(elementData.getTeam().getName());
+			}
+		});
+		
+		teamsTable.addGeneratedColumn("role", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				UserMemeber elementData = (UserMemeber) itemId;
+				if (elementData.getRole() == null)
+					return new Label("");
+				return new Label(elementData.getRole().getName());
+			}
+		});
+
+		teamsTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				UserMemeber elementData = (UserMemeber) itemId;
+				
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				
+				Button editButton = new Button("Edit");
+				operationLayout.addComponents(editButton);
+				editButton.setStyleName("link");
+				editButton.addClickListener(e -> {
+					AfterEditUserMemeber prvAfter = new AfterEditUserMemeber() {
+						@Override
+						public void afterEdited(UserMemeber userMemeber) {
+							teamsContainer.removeItem(userMemeber);
+							teamsContainer.addItem(userMemeber);
+						}
+					};
+					
+					editUserMemeberWindow = new EditUserMemeberWindow(context);
+					editUserMemeberWindow.initValue(elementData, prvAfter);
+					editUserMemeberWindow.setWidth("1000");
+					UI.getCurrent().addWindow(editUserMemeberWindow);
+				});
+
+				Button deleteButton = new Button("Delete");
+				operationLayout.addComponents(deleteButton);
+				deleteButton.setStyleName("link");
+				deleteButton.addClickListener(e -> {
+					teamsContainer.removeItem(elementData);
+				});
+
+				return operationLayout;
+			}
+		});
+		
+		teamsTable.setVisibleColumns("company", "department", "team", "role", "action");
+
+		return teamsTable;
 	}
 	
 	@Override
-	public void setCompanyList(List<Company> companyList) {
-		companyContainer.removeAllItems();
-		companyContainer.addAll(companyList);
-	}
-	
-	@Override
-	public void setDepartmentList(List<CompanyDepartment> departmentList){
-		departmentContainer.removeAllItems();
-		departmentContainer.addAll(departmentList);
-	}
-	
-	@Override
-	public void setTeamList(List<CompanyTeam> teamList){
-		teamContainer.removeAllItems();
-		teamContainer.addAll(teamList);
+	public void setUserMemeberList(List<UserMemeber> userMemeberList) {
+		teamsContainer.removeAllItems();
+		teamsContainer.addAll(userMemeberList);
+		
+		teamsTable.setPageLength(teamsTable.getItemIds().size());
 	}
 
 	@Override
@@ -378,12 +438,6 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 		
 		if (user.getEmail()!=null)
 			email.setValue(user.getEmail());
-		
-		if (user.getRole() != null)
-			roleComboBox.setValue(user.getRole());
-		
-		if (user.getTeam()!=null)
-			teamComboBox.setValue(user.getTeam());
 	}
 	
 	@Override

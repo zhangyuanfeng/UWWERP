@@ -1,18 +1,18 @@
 package com.bpt.ui.view.user.create;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.entity.Company;
-import com.bpt.entity.CompanyDepartment;
+import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
-import com.bpt.service.CompanyDepartmentService;
-import com.bpt.service.CompanyService;
-import com.bpt.service.CompanyTeamService;
+import com.bpt.entity.UserMemeber;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
+import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.constant.StringConstants;
 
@@ -26,15 +26,11 @@ public class CreateUserPresenterImpl implements CreateUserPresenter {
 	@Autowired
 	private UserService userService;
 	@Autowired
+	private UserMemeberService userMemeberService;
+	@Autowired
 	private ItemGroupService itemGroupService;
 	@Autowired
 	private ItemService itemService;
-	@Autowired
-	private CompanyService companyService;
-	@Autowired
-	private CompanyDepartmentService departmentService;
-	@Autowired
-	private CompanyTeamService teamService;
 
 	public CreateUserPresenterImpl(CreateUserWindow view) {
 		this.view = view;
@@ -42,29 +38,16 @@ public class CreateUserPresenterImpl implements CreateUserPresenter {
 
 	@Override
 	public void init() {
-		ItemGroup itemGroup = itemGroupService.findByName("User Role");
-		
-		view.setRole(itemService.findByItemGroup(itemGroup));
-		
-		view.setCompanyList(companyService.findAll());
-		
 		user = new User();
 		
 		view.setUser(user);
 	}
 	
-	public void initDepartmentList(Company company) {
-		view.setDepartmentList(departmentService.findByCompany(company));
-	}
-	
-	public void initTeamList(CompanyDepartment department) {
-		view.setTeamList(teamService.findByDepartment(department));
-	}
-
 	@Override
-	public void submit() {
+	public void submit(List<UserMemeber> userMemebers) {
 		if (userService.findByUserid(user.getUserid()) == null) {
 			userService.save(user);
+			userMemeberService.save(userMemebers);
 			view.submitAfter();
 		} else {
 			view.showInfo(StringConstants.USER_ACCOUNT_ALREADY_EXISTS);
@@ -75,5 +58,12 @@ public class CreateUserPresenterImpl implements CreateUserPresenter {
 	@Override
 	public User getUser() {
 		return this.user;
+	}
+	
+	@Override
+	public List<Item> getRoleList() {
+		ItemGroup itemGroup = itemGroupService.findByName("User Role");
+		
+		return itemService.findByItemGroup(itemGroup);
 	}
 }
