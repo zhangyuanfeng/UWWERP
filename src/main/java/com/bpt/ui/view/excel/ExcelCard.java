@@ -11,30 +11,32 @@ import com.vaadin.ui.themes.ValoTheme;
 public class ExcelCard extends CustomComponent {
 
 	public ExcelCard(ExcelType excelType) {
-		setWidth("95%");
-		setHeight("150px");
-
-		Panel panel = new Panel();
-		panel.setSizeFull();
-		panel.addStyleName("default-card");
-		panel.addClickListener(e -> {
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setHeight("150px");
+		mainLayout.addStyleName("erp-card erp-card-block");
+		
+		mainLayout.addLayoutClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(excelType.getViewName());
 		});
 
-		// 主布局
-		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSizeFull();
-		panel.setContent(mainLayout);
-
 		// 模块
 		Label modluleLabel = new Label(excelType.getModule());
-		modluleLabel.addStyleName(ValoTheme.LABEL_HUGE);
+		modluleLabel.addStyleName("erp-fs-22");
+		modluleLabel.addStyleName("erp-card-header");
 		mainLayout.addComponent(modluleLabel);
+		
+		//内容布局
+		VerticalLayout content = new VerticalLayout();
+		content.addStyleName("erp-card-body");
+		mainLayout.addComponent(content);
 
 		// 描述
 		Label descriptionLabel = new Label(excelType.getDescription());
-		mainLayout.addComponent(descriptionLabel);
+		descriptionLabel.addStyleName("erp-fs-14");
+		descriptionLabel.addStyleName("erp-card-content");
+		content.addComponent(descriptionLabel);
 
-		setCompositionRoot(panel);
+		setCompositionRoot(mainLayout);
 	}
 }
