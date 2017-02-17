@@ -19,6 +19,7 @@ import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.service.UserService;
+import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -75,6 +76,7 @@ public class IntentionDetailAddView extends CustomComponent implements View{
 	
     public IntentionDetailAddView(@Autowired ApplicationContext context){
 		contract = new Contract();
+		
 		contractService = context.getBean(ContractService.class);
 		
 		itemService = context.getBean(ItemService.class);
@@ -260,16 +262,14 @@ public class IntentionDetailAddView extends CustomComponent implements View{
 		infoGrid.addComponent(contractTypeValue, 5, 3);		
 		
 		Label status=new Label("Status");
+		
 		infoGrid.addComponent(status, 4, 1);
-		statusBox=new ComboBox();
-		 BeanItemContainer<ContractStatus> contractStatusContainer=new BeanItemContainer<ContractStatus>(ContractStatus.class);
-		List<ContractStatus> contractStatusList=contractStatusService.findStatusName("Offer");
-		contractStatusContainer.addAll(contractStatusList);
-		statusBox.setContainerDataSource(contractStatusContainer);
-		statusBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		statusBox.setItemCaptionPropertyId("statusName");	
-
-		infoGrid.addComponent(statusBox, 5, 1);
+		
+		ContractStatus intentionStatus = new ContractStatus();
+		intentionStatus.setId(ItemConstants.CONTRACT_STATUS_IntentionDraft);
+		Label statusValue = new Label(intentionStatus.getStatusName());
+		contract.setStatusId(intentionStatus);
+		infoGrid.addComponent(statusValue, 5, 1);
 	}
 	
 	public void buildBtn(){
@@ -300,7 +300,6 @@ public class IntentionDetailAddView extends CustomComponent implements View{
 		contract.setTraderId((User) traderBox.getValue());
 		contract.setOperationUserId((User) operationUserBox.getValue());
 		contract.setBroker((Company) brokerBox.getValue());
-		contract.setStatusId((ContractStatus) statusBox.getValue());
 		contract.setLoadLocation((Port) loadLocationBox.getValue());
 		contract.setUnloadLocation((Port) unloadLocationBox.getValue());
 		contract.setLoadStartDate(loadStartDateValue.getValue());
@@ -311,7 +310,7 @@ public class IntentionDetailAddView extends CustomComponent implements View{
 			return;
 		}else
 		contract.setContractTypeId((Item) contractTypeValue.getValue());
-		contractService.save(contract);
+		contract = contractService.save(contract);
 		submitAfter();
 		});
 
@@ -328,9 +327,9 @@ public class IntentionDetailAddView extends CustomComponent implements View{
 	}
 	
 	public void submitAfter(){
-		UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
-		IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
-		view.refresh();
+		UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
+		IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+		view.initData(contract);
 	}
 
 }

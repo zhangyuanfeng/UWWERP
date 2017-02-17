@@ -94,4 +94,6 @@ public class ItemConstants {
 	
 	public static final int ITEM_COST_CANCEL = 131;
 	
+	public static final int CONTRACT_STATUS_IntentionDraft = 9;
+	
 }
