@@ -39,21 +39,22 @@ public class ErpApplicationTests {
 		ProcessInstance processInstance = runtimeService.startProcessInstanceByKey("CostApprove", variables);
 		System.out.println(processInstance.getProcessInstanceId());
 
-		Task task = taskService.createTaskQuery().processInstanceId(processInstance.getProcessInstanceId())
-				.singleResult();
-		Map<String, String> variables2 = new HashMap<>();
-		variables2.put("ApproveAction", "Reject");
-		variables2.put("ApproveCmmt", "Test Task");
-		
-		Map<String, String> variables3 = new HashMap<>();
-		variables3.put("result", "Reject3");
-		variables3.put("memo", "Test3");
-		// taskService.setVariables(task.getId(), variables);
-		// taskService.setVariable(task.getId(), "ApproveAction", "Reject");
-		// taskService.setVariable(task.getId(), "ApproveCmmt", "est Task");
-		taskService.setVariables(task.getId(), variables2);
-		taskService.setVariablesLocal(task.getId(), variables3);
-		taskService.complete(task.getId());
+		/*
+		 * Task task =
+		 * taskService.createTaskQuery().processInstanceId(processInstance.
+		 * getProcessInstanceId()) .singleResult(); Map<String, String>
+		 * variables2 = new HashMap<>(); variables2.put("ApproveAction",
+		 * "Reject"); variables2.put("ApproveCmmt", "Test Task");
+		 * 
+		 * Map<String, String> variables3 = new HashMap<>();
+		 * variables3.put("result", "Reject3"); variables3.put("memo", "Test3");
+		 * // taskService.setVariables(task.getId(), variables); //
+		 * taskService.setVariable(task.getId(), "ApproveAction", "Reject"); //
+		 * taskService.setVariable(task.getId(), "ApproveCmmt", "est Task");
+		 * taskService.setVariables(task.getId(), variables2);
+		 * taskService.setVariablesLocal(task.getId(), variables3);
+		 * taskService.complete(task.getId());
+		 */
 
 	}
 

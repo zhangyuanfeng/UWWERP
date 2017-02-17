@@ -8,7 +8,7 @@
         <activiti:formProperty id="costCenter" name="costCenter" type="string" required="true"></activiti:formProperty>
       </extensionElements>
     </startEvent>
-    <userTask id="usertask1" name="Approve Cost">
+    <userTask id="usertask1" name="Approve Cost" activiti:formKey="approve">
       <extensionElements>
         <activiti:formProperty id="ApproveAction" name="ApproveAction" type="string" required="true"></activiti:formProperty>
         <activiti:formProperty id="ApproveCmmt" name="ApproveCmmt" type="string" required="true"></activiti:formProperty>
@@ -22,7 +22,7 @@
     <sequenceFlow id="flow4" name="Approve" sourceRef="exclusivegateway1" targetRef="endevent2">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <userTask id="Rejected" name="Rejected">
+    <userTask id="Rejected" name="Rejected" activiti:formKey="rejected">
       <extensionElements>
         <activiti:formProperty id="RejectedAction" name="RejectedAction" type="string" required="true"></activiti:formProperty>
         <activiti:taskListener event="create" class="com.bpt.activiti.listener.GetMemberByCostCenterListinerImpl"></activiti:taskListener>

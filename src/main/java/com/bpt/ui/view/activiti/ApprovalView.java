@@ -7,6 +7,7 @@ import java.util.Map;
 
 import javax.annotation.PostConstruct;
 
+import org.activiti.engine.FormService;
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.ManagementService;
 import org.activiti.engine.TaskService;
@@ -18,6 +19,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.ui.view.activiti.image.ProcessInstanceImage;
+import com.bpt.ui.view.activiti.operation.ApproveOperation;
+import com.bpt.ui.view.activiti.operation.RejectedOperation;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -36,6 +39,7 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -50,52 +54,28 @@ public class ApprovalView extends CustomComponent implements View {
 	@Autowired
 	private TaskService taskService;
 	@Autowired
+	private FormService formService;
+	@Autowired
 	private ApplicationContext context;
 	private Label titleLabel;
-	private Button agreeBtn;
-	private Button rejectBtn;
+
 	private VerticalLayout documentInfoLayout;
 	private VerticalLayout approvalInfoLayout;
-	private TextField memoTextField;
+	private VerticalLayout operationInfoLayout;
 	// 当前的任务
 	private Task task;
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		task = taskService.createTaskQuery().processInstanceId("42501").singleResult();
+		task = taskService.createTaskQuery().processInstanceId("102501").singleResult();
+		if (task == null)
+			UI.getCurrent().getNavigator().navigateTo("error");
 		initData(task);
 	}
 
 	@PostConstruct
 	private void init() {
 		initUI();
-		initEvent();
-	}
-
-	private void initEvent() {
-		agreeBtn.addClickListener(e -> {
-			completeTask("Approve");
-
-		});
-
-		rejectBtn.addClickListener(e -> {
-			completeTask("Reject");
-		});
-	}
-
-	private void completeTask(String type) {
-		String memo = memoTextField.getValue();
-		Map<String, String> processInsteanceVariables = new HashMap<>();
-		processInsteanceVariables.put("ApproveAction", type);
-		processInsteanceVariables.put("ApproveCmmt", memo);
-		taskService.setVariables(task.getId(), processInsteanceVariables);
-
-		Map<String, String> taskVariables = new HashMap<>();
-		taskVariables.put("result", type);
-		taskVariables.put("memo", memo);
-		taskService.setVariablesLocal(task.getId(), taskVariables);
-		taskService.complete(task.getId());
-
 	}
 
 	private void initUI() {
@@ -112,40 +92,8 @@ public class ApprovalView extends CustomComponent implements View {
 		mainLayout.addComponent(contentLayout);
 		mainLayout.setExpandRatio(contentLayout, 1.0f);
 
-		VerticalLayout btnLayout = buildBtnLayout();
-		mainLayout.addComponent(btnLayout);
-	}
-
-	private VerticalLayout buildBtnLayout() {
-		VerticalLayout mainLayout = new VerticalLayout();
-
-		Label line = new Label("<HR style=\"height:1px;border:none;border-top:1px solid #BFBFBF;\">", ContentMode.HTML);
-		mainLayout.addComponent(line);
-
-		// 备注
-		HorizontalLayout memoLayout = new HorizontalLayout();
-		// memoLayout.setWidth("100%");
-		mainLayout.addComponent(memoLayout);
-
-		Label memoLabel = new Label("Memo:");
-		memoLayout.addComponent(memoLabel);
-		memoLayout.setComponentAlignment(memoLabel, Alignment.MIDDLE_CENTER);
-
-		memoTextField = new TextField();
-		memoLayout.addComponent(memoTextField);
-
-		HorizontalLayout btnLayout = new HorizontalLayout();
-		btnLayout.setWidth("100%");
-		mainLayout.addComponent(btnLayout);
-
-		agreeBtn = new Button("Agree");
-		agreeBtn.setWidth("100%");
-		btnLayout.addComponent(agreeBtn);
-
-		rejectBtn = new Button("Reject");
-		rejectBtn.setWidth("100%");
-		btnLayout.addComponent(rejectBtn);
-		return mainLayout;
+		operationInfoLayout = new VerticalLayout();
+		mainLayout.addComponent(operationInfoLayout);
 	}
 
 	// 内容布局
@@ -183,6 +131,11 @@ public class ApprovalView extends CustomComponent implements View {
 		return mainLayout;
 	}
 
+	/**
+	 * 初始化数据
+	 * 
+	 * @param task
+	 */
 	public void initData(Task task) {
 		String processInstanceId = task.getProcessInstanceId();
 		// 表单信息
@@ -193,6 +146,34 @@ public class ApprovalView extends CustomComponent implements View {
 		VerticalLayout approvalInfo = buildApprovalInfo(processInstanceId);
 		approvalInfoLayout.removeAllComponents();
 		approvalInfoLayout.addComponent(approvalInfo);
+
+		// 操作
+		VerticalLayout operation = buildOperationLayout();
+		operationInfoLayout.removeAllComponents();
+		operationInfoLayout.addComponent(operation);
+	}
+
+	private VerticalLayout buildOperationLayout() {
+		VerticalLayout mainLayout = new VerticalLayout();
+
+		Label line = new Label("<HR style=\"height:1px;border:none;border-top:1px solid #BFBFBF;\">", ContentMode.HTML);
+		mainLayout.addComponent(line);
+		CustomComponent component = null;
+		String formKey = formService.getTaskFormData(task.getId()).getFormKey();
+		switch (formKey) {
+		case "approve":
+			component = (CustomComponent) context.getBean(ApproveOperation.class, task);
+			break;
+		case "rejected":
+			component = (CustomComponent) context.getBean(RejectedOperation.class, task);
+			break;
+		default:
+			break;
+		}
+
+		mainLayout.addComponent(component);
+
+		return mainLayout;
 	}
 
 	private VerticalLayout buildDocumentInfo(String processInstanceId) {
@@ -226,12 +207,13 @@ public class ApprovalView extends CustomComponent implements View {
 		Table table = new Table();
 		table.setWidth("500px");
 		table.setContainerDataSource(container);
+		table.setColumnHeader("taskId", "Task ID");
 		table.setColumnHeader("taskName", "Task Name");
 		table.setColumnHeader("result", "Result");
 		table.setColumnHeader("memo", "Memo");
 		table.setColumnHeader("userName", "User Name");
 		table.setColumnHeader("operationDate", "Date");
-		table.setVisibleColumns("taskName", "result", "memo", "userName", "operationDate");
+		table.setVisibleColumns("taskId", "taskName", "result", "memo", "userName", "operationDate");
 		table.setPageLength(5);
 
 		List<HistoricTaskInstance> tasks = historyService.createHistoricTaskInstanceQuery()
@@ -239,6 +221,7 @@ public class ApprovalView extends CustomComponent implements View {
 		for (HistoricTaskInstance task : tasks) {
 
 			ApprovalInfo approvalInfo = new ApprovalInfo();
+			approvalInfo.setTaskId(task.getId());
 			approvalInfo.setTaskName(task.getName());
 			approvalInfo.setOperationDate(task.getEndTime());
 			approvalInfo.setUserName(task.getOwner());

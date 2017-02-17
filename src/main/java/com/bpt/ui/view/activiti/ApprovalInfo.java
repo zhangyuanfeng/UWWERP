@@ -4,6 +4,8 @@ import java.util.Date;
 
 public class ApprovalInfo {
 
+	private String taskId;
+
 	private String taskName;
 
 	private String result;
@@ -13,6 +15,14 @@ public class ApprovalInfo {
 	private String userName;
 
 	private Date operationDate;
+
+	public String getTaskId() {
+		return taskId;
+	}
+
+	public void setTaskId(String taskId) {
+		this.taskId = taskId;
+	}
 
 	public String getTaskName() {
 		return taskName;
