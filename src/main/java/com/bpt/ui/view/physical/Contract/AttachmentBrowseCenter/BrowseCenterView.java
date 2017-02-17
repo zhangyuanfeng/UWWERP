@@ -44,9 +44,12 @@ public class BrowseCenterView extends CustomComponent {
 		// main
 		VerticalLayout main = new VerticalLayout();
 		main.setSizeFull();
+		main.addStyleName("erp-box-block erp-p-15");
+		
 		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		main.addComponent(table);
-		table.addStyleName("crm-table crm-table-striped crm-table-hover");
+		
 		//table.setPageLength(7);
 		table.setWidth("100%");
 

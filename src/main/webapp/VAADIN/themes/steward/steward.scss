@@ -37,6 +37,7 @@ $v-border-radius: 8px;
 
 @mixin steward {
   @include valo;
+  /*
   @include steward-common;
   @include steward-panel;
   @include steward-image;
@@ -46,6 +47,7 @@ $v-border-radius: 8px;
   @include steward-manage-authority-user-view;
   @include steward-manage-view;
   @include steward-upload;
+  */
 }
 
 /**/

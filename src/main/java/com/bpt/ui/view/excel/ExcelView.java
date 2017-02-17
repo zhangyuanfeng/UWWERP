@@ -8,6 +8,7 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Panel;
+import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -23,16 +24,18 @@ public class ExcelView extends CustomComponent implements View {
 		setSizeFull();
 
 		// 主布局
-		Panel mainLayout = new Panel();
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 
 		// 网格布局
 		GridLayout selectLayout = new GridLayout(3, 1);
+		selectLayout.addStyleName("erp-gridLayout");
 		selectLayout.setWidth("100%");
-		selectLayout.setSpacing(true);
-		selectLayout.setMargin(true);
-		mainLayout.setContent(selectLayout);
+		selectLayout.setSpacing(false);
+		//selectLayout.setMargin(true);
+		mainLayout.addComponent(selectLayout);
 
 		// 添加模块
 		ExcelCard card = null;

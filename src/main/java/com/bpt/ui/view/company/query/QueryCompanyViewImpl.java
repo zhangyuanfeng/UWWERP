@@ -61,11 +61,15 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 
 	public void initUI(){
 		// 主布局
-		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSizeFull();
-		mainLayout.setSpacing(true);
+		// 内容展示
+		VerticalLayout bodyLayout = buildInfo();
+		bodyLayout.addStyleName("erp-box-block");
 		
-		// 导航
+		setSizeFull();
+		setCompositionRoot(bodyLayout);
+		
+		/*
+		 // 导航
 		HorizontalLayout navigationLayout = new HorizontalLayout();
 		navigationLayout.setWidth("400px");
 		mainLayout.addComponent(navigationLayout);
@@ -74,12 +78,13 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 		navigationLayout.addComponent(currentPage);
 
 		VerticalLayout bodyLayout = buildInfo();
-		bodyLayout.addStyleName("crm-box-block");
+		bodyLayout.addStyleName("erp-box-block");
 		mainLayout.addComponent(bodyLayout);
 		mainLayout.setExpandRatio(bodyLayout, 15 * 1.0f);
-				
+		
+		*/
 		setSizeFull();
-		setCompositionRoot(mainLayout);
+		setCompositionRoot(bodyLayout);
 	}
 
 	public VerticalLayout buildInfo(){
@@ -87,7 +92,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 		bodyLayout.setSizeFull();
 		
 		// 查询布局
-		VerticalLayout headerLayout = buildOptionLayout();
+		CssLayout headerLayout = buildOptionLayout();
 		bodyLayout.addComponent(headerLayout);
 
 		//内容布局
@@ -99,57 +104,57 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 	}
 
 	// 查询布局
-	private VerticalLayout buildOptionLayout() {
-		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("100%");
-
-		GridLayout headerLayout = new GridLayout(2, 1);
+	private CssLayout buildOptionLayout() {
+		CssLayout headerLayout = new CssLayout();
+		headerLayout.addStyleName("erp-p-20 erp-pb-10 erp-clearfix");
 		headerLayout.setWidth("100%");
-		headerLayout.setHeight("60px");
-		mainLayout.addComponent(headerLayout);
+
+		
+		//GridLayout headerLayout = new GridLayout(2, 1);
+		//headerLayout.setWidth("100%");
+		//headerLayout.setHeight("60px");
+		//mainLayout.addComponent(headerLayout);
+		
 		// 搜索框
 		searchtext = new TextField();
 		searchtext.setWidth("100%");
 		searchtext.setInputPrompt("Please enter search criteria.");
-		searchtext.addStyleName("crm-form-control");
+		searchtext.addStyleName("erp-form-control");
 
 		// 搜索按钮
 		search = new Button(FontAwesome.SEARCH);
-		search.addStyleName("crm-input-addon");
+		search.addStyleName("erp-input-addon");
+		
 		// 查询布局
 		CssLayout group = new CssLayout(searchtext,search);		
 		group.setWidth("500px");
 		group.addStyleName(ValoTheme.LAYOUT_COMPONENT_GROUP);
 		//添加输入框组样式类
-		group.addStyleName("crm-input-group");
-		headerLayout.addComponent(group, 0, 0);
-		headerLayout.setComponentAlignment(group, Alignment.MIDDLE_LEFT);
+		group.addStyleName("erp-input-group erp-pull-left");
+		headerLayout.addComponent(group);
+		//headerLayout.setComponentAlignment(group, Alignment.MIDDLE_LEFT);
 
 		// 添加按钮
-		HorizontalLayout operationLayout = new HorizontalLayout();
-		operationLayout.setWidth("100%");
-		headerLayout.addComponent(operationLayout, 1, 0);
-		headerLayout.setComponentAlignment(operationLayout, Alignment.MIDDLE_RIGHT);
-
 		plus = new Button(StringConstants.ADD_COMPANY);
 		plus.setIcon(FontAwesome.PLUS);
-		plus.addStyleName("crm-btn crm-dark");
-		operationLayout.addComponent(plus);
-		operationLayout.setComponentAlignment(plus, Alignment.MIDDLE_RIGHT);
+		plus.addStyleName("erp-btn erp-primary erp-pull-right");
+		headerLayout.addComponent(plus);
+		//operationLayout.setComponentAlignment(plus, Alignment.MIDDLE_RIGHT);
 
-		return mainLayout;
+
+		return headerLayout;
 	}
 	//内容布局
 	public LoadPanel buildLoadPanel(){
 		panel = new LoadPanel();
-		panel.setStyleName("crm-scrollpanel");
+		panel.setStyleName("erp-scrollpanel erp-noborder");
 		panel.setSizeFull();
 
 		// 内容布局
 		partyListLayout = new GridLayout(3, 1);
 		partyListLayout.setWidth("100%");
 		partyListLayout.setSpacing(false);
-		partyListLayout.setPrimaryStyleName("crm-gridLayout");
+		partyListLayout.setPrimaryStyleName("erp-gridLayout");
 		panel.setContent(partyListLayout);
 
 		return panel;		

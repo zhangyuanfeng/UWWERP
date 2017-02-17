@@ -58,7 +58,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements V
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
-		mainLayout.addStyleName("crm-box-block");
+		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		// mainLayout.setHeight("100%");
@@ -83,7 +83,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements V
 	private Table buildTable() {
 
 		table = new Table();
-		table.addStyleName("crm-table crm-table-striped crm-table-hover");
+		table.addStyleName("erp-table erp-table-striped erp-table-hover");
         // 加入基础字段的列标题
 		table.setColumnHeader("account", "account");
 		table.setColumnHeader("tradeDate", "trade date");
@@ -114,11 +114,11 @@ public class DerivativeTransactionExcelView extends CustomComponent implements V
 
 	private CssLayout buildOperation() {
 		CssLayout mainLayout = new CssLayout();
-		mainLayout.addStyleName("crm-transactionExcel-upload");
+		mainLayout.addStyleName("erp-transactionExcel-upload");
 		//mainLayout.setSizeFull();
 		
 		Label label = new Label("Excel文件上传:");
-		label.setStyleName("crm-texcel-upload-caption");
+		label.setStyleName("erp-texcel-upload-caption");
 		mainLayout.addComponent(label);
 		
 		FileReceiver receiver = new FileReceiver("temp");
@@ -185,7 +185,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements V
 
 		Button uploadBtn = new Button("开始上传");
 		//uploadBtn.setWidth("100px");
-		uploadBtn.addStyleName("crm-btn crm-warning crm-btn-xs");
+		uploadBtn.addStyleName("erp-btn erp-warning erp-btn-xs");
 		mainLayout.addComponent(uploadBtn);
 		
 		uploadBtn.addClickListener(e -> {
@@ -193,7 +193,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements V
 		});
 
 		Button save = new Button("提交");
-		save.addStyleName("crm-btn crm-danger crm-btn-xs");
+		save.addStyleName("erp-btn erp-danger erp-btn-xs");
 		mainLayout.addComponent(save);
 		
 		save.addClickListener(e -> {
@@ -234,16 +234,16 @@ public class DerivativeTransactionExcelView extends CustomComponent implements V
 		VerticalLayout mainLayout = new VerticalLayout();
 
 		CssLayout titleLayout = new CssLayout();
-		titleLayout.addStyleName("crm-page-header");
+		titleLayout.addStyleName("erp-page-header");
 		mainLayout.addComponent(titleLayout);
 		
 		Label titleLabel = new Label("市场数据导入");
-		titleLabel.addStyleName("crm-ph-title");
+		titleLabel.addStyleName("erp-ph-title");
 		titleLayout.addComponent(titleLabel);
 		
 		// Excel下载模板
 		TemplateDownload templateDownload = new TemplateDownload();
-		templateDownload.addStyleName("crm-ph-controls");
+		templateDownload.addStyleName("erp-ph-controls");
 		titleLayout.addComponent(templateDownload);
 		
 		String name = "Derivative_Transaction_Data";

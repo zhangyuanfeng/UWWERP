@@ -195,6 +195,7 @@ public class ContractDetailMainView extends CustomComponent {
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
+		mainLayout.addStyleName("erp-box-block erp-p-15");
 		
 		// 主信息布局
 		mainInfoLayout = new VerticalLayout();
@@ -221,6 +222,7 @@ public class ContractDetailMainView extends CustomComponent {
 		footLayout.setHeight("5%");
 			
 		Edit = new Button("Edit");
+		Edit.addStyleName("erp-btn erp-primary");
 		operation.addComponent(Edit);
 		operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
 		
@@ -229,7 +231,7 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 		
 		Button commAdd = new Button("Add Commodity");
-		
+		commAdd.addStyleName("erp-btn erp-primary");
 		commAdd.addClickListener(e -> {
 			addShipPartyWindow = new AddCommodityWindow(context);
 			Contractresource resourceItem = new Contractresource();

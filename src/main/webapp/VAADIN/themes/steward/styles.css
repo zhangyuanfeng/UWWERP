@@ -10806,141 +10806,15 @@ div.v-layout.v-horizontal.v-widget {
 	overflow: hidden;
 }
 
-.steward .line {
-	border: 1px solid;
-}
-
-.steward .circleImage {
-	width: 100px;
-	height: 100px;
-	border-radius: 10px;
-}
-
-.steward .valo-menu {
-	border-right: none;
-}
-
-.steward .valo-menu .badgewrapper {
-	position: relative;
-	padding: 0 !important;
-}
-
-.steward .valo-menu .v-ddwrapper {
-	display: block;
-}
-
-.steward .valo-menu-item {
-	overflow: hidden;
-}
-
-.steward .v-ui .valo-menu {
-	-webkit-animation: valo-animate-in-slide-right 700ms 700ms backwards;
-	-moz-animation: valo-animate-in-slide-right 700ms 700ms backwards;
-	animation: valo-animate-in-slide-right 700ms 700ms backwards;
-}
-
-.steward .v-ui .valo-menu-title {
-	background: transparent;
-	-webkit-box-shadow: none;
-	box-shadow: none;
-	border-bottom: none;
-}
-
-.steward .valo-menu-title {
-	line-height: 1.2;
-}
-
-.steward .default-card {
-	padding: 5px 10px 0px 5px;
-	border-radius: 0px;
-}
-
-.steward .default-card:hover {
-	cursor: pointer;
-}
-
-.steward .circle-image-large {
-	width: 150px;
-	height: 150px;
-	border-radius: 75px;
-}
-
-.steward .circle-image-big {
-	width: 100px;
-	height: 100px;
-	border-radius: 50px;
-}
-
-.steward .circle-image-default {
-	width: 50px;
-	height: 50px;
-	border-radius: 25px;
-}
-
-.steward .image-default {
-	width: 150px;
-	height: 150px;
-}
-
-.steward .button-borderless-extend:focus::after {
-	-webkit-box-shadow: none;
-	box-shadow: none;
-}
-
-.steward .button-borderless-extend:hover {
-	color: #FF8C00;
-	font-size: 20px;
-}
-
-.steward .button-borderless-extend {
-	padding: 0px;
-	line-height: 100%;
-}
-
-.steward .party-info {
-	padding: 0px 10px 0px 10px;
-	border-radius: 0px;
-}
-
-.steward .party-query-textfield {
-	width: 150px;
-	height: 30px;
-}
-
-.steward .party-headerLayout {
-	padding: 4px 0px 4px 30px;
-}
-
-.steward .userImage {
-	width: 100px;
-	height: 100px;
-}
-
-.steward .upload-caption {
-	font-weight: bold;
-	font-size: 16px;
-	width: 100px;
-	text-align: right;
-	padding-right: 10px;
-}
-
-.steward .upload-button .v-upload {
-	display: none;
-}
-
-.steward .upload-button .v-button {
-	display: none;
-}
-
-.steward .crm-gridLayout {
+.steward .erp-gridLayout {
 	padding: 10px 0px 10px 0px;
 }
 
-.steward .crm-gridLayout > .v-gridlayout-slot > .v-customcomponent.v-widget, .steward .crm-gridLayout > .v-gridlayout-slot > .v-csslayout.v-widget, .steward .crm-gridLayout > .v-gridlayout-slot > .crm-form-view.v-widget {
+.steward .erp-gridLayout > .v-gridlayout-slot > .v-customcomponent.v-widget, .steward .erp-gridLayout > .v-gridlayout-slot > .v-csslayout.v-widget, .steward .erp-gridLayout > .v-gridlayout-slot > .erp-form-view.v-widget {
 	padding: 0 20px 20px 0;
 }
 
-.steward .crm-gridLayout > .v-gridlayout-slot > .v-customcomponent.v-widget > .v-panel {
+.steward .erp-gridLayout > .v-gridlayout-slot > .v-customcomponent.v-widget > .v-panel {
 	box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.2);
 }
 
@@ -10985,11 +10859,11 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .erp-bg-blue {
-	background: #3d5afe !important;
+	background: #5198df !important;
 }
 
 .steward .erp-txt-blue {
-	color: #3d5afe !important;
+	color: #5198df !important;
 }
 
 .steward .erp-bg-orange {
@@ -11098,7 +10972,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-btn:focus, .steward .erp-btn:active:focus, .steward .erp-btn.active:focus, .steward .erp-btn:focus:after {
 	outline: 0 !important;
-	border: none !important;
+	border-color: transparent;
 }
 
 .steward .erp-btn.erp-btn-xs {
@@ -11116,12 +10990,12 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .erp-btn.erp-primary {
-	background: #3d5afe;
+	background: #5198df;
 	color: #fff;
 }
 
 .steward .erp-btn.erp-primary:hover {
-	background: #384dcc;
+	background: #3D8EDF;
 }
 
 .steward .erp-btn.erp-secondary {
@@ -11176,12 +11050,12 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .erp-btn-link {
-	color: #3d5afe;
+	color: #5198df;
 	text-decoration: underline;
 }
 
 .steward .erp-btn-link:hover {
-	color: #384dcc;
+	color: #3D8EDF;
 	background: none;
 	text-decoration: none;
 	outline: none !important;
@@ -11199,7 +11073,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .erp-form-label {
-	margin-bottom: 6px;
+	margin-top: 6px;
 }
 
 .steward .erp-form-control {
@@ -11208,7 +11082,6 @@ div.v-layout.v-horizontal.v-widget {
 	background: #fff;
 	color: #55595c;
 	border-radius: 0;
-	width: 100%;
 	height: 34px;
 	line-height: 1.25;
 	-moz-box-shadow: none;
@@ -11297,10 +11170,6 @@ div.v-layout.v-horizontal.v-widget {
 	font-style: italic;
 }
 
-.steward .erp-form-control.v-filterselect {
-	width: auto !important;
-}
-
 .steward .erp-form-control .v-filterselect-input {
 	border: none !important;
 	-moz-box-shadow: none !important;
@@ -11315,9 +11184,17 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-filterselect-suggestpopup-erp-form-control .gwt-MenuItem-selected, .steward .v-filterselect-suggestpopup .gwt-MenuItem-selected {
-	background-color: #3d5afe;
+	background-color: #5198df;
 	background-image: none;
 	border-radius: 0;
+}
+
+.steward .erp-form-control.v-datefield-erp-form-control {
+	border: none;
+}
+
+.steward .erp-form-control.v-datefield-erp-form-control [class*="textfield"] {
+	border-color: rgba(0, 0, 0, 0.15);
 }
 
 .steward .erp-form.erp-form-vertical .erp-form-group .v-slot-erp-form-label {
@@ -11643,7 +11520,7 @@ div.v-layout.v-horizontal.v-widget {
 .steward .erp-tabs .v-tabsheet-tabitemcell .v-tabsheet-tabitem-selected .v-caption.v-caption {
 	color: #55595c;
 	background-color: #fff;
-	border-color: transparent transparent #3d5afe;
+	border-color: transparent transparent #5198df;
 }
 
 .steward .erp-tabs2 .v-tabsheet-tabcontainer:before {
@@ -11661,7 +11538,7 @@ div.v-layout.v-horizontal.v-widget {
 .steward .erp-tabs2 .v-tabsheet-tabitemcell .v-tabsheet-tabitem-selected .v-caption.v-caption {
 	color: #55595c;
 	background-color: #fff;
-	border-color: transparent transparent #3d5afe !important;
+	border-color: transparent transparent #5198df !important;
 }
 
 .steward .erp-table {
@@ -12426,21 +12303,6 @@ div.v-layout.v-horizontal.v-widget {
 	text-align: center;
 }
 
-.steward .erp-login-header .v-label {
-	text-align: center;
-}
-
-.steward .erp-login-header .v-label.logo {
-	color: #fff;
-	margin-bottom: 19px;
-	font-size: 18px;
-	font-weight: bold;
-}
-
-.steward .erp-login-header .v-label.welcome {
-	color: rgba(255, 255, 255, 0.7);
-}
-
 .steward .erp-login-warp {
 	padding: 32px 0 0;
 	margin: 0 auto;
@@ -12454,7 +12316,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-login-form {
 	width: 510px !important;
-	height: 250px;
+	height: 245px;
 	padding: 27px 35px;
 	display: block;
 	margin: 0 auto;
@@ -12463,8 +12325,7 @@ div.v-layout.v-horizontal.v-widget {
 .steward .erp-login-form .v-caption-erp-form-control {
 	display: inline-block;
 	margin: 10px 20px 0 0;
-	font-size: 24px;
-	color: rgba(255, 255, 255, 0.5);
+	font-size: 18px;
 }
 
 .steward .erp-login-form .v-icon {
@@ -12478,22 +12339,26 @@ div.v-layout.v-horizontal.v-widget {
 	border: none;
 	border-bottom: 1px solid rgba(255, 255, 255, 0.5);
 	transition: all 0.2s ease-in-out;
-	margin-bottom: 36px;
+	margin-bottom: 26px;
 	color: rgba(255, 255, 255, 0.5);
-	font-size: 16px;
+	font-size: 13px;
 	padding: 15px 0;
 	height: auto !important;
 }
 
-.steward .erp-login-form .erp-login-sign .erp-btn {
-	font-size: 16px !important;
-	width: 162px;
-	height: 47px;
-	border-radius: 4px;
+.steward .erp-login-form .erp-form-control:focus {
+	border-bottom: 1px solid white;
 }
 
-.steward .erp-login-form .erp-btn-link:hover {
-	color: rgba(255, 255, 255, 0.7);
+.steward .erp-login-form .erp-form-control:focus ~ .v-caption.v-caption-erp-form-control {
+	font-size: 30px;
+}
+
+.steward .erp-login-form .erp-login-sign .erp-btn {
+	font-size: 13px;
+	width: 142px;
+	height: 40px;
+	border-radius: 4px;
 }
 
 .steward .erp-login-form .erp-checkbox {
@@ -12526,6 +12391,34 @@ div.v-layout.v-horizontal.v-widget {
 	padding-top: 1px;
 }
 
+.steward .erp-login-form .erp-checkbox label:hover {
+	color: white;
+}
+
+.steward .erp-login-warp .erp-login-forget {
+	text-align: center;
+	padding-top: 160px;
+}
+
+.steward .erp-login-warp .erp-login-forget .v-button .v-button-caption {
+	color: rgba(255, 255, 255, 0.5);
+	border-bottom: 1px dashed rgba(255, 255, 255, 0.5);
+	display: inline;
+}
+
+.steward .erp-login-warp .erp-login-forget .v-button:hover:after {
+	background: none;
+}
+
+.steward .erp-login-warp .erp-login-forget .v-button:hover .v-button-caption {
+	border-bottom: 1px dashed white;
+	color: white;
+}
+
+.steward .erp-login-warp .erp-login-forget .v-button:focus:after, .steward .erp-login-warp .erp-login-forget .v-button:after {
+	border: none;
+}
+
 .steward .erp-forgetPassword-bg {
 	background: #212330;
 }
@@ -12548,7 +12441,9 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .erp-sidebar {
-	background: #2a2f41;
+	background-color: #2a2f41;
+	background-image: url(img/sidebar-bg.png);
+	background-position: 0 0;
 	font-size: 13px;
 	border: none;
 	height: 100%;
@@ -12582,7 +12477,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-menu-item-selected {
 	color: #fff;
-	background: #131524;
+	background: rgba(0, 0, 0, 0.3);
 	border-left: 3px solid #5198df;
 	position: relative;
 	z-index: 333;

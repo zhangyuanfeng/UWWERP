@@ -39,19 +39,21 @@ public class CompanyTypeView extends CustomComponent implements View {
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 		
-		Panel panel = new Panel();
-		mainLayout.addComponent(panel);
+		//Panel panel = new Panel();
+		//mainLayout.addComponent(panel);
 		
-		panel.setSizeFull();
-		panel.addStyleName("crm-box-block crm-noborder crm-p-0");
+		//panel.setSizeFull();
+		//panel.addStyleName("crm-box-block crm-noborder crm-p-0");
 		
 		// 网格布局
 		GridLayout selectLayout = new GridLayout(3, 1);
-		panel.setContent(selectLayout);
+		selectLayout.addStyleName("erp-gridLayout");
+		//panel.setContent(selectLayout);
+		mainLayout.addComponent(selectLayout);
 		
 		selectLayout.setWidth("100%");
-		selectLayout.setSpacing(true);
-		selectLayout.addStyleName("grid-layout-space-large");
+		selectLayout.setSpacing(false);
+		//selectLayout.addStyleName("grid-layout-space-large");
 
 
 		CompanyTypeCard card = null;
@@ -59,8 +61,6 @@ public class CompanyTypeView extends CustomComponent implements View {
 		List<Item> list = presenter.CompanyTypeList();
 		for (Item tmp : list) {
 			card = new CompanyTypeCard(tmp);
-			//添加模块样式类
-			card.addStyleName("crm-card crm-card-block");
 			selectLayout.addComponent(card);
 			selectLayout.setComponentAlignment(card, Alignment.MIDDLE_CENTER);
 		}

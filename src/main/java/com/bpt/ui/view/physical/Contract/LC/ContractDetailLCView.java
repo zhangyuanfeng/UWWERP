@@ -82,6 +82,7 @@ public class ContractDetailLCView extends CustomComponent {
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
+		mainLayout.addStyleName("erp-box-block erp-p-15");
 		
 		ContractReference = new Label("Contract Reference:");
 		mainLayout.addComponent(ContractReference);
@@ -89,7 +90,7 @@ public class ContractDetailLCView extends CustomComponent {
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		
 		Button newLC = new Button("New L/C");
-		
+		newLC.addStyleName("erp-btn erp-primary erp-mt-10");
 		newLC.addClickListener(e -> {
 			addLCWindow = new AddLCWindow(context);
 			//addLCWindow.initNewEvent(contract);
@@ -102,6 +103,7 @@ public class ContractDetailLCView extends CustomComponent {
 		mainLayout.addComponent(ActionLayout);
 		
 		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		
 		container = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
 		table.setContainerDataSource(container);
