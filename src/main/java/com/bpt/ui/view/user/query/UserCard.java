@@ -36,11 +36,6 @@ public class UserCard extends CustomComponent{
 				.append(user.getLastname());
 		}
 		
-		if (user.getRole() != null) {
-			description.append(description.toString().equals("") ? "" : " / ")
-				.append(user.getRole().getName() == null ? "" : user.getRole().getName());
-		}
-		
 		Label desc=new Label(description.toString());
 		desc.addStyleName(ValoTheme.LABEL_LARGE);
 		mainlay.addComponents(name,desc);

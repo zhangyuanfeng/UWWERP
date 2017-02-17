@@ -1,6 +1,8 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.util.List;
+
 import javax.persistence.*;
 
 
@@ -27,16 +29,20 @@ public class User implements Serializable {
 	
 	private String password;
 	
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "role_id")
-	private Item role;
+//	@ManyToOne(fetch = FetchType.EAGER)
+//	@JoinColumn(name = "role_id")
+//	private Item role;
 
 	@Column(name="userid")
 	private String userid;
 	
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "team_id")
-	private CompanyTeam team;
+	// 2017-02-16 BE-44
+//	@ManyToOne(fetch = FetchType.EAGER)
+//	@JoinColumn(name = "team_id")
+//	private CompanyTeam team;
+	
+	@OneToMany(mappedBy="user")
+	private List<UserMemeber> UserMemebers;
 
 	public User() {
 	}
@@ -97,20 +103,26 @@ public class User implements Serializable {
 		this.email = email;
 	}
 
-	public CompanyTeam getTeam() {
-		return team;
+	public List<UserMemeber> getUserMemebers() {
+		return UserMemebers;
 	}
 
-	public void setTeam(CompanyTeam team) {
-		this.team = team;
+	public void setUserMemebers(List<UserMemeber> userMemebers) {
+		UserMemebers = userMemebers;
 	}
 
-	public Item getRole() {
-		return role;
+	public UserMemeber addUserMemeber(UserMemeber userMemeber) {
+		getUserMemebers().add(userMemeber);
+		userMemeber.setUser(this);
+
+		return userMemeber;
 	}
 
-	public void setRole(Item role) {
-		this.role = role;
+	public UserMemeber removeUserMemeber(UserMemeber userMemeber) {
+		getUserMemebers().remove(userMemeber);
+		userMemeber.setUser(null);
+
+		return userMemeber;
 	}
 
 	@Override

@@ -1,15 +1,23 @@
 package com.bpt.ui.view.user.edit.info;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.User;
+import com.bpt.entity.UserMemeber;
 import com.bpt.ui.view.user.edit.EditUserViewImpl;
 import com.bpt.ui.view.user.query.QueryUserViewImpl;
+import com.bpt.ui.view.user.team.AfterSelectTeam;
+import com.bpt.ui.view.user.team.EditUserMemeberWindow;
+import com.bpt.ui.view.user.team.SelectTreamTempleWindow;
 import com.constant.DisplayConstants;
 import com.constant.StringConstants;
+import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -19,8 +27,10 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")
@@ -40,13 +50,16 @@ public class UserInfoView extends CustomComponent implements View {
 	private Label lastname;
 	private Label mobile;
 	private Label email;
-	private Label role;
-	private Label team;
 	
 	private Button editUser;
 
 	private GridLayout parytInfo;
 	
+	// 2017-02-17 BE-44
+	private Table teamsTable;
+	private BeanItemContainer<UserMemeber> teamsContainer;
+	
+	private EditUserMemeberWindow editUserMemeberWindow;
 
 	public UserInfoView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -97,16 +110,41 @@ public class UserInfoView extends CustomComponent implements View {
 		mainLayout.setSpacing(true);
 		panel.setContent(mainLayout);
 
-		// 客户信息布局
-		VerticalLayout partyInfoLayout = buildPartyInfo();
-		partyInfoLayout.setSpacing(true);
-		mainLayout.addComponent(partyInfoLayout);
+		VerticalLayout userInfoLayout = buildUserInfo();
+		userInfoLayout.setSpacing(true);
+		mainLayout.addComponent(userInfoLayout);
+		
+		HorizontalLayout btnLayout = new HorizontalLayout();
+		mainLayout.addComponent(btnLayout);
+		btnLayout.setSpacing(true);
+		mainLayout.setComponentAlignment(btnLayout, Alignment.TOP_RIGHT);
+
+		Button selectTeam = new Button("Select Team");
+		selectTeam.setIcon(FontAwesome.PLUS);
+		btnLayout.addComponent(selectTeam);
+		selectTeam.addClickListener(e -> {
+			AfterSelectTeam prvAfter = new AfterSelectTeam() {
+				@Override
+				public void afterSelected(List<UserMemeber> userMemebers) {
+					teamsContainer.addAll(userMemebers);
+					teamsTable.setPageLength(teamsContainer.size());
+				}
+			};
+			
+			SelectTreamTempleWindow window = context.getBean(SelectTreamTempleWindow.class, 
+					presenter.getUser(), presenter.getRoleList(), prvAfter);
+			UI.getCurrent().addWindow(window);
+		});
+		
+		VerticalLayout teamsInfoLayout = buildTeamsInfo();
+		teamsInfoLayout.setSpacing(true);
+		mainLayout.addComponent(teamsInfoLayout);
 
 		setSizeFull();
 		setCompositionRoot(outLayout);
 	}
 
-	private VerticalLayout buildPartyInfo() {
+	private VerticalLayout buildUserInfo() {
 		VerticalLayout ver = new VerticalLayout();
 
 		HorizontalLayout optionLayout = new HorizontalLayout();
@@ -125,7 +163,7 @@ public class UserInfoView extends CustomComponent implements View {
 		ver.addComponent(optionLayout);
 
 		// 客户基本信息
-		parytInfo = new GridLayout(2, 8);
+		parytInfo = new GridLayout(2, 6);
 		parytInfo.addStyleName("crm-form-view");
 		parytInfo.setWidth("700px");
 		parytInfo.setSpacing(false);
@@ -175,25 +213,106 @@ public class UserInfoView extends CustomComponent implements View {
 		parytInfo.addComponent(emailLabel, 0, 5);
 		parytInfo.addComponent(email, 1, 5);
 		
-		Label roleLabel = new Label(StringConstants.USER_ROLE+":");
-		roleLabel.addStyleName("crm-control-label");
-		role = new Label();
-		role.addStyleName("crm-form-control");
-		parytInfo.addComponent(roleLabel, 0, 6);
-		parytInfo.addComponent(role, 1, 6);
-		
-		Label teamLabel = new Label(StringConstants.USER_TEAM+":");
-		teamLabel.addStyleName("crm-control-label");
-		team = new Label();
-		team.addStyleName("crm-form-control");
-		parytInfo.addComponent(teamLabel, 0, 7);
-		parytInfo.addComponent(team, 1, 7);
-		
 		return ver;
 	}
 
+	public VerticalLayout buildTeamsInfo() {
+		VerticalLayout mainLayout = new VerticalLayout();
+		
+		teamsTable = new Table();
+		mainLayout.addComponent(teamsTable);
+		teamsTable.setCaption("User Teams");
+		teamsTable.setWidth("700px");
+		
+		teamsContainer = new BeanItemContainer<UserMemeber>(UserMemeber.class);
+		teamsTable.setContainerDataSource(teamsContainer);
+		
+		teamsTable.setColumnHeader("company", "Company");
+		teamsTable.setColumnHeader("department", "Department");
+		teamsTable.setColumnHeader("team", "Team");
+		teamsTable.setColumnHeader("role", "Role");
+		teamsTable.setColumnHeader("action", "Action");
+		teamsTable.setPageLength(3);
+		
+		teamsTable.addGeneratedColumn("company", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				UserMemeber elementData = (UserMemeber) itemId;
+				if (elementData.getTeam() == null
+						|| elementData.getTeam().getDepartment() == null
+						|| elementData.getTeam().getDepartment().getCompany() == null)
+					return new Label("");
+				return new Label(elementData.getTeam().getDepartment().getCompany().getCompanyName());
+			}
+		});
+		
+		teamsTable.addGeneratedColumn("department", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				UserMemeber elementData = (UserMemeber) itemId;
+				if (elementData.getTeam() == null
+						|| elementData.getTeam().getDepartment() == null)
+					return new Label("");
+				return new Label(elementData.getTeam().getDepartment().getName());
+			}
+		});
+		
+		teamsTable.addGeneratedColumn("team", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				UserMemeber elementData = (UserMemeber) itemId;
+				if (elementData.getTeam() == null)
+					return new Label("");
+				return new Label(elementData.getTeam().getName());
+			}
+		});
+		
+		teamsTable.addGeneratedColumn("role", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				UserMemeber elementData = (UserMemeber) itemId;
+				if (elementData.getRole() == null)
+					return new Label("");
+				return new Label(elementData.getRole().getName());
+			}
+		});
+
+		teamsTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				UserMemeber elementData = (UserMemeber) itemId;
+				
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				
+				Button editButton = new Button("Edit");
+				operationLayout.addComponents(editButton);
+				editButton.setStyleName("link");
+				editButton.addClickListener(e -> {
+					editUserMemeberWindow = new EditUserMemeberWindow(context);
+					editUserMemeberWindow.initValue(elementData);
+					editUserMemeberWindow.setWidth("1000");
+					UI.getCurrent().addWindow(editUserMemeberWindow);
+				});
+
+				Button deleteButton = new Button("Delete");
+				operationLayout.addComponents(deleteButton);
+				deleteButton.setStyleName("link");
+				deleteButton.addClickListener(e -> {
+					presenter.deleteUserMemeber(elementData);
+					
+					presenter.initUserMemeberList();
+				});
+
+				return operationLayout;
+			}
+		});
+		
+		teamsTable.setVisibleColumns("company", "department", "team", "role", "action");
+
+		return mainLayout;
+	}
 	// 用于显示客户基本信息
-	public void initUserInfo(User user) {
+	public void initUserInfo(User user, List<UserMemeber> userMemebers) {
 		if (user.getUserid()!=null)
 			userid.setValue(user.getUserid());
 		
@@ -212,12 +331,17 @@ public class UserInfoView extends CustomComponent implements View {
 		if (user.getEmail()!=null)
 			email.setValue(user.getEmail());
 		
-		if (user.getRole() != null)
-			role.setValue(user.getRole().getName());
+		teamsContainer.removeAllItems();
+		teamsContainer.addAll(userMemebers);
 		
-		if (user.getTeam()!=null)
-			team.setValue(user.getTeam().getName());
+		teamsTable.setPageLength(teamsTable.getItemIds().size());
+	}
+	
+	public void setUserMemeberList(List<UserMemeber> userMemeberList) {
+		teamsContainer.removeAllItems();
+		teamsContainer.addAll(userMemeberList);
 		
+		teamsTable.setPageLength(teamsTable.getItemIds().size());
 	}
 
 	private void initEvent() {
