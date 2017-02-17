@@ -197,6 +197,7 @@ public class UserInfoView extends CustomComponent implements View {
 
 	public VerticalLayout buildTeamsInfo() {
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setWidth("700px");
 		
 		HorizontalLayout btnLayout = new HorizontalLayout();
 		mainLayout.addComponent(btnLayout);
@@ -222,8 +223,8 @@ public class UserInfoView extends CustomComponent implements View {
 		
 		teamsTable = new Table();
 		mainLayout.addComponent(teamsTable);
-		teamsTable.setCaption("User Teams");
-		teamsTable.setWidth("700px");
+//		teamsTable.setCaption("User Teams");
+		teamsTable.setWidth("100%");
 		
 		teamsContainer = new BeanItemContainer<UserMemeber>(UserMemeber.class);
 		teamsTable.setContainerDataSource(teamsContainer);
@@ -234,6 +235,12 @@ public class UserInfoView extends CustomComponent implements View {
 		teamsTable.setColumnHeader("role", "Role");
 		teamsTable.setColumnHeader("action", "Action");
 		teamsTable.setPageLength(3);
+		
+		teamsTable.setColumnExpandRatio("company", 2.5F);
+		teamsTable.setColumnExpandRatio("department", 1.0F);
+		teamsTable.setColumnExpandRatio("team", 1.0F);
+		teamsTable.setColumnExpandRatio("role", 1.0F);
+		teamsTable.setColumnExpandRatio("action", 1.5F);
 		
 		teamsTable.addGeneratedColumn("company", new ColumnGenerator() {
 			@Override
