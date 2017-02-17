@@ -45,7 +45,7 @@ public class ContractInvoiceView extends CustomComponent {
 		
 		Panel panel = new Panel();
 		
-		// Ö÷²¼¾Ö
+
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
 		mainLayout.addStyleName("erp-box-block erp-p-15");
