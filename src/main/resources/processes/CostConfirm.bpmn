@@ -35,7 +35,7 @@
     <sequenceFlow id="flow4" name="Approve" sourceRef="exclusivegateway1" targetRef="endevent2">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <userTask id="Rejected" name="Rejected">
+    <userTask id="Rejected" name="Rejected" activiti:formKey="rejected">
       <extensionElements>
         <activiti:formProperty id="RejectedAction" name="RejectedAction" type="string" required="true"></activiti:formProperty>
         <activiti:taskListener event="create" class="com.bpt.activiti.listener.GetMemberByCostCenterListinerImpl"></activiti:taskListener>
