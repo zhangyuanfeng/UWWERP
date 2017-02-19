@@ -11,6 +11,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
@@ -19,6 +20,7 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -114,9 +116,8 @@ public class EditCounterpartyResourceWindow extends Window  {
 				Button editButton = new Button("Select");
 				
 				editButton.addClickListener(e -> {
-					//ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-					//view.getMainSheet().getAddShipPartyWindow().getCounterpartyResourceValue().setValue(elementData.getResourceRef());
-					//view.getMainSheet().getAddShipPartyWindow().getCounterpartyBal().setValue("Balance: "+elementData.getBalQty());
+					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+					view.getMainSheet().getAddShipPartyWindow().getCounterpartyResourceValue().setValue(elementData.getResourceRef());
 					close();
 				});
 				

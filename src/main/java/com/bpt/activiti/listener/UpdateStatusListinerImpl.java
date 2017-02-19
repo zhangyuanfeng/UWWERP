@@ -1,5 +1,7 @@
 package com.bpt.activiti.listener;
 
+import java.util.Date;
+
 import org.activiti.engine.delegate.DelegateExecution;
 import org.activiti.engine.delegate.DelegateTask;
 import org.activiti.engine.delegate.ExecutionListener;
@@ -22,6 +24,7 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
+import com.bpt.service.UserService;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
   
@@ -49,16 +52,13 @@ public class UpdateStatusListinerImpl implements TaskListener,ExecutionListener 
     @Autowired
 	public ItemService itemService;
     
+    @Autowired
+	public UserService userService;
+    
     private FixedValue statusUpdate;
 	
      
     public void notify(DelegateTask delegateTask) { 
-    	
-    	System.out.println("contractService2"+contractService);
-    	
-    	//contractService = SpringContextHolder.getBean(ContractService.class);
-    	
-    	System.out.println("contractService3"+contractService);
     	
     	String costId = (String) delegateTask.getVariable("eventId");
     	
@@ -74,6 +74,8 @@ public class UpdateStatusListinerImpl implements TaskListener,ExecutionListener 
 	        	Item status = itemService.findByItemGroupAndName(statusGroup, statusUpdate.getValue(delegateTask).toString());
 	        	if(status!=null){
 		        	contractCost.setStatus(status);
+		        	contractCost.setUpdateTime(new Date());
+		        	contractCost.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));
 		        	contractCostService.save(contractCost);
 	        	}
 	        }
@@ -89,6 +91,8 @@ public class UpdateStatusListinerImpl implements TaskListener,ExecutionListener 
 	        	Item status = itemService.findByItemGroupAndName(statusGroup, statusUpdate.getValue(delegateTask).toString());
 	        	if(status!=null){
 	        		contractPayment.setPaymentStatus(status);
+	        		contractPayment.setUpdateTime(new Date());
+	        		contractPayment.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));
 	        		contractPaymentService.save(contractPayment);
 	        	}
 	        }
@@ -104,13 +108,14 @@ public class UpdateStatusListinerImpl implements TaskListener,ExecutionListener 
 	        	Item status = itemService.findByItemGroupAndName(statusGroup, statusUpdate.getValue(delegateTask).toString());
 	        	if(status!=null){
 	        		contractInvoice.setInvoiceStatusId(status);
+	        		contractInvoice.setUpdateTime(new Date());
+	        		contractInvoice.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));
 	        		contractInvoiceService.save(contractInvoice);
 	        	}
 	        }
     	}
     	
     	if(costType.equals("Contract")){
-    		System.out.println(costId);
     		
     		Contract contract = contractService.findById(NumberUtils.parseInt(costId));
 	   
@@ -118,6 +123,8 @@ public class UpdateStatusListinerImpl implements TaskListener,ExecutionListener 
 	        	ContractStatus status = contractStatusService.findByName(statusUpdate.getValue(delegateTask).toString());
 	        	if(status!=null){
 	        		contract.setStatusId(status);
+	        		contract.setUpdateTime(new Date());
+	        		contract.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));;
 		        	contractService.save(contract);
 	        	}
 	        }

@@ -8,12 +8,17 @@ import java.util.Vector;
 
 import org.activiti.engine.FormService;
 import org.activiti.engine.IdentityService;
+import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
+import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.task.Task;
 import org.activiti.engine.task.TaskQuery;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.User;
+import com.bpt.ui.view.activiti.ApprovalView;
+import com.bpt.ui.view.physical.intention.IntentionView;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -25,6 +30,7 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
 
@@ -43,6 +49,9 @@ public class HomeView extends CustomComponent implements View {
     
     @Autowired
     FormService formService;
+    
+    @Autowired
+    RepositoryService repositoryService ;
 
     private BeanItemContainer container;
     
@@ -50,20 +59,24 @@ public class HomeView extends CustomComponent implements View {
     
     private User user;
     
-	@Override
-	public void enter(ViewChangeEvent event) {
+	public HomeView(@Autowired ApplicationContext context) {
+		taskService = context.getBean(TaskService.class);
+		identityService = context.getBean(IdentityService.class);
+		formService = context.getBean(FormService.class);
+		repositoryService = context.getBean(RepositoryService.class);
+		init();
+	}
+    
+	public void init() {
 		setSizeFull();
-		setCompositionRoot(new Label("MainPage"));
 		
 		container = new BeanItemContainer<Task>(Task.class);
 		
 		user = getCurrentUser();
 		
-		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
+		//mainLayout.setSpacing(true);
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 		
@@ -76,9 +89,11 @@ public class HomeView extends CustomComponent implements View {
 		table.setContainerDataSource(container);
 		
 		table.setColumnHeader("taskId","Task Id");
+		table.setColumnHeader("processName","Process Name");
 		table.setColumnHeader("taskName","Task Name");
 		table.setColumnHeader("taskCandidate","Task Candidate");
 		table.setColumnHeader("taskTime","Task Time");
+		table.setColumnHeader("eventUser","Submit By");
 		table.setColumnHeader("action","Action");
 		
 		table.addGeneratedColumn("taskId", new ColumnGenerator()
@@ -87,6 +102,18 @@ public class HomeView extends CustomComponent implements View {
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Task elementData = (Task) itemId;
 		    	return new Label(elementData.getId());
+		    	
+		    }
+		});
+		
+		table.addGeneratedColumn("processName", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Task elementData = (Task) itemId;
+		    	String processId = elementData.getProcessDefinitionId();
+		    	ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery().processDefinitionId(processId).singleResult();		    	
+		    	return new Label(processDefinition.getName());
 		    	
 		    }
 		});
@@ -116,7 +143,17 @@ public class HomeView extends CustomComponent implements View {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Task elementData = (Task) itemId;
-		    	return new Label(elementData.getCreateTime().toGMTString());
+		    	return new Label(elementData.getCreateTime().toString());
+		    	
+		    }
+		});
+		
+		table.addGeneratedColumn("eventUser", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Task elementData = (Task) itemId;
+		    	return new Label((String) taskService.getVariable(elementData.getId(), "eventUser"));
 		    	
 		    }
 		});
@@ -126,6 +163,7 @@ public class HomeView extends CustomComponent implements View {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Task elementData = (Task) itemId;
+		    	/*
 		    	HorizontalLayout actionLayout = new HorizontalLayout();
 		    	Button Approve = new Button("Approve"); 
 		    	Approve.addClickListener(e->{
@@ -150,19 +188,36 @@ public class HomeView extends CustomComponent implements View {
 		    	actionLayout.addComponent(Approve);
 		    	actionLayout.addComponent(Reject);
 		    	return actionLayout;
+		    	*/
+		    	
+		    	Button Approve = new Button("Action"); 
+		    	Approve.addClickListener(e->{
+		    		UI.getCurrent().getNavigator().navigateTo(ApprovalView.APPROVAL_VIEW);
+		    		ApprovalView view = (ApprovalView) UI.getCurrent().getNavigator().getCurrentView();
+		    		view.initData(elementData);
+		    	});
+		    	
+		    	return Approve;
 		    	
 		    }
 		});
 		
+		table.setVisibleColumns("taskId","processName","taskName","taskCandidate","taskTime","eventUser","action");
+		table.setWidth("100%");
 		
 		mainLayout.addComponent(table);
 		refreshPendingList();
 		// 添加主菜单
-		table.setVisibleColumns("taskId","taskName","taskCandidate","taskTime","action");
-		table.setWidth("100%");
+
 	}
 	
-	private void refreshPendingList(){
+	
+	@Override
+	public void enter(ViewChangeEvent event) {
+		//init();
+	}
+	
+	public void refreshPendingList(){
 		TaskQuery usertask = taskService.createTaskQuery().taskCandidateUser((String) user.getUserid());
 		List<Task> listApproveTask = new Vector();
 		for(Task task:usertask.list()){

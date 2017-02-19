@@ -8,6 +8,7 @@ import java.util.Map;
 
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
+import org.activiti.engine.impl.persistence.entity.HistoricActivityInstanceEntity;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -212,10 +213,10 @@ public class IntentionDetailView extends CustomComponent{
     		variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
     		variables.put("eventType", "Contract");
     		variables.put("eventAction", "Submit");
+    		variables.put("eventUser", getCurrentUser().getUserid());
     		variables.put("eventId", new Integer(contract.getId()).toString());
     		
     		ProcessInstance processInstance =  formService.submitStartFormData(processDefintition.getId(), variables);
-    		
     		UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
     		IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
 			view.refresh();
