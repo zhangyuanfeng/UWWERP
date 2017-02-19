@@ -202,7 +202,7 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 	public VerticalLayout buildPanel() {
 	   //替代panel并使垂直布局具有滚动条的效果，
 		VerticalLayout replacePanel = new VerticalLayout();
-		replacePanel.setWidth("500px");
+		replacePanel.setWidth("550px");
 		replacePanel.addStyleName("vertical-layout-scroll-hight");
 
 		//用于放置GridLayout的布局

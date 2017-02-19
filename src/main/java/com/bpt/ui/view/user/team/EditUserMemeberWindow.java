@@ -15,7 +15,6 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -42,41 +41,49 @@ public class EditUserMemeberWindow extends Window  {
 	private ItemService itemService;
 	
 	public EditUserMemeberWindow(@Autowired ApplicationContext context) {
-		super(); // Set window caption			
-		center();
-		
 		userMemeberService = context.getBean(UserMemeberService.class);
 		itemGroupService =  context.getBean(ItemGroupService.class);
 		itemService =  context.getBean(ItemService.class);
 
+		setCaption("Edit User Member");
+		center();
+		setModal(true);
+		
 		VerticalLayout mainLayout = new VerticalLayout();
+		setContent(mainLayout);
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		
-		GridLayout gridLayout = new GridLayout(2, 2);
-		mainLayout.addComponent(gridLayout);
-		gridLayout.setWidth("300px");
-		gridLayout.setColumnExpandRatio(0, 1.0F);
-		gridLayout.setColumnExpandRatio(1, 4.0F);
+		VerticalLayout infoLayout = new VerticalLayout();
+		mainLayout.addComponent(infoLayout);
+		infoLayout.setWidth("400px");
+		infoLayout.setSizeFull();
 		
-		Label teamLabel = new Label();
-		gridLayout.addComponent(teamLabel, 0,0);
+		GridLayout gridLayout = new GridLayout(2, 4);
+		infoLayout.addComponent(gridLayout);
+		gridLayout.setWidth("100%");
+//		gridLayout.setColumnExpandRatio(0, 1.0F);
+//		gridLayout.setColumnExpandRatio(1, 3.0F);
 		
-		HorizontalLayout teamLayout = new HorizontalLayout();
-		gridLayout.addComponent(teamLayout, 1, 0);
-		
+		Label companyLabel = new Label("Company");
+		gridLayout.addComponent(companyLabel, 0,0);
 		company = new Label();
-		teamLayout.addComponents(company, new Label("  "));
+		gridLayout.addComponent(company, 1,0);
+		
+		Label departmentLabel = new Label("Department");
+		gridLayout.addComponent(departmentLabel, 0,1);
 		department = new Label();
-		teamLayout.addComponents(department, new Label("  "));
+		gridLayout.addComponent(department, 1,1);
+		
+		Label teamLabel = new Label("Team");
+		gridLayout.addComponent(teamLabel, 0,2);
 		team = new Label();
-		teamLayout.addComponents(team);
+		gridLayout.addComponent(team, 1,2);
 		
 		Label rolelabel = new Label("Select Role");
-		gridLayout.addComponent(rolelabel, 0,1);
-		
+		gridLayout.addComponent(rolelabel, 0,3);
 		roleComboBox = new ComboBox();
-		gridLayout.addComponent(roleComboBox, 1, 1);
+		gridLayout.addComponent(roleComboBox, 1, 3);
 		roleContainer = new BeanItemContainer<Item>(Item.class);
 		roleComboBox.setContainerDataSource(roleContainer);
 		roleComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -105,9 +112,6 @@ public class EditUserMemeberWindow extends Window  {
 		
 		mainLayout.addComponents(submitButton);
 		mainLayout.setComponentAlignment(submitButton, Alignment.MIDDLE_CENTER);
-		
-		setContent(mainLayout);
-		setModal(true);
 	}
 	
 	public void initValue(UserMemeber userMemeber, AfterEditUserMemeber after){
