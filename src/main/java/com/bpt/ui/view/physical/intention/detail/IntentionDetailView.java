@@ -2,13 +2,20 @@ package com.bpt.ui.view.physical.intention.detail;
 
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import org.activiti.engine.FormService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractStatus;
@@ -26,9 +33,11 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.constant.ItemConstants;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.ObjectUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.DateRangeValidator;
@@ -81,6 +90,7 @@ public class IntentionDetailView extends CustomComponent{
     private ComboBox contractTypeValue;  
     private VerticalLayout mainLayout;
     private Button editBtn;
+    private ComboBox costCenterBox;
     
     private Label intentionRefLabel;
     private Label roleLLabel;
@@ -95,10 +105,15 @@ public class IntentionDetailView extends CustomComponent{
     private Label loadEndDateLLabel;
     private Label unloadEndDateLLabel;
     private Label contractTypeLLabel;
+    private Label statusValueLabel;
+    private Label costCenterLabel;
     
     private Button submitBtn;
+    private Button postBtn;
     private Button cancelBtn;
+    private Button deleteBtn;
     private VerticalLayout commodityLayout;
+    private GridLayout infoGrid;
     
     private AddIntentionCommodityWindow addIntentionCommodityWindow;
     
@@ -107,8 +122,19 @@ public class IntentionDetailView extends CustomComponent{
     private ContractStatusService contractStatusService;
     
     private HorizontalLayout actionLayout;
-    
+   
     private Button generateBtn;
+    
+    private Button commAdd;
+    
+    @Autowired
+    private RepositoryService repositoryService;
+    
+    @Autowired
+    private FormService formService;
+    
+	@Autowired
+	private UserMemeberService userMemberService;
 	
 	public IntentionDetailView(@Autowired ApplicationContext context){
 		this.context=context;
@@ -139,21 +165,134 @@ public class IntentionDetailView extends CustomComponent{
 		mainLayout.setWidth("100%");
 		mainLayout.setSpacing(true);
 		panel.setContent(mainLayout);
-		//意向信息
-		buildInfo();
-		buildBtn();
-        //资源信息
-		buildCommodity();
+		infoGrid=new GridLayout(6,5);
+		infoGrid.setCaption("Intention Detail");
+		infoGrid.setWidth("100%");
+		infoGrid.setSpacing(true);
+		mainLayout.addComponent(infoGrid);
+		
+		actionLayout = new HorizontalLayout();
+		actionLayout.setWidth("30%");
+		mainLayout.addComponent(actionLayout);	
+		
+		commodityLayout = new VerticalLayout();
+	    commodityLayout.setWidth("100%");
+		commodityLayout.setCaption("Commodity");
+	    commodityLayout.setSpacing(true);
+		mainLayout.addComponent(commodityLayout);	
+		
+		actionLayout.removeAllComponents();
+		editBtn =new Button("Edit");
+		editBtn.addStyleName("crm-btn crm-dark");
+		editBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		
+		postBtn =new Button("Post");
+		postBtn.addStyleName("crm-btn crm-dark");
+		postBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		
+		generateBtn = new Button("Generate Contract");
+		generateBtn.addStyleName("crm-btn crm-dark");
+		generateBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		
+		deleteBtn = new Button("Delete");
+		deleteBtn.addStyleName("crm-btn crm-dark");
+		deleteBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		
+		editBtn.addClickListener(e->{
+    		editInfo();
+    		buildEditBtn();
+    		updateData();
+    	});
+    	
+    	postBtn.addClickListener(e->{
+    		ProcessDefinition processDefintition = 	repositoryService.createProcessDefinitionQuery()
+    				.processDefinitionKey("IntentionConfirm").latestVersion().singleResult();
+    		
+    		Map<String,String> variables = new HashMap<String,String>();
+    		variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+    		variables.put("eventType", "Contract");
+    		variables.put("eventAction", "Submit");
+    		variables.put("eventId", new Integer(contract.getId()).toString());
+    		
+    		ProcessInstance processInstance =  formService.submitStartFormData(processDefintition.getId(), variables);
+    		
+    		UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
+    		IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
+			view.refresh();
+    	});
+    	
+    	deleteBtn.addClickListener(e->{
+    		ProcessDefinition processDefintition = 	repositoryService.createProcessDefinitionQuery()
+    				.processDefinitionKey("IntentionConfirm").latestVersion().singleResult();
+    		
+    		Map<String,String> variables = new HashMap<String,String>();
+    		variables.put("costCenter", "R");
+    		variables.put("eventType", "Contract");
+    		variables.put("eventAction", "Cancel");
+    		variables.put("eventId", new Integer(contract.getId()).toString());
+    		
+    		ProcessInstance processInstance =  formService.submitStartFormData(processDefintition.getId(), variables);
+    		
+    		UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
+    		IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
+			view.refresh();
+    	});
+    	
+    	// 2017-02-15 BE-40
+    	generateBtn.addClickListener(e->{
+    		Contract newContract = UpdateMainInfo();
+			UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+			view.initData(newContract);
+    	});
+    	
+		actionLayout.removeAllComponents();
+		submitBtn =new Button("Submit");
+		submitBtn.addStyleName("crm-btn crm-dark");
+		submitBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		
+		cancelBtn=new Button("Cancel");
+		cancelBtn.addStyleName("crm-btn crm-dark");
+		cancelBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		
+    	submitBtn.addClickListener(e->{
+    		submit();
+    		buildInfo();
+    		buildBtn();
+    		refreshDate();
+    	});
+    	
+    	cancelBtn.addClickListener(e->{
+    		buildInfo();
+    		buildBtn();
+    		refreshDate();
+    	});
+    	
+    	commAdd = new Button("Add Commodity");
+		commAdd.addStyleName("crm-btn crm-dark");
+		commAdd.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		
+		
+		commAdd.addClickListener(e -> {
+			addIntentionCommodityWindow = new AddIntentionCommodityWindow(context);
+			Contractresource resourceItem = new Contractresource();
+			addIntentionCommodityWindow.setWidth("1000");
+			resourceItem.setContract(contract);
+			resourceItem.setQuantity((double) 0);
+			resourceItem.setTolerancePlus(10.0);
+			resourceItem.setToleranceMinus(10.0);
+			addIntentionCommodityWindow.initNewData(resourceItem);
+			UI.getCurrent().addWindow(addIntentionCommodityWindow);
+
+		});
+		
+		mainLayout.addComponent(commAdd);
+    	
 	}
 	
 	//编辑界面的创建
 	public void editInfo(){
-		GridLayout infoGrid=new GridLayout(6,8);
-		mainLayout.addComponent(infoGrid);
-		infoGrid.setCaption("Intention Detail");
-		infoGrid.setWidth("100%");
-		infoGrid.setSpacing(true);
-		
+		infoGrid.removeAllComponents();
 		//意向号
 		Label ContractReference = new Label("Intention Reference:");
 		infoGrid.addComponent(ContractReference, 0, 0);		
@@ -175,7 +314,7 @@ public class IntentionDetailView extends CustomComponent{
 		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		roleValue.setItemCaptionPropertyId("name");	
 		roleValue.addStyleName("horizontal");
-		infoGrid.addComponent(roleValue, 3, 0, 5, 0);
+		infoGrid.addComponent(roleValue, 3, 0);
 		
 		Label counterpartyLabel = new Label("Counterparty:");
 		infoGrid.addComponent(counterpartyLabel, 0, 1);
@@ -296,56 +435,64 @@ public class IntentionDetailView extends CustomComponent{
 		contractTypeValue.setContainerDataSource(contractTypeValueContainer);
 		contractTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		contractTypeValue.setItemCaptionPropertyId("name");	
-		infoGrid.addComponent(ContractType, 4, 1);
-		infoGrid.addComponent(contractTypeValue, 5, 1);	
+		infoGrid.addComponent(ContractType, 4, 3);
+		infoGrid.addComponent(contractTypeValue, 5, 3);	
+		
+		Label status=new Label("Status:");
+		
+		infoGrid.addComponent(status, 4, 1);
+		infoGrid.addComponent(statusValueLabel, 5, 1);
+		
+		
+		Label costCenter=new Label("Cost Center:");
+		
+		infoGrid.addComponent(costCenter, 4, 0);
+		
+		costCenterBox = new ComboBox();
+		costCenterBox.setRequired(true);
+		costCenterBox.setRequiredError("Cost Center can not be null.");
+		List<CompanyTeam> costCenterList = userMemberService.findTeamByUser((User) VaadinSession.getCurrent().getAttribute(User.class.getName()));
+		BeanItemContainer<CompanyTeam> costCenterContainer= new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
+		costCenterContainer.addAll(costCenterList);
+		costCenterBox.setContainerDataSource(costCenterContainer);
+		costCenterBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		costCenterBox.setItemCaptionPropertyId("name");	
+		
+		infoGrid.addComponent(costCenterBox, 5, 0);
 		
 	}
 	
 	//显示信息界面对应编辑按钮的创建
 	public void buildBtn(){
-		actionLayout = new HorizontalLayout();
-		actionLayout.setWidth("40%");
-		mainLayout.addComponent(actionLayout);	
 		
-		editBtn =new Button("Edit");
-		editBtn.addStyleName("crm-btn crm-dark");
-		editBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
-		actionLayout.addComponent(editBtn);
-		actionLayout.setComponentAlignment(editBtn, Alignment.MIDDLE_LEFT);
-		
-		// 2017-02-15 BE-40
-		generateBtn = new Button("Generate Contract");
-		generateBtn.addStyleName("crm-btn crm-dark");
-		generateBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
-		
-		initEvent();
+    	actionLayout.removeAllComponents();
+    	
+		if (contract.getStatusId() != null  && contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionConfirm) {
+			actionLayout.setVisible(true);
+			actionLayout.addComponent(generateBtn);
+		}else if (contract.getStatusId() != null  && 
+				(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionDraft
+				||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionRejected)) {
+			actionLayout.setVisible(true);
+			actionLayout.addComponent(editBtn);
+			actionLayout.addComponent(postBtn);
+			actionLayout.addComponent(deleteBtn);
+		}else{
+			actionLayout.setVisible(false);
+		}
 	}
 	
 	//编辑界面对应的按钮的创建
 	public void buildEditBtn(){
-		HorizontalLayout btnLayout = new HorizontalLayout();
-		btnLayout.setWidth("100%");
-		submitBtn =new Button("Submit");
-		submitBtn.addStyleName("crm-btn crm-dark");
-		submitBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
-		btnLayout.addComponent(submitBtn);
-		
-		cancelBtn=new Button("Cancel");
-		cancelBtn.addStyleName("crm-btn crm-dark");
-		cancelBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
-		btnLayout.addComponent(cancelBtn);
-		mainLayout.addComponent(btnLayout);
-		
-		editEvent();
+		actionLayout.removeAllComponents();	
+		actionLayout.addComponent(submitBtn);
+		actionLayout.addComponent(cancelBtn);
 	}
+	
 	//显示信息界面的创建
 	public void buildInfo(){
-		GridLayout infoGrid=new GridLayout(6,8);
-		mainLayout.addComponent(infoGrid);
-		infoGrid.setCaption("Intention Detail");
-		infoGrid.setWidth("100%");
-		infoGrid.setSpacing(true);
-		
+		infoGrid.removeAllComponents();
+	
 		//意向号
 		Label ContractReference = new Label("Intention Reference:");
 		infoGrid.addComponent(ContractReference, 0, 0);		
@@ -356,7 +503,7 @@ public class IntentionDetailView extends CustomComponent{
 		Label roleLabel = new Label("Role:");
 		infoGrid.addComponent(roleLabel, 2, 0);
 		roleLLabel = new Label();
-		infoGrid.addComponent(roleLLabel, 3, 0, 5, 0);
+		infoGrid.addComponent(roleLLabel, 3, 0);
 		
 		Label counterpartyLabel = new Label("Counterparty:");
 		infoGrid.addComponent(counterpartyLabel, 0, 1);
@@ -410,41 +557,25 @@ public class IntentionDetailView extends CustomComponent{
 		
 	    Label ContractType = new Label("Contract Type:");
 	    contractTypeLLabel = new Label();
-     	infoGrid.addComponent(ContractType, 4, 1);
-		infoGrid.addComponent(contractTypeLLabel, 5, 1);	
+     	infoGrid.addComponent(ContractType, 4, 3);
+		infoGrid.addComponent(contractTypeLLabel, 5, 3);	
+		
+		Label status=new Label("Status:");
+		
+		infoGrid.addComponent(status, 4, 1);
+		statusValueLabel = new Label();
+		infoGrid.addComponent(statusValueLabel, 5, 1);
+		
+		
+		Label costCenter=new Label("Cost Center:");
+		costCenterLabel = new Label();
+		infoGrid.addComponent(costCenter, 4, 0);
+		infoGrid.addComponent(costCenterLabel, 5, 0);
 	}
 	
 	
-	public void buildCommodity(){
-	    commodityLayout = new VerticalLayout();
-	    commodityLayout.setWidth("100%");
-		commodityLayout.setCaption("Commodity");
-	    commodityLayout.setSpacing(true);
-		mainLayout.addComponent(commodityLayout);
-		
-		Button commAdd = new Button("Add Commodity");
-		commAdd.addStyleName("crm-btn crm-dark");
-		commAdd.addStyleName(ValoTheme.BUTTON_PRIMARY);
-		
-		commAdd.addClickListener(e -> {
-			addIntentionCommodityWindow = new AddIntentionCommodityWindow(context);
-			Contractresource resourceItem = new Contractresource();
-			addIntentionCommodityWindow.setWidth("1000");
-			resourceItem.setContract(contract);
-			resourceItem.setQuantity((double) 0);
-			resourceItem.setTolerancePlus(10.0);
-			resourceItem.setToleranceMinus(10.0);
-			addIntentionCommodityWindow.initNewData(resourceItem);
-			UI.getCurrent().addWindow(addIntentionCommodityWindow);
-
-		});
-		
-		mainLayout.addComponent(commAdd);
-
-	}
 	//信息初始化
-	public void initDate(Contract contract){
-		this.contract=contract;
+	public void refreshDate(){
 		intentionRefLabel.setValue(contract.getContractId());
 		if(contract.getRoleId()!=null)
 		roleLLabel.setValue(contract.getRoleId().getName());
@@ -470,7 +601,52 @@ public class IntentionDetailView extends CustomComponent{
 		unloadEndDateLLabel.setValue(contract.getLatestUnloadDate().toString());
 		if(contract.getContractTypeId()!=null)
 		contractTypeLLabel.setValue(contract.getContractTypeId().getName());
+		if(contract.getStatusId()!=null)
+		statusValueLabel.setValue(contract.getStatusId().getStatusName());
+		if(contract.getCostCenter()!=null)
+		costCenterLabel.setValue(contract.getCostCenter().getName());
+	}
+	
+	public void initDate(Contract contract){
+		this.contract=contract;
+		
+		//意向信息
+		buildInfo();
+		
+		buildBtn();
+
+		intentionRefLabel.setValue(contract.getContractId());
+		if(contract.getRoleId()!=null)
+		roleLLabel.setValue(contract.getRoleId().getName());
+		if(contract.getCounterpartyId()!=null)
+		counterpartyLLabel.setValue(contract.getCounterpartyId().getCompanyName());
+		if(contract.getIncorterms()!=null)
+		incotermsLLabel.setValue(contract.getIncorterms().getName());
+		if(contract.getTraderId()!=null)
+		traderLLabel.setValue(contract.getTraderId().getLastname()+contract.getTraderId().getFirstname());
+		if(contract.getOperationUserId()!=null)
+		operationUserLLabel.setValue(contract.getOperationUserId().getLastname()+contract.getOperationUserId().getFirstname());
+		if(contract.getBroker()!=null)
+		brokerLLabel.setValue(contract.getBroker().getCompanyName());
+		if(contract.getLoadLocation()!=null)
+		loadLocationLLabel.setValue(contract.getLoadLocation().getName());
+		if(contract.getUnloadLocation()!=null)
+		unloadLocationLLabel.setValue(contract.getUnloadLocation().getName());
+		if(contract.getLoadStartDate()!=null)
+		loadStartDateLLabel.setValue(contract.getLoadStartDate().toString());
+		if(contract.getLoadEndDate()!=null)
+		loadEndDateLLabel.setValue(contract.getLoadEndDate().toString());
+		if(contract.getLatestUnloadDate()!=null)
+		unloadEndDateLLabel.setValue(contract.getLatestUnloadDate().toString());
+		if(contract.getContractTypeId()!=null)
+		contractTypeLLabel.setValue(contract.getContractTypeId().getName());
+		if(contract.getStatusId()!=null)
+		statusValueLabel.setValue(contract.getStatusId().getStatusName());
+		if(contract.getCostCenter()!=null)
+		costCenterLabel.setValue(contract.getCostCenter().getName());
+		
 		commodityLayout.removeAllComponents();
+		
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		if(resourceList.size() > 0){
 			int i = 1;
@@ -520,8 +696,6 @@ public class IntentionDetailView extends CustomComponent{
 				Button commEdit = new Button("Edit");
 				commEdit.addStyleName("crm-btn crm-dark");
 				commEdit.addStyleName(ValoTheme.BUTTON_PRIMARY);
-				commoperation.addComponent(commEdit);
-				commoperation.setComponentAlignment(commEdit, Alignment.MIDDLE_LEFT);
 				
 				commEdit.addClickListener(e -> {
 					addIntentionCommodityWindow = new AddIntentionCommodityWindow(context);
@@ -533,8 +707,15 @@ public class IntentionDetailView extends CustomComponent{
 				Button commDel = new Button("Delete");
 				commDel.addStyleName("crm-btn crm-dark");
 				commDel.addStyleName(ValoTheme.BUTTON_PRIMARY);
-				commoperation.addComponent(commDel);
-				commoperation.setComponentAlignment(commDel, Alignment.MIDDLE_LEFT);
+				
+				if (contract.getStatusId() != null  && (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionDraft||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionRejected)) {
+
+					commoperation.addComponent(commEdit);
+					commoperation.setComponentAlignment(commEdit, Alignment.MIDDLE_LEFT);
+					commoperation.addComponent(commDel);
+					commoperation.setComponentAlignment(commDel, Alignment.MIDDLE_RIGHT);
+				}
+
 				
 				commDel.addClickListener(e -> {
 					resourceComponentService.deleteByContractresource(resourceItem);
@@ -553,17 +734,17 @@ public class IntentionDetailView extends CustomComponent{
 			}
 		}
 		
-		// 2017-02-15 BE-40
-		if (contract.getStatusId() != null  && contract.getStatusId().getStatusName().equals("OfferConfirm")) {
-			actionLayout.addComponent(generateBtn);
-			actionLayout.setComponentAlignment(generateBtn, Alignment.MIDDLE_RIGHT);
-		} else {
-			actionLayout.removeComponent(generateBtn);
+	
+		if (contract.getStatusId() != null  && (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionDraft||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionRejected)) {
+			commAdd.setVisible(true);
+		}else{
+			commAdd.setVisible(false);
 		}
+		
 	}
 	
 	//编辑后信息的更新
-	public void updateData(Contract contract){
+	public void updateData(){
 		intentionRef.setValue(contract.getContractId());
 		roleValue.setValue(contract.getRoleId());
 		counterpartyBox.setValue(contract.getCounterpartyId());
@@ -577,47 +758,10 @@ public class IntentionDetailView extends CustomComponent{
 		loadEndDateValue.setValue(contract.getLoadEndDate());
 		unloadEndDateValue.setValue(contract.getLatestUnloadDate());
 		contractTypeValue.setValue(contract.getContractTypeId());
-
+		costCenterBox.setValue(contract.getCostCenter());
 	}
 	
-	//
-    public void initEvent(){
-    	editBtn.addClickListener(e->{
-    		mainLayout.removeAllComponents();
-    		editInfo();
-    		buildEditBtn();
-    		updateData(contract);
-    	});
-    	
-    	// 2017-02-15 BE-40
-    	generateBtn.addClickListener(e->{
-    		Contract newContract = UpdateMainInfo();
-			UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
-			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-			view.initData(newContract);
-    	});
-    }
-    
-    public void editEvent(){
-    	submitBtn.addClickListener(e->{
-    		submit();
-    		mainLayout.removeAllComponents();
-    		buildInfo();
-    		buildBtn();
-    		buildCommodity();
-    		initDate(contract);
-    	});
-    	
-    	cancelBtn.addClickListener(e->{
-    		mainLayout.removeAllComponents();
-    		buildInfo();
-    		buildBtn();
-    		buildCommodity();
-    		initDate(contract);
-    	});
-    	
-    }
-    
+   
 	public Contract getContract() {
 		return contract;
 	}
@@ -642,6 +786,7 @@ public class IntentionDetailView extends CustomComponent{
 		contract.setLoadEndDate(loadEndDateValue.getValue());
 		contract.setLatestUnloadDate(unloadEndDateValue.getValue());
 		contract.setContractTypeId((Item) contractTypeValue.getValue());
+		contract.setCostCenter((CompanyTeam) costCenterBox.getValue());
 		contractService.save(contract);
 	}
 	
@@ -722,62 +867,43 @@ public class IntentionDetailView extends CustomComponent{
 
 	// 2017-02-15 BE-40
 	private Contract UpdateMainInfo() {
-		Contract newContract = new Contract();
 
-		newContract.setContractId(contractService.findContractSequeue());
-		newContract.setRoleId(contract.getRoleId());
-		newContract.setContractTypeId(contract.getContractTypeId());
-		newContract.setCounterpartyId(contract.getShipCounterpartyId());
-		newContract.setShipCounterpartyId(contract.getShipCounterpartyId());
-		newContract.setInvoiceCounterpartyId(contract.getInvoiceCounterpartyId());
-		newContract.setTraderId(contract.getTraderId());
-		newContract.setOperationUserId(contract.getOperationUserId());
-		newContract.setIncorterms(contract.getIncorterms());
-		newContract.setBroker(contract.getBroker());
-		newContract.setCounterpartyRef(contract.getCounterpartyRef());
-		newContract.setPaymentTermId(contract.getPaymentTermId());
-		newContract.setLoadLocation(contract.getLoadLocation());
-		newContract.setUnloadLocation(contract.getUnloadLocation());
-		newContract.setIoNumber(contract.getIoNumber());
-		newContract.setLoadStartDate(contract.getLoadStartDate());
-		newContract.setLoadEndDate(contract.getLoadEndDate());
-		newContract.setLatestUnloadDate(contract.getLatestUnloadDate());
+		String oldContractRef = contract.getContractId();
+		contract.setContractId(contractService.findContractSequeue());
+		ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractDraft);
+		contract.setStatusId(status);
 		
-		newContract.setContractDate(new Date());
-		ContractStatus status = contractStatusService.findByName("Draft");
-		newContract.setStatusId(status);
-		
-		newContract.setCreateBy(getCurrentUser());
-		newContract.setCreateTime(new Date());
-		newContract.setUpdateBy(getCurrentUser());
-		newContract.setUpdateTime(new Date());
+		contract.setCreateBy(getCurrentUser());
+		contract.setCreateTime(new Date());
+		contract.setUpdateBy(getCurrentUser());
+		contract.setUpdateTime(new Date());
         
-		newContract = contractService.save(newContract);
+		contract = contractService.save(contract);
 		
-		if (newContract.getLoadEndDate() != null) {
+		if (contract.getLoadEndDate() != null) {
 			ContractShipmentEvent loadEvent = new ContractShipmentEvent();
-			loadEvent.setContract(newContract);
+			loadEvent.setContract(contract);
 			Item loadItem = new Item();
 			loadItem.setId(ItemConstants.ITEM_LOAD);
 			loadEvent.setEventId(loadItem);
 			loadEvent.setEventName("Load");
-			loadEvent.setEventTime(newContract.getLoadEndDate());
+			loadEvent.setEventTime(contract.getLoadEndDate());
 			loadEvent.setParamenterUpdateNeed(1);
-			loadEvent.setLocation(newContract.getLoadLocation().getPlace());
+			loadEvent.setLocation(contract.getLoadLocation().getPlace());
 			
 			contractShipmentEventService.save(loadEvent,null);
 		}
 
-		if (newContract.getLatestUnloadDate() != null) {
+		if (contract.getLatestUnloadDate() != null) {
 			ContractShipmentEvent unloadEvent = new ContractShipmentEvent();
-			unloadEvent.setContract(newContract);
+			unloadEvent.setContract(contract);
 			Item unloadItem = new Item();
 			unloadItem.setId(ItemConstants.ITEM_UNLOAD);
 			unloadEvent.setEventId(unloadItem);
 			unloadEvent.setEventName("Unload");
-			unloadEvent.setEventTime(newContract.getLatestUnloadDate());
+			unloadEvent.setEventTime(contract.getLatestUnloadDate());
 			unloadEvent.setParamenterUpdateNeed(1);
-			unloadEvent.setLocation(newContract.getUnloadLocation().getPlace());
+			unloadEvent.setLocation(contract.getUnloadLocation().getPlace());
 			
 			contractShipmentEventService.save(unloadEvent,null);
 		}
@@ -787,15 +913,11 @@ public class IntentionDetailView extends CustomComponent{
 		if (!ObjectUtils.isEmpty(resourceList)) {
 			for (Contractresource resourceItem : resourceList) {
 				
-				resourceItem.setId(null);
-				resourceItem.setContract(newContract);
-				resourceItem.setResourceRef(contractresourceService.findResourceRef(newContract, resourceItem.getCommodity()));
-
+				resourceItem.setResourceRef(resourceItem.getResourceRef().replace(oldContractRef, contract.getContractId()));
 				contractresourceService.save(resourceItem);
 			}
 		}
-		
-		return newContract;
+		return contract;
 	}
 
 	private User getCurrentUser() {

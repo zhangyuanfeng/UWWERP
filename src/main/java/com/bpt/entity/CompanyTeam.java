@@ -24,6 +24,9 @@ public class CompanyTeam implements Serializable {
 	
 	@Column(name="team_name")
 	private String name;
+	
+	@Column(name="cost_center")
+	private String costCenterCode;
 
 	public CompanyTeam() {
 	}
@@ -50,6 +53,16 @@ public class CompanyTeam implements Serializable {
 
 	public void setName(String name) {
 		this.name = name;
+	}
+	
+	
+
+	public String getCostCenterCode() {
+		return costCenterCode;
+	}
+
+	public void setCostCenterCode(String costCenterCode) {
+		this.costCenterCode = costCenterCode;
 	}
 
 	@Override

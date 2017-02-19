@@ -17,6 +17,8 @@ public interface CompanyDepartmentRepository extends CrudRepository<CompanyDepar
 	public List<CompanyDepartment> findAll();
 
 	public List<CompanyDepartment> findByCompany(Company company);
+	
+	public CompanyDepartment findByCompanyAndName(Company company, String name);
 
 	@Query("select t from CompanyDepartment t where lower(t.name)= lower(:name) and t.company.id= :companyId")
     public CompanyDepartment findByNameAndCompany(@Param("name") String name, @Param("companyId") int companyId);

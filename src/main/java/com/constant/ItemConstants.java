@@ -96,4 +96,10 @@ public class ItemConstants {
 	
 	public static final int CONTRACT_STATUS_IntentionDraft = 9;
 	
+	public static final int CONTRACT_STATUS_IntentionConfirm = 11;
+	
+	public static final int CONTRACT_STATUS_IntentionRejected = 13;
+	
+	public static final int CONTRACT_STATUS_ContractDraft = 1;
+	
 }

@@ -3,9 +3,12 @@ package com.bpt.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
 
@@ -19,4 +22,7 @@ public interface UserMemeberRepository extends CrudRepository<UserMemeber, Integ
 	public List<UserMemeber> findByUser(User user);
 	
 	public void deleteByUser(User user);
+	
+	@Query("select team from UserMemeber t where t.user = ?1")
+    public List<CompanyTeam> findTeamByUser(User user);
 }

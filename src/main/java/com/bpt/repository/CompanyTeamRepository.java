@@ -17,6 +17,8 @@ public interface CompanyTeamRepository extends CrudRepository<CompanyTeam, Integ
 	public List<CompanyTeam> findAll();
 
 	public List<CompanyTeam> findByDepartment(CompanyDepartment department);
+	
+	public CompanyTeam findByCostCenterCode(String costCenter);
 
 	@Query("select t from CompanyTeam t where lower(t.name)= lower(:name) and t.department.company.id= :companyId")
     public CompanyTeam findByNameAndCompany(@Param("name") String name, @Param("companyId") int companyId);

@@ -15,6 +15,11 @@ public class ContractStatusService {
 	@Autowired
 	private ContractStatusRepository contractStatusRepository;
 	
+	
+	public ContractStatus findById(Integer id){
+		return contractStatusRepository.findOne(id);
+	}
+	
 	public List<ContractStatus> findAll(){
 		return  contractStatusRepository.findAll();
 	

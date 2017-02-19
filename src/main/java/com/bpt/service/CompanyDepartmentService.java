@@ -31,6 +31,10 @@ public class CompanyDepartmentService {
 	public List<CompanyDepartment> findByCompany(Company company){
 		return departmentRepository.findByCompany(company);
 	};
+	
+	public CompanyDepartment findByCompanyAndName(Company company,String name) {
+		return departmentRepository.findByCompanyAndName(company, name);
+	}
     
 	public void save(CompanyDepartment department){
 		departmentRepository.save(department);

@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
 import com.bpt.repository.UserMemeberRepository;
@@ -34,6 +35,10 @@ public class UserMemeberService {
 	
 	public List<UserMemeber> findByUser(User user) {
 		return userMemeberRepository.findByUser(user);
+	}
+	
+	public List<CompanyTeam> findTeamByUser(User user) {
+		return userMemeberRepository.findTeamByUser(user);
 	}
 	
 	public UserMemeber save(UserMemeber userMemeber) {

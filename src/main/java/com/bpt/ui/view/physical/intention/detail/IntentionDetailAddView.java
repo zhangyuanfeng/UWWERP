@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
@@ -18,6 +19,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
+import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
@@ -26,6 +28,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.DateRangeValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
@@ -71,8 +74,12 @@ public class IntentionDetailAddView extends CustomComponent implements View{
     private Button cancelBtn;
     private ComboBox contractTypeValue;  
     private VerticalLayout mainLayout;
-    private ComboBox statusBox;
+    private ComboBox costCenterBox;
+    
+    
 	private ContractStatusService contractStatusService;
+	
+	private UserMemeberService userMemberService;
 	
     public IntentionDetailAddView(@Autowired ApplicationContext context){
 		contract = new Contract();
@@ -88,6 +95,8 @@ public class IntentionDetailAddView extends CustomComponent implements View{
 		portService = context.getBean(PortService.class);
 		
 		contractStatusService=context.getBean(ContractStatusService.class);
+		
+		userMemberService = context.getBean(UserMemeberService.class);
 			
 		initUI();	
 	}
@@ -137,7 +146,7 @@ public class IntentionDetailAddView extends CustomComponent implements View{
 		roleValue.setItemCaptionPropertyId("name");	
 		roleValue.setValue(contract.getRoleId());
 		roleValue.addStyleName("horizontal");
-		infoGrid.addComponent(roleValue, 3, 0, 5, 0);
+		infoGrid.addComponent(roleValue, 3, 0);
 		
 		Label counterpartyLabel = new Label("Counterparty:");
 		infoGrid.addComponent(counterpartyLabel, 0, 1);
@@ -265,11 +274,26 @@ public class IntentionDetailAddView extends CustomComponent implements View{
 		
 		infoGrid.addComponent(status, 4, 1);
 		
-		ContractStatus intentionStatus = new ContractStatus();
-		intentionStatus.setId(ItemConstants.CONTRACT_STATUS_IntentionDraft);
+		ContractStatus intentionStatus = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft);
 		Label statusValue = new Label(intentionStatus.getStatusName());
 		contract.setStatusId(intentionStatus);
 		infoGrid.addComponent(statusValue, 5, 1);
+		
+		Label costCenter=new Label("Cost Center");
+		
+		infoGrid.addComponent(costCenter, 4, 0);
+		
+		costCenterBox = new ComboBox();
+		costCenterBox.setRequired(true);
+		costCenterBox.setRequiredError("Cost Center can not be null.");
+		List<CompanyTeam> costCenterList = userMemberService.findTeamByUser((User) VaadinSession.getCurrent().getAttribute(User.class.getName()));
+		BeanItemContainer<CompanyTeam> costCenterContainer= new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
+		costCenterContainer.addAll(costCenterList);
+		costCenterBox.setContainerDataSource(costCenterContainer);
+		costCenterBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		costCenterBox.setItemCaptionPropertyId("name");	
+		
+		infoGrid.addComponent(costCenterBox, 5, 0);
 	}
 	
 	public void buildBtn(){
@@ -305,6 +329,7 @@ public class IntentionDetailAddView extends CustomComponent implements View{
 		contract.setLoadStartDate(loadStartDateValue.getValue());
 		contract.setLoadEndDate(loadEndDateValue.getValue());
 		contract.setLatestUnloadDate(unloadEndDateValue.getValue());
+		contract.setCostCenter((CompanyTeam) costCenterBox.getValue());
 		if(contractTypeValue.getValue()==null || contractTypeValue.getValue().equals("")){
 			com.vaadin.ui.Notification.show("Contract Type can not be null");
 			return;

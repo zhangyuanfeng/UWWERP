@@ -118,6 +118,10 @@ public class Contract implements Serializable {
 	@Column(name="update_time")
 	private Date updateTime;
 
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="cost_center")
+	private CompanyTeam costCenter;
+	
 	public Contract() {
 	}
 
@@ -336,4 +340,14 @@ public class Contract implements Serializable {
 	public void setUpdateTime(Date updateTime) {
 		this.updateTime = updateTime;
 	}
+
+	public CompanyTeam getCostCenter() {
+		return costCenter;
+	}
+
+	public void setCostCenter(CompanyTeam costCenter) {
+		this.costCenter = costCenter;
+	}
+	
+	
 }

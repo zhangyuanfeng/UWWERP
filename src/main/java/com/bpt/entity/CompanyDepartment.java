@@ -24,6 +24,9 @@ public class CompanyDepartment implements Serializable {
 	
 	@Column(name="department_name")
 	private String name;
+	
+	@Column(name="department_code")
+	private String departmentCode;
 
 	public CompanyDepartment() {
 	}
@@ -50,6 +53,15 @@ public class CompanyDepartment implements Serializable {
 
 	public void setName(String name) {
 		this.name = name;
+	}
+
+	
+	public String getDepartmentCode() {
+		return departmentCode;
+	}
+
+	public void setDepartmentCode(String departmentCode) {
+		this.departmentCode = departmentCode;
 	}
 
 	@Override

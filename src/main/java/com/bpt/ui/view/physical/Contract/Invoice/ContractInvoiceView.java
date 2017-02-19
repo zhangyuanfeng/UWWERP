@@ -8,6 +8,8 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.service.ContractInvoiceService;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.navigator.View;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
@@ -22,7 +24,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @Component
 @UIScope
-public class ContractInvoiceView extends CustomComponent {
+public class ContractInvoiceView extends CustomComponent  implements View, InvoiceRefresh{
 
 
 	private Contract contract;
@@ -59,7 +61,7 @@ public class ContractInvoiceView extends CustomComponent {
 		Button addContract = new Button("New Invoice");
 		addContract.addStyleName("erp-btn erp-primary erp-mt-10");
 		addContract.addClickListener(e -> {
-			addContractInvoiceWindow = new AddContractInvoiceWindow(context);
+			addContractInvoiceWindow = new AddContractInvoiceWindow(context, ContractInvoiceView.this);
 			addContractInvoiceWindow.initNewEvent(contract);
 			addContractInvoiceWindow.setContract(contract);
 			addContractInvoiceWindow.setWidth("1500");
@@ -140,7 +142,7 @@ public class ContractInvoiceView extends CustomComponent {
 		    	HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editButton = new Button("Edit");
 				editButton.addClickListener(e -> {
-					addContractInvoiceWindow = new AddContractInvoiceWindow(context);
+					addContractInvoiceWindow = new AddContractInvoiceWindow(context,ContractInvoiceView.this);
 					addContractInvoiceWindow.initEditData(elementData);
 					addContractInvoiceWindow.setContract(contract);
 					addContractInvoiceWindow.setWidth("1500");
@@ -189,6 +191,20 @@ public class ContractInvoiceView extends CustomComponent {
 
 	public void setAddContractInvoiceWindow(AddContractInvoiceWindow addContractInvoiceWindow) {
 		this.addContractInvoiceWindow = addContractInvoiceWindow;
+	}
+
+
+	@Override
+	public void refresh() {
+		// TODO Auto-generated method stub
+		initDate(contract);
+	}
+
+
+	@Override
+	public void enter(ViewChangeEvent event) {
+		// TODO Auto-generated method stub
+		
 	}
 
 

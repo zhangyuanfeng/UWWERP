@@ -101,6 +101,10 @@ public class CompanyTeamService {
 		return teamRepository.countByNameAndCompany(name, companyId);
 	}
     
+	public CompanyTeam findByCostCenterCode(String costCenter){
+		return teamRepository.findByCostCenterCode(costCenter);
+	}
+	
 	public CompanyTeam findOne(Integer id){
 		return teamRepository.findOne(id);
 	}
