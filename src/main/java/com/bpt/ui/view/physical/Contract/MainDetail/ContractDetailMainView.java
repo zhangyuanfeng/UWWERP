@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -16,6 +17,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Port;
 import com.bpt.entity.User;
+import com.bpt.entity.UserMemeber;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourcePriceService;
@@ -24,7 +26,9 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
+import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -100,6 +104,8 @@ public class ContractDetailMainView extends CustomComponent {
 	
 	private Label trader;
 	
+	private Label costCenter;
+	
 	private Label operationUser;
 	
 	private Label icounterparty;
@@ -166,6 +172,11 @@ public class ContractDetailMainView extends CustomComponent {
 	
 	private AddCommodityWindow addShipPartyWindow;
 	
+	// 2017-02-17 BE-45
+	private UserMemeberService userMemeberService;
+	
+	private ComboBox TeamValue;
+	private BeanItemContainer<UserMemeberItem> TeamContainer;
 
 	public ContractDetailMainView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -188,6 +199,8 @@ public class ContractDetailMainView extends CustomComponent {
 		userService = context.getBean(UserService.class);
 		
 		portService = context.getBean(PortService.class);
+		
+		userMemeberService = context.getBean(UserMemeberService.class);
 		
 		setCaption("Main");
 		
@@ -394,7 +407,12 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(ICounterpartyValue, 5,2);
 		
 		Label Trader = new Label("Trader:");
+		mainInfo.addComponent(Trader, 0,3);
+		
+		HorizontalLayout TraderLayout = new HorizontalLayout();
+		
 		TraderValue = new ComboBox();
+		mainInfo.addComponent(TraderValue, 1,3);
 		List<User> TraderValueList = userService.findAll();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
 		TraderValueContainer.addAll(TraderValueList);
@@ -402,8 +420,73 @@ public class ContractDetailMainView extends CustomComponent {
 		TraderValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		TraderValue.setItemCaptionPropertyId("userid");	
 		TraderValue.setValue(contract.getTraderId());
-		mainInfo.addComponent(Trader, 0,3);
-		mainInfo.addComponent(TraderValue, 1,3);
+		
+		Label CostCenter = new Label("Cost Center:");
+		mainInfo.addComponent(CostCenter, 2,3);
+		
+		TeamValue = new ComboBox();
+		mainInfo.addComponent(TeamValue, 3,3);
+		TeamValue.setRequiredError("Team can not be null.");
+//		TeamValue.setWidth("350px");
+		
+		List<UserMemeber> teams = userMemeberService.findByUser(contract.getTraderId());
+		List<UserMemeberItem> items = new ArrayList<UserMemeberItem>();
+		
+		if (!ObjectUtils.isEmpty(teams)) {
+			for (UserMemeber tmp : teams) {
+				items.add(new UserMemeberItem(tmp));
+			}
+		}
+		
+		TeamContainer = new BeanItemContainer<UserMemeberItem>(UserMemeberItem.class);
+		TeamContainer.addAll(items);
+		
+		TeamValue.setContainerDataSource(TeamContainer);
+		TeamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		TeamValue.setItemCaptionPropertyId("desc");	
+		
+		UserMemeber item = userMemeberService.findByUserAndTeam(contract.getTraderId(), contract.getCostCenter());
+		TeamValue.setValue(new UserMemeberItem(item));
+		
+//		TraderLayout.addComponents(TraderValue, TeamValue);
+//		mainInfo.addComponent(TraderLayout, 1, 3, 3, 3);
+		
+		TraderValue.addValueChangeListener(e -> {
+			TeamContainer.removeAllItems();
+			
+			if (e.getProperty().getValue() == null) {
+				TeamValue.setRequired(false);
+			} else {
+				User user = (User) e.getProperty().getValue();
+				
+				List<UserMemeber> teamList = userMemeberService.findByUser(user);
+				
+				List<UserMemeberItem> itemList = new ArrayList<UserMemeberItem>();
+				
+				if (!ObjectUtils.isEmpty(teamList)) {
+					for (UserMemeber tmp : teamList) {
+						itemList.add(new UserMemeberItem(tmp));
+					}
+				}
+				
+				TeamContainer.addAll(itemList);
+				
+//				TeamValue.setRequired(true);
+			}
+		});
+		
+		TeamValue.addValueChangeListener(e -> {
+			try {
+				if (TeamValue.isRequired()) {
+					TeamValue.validate();
+					Edit.setEnabled(true);
+				}
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				TeamValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
 		
 		Label OperationUser = new Label("Operation User:");
 		OperationUserValue = new ComboBox();
@@ -414,8 +497,8 @@ public class ContractDetailMainView extends CustomComponent {
 		OperationUserValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		OperationUserValue.setItemCaptionPropertyId("userid");	
 		OperationUserValue.setValue(contract.getOperationUserId());
-		mainInfo.addComponent(OperationUser, 2,3);
-		mainInfo.addComponent(OperationUserValue, 3,3);
+		mainInfo.addComponent(OperationUser, 4,3);
+		mainInfo.addComponent(OperationUserValue, 5,3);
 		
 		Label Broker = new Label("Broker:");
 		BrokerValue = new ComboBox();
@@ -646,6 +729,13 @@ public class ContractDetailMainView extends CustomComponent {
 		// 2017-02-14 BE-30
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
+		
+		// 2017-02-14 BE-45
+		if (TeamValue.getValue() != null) {
+			UserMemeberItem item = (UserMemeberItem) TeamValue.getValue();
+			
+			contract.setCostCenter(item.getTeam());
+		}
 	
 		contractService.save(contract);
 	}
@@ -706,10 +796,15 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(Trader, 0,3);
 		mainInfo.addComponent(trader, 1,3);
 		
+		Label CostCenter = new Label("Cost Center:");
+		costCenter = new Label();
+		mainInfo.addComponent(CostCenter, 2,3);
+		mainInfo.addComponent(costCenter, 3,3);
+		
 		Label OperationUser = new Label("Operation User:");
 		operationUser = new Label();
-		mainInfo.addComponent(OperationUser, 2,3);
-		mainInfo.addComponent(operationUser, 3,3);
+		mainInfo.addComponent(OperationUser, 4,3);
+		mainInfo.addComponent(operationUser, 5,3);
 		
 		Label Broker = new Label("Broker:");
 		broker = new Label();
@@ -781,6 +876,8 @@ public class ContractDetailMainView extends CustomComponent {
 			icounterparty.setValue(contract.getInvoiceCounterpartyId().getCompanyCode());
 		if (contract.getTraderId()!=null)
 			trader.setValue(contract.getTraderId().getUserid());
+		if (contract.getCostCenter()!=null)
+		costCenter.setValue(contract.getCostCenter().getName());
 		if (contract.getOperationUserId()!=null)
 			operationUser.setValue(contract.getOperationUserId().getUserid());
 		if (contract.getBroker()!=null)

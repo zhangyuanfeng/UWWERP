@@ -17,6 +17,8 @@ public interface UserMemeberRepository extends CrudRepository<UserMemeber, Integ
 
 	public UserMemeber findById(Integer id);
 	
+	public UserMemeber findByUserAndTeam(User user, CompanyTeam team);
+	
 	public List<UserMemeber> findAll();
 	
 	public List<UserMemeber> findByUser(User user);
