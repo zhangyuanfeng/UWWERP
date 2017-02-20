@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -14,15 +15,20 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Port;
 import com.bpt.entity.User;
+import com.bpt.entity.UserMemeber;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
+import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
+import com.vaadin.data.Property.ValueChangeEvent;
+import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.DateRangeValidator;
@@ -34,10 +40,8 @@ import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
@@ -45,7 +49,6 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -117,6 +120,12 @@ public class ContractDetailAddView extends CustomComponent implements View {
 	private DateField UnloadEndDateValue;
 	
 	private AddCommodityWindow addShipPartyWindow;
+	
+	// 2017-02-17 BE-45
+	private UserMemeberService userMemeberService;
+	
+	private ComboBox TeamValue;
+	private BeanItemContainer<UserMemeberItem> TeamContainer;
 
 	public ContractDetailAddView(@Autowired ApplicationContext context) {
 		contract = new Contract();
@@ -132,6 +141,8 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		userService = context.getBean(UserService.class);
 		
 		portService = context.getBean(PortService.class);
+		
+		userMemeberService = context.getBean(UserMemeberService.class);
 		
 		//setCaption("New Contract");
 		
@@ -373,8 +384,13 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(ICounterpartyValue, 5,2);
 		
 		Label Trader = new Label("Trader:");
+		mainInfo.addComponent(Trader, 0,3);
 		Trader.addStyleName("erp-form-label");
+		
+		HorizontalLayout TraderLayout = new HorizontalLayout();
+		
 		TraderValue = new ComboBox();
+		mainInfo.addComponent(TraderValue, 1,3);
 		TraderValue.addStyleName("erp-form-control");
 		List<User> TraderValueList = userService.findAll();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
@@ -383,8 +399,71 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		TraderValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		TraderValue.setItemCaptionPropertyId("userid");	
 		TraderValue.setValue(contract.getTraderId());
-		mainInfo.addComponent(Trader, 0,3);
-		mainInfo.addComponent(TraderValue, 1,3);
+		
+		Label CostCenter = new Label("Cost Center");
+		mainInfo.addComponent(CostCenter, 2,3);
+		CostCenter.addStyleName("erp-form-label");
+		
+		TeamValue = new ComboBox();
+		mainInfo.addComponent(TeamValue, 3,3);
+		TeamValue.setRequiredError("Team can not be null.");
+		TeamValue.addStyleName("erp-form-control");
+//		TeamValue.setWidth("350px");
+		TeamContainer = new BeanItemContainer<UserMemeberItem>(UserMemeberItem.class);
+		TeamValue.setContainerDataSource(TeamContainer);
+		TeamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		TeamValue.setItemCaptionPropertyId("desc");	
+		
+		TraderLayout.addComponents(TraderValue, TeamValue);
+//		mainInfo.addComponent(TraderLayout, 1, 3, 3, 3);
+		
+		List<UserMemeber> teams = userMemeberService.findByUser(contract.getTraderId());
+		List<UserMemeberItem> items = new ArrayList<UserMemeberItem>();
+		
+		if (!ObjectUtils.isEmpty(teams)) {
+			for (UserMemeber tmp : teams) {
+				items.add(new UserMemeberItem(tmp));
+			}
+		}
+		
+		TeamContainer.addAll(items);
+		
+		TraderValue.addValueChangeListener(e -> {
+			TeamContainer.removeAllItems();
+			
+			if (e.getProperty().getValue() == null) {
+				TeamValue.setRequired(false);
+			} else {
+				User user = (User) e.getProperty().getValue();
+				
+				List<UserMemeber> teamList = userMemeberService.findByUser(user);
+				
+				List<UserMemeberItem> itemList = new ArrayList<UserMemeberItem>();
+				
+				if (!ObjectUtils.isEmpty(teamList)) {
+					for (UserMemeber tmp : teamList) {
+						itemList.add(new UserMemeberItem(tmp));
+					}
+				}
+				
+				TeamContainer.addAll(itemList);
+				
+//				TeamValue.setRequired(true);
+			}
+		});
+		
+		TeamValue.addValueChangeListener(e -> {
+			try {
+				if (TeamValue.isRequired()) {
+					TeamValue.validate();
+					Edit.setEnabled(true);
+				}
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				TeamValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
 		
 		Label OperationUser = new Label("Operation User:");
 		OperationUser.addStyleName("erp-form-label");
@@ -397,8 +476,8 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		OperationUserValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		OperationUserValue.setItemCaptionPropertyId("userid");	
 		OperationUserValue.setValue(contract.getOperationUserId());
-		mainInfo.addComponent(OperationUser, 2,3);
-		mainInfo.addComponent(OperationUserValue, 3,3);
+		mainInfo.addComponent(OperationUser, 4,3);
+		mainInfo.addComponent(OperationUserValue, 5,3);
 		
 		Label Broker = new Label("Broker:");
 		Broker.addStyleName("erp-form-label");
@@ -596,6 +675,13 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		contract.setCreateTime(new Date());
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
+		
+		// 2017-02-14 BE-45
+		if (TeamValue.getValue() != null) {
+			UserMemeberItem item = (UserMemeberItem) TeamValue.getValue();
+			
+			contract.setCostCenter(item.getTeam());
+		}
         
 		contract = contractService.save(contract);
 		
@@ -643,16 +729,16 @@ public class ContractDetailAddView extends CustomComponent implements View {
 	@Override
 	public void enter(ViewChangeEvent event) {
 		// TODO Auto-generated method stub
-		contract = new Contract();
-		buildEditMainInfo();
-		Edit.addClickListener(e -> {
-			Edit.setEnabled(false);
-			
-			UpdateMainInfo();
-			UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
-			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-			view.initData(contract);
-		});
+//		contract = new Contract();
+//		buildEditMainInfo();
+//		Edit.addClickListener(e -> {
+//			Edit.setEnabled(false);
+//			
+//			UpdateMainInfo();
+//			UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+//			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+//			view.initData(contract);
+//		});
 	}
 
 	private User getCurrentUser() {

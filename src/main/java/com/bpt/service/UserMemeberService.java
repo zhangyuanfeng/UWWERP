@@ -29,6 +29,10 @@ public class UserMemeberService {
 		return userMemeberRepository.findById(id);
 	}
 	
+	public UserMemeber findByUserAndTeam(User user, CompanyTeam team) {
+		return userMemeberRepository.findByUserAndTeam(user, team);
+	}
+	
 	public List<UserMemeber> findAll() {
 		return userMemeberRepository.findAll();
 	}
