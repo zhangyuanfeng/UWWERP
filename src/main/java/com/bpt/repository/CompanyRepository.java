@@ -20,8 +20,8 @@ public interface CompanyRepository extends CrudRepository<Company, Integer>, Jpa
 	@Query("select t from Company t where lower(t.companyName)= lower(:companyName)")
 	public Company findByCompanyName(@Param("companyName") String companyName);
 	
-	@Query("select t from Company t where t.companyTypeId = ?1 order by companyCode")
-	public List<Company> findByCompanyTypeIdOrderByCompanyCode(int type);
+	@Query("select t from Company t where t.companyType.id = ?1 order by companyCode")
+	public List<Company> findByCompanyTypeOrderByCompanyCode(int type);
 
 	@Query("select t from Company t order by companyCode")
 	public List<Company> findAllOrderByCompanyCode();
@@ -31,8 +31,8 @@ public interface CompanyRepository extends CrudRepository<Company, Integer>, Jpa
 	@Query("select count(t.id) from Company t where lower(t.companyName)= lower(:name)")
     public int countByName(@Param("name") String name);
 
-	@Query("select t from Company t where t.companyTypeId = ?1 order by companyCode")
-	public Page<Company> findByCompanyTypeIdOrderByCompanyCode(int gourpid, Pageable pageable);
+	@Query("select t from Company t where t.companyType.id = ?1 order by companyCode")
+	public Page<Company> findByCompanyTypeOrderByCompanyCode(int gourpid, Pageable pageable);
 	
 	@Query("select t from Company t where lower(t.companyCode)= lower(:code)")
     public Company findByCode(@Param("code") String code);

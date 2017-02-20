@@ -61,7 +61,7 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 			newCompanyWindow.submitEnable();
 			return;
 		}
-		if (company.getCompanyTypeId() == 0) {
+		if (company.getCompanyType() == null) {
 			newCompanyWindow.showInfo(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);
 			newCompanyWindow.submitEnable();
 			return;
@@ -94,8 +94,8 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 		company = new Company();
 		
 		companyType = itemService.findById(companyTypeId);
-		company.setCompanyTypeId(companyType.getId());
+		company.setCompanyType(companyType);
 		
-		newCompanyWindow.setCompany(company, companyType);
+		newCompanyWindow.setCompany(company);
 	}
 }

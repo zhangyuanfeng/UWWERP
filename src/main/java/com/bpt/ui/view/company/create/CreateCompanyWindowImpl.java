@@ -273,7 +273,11 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	public void submitAfter() {
 		close();
 		QueryCompanyViewImpl companyView = (QueryCompanyViewImpl) UI.getCurrent().getNavigator().getCurrentView();
-		companyView.buttonSearch();
+/*
+ * 		2017-02-20 BE-46
+ * 		companyView.buttonSearch();
+*/	
+		companyView.search();
 	}
 
 	public void setPresenter(CreateCompanyWindowPresenterImpl presenter) {
@@ -352,8 +356,8 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		presenter.initCompanyType(companyTypeId);
 	}
 	
-	public void setCompany(Company company, Item type) {
-		companyType.setValue(type.getName());
+	public void setCompany(Company company) {
+		companyType.setValue(company.getCompanyType().getName());
 		
 		if (company.getCompanyCode() != null)
 			companyCode.setValue(company.getCompanyCode());

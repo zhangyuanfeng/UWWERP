@@ -40,7 +40,7 @@ public class CompanyService {
 	}
 	
 	public List<Company> findByCompanyTypeId(int gourpid){
-		return companyRepository.findByCompanyTypeIdOrderByCompanyCode(gourpid);
+		return companyRepository.findByCompanyTypeOrderByCompanyCode(gourpid);
 	}
 	
 	public List<Company> findAll(){
@@ -109,8 +109,50 @@ public class CompanyService {
 		}, pageable);
 	}
 	
+	public List<Company> findByAndCondition(List<Condition> conditionList) {
+
+		return companyRepository.findAll(new Specification<Company>() {
+
+			@Override
+			public Predicate toPredicate(Root<Company> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
+				// 条件集合
+				List<Predicate> predicateList = new ArrayList<Predicate>();
+				// 其他条件
+				for (Condition condition : conditionList) {
+					// 获取范围类型
+					int scopeType = condition.getScopeType();
+					if (scopeType == 4) {// 4：等于（整形、浮点型）或者包含于（字符型）
+						String str = condition.getStrList().get(0);
+
+						int dataType = condition.getDataType();
+						if (dataType == 3) {// 3：字符型
+							// Code
+							Predicate codePredicate = cb.like(cb.lower(root.get("companyCode")), 
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+							// Name
+							Predicate namePredicate = cb.like(cb.lower(root.get("companyName")), 
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+							// NameCn
+							Predicate nameCnPredicate = cb.like(cb.lower(root.get("companyNameCn")), 
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+							
+							predicateList.add(cb.or(codePredicate, namePredicate, nameCnPredicate));
+						}else{
+							
+						}
+					}
+
+				}
+
+				// 返回特殊条件组合
+				Predicate[] pre = new Predicate[predicateList.size()];
+				return query.where(predicateList.toArray(pre)).getRestriction();
+			}
+		});
+	}
+	
 	public Page<Company> findByCompanyTypeId(int gourpid, Pageable pageable){
-		return companyRepository.findByCompanyTypeIdOrderByCompanyCode(gourpid, pageable);
+		return companyRepository.findByCompanyTypeOrderByCompanyCode(gourpid, pageable);
 	}
 	
 	public Page<Company> findByCompanyTypeAndCondition(List<Condition> conditionList, Pageable pageable) {

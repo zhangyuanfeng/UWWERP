@@ -15,7 +15,8 @@ public class Company implements Serializable {
 	private static final long serialVersionUID = 1L;
 	private Integer id;
 	private String companyCode;
-	private int companyTypeId;
+	private Item companyType;
+	
 	private String companyName;
 	
 	private String companyNameCn;
@@ -68,16 +69,16 @@ public class Company implements Serializable {
 		this.companyNameCn = companyNameCn;
 	}
 
-
-	@Column(name="company_type_id", nullable=false)
-	public int getCompanyTypeId() {
-		return this.companyTypeId;
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="company_type_id", nullable=false)
+	public Item getCompanyType() {
+		return companyType;
 	}
 
-	public void setCompanyTypeId(int companyTypeId) {
-		this.companyTypeId = companyTypeId;
+	public void setCompanyType(Item companyType) {
+		this.companyType = companyType;
 	}
-
+	
 	@Column(name="company_address", length=255)
 	public String getCompanyAddress() {
 		return companyAddress;

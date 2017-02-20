@@ -277,13 +277,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 
 			if (contractInvoice == null) {
 				contractInvoice = new ContractInvoice();
-				
-				// 2017-02-14 BE-34
+			}
+			
+			// 2017-02-14 BE-34
+			if (contractInvoice.getId() == null) {
 				contractInvoice.setCreateBy(getCurrentUser());
 				contractInvoice.setCreateTime(new Date());
 			}
 			
-			// 2017-02-14 BE-34
 			contractInvoice.setUpdateBy(getCurrentUser());
 			contractInvoice.setUpdateTime(new Date());
 			
@@ -336,13 +337,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 
 			if (contractInvoice == null) {
 				contractInvoice = new ContractInvoice();
-				
-				// 2017-02-14 BE-34
+			}
+			
+			// 2017-02-14 BE-34
+			if (contractInvoice.getId() == null) {
 				contractInvoice.setCreateBy(getCurrentUser());
 				contractInvoice.setCreateTime(new Date());
 			}
 			
-			// 2017-02-14 BE-34
 			contractInvoice.setUpdateBy(getCurrentUser());
 			contractInvoice.setUpdateTime(new Date());
 

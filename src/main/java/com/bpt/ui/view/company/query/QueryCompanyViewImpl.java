@@ -1,5 +1,7 @@
 package com.bpt.ui.view.company.query;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.Page;
@@ -11,21 +13,26 @@ import org.vaadin.addon.loadpanel.LoadPanel;
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
 import com.bpt.ui.view.company.create.CreateCompanyWindowImpl;
+import com.bpt.ui.view.company.edit.info.CompanyInfoView;
 import com.constant.DisplayConstants;
 import com.constant.StringConstants;
+import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
+import com.vaadin.navigator.Navigator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -50,6 +57,10 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 	private Pageable pageable;
 	private Page<Company> page;
 	private LoadPanel panel;
+	
+	// 2017-02-20 BE-46
+	private Table table;
+	private BeanItemContainer<Company> container;
 
 	public QueryCompanyViewImpl(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -95,11 +106,17 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 		CssLayout headerLayout = buildOptionLayout();
 		bodyLayout.addComponent(headerLayout);
 
-		//内容布局
+/*		2017-02-20 BE-46
+ *		//内容布局
 		panel = buildLoadPanel();			
 		bodyLayout.addComponent(panel);
 		bodyLayout.setExpandRatio(panel, 1.0f);
-
+*/
+		Table table = buildTable();
+		table.setWidth("100%");
+		bodyLayout.addComponent(table);
+		bodyLayout.setExpandRatio(table, 1.0f);
+		
 		return bodyLayout;		
 	}
 
@@ -160,9 +177,76 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 		return panel;		
 	}
 
+	private Table buildTable() {
 
+		table = new Table();
+		table.addStyleName("crm-table crm-table-striped crm-table-hover");
+		table.setPageLength(10);
+		
+		container = new BeanItemContainer<Company>(Company.class);
+		table.setContainerDataSource(container);
+		
+        // 加入基础字段的列标题
+		table.setColumnHeader("companyName", "Name");
+		table.setColumnHeader("companyCode", "Code");
+		table.setColumnHeader("companyType", "Type");
+		table.setColumnHeader("companyNameCn", "Name Cn");
+		table.setColumnHeader("companyAddress", "Address");
+		table.setColumnHeader("companyPhone", "Phone");
+		table.setColumnHeader("companyFax", "Fax");
+		table.setColumnHeader("companyEmail", "Email");
+		table.setColumnHeader("Action", "Action");
+		
+		table.addGeneratedColumn("companyType", new ColumnGenerator()
+		{
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Company elementData = (Company) itemId;
+		    	return new Label(elementData.getCompanyType().getName());
+		    }
+		});
+		
+		table.addGeneratedColumn("Action", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Company elementData = (Company) itemId;
+		    	
+		    	HorizontalLayout operationLayout = new HorizontalLayout();
+		    	
+				Button editButton = new Button("Edit");
+				editButton.setStyleName("link");
+				editButton.addClickListener(e -> {
+/*
+ * 					 2017-02-20 BE-46	
+ * 					UI.getCurrent().getNavigator().navigateTo(EditItemByGroupViewImpl.EDITITEMBYGROUP_VIEW);
+					EditItemByGroupView editView = (EditItemByGroupView) UI.getCurrent().getNavigator()
+							.getCurrentView();
+					editView.init(elementData.getId());	
+*/				
+					Navigator navigator = UI.getCurrent().getNavigator();
+					navigator.navigateTo(CompanyInfoView.COMPANY_INFO_VIEW);
+					CompanyInfoView companyInfoView = (CompanyInfoView) navigator.getCurrentView();
+					companyInfoView.getPresenter().findOne(elementData.getId());	
+				});				
+				
+				operationLayout.addComponents(editButton);
+				
+				return operationLayout;
+		    }
+		});
+		
+		table.setVisibleColumns("companyName", "companyCode", "companyType", "companyNameCn", "companyAddress", "companyPhone", "companyFax", "companyEmail", "Action");
+		
+		return table;
+	}
+	
+	public void showCompanyList(List<Company> list) {
+		container.removeAllItems();
+		container.addAll(list);
+	}
 
-	public void showPartyList(Page<Company> list) {
+	public void showCompanyList(Page<Company> list) {
 		partyListLayout.removeAllComponents();	
 		panel.init();
 		
@@ -183,12 +267,18 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 	private void initEvent() {
 			// 搜索
 		search.addClickListener(e -> {
-			buttonSearch();
+/*
+ * 			2017-02-20 BE-46
+ * 			buttonSearch();
+*/			
+			search();
 		});
 
 		searchtext.addTextChangeListener(new TextChangeListener() {
 
-			@Override
+/*
+ * 			2017-02-20 BE-46
+ * 			@Override
 			public void textChange(TextChangeEvent event) {
 
 				partyListLayout.removeAllComponents();	
@@ -217,6 +307,12 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 
 				});
 
+			}
+*/	
+			@Override
+			public void textChange(TextChangeEvent event) {
+				String str = event.getText();
+				presenter.search(str);;
 			}
 		});
 
@@ -287,10 +383,12 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 		
 		Item companyType = presenter.getCompanyType();
 		
-		currentPage.setCaption(companyType.getName() + " " + DisplayConstants.company);
+//		currentPage.setCaption(companyType.getName() + " " + DisplayConstants.company);
 	
 		plus.setCaption("Add " + companyType.getName() + " Company");
 		
-		partyListLayout.removeAllComponents();
+//		partyListLayout.removeAllComponents();
+		
+		container.removeAllItems();
 	}
 }

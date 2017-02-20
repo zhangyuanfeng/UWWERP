@@ -192,13 +192,14 @@ public class AddContractCostWindow extends Window {
 				contractCost.setContract(contract);
 				contractCost.setPayedAmount(0.0);
 				contractCost.setRequestedAmount(0.0);
-				
-				// 2017-02-14 BE-32
+			}
+			
+			// 2017-02-14 BE-32
+			if (contractCost.getId() == null) {
 				contractCost.setCreateBy(getCurrentUser());
 				contractCost.setCreateTime(new Date());
 			}
 			
-			// 2017-02-14 BE-32
 			contractCost.setUpdateBy(getCurrentUser());
 			contractCost.setUpdateTime(new Date());
 			
