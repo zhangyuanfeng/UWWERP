@@ -204,6 +204,7 @@ public class ApprovalView extends CustomComponent implements View {
 		mainLayout.setSizeFull();
 		// 执行流程图
 		Image image = buildProcessInstanceImage(processInstanceId);
+		image.setWidth("600");
 		mainLayout.addComponent(image);
 		// 审批信息
 		Table table = buildApprovalTable(processInstanceId);

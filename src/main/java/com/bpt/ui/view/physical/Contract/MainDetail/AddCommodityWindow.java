@@ -460,7 +460,7 @@ public class AddCommodityWindow extends Window {
 				@Override
 				public void afterSelected(List<ContractResourcePrice> contractResourcePrices) {
 					finalPriceContainer.addAll(contractResourcePrices);
-					finalPriceTable.setPageLength(contractResourcePrices.size());
+					finalPriceTable.setPageLength(finalPriceContainer.size());
 				}
 			};
 			Item priceType = itemService.findById(50);

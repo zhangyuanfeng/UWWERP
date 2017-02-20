@@ -76,8 +76,9 @@ public class HomeView extends CustomComponent implements View {
 		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		//mainLayout.setSpacing(true);
+		mainLayout.setSpacing(true);
 		mainLayout.setSizeFull();
+		mainLayout.setMargin(true);
 		setCompositionRoot(mainLayout);
 		
 		mainLayout.addComponent(new Label("MainPage"));
@@ -85,7 +86,7 @@ public class HomeView extends CustomComponent implements View {
 		mainLayout.addComponent(new Label("Pending Action List"));
 		
 		table = new Table();
-		
+		table.setSizeFull();
 		table.setContainerDataSource(container);
 		
 		table.setColumnHeader("taskId","Task Id");
@@ -214,7 +215,7 @@ public class HomeView extends CustomComponent implements View {
 	
 	@Override
 	public void enter(ViewChangeEvent event) {
-		//init();
+		refreshPendingList();
 	}
 	
 	public void refreshPendingList(){
