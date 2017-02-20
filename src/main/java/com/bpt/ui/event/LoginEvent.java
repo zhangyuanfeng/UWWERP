@@ -8,14 +8,14 @@ package com.bpt.ui.event;
  */
 public final class LoginEvent {
 
-	private String email;
+	private String account;
 	private String password;
 	private String keep;
 	private String pictureURL;
 
-	public LoginEvent(String email, String password, String keep) {
+	public LoginEvent(String account, String password, String keep) {
 		super();
-		this.email = email;
+		this.account = account;
 		this.password = password;
 		this.keep = keep;
 	}
@@ -23,17 +23,17 @@ public final class LoginEvent {
 	public LoginEvent() {
 	}
 
-	public LoginEvent(String email, String password) {
-		this.email = email;
+	public LoginEvent(String account, String password) {
+		this.account = account;
 		this.password = password;
 	}
 
-	public String getEmail() {
-		return email;
+	public String getAccount() {
+		return account;
 	}
 
-	public void setEmail(String email) {
-		this.email = email;
+	public void setAccount(String account) {
+		this.account = account;
 	}
 
 	public String getPassword() {

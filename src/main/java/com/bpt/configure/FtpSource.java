@@ -16,26 +16,30 @@ import com.vaadin.server.StreamResource.StreamSource;
 
 /**
  * FTP数据源
+ * 
  * @author 周昌旭
  *
  */
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class FtpSource implements StreamSource{
+public class FtpSource implements StreamSource {
 
 	@Autowired
 	private FtpConfiguration ftpConfiguration;
-	
+
 	private String newName;
 	// 接收器
 	private FtpFileReceiver receiver;
+
 	public FtpSource(FtpFileReceiver receiver) {
-		this.receiver=receiver;
+		this.receiver = receiver;
 	}
+
 	public FtpSource(String newName) {
-		this.newName= newName;
+		this.newName = newName;
 	}
+
 	// 上传文件至FTP
 	public void uploadFileFtp() {
 		// 创建FTP客户端
@@ -55,7 +59,8 @@ public class FtpSource implements StreamSource{
 				// 切换目录
 				ftpClient.changeWorkingDirectory("/ERP");
 			ByteArrayInputStream bis = new ByteArrayInputStream(receiver.getFos().toByteArray());
-			//String name = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(receiver.getOldName());
+			// String name = UUID.randomUUID().toString() + "." +
+			// FileUtil.getExtensionName(receiver.getOldName());
 			ftpClient.storeFile(receiver.getNewName(), bis);
 			// 关闭连接
 			ftpClient.disconnect();
@@ -67,7 +72,7 @@ public class FtpSource implements StreamSource{
 	}
 
 	// 从FTP删除文件的方法
-	public  void deleteFileFtp(String fileName){
+	public void deleteFileFtp(String fileName) {
 		FTPClient ftpClient = new FTPClient();
 		try {
 			// 连接FTP服务器
@@ -95,6 +100,7 @@ public class FtpSource implements StreamSource{
 			System.out.println("删除文件失败！");
 		}
 	}
+
 	@Override
 	public InputStream getStream() {
 
@@ -115,7 +121,7 @@ public class FtpSource implements StreamSource{
 				// 切换目录
 				ftpClient.changeWorkingDirectory("/ERP");
 			try {
-				ftpClient.retrieveFile(newName,buffer);
+				ftpClient.retrieveFile(newName, buffer);
 			} catch (Exception e) {
 				e.getMessage();
 				System.out.println("下载文件失败！请检查系统FTP设置,并确认FTP服务启动");

@@ -1,27 +1,38 @@
 package com.bpt.ui.menu.user;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.InputStream;
+import java.util.UUID;
+
+import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 
+import com.bpt.configure.FtpHelper;
 import com.bpt.entity.User;
 import com.bpt.ui.MainUI;
+import com.bpt.ui.component.CustomTextField;
 import com.bpt.ui.event.UpdateUserEvent;
-import com.vaadin.server.FontAwesome;
+import com.bpt.util.FileUtil;
+import com.bpt.util.ImageReceiver;
 import com.vaadin.server.Page;
+import com.vaadin.server.StreamResource;
+import com.vaadin.server.ThemeResource;
 import com.vaadin.shared.Position;
-import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Component;
-import com.vaadin.ui.FormLayout;
-import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Image;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
-import com.vaadin.ui.TabSheet;
-import com.vaadin.ui.TextField;
+import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.themes.ValoTheme;
 
 /**
@@ -36,40 +47,77 @@ public class UpdateUserWindow extends Window {
 	public final static String EDITDATAWINDOW = "EditDataWindow";
 
 	private UpdateUserPresenter presenter;
-
-	// 姓
-	private TextField firstNameField;
-	// 名
-	private TextField lastNameField;
-
+	private Image userImage;
+	private ImageReceiver imageReceiver;
+	// 上传
+	private Upload upload;
+	// 密码
+	private CustomTextField passwordField;
 	// 邮箱
-	private TextField emailField;
+	private CustomTextField emailField;
 	// 电话
-	private TextField mobileField;
-
+	private CustomTextField mobileField;
+	// 上传结果
+	private boolean loadFalg = true;
 	// 提交
 	private Button submit;
+	@Autowired
+	private ApplicationContext context;
+	private String directory = "/ERP/user";
 
-	public UpdateUserWindow(@Autowired ApplicationContext context) {
+	@PostConstruct
+	private void init() {
 		initUI();
 		initEvent();
 		presenter = context.getBean(UpdateUserPresenter.class, this);
-		presenter.init();
 	}
 
 	private void initEvent() {
 
+		upload.addFailedListener(e -> {
+			this.loadFalg = false;
+			Notification notification = new Notification("上传图片失败！");
+			notification.setDelayMsec(1000);
+			notification.setStyleName("bar success small");
+			notification.setPosition(Position.BOTTOM_CENTER);
+			notification.show(Page.getCurrent());
+		});
+
+		upload.addSucceededListener(e -> {
+			StreamResource.StreamSource source = new StreamResource.StreamSource() {
+				@Override
+				public InputStream getStream() {
+					return new ByteArrayInputStream(imageReceiver.getOutputStream().toByteArray());
+				}
+			};
+			userImage.setSource(new StreamResource(source, imageReceiver.getFilename()));
+		});
+
 		submit.addClickListener(e -> {
 			// 保存修改后的个人信息
 			User user = presenter.getUser();
-			// 姓
-			user.setFirstname(firstNameField.getValue());
-			// 名
-			user.setLastname(lastNameField.getValue());
+			// 图片
+			if (loadFalg) {
+				if (imageReceiver.getFilename() != null) {
+
+					FtpHelper ftpHelper = context.getBean(FtpHelper.class, directory);
+					// 保存新图
+					String filename = UUID.randomUUID().toString() + "."
+							+ FileUtil.getExtensionName(imageReceiver.getFilename());
+					ftpHelper.storeFile(filename,
+							new ByteArrayInputStream(imageReceiver.getOutputStream().toByteArray()));
+
+					// 删除原有图片
+					ftpHelper.deleteFile(user.getPicture());
+					user.setPicture(filename);
+				}
+			}
+			// 密码
+			user.setPassword(passwordField.getField().getValue());
 			// 手机
-			user.setMobile(mobileField.getValue());
+			user.setMobile(mobileField.getField().getValue());
 			// 邮箱
-			user.setEmail(emailField.getValue());
+			user.setEmail(emailField.getField().getValue());
 
 			presenter.submit();
 			close();
@@ -81,114 +129,111 @@ public class UpdateUserWindow extends Window {
 			success.show(Page.getCurrent());
 
 			MainUI.getEventBus().post(new UpdateUserEvent());
-
 		});
 
 	}
 
 	private void initUI() {
 		addStyleName("profile-window");
-
 		setModal(true);
-		setResizable(false);
-		setClosable(false);
-		setHeight(90.0f, Unit.PERCENTAGE);
-		setHeight("500px");
-		VerticalLayout content = new VerticalLayout();
-		content.setSizeFull();
-		content.setMargin(new MarginInfo(true, true, true, true));
-		content.setSpacing(true);
-		content.setWidth("700px");
 		center();
-		setContent(content);
 
-		TabSheet detailsWrapper = new TabSheet();
-		detailsWrapper.setSizeFull();
-		detailsWrapper.addStyleName(ValoTheme.TABSHEET_PADDED_TABBAR);
-		detailsWrapper.addStyleName(ValoTheme.TABSHEET_ICONS_ON_TOP);
-		detailsWrapper.addStyleName(ValoTheme.TABSHEET_CENTERED_TABS);
-		content.addComponent(detailsWrapper);
-		content.setExpandRatio(detailsWrapper, 1f);
-		detailsWrapper.addComponent(buildProfileTab());
-		content.addComponent(buildFooter());
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		setContent(mainLayout);
+
+		// 添加标题
+		VerticalLayout titleLayout = buildTitleLayout();
+		mainLayout.addComponent(titleLayout);
+
+		// 添加修改组件
+		VerticalLayout contentLayout = buildContentLayout();
+		mainLayout.addComponent(contentLayout);
+
+		VerticalLayout btnLayout = buildBtnLayout();
+		mainLayout.addComponent(btnLayout);
 	}
 
-	private Component buildProfileTab() {
-		// Window的名称
-		HorizontalLayout root = new HorizontalLayout();
-		root.setCaption("编辑个人信息");
-		root.setIcon(FontAwesome.USER);
-		root.setWidth(100.0f, Unit.PERCENTAGE);
-		root.setSpacing(true);
-		root.setMargin(true);
-		root.addStyleName("profile-form");
+	// 按钮
+	private VerticalLayout buildBtnLayout() {
+		VerticalLayout mainLayout = new VerticalLayout();
 
-		// 个人基本信息
-		FormLayout details = new FormLayout();
-		details.addStyleName(ValoTheme.FORMLAYOUT_LIGHT);
-		root.addComponent(details);
-		root.setExpandRatio(details, 1);
-
-		firstNameField = new TextField("姓");
-		details.addComponent(firstNameField);
-		lastNameField = new TextField("名");
-		details.addComponent(lastNameField);
-
-		Label section = new Label("");
-		section.addStyleName(ValoTheme.LABEL_H4);
-		section.addStyleName(ValoTheme.LABEL_COLORED);
-		details.addComponent(section);
-
-		section = new Label("联系方式");
-		section.addStyleName(ValoTheme.LABEL_H4);
-		section.addStyleName(ValoTheme.LABEL_COLORED);
-		details.addComponent(section);
-
-		emailField = new TextField("Email");
-		emailField.setWidth("100%");
-		emailField.setRequired(true);
-		details.addComponent(emailField);
-
-		mobileField = new TextField("电话");
-		mobileField.setWidth("100%");
-		details.addComponent(mobileField);
-
-		section = new Label("附加信息 ");
-		section.addStyleName(ValoTheme.LABEL_H4);
-		section.addStyleName(ValoTheme.LABEL_COLORED);
-		details.addComponent(section);
-
-		return root;
-	}
-
-	// 确定按钮
-	private Component buildFooter() {
-		HorizontalLayout footer = new HorizontalLayout();
-		footer.addStyleName(ValoTheme.WINDOW_BOTTOM_TOOLBAR);
-		footer.setWidth(100.0f, Unit.PERCENTAGE);
-		submit = new Button("确定");
+		submit = new Button("Submit");
 		submit.addStyleName(ValoTheme.BUTTON_PRIMARY);
 		submit.focus();
-		footer.addComponent(submit);
-		footer.setComponentAlignment(submit, Alignment.TOP_RIGHT);
-		return footer;
+		mainLayout.addComponent(submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+
+		return mainLayout;
+	}
+
+	// 修改内容
+	private VerticalLayout buildContentLayout() {
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+
+		userImage = new Image();
+		userImage.setWidth("100px");
+		userImage.setHeight("100px");
+		mainLayout.addComponent(userImage);
+		mainLayout.setComponentAlignment(userImage, Alignment.MIDDLE_CENTER);
+
+		imageReceiver = new ImageReceiver();
+		upload = new Upload("Uploda Picture", imageReceiver);
+		upload.setCaption("Start Upload");
+		mainLayout.addComponent(upload);
+
+		passwordField = new CustomTextField("Password");
+		mainLayout.addComponent(passwordField);
+
+		emailField = new CustomTextField("Email");
+		mainLayout.addComponent(emailField);
+
+		mobileField = new CustomTextField("Mobile");
+		mainLayout.addComponent(mobileField);
+
+		return mainLayout;
+	}
+
+	// 标题
+	private VerticalLayout buildTitleLayout() {
+		VerticalLayout mainLayout = new VerticalLayout();
+
+		Label title = new Label("个人信息");
+		title.setWidthUndefined();
+		mainLayout.addComponent(title);
+		mainLayout.setComponentAlignment(title, Alignment.MIDDLE_CENTER);
+
+		return mainLayout;
 	}
 
 	// 初始化显示个人信息
 	public void setUser(User user) {
-		// 姓
-		if (user.getFirstname() != null)
-			firstNameField.setValue(user.getFirstname());
-		// 名
-		if (user.getLastname() != null)
-			lastNameField.setValue(user.getLastname());
+		// 图片
+		if (user.getPicture() != null) {
+			StreamResource.StreamSource source = new StreamResource.StreamSource() {
+				@Override
+				public InputStream getStream() {
+					FtpHelper ftpHelper = context.getBean(FtpHelper.class, directory);
+					ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+					ftpHelper.retrieveFile(user.getPicture(), outputStream);
+					return new ByteArrayInputStream(outputStream.toByteArray());
+				}
+			};
+			userImage.setSource(new StreamResource(source, user.getPicture()));
+		} else {
+			userImage.setSource(new ThemeResource("img/profile-pic-300px.jpg"));
+		}
+		// 密码
+		if (user.getPassword() != null)
+			passwordField.getField().setValue(user.getPassword());
 		// 邮箱
 		if (user.getEmail() != null)
-			emailField.setValue(user.getEmail());
+			emailField.getField().setValue(user.getEmail());
 		// 电话
 		if (user.getMobile() != null)
-			mobileField.setValue(user.getMobile());
-
+			mobileField.getField().setValue(user.getMobile());
 	}
 
 }

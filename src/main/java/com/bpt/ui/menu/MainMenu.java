@@ -1,9 +1,14 @@
 package com.bpt.ui.menu;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 
+import com.bpt.configure.FtpHelper;
 import com.bpt.entity.User;
 import com.bpt.ui.MainUI;
 import com.bpt.ui.event.LogoutEvent;
@@ -12,6 +17,7 @@ import com.bpt.ui.menu.user.UpdateUserWindow;
 import com.bpt.ui.view.ViewType;
 import com.google.common.eventbus.Subscribe;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.ThemeResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.shared.ui.label.ContentMode;
@@ -24,6 +30,8 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
+import com.vaadin.ui.Window.CloseEvent;
+import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.themes.ValoTheme;
 
@@ -41,15 +49,16 @@ public final class MainMenu extends CustomComponent {
 	private MenuItem menuItem;
 	private Label userName;
 	private ApplicationContext context;
-	
-	//当前选中菜单
+	private Image picture;
+
+	// 当前选中菜单
 	private MenuItemButton selectedButton;
 
 	public MainMenu(@Autowired ApplicationContext context) {
 		this.context = context;
 		// 设置菜单样式
 		setPrimaryStyleName("valo-menu");
-		//添加样式
+		// 添加样式
 		setStyleName("erp-sidebar");
 		setSizeUndefined();
 		// 为菜单页添加内容
@@ -79,8 +88,8 @@ public final class MainMenu extends CustomComponent {
 		menuContent.addStyleName("no-horizontal-drag-hints");
 		menuContent.setWidth("200px");
 		menuContent.setHeight("100%");
-		
-		//添加系统logo
+
+		// 添加系统logo
 		menuContent.addComponent(buildSidebarHeader());
 
 		menuContent.addComponent(buildUserMenu());
@@ -88,11 +97,11 @@ public final class MainMenu extends CustomComponent {
 
 		return menuContent;
 	}
-	
+
 	/**
 	 * 创建系统标题 logo栏,展示当前系统名称logo
 	 */
-	private Component buildSidebarHeader(){
+	private Component buildSidebarHeader() {
 		final Label title = new Label("ERP");
 		title.addStyleName("erp-sidebar-header");
 		return title;
@@ -106,58 +115,59 @@ public final class MainMenu extends CustomComponent {
 	private Component buildUserMenu() {
 		CssLayout bar = new CssLayout();
 		bar.addStyleName("erp-user-menu");
-		
-		//头像
-		Image picture = new Image(null,new ThemeResource("img/profile-pie-300px.jpg"));
+
+		// 头像
+		picture = new Image(null, new ThemeResource("img/profile-pie-300px.jpg"));
 		picture.addStyleName("erp-user-menu-img");
 		bar.addComponent(picture);
-		
+
 		// 获取当前用户
 		User user = getCurrentUser();
 		VaadinSession.getCurrent().setAttribute(User.class.getName(), user);
 		userName = new Label(user.getLastname() + user.getFirstname());
 		userName.addStyleName("erp-user-menu-label");
 		bar.addComponent(userName);
-		
-		//头像编辑
+
+		// 头像编辑
 		Button edit = new Button();
 		edit.setIcon(FontAwesome.COG);
 		edit.addStyleName("erp-btn erp-user-menu-btn");
 		bar.addComponent(edit);
-		
-		/*
-		// 创建菜单条
-		final MenuBar userMenu = new MenuBar();
-		userMenu.addStyleName("erp-user-menu");
-		
-		menuItem = userMenu.addItem("", new ThemeResource("img/profile-pic-300px.jpg"), null);
-		// 创建二级菜单
-		menuItem.addItem("Edit", new Command() {
-			@Override
-			public void menuSelected(final MenuItem selectedItem) {
-				UpdateUserWindow editDataWindow = context.getBean(UpdateUserWindow.class);
-				UI.getCurrent().addWindow(editDataWindow);
-			}
+		edit.addClickListener(e -> {
+			UpdateUserWindow window = context.getBean(UpdateUserWindow.class);
+			UI.getCurrent().addWindow(window);
+			window.addCloseListener(new CloseListener() {
+				@Override
+				public void windowClose(CloseEvent e) {
+					initUser();
+				}
+			});
 		});
-		// 创建二级菜单
-		menuItem.addItem("Logout", new Command() {
-			@Override
-			public void menuSelected(final MenuItem selectedItem) {
-				MainUI.getEventBus().post(new LogoutEvent());
-			}
-		});
-		return userMenu;
-		*/
-		
+
 		return bar;
 	}
 
 	public void initUser() {
 		User user = getCurrentUser();
+		// 姓名
 		if (user.getFirstname() != null)
-			//menuItem.setText(user.getFirstname() + user.getLastname());
 			userName.setValue(user.getLastname() + user.getFirstname());
-		// 同时修改用户的cookie
+		// 图片
+		if (user.getPicture() != null) {
+			StreamResource.StreamSource source = new StreamResource.StreamSource() {
+				@Override
+				public InputStream getStream() {
+					String directory = "/ERP/user";
+					FtpHelper ftpHelper = context.getBean(FtpHelper.class, directory);
+					ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+					ftpHelper.retrieveFile(user.getPicture(), outputStream);
+					return new ByteArrayInputStream(outputStream.toByteArray());
+				}
+			};
+			picture.setSource(new StreamResource(source, user.getPicture()));
+		} else {
+			picture.setSource(new ThemeResource("img/profile-pic-300px.jpg"));
+		}
 	}
 
 	/**
@@ -173,13 +183,13 @@ public final class MainMenu extends CustomComponent {
 		for (final ViewType view : ViewType.values()) {
 			MenuItemButton menuItemComponent = new MenuItemButton(view);
 			menuItems.addComponent(menuItemComponent);
-			
-			if(view==ViewType.HOME){
+
+			if (view == ViewType.HOME) {
 				selectedButton = menuItemComponent;
 				selectedButton.addStyleName("erp-menu-item-selected");
 			}
 			// 注销
-			if(view.getViewName().equals("signout")){
+			if (view.getViewName().equals("signout")) {
 				menuItemComponent.addStyleName("erp-menu-signout");
 			}
 		}
@@ -201,33 +211,33 @@ public final class MainMenu extends CustomComponent {
 		public MenuItemButton(final ViewType view) {
 			this.view = view;
 			setStyleName("erp-menu-item");
-			
+
 			CssLayout layout = new CssLayout();
 			layout.addStyleName("txt-center");
 			layout.setWidth("100%");
 			setCompositionRoot(layout);
-			
+
 			// 图标
 			Label icon = new Label(((FontAwesome) view.getIcon()).getHtml(), ContentMode.HTML);
 			icon.setWidth("30px");
 			icon.addStyleName("erp-menu-item-icon");
 			layout.addComponent(icon);
-			
-			//名称
+
+			// 名称
 			Label name = new Label(view.getCaption(), ContentMode.HTML);
 			name.setWidth("");
 			name.addStyleName("erp-menu-item-name");
 			layout.addComponent(name);
-			
-			//提示
+
+			// 提示
 			layout.addLayoutClickListener(e -> {
-				if(view.getViewName().equals("signout")){
+				if (view.getViewName().equals("signout")) {
 					MainUI.getEventBus().post(new LogoutEvent());
-				}else{
+				} else {
 					if (this != selectedButton) {
 						selectedButton.removeStyleName("erp-menu-item-selected");
 						selectedButton = this;
-						addStyleName("erp-menu-item-selected");					
+						addStyleName("erp-menu-item-selected");
 					}
 					UI.getCurrent().getNavigator().navigateTo(view.getViewName());
 				}

@@ -17,9 +17,6 @@ import com.constant.DisplayConstants;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 
-
-
-
 import com.vaadin.annotations.Theme;
 import com.vaadin.server.Page;
 import com.vaadin.server.VaadinRequest;
@@ -74,13 +71,13 @@ public class MainUI extends UI {
 		Cookie[] cookies = VaadinService.getCurrentRequest().getCookies();
 		for (Cookie cookie : cookies) {
 			switch (cookie.getName()) {
-			case "email":
-				event.setEmail(cookie.getValue());
+			case "account":
+				event.setAccount(cookie.getValue());
 				break;
 			case "password":
 				event.setPassword(cookie.getValue());
 				break;
-			case "pictureURL":
+			case "picture":
 				event.setPictureURL(cookie.getValue());
 				break;
 			case "keep":
@@ -114,7 +111,7 @@ public class MainUI extends UI {
 		loginPage.init(event);
 		setContent(loginPage);
 		addStyleName("loginview");
-		
+
 	}
 
 	/**
@@ -153,23 +150,29 @@ public class MainUI extends UI {
 	 */
 	@Subscribe
 	public void userLoginEvent(final LoginEvent event) {
-		User user = userservice.findByNameAndPassword(event.getEmail(), event.getPassword());
+		User user = userservice.findByNameAndPassword(event.getAccount(), event.getPassword());
 		if (user != null) {
 			VaadinSession.getCurrent().setAttribute(User.class.getName(), user);
 
 			if (event.getKeep().equals("Y")) {
-				Cookie email = new Cookie("userid", user.getUserid());
-				email.setMaxAge(60 * 60);
-				email.setPath("/");
-				VaadinService.getCurrentResponse().addCookie(email);
+				int time = 60 * 60 * 24;
+				Cookie account = new Cookie("account", user.getUserid());
+				account.setMaxAge(time);
+				account.setPath("/");
+				VaadinService.getCurrentResponse().addCookie(account);
 
 				Cookie password = new Cookie("password", user.getPassword());
-				password.setMaxAge(60 * 60);
+				password.setMaxAge(time);
 				password.setPath("/");
 				VaadinService.getCurrentResponse().addCookie(password);
 
+				Cookie picture = new Cookie("picture", user.getPicture());
+				picture.setMaxAge(time);
+				picture.setPath("/");
+				VaadinService.getCurrentResponse().addCookie(picture);
+
 				Cookie keep = new Cookie("keep", event.getKeep());
-				keep.setMaxAge(60 * 60);
+				keep.setMaxAge(time);
 				keep.setPath("/");
 				VaadinService.getCurrentResponse().addCookie(keep);
 			}

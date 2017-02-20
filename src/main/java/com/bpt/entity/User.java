@@ -5,13 +5,12 @@ import java.util.List;
 
 import javax.persistence.*;
 
-
 /**
  * The persistent class for the user database table.
  * 
  */
 @Entity
-@NamedQuery(name="User.findAll", query="SELECT u FROM User u")
+@NamedQuery(name = "User.findAll", query = "SELECT u FROM User u")
 public class User implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -20,29 +19,31 @@ public class User implements Serializable {
 	private Integer id;
 
 	private String firstname;
-	
+
 	private String lastname;
 
 	private String mobile;
-	
-	private String email;
-	
-	private String password;
-	
-//	@ManyToOne(fetch = FetchType.EAGER)
-//	@JoinColumn(name = "role_id")
-//	private Item role;
 
-	@Column(name="userid")
+	private String email;
+
+	private String password;
+
+	// @ManyToOne(fetch = FetchType.EAGER)
+	// @JoinColumn(name = "role_id")
+	// private Item role;
+
+	@Column(name = "userid")
 	private String userid;
-	
+
 	// 2017-02-16 BE-44
-//	@ManyToOne(fetch = FetchType.EAGER)
-//	@JoinColumn(name = "team_id")
-//	private CompanyTeam team;
-	
-	@OneToMany(mappedBy="user")
+	// @ManyToOne(fetch = FetchType.EAGER)
+	// @JoinColumn(name = "team_id")
+	// private CompanyTeam team;
+
+	@OneToMany(mappedBy = "user")
 	private List<UserMemeber> UserMemebers;
+
+	private String picture;
 
 	public User() {
 	}
@@ -123,6 +124,14 @@ public class User implements Serializable {
 		userMemeber.setUser(null);
 
 		return userMemeber;
+	}
+
+	public String getPicture() {
+		return picture;
+	}
+
+	public void setPicture(String picture) {
+		this.picture = picture;
 	}
 
 	@Override
