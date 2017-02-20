@@ -76,14 +76,21 @@ public class HomeView extends CustomComponent implements View {
 		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
 		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		setCompositionRoot(mainLayout);
 		
 		mainLayout.addComponent(new Label("MainPage"));
 		
 		mainLayout.addComponent(new Label("Pending Action List"));
+		
+		//表格数据布局
+		VerticalLayout contentLayout = new VerticalLayout();
+		contentLayout.setSpacing(true);
+		contentLayout.setSizeFull();
+		mainLayout.addComponent(contentLayout);
+		mainLayout.setExpandRatio(contentLayout,1f);
 		
 		table = new Table();
 		table.setSizeFull();
@@ -163,34 +170,7 @@ public class HomeView extends CustomComponent implements View {
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Task elementData = (Task) itemId;
-		    	/*
-		    	HorizontalLayout actionLayout = new HorizontalLayout();
-		    	Button Approve = new Button("Approve"); 
-		    	Approve.addClickListener(e->{
-		    		//taskService.claim(elementData.getId(), user.getUserid());
-		    		Map<String,String> variables = new HashMap<String,String>();
-					variables.put("ApproveAction","Approve");
-					variables.put("ApproveCmnt","User Approve");
-					formService.submitTaskFormData(elementData.getId(), variables);
-					refreshPendingList();
-		    	});
-		    	
-		    	Button Reject = new Button("Reject"); 
-		    	Reject.addClickListener(e->{
-		    		taskService.claim(elementData.getId(), user.getUserid());
-		    		Map<String,String> variables = new HashMap<String,String>();
-					variables.put("ApproveAction","Reject");
-					variables.put("ApproveCmnt","User Reject");
-					formService.submitTaskFormData(elementData.getId(), variables);
-					refreshPendingList();
-		    	});
-		    	
-		    	actionLayout.addComponent(Approve);
-		    	actionLayout.addComponent(Reject);
-		    	return actionLayout;
-		    	*/
-		    	
+		    	Task elementData = (Task) itemId;	    	
 		    	Button Approve = new Button("Action"); 
 		    	Approve.addClickListener(e->{
 		    		UI.getCurrent().getNavigator().navigateTo(ApprovalView.APPROVAL_VIEW);
@@ -206,7 +186,8 @@ public class HomeView extends CustomComponent implements View {
 		table.setVisibleColumns("taskId","processName","taskName","taskCandidate","taskTime","eventUser","action");
 		table.setWidth("100%");
 		
-		mainLayout.addComponent(table);
+		contentLayout.addComponent(table);
+		contentLayout.setExpandRatio(table,1f);
 		refreshPendingList();
 		// 添加主菜单
 

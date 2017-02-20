@@ -1,5 +1,7 @@
 package com.bpt.ui.menu.user;
 
+import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -7,6 +9,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.User;
 import com.bpt.service.UserService;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.UI;
 
 @Component
 @Scope("prototype")
@@ -36,9 +39,11 @@ public class UpdateUserPresenter {
 	public void submit() {
 		userService.save(user);
 		VaadinSession.getCurrent().setAttribute(User.class.getName(), user);
+		
 	}
 
-	public void init() {
+	@PostConstruct
+	private void init() {
 		this.user = getCurrentUser();
 		view.setUser(user);
 	}
