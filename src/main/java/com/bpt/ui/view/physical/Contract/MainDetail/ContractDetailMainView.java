@@ -104,6 +104,8 @@ public class ContractDetailMainView extends CustomComponent {
 	
 	private Label trader;
 	
+	private Label costCenter;
+	
 	private Label operationUser;
 	
 	private Label icounterparty;
@@ -794,10 +796,15 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(Trader, 0,3);
 		mainInfo.addComponent(trader, 1,3);
 		
+		Label CostCenter = new Label("Cost Center:");
+		costCenter = new Label();
+		mainInfo.addComponent(CostCenter, 2,3);
+		mainInfo.addComponent(costCenter, 3,3);
+		
 		Label OperationUser = new Label("Operation User:");
 		operationUser = new Label();
-		mainInfo.addComponent(OperationUser, 2,3);
-		mainInfo.addComponent(operationUser, 3,3);
+		mainInfo.addComponent(OperationUser, 4,3);
+		mainInfo.addComponent(operationUser, 5,3);
 		
 		Label Broker = new Label("Broker:");
 		broker = new Label();
@@ -869,6 +876,8 @@ public class ContractDetailMainView extends CustomComponent {
 			icounterparty.setValue(contract.getInvoiceCounterpartyId().getCompanyCode());
 		if (contract.getTraderId()!=null)
 			trader.setValue(contract.getTraderId().getUserid());
+		if (contract.getCostCenter()!=null)
+		costCenter.setValue(contract.getCostCenter().getName());
 		if (contract.getOperationUserId()!=null)
 			operationUser.setValue(contract.getOperationUserId().getUserid());
 		if (contract.getBroker()!=null)
