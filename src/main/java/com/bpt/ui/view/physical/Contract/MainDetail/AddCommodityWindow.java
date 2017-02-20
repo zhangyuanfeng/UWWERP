@@ -5,7 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Commodity;
-import com.bpt.entity.Contract;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
@@ -21,8 +20,6 @@ import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.event.ItemClickEvent;
-import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -463,7 +460,7 @@ public class AddCommodityWindow extends Window {
 				@Override
 				public void afterSelected(List<ContractResourcePrice> contractResourcePrices) {
 					finalPriceContainer.addAll(contractResourcePrices);
-					finalPriceTable.setPageLength(contractResourcePrices.size());
+					finalPriceTable.setPageLength(finalPriceContainer.size());
 				}
 			};
 			Item priceType = itemService.findById(50);
