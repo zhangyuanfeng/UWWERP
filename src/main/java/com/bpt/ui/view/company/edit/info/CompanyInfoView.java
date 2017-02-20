@@ -195,12 +195,12 @@ public class CompanyInfoView extends CustomComponent implements View {
 	}
 
 	// 用于显示客户基本信息
-	public void initCompanyInfo(Company company, Item type) {
+	public void initCompanyInfo(Company company) {
 		if (company.getCompanyCode() != null)
 			companyCode.setValue(company.getCompanyCode());
 		
-		if (company.getCompanyTypeId() != 0 && type != null && type.getName() != null)
-			companyType.setValue(type.getName());
+		if (company.getCompanyType() != null)
+			companyType.setValue(company.getCompanyType().getName());
 		else
 			companyType.setValue("");
 		

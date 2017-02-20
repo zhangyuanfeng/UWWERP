@@ -37,35 +37,42 @@ public class QueryCompanyViewPresenterImpl implements QueryCompanyViewPresneter 
 	}
 
 	public void findAll() {
-		Page<Company> list = companyService.findAll(companyView.getPageable());
-		companyView.showPartyList(list);
+//		2017-02-20 BE-46
+//		Page<Company> list = companyService.findAll(companyView.getPageable());
+		List<Company> list = companyService.findAll();
+		companyView.showCompanyList(list);
 	}
 
 	public void delete(Integer companyId) {
 		companyService.delete(companyId);
 		Page<Company> list = companyService.findAll(companyView.getPageable());
-		companyView.showPartyList(list);
+		companyView.showCompanyList(list.getContent());
 	}
 
 	public void search(String condition) {
-/*		if (condition.isEmpty()) {
-			companyView.showPartyList(companyService.findAll(companyView.getPageable()));
-		} else {
-			Page<Company> list = companyService.findByAndCondition(KeyDecodeUtil.decode(condition), companyView.getPageable());
-			companyView.showPartyList(list);
-		}
-*/	
-		if (condition.isEmpty()) {
-			companyView.showPartyList(companyService.findByCompanyTypeId(companyType.getId(), companyView.getPageable()));
+/*
+ * 		2017-02-20 BE-46
+ * 		if (condition.isEmpty()) {
+			companyView.showCompanyList(companyService.findByCompanyTypeId(companyType.getId(), companyView.getPageable()));
 		} else {
 			List<Condition> conditionList = new ArrayList<Condition>();
 			conditionList.addAll(KeyDecodeUtil.decode(companyType.getId().toString()));
 			conditionList.addAll(KeyDecodeUtil.decode(condition));
 			
 			Page<Company> list = companyService.findByCompanyTypeAndCondition(conditionList, companyView.getPageable());
-			companyView.showPartyList(list);
+			companyView.showCompanyList(list);
 		}
-		
+*/		
+		if (condition.isEmpty()) {
+			companyView.showCompanyList(companyService.findByCompanyTypeId(companyType.getId(), null).getContent());
+		} else {
+			List<Condition> conditionList = new ArrayList<Condition>();
+			conditionList.addAll(KeyDecodeUtil.decode(companyType.getId().toString()));
+			conditionList.addAll(KeyDecodeUtil.decode(condition));
+			
+			Page<Company> list = companyService.findByCompanyTypeAndCondition(conditionList, null);
+			companyView.showCompanyList(list.getContent());
+		}
 	}
 
 	@Override

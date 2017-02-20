@@ -352,8 +352,8 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		presenter.initCompanyType(companyTypeId);
 	}
 	
-	public void setCompany(Company company, Item type) {
-		companyType.setValue(type.getName());
+	public void setCompany(Company company) {
+		companyType.setValue(company.getCompanyType().getName());
 		
 		if (company.getCompanyCode() != null)
 			companyCode.setValue(company.getCompanyCode());

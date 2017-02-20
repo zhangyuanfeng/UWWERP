@@ -7,7 +7,6 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
 import com.bpt.service.CompanyService;
-import com.bpt.service.ItemService;
 
 @Component
 @Scope("prototype")
@@ -15,8 +14,6 @@ public class CompanyInfoViewPresenter {
 
 	@Autowired
 	private CompanyService companyService;
-	@Autowired
-	private ItemService itemService;
 
 	private CompanyInfoView companyInfoView;
 
@@ -33,9 +30,8 @@ public class CompanyInfoViewPresenter {
 
 	public void findOne(Integer companyId) {
 		company = companyService.findById(companyId);
-		companyType = itemService.findById(company.getCompanyTypeId());
 		
-		companyInfoView.initCompanyInfo(company, companyType);
+		companyInfoView.initCompanyInfo(company);
 	}
 
 	public Company getCompany() {
@@ -51,8 +47,7 @@ public class CompanyInfoViewPresenter {
 	 */
 	public void updateCompany() {
 		company = companyService.findById(company.getId());
-		companyType = itemService.findById(company.getCompanyTypeId());
 		
-		companyInfoView.initCompanyInfo(company, companyType);
+		companyInfoView.initCompanyInfo(company);
 	}
 }

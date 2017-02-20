@@ -289,8 +289,9 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 	};
 	
 	@Override
-	public void initCompany(Company company, Item type) {
-		companyType.setValue(type.getName());
+	public void initCompany(Company company) {
+		companyType.setValue(company.getCompanyType().getName());
+		
 		if (company.getCompanyCode() == null)
 			companyCode.clear();
 		else

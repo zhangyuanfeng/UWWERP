@@ -11,7 +11,7 @@ public interface EditCompanyWindow {
 
 	public void initCompanyTypeComboBox(List<Item> itemList);
 	
-	public void initCompany(Company company, Item companyType);
+	public void initCompany(Company company);
 	
 	public void showInfo(String info);
 	
