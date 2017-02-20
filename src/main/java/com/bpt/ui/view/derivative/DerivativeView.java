@@ -1,0 +1,52 @@
+package com.bpt.ui.view.derivative;
+
+import com.vaadin.navigator.View;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.VerticalLayout;
+
+@SuppressWarnings("serial")
+@UIScope
+@SpringView(name = DerivativeView.DERIVATIVE_VIEW)
+public class DerivativeView extends CustomComponent implements View {
+	public final static String DERIVATIVE_VIEW = "derivativeView";
+
+	public DerivativeView() {
+		init();
+	}
+
+	private void init() {
+		setSizeFull();
+
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block");
+		mainLayout.setSizeFull();
+		setCompositionRoot(mainLayout);
+
+		// 网格布局
+		GridLayout selectLayout = new GridLayout(3, 1);
+		selectLayout.addStyleName("erp-gridLayout");
+		selectLayout.setWidth("100%");
+		selectLayout.setSpacing(false);
+		// selectLayout.setMargin(true);
+		mainLayout.addComponent(selectLayout);
+
+		// 添加模块
+		DerivativeCard card = null;
+		for (DerivativeType manageType : DerivativeType.values()) {
+			card = new DerivativeCard(manageType);
+			selectLayout.addComponent(card);
+			selectLayout.setComponentAlignment(card, Alignment.MIDDLE_CENTER);
+		}
+
+	}
+
+	@Override
+	public void enter(ViewChangeEvent event) {
+	}
+}
