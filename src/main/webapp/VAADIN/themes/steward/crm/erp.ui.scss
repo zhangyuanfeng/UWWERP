@@ -1,24 +1,24 @@
 @mixin erp-ui {
 
   /*字体大小*/
-  $crm-font-size: 13px;
+  $erp-font-size: 13px;
 
   /*颜色*/
-  $crm-font: #2a2f41;
-  $crm-primary: #5198df;
-  $crm-primary-light: #3D8EDF;//rgba(81,152,223,0.8);
+  $erp-font: #2a2f41;
+  $erp-primary: #5198df;
+  $erp-primary-light: #3D8EDF;//rgba(81,152,223,0.8);
 
-  $crm-warning: #F59345;
-  $crm-warning-light: #FA9646;
-  $crm-danger: #F44236;
-  $crm-danger-light: #F94337;
-  $crm-success: #43B968;
-  $crm-success-light: #4FD97A;
-  $crm-info: #459EBF;
-  $crm-info-light: #4DACD9;
-  $crm-font-light: #444444;
-  $crm-form-control-color: #55595c;
-  $crm-form-control-blue: #3e70c9;
+  $erp-warning: #F59345;
+  $erp-warning-light: #FA9646;
+  $erp-danger: #F44236;
+  $erp-danger-light: #F94337;
+  $erp-success: #43B968;
+  $erp-success-light: #4FD97A;
+  $erp-info: #459EBF;
+  $erp-info-light: #4DACD9;
+  $erp-font-light: #444444;
+  $erp-form-control-color: #55595c;
+  $erp-form-control-blue: #3e70c9;
 
   /*------------------------------------------------------------------------------------*/
   .erp-hidden {
@@ -64,31 +64,31 @@
   }
 
   .erp-bg-blue {
-    background: $crm-primary !important;
+    background: $erp-primary !important;
   }
   .erp-txt-blue {
-    color: $crm-primary !important;
+    color: $erp-primary !important;
   }
   .erp-bg-orange {
-    background: $crm-warning !important;
+    background: $erp-warning !important;
   }
   .erp-txt-orange {
-    color: $crm-warning !important;
+    color: $erp-warning !important;
   }
   .erp-bg-green {
-    background: $crm-success !important;
+    background: $erp-success !important;
   }
   .erp-bg-green-dark {
     background: #1E7B3B !important;
   }
   .erp-txt-green {
-    color: $crm-success !important;
+    color: $erp-success !important;
   }
   .erp-bg-red {
-    background: $crm-danger !important;
+    background: $erp-danger !important;
   }
   .erp-txt-red {
-    color: $crm-danger !important;
+    color: $erp-danger !important;
   }
   .erp-bg-white {
     background: #ffffff !important;
@@ -127,13 +127,13 @@
   }
   .erp-notification.erp-success {
     background: #d7ecdd;
-    border: 1px solid $crm-success;
-    color: $crm-success;
+    border: 1px solid $erp-success;
+    color: $erp-success;
   }
   .erp-notification.erp-danger {
     background: #fad7d5;
-    border: 1px solid $crm-danger;
-    color: $crm-danger;
+    border: 1px solid $erp-danger;
+    color: $erp-danger;
   }
 
   /*------------------------------------------------------------------------------------*/
@@ -183,11 +183,11 @@
 
   /*不同颜色按钮*/
   .erp-btn.erp-primary {
-    background: $crm-primary;
+    background: $erp-primary;
     color: #fff;
   }
   .erp-btn.erp-primary:hover {
-    background: $crm-primary-light;
+    background: $erp-primary-light;
   }
   .erp-btn.erp-secondary {
     background: #fff;
@@ -199,33 +199,33 @@
     border: 1px solid #aaa;
   }
   .erp-btn.erp-success {
-    background: $crm-success;
+    background: $erp-success;
     color: #fff;
   }
   .erp-btn.erp-success:hover {
-    background: $crm-success-light;
+    background: $erp-success-light;
   }
   .erp-btn.erp-warning {
-    background: $crm-warning;
+    background: $erp-warning;
     color: #fff;
   }
   .erp-btn.erp-warning:hover {
-    background: $crm-warning-light;
+    background: $erp-warning-light;
   }
   .erp-btn.erp-danger {
-    background: $crm-danger;
+    background: $erp-danger;
     color: #fff;
   }
   .erp-btn.erp-danger:hover {
-    background: $crm-danger-light;
+    background: $erp-danger-light;
   }
 
   .erp-btn.erp-dark {
-    background: $crm-font;
+    background: $erp-font;
     color: #fff;
   }
   .erp-btn.erp-dark:hover {
-    background: $crm-font-light;
+    background: $erp-font-light;
   }
 
   .erp-buttons {
@@ -233,15 +233,14 @@
   .erp-buttons > .erp-btn {
     display: inline-block;
   }
-
   /*------------------------------------------------------------------------------------*/
   /*链接*/
   .erp-btn-link {
-    color: $crm-primary;
+    color: $erp-primary;
     text-decoration: underline;
   }
   .erp-btn-link:hover {
-    color: $crm-primary-light;
+    color: $erp-primary-light;
     background: none;
     text-decoration: none;
     outline: none !important;
@@ -253,7 +252,7 @@
   input:-webkit-autofill, textarea:-webkit-autofill, select:-webkit-autofill {
     background-color: transparent !important;
     background-image: none !important;
-    color: $crm-form-control-color !important;
+    color: $erp-form-control-color !important;
   }
   .erp-form {
 
@@ -271,7 +270,7 @@
     display: block;
     border: 1px solid rgba(0, 0, 0, 0.15);
     background: #fff;
-    color: $crm-form-control-color;
+    color: $erp-form-control-color;
     border-radius: 0;
     //width: 100%;
     /*padding:6px 9px;*/
@@ -311,7 +310,7 @@
     padding: 6px 12px;
     height: 100%;
     border-top: 1px solid #e9e9e9;
-    color: $crm-font;
+    color: $erp-font;
     line-height: normal;
     position: relative !important;
     top: 0 !important;
@@ -329,7 +328,7 @@
     border-top: 1px solid #e9e9e9;
     padding: 6px 12px;
     //height: 29px;
-    color: $crm-form-control-color;
+    color: $erp-form-control-color;
     -webkit-box-shadow: 0px 1px 0px 0px #fff inset;
     -moz-box-shadow: 0px 1px 0px 0px #fff inset;
     -o-box-shadow: 0px 1px 0px 0px #fff inset;
@@ -377,7 +376,7 @@
   }
   .v-filterselect-suggestpopup-erp-form-control .gwt-MenuItem-selected,
   .v-filterselect-suggestpopup .gwt-MenuItem-selected {
-    background-color: $crm-primary;
+    background-color: $erp-primary;
     background-image: none;
     border-radius: 0;
   }
@@ -456,7 +455,7 @@
 
   }
   .erp-checkbox > input:checked ~ label:before {
-    background: $crm-form-control-blue !important;
+    background: $erp-form-control-blue !important;
   }
   .erp-checkbox > input:checked ~ label:after {
     color: #ffffff !important;
@@ -476,10 +475,10 @@
     border: 2px solid rgba(0, 0, 0, 0.45) !important;
   }
   .erp-radio .v-radiobutton > input:checked ~ label:before {
-    border: 2px solid $crm-form-control-blue !important;
+    border: 2px solid $erp-form-control-blue !important;
   }
   .erp-radio .v-radiobutton > input:checked ~ label:after {
-    background: $crm-form-control-blue !important;
+    background: $erp-form-control-blue !important;
   }
   .erp-radio.erp-radio-horizontal .v-radiobutton {
     display: inline-block;
@@ -528,21 +527,21 @@
   }
 
   /*------------------------------------------------------------------------------------*/
-  /*验证错误正常  border:1px solid $crm-danger;*/
+  /*验证错误正常  border:1px solid $erp-danger;*/
   .erp-form-group.error {
 
   }
   .erp-form-group.error .erp-form-control {
-    border: 1px solid $crm-danger;
+    border: 1px solid $erp-danger;
   }
   .erp-form-group.error .erp-form-help {
-    color: $crm-danger;
+    color: $erp-danger;
   }
   .erp-form-group.success .erp-form-control {
-    border: 1px solid $crm-success;
+    border: 1px solid $erp-success;
   }
   .erp-form-group.success .erp-form-help {
-    color: $crm-success;
+    color: $erp-success;
   }
 
   /*formLayout*/
@@ -612,7 +611,7 @@
     clear: both;
   }
   .erp-card .erp-card-body {
-    font-size: $crm-font-size;
+    font-size: $erp-font-size;
     padding: 16px;
     display: block;
     overflow: auto;
@@ -626,7 +625,7 @@
     clear: both;
   }
   .erp-card .erp-card-content {
-    font-size: $crm-font-size;
+    font-size: $erp-font-size;
     margin-bottom: 13px;
   }
 
@@ -688,7 +687,7 @@
     font-size: 16px;
   }
   .erp-modal .v-window-outerheader .v-window-header {
-    color: $crm-font;
+    color: $erp-font;
     margin: 0;
     padding: 0;
     line-height: normal;
@@ -705,7 +704,7 @@
   .erp-tabs .v-tabsheet-tabitemcell .v-tabsheet-tabitem-selected .v-caption.v-caption {
     color: #55595c;
     background-color: #fff;
-    border-color: transparent transparent $crm-primary;
+    border-color: transparent transparent $erp-primary;
   }
 
   .erp-tabs2 .v-tabsheet-tabcontainer:before {
@@ -714,14 +713,14 @@
   .erp-tabs2 .v-tabsheet-tabitemcell .v-caption {
     border: 1px solid transparent;
     padding: 6px 16px;
-    font-size: $crm-font-size;
+    font-size: $erp-font-size;
     line-height: 1.5;
     margin-left: 0;
   }
   .erp-tabs2 .v-tabsheet-tabitemcell .v-tabsheet-tabitem-selected .v-caption.v-caption {
     color: #55595c;
     background-color: #fff;
-    border-color: transparent transparent $crm-primary !important;
+    border-color: transparent transparent $erp-primary !important;
   }
 
   /*------------------------------------------------------------------------------------*/
@@ -731,7 +730,7 @@
     border-right: 1px solid #eceeee;
     border-bottom: 1px solid #eceeee;
     background: #fff;
-    color: $crm-font;
+    color: $erp-font;
   }
   .erp-table .v-table-header table,
   .erp-table .v-table-footer table,
@@ -794,7 +793,7 @@
   /*选中*/
   .erp-table [class*="-row"].v-selected {
     background: #96B2E3;
-    color: $crm-font;
+    color: $erp-font;
   }
   .erp-table [class*="-row"].v-selected .v-table-cell-content {
     border-left-color: #96B2E3;
@@ -821,7 +820,7 @@
     box-shadow: none;
   }
   .erp-table .v-table-column-selector:hover {
-    background: $crm-font;
+    background: $erp-font;
   }
   .v-table-column-selector:hover:before,
   .v-table-column-selector:focus:before,
@@ -836,6 +835,9 @@
   }
   .erp-radius-circle-10 {
     border-radius: 10px;
+  }
+  .erp-radius-circle-22 {
+    border-radius: 22px;
   }
 
   /*------------------------------------------------------------------------------------*/
@@ -875,7 +877,7 @@
     padding: 10px 2px;
   }
   .erp-navigation-link {
-    font-size: $crm-font-size;
+    font-size: $erp-font-size;
     color: #1d6db7;
     padding: 0 0px;
   }

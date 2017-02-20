@@ -11,6 +11,7 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Panel;
@@ -46,23 +47,32 @@ public class CompanyTypeView extends CustomComponent implements View {
 		//panel.addStyleName("crm-box-block crm-noborder crm-p-0");
 		
 		// 网格布局
-		GridLayout selectLayout = new GridLayout(3, 1);
-		selectLayout.addStyleName("erp-gridLayout");
+		//GridLayout selectLayout = new GridLayout(3, 1);
+		//selectLayout.addStyleName("erp-gridLayout");
 		//panel.setContent(selectLayout);
-		mainLayout.addComponent(selectLayout);
-		
-		selectLayout.setWidth("100%");
-		selectLayout.setSpacing(false);
+		//mainLayout.addComponent(selectLayout);
+		//selectLayout.setWidth("100%");
+		//selectLayout.setSpacing(false);
 		//selectLayout.addStyleName("grid-layout-space-large");
-
+		
+		//自定义布局
+		CssLayout selectLayout = new CssLayout();
+		
+		selectLayout.addStyleName("erp-customCardView");
+		mainLayout.addComponent(selectLayout);
+		mainLayout.setComponentAlignment(selectLayout, Alignment.MIDDLE_CENTER);
+				
 
 		CompanyTypeCard card = null;
 		
 		List<Item> list = presenter.CompanyTypeList();
+		if(list.size() > 6){
+			selectLayout.setSizeFull();
+		}
 		for (Item tmp : list) {
 			card = new CompanyTypeCard(tmp);
 			selectLayout.addComponent(card);
-			selectLayout.setComponentAlignment(card, Alignment.MIDDLE_CENTER);
+			//selectLayout.setComponentAlignment(card, Alignment.MIDDLE_CENTER);
 		}
 	}
 

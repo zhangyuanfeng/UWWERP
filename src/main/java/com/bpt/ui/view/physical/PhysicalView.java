@@ -39,10 +39,13 @@ public class PhysicalView extends CustomComponent implements View {
 		
 		//自定义布局
 		CssLayout selectLayout = new CssLayout();
-		selectLayout.addStyleName("erp-physicalView");
-		selectLayout.setWidth("100%");
+		selectLayout.addStyleName("erp-customCardView");
 		mainLayout.addComponent(selectLayout);
 		mainLayout.setComponentAlignment(selectLayout, Alignment.MIDDLE_CENTER);
+		
+		if(PhysicalType.values().length > 6){
+			selectLayout.setSizeFull();
+		}
 		
 		// 添加模块
 		PhysicalCard card = null;
