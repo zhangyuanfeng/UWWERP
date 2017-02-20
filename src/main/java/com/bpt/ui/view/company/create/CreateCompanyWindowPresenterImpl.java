@@ -61,7 +61,7 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 			newCompanyWindow.submitEnable();
 			return;
 		}
-		if (company.getCompanyType() != null) {
+		if (company.getCompanyType() == null) {
 			newCompanyWindow.showInfo(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);
 			newCompanyWindow.submitEnable();
 			return;

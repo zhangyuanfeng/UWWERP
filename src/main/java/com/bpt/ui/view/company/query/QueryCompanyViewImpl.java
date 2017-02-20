@@ -387,6 +387,8 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 	
 		plus.setCaption("Add " + companyType.getName() + " Company");
 		
-		partyListLayout.removeAllComponents();
+//		partyListLayout.removeAllComponents();
+		
+		container.removeAllItems();
 	}
 }

@@ -136,21 +136,21 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		
 		companyNameCn = new TextField(StringConstants.COMPANY_NAME_CN);
 		companyNameCn.setWidth("250px");
-		companyNameCn.addValidator(new StringLengthValidator("The Company Name Cn must be 1-255 characters.", 1, 255, true));
+		companyNameCn.addValidator(new StringLengthValidator("The Company Name Cn must be 1-255 characters.", 0, 255, true));
 		
 		companyAddress = new TextField(StringConstants.COMPANY_ADDRESS);
 		companyAddress.setWidth("300px");
-		companyAddress.addValidator(new StringLengthValidator("The Company Address must be 1-255 characters.", 1, 255, true));
+		companyAddress.addValidator(new StringLengthValidator("The Company Address must be 1-255 characters.", 0, 255, true));
 		
 		companyPhone = new TextField(StringConstants.COMPANY_PHONE);
-		companyPhone.addValidator(new StringLengthValidator("The Company Phone must be 1-50 characters.", 1, 50, true));
+		companyPhone.addValidator(new StringLengthValidator("The Company Phone must be 1-50 characters.", 0, 50, true));
 		
 		companyFax = new TextField(StringConstants.COMPANY_FAX);
-		companyFax.addValidator(new StringLengthValidator("The Company Fax must be 1-50 characters.", 1, 50, true));
+		companyFax.addValidator(new StringLengthValidator("The Company Fax must be 1-50 characters.", 0, 50, true));
 		
 		companyEmail = new TextField(StringConstants.COMPANY_EMAIL);
 		companyEmail.setWidth("250px");
-		companyEmail.addValidator(new StringLengthValidator("The Company Email must be 1-100 characters.", 1, 100, true));
+		companyEmail.addValidator(new StringLengthValidator("The Company Email must be 1-100 characters.", 0, 100, true));
 
 //		grid.addComponent(companyCode, 0, 0); 
 //		grid.addComponent(companyTypeComboBox, 0, 1); 

@@ -51,7 +51,7 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 			view.submitEnable();
 			return;
 		}
-		if (company.getCompanyType() != null) {
+		if (company.getCompanyType() == null) {
 			view.showInfo(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);
 			view.submitEnable();
 			return;
