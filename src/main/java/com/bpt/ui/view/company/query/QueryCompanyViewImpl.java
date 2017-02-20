@@ -106,7 +106,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 	// 查询布局
 	private CssLayout buildOptionLayout() {
 		CssLayout headerLayout = new CssLayout();
-		headerLayout.addStyleName("erp-p-20 erp-pb-10 erp-clearfix");
+		headerLayout.addStyleName("erp-pb-10 erp-clearfix");
 		headerLayout.setWidth("100%");
 
 		

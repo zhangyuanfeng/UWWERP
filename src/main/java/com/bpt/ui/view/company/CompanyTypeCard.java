@@ -4,6 +4,7 @@ import com.bpt.entity.Item;
 import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
 import com.vaadin.event.LayoutEvents.LayoutClickEvent;
 import com.vaadin.event.LayoutEvents.LayoutClickListener;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
@@ -18,44 +19,58 @@ public class CompanyTypeCard extends CustomComponent {
 
 	public CompanyTypeCard(Item item) {
 
+		//卡片展示样式
+		this.addStyleName("erp-customCardView-item erp-companyView-item");
+		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setHeight("150px");
-		mainLayout.addStyleName("erp-card erp-card-block");
-		
+		mainLayout.addStyleName("erp-companyView-item-layout");
+		mainLayout.setSizeFull();
 		mainLayout.addLayoutClickListener(new LayoutClickListener() {
-			
 			@Override
 			public void layoutClick(LayoutClickEvent event) {
 				//UI.getCurrent().getNavigator().navigateTo(manageType.getViewName());
 			}
 		});
 
+		//icon
+		Label modluleIcon = new Label();
+		modluleIcon.addStyleName("erp-companyView-item-icon");
+		if(item.getName().equals("Commercial Trader")){
+			modluleIcon.addStyleName("companyView-ct");
+		}
+		else if(item.getName().equals("Broker")){
+			modluleIcon.addStyleName("companyView-broker");
+		}
+		else if(item.getName().equals("Bank")){
+			modluleIcon.addStyleName("companyView-bank");
+		}
+		else if(item.getName().equals("Shipment")){
+			modluleIcon.addStyleName("companyView-shipment");
+		}
+		else if(item.getName().equals("Agency")){
+			modluleIcon.addStyleName("companyView-agency");
+		}else{
+			modluleIcon.addStyleName("companyView-other");
+		}
+		mainLayout.addComponent(modluleIcon);
+		mainLayout.setComponentAlignment(modluleIcon, Alignment.MIDDLE_CENTER);
+		
 		// 模块
 		Label modluleLabel = new Label(item.getName());
-		//modluleLabel.addStyleName(ValoTheme.LABEL_HUGE);
-		modluleLabel.addStyleName("erp-fs-22");
-		
-		//添加样式类
-		modluleLabel.addStyleName("erp-card-header");
+		modluleLabel.addStyleName("erp-companyView-item-title");
 		mainLayout.addComponent(modluleLabel);
-
-		//内容布局
-		VerticalLayout content = new VerticalLayout();
-		content.addStyleName("erp-card-body");
-		mainLayout.addComponent(content);
+		mainLayout.setComponentAlignment(modluleLabel, Alignment.MIDDLE_CENTER);
+		
 		
 		// 描述
 		Label descriptionLabel = new Label(item.getDescription());
-		//descriptionLabel.addStyleName(ValoTheme.LABEL_LARGE);
-		descriptionLabel.addStyleName("erp-fs-14");
-		//添加样式类
-		descriptionLabel.addStyleName("erp-card-content");
-		content.addComponent(descriptionLabel);
+		descriptionLabel.addStyleName("erp-companyView-item-desc");
+		mainLayout.addComponent(descriptionLabel);
 		
 		//按钮
 		Button moduleBtn = new Button("点击查看");
-		moduleBtn.addStyleName("erp-btn erp-primary");
+		moduleBtn.addStyleName("erp-btn erp-dark erp-radius-circle-22");
 		moduleBtn.addClickListener(new ClickListener(){
 			@Override
 			public void buttonClick(ClickEvent event) {
@@ -65,7 +80,8 @@ public class CompanyTypeCard extends CustomComponent {
 				view.initCompanyType(item.getId());;
 			}
 		});
-		content.addComponent(moduleBtn);
+		mainLayout.addComponent(moduleBtn);
+		mainLayout.setComponentAlignment(moduleBtn, Alignment.BOTTOM_CENTER);
 		
 		setCompositionRoot(mainLayout);
 	}
