@@ -419,23 +419,13 @@ public class ContractDetailMainView extends CustomComponent {
 		TraderValue.setItemCaptionPropertyId("userid");	
 		TraderValue.setValue(contract.getTraderId());
 		
-		Label CostCenter = new Label("Cost Center");
+		Label CostCenter = new Label("Cost Center:");
 		mainInfo.addComponent(CostCenter, 2,3);
 		
 		TeamValue = new ComboBox();
 		mainInfo.addComponent(TeamValue, 3,3);
 		TeamValue.setRequiredError("Team can not be null.");
 //		TeamValue.setWidth("350px");
-		TeamContainer = new BeanItemContainer<UserMemeberItem>(UserMemeberItem.class);
-		TeamValue.setContainerDataSource(TeamContainer);
-		TeamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		TeamValue.setItemCaptionPropertyId("desc");	
-		
-		UserMemeber item = userMemeberService.findByUserAndTeam(contract.getTraderId(), contract.getCostCenter());
-		TeamValue.setValue(new UserMemeberItem(item));
-		
-		TraderLayout.addComponents(TraderValue, TeamValue);
-//		mainInfo.addComponent(TraderLayout, 1, 3, 3, 3);
 		
 		List<UserMemeber> teams = userMemeberService.findByUser(contract.getTraderId());
 		List<UserMemeberItem> items = new ArrayList<UserMemeberItem>();
@@ -446,7 +436,18 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 		}
 		
+		TeamContainer = new BeanItemContainer<UserMemeberItem>(UserMemeberItem.class);
 		TeamContainer.addAll(items);
+		
+		TeamValue.setContainerDataSource(TeamContainer);
+		TeamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		TeamValue.setItemCaptionPropertyId("desc");	
+		
+		UserMemeber item = userMemeberService.findByUserAndTeam(contract.getTraderId(), contract.getCostCenter());
+		TeamValue.setValue(new UserMemeberItem(item));
+		
+//		TraderLayout.addComponents(TraderValue, TeamValue);
+//		mainInfo.addComponent(TraderLayout, 1, 3, 3, 3);
 		
 		TraderValue.addValueChangeListener(e -> {
 			TeamContainer.removeAllItems();

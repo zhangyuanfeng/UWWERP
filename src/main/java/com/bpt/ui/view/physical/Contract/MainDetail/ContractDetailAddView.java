@@ -400,7 +400,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		TraderValue.setItemCaptionPropertyId("userid");	
 		TraderValue.setValue(contract.getTraderId());
 		
-		Label CostCenter = new Label("Cost Center");
+		Label CostCenter = new Label("Cost Center:");
 		mainInfo.addComponent(CostCenter, 2,3);
 		CostCenter.addStyleName("erp-form-label");
 		
@@ -409,13 +409,6 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		TeamValue.setRequiredError("Team can not be null.");
 		TeamValue.addStyleName("erp-form-control");
 //		TeamValue.setWidth("350px");
-		TeamContainer = new BeanItemContainer<UserMemeberItem>(UserMemeberItem.class);
-		TeamValue.setContainerDataSource(TeamContainer);
-		TeamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		TeamValue.setItemCaptionPropertyId("desc");	
-		
-		TraderLayout.addComponents(TraderValue, TeamValue);
-//		mainInfo.addComponent(TraderLayout, 1, 3, 3, 3);
 		
 		List<UserMemeber> teams = userMemeberService.findByUser(contract.getTraderId());
 		List<UserMemeberItem> items = new ArrayList<UserMemeberItem>();
@@ -426,7 +419,15 @@ public class ContractDetailAddView extends CustomComponent implements View {
 			}
 		}
 		
+		TeamContainer = new BeanItemContainer<UserMemeberItem>(UserMemeberItem.class);
 		TeamContainer.addAll(items);
+		
+		TeamValue.setContainerDataSource(TeamContainer);
+		TeamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		TeamValue.setItemCaptionPropertyId("desc");	
+		
+//		TraderLayout.addComponents(TraderValue, TeamValue);
+//		mainInfo.addComponent(TraderLayout, 1, 3, 3, 3);
 		
 		TraderValue.addValueChangeListener(e -> {
 			TeamContainer.removeAllItems();
