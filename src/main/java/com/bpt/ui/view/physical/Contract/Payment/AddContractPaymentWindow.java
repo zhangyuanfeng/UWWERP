@@ -345,13 +345,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			if (contractPayment == null) {
 				contractPayment = new ContractPayment();
 				contractPayment.setRequestPaymentDate(new Date());
-				
-				// 2017-02-14 BE-33
+			}
+			
+			// 2017-02-14 BE-33
+			if (contractPayment.getId() == null) {
 				contractPayment.setCreateBy(getCurrentUser());
 				contractPayment.setCreateTime(new Date());
 			}
 			
-			// 2017-02-14 BE-33
 			contractPayment.setUpdateBy(getCurrentUser());
 			contractPayment.setUpdateTime(new Date());
 
@@ -416,13 +417,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			if (contractPayment == null) {
 				contractPayment = new ContractPayment();
 				contractPayment.setRequestPaymentDate(new Date());
-				
-				// 2017-02-14 BE-33
+			}
+			
+			// 2017-02-14 BE-33
+			if (contractPayment.getId() == null) {
 				contractPayment.setCreateBy(getCurrentUser());
 				contractPayment.setCreateTime(new Date());
 			}
 			
-			// 2017-02-14 BE-33
 			contractPayment.setUpdateBy(getCurrentUser());
 			contractPayment.setUpdateTime(new Date());
 
