@@ -9,12 +9,14 @@ import com.bpt.configure.FtpSource;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Place;
 import com.bpt.entity.Ship;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PlaceService;
 import com.bpt.service.ShipService;
@@ -59,6 +61,7 @@ public class AddContractEventWindow extends Window {
 	private OptionGroup NeedUpdateValue;
 	private ComboBox eventPlaceValue ;
 	private ComboBox vesslValue ;
+	private ComboBox resourceValue ;
 	private TextField detailValue;
 	private Button submit;
 	// 上传
@@ -75,6 +78,8 @@ public class AddContractEventWindow extends Window {
 	private ContractShipmentEventService contractShipmentEventService;
 	
 	private ContractEventFileService contractEventFileService;
+	
+	private ContractresourceService contractresourceService; 
 	
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
@@ -108,6 +113,8 @@ public class AddContractEventWindow extends Window {
 
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		
+		contractresourceService = context.getBean(ContractresourceService.class);
+		
 		placeService = context.getBean(PlaceService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -118,7 +125,7 @@ public class AddContractEventWindow extends Window {
 		HorizontalLayout contentLayout = new HorizontalLayout();
 		mainLayout.addComponent(contentLayout);
 		// 左边表单布局
-		GridLayout gridLayout = new GridLayout(2, 7);
+		GridLayout gridLayout = new GridLayout(2, 8);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("400px");
 
@@ -182,7 +189,6 @@ public class AddContractEventWindow extends Window {
 		eventPlaceValue.setContainerDataSource(eventPlaceValueContainer);
 		eventPlaceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		eventPlaceValue.setItemCaptionPropertyId("name");
-		eventPlaceValue.setItemCaptionPropertyId("name");
 		eventPlaceValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(eventPlaceValue, 1, 4);
 
@@ -198,13 +204,27 @@ public class AddContractEventWindow extends Window {
 		vesslValue.setItemCaptionPropertyId("name");
 		vesslValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(vesslValue, 1, 5);
+		
+		
+		Label resource = new Label("Contract Resource");
+		gridLayout.addComponent(resource, 0, 6);
+		
+		resourceValue = new ComboBox();
+		List<Contractresource> resourceList = contractresourceService.findAll();
+		BeanItemContainer<Contractresource> resourceValueContainer = new BeanItemContainer<Contractresource>(Contractresource.class);
+		resourceValueContainer.addAll(resourceList);
+		resourceValue.setContainerDataSource(resourceValueContainer);
+		resourceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		resourceValue.setItemCaptionPropertyId("resourceRef");
+		resourceValue.setNullSelectionAllowed(false);
+		gridLayout.addComponent(resourceValue, 1, 6);
 
 		Label detail = new Label("Detail");
-		gridLayout.addComponent(detail, 0, 6);
+		gridLayout.addComponent(detail, 0, 7);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-50 characters.", 0, 50, true));
-		gridLayout.addComponent(detailValue, 1, 6);
+		gridLayout.addComponent(detailValue, 1, 7);
 		
 		detailValue.addValueChangeListener(e -> {
 			try {
@@ -344,8 +364,13 @@ public class AddContractEventWindow extends Window {
 			}else{
 				contractShipmentEvent.setParamenterUpdateNeed(0);
 			}
+			
 			contractShipmentEvent.setLocation((Place) eventPlaceValue.getValue());
+			
 			contractShipmentEvent.setVessel((Ship) vesslValue.getValue());
+			
+			contractShipmentEvent.setContractresource((Contractresource) resourceValue.getValue());
+			
 			contractShipmentEvent.setDetail(detailValue.getValue());
 			// save attachment
 
@@ -378,7 +403,7 @@ public class AddContractEventWindow extends Window {
 		detailValue.setValue(contractShipmentEvent.getDetail());
 		vesslValue.setValue(contractShipmentEvent.getVessel());
 		eventPlaceValue.setValue(contractShipmentEvent.getLocation());
-
+		resourceValue.setValue(contractShipmentEvent.getContractresource());
 
 		if(contractShipmentEvent.getParamenterUpdateNeed()!=null&&contractShipmentEvent.getParamenterUpdateNeed()==1){	
 			NeedUpdateValue.setValue("Yes");

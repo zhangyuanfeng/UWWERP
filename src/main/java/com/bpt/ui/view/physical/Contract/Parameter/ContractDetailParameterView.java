@@ -297,7 +297,7 @@ public class ContractDetailParameterView extends CustomComponent {
 				ParameterNameTypical.setItemCaptionPropertyId("componentCode");	
 				ParameterNameTypical.setValue(addtionItem);
 				ParameterNameTypical.setEnabled(false);
-				Label TypicalValueTypical = new Label();
+				TextField TypicalValueTypical = new TextField();
 				
 				ResourceComponent resourcecomponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent,addtionItem);
 

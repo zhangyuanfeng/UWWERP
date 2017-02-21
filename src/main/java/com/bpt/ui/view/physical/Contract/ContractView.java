@@ -144,11 +144,7 @@ public class ContractView extends CustomComponent implements View {
 			}
 		});
 
-		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("status", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Contract elementData = (Contract) itemId;
@@ -159,11 +155,7 @@ public class ContractView extends CustomComponent implements View {
 			}
 		});
 
-		table.addGeneratedColumn("role", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("role", new ColumnGenerator() { // or instead of "Action" you can add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Contract elementData = (Contract) itemId;
@@ -171,14 +163,7 @@ public class ContractView extends CustomComponent implements View {
 			}
 		});
 
-		table.addGeneratedColumn("counterparty", new ColumnGenerator() { // or
-																			// instead
-																			// of
-																			// "Action"
-																			// you
-																			// can
-																			// add
-																			// ""
+		table.addGeneratedColumn("counterparty", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Contract elementData = (Contract) itemId;
@@ -189,11 +174,7 @@ public class ContractView extends CustomComponent implements View {
 			}
 		});
 
-		table.addGeneratedColumn("trader", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("trader", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Contract elementData = (Contract) itemId;

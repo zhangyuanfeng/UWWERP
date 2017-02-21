@@ -75,6 +75,9 @@ public class IntentionDetailAddView extends CustomComponent implements View{
     private ComboBox contractTypeValue;  
     private VerticalLayout mainLayout;
     private ComboBox costCenterBox;
+    private ComboBox regardCounterpartyValue;
+    private ComboBox paymentDueDatePre;
+    private TextField paymentDueDateTxt;
     
     
 	private ContractStatusService contractStatusService;
@@ -292,8 +295,35 @@ public class IntentionDetailAddView extends CustomComponent implements View{
 		costCenterBox.setContainerDataSource(costCenterContainer);
 		costCenterBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		costCenterBox.setItemCaptionPropertyId("name");	
-		
 		infoGrid.addComponent(costCenterBox, 5, 0);
+	    // 视为对手
+		Label regardCounterparty = new Label("Regard as Counterparty:");
+		regardCounterparty.addStyleName("erp-form-label");
+		regardCounterpartyValue = new ComboBox();
+		regardCounterpartyValue.addStyleName("erp-form-control");
+		List<Company> regardCounterpartyValueList = companyService.findByCompanyTypeId(10);
+		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
+		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
+		regardCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		regardCounterpartyValue.setItemCaptionPropertyId("companyCode");	
+		regardCounterpartyValue.setValue(contract.getRegardCounterpartyId());
+		infoGrid.addComponent(regardCounterparty, 0,5);
+		infoGrid.addComponent(regardCounterpartyValue, 1,5);
+		
+		// 最后付款日期
+		Label paymentDueDate = new Label("paymentDueDate:");
+		infoGrid.addComponent(paymentDueDate, 2,5);
+		HorizontalLayout paymentDueDateLayout = new HorizontalLayout();
+		paymentDueDateLayout.setWidth("200px");
+		paymentDueDatePre = new ComboBox();
+		paymentDueDatePre.setWidth("80px");
+		paymentDueDatePre.setNullSelectionItemId("");
+		paymentDueDatePre.addItems("LD","CD","DD");
+		paymentDueDateTxt = new TextField();
+		paymentDueDateTxt.setWidth("90px");
+		paymentDueDateLayout.addComponents(paymentDueDatePre,paymentDueDateTxt);
+		infoGrid.addComponent(paymentDueDateLayout, 3,5);
 	}
 	
 	public void buildBtn(){
@@ -313,6 +343,7 @@ public class IntentionDetailAddView extends CustomComponent implements View{
 	}
 	
 	public void initEvent(){
+		// 提交按钮的点击事件
 		submitBtn.addClickListener(e->{
 		contract.setContractId(intentionRef.getValue());
 		if(roleValue.getValue()==null||roleValue.getValue().equals("")){
@@ -335,6 +366,8 @@ public class IntentionDetailAddView extends CustomComponent implements View{
 			return;
 		}else
 		contract.setContractTypeId((Item) contractTypeValue.getValue());
+		contract.setRegardCounterpartyId((Company) regardCounterpartyValue.getValue());
+		contract.setPaymentDueDate(paymentDueDatePre.getValue()+paymentDueDateTxt.getValue());
 		contract = contractService.save(contract);
 		submitAfter();
 		});

@@ -152,6 +152,37 @@ public class Contractresource implements Serializable {
 		this.balQty = balQty;
 	}
 
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + ((id == null) ? 0 : id.hashCode());
+		result = prime * result + ((resourceRef == null) ? 0 : resourceRef.hashCode());
+		return result;
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		Contractresource other = (Contractresource) obj;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (resourceRef == null) {
+			if (other.resourceRef != null)
+				return false;
+		} else if (!resourceRef.equals(other.resourceRef))
+			return false;
+		return true;
+	}
+
 	
 	
 }

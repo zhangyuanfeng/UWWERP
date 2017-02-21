@@ -2,22 +2,17 @@ package com.bpt.service;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Service;
-
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
-import com.bpt.repository.ContractRepository;
 import com.bpt.repository.ContractresourceRepository;
 import com.bpt.util.Condition;
 import com.bpt.util.NumberUtils;

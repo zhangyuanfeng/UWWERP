@@ -15,7 +15,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.themes.ValoTheme;
 import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
@@ -73,6 +72,7 @@ public class ContractDetailEventView extends CustomComponent {
 		table.setColumnHeader("eventTime","Event Time");
 		table.setColumnHeader("locationName","Location");
 		table.setColumnHeader("Vessel","Vessel");
+		table.setColumnHeader("Resource","Resource");
 		table.setColumnHeader("Detail","Detail");
 		table.setColumnHeader("Action","Action");
 
@@ -130,6 +130,18 @@ public class ContractDetailEventView extends CustomComponent {
 			}
 		});
 
+		table.addGeneratedColumn("Resource", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
+				if(elementData.getContractresource()!=null)
+					return new Label(elementData.getContractresource().getResourceRef());
+				else return new Label();
+
+			}
+		});
+		
 		table.addGeneratedColumn("Action", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 			@Override
@@ -159,7 +171,7 @@ public class ContractDetailEventView extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("eventType","eventName", "eventTime","locationName","Vessel","Detail","Action");
+		table.setVisibleColumns("eventType","eventName", "eventTime","locationName","Vessel","Resource","Detail","Action");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
