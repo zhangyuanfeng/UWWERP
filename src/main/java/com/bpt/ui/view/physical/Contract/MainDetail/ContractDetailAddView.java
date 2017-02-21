@@ -4,10 +4,8 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
@@ -27,8 +25,6 @@ import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
-import com.vaadin.data.Property.ValueChangeEvent;
-import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.DateRangeValidator;
@@ -79,6 +75,10 @@ public class ContractDetailAddView extends CustomComponent implements View {
 	
 	private HorizontalLayout operation;
 	
+	private ComboBox paymentDueDatePre;
+	
+	private TextField paymentDueDateTxt;
+	
 	private Button Edit;
 	
 	private TextField ContractRefValue;
@@ -92,6 +92,8 @@ public class ContractDetailAddView extends CustomComponent implements View {
 	private ComboBox incotermsValue;
 	
 	private ComboBox CounterpartyValue;
+	
+	private ComboBox regardCounterpartyValue;
 	
 	private ComboBox ICounterpartyValue;
 	
@@ -174,7 +176,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		
 		//operation = new HorizontalLayout();
 		//operation.setWidth("100%");
-		//按钮
+		//保存按钮
 		Edit = new Button("Save Contract");
 		Edit.setIcon(FontAwesome.SAVE);
 		Edit.addStyleName("erp-btn erp-primary");
@@ -617,6 +619,35 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		mainInfo.addComponent(UnloadDateEnd, 4,6);
 		mainInfo.addComponent(UnloadEndDateValue, 5,6);
 		
+	    // 视为对手
+		Label regardCounterparty = new Label("Regard as Counterparty:");
+		regardCounterparty.addStyleName("erp-form-label");
+		regardCounterpartyValue = new ComboBox();
+		regardCounterpartyValue.addStyleName("erp-form-control");
+		List<Company> regardCounterpartyValueList = companyService.findByCompanyTypeId(10);
+		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
+		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
+		regardCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		regardCounterpartyValue.setItemCaptionPropertyId("companyCode");	
+		regardCounterpartyValue.setValue(contract.getRegardCounterpartyId());
+		mainInfo.addComponent(regardCounterparty, 0,7);
+		mainInfo.addComponent(regardCounterpartyValue, 1,7);
+		// 最后付款日期
+		Label paymentDueDate = new Label("paymentDueDate:");
+		mainInfo.addComponent(paymentDueDate, 2,7);
+		HorizontalLayout paymentDueDateLayout = new HorizontalLayout();
+		paymentDueDateLayout.setWidth("200px");
+		paymentDueDatePre = new ComboBox();
+		paymentDueDatePre.setWidth("80px");
+		paymentDueDatePre.setNullSelectionItemId("");
+		paymentDueDatePre.addItems("LD","CD","DD");
+		paymentDueDateTxt = new TextField();
+		paymentDueDateTxt.setWidth("90px");
+		paymentDueDateLayout.addComponents(paymentDueDatePre,paymentDueDateTxt);
+		mainInfo.addComponent(paymentDueDateLayout, 3,7);
+		
+		
 		LoadStartDateValue.addValueChangeListener(e -> {
 			try {
 				LoadStartDateValue.validate();
@@ -668,7 +699,8 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		contract.setLoadStartDate(LoadStartDateValue.getValue());
 		contract.setLoadEndDate(LoadEndDateValue.getValue());
 		contract.setLatestUnloadDate(UnloadEndDateValue.getValue());
-		
+		contract.setRegardCounterpartyId((Company) regardCounterpartyValue.getValue());
+		contract.setPaymentDueDate(paymentDueDatePre.getValue()+paymentDueDateTxt.getValue());
 		//contract.setContractId(contractService.findContractSequeue());
 		
 		// 2017-02-14 BE-30
@@ -729,7 +761,6 @@ public class ContractDetailAddView extends CustomComponent implements View {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
 //		contract = new Contract();
 //		buildEditMainInfo();
 //		Edit.addClickListener(e -> {

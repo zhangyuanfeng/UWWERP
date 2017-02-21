@@ -32,7 +32,14 @@ public class Contract implements Serializable {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="counterparty_id")
 	private Company counterpartyId;
-
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="regard_counterparty_id")
+	private Company regardCounterpartyId;
+	
+	@Column(name="payment_due_date")
+	private String paymentDueDate;
+	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="currency_id")
 	private Item currencyId;
@@ -347,6 +354,22 @@ public class Contract implements Serializable {
 
 	public void setCostCenter(CompanyTeam costCenter) {
 		this.costCenter = costCenter;
+	}
+
+	public Company getRegardCounterpartyId() {
+		return regardCounterpartyId;
+	}
+
+	public void setRegardCounterpartyId(Company regardCounterpartyId) {
+		this.regardCounterpartyId = regardCounterpartyId;
+	}
+
+	public String getPaymentDueDate() {
+		return paymentDueDate;
+	}
+
+	public void setPaymentDueDate(String paymentDueDate) {
+		this.paymentDueDate = paymentDueDate;
 	}
 	
 	
