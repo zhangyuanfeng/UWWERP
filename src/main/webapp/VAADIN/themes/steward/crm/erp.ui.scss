@@ -49,6 +49,9 @@
     font-weight: bold;
   }
 
+  .erp-bg-none{
+    background:none !important;
+  }
   .erp-bg-f5 {
     background: #f5f5f5 !important;
   }
@@ -262,6 +265,7 @@
     margin-bottom: 13px;
     display: block;
   }
+  .erp-form-group .v-captiontext,
   .erp-form-label {
     //margin-bottom: 6px;
     margin-top:6px;

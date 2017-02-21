@@ -34,17 +34,17 @@ public class ERPPanel extends VerticalLayout{
 		//布局
 		panelStyle = new VerticalLayout();
 		panelStyle.setWidth("100%");
-		panelStyle.addStyleName("crm-card");
+		panelStyle.addStyleName("erp-card");
 		//wrappanel.addComponent(panelStyle);
 		//头部
 		panelHeader=new CssLayout();
 		panelHeader.setHeight(headerHeight+"px");
-		panelHeader.addStyleName("crm-card-header");
+		panelHeader.addStyleName("erp-card-header");
 		panelHeader.setWidth("100%");
 		panelStyle.addComponent(panelHeader);
 		//身体
 		panelBody = new CssLayout();
-		panelBody.addStyleName("crm-card-body");
+		panelBody.addStyleName("erp-card-body");
 		panelBody.setWidth("100%");
 		panelStyle.addComponent(panelBody);
 		panelStyle.setExpandRatio(panelBody, 1.0f);
@@ -72,10 +72,10 @@ public class ERPPanel extends VerticalLayout{
 		//标题
 		if(headerTitel.equals("")){
 			panelHeader.setHeight("0");
-			panelHeader.addStyleName("crm-hidden");
+			panelHeader.addStyleName("erp-hidden");
 		}else{
 			phlabel=new Label(headerTitel);
-			phlabel.addStyleName("crm-fs-14 crm-pull-left");
+			phlabel.addStyleName("erp-fs-14 erp-pull-left");
 			phlabel.setWidth("");
 			panelHeader.addComponents(phlabel);
 		}
@@ -84,7 +84,8 @@ public class ERPPanel extends VerticalLayout{
 	//添加按钮
 	public void addHeaderBtns(Button btn){
 		//标题
-		btn.addStyleName("crm-pull-right");
+		btn.addStyleName("erp-pull-right");
+		panelHeader.setHeight("");
 		panelHeader.addComponent(btn);
 	}
 	

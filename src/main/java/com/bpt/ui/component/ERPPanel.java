@@ -82,10 +82,10 @@ public class ERPPanel extends VerticalLayout{
 	}
 	
 	//添加按钮
-	public void addHeaderBtns(Button btn){
+	public void addHeaderComponents(Component component){
 		//标题
-		btn.addStyleName("erp-pull-right");
-		panelHeader.addComponent(btn);
+		component.addStyleName("erp-pull-right");
+		panelHeader.addComponent(component);
 	}
 	
 	//设置显示内容

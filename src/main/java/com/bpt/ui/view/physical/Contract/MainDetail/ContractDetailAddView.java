@@ -172,7 +172,7 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		Edit.addStyleName("erp-btn erp-primary");
 		//operation.addComponent(Edit);
 		//operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
-		panel.addHeaderBtns(Edit);
+		panel.addHeaderComponents(Edit);
 		
 		Edit.addClickListener(e -> {
 			UpdateMainInfo();
@@ -337,7 +337,8 @@ public class ContractDetailAddView extends CustomComponent implements View {
 		Counterparty.addStyleName("erp-form-label");
 		CounterpartyValue = new ComboBox();
 		CounterpartyValue.addStyleName("erp-form-control");
-		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
+		//List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
+		List<Company> CounterpartyValueList = companyService.findAll();
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);

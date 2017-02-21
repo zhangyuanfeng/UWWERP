@@ -10842,6 +10842,10 @@ div.v-layout.v-horizontal.v-widget {
 	font-weight: bold;
 }
 
+.steward .erp-bg-none {
+	background: none !important;
+}
+
 .steward .erp-bg-f5 {
 	background: #f5f5f5 !important;
 }
@@ -11072,7 +11076,7 @@ div.v-layout.v-horizontal.v-widget {
 	display: block;
 }
 
-.steward .erp-form-label {
+.steward .erp-form-group .v-captiontext, .steward .erp-form-label {
 	margin-top: 6px;
 }
 
@@ -12543,7 +12547,6 @@ div.v-layout.v-horizontal.v-widget {
 	-moz-box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 	-o-box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
 	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.05);
-	background-image: url(img/box-block-bg.jpg);
 	background-position: 0 bottom;
 	background-repeat: no-repeat;
 	-webkit-background-size: cover;
@@ -13092,6 +13095,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-companyView-item {
 	width: 186px !important;
+	width: 220px !important;
 	height: 257px;
 	background: #fff;
 	border-radius: 6px;

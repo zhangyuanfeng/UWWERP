@@ -165,6 +165,7 @@ public class AddContractEventWindow extends Window {
 		gridLayout.addComponent(NeedUpdate, 0, 3);
 		gridLayout.setComponentAlignment(NeedUpdate, Alignment.MIDDLE_CENTER);
 		NeedUpdateValue = new OptionGroup();
+		NeedUpdateValue.addStyleName("erp-radio");
 		NeedUpdateValue.addItem("Yes");
 		NeedUpdateValue.addItem("No");
 		NeedUpdateValue.setValue("No");

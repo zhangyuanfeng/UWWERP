@@ -6,9 +6,11 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.ui.component.ERPPanel;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
@@ -34,7 +36,8 @@ public class ContractDetailEventView extends CustomComponent {
 	private BeanItemContainer<ContractShipmentEvent> container;
 
 	private Label ContractReference;
-
+	
+	private ERPPanel panel;
 
 	public ContractDetailEventView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -43,19 +46,23 @@ public class ContractDetailEventView extends CustomComponent {
 
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 
+		setSizeFull();
+		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
 		mainLayout.addStyleName("erp-box-block erp-p-15");
 
-		ContractReference = new Label("Contract Reference:");
-		mainLayout.addComponent(ContractReference);
-
-		table = new Table();
-		table.addStyleName("erp-table erp-table-striped");
+		//自定义容器
+		panel = new ERPPanel();
+		panel.setHeight("");
+		panel.setHeader("Contract Reference:");
+		mainLayout.addComponent(panel);
+				
 		
+		//按钮
 		Button addContract = new Button("New Event");
-		addContract.addStyleName("erp-btn erp-primary erp-mt-10");
+		addContract.addStyleName("erp-btn erp-primary");
 		//addContract.addStyleName(ValoTheme.BUTTON_PRIMARY);
 		addContract.addClickListener(e -> {
 			AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);
@@ -63,7 +70,14 @@ public class ContractDetailEventView extends CustomComponent {
 			addContractEventWindow.initNewEvent(contract);
 			UI.getCurrent().addWindow(addContractEventWindow);
 		});
+		panel.addHeaderComponents(addContract);
 
+		
+		//表格
+		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		panel.addBodyContent(table);
+		
 		container = new BeanItemContainer<ContractShipmentEvent>(ContractShipmentEvent.class);
 		table.setContainerDataSource(container);
 		table.setPageLength(12);
@@ -161,10 +175,9 @@ public class ContractDetailEventView extends CustomComponent {
 
 		table.setVisibleColumns("eventType","eventName", "eventTime","locationName","Vessel","Detail","Action");
 		table.setWidth("100%");
-		mainLayout.addComponent(table);
-		mainLayout.setExpandRatio(table, 1.0f);
-		mainLayout.addComponent(addContract);
-
+		panel.addBodyContent(table);
+		//mainLayout.setExpandRatio(table, 1.0f);
+	
 		setCompositionRoot(mainLayout);
 	}
 
@@ -172,7 +185,8 @@ public class ContractDetailEventView extends CustomComponent {
 	public void initDate(Contract contract){
 		this.contract = contract;
 
-		ContractReference.setValue("Contract Reference: "+contract.getContractId());
+		//ContractReference.setValue("Contract Reference: "+contract.getContractId());
+		panel.setHeader("Contract Reference: "+contract.getContractId());
 		container.removeAllItems();
 		container.addAll(contractShipmentEventService.findByContract(contract));
 	}
