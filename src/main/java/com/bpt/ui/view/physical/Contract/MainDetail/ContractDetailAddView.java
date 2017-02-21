@@ -686,6 +686,17 @@ public class ContractDetailAddView extends CustomComponent implements View {
         
 		contract = contractService.save(contract);
 		
+		ContractShipmentEvent createEvent = new ContractShipmentEvent();
+		createEvent.setContract(contract);
+		Item createItem = new Item();
+		createItem.setId(ItemConstants.ITEM_CONTRACT);
+		createEvent.setEventId(createItem);
+		createEvent.setEventName("Load");
+		createEvent.setEventTime(new Date());
+		createEvent.setParamenterUpdateNeed(0);
+		contractShipmentEventService.save(createEvent,null);
+		
+		
 		ContractShipmentEvent loadEvent = new ContractShipmentEvent();
 		loadEvent.setContract(contract);
 		Item loadItem = new Item();

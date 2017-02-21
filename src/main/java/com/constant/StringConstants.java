@@ -489,5 +489,11 @@ public class StringConstants {
     public static final String ADD_USER="Add User";
     public static final String EDIT_USER="Edit User Details";
     
-    public static final String GENERAL_DEPARTMENT="综合部";
+    public static final String GENERAL_DEPARTMENT="General Department";
+    
+    public static final String BUSS_DEPARTMENT="Business Department";
+    
+    public static final String FINANCE_DEPARTMENT="Finance Department";
+    
+    public static final String COMPANY_MANAGER="Company Manager";
 }

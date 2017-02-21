@@ -94,7 +94,7 @@ public class ContractDetailParameterView extends CustomComponent {
 
 	public void initDate(Contract contract){
 		
-		DecimalFormat df=new DecimalFormat("#.000");
+		DecimalFormat df=new DecimalFormat("##.###");
 		
 		this.contract = contract;
 		
@@ -154,33 +154,10 @@ public class ContractDetailParameterView extends CustomComponent {
 			table.addStyleName("components-inside");
 			
 			table.addContainerProperty("ParameterName", ComboBox.class, null);
-			table.addContainerProperty("TypicalValue", Label.class, null);
+			table.addContainerProperty("TypicalValue", TextField.class, null);
 			table.addContainerProperty("MaxValue", TextField.class, null);
 			table.addContainerProperty("MinValue", TextField.class, null);
-			
-			ComboBox ParameterName = new ComboBox();
-			ParameterName.setContainerDataSource(elementName);
-			ParameterName.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			ParameterName.setItemCaptionPropertyId("componentCode");	
-			PriceIndex WMT = priceComponentService.findById(4);
-			ParameterName.setValue(WMT);
-			ParameterName.setEnabled(false);
-			Label TypicalValue = new Label();
-			Double maxQuantity = resourceItem.getQuantity()*(1+resourceItem.getTolerancePlus()/100);
-			TextField MaxValue = new TextField(maxQuantity.toString());
-			MaxValue.setValue(df.format(maxQuantity));
-			MaxValue.setEnabled(false);
-			Double minQuantity = resourceItem.getQuantity()*(1-resourceItem.getToleranceMinus()/100);
-			TextField MinValue = new TextField();
-			MinValue.setValue(df.format(minQuantity));
-			MinValue.setEnabled(false);
-			
-			List<Object> titleList = new Vector();
-			titleList.add(ParameterName);
-			titleList.add(TypicalValue);
-			titleList.add(MaxValue);
-			titleList.add(MinValue);
-			
+						
 			List<Object> visableList = new Vector();
 			visableList.add("ParameterName");
 			visableList.add("TypicalValue");
@@ -190,51 +167,45 @@ public class ContractDetailParameterView extends CustomComponent {
 			if(!isSell){
 				if(shipeventList.size()>0){
 					for(ContractShipmentEvent shipevent:shipeventList){
-						ResourceComponent resourcecomponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem,shipevent, WMT);			
-						table.setColumnHeader(shipevent.getEventName(),shipevent.getEventName());
-						table.addContainerProperty(shipevent.getEventName(), TextField.class,  null);
-						TextField oneTextField = new TextField();
-						if(resourcecomponent!=null && resourcecomponent.getValue()!=null)
-							oneTextField.setValue(df.format(resourcecomponent.getValue()));
-						titleList.add(oneTextField);
 						visableList.add(shipevent.getEventName());
+						table.addContainerProperty(shipevent.getEventName(), TextField.class, null);
 					}
 				}
 			}else{
 				if(resourceeventList !=null){
 					for(ContractShipmentEvent shipevent:resourceeventList){
-						ResourceComponent resourcecomponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem,shipevent, WMT);			
-						table.setColumnHeader(shipevent.getEventName(),shipevent.getEventName());
-						table.addContainerProperty(shipevent.getEventName(), TextField.class,  null);
-						TextField oneTextField = new TextField();
-						if(resourcecomponent!=null && resourcecomponent.getValue()!=null)
-							oneTextField.setValue(df.format(resourcecomponent.getValue()));
-						titleList.add(oneTextField);
 						visableList.add(shipevent.getEventName());
+						table.addContainerProperty(shipevent.getEventName(), TextField.class, null);
 					}
 				}
 				
 			}
 				
-			Object[] lines = new Object[titleList.size()] ;
-			
-			for(int k = 0;k<titleList.size();k++){
-				lines[k] = titleList.get(k);
-			}
-				  
-    		table.addItem(lines , new Integer(0));
+    		List<ResourceComponent> typicalComponent = resourceComponentService.findByContractresourceAndEvent(resourceItem, contractShipEvent);
 			
 			int j = 1;
-			for(CommodityTypicalValue typicalValue:typicalValueList){
+			for(ResourceComponent typicalValue:typicalComponent){
 				ComboBox ParameterNameTypical = new ComboBox();
 				ParameterNameTypical.setContainerDataSource(elementName);
 				ParameterNameTypical.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 				ParameterNameTypical.setItemCaptionPropertyId("componentCode");	
 				ParameterNameTypical.setValue(typicalValue.getPriceComponent());
 				ParameterNameTypical.setEnabled(false);
-				Label TypicalValueTypical = new Label(typicalValue.getStandardValue().toString());
-				
-				ResourceComponent resourcecomponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent,typicalValue.getPriceComponent());
+				TextField TypicalValueTypical = new TextField();
+				TypicalValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Max Value is a Double and has 1-3 decimal places."));
+				if(typicalValue.getValue() !=null)
+					TypicalValueTypical.setValue(df.format(typicalValue.getValue()));
+				TypicalValueTypical.addValueChangeListener(e1 -> {
+			        try {
+			        	TypicalValueTypical.validate();
+			        	save.setEnabled(true);
+			        	
+			        } catch (InvalidValueException e2) {
+			            Notification.show(e2.getMessage());
+			            TypicalValueTypical.setValidationVisible(true);
+			            save.setEnabled(false);
+			        }
+				});
 				
 				
 				TextField MaxValueTypical = new TextField();
@@ -250,8 +221,8 @@ public class ContractDetailParameterView extends CustomComponent {
 			            save.setEnabled(false);
 			        }
 				});
-				if (resourcecomponent!=null && resourcecomponent.getMaxValue()!=null)
-					MaxValueTypical.setValue(df.format(resourcecomponent.getMaxValue()));	
+				if (typicalValue!=null && typicalValue.getMaxValue()!=null)
+					MaxValueTypical.setValue(df.format(typicalValue.getMaxValue()));	
 				
 				TextField MinValueTypical = new TextField();
 				MinValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Max Value is a Double and has 1-3 decimal places."));
@@ -268,8 +239,8 @@ public class ContractDetailParameterView extends CustomComponent {
 				});
 				
 				
-				if (resourcecomponent!=null && resourcecomponent.getMinValue()!=null)
-					MinValueTypical.setValue(df.format(resourcecomponent.getMinValue()));	
+				if (typicalValue!=null && typicalValue.getMinValue()!=null)
+					MinValueTypical.setValue(df.format(typicalValue.getMinValue()));	
 				
 				List<Object> titleListTypical = new Vector();
 				titleListTypical.add(ParameterNameTypical);
@@ -308,14 +279,18 @@ public class ContractDetailParameterView extends CustomComponent {
 	    		table.addItem(linesTypical , new Integer(j));
 	    		j++;
 			}
+			
 			List<PriceIndex> addtionItemList;
+			
 			if(isSell){
 				addtionItemList = resourceComponentService.QueryDistinctCompontByContractresource(resourceItem.getCounterpartyResource(),resourceItem.getCommodity());
 			}else{
 				addtionItemList = resourceComponentService.QueryDistinctCompontByContractresource(resourceItem,resourceItem.getCommodity());
-			}		
+			}	
+			
+			
 			for(PriceIndex addtionItem: addtionItemList){
-				if(!addtionItem.getComponentCode().equals("WMT")){
+				if(!addtionItem.getComponentCode().equals("WMT")&&!addtionItem.getComponentCode().equals("DMT")&&!addtionItem.getComponentCode().equals("MT")){
 				ComboBox ParameterNameTypical = new ComboBox();
 				ParameterNameTypical.setContainerDataSource(elementName);
 				ParameterNameTypical.setItemCaptionMode(ItemCaptionMode.PROPERTY);

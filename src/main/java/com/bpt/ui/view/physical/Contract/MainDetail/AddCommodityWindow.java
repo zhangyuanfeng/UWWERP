@@ -6,15 +6,22 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Commodity;
+import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.ContractResourcePrice;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourceComponent;
 import com.bpt.service.CommodityService;
+import com.bpt.service.CommodityTypicalValueService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentService;
+import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.constant.ItemConstants;
@@ -78,6 +85,12 @@ public class AddCommodityWindow extends Window {
 	private Contractresource counterpartyResource;
 
 	private ResourcePriceQPService resourcePriceQPService;
+	
+	private CommodityTypicalValueService commodityTypicalValueService;
+	
+	private ContractShipmentEventService contractShipmentEventService;
+	
+	private ResourceComponentService resourceComponentService;
 
 	private Label ResourceRef;
 
@@ -105,6 +118,12 @@ public class AddCommodityWindow extends Window {
 		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
 
 		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
+		
+		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
+		
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		
+		resourceComponentService = context.getBean(ResourceComponentService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -350,8 +369,7 @@ public class AddCommodityWindow extends Window {
 		proBtnLayout.addComponent(addProvisional);
 		addProvisional.addClickListener(e -> {
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
-			Item priceType = new Item();
-			priceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
+			Item priceType = itemService.findById(ItemConstants.ITEM_PROVISIONAL_PRICE);
 			editPriceComponentWindow.initNewValue(priceType,resourceItem);
 			editPriceComponentWindow.setWidth("1000");
 			UI.getCurrent().addWindow(editPriceComponentWindow);
@@ -424,8 +442,7 @@ public class AddCommodityWindow extends Window {
 					resourcePriceQPService.deleteByContractResourcePrice(elementData);
 					contractresourcePriceService.delete(elementData);
 					finalPriceContainer.removeAllItems();
-					Item finalPriceType = new Item();
-					finalPriceType.setId(ItemConstants.ITEM_FINAL_PRICE);
+					Item finalPriceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
 					finalPriceContainer.addAll(contractresourcePriceService
 							.findByContractResourceAndPriceType(resourceItem, finalPriceType));
 					finalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
@@ -446,8 +463,7 @@ public class AddCommodityWindow extends Window {
 		addFinal.addClickListener(e -> {
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
 			editPriceComponentWindow.setWidth("1000");
-			Item priceType = new Item();
-			priceType.setId(ItemConstants.ITEM_FINAL_PRICE);
+			Item priceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);;
 			editPriceComponentWindow.initNewValue(priceType,resourceItem);
             UI.getCurrent().addWindow(editPriceComponentWindow);
 		});
@@ -580,6 +596,56 @@ public class AddCommodityWindow extends Window {
 				finalPriceItem.setContractResource(resourceItem);
 				contractresourcePriceService.save(finalPriceItem);
 			}
+			
+			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService.findByCommodity(resourceItem.getCommodity());
+			
+			boolean water = false;
+			Double waterValue = 0.0;
+			
+			for(CommodityTypicalValue typicalValue:typicalValueList){
+				ResourceComponent resourcecomponent = new ResourceComponent();
+				resourcecomponent.setContractresource(resourceItem);
+				Item contractEvent = new Item();
+				contractEvent.setId(ItemConstants.ITEM_CONTRACT); 
+				ContractShipmentEvent contractShipEvent  = contractShipmentEventService.findByContractAndEventId(resourceItem.getContract(),contractEvent);
+				resourcecomponent.setEvent(contractShipEvent);
+				resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
+				resourcecomponent.setValue(new Double(typicalValue.getStandardValue()));
+				resourceComponentService.save(resourcecomponent);
+				if(typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture){
+					water = true;
+					waterValue = new Double(typicalValue.getStandardValue());
+				}
+			}
+			
+			if(water){
+				ResourceComponent resourcecomponentDMT = new ResourceComponent();
+				resourcecomponentDMT.setContractresource(resourceItem);
+				Item contractEvent = new Item();
+				contractEvent.setId(ItemConstants.ITEM_CONTRACT);
+				ContractShipmentEvent contractShipEvent  = contractShipmentEventService.findByContractAndEventId(resourceItem.getContract(),contractEvent);
+				PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
+				PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
+				resourcecomponentDMT.setEvent(contractShipEvent);
+				resourcecomponentDMT.setPriceComponent(DMT);
+				Double DMTValue = resourceItem.getQuantity();
+				resourcecomponentDMT.setValue(DMTValue);
+				resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus())/100);
+				resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus())/100);
+				resourceComponentService.save(resourcecomponentDMT);
+				
+				Double WMTValue = DMTValue * 100/(100 - waterValue);
+				ResourceComponent resourcecomponentWMT = new ResourceComponent();
+				resourcecomponentWMT.setContractresource(resourceItem);
+				resourcecomponentWMT.setEvent(contractShipEvent);
+				resourcecomponentWMT.setPriceComponent(WMT);
+				resourcecomponentWMT.setValue(WMTValue);
+				resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus())/100);
+				resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus())/100);
+				resourceComponentService.save(resourcecomponentWMT);
+				
+			}
+			
 		} else {
 			resourceItem = contractresourceService.save(resourceItem);
 		}

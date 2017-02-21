@@ -206,7 +206,7 @@ public class ContractView extends CustomComponent implements View {
 
 		table.setVisibleColumns("contractRef", "contractDate", "status", "role", "counterparty", "trader");
 
-		container.addAll(contractService.findAll());
+		container.addAll(contractService.findByStatusId("Contract"));
 		return table;
 	}
 

@@ -36,7 +36,7 @@ public class ResourcePriceQPService {
 	}
 
 	public void deleteByContractresource(Contractresource contractid) {
-		resourcePriceQPRepository.deleteByContractResource(contractid);
+		resourcePriceQPRepository.deleteByContractResource(contractid.getId());
 	}
 	
 	public void deleteByContractResourcePrice(ContractResourcePrice contractid) {

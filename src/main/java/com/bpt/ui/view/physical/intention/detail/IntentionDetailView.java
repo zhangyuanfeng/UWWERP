@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
@@ -24,7 +25,10 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Port;
+import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
+import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
@@ -33,6 +37,7 @@ import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
+import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
@@ -122,6 +127,10 @@ public class IntentionDetailView extends CustomComponent{
     private ContractShipmentEventService contractShipmentEventService;
     private ContractStatusService contractStatusService;
     
+	private CommodityTypicalValueService commodityTypicalValueService;
+	
+	private PriceComponentService priceComponentService;
+    
     private HorizontalLayout actionLayout;
    
     private Button generateBtn;
@@ -150,6 +159,10 @@ public class IntentionDetailView extends CustomComponent{
 		// 2017-02-15 BE-40
 		contractShipmentEventService=context.getBean(ContractShipmentEventService.class);
 		contractStatusService=context.getBean(ContractStatusService.class);
+		
+		priceComponentService = context.getBean(PriceComponentService.class);
+		
+		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
 		initUI();
 			
 	}
@@ -881,6 +894,16 @@ public class IntentionDetailView extends CustomComponent{
         
 		contract = contractService.save(contract);
 		
+		ContractShipmentEvent createEvent = new ContractShipmentEvent();
+		createEvent.setContract(contract);
+		Item createItem = new Item();
+		createItem.setId(ItemConstants.ITEM_CONTRACT);
+		createEvent.setEventId(createItem);
+		createEvent.setEventName("Contract Create");
+		createEvent.setEventTime(new Date());
+		createEvent.setParamenterUpdateNeed(0);
+		contractShipmentEventService.save(createEvent,null);
+		
 		if (contract.getLoadEndDate() != null) {
 			ContractShipmentEvent loadEvent = new ContractShipmentEvent();
 			loadEvent.setContract(contract);
@@ -916,6 +939,55 @@ public class IntentionDetailView extends CustomComponent{
 				
 				resourceItem.setResourceRef(resourceItem.getResourceRef().replace(oldContractRef, contract.getContractId()));
 				contractresourceService.save(resourceItem);
+				
+				List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService.findByCommodity(resourceItem.getCommodity());
+				
+				boolean water = false;
+				Double waterValue = 0.0;
+				
+				for(CommodityTypicalValue typicalValue:typicalValueList){
+					ResourceComponent resourcecomponent = new ResourceComponent();
+					resourcecomponent.setContractresource(resourceItem);
+					Item contractEvent = new Item();
+					contractEvent.setId(ItemConstants.ITEM_CONTRACT); 
+					ContractShipmentEvent contractShipEvent  = contractShipmentEventService.findByContractAndEventId(resourceItem.getContract(),contractEvent);
+					resourcecomponent.setEvent(contractShipEvent);
+					resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
+					resourcecomponent.setValue(new Double(typicalValue.getStandardValue()));
+					resourceComponentService.save(resourcecomponent);
+					if(typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture){
+						water = true;
+						waterValue = new Double(typicalValue.getStandardValue());
+					}
+				}
+				
+				if(water){
+					ResourceComponent resourcecomponentDMT = new ResourceComponent();
+					resourcecomponentDMT.setContractresource(resourceItem);
+					Item contractEvent = new Item();
+					contractEvent.setId(ItemConstants.ITEM_CONTRACT);
+					ContractShipmentEvent contractShipEvent  = contractShipmentEventService.findByContractAndEventId(resourceItem.getContract(),contractEvent);
+					PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
+					PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
+					resourcecomponentDMT.setEvent(contractShipEvent);
+					resourcecomponentDMT.setPriceComponent(DMT);
+					Double DMTValue = resourceItem.getQuantity();
+					resourcecomponentDMT.setValue(DMTValue);
+					resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus())/100);
+					resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus())/100);
+					resourceComponentService.save(resourcecomponentDMT);
+					
+					Double WMTValue = DMTValue * 100/(100 - waterValue);
+					ResourceComponent resourcecomponentWMT = new ResourceComponent();
+					resourcecomponentWMT.setContractresource(resourceItem);
+					resourcecomponentWMT.setEvent(contractShipEvent);
+					resourcecomponentWMT.setPriceComponent(WMT);
+					resourcecomponentWMT.setValue(WMTValue);
+					resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus())/100);
+					resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus())/100);
+					resourceComponentService.save(resourcecomponentWMT);
+					
+				}
 			}
 		}
 		return contract;

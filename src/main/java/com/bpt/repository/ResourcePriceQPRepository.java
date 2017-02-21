@@ -2,6 +2,7 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -35,8 +36,9 @@ public interface ResourcePriceQPRepository extends CrudRepository<ResourcePriceQ
 	@Transactional 
 	public void deleteByContractResourcePrice(ContractResourcePrice contractid);
 	
+	@Modifying 
 	@Transactional
-	@Query("delete from ResourcePriceQp o where o.contractResourcePrice.contractResource = ?1")
-	public void deleteByContractResource(Contractresource contractid);
+	@Query(value = "delete from resource_price_qp where contractresource_price_id in (select id from contractresource_price where contractresource_id = ?1)",nativeQuery = true)
+	public void deleteByContractResource(Integer contractid);
 	
 }
