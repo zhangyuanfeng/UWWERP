@@ -6,9 +6,11 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.UserCompany;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
+import com.bpt.service.UserCompanyService;
 import com.constant.StringConstants;
 
 @Component
@@ -21,6 +23,8 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 	private ItemGroupService itemGroupService;
 	@Autowired
 	private ItemService itemService;
+	@Autowired
+	private UserCompanyService userCompanyService;
 
 	private EditCompanyWindow view;
 
@@ -69,6 +73,15 @@ public class EditCompanyWindowPresenterImpl implements EditCompanyWindowPresente
 		}
 		
 		companyService.save(company);
+		
+		// 2017-02-21 BE-47
+		UserCompany userCompany = userCompanyService.findByCompany(company);
+		if (userCompany != null) {
+			userCompany.setCompanyCode(company.getCompanyCode());
+			
+			userCompanyService.save(userCompany);
+		}
+		
 		view.showInfo(StringConstants.EDIT_SUCESSFUL);
 		
 		view.submitAfter();

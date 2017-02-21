@@ -1,0 +1,220 @@
+package com.bpt.ui.view.user.department.edit;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.entity.Company;
+import com.bpt.entity.CompanyDepartment;
+import com.bpt.ui.view.user.department.query.QueryDepartmentView;
+import com.bpt.ui.view.user.department.query.QueryDepartmentViewImpl;
+import com.bpt.util.StringUtils;
+import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.navigator.View;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.shared.ui.label.ContentMode;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+
+@SuppressWarnings("serial")
+@UIScope
+@SpringView(name = EditDepartmentViewImpl.EDITDEPARTMENT_VIEW)
+public class EditDepartmentViewImpl extends CustomComponent implements View, EditDepartmentView {
+	public final static String EDITDEPARTMENT_VIEW = "editDepartmentIdView";
+	private EditDepartmentPresenter presenter;
+	private BeanItemContainer<Company> companyContainer;
+	private ComboBox companyComboBox;
+	private TextField name;
+	private Button submit;
+	private Button back;
+	private Button delete;
+
+	public EditDepartmentViewImpl(@Autowired ApplicationContext context) {
+		presenter = context.getBean(EditDepartmentPresenter.class, this);
+
+		initUI();
+		initEvent();
+	}
+
+	public void initUI() {
+		addStyleName("default-textfield");
+		
+		Panel panel = new Panel();
+		panel.setSizeFull();
+		
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		panel.setContent(mainLayout);
+
+		HorizontalLayout operation = new HorizontalLayout();
+		mainLayout.addComponent(operation);
+		operation.setWidth("400px");
+
+		back = new Button(StringConstants.BACK);
+		operation.addComponent(back);
+		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
+		
+		delete = new Button(StringConstants.DELETE);
+//		operation.addComponent(delete);
+//		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
+		
+		VerticalLayout companyLayout = new VerticalLayout();
+		mainLayout.addComponent(companyLayout);
+		
+		Label companyLabel = new Label(StringConstants.DEPARTMENT_COMPANY);
+		companyLayout.addComponent(companyLabel);
+		companyComboBox = new ComboBox();
+		companyComboBox.setRequired(true);
+		companyComboBox.setRequiredError(StringConstants.DEPARTMENT_COMPANY_CANNOT_BE_NULL);
+		companyComboBox.setImmediate(true);
+		companyContainer = new BeanItemContainer<Company>(Company.class);
+		companyComboBox.setContainerDataSource(companyContainer);
+		companyComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		companyComboBox.setItemCaptionPropertyId("companyName");
+		companyLayout.addComponent(companyComboBox);
+
+		VerticalLayout nameLayout = new VerticalLayout();
+		mainLayout.addComponent(nameLayout);
+		
+		Label nameLabel = new Label(StringConstants.DEPARTMENT_NAME);
+		nameLayout.addComponent(nameLabel);
+		name = new TextField();
+		name.setRequired(true);
+		name.setRequiredError(StringConstants.DEPARTMENT_NAME_CANNOT_BE_NULL);
+		name.addValidator(new StringLengthValidator("The Department Name must be 1-50 characters.", 1, 50, false));
+		name.setImmediate(true);
+		nameLayout.addComponent(name);
+
+		nameLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
+
+		submit = new Button(StringConstants.SUBMIT);
+		submit.setWidth("400px");
+		nameLayout.addComponent(submit);
+
+		setSizeFull();
+		setCompositionRoot(panel);
+
+	}
+
+	public void initEvent() {
+		companyComboBox.addValueChangeListener(e -> {
+			try {
+				companyComboBox.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				companyComboBox.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		name.addValueChangeListener(e -> {
+			try {
+				name.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				name.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		submit.addClickListener(e -> {
+			submit.setEnabled(false);
+
+			if (companyComboBox.getValue() == null) {
+				showInfo(StringConstants.DEPARTMENT_COMPANY_CANNOT_BE_NULL);
+				submit.setEnabled(true);
+				return ;
+			}
+			
+			if (StringUtils.isTrimEmpty(name.getValue())) {
+				showInfo(StringConstants.DEPARTMENT_NAME_CANNOT_BE_NULL);
+				submit.setEnabled(true);
+				return ;
+			}
+
+			CompanyDepartment department = presenter.getDepartment();
+			
+			Company company = (Company) companyComboBox.getValue();
+			department.setCompany(company);
+			department.setName(StringUtils.formatSpaces(name.getValue()));
+
+			presenter.save();
+		});
+		// 删除
+		delete.addClickListener(e-> {
+				presenter.delete();
+				back();
+			});
+		// 返回
+		back.addClickListener(e->{back();});
+	}
+
+	public EditDepartmentPresenter getPresenter() {
+		return presenter;
+	}
+
+	// 将卡片上的信息带过来
+	public void initDepartment(CompanyDepartment department) {
+		if (department.getCompany() == null)
+			companyComboBox.clear();
+		else
+			companyComboBox.setValue(department.getCompany());
+		
+		if (department.getName()==null)
+			name.clear();
+		else
+			name.setValue(department.getName());
+	}
+
+	// 初始化国家下拉框
+	public void initCompanyCombox(List<Company> companyList) {
+		companyContainer.removeAllItems();
+		companyContainer.addAll(companyList);
+	}
+
+	@Override
+	public void enter(ViewChangeEvent event) {
+	}
+
+	// 返回并刷新
+	public void back() {
+		UI.getCurrent().getNavigator().navigateTo(QueryDepartmentViewImpl.DEPARTMENT_VIEW);
+		QueryDepartmentView view = (QueryDepartmentView) UI.getCurrent().getNavigator().getCurrentView();
+		view.search();
+	}
+
+	@Override
+	public void init(Integer id) {
+		presenter.findOne(id);
+	}
+
+	@Override
+	public void showInfo(String info) {
+		Notification.show(info);
+	}
+
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
+	}
+}

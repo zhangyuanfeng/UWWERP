@@ -66,11 +66,7 @@ public class QueryCompanyViewPresenterImpl implements QueryCompanyViewPresneter 
 		if (condition.isEmpty()) {
 			companyView.showCompanyList(companyService.findByCompanyTypeId(companyType.getId(), null).getContent());
 		} else {
-			List<Condition> conditionList = new ArrayList<Condition>();
-			conditionList.addAll(KeyDecodeUtil.decode(companyType.getId().toString()));
-			conditionList.addAll(KeyDecodeUtil.decode(condition));
-			
-			Page<Company> list = companyService.findByCompanyTypeAndCondition(conditionList, null);
+			Page<Company> list = companyService.findByCompanyTypeAndCondition(companyType.getId(), KeyDecodeUtil.decode(condition), null);
 			companyView.showCompanyList(list.getContent());
 		}
 	}

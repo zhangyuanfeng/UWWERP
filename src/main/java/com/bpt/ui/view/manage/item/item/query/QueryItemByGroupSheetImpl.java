@@ -12,8 +12,6 @@ import com.bpt.ui.view.manage.item.item.ItemRefresh;
 import com.bpt.ui.view.manage.item.item.create.CreateItemByGroupWindowImpl;
 import com.bpt.ui.view.manage.item.item.edit.EditItemByGroupView;
 import com.bpt.ui.view.manage.item.item.edit.EditItemByGroupViewImpl;
-import com.bpt.ui.view.manage.team.team.edit.EditTeamView;
-import com.bpt.ui.view.manage.team.team.edit.EditTeamViewImpl;
 import com.constant.DisplayConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
