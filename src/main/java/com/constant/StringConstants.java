@@ -489,5 +489,8 @@ public class StringConstants {
     public static final String ADD_USER="Add User";
     public static final String EDIT_USER="Edit User Details";
     
+    public static final String USER_COMPANY_CANNOT_BE_NULL = "Company can not be null.";
+    public static final String USER_COMPANY_ALREADY_EXISTS = "The Companys already exists.";
+    
     public static final String GENERAL_DEPARTMENT="综合部";
 }

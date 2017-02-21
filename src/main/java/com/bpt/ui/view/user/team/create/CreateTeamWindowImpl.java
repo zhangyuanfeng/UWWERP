@@ -1,0 +1,218 @@
+package com.bpt.ui.view.user.team.create;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.Company;
+import com.bpt.entity.CompanyDepartment;
+import com.bpt.entity.CompanyTeam;
+import com.bpt.ui.view.user.team.query.QueryTeamViewImpl;
+import com.bpt.util.StringUtils;
+import com.constant.StringConstants;
+import com.vaadin.data.Property.ValueChangeEvent;
+import com.vaadin.data.Property.ValueChangeListener;
+import com.vaadin.data.Validator.InvalidValueException;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.shared.ui.label.ContentMode;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+
+@Component
+@Scope("prototype")
+@SuppressWarnings("serial")
+public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
+
+	private CreateTeamPresenter presenter;
+	private BeanItemContainer<Company> companyContainer;
+	private ComboBox companyComboBox;
+	private BeanItemContainer<CompanyDepartment> departmentContainer;
+	private ComboBox departmentComboBox;
+	private TextField name;
+	private Button submit;
+
+	public CreateTeamWindowImpl(@Autowired ApplicationContext context) {
+		initUI();
+		initEvent();
+
+		presenter = context.getBean(CreateTeamPresenter.class, this);
+		presenter.init();
+	}
+
+	private void initUI() {
+		addStyleName("default-textfield");
+
+		Panel panel = new Panel();
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		
+		VerticalLayout companyLayout = new VerticalLayout();
+//		mainLayout.addComponent(companyLayout);
+		
+		Label companyLabel = new Label(StringConstants.TEAM_COMPANY);
+		companyLayout.addComponent(companyLabel);
+		companyComboBox = new ComboBox();
+		companyContainer = new BeanItemContainer<Company>(Company.class);
+		companyComboBox.setContainerDataSource(companyContainer);
+		companyComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		companyComboBox.setItemCaptionPropertyId("companyName");
+		companyLayout.addComponent(companyComboBox);
+
+		VerticalLayout departmentLayout = new VerticalLayout();
+//		mainLayout.addComponent(departmentLayout);
+		
+		Label departmentLabel = new Label(StringConstants.TEAM_DEPARTMENT);
+		departmentLayout.addComponent(departmentLabel);
+		departmentComboBox = new ComboBox();
+		departmentComboBox.setWidth("150px");
+		departmentComboBox.setRequired(true);
+		departmentComboBox.setRequiredError(StringConstants.TEAM_DEPARTMENT_CANNOT_BE_NULL);
+		departmentComboBox.setImmediate(true);
+		departmentContainer = new BeanItemContainer<CompanyDepartment>(CompanyDepartment.class);
+		departmentComboBox.setContainerDataSource(departmentContainer);
+		departmentComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		departmentComboBox.setItemCaptionPropertyId("name");
+		departmentLayout.addComponent(departmentComboBox);
+		
+		HorizontalLayout horizontalLayout = new HorizontalLayout();
+		mainLayout.addComponent(horizontalLayout);
+		horizontalLayout.addComponents(companyLayout, departmentLayout);
+
+		VerticalLayout nameLayout = new VerticalLayout();
+		mainLayout.addComponent(nameLayout);
+		
+		Label nameLabel = new Label(StringConstants.TEAM_NAME);
+		nameLayout.addComponent(nameLabel);
+		name = new TextField();
+		name.setRequired(true);
+		name.setRequiredError(StringConstants.TEAM_NAME_CANNOT_BE_NULL);
+		name.addValidator(new StringLengthValidator("The Team Name must be 1-50 characters.", 1, 50, false));
+		name.setImmediate(true);
+		nameLayout.addComponent(name);
+		
+		// 留白
+		nameLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
+		
+		// 保存按钮
+		submit = new Button(StringConstants.SAVE);
+		submit.setWidth("100%");
+		nameLayout.addComponent(submit);
+
+		panel.setContent(mainLayout);
+		setContent(panel);
+
+		setCaption("Add Ship");
+		center();
+		setModal(true);
+	}
+
+	private void initEvent() {
+		companyComboBox.addValueChangeListener(new ValueChangeListener() {
+			@Override
+			public void valueChange(ValueChangeEvent event) {
+				Company company = (Company) event.getProperty().getValue();
+				presenter.initDepartmentList(company);
+				departmentComboBox.setValue(null);
+			}
+		});
+		
+		departmentComboBox.addValueChangeListener(e -> {
+			try {
+				departmentComboBox.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				departmentComboBox.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		name.addValueChangeListener(e -> {
+			try {
+				name.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				name.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		submit.addClickListener(e -> {
+			submit.setEnabled(false);
+			
+			if (departmentComboBox.getValue() == null) {
+				showInfo(StringConstants.TEAM_DEPARTMENT_CANNOT_BE_NULL);
+				submit.setEnabled(true);
+				return ;
+			}
+			
+			if (StringUtils.isTrimEmpty(name.getValue())) {
+				showInfo(StringConstants.TEAM_NAME_CANNOT_BE_NULL);
+				submit.setEnabled(true);
+				return ;
+			}
+
+			CompanyTeam team = presenter.getTeam();
+			
+			CompanyDepartment department = (CompanyDepartment) departmentComboBox.getValue();
+			team.setDepartment(department);
+			team.setName(StringUtils.formatSpaces(name.getValue()));
+			
+			presenter.submit();
+
+		});
+	}
+	
+	@Override
+	public void setCompanyList(List<Company> companyList) {
+		companyContainer.removeAllItems();
+		companyContainer.addAll(companyList);
+	}
+	
+	@Override
+	public void setDepartmentList(List<CompanyDepartment> departmentList) {
+		departmentContainer.removeAllItems();
+		departmentContainer.addAll(departmentList);
+	}
+
+	@Override
+	public void showInfo(String info) {
+		Notification.show(info);
+	}
+
+	@Override
+	public void setTeam(CompanyTeam team) {
+		if (team.getDepartment() != null)
+			departmentComboBox.setValue(team.getDepartment());
+		
+		if (team.getName()!=null)
+			name.setValue(team.getName());
+	}
+
+	@Override
+	public void submitAfter() {
+		close();
+		QueryTeamViewImpl view = (QueryTeamViewImpl) UI.getCurrent().getNavigator().getCurrentView();
+		view.search();
+	}
+	
+	@Override
+	public void submitEnable() {
+		submit.setEnabled(true);
+	}
+}
