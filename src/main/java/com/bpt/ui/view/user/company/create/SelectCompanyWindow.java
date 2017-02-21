@@ -89,7 +89,7 @@ public class SelectCompanyWindow extends Window {
 	@SuppressWarnings("rawtypes")
 	private void initEvent() {
 		searchBtn.addClickListener(e -> {
-			companyList = companyService.findByAndCondition(KeyDecodeUtil.decode(searchTextField.getValue()));
+			companyList = companyService.findByAndCondition(KeyDecodeUtil.decode(searchTextField.getValue()), null).getContent();
 			
 			initTableData(companyList);
 		});

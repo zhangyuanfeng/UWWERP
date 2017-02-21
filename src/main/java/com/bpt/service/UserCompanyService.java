@@ -18,7 +18,6 @@ import com.bpt.entity.Company;
 import com.bpt.entity.UserCompany;
 import com.bpt.repository.UserCompanyRepository;
 import com.bpt.util.Condition;
-import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 
 @Service
@@ -88,7 +87,20 @@ public class UserCompanyService {
 						String str = condition.getStrList().get(0);
 
 						int dataType = condition.getDataType();
-						if (dataType == 3) {// 3：字符型
+						if (dataType == 1) {// 1：整形
+							// Code
+							Predicate codePredicate = cb.like(root.get("companyCode"), 
+									"%" + new Integer(str) + "%");
+							// Name
+							Predicate namePredicate = cb.like(root.get("company").get("companyName"), 
+									"%" + new Integer(str) + "%");
+							// NameCn
+							Predicate nameCnPredicate = cb.like(root.get("company").get("companyNameCn"), 
+									"%" + new Integer(str) + "%");
+							
+							predicateList.add(cb.or(codePredicate, namePredicate, nameCnPredicate));
+
+						} else if (dataType == 3) {// 3：字符型
 							// Code
 							Predicate codePredicate = cb.like(cb.lower(root.get("companyCode")), 
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
@@ -112,51 +124,11 @@ public class UserCompanyService {
 		}, pageable);
 	}
 	
-	public List<UserCompany> findByAndCondition(List<Condition> conditionList) {
-
-		return userCompanyRepository.findAll(new Specification<UserCompany>() {
-
-			@Override
-			public Predicate toPredicate(Root<UserCompany> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
-				// 条件集合
-				List<Predicate> predicateList = new ArrayList<Predicate>();
-				// 其他条件
-				for (Condition condition : conditionList) {
-					// 获取范围类型
-					int scopeType = condition.getScopeType();
-					if (scopeType == 4) {// 4：等于（整形、浮点型）或者包含于（字符型）
-						String str = condition.getStrList().get(0);
-
-						int dataType = condition.getDataType();
-						if (dataType == 3) {// 3：字符型
-							// Code
-							Predicate codePredicate = cb.like(cb.lower(root.get("companyCode")), 
-									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							// Name
-							Predicate namePredicate = cb.like(cb.lower(root.get("company").get("companyName")), 
-									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							// NameCn
-							Predicate nameCnPredicate = cb.like(cb.lower(root.get("company").get("companyNameCn")), 
-									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							
-							predicateList.add(cb.or(codePredicate, namePredicate, nameCnPredicate));
-						}
-					}
-
-				}
-
-				// 返回特殊条件组合
-				Predicate[] pre = new Predicate[predicateList.size()];
-				return query.where(predicateList.toArray(pre)).getRestriction();
-			}
-		});
-	}
-	
 	public Page<UserCompany> findByCompanyTypeId(int gourpid, Pageable pageable){
 		return userCompanyRepository.findByCompanyTypeOrderByCompanyCode(gourpid, pageable);
 	}
 	
-	public Page<UserCompany> findByCompanyTypeAndCondition(List<Condition> conditionList, Pageable pageable) {
+	public Page<UserCompany> findByCompanyTypeAndCondition(int companyTypeId, List<Condition> conditionList, Pageable pageable) {
 
 		return userCompanyRepository.findAll(new Specification<UserCompany>() {
 
@@ -164,24 +136,31 @@ public class UserCompanyService {
 			public Predicate toPredicate(Root<UserCompany> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
 				// 条件集合
 				List<Predicate> predicateList = new ArrayList<Predicate>();
+				Predicate typePredicate = cb.equal(root.get("companyTypeId"), companyTypeId);
+				predicateList.add(cb.and(typePredicate));
+				
 				// 其他条件
-				int i = 0;
 				for (Condition condition : conditionList) {
-					if (i == 0) {
-						String str = condition.getStrList().get(0);
-						Predicate typePredicate = cb.equal(root.get("companyTypeId"),NumberUtils.parseInt(str));
-						predicateList.add(cb.and(typePredicate));
-						
-						i ++;
-						continue;
-					}
 					// 获取范围类型
 					int scopeType = condition.getScopeType();
 					if (scopeType == 4) {// 4：等于（整形、浮点型）或者包含于（字符型）
 						String str = condition.getStrList().get(0);
 
 						int dataType = condition.getDataType();
-						if (dataType == 3) {// 3：字符型
+						if (dataType == 1) {// 1：整形
+							// Code
+							Predicate codePredicate = cb.like(root.get("companyCode"), 
+									"%" + new Integer(str) + "%");
+							// Name
+							Predicate namePredicate = cb.like(root.get("company").get("companyName"), 
+									"%" + new Integer(str) + "%");
+							// NameCn
+							Predicate nameCnPredicate = cb.like(root.get("company").get("companyNameCn"), 
+									"%" + new Integer(str) + "%");
+							
+							predicateList.add(cb.or(codePredicate, namePredicate, nameCnPredicate));
+
+						} else if (dataType == 3) {// 3：字符型
 							// Code
 							Predicate codePredicate = cb.like(cb.lower(root.get("companyCode")), 
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
