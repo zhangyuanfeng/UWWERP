@@ -5,10 +5,8 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.entity.Company;
 import com.bpt.entity.UserCompany;
 import com.bpt.ui.view.user.company.create.CreateUserCompanyWindowImpl;
-import com.bpt.ui.view.user.company.create.SelectCompanyWindow;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
@@ -206,7 +204,7 @@ public class QueryUserCompanyViewImpl extends CustomComponent implements View, Q
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Company elementData = (Company) itemId;
+		    	UserCompany elementData = (UserCompany) itemId;
 		    	
 		    	HorizontalLayout operationLayout = new HorizontalLayout();
 		    	
