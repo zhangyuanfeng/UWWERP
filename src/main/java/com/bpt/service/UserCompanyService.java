@@ -216,4 +216,8 @@ public class UserCompanyService {
 		
 		return userCompanyRepository.findByCode(StringUtils.formatSpaces(companyCode));
 	}
+	
+	public List<Company> findCompany() {
+		return userCompanyRepository.findCompany();
+	}
 }

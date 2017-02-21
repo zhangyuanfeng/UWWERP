@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.CompanyDepartment;
 import com.bpt.service.CompanyDepartmentService;
-import com.bpt.service.CompanyService;
+import com.bpt.service.UserCompanyService;
 import com.constant.StringConstants;
 
 @Component
@@ -19,7 +19,7 @@ public class CreateDepartmentPresenterImpl implements CreateDepartmentPresenter 
 	@Autowired
 	private CompanyDepartmentService departmentService;
 	@Autowired
-	private CompanyService companyService;
+	private UserCompanyService userCompanyService;
 
 	public CreateDepartmentPresenterImpl(CreateDepartmentWindow view) {
 		this.view = view;
@@ -27,7 +27,8 @@ public class CreateDepartmentPresenterImpl implements CreateDepartmentPresenter 
 
 	@Override
 	public void init() {
-		view.setCompanyList(companyService.findAll());
+		// 2017-02-21 BE-47
+		view.setCompanyList(userCompanyService.findCompany());
 		
 		department = new CompanyDepartment();
 		view.setDepartment(department);

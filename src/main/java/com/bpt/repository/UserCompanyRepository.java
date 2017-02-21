@@ -36,4 +36,7 @@ public interface UserCompanyRepository extends CrudRepository<UserCompany, Integ
 	
 	@Query("select t from UserCompany t where lower(t.company.companyCode)= lower(:code)")
     public UserCompany findByCode(@Param("code") String code);
+	
+	@Query("select t.company from UserCompany t")
+	public List<Company> findCompany();
 }

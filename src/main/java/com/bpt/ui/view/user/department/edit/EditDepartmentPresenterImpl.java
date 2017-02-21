@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.CompanyDepartment;
 import com.bpt.service.CompanyDepartmentService;
-import com.bpt.service.CompanyService;
+import com.bpt.service.UserCompanyService;
 import com.constant.StringConstants;
 
 @Component
@@ -19,14 +19,15 @@ public class EditDepartmentPresenterImpl implements EditDepartmentPresenter {
 	@Autowired
 	private CompanyDepartmentService departmentService;
 	@Autowired
-	private CompanyService companyService;
+	private UserCompanyService userCompanyService;
 
 	public EditDepartmentPresenterImpl(EditDepartmentView editView) {
 		this.editView = editView;
 	}
 
 	public void findOne(Integer id) {
-		editView.initCompanyCombox(companyService.findAll());
+		// 2017-02-21 BE-47
+		editView.initCompanyCombox(userCompanyService.findCompany());
 		
 		department = departmentService.findOne(id);
 		
