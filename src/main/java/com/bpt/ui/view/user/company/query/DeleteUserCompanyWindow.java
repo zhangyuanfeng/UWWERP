@@ -1,28 +1,17 @@
 package com.bpt.ui.view.user.company.query;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.entity.Company;
 import com.bpt.entity.UserCompany;
 import com.bpt.service.UserCompanyService;
-import com.bpt.util.KeyDecodeUtil;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -58,14 +47,18 @@ public class DeleteUserCompanyWindow extends Window {
 		
 		Label prompt = new Label("Confirm to delete the company : " + userCompany.getCompany().getCompanyName() + " .");
 		mainLayout.addComponent(prompt);
+		prompt.setWidth("100%");
 		
 		HorizontalLayout operateLayout = new HorizontalLayout();
 		mainLayout.addComponent(operateLayout);
+		operateLayout.setWidth("100%");
 
 		confirm = new Button("Confirm");
 		cancel = new Button("Cancel");
 		
 		operateLayout.addComponents(confirm, cancel);
+		operateLayout.setComponentAlignment(confirm, Alignment.MIDDLE_CENTER);
+		operateLayout.setComponentAlignment(cancel, Alignment.MIDDLE_CENTER);
 
 		setCaption("Delete Company");
 		center();

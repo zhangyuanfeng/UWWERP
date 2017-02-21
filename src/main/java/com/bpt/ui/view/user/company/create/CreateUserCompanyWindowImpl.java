@@ -9,7 +9,6 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.UserCompany;
-import com.bpt.entity.UserMemeber;
 import com.bpt.ui.view.user.company.query.QueryUserCompanyViewImpl;
 import com.bpt.util.ObjectUtils;
 import com.constant.StringConstants;
@@ -190,7 +189,7 @@ public class CreateUserCompanyWindowImpl extends Window implements CreateUserCom
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				UserMemeber elementData = (UserMemeber) itemId;
+				UserCompany elementData = (UserCompany) itemId;
 				
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				

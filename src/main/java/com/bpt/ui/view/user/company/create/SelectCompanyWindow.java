@@ -122,8 +122,8 @@ public class SelectCompanyWindow extends Window {
 				after.afterSelected(userCompanys);
 			} catch (Exception se) {
 				Notification.show("Something is wrong!");
-				 System.out.println(se.getMessage());
 				submit.setEnabled(true);
+//				se.printStackTrace();
 			}
 			
 			close();
