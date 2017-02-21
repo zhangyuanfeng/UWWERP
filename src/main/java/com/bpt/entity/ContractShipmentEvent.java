@@ -46,6 +46,10 @@ public class ContractShipmentEvent implements Serializable {
 	private Contract contract;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="contractresource_id")
+	private Contractresource contractresource;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="vessel_id")
 	private Ship vessel;
 	
@@ -138,7 +142,13 @@ public class ContractShipmentEvent implements Serializable {
 		this.contract = contract;
 	}
 	
-	
+	public Contractresource getContractresource() {
+		return contractresource;
+	}
+
+	public void setContractresource(Contractresource contractresource) {
+		this.contractresource = contractresource;
+	}
 
 	public Place getLocation() {
 		return location;

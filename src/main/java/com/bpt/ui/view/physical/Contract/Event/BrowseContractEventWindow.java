@@ -34,6 +34,7 @@ public class BrowseContractEventWindow extends Window {
 	private Label eventPlaceLabel;
 	private Label vesselLabel;
 	private Label detailLabel;
+	private Label resourceLabel;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private ApplicationContext context;
 	
@@ -71,7 +72,7 @@ public class BrowseContractEventWindow extends Window {
 		});
 		main.addComponents(mainLayout,btnLayout);
 		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(2, 7);
+		GridLayout gridLayout = new GridLayout(2, 8);
 		gridLayout.addStyleName("crm-form-view");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("500px");
@@ -125,13 +126,22 @@ public class BrowseContractEventWindow extends Window {
 		vesselLabel.addStyleName("crm-form-control");
 		gridLayout.addComponent(vesselLabel, 1, 5);
 		
+		Label resource = new Label("Resource");
+		resource.addStyleName("crm-control-label");
+		gridLayout.addComponent(resource, 0, 6);
+		gridLayout.setComponentAlignment(resource, Alignment.MIDDLE_CENTER);
+		resourceLabel = new Label();
+		resourceLabel.addStyleName("crm-form-control");
+		gridLayout.addComponent(resourceLabel, 1, 6);
+		
 		Label detail = new Label("Detail");
 		detail.addStyleName("crm-control-label");
-		gridLayout.addComponent(detail, 0, 6);
+		gridLayout.addComponent(detail, 0, 7);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailLabel = new Label();
 		detailLabel.addStyleName("crm-form-control");
-		gridLayout.addComponent(detailLabel, 1, 6);
+		gridLayout.addComponent(detailLabel, 1, 7);
+		
 		
 		Table table = new Table();
 		table.addStyleName("crm-table crm-table-striped crm-table-hover");
@@ -188,6 +198,9 @@ public class BrowseContractEventWindow extends Window {
 		vesselLabel.setValue(contractShipmentEvent.getVessel().getName());
 		if(contractShipmentEvent.getDetail()!=null)
 		detailLabel.setValue(contractShipmentEvent.getDetail());
+		if(contractShipmentEvent.getContractresource()!=null){
+			resourceLabel.setValue(contractShipmentEvent.getContractresource().getResourceRef());
+		}
 		
 		
 		if(contractShipmentEvent.getContractEventFileList()!=null){
