@@ -24,6 +24,11 @@ public interface ContractCostRepository extends CrudRepository<ContractCost, Int
 	
 	public List<ContractCost> findByContractContractId(String contractId);
 	
+	public List<ContractCost> findByCompanyCompanyCodeAndContractContractId(String company,String contractId);
+	
+	public List<ContractCost> findByCompanyCompanyCode(String company);
+	
+	
 	public List<ContractCost> findByCompanyId(Integer companyId);
 
 	@Query("select t from ContractCost t where t.company.id= :companyId and lower(t.contract.contractId) like %:contractId%")
