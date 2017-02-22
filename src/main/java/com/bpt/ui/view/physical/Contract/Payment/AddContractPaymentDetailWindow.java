@@ -7,24 +7,31 @@ import java.util.Vector;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
+import com.vaadin.data.Property.ValueChangeEvent;
+import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
+import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 public class AddContractPaymentDetailWindow extends Window {
@@ -37,6 +44,8 @@ public class AddContractPaymentDetailWindow extends Window {
 
 	private ContractCostService contractCostService;
 
+	private CompanyService companyService;
+
 	private ApplicationContext context;
 
 	private Label ResourceRef;
@@ -44,6 +53,8 @@ public class AddContractPaymentDetailWindow extends Window {
 	private Table table;
 
 	private Contract contract;
+
+	private ComboBox CounterpartyValue;
 
 	private TextField contractRefValue;
 
@@ -62,6 +73,9 @@ public class AddContractPaymentDetailWindow extends Window {
 		super(); // Set window caption
 		center();
 		this.parymentSelect = parymentSelect;
+
+		companyService = context.getBean(CompanyService.class);
+
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
@@ -79,15 +93,63 @@ public class AddContractPaymentDetailWindow extends Window {
 
 		Label contractRef = new Label("Contract Ref");
 		contractRef.setWidth("200px");
+		/**
+		 *  by zcx
+		 *  根据ComboBox的值改变 搜索同一个CounterParty的待付款
+		 */
+		CounterpartyValue = new ComboBox();
+		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
+		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		CounterpartyValueContainer.addAll(CounterpartyValueList);
+		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
+		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		CounterpartyValue.setItemCaptionPropertyId("companyCode");
+		CounterpartyValue.setNullSelectionItemId("");
+
 		contractRefValue = new TextField();
 		Button search = new Button("Search");
 		serachLayout.addComponent(contractRef);
 		serachLayout.setComponentAlignment(contractRef, Alignment.MIDDLE_RIGHT);
+		serachLayout.addComponent(CounterpartyValue);
 		serachLayout.addComponent(contractRefValue);
 		serachLayout.addComponent(search);
 
+		// ComboBox的值改变
+		CounterpartyValue.addValueChangeListener(new ValueChangeListener() {
+
+			@Override
+			public void valueChange(ValueChangeEvent event) {
+				if(CounterpartyValue.getValue()!=null && contractRefValue.getValue()==null){
+					Company company=(Company) CounterpartyValue.getValue();
+					String codeName = company.getCompanyCode();
+					contractCostList = contractCostService.findByCompany(codeName);
+					System.out.println("有"+contractCostList.size());
+				}else{
+					Company company=(Company) CounterpartyValue.getValue();
+					String codeName = company.getCompanyCode();
+					contractCostList = contractCostService.findByCompanyAndContractContractId(codeName, contractRefValue.getValue());
+				}
+				initData();
+			}
+		});
+
+		// 点击搜索按钮
 		search.addClickListener(e -> {
-			contractCostList = contractCostService.findByContractContractId(contractRefValue.getValue());
+			contractCostList.clear();
+			if(CounterpartyValue.getValue()!=null && !contractRefValue.getValue().equals("")){
+				Company company=(Company) CounterpartyValue.getValue();
+				String codeName = company.getCompanyCode();
+				contractCostList = contractCostService.findByCompanyAndContractContractId(codeName, contractRefValue.getValue());
+			}else if(CounterpartyValue.getValue()==null && !contractRefValue.getValue().equals("")){
+				Notification.show("Please select counter Party!");
+			}else if(CounterpartyValue.getValue()!=null && contractRefValue.getValue().equals("")){
+				Company company=(Company) CounterpartyValue.getValue();
+				String codeName = company.getCompanyCode();
+				contractCostList = contractCostService.findByCompany(codeName);
+			}else if(CounterpartyValue.getValue()==null && contractRefValue.getValue().equals("")){
+				Notification.show("Please enter a query condition!");
+			}
+			//contractCostList = contractCostService.findByContractContractId(contractRefValue.getValue());
 			initData();
 		});
 
@@ -158,8 +220,12 @@ public class AddContractPaymentDetailWindow extends Window {
 			CheckBox select = new CheckBox();
 			for (ContractPaymentDetail selectinvoice : selectPaymentDetailList) {
 				if (selectinvoice.getContractCost().getId() == contractCost.getId()) {
+					// 勾选CheckBox
 					select.setValue(true);
+					// CheckBox不可用
 					select.setEnabled(false);
+					//CounterpartyValue.setValue(selectinvoice.getContractCost().getCompany());
+
 				}
 			}
 
@@ -167,9 +233,8 @@ public class AddContractPaymentDetailWindow extends Window {
 			Label costDetail = new Label(contractCost.getDetail());
 			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
 			Label amount = new Label(contractCost.getAmount().toString());
-
-			Double bal = contractCost.getAmount() - contractCost.getPayedAmount() - contractCost.getRequestedAmount();
-			Label balAmount = new Label(bal.toString());
+			//Double bal = contractCost.getAmount() - contractCost.getPayedAmount() - contractCost.getRequestedAmount();
+			Label balAmount = new Label(/*bal.toString()*/);
 			Label currency = new Label(contractCost.getCurrency().getName());
 			Label id = new Label(contractCost.getId().toString());
 
@@ -188,11 +253,16 @@ public class AddContractPaymentDetailWindow extends Window {
 		table.setPageLength(table.getItemIds().size());
 	}
 
-	public void initData(Contract contract, List<ContractPaymentDetail> selectPaymentDetailList) {
+	public void initData(Contract contract, List<ContractPaymentDetail> selectPaymentDetailList, Company company) {
 		contractCostList = contractCostService.findByContract(contract);
 		this.selectPaymentDetailList = selectPaymentDetailList;
+		// 给TextField赋值
 		if (contract != null)
 			contractRefValue.setValue(contract.getContractId());
+		CounterpartyValue.setValue(company);
+		if(company!=null){
+			CounterpartyValue.setEnabled(false);
+		}
 		initData();
 	}
 

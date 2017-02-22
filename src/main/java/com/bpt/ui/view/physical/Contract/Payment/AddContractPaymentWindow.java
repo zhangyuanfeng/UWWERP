@@ -298,7 +298,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		edit.addClickListener(e -> {
 			AddContractPaymentDetailWindow addContractPaymentDetailWindow = new AddContractPaymentDetailWindow(context,
 					this);
-			addContractPaymentDetailWindow.initData(contract, PaymentDetailList);
+			Company company = null;
+			if(table.size()>0){
+				String companyCode = table.getItem(1).getItemProperty("counterParty").toString();
+				company = companyService.findByCode(companyCode);
+			}
+			addContractPaymentDetailWindow.initData(contract, PaymentDetailList,company);
 			addContractPaymentDetailWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addContractPaymentDetailWindow);
 		});
