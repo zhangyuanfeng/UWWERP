@@ -1,6 +1,8 @@
 package com.bpt.service;
 
+import java.util.ArrayList;
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -9,6 +11,7 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.repository.ContractCostRepository;
+import com.bpt.util.StringUtils;
 
 @Service
 public class ContractCostService {
@@ -38,5 +41,19 @@ public class ContractCostService {
 	
 	public List<ContractCost> findByContractContractId(String contractId){
 		return contractCostRepository.findByContractContractId(contractId);
+	}
+	
+	public List<ContractCost> findByCompanyAndContract(Integer companyId, String contractId) {
+		if (companyId == null) {
+			return new ArrayList<ContractCost>();
+		}
+		
+		if (StringUtils.isTrimEmpty(contractId)) {
+			return contractCostRepository.findByCompanyId(companyId);
+		}
+		
+		contractId = StringUtils.trimSpaces(contractId).toLowerCase();
+		
+		return contractCostRepository.findByCompanyAndContract(companyId, contractId);
 	}
 }

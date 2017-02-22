@@ -4,37 +4,28 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Vector;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
-import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
-import com.bpt.entity.ContractPayment;
-import com.bpt.entity.ContractPaymentDetail;
-import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
-import com.bpt.service.ContractInvoiceService;
-import com.bpt.service.ContractPaymentDetailService;
-import com.bpt.service.ContractPaymentService;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.util.KeyDecodeUtil;
-import com.bpt.util.StringUtils;
-import com.vaadin.data.Validator.InvalidValueException;
+import com.bpt.util.ObjectUtils;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.validator.RegexpValidator;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
+import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -64,11 +55,19 @@ public class AddContractInvoiceDetailWindow extends Window {
 	private List<ContractCost> contractCostList;
 	
 	private InvoiceSelect invoiceSelect;
+	
+	// 2017-02-21 BE-49
+	private ComboBox companyComboBox;
+	private List<Company> companyList;
+	private Company counterparty;
 
-	public AddContractInvoiceDetailWindow(@Autowired ApplicationContext context, InvoiceSelect invoiceSelect) {
+	public AddContractInvoiceDetailWindow(@Autowired ApplicationContext context, InvoiceSelect invoiceSelect, List<Company> companyList) {
 		super(); // Set window caption
 		center();
 		this.invoiceSelect = invoiceSelect;
+		this.companyList = companyList;
+		counterparty = new Company();
+		
 		contractCostService = context.getBean(ContractCostService.class);
 
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
@@ -81,18 +80,48 @@ public class AddContractInvoiceDetailWindow extends Window {
 
 		HorizontalLayout serachLayout = new HorizontalLayout();
 		mainLayout.addComponent(serachLayout);
-
-		Label contractRef = new Label("Contract Ref");
-		contractRef.setWidth("200px");
+		
+		Label company = new Label("Company ");
+		companyComboBox = new ComboBox();
+		companyComboBox.setWidth("200px");
+		BeanItemContainer<Company> companyContainer = new BeanItemContainer<Company>(Company.class);
+		companyContainer.addAll(companyList);
+		companyComboBox.setContainerDataSource(companyContainer);
+		companyComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		companyComboBox.setItemCaptionPropertyId("companyName");
+		companyComboBox.setValue(counterparty);
+		
+		Label space1 = new Label("");
+		space1.setWidth("20px");
+		
+		Label contractRef = new Label("Contract Ref ");
 		contractRefValue = new TextField();
+		
+		Label space2 = new Label("");
+		space2.setWidth("20px");
+		
 		Button search = new Button("Search");
+		
+		serachLayout.addComponent(company);
+		serachLayout.setComponentAlignment(company, Alignment.MIDDLE_RIGHT);
+		serachLayout.addComponent(companyComboBox);
+		serachLayout.addComponent(space1);
 		serachLayout.addComponent(contractRef);
 		serachLayout.setComponentAlignment(contractRef, Alignment.MIDDLE_RIGHT);
 		serachLayout.addComponent(contractRefValue);
+		serachLayout.addComponent(space2);
 		serachLayout.addComponent(search);
 
 		search.addClickListener(e -> {
-			contractCostList = contractCostService.findByContractContractId(contractRefValue.getValue());
+			Company tmp = counterparty;
+			if (counterparty.getId() == null) {
+				if (companyComboBox.getValue() != null) {
+					tmp = (Company) companyComboBox.getValue();
+				}
+			} 
+			
+			contractCostList = contractCostService.findByCompanyAndContract(tmp.getId(), contractRefValue.getValue());
+			
 			initData();
 		});
 
@@ -199,6 +228,14 @@ public class AddContractInvoiceDetailWindow extends Window {
 		this.selectInvoiceDetailList = selectInvoiceDetailList;
 		if (contract != null)
 			contractRefValue.setValue(contract.getContractId());
+		if (ObjectUtils.isEmpty(selectInvoiceDetailList)) {
+			counterparty = new Company();
+			companyComboBox.setReadOnly(false);
+		} else {
+			counterparty = selectInvoiceDetailList.get(0).getContractCost().getCompany();
+			companyComboBox.setValue(counterparty);
+			companyComboBox.setReadOnly(true);
+		}
 		initData();
 	}
 

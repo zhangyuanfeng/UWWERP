@@ -2,7 +2,9 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Contract;
@@ -21,5 +23,9 @@ public interface ContractCostRepository extends CrudRepository<ContractCost, Int
 	public List<ContractCost> findByContract(Contract contract);
 	
 	public List<ContractCost> findByContractContractId(String contractId);
+	
+	public List<ContractCost> findByCompanyId(Integer companyId);
 
+	@Query("select t from ContractCost t where t.company.id= :companyId and lower(t.contract.contractId) like %:contractId%")
+	public List<ContractCost> findByCompanyAndContract(@Param("companyId") int companyId, @Param("contractId") String contractId);
 }

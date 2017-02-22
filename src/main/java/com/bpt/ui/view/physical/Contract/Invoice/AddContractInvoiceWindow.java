@@ -228,7 +228,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 
 		edit.addClickListener(e -> {
 			AddContractInvoiceDetailWindow addContractInvoiceDetailWindow = new AddContractInvoiceDetailWindow(context,
-					this);
+					this, companyService.findAll());
 			addContractInvoiceDetailWindow.initData(contract, InvoiceDetailList);
 			addContractInvoiceDetailWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addContractInvoiceDetailWindow);
