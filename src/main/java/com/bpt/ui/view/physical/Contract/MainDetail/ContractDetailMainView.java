@@ -188,6 +188,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private BeanItemContainer<UserMemeberItem> TeamContainer;
 
 	public ContractDetailMainView(@Autowired ApplicationContext context) {
+		
 		this.context = context;
 		contract = new Contract();
 
@@ -211,13 +212,16 @@ public class ContractDetailMainView extends CustomComponent {
 
 		userMemeberService = context.getBean(UserMemeberService.class);
 
+		//setSizeFull();
+		
 		setCaption("Main");
 
 		Panel panel = new Panel();
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("100%");
-		mainLayout.addStyleName("erp-box-block erp-p-15");
+		mainLayout.setSizeFull();
+		//mainLayout.setWidth("100%");
+		mainLayout.addStyleName("erp-box-block erp-p-15 erp-bg-none");
 
 		// 主信息布局
 		mainInfoLayout = new VerticalLayout();
@@ -269,6 +273,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		mainLayout.addComponent(commAdd);
 		mainLayout.addComponent(footLayout);
+		mainLayout.setSizeFull();
 		panel.setSizeFull();
 		panel.setContent(mainLayout);
 
@@ -293,6 +298,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		Label Role = new Label("Role:");
 		roleValue = new OptionGroup();
+		roleValue.addStyleName("erp-radio");
 		roleValue.setRequired(true);
 		roleValue.setRequiredError("Role can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();

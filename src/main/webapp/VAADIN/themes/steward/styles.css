@@ -10810,7 +10810,7 @@ div.v-layout.v-horizontal.v-widget {
 	padding: 10px 0px 10px 0px;
 }
 
-.steward .erp-gridLayout > .v-gridlayout-slot > .v-customcomponent.v-widget, .steward .erp-gridLayout > .v-gridlayout-slot > .v-csslayout.v-widget, .steward .erp-gridLayout > .v-gridlayout-slot > .erp-form-view.v-widget {
+.steward .erp-gridLayout > .v-gridlayout-slot > .v-customcomponent.v-widget, .steward .erp-gridLayout > .v-gridlayout-slot > .v-widget, .steward .erp-gridLayout > .v-gridlayout-slot > .v-csslayout.v-widget, .steward .erp-gridLayout > .v-gridlayout-slot > .erp-form-view.v-widget {
 	padding: 0 20px 20px 0;
 }
 
@@ -10840,6 +10840,10 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-fb {
 	font-weight: bold;
+}
+
+.steward .erp-bg-none {
+	background: none !important;
 }
 
 .steward .erp-bg-f5 {
@@ -11072,7 +11076,7 @@ div.v-layout.v-horizontal.v-widget {
 	display: block;
 }
 
-.steward .erp-form-label {
+.steward .erp-form-group .v-captiontext, .steward .erp-form-label {
 	margin-top: 6px;
 }
 
@@ -11405,7 +11409,7 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.2);
 }
 
-.steward .erp-card .erp-card-header {
+.steward .erp-card .erp-card-header, .steward .erp-card .erp-card-bottom {
 	margin-bottom: 0px;
 	border-bottom: 1px solid rgba(0, 0, 0, 0.125);
 	background: #f5f5f5;
@@ -11413,12 +11417,25 @@ div.v-layout.v-horizontal.v-widget {
 	display: block;
 }
 
-.steward .erp-card .erp-card-header:before, .steward .erp-card .erp-card-header:after {
+.steward .erp-card .erp-card-header .erp-btn, .steward .erp-card .erp-card-header .erp-form-control {
+	padding: 3px 13px;
+}
+
+.steward .erp-card .erp-card-header .v-filterselect {
+	height: 30px;
+}
+
+.steward .erp-card .erp-card-bottom {
+	border-top: 1px solid rgba(0, 0, 0, 0.125);
+	border-bottom: none;
+}
+
+.steward .erp-card .erp-card-header:before, .steward .erp-card .erp-card-header:after, .steward .erp-card .erp-card-bottom:before, .steward .erp-card .erp-card-bottom:after {
 	content: "";
 	display: table;
 }
 
-.steward .erp-card .erp-card-header:after {
+.steward .erp-card .erp-card-header:after, .steward .erp-card .erp-card-bottom:after {
 	clear: both;
 }
 
@@ -11715,8 +11732,8 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .v-spacing {
-	width: 12px;
-	height: 12px;
+	width: 16px !important;
+	height: 16px !important;
 }
 
 .steward ::-webkit-scrollbar {
@@ -11808,6 +11825,10 @@ div.v-layout.v-horizontal.v-widget {
 	background: #5198df;
 	background: #3c6ab3;
 	color: #fff;
+}
+
+.steward .erp-componentAutoHeight > .v-expand > .v-slot {
+	height: auto !important;
 }
 
 .steward .erp-noborder {

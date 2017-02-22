@@ -27,12 +27,15 @@ import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.physical.Contract.MainDetail.AddCommodityWindow;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
@@ -42,6 +45,7 @@ import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Alignment;
 
 @SuppressWarnings("serial")
 @Component
@@ -95,13 +99,14 @@ public class ContractPriceCenterView extends CustomComponent {
 		contractCostService = context.getBean(ContractCostService.class);
 		
 		setCaption("Price Center");		
-		Panel panel = new Panel();		
+		setSizeFull();
+		
 		// 主布局
 	    mainLayout = new VerticalLayout();
-		mainLayout.setWidth("100%");		
-		panel.setSizeFull();
-		panel.setContent(mainLayout);
-		setCompositionRoot(panel);
+	    mainLayout.addStyleName("erp-box-block erp-gridLayout v-scrollable erp-componentAutoHeight");
+	    mainLayout.setSizeFull();
+	    mainLayout.setSpacing(true);
+		setCompositionRoot(mainLayout);
 	}
 
 	public void initDate(Contract contract){
@@ -124,22 +129,36 @@ public class ContractPriceCenterView extends CustomComponent {
 		int i = 1;
 		for(Contractresource resourceItem:resourceList){
 			
-			Label Commodity = new Label("Commodity:"+resourceItem.getResourceRef());
-			mainLayout.addComponent(Commodity);
 			
-			Label provisionalPrice = new Label("Provisional Price");
+			/*--------------------------------------------------------------------------------*/
+			//自定义容器
+			ERPPanel panel = new ERPPanel();
+			panel.setHeight("");
+			panel.setPanelHeight("200");
 			
-			mainLayout.addComponent(provisionalPrice);
+			panel.setHeader("Commodity:"+resourceItem.getResourceRef());
+			mainLayout.addComponent(panel);
 			
-			ComboBox provisionalparameterPeriod = new ComboBox("Choose Parameter Period");
-			mainLayout.addComponent(provisionalPrice);
+			//选择
+			CssLayout pppLayout = new CssLayout();
+			pppLayout.addStyleName("erp-form-group erp-mb-0");
+			ComboBox provisionalparameterPeriod = new ComboBox("Choose Parameter Period: ");
 			provisionalparameterPeriod.addItem("Typical Value");
 			for(ContractShipmentEvent shipevent:shipeventList){
 				provisionalparameterPeriod.addItem(shipevent.getEventName());
 			}
+			pppLayout.addComponent(provisionalparameterPeriod);
+			panel.addHeaderComponents(pppLayout);
 			
+			//临时价格
+			Label provisionalPrice = new Label("Provisional Price");
+			panel.addBodyContent(provisionalPrice);
+			
+			//表格
 			Table provisionalPriceTable = new Table();
-			
+			provisionalPriceTable.setWidth("100%");
+			panel.addBodyContent(provisionalPriceTable);
+			provisionalPriceTable.addStyleName("erp-table erp-table-striped erp-mb-10");
 			provisionalPriceTable.setColumnHeader("componentName","Component Name");
 			provisionalPriceTable.setColumnHeader("componentDetail","Detail");
 			provisionalPriceTable.setColumnHeader("uom","UOM");
@@ -147,6 +166,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			provisionalPriceTable.setColumnHeader("value","Unit Value");
 			provisionalPriceTable.setColumnHeader("totalValue","Total Value");
 			provisionalPriceTable.setColumnHeader("action","Action");
+			provisionalPriceTable.setColumnWidth("action", 100);	//设置操作栏宽度
 			
 			provisionalPriceTable.addStyleName("components-inside");
 			
@@ -186,17 +206,37 @@ public class ContractPriceCenterView extends CustomComponent {
 				provisionalPriceTable.addItem(linesTypical , new Integer(j));
 	    		j++;
 			}
-			
-			provisionalPriceTable.setWidth("80%");
 			provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
 			
-			HorizontalLayout provisionalsummaryLayout = new HorizontalLayout();
+			//底部布局
+			VerticalLayout provisionalsummaryLayout = new VerticalLayout();
+			provisionalsummaryLayout.setWidth("100%");
+			panel.addBottomComponents(provisionalsummaryLayout,"right");
+			//总价
+			CssLayout ptsLayout = new CssLayout();
+			ptsLayout.addStyleName("erp-pr-100");
+			ptsLayout.setWidth("100%");
+			provisionalsummaryLayout.addComponent(ptsLayout);
+			
+			Label provisionaltotalValueLabel = new Label("0.0");
+			provisionaltotalValueLabel.setWidth("");
+			provisionaltotalValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
+			ptsLayout.addComponent(provisionaltotalValueLabel);
 			Label provisionaltotalLabel = new Label("Total Price: ");
-			Label provisionaltotalValueLabel = new Label("");
+			provisionaltotalLabel.setWidth("");
+			provisionaltotalLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
+			ptsLayout.addComponent(provisionaltotalLabel);
+			
+			
+			//按钮
+			HorizontalLayout paLayout = new HorizontalLayout();
+			paLayout.setWidth("100%");
+			provisionalsummaryLayout.addComponent(paLayout);
+			//按钮
 			Button provisionalapprove = new Button("Approve Price");
-			provisionalsummaryLayout.addComponent(provisionaltotalLabel);
-			provisionalsummaryLayout.addComponent(provisionaltotalValueLabel);
-			provisionalsummaryLayout.addComponent(provisionalapprove);
+			provisionalapprove.addStyleName("erp-btn erp-primary");
+			paLayout.addComponent(provisionalapprove);
+			paLayout.setComponentAlignment(provisionalapprove, Alignment.MIDDLE_RIGHT);
 			
 			provisionalapprove.addClickListener(e->{
 				Item costType = new Item();
@@ -233,6 +273,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				contractCostService.save(contractCost);
 			});
 			
+			//下拉选择事件
 			provisionalparameterPeriod.addValueChangeListener(e -> {
 				Double totalValue = 0.0;
 				for (Iterator ids = provisionalPriceTable.getItemIds().iterator(); ids.hasNext();) {
@@ -356,29 +397,36 @@ public class ContractPriceCenterView extends CustomComponent {
 				provisionaltotalValueLabel.setValue(totalValue.toString());  
 			});
 
-			mainLayout.addComponent(provisionalparameterPeriod);
-			
-			mainLayout.addComponent(provisionalPriceTable);
-			
-			mainLayout.addComponent(provisionalsummaryLayout);
-			
+		
+	
+			//最终价格
 			Label finalPrice = new Label("Final Price");
+			panel.addBodyContent(finalPrice);
 			
-			mainLayout.addComponent(finalPrice);
-			
-			ComboBox finalparameterPeriod = new ComboBox("Choose Parameter Period");
-			mainLayout.addComponent(finalPrice);
+			//选择
+			CssLayout fppLayout = new CssLayout();
+			pppLayout.addStyleName("erp-form-group erp-mb-0");
+			ComboBox finalparameterPeriod = new ComboBox("Choose Parameter Period: ");
+			finalparameterPeriod.addStyleName("erp-form-control");
 			finalparameterPeriod.addItem("Typical Value");
 			for(ContractShipmentEvent shipevent:shipeventList){
-				finalparameterPeriod.addItem(shipevent.getEventName());
+				provisionalparameterPeriod.addItem(shipevent.getEventName());
 			}
+			pppLayout.addComponent(provisionalparameterPeriod);
+			panel.addHeaderComponents(pppLayout);
 			
+			
+			//表格
 			Table finalPriceTable = new Table();
+			finalPriceTable.addStyleName("erp-table erp-table-striped erp-mb-10");
+			finalPriceTable.setWidth("100%");
+			panel.addBodyContent(finalPriceTable);
 			
 			finalPriceTable.setColumnHeader("componentName","Component Name");
 			finalPriceTable.setColumnHeader("componentDetail","Detail");
 			finalPriceTable.setColumnHeader("uom","UOM");
 			finalPriceTable.setColumnHeader("precision","Precision");
+			
 			finalPriceTable.setColumnHeader("value","Unit Value");
 			finalPriceTable.setColumnHeader("totalValue","Total Value");
 			finalPriceTable.setColumnHeader("action","Action");
@@ -590,12 +638,6 @@ public class ContractPriceCenterView extends CustomComponent {
 				totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();	 
 				finaltotalValueLabel.setValue(totalValue.toString());  
 			});
-
-			mainLayout.addComponent(finalparameterPeriod);
-			
-			mainLayout.addComponent(finalPriceTable);
-			
-			mainLayout.addComponent(finalsummaryLayout);
 
 
 		}

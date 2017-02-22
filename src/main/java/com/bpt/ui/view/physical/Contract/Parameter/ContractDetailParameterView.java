@@ -22,6 +22,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.component.ERPPanel;
 import com.constant.ItemConstants;
 import com.vaadin.data.Property;
 import com.vaadin.data.Property.ValueChangeEvent;
@@ -32,6 +33,7 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
@@ -63,7 +65,7 @@ public class ContractDetailParameterView extends CustomComponent {
 	private Boolean isSell;
 	
 	// 主布局
-	private	VerticalLayout mainLayout ;
+	private VerticalLayout mainLayout ;
 			
 	public ContractDetailParameterView(@Autowired ApplicationContext context) {
 		contract = new Contract();
@@ -78,14 +80,15 @@ public class ContractDetailParameterView extends CustomComponent {
 		
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 		
-		setCaption("Parameter");		
-		Panel panel = new Panel();		
+		setCaption("Parameter");	
+		setSizeFull();
+		
 		// 主布局
 	    mainLayout = new VerticalLayout();
-		mainLayout.setWidth("100%");		
-		panel.setSizeFull();
-		panel.setContent(mainLayout);
-		setCompositionRoot(panel);
+	    mainLayout.addStyleName("erp-box-block erp-gridLayout v-scrollable erp-componentAutoHeight");
+		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
+		setCompositionRoot(mainLayout);
 	}
 
 	public void initDate(Contract contract){
@@ -112,8 +115,19 @@ public class ContractDetailParameterView extends CustomComponent {
 		
 		ContractShipmentEvent contractShipEvent  = contractShipmentEventService.findByContractAndEventId(contract,contractEvent);
 		
+	
+		//标题
 		int i = 1;
 		for(Contractresource resourceItem:resourceList){
+			//自定义容器
+			ERPPanel panel = new ERPPanel();
+			panel.setHeight("");
+			panel.setPanelHeight("200");
+			panel.setWidth("100%");
+			//panel.addStyleName("erp-pull-left erp-mr-15");
+			mainLayout.addComponent(panel);
+			
+			
 			
 			System.out.println("Contractresource Start"+resourceItem.getResourceRef()+" "+new Date());
 			
@@ -125,24 +139,40 @@ public class ContractDetailParameterView extends CustomComponent {
 				resourceeventList = contractShipmentEventService.findByContractAndParamenterUpdateNeed(resourceItem.getCounterpartyResource().getContract(),1);
 			}
 			
-			Label Commodity = new Label();
+			//Label Commodity = new Label();
+			//Commodity.addStyleName("erp-fs-14 erp-pull-left");
 			if(!isSell){
-				Commodity.setValue("Commodity "+i+" Resource Id:"+resourceItem.getResourceRef());
+				//Commodity.setValue("Commodity "+i+" Resource Id:"+resourceItem.getResourceRef());
+				panel.setHeader("Commodity "+i+" Resource Id:"+resourceItem.getResourceRef());
 			}else{
 				if(resourceItem.getCounterpartyResource()!=null){
-					Commodity.setValue("Commodity "+i+" Batch Id:"+resourceItem.getResourceRef()+" Resource Id:"+resourceItem.getCounterpartyResource().getResourceRef());
+				//	Commodity.setValue("Commodity "+i+" Batch Id:"+resourceItem.getResourceRef()+" Resource Id:"+resourceItem.getCounterpartyResource().getResourceRef());
+					panel.setHeader("Commodity "+i+" Batch Id:"+resourceItem.getResourceRef()+" Resource Id:"+resourceItem.getCounterpartyResource().getResourceRef());
 				}else{
-					Commodity.setValue("Commodity "+i+" Batch Id:"+resourceItem.getResourceRef()+" No Resource Allocate.");
+				//	Commodity.setValue("Commodity "+i+" Batch Id:"+resourceItem.getResourceRef()+" No Resource Allocate.");
+					panel.setHeader("Commodity "+i+" Batch Id:"+resourceItem.getResourceRef()+" No Resource Allocate.");
 				}
 			}
-			mainLayout.addComponent(Commodity);
+			//operation.addComponent(Commodity);
 			
 			//List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService.findByCommodity(resourceItem.getCommodity());
 			
-			Table table = new Table();
-			Button addOneRow = new Button("Add Component");
-			Button save = new Button("Save");
 			
+			
+			//save按钮
+			Button save = new Button("Save");
+			save.addStyleName("erp-btn erp-dark erp-mr-5");
+			panel.addHeaderComponents(save);
+			//add按钮
+			Button addOneRow = new Button("Add Component");
+			addOneRow.addStyleName("erp-btn erp-primary");
+			panel.addBottomComponents(addOneRow, null);
+			
+			
+			
+			//表格
+			Table table = new Table();
+			table.addStyleName("erp-table erp-table-striped erp-mb-10");
 			table.setColumnHeader("ParameterName","Parameter Name");
 			table.setColumnHeader("TypicalValue","Typical Value");
 			table.setColumnHeader("MaxValue","Max Value");
@@ -384,12 +414,8 @@ public class ContractDetailParameterView extends CustomComponent {
 			}
 			
 			table.setVisibleColumns(title);
-			mainLayout.addComponent(table);
+			panel.addBodyContent(table);
 			
-			HorizontalLayout operation = new HorizontalLayout();
-			mainLayout.addComponent(operation);
-			operation.addComponent(addOneRow);
-			operation.addComponent(save);
 			
 			if(isSell){
 				addOneRow.setVisible(false);
