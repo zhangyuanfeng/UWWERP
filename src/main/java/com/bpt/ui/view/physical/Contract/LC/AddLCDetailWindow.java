@@ -1,17 +1,21 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
 import java.text.DecimalFormat;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
@@ -51,6 +55,11 @@ public class AddLCDetailWindow extends Window {
 	
 	private Letterofcredit lc; 
 	
+	// 2017-02-21 BE-49
+	private ContractService contractService;
+	
+	private Contract contract;
+	
 	public AddLCDetailWindow(@Autowired ApplicationContext context)  {  
 		super(); // Set window caption			
 		center();
@@ -58,6 +67,8 @@ public class AddLCDetailWindow extends Window {
 		contractResourceService = context.getBean(ContractresourceService.class);
 		
 		lcResourceService = context.getBean(LCResourceService.class);
+		
+		contractService = context.getBean(ContractService.class);
 		
 		LCDetailList = new Vector();
 		
@@ -68,8 +79,25 @@ public class AddLCDetailWindow extends Window {
 		Button add = new Button("Add New Resource");
 		
 		add.addClickListener(e ->{
-			AddLCResourceWindow addLCResourceWindow = new AddLCResourceWindow(context);
-			addLCResourceWindow.setLc(lc);
+			Set<Integer> existSet = new HashSet<Integer>();
+		
+			int count = 0;
+			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+				int iid = (Integer) ids.next();
+				com.vaadin.data.Item item = table.getItem(iid);
+				Label resourceRef = (Label) (item.getItemProperty("resourceRef").getValue());
+				Contractresource resource = contractResourceService.findByResourceRef(resourceRef.getValue());
+				existSet.add(resource.getId());
+				
+				if (count == 0) {
+					contract = resource.getContract();
+				}
+				
+				count ++;
+			}
+			
+			AddLCResourceWindow addLCResourceWindow = new AddLCResourceWindow(context, contract);
+			addLCResourceWindow.setData(lc, existSet);
 			addLCResourceWindow.setWidth("1000");
 			UI.getCurrent().addWindow(addLCResourceWindow);
 		});
@@ -164,7 +192,6 @@ public class AddLCDetailWindow extends Window {
 			Double totalAmount = LCDetail.getAmount()*LCDetail.getQunatity();
 			Label totalamount = new Label(format.format(totalAmount));
 			Button remove = new Button("Remove");
-			
 			
 			price.addValueChangeListener(e -> {
 				if(price!=null && allquantity !=null ){
@@ -308,6 +335,10 @@ public class AddLCDetailWindow extends Window {
 		tableIds++;
 		
 		table.setPageLength(table.getItemIds().size());
+		
+		if (contract == null) {
+			contract = contractResource.getContract();
+		}
 	}
 
 	public List<LcResourceMapping> getLCDetailList() {

@@ -1,12 +1,14 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.util.ObjectUtils;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
@@ -14,12 +16,15 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.util.KeyDecodeUtil;
-import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.navigator.Navigator;
+import com.vaadin.navigator.View;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
+import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
@@ -50,9 +55,14 @@ public class AddLCResourceWindow extends Window {
 	
 	private List<Contractresource> ResourceList;
 	
-	private Letterofcredit lc; 
+	private Letterofcredit lc;
 	
-	public AddLCResourceWindow(@Autowired ApplicationContext context)  {  
+	// 2017-02-21 BE-49
+	private ComboBox contractComboBox;
+	private Contract contract;
+	private Set<Integer> existSet;
+	
+	public AddLCResourceWindow(@Autowired ApplicationContext context, Contract contract)  {  
 		super(); // Set window caption			
 		center();
 		
@@ -62,6 +72,8 @@ public class AddLCResourceWindow extends Window {
 		
 		lcResourceService = context.getBean(LCResourceService.class);
 		
+		this.contract = contract;
+		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
@@ -69,22 +81,52 @@ public class AddLCResourceWindow extends Window {
 		HorizontalLayout serachLayout = new HorizontalLayout();
 		mainLayout.addComponent(serachLayout);	
 		
-		Label contractRef = new Label("Contract Ref / Resource Ref ");
-		contractRef.setWidth("200px");
-		TextField contractRefValue = new TextField();
+		Label contractRef = new Label("Contract Ref　");
+		contractComboBox = new ComboBox();
+		BeanItemContainer<Contract> contractContainer = new BeanItemContainer<Contract>(Contract.class);
+		List<Contract> list = contractService.findAll();
+		contractContainer.addAll(list);
+		contractComboBox.setContainerDataSource(contractContainer);
+		contractComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		contractComboBox.setItemCaptionPropertyId("contractId");
+		contractComboBox.setValue(contract);
+		
+		if (contract == null || contract.getId() == 0) {
+			contractComboBox.setReadOnly(false);
+		} else {
+			contractComboBox.setReadOnly(true);
+		}
+		
+		Label space1 = new Label("");
+		space1.setWidth("20px");
+		
+		Label resourceRef = new Label("Resource Ref　");
+		TextField resourceRefValue = new TextField();
 		Button search = new Button("Search");
+		
+		Label space2 = new Label("");
+		space2.setWidth("20px");
+		
 		serachLayout.addComponent(contractRef);
 		serachLayout.setComponentAlignment(contractRef, Alignment.MIDDLE_RIGHT);
-		serachLayout.addComponent(contractRefValue);
+		serachLayout.addComponent(contractComboBox);
+		serachLayout.addComponent(space1);
+		serachLayout.addComponent(resourceRef);
+		serachLayout.setComponentAlignment(resourceRef, Alignment.MIDDLE_RIGHT);
+		serachLayout.addComponent(resourceRefValue);
+		serachLayout.addComponent(space2);
 		serachLayout.addComponent(search);
 		
 		search.addClickListener(e->{
-			if (StringUtils.isTrimEmpty(contractRefValue.getValue())) {
-				ResourceList = new ArrayList<Contractresource>();
-			} else {
-				ResourceList = contractResourceService.queryByCondition(KeyDecodeUtil.decode(contractRefValue.getValue()));
-//				ResourceList = contractResourceService.findByContract(contractService.findByContractId(contractRefValue.getValue()));
-			}
+			Contract tmp = contract;
+			if (contract == null || contract.getId() == 0) {
+				if (contractComboBox.getValue() != null) {
+					tmp = (Contract) contractComboBox.getValue();
+				}
+			} 
+			
+			ResourceList = contractResourceService.findByContractAndResourceRef(tmp.getId(), resourceRefValue.getValue());
+			
 			initData();
 		});
 		
@@ -116,12 +158,15 @@ public class AddLCResourceWindow extends Window {
 		submit.setWidth("100px");
 		
 		submit.addClickListener(e -> {
+			Navigator navigator = UI.getCurrent().getNavigator();
+			View v = navigator.getCurrentView();
+			
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 				int iid = (Integer) ids.next();
 				com.vaadin.data.Item item = table.getItem(iid);
 				CheckBox checkbox = (CheckBox) (item.getItemProperty("select").getValue());
-				if(checkbox.getValue()){
+				if(checkbox.getValue() && checkbox.isEnabled()){
 					Label LCresourceRef = (Label) (item.getItemProperty("resourceRef").getValue());
 					view.getLcSheet().getAddLCWindow().getAddLCDetailWindow().addOneRow(LCresourceRef.getValue());
 				}
@@ -143,6 +188,11 @@ public class AddLCResourceWindow extends Window {
 		tableIds = 1;
 		for(Contractresource resourceDetail:ResourceList){
 			CheckBox select = new CheckBox();
+			if (!ObjectUtils.isEmpty(existSet) && existSet.contains(resourceDetail.getId())) {
+				select.setValue(true);
+				select.setEnabled(false);
+			}
+			
 			Label contractRef = new Label(resourceDetail.getContract().getContractId());
 			Label resourceRef = new Label(resourceDetail.getResourceRef());
 			Label brand = new Label(resourceDetail.getCommodity().getName());
@@ -180,9 +230,8 @@ public class AddLCResourceWindow extends Window {
 	}
 
 
-	public void setLc(Letterofcredit lc) {
+	public void setData(Letterofcredit lc, Set<Integer> existSet) {
 		this.lc = lc;
+		this.existSet = existSet;
 	}
-		
-	
 }

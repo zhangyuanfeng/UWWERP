@@ -11,6 +11,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.repository.ContractresourceRepository;
@@ -129,5 +130,22 @@ public class ContractresourceService {
 			}
 		}
 		return findResourceRef+num;
+	}
+
+	public List<Contractresource> findByContractAndResourceRef(Integer contractId, String resourceRef) {
+		if (contractId == null) {
+			return new ArrayList<Contractresource>();
+		}
+		
+		if (StringUtils.isTrimEmpty(resourceRef)) {
+			Contract contract = new Contract();
+			contract.setId(contractId);
+			
+			return contractresourceRepository.findByContract(contract);
+		}
+		
+		resourceRef = StringUtils.trimSpaces(resourceRef).toLowerCase();
+		
+		return contractresourceRepository.findByContractAndResourceRef(contractId, resourceRef);
 	}
 }

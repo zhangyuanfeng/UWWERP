@@ -81,7 +81,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		HorizontalLayout serachLayout = new HorizontalLayout();
 		mainLayout.addComponent(serachLayout);
 		
-		Label company = new Label("Company ");
+		Label company = new Label("Company　");
 		companyComboBox = new ComboBox();
 		companyComboBox.setWidth("200px");
 		BeanItemContainer<Company> companyContainer = new BeanItemContainer<Company>(Company.class);
@@ -94,7 +94,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		Label space1 = new Label("");
 		space1.setWidth("20px");
 		
-		Label contractRef = new Label("Contract Ref ");
+		Label contractRef = new Label("Contract Ref　");
 		contractRefValue = new TextField();
 		
 		Label space2 = new Label("");

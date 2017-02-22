@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Commodity;
@@ -40,5 +41,7 @@ public interface ContractresourceRepository extends CrudRepository<Contractresou
 	
 	@Query("select max(c.resourceRef) from Contractresource c where c.commodity = ?2 and c.contract = ?1 ")
 	public String findforResourceRef(Contract contract,Commodity commodity);
-
+	
+	@Query("select c from Contractresource c where c.contract.id = :contractId AND lower(c.resourceRef) like %:resourceRef%")
+	public List<Contractresource> findByContractAndResourceRef(@Param("contractId") Integer contractId, @Param("resourceRef") String resourceRef);
 }
