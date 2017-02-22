@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Parameter;
 
 import java.text.DecimalFormat;
+import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Vector;
@@ -47,10 +48,6 @@ import com.vaadin.ui.VerticalLayout;
 public class ContractDetailParameterView extends CustomComponent {
 
 
-	private GridLayout grid;
-	private ApplicationContext context;
-	private TextField searchText;
-	
 	private Contract contract;
 
 	private ContractresourceService contractresourceService;
@@ -69,7 +66,6 @@ public class ContractDetailParameterView extends CustomComponent {
 	private	VerticalLayout mainLayout ;
 			
 	public ContractDetailParameterView(@Autowired ApplicationContext context) {
-		this.context = context;
 		contract = new Contract();
 		
 		contractresourceService = context.getBean(ContractresourceService.class);
@@ -108,7 +104,7 @@ public class ContractDetailParameterView extends CustomComponent {
 		
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		
-		List<ContractShipmentEvent> shipeventList = contractShipmentEventService.findByContractAndParamenterUpdateNeed(contract,1);
+		//List<ContractShipmentEvent> shipeventList = contractShipmentEventService.findByContractAndParamenterUpdateNeed(contract,1);
 		
 
 		Item contractEvent = new Item();
@@ -118,7 +114,13 @@ public class ContractDetailParameterView extends CustomComponent {
 		
 		int i = 1;
 		for(Contractresource resourceItem:resourceList){
+			
+			System.out.println("Contractresource Start"+resourceItem.getResourceRef()+" "+new Date());
+			
 			List<ContractShipmentEvent> resourceeventList = new Vector() ;
+			
+			List<ContractShipmentEvent> shipeventList = contractShipmentEventService.findByContractResouceAndParamenterUpdateNeed(resourceItem,1);
+			
 			if(resourceItem.getCounterpartyResource() !=null){
 				resourceeventList = contractShipmentEventService.findByContractAndParamenterUpdateNeed(resourceItem.getCounterpartyResource().getContract(),1);
 			}
@@ -135,7 +137,7 @@ public class ContractDetailParameterView extends CustomComponent {
 			}
 			mainLayout.addComponent(Commodity);
 			
-			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService.findByCommodity(resourceItem.getCommodity());
+			//List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService.findByCommodity(resourceItem.getCommodity());
 			
 			Table table = new Table();
 			Button addOneRow = new Button("Add Component");
@@ -182,6 +184,8 @@ public class ContractDetailParameterView extends CustomComponent {
 			}
 				
     		List<ResourceComponent> typicalComponent = resourceComponentService.findByContractresourceAndEvent(resourceItem, contractShipEvent);
+			
+			System.out.println("Contractresource typicalComponent"+resourceItem.getResourceRef()+" "+new Date());
 			
 			int j = 1;
 			for(ResourceComponent typicalValue:typicalComponent){
@@ -288,6 +292,7 @@ public class ContractDetailParameterView extends CustomComponent {
 				addtionItemList = resourceComponentService.QueryDistinctCompontByContractresource(resourceItem,resourceItem.getCommodity());
 			}	
 			
+			System.out.println("Contractresource addtionItemList"+resourceItem.getResourceRef()+" "+new Date());
 			
 			for(PriceIndex addtionItem: addtionItemList){
 				if(!addtionItem.getComponentCode().equals("WMT")&&!addtionItem.getComponentCode().equals("DMT")&&!addtionItem.getComponentCode().equals("MT")){
@@ -396,7 +401,7 @@ public class ContractDetailParameterView extends CustomComponent {
 				ParameterNameTypical.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 				ParameterNameTypical.setItemCaptionPropertyId("componentCode");	
 				ParameterNameTypical.setNullSelectionAllowed(false);
-				Label TypicalValueTypical = new Label();
+				TextField TypicalValueTypical = new TextField();
 				TextField MaxValueTypical = new TextField();
 				MaxValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Max Value is a Double and has 1-3 decimal places."));
 				MaxValueTypical.addValueChangeListener(new Property.ValueChangeListener() {

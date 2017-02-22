@@ -23,9 +23,9 @@ public enum ViewType {
 
 	HOME(HomeView.HOME_VIEW, DisplayConstants.HOME, HomeView.class, FontAwesome.HOME, true),
 	PHYISCAL(PhysicalView.PHYSICAL_VIEW, DisplayConstants.PHYSICAL, PhysicalView.class, FontAwesome.LIST, true),
-	COMPANY(CompanyTypeView.COMPANYTYPE_VIEW, DisplayConstants.COMPANY, CompanyTypeView.class, FontAwesome.USER, true),
-	EXCEL(ExcelView.EXCEL_VIEW, DisplayConstants.EXCEL, ExcelView.class, FontAwesome.FILE_EXCEL_O, true),
 	DERIVATIVE(DerivativeView.DERIVATIVE_VIEW, DisplayConstants.DERIVATIVE, DerivativeView.class, FontAwesome.FILE_EXCEL_O, true),
+	EXCEL(ExcelView.EXCEL_VIEW, DisplayConstants.EXCEL, ExcelView.class, FontAwesome.FILE_EXCEL_O, true),
+	COMPANY(CompanyTypeView.COMPANYTYPE_VIEW, DisplayConstants.COMPANY, CompanyTypeView.class, FontAwesome.USER, true),
 	USER_MANAGE(UserMemberView.USERMEMBER_VIEW, DisplayConstants.USER, UserMemberView.class, FontAwesome.USER, true),
 	MANAGE(ManageView.MANAGE_VIEW, DisplayConstants.MANAGE, ManageView.class, FontAwesome.TH_LARGE, true),
 	SIGNOUT("signout", DisplayConstants.MEMU_SIGNOUT, ManageView.class, FontAwesome.SIGN_OUT, true);

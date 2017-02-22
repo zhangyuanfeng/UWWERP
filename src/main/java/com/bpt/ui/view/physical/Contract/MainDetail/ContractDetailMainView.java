@@ -669,16 +669,20 @@ public class ContractDetailMainView extends CustomComponent {
 		paymentDueDatePre = new ComboBox();
 		paymentDueDatePre.addItems("LD","CD","DD");
 		paymentDueDatePre.setWidth("80px");
+
 		String name=contract.getPaymentDueDate();
+		String lastName = "";
+		if(name !=null){
 		String preName = name.substring(0, 2);
-		if(preName.equals("LD")){
-			paymentDueDatePre.select("LD");
-		}else if(preName.equals("CD")){
-			paymentDueDatePre.select("CD");
-		}else if(preName.equals("DD")){
-			paymentDueDatePre.select("DD");
+			if(preName.equals("LD")){
+				paymentDueDatePre.select("LD");
+			}else if(preName.equals("CD")){
+				paymentDueDatePre.select("CD");
+			}else if(preName.equals("DD")){
+				paymentDueDatePre.select("DD");
+			}
+		 lastName = name.substring(2, name.length());
 		}
-		String lastName = name.substring(2, name.length());
 		paymentDueDatePre.setNullSelectionItemId("");
 		paymentDueDateTxt = new TextField();
 		paymentDueDateTxt.setWidth("90px");

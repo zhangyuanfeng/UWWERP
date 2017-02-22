@@ -10,6 +10,7 @@ import org.springframework.util.ObjectUtils;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.repository.ContractEventFileRepository;
 import com.bpt.repository.ContractShipmentEventRepository;
@@ -38,6 +39,10 @@ public class ContractShipmentEventService {
 
 	public List<ContractShipmentEvent> findByContractAndParamenterUpdateNeed(Contract type, Integer need) {
 		return contractShipmentEventRepository.findByContractAndParamenterUpdateNeed(type, need);
+	}
+	
+	public List<ContractShipmentEvent> findByContractResouceAndParamenterUpdateNeed(Contractresource resource, Integer need) {
+		return contractShipmentEventRepository.findByContractResourcAndParamenterUpdateNeed(resource.getContract(), resource, need);
 	}
 
 	public ContractShipmentEvent findByContractAndEventId(Contract type, Item event) {

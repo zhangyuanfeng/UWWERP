@@ -2,10 +2,12 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 
 
@@ -27,6 +29,9 @@ public interface ContractShipmentEventRepository extends CrudRepository<Contract
 	public List<ContractShipmentEvent> findByContract(Contract contract);
 	
 	public List<ContractShipmentEvent> findByContractAndParamenterUpdateNeed(Contract contract,Integer need);
+	
+	@Query ("select o from ContractShipmentEvent o where o.contract = ?1  and (o.contractresource = ?2 or o.contractresource is null) and o.paramenterUpdateNeed = ?3")
+	public List<ContractShipmentEvent> findByContractResourcAndParamenterUpdateNeed(Contract contract,Contractresource resource,Integer need);
 	
 	public ContractShipmentEvent findByContractAndEventId(Contract type,Item event);
 
