@@ -67,7 +67,7 @@ public class ContractDetailParameterView extends CustomComponent {
 	private Boolean isSell;
 	
 	// 主布局
-	private	VerticalLayout mainLayout ;
+	private VerticalLayout mainLayout ;
 			
 	public ContractDetailParameterView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -88,8 +88,9 @@ public class ContractDetailParameterView extends CustomComponent {
 		
 		// 主布局
 	    mainLayout = new VerticalLayout();
-	    mainLayout.addStyleName("erp-box-block erp-p-15");
+	    mainLayout.addStyleName("erp-box-block erp-gridLayout v-scrollable erp-componentAutoHeight");
 		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
 		setCompositionRoot(mainLayout);
 	}
 
@@ -117,15 +118,19 @@ public class ContractDetailParameterView extends CustomComponent {
 		
 		ContractShipmentEvent contractShipEvent  = contractShipmentEventService.findByContractAndEventId(contract,contractEvent);
 		
-		//自定义容器
-		ERPPanel panel = new ERPPanel();
-		panel.setHeight("");
-		mainLayout.addComponent(panel);
-		
-		
+	
 		//标题
 		int i = 1;
 		for(Contractresource resourceItem:resourceList){
+			//自定义容器
+			ERPPanel panel = new ERPPanel();
+			panel.setHeight("");
+			panel.setPanelHeight("200");
+			panel.setWidth("100%");
+			//panel.addStyleName("erp-pull-left erp-mr-15");
+			mainLayout.addComponent(panel);
+			
+			
 			List<ContractShipmentEvent> resourceeventList = new Vector() ;
 			if(resourceItem.getCounterpartyResource() !=null){
 				resourceeventList = contractShipmentEventService.findByContractAndParamenterUpdateNeed(resourceItem.getCounterpartyResource().getContract(),1);
@@ -151,13 +156,15 @@ public class ContractDetailParameterView extends CustomComponent {
 			
 			
 			
-			//按钮
+			//save按钮
 			Button save = new Button("Save");
 			save.addStyleName("erp-btn erp-dark erp-mr-5");
+			panel.addHeaderComponents(save);
+			//add按钮
 			Button addOneRow = new Button("Add Component");
 			addOneRow.addStyleName("erp-btn erp-primary");
-			panel.addHeaderComponents(addOneRow);
-			panel.addHeaderComponents(save);
+			panel.addBottomComponents(addOneRow, null);
+			
 			
 			
 			//表格

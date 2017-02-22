@@ -50,7 +50,7 @@ public class ContractDetailEventView extends CustomComponent {
 		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("100%");
+		mainLayout.setSizeFull();
 		mainLayout.addStyleName("erp-box-block erp-p-15");
 
 		//自定义容器
@@ -76,7 +76,6 @@ public class ContractDetailEventView extends CustomComponent {
 		//表格
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		panel.addBodyContent(table);
 		
 		container = new BeanItemContainer<ContractShipmentEvent>(ContractShipmentEvent.class);
 		table.setContainerDataSource(container);

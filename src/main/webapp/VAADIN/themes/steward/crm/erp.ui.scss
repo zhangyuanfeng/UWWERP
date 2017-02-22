@@ -598,7 +598,8 @@
     border-radius: 2px;
     box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.2);
   }
-  .erp-card .erp-card-header {
+  .erp-card .erp-card-header,
+  .erp-card .erp-card-bottom{
     margin-bottom: 0px;
     border-bottom: 1px solid rgba(0, 0, 0, 0.125);
     background: #f5f5f5;
@@ -606,12 +607,26 @@
     //height: 42px;
     display: block;
   }
+
+  .erp-card .erp-card-header .erp-btn,
+  .erp-card .erp-card-header .erp-form-control{
+    padding:3px 13px;
+  }
+  .erp-card .erp-card-header .v-filterselect{height:30px;}
+  
+  .erp-card .erp-card-bottom{
+    border-top:1px solid rgba(0, 0, 0, 0.125);
+    border-bottom:none;
+  }
   .erp-card .erp-card-header:before,
-  .erp-card .erp-card-header:after {
+  .erp-card .erp-card-header:after,
+  .erp-card .erp-card-bottom:before,
+  .erp-card .erp-card-bottom:after{
     content: "";
     display: table;
   }
-  .erp-card .erp-card-header:after {
+  .erp-card .erp-card-header:after,
+  .erp-card .erp-card-bottom:after {
     clear: both;
   }
   .erp-card .erp-card-body {
@@ -909,8 +924,8 @@
   /*------------------------------------------------------------------------------------*/
   /*所有空间预留*/
   .v-spacing {
-    width: 12px;
-    height: 12px;
+    width: 16px !important;
+    height: 16px !important;
   }
   /*------------------------------------------------------------------------------------*/
   /*自定义滚动条*/
@@ -1002,5 +1017,11 @@
     background: #5198df;
     background:#3c6ab3;
     color: #fff;
+  }
+
+  /*------------------------------------------------------------------------------------*/
+  /*子组件高度为自动设置*/
+  .erp-componentAutoHeight > .v-expand > .v-slot{
+    height:auto !important;
   }
 }
