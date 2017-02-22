@@ -107,6 +107,8 @@ public class ContractDetail extends TabSheet implements View {
 		    	}
 		    }
 		});
+		
+		lcSheet.initDate(contract);
 	}
 	
 	public void refresh() {

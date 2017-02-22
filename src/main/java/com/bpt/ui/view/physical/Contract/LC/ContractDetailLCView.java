@@ -93,7 +93,7 @@ public class ContractDetailLCView extends CustomComponent {
 		newLC.addStyleName("erp-btn erp-primary erp-mt-10");
 		newLC.addClickListener(e -> {
 			addLCWindow = new AddLCWindow(context);
-			//addLCWindow.initNewEvent(contract);
+			addLCWindow.initDate(contract);
 			addLCWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addLCWindow);
 		});
@@ -293,8 +293,6 @@ public class ContractDetailLCView extends CustomComponent {
 		this.contract = contract;
 		container.removeAllItems();
 		container.addAll(lcResourceService.findLCByContract(contract));
-		
-		
 	}
 	
 	public Contract getContract() {

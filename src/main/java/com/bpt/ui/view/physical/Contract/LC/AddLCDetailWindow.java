@@ -22,6 +22,7 @@ import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.RegexpValidator;
+import com.vaadin.navigator.View;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
@@ -56,8 +57,6 @@ public class AddLCDetailWindow extends Window {
 	private Letterofcredit lc; 
 	
 	// 2017-02-21 BE-49
-	private ContractService contractService;
-	
 	private Contract contract;
 	
 	public AddLCDetailWindow(@Autowired ApplicationContext context)  {  
@@ -67,8 +66,6 @@ public class AddLCDetailWindow extends Window {
 		contractResourceService = context.getBean(ContractresourceService.class);
 		
 		lcResourceService = context.getBean(LCResourceService.class);
-		
-		contractService = context.getBean(ContractService.class);
 		
 		LCDetailList = new Vector();
 		
@@ -89,7 +86,7 @@ public class AddLCDetailWindow extends Window {
 				Contractresource resource = contractResourceService.findByResourceRef(resourceRef.getValue());
 				existSet.add(resource.getId());
 				
-				if (count == 0) {
+				if ((contract == null || contract.getId() == null) && count == 0) {
 					contract = resource.getContract();
 				}
 				
@@ -127,9 +124,24 @@ public class AddLCDetailWindow extends Window {
 				LCDetailList.add(LCDetail);
 			}
 			
-			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-			view.getLcSheet().getAddLCWindow().setLcResourceMappingList(LCDetailList);
-			view.getLcSheet().getAddLCWindow().refreshEditData();
+			AddLCWindow window = null;
+			
+			View currentView = UI.getCurrent().getNavigator().getCurrentView();
+			if (currentView instanceof LCView) {
+				LCView view = (LCView) currentView;
+				
+				window = view.getAddLCWindow();
+			} else if (currentView instanceof ContractDetail) {
+				ContractDetail view = (ContractDetail) currentView;
+				
+				window = view.getLcSheet().getAddLCWindow();
+			}
+			
+			if (window != null) {
+				window.setLcResourceMappingList(LCDetailList);
+				window.refreshEditData();
+			}
+			
 			close();
 		});
 	
@@ -387,8 +399,9 @@ public class AddLCDetailWindow extends Window {
 	}
 
 
-	public void setLc(Letterofcredit lc) {
+	public void setLc(Letterofcredit lc, Contract contract) {
 		this.lc = lc;
+		this.contract = contract;
 	}
 	
 	

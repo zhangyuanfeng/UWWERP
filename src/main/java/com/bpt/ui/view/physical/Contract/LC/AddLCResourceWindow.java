@@ -59,7 +59,6 @@ public class AddLCResourceWindow extends Window {
 	
 	// 2017-02-21 BE-49
 	private ComboBox contractComboBox;
-	private Contract contract;
 	private Set<Integer> existSet;
 	
 	public AddLCResourceWindow(@Autowired ApplicationContext context, Contract contract)  {  
@@ -71,8 +70,6 @@ public class AddLCResourceWindow extends Window {
 		contractResourceService = context.getBean(ContractresourceService.class);
 		
 		lcResourceService = context.getBean(LCResourceService.class);
-		
-		this.contract = contract;
 		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -119,7 +116,7 @@ public class AddLCResourceWindow extends Window {
 		
 		search.addClickListener(e->{
 			Contract tmp = contract;
-			if (contract == null || contract.getId() == 0) {
+			if (contract == null || contract.getId() == null) {
 				if (contractComboBox.getValue() != null) {
 					tmp = (Contract) contractComboBox.getValue();
 				}
@@ -158,19 +155,31 @@ public class AddLCResourceWindow extends Window {
 		submit.setWidth("100px");
 		
 		submit.addClickListener(e -> {
-			Navigator navigator = UI.getCurrent().getNavigator();
-			View v = navigator.getCurrentView();
+			AddLCDetailWindow window = null;
 			
-			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
-				int iid = (Integer) ids.next();
-				com.vaadin.data.Item item = table.getItem(iid);
-				CheckBox checkbox = (CheckBox) (item.getItemProperty("select").getValue());
-				if(checkbox.getValue() && checkbox.isEnabled()){
-					Label LCresourceRef = (Label) (item.getItemProperty("resourceRef").getValue());
-					view.getLcSheet().getAddLCWindow().getAddLCDetailWindow().addOneRow(LCresourceRef.getValue());
+			View currentView = UI.getCurrent().getNavigator().getCurrentView();
+			if (currentView instanceof LCView) {
+				LCView view = (LCView) currentView;
+				
+				window = view.getAddLCWindow().getAddLCDetailWindow();
+			} else if (currentView instanceof ContractDetail) {
+				ContractDetail view = (ContractDetail) currentView;
+				
+				window = view.getLcSheet().getAddLCWindow().getAddLCDetailWindow();
+			}
+			
+			if (window != null) {
+				for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+					int iid = (Integer) ids.next();
+					com.vaadin.data.Item item = table.getItem(iid);
+					CheckBox checkbox = (CheckBox) (item.getItemProperty("select").getValue());
+					if(checkbox.getValue() && checkbox.isEnabled()){
+						Label LCresourceRef = (Label) (item.getItemProperty("resourceRef").getValue());
+						window.addOneRow(LCresourceRef.getValue());
+					}
 				}
 			}
+			
 			close();
 		});
 	

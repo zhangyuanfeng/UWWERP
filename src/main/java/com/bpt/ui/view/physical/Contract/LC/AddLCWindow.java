@@ -699,7 +699,7 @@ public class AddLCWindow extends Window {
 		
 		edit.addClickListener(e -> {
 			addLCDetailWindow = new AddLCDetailWindow(context);
-			addLCDetailWindow.setLc(lc);
+			addLCDetailWindow.setLc(lc, contract);
 			addLCDetailWindow.initData(LcResourceMappingList);
 			//addContractPaymentDetailWindow.initData(contract,PaymentDetailList);
 			addLCDetailWindow.setWidth("1500");
@@ -1007,6 +1007,10 @@ public class AddLCWindow extends Window {
 		DecimalFormat format = new DecimalFormat("#.00");
 		String sMoney = format.format(totalAmount);
 		LCAmountValue.setValue(sMoney);
+	}
+	
+	public void initDate(Contract contract){
+		this.contract = contract;
 	}
 	
 	public void initEditLCData(Letterofcredit lc){
