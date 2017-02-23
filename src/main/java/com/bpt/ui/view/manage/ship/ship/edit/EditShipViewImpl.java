@@ -8,6 +8,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ship;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.ship.ShipManageView;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -15,6 +16,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -34,7 +36,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditShipViewImpl.EDITSHIP_VIEW)
-public class EditShipViewImpl extends CustomComponent implements View, EditShipView {
+public class EditShipViewImpl extends CustomComponent implements BaseView, EditShipView {
 	public final static String EDITSHIP_VIEW = "editShipIdView";
 	private EditShipPresenter presenter;
 	private BeanItemContainer<Item> shipTypeContainer;
@@ -281,5 +283,25 @@ public class EditShipViewImpl extends CustomComponent implements View, EditShipV
 	@Override
 	public void submitEnable() {
 		commit.setEnabled(true);
+	}
+
+	@Override
+	public String getPathName() {
+		return "Ship details";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.SHIP;
+	}
+
+	@Override
+	public String getViewName() {
+		return EDITSHIP_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return ShipManageView.SHIP_MANAGE_VIEW;
 	}
 }

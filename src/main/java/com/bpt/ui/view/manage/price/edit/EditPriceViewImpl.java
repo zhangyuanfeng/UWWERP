@@ -7,11 +7,13 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.PriceComponentDetail;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.price.PriceManageView;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -31,7 +33,7 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditPriceViewImpl.EDITPRICE_VIEW)
-public class EditPriceViewImpl extends CustomComponent implements View , EditPriceView{
+public class EditPriceViewImpl extends CustomComponent implements BaseView , EditPriceView{
 	
 	public final static String EDITPRICE_VIEW = "editPriceView";
 	private Button delete;
@@ -174,6 +176,26 @@ public class EditPriceViewImpl extends CustomComponent implements View , EditPri
 		componentTypeContainer.addAll(ItemList);
 
 		
+	}
+
+	@Override
+	public String getPathName() {
+		return "Price details";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.MONEY;
+	}
+
+	@Override
+	public String getViewName() {
+		return EDITPRICE_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return PriceManageView.PRICE_MANAGE_VIEW;
 	}
 
 

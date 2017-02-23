@@ -9,6 +9,8 @@ import org.vaadin.addon.loadpanel.LoadHandler;
 import org.vaadin.addon.loadpanel.LoadPanel;
 
 import com.bpt.entity.User;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.user.UserMemberView;
 import com.bpt.ui.view.user.user.create.CreateUserWindowImpl;
 import com.constant.DisplayConstants;
 import com.constant.StringConstants;
@@ -33,7 +35,7 @@ import com.vaadin.ui.themes.ValoTheme;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = QueryUserViewImpl.USER_VIEW)
-public class QueryUserViewImpl extends CustomComponent implements View, QueryUserView {
+public class QueryUserViewImpl extends CustomComponent implements BaseView, QueryUserView {
 
 	public final static String USER_VIEW = "userView";
 
@@ -59,11 +61,12 @@ public class QueryUserViewImpl extends CustomComponent implements View, QueryUse
 	}
 
 	public void initUI(){
-		
+
 		VerticalLayout bodyLayout = buildInfo();
-		bodyLayout.addStyleName("erp-box-block");
-		
-		setCompositionRoot(bodyLayout);
+		bodyLayout.addStyleName("crm-box-block");
+		mainLayout.addComponent(bodyLayout);
+		mainLayout.setExpandRatio(bodyLayout, 15 * 1.0f);
+				
 		setSizeFull();
 	}
 
@@ -249,5 +252,25 @@ public class QueryUserViewImpl extends CustomComponent implements View, QueryUse
 			}
 
 		});
+	}
+
+	@Override
+	public String getPathName() {
+		return "Users";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.USERS;
+	}
+
+	@Override
+	public String getViewName() {
+		return USER_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return UserMemberView.USERMEMBER_VIEW;
 	}
 }

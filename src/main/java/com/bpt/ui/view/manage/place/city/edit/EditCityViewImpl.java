@@ -8,6 +8,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.City;
 import com.bpt.entity.Country;
 import com.bpt.entity.Province;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
 import com.vaadin.data.Property.ValueChangeEvent;
@@ -17,6 +18,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -36,7 +38,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditCityViewImpl.EDITCITY_VIEW)
-public class EditCityViewImpl extends CustomComponent implements View, EditCityView {
+public class EditCityViewImpl extends CustomComponent implements BaseView, EditCityView {
 
 	public final static String EDITCITY_VIEW = "editCityView";
 	private EditCityPresenter presenter;
@@ -315,5 +317,25 @@ public class EditCityViewImpl extends CustomComponent implements View, EditCityV
 	@Override
 	public void submitEnable() {
 		commit.setEnabled(true);
+	}
+
+	@Override
+	public String getPathName() {
+		return "City details";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.MAP;
+	}
+
+	@Override
+	public String getViewName() {
+		return EDITCITY_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return PlaceManageView.PLACE_MANAGE_VIEW;
 	}
 }

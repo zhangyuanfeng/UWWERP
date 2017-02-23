@@ -21,6 +21,8 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.constant.ItemConstants;
@@ -28,6 +30,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.DateRangeValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -49,7 +52,7 @@ import com.vaadin.ui.themes.ValoTheme;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = IntentionDetailAddView.INTENTION_ADD)
-public class IntentionDetailAddView extends CustomComponent implements View{
+public class IntentionDetailAddView extends CustomComponent implements BaseView{
 	
 	public final static String INTENTION_ADD = "intentionAdd";
 	private Contract contract;
@@ -388,6 +391,26 @@ public class IntentionDetailAddView extends CustomComponent implements View{
 		UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
 		IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
 		view.initData(contract);
+	}
+
+	@Override
+	public String getPathName() {
+		return "New Intention";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.PLUS;
+	}
+
+	@Override
+	public String getViewName() {
+		return INTENTION_ADD;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return IntentionView.INTENTION_VIEW;
 	}
 
 }

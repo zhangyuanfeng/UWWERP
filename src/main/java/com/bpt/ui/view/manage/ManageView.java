@@ -3,9 +3,11 @@ package com.bpt.ui.view.manage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.user.UserMemberType;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -24,7 +26,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = ManageView.MANAGE_VIEW)
-public class ManageView extends CustomComponent implements View {
+public class ManageView extends CustomComponent implements BaseView {
 
 	public final static String MANAGE_VIEW = "manageView";
 
@@ -64,6 +66,26 @@ public class ManageView extends CustomComponent implements View {
 	@Override
 	public void enter(ViewChangeEvent event) {
 		setSizeFull();
+	}
+
+	@Override
+	public String getPathName() {
+		return "Data Manage";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.DATABASE;
+	}
+
+	@Override
+	public String getViewName() {
+		return MANAGE_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return null;
 	}
 
 }

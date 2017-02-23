@@ -9,6 +9,8 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailAddView;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
@@ -34,7 +36,7 @@ import com.vaadin.ui.UI;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = IntentionView.INTENTION_VIEW)
-public class IntentionView extends CustomComponent implements View {
+public class IntentionView extends CustomComponent implements BaseView {
 	
 	public final static String INTENTION_VIEW = "IntentionView";
 	
@@ -217,7 +219,6 @@ public class IntentionView extends CustomComponent implements View {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
 		
 	}
 
@@ -259,6 +260,26 @@ public class IntentionView extends CustomComponent implements View {
 			container.addAll(contractService.findByStatusId(contractStatus));
 		}
 
+	}
+
+	@Override
+	public String getPathName() {
+		return "Intention Book";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_WORD_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return INTENTION_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return PhysicalView.PHYSICAL_VIEW;
 	}
 
 }

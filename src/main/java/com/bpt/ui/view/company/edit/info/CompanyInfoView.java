@@ -5,12 +5,14 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.company.edit.EditCompanyWindowImpl;
 import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
 import com.constant.DisplayConstants;
 import com.constant.StringConstants;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -27,7 +29,7 @@ import com.vaadin.ui.themes.ValoTheme;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = CompanyInfoView.COMPANY_INFO_VIEW)
-public class CompanyInfoView extends CustomComponent implements View {
+public class CompanyInfoView extends CustomComponent implements BaseView {
 
 	public final static String COMPANY_INFO_VIEW = "companyInfoView";
 
@@ -62,7 +64,7 @@ public class CompanyInfoView extends CustomComponent implements View {
 		VerticalLayout outLayout = new VerticalLayout();
 		outLayout.setSizeFull();
 		
-		HorizontalLayout navigationLayout = new HorizontalLayout();
+/*		HorizontalLayout navigationLayout = new HorizontalLayout();
 		navigationLayout.setWidth("400px");
 		outLayout.addComponent(navigationLayout);
 		
@@ -85,7 +87,7 @@ public class CompanyInfoView extends CustomComponent implements View {
 		
 		Label spacesLabel = new Label(); 
 		navigationLayout.addComponent(spacesLabel);
-		navigationLayout.setExpandRatio(spacesLabel, 11 * 1.0f);
+		navigationLayout.setExpandRatio(spacesLabel, 11 * 1.0f);*/
 		
 		// panel滚动
 		Panel panel = new Panel();
@@ -238,6 +240,25 @@ public class CompanyInfoView extends CustomComponent implements View {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
+	}
+
+	@Override
+	public String getPathName() {
+		return "Company details";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return null;
+	}
+
+	@Override
+	public String getViewName() {
+		return COMPANY_INFO_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return QueryCompanyViewImpl.COMPANY_VIEW;
 	}
 }

@@ -7,8 +7,11 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.bpt.entity.ItemGroup;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.manage.ManageView;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -20,7 +23,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = ItemManageView.MANAGE_ITEM)
-public class ItemManageView extends CustomComponent implements View {
+public class ItemManageView extends CustomComponent implements BaseView {
 
 	public final static String MANAGE_ITEM = "itemManageView";
 
@@ -70,6 +73,26 @@ public class ItemManageView extends CustomComponent implements View {
 	@Override
 	public void enter(ViewChangeEvent event) {
 
+	}
+
+	@Override
+	public String getPathName() {
+		return "Item Manage";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return null;
+	}
+
+	@Override
+	public String getViewName() {
+		return MANAGE_ITEM;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return ManageView.MANAGE_VIEW;
 	}
 
 }

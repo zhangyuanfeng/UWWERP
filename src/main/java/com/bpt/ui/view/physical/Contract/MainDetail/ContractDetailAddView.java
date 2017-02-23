@@ -22,7 +22,9 @@ import com.bpt.service.PortService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -52,7 +54,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = ContractDetailAddView.CONTRACT_ADD)
-public class ContractDetailAddView extends CustomComponent implements View {
+public class ContractDetailAddView extends CustomComponent implements BaseView {
 
 	public final static String CONTRACT_ADD = "contractAdd";
 	private VerticalLayout mainInfoLayout;
@@ -788,4 +790,24 @@ public class ContractDetailAddView extends CustomComponent implements View {
 	private User getCurrentUser() {
         return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
     }
+
+	@Override
+	public String getPathName() {
+		return "Add Contract";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.PLUS;
+	}
+
+	@Override
+	public String getViewName() {
+		return CONTRACT_ADD;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return ContractView.CONTRACT_VIEW;
+	}
 }

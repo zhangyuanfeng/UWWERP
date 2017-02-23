@@ -4,14 +4,14 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
 import com.bpt.entity.UserCompany;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.user.UserMemberView;
 import com.bpt.ui.view.user.company.create.CreateUserCompanyWindowImpl;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -31,7 +31,7 @@ import com.vaadin.ui.themes.ValoTheme;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = QueryUserCompanyViewImpl.USERCOMPANY_VIEW)
-public class QueryUserCompanyViewImpl extends CustomComponent implements View, QueryUserCompanyView {
+public class QueryUserCompanyViewImpl extends CustomComponent implements BaseView, QueryUserCompanyView {
 
 	public final static String USERCOMPANY_VIEW = "userCompanyView";
 
@@ -271,5 +271,25 @@ public class QueryUserCompanyViewImpl extends CustomComponent implements View, Q
 
 	public void setPresenter(QueryUserCompanyViewPresenterImpl presenter) {
 		this.presenter = presenter;
+	}
+
+	@Override
+	public String getPathName() {
+		return "Company";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.USERS;
+	}
+
+	@Override
+	public String getViewName() {
+		return USERCOMPANY_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return UserMemberView.USERMEMBER_VIEW;
 	}
 }

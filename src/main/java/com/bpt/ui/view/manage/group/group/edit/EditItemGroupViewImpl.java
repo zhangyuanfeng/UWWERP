@@ -2,15 +2,15 @@ package com.bpt.ui.view.manage.group.group.edit;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
 import com.bpt.entity.ItemGroup;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.group.GroupManageView;
-import com.bpt.ui.view.manage.item.item.ItemView;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -28,7 +28,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditItemGroupViewImpl.EDITITEMGROUP_VIEW)
-public class EditItemGroupViewImpl extends CustomComponent implements View, EditItemGroupView {
+public class EditItemGroupViewImpl extends CustomComponent implements BaseView, EditItemGroupView {
 
 	public final static String EDITITEMGROUP_VIEW = "editItemGroupView";
 	private EditItemGroupPresenter presenter;
@@ -180,5 +180,25 @@ public class EditItemGroupViewImpl extends CustomComponent implements View, Edit
 	@Override
 	public void submitEnable() {
 		commit.setEnabled(true);
+	}
+
+	@Override
+	public String getPathName() {
+		return "Group details";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return null;
+	}
+
+	@Override
+	public String getViewName() {
+		return EDITITEMGROUP_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return GroupManageView.GROUP_MANAGE_VIEW;
 	}
 }

@@ -10,12 +10,15 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.MarketElement;
 import com.bpt.service.MarketElementService;
 import com.bpt.ui.component.ExcelBuilder;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.util.FileReceiver;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.TemplateDownload;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.Page;
 import com.vaadin.server.StreamResource;
 import com.vaadin.shared.Position;
@@ -37,7 +40,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = MarketElementExcelView.MARKET_ELEMENT_EXCEL_VIEW)
-public class MarketElementExcelView extends CustomComponent implements View {
+public class MarketElementExcelView extends CustomComponent implements BaseView {
 	public final static String MARKET_ELEMENT_EXCEL_VIEW = "marketElementExcelView";
 	@Autowired
 	private MarketElementService marketElementService;
@@ -246,5 +249,25 @@ public class MarketElementExcelView extends CustomComponent implements View {
 	@Override
 	public void enter(ViewChangeEvent event) {
 
+	}
+
+	@Override
+	public String getPathName() {
+		return "Market data import ";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_EXCEL_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return MARKET_ELEMENT_EXCEL_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return ExcelView.EXCEL_VIEW;
 	}
 }

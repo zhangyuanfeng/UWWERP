@@ -8,6 +8,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.PriceIndex;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
@@ -16,6 +17,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -35,7 +37,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditTypicalValueViewImpl.EDIT_TYPICALVALUE_VIEW)
-public class EditTypicalValueViewImpl extends CustomComponent implements View, EditTypicalValueView {
+public class EditTypicalValueViewImpl extends CustomComponent implements BaseView, EditTypicalValueView {
 	public final static String EDIT_TYPICALVALUE_VIEW = "editTypicalValueView";
 
 	private EditTypicalValuePresenter presenter;
@@ -258,5 +260,25 @@ public class EditTypicalValueViewImpl extends CustomComponent implements View, E
 	@Override
 	public void submitEnable() {
 		submit.setEnabled(true);
+	}
+
+	@Override
+	public String getPathName() {
+		return "Typical Value details";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return null;
+	}
+
+	@Override
+	public String getViewName() {
+		return EDIT_TYPICALVALUE_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return CommodityManageView.COMMODITY_MANAGE_VIEW;
 	}
 }

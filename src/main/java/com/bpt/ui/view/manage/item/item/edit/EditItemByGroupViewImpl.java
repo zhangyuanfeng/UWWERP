@@ -8,12 +8,15 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.manage.item.ItemManageView;
 import com.bpt.ui.view.manage.item.item.ItemView;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -31,7 +34,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditItemByGroupViewImpl.EDITITEMBYGROUP_VIEW)
-public class EditItemByGroupViewImpl extends CustomComponent implements View, EditItemByGroupView {
+public class EditItemByGroupViewImpl extends CustomComponent implements BaseView, EditItemByGroupView {
 	public final static String EDITITEMBYGROUP_VIEW = "editItemByGroupView";
 	private EditItemByGroupPresenter presenter;
 //	private BeanItemContainer<ItemGroup> itemGroupContainer;
@@ -271,7 +274,6 @@ public class EditItemByGroupViewImpl extends CustomComponent implements View, Ed
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
 	}
 
 	// 返回并刷新
@@ -294,5 +296,25 @@ public class EditItemByGroupViewImpl extends CustomComponent implements View, Ed
 	@Override
 	public void submitEnable() {
 		commit.setEnabled(true);
+	}
+
+	@Override
+	public String getPathName() {
+		return "Item details";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return null;
+	}
+
+	@Override
+	public String getViewName() {
+		return EDITITEMBYGROUP_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return ItemView.ITEM_VIEW;
 	}
 }

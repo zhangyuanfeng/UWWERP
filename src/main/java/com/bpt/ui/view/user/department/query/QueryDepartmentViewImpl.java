@@ -6,14 +6,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.CompanyDepartment;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.user.UserMemberView;
 import com.bpt.ui.view.user.department.create.CreateDepartmentWindow;
 import com.bpt.ui.view.user.department.edit.EditDepartmentView;
 import com.bpt.ui.view.user.department.edit.EditDepartmentViewImpl;
-import com.constant.DisplayConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -36,7 +36,7 @@ import com.vaadin.ui.themes.ValoTheme;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = QueryDepartmentViewImpl.DEPARTMENT_VIEW)
-public class QueryDepartmentViewImpl extends CustomComponent implements View, QueryDepartmentView {
+public class QueryDepartmentViewImpl extends CustomComponent implements BaseView, QueryDepartmentView {
 
 	public final static String DEPARTMENT_VIEW = "departmentView";
 	
@@ -56,7 +56,6 @@ public class QueryDepartmentViewImpl extends CustomComponent implements View, Qu
 	}
 
 	private void init() {
-		setCaption(DisplayConstants.department);
 		// 主布局
 		VerticalLayout mainlayout = new VerticalLayout();
 		mainlayout.setSizeFull();
@@ -204,5 +203,25 @@ public class QueryDepartmentViewImpl extends CustomComponent implements View, Qu
 	@Override
 	public void enter(ViewChangeEvent event) {
 		
+	}
+
+	@Override
+	public String getPathName() {
+		return "Department";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.USERS;
+	}
+
+	@Override
+	public String getViewName() {
+		return DEPARTMENT_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return UserMemberView.USERMEMBER_VIEW;
 	}
 }

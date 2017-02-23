@@ -10,12 +10,15 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.DerivativeTransaction;
 import com.bpt.service.DerivativeTransactionService;
 import com.bpt.ui.component.ExcelBuilder;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.derivative.DerivativeView;
 import com.bpt.util.FileReceiver;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.TemplateDownload;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.Page;
 import com.vaadin.server.StreamResource;
 import com.vaadin.shared.Position;
@@ -37,7 +40,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = DerivativeTransactionExcelView.DERIVATIVE_TRANSACTION_EXCEL_VIEW)
-public class DerivativeTransactionExcelView extends CustomComponent implements View {
+public class DerivativeTransactionExcelView extends CustomComponent implements BaseView {
 	public final static String DERIVATIVE_TRANSACTION_EXCEL_VIEW = "derivativeTransactionExcelView";
 	@Autowired
 	private DerivativeTransactionService derivativeTransactionService;
@@ -262,5 +265,25 @@ public class DerivativeTransactionExcelView extends CustomComponent implements V
 	@Override
 	public void enter(ViewChangeEvent event) {
 
+	}
+
+	@Override
+	public String getPathName() {
+		return "Daily futures trading ";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_EXCEL_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return DERIVATIVE_TRANSACTION_EXCEL_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return DerivativeView.DERIVATIVE_VIEW;
 	}
 }

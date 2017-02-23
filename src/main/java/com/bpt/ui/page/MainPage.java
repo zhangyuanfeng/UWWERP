@@ -13,6 +13,7 @@ import com.vaadin.ui.ComponentContainer;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.VerticalLayout;
 
 /**
  * 主界面
@@ -33,19 +34,30 @@ public class MainPage extends CustomComponent {
 		mainLayout.addStyleName("mainview");
 
 		// 添加主菜单
-		
 		mainLayout.addComponent(cotext.getBean(MainMenu.class));
 
+		// 右侧布局
+		VerticalLayout rgt = new VerticalLayout();
+		rgt.addStyleName("crm-main-right");
+		rgt.setSizeFull();
+		mainLayout.addComponent(rgt);
+		mainLayout.setExpandRatio(rgt, 1.0f);
+		// 路径
+		PathBar pathBar = new PathBar();
+		pathBar.addStyleName("crm-navigation");
+		rgt.addComponent(pathBar);
 		// 添加内容容器
 		ComponentContainer contentContainer = new CssLayout();
 		contentContainer.addStyleName("view-content");
+		// 添加样式类
+		contentContainer.addStyleName("crm-view-container");
 		contentContainer.setSizeFull();
-		mainLayout.addComponent(contentContainer);
-		mainLayout.setExpandRatio(contentContainer, 1.0f);
+		rgt.addComponent(contentContainer);
+		rgt.setExpandRatio(contentContainer, 1.0f);
 
 		// 以内容容器为核心创建导航器
 		ViewProvider provider = MainUI.getProvider();
-		new ViewNavigator(contentContainer, provider);
+		new ViewNavigator(contentContainer, provider, pathBar);
 
 		// CustomComponent默认继承HorizontalLayout，这里需要先全屏显示
 		setSizeFull();

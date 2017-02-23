@@ -1,11 +1,8 @@
 package com.bpt.ui.view.home;
 
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Vector;
-
 import org.activiti.engine.FormService;
 import org.activiti.engine.IdentityService;
 import org.activiti.engine.RepositoryService;
@@ -15,19 +12,17 @@ import org.activiti.engine.task.Task;
 import org.activiti.engine.task.TaskQuery;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
 import com.bpt.entity.User;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.ApprovalView;
-import com.bpt.ui.view.physical.intention.IntentionView;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
@@ -37,7 +32,7 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = HomeView.HOME_VIEW)
-public class HomeView extends CustomComponent implements View {
+public class HomeView extends CustomComponent implements BaseView {
 
 	public final static String HOME_VIEW = "homeView";
 	
@@ -81,7 +76,7 @@ public class HomeView extends CustomComponent implements View {
 		mainLayout.setMargin(true);
 		setCompositionRoot(mainLayout);
 		
-		mainLayout.addComponent(new Label("MainPage"));
+		//mainLayout.addComponent(new Label("MainPage"));
 		
 		mainLayout.addComponent(new Label("Pending Action List"));
 		
@@ -220,5 +215,25 @@ public class HomeView extends CustomComponent implements View {
 
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+
+	@Override
+	public String getPathName() {
+		return "Home Page";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.HOME;
+	}
+
+	@Override
+	public String getViewName() {
+		return HOME_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return null;
 	}
 }

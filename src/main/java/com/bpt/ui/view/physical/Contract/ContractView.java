@@ -4,14 +4,14 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -32,7 +32,7 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = ContractView.CONTRACT_VIEW)
-public class ContractView extends CustomComponent implements View {
+public class ContractView extends CustomComponent implements BaseView {
 	public final static String CONTRACT_VIEW = "contractView";
 
 	private BeanItemContainer<Contract> container;
@@ -193,7 +193,6 @@ public class ContractView extends CustomComponent implements View {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
 		init();
 	}
 
@@ -229,6 +228,26 @@ public class ContractView extends CustomComponent implements View {
 			container.addAll(contractService.findByStatusId(contractStatus));
 		}
 
+	}
+
+	@Override
+	public String getPathName() {
+		return "Contract Book";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_WORD_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return CONTRACT_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return PhysicalView.PHYSICAL_VIEW;
 	}
 
 }

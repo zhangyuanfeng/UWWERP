@@ -7,9 +7,12 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.ContractInvoice;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.PhysicalView;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -25,7 +28,7 @@ import com.vaadin.ui.UI;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = InvoiceView.INVOICE_VIEW)
-public class InvoiceView extends CustomComponent implements View, InvoiceRefresh {
+public class InvoiceView extends CustomComponent implements BaseView, InvoiceRefresh {
 
 	public final static String INVOICE_VIEW = "InvoiceView";
 	private Table table;
@@ -54,10 +57,7 @@ public class InvoiceView extends CustomComponent implements View, InvoiceRefresh
 		container.addAll(contractInvoiceService.findAll());
 
 	}
-
 	private void initUI() {
-		setCaption("Invoice");
-
 		Panel panel = new Panel();
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -170,5 +170,25 @@ public class InvoiceView extends CustomComponent implements View, InvoiceRefresh
 	@Override
 	public void refresh() {
 		initData();
+	}
+
+	@Override
+	public String getPathName() {
+		return "Invoice Book";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_WORD_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return INVOICE_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return PhysicalView.PHYSICAL_VIEW;
 	}
 }
