@@ -1,16 +1,19 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.Vector;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
@@ -110,9 +113,27 @@ public class AddLCDetailWindow extends Window {
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 			LCDetailList.clear();
+			
+			int count = 0;
+			String contract = "";
+			
 			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 				int iid = (Integer) ids.next();
 				com.vaadin.data.Item item = table.getItem(iid);
+				
+				Label contractRef = (Label) (item.getItemProperty("contractRef").getValue());
+				if (count == 0) {
+					contract = contractRef.getValue();
+				} else {
+					String tmp = contractRef.getValue();
+					
+					if (!StringUtils.equals(contract, tmp)) {
+						count += 1;
+						Notification.show("Please select the same Contract, error in line "+count+".");
+						return;
+					}
+				}
+				
 				Label resourceRef = (Label) (item.getItemProperty("resourceRef").getValue());
 				TextField allquantity = (TextField) (item.getItemProperty("allquantity").getValue());
 				TextField price = (TextField) (item.getItemProperty("price").getValue());
@@ -121,7 +142,9 @@ public class AddLCDetailWindow extends Window {
 				LCDetail.setAmount(new Double(price.getValue()));
 				LCDetail.setQunatity(new Double(allquantity.getValue()));
 				LCDetail.setResource(contractResourceService.findByResourceRef(resourceRef.getValue()));
+				
 				LCDetailList.add(LCDetail);
+				count ++;
 			}
 			
 			AddLCWindow window = null;

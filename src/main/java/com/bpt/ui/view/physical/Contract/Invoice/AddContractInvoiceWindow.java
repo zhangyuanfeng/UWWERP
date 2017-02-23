@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -8,6 +9,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.Vector;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -276,6 +278,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 		save.setWidth("100px");
 		save.addClickListener(e -> {
 			save.setEnabled(false);
+			
+			// 验证是否选择同一Company
+			List<ContractInvoiceDetail> contractInvoiceDetails = checkDetailTable();
 
 			if (contractInvoice == null) {
 				contractInvoice = new ContractInvoice();
@@ -303,30 +308,15 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 			contractInvoice.setInvoiceStatusId(invoiceStatus);
 
 			contractInvoice = contractInvoiceService.save(contractInvoice);
-
-			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
-				int iid = (Integer) ids.next();
-				com.vaadin.data.Item item = table.getItem(iid);
-				TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
-				Label contractCostid = (Label) (item.getItemProperty("costId").getValue());
-				ContractCost contractCost = contractCostService
-						.findById(new Integer(contractCostid.getValue()).intValue());
-				ContractInvoiceDetail InvoiceDetail = contractInvoiceDetailService
-						.findByContractCostAndContractInvoice(contractCost, contractInvoice);
-				if (InvoiceDetail != null) {
-					InvoiceDetail.setCurrency(contractCost.getCurrency());
-					InvoiceDetail.setAmount(new Double(payAmount.getValue()));
-				} else {
-					InvoiceDetail = new ContractInvoiceDetail();
-					InvoiceDetail.setAmount(new Double(payAmount.getValue()));
-					InvoiceDetail.setContractCost(contractCost);
-					InvoiceDetail.setContractInvoice(contractInvoice);
-					InvoiceDetail.setCurrency(contractCost.getCurrency());
-				}
-				contractInvoiceDetailService.save(InvoiceDetail);
-
+			
+			// Detail集赋予contractInvoice
+			for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
+				tmp.setContractInvoice(contractInvoice);
 			}
 
+			// 批量新增Details
+			contractInvoiceDetailService.save(contractInvoiceDetails);
+			
 			commitAfter();
 		});
 
@@ -336,6 +326,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 		submit.addClickListener(e -> {
 
 			submit.setEnabled(false);
+			
+			// 验证是否选择同一Company
+			List<ContractInvoiceDetail> contractInvoiceDetails = checkDetailTable();
 
 			if (contractInvoice == null) {
 				contractInvoice = new ContractInvoice();
@@ -363,29 +356,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 			contractInvoice.setInvoiceStatusId(invoiceStatus);
 
 			contractInvoice = contractInvoiceService.save(contractInvoice);
-
-			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
-				int iid = (Integer) ids.next();
-				com.vaadin.data.Item item = table.getItem(iid);
-				TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
-				Label contractCostid = (Label) (item.getItemProperty("costId").getValue());
-				ContractCost contractCost = contractCostService
-						.findById(new Integer(contractCostid.getValue()).intValue());
-				ContractInvoiceDetail InvoiceDetail = contractInvoiceDetailService
-						.findByContractCostAndContractInvoice(contractCost, contractInvoice);
-				if (InvoiceDetail != null) {
-					InvoiceDetail.setCurrency(contractCost.getCurrency());
-					InvoiceDetail.setAmount(new Double(payAmount.getValue()));
-				} else {
-					InvoiceDetail = new ContractInvoiceDetail();
-					InvoiceDetail.setAmount(new Double(payAmount.getValue()));
-					InvoiceDetail.setContractCost(contractCost);
-					InvoiceDetail.setContractInvoice(contractInvoice);
-					InvoiceDetail.setCurrency(contractCost.getCurrency());
-				}
-				contractInvoiceDetailService.save(InvoiceDetail);
-
+			
+			// Detail集赋予contractInvoice
+			for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
+				tmp.setContractInvoice(contractInvoice);
 			}
+
+			// 批量新增Details
+			contractInvoiceDetailService.save(contractInvoiceDetails);
 
 			commitAfter();
 		});
@@ -400,6 +378,54 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 		panel.setContent(mainLayout);
 		setContent(panel);
 		setModal(true);
+	}
+	
+	private List<ContractInvoiceDetail> checkDetailTable() {
+		List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
+		
+		int count = 0;
+		String companyName = "";
+		
+		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+			int iid = (Integer) ids.next();
+			com.vaadin.data.Item item = table.getItem(iid);
+			TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
+			Label contractCostid = (Label) (item.getItemProperty("costId").getValue());
+			ContractCost contractCost = contractCostService
+					.findById(new Integer(contractCostid.getValue()).intValue());
+			ContractInvoiceDetail InvoiceDetail = contractInvoiceDetailService
+					.findByContractCostAndContractInvoice(contractCost, contractInvoice);
+			if (InvoiceDetail != null) {
+				InvoiceDetail.setCurrency(contractCost.getCurrency());
+				InvoiceDetail.setAmount(new Double(payAmount.getValue()));
+			} else {
+				InvoiceDetail = new ContractInvoiceDetail();
+				InvoiceDetail.setAmount(new Double(payAmount.getValue()));
+				InvoiceDetail.setContractCost(contractCost);
+				InvoiceDetail.setContractInvoice(contractInvoice);
+				InvoiceDetail.setCurrency(contractCost.getCurrency());
+			}
+			
+			Label label = (Label) (item.getItemProperty("counterParty").getValue());
+			
+			if (count == 0) {
+				companyName = label.getValue();
+			} else {
+				String tmp = label.getValue();
+				
+				if (!StringUtils.equals(companyName, tmp)) {
+					count += 1;
+					Notification.show("Please select the same Company, error in line "+count+".");
+					return new ArrayList<ContractInvoiceDetail>();
+				}
+			}
+			
+			count ++;
+			
+			contractInvoiceDetails.add(InvoiceDetail);
+		}
+		
+		return contractInvoiceDetails;
 	}
 
 	public void initNewEvent(Contract contract) {

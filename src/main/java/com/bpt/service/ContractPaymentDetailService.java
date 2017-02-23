@@ -55,4 +55,8 @@ public class ContractPaymentDetailService {
 	public Double findTotalAmountByContractInvoice(ContractInvoice contractInvoice) {
 		return contractPaymentDetailRepository.findTotalAmountByContractInvoice(contractInvoice);
 	}
+	
+	public List<ContractPaymentDetail> save(List<ContractPaymentDetail> contractPaymentDetails) {
+		return (List<ContractPaymentDetail>) contractPaymentDetailRepository.save(contractPaymentDetails);
+	}
 }

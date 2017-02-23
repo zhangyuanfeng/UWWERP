@@ -90,4 +90,8 @@ public class ContractInvoiceDetailService {
 		
 		return contractInvoiceDetailRepository.findByCounterpartyAndContract(companyId, contractId);
 	}
+	
+	public List<ContractInvoiceDetail> save(List<ContractInvoiceDetail> contractInvoiceDetails) {
+		return (List<ContractInvoiceDetail>) contractInvoiceDetailRepository.save(contractInvoiceDetails);
+	}
 }
