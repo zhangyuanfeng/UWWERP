@@ -1,7 +1,6 @@
 package com.bpt.ui.view.company.query;
 
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.Page;
@@ -9,12 +8,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.vaadin.addon.loadpanel.LoadHandler;
 import org.vaadin.addon.loadpanel.LoadPanel;
-
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.company.CompanyTypeView;
 import com.bpt.ui.view.company.create.CreateCompanyWindowImpl;
 import com.bpt.ui.view.company.edit.info.CompanyInfoView;
-import com.constant.DisplayConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
@@ -41,7 +40,7 @@ import com.vaadin.ui.themes.ValoTheme;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = QueryCompanyViewImpl.COMPANY_VIEW)
-public class QueryCompanyViewImpl extends CustomComponent implements View, QueryCompanyView {
+public class QueryCompanyViewImpl extends CustomComponent implements BaseView, QueryCompanyView {
 
 	public final static String COMPANY_VIEW = "companyView";
 
@@ -390,5 +389,25 @@ public class QueryCompanyViewImpl extends CustomComponent implements View, Query
 //		partyListLayout.removeAllComponents();
 		
 		container.removeAllItems();
+	}
+
+	@Override
+	public String getPathName() {
+		return "Companys";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.USER;
+	}
+
+	@Override
+	public String getViewName() {
+		return COMPANY_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return CompanyTypeView.COMPANYTYPE_VIEW;
 	}
 }

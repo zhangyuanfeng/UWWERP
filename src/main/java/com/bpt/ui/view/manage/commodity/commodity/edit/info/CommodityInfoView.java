@@ -8,6 +8,8 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.ui.component.BPTPanel;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.manage.commodity.CommodityManageView;
 import com.bpt.ui.view.manage.commodity.commodity.edit.EditCommodityViewImpl;
 import com.bpt.ui.view.manage.commodity.commodity.edit.typical.SaveOrUpdateTypicalValueWindow;
 import com.bpt.ui.view.manage.commodity.commodity.edit.typical.SaveTypicalValuePresenter;
@@ -37,7 +39,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = CommodityInfoView.COMMODITY_INFO_VIEW)
-public class CommodityInfoView extends CustomComponent implements View {
+public class CommodityInfoView extends CustomComponent implements BaseView {
 
 	public final static String COMMODITY_INFO_VIEW = "commodityInfoView";
 
@@ -74,22 +76,6 @@ public class CommodityInfoView extends CustomComponent implements View {
 		VerticalLayout outLayout = new VerticalLayout();
 		outLayout.setSizeFull();
 		/*-------------------------------------------------------*/
-		// 地址栏
-		CssLayout navigationLayout = new CssLayout();
-		navigationLayout.addStyleName("crm-navigation");
-		navigationLayout.setWidth("400px");
-		outLayout.addComponent(navigationLayout);
-
-		Button fistPage = new Button(DisplayConstants.commodity);
-		fistPage.addStyleName("crm-navigation-link");
-		navigationLayout.addComponent(fistPage);
-		fistPage.addClickListener(e -> {
-			UI.getCurrent().getNavigator().navigateTo(QueryCommodityViewImpl.COMMODITY_VIEW);
-		});
-
-		Button currentPage = new Button(StringConstants.COMMODITY_INFO);
-		currentPage.addStyleName("crm-navigation-link crm-navigation-link-current");
-		navigationLayout.addComponent(currentPage);
 
 		HorizontalLayout mainlayout = new HorizontalLayout();
 		mainlayout.setSpacing(true);
@@ -361,5 +347,25 @@ public class CommodityInfoView extends CustomComponent implements View {
 
 	public CommodityViewPresenter getPresenter() {
 		return presenter;
+	}
+
+	@Override
+	public String getPathName() {
+		return "Commodity details";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.TRAIN;
+	}
+
+	@Override
+	public String getViewName() {
+		return COMMODITY_INFO_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return CommodityManageView.COMMODITY_MANAGE_VIEW;
 	}
 }

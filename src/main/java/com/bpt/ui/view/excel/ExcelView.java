@@ -1,7 +1,9 @@
 package com.bpt.ui.view.excel;
 
+import com.bpt.ui.view.BaseView;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -14,7 +16,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = ExcelView.EXCEL_VIEW)
-public class ExcelView extends CustomComponent implements View {
+public class ExcelView extends CustomComponent implements BaseView {
 	public final static String EXCEL_VIEW = "excelView";
 
 	public ExcelView() {
@@ -59,5 +61,25 @@ public class ExcelView extends CustomComponent implements View {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
+	}
+
+	@Override
+	public String getPathName() {
+		return "Excel Import";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_EXCEL_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return EXCEL_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return null;
 	}
 }

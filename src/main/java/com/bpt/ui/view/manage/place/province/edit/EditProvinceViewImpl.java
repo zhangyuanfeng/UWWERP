@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Country;
 import com.bpt.entity.Province;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -14,6 +15,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -33,7 +35,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditProvinceViewImpl.EDITPROVINCE_VIEW)
-public class EditProvinceViewImpl extends CustomComponent implements View, EditProvinceView {
+public class EditProvinceViewImpl extends CustomComponent implements BaseView, EditProvinceView {
 	public final static String EDITPROVINCE_VIEW = "editProvinceView";
 	private EditProvincePresenter presenter;
 	private ComboBox countryComboBox;
@@ -260,5 +262,25 @@ public class EditProvinceViewImpl extends CustomComponent implements View, EditP
 	@Override
 	public void submitEnable() {
 		commit.setEnabled(true);
+	}
+
+	@Override
+	public String getPathName() {
+		return "Province details";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.MAP;
+	}
+
+	@Override
+	public String getViewName() {
+		return EDITPROVINCE_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return PlaceManageView.PLACE_MANAGE_VIEW;
 	}
 }

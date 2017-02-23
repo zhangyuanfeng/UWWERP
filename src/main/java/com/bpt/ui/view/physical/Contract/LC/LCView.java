@@ -13,6 +13,8 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
@@ -35,7 +37,7 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = LCView.LC_VIEW)
-public class LCView extends CustomComponent implements View {
+public class LCView extends CustomComponent implements BaseView {
 	public final static String LC_VIEW = "LCView";
 
 	private ApplicationContext context;
@@ -258,8 +260,27 @@ public class LCView extends CustomComponent implements View {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
 		
+	}
+
+	@Override
+	public String getPathName() {
+		return "LC Book";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return null;
+	}
+
+	@Override
+	public String getViewName() {
+		return LC_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return PhysicalView.PHYSICAL_VIEW;
 	}
 
 }

@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyDepartment;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.user.department.query.QueryDepartmentView;
 import com.bpt.ui.view.user.department.query.QueryDepartmentViewImpl;
 import com.bpt.util.StringUtils;
@@ -14,8 +15,8 @@ import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -35,7 +36,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditDepartmentViewImpl.EDITDEPARTMENT_VIEW)
-public class EditDepartmentViewImpl extends CustomComponent implements View, EditDepartmentView {
+public class EditDepartmentViewImpl extends CustomComponent implements BaseView, EditDepartmentView {
 	public final static String EDITDEPARTMENT_VIEW = "editDepartmentIdView";
 	private EditDepartmentPresenter presenter;
 	private BeanItemContainer<Company> companyContainer;
@@ -216,5 +217,25 @@ public class EditDepartmentViewImpl extends CustomComponent implements View, Edi
 	@Override
 	public void submitEnable() {
 		submit.setEnabled(true);
+	}
+
+	@Override
+	public String getPathName() {
+		return "Department details";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.USER;
+	}
+
+	@Override
+	public String getViewName() {
+		return EDITDEPARTMENT_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return QueryDepartmentViewImpl.DEPARTMENT_VIEW;
 	}
 }

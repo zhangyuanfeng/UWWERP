@@ -1,7 +1,9 @@
 package com.bpt.ui.view.derivative;
 
+import com.bpt.ui.view.BaseView;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -12,7 +14,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = DerivativeView.DERIVATIVE_VIEW)
-public class DerivativeView extends CustomComponent implements View {
+public class DerivativeView extends CustomComponent implements BaseView {
 	public final static String DERIVATIVE_VIEW = "derivativeView";
 
 	public DerivativeView() {
@@ -48,5 +50,25 @@ public class DerivativeView extends CustomComponent implements View {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
+	}
+
+	@Override
+	public String getPathName() {
+		return "Derivative";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_EXCEL_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return DERIVATIVE_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return null;
 	}
 }

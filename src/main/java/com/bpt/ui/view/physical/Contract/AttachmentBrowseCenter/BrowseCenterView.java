@@ -81,8 +81,6 @@ public class BrowseCenterView extends CustomComponent {
 		setCompositionRoot(main);
 
 	}
- 
-
 	public void initDate(Contract contract) {
 		allContractEventFile.clear();
 		

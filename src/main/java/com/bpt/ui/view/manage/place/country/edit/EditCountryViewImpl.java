@@ -4,12 +4,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Country;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -27,7 +29,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditCountryViewImpl.EDITCOUNTRY_VIEW)
-public class EditCountryViewImpl extends CustomComponent implements View, EditCountryView {
+public class EditCountryViewImpl extends CustomComponent implements BaseView, EditCountryView {
 
 	public final static String EDITCOUNTRY_VIEW = "editCountryView";
 	private EditCountryPresenter presenter;
@@ -208,5 +210,25 @@ public class EditCountryViewImpl extends CustomComponent implements View, EditCo
 	@Override
 	public void submitEnable() {
 		commit.setEnabled(true);
+	}
+
+	@Override
+	public String getPathName() {
+		return "Country details";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.MAP;
+	}
+
+	@Override
+	public String getViewName() {
+		return EDITCOUNTRY_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return PlaceManageView.PLACE_MANAGE_VIEW;
 	}
 }

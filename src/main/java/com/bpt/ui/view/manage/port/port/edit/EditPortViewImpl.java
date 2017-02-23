@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Place;
 import com.bpt.entity.Port;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.port.PortManageView;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -14,6 +15,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.combobox.FilteringMode;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
@@ -34,7 +36,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditPortViewImpl.EDITPORT_VIEW)
-public class EditPortViewImpl extends CustomComponent implements View, EditPortView {
+public class EditPortViewImpl extends CustomComponent implements BaseView, EditPortView {
 	public final static String EDITPORT_VIEW = "editPortIdView";
 	private EditPortPresenter presenter;
 	private BeanItemContainer<Place> placeContainer;
@@ -230,5 +232,25 @@ public class EditPortViewImpl extends CustomComponent implements View, EditPortV
 	@Override
 	public void submitEnable() {
 		commit.setEnabled(true);
+	}
+
+	@Override
+	public String getPathName() {
+		return "Port deteils";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return null;
+	}
+
+	@Override
+	public String getViewName() {
+		return EDITPORT_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return PortManageView.PORT_MANAGE_VIEW;
 	}
 }

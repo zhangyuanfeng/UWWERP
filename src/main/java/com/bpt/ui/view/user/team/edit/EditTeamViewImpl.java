@@ -4,10 +4,10 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.CompanyTeam;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.user.team.query.QueryTeamView;
 import com.bpt.ui.view.user.team.query.QueryTeamViewImpl;
 import com.bpt.util.StringUtils;
@@ -17,8 +17,8 @@ import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -38,7 +38,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditTeamViewImpl.EDITTEAM_VIEW)
-public class EditTeamViewImpl extends CustomComponent implements View, EditTeamView 
+public class EditTeamViewImpl extends CustomComponent implements BaseView, EditTeamView 
 {
 	public final static String EDITTEAM_VIEW = "editTeamIdView";
 	private EditTeamPresenter presenter;
@@ -254,5 +254,25 @@ public class EditTeamViewImpl extends CustomComponent implements View, EditTeamV
 	@Override
 	public void submitEnable() {
 		submit.setEnabled(true);
+	}
+
+	@Override
+	public String getPathName() {
+		return "Team details";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.USER;
+	}
+
+	@Override
+	public String getViewName() {
+		return EDITTEAM_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return QueryTeamViewImpl.TEAM_VIEW;
 	}
 }

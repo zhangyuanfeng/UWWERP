@@ -7,9 +7,12 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.ContractPayment;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.PhysicalView;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -25,7 +28,7 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = PaymentView.PAYMENT_VIEW)
-public class PaymentView extends CustomComponent implements View, PaymentRefresh {
+public class PaymentView extends CustomComponent implements BaseView, PaymentRefresh {
 
 	public final static String PAYMENT_VIEW = "PaymentView";
 	@Autowired
@@ -167,5 +170,25 @@ public class PaymentView extends CustomComponent implements View, PaymentRefresh
 	@Override
 	public void refresh() {
 		initData();
+	}
+
+	@Override
+	public String getPathName() {
+		return "Payment Book";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return null;
+	}
+
+	@Override
+	public String getViewName() {
+		return PAYMENT_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return PhysicalView.PHYSICAL_VIEW;
 	}
 }

@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.user.user.edit.EditUserViewImpl;
 import com.bpt.ui.view.user.user.query.QueryUserViewImpl;
 import com.bpt.ui.view.user.user.team.AfterEditUserMemeber;
@@ -37,7 +38,7 @@ import com.vaadin.ui.themes.ValoTheme;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = UserInfoView.USER_INFO_VIEW)
-public class UserInfoView extends CustomComponent implements View {
+public class UserInfoView extends CustomComponent implements BaseView {
 
 	public final static String USER_INFO_VIEW = "userInfoView";
 
@@ -73,31 +74,6 @@ public class UserInfoView extends CustomComponent implements View {
 		// 外层再添加一个VerticalLayout
 		VerticalLayout outLayout = new VerticalLayout();
 		outLayout.setSizeFull();
-		
-		HorizontalLayout navigationLayout = new HorizontalLayout();
-		navigationLayout.setWidth("400px");
-		outLayout.addComponent(navigationLayout);
-		
-		Button fistPage = new Button(DisplayConstants.user);
-		navigationLayout.addComponent(fistPage);
-		navigationLayout.setExpandRatio(fistPage, 5 * 1.0f);
-		
-		fistPage.addClickListener(e -> {
-			UI.getCurrent().getNavigator().navigateTo(QueryUserViewImpl.USER_VIEW);
-		});
-		
-		Label spaceLabel = new Label("/");
-		navigationLayout.addComponent(spaceLabel);
-		navigationLayout.setComponentAlignment(spaceLabel, Alignment.MIDDLE_RIGHT);
-		navigationLayout.setExpandRatio(spaceLabel, 1.0f);
-		
-		Button currentPage = new Button(StringConstants.COMPANY_INFO);
-		navigationLayout.addComponent(currentPage);
-		navigationLayout.setExpandRatio(currentPage, 4 * 1.0f);
-		
-		Label spacesLabel = new Label(); 
-		navigationLayout.addComponent(spacesLabel);
-		navigationLayout.setExpandRatio(spacesLabel, 11 * 1.0f);
 		
 		// panel滚动
 		Panel panel = new Panel();
@@ -374,6 +350,25 @@ public class UserInfoView extends CustomComponent implements View {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
+	}
+
+	@Override
+	public String getPathName() {
+		return "User details";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.USER;
+	}
+
+	@Override
+	public String getViewName() {
+		return USER_INFO_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return QueryUserViewImpl.USER_VIEW;
 	}
 }

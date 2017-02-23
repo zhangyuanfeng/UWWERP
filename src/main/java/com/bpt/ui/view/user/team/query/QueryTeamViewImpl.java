@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.CompanyTeam;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.user.UserMemberView;
 import com.bpt.ui.view.user.team.create.CreateTeamWindow;
 import com.bpt.ui.view.user.team.edit.EditTeamView;
 import com.bpt.ui.view.user.team.edit.EditTeamViewImpl;
@@ -36,7 +38,7 @@ import com.vaadin.ui.themes.ValoTheme;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = QueryTeamViewImpl.TEAM_VIEW)
-public class QueryTeamViewImpl extends CustomComponent implements View, QueryTeamView {
+public class QueryTeamViewImpl extends CustomComponent implements BaseView, QueryTeamView {
 
 	public final static String TEAM_VIEW = "teamView";
 	
@@ -56,7 +58,6 @@ public class QueryTeamViewImpl extends CustomComponent implements View, QueryTea
 	}
 
 	private void init() {
-		setCaption(DisplayConstants.team);
 		// 主布局
 		VerticalLayout mainlayout = new VerticalLayout();
 		mainlayout.setSizeFull();
@@ -213,5 +214,25 @@ public class QueryTeamViewImpl extends CustomComponent implements View, QueryTea
 	@Override
 	public void enter(ViewChangeEvent event) {
 		
+	}
+
+	@Override
+	public String getPathName() {
+		return "Team";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.USERS;
+	}
+
+	@Override
+	public String getViewName() {
+		return TEAM_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return UserMemberView.USERMEMBER_VIEW;
 	}
 }

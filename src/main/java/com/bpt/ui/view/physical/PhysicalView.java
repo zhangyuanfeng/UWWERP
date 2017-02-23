@@ -1,7 +1,9 @@
 package com.bpt.ui.view.physical;
 
+import com.bpt.ui.view.BaseView;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -13,7 +15,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = PhysicalView.PHYSICAL_VIEW)
-public class PhysicalView extends CustomComponent implements View {
+public class PhysicalView extends CustomComponent implements BaseView {
 
 	public final static String PHYSICAL_VIEW = "physicalView";
 
@@ -59,6 +61,26 @@ public class PhysicalView extends CustomComponent implements View {
 	@Override
 	public void enter(ViewChangeEvent event) {
 
+	}
+
+	@Override
+	public String getPathName() {
+		return "Physical Book";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.LIST;
+	}
+
+	@Override
+	public String getViewName() {
+		return PHYSICAL_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return null;
 	}
 
 }

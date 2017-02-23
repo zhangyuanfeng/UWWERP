@@ -3,8 +3,10 @@ package com.bpt.ui.view.user;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.ui.view.BaseView;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -22,7 +24,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = UserMemberView.USERMEMBER_VIEW)
-public class UserMemberView extends CustomComponent implements View {
+public class UserMemberView extends CustomComponent implements BaseView {
 
 	public final static String USERMEMBER_VIEW = "userMemberView";
 
@@ -69,6 +71,26 @@ public class UserMemberView extends CustomComponent implements View {
 	@Override
 	public void enter(ViewChangeEvent event) {
 		setSizeFull();
+	}
+
+	@Override
+	public String getPathName() {
+		return "User Manage";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.USERS;
+	}
+
+	@Override
+	public String getViewName() {
+		return USERMEMBER_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return null;
 	}
 
 }

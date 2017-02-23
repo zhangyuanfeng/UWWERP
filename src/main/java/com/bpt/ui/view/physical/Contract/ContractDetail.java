@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Contract;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.AttachmentBrowseCenter.BrowseCenterView;
 import com.bpt.ui.view.physical.Contract.Cost.ContractCostEventView;
 import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
@@ -15,6 +16,7 @@ import com.bpt.ui.view.physical.Contract.Payment.ContractPaymentView;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ContractPriceCenterView;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.TabSheet;
@@ -23,7 +25,7 @@ import com.vaadin.ui.TabSheet;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = ContractDetail.CONTRACT_DETAIL)
-public class ContractDetail extends TabSheet implements View {
+public class ContractDetail extends TabSheet implements BaseView {
 
 	public final static String CONTRACT_DETAIL = "contractDetail";
 	
@@ -173,6 +175,26 @@ public class ContractDetail extends TabSheet implements View {
 
 	public void setContractPriceCenterView(ContractPriceCenterView contractPriceCenterView) {
 		this.contractPriceCenterView = contractPriceCenterView;
+	}
+
+	@Override
+	public String getPathName() {
+		return "Contract details ";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return null;
+	}
+
+	@Override
+	public String getViewName() {
+		return CONTRACT_DETAIL;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return ContractView.CONTRACT_VIEW;
 	}
 
 	

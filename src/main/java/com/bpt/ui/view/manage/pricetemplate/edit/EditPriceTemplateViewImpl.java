@@ -11,6 +11,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.PriceComponentDetail;
 import com.bpt.entity.PriceTemplate;
 import com.bpt.service.PriceComponentDetailService;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.pricetemplate.PriceTemplateManageView;
 import com.bpt.ui.view.manage.pricetemplate.create.CreatePriceFormulaWindowImpl;
 import com.constant.StringConstants;
@@ -39,7 +40,7 @@ import com.vaadin.ui.themes.ValoTheme;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditPriceTemplateViewImpl.EDITPRICETEMPLATE_VIEW)
-public class EditPriceTemplateViewImpl extends CustomComponent implements View,EditPriceTemplateView{
+public class EditPriceTemplateViewImpl extends CustomComponent implements BaseView,EditPriceTemplateView{
 	
 	public final static String EDITPRICETEMPLATE_VIEW = "editPriceTemplateView";
 	
@@ -262,5 +263,25 @@ public class EditPriceTemplateViewImpl extends CustomComponent implements View,E
     	PriceTemplateManageView view=(PriceTemplateManageView) UI.getCurrent().getNavigator().getCurrentView();
     	view.refresh();    	
     }
+
+	@Override
+	public String getPathName() {
+		return "Price Template details";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return null;
+	}
+
+	@Override
+	public String getViewName() {
+		return EDITPRICETEMPLATE_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return PriceTemplateManageView.PRICETEMPLATE_MANAGE_VIEW;
+	}
 
 }

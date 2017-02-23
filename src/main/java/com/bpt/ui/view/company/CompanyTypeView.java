@@ -6,8 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Item;
+import com.bpt.ui.view.BaseView;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -20,7 +22,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = CompanyTypeView.COMPANYTYPE_VIEW)
-public class CompanyTypeView extends CustomComponent implements View {
+public class CompanyTypeView extends CustomComponent implements BaseView {
 
 	public final static String COMPANYTYPE_VIEW = "companyTypeView";
 
@@ -79,6 +81,26 @@ public class CompanyTypeView extends CustomComponent implements View {
 	@Override
 	public void enter(ViewChangeEvent event) {
 		setSizeFull();
+	}
+
+	@Override
+	public String getPathName() {
+		return "Company List";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.USERS;
+	}
+
+	@Override
+	public String getViewName() {
+		return COMPANYTYPE_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return null;
 	}
 
 }
