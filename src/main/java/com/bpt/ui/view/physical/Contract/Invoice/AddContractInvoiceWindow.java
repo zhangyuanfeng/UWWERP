@@ -401,7 +401,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 	}
 
 	public void initNewEvent(Contract contract) {
-		this.contract = contract;
+//		this.contract = contract;
 		contractInvoice = new ContractInvoice();
 		InvoiceDetailList = new Vector();
 		table.setPageLength(table.getItemIds().size());

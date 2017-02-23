@@ -66,6 +66,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		center();
 		this.invoiceSelect = invoiceSelect;
 		this.companyList = companyList;
+		
 		counterparty = new Company();
 		
 		contractCostService = context.getBean(ContractCostService.class);
@@ -135,6 +136,8 @@ public class AddContractInvoiceDetailWindow extends Window {
 		table.setColumnHeader("amount", "Total Amount");
 		table.setColumnHeader("balAmount", "Bal. Amount");
 		table.setColumnHeader("currency", "Currency");
+		
+		table.setPageLength(3);
 
 		table.addContainerProperty("select", CheckBox.class, null);
 		table.addContainerProperty("costType", Label.class, null);
@@ -188,6 +191,11 @@ public class AddContractInvoiceDetailWindow extends Window {
 	public void initData() {
 		int j = 1;
 		table.removeAllItems();
+		
+		if (ObjectUtils.isEmpty(contractCostList)) {
+			return ;
+		}
+		
 		for (ContractCost contractCost : contractCostList) {
 			CheckBox select = new CheckBox();
 			for (ContractInvoiceDetail selectinvoice : selectInvoiceDetailList) {
@@ -224,7 +232,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 	}
 
 	public void initData(Contract contract, List<ContractInvoiceDetail> selectInvoiceDetailList) {
-		contractCostList = contractCostService.findByContract(contract);
+//		contractCostList = contractCostService.findByContract(contract);
 		this.selectInvoiceDetailList = selectInvoiceDetailList;
 		if (contract != null)
 			contractRefValue.setValue(contract.getContractId());

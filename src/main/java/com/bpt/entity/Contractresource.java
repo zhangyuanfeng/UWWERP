@@ -52,6 +52,12 @@ public class Contractresource implements Serializable {
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name = "currency")
 	private Item currency;
+	
+	// 2017-02-12 BE-63
+	@Column(name="provisional_QP_remarks")
+	private String provisionalQPRemarks;
+	@Column(name="final_QP_remarks")
+	private String finalQPRemarks;
 
 	public Contractresource() {
 	}
@@ -150,6 +156,22 @@ public class Contractresource implements Serializable {
 
 	public void setBalQty(Double balQty) {
 		this.balQty = balQty;
+	}
+
+	public String getProvisionalQPRemarks() {
+		return provisionalQPRemarks;
+	}
+
+	public void setProvisionalQPRemarks(String provisionalQPRemarks) {
+		this.provisionalQPRemarks = provisionalQPRemarks;
+	}
+
+	public String getFinalQPRemarks() {
+		return finalQPRemarks;
+	}
+
+	public void setFinalQPRemarks(String finalQPRemarks) {
+		this.finalQPRemarks = finalQPRemarks;
 	}
 
 	@Override

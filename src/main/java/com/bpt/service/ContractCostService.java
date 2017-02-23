@@ -6,7 +6,6 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.Contractresource;
@@ -24,8 +23,12 @@ public class ContractCostService {
 		return contractCostRepository.findById(id);
 	}
 
-	public List<ContractCost> findByContract(Contract type) {
-		return contractCostRepository.findByContract(type);
+	public List<ContractCost> findByContract(Contract contract) {
+		if (contract == null) {
+			return new ArrayList<ContractCost>();
+		}
+		
+		return contractCostRepository.findByContract(contract);
 	}
 
 	public ContractCost save(ContractCost contract) {

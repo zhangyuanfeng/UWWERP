@@ -57,6 +57,8 @@ public class AddCommodityWindow extends Window {
 	private TextField PriceShortFormValue;
 	private TextArea PriceFormulaValue;
 	private TextField CounterpartyResourceValue;
+	private TextField ProvisionalQPRemarksValue;
+	private TextField FinalQPRemarksValue;
 	private ComboBox currencyValue;
 	private Label CounterpartyBal;
 	private Button EdidCounterparty;
@@ -133,7 +135,7 @@ public class AddCommodityWindow extends Window {
 		ResourceOrBatch = "Resource Ref.:";
 		ResourceRef.setValue(ResourceOrBatch);
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(4, 6);
+		GridLayout gridLayout = new GridLayout(4, 7);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
@@ -299,6 +301,48 @@ public class AddCommodityWindow extends Window {
 		currencyValue.setItemCaptionPropertyId("name");
 		currencyValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(currencyValue, 1, 4);
+		
+		// 2017-02-12 BE-63
+		Label ProvisionalQPRemarks = new Label("Provisional QP Remarks:");
+		gridLayout.addComponent(ProvisionalQPRemarks, 0, 5);
+		gridLayout.setComponentAlignment(ProvisionalQPRemarks, Alignment.MIDDLE_CENTER);
+		ProvisionalQPRemarksValue = new TextField();
+		ProvisionalQPRemarksValue.addValidator(
+				new StringLengthValidator("The Provisional QP Remarks must be 0-250 characters.", 0, 250, true));
+		ProvisionalQPRemarksValue.setWidth("250px");
+		gridLayout.addComponent(ProvisionalQPRemarksValue, 1, 5);
+		
+		ProvisionalQPRemarksValue.addValueChangeListener(e -> {
+			try {
+				ProvisionalQPRemarksValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				ProvisionalQPRemarksValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		// 2017-02-12 BE-63
+		Label FinalQPRemarks = new Label("Final QP Remarks:");
+		gridLayout.addComponent(FinalQPRemarks, 2, 5);
+		gridLayout.setComponentAlignment(FinalQPRemarks, Alignment.MIDDLE_CENTER);
+		FinalQPRemarksValue = new TextField();
+		FinalQPRemarksValue.addValidator(
+				new StringLengthValidator("The Final QP Remarks must be 0-250 characters.", 0, 250, true));
+		FinalQPRemarksValue.setWidth("250px");
+		gridLayout.addComponent(FinalQPRemarksValue, 3, 5);
+
+		FinalQPRemarksValue.addValueChangeListener(e -> {
+			try {
+				FinalQPRemarksValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				FinalQPRemarksValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		provisionalPriceTable = new Table();
 
@@ -544,6 +588,11 @@ public class AddCommodityWindow extends Window {
 						newbatch.setPriceFormula(resourceItem.getPriceFormula());
 						newbatch.setCurrency(resourceItem.getCurrency());
 						newbatch.setContract(resourceItem.getContract());
+						
+						// 2017-02-12 BE-63
+						newbatch.setProvisionalQPRemarks(resourceItem.getProvisionalQPRemarks());
+						newbatch.setFinalQPRemarks(resourceItem.getFinalQPRemarks());
+						
 						newbatch = contractresourceService.save(newbatch);
 
 						contractresourcePriceService.copyPrice(resourceItem, newbatch);
@@ -583,6 +632,10 @@ public class AddCommodityWindow extends Window {
 		resourceItem.setCurrency((Item) currencyValue.getValue());
 		resourceItem.setCounterpartyResource(
 				contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()));
+		
+		// 2017-02-12 BE-63
+		resourceItem.setProvisionalQPRemarks(ProvisionalQPRemarksValue.getValue());
+		resourceItem.setFinalQPRemarks(FinalQPRemarksValue.getValue());
 
 		if (resourceItem.getId() == null) {
 			resourceItem = contractresourceService.save(resourceItem);
@@ -707,6 +760,10 @@ public class AddCommodityWindow extends Window {
 						.findResourceRef(resourceItem.getContract(), (Commodity) BrandValue.getValue()));
 			}
 		});
+		
+		// 2017-02-12 BE-63
+		ProvisionalQPRemarksValue.setValue(resourceItem.getProvisionalQPRemarks());
+		FinalQPRemarksValue.setValue(resourceItem.getFinalQPRemarks());
 
 		Item provisionalPriceType = new Item();
 		provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
