@@ -67,7 +67,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 		
 		//按钮
 		Button addContract = new Button("New Invoice");
-		addContract.addStyleName("erp-btn erp-primary erp-mt-10");
+		addContract.addStyleName("erp-btn erp-primary");
 		addContract.addClickListener(e -> {
 			addContractInvoiceWindow = new AddContractInvoiceWindow(context, ContractInvoiceView.this);
 			addContractInvoiceWindow.initNewEvent(contract);
