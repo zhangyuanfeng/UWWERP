@@ -389,6 +389,21 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
 			com.vaadin.data.Item item = table.getItem(iid);
+			
+			Label label = (Label) (item.getItemProperty("counterParty").getValue());
+			
+			if (count == 0) {
+				companyName = label.getValue();
+			} else {
+				String tmp = label.getValue();
+				
+				if (!StringUtils.equals(companyName, tmp)) {
+					count += 1;
+					Notification.show("Please select the same Company, error in line "+count+".");
+					return new ArrayList<ContractInvoiceDetail>();
+				}
+			}
+			
 			TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
 			Label contractCostid = (Label) (item.getItemProperty("costId").getValue());
 			ContractCost contractCost = contractCostService
@@ -405,24 +420,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 				InvoiceDetail.setContractInvoice(contractInvoice);
 				InvoiceDetail.setCurrency(contractCost.getCurrency());
 			}
-			
-			Label label = (Label) (item.getItemProperty("counterParty").getValue());
-			
-			if (count == 0) {
-				companyName = label.getValue();
-			} else {
-				String tmp = label.getValue();
-				
-				if (!StringUtils.equals(companyName, tmp)) {
-					count += 1;
-					Notification.show("Please select the same Company, error in line "+count+".");
-					return new ArrayList<ContractInvoiceDetail>();
-				}
-			}
-			
-			count ++;
-			
+
 			contractInvoiceDetails.add(InvoiceDetail);
+			count ++;
 		}
 		
 		return contractInvoiceDetails;

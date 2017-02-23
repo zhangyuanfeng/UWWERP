@@ -468,6 +468,21 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
 			com.vaadin.data.Item item = table.getItem(iid);
+			
+			Label label = (Label) (item.getItemProperty("counterParty").getValue());
+			
+			if (count == 0) {
+				companyName = label.getValue();
+			} else {
+				String tmp = label.getValue();
+				
+				if (!StringUtils.equals(companyName, tmp)) {
+					count += 1;
+					Notification.show("Please select the same Counterparty, error in line "+count+".");
+					return new ArrayList<ContractPaymentDetail>();
+				}
+			}
+			
 			TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
 			Label invoiceid = (Label) (item.getItemProperty("invoiceId").getValue());
 			
@@ -488,23 +503,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				PaymentDetail.setCurrency(invoice.getCurrency());
 			}
 			
-			Label label = (Label) (item.getItemProperty("counterParty").getValue());
-			
-			if (count == 0) {
-				companyName = label.getValue();
-			} else {
-				String tmp = label.getValue();
-				
-				if (!StringUtils.equals(companyName, tmp)) {
-					count += 1;
-					Notification.show("Please select the same Counterparty, error in line "+count+".");
-					return new ArrayList<ContractPaymentDetail>();
-				}
-			}
-			
-			count ++;
-			
 			contractPaymentDetails.add(PaymentDetail);
+			count ++;
 		}
 		
 		return contractPaymentDetails;

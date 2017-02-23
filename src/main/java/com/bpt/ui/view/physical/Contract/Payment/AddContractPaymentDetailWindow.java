@@ -136,7 +136,7 @@ public class AddContractPaymentDetailWindow extends Window {
 		serachLayout.addComponent(search);
 
 		// ComboBox的值改变
-		CounterpartyValue.addValueChangeListener(new ValueChangeListener() {
+/*		CounterpartyValue.addValueChangeListener(new ValueChangeListener() {
 
 			@Override
 			public void valueChange(ValueChangeEvent event) {
@@ -150,7 +150,7 @@ public class AddContractPaymentDetailWindow extends Window {
 				initData();
 			}
 		});
-
+*/
 		// 点击搜索按钮
 		search.addClickListener(e -> {
 			if(CounterpartyValue.getValue() == null && StringUtils.isTrimEmpty(contractRefValue.getValue())) {

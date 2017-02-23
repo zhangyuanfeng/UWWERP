@@ -26,7 +26,12 @@ public class ContractInvoiceDetailService {
 		return contractInvoiceDetailRepository.findById(id);
 	}
 	
-	public ContractInvoiceDetail findByContractCostAndContractInvoice(ContractCost contractCost,ContractInvoice contractInvoice) {
+	public ContractInvoiceDetail findByContractCostAndContractInvoice(ContractCost contractCost, ContractInvoice contractInvoice) {
+		if (contractCost == null || contractCost.getId() == null 
+				|| contractInvoice == null || contractInvoice.getId() == null) {
+			return null;
+		}
+		
 		return contractInvoiceDetailRepository.findByContractCostAndContractInvoice(contractCost, contractInvoice);
 	}
 

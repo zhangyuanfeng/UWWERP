@@ -47,8 +47,12 @@ public class ContractPaymentDetailService {
 		contractPaymentDetailRepository.deleteByPayment(payment);
 	}
 
-	public ContractPaymentDetail findByContractInvoiceAndPayment(ContractInvoice contractInvoice,
-			ContractPayment contractPayment) {
+	public ContractPaymentDetail findByContractInvoiceAndPayment(ContractInvoice contractInvoice, ContractPayment contractPayment) {
+		if (contractInvoice == null || contractInvoice.getId() == null 
+				|| contractPayment == null || contractPayment.getId() == null) {
+			return null;
+		}
+		
 		return contractPaymentDetailRepository.findByContractInvoiceAndPayment(contractInvoice, contractPayment);
 	}
 	
