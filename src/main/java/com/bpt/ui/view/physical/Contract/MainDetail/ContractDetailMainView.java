@@ -34,6 +34,8 @@ import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.DateRangeValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
@@ -57,192 +59,206 @@ import com.vaadin.ui.VerticalLayout;
 @UIScope
 public class ContractDetailMainView extends CustomComponent {
 
-
 	private GridLayout grid;
-	
+
 	private VerticalLayout mainInfoLayout;
-	
+
 	private ApplicationContext context;
-	
+
 	private Contract contract;
-	
+
 	private ContractService contractService;
-	
+
 	private ItemService itemService;
-	
+
 	private CompanyService companyService;
-	
+
 	private UserService userService;
-	
+
 	private PortService portService;
-	
+
 	private ContractresourceService contractresourceService;
-	
+
 	private ResourcePriceQPService resourcePriceQPService;
-	
+
 	private ContractresourcePriceService contractresourcePriceService;
-	
+
 	private ResourceComponentService resourceComponentService;
-	
+
 	private VerticalLayout commodityLayout;
-	
+
 	private HorizontalLayout operation;
-	
+
 	private Label refName;
-	
+
 	private Label role;
 
 	private Label contractDate;
-	
+
 	private Label contractType;
-	
+
 	private Label incoterms;
-	
+
 	private Label counterparty;
-	
+
 	private Label scounterparty;
-	
+
 	private Label trader;
-	
+
 	private Label costCenter;
-	
+
 	private Label operationUser;
-	
+
 	private Label icounterparty;
-	
+
 	private Label broker;
-	
+
 	private Label counterpartyRef;
-	
+
 	private Label paymentTerm;
-	
+
 	private Label loadLocation;
-	
+
 	private Label unloadLocation;
-	
+
 	private Label ionumber;
-	
+
 	private Label loadDateStart;
-	
+
 	private Label loadDateEnd;
-	
+
 	private Label unloadDateEnd;
-	
+
 	private Button Edit;
-	
+
+	private Button templateBtn;
+
 	private Button Cancel;
-	
+
 	private Button Submit;
-	
+
 	private OptionGroup roleValue;
-	
+
 	private DateField contractDateValue;
-	
+
 	private ComboBox contractTypeValue;
-	
+
 	private ComboBox incotermsValue;
-	
+
 	private ComboBox CounterpartyValue;
-	
+
 	private ComboBox ICounterpartyValue;
-	
+
 	private ComboBox SCounterpartyValue;
-	
+
 	private ComboBox TraderValue;
-	
+
 	private ComboBox OperationUserValue;
-	
+
 	private ComboBox BrokerValue;
-	
+
 	private TextField CounterpartyRefValue;
-	
+
 	private ComboBox PaymentTermsValue;
-	
+
 	private ComboBox LoadLocationValue;
-	
+
 	private ComboBox UnloadLocationValue;
-	
+
 	private TextField IONumberValue;
-	
+
 	private DateField LoadStartDateValue;
-	
+
 	private DateField LoadEndDateValue;
-	
+
 	private DateField UnloadEndDateValue;
-	
+
 	private AddCommodityWindow addShipPartyWindow;
-	
+
 	// 2017-02-17 BE-45
 	private UserMemeberService userMemeberService;
-	
+
 	private ComboBox TeamValue;
 	private BeanItemContainer<UserMemeberItem> TeamContainer;
+
+	// 生成模版文件
+	private ContractTemplate contractTemplate;
+	private String filename = "Contract.docx";
+	private FileDownloader templateDownloader;
 
 	public ContractDetailMainView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contract = new Contract();
-		
+
 		contractService = context.getBean(ContractService.class);
-		
+
 		itemService = context.getBean(ItemService.class);
-		
+
 		contractresourceService = context.getBean(ContractresourceService.class);
-		
+
 		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
-		
+
 		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
-		
+
 		resourceComponentService = context.getBean(ResourceComponentService.class);
-		
+
 		companyService = context.getBean(CompanyService.class);
-		
+
 		userService = context.getBean(UserService.class);
-		
+
 		portService = context.getBean(PortService.class);
-		
+
 		userMemeberService = context.getBean(UserMemeberService.class);
-		
+
 		setCaption("Main");
-		
+
 		Panel panel = new Panel();
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
 		mainLayout.addStyleName("erp-box-block erp-p-15");
-		
+
 		// 主信息布局
 		mainInfoLayout = new VerticalLayout();
 		buildMainInfo();
 		mainInfoLayout.setWidth("100%");
 		mainInfoLayout.setSpacing(true);
 		mainLayout.addComponent(mainInfoLayout);
-		
+
 		operation = new HorizontalLayout();
-		
+
 		mainLayout.addComponent(operation);
-		
+
 		operation.setWidth("100%");
 		// 主信息布局
-	    commodityLayout = new VerticalLayout();
-	    commodityLayout.setWidth("100%");
+		commodityLayout = new VerticalLayout();
+		commodityLayout.setWidth("100%");
 		commodityLayout.setCaption("Commodity");
-	    commodityLayout.setSpacing(true);
-	    
+		commodityLayout.setSpacing(true);
+
 		mainLayout.addComponent(commodityLayout);
-			
+
 		VerticalLayout footLayout = new VerticalLayout();
 		footLayout.setWidth("100%");
 		footLayout.setHeight("5%");
-			
+
 		Edit = new Button("Edit");
 		Edit.addStyleName("erp-btn erp-primary");
 		operation.addComponent(Edit);
 		operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
-		
+
 		Edit.addClickListener(e -> {
 			buildEditMainInfo();
 		});
-		
+
+		templateBtn = new Button("Down Template");
+		templateBtn.addStyleName("erp-btn erp-primary");
+		operation.addComponent(templateBtn);
+		operation.setComponentAlignment(templateBtn, Alignment.MIDDLE_LEFT);
+
+		// 根据模板生成相应的合同文件
+		contractTemplate = context.getBean(ContractTemplate.class);
+
 		Button commAdd = new Button("Add Commodity");
 		commAdd.addStyleName("erp-btn erp-primary");
 		commAdd.addClickListener(e -> {
@@ -256,31 +272,39 @@ public class ContractDetailMainView extends CustomComponent {
 			addShipPartyWindow.initNewData(resourceItem);
 			UI.getCurrent().addWindow(addShipPartyWindow);
 		});
-		
+
 		mainLayout.addComponent(commAdd);
 		mainLayout.addComponent(footLayout);
 		panel.setSizeFull();
 		panel.setContent(mainLayout);
-		
+
 		setCompositionRoot(panel);
 	}
 
+	private void initTemplate() {
+		if (templateDownloader != null)
+			templateDownloader.remove();
+		contractTemplate.initData(contract, filename);
+		templateDownloader = new FileDownloader(new StreamResource(contractTemplate, filename));
+		templateDownloader.extend(templateBtn);
+	}
+
 	private void buildEditMainInfo() {
-		
+
 		mainInfoLayout.removeAllComponents();
-		
-		GridLayout mainInfo  = new GridLayout(6, 8);
-		
+
+		GridLayout mainInfo = new GridLayout(6, 8);
+
 		mainInfo.setWidth("100%");
 		mainInfo.setSpacing(true);
-		
+
 		mainInfo.setCaption("Main Detail");
-		
+
 		Label ContractReference = new Label("Contract Reference:");
 		refName = new Label(contract.getContractId());
-		mainInfo.addComponent(ContractReference, 0,0);
-		mainInfo.addComponent(refName, 1,0);
-		
+		mainInfo.addComponent(ContractReference, 0, 0);
+		mainInfo.addComponent(refName, 1, 0);
+
 		Label Role = new Label("Role:");
 		roleValue = new OptionGroup();
 		roleValue.setRequired(true);
@@ -292,12 +316,12 @@ public class ContractDetailMainView extends CustomComponent {
 		roleValueContainer.addAll(roleValueList);
 		roleValue.setContainerDataSource(roleValueContainer);
 		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		roleValue.setItemCaptionPropertyId("name");	
+		roleValue.setItemCaptionPropertyId("name");
 		roleValue.setValue(contract.getRoleId());
 		roleValue.addStyleName("horizontal");
-		mainInfo.addComponent(Role, 2,0);
-		mainInfo.addComponent(roleValue, 3,0,5,0);
-		
+		mainInfo.addComponent(Role, 2, 0);
+		mainInfo.addComponent(roleValue, 3, 0, 5, 0);
+
 		roleValue.addValueChangeListener(e -> {
 			try {
 				roleValue.validate();
@@ -308,14 +332,14 @@ public class ContractDetailMainView extends CustomComponent {
 				Submit.setEnabled(false);
 			}
 		});
-		
+
 		Label ContractDate = new Label("Contract Date:");
 		contractDateValue = new DateField();
 		contractDateValue.setDateFormat("yyyy-MM-dd");
 		contractDateValue.setValue(contract.getContractDate());
-		mainInfo.addComponent(ContractDate, 0,1);
-		mainInfo.addComponent(contractDateValue, 1,1);
-		
+		mainInfo.addComponent(ContractDate, 0, 1);
+		mainInfo.addComponent(contractDateValue, 1, 1);
+
 		Label ContractType = new Label("Contract Type:");
 		contractTypeValue = new ComboBox();
 		contractTypeValue.setRequired(true);
@@ -327,11 +351,11 @@ public class ContractDetailMainView extends CustomComponent {
 		contractTypeValueContainer.addAll(contractTypeList);
 		contractTypeValue.setContainerDataSource(contractTypeValueContainer);
 		contractTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		contractTypeValue.setItemCaptionPropertyId("name");	
+		contractTypeValue.setItemCaptionPropertyId("name");
 		contractTypeValue.setValue(contract.getContractTypeId());
-		mainInfo.addComponent(ContractType, 2,1);
-		mainInfo.addComponent(contractTypeValue, 3,1);
-		
+		mainInfo.addComponent(ContractType, 2, 1);
+		mainInfo.addComponent(contractTypeValue, 3, 1);
+
 		contractTypeValue.addValueChangeListener(e -> {
 			try {
 				contractTypeValue.validate();
@@ -342,7 +366,7 @@ public class ContractDetailMainView extends CustomComponent {
 				Submit.setEnabled(false);
 			}
 		});
-		
+
 		Label INCOTERMS = new Label("INCOTERMS:");
 		incotermsValue = new ComboBox();
 		incotermsValue.setRequired(true);
@@ -354,11 +378,11 @@ public class ContractDetailMainView extends CustomComponent {
 		incotermsValueContainer.addAll(incotermsValueList);
 		incotermsValue.setContainerDataSource(incotermsValueContainer);
 		incotermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		incotermsValue.setItemCaptionPropertyId("name");	
+		incotermsValue.setItemCaptionPropertyId("name");
 		incotermsValue.setValue(contract.getIncorterms());
-		mainInfo.addComponent(INCOTERMS, 4,1);
-		mainInfo.addComponent(incotermsValue, 5,1);
-		
+		mainInfo.addComponent(INCOTERMS, 4, 1);
+		mainInfo.addComponent(incotermsValue, 5, 1);
+
 		incotermsValue.addValueChangeListener(e -> {
 			try {
 				incotermsValue.validate();
@@ -369,7 +393,7 @@ public class ContractDetailMainView extends CustomComponent {
 				Submit.setEnabled(false);
 			}
 		});
-		
+
 		Label Counterparty = new Label("Counterparty:");
 		CounterpartyValue = new ComboBox();
 		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
@@ -377,11 +401,11 @@ public class ContractDetailMainView extends CustomComponent {
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
 		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		CounterpartyValue.setItemCaptionPropertyId("companyCode");	
+		CounterpartyValue.setItemCaptionPropertyId("companyCode");
 		CounterpartyValue.setValue(contract.getCounterpartyId());
-		mainInfo.addComponent(Counterparty, 0,2);
-		mainInfo.addComponent(CounterpartyValue, 1,2);
-		
+		mainInfo.addComponent(Counterparty, 0, 2);
+		mainInfo.addComponent(CounterpartyValue, 1, 2);
+
 		Label Scounterparty = new Label("Ship to Counterparty:");
 		SCounterpartyValue = new ComboBox();
 		List<Company> SCounterpartyValueList = companyService.findByCompanyTypeId(10);
@@ -389,11 +413,11 @@ public class ContractDetailMainView extends CustomComponent {
 		SCounterpartyValueContainer.addAll(SCounterpartyValueList);
 		SCounterpartyValue.setContainerDataSource(SCounterpartyValueContainer);
 		SCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		SCounterpartyValue.setItemCaptionPropertyId("companyCode");	
+		SCounterpartyValue.setItemCaptionPropertyId("companyCode");
 		SCounterpartyValue.setValue(contract.getShipCounterpartyId());
-		mainInfo.addComponent(Scounterparty, 2,2);
-		mainInfo.addComponent(SCounterpartyValue, 3,2);
-		
+		mainInfo.addComponent(Scounterparty, 2, 2);
+		mainInfo.addComponent(SCounterpartyValue, 3, 2);
+
 		Label Icounterparty = new Label("Invoice to Counterparty:");
 		ICounterpartyValue = new ComboBox();
 		List<Company> ICounterpartyValueList = companyService.findByCompanyTypeId(10);
@@ -401,80 +425,80 @@ public class ContractDetailMainView extends CustomComponent {
 		ICounterpartyValueContainer.addAll(ICounterpartyValueList);
 		ICounterpartyValue.setContainerDataSource(ICounterpartyValueContainer);
 		ICounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		ICounterpartyValue.setItemCaptionPropertyId("companyCode");	
+		ICounterpartyValue.setItemCaptionPropertyId("companyCode");
 		ICounterpartyValue.setValue(contract.getInvoiceCounterpartyId());
-		mainInfo.addComponent(Icounterparty, 4,2);
-		mainInfo.addComponent(ICounterpartyValue, 5,2);
-		
+		mainInfo.addComponent(Icounterparty, 4, 2);
+		mainInfo.addComponent(ICounterpartyValue, 5, 2);
+
 		Label Trader = new Label("Trader:");
-		mainInfo.addComponent(Trader, 0,3);
-		
+		mainInfo.addComponent(Trader, 0, 3);
+
 		HorizontalLayout TraderLayout = new HorizontalLayout();
-		
+
 		TraderValue = new ComboBox();
-		mainInfo.addComponent(TraderValue, 1,3);
+		mainInfo.addComponent(TraderValue, 1, 3);
 		List<User> TraderValueList = userService.findAll();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
 		TraderValueContainer.addAll(TraderValueList);
 		TraderValue.setContainerDataSource(TraderValueContainer);
 		TraderValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		TraderValue.setItemCaptionPropertyId("userid");	
+		TraderValue.setItemCaptionPropertyId("userid");
 		TraderValue.setValue(contract.getTraderId());
-		
+
 		Label CostCenter = new Label("Cost Center:");
-		mainInfo.addComponent(CostCenter, 2,3);
-		
+		mainInfo.addComponent(CostCenter, 2, 3);
+
 		TeamValue = new ComboBox();
-		mainInfo.addComponent(TeamValue, 3,3);
+		mainInfo.addComponent(TeamValue, 3, 3);
 		TeamValue.setRequiredError("Team can not be null.");
-//		TeamValue.setWidth("350px");
-		
+		// TeamValue.setWidth("350px");
+
 		List<UserMemeber> teams = userMemeberService.findByUser(contract.getTraderId());
 		List<UserMemeberItem> items = new ArrayList<UserMemeberItem>();
-		
+
 		if (!ObjectUtils.isEmpty(teams)) {
 			for (UserMemeber tmp : teams) {
 				items.add(new UserMemeberItem(tmp));
 			}
 		}
-		
+
 		TeamContainer = new BeanItemContainer<UserMemeberItem>(UserMemeberItem.class);
 		TeamContainer.addAll(items);
-		
+
 		TeamValue.setContainerDataSource(TeamContainer);
 		TeamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		TeamValue.setItemCaptionPropertyId("desc");	
-		
+		TeamValue.setItemCaptionPropertyId("desc");
+
 		UserMemeber item = userMemeberService.findByUserAndTeam(contract.getTraderId(), contract.getCostCenter());
 		TeamValue.setValue(new UserMemeberItem(item));
-		
-//		TraderLayout.addComponents(TraderValue, TeamValue);
-//		mainInfo.addComponent(TraderLayout, 1, 3, 3, 3);
-		
+
+		// TraderLayout.addComponents(TraderValue, TeamValue);
+		// mainInfo.addComponent(TraderLayout, 1, 3, 3, 3);
+
 		TraderValue.addValueChangeListener(e -> {
 			TeamContainer.removeAllItems();
-			
+
 			if (e.getProperty().getValue() == null) {
 				TeamValue.setRequired(false);
 			} else {
 				User user = (User) e.getProperty().getValue();
-				
+
 				List<UserMemeber> teamList = userMemeberService.findByUser(user);
-				
+
 				List<UserMemeberItem> itemList = new ArrayList<UserMemeberItem>();
-				
+
 				if (!ObjectUtils.isEmpty(teamList)) {
 					for (UserMemeber tmp : teamList) {
 						itemList.add(new UserMemeberItem(tmp));
 					}
 				}
-				
+
 				TeamContainer.addAll(itemList);
-				
-//				TeamValue.setRequired(true);
+
+				// TeamValue.setRequired(true);
 			}
 		});
-		
+
 		TeamValue.addValueChangeListener(e -> {
 			try {
 				if (TeamValue.isRequired()) {
@@ -487,7 +511,7 @@ public class ContractDetailMainView extends CustomComponent {
 				Edit.setEnabled(false);
 			}
 		});
-		
+
 		Label OperationUser = new Label("Operation User:");
 		OperationUserValue = new ComboBox();
 		List<User> OperationUserValueList = userService.findAll();
@@ -495,11 +519,11 @@ public class ContractDetailMainView extends CustomComponent {
 		OperationUserValueContainer.addAll(OperationUserValueList);
 		OperationUserValue.setContainerDataSource(OperationUserValueContainer);
 		OperationUserValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		OperationUserValue.setItemCaptionPropertyId("userid");	
+		OperationUserValue.setItemCaptionPropertyId("userid");
 		OperationUserValue.setValue(contract.getOperationUserId());
-		mainInfo.addComponent(OperationUser, 4,3);
-		mainInfo.addComponent(OperationUserValue, 5,3);
-		
+		mainInfo.addComponent(OperationUser, 4, 3);
+		mainInfo.addComponent(OperationUserValue, 5, 3);
+
 		Label Broker = new Label("Broker:");
 		BrokerValue = new ComboBox();
 		List<Company> BrokerValueList = companyService.findByCompanyTypeId(19);
@@ -507,19 +531,20 @@ public class ContractDetailMainView extends CustomComponent {
 		BrokerValueContainer.addAll(BrokerValueList);
 		BrokerValue.setContainerDataSource(BrokerValueContainer);
 		BrokerValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		BrokerValue.setItemCaptionPropertyId("companyCode");	
+		BrokerValue.setItemCaptionPropertyId("companyCode");
 		BrokerValue.setValue(contract.getBroker());
-		mainInfo.addComponent(Broker, 0,4);
-		mainInfo.addComponent(BrokerValue, 1,4);
-		
+		mainInfo.addComponent(Broker, 0, 4);
+		mainInfo.addComponent(BrokerValue, 1, 4);
+
 		Label CounterpartyRef = new Label("Counterparty Ref:");
 		CounterpartyRefValue = new TextField();
-		if(contract.getCounterpartyRef()!=null)
+		if (contract.getCounterpartyRef() != null)
 			CounterpartyRefValue.setValue(contract.getCounterpartyRef());
-		CounterpartyRefValue.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
-		mainInfo.addComponent(CounterpartyRef, 2,4);
-		mainInfo.addComponent(CounterpartyRefValue, 3,4);
-		
+		CounterpartyRefValue
+				.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
+		mainInfo.addComponent(CounterpartyRef, 2, 4);
+		mainInfo.addComponent(CounterpartyRefValue, 3, 4);
+
 		CounterpartyRefValue.addValueChangeListener(e -> {
 			try {
 				CounterpartyRefValue.validate();
@@ -530,7 +555,7 @@ public class ContractDetailMainView extends CustomComponent {
 				Submit.setEnabled(false);
 			}
 		});
-		
+
 		Label PaymentTerms = new Label("Payment Terms:");
 		PaymentTermsValue = new ComboBox();
 		ItemGroup PaymentTermsValueGroup = new ItemGroup();
@@ -540,11 +565,11 @@ public class ContractDetailMainView extends CustomComponent {
 		PaymentTermsValueContainer.addAll(PaymentTermsValueList);
 		PaymentTermsValue.setContainerDataSource(PaymentTermsValueContainer);
 		PaymentTermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		PaymentTermsValue.setItemCaptionPropertyId("name");	
+		PaymentTermsValue.setItemCaptionPropertyId("name");
 		PaymentTermsValue.setValue(contract.getPaymentTermId());
-		mainInfo.addComponent(PaymentTerms, 4,4);
-		mainInfo.addComponent(PaymentTermsValue, 5,4);
-		
+		mainInfo.addComponent(PaymentTerms, 4, 4);
+		mainInfo.addComponent(PaymentTermsValue, 5, 4);
+
 		Label LoadLocation = new Label("Load Location:");
 		LoadLocationValue = new ComboBox();
 		List<Port> LoadLocationValueList = portService.findAll();
@@ -552,11 +577,11 @@ public class ContractDetailMainView extends CustomComponent {
 		LoadLocationValueContainer.addAll(LoadLocationValueList);
 		LoadLocationValue.setContainerDataSource(LoadLocationValueContainer);
 		LoadLocationValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		LoadLocationValue.setItemCaptionPropertyId("name");	
+		LoadLocationValue.setItemCaptionPropertyId("name");
 		LoadLocationValue.setValue(contract.getLoadLocation());
-		mainInfo.addComponent(LoadLocation, 0,5);
-		mainInfo.addComponent(LoadLocationValue, 1,5);
-		
+		mainInfo.addComponent(LoadLocation, 0, 5);
+		mainInfo.addComponent(LoadLocationValue, 1, 5);
+
 		Label UnloadLocation = new Label("Unload Location:");
 		UnloadLocationValue = new ComboBox();
 		List<Port> UnloadLocationValueList = portService.findAll();
@@ -564,19 +589,19 @@ public class ContractDetailMainView extends CustomComponent {
 		UnloadLocationValueContainer.addAll(UnloadLocationValueList);
 		UnloadLocationValue.setContainerDataSource(UnloadLocationValueContainer);
 		UnloadLocationValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		UnloadLocationValue.setItemCaptionPropertyId("name");	
+		UnloadLocationValue.setItemCaptionPropertyId("name");
 		UnloadLocationValue.setValue(contract.getUnloadLocation());
-		mainInfo.addComponent(UnloadLocation, 2,5);
-		mainInfo.addComponent(UnloadLocationValue, 3,5);
-		
+		mainInfo.addComponent(UnloadLocation, 2, 5);
+		mainInfo.addComponent(UnloadLocationValue, 3, 5);
+
 		Label IONumber = new Label("IO Number:");
 		IONumberValue = new TextField();
 		IONumberValue.addValidator(new StringLengthValidator("The IO Number must be 0-50 characters.", 0, 50, true));
 		IONumberValue.setValue(contract.getIoNumber());
-		if(contract.getIoNumber()!=null)
-			mainInfo.addComponent(IONumber, 4,5);
-		mainInfo.addComponent(IONumberValue, 5,5);
-		
+		if (contract.getIoNumber() != null)
+			mainInfo.addComponent(IONumber, 4, 5);
+		mainInfo.addComponent(IONumberValue, 5, 5);
+
 		IONumberValue.addValueChangeListener(e -> {
 			try {
 				IONumberValue.validate();
@@ -587,20 +612,24 @@ public class ContractDetailMainView extends CustomComponent {
 				Submit.setEnabled(false);
 			}
 		});
-		
+
 		Calendar startCalendar = Calendar.getInstance();
 		startCalendar.add(Calendar.YEAR, -2);
-		
+
 		Calendar endCalendar = Calendar.getInstance();
 		endCalendar.add(Calendar.YEAR, 8);
-		
-		DateRangeValidator startValidator = new DateRangeValidator("The Load Date Start is less than or equal to The Load Date End.", startCalendar.getTime(), endCalendar.getTime(), null);
-		DateRangeValidator endValidator = new DateRangeValidator("The Load Date End is greater than or equal to The Load Date Start.", startCalendar.getTime(), endCalendar.getTime(), null);
-		
+
+		DateRangeValidator startValidator = new DateRangeValidator(
+				"The Load Date Start is less than or equal to The Load Date End.", startCalendar.getTime(),
+				endCalendar.getTime(), null);
+		DateRangeValidator endValidator = new DateRangeValidator(
+				"The Load Date End is greater than or equal to The Load Date Start.", startCalendar.getTime(),
+				endCalendar.getTime(), null);
+
 		if (contract.getLoadStartDate() != null && contract.getLoadEndDate() != null) {
-			
+
 			endValidator.setMinValue(contract.getLoadStartDate());
-			
+
 			if (contract.getLoadEndDate().compareTo(contract.getLoadStartDate()) > 0) {
 				startValidator.setMaxValue(contract.getLoadEndDate());
 			}
@@ -608,76 +637,76 @@ public class ContractDetailMainView extends CustomComponent {
 			if (contract.getLoadStartDate() != null) {
 				endValidator.setMinValue(contract.getLoadStartDate());
 			}
-			
+
 			if (contract.getLoadEndDate() != null) {
 				startValidator.setMaxValue(contract.getLoadEndDate());
 			}
 		}
-		
+
 		Label LoadDateStart = new Label("Load Date Start:");
 		LoadStartDateValue = new DateField();
 		LoadStartDateValue.addValidator(startValidator);
 		LoadStartDateValue.setDateFormat("yyyy-MM-dd");
 		LoadStartDateValue.setValue(contract.getLoadStartDate());
-		mainInfo.addComponent(LoadDateStart, 0,6);
-		mainInfo.addComponent(LoadStartDateValue, 1,6);
-		
+		mainInfo.addComponent(LoadDateStart, 0, 6);
+		mainInfo.addComponent(LoadStartDateValue, 1, 6);
+
 		Label LoadDateEnd = new Label("Load Date End:");
 		LoadEndDateValue = new DateField();
 		LoadEndDateValue.addValidator(endValidator);
 		LoadEndDateValue.setDateFormat("yyyy-MM-dd");
 		LoadEndDateValue.setValue(contract.getLoadEndDate());
-		mainInfo.addComponent(LoadDateEnd, 2,6);
-		mainInfo.addComponent(LoadEndDateValue, 3,6);
-		
+		mainInfo.addComponent(LoadDateEnd, 2, 6);
+		mainInfo.addComponent(LoadEndDateValue, 3, 6);
+
 		Label UnloadDateEnd = new Label("Unload Date End:");
 		UnloadEndDateValue = new DateField();
 		UnloadEndDateValue.setDateFormat("yyyy-MM-dd");
 		UnloadEndDateValue.setValue(contract.getLatestUnloadDate());
-		mainInfo.addComponent(UnloadDateEnd, 4,6);
-		mainInfo.addComponent(UnloadEndDateValue, 5,6);
-		
+		mainInfo.addComponent(UnloadDateEnd, 4, 6);
+		mainInfo.addComponent(UnloadEndDateValue, 5, 6);
+
 		LoadStartDateValue.addValueChangeListener(e -> {
 			try {
 				LoadStartDateValue.validate();
-				
+
 				endValidator.setMinValue(LoadStartDateValue.getValue());
-//				LoadEndDateValue.validate();
-				
+				// LoadEndDateValue.validate();
+
 				Edit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				LoadStartDateValue.setValidationVisible(true);
-//				LoadEndDateValue.setValidationVisible(true);
+				// LoadEndDateValue.setValidationVisible(true);
 				Edit.setEnabled(false);
 			}
 		});
-		
+
 		LoadEndDateValue.addValueChangeListener(e -> {
 			try {
 				LoadEndDateValue.validate();
-				
+
 				startValidator.setMaxValue(LoadEndDateValue.getValue());
-//				LoadStartDateValue.validate();
-				
+				// LoadStartDateValue.validate();
+
 				Edit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-//				LoadStartDateValue.setValidationVisible(true);
+				// LoadStartDateValue.setValidationVisible(true);
 				LoadEndDateValue.setValidationVisible(true);
 				Edit.setEnabled(false);
 			}
 		});
-		
+
 		mainInfoLayout.addComponent(mainInfo);
-		
+
 		operation.removeAllComponents();
-		
+
 		Submit = new Button("Submit");
-		
+
 		Submit.addClickListener(e -> {
 			Submit.setEnabled(false);
-			
+
 			UpdateMainInfo();
 			mainInfoLayout.removeAllComponents();
 			buildMainInfo();
@@ -685,10 +714,12 @@ public class ContractDetailMainView extends CustomComponent {
 			operation.removeAllComponents();
 			operation.addComponent(Edit);
 			operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
+			operation.addComponent(templateBtn);
+			operation.setComponentAlignment(templateBtn, Alignment.MIDDLE_LEFT);
 		});
-		
+
 		Cancel = new Button("Cancel");
-		
+
 		Cancel.addClickListener(e -> {
 			mainInfoLayout.removeAllComponents();
 			buildMainInfo();
@@ -696,17 +727,19 @@ public class ContractDetailMainView extends CustomComponent {
 			operation.removeAllComponents();
 			operation.addComponent(Edit);
 			operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
+			operation.addComponent(templateBtn);
+			operation.setComponentAlignment(templateBtn, Alignment.MIDDLE_LEFT);
 		});
-		
+
 		operation.addComponent(Submit);
 		operation.addComponent(Cancel);
 		operation.setComponentAlignment(Submit, Alignment.MIDDLE_LEFT);
 		operation.setComponentAlignment(Cancel, Alignment.MIDDLE_LEFT);
-		
+
 	}
 
 	private void UpdateMainInfo() {
-		
+
 		contract.setRoleId((Item) roleValue.getValue());
 		contract.setContractDate(contractDateValue.getValue());
 		contract.setContractTypeId((Item) contractTypeValue.getValue());
@@ -716,7 +749,7 @@ public class ContractDetailMainView extends CustomComponent {
 		contract.setTraderId((User) TraderValue.getValue());
 		contract.setOperationUserId((User) OperationUserValue.getValue());
 		contract.setBroker((Company) BrokerValue.getValue());
-		contract.setIncorterms((Item)incotermsValue.getValue());
+		contract.setIncorterms((Item) incotermsValue.getValue());
 		contract.setCounterpartyRef(CounterpartyRefValue.getValue());
 		contract.setPaymentTermId((Item) PaymentTermsValue.getValue());
 		contract.setLoadLocation((Port) LoadLocationValue.getValue());
@@ -725,367 +758,374 @@ public class ContractDetailMainView extends CustomComponent {
 		contract.setLoadStartDate(LoadStartDateValue.getValue());
 		contract.setLoadEndDate(LoadEndDateValue.getValue());
 		contract.setLatestUnloadDate(UnloadEndDateValue.getValue());
-		
+
 		// 2017-02-14 BE-30
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
-		
+
 		// 2017-02-14 BE-45
 		if (TeamValue.getValue() != null) {
 			UserMemeberItem item = (UserMemeberItem) TeamValue.getValue();
-			
+
 			contract.setCostCenter(item.getTeam());
 		}
-	
+
 		contractService.save(contract);
 	}
 
 	private void buildMainInfo() {
-		
+
 		mainInfoLayout.removeAllComponents();
 
 		GridLayout mainInfo = new GridLayout(6, 8);
-		
+
 		mainInfo.setWidth("100%");
 		mainInfo.setSpacing(true);
-		
+
 		mainInfo.setCaption("Main Detail");
-		
+
 		Label ContractReference = new Label("Contract Reference:");
 		refName = new Label();
-		mainInfo.addComponent(ContractReference, 0,0);
-		mainInfo.addComponent(refName, 1,0);
-		
+		mainInfo.addComponent(ContractReference, 0, 0);
+		mainInfo.addComponent(refName, 1, 0);
+
 		Label Role = new Label("Role:");
 		role = new Label();
-		mainInfo.addComponent(Role, 2,0);
-		mainInfo.addComponent(role, 3,0);
-		
+		mainInfo.addComponent(Role, 2, 0);
+		mainInfo.addComponent(role, 3, 0);
+
 		Label ContractDate = new Label("Contract Date:");
 		contractDate = new Label();
-		mainInfo.addComponent(ContractDate, 0,1);
-		mainInfo.addComponent(contractDate, 1,1);
-		
+		mainInfo.addComponent(ContractDate, 0, 1);
+		mainInfo.addComponent(contractDate, 1, 1);
+
 		Label ContractType = new Label("Contract Type:");
 		contractType = new Label();
-		mainInfo.addComponent(ContractType, 2,1);
-		mainInfo.addComponent(contractType, 3,1);
-		
+		mainInfo.addComponent(ContractType, 2, 1);
+		mainInfo.addComponent(contractType, 3, 1);
+
 		Label INCOTERMS = new Label("INCOTERMS:");
 		incoterms = new Label();
-		mainInfo.addComponent(INCOTERMS, 4,1);
-		mainInfo.addComponent(incoterms, 5,1);
-		
+		mainInfo.addComponent(INCOTERMS, 4, 1);
+		mainInfo.addComponent(incoterms, 5, 1);
+
 		Label Counterparty = new Label("Counterparty:");
 		counterparty = new Label();
-		mainInfo.addComponent(Counterparty, 0,2);
-		mainInfo.addComponent(counterparty, 1,2);
-		
+		mainInfo.addComponent(Counterparty, 0, 2);
+		mainInfo.addComponent(counterparty, 1, 2);
+
 		Label Scounterparty = new Label("Ship to Counterparty:");
 		scounterparty = new Label();
-		mainInfo.addComponent(Scounterparty, 2,2);
-		mainInfo.addComponent(scounterparty, 3,2);
-		
+		mainInfo.addComponent(Scounterparty, 2, 2);
+		mainInfo.addComponent(scounterparty, 3, 2);
+
 		Label Icounterparty = new Label("Invoice to Counterparty:");
 		icounterparty = new Label();
-		mainInfo.addComponent(Icounterparty, 4,2);
-		mainInfo.addComponent(icounterparty, 5,2);
-		
+		mainInfo.addComponent(Icounterparty, 4, 2);
+		mainInfo.addComponent(icounterparty, 5, 2);
+
 		Label Trader = new Label("Trader:");
 		trader = new Label();
-		mainInfo.addComponent(Trader, 0,3);
-		mainInfo.addComponent(trader, 1,3);
-		
+		mainInfo.addComponent(Trader, 0, 3);
+		mainInfo.addComponent(trader, 1, 3);
+
 		Label CostCenter = new Label("Cost Center:");
 		costCenter = new Label();
-		mainInfo.addComponent(CostCenter, 2,3);
-		mainInfo.addComponent(costCenter, 3,3);
-		
+		mainInfo.addComponent(CostCenter, 2, 3);
+		mainInfo.addComponent(costCenter, 3, 3);
+
 		Label OperationUser = new Label("Operation User:");
 		operationUser = new Label();
-		mainInfo.addComponent(OperationUser, 4,3);
-		mainInfo.addComponent(operationUser, 5,3);
-		
+		mainInfo.addComponent(OperationUser, 4, 3);
+		mainInfo.addComponent(operationUser, 5, 3);
+
 		Label Broker = new Label("Broker:");
 		broker = new Label();
-		mainInfo.addComponent(Broker, 0,4);
-		mainInfo.addComponent(broker, 1,4);
-		
+		mainInfo.addComponent(Broker, 0, 4);
+		mainInfo.addComponent(broker, 1, 4);
+
 		Label CounterpartyRef = new Label("Counterparty Ref:");
 		counterpartyRef = new Label();
-		mainInfo.addComponent(CounterpartyRef, 2,4);
-		mainInfo.addComponent(counterpartyRef, 3,4);
-		
+		mainInfo.addComponent(CounterpartyRef, 2, 4);
+		mainInfo.addComponent(counterpartyRef, 3, 4);
+
 		Label PaymentTerms = new Label("Payment Terms:");
 		paymentTerm = new Label();
-		mainInfo.addComponent(PaymentTerms, 4,4);
-		mainInfo.addComponent(paymentTerm, 5,4);
-		
+		mainInfo.addComponent(PaymentTerms, 4, 4);
+		mainInfo.addComponent(paymentTerm, 5, 4);
+
 		Label LoadLocation = new Label("Load Location:");
 		loadLocation = new Label();
-		mainInfo.addComponent(LoadLocation, 0,5);
-		mainInfo.addComponent(loadLocation, 1,5);
-		
+		mainInfo.addComponent(LoadLocation, 0, 5);
+		mainInfo.addComponent(loadLocation, 1, 5);
+
 		Label UnloadLocation = new Label("Unload Location:");
 		unloadLocation = new Label();
-		mainInfo.addComponent(UnloadLocation, 2,5);
-		mainInfo.addComponent(unloadLocation, 3,5);
-		
+		mainInfo.addComponent(UnloadLocation, 2, 5);
+		mainInfo.addComponent(unloadLocation, 3, 5);
+
 		Label IONumber = new Label("IO Number:");
 		ionumber = new Label();
-		mainInfo.addComponent(IONumber, 4,5);
-		mainInfo.addComponent(ionumber, 5,5);
-		
+		mainInfo.addComponent(IONumber, 4, 5);
+		mainInfo.addComponent(ionumber, 5, 5);
+
 		Label LoadDateStart = new Label("Load Date Start:");
 		loadDateStart = new Label();
-		mainInfo.addComponent(LoadDateStart, 0,6);
-		mainInfo.addComponent(loadDateStart, 1,6);
-		
+		mainInfo.addComponent(LoadDateStart, 0, 6);
+		mainInfo.addComponent(loadDateStart, 1, 6);
+
 		Label LoadDateEnd = new Label("Load Date End:");
 		loadDateEnd = new Label();
-		mainInfo.addComponent(LoadDateEnd, 2,6);
-		mainInfo.addComponent(loadDateEnd, 3,6);
-		
+		mainInfo.addComponent(LoadDateEnd, 2, 6);
+		mainInfo.addComponent(loadDateEnd, 3, 6);
+
 		Label UnloadDateEnd = new Label("Unload Date End:");
 		unloadDateEnd = new Label();
-		mainInfo.addComponent(UnloadDateEnd, 4,6);
-		mainInfo.addComponent(unloadDateEnd, 5,6);
-		
+		mainInfo.addComponent(UnloadDateEnd, 4, 6);
+		mainInfo.addComponent(unloadDateEnd, 5, 6);
+
 		mainInfoLayout.addComponent(mainInfo);
 	}
 
-	public void initDate(Contract contract){
-		
-		SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM-dd"); 
-		
+	public void initDate(Contract contract) {
 		this.contract = contract;
-		
+		// 初始化模版参数
+		initTemplate();
+
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+
 		refName.setValue(contract.getContractId());
 		role.setValue(contract.getRoleId().getName());
 		if (contract.getContractDate() != null)
 			contractDate.setValue(sdf.format(contract.getContractDate()));
-		if (contract.getContractTypeId() !=null)
+		if (contract.getContractTypeId() != null)
 			contractType.setValue(contract.getContractTypeId().getName());
-		if (contract.getIncorterms()!=null)
+		if (contract.getIncorterms() != null)
 			incoterms.setValue(contract.getIncorterms().getName());
-		if (contract.getCounterpartyId()!=null)
+		if (contract.getCounterpartyId() != null)
 			counterparty.setValue(contract.getCounterpartyId().getCompanyCode());
-		if (contract.getShipCounterpartyId() !=null)
+		if (contract.getShipCounterpartyId() != null)
 			scounterparty.setValue(contract.getShipCounterpartyId().getCompanyCode());
-		if (contract.getInvoiceCounterpartyId()!=null)
+		if (contract.getInvoiceCounterpartyId() != null)
 			icounterparty.setValue(contract.getInvoiceCounterpartyId().getCompanyCode());
-		if (contract.getTraderId()!=null)
+		if (contract.getTraderId() != null)
 			trader.setValue(contract.getTraderId().getUserid());
-		if (contract.getCostCenter()!=null)
-		costCenter.setValue(contract.getCostCenter().getName());
-		if (contract.getOperationUserId()!=null)
+		if (contract.getCostCenter() != null)
+			costCenter.setValue(contract.getCostCenter().getName());
+		if (contract.getOperationUserId() != null)
 			operationUser.setValue(contract.getOperationUserId().getUserid());
-		if (contract.getBroker()!=null)
+		if (contract.getBroker() != null)
 			broker.setValue(contract.getBroker().getCompanyCode());
 		counterpartyRef.setValue(contract.getCounterpartyRef());
-		if (contract.getPaymentTermId()!=null)
+		if (contract.getPaymentTermId() != null)
 			paymentTerm.setValue(contract.getPaymentTermId().getName());
-		if (contract.getLoadLocation()!=null)
+		if (contract.getLoadLocation() != null)
 			loadLocation.setValue(contract.getLoadLocation().getName());
-		if (contract.getUnloadLocation()!=null)
+		if (contract.getUnloadLocation() != null)
 			unloadLocation.setValue(contract.getUnloadLocation().getName());
 		ionumber.setValue(contract.getIoNumber());
 		loadDateStart.setValue(sdf.format(contract.getLoadStartDate()));
 		loadDateEnd.setValue(sdf.format(contract.getLoadEndDate()));
 		unloadDateEnd.setValue(sdf.format(contract.getLatestUnloadDate()));
-		
+
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
-		commodityLayout.removeAllComponents(); 
-		if(resourceList.size() > 0){
+		commodityLayout.removeAllComponents();
+		if (resourceList.size() > 0) {
 			int i = 1;
-			for(Contractresource resourceItem:resourceList){
+			for (Contractresource resourceItem : resourceList) {
 				GridLayout commodityInfo = new GridLayout(4, 4);
 				commodityInfo.setWidth("100%");
 				commodityInfo.setSpacing(true);
-				
-				commodityInfo.setCaption("Resource"+i+": "+resourceItem.getResourceRef());
+
+				commodityInfo.setCaption("Resource" + i + ": " + resourceItem.getResourceRef());
 				Label Commodity = new Label("Commodity:");
 				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
-				commodityInfo.addComponent(Commodity, 0,0);
-				commodityInfo.addComponent(CommodityValue, 1,0);
-				
+				commodityInfo.addComponent(Commodity, 0, 0);
+				commodityInfo.addComponent(CommodityValue, 1, 0);
+
 				Label Brand = new Label("Brand:");
 				Label BrandValue = new Label(resourceItem.getCommodity().getName());
-				commodityInfo.addComponent(Brand, 2,0);
-				commodityInfo.addComponent(BrandValue, 3,0);
-				
+				commodityInfo.addComponent(Brand, 2, 0);
+				commodityInfo.addComponent(BrandValue, 3, 0);
+
 				Label Quantity = new Label("Quantity:");
 				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
-				Label Tolerance = new Label("+"+new Double(resourceItem.getTolerancePlus()).toString()+"%/-"+new Double(resourceItem.getToleranceMinus()).toString()+"%");
-				commodityInfo.addComponent(Quantity, 0,1);
-				commodityInfo.addComponent(QuantityValue, 1,1);
-				commodityInfo.addComponent(Tolerance, 2,1);
-				
+				Label Tolerance = new Label("+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
+						+ new Double(resourceItem.getToleranceMinus()).toString() + "%");
+				commodityInfo.addComponent(Quantity, 0, 1);
+				commodityInfo.addComponent(QuantityValue, 1, 1);
+				commodityInfo.addComponent(Tolerance, 2, 1);
+
 				Label priceshortform = new Label("Price Short Form:");
 				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
-				commodityInfo.addComponent(priceshortform, 0,2);
-				commodityInfo.addComponent(priceshortformValue, 1,2,3,2);
-				
+				commodityInfo.addComponent(priceshortform, 0, 2);
+				commodityInfo.addComponent(priceshortformValue, 1, 2, 3, 2);
+
 				Label priceformula = new Label("Price Detail:");
 				Label priceformulaValue = new Label(resourceItem.getPriceFormula());
-				commodityInfo.addComponent(priceformula, 0,3);
-				commodityInfo.addComponent(priceformulaValue, 1,3);
-				
+				commodityInfo.addComponent(priceformula, 0, 3);
+				commodityInfo.addComponent(priceformulaValue, 1, 3);
+
 				Label currency = new Label("Currency:");
 				Label cuurencyValue = new Label(resourceItem.getCurrency().getName());
-				commodityInfo.addComponent(currency, 2,3);
-				commodityInfo.addComponent(cuurencyValue, 3,3);
-				
+				commodityInfo.addComponent(currency, 2, 3);
+				commodityInfo.addComponent(cuurencyValue, 3, 3);
+
 				commodityLayout.addComponent(commodityInfo);
 				HorizontalLayout commoperation = new HorizontalLayout();
 				commodityLayout.addComponent(commoperation);
 				commoperation.setWidth("100%");
-					
+
 				Button commEdit = new Button("Edit");
 				commoperation.addComponent(commEdit);
 				commoperation.setComponentAlignment(commEdit, Alignment.MIDDLE_LEFT);
-				
+
 				commEdit.addClickListener(e -> {
 					addShipPartyWindow = new AddCommodityWindow(context);
 					addShipPartyWindow.setWidth("1000");
 					addShipPartyWindow.initData(resourceItem);
 					UI.getCurrent().addWindow(addShipPartyWindow);
 				});
-				
+
 				Button commDel = new Button("Delete");
 				commoperation.addComponent(commDel);
 				commoperation.setComponentAlignment(commDel, Alignment.MIDDLE_LEFT);
-				
+
 				commDel.addClickListener(e -> {
 					resourcePriceQPService.deleteByContractresource(resourceItem);
 					resourceComponentService.deleteByContractresource(resourceItem);
 					contractresourcePriceService.deleteByContractResource(resourceItem);
 					contractresourceService.delete(resourceItem);
-					Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
-					if(useAmount !=null){
-						resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity() - useAmount);
-					}else{
-						resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity());
+					Double useAmount = contractresourceService
+							.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+					if (useAmount != null) {
+						resourceItem.getCounterpartyResource()
+								.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - useAmount);
+					} else {
+						resourceItem.getCounterpartyResource()
+								.setBalQty(resourceItem.getCounterpartyResource().getQuantity());
 					}
 					contractresourceService.save(resourceItem.getCounterpartyResource());
 					refreshCommodity();
 				});
-				
+
 				i++;
 			}
 		}
 	}
-	
-	public void refreshCommodity(){
-		
+
+	public void refreshCommodity() {
+
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
-		commodityLayout.removeAllComponents(); 
-		if(resourceList.size() > 0){
+		commodityLayout.removeAllComponents();
+		if (resourceList.size() > 0) {
 			int i = 1;
-			for(Contractresource resourceItem:resourceList){
+			for (Contractresource resourceItem : resourceList) {
 				GridLayout commodityInfo = new GridLayout(4, 4);
 				commodityInfo.setWidth("100%");
 				commodityInfo.setSpacing(true);
-				
-				commodityInfo.setCaption("Resource"+i+": "+resourceItem.getResourceRef());
+
+				commodityInfo.setCaption("Resource" + i + ": " + resourceItem.getResourceRef());
 				Label Commodity = new Label("Commodity:");
 				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
-				commodityInfo.addComponent(Commodity, 0,0);
-				commodityInfo.addComponent(CommodityValue, 1,0);
-				
+				commodityInfo.addComponent(Commodity, 0, 0);
+				commodityInfo.addComponent(CommodityValue, 1, 0);
+
 				Label Brand = new Label("Brand:");
 				Label BrandValue = new Label(resourceItem.getCommodity().getName());
-				commodityInfo.addComponent(Brand, 2,0);
-				commodityInfo.addComponent(BrandValue, 3,0);
-				
+				commodityInfo.addComponent(Brand, 2, 0);
+				commodityInfo.addComponent(BrandValue, 3, 0);
+
 				Label Quantity = new Label("Quantity:");
 				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
-				Label Tolerance = new Label("+"+new Double(resourceItem.getTolerancePlus()).toString()+"%/-"+new Double(resourceItem.getToleranceMinus()).toString()+"%");
-				commodityInfo.addComponent(Quantity, 0,1);
-				commodityInfo.addComponent(QuantityValue, 1,1);
-				commodityInfo.addComponent(Tolerance, 2,1);
-				
+				Label Tolerance = new Label("+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
+						+ new Double(resourceItem.getToleranceMinus()).toString() + "%");
+				commodityInfo.addComponent(Quantity, 0, 1);
+				commodityInfo.addComponent(QuantityValue, 1, 1);
+				commodityInfo.addComponent(Tolerance, 2, 1);
+
 				Label priceshortform = new Label("Price Short Form:");
 				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
-				commodityInfo.addComponent(priceshortform, 0,2);
-				commodityInfo.addComponent(priceshortformValue, 1,2,3,2);
-				
+				commodityInfo.addComponent(priceshortform, 0, 2);
+				commodityInfo.addComponent(priceshortformValue, 1, 2, 3, 2);
+
 				Label priceformula = new Label("Price Formula:");
 				Label priceformulaValue = new Label(resourceItem.getPriceFormula());
-				commodityInfo.addComponent(priceformula, 0,3);
-				commodityInfo.addComponent(priceformulaValue, 1,3,3,3);
-				
+				commodityInfo.addComponent(priceformula, 0, 3);
+				commodityInfo.addComponent(priceformulaValue, 1, 3, 3, 3);
+
 				commodityLayout.addComponent(commodityInfo);
-		/*		
-				Table table = new Table();
-				
-				table.setCaption("QP Detail");
-
-				BeanItemContainer<ResourcePriceQp> container;
-				
-				container = new BeanItemContainer<ResourcePriceQp>(ResourcePriceQp.class);
-				table.setContainerDataSource(container);
-
-				table.setColumnHeader("priceIndexName","Index Name");
-				table.setColumnHeader("periodType","QP Type");
-				table.setColumnHeader("referenceEvent","QP Event");
-				table.setColumnHeader("dayBefore","Before Days");
-				table.setColumnHeader("dayAfter","After Days");
-				
-				table.addGeneratedColumn("priceIndexName", new ColumnGenerator()
-				{ // or instead of "Action" you can add ""
-				    @Override
-				    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				    	ResourcePriceQp elementData = (ResourcePriceQp) itemId;
-						return new Label(elementData.getPriceIndexNameId().getComponentCode());
-				    }
-				});
-				
-				table.addGeneratedColumn("periodType", new ColumnGenerator()
-				{ // or instead of "Action" you can add ""
-				    @Override
-				    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				    	ResourcePriceQp elementData = (ResourcePriceQp) itemId;
-						return new Label(elementData.getPeriodTypeId().getName());
-				    }
-				});
-				
-				table.addGeneratedColumn("referenceEvent", new ColumnGenerator()
-				{ // or instead of "Action" you can add ""
-				    @Override
-				    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				    	ResourcePriceQp elementData = (ResourcePriceQp) itemId;
-						return new Label(elementData.getReferenceEventId().getName());
-				    }
-				});
-				
-				table.setVisibleColumns("priceIndexName","periodType", "referenceEvent","dayBefore","dayAfter");
-				
-				container.addAll(resourcePriceQPService.findByContractresource(resourceItem));
-				
-				table.setPageLength(table.getItemIds().size());
-				
-				commodityLayout.addComponent(table);
-				*/		
+				/*
+				 * Table table = new Table();
+				 * 
+				 * table.setCaption("QP Detail");
+				 * 
+				 * BeanItemContainer<ResourcePriceQp> container;
+				 * 
+				 * container = new
+				 * BeanItemContainer<ResourcePriceQp>(ResourcePriceQp.class);
+				 * table.setContainerDataSource(container);
+				 * 
+				 * table.setColumnHeader("priceIndexName","Index Name");
+				 * table.setColumnHeader("periodType","QP Type");
+				 * table.setColumnHeader("referenceEvent","QP Event");
+				 * table.setColumnHeader("dayBefore","Before Days");
+				 * table.setColumnHeader("dayAfter","After Days");
+				 * 
+				 * table.addGeneratedColumn("priceIndexName", new
+				 * ColumnGenerator() { // or instead of "Action" you can add ""
+				 * 
+				 * @Override public Object generateCell(final Table source,
+				 * final Object itemId, Object columnId) { ResourcePriceQp
+				 * elementData = (ResourcePriceQp) itemId; return new
+				 * Label(elementData.getPriceIndexNameId().getComponentCode());
+				 * } });
+				 * 
+				 * table.addGeneratedColumn("periodType", new ColumnGenerator()
+				 * { // or instead of "Action" you can add ""
+				 * 
+				 * @Override public Object generateCell(final Table source,
+				 * final Object itemId, Object columnId) { ResourcePriceQp
+				 * elementData = (ResourcePriceQp) itemId; return new
+				 * Label(elementData.getPeriodTypeId().getName()); } });
+				 * 
+				 * table.addGeneratedColumn("referenceEvent", new
+				 * ColumnGenerator() { // or instead of "Action" you can add ""
+				 * 
+				 * @Override public Object generateCell(final Table source,
+				 * final Object itemId, Object columnId) { ResourcePriceQp
+				 * elementData = (ResourcePriceQp) itemId; return new
+				 * Label(elementData.getReferenceEventId().getName()); } });
+				 * 
+				 * table.setVisibleColumns("priceIndexName","periodType",
+				 * "referenceEvent","dayBefore","dayAfter");
+				 * 
+				 * container.addAll(resourcePriceQPService.
+				 * findByContractresource(resourceItem));
+				 * 
+				 * table.setPageLength(table.getItemIds().size());
+				 * 
+				 * commodityLayout.addComponent(table);
+				 */
 				HorizontalLayout commoperation = new HorizontalLayout();
 				commodityLayout.addComponent(commoperation);
 				commoperation.setWidth("100%");
-					
+
 				Button commEdit = new Button("Edit");
 				commoperation.addComponent(commEdit);
 				commoperation.setComponentAlignment(commEdit, Alignment.MIDDLE_LEFT);
-				
+
 				commEdit.addClickListener(e -> {
 					addShipPartyWindow = new AddCommodityWindow(context);
 					addShipPartyWindow.initData(resourceItem);
 					addShipPartyWindow.setWidth("1000");
 					UI.getCurrent().addWindow(addShipPartyWindow);
 				});
-				
+
 				Button commDel = new Button("Delete");
 				commoperation.addComponent(commDel);
 				commoperation.setComponentAlignment(commDel, Alignment.MIDDLE_LEFT);
-				
+
 				commDel.addClickListener(e -> {
 					resourcePriceQPService.deleteByContractresource(resourceItem);
 					contractresourcePriceService.deleteByContractResource(resourceItem);
@@ -1093,13 +1133,13 @@ public class ContractDetailMainView extends CustomComponent {
 					contractresourceService.delete(resourceItem);
 					refreshCommodity();
 				});
-				
+
 				i++;
 			}
-			
+
 		}
 	}
-	
+
 	public Contract getContract() {
 		return contract;
 	}
@@ -1115,8 +1155,8 @@ public class ContractDetailMainView extends CustomComponent {
 	public void setAddShipPartyWindow(AddCommodityWindow addShipPartyWindow) {
 		this.addShipPartyWindow = addShipPartyWindow;
 	}
-	
+
 	private User getCurrentUser() {
-        return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
-    }
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 }
