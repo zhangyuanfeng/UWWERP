@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,4 +44,10 @@ public interface ContractInvoiceDetailRepository extends CrudRepository<Contract
 
 	@Query("select distinct o.contractInvoice from ContractInvoiceDetail o  where o.contractCost.contract = ?1 ")
 	public List<ContractInvoice> findContractInvoiceByContract(Contract contract);
+	
+	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t where t.contractInvoice.counterpartyId.id= :counterpartyId")
+	public List<ContractInvoice> findByCounterpartyId(@Param("counterpartyId") int counterpartyId);
+	
+	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t where t.contractInvoice.counterpartyId.id= :counterpartyId and lower(t.contractCost.contract.contractId) like %:contractId%")
+	public List<ContractInvoice> findByCounterpartyAndContract(@Param("counterpartyId") int counterpartyId, @Param("contractId") String contractId);
 }

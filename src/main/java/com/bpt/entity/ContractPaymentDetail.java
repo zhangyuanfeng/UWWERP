@@ -23,8 +23,8 @@ public class ContractPaymentDetail implements Serializable {
 	private ContractPayment payment;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="contract_cost_id")
-	private ContractCost contractCost;
+	@JoinColumn(name="contract_invoice_id")
+	private ContractInvoice contractInvoice;
 	
 	private Double amount;
 	
@@ -54,15 +54,13 @@ public class ContractPaymentDetail implements Serializable {
 	}
 
 
-	public ContractCost getContractCost() {
-		return contractCost;
+	public ContractInvoice getContractInvoice() {
+		return contractInvoice;
 	}
 
-
-	public void setContractCost(ContractCost contractCost) {
-		this.contractCost = contractCost;
+	public void setContractInvoice(ContractInvoice contractInvoice) {
+		this.contractInvoice = contractInvoice;
 	}
-
 
 	public Double getAmount() {
 		return amount;

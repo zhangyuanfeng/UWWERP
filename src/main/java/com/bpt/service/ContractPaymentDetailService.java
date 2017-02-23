@@ -1,12 +1,13 @@
 package com.bpt.service;
 
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
-import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
@@ -20,10 +21,6 @@ public class ContractPaymentDetailService {
 
 	public ContractPaymentDetail findById(Integer id) {
 		return contractPaymentDetailRepository.findById(id);
-	}
-
-	public List<ContractPaymentDetail> findByContractCostContract(Contract type) {
-		return contractPaymentDetailRepository.findByContractCostContract(type);
 	}
 
 	public List<ContractPaymentDetail> findByPayment(ContractPayment payment) {
@@ -50,8 +47,12 @@ public class ContractPaymentDetailService {
 		contractPaymentDetailRepository.deleteByPayment(payment);
 	}
 
-	public ContractPaymentDetail findByContractCostAndContractPayment(ContractCost contractCost,
+	public ContractPaymentDetail findByContractInvoiceAndPayment(ContractInvoice contractInvoice,
 			ContractPayment contractPayment) {
-		return contractPaymentDetailRepository.findByContractCostAndPayment(contractCost, contractPayment);
+		return contractPaymentDetailRepository.findByContractInvoiceAndPayment(contractInvoice, contractPayment);
+	}
+	
+	public Double findTotalAmountByContractInvoice(ContractInvoice contractInvoice) {
+		return contractPaymentDetailRepository.findTotalAmountByContractInvoice(contractInvoice);
 	}
 }
