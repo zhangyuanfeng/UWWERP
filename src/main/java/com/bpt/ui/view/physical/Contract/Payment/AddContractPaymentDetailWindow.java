@@ -154,12 +154,12 @@ public class AddContractPaymentDetailWindow extends Window {
 		// 点击搜索按钮
 		search.addClickListener(e -> {
 			if(CounterpartyValue.getValue() == null && StringUtils.isTrimEmpty(contractRefValue.getValue())) {
-				Notification.show("Please enter a query condition!");
+				Notification.show("Please enter a query condition.");
 				return ;
 			}
 			
 			if(CounterpartyValue.getValue() == null) {
-				Notification.show("Please select a Counterparty");
+				Notification.show("Please select a Counterparty.");
 				return ;
 			}
 			
@@ -211,7 +211,7 @@ public class AddContractPaymentDetailWindow extends Window {
 				int iid = (Integer) ids.next();
 				com.vaadin.data.Item item = table.getItem(iid);
 				CheckBox select = (CheckBox) (item.getItemProperty("select").getValue());
-				if (select.getValue() == true) {
+				if (select.getValue() == true && select.isEnabled()) {
 					ContractPaymentDetail PaymentDetail = new ContractPaymentDetail();
 					
 					Label id = (Label) (item.getItemProperty("id").getValue());

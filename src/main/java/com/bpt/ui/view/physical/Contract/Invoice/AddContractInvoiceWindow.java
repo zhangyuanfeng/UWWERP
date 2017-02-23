@@ -2,8 +2,10 @@ package com.bpt.ui.view.physical.Contract.Invoice;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -491,14 +493,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 	}
 
 	public void initEditInvoiceData(List<ContractInvoiceDetail> InvoiceDetailList) {
+		Set<Integer> existSet = new HashSet<Integer>();
+		for (ContractInvoiceDetail invoiceOldDetail : this.InvoiceDetailList) {
+			existSet.add(invoiceOldDetail.getId());
+		}
+		
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
-			Boolean has = false;
-			for (ContractInvoiceDetail invoiceOldDetail : this.InvoiceDetailList) {
-				if (invoiceOldDetail.getContractCost().getId() == invoiceDetail.getContractCost().getId()) {
-					has = true;
-				}
-			}
-			if (!has) {
+			if (!existSet.contains(invoiceDetail.getId())) {
 				Label contractRef = new Label(invoiceDetail.getContractCost().getContract().getContractId());
 				Contractresource contractresource = invoiceDetail.getContractCost().getContractresource();
 				Label resourceRef;
@@ -567,8 +568,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect {
 	// 提交后关闭
 	public void commitAfter() {
 		close();
-//		ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-//		view.getContractInvoiceView().initDate(contract);
 		invoiceRefresh.refresh();
 	}
 

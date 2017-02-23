@@ -15,6 +15,7 @@ import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.util.ObjectUtils;
+import com.bpt.util.StringUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
@@ -23,6 +24,7 @@ import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
@@ -113,6 +115,18 @@ public class AddContractInvoiceDetailWindow extends Window {
 		serachLayout.addComponent(search);
 
 		search.addClickListener(e -> {
+			if(companyComboBox.getValue() == null && StringUtils.isTrimEmpty(contractRefValue.getValue())) {
+				Notification.show("Please enter a query condition.");
+				return ;
+			}
+			
+			if(companyComboBox.getValue() == null) {
+				Notification.show("Please select a Company.");
+				return ;
+			}
+			
+			contractCostList.clear();
+			
 			Company tmp = counterparty;
 			if (counterparty.getId() == null) {
 				if (companyComboBox.getValue() != null) {
@@ -135,6 +149,8 @@ public class AddContractInvoiceDetailWindow extends Window {
 		table.setColumnHeader("amount", "Total Amount");
 		table.setColumnHeader("balAmount", "Bal. Amount");
 		table.setColumnHeader("currency", "Currency");
+		
+		table.setPageLength(3);
 
 		table.addContainerProperty("select", CheckBox.class, null);
 		table.addContainerProperty("costType", Label.class, null);
@@ -162,7 +178,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 				Label contractCostid = (Label) (item.getItemProperty("id").getValue());
 				ContractCost contractCost = contractCostService
 						.findById(new Integer(contractCostid.getValue()).intValue());
-				if (select.getValue() == true) {
+				if (select.getValue() == true && select.isEnabled()) {
 					ContractInvoiceDetail InvoiceDetail = new ContractInvoiceDetail();
 					InvoiceDetail.setContractCost(contractCost);
 					InvoiceDetail.setCurrency(contractCost.getCurrency());
@@ -170,9 +186,6 @@ public class AddContractInvoiceDetailWindow extends Window {
 				}
 			}
 
-//			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-//			view.getContractInvoiceView().getAddContractInvoiceWindow().initEditInvoiceData(InvoiceDetailList);
-			
 			invoiceSelect.initEditInvoiceData(InvoiceDetailList);
 			close();
 		});

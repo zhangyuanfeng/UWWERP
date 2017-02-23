@@ -3,8 +3,10 @@ package com.bpt.ui.view.physical.Contract.Payment;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +16,7 @@ import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Contractresource;
@@ -617,14 +620,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	}
 
 	public void initEditPaymentData(List<ContractPaymentDetail> PaymentDetailList) {
+		Set<Integer> existSet = new HashSet<Integer>();
+		for (ContractPaymentDetail paymentOldDetail : this.PaymentDetailList) {
+			existSet.add(paymentOldDetail.getId());
+		}
+		
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
-			Boolean has = false;
-			for (ContractPaymentDetail paymentOldDetail : this.PaymentDetailList) {
-				if (paymentOldDetail.getContractInvoice().getId() == paymentDetail.getContractInvoice().getId()) {
-					has = true;
-				}
-			}
-			if (!has) {
+			if (!existSet.contains(paymentDetail.getId())) {
 				Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
 				Label invoiceType = new Label();
 				if (paymentDetail.getContractInvoice().getInvoiceType() != null) {
