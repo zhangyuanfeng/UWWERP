@@ -237,7 +237,8 @@ public class AddContractInvoiceDetailWindow extends Window {
 	}
 
 	public void initData(Contract contract, List<ContractInvoiceDetail> selectInvoiceDetailList) {
-		contractCostList = contractCostService.findByContract(contract);
+//		contractCostList = contractCostService.findByContract(contract);
+		contractCostList = new ArrayList<ContractCost>();
 		this.selectInvoiceDetailList = selectInvoiceDetailList;
 		if (contract != null)
 			contractRefValue.setValue(contract.getContractId());
