@@ -15,6 +15,7 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FontAwesome;
@@ -61,15 +62,15 @@ public class ContractDetailLCView extends CustomComponent {
 	
 	private AddLCWindow addLCWindow;
 	
+	private ERPPanel panel;
+	
 	public ContractDetailLCView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contract = new Contract();
 		setSizeFull();
 		setCaption("LC");
 
-		Panel panel = new Panel();
-		panel.setSizeFull();
-		setCompositionRoot(panel);
+		
 
 		contractService = context.getBean(ContractService.class);
 		
@@ -81,29 +82,30 @@ public class ContractDetailLCView extends CustomComponent {
 		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("100%");
+		mainLayout.setSizeFull();
 		mainLayout.addStyleName("erp-box-block erp-p-15");
+		setCompositionRoot(mainLayout);
 		
-		ContractReference = new Label("Contract Reference:");
-		mainLayout.addComponent(ContractReference);
+		//自定义容器
+		panel = new ERPPanel();
+		panel.setHeader("Contract Reference:");
+		mainLayout.addComponent(panel);
 		
-		HorizontalLayout ActionLayout = new HorizontalLayout();
-		
+		//按钮
 		Button newLC = new Button("New L/C");
-		newLC.addStyleName("erp-btn erp-primary erp-mt-10");
+		newLC.addStyleName("erp-btn erp-primary");
 		newLC.addClickListener(e -> {
 			addLCWindow = new AddLCWindow(context);
 			addLCWindow.initDate(contract);
 			addLCWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addLCWindow);
 		});
+		panel.addHeaderComponents(newLC);
 		
-		ActionLayout.addComponent(newLC);
-		ActionLayout.setComponentAlignment(newLC, Alignment.MIDDLE_CENTER);
-		mainLayout.addComponent(ActionLayout);
-		
+		//表格
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
+		panel.addBodyContent(table);
 		
 		container = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
 		table.setContainerDataSource(container);
@@ -282,10 +284,6 @@ public class ContractDetailLCView extends CustomComponent {
 		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","allocatedValue","balValue","currency","type","effectiveDate","expiryDate","allocatedCurrValue","action");
 		table.setWidth("100%");
 		table.setPageLength(14);
-		mainLayout.addComponent(table);
-		//mainLayout.setExpandRatio(table, 1.0f);
-		
-		panel.setContent(mainLayout);
 		
 	}
 

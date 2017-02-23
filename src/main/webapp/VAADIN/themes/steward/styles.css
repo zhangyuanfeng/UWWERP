@@ -10819,7 +10819,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .erp-hidden {
-	display: none;
+	display: none !important;
 }
 
 .steward .erp-fs-14 {

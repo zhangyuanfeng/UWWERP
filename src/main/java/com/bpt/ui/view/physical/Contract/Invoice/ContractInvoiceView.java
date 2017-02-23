@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.ui.component.ERPPanel;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -39,25 +40,32 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 	
 	private AddContractInvoiceWindow addContractInvoiceWindow;
 
+	private ERPPanel panel;
+	
 	public ContractInvoiceView(@Autowired ApplicationContext context) {
 		contract = new Contract();
 		setCaption("Invoice");
 			
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		
-		Panel panel = new Panel();
 		
-
+		//主框架
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("100%");
+		mainLayout.setSizeFull();
 		mainLayout.addStyleName("erp-box-block erp-p-15");
+		setCompositionRoot(mainLayout);
 		
-		ContractReference = new Label("Contract Reference:");
-		mainLayout.addComponent(ContractReference);
+		//自定义容器
+		panel = new ERPPanel();
+		panel.setHeader("Contract Reference:");
+		mainLayout.addComponent(panel);
 		
+		//表格
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
+		panel.addBodyContent(table);
 		
+		//按钮
 		Button addContract = new Button("New Invoice");
 		addContract.addStyleName("erp-btn erp-primary erp-mt-10");
 		addContract.addClickListener(e -> {
@@ -67,7 +75,9 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 			addContractInvoiceWindow.setWidth("1500");
 			UI.getCurrent().addWindow(addContractInvoiceWindow);
 		});
+		panel.addHeaderComponents(addContract);
 		
+		//
 		container = new BeanItemContainer<ContractInvoice>(ContractInvoice.class);
 		table.setContainerDataSource(container);
 		
@@ -156,21 +166,13 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 		
 		table.setVisibleColumns("invoiceRef","invoiceType","counterParty", "amount","currency","status","createDate","detail","Action");
 		table.setWidth("100%");
-		mainLayout.addComponent(table);
-		mainLayout.setExpandRatio(table, 1.0f);
-		mainLayout.addComponent(addContract);
 		
-		
-		panel.setSizeFull();
-		panel.setContent(mainLayout);
-		
-		setCompositionRoot(panel);
 	}
 
 
 	public void initDate(Contract contract){
 		this.contract = contract;
-		ContractReference.setValue("Contract Reference: "+contract.getContractId());
+		panel.setHeader("Contract Reference: "+contract.getContractId());
 		container.removeAllItems();
 		container.addAll(contractInvoiceService.findByContract(contract));
 	}

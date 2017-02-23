@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.ui.component.ERPPanel;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -35,6 +36,8 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 	private BeanItemContainer<ContractPayment> container;
 
 	private Label ContractReference;
+	
+	private ERPPanel panel;
 
 	private AddContractPaymentWindow addContractPaymentWindow;
 
@@ -45,21 +48,30 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 
-		Panel panel = new Panel();
-
+	
+		//
+		setSizeFull();
+		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("100%");
+		mainLayout.setSizeFull();
 		mainLayout.addStyleName("erp-box-block erp-p-15");
-		
-		ContractReference = new Label("Contract Reference:");
-		mainLayout.addComponent(ContractReference);
+		setCompositionRoot(mainLayout);
 
+		
+		//自定义容器
+		panel = new ERPPanel();
+		panel.setHeader("Contract Reference:");
+		mainLayout.addComponent(panel);
+
+		//表格
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
+		panel.addBodyContent(table);
 		
+		//按钮
 		Button addContract = new Button("New Payment");
-		addContract.addStyleName("erp-btn erp-primary erp-mt-10");
+		addContract.addStyleName("erp-btn erp-primary");
 		addContract.addClickListener(e -> {
 			addContractPaymentWindow = new AddContractPaymentWindow(context, this);
 			addContractPaymentWindow.initNewEvent(contract);
@@ -67,7 +79,9 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			addContractPaymentWindow.setWidth("1500");
 			UI.getCurrent().addWindow(addContractPaymentWindow);
 		});
+		panel.addHeaderComponents(addContract);
 
+		//
 		container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
 		table.setContainerDataSource(container);
 
@@ -189,19 +203,13 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "status",
 				"estPaymentDate", "paymentDate", "requestPaymentDate", "requestBy", "detail", "Action");
 		table.setWidth("100%");
-		mainLayout.addComponent(table);
-		mainLayout.setExpandRatio(table, 1.0f);
-		mainLayout.addComponent(addContract);
 
-		panel.setSizeFull();
-		panel.setContent(mainLayout);
 
-		setCompositionRoot(panel);
 	}
 
 	public void initDate(Contract contract) {
 		this.contract = contract;
-		ContractReference.setValue("Contract Reference: " + contract.getContractId());
+		panel.setHeader("Contract Reference: " + contract.getContractId());
 		container.removeAllItems();
 		container.addAll(contractPaymentService.findByContract(contract));
 	}
