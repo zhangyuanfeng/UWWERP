@@ -1,16 +1,19 @@
 package com.bpt.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Item;
 import com.bpt.repository.ContractInvoiceDetailRepository;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 
 @Service
@@ -23,7 +26,12 @@ public class ContractInvoiceDetailService {
 		return contractInvoiceDetailRepository.findById(id);
 	}
 	
-	public ContractInvoiceDetail findByContractCostAndContractInvoice(ContractCost contractCost,ContractInvoice contractInvoice) {
+	public ContractInvoiceDetail findByContractCostAndContractInvoice(ContractCost contractCost, ContractInvoice contractInvoice) {
+		if (contractCost == null || contractCost.getId() == null 
+				|| contractInvoice == null || contractInvoice.getId() == null) {
+			return null;
+		}
+		
 		return contractInvoiceDetailRepository.findByContractCostAndContractInvoice(contractCost, contractInvoice);
 	}
 
@@ -72,5 +80,23 @@ public class ContractInvoiceDetailService {
 	
 	public void deleteByContractInvoice(ContractInvoice contractInvoice) {
 		contractInvoiceDetailRepository.deleteByContractInvoice(contractInvoice);
+	}
+	
+	public List<ContractInvoice> findByCompanyAndContract(Integer companyId, String contractId) {
+		if (companyId == null) {
+			return new ArrayList<ContractInvoice>();
+		}
+		
+		if (StringUtils.isTrimEmpty(contractId)) {
+			return contractInvoiceDetailRepository.findByCounterpartyId(companyId);
+		}
+		
+		contractId = StringUtils.trimSpaces(contractId).toLowerCase();
+		
+		return contractInvoiceDetailRepository.findByCounterpartyAndContract(companyId, contractId);
+	}
+	
+	public List<ContractInvoiceDetail> save(List<ContractInvoiceDetail> contractInvoiceDetails) {
+		return (List<ContractInvoiceDetail>) contractInvoiceDetailRepository.save(contractInvoiceDetails);
 	}
 }

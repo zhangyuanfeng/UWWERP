@@ -16,6 +16,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.Navigator;
@@ -27,6 +28,7 @@ import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
@@ -115,6 +117,16 @@ public class AddLCResourceWindow extends Window {
 		serachLayout.addComponent(search);
 		
 		search.addClickListener(e->{
+			if(contractComboBox.getValue() == null && StringUtils.isTrimEmpty(resourceRefValue.getValue())) {
+				Notification.show("Please enter a query condition.");
+				return ;
+			}
+			
+			if(contractComboBox.getValue() == null) {
+				Notification.show("Please select a Contract.");
+				return ;
+			}
+			
 			Contract tmp = contract;
 			if (contract == null || contract.getId() == null) {
 				if (contractComboBox.getValue() != null) {
@@ -129,14 +141,14 @@ public class AddLCResourceWindow extends Window {
 		
 		table = new Table();
 		
-		tableIds = 1;
-		
 		table.setColumnHeader("select","Select");	
 		table.setColumnHeader("contractRef","Contract Ref");
 		table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("band","Commodity");
 		table.setColumnHeader("quantity","Total Quantity");
 		table.setColumnHeader("balquantity","Balance Quantity");
+		
+		table.setPageLength(3);
 		
 		table.addContainerProperty("select", CheckBox.class, null);
 		table.addContainerProperty("contractRef", Label.class,  null);
@@ -146,8 +158,6 @@ public class AddLCResourceWindow extends Window {
 		table.addContainerProperty("balquantity", Label.class,  null);
 		
 		table.setVisibleColumns("select","contractRef","resourceRef","band","quantity","balquantity");
-		
-		table.setPageLength(table.getItemIds().size());
 		
 		mainLayout.addComponent(table);	
 		// 提交
@@ -230,7 +240,6 @@ public class AddLCResourceWindow extends Window {
     		table.addItem(linesTypical , new Integer(tableIds));
     		tableIds++;
 		}
-		table.setPageLength(table.getItemIds().size());
 	}
 
 
