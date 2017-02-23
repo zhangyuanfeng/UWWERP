@@ -13158,8 +13158,28 @@ div.v-layout.v-horizontal.v-widget {
 	background: url(img/icon/company-agency.png) center 0 no-repeat;
 }
 
+.steward .erp-companyView-item-icon.companyView-user {
+	background: url(img/icon/company-user.png) center 0 no-repeat;
+}
+
+.steward .erp-companyView-item-icon.companyView-group {
+	background: url(img/icon/company-group.png) center 0 no-repeat;
+}
+
+.steward .erp-companyView-item-icon.companyView-building {
+	background: url(img/icon/company-building.png) center 0 no-repeat;
+}
+
 .steward .erp-companyView-item-icon.companyView-other {
 	background: url(img/icon/company-other.png) center 0 no-repeat;
+}
+
+.steward .erp-companyView-item-icon.companyView-map {
+	background: url(img/icon/company-map.png) center 0 no-repeat;
+}
+
+.steward .erp-companyView-item-icon.companyView-dollar {
+	background: url(img/icon/company-dollar.png) center 0 no-repeat;
 }
 
 .steward .erp-companyView-item .erp-companyView-item-title {
