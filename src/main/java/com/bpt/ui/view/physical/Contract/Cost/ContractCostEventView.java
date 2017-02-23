@@ -15,6 +15,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.MainDetail.AddCommodityWindow;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
+import com.bpt.util.ERPPanel;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
@@ -55,7 +56,7 @@ public class ContractCostEventView extends CustomComponent {
 	private BeanItemContainer<ContractCost> container;
 	
 	private Label ContractReference;
-	
+	private ERPPanel panel;
 
 	public ContractCostEventView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -64,28 +65,38 @@ public class ContractCostEventView extends CustomComponent {
 		
 		contractCostService = context.getBean(ContractCostService.class);
 		
-		Panel panel = new Panel();
+		//Panel panel = new Panel();
+		
+		setSizeFull();
 		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("100%");
+		mainLayout.setSizeFull();
 		mainLayout.addStyleName("erp-box-block erp-p-15");
+		setCompositionRoot(mainLayout);
 		
-		ContractReference = new Label("Contract Reference:");
-		mainLayout.addComponent(ContractReference);
+		//自定义容器
+		panel = new ERPPanel();
+		panel.setHeader("Contract Reference:");
+		mainLayout.addComponent(panel);
 		
+		//表格
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
+		panel.addBodyContent(table);
 		
+		//按钮
 		Button addContract = new Button("New Cost");
-		addContract.addStyleName("erp-btn erp-primary erp-mt-10");
+		addContract.addStyleName("erp-btn erp-primary");
 		addContract.addClickListener(e -> {
 			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context);
 			addContractEventWindow.initNewEvent(contract);
 			addContractEventWindow.setWidth("500");
 			UI.getCurrent().addWindow(addContractEventWindow);
 		});
+		panel.addHeaderBtns(addContract);
 		
+		//
 		container = new BeanItemContainer<ContractCost>(ContractCost.class);
 		table.setContainerDataSource(container);
 		
@@ -174,21 +185,13 @@ public class ContractCostEventView extends CustomComponent {
 		
 		table.setVisibleColumns("contractResource","costType","counterparty","date", "amount","currency","detail","Action");
 		table.setWidth("100%");
-		mainLayout.addComponent(table);
-		mainLayout.setExpandRatio(table, 1.0f);
-		mainLayout.addComponent(addContract);
 		
-		
-		panel.setSizeFull();
-		panel.setContent(mainLayout);
-		
-		setCompositionRoot(panel);
 	}
 
 
 	public void initDate(Contract contract){
 		this.contract = contract;
-		ContractReference.setValue("Contract Reference: "+contract.getContractId());
+		panel.setHeader("Contract Reference: "+contract.getContractId());
 		container.removeAllItems();
 		container.addAll(contractCostService.findByContract(contract));
 	}

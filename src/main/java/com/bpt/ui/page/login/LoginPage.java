@@ -81,7 +81,7 @@ public class LoginPage extends CustomComponent {
 		loginPanel.setExpandRatio(loginForm, 1f);
 
 		// 添加图片
-		loginForm.addComponent(buildPicture());
+		//loginForm.addComponent(buildPicture());
 		// 添加用户名
 		loginForm.addComponent(buildName());
 		// 添加密码
@@ -183,7 +183,7 @@ public class LoginPage extends CustomComponent {
 			email.setValue(event.getAccount());
 		if (event.getPassword() != null)
 			password.setValue(event.getPassword());
-
+/*
 		if (event.getPictureURL() != null) {
 			ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 			StreamResource.StreamSource source = new StreamResource.StreamSource() {
@@ -199,6 +199,7 @@ public class LoginPage extends CustomComponent {
 		} else {
 			picture.setSource(new ThemeResource("img/profile-pic-300px.jpg"));
 		}
+		*/
 		if (event.getKeep() != null && event.getKeep().equals("Y"))
 			keep.setValue(true);
 

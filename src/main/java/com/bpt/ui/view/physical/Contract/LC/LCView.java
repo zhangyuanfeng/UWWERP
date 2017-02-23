@@ -13,6 +13,7 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
@@ -49,6 +50,8 @@ public class LCView extends CustomComponent implements View {
 	private BeanItemContainer<Letterofcredit> container;
 	
 	private AddLCWindow addLCWindow;
+	
+	private ERPPanel panel;
 
 	public LCView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -58,18 +61,19 @@ public class LCView extends CustomComponent implements View {
 		
 		lcResourceService = context.getBean(LCResourceService.class);
 		
+		setSizeFull();
+
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
+		setCompositionRoot(mainLayout);
 		
-		//工具条布局
-		CssLayout barlayout = new CssLayout();
-		barlayout.setHeight("30px");
-		barlayout.setWidth("100%");
-		mainLayout.addComponent(barlayout);
+		//自定义容器
+		panel = new ERPPanel();
+		panel.setHeader("");
 		
+		
+		//按钮
 		Button newLC = new Button("New L/C");
 		newLC.setIcon(FontAwesome.PLUS);
 		newLC.addStyleName("erp-btn erp-primary erp-pull-right");
@@ -79,21 +83,16 @@ public class LCView extends CustomComponent implements View {
 			addLCWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addLCWindow);
 		});
-		barlayout.addComponent(newLC);
+		panel.addHeaderComponents(newLC);
 		
-		
-		//表格数据布局
-		VerticalLayout contentLayout = new VerticalLayout();
-		contentLayout.setSizeFull();
-		contentLayout.setSpacing(true);
-		mainLayout.addComponent(contentLayout);
-		mainLayout.setExpandRatio(contentLayout, 1.0f);
-		
+
 		//数据表
 		table = new Table();
 		//表格样式
 		table.addStyleName("erp-table erp-table-striped");
-
+		panel.addBodyContent(table);
+		
+		//
 		container = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
 		table.setContainerDataSource(container);
 		
@@ -233,14 +232,10 @@ public class LCView extends CustomComponent implements View {
 		
 		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","allocatedValue","balValue","currency","type","effectiveDate","expiryDate");
 		table.setSizeFull();
-		contentLayout.addComponent(table);
-		contentLayout.setExpandRatio(table,1f);
 		
 		
 		initDate();
-		setSizeFull();
-		setCompositionRoot(mainLayout);
-
+	
 	}
 
 	public void initDate(){

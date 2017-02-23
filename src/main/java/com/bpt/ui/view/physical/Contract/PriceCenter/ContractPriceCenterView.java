@@ -28,6 +28,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.MainDetail.AddCommodityWindow;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
@@ -239,6 +240,12 @@ public class ContractPriceCenterView extends CustomComponent {
 			paLayout.setComponentAlignment(provisionalapprove, Alignment.MIDDLE_RIGHT);
 			
 			provisionalapprove.addClickListener(e->{
+				
+				ApprovePriceViewWindow approvePriceViewWindow =new ApprovePriceViewWindow(context);
+				approvePriceViewWindow.setWidth("500px");
+				UI.getCurrent().addWindow(approvePriceViewWindow);
+				
+				/*	
 				Item costType = new Item();
 				costType.setId(ItemConstants.ITEM_PURCHASE);
 				ContractCost contractCost;
@@ -271,6 +278,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				}
 				
 				contractCostService.save(contractCost);
+				*/
 			});
 			
 			//下拉选择事件
@@ -397,30 +405,56 @@ public class ContractPriceCenterView extends CustomComponent {
 				provisionaltotalValueLabel.setValue(totalValue.toString());  
 			});
 
-		
-	
+			//自定义容器
+			ERPPanel Fppanel = new ERPPanel();
+			Fppanel.setHeight("");
+			Fppanel.setPanelHeight("200");
+			
+			Fppanel.setHeader("Commodity:"+resourceItem.getResourceRef());
+			mainLayout.addComponent(Fppanel);
+			
 			//最终价格
 			Label finalPrice = new Label("Final Price");
-			panel.addBodyContent(finalPrice);
+			Fppanel.addBodyContent(finalPrice);
+			
+			
 			
 			//选择
 			CssLayout fppLayout = new CssLayout();
-			pppLayout.addStyleName("erp-form-group erp-mb-0");
+			fppLayout.addStyleName("erp-form-group erp-mb-0");
 			ComboBox finalparameterPeriod = new ComboBox("Choose Parameter Period: ");
-			finalparameterPeriod.addStyleName("erp-form-control");
 			finalparameterPeriod.addItem("Typical Value");
 			for(ContractShipmentEvent shipevent:shipeventList){
-				provisionalparameterPeriod.addItem(shipevent.getEventName());
+				finalparameterPeriod.addItem(shipevent.getEventName());
 			}
-			pppLayout.addComponent(provisionalparameterPeriod);
-			panel.addHeaderComponents(pppLayout);
+			fppLayout.addComponent(finalparameterPeriod);
+			Fppanel.addHeaderComponents(fppLayout);
 			
+			//底部布局
+			VerticalLayout finalsummaryLayout = new VerticalLayout();
+			finalsummaryLayout.setWidth("100%");
+			Fppanel.addBottomComponents(finalsummaryLayout,"right");
+			//总价
+			CssLayout fptsLayout = new CssLayout();
+			fptsLayout.addStyleName("erp-pr-100");
+			fptsLayout.setWidth("100%");
+			finalsummaryLayout.addComponent(fptsLayout);
+			
+			//按钮
+			HorizontalLayout faLayout = new HorizontalLayout();
+			faLayout.setWidth("100%");
+			finalsummaryLayout.addComponent(faLayout);
+			//按钮
+			Button finalapprove = new Button("Approve Price");
+			finalapprove.addStyleName("erp-btn erp-primary");
+			faLayout.addComponent(finalapprove);
+			faLayout.setComponentAlignment(finalapprove, Alignment.MIDDLE_RIGHT);
 			
 			//表格
 			Table finalPriceTable = new Table();
 			finalPriceTable.addStyleName("erp-table erp-table-striped erp-mb-10");
 			finalPriceTable.setWidth("100%");
-			panel.addBodyContent(finalPriceTable);
+			Fppanel.addBodyContent(finalPriceTable);
 			
 			finalPriceTable.setColumnHeader("componentName","Component Name");
 			finalPriceTable.setColumnHeader("componentDetail","Detail");
@@ -474,13 +508,15 @@ public class ContractPriceCenterView extends CustomComponent {
 			finalPriceTable.setWidth("80%");
 			finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
 			
-			HorizontalLayout finalsummaryLayout = new HorizontalLayout();
+			
+			Label finaltotalValueLabel = new Label("0.0");
+			finaltotalValueLabel.setWidth("");
+			finaltotalValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
+			fptsLayout.addComponent(finaltotalValueLabel);
 			Label finaltotalLabel = new Label("Total Price: ");
-			Label finaltotalValueLabel = new Label("");
-			Button finalapprove = new Button("Approve Price");
-			finalsummaryLayout.addComponent(finaltotalLabel);
-			finalsummaryLayout.addComponent(finaltotalValueLabel);
-			finalsummaryLayout.addComponent(finalapprove);
+			finaltotalLabel.setWidth("");
+			finaltotalLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
+			fptsLayout.addComponent(finaltotalLabel);
 			
 			finalapprove.addClickListener(e->{
 				Item costType = new Item();

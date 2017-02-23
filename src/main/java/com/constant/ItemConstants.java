@@ -6,6 +6,9 @@ public class ItemConstants {
 	public static final int GROUP_DERIVATIVE_TRADE_TYPE = 12;
 	// 费用类型
 	public static final int GROUP_COST_TYPE = 20;
+	
+	// 费用类型
+	public static final int GROUP_COMODITY_COST_TYPE = 44;
 	// 货币类型
 	public static final int GROUP_CURRENCY_TYPE = 2;
 	// 合同事件

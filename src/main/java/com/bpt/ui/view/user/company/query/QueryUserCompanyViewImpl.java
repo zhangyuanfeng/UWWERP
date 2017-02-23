@@ -53,16 +53,14 @@ public class QueryUserCompanyViewImpl extends CustomComponent implements View, Q
 	}
 
 	public void initUI(){
+		
 		// 主布局
 		// 内容展示
 		VerticalLayout bodyLayout = buildInfo();
 		bodyLayout.addStyleName("erp-box-block");
 		
-		setSizeFull();
 		setCompositionRoot(bodyLayout);
-		
 		setSizeFull();
-		setCompositionRoot(bodyLayout);
 	}
 
 	public VerticalLayout buildInfo(){

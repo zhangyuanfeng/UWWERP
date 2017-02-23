@@ -13,9 +13,12 @@ import com.bpt.ui.view.physical.intention.detail.IntentionDetailAddView;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
@@ -52,28 +55,39 @@ public class IntentionView extends CustomComponent implements View {
 	}
 	
 	public void initUI(){
+		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		
+		//工具条布局
+		CssLayout barlayout = new CssLayout();
+		barlayout.setWidth("100%");
+		mainLayout.addComponent(barlayout);
+		
+		//选项
 		MenuBar menuBar = buildMenuBar();
-		mainLayout.addComponent(menuBar);
+		barlayout.addComponent(menuBar);
 
-		HorizontalLayout contentLayout = new HorizontalLayout();
+		//表格数据布局
+		VerticalLayout contentLayout = new VerticalLayout();
 		contentLayout.setSpacing(true);
-		contentLayout.setWidth("100%");
+		contentLayout.setSizeFull();
 		mainLayout.addComponent(contentLayout);
-						
+		mainLayout.setExpandRatio(contentLayout,1f);
+		
+		//数据表
 		Table table = buildTable();
-		table.setWidth("100%");
-		table.setPageLength(5);
+		table.setSizeFull();
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1.0f);
 		
+		//添加
 		addIntention = new Button("New Intention");
-		addIntention.addStyleName("crm-btn crm-dark");
-		addIntention.addStyleName(ValoTheme.BUTTON_PRIMARY);
-		mainLayout.addComponent(addIntention);
+		addIntention.setIcon(FontAwesome.PLUS);
+		addIntention.addStyleName("erp-btn erp-primary erp-pull-right");
+		barlayout.addComponent(addIntention);
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -83,7 +97,8 @@ public class IntentionView extends CustomComponent implements View {
 	private Table buildTable() {
 
 		Table table = new Table();
-
+		table.addStyleName("erp-table erp-table-striped");
+		
 		container = new BeanItemContainer<Contract>(Contract.class);
 		table.setContainerDataSource(container);
 
@@ -215,6 +230,7 @@ public class IntentionView extends CustomComponent implements View {
 	private MenuBar buildMenuBar() {
 
 		status = new MenuBar();
+		status.addStyleName("erp-menubar");
 		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Intention");
 		for (ContractStatus contractStatus : contractStatusList) {
 			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);

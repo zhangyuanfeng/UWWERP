@@ -27,11 +27,7 @@ public class ERPPanel extends VerticalLayout{
 	}
 	
 	private void initUI() {
-		//外框
-		//wrappanel = new CssLayout();
-		//wrappanel.setWidth("100%");
-	//	wrappanel.setHeight("100%");
-		//wrappanel.setSizeFull();
+		
 		//布局
 		panelStyle = new VerticalLayout();
 		panelStyle.setWidth("100%");
@@ -55,7 +51,7 @@ public class ERPPanel extends VerticalLayout{
 		panelStyle.setExpandRatio(panelBody, 1.0f);
 		//底部
 		panelBottom = new CssLayout();
-		panelBottom.addStyleName("erp-card-bottom");
+		panelBottom.addStyleName("erp-card-bottom erp-hidden");
 		panelBottom.setWidth("100%");
 		panelStyle.addComponent(panelBottom);
 		
@@ -115,6 +111,7 @@ public class ERPPanel extends VerticalLayout{
 	 * @param pos  (left,cener,right)
 	 */
 	public void addBottomComponents(Component component, String pos){
+		panelBottom.removeStyleName("erp-hidden");
 		//样式
 		if(pos!=null){
 			component.addStyleName("erp-pull-"+pos);

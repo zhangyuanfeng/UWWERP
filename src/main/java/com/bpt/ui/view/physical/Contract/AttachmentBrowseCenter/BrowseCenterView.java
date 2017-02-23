@@ -41,17 +41,23 @@ public class BrowseCenterView extends CustomComponent {
 		this.context = context;
 		setCaption("Attachment Center");
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		
+		setSizeFull();
+		
 		// main
 		VerticalLayout main = new VerticalLayout();
 		main.setSizeFull();
 		main.addStyleName("erp-box-block erp-p-15");
+		setCompositionRoot(main);
 		
+		//表格
 		table = new Table();
+		table.setSizeFull();
 		table.addStyleName("erp-table erp-table-striped");
 		main.addComponent(table);
+		main.setExpandRatio(table, 1.0f);
 		
 		//table.setPageLength(7);
-		table.setWidth("100%");
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
