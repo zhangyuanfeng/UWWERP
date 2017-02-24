@@ -15,13 +15,16 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Contract;
 import com.bpt.service.ContractService;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.image.ProcessInstanceImage;
 import com.bpt.ui.view.activiti.operation.ApproveOperation;
+import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailMainView;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailView;
 import com.bpt.util.NumberUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.StreamResource.StreamSource;
 import com.vaadin.shared.ui.MarginInfo;
@@ -40,7 +43,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = ApprovalView.APPROVAL_VIEW)
-public class ApprovalView extends CustomComponent implements View {
+public class ApprovalView extends CustomComponent implements BaseView,View {
 	public final static String APPROVAL_VIEW = "approvalView";
 	@Autowired
 	private HistoryService historyService;
@@ -82,9 +85,6 @@ public class ApprovalView extends CustomComponent implements View {
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 
-		VerticalLayout titleLayout = buildTitleLayout();
-		//mainLayout.addComponent(titleLayout);
-
 		VerticalLayout contentLayout = buildContentLayout();
 		mainLayout.addComponent(contentLayout);
 		mainLayout.setExpandRatio(contentLayout, 1.0f);
@@ -99,6 +99,7 @@ public class ApprovalView extends CustomComponent implements View {
 		TabSheet tabSheet = new TabSheet();
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
+		
 
 		// 文档信息
 		documentInfoLayout = new VerticalLayout();
@@ -191,6 +192,10 @@ public class ApprovalView extends CustomComponent implements View {
 					IntentionDetailView mainView =context.getBean(IntentionDetailView.class);
 					mainView.initDate(contract);
 					mainLayout.addComponent(mainView);
+	        	}else{
+	        		ContractDetailMainView mainView =context.getBean(ContractDetailMainView.class);
+					mainView.initDate(contract);
+					mainLayout.addComponent(mainView);
 	        	}
 	        }
     	}
@@ -279,6 +284,34 @@ public class ApprovalView extends CustomComponent implements View {
 	public void enter(ViewChangeEvent event) {
 		// TODO Auto-generated method stub
 		
+	}
+
+
+	@Override
+	public String getPathName() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+
+	@Override
+	public FontAwesome getPathIcon() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+
+	@Override
+	public String getViewName() {
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+
+	@Override
+	public String getParentViewName() {
+		// TODO Auto-generated method stub
+		return null;
 	}
 
 }
