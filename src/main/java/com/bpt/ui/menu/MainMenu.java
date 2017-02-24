@@ -3,6 +3,8 @@ package com.bpt.ui.menu;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.lang.reflect.Array;
+import java.util.HashMap;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -15,6 +17,7 @@ import com.bpt.ui.event.LogoutEvent;
 import com.bpt.ui.event.UpdateUserEvent;
 import com.bpt.ui.menu.user.UpdateUserWindow;
 import com.bpt.ui.view.ViewType;
+import com.bpt.ui.view.physical.PhysicalType;
 import com.google.common.eventbus.Subscribe;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -213,7 +216,10 @@ public final class MainMenu extends CustomComponent {
 			setStyleName("erp-menu-item");
 
 			CssLayout layout = new CssLayout();
-			layout.addStyleName("txt-center");
+			//含有子级菜单
+			if(view.getViewName().equals("physicalView")){
+				layout.addStyleName("erp-menu-item-hasChild");
+			}
 			layout.setWidth("100%");
 			setCompositionRoot(layout);
 
@@ -239,9 +245,36 @@ public final class MainMenu extends CustomComponent {
 						selectedButton = this;
 						addStyleName("erp-menu-item-selected");
 					}
+					//如有子级，点击展开
+					if(view.getViewName().equals("physicalView")){
+						layout.addStyleName("toggled");
+					}
 					UI.getCurrent().getNavigator().navigateTo(view.getViewName());
 				}
 			});
+			
+			
+			//生成子级菜单
+			if(view.getViewName().equals("physicalView")){
+				CssLayout childListlayout = new CssLayout();
+				childListlayout.addStyleName("erp-menu-item-children");
+				layout.addComponent(childListlayout);
+				for (PhysicalType manageType : PhysicalType.values()) {
+					CssLayout childlayout = new CssLayout();
+					childlayout.addStyleName("erp-menu-item");
+					childlayout.setWidth("100%");
+					childListlayout.addComponent(childlayout);
+					//名称
+					Label modluleLabel = new Label(manageType.getModule(),ContentMode.HTML);
+					modluleLabel.addStyleName("erp-menu-item-name");
+					childlayout.addComponent(modluleLabel);
+					//点击切换页面
+					childlayout.addLayoutClickListener(e -> {
+						String vname = manageType.getViewName();
+						UI.getCurrent().getNavigator().navigateTo(manageType.getViewName());
+					});
+				}
+			}
 
 		}
 

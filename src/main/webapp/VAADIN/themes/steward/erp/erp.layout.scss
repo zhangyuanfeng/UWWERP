@@ -567,8 +567,9 @@
 
   }
   .erp-menu-item {
+    position:relative;
     color: rgba(255, 255, 255, 0.7);
-    padding: 9px 10px;
+    padding: 6px 10px;
     margin: 0;
     display: block;
     -webkit-transition: all 0.2s ease-in-out;
@@ -607,7 +608,7 @@
   }
   /*菜单名称*/
   .erp-menu-item-name {
-    text-align: center;
+    text-align: left;
     display: inline-block;
   }
   .erp-menu-item-selected .erp-menu-item-name {
@@ -617,6 +618,31 @@
   /*菜单提示*/
   .erp-menu-item-hint {
 
+  }
+
+  /*二级菜单*/
+
+  .erp-menu-item-children{
+    display:none;
+    padding:0;
+  }
+  .toggled .erp-menu-item-children{
+    display: block;
+  }
+  .erp-menu-item-children .erp-menu-item{
+    padding: 7px 10px 7px 36px;
+    border:none;
+  }
+  .erp-menu-item-children .erp-menu-item:before {
+    content: '\f105';
+    position: absolute;
+    left: 16px;
+    font-size: 16px;
+    font-family: FontAwesome;
+    color: rgba(255,255,255,0.4);
+  }
+  .erp-menu-item-children .erp-menu-item .erp-menu-item-name{
+    color: rgba(255,255,255,0.4);
   }
   /*------------------------------------------------------------------------------------*/
   /*顶部控制栏*/
