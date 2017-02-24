@@ -6,7 +6,7 @@ public class ItemConstants {
 	public static final int GROUP_DERIVATIVE_TRADE_TYPE = 12;
 	// 费用类型
 	public static final int GROUP_COST_TYPE = 20;
-	
+
 	// 费用类型
 	public static final int GROUP_COMODITY_COST_TYPE = 44;
 	// 货币类型
@@ -31,6 +31,8 @@ public class ItemConstants {
 	public static final int GROUP_LC_PRESENTATION_BASIS = 27;
 	// 商品类型
 	public static final int GROUP_COMMODITY_TYPE = 3;
+	// 商品类型
+	public static final int GROUP_QUANTITY_TYPE = 45;
 	// 合同角色
 	public static final int GROUP_CONTRACT_ROLE = 18;
 	// 合同类型
@@ -50,8 +52,8 @@ public class ItemConstants {
 	// 付款状态
 	public static final int GROUP_INVOICE_STATUS = 33;
 
-/******************************************************************************/	
-	
+	/******************************************************************************/	
+
 	// 申请开票
 	public static final int ITEM_INVOICE_REQUEST = 62;
 	// 待开票
@@ -88,29 +90,29 @@ public class ItemConstants {
 	public static final int ITEM_PAYMENT_REQUEST = 36;
 	// 采购费
 	public static final int ITEM_PURCHASE = 29;
-	
+
 	public static final int ITEM_COST_REQUEST = 128;
-	
+
 	public static final int ITEM_COST_CONFIRM = 129;
-	
+
 	public static final int ITEM_COST_REJECTED = 130;
-	
+
 	public static final int ITEM_COST_CANCEL = 131;
-	
+
 	public static final int CONTRACT_STATUS_IntentionDraft = 9;
-	
+
 	public static final int CONTRACT_STATUS_IntentionConfirm = 11;
-	
+
 	public static final int CONTRACT_STATUS_IntentionRejected = 13;
-	
+
 	public static final int CONTRACT_STATUS_ContractDraft = 1;
-	
+
 	public static final int PRICE_INDEX_WMT = 4;
-	
+
 	public static final int PRICE_INDEX_DMT = 8;
-	
+
 	public static final int PRICE_INDEX_Moisture = 9;
-	
+
 	public static final int PRICE_INDEX_MT = 15;
-	
+
 }

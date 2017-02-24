@@ -51,6 +51,7 @@ public class AddCommodityWindow extends Window {
 
 	private ComboBox CommodityValue;
 	private ComboBox BrandValue;
+	private ComboBox unitValue;
 	private TextField QuantityValue;
 	private TextField TolerPlusValue;
 	private TextField TolerMinusValue;
@@ -209,6 +210,7 @@ public class AddCommodityWindow extends Window {
 		QuantityValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(QuantityValue, 1, 2);
+		
 
 		QuantityValue.addValueChangeListener(e -> {
 			try {
@@ -265,7 +267,19 @@ public class AddCommodityWindow extends Window {
 		ToleranceLayout.addComponent(TolerMinusValue);
 		ToleranceLayout.addComponent(TolerEnd);
 
-		gridLayout.addComponent(ToleranceLayout, 2, 2, 3, 2);
+		gridLayout.addComponent(ToleranceLayout, 2, 2);
+		
+		unitValue = new ComboBox();
+		ItemGroup unitValueGroup = new ItemGroup();
+		unitValueGroup.setId(ItemConstants.GROUP_QUANTITY_TYPE);
+		List<Item> unitValueList = itemService.findByItemGroup(unitValueGroup);
+		BeanItemContainer<Item> unitValueContainer = new BeanItemContainer<Item>(Item.class);
+		unitValueContainer.addAll(unitValueList);
+		unitValue.setContainerDataSource(unitValueContainer);
+		unitValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		unitValue.setItemCaptionPropertyId("name");
+		unitValue.setNullSelectionAllowed(false);
+		gridLayout.addComponent(unitValue, 3, 2);
 
 		Label PriceShortForm = new Label("Price Short Form:");
 		gridLayout.addComponent(PriceShortForm, 0, 3);
@@ -356,14 +370,7 @@ public class AddCommodityWindow extends Window {
 		provisionalPriceTable.setColumnHeader("precision", "Precision");
 		provisionalPriceTable.setColumnHeader("action", "Action");
 
-		provisionalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() { // or
-																				// instead
-																				// of
-																				// "Action"
-																				// you
-																				// can
-																				// add
-																				// ""
+		provisionalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
@@ -630,6 +637,7 @@ public class AddCommodityWindow extends Window {
 		resourceItem.setResourceRef(
 				contractresourceService.findResourceRef(resourceItem.getContract(), (Commodity) BrandValue.getValue()));
 		resourceItem.setCurrency((Item) currencyValue.getValue());
+		resourceItem.setUint((Item) unitValue.getValue());
 		resourceItem.setCounterpartyResource(
 				contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()));
 		
@@ -748,6 +756,7 @@ public class AddCommodityWindow extends Window {
 		PriceFormulaValue.setValue(resourceItem.getPriceFormula());
 		;
 		currencyValue.setValue(resourceItem.getCurrency());
+		unitValue.setValue(resourceItem.getUint());
 		if (resourceItem.getCounterpartyResource() != null) {
 			CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());
 			AllcateAmountValue.setValue(resourceItem.getQuantity().toString());

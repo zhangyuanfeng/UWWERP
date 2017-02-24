@@ -67,13 +67,14 @@ public class LCView extends CustomComponent implements BaseView {
 
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
+		
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 		
 		//自定义容器
 		panel = new ERPPanel();
 		panel.setHeader("");
-		
+		mainLayout.addComponent(panel);
 		
 		//按钮
 		Button newLC = new Button("New L/C");
