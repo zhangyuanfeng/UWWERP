@@ -136,6 +136,12 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 		intentionRef=new TextField();
 		infoGrid.addComponent(intentionRef, 1, 0);
 		
+		if(contract.getContractId()!=null){
+			intentionRef.setValue(contract.getContractId());
+		}else{
+			intentionRef.setValue(contractService.findContractSequeue());
+		}
+		
 		//合同角色
 		Label roleLabel = new Label("Role:");
 		infoGrid.addComponent(roleLabel, 2, 0);

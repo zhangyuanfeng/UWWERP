@@ -65,8 +65,11 @@ public class ContractService {
 		
 		String number = jdbcTemplate.queryForObject("select nextval2('C')", String.class);
 		if(number.length() == 1){
+			number = "00"+number;
+		}else if(number.length() == 2){
 			number = "0"+number;
 		}
+		
 		contract_ref = contract_ref + number;
 		
 		return contract_ref;

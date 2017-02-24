@@ -952,8 +952,6 @@ public class IntentionDetailView extends CustomComponent{
 	// 2017-02-15 BE-40
 	private Contract UpdateMainInfo() {
 
-		String oldContractRef = contract.getContractId();
-		contract.setContractId(contractService.findContractSequeue());
 		ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractDraft);
 		contract.setStatusId(status);
 
@@ -1006,9 +1004,6 @@ public class IntentionDetailView extends CustomComponent{
 
 		if (!ObjectUtils.isEmpty(resourceList)) {
 			for (Contractresource resourceItem : resourceList) {
-
-				resourceItem.setResourceRef(resourceItem.getResourceRef().replace(oldContractRef, contract.getContractId()));
-				contractresourceService.save(resourceItem);
 				
 				List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService.findByCommodity(resourceItem.getCommodity());
 				
