@@ -36,6 +36,7 @@ import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.themes.ValoTheme;
 
 /**
@@ -86,19 +87,27 @@ public final class MainMenu extends CustomComponent {
 	 */
 	private Component buildMenuContent() {
 
-		final CssLayout menuContent = new CssLayout();
+		final VerticalLayout menuContent = new VerticalLayout();
 		menuContent.addStyleName("erp-sidebar");
 		menuContent.addStyleName(ValoTheme.MENU_PART);
-		menuContent.addStyleName("no-vertical-drag-hints");
-		menuContent.addStyleName("no-horizontal-drag-hints");
+		//menuContent.addStyleName("no-vertical-drag-hints");
+		//menuContent.addStyleName("no-horizontal-drag-hints");
 		menuContent.setWidth("200px");
 		menuContent.setHeight("100%");
 
 		// 添加系统logo
 		menuContent.addComponent(buildSidebarHeader());
-
+		//用户信息
 		menuContent.addComponent(buildUserMenu());
-		menuContent.addComponent(buildMenuItems());
+		//系统菜单
+		Component menus = buildMenuItems();
+		menuContent.addComponent(menus);
+		menuContent.setExpandRatio(menus, 1.0f);
+		//退出菜单
+		ViewType view = ViewType.getByViewName("signout");
+		MenuItemButton menuItemComponent = new MenuItemButton(view);
+		menuItemComponent.addStyleName("erp-menu-signout ");
+		menuContent.addComponent(menuItemComponent);
 
 		return menuContent;
 	}
@@ -181,22 +190,25 @@ public final class MainMenu extends CustomComponent {
 	 * @return
 	 */
 	private Component buildMenuItems() {
-		CssLayout menuItems = new CssLayout();
+		VerticalLayout menuItems = new VerticalLayout();
+		menuItems.setSizeFull();
 		menuItems.addStyleName("valo-menuitems");
 		menuItems.addStyleName("erp-menu");
 
 		for (final ViewType view : ViewType.values()) {
-			MenuItemButton menuItemComponent = new MenuItemButton(view);
-			menuItems.addComponent(menuItemComponent);
-
-			if (view == ViewType.HOME) {
-				selectedButton = menuItemComponent;
-				selectedButton.addStyleName("erp-menu-item-selected");
+			if (!view.getViewName().equals("signout")) {
+				MenuItemButton menuItemComponent = new MenuItemButton(view);
+				menuItems.addComponent(menuItemComponent);
+	
+				if (view == ViewType.HOME) {
+					selectedButton = menuItemComponent;
+					selectedButton.addStyleName("erp-menu-item-selected");
+				}
 			}
 			// 注销
-			if (view.getViewName().equals("signout")) {
-				menuItemComponent.addStyleName("erp-menu-signout");
-			}
+			//if (view.getViewName().equals("signout")) {
+			//	menuItemComponent.addStyleName("erp-menu-signout");
+			//}
 		}
 		return menuItems;
 

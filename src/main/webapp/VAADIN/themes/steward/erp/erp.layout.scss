@@ -549,6 +549,8 @@
     border: none;
     height: 100%;
     line-height: 30px;
+    overflow: hidden;
+    position:relative;
   }
   .erp-sidebar-header {
     color: #fff;
@@ -564,12 +566,15 @@
   }
   /*菜单*/
   .erp-menu {
-
+    overflow: auto;
+    position: absolute;
+    height:calc(100% - 218px);
+    padding-bottom:48px;
   }
   .erp-menu-item {
     position:relative;
     color: rgba(255, 255, 255, 0.7);
-    padding: 6px 10px;
+    padding: 16px 10px;
     margin: 0;
     display: block;
     -webkit-transition: all 0.2s ease-in-out;
@@ -686,6 +691,91 @@
   .erp-menu-item-children .erp-menu-item-selected .erp-menu-item:before{
     color:#fff;
   }
+  /*------------------------------------------------------------------------------------*/
+  /*左侧菜单显示个人信息*/
+  .erp-user-menu {
+    margin: 19px 7px;
+    display: block;
+    overflow: hidden;
+    text-align: center;
+    height: auto;
+    color: inherit;
+    border: none;
+    background: transparent;
+    position: relative;
+  }
+  .erp-user-menu .erp-user-menu-label {
+    color: #fff;
+    font-size: 14px;
+    text-align: center;
+  }
+  .erp-user-menu img.erp-user-menu-img {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    margin-bottom: 10px;
+  }
+  .erp-user-menu .erp-user-menu-btn,
+  .erp-user-menu .erp-user-menu-btn:focus:after {
+    background: #212330;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    color: #fff;
+    position: absolute;
+    right: 60px;
+    top: 70px;
+    padding: 2px 0 0 2px;
+    box-shadow: -1px -1px 0 #d8d8d8;
+  }
+  .erp-menu-signout {
+    padding: 9px 10px;
+    width: 100%;
+    text-align: center;
+    position: fixed;
+    bottom: 0;
+    background: #1b2136;
+  }
+  .erp-menu-signout .erp-menu-item-icon {
+    //color: $erp-danger;
+    color: #5198df;
+  }
+
+  /*用户个人信息*/
+  .erp-user-profile {
+    border-radius: 4px;
+  }
+  .erp-user-profile,
+  .erp-user-profile .erp-card-header,
+  .erp-user-profile .erp-card-footer {
+    background: #212330;
+    color: #848799;
+  }
+  .erp-user-profile .erp-card-header {
+    border: none;
+  }
+  .erp-user-profile .erp-formLayout .v-formlayout-captioncell {
+    color: #848799;
+  }
+  .erp-user-profile .erp-formLayout .erp-form-control {
+    background: #373A4D;
+    color: #fff;
+  }
+  .erp-user-profile .v-window-contents > .v-scrollable:before,
+  .erp-user-profile .v-window-outerheader:after {
+    border: none;
+  }
+  .erp-user-profile .v-window-outerheader:after {
+    border-top: 1px solid rgba(147, 153, 162, 0.3);
+  }
+  .erp-user-profile .v-window-maximizebox,
+  .erp-user-profile .v-window-maximizebox,
+  .erp-user-profile .v-window-closebox {
+    background: #131524;
+    color: #fff;
+    border-top: 1px solid rgba(147, 153, 162, 0.3);
+  }
+
   /*------------------------------------------------------------------------------------*/
   /*顶部控制栏*/
   .erp-topheader {
@@ -1069,89 +1159,6 @@
     padding: 2px 4px;
   }
 
-  /*------------------------------------------------------------------------------------*/
-  /*左侧菜单显示个人信息*/
-  .erp-user-menu {
-    margin: 19px 7px;
-    display: block;
-    overflow: hidden;
-    text-align: center;
-    height: auto;
-    color: inherit;
-    border: none;
-    background: transparent;
-    position: relative;
-  }
-  .erp-user-menu .erp-user-menu-label {
-    color: #fff;
-    font-size: 14px;
-    text-align: center;
-  }
-  .erp-user-menu img.erp-user-menu-img {
-    width: 90px;
-    height: 90px;
-    border-radius: 50%;
-    margin-bottom: 10px;
-  }
-  .erp-user-menu .erp-user-menu-btn,
-  .erp-user-menu .erp-user-menu-btn:focus:after {
-    background: #212330;
-    border-radius: 50%;
-    width: 20px;
-    height: 20px;
-    color: #fff;
-    position: absolute;
-    right: 60px;
-    top: 70px;
-    padding: 2px 0 0 2px;
-    box-shadow: -1px -1px 0 #d8d8d8;
-  }
-  .erp-menu-signout {
-    padding: 9px 10px;
-    width: 100%;
-    text-align: center;
-    position: absolute;
-    bottom: 0;
-  }
-  .erp-menu-signout .erp-menu-item-icon {
-    //color: $erp-danger;
-    color: #5198df;
-  }
-
-  /*用户个人信息*/
-  .erp-user-profile {
-    border-radius: 4px;
-  }
-  .erp-user-profile,
-  .erp-user-profile .erp-card-header,
-  .erp-user-profile .erp-card-footer {
-    background: #212330;
-    color: #848799;
-  }
-  .erp-user-profile .erp-card-header {
-    border: none;
-  }
-  .erp-user-profile .erp-formLayout .v-formlayout-captioncell {
-    color: #848799;
-  }
-  .erp-user-profile .erp-formLayout .erp-form-control {
-    background: #373A4D;
-    color: #fff;
-  }
-  .erp-user-profile .v-window-contents > .v-scrollable:before,
-  .erp-user-profile .v-window-outerheader:after {
-    border: none;
-  }
-  .erp-user-profile .v-window-outerheader:after {
-    border-top: 1px solid rgba(147, 153, 162, 0.3);
-  }
-  .erp-user-profile .v-window-maximizebox,
-  .erp-user-profile .v-window-maximizebox,
-  .erp-user-profile .v-window-closebox {
-    background: #131524;
-    color: #fff;
-    border-top: 1px solid rgba(147, 153, 162, 0.3);
-  }
 
   /*------------------------------------------------------------------------------------*/
   /*管理模块片卡*/
