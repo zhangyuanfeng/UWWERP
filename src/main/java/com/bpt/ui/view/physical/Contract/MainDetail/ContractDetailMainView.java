@@ -1028,11 +1028,11 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft || contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected){
 			Edit.setVisible(true);
-			Submit.setVisible(true);
+			ConSubmit.setVisible(true);
 			commAdd.setVisible(true);
 		}else{
 			Edit.setVisible(false);
-			Submit.setVisible(false);
+			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
 		}
 

@@ -61,11 +61,6 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		
-        // 主布局
-		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSizeFull();
-		mainLayout.setSpacing(true);
-		
 		VerticalLayout bodyLayout = buildInfo();
 		bodyLayout.addStyleName("crm-box-block");
 		mainLayout.addComponent(bodyLayout);
