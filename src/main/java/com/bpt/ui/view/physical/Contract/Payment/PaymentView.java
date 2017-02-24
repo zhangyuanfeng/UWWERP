@@ -10,6 +10,7 @@ import com.bpt.service.ContractPaymentService;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -59,17 +60,19 @@ public class PaymentView extends CustomComponent implements View, PaymentRefresh
 	}
 
 	private void initUI() {
-		setCaption("Payment");
-		Panel panel = new Panel();
-
-		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("100%");
+		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
 
 		addContract = new Button("New Payment");
+		addContract.setIcon(FontAwesome.PLUS);
+		addContract.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(addContract);
 
 		table = new Table();
+		table.setSizeFull();
+		table.addStyleName("erp-table erp-table-striped");
 		container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
 		table.setContainerDataSource(container);
 		table.setColumnHeader("paymentRef", "Payment Ref");
@@ -152,11 +155,9 @@ public class PaymentView extends CustomComponent implements View, PaymentRefresh
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
 
-		panel.setSizeFull();
-		panel.setContent(mainLayout);
 
 		setSizeFull();
-		setCompositionRoot(panel);
+		setCompositionRoot(mainLayout);
 	}
 
 	@Override
