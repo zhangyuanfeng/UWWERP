@@ -16,6 +16,7 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
@@ -61,11 +62,25 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 		Panel panel = new Panel();
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("100%");
+		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		
+		//工具条布局
+		CssLayout barlayout = new CssLayout();
+		barlayout.setWidth("100%");
+		mainLayout.addComponent(barlayout);
+		
+		//按钮
 		addContract = new Button("New Invoice");
-		mainLayout.addComponent(addContract);
+		addContract.setIcon(FontAwesome.PLUS);
+		addContract.addStyleName("erp-btn erp-primary erp-pull-right");
+		barlayout.addComponent(addContract);
 
+		//表格
 		table = new Table();
+		table.setSizeFull();
+		table.addStyleName("erp-table erp-table-striped");
 		container = new BeanItemContainer<ContractInvoice>(ContractInvoice.class);
 		table.setContainerDataSource(container);
 		table.setColumnHeader("invoiceRef", "Invoice Ref");
@@ -151,10 +166,8 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
 
-		panel.setSizeFull();
-		panel.setContent(mainLayout);
 		setSizeFull();
-		setCompositionRoot(panel);
+		setCompositionRoot(mainLayout);
 	}
 
 	private void initEvent() {
