@@ -1,10 +1,13 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -28,12 +31,15 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ExcelDownload;
 import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.DateRangeValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
@@ -134,6 +140,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 
 	private Button Edit;
+	
+	private Button Download;
 
 	private Button Cancel;
 
@@ -236,6 +244,21 @@ public class ContractDetailMainView extends CustomComponent {
 		mainLayout.addComponent(operation);
 
 		operation.setWidth("100%");
+
+		Edit = new Button("Edit");
+		Edit.addStyleName("erp-btn erp-primary");
+		operation.addComponent(Edit);
+		operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
+
+		Edit.addClickListener(e -> {
+			buildEditMainInfo();
+		});
+		
+		Download = new Button("Download");
+		Download.addStyleName("erp-btn erp-primary");
+		operation.addComponent(Download);
+		operation.setComponentAlignment(Download, Alignment.MIDDLE_RIGHT);
+
 		// 主信息布局
 		commodityLayout = new VerticalLayout();
 		commodityLayout.setWidth("100%");
@@ -247,15 +270,6 @@ public class ContractDetailMainView extends CustomComponent {
 		VerticalLayout footLayout = new VerticalLayout();
 		footLayout.setWidth("100%");
 		footLayout.setHeight("5%");
-
-		Edit = new Button("Edit");
-		Edit.addStyleName("erp-btn erp-primary");
-		operation.addComponent(Edit);
-		operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
-
-		Edit.addClickListener(e -> {
-			buildEditMainInfo();
-		});
 
 		Button commAdd = new Button("Add Commodity");
 		commAdd.addStyleName("erp-btn erp-primary");
@@ -1058,7 +1072,20 @@ public class ContractDetailMainView extends CustomComponent {
 				i++;
 			}
 		}
-	}
+		
+/*		
+ * 		测试下载案例
+ * 		File file = new File("d:/contract.xlsx");
+		Map<String, String> map = new HashMap<String, String>();
+		map.put("contractId", contract.getContractId());
+		map.put("roleId", contract.getRoleId().getName());
+		
+		ExcelDownload excelDownload = context.getBean(ExcelDownload.class);
+		excelDownload.init(file, map);
+		
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(excelDownload, file.getName()));
+		xlsxDownloader.extend(Download);
+*/	}
 
 	public void refreshCommodity(){
 
