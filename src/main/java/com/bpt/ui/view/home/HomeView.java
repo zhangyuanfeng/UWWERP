@@ -94,6 +94,7 @@ public class HomeView extends CustomComponent implements View {
 		
 		table = new Table();
 		table.setSizeFull();
+		table.addStyleName("erp-table erp-table-striped");
 		table.setContainerDataSource(container);
 		
 		table.setColumnHeader("taskId","Task Id");
