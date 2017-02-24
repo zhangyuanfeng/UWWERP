@@ -1059,9 +1059,11 @@ public class ContractDetailMainView extends CustomComponent {
 				Label Quantity = new Label("Quantity:");
 				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
 				Label Tolerance = new Label("+"+new Double(resourceItem.getTolerancePlus()).toString()+"%/-"+new Double(resourceItem.getToleranceMinus()).toString()+"%");
+				Label unit = new Label(resourceItem.getUint()==null?"":resourceItem.getUint().getName());
 				commodityInfo.addComponent(Quantity, 0,1);
 				commodityInfo.addComponent(QuantityValue, 1,1);
 				commodityInfo.addComponent(Tolerance, 2,1);
+				commodityInfo.addComponent(unit, 3,1);
 
 				Label priceshortform = new Label("Price Short Form:");
 				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
@@ -1084,9 +1086,10 @@ public class ContractDetailMainView extends CustomComponent {
 				commoperation.setWidth("100%");
 
 				Button commEdit = new Button("Edit");
+				commEdit.addStyleName("erp-btn erp-primary");
 				commoperation.addComponent(commEdit);
 				commoperation.setComponentAlignment(commEdit, Alignment.MIDDLE_LEFT);
-
+                // 子项的编辑按钮
 				commEdit.addClickListener(e -> {
 					addShipPartyWindow = new AddCommodityWindow(context);
 					addShipPartyWindow.setWidth("1000");
@@ -1158,9 +1161,11 @@ public class ContractDetailMainView extends CustomComponent {
 				Label Quantity = new Label("Quantity:");
 				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
 				Label Tolerance = new Label("+"+new Double(resourceItem.getTolerancePlus()).toString()+"%/-"+new Double(resourceItem.getToleranceMinus()).toString()+"%");
+				Label unit = new Label(resourceItem.getUint()==null?"":resourceItem.getUint().getName());
 				commodityInfo.addComponent(Quantity, 0,1);
 				commodityInfo.addComponent(QuantityValue, 1,1);
 				commodityInfo.addComponent(Tolerance, 2,1);
+				commodityInfo.addComponent(unit, 3,1);
 
 				Label priceshortform = new Label("Price Short Form:");
 				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
@@ -1170,7 +1175,12 @@ public class ContractDetailMainView extends CustomComponent {
 				Label priceformula = new Label("Price Formula:");
 				Label priceformulaValue = new Label(resourceItem.getPriceFormula());
 				commodityInfo.addComponent(priceformula, 0,3);
-				commodityInfo.addComponent(priceformulaValue, 1,3,3,3);
+				commodityInfo.addComponent(priceformulaValue, 1,3);
+				
+				Label currency = new Label("Currency:");
+				Label cuurencyValue = new Label(resourceItem.getCurrency().getName());
+				commodityInfo.addComponent(currency, 2,3);
+				commodityInfo.addComponent(cuurencyValue, 3,3);
 
 				commodityLayout.addComponent(commodityInfo);
 				/*		
