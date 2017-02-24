@@ -74,6 +74,10 @@ public class ERPPanel extends VerticalLayout{
 			panelHeader.setHeight("0");
 			panelHeader.addStyleName("erp-hidden");
 		}else{
+			if (phlabel != null) {
+				panelHeader.removeComponent(phlabel);
+			}
+
 			phlabel=new Label(headerTitel);
 			phlabel.addStyleName("erp-fs-14 erp-pull-left");
 			phlabel.setWidth("");

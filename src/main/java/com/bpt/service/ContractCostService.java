@@ -10,6 +10,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
 import com.bpt.repository.ContractCostRepository;
 import com.bpt.util.StringUtils;
 
@@ -67,5 +68,14 @@ public class ContractCostService {
 		contractId = StringUtils.trimSpaces(contractId).toLowerCase();
 		
 		return contractCostRepository.findByCompanyAndContract(companyId, contractId);
+	}
+	
+	public List<ContractCost> findByContractAndCostTypeItemGroup(Contract contract, ItemGroup costTypeGroup) {
+		if (contract == null || contract.getId() == null
+				|| costTypeGroup == null || costTypeGroup.getId() == null) {
+			return new ArrayList<ContractCost>();
+		}
+		
+		return contractCostRepository.findByContractAndCostTypeItemGroup(contract, costTypeGroup);
 	}
 }

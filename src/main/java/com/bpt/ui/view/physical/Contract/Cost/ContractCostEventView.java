@@ -9,6 +9,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.ItemGroup;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
@@ -16,6 +17,7 @@ import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.MainDetail.AddCommodityWindow;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
 import com.bpt.util.ERPPanel;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
@@ -47,153 +49,266 @@ public class ContractCostEventView extends CustomComponent {
 	
 	private Contract contract;
 	
-	private Table table ;
-	
 	private ContractService contractService;
 	
 	private ContractCostService contractCostService;
 	
-	private BeanItemContainer<ContractCost> container;
-	
 	private Label ContractReference;
+	
+	// 2017-02-24 BE-67
 	private ERPPanel panel;
+	private BeanItemContainer<ContractCost> container;
+	private Table table;
+	
+	private ERPPanel otherPanel;
+	private BeanItemContainer<ContractCost> otherContainer;
+	private Table otherTable ;
 
 	public ContractCostEventView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contract = new Contract();
-		setCaption("Contract Cost");
-		
+
 		contractCostService = context.getBean(ContractCostService.class);
-		
-		//Panel panel = new Panel();
-		
+
+		setCaption("Contract Cost");
 		setSizeFull();
-		
+
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSizeFull();
-		mainLayout.addStyleName("erp-box-block erp-p-15");
 		setCompositionRoot(mainLayout);
-		
-		//自定义容器
+		mainLayout.addStyleName("erp-box-block erp-gridLayout v-scrollable erp-componentAutoHeight");
+		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
+
+		// 2017-02-24 BE-67
+		// 自定义容器
 		panel = new ERPPanel();
-		panel.setHeader("Contract Reference:");
 		mainLayout.addComponent(panel);
+		panel.setHeight("");
+		panel.setPanelHeight("250px");
+		panel.setHeader("Contract Reference");
 		
-		//表格
+		// Commodity Cost
+		Label commodityCost = new Label("Commodity Cost");
+		panel.addBodyContent(commodityCost);
+
+		// 表格
 		table = new Table();
-		table.addStyleName("erp-table erp-table-striped");
 		panel.addBodyContent(table);
-		
-		//按钮
+		table.setWidth("100%");
+		table.addStyleName("erp-table erp-table-striped erp-mb-10");
+
+		container = new BeanItemContainer<ContractCost>(ContractCost.class);
+		table.setContainerDataSource(container);
+
+		table.setColumnHeader("contractResource", "Cost Center");
+		table.setColumnHeader("costType", "Cost Type");
+		table.setColumnHeader("counterparty", "Counterparty");
+		table.setColumnHeader("date", "Charge Time");
+		table.setColumnHeader("amount", "Amount");
+		table.setColumnHeader("currency", "Currency");
+		table.setColumnHeader("detail", "Detail");
+		table.setColumnHeader("Action", "Action");
+
+		table.addStyleName("components-inside");
+		table.setPageLength(3);
+
+		table.addGeneratedColumn("contractResource", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				if (elementData.getContractresource() != null) {
+					return new Label(elementData.getContractresource().getResourceRef());
+				} else {
+					return new Label(elementData.getContract().getContractId());
+				}
+
+			}
+		});
+
+		table.addGeneratedColumn("costType", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				return new Label(elementData.getCostType().getName());
+
+			}
+		});
+
+		table.addGeneratedColumn("counterparty", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				return new Label(elementData.getCompany().getCompanyCode());
+
+			}
+		});
+
+		table.addGeneratedColumn("currency", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				return new Label(elementData.getCurrency().getName());
+
+			}
+		});
+
+		table.addGeneratedColumn("Action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+
+				HorizontalLayout operationLayout = new HorizontalLayout();
+
+				Button BrowseBtn = new Button("Browse");
+				operationLayout.addComponent(BrowseBtn);
+				BrowseBtn.setStyleName("link");
+				BrowseBtn.addClickListener(e -> {
+					BrowseContractCostWindow browseContractCostWindow = new BrowseContractCostWindow();
+					browseContractCostWindow.initBrowseData(elementData);
+					browseContractCostWindow.setWidth("500px");
+					UI.getCurrent().addWindow(browseContractCostWindow);
+				});
+
+				return operationLayout;
+			}
+		});
+
+		table.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail",
+				"Action");
+
+		// 2017-02-24 BE-67
+		// 自定义容器
+		otherPanel = new ERPPanel();
+		mainLayout.addComponent(otherPanel);
+		otherPanel.setHeight("");
+		otherPanel.setPanelHeight("300px");
+		otherPanel.setHeader("Contract Reference");
+
+		// 按钮
 		Button addContract = new Button("New Cost");
+		otherPanel.addHeaderBtns(addContract);
 		addContract.addStyleName("erp-btn erp-primary");
 		addContract.addClickListener(e -> {
 			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context);
 			addContractEventWindow.initNewEvent(contract);
-			addContractEventWindow.setWidth("500");
+			addContractEventWindow.setWidth("500px");
 			UI.getCurrent().addWindow(addContractEventWindow);
 		});
-		panel.addHeaderBtns(addContract);
 		
-		//
-		container = new BeanItemContainer<ContractCost>(ContractCost.class);
-		table.setContainerDataSource(container);
-		
-		table.setColumnHeader("contractResource","Cost Center");
-		table.setColumnHeader("costType","Cost Type");
-		table.setColumnHeader("counterparty","Counterparty");
-		table.setColumnHeader("date","Charge Time");
-		table.setColumnHeader("amount","Amount");
-		table.setColumnHeader("currency","Currency");
-		table.setColumnHeader("detail","Detail");
-		table.setColumnHeader("Action","Action");
-		
-		table.addGeneratedColumn("contractResource", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractCost elementData = (ContractCost) itemId;
-		    	if(elementData.getContractresource()!=null){
-		    		return new Label(elementData.getContractresource().getResourceRef());
-		    	}else{
-		    		return new Label(elementData.getContract().getContractId());
-		    	}
-		    	
-		    }
+		// Other Cost
+		Label otherCost = new Label("Other Cost");
+		otherPanel.addBodyContent(otherCost);
+
+		// 表格
+		otherTable = new Table();
+		otherPanel.addBodyContent(otherTable);
+		otherTable.setWidth("100%");
+		otherTable.addStyleName("erp-otherTable erp-otherTable-striped erp-mb-10");
+
+		otherContainer = new BeanItemContainer<ContractCost>(ContractCost.class);
+		otherTable.setContainerDataSource(otherContainer);
+
+		otherTable.setColumnHeader("contractResource", "Cost Center");
+		otherTable.setColumnHeader("costType", "Cost Type");
+		otherTable.setColumnHeader("counterparty", "Counterparty");
+		otherTable.setColumnHeader("date", "Charge Time");
+		otherTable.setColumnHeader("amount", "Amount");
+		otherTable.setColumnHeader("currency", "Currency");
+		otherTable.setColumnHeader("detail", "Detail");
+		otherTable.setColumnHeader("Action", "Action");
+
+		otherTable.addStyleName("components-inside");
+		otherTable.setPageLength(3);
+
+		otherTable.addGeneratedColumn("contractResource", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				if (elementData.getContractresource() != null) {
+					return new Label(elementData.getContractresource().getResourceRef());
+				} else {
+					return new Label(elementData.getContract().getContractId());
+				}
+
+			}
 		});
-		
-		table.addGeneratedColumn("costType", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractCost elementData = (ContractCost) itemId;
-	    		return new Label(elementData.getCostType().getName());
-		    	
-		    }
+
+		otherTable.addGeneratedColumn("costType", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				return new Label(elementData.getCostType().getName());
+
+			}
 		});
-		
-		table.addGeneratedColumn("counterparty", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractCost elementData = (ContractCost) itemId;
-	    		return new Label(elementData.getCompany().getCompanyCode());
-		    	
-		    }
+
+		otherTable.addGeneratedColumn("counterparty", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				return new Label(elementData.getCompany().getCompanyCode());
+
+			}
 		});
-		
-		table.addGeneratedColumn("currency", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractCost elementData = (ContractCost) itemId;
-		    		return new Label(elementData.getCurrency().getName());
-		    	
-		    }
+
+		otherTable.addGeneratedColumn("currency", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				return new Label(elementData.getCurrency().getName());
+
+			}
 		});
-		
-		
-		table.addGeneratedColumn("Action", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractCost elementData = (ContractCost) itemId;
-		    	HorizontalLayout operationLayout = new HorizontalLayout();
+
+		otherTable.addGeneratedColumn("Action", new ColumnGenerator() { 
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editButton = new Button("Edit");
-				
+
 				editButton.addClickListener(e -> {
 					AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context);
 					addContractEventWindow.initEditData(elementData);
 					addContractEventWindow.setWidth("500");
 					UI.getCurrent().addWindow(addContractEventWindow);
-				});				
+				});
 				editButton.setStyleName("link");
-				
-				Button BrowseBtn=new Button("Browse");
+
+				Button BrowseBtn = new Button("Browse");
 				BrowseBtn.setStyleName("link");
-				BrowseBtn.addClickListener(e->{
-					BrowseContractCostWindow browseContractCostWindow =new BrowseContractCostWindow();
+				BrowseBtn.addClickListener(e -> {
+					BrowseContractCostWindow browseContractCostWindow = new BrowseContractCostWindow();
 					browseContractCostWindow.initBrowseData(elementData);
 					browseContractCostWindow.setWidth("500px");
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
-				operationLayout.addComponents(editButton,BrowseBtn);
+				operationLayout.addComponents(editButton, BrowseBtn);
 				return operationLayout;
-		    }
+			}
 		});
-		
-		table.setVisibleColumns("contractResource","costType","counterparty","date", "amount","currency","detail","Action");
-		table.setWidth("100%");
-		
+
+		otherTable.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail",
+				"Action");
 	}
 
 
 	public void initDate(Contract contract){
 		this.contract = contract;
+		
+		ItemGroup group = new ItemGroup();
+		group.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
+		
 		panel.setHeader("Contract Reference: "+contract.getContractId());
 		container.removeAllItems();
-		container.addAll(contractCostService.findByContract(contract));
+		container.addAll(contractCostService.findByContractAndCostTypeItemGroup(contract, group));
+		
+		group.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
+		
+		otherPanel.setHeader("Contract Reference: "+contract.getContractId());
+		otherContainer.removeAllItems();
+		otherContainer.addAll(contractCostService.findByContractAndCostTypeItemGroup(contract, group));
 	}
 	
 	public Contract getContract() {
