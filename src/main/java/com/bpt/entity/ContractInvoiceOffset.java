@@ -1,0 +1,91 @@
+package com.bpt.entity;
+
+import java.io.Serializable;
+import javax.persistence.*;
+
+/**
+ * The persistent class for the company database table.
+ * 
+ */
+@Entity
+@Table(name = "contract_invoice_offset")
+@NamedQuery(name = "ContractInvoiceOffset.findAll", query = "SELECT c FROM ContractInvoiceOffset c")
+public class ContractInvoiceOffset implements Serializable {
+
+	private static final long serialVersionUID = 1L;
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	@Column(unique = true, nullable = false)
+	private Integer id;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "invoice_id")
+	private ContractInvoice contractInvoice;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "link_invoice_id")
+	private ContractInvoice linkContractInvoice;
+
+	public Integer getId() {
+		return id;
+	}
+
+	public void setId(Integer id) {
+		this.id = id;
+	}
+
+	public ContractInvoice getContractInvoice() {
+		return contractInvoice;
+	}
+
+	public void setContractInvoice(ContractInvoice contractInvoice) {
+		this.contractInvoice = contractInvoice;
+	}
+
+	public ContractInvoice getLinkContractInvoice() {
+		return linkContractInvoice;
+	}
+
+	public void setLinkContractInvoice(ContractInvoice linkContractInvoice) {
+		this.linkContractInvoice = linkContractInvoice;
+	}
+
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + ((contractInvoice == null) ? 0 : contractInvoice.hashCode());
+		result = prime * result + ((id == null) ? 0 : id.hashCode());
+		result = prime * result + ((linkContractInvoice == null) ? 0 : linkContractInvoice.hashCode());
+		return result;
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		ContractInvoiceOffset other = (ContractInvoiceOffset) obj;
+		if (contractInvoice == null) {
+			if (other.contractInvoice != null)
+				return false;
+		} else if (!contractInvoice.equals(other.contractInvoice))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (linkContractInvoice == null) {
+			if (other.linkContractInvoice != null)
+				return false;
+		} else if (!linkContractInvoice.equals(other.linkContractInvoice))
+			return false;
+		return true;
+	}
+
+	
+}
