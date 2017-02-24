@@ -12503,21 +12503,9 @@ div.v-layout.v-horizontal.v-widget {
 	border-left: 3px solid transparent;
 }
 
-.steward .erp-menu-item-selected {
-	color: #fff;
-	background: rgba(0, 0, 0, 0.3);
-	border-left: 3px solid #5198df;
-	position: relative;
-	z-index: 333;
-}
-
-.steward .erp-menu-item:hover {
-	color: #fff;
-	cursor: pointer;
-}
-
-.steward .erp-menu-item-selected.erp-menu-item:hover {
-	color: #55595C;
+.steward .erp-menu-item .v-button {
+	padding: 0;
+	vertical-align: text-bottom;
 }
 
 .steward .erp-menu-item-icon {
@@ -12533,10 +12521,34 @@ div.v-layout.v-horizontal.v-widget {
 .steward .erp-menu-item-name {
 	text-align: left;
 	display: inline-block;
+	color: rgba(255, 255, 255, 0.7);
 }
 
-.steward .erp-menu-item-selected .erp-menu-item-name {
-	font-weight: bold;
+.steward .erp-menu-item-name:hover:after {
+	background: none;
+}
+
+.steward .erp-menu-item-name:after, .steward .erp-menu-item-name:focus:after {
+	border: none;
+	-webkit-box-shadow: none;
+	box-shadow: none;
+}
+
+.steward .erp-menu-item-selected {
+	color: #fff;
+	background: rgba(0, 0, 0, 0.3);
+	border-left: 3px solid #5198df;
+	position: relative;
+	z-index: 333;
+}
+
+.steward .erp-menu-item-selected .erp-menu-item-name, .steward .erp-menu-item-selected .erp-menu-item-icon {
+	color: #fff;
+}
+
+.steward .erp-menu-item:hover .erp-menu-item-name {
+	color: #fff;
+	cursor: pointer;
 }
 
 .steward .erp-menu-item-children {
@@ -12564,6 +12576,19 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-menu-item-children .erp-menu-item .erp-menu-item-name {
 	color: rgba(255, 255, 255, 0.4);
+}
+
+.steward .erp-menu-item-children .erp-menu-item:hover .erp-menu-item-name, .steward .erp-menu-item-children .erp-menu-item:hover:before {
+	color: #fff;
+}
+
+.steward .erp-menu-item-children .erp-menu-item-selected {
+	border: none;
+	background: none;
+}
+
+.steward .erp-menu-item-children .erp-menu-item-selected .erp-menu-item-name, .steward .erp-menu-item-children .erp-menu-item-selected .erp-menu-item:before {
+	color: #fff;
 }
 
 .steward .erp-topheader {

@@ -578,25 +578,10 @@
     transition: all 0.2s ease-in-out;
     border-left: 3px solid transparent;
   }
+  .erp-menu-item .v-button{padding:0;vertical-align: text-bottom;}
 
-  /*选中*/
-  .erp-menu-item-selected {
-    color: #fff;
-    background: rgba(0, 0, 0, 0.3);
-    border-left: 3px solid #5198df;
-    //$erp-danger;
-    position: relative;
-    z-index: 333;
-  }
 
-  /*鼠标悬停样式*/
-  .erp-menu-item:hover {
-    color: #fff;
-    cursor: pointer;
-  }
-  .erp-menu-item-selected.erp-menu-item:hover {
-    color: #55595C;
-  }
+
   /*菜单图标*/
   .erp-menu-item-icon {
     text-align: center;
@@ -610,18 +595,43 @@
   .erp-menu-item-name {
     text-align: left;
     display: inline-block;
+    color: rgba(255, 255, 255, 0.7);
   }
-  .erp-menu-item-selected .erp-menu-item-name {
-    font-weight: bold;
+  .erp-menu-item-name:hover:after{
+    background: none;
+  }
+  .erp-menu-item-name:after,
+  .erp-menu-item-name:focus:after{
+    border:none;
+    -webkit-box-shadow: none;
+    box-shadow: none;
   }
 
-  /*菜单提示*/
-  .erp-menu-item-hint {
+  /*选中*/
+  .erp-menu-item-selected {
+    color: #fff;
+    background: rgba(0, 0, 0, 0.3);
+    border-left: 3px solid #5198df;
+    //$erp-danger;
+    position: relative;
+    z-index: 333;
+  }
+  .erp-menu-item-selected .erp-menu-item-name ,
+  .erp-menu-item-selected .erp-menu-item-icon {
+    color: #fff;
+  }
+
+  /*鼠标悬停样式*/
+  .erp-menu-item:hover .erp-menu-item-name{
+    color: #fff;
+    cursor: pointer;
+  }
+  .erp-menu-item.erp-menu-item-selected:hover .erp-menu-item-name{
 
   }
+
 
   /*二级菜单*/
-
   .erp-menu-item-children{
     display:none;
     padding:0;
@@ -643,6 +653,18 @@
   }
   .erp-menu-item-children .erp-menu-item .erp-menu-item-name{
     color: rgba(255,255,255,0.4);
+  }
+  .erp-menu-item-children .erp-menu-item:hover .erp-menu-item-name,
+  .erp-menu-item-children .erp-menu-item:hover:before{
+    color:#fff;
+  }
+  .erp-menu-item-children .erp-menu-item-selected{
+    border:none;
+    background: none;
+  }
+  .erp-menu-item-children .erp-menu-item-selected .erp-menu-item-name,
+  .erp-menu-item-children .erp-menu-item-selected .erp-menu-item:before{
+    color:#fff;
   }
   /*------------------------------------------------------------------------------------*/
   /*顶部控制栏*/
