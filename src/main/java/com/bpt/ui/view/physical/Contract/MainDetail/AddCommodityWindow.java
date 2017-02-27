@@ -279,6 +279,9 @@ public class AddCommodityWindow extends Window {
 		unitValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		unitValue.setItemCaptionPropertyId("name");
 		unitValue.setNullSelectionAllowed(false);
+		Item WMTItem = new Item();
+		WMTItem.setId(ItemConstants.ITEM_WMT);
+		unitValue.setValue(WMTItem);
 		gridLayout.addComponent(unitValue, 3, 2);
 
 		Label PriceShortForm = new Label("Price Short Form:");
@@ -679,7 +682,7 @@ public class AddCommodityWindow extends Window {
 				}
 			}
 			
-			if(water){
+			if(unitValue.getValue().toString().equals("DMT")){
 				ResourceComponent resourcecomponentDMT = new ResourceComponent();
 				resourcecomponentDMT.setContractresource(resourceItem);
 				Item contractEvent = new Item();
@@ -705,6 +708,31 @@ public class AddCommodityWindow extends Window {
 				resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus())/100);
 				resourceComponentService.save(resourcecomponentWMT);
 				
+			}else if(unitValue.getValue().toString().equals("WMT")){
+				ResourceComponent resourcecomponentDMT = new ResourceComponent();
+				resourcecomponentDMT.setContractresource(resourceItem);
+				Item contractEvent = new Item();
+				contractEvent.setId(ItemConstants.ITEM_CONTRACT);
+				ContractShipmentEvent contractShipEvent  = contractShipmentEventService.findByContractAndEventId(resourceItem.getContract(),contractEvent);
+				PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
+				PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
+				resourcecomponentDMT.setEvent(contractShipEvent);
+				resourcecomponentDMT.setPriceComponent(DMT);
+				Double WMTValue = resourceItem.getQuantity();
+				Double DMTValue = WMTValue * (100 - waterValue)/100;
+				resourcecomponentDMT.setValue(DMTValue);
+				resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus())/100);
+				resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus())/100);
+				resourceComponentService.save(resourcecomponentDMT);
+				
+				ResourceComponent resourcecomponentWMT = new ResourceComponent();
+				resourcecomponentWMT.setContractresource(resourceItem);
+				resourcecomponentWMT.setEvent(contractShipEvent);
+				resourcecomponentWMT.setPriceComponent(WMT);
+				resourcecomponentWMT.setValue(WMTValue);
+				resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus())/100);
+				resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus())/100);
+				resourceComponentService.save(resourcecomponentWMT);
 			}
 			
 		} else {

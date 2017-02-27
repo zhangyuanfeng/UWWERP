@@ -120,14 +120,14 @@ public class ContractPriceCenterView extends CustomComponent {
 		
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		
-		List<ContractShipmentEvent> shipeventList = contractShipmentEventService.findByContractAndParamenterUpdateNeed(contract,1);
-		
+
 		Item contractEvent = new Item();
 		contractEvent.setId(ItemConstants.ITEM_CONTRACT); 
 		
 		ContractShipmentEvent contractShipEvent  = contractShipmentEventService.findByContractAndEventId(contract,contractEvent);
 		
 		int i = 1;
+		
 		for(Contractresource resourceItem:resourceList){
 			
 			
@@ -140,12 +140,16 @@ public class ContractPriceCenterView extends CustomComponent {
 			panel.setHeader("Commodity:"+resourceItem.getResourceRef());
 			mainLayout.addComponent(panel);
 			
+			List<ContractShipmentEvent> shipeventList = contractShipmentEventService.findByContractResouceAndParamenterUpdateNeed(resourceItem,1);
+			
 			//选择
 			CssLayout pppLayout = new CssLayout();
 			pppLayout.addStyleName("erp-form-group erp-mb-0");
+			ComboBox provisionalQuantityPeriod = new ComboBox("Choose Quantity Period: ");
+			pppLayout.addComponent(provisionalQuantityPeriod);
 			ComboBox provisionalparameterPeriod = new ComboBox("Choose Parameter Period: ");
-			provisionalparameterPeriod.addItem("Typical Value");
 			for(ContractShipmentEvent shipevent:shipeventList){
+				provisionalQuantityPeriod.addItem(shipevent.getEventName());
 				provisionalparameterPeriod.addItem(shipevent.getEventName());
 			}
 			pppLayout.addComponent(provisionalparameterPeriod);
@@ -283,126 +287,19 @@ public class ContractPriceCenterView extends CustomComponent {
 			
 			//下拉选择事件
 			provisionalparameterPeriod.addValueChangeListener(e -> {
-				Double totalValue = 0.0;
-				for (Iterator ids = provisionalPriceTable.getItemIds().iterator(); ids.hasNext();) {
-				    int iid = (Integer) ids.next();
-				    
-				    com.vaadin.data.Item item = provisionalPriceTable.getItem(iid);
-				    
-				    Label ComponentDetail = (Label) (item.getItemProperty("componentDetail").getValue());
-				    Label ComponentName = (Label) (item.getItemProperty("componentName").getValue());
-				    Label value = (Label) (item.getItemProperty("value").getValue());
-				    Label totalvalue = (Label) (item.getItemProperty("totalValue").getValue());
-				    Label precision = (Label) (item.getItemProperty("precision").getValue());
-				    Label uom = (Label) (item.getItemProperty("uom").getValue());
-				    Button componentDetail = (Button) (item.getItemProperty("action").getValue());
-				    
-				    componentDetail.setEnabled(true);
-				    
-				    ContractResourcePrice contractResourcePrice = 
-				    		contractresourcePriceService.findByContractResourceAndComponentNameAndComponentDetail(resourceItem, ComponentName.getValue(), ComponentDetail.getValue());
-				    Double unitvalue =  
-				    		expressionCalculateService.getPrice(contractResourcePrice, provisionalparameterPeriod.getValue().toString());
-				    
-					 BigDecimal b = new BigDecimal(unitvalue);
-					 unitvalue = b.setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
-					 
-					 value.setValue(unitvalue.toString());
-					 
-					 if(uom.getValue().equals("WMT")){
-						 Double amount = 0.0;
-						 Double totalamount = 0.0;
-						 if(provisionalparameterPeriod.getValue().toString().equals("Typical Value")){
-							 amount = resourceItem.getQuantity();
-						 }else{
-							PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
-				    		ContractShipmentEvent event = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), provisionalparameterPeriod.getValue().toString());
-				    		ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,priceIndex);
-				    		if(resourceComponent!=null){
-				    			amount = resourceComponent.getValue();
-				    		}
-						 }
-						 
-						 totalamount = (new BigDecimal(unitvalue*amount)).setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
-						 totalValue = totalValue + totalamount;
-						 totalvalue.setValue(totalamount.toString());
-					 }
-					 if(uom.getValue().equals("DMT")){
-						 Double amount = 0.0;
-						 Double totalamount = 0.0;
-						 if(provisionalparameterPeriod.getValue().toString().equals("Typical Value")){
-							 amount = resourceItem.getQuantity();
-						 }else{
-							PriceIndex priceIndex = priceComponentService.findByComponentCode("DMT");
-				    		ContractShipmentEvent event = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), provisionalparameterPeriod.getValue().toString());
-				    		ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,priceIndex);
-				    		if(resourceComponent!=null){
-				    			amount = resourceComponent.getValue();
-				    		}
-						 }
-						 totalamount = (new BigDecimal(unitvalue*amount)).setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
-						 totalValue = totalValue + totalamount;
-						 totalvalue.setValue(totalamount.toString());	
-					 }
-					 if(uom.getValue().equals("WMTU")){
-						 Double amount = 0.0;
-						 Double totalamount = 0.0;
-						 Double unit = 0.0;
-						 if(provisionalparameterPeriod.getValue().toString().equals("Typical Value")){
-							amount = resourceItem.getQuantity();
-							PriceIndex priceIndex = priceComponentService.findByComponentCode("Fe");
-							CommodityTypicalValue commodityTypicalValue = commodityTypicalValueService.findByCommodityAndPriceComponent(contractResourcePrice.getContractResource().getCommodity(), priceIndex);
-				    		if(commodityTypicalValue!=null){
-				    			unit = new Double(commodityTypicalValue.getStandardValue());
-				    		}
-						 }else{
-							PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
-				    		ContractShipmentEvent event = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), provisionalparameterPeriod.getValue().toString());
-				    		ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,priceIndex);
-				    		if(resourceComponent!=null){
-				    			amount = resourceComponent.getValue();
-				    		}
-							PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
-				    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,unitIndex);
-				    		if(unitComponent!=null){
-				    			unit = unitComponent.getValue();
-				    		}
-						 }
-						 totalamount = (new BigDecimal(unitvalue*amount*unit)).setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
-						 totalValue = totalValue + totalamount;
-						 totalvalue.setValue(totalamount.toString());	
-					}
-					 if(uom.getValue().equals("DMTU")){
-						 Double amount = 0.0;
-						 Double totalamount = 0.0;
-						 Double unit = 0.0;
-						 if(provisionalparameterPeriod.getValue().toString().equals("Typical Value")){
-							amount = resourceItem.getQuantity();
-							PriceIndex priceIndex = priceComponentService.findByComponentCode("Fe");
-							CommodityTypicalValue commodityTypicalValue = commodityTypicalValueService.findByCommodityAndPriceComponent(contractResourcePrice.getContractResource().getCommodity(), priceIndex);
-				    		if(commodityTypicalValue!=null){
-				    			unit = new Double(commodityTypicalValue.getStandardValue());
-				    		}
-						 }else{
-							PriceIndex priceIndex = priceComponentService.findByComponentCode("DMT");
-				    		ContractShipmentEvent event = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), provisionalparameterPeriod.getValue().toString());
-				    		ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,priceIndex);
-				    		if(resourceComponent!=null){
-				    			amount = resourceComponent.getValue();
-				    		}
-							PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
-				    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,unitIndex);
-				    		if(unitComponent!=null){
-				    			unit = unitComponent.getValue();
-				    		}
-						 }
-						 totalamount = (new BigDecimal(unitvalue*amount*unit)).setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
-						 totalValue = totalValue + totalamount;
-						 totalvalue.setValue(totalamount.toString());	
-					}
+				if(provisionalQuantityPeriod.getValue() == null || provisionalparameterPeriod.getValue() == null){
+				}else{
+					UpdatePirce(provisionalQuantityPeriod, provisionalPriceTable, resourceItem, provisionalparameterPeriod, provisionaltotalValueLabel);
 				}
-				totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();	 
-				provisionaltotalValueLabel.setValue(totalValue.toString());  
+			});
+			
+			//下拉选择事件
+			provisionalQuantityPeriod.addValueChangeListener(e -> {		
+				if(provisionalQuantityPeriod.getValue() == null || provisionalparameterPeriod.getValue() == null){
+					
+				}else{
+					UpdatePirce(provisionalQuantityPeriod, provisionalPriceTable, resourceItem, provisionalparameterPeriod, provisionaltotalValueLabel);
+				}
 			});
 
 			//自定义容器
@@ -422,9 +319,11 @@ public class ContractPriceCenterView extends CustomComponent {
 			//选择
 			CssLayout fppLayout = new CssLayout();
 			fppLayout.addStyleName("erp-form-group erp-mb-0");
+			ComboBox finalQuantityPeriod = new ComboBox("Choose Quantity Period: ");
+			fppLayout.addComponent(finalQuantityPeriod);
 			ComboBox finalparameterPeriod = new ComboBox("Choose Parameter Period: ");
-			finalparameterPeriod.addItem("Typical Value");
 			for(ContractShipmentEvent shipevent:shipeventList){
+				finalQuantityPeriod.addItem(shipevent.getEventName());
 				finalparameterPeriod.addItem(shipevent.getEventName());
 			}
 			fppLayout.addComponent(finalparameterPeriod);
@@ -553,128 +452,20 @@ public class ContractPriceCenterView extends CustomComponent {
 			});
 			
 			finalparameterPeriod.addValueChangeListener(e -> {
-				Double totalValue = 0.0;
-				for (Iterator ids = finalPriceTable.getItemIds().iterator(); ids.hasNext();) {
-				    int iid = (Integer) ids.next();
-				    
-				    com.vaadin.data.Item item = finalPriceTable.getItem(iid);
-				    
-				    Label ComponentDetail = (Label) (item.getItemProperty("componentDetail").getValue());
-				    Label ComponentName = (Label) (item.getItemProperty("componentName").getValue());
-				    Label value = (Label) (item.getItemProperty("value").getValue());
-				    Label totalvalue = (Label) (item.getItemProperty("totalValue").getValue());
-				    Label precision = (Label) (item.getItemProperty("precision").getValue());
-				    Label uom = (Label) (item.getItemProperty("uom").getValue());
-				    Button componentDetail = (Button) (item.getItemProperty("action").getValue());
-				    
-				    componentDetail.setEnabled(true);
-				    
-				    ContractResourcePrice contractResourcePrice = 
-				    		contractresourcePriceService.findByContractResourceAndComponentNameAndComponentDetail(resourceItem, ComponentName.getValue(), ComponentDetail.getValue());
-				    Double unitvalue =  
-				    		expressionCalculateService.getPrice(contractResourcePrice, finalparameterPeriod.getValue().toString());
-				    
-					 BigDecimal b = new BigDecimal(unitvalue);
-					 unitvalue = b.setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
-					 
-					 value.setValue(unitvalue.toString());
-					 
-					 if(uom.getValue().equals("WMT")){
-						 Double amount = 0.0;
-						 Double totalamount = 0.0;
-						 if(finalparameterPeriod.getValue().toString().equals("Typical Value")){
-							 amount = resourceItem.getQuantity();
-						 }else{
-							PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
-				    		ContractShipmentEvent event = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), finalparameterPeriod.getValue().toString());
-				    		ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,priceIndex);
-				    		if(resourceComponent!=null){
-				    			amount = resourceComponent.getValue();
-				    		}
-						 }
-						 
-						 totalamount = (new BigDecimal(unitvalue*amount)).setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
-						 totalValue = totalValue + totalamount;
-						 totalvalue.setValue(totalamount.toString());
-					 }
-					 if(uom.getValue().equals("DMT")){
-						 Double amount = 0.0;
-						 Double totalamount = 0.0;
-						 if(finalparameterPeriod.getValue().toString().equals("Typical Value")){
-							 amount = resourceItem.getQuantity();
-						 }else{
-							PriceIndex priceIndex = priceComponentService.findByComponentCode("DMT");
-				    		ContractShipmentEvent event = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), finalparameterPeriod.getValue().toString());
-				    		ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,priceIndex);
-				    		if(resourceComponent!=null){
-				    			amount = resourceComponent.getValue();
-				    		}
-						 }
-						 totalamount = (new BigDecimal(unitvalue*amount)).setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
-						 totalValue = totalValue + totalamount;
-						 totalvalue.setValue(totalamount.toString());	
-					 }
-					 if(uom.getValue().equals("WMTU")){
-						 Double amount = 0.0;
-						 Double totalamount = 0.0;
-						 Double unit = 0.0;
-						 if(finalparameterPeriod.getValue().toString().equals("Typical Value")){
-							amount = resourceItem.getQuantity();
-							PriceIndex priceIndex = priceComponentService.findByComponentCode("Fe");
-							CommodityTypicalValue commodityTypicalValue = commodityTypicalValueService.findByCommodityAndPriceComponent(contractResourcePrice.getContractResource().getCommodity(), priceIndex);
-				    		if(commodityTypicalValue!=null){
-				    			unit = new Double(commodityTypicalValue.getStandardValue());
-				    		}
-						 }else{
-							PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
-				    		ContractShipmentEvent event = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), finalparameterPeriod.getValue().toString());
-				    		ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,priceIndex);
-				    		if(resourceComponent!=null){
-				    			amount = resourceComponent.getValue();
-				    		}
-							PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
-				    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,unitIndex);
-				    		if(unitComponent!=null){
-				    			unit = unitComponent.getValue();
-				    		}
-						 }
-						 totalamount = (new BigDecimal(unitvalue*amount*unit)).setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
-						 totalValue = totalValue + totalamount;
-						 totalvalue.setValue(totalamount.toString());	
-					}
-					 if(uom.getValue().equals("DMTU")){
-						 Double amount = 0.0;
-						 Double totalamount = 0.0;
-						 Double unit = 0.0;
-						 if(finalparameterPeriod.getValue().toString().equals("Typical Value")){
-							amount = resourceItem.getQuantity();
-							PriceIndex priceIndex = priceComponentService.findByComponentCode("Fe");
-							CommodityTypicalValue commodityTypicalValue = commodityTypicalValueService.findByCommodityAndPriceComponent(contractResourcePrice.getContractResource().getCommodity(), priceIndex);
-				    		if(commodityTypicalValue!=null){
-				    			unit = new Double(commodityTypicalValue.getStandardValue());
-				    		}
-						 }else{
-							PriceIndex priceIndex = priceComponentService.findByComponentCode("DMT");
-				    		ContractShipmentEvent event = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), finalparameterPeriod.getValue().toString());
-				    		ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,priceIndex);
-				    		if(resourceComponent!=null){
-				    			amount = resourceComponent.getValue();
-				    		}
-							PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
-				    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,unitIndex);
-				    		if(unitComponent!=null){
-				    			unit = unitComponent.getValue();
-				    		}
-						 }
-						 totalamount = (new BigDecimal(unitvalue*amount*unit)).setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
-						 totalValue = totalValue + totalamount;
-						 totalvalue.setValue(totalamount.toString());	
-					}
+				if(finalQuantityPeriod.getValue() == null || finalparameterPeriod.getValue() == null){
+					
+				}else{
+					UpdatePirce(finalQuantityPeriod, finalPriceTable, resourceItem, finalparameterPeriod, finaltotalValueLabel);
 				}
-				totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();	 
-				finaltotalValueLabel.setValue(totalValue.toString());  
 			});
 
+			finalQuantityPeriod.addValueChangeListener(e -> {
+				if(finalQuantityPeriod.getValue() == null || finalparameterPeriod.getValue() == null){
+					
+				}else{
+					UpdatePirce(finalQuantityPeriod, finalPriceTable, resourceItem, finalparameterPeriod, finaltotalValueLabel);
+				}
+			});
 
 		}
 		
@@ -691,4 +482,67 @@ public class ContractPriceCenterView extends CustomComponent {
 	private User getCurrentUser() {
         return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
     }
+	
+	private void UpdatePirce(ComboBox provisionalQuantityPeriod, Table provisionalPriceTable, Contractresource resourceItem,ComboBox provisionalparameterPeriod, Label provisionaltotalValueLabel){
+
+		Double totalValue = 0.0;
+			
+		for (Iterator ids = provisionalPriceTable.getItemIds().iterator(); ids.hasNext();) {
+			    int iid = (Integer) ids.next();
+			    
+			    com.vaadin.data.Item item = provisionalPriceTable.getItem(iid);
+			    
+			    Label ComponentDetail = (Label) (item.getItemProperty("componentDetail").getValue());
+			    Label ComponentName = (Label) (item.getItemProperty("componentName").getValue());
+			    Label value = (Label) (item.getItemProperty("value").getValue());
+			    Label totalvalue = (Label) (item.getItemProperty("totalValue").getValue());
+			    Label precision = (Label) (item.getItemProperty("precision").getValue());
+			    Label uom = (Label) (item.getItemProperty("uom").getValue());
+			    Button componentDetail = (Button) (item.getItemProperty("action").getValue());
+			    
+			    componentDetail.setEnabled(true);
+			    
+			    ContractResourcePrice contractResourcePrice = 
+			    		contractresourcePriceService.findByContractResourceAndComponentNameAndComponentDetail(resourceItem, ComponentName.getValue(), ComponentDetail.getValue());
+			    
+			    Double unitvalue =  
+			    		expressionCalculateService.getPrice(contractResourcePrice, provisionalparameterPeriod.getValue().toString());
+			    
+				 BigDecimal b = new BigDecimal(unitvalue);
+				 unitvalue = b.setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
+				 
+				 value.setValue(unitvalue.toString());
+				 
+				Double amount = 0.0;
+				Double totalamount = 0.0;
+				Double unit = 1.0;
+				if(uom.getValue().toString().equals("Total")){
+					amount = 1.0;
+				}else{
+					PriceIndex priceIndex = priceComponentService.findByComponentCode(uom.getValue().toString().substring(0,3));
+				    ContractShipmentEvent event = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), provisionalQuantityPeriod.getValue().toString());
+				    ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,priceIndex);
+				    if(resourceComponent!=null){
+				    	amount = resourceComponent.getValue();
+				    }
+				    
+				    //DMTU or WMTU
+				    if(uom.getValue().toString().length() == 4){
+				    	ContractShipmentEvent Pevent = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), provisionalparameterPeriod.getValue().toString());
+						PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
+			    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), Pevent,unitIndex);
+			    		if(unitComponent!=null){
+			    			unit = unitComponent.getValue();
+			    		}
+				    }
+				}
+			    
+				totalamount = (new BigDecimal(unitvalue*amount*unit)).setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
+				totalValue = totalValue + totalamount;
+				totalvalue.setValue(totalamount.toString());	
+				
+			}
+			totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();	 
+			provisionaltotalValueLabel.setValue(totalValue.toString());  
+	}
 }

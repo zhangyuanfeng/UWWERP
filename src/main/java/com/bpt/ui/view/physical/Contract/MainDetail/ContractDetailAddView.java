@@ -3,7 +3,14 @@ package com.bpt.ui.view.physical.Contract.MainDetail;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
+import org.activiti.engine.FormService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Company;
@@ -130,6 +137,12 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 	
 	private ComboBox TeamValue;
 	private BeanItemContainer<UserMemeberItem> TeamContainer;
+	
+	@Autowired
+	private RepositoryService repositoryService;
+
+	@Autowired
+	private FormService formService;
 
 	public ContractDetailAddView(@Autowired ApplicationContext context) {
 		contract = new Contract();
@@ -726,12 +739,12 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		Item createItem = new Item();
 		createItem.setId(ItemConstants.ITEM_CONTRACT);
 		createEvent.setEventId(createItem);
-		createEvent.setEventName("Load");
+		createEvent.setEventName("Contract Create");
 		createEvent.setEventTime(new Date());
-		createEvent.setParamenterUpdateNeed(0);
+		createEvent.setParamenterUpdateNeed(1);
 		contractShipmentEventService.save(createEvent,null);
 		
-		
+		/*
 		ContractShipmentEvent loadEvent = new ContractShipmentEvent();
 		loadEvent.setContract(contract);
 		Item loadItem = new Item();
@@ -754,7 +767,20 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		unloadEvent.setParamenterUpdateNeed(1);
 		unloadEvent.setLocation(((Port) UnloadLocationValue.getValue()).getPlace());
 		
-		contractShipmentEventService.save(unloadEvent,null);		
+		contractShipmentEventService.save(unloadEvent,null);	
+
+		ProcessDefinition processDefintition = 	repositoryService.createProcessDefinitionQuery()
+				.processDefinitionKey("SaveDraft").latestVersion().singleResult();
+
+		Map<String,String> variables = new HashMap<String,String>();
+		variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+		variables.put("eventType", "Contract");
+		variables.put("eventAction", "Submit");
+		variables.put("eventUser", getCurrentUser().getUserid());
+		variables.put("eventId", new Integer(contract.getId()).toString());
+
+		ProcessInstance processInstance =  formService.submitStartFormData(processDefintition.getId(), variables);
+		*/
 	}
 
 	public Contract getContract() {

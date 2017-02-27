@@ -979,9 +979,10 @@ public class IntentionDetailView extends CustomComponent{
 		createEvent.setEventId(createItem);
 		createEvent.setEventName("Contract Create");
 		createEvent.setEventTime(new Date());
-		createEvent.setParamenterUpdateNeed(0);
+		createEvent.setParamenterUpdateNeed(1);
 		contractShipmentEventService.save(createEvent,null);
 		
+		/*
 		if (contract.getLoadEndDate() != null) {
 			ContractShipmentEvent loadEvent = new ContractShipmentEvent();
 			loadEvent.setContract(contract);
@@ -1009,7 +1010,7 @@ public class IntentionDetailView extends CustomComponent{
 
 			contractShipmentEventService.save(unloadEvent,null);
 		}
-
+		*/
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 
 		if (!ObjectUtils.isEmpty(resourceList)) {

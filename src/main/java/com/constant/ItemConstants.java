@@ -44,6 +44,8 @@ public class ItemConstants {
 	public static final int GROUP_INCORTERM_TYPE = 15;
 	// 付款方式
 	public static final int GROUP_PAYMENT_TERM = 7;
+	// 付款方式
+	public static final int GROUP_REAL_PAYMENT_TERM = 48;
 	// UOM
 	public static final int GROUP_UOM_TYPE = 36;
 	// 报价期限类型
@@ -119,5 +121,7 @@ public class ItemConstants {
 	public static final int PRICE_INDEX_Moisture = 9;
 
 	public static final int PRICE_INDEX_MT = 15;
+	
+	public static final int ITEM_WMT = 146;
 
 }
