@@ -1,0 +1,248 @@
+package com.bpt.ui.view.finance.tr;
+
+import java.util.List;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+
+import com.bpt.entity.Item;
+import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.TrustReceipt;
+import com.bpt.entity.User;
+import com.bpt.service.ItemService;
+import com.bpt.service.TrustReceiptService;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.finance.FinanceView;
+import com.constant.ItemConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.CssLayout;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.MenuBar;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.MenuBar.Command;
+import com.vaadin.ui.MenuBar.MenuItem;
+import com.vaadin.ui.Table.ColumnGenerator;
+
+@SuppressWarnings("serial")
+@UIScope
+@SpringView(name = TrustReceiptView.TRUST_RECEIPT_VIEW)
+public class TrustReceiptView extends CustomComponent implements BaseView {
+	public final static String TRUST_RECEIPT_VIEW = "trustReceiptView";
+	private MenuBar statusBar;
+	@Autowired
+	private ItemService itemService;
+	@Autowired
+	private TrustReceiptService trustReceiptService;
+	private BeanItemContainer<TrustReceipt> container;
+
+	@Override
+	public void enter(ViewChangeEvent event) {
+		// TODO Auto-generated method stub
+	}
+
+	@PostConstruct
+	private void init() {
+		initUI();
+		initData();
+	}
+
+	// 初始化数据
+	private void initData() {
+		// 默认查询出激活状态下的记录
+		Item status = itemService.findById(ItemConstants.ITEM_TR_STATUS_ACTIVE);
+		container.removeAllItems();
+		container.addAll(trustReceiptService.findByStatus(status));
+
+		List<MenuItem> menuItems = statusBar.getItems();
+		for (MenuItem menuItem : menuItems) {
+			if (menuItem.getText().equals(status.getName()))
+				menuItem.setChecked(true);
+		}
+
+	}
+
+	private void initUI() {
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+
+		// 工具条布局
+		CssLayout barlayout = new CssLayout();
+		barlayout.setWidth("100%");
+		mainLayout.addComponent(barlayout);
+
+		// 选项
+		MenuBar menuBar = buildMenuBar();
+		barlayout.addComponent(menuBar);
+
+		// 表格数据布局
+		VerticalLayout contentLayout = new VerticalLayout();
+		contentLayout.setSpacing(true);
+		contentLayout.setSizeFull();
+		mainLayout.addComponent(contentLayout);
+		mainLayout.setExpandRatio(contentLayout, 1f);
+
+		// 数据表
+		Table table = buildTable();
+		table.setSizeFull();
+		contentLayout.addComponent(table);
+		contentLayout.setExpandRatio(table, 1.0f);
+
+		setSizeFull();
+		setCompositionRoot(mainLayout);
+	}
+
+	private Table buildTable() {
+		container = new BeanItemContainer<TrustReceipt>(TrustReceipt.class);
+
+		Table table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setContainerDataSource(container);
+		table.setSelectable(true);
+
+		table.setColumnHeader("id", "ID");
+		table.setColumnHeader("lcRef", "LC Ref");
+		table.setColumnHeader("status", "Status");
+		table.setColumnHeader("account", "Account");
+		table.setColumnHeader("amount", "Amount");
+		table.setColumnHeader("currency", "Currency");
+		table.setColumnHeader("usageDate", "Usage Date");
+		table.setColumnHeader("expireDate", "Expire Date");
+		table.setColumnHeader("createUser", "Create User");
+		table.setColumnHeader("createDate", "Create Date");
+		table.setColumnHeader("updateUser", "Update User");
+		table.setColumnHeader("updateDate", "Update Date");
+
+		// 信用证编号
+		table.addGeneratedColumn("lcRef", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+				Letterofcredit lc = trustReceipt.getLetterOfCredit();
+				if (lc != null) {
+					if (lc.getLcReference() != null) {
+						return new Label(lc.getLcReference());
+					}
+				}
+				return null;
+			}
+		});
+
+		// 状态
+		table.addGeneratedColumn("status", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+				if (trustReceipt.getStatus() != null)
+					return new Label(trustReceipt.getStatus().getName());
+				return null;
+			}
+		});
+		// 帐号
+		table.addGeneratedColumn("account", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+				if (trustReceipt.getBankAccount() != null)
+					return new Label(trustReceipt.getBankAccount().getAccountNo());
+				return null;
+			}
+		});
+		// 币种
+		table.addGeneratedColumn("currency", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+				if (trustReceipt.getCurrency() != null)
+					return new Label(trustReceipt.getCurrency().getName());
+				return null;
+			}
+		});
+		// 创建者
+		table.addGeneratedColumn("createUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+				User user = trustReceipt.getCreateUser();
+				if (user != null)
+					return new Label(user.getFirstname() + user.getFirstname());
+				return null;
+			}
+		});
+
+		// 更新者
+		table.addGeneratedColumn("updateUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+				User user = trustReceipt.getUpdateUser();
+				if (user != null)
+					return new Label(user.getFirstname() + user.getFirstname());
+				return null;
+			}
+		});
+		table.setVisibleColumns("id", "lcRef", "status", "account", "amount", "currency", "usageDate", "expireDate");
+		// "createUser", "createDate", "updateUser", "updateDate"
+		return table;
+	}
+
+	private MenuBar buildMenuBar() {
+		statusBar = new MenuBar();
+		statusBar.addStyleName("erp-menubar");
+		List<Item> statuses = itemService.findByGroup(ItemConstants.GROUP_TRUST_RECEIPT_STATUS);
+		for (Item status : statuses) {
+			statusBar.addItem(status.getName(), new SearchCommand(status)).setCheckable(true);
+		}
+		return statusBar;
+	}
+
+	class SearchCommand implements Command {
+
+		private Item status;
+
+		public SearchCommand(Item status) {
+			this.status = status;
+		}
+
+		@Override
+		public void menuSelected(MenuItem selectedItem) {
+
+			for (MenuItem item : statusBar.getItems()) {
+				item.setChecked(false);
+			}
+			selectedItem.setChecked(true);
+			container.removeAllItems();
+			container.addAll(trustReceiptService.findByStatus(status));
+		}
+
+	}
+
+	@Override
+	public String getPathName() {
+		return "Trust Receipt";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_WORD_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return TRUST_RECEIPT_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return FinanceView.FINANCE_VIEW;
+	}
+}
