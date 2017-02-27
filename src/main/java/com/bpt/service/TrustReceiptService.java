@@ -1,0 +1,24 @@
+package com.bpt.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.bpt.entity.Item;
+import com.bpt.entity.TrustReceipt;
+import com.bpt.repository.TrustReceiptRepository;
+
+@Service
+public class TrustReceiptService {
+	@Autowired
+	private TrustReceiptRepository trustReceiptRepository;
+
+	public List<TrustReceipt> findAll() {
+		return trustReceiptRepository.findAll();
+	}
+
+	public List<TrustReceipt> findByStatus(Item status) {
+		return trustReceiptRepository.findByStatus(status);
+	}
+}

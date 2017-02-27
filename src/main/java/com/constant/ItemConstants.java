@@ -56,8 +56,10 @@ public class ItemConstants {
 	public static final int GROUP_PAYMENT_STATUS = 28;
 	// 付款状态
 	public static final int GROUP_INVOICE_STATUS = 33;
+	// 信任收据状态
+	public static final int GROUP_TRUST_RECEIPT_STATUS = 47;
 
-	/******************************************************************************/	
+	/******************************************************************************/
 
 	// 申请开票
 	public static final int ITEM_INVOICE_REQUEST = 62;
@@ -113,7 +115,7 @@ public class ItemConstants {
 	public static final int CONTRACT_STATUS_ContractDraft = 1;
 
 	public static final int CONTRACT_STATUS_ContractRejected = 14;
-	
+
 	public static final int PRICE_INDEX_WMT = 4;
 
 	public static final int PRICE_INDEX_DMT = 8;
@@ -124,4 +126,7 @@ public class ItemConstants {
 	
 	public static final int ITEM_WMT = 146;
 
+	public static final int ITEM_TR_STATUS_ACTIVE = 165;
+
+	public static final int ITEM_TR_STATUS_SETTLED = 166;
 }
