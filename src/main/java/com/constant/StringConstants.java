@@ -1,5 +1,7 @@
 package com.constant;
 
+import java.io.File;
+
 public class StringConstants {
 
 	public static final String LGOIN = "登录";
@@ -499,4 +501,11 @@ public class StringConstants {
     public static final String FINANCE_DEPARTMENT="Finance Department";
     
     public static final String COMPANY_MANAGER="Company Manager";
+    //report所用sql
+    public static final String Inventory_Report_Query="reportSql"+File.separator+"Inventory.sql";
+	public static final String Resource_Report_Query="reportSql"+File.separator+"Resource.sql";
+	public static final String PNL_Allocation_Report_Query="reportSql"+File.separator+"PNL Allocation Report Query.sql";
+	public static final String PNL_Vessel_Report_Query="reportSql"+File.separator+"PNL Vessel Report Query.sql";
+	public static final String Settlement_Report_Query="reportSql"+File.separator+"Settlement Report Query.sql";
+	public static final String AR_AP_LISTING="reportSql"+File.separator+"AR_AP_Listing.sql";
 }
