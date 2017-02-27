@@ -99,7 +99,7 @@ public class AddContractCostWindow extends Window {
 
 		costTypeValue = new ComboBox();
 		ItemGroup CommodityValueGroup = new ItemGroup();
-		CommodityValueGroup.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
+		CommodityValueGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
 		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
 		BeanItemContainer<Item> CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
 		CommodityValueContainer.addAll(CommodityValueList);
