@@ -51,6 +51,8 @@ public class FtpHelper {
 			// 关闭连接
 			try {
 				ftpClient.disconnect();
+				ftpClient.quit();
+
 			} catch (IOException e) {
 				e.printStackTrace();
 				System.out.println(e.getStackTrace());
@@ -82,6 +84,7 @@ public class FtpHelper {
 			// 关闭连接
 			try {
 				ftpClient.disconnect();
+				ftpClient.quit();
 			} catch (IOException e) {
 				e.printStackTrace();
 				System.out.println(e.getStackTrace());
@@ -116,6 +119,7 @@ public class FtpHelper {
 			// 关闭连接
 			try {
 				ftpClient.disconnect();
+				ftpClient.quit();
 			} catch (IOException e) {
 				e.printStackTrace();
 				System.out.println(e.getStackTrace());
