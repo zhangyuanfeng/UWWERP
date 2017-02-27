@@ -122,7 +122,7 @@ public class ContractDetailParameterView extends CustomComponent {
 			//自定义容器
 			ERPPanel panel = new ERPPanel();
 			panel.setHeight("");
-			panel.setPanelHeight("600");
+			panel.setPanelHeight("500");
 			panel.setWidth("100%");
 			//panel.addStyleName("erp-pull-left erp-mr-15");
 			mainLayout.addComponent(panel);
@@ -194,16 +194,21 @@ public class ContractDetailParameterView extends CustomComponent {
 			
 			if(!isSell){
 				if(shipeventList.size()>0){
+					
 					for(ContractShipmentEvent shipevent:shipeventList){
-						visableList.add(shipevent.getEventName());
-						table.addContainerProperty(shipevent.getEventName(), TextField.class, null);
+						if(!shipevent.getEventId().equals(contractShipEvent.getEventId())){
+							visableList.add(shipevent.getEventName());
+							table.addContainerProperty(shipevent.getEventName(), TextField.class, null);
+						}
 					}
 				}
 			}else{
 				if(resourceeventList !=null){
 					for(ContractShipmentEvent shipevent:resourceeventList){
-						visableList.add(shipevent.getEventName());
-						table.addContainerProperty(shipevent.getEventName(), TextField.class, null);
+						if(!shipevent.getEventId().equals(contractShipEvent.getEventId())){
+							visableList.add(shipevent.getEventName());
+							table.addContainerProperty(shipevent.getEventName(), TextField.class, null);
+						}
 					}
 				}
 				
@@ -211,6 +216,7 @@ public class ContractDetailParameterView extends CustomComponent {
 				
     		List<ResourceComponent> typicalComponent = resourceComponentService.findByContractresourceAndEvent(resourceItem, contractShipEvent);	
 			
+    		System.out.println(typicalComponent.size());
 			int j = 1;
 			for(ResourceComponent typicalValue:typicalComponent){
 				ComboBox ParameterNameTypical = new ComboBox();
@@ -275,31 +281,34 @@ public class ContractDetailParameterView extends CustomComponent {
 				titleListTypical.add(TypicalValueTypical);
 				titleListTypical.add(MaxValueTypical);
 				titleListTypical.add(MinValueTypical);
-				/*
-				if(!isSell){
-					if(shipeventList.size()>0){
+
+				if(shipeventList.size()>0){
 						for(ContractShipmentEvent shipevent:shipeventList){
-							ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem, shipevent,typicalValue.getPriceComponent());
-							TextField oneTextField = new TextField();
-							if(resourcecomponentEvent!=null && resourcecomponentEvent.getValue()!=null)
-								oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
-							titleListTypical.add(oneTextField);
+							if(!shipevent.getEventId().equals(contractShipEvent.getEventId())){
+								ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem, shipevent,typicalValue.getPriceComponent());
+								TextField oneTextField = new TextField();
+								if(resourcecomponentEvent!=null && resourcecomponentEvent.getValue()!=null)
+									oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+								titleListTypical.add(oneTextField);
+							}
 						}
 					}
-				}else{*/
+				
+			
+			/*
+				else{
 					if(resourceeventList !=null){
 						for(ContractShipmentEvent shipevent:resourceeventList){
 							if(!shipevent.getEventId().equals(contractShipEvent.getEventId())){
 							ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem.getCounterpartyResource(), shipevent,typicalValue.getPriceComponent());
 							TextField oneTextField = new TextField();
-							oneTextField.setEnabled(false);
 							if(resourcecomponentEvent!=null && resourcecomponentEvent.getValue()!=null)
 								oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
 							titleListTypical.add(oneTextField);
 							}
 						}
 					}
-				
+				*/
 				
 				Object[] linesTypical = new Object[titleListTypical.size()] ;
 				

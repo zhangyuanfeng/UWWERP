@@ -37,6 +37,7 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ExcelDownload;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
@@ -275,8 +276,8 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		Download = new Button("Download");
 		Download.addStyleName("erp-btn erp-primary");
-		operation.addComponent(Download);
-		operation.setComponentAlignment(Download, Alignment.MIDDLE_RIGHT);
+		//operation.addComponent(Download);
+		//operation.setComponentAlignment(Download, Alignment.MIDDLE_RIGHT);
 
 		// 主信息布局
 		commodityLayout = new VerticalLayout();
@@ -1137,8 +1138,8 @@ public class ContractDetailMainView extends CustomComponent {
 							}else{
 								resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity());
 							}
+							contractresourceService.save(resourceItem.getCounterpartyResource());
 						}
-						contractresourceService.save(resourceItem.getCounterpartyResource());
 						refreshCommodity();
 					}
 				});
@@ -1288,11 +1289,26 @@ public class ContractDetailMainView extends CustomComponent {
 				commoperation.setComponentAlignment(commDel, Alignment.MIDDLE_LEFT);
 
 				commDel.addClickListener(e -> {
-					resourcePriceQPService.deleteByContractresource(resourceItem);
-					contractresourcePriceService.deleteByContractResource(resourceItem);
-					resourceComponentService.deleteByContractresource(resourceItem);
-					contractresourceService.delete(resourceItem);
-					refreshCommodity();
+					Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+					if(useAmount!=null){
+						 Notification.show("This Resouce has been allocated, Cannot be delete!");
+					}else{
+						resourcePriceQPService.deleteByContractresource(resourceItem);
+						resourceComponentService.deleteByContractresource(resourceItem);
+						contractresourcePriceService.deleteByContractResource(resourceItem);
+						contractresourceService.delete(resourceItem);
+						if(resourceItem.getCounterpartyResource()!=null){
+							Double CTuseAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+							if(CTuseAmount !=null){
+								resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
+							}else{
+								resourceItem.getCounterpartyResource().setBalQty(resourceItem.getCounterpartyResource().getQuantity());
+							}
+							contractresourceService.save(resourceItem.getCounterpartyResource());
+						}
+
+						refreshCommodity();
+					}
 				});
 
 				i++;

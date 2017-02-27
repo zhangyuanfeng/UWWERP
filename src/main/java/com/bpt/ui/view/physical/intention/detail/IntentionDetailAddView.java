@@ -138,9 +138,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 		
 		if(contract.getContractId()!=null){
 			intentionRef.setValue(contract.getContractId());
-		}else{
-			intentionRef.setValue(contractService.findContractSequeue());
 		}
+		intentionRef.setEnabled(false);
 		
 		//合同角色
 		Label roleLabel = new Label("Role:");
@@ -354,7 +353,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 	public void initEvent(){
 		// 提交按钮的点击事件
 		submitBtn.addClickListener(e->{
-		contract.setContractId(intentionRef.getValue());
+		contract.setContractId(contractService.findContractSequeue());
 		if(roleValue.getValue()==null||roleValue.getValue().equals("")){
 			com.vaadin.ui.Notification.show("role can not be null");
 			return;

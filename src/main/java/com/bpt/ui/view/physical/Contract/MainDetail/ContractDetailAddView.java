@@ -244,9 +244,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		ContractRefValue.addValidator(new StringLengthValidator("The Contract Reference must be 1-50 characters.", 1, 50, false));
 		if(contract.getContractId()!=null){
 			ContractRefValue.setValue(contract.getContractId());
-		}else{
-			ContractRefValue.setValue(contractService.findContractSequeue());
 		}
+		ContractRefValue.setEnabled(false);
 		mainInfo.addComponent(ContractReference, 0,0);
 		mainInfo.addComponent(ContractRefValue, 1,0);
 		
@@ -717,7 +716,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		contract.setLatestUnloadDate(UnloadEndDateValue.getValue());
 		contract.setRegardCounterpartyId((Company) regardCounterpartyValue.getValue());
 		contract.setPaymentDueDate(paymentDueDatePre.getValue()+paymentDueDateTxt.getValue());
-		//contract.setContractId(contractService.findContractSequeue());
+		contract.setContractId(contractService.findContractSequeue());
 		
 		// 2017-02-14 BE-30
 		contract.setCreateBy(getCurrentUser());
