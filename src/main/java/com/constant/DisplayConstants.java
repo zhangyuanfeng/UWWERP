@@ -13,6 +13,7 @@ public class DisplayConstants {
 	public static final String DERIVATIVE = "Derivative";
 	public static final String USER = "User Manage";
 	public static final String MANAGE = "Data Manage";
+	public static final String REPORT = "Report";
 	public static final String MEMU_SIGNOUT = "Sign out";
 
 	public static String myTasks = "My Tasks";

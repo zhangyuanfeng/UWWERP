@@ -7,6 +7,7 @@ import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.ui.view.home.HomeView;
 import com.bpt.ui.view.manage.ManageView;
 import com.bpt.ui.view.physical.PhysicalView;
+import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.user.UserMemberView;
 import com.constant.DisplayConstants;
 import com.vaadin.navigator.View;
@@ -28,6 +29,7 @@ public enum ViewType {
 	COMPANY(CompanyTypeView.COMPANYTYPE_VIEW, DisplayConstants.COMPANY, CompanyTypeView.class, FontAwesome.USER, true),
 	USER_MANAGE(UserMemberView.USERMEMBER_VIEW, DisplayConstants.USER, UserMemberView.class, FontAwesome.USER, true),
 	MANAGE(ManageView.MANAGE_VIEW, DisplayConstants.MANAGE, ManageView.class, FontAwesome.TH_LARGE, true),
+	REPORT(ReportView.REPORT_VIEW, DisplayConstants.REPORT, ReportView.class, FontAwesome.LIST, true),
 	SIGNOUT("signout", DisplayConstants.MEMU_SIGNOUT, ManageView.class, FontAwesome.SIGN_OUT, true);
 
 
