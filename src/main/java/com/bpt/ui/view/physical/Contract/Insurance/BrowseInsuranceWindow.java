@@ -1,0 +1,130 @@
+package com.bpt.ui.view.physical.Contract.Insurance;
+
+import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
+
+import com.bpt.entity.Insurance;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+
+@SuppressWarnings("serial")
+public class BrowseInsuranceWindow extends Window {
+	
+	private Label insuranceRefLabel;
+	private Label resourceLabel;
+	private Label issueDateLabel;
+	private Label companyLabel;
+	private Label resourceCostLabel;
+//		private Label insuranceCostLabel;
+	private Label ratioLabel;
+	private Label feeLabel;
+	private Label paymentDateLabel;
+	private Label statusLabel;
+
+	public BrowseInsuranceWindow() {
+		super(); // Set window caption
+		center();
+		initUI();
+	}
+	
+  private void initUI(){
+	    //主布局panel
+		Panel panel = new Panel();
+		setContent(panel);
+		setModal(true);
+        //垂直布局放在Panel中
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		panel.setContent(mainLayout);
+		// 表单布局放在垂直布局中
+		GridLayout gridLayout = new GridLayout(2, 9);
+		gridLayout.setSpacing(true);
+		gridLayout.setWidth("80%");
+		mainLayout.addComponent(gridLayout);
+		
+		Label insuranceRef = new Label("Insurance Ref."); 
+		insuranceRefLabel = new Label();
+
+		Label resource = new Label("Resource");
+		resourceLabel = new Label();
+		
+		Label issueDate = new Label("Issue Date");
+		issueDateLabel = new Label();
+		
+		Label company = new Label("Company");
+		companyLabel = new Label();
+		
+		Label resourceCost = new Label("Resource Cost");
+		resourceCostLabel = new Label();
+		
+//		Label insuranceCost = new Label("Insurance Cost");
+//		insuranceCostLabel = new ComboBox();
+
+		Label ratio = new Label("Ratio"); 
+		
+		HorizontalLayout ratioLayout = new HorizontalLayout();
+		ratioLabel = new Label();
+		ratioLayout.addComponent(ratioLabel);
+		Label symbol = new Label("%");
+		ratioLayout.addComponent(symbol);
+		ratioLayout.setComponentAlignment(symbol, Alignment.MIDDLE_LEFT);
+		
+		Label fee = new Label("Fee"); 
+		feeLabel = new Label();
+		
+		Label paymentDate = new Label("Payment Date");
+		paymentDateLabel = new Label();
+		
+		Label status = new Label("Insurance Status");
+		statusLabel = new Label();
+		
+		gridLayout.addComponent(insuranceRef, 0, 0);
+		gridLayout.addComponent(insuranceRefLabel, 1, 0);
+		gridLayout.addComponent(resource, 0, 1);
+		gridLayout.addComponent(resourceLabel, 1, 1);
+		gridLayout.addComponent(issueDate, 0, 2);
+		gridLayout.addComponent(issueDateLabel, 1, 2);	
+		gridLayout.addComponent(company, 0, 3);
+		gridLayout.addComponent(companyLabel, 1, 3);
+		gridLayout.addComponent(resourceCost, 0, 4);
+		gridLayout.addComponent(resourceCostLabel, 1, 4);
+		gridLayout.addComponent(ratio, 0, 5);
+		gridLayout.addComponent(ratioLayout, 1, 5);
+		gridLayout.addComponent(fee, 0, 6);
+		gridLayout.addComponent(feeLabel, 1, 6);
+		gridLayout.addComponent(paymentDate, 0, 7);
+		gridLayout.addComponent(paymentDateLabel, 1, 7);
+		gridLayout.addComponent(status, 0, 8);
+		gridLayout.addComponent(statusLabel, 1, 8);
+  }
+  
+	public void initBrowseData(Insurance insurance) {
+		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+		DecimalFormat df = new DecimalFormat("##,###.00");
+
+		insuranceRefLabel.setValue(insurance.getInsuranceRef());
+		if (insurance.getResource() != null)
+			resourceLabel.setValue(insurance.getResource().getResourceRef());
+		if (insurance.getIssueDate() != null)
+			issueDateLabel.setValue(format.format(insurance.getIssueDate()));
+		if (insurance.getCompany() != null)
+			companyLabel.setValue(insurance.getCompany().getCompanyName());
+		if (insurance.getResourceCost() != null) {
+			ContractCostVo vo = new ContractCostVo(insurance.getResourceCost());
+			resourceCostLabel.setValue(vo.getDesc());
+		}
+		// insuranceCostLabel.setValue(insurance.getInsuranceCost());
+		ratioLabel.setValue(insurance.getRatio().toString());
+		feeLabel.setValue(df.format(insurance.getFee()));
+		if (insurance.getPaymentDate() != null)
+			paymentDateLabel.setValue(format.format(insurance.getPaymentDate()));
+		if (insurance.getStatus() != null)
+			statusLabel.setValue(insurance.getStatus().getName());
+	}
+}

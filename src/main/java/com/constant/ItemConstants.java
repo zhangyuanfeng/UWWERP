@@ -56,6 +56,8 @@ public class ItemConstants {
 	public static final int GROUP_PAYMENT_STATUS = 28;
 	// 付款状态
 	public static final int GROUP_INVOICE_STATUS = 33;
+	// 保险状态
+	public static final int GROUP_INSURANCE_STATUS = 46;
 	// 信任收据状态
 	public static final int GROUP_TRUST_RECEIPT_STATUS = 47;
 
@@ -123,6 +125,11 @@ public class ItemConstants {
 	public static final int PRICE_INDEX_Moisture = 9;
 
 	public static final int PRICE_INDEX_MT = 15;
+	
+	// 保险公司
+	public static final int ITEM_INSURANCE = 125;
+	// 保险草稿
+	public static final int ITEM_INSURANCE_DRAFT = 159;
 	
 	public static final int ITEM_WMT = 146;
 

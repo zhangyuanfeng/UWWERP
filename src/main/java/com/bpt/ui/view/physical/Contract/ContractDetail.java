@@ -8,13 +8,13 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.AttachmentBrowseCenter.BrowseCenterView;
 import com.bpt.ui.view.physical.Contract.Cost.ContractCostEventView;
 import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
+import com.bpt.ui.view.physical.Contract.Insurance.InsuranceView;
 import com.bpt.ui.view.physical.Contract.Invoice.ContractInvoiceView;
 import com.bpt.ui.view.physical.Contract.LC.ContractDetailLCView;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailMainView;
 import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
 import com.bpt.ui.view.physical.Contract.Payment.ContractPaymentView;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ContractPriceCenterView;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -49,6 +49,9 @@ public class ContractDetail extends TabSheet implements BaseView {
 	
 	private BrowseCenterView browseCenterView;
 	
+	// 2017-02-27 BE-69
+	private InsuranceView insuranceView;
+	
 	public ContractDetail(@Autowired ApplicationContext context) {
 		setSizeFull();
 		//setCaption("Contract Book");
@@ -72,6 +75,8 @@ public class ContractDetail extends TabSheet implements BaseView {
 		addTab(lcSheet);
 		browseCenterView =context.getBean(BrowseCenterView.class);
 		addTab(browseCenterView);
+		insuranceView =context.getBean(InsuranceView.class);
+		addTab(insuranceView);
 	}
 	
 	public void initData(Contract contract){
@@ -106,6 +111,9 @@ public class ContractDetail extends TabSheet implements BaseView {
 		    	}
 		    	if(caption.equals("Attachment Center")){
 		    		browseCenterView.initDate(contract);
+		    	}
+		    	if (caption.equals("Insurance")) {
+		    		insuranceView.initDate(contract);
 		    	}
 		    }
 		});
@@ -199,7 +207,11 @@ public class ContractDetail extends TabSheet implements BaseView {
 		return ContractView.CONTRACT_VIEW;
 	}
 
-	
+	public InsuranceView getInsuranceView() {
+		return insuranceView;
+	}
 
-	
+	public void setInsuranceView(InsuranceView insuranceView) {
+		this.insuranceView = insuranceView;
+	}
 }
