@@ -62,17 +62,19 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 	}
 
 	private void initUI() {
-		setCaption("Payment");
-		Panel panel = new Panel();
-
-		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("100%");
+		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
 
 		addContract = new Button("New Payment");
+		addContract.setIcon(FontAwesome.PLUS);
+		addContract.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(addContract);
 
 		table = new Table();
+		table.setSizeFull();
+		table.addStyleName("erp-table erp-table-striped");
 		container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
 		table.setContainerDataSource(container);
 		table.setColumnHeader("paymentRef", "Payment Ref");
@@ -155,11 +157,9 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
 
-		panel.setSizeFull();
-		panel.setContent(mainLayout);
 
 		setSizeFull();
-		setCompositionRoot(panel);
+		setCompositionRoot(mainLayout);
 	}
 
 	@Override

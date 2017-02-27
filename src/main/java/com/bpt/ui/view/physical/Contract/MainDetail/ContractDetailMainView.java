@@ -4,13 +4,20 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import org.activiti.engine.FormService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
@@ -28,6 +35,8 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.ui.view.physical.Contract.ContractView;
+import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -137,8 +146,12 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private Button Cancel;
 
+	private Button ConSubmit;
+	
 	private Button Submit;
 
+	private Button commAdd;
+	
 	private OptionGroup roleValue;
 
 	private DateField contractDateValue;
@@ -186,6 +199,15 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private ComboBox TeamValue;
 	private BeanItemContainer<UserMemeberItem> TeamContainer;
+	
+	@Autowired
+	private RepositoryService repositoryService;
+
+	@Autowired
+	private FormService formService;
+
+	@Autowired
+	private UserMemeberService userMemberService;
 
 	public ContractDetailMainView(@Autowired ApplicationContext context) {
 		
@@ -248,16 +270,39 @@ public class ContractDetailMainView extends CustomComponent {
 		footLayout.setWidth("100%");
 		footLayout.setHeight("5%");
 
-		Edit = new Button("Edit");
+		Edit = new Button("Edit Contract Detail");
 		Edit.addStyleName("erp-btn erp-primary");
 		operation.addComponent(Edit);
 		operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
+		
+		ConSubmit = new Button("Submit Contract");
+		ConSubmit.addStyleName("erp-btn erp-primary");
+		operation.addComponent(ConSubmit);
+		operation.setComponentAlignment(ConSubmit, Alignment.MIDDLE_CENTER);
 
 		Edit.addClickListener(e -> {
 			buildEditMainInfo();
 		});
+		
+		ConSubmit.addClickListener(e -> {
+			ProcessDefinition processDefintition = 	repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
 
-		Button commAdd = new Button("Add Commodity");
+			Map<String,String> variables = new HashMap<String,String>();
+			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+			variables.put("eventType", "Contract");
+			variables.put("eventAction", "Submit");
+			variables.put("eventUser", getCurrentUser().getUserid());
+			variables.put("eventId", new Integer(contract.getId()).toString());
+
+			ProcessInstance processInstance =  formService.submitStartFormData(processDefintition.getId(), variables);
+			
+			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+		});
+		
+
+		commAdd = new Button("Add Commodity");
 		commAdd.addStyleName("erp-btn erp-primary");
 		commAdd.addClickListener(e -> {
 			addShipPartyWindow = new AddCommodityWindow(context);
@@ -442,8 +487,14 @@ public class ContractDetailMainView extends CustomComponent {
 
 		TeamValue = new ComboBox();
 		mainInfo.addComponent(TeamValue, 3,3);
-		TeamValue.setRequiredError("Team can not be null.");
-		//		TeamValue.setWidth("350px");
+		TeamValue.setRequired(true);
+		TeamValue.setRequiredError("Cost Center can not be null.");
+		List<CompanyTeam> costCenterList = userMemberService.findTeamByUser((User) VaadinSession.getCurrent().getAttribute(User.class.getName()));
+		BeanItemContainer<CompanyTeam> costCenterContainer= new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
+		costCenterContainer.addAll(costCenterList);
+		TeamValue.setContainerDataSource(costCenterContainer);
+		TeamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		TeamValue.setItemCaptionPropertyId("name");	
 
 		List<UserMemeber> teams = userMemeberService.findByUser(contract.getTraderId());
 		List<UserMemeberItem> items = new ArrayList<UserMemeberItem>();
@@ -743,6 +794,8 @@ public class ContractDetailMainView extends CustomComponent {
 			initDate(contract);
 			operation.removeAllComponents();
 			operation.addComponent(Edit);
+			operation.addComponent(ConSubmit);
+			operation.setComponentAlignment(ConSubmit, Alignment.MIDDLE_CENTER);
 			operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
 		});
 
@@ -754,7 +807,9 @@ public class ContractDetailMainView extends CustomComponent {
 			initDate(contract);
 			operation.removeAllComponents();
 			operation.addComponent(Edit);
+			operation.addComponent(ConSubmit);
 			operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
+			operation.setComponentAlignment(ConSubmit, Alignment.MIDDLE_CENTER);
 		});
 
 		operation.addComponent(Submit);
@@ -970,6 +1025,16 @@ public class ContractDetailMainView extends CustomComponent {
 		if(contract.getPaymentDueDate()!=null){
 			paymentDueDate.setValue(contract.getPaymentDueDate());
 		}
+		
+		if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft || contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected){
+			Edit.setVisible(true);
+			ConSubmit.setVisible(true);
+			commAdd.setVisible(true);
+		}else{
+			Edit.setVisible(false);
+			ConSubmit.setVisible(false);
+			commAdd.setVisible(false);
+		}
 
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		commodityLayout.removeAllComponents(); 
@@ -994,9 +1059,11 @@ public class ContractDetailMainView extends CustomComponent {
 				Label Quantity = new Label("Quantity:");
 				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
 				Label Tolerance = new Label("+"+new Double(resourceItem.getTolerancePlus()).toString()+"%/-"+new Double(resourceItem.getToleranceMinus()).toString()+"%");
+				Label unit = new Label(resourceItem.getUint()==null?"":resourceItem.getUint().getName());
 				commodityInfo.addComponent(Quantity, 0,1);
 				commodityInfo.addComponent(QuantityValue, 1,1);
 				commodityInfo.addComponent(Tolerance, 2,1);
+				commodityInfo.addComponent(unit, 3,1);
 
 				Label priceshortform = new Label("Price Short Form:");
 				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
@@ -1019,9 +1086,10 @@ public class ContractDetailMainView extends CustomComponent {
 				commoperation.setWidth("100%");
 
 				Button commEdit = new Button("Edit");
+				commEdit.addStyleName("erp-btn erp-primary");
 				commoperation.addComponent(commEdit);
 				commoperation.setComponentAlignment(commEdit, Alignment.MIDDLE_LEFT);
-
+                // 子项的编辑按钮
 				commEdit.addClickListener(e -> {
 					addShipPartyWindow = new AddCommodityWindow(context);
 					addShipPartyWindow.setWidth("1000");
@@ -1054,6 +1122,14 @@ public class ContractDetailMainView extends CustomComponent {
 						refreshCommodity();
 					}
 				});
+				
+				if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft || contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected){
+					commEdit.setVisible(true);
+					commDel.setVisible(true);
+				}else{
+					commEdit.setVisible(false);
+					commDel.setVisible(false);
+				}
 
 				i++;
 			}
@@ -1085,9 +1161,11 @@ public class ContractDetailMainView extends CustomComponent {
 				Label Quantity = new Label("Quantity:");
 				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
 				Label Tolerance = new Label("+"+new Double(resourceItem.getTolerancePlus()).toString()+"%/-"+new Double(resourceItem.getToleranceMinus()).toString()+"%");
+				Label unit = new Label(resourceItem.getUint()==null?"":resourceItem.getUint().getName());
 				commodityInfo.addComponent(Quantity, 0,1);
 				commodityInfo.addComponent(QuantityValue, 1,1);
 				commodityInfo.addComponent(Tolerance, 2,1);
+				commodityInfo.addComponent(unit, 3,1);
 
 				Label priceshortform = new Label("Price Short Form:");
 				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
@@ -1097,7 +1175,12 @@ public class ContractDetailMainView extends CustomComponent {
 				Label priceformula = new Label("Price Formula:");
 				Label priceformulaValue = new Label(resourceItem.getPriceFormula());
 				commodityInfo.addComponent(priceformula, 0,3);
-				commodityInfo.addComponent(priceformulaValue, 1,3,3,3);
+				commodityInfo.addComponent(priceformulaValue, 1,3);
+				
+				Label currency = new Label("Currency:");
+				Label cuurencyValue = new Label(resourceItem.getCurrency().getName());
+				commodityInfo.addComponent(currency, 2,3);
+				commodityInfo.addComponent(cuurencyValue, 3,3);
 
 				commodityLayout.addComponent(commodityInfo);
 				/*		

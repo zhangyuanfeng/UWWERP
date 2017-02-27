@@ -1,10 +1,8 @@
 package com.bpt.ui.view.physical.intention;
 
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
 import com.bpt.service.ContractService;
@@ -13,12 +11,10 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailAddView;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -30,7 +26,6 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.themes.ValoTheme;
 import com.vaadin.ui.UI;
 
 @SuppressWarnings("serial")
@@ -55,7 +50,6 @@ public class IntentionView extends CustomComponent implements BaseView {
 		initEvent();
 		
 	}
-	
 	public void initUI(){
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();

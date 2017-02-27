@@ -11,6 +11,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
 
 @Repository
 
@@ -33,4 +34,6 @@ public interface ContractCostRepository extends CrudRepository<ContractCost, Int
 
 	@Query("select t from ContractCost t where t.company.id= :companyId and lower(t.contract.contractId) like %:contractId%")
 	public List<ContractCost> findByCompanyAndContract(@Param("companyId") int companyId, @Param("contractId") String contractId);
+
+	public List<ContractCost> findByContractAndCostTypeItemGroup(Contract contract, ItemGroup costTypeGroup);
 }

@@ -12,6 +12,7 @@ import com.vaadin.ui.Window;
 @SuppressWarnings("serial")
 public class BrowseContractCostWindow extends Window {
 	
+	 private Label CostCenterLabel;
     private Label CommodityLabel;
     private Label CounterpartyLabel;
     private Label ChargeTimeLabel ;
@@ -42,39 +43,48 @@ public class BrowseContractCostWindow extends Window {
 		gridLayout.setWidth("80%");
 		mainLayout.addComponent(gridLayout);
 		
+		Label CostCenter = new Label("Cost Center");
+		gridLayout.addComponent(CostCenter, 0, 0);
+		CostCenterLabel=new Label();
+		gridLayout.addComponent(CostCenterLabel, 1, 0);
+		
 		Label Commodity = new Label("Cost Type");
-		gridLayout.addComponent(Commodity, 0, 0);
+		gridLayout.addComponent(Commodity, 0, 1);
 		CommodityLabel=new Label();
-		gridLayout.addComponent(CommodityLabel, 1, 0);
+		gridLayout.addComponent(CommodityLabel, 1, 1);
 
 		Label Counterparty = new Label("Counterparty");
-		gridLayout.addComponent(Counterparty, 0, 1);
+		gridLayout.addComponent(Counterparty, 0, 2);
 		CounterpartyLabel = new Label();
-		gridLayout.addComponent(CounterpartyLabel, 1, 1);
+		gridLayout.addComponent(CounterpartyLabel, 1, 2);
 
 		Label ChargeTime = new Label("Charge Time");
-		gridLayout.addComponent(ChargeTime, 0, 2);
+		gridLayout.addComponent(ChargeTime, 0, 3);
 		ChargeTimeLabel = new Label();
-		gridLayout.addComponent(ChargeTimeLabel, 1, 2);
+		gridLayout.addComponent(ChargeTimeLabel, 1, 3);
 
 		Label Amount = new Label("Amount"); 
-		gridLayout.addComponent(Amount, 0, 3);
+		gridLayout.addComponent(Amount, 0, 4);
 		AmountLabel = new Label(); 
-		gridLayout.addComponent(AmountLabel, 1, 3);
+		gridLayout.addComponent(AmountLabel, 1, 4);
 		
 		Label Currency = new Label("Currency"); 
-		gridLayout.addComponent(Currency, 0, 4);
+		gridLayout.addComponent(Currency, 0, 5);
 		CurrencyLabel = new Label(); 
-		gridLayout.addComponent(CurrencyLabel, 1, 4);
+		gridLayout.addComponent(CurrencyLabel, 1, 5);
 
 		Label detail = new Label("Detail");
-		gridLayout.addComponent(detail, 0, 5);
+		gridLayout.addComponent(detail, 0, 6);
 		detailLabel = new Label();
-		gridLayout.addComponent(detailLabel, 1, 5);		
+		gridLayout.addComponent(detailLabel, 1, 6);		
   }
   
       public void initBrowseData(ContractCost contractCost){
     	  DecimalFormat df = new DecimalFormat("##,###.00"); 
+    	  if(contractCost.getContractresource()!=null)
+    		  CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
+    	  else if (contractCost.getContract()!=null)
+    		  CostCenterLabel.setValue(contractCost.getContract().getContractId());
     	  if(contractCost.getCostType()!=null)
     	  CommodityLabel.setValue(contractCost.getCostType().getName());
     	  if(contractCost.getCompany()!=null)

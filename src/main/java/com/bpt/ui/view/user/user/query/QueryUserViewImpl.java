@@ -7,26 +7,21 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.vaadin.addon.loadpanel.LoadHandler;
 import org.vaadin.addon.loadpanel.LoadPanel;
-
 import com.bpt.entity.User;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.user.UserMemberView;
 import com.bpt.ui.view.user.user.create.CreateUserWindowImpl;
-import com.constant.DisplayConstants;
 import com.constant.StringConstants;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -70,7 +65,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 		bodyLayout.addStyleName("crm-box-block");
 		mainLayout.addComponent(bodyLayout);
 		mainLayout.setExpandRatio(bodyLayout, 15 * 1.0f);
-				
+
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
@@ -78,7 +73,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 	public VerticalLayout buildInfo(){
 		VerticalLayout bodyLayout=new VerticalLayout();
 		bodyLayout.setSizeFull();
-		
+
 		// 查询布局
 		CssLayout headerLayout = buildOptionLayout();
 		bodyLayout.addComponent(headerLayout);
@@ -97,7 +92,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 		CssLayout headerLayout = new CssLayout();
 		headerLayout.addStyleName("erp-pb-10 erp-clearfix");
 		headerLayout.setWidth("100%");
-		
+
 		// 搜索框
 		searchtext = new TextField();
 		searchtext.setWidth("100%");
@@ -107,7 +102,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 		// 搜索按钮
 		search = new Button(FontAwesome.SEARCH);
 		search.addStyleName("crm-input-addon");
-		
+
 		// 查询布局
 		CssLayout group = new CssLayout(searchtext,search);		
 		group.setWidth("500px");
@@ -145,7 +140,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 	public void showPartyList(Page<User> list) {
 		partyListLayout.removeAllComponents();	
 		panel.init();
-		
+
 		page = list;
 		for (User entity : list.getContent()) {
 			showPartyInfo(entity);
@@ -161,7 +156,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 	 * 初始化事件
 	 */
 	private void initEvent() {
-			// 搜索
+		// 搜索
 		search.addClickListener(e -> {
 			buttonSearch();
 		});

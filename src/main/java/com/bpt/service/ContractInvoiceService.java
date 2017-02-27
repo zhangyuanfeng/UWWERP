@@ -2,6 +2,7 @@ package com.bpt.service;
 
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
@@ -26,24 +27,27 @@ public class ContractInvoiceService {
 		return contractInvoiceRepository.findById(id);
 	}
 
-	public List<ContractInvoice> findByContract(Contract contract){
+	public List<ContractInvoice> findByContract(Contract contract) {
 		return contractInvoiceDetailRepository.findContractInvoiceByContract(contract);
 	}
-	
-	public List<ContractInvoice> findByPaymentStatus(Item status){
+
+	public List<ContractInvoice> findByPaymentStatus(Item status) {
 		return contractInvoiceRepository.findByInvoiceStatusId(status);
 	}
-	
 
 	public ContractInvoice save(ContractInvoice contract) {
 		return contractInvoiceRepository.save(contract);
 	}
-	
+
 	public void delete(ContractInvoice contract) {
 		contractInvoiceRepository.delete(contract);
 	}
-	
-	public List<ContractInvoice> findAll(){
+
+	public List<ContractInvoice> findAll() {
 		return (List<ContractInvoice>) contractInvoiceRepository.findAll();
 	}
+
+	public List<ContractInvoice> findByInvoiceByCompanyAndContract(String companyCode, String contractId) {
+		return contractInvoiceRepository.findByInvoiceByCompanyAndContract(companyCode, contractId);
+	};
 }
