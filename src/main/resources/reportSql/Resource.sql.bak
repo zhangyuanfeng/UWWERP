@@ -1,14 +1,14 @@
 SELECT
 	CASE contract.role_id
 WHEN 2 THEN
-	contractperson.username
-ELSE
 	selluser.userid
+ELSE
+	contractperson.username
 END AS BUYER,
  grades.cn_name AS GRADE,
  csource.quantity AS IMPORT_QTY,
  shipcse.`name` AS VESSEL_NAME,
- contract.contract_id AS SCTRREF,
+ csource.resource_ref AS SCTRREF,
  contract.load_date_start AS LOAD_DATE,
  contractperson.buyPSF AS BUY_PRICE_SHORT_FORM,
  contract.unload_date_end AS UNLOAD_DATE,
