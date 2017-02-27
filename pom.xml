@@ -214,7 +214,7 @@
 				<artifactId>vaadin-maven-plugin</artifactId>
 				<version>${vaadin.plugin.version}</version>
 				<configuration>
-					<extraJvmArgs>-Xmx2g -Xss1024k</extraJvmArgs>
+					<extraJvmArgs>-Xmx1024m</extraJvmArgs>
 					<webappDirectory>${basedir}/target/classes/VAADIN/widgetsets</webappDirectory>
 					<hostedWebapp>${basedir}/target/classes/VAADIN/widgetsets</hostedWebapp>
 					<noServer>true</noServer>
