@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
 import java.io.File;
+import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -1075,17 +1076,18 @@ public class ContractDetailMainView extends CustomComponent {
 		
 /*		
  * 		测试下载案例
- * 		File file = new File("d:/contract.xlsx");
+ **/
 		Map<String, String> map = new HashMap<String, String>();
 		map.put("contractId", contract.getContractId());
 		map.put("roleId", contract.getRoleId().getName());
 		
 		ExcelDownload excelDownload = context.getBean(ExcelDownload.class);
-		excelDownload.init(file, map);
+		excelDownload.init("contract.xlsx", map);
 		
-		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(excelDownload, file.getName()));
+		StreamResource resource = new StreamResource(excelDownload, "contract.xlsx");
+		FileDownloader xlsxDownloader = new FileDownloader(resource);
 		xlsxDownloader.extend(Download);
-*/	}
+	}
 
 	public void refreshCommodity(){
 

@@ -51,7 +51,7 @@ public class ExcelDownload implements StreamSource {
 			throw new RuntimeException("文件格式不支持");
 		}
 
-		String extensionName = name.substring(name.lastIndexOf("."));
+		String extensionName = name.substring(name.lastIndexOf(".") + 1);
 
 		if (StringUtils.isTrimEmpty(extensionName)) {
 			NotificationUtil.error("文件格式不支持");
@@ -60,7 +60,7 @@ public class ExcelDownload implements StreamSource {
 
 		extensionName = extensionName.toLowerCase();
 
-		if (!extensionName.equals("xls") && !!extensionName.equals("xlsx")) {
+		if (!extensionName.equals("xls") && !extensionName.equals("xlsx")) {
 			NotificationUtil.error("文件格式不支持");
 			throw new RuntimeException("文件格式不支持");
 		}
@@ -83,12 +83,9 @@ public class ExcelDownload implements StreamSource {
 			// 验证是否登陆成功
 			if (FTPReply.isPositiveCompletion(replyCode))
 				// 切换目录
-				ftpClient.changeWorkingDirectory("/ERP");
+				ftpClient.changeWorkingDirectory("/ERP/template");
 
 			inputStream = ftpClient.retrieveFileStream(name);
-			inputStream.close();
-			ftpClient.completePendingCommand();
-
 		} catch (IOException e) {
 			e.printStackTrace();
 			NotificationUtil.error("模版下载文件失败！请检查系统FTP设置,并确认FTP服务启动");
@@ -97,11 +94,11 @@ public class ExcelDownload implements StreamSource {
 			NotificationUtil.error("模版下载文件失败！请检查系统FTP设置,并确认FTP服务启动");
 		}
 
-		return download(extensionName, inputStream);
+		return download(extensionName, inputStream, ftpClient);
 	}
 		
 	@SuppressWarnings("deprecation")
-	private InputStream download (String extensionName, InputStream is) {
+	private InputStream download (String extensionName, InputStream is, FTPClient ftpClient) {
 		// 创建文档对象
 		Workbook book = null;
 
@@ -122,6 +119,9 @@ public class ExcelDownload implements StreamSource {
 				NotificationUtil.error("文件格式不支持");
 				throw new RuntimeException("文件格式不支持");
 			}
+			
+			is.close();
+			ftpClient.completePendingCommand();
 		}catch (IOException e) {
 			e.printStackTrace();
 			NotificationUtil.error("模版解析失败");
