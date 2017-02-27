@@ -11128,6 +11128,7 @@ div.v-layout.v-horizontal.v-widget {
 	line-height: normal;
 	position: relative !important;
 	top: 0 !important;
+	width: 100%;
 }
 
 .steward .erp-form-view .erp-form-control {
@@ -11404,12 +11405,11 @@ div.v-layout.v-horizontal.v-widget {
 .steward .erp-card {
 	border: 1px solid rgba(0, 0, 0, 0.125);
 	background: #fff;
-	cursor: pointer;
 	border-radius: 2px;
 	box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.2);
 }
 
-.steward .erp-card .erp-card-header, .steward .erp-card .erp-card-bottom {
+.steward .erp-card .erp-card-header, .steward .erp-card .erp-card-footer {
 	margin-bottom: 0px;
 	border-bottom: 1px solid rgba(0, 0, 0, 0.125);
 	background: #f5f5f5;
@@ -11425,17 +11425,21 @@ div.v-layout.v-horizontal.v-widget {
 	height: 30px;
 }
 
-.steward .erp-card .erp-card-bottom {
+.steward .erp-card .erp-card-header .erp-btn {
+	margin-left: 5px;
+}
+
+.steward .erp-card .erp-card-footer {
 	border-top: 1px solid rgba(0, 0, 0, 0.125);
 	border-bottom: none;
 }
 
-.steward .erp-card .erp-card-header:before, .steward .erp-card .erp-card-header:after, .steward .erp-card .erp-card-bottom:before, .steward .erp-card .erp-card-bottom:after {
+.steward .erp-card .erp-card-header:before, .steward .erp-card .erp-card-header:after, .steward .erp-card .erp-card-footer:before, .steward .erp-card .erp-card-footer:after {
 	content: "";
 	display: table;
 }
 
-.steward .erp-card .erp-card-header:after, .steward .erp-card .erp-card-bottom:after {
+.steward .erp-card .erp-card-header:after, .steward .erp-card .erp-card-footer:after {
 	clear: both;
 }
 
@@ -11491,6 +11495,10 @@ div.v-layout.v-horizontal.v-widget {
 .steward .erp-card.erp-card-inverse .erp-card-body {
 	padding: 0;
 	color: rgba(255, 255, 255, 0.65);
+}
+
+.steward .erp-card-footer-hidden .erp-card-footer {
+	display: none;
 }
 
 .steward .erp-modal {
@@ -11829,6 +11837,28 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-componentAutoHeight > .v-expand > .v-slot {
 	height: auto !important;
+}
+
+.steward .erp-componentAutoWidth > .v-expand > .v-slot {
+	width: auto !important;
+}
+
+.steward .erp-scrollable-x {
+	overflow-x: auto;
+	padding: 5px 0;
+}
+
+.steward .erp-scrollable-x > .v-expand > .v-slot {
+	width: auto !important;
+}
+
+.steward .erp-scrollable-y {
+	overflow-y: auto;
+	padding: 5px 0px;
+}
+
+.steward .erp-scrollable-y > .v-expand > .v-slot {
+	width: auto !important;
 }
 
 .steward .erp-noborder {

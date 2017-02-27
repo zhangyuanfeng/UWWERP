@@ -73,29 +73,38 @@ public class ApproveOperation extends CustomComponent {
 
 	private void initUI() {
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-p-15");
+		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 		// 备注
 		HorizontalLayout memoLayout = new HorizontalLayout();
+		memoLayout.addStyleName("erp-mb-10");
+		memoLayout.setWidth("100%");
 		mainLayout.addComponent(memoLayout);
 
 		Label memoLabel = new Label("Comment:");
+		memoLabel.setWidth("");
+		memoLabel.addStyleName("erp-form-label");
 		memoLayout.addComponent(memoLabel);
 		memoLayout.setComponentAlignment(memoLabel, Alignment.MIDDLE_CENTER);
 
 		memoTextField = new TextArea();
-		memoTextField.setWidth("500");
+		memoTextField.addStyleName("erp-form-control");
+		memoTextField.setWidth("100%");
 		memoLayout.addComponent(memoTextField);
+		memoLayout.setExpandRatio(memoTextField, 1.0f);
 
 		HorizontalLayout btnLayout = new HorizontalLayout();
+		btnLayout.addStyleName("erp-componentAutoWidth txt-center");
 		btnLayout.setWidth("100%");
 		mainLayout.addComponent(btnLayout);
 
 		agreeBtn = new Button("Agree");
-		agreeBtn.setWidth("100%");
+		agreeBtn.addStyleName("erp-btn erp-primary erp-mr-5");
 		btnLayout.addComponent(agreeBtn);
 
 		rejectBtn = new Button("Reject");
-		rejectBtn.setWidth("100%");
+		rejectBtn.addStyleName("erp-btn erp-secondary");
 		btnLayout.addComponent(rejectBtn);
 	}
 	

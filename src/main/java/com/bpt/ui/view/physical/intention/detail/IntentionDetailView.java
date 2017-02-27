@@ -44,6 +44,7 @@ import com.bpt.service.UserService;
 import com.constant.ItemConstants;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
+import com.bpt.util.ERPPanel;
 import com.bpt.util.ObjectUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.DateRangeValidator;
@@ -53,6 +54,7 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
@@ -123,7 +125,7 @@ public class IntentionDetailView extends CustomComponent{
     private Button postBtn;
     private Button cancelBtn;
     private Button deleteBtn;
-    private VerticalLayout commodityLayout;
+    private HorizontalLayout commodityLayout;
     private GridLayout infoGrid;
     
     private AddIntentionCommodityWindow addIntentionCommodityWindow;
@@ -150,7 +152,10 @@ public class IntentionDetailView extends CustomComponent{
 
 	@Autowired
 	private UserMemeberService userMemberService;
-
+	
+	//意向容器
+	private ERPPanel infoPanel;
+	
 	public IntentionDetailView(@Autowired ApplicationContext context){
 		this.context=context;
 		itemService=context.getBean(ItemService.class);
@@ -175,47 +180,71 @@ public class IntentionDetailView extends CustomComponent{
 
 	public void initUI(){
 		setSizeFull();
-		setCaption("Intention");
-		Panel panel=new Panel();
-		panel.setSizeFull();
-		setCompositionRoot(panel);
+		//setCaption("Intention");
+		//Panel panel=new Panel();
+		//panel.setSizeFull();
+		//setCompositionRoot(panel);
 
+		//水平主布局
 		mainLayout=new VerticalLayout();
-		mainLayout.setWidth("100%");
+		mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
+		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		panel.setContent(mainLayout);
+		//panel.setContent(mainLayout);
+		setCompositionRoot(mainLayout);
+		
+		/*----------------------------意向详情----------------------------------------*/
+		//容器
+		infoPanel = new ERPPanel();
+		infoPanel.setWidth("");
+		infoPanel.setHeader("Intention Detail");
+		mainLayout.addComponent(infoPanel);
+		//gridview
 		infoGrid=new GridLayout(6,6);
-		infoGrid.setCaption("Intention Detail");
-		infoGrid.setWidth("100%");
-		infoGrid.setSpacing(true);
-		mainLayout.addComponent(infoGrid);
+		infoGrid.addStyleName("erp-form-view");
+		//infoGrid.setCaption("Intention Detail");
+		//infoGrid.setSizeFull();
+		infoGrid.setSizeUndefined();
+		infoPanel.addBodyContent(infoGrid);
 
-		actionLayout = new HorizontalLayout();
-		actionLayout.setWidth("30%");
-		mainLayout.addComponent(actionLayout);	
-
-		commodityLayout = new VerticalLayout();
+		
+		/*----------------------------商品详情----------------------------------------*/
+		//容器
+		//ERPPanel commodityPanel = new ERPPanel();
+		//commodityPanel.setWidth("");
+		//commodityPanel.setHeader("Commodity");
+		//mainLayout.addComponent(commodityPanel);
+		
+		//布局
+		commodityLayout = new HorizontalLayout();
+		commodityLayout.addStyleName("erp-scrollable-x");
 		commodityLayout.setWidth("100%");
-		commodityLayout.setCaption("Commodity");
-		commodityLayout.setSpacing(true);
-		mainLayout.addComponent(commodityLayout);	
+		//commodityLayout.setCaption("Commodity");
+		mainLayout.addComponent(commodityLayout);
+		//commodityPanel.addBodyContent(commodityLayout);	
 
-		actionLayout.removeAllComponents();
+		/*--------------------------------------------------------------------*/
+		actionLayout = new HorizontalLayout();
+		//actionLayout.setWidth("30%");
+		//mainLayout.addComponent(actionLayout);	
+
+		
+		//actionLayout.removeAllComponents();
 		editBtn =new Button("Edit");
-		editBtn.addStyleName("crm-btn crm-dark");
-		editBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		editBtn.addStyleName("erp-btn erp-dark");
+		//editBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
 
 		postBtn =new Button("Post");
-		postBtn.addStyleName("crm-btn crm-dark");
-		postBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		postBtn.addStyleName("erp-btn erp-dark");
+		//postBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
 
 		generateBtn = new Button("Generate Contract");
-		generateBtn.addStyleName("crm-btn crm-dark");
-		generateBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		generateBtn.addStyleName("erp-btn erp-dark");
+		//generateBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
 
 		deleteBtn = new Button("Delete");
-		deleteBtn.addStyleName("crm-btn crm-dark");
-		deleteBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		deleteBtn.addStyleName("erp-btn erp-dark");
+		//deleteBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
 
 		editBtn.addClickListener(e->{
 			editInfo();
@@ -265,14 +294,15 @@ public class IntentionDetailView extends CustomComponent{
 			view.initData(newContract);
 		});
 
-		actionLayout.removeAllComponents();
+		//actionLayout.removeAllComponents();
+		infoPanel.removeAllHeaderComponents();
 		submitBtn =new Button("Submit");
-		submitBtn.addStyleName("crm-btn crm-dark");
-		submitBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		submitBtn.addStyleName("erp-btn erp-dark");
+		//submitBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
 
 		cancelBtn=new Button("Cancel");
-		cancelBtn.addStyleName("crm-btn crm-dark");
-		cancelBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		cancelBtn.addStyleName("erp-btn erp-dark");
+		//cancelBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
 
 		submitBtn.addClickListener(e->{
 		    
@@ -289,8 +319,8 @@ public class IntentionDetailView extends CustomComponent{
 		});
 
 		commAdd = new Button("Add Commodity");
-		commAdd.addStyleName("crm-btn crm-dark");
-		commAdd.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		commAdd.addStyleName("erp-btn erp-dark");
+		//commAdd.addStyleName(ValoTheme.BUTTON_PRIMARY);
 
 
 		commAdd.addClickListener(e -> {
@@ -303,10 +333,12 @@ public class IntentionDetailView extends CustomComponent{
 			resourceItem.setToleranceMinus(10.0);
 			addIntentionCommodityWindow.initNewData(resourceItem);
 			UI.getCurrent().addWindow(addIntentionCommodityWindow);
-
+			//刷新
+			refreshCommodity();
 		});
 
-		mainLayout.addComponent(commAdd);
+		//mainLayout.addComponent(commAdd);
+		infoPanel.addFooterCompents(commAdd,"left");
 
 	}
 
@@ -315,14 +347,18 @@ public class IntentionDetailView extends CustomComponent{
 		infoGrid.removeAllComponents();
 		//意向号
 		Label ContractReference = new Label("Intention Reference:");
+		ContractReference.addStyleName("erp-form-label");
 		infoGrid.addComponent(ContractReference, 0, 0);		
 		intentionRef=new TextField();
+		intentionRef.addStyleName("erp-form-control");
 		infoGrid.addComponent(intentionRef, 1, 0);
 
 		//合同角色
 		Label roleLabel = new Label("Role:");
+		roleLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(roleLabel, 2, 0);
 		roleValue = new OptionGroup();
+		roleValue.addStyleName("erp-radio");
 		roleValue.setRequired(true);
 		roleValue.setRequiredError("Role can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
@@ -337,8 +373,10 @@ public class IntentionDetailView extends CustomComponent{
 		infoGrid.addComponent(roleValue, 3, 0);
 
 		Label counterpartyLabel = new Label("Counterparty:");
+		counterpartyLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(counterpartyLabel, 0, 1);
 		counterpartyBox = new ComboBox();
+		counterpartyBox.addStyleName("erp-form-control");
 		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
@@ -348,8 +386,10 @@ public class IntentionDetailView extends CustomComponent{
 		infoGrid.addComponent(counterpartyBox, 1, 1);
 
 		Label incotermsLabel = new Label("Incoterms:");
+		incotermsLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(incotermsLabel, 2, 1);
 		incotermsBox = new ComboBox();
+		incotermsBox.addStyleName("erp-form-control");
 		ItemGroup incotermsGroup = new ItemGroup();
 		incotermsGroup.setId(ItemConstants.GROUP_INCORTERM_TYPE);
 		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsGroup);
@@ -361,7 +401,9 @@ public class IntentionDetailView extends CustomComponent{
 		infoGrid.addComponent(incotermsBox, 3, 1);
 
 		Label traderLabel = new Label("Trader:");
+		traderLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(traderLabel, 0, 2);
+		infoGrid.addStyleName("erp-form-control");
 		traderBox = new ComboBox();
 		List<User> TraderValueList = userService.findAll();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
@@ -372,8 +414,10 @@ public class IntentionDetailView extends CustomComponent{
 		infoGrid.addComponent(traderBox, 1, 2);
 
 		Label operationUserLabel = new Label("Operation User:");
+		operationUserLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(operationUserLabel, 2, 2);
 		operationUserBox = new ComboBox();
+		operationUserBox.addStyleName("erp-form-control");
 		List<User> OperationUserValueList = userService.findAll();
 		BeanItemContainer<User> OperationUserValueContainer = new BeanItemContainer<User>(User.class);
 		OperationUserValueContainer.addAll(OperationUserValueList);
@@ -383,8 +427,10 @@ public class IntentionDetailView extends CustomComponent{
 		infoGrid.addComponent(operationUserBox, 3, 2);
 
 		Label brokerLabel = new Label("Broker:");
+		brokerLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(brokerLabel, 4, 2);
 		brokerBox = new ComboBox();
+		brokerBox.addStyleName("erp-form-control");
 		List<Company> BrokerValueList = companyService.findByCompanyTypeId(19);
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
@@ -444,7 +490,9 @@ public class IntentionDetailView extends CustomComponent{
 		infoGrid.addComponent(unloadEndDateValue, 5, 4);	
 
 		Label ContractType = new Label("Contract Type:");
+		ContractType.addStyleName("erp-form-label");
 		contractTypeValue = new ComboBox();
+		contractTypeValue.addStyleName("erp-form-control");
 		contractTypeValue.setRequired(true);
 		contractTypeValue.setRequiredError("Contract Type can not be null.");
 		ItemGroup contractTypeGroup = new ItemGroup();
@@ -512,28 +560,36 @@ public class IntentionDetailView extends CustomComponent{
 	//显示信息界面对应编辑按钮的创建
 	public void buildBtn(){
 
-		actionLayout.removeAllComponents();
-
+		//actionLayout.removeAllComponents();
+		infoPanel.removeAllHeaderComponents();
+		
 		if (contract.getStatusId() != null  && contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionConfirm) {
-			actionLayout.setVisible(true);
-			actionLayout.addComponent(generateBtn);
+			//actionLayout.setVisible(true);
+			//actionLayout.addComponent(generateBtn);
+			infoPanel.addHeaderBtns(generateBtn);
 		}else if (contract.getStatusId() != null  && 
 				(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionDraft
 				||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionRejected)) {
-			actionLayout.setVisible(true);
-			actionLayout.addComponent(editBtn);
-			actionLayout.addComponent(postBtn);
-			actionLayout.addComponent(deleteBtn);
+			//actionLayout.setVisible(true);
+			//actionLayout.addComponent(editBtn);
+			infoPanel.addHeaderBtns(editBtn);
+			//actionLayout.addComponent(postBtn);
+			infoPanel.addHeaderBtns(postBtn);
+			//actionLayout.addComponent(editBtn);
+			infoPanel.addHeaderBtns(editBtn);
 		}else{
-			actionLayout.setVisible(false);
+			//actionLayout.setVisible(false);
 		}
 	}
 
 	//编辑界面对应的按钮的创建
 	public void buildEditBtn(){
-		actionLayout.removeAllComponents();	
-		actionLayout.addComponent(submitBtn);
-		actionLayout.addComponent(cancelBtn);
+		//actionLayout.removeAllComponents();	
+		infoPanel.removeAllHeaderComponents();
+		//actionLayout.addComponent(submitBtn);
+		infoPanel.addHeaderBtns(submitBtn);
+		//actionLayout.addComponent(cancelBtn);
+		infoPanel.addHeaderBtns(cancelBtn);
 	}
 
 	//显示信息Label界面的创建
@@ -542,92 +598,126 @@ public class IntentionDetailView extends CustomComponent{
 
 		//意向号
 		Label ContractReference = new Label("Intention Reference:");
+		ContractReference.addStyleName("erp-control-label");
 		infoGrid.addComponent(ContractReference, 0, 0);		
 		intentionRefLabel=new Label();
+		intentionRefLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(intentionRefLabel, 1, 0);
 
 		//合同角色
 		Label roleLabel = new Label("Role:");
+		roleLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(roleLabel, 2, 0);
 		roleLLabel = new Label();
+		roleLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(roleLLabel, 3, 0);
 
 		Label counterpartyLabel = new Label("Counterparty:");
+		counterpartyLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(counterpartyLabel, 0, 1);
 		counterpartyLLabel = new Label();
+		counterpartyLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(counterpartyLLabel, 1, 1);
 
 		Label incotermsLabel = new Label("Incoterms:");
+		incotermsLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(incotermsLabel, 2, 1);
 		incotermsLLabel = new Label();
+		incotermsLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(incotermsLLabel, 3, 1);
 
 		Label traderLabel = new Label("Trader:");
+		traderLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(traderLabel, 0, 2);
 		traderLLabel = new Label();
+		traderLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(traderLLabel, 1, 2);
 
 		Label operationUserLabel = new Label("Operation User:");
+		operationUserLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(operationUserLabel, 2, 2);
 		operationUserLLabel = new Label();
+		operationUserLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(operationUserLLabel, 3, 2);
 
 		Label brokerLabel = new Label("Broker:");
+		brokerLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(brokerLabel, 4, 2);
 		brokerLLabel = new Label();
+		brokerLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(brokerLLabel, 5, 2);
 
 		Label loadLocationLabel = new Label("Load Location:");
+		loadLocationLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(loadLocationLabel, 0, 3);
 		loadLocationLLabel = new Label();
+		loadLocationLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(loadLocationLLabel, 1, 3);
 
 		Label unloadLocationLabel = new Label("Unload Location:");
+		unloadLocationLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(unloadLocationLabel, 2, 3);
 		unloadLocationLLabel = new Label();
+		unloadLocationLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(unloadLocationLLabel, 3, 3);
 
 		Label loadDateStartLabel = new Label("Load Date Start:");
+		loadDateStartLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(loadDateStartLabel, 0, 4);
 		loadStartDateLLabel = new Label();
+		loadStartDateLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(loadStartDateLLabel, 1, 4);
 
 		Label loadDateEndLabel = new Label("Load Date End:");
+		loadDateEndLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(loadDateEndLabel, 2, 4);
 		loadEndDateLLabel = new Label();
+		loadEndDateLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(loadEndDateLLabel, 3, 4);
 
 		Label unloadDateEndLabel = new Label("Unload Date End:");
+		unloadDateEndLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(unloadDateEndLabel, 4, 4);
 		unloadEndDateLLabel = new Label();
+		unloadEndDateLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(unloadEndDateLLabel, 5, 4);	
 
 		Label ContractType = new Label("Contract Type:");
+		ContractType.addStyleName("erp-control-label");
 		contractTypeLLabel = new Label();
+		contractTypeLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(ContractType, 4, 3);
+		infoGrid.addStyleName("erp-form-control");
 		infoGrid.addComponent(contractTypeLLabel, 5, 3);	
 
 		Label status=new Label("Status:");
-
+		status.addStyleName("erp-control-label");
 		infoGrid.addComponent(status, 4, 1);
 		statusValueLabel = new Label();
+		statusValueLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(statusValueLabel, 5, 1);
 
 
 		Label costCenter=new Label("Cost Center:");
+		costCenter.addStyleName("erp-control-label");
 		costCenterLabel = new Label();
+		costCenterLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(costCenter, 4, 0);
 		infoGrid.addComponent(costCenterLabel, 5, 0);
 		// 视为对手
 		Label RegardCounterparty = new Label("Regard as Counterparty:");
+		RegardCounterparty.addStyleName("erp-control-label");
 		regardCounterparty = new Label();
+		regardCounterparty.addStyleName("erp-form-control");
 		infoGrid.addComponent(RegardCounterparty, 0,5);
 		infoGrid.addComponent(regardCounterparty, 1,5);
 
 		Label PaymentDueDate = new Label("paymentDueDate:");
+		PaymentDueDate.addStyleName("erp-control-label");
 		paymentDueDate = new Label();
+		paymentDueDate.addStyleName("erp-form-control");
 		infoGrid.addComponent(PaymentDueDate, 2,5);
-		infoGrid.addComponent(paymentDueDate, 3,5);
+		infoGrid.addComponent(paymentDueDate, 3,5,5,5);
 	}
 
 
@@ -676,7 +766,7 @@ public class IntentionDetailView extends CustomComponent{
 		//意向信息
 		buildInfo();
 
-		buildBtn();
+		//buildBtn();
 		//Label初始化数据
 		intentionRefLabel.setValue(contract.getContractId());
 		if(contract.getRoleId()!=null)
@@ -719,54 +809,80 @@ public class IntentionDetailView extends CustomComponent{
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		if(resourceList.size() > 0){
 			int i = 1;
+			
 			for(Contractresource resourceItem:resourceList){
+				//容器
+				ERPPanel commodityPanel = new ERPPanel();
+				commodityPanel.addStyleName("erp-mr-10");
+				commodityPanel.setHeader("Resource"+i+": "+resourceItem.getResourceRef());
+				commodityPanel.setWidth("");
+				commodityLayout.addComponent(commodityPanel);
+				
+				//gridview
 				GridLayout commodityInfo = new GridLayout(4, 4);
+				commodityInfo.addStyleName("erp-form-view");
 				commodityInfo.setWidth("100%");
-				commodityInfo.setSpacing(true);
+				commodityPanel.addBodyContent(commodityInfo);
 
-				commodityInfo.setCaption("Resource"+i+": "+resourceItem.getResourceRef());
+				//commodityInfo.setCaption("Resource"+i+": "+resourceItem.getResourceRef());
 				Label Commodity = new Label("Commodity:");
+				Commodity.addStyleName("erp-control-label");
 				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
+				CommodityValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Commodity, 0,0);
 				commodityInfo.addComponent(CommodityValue, 1,0);
 
 				Label Brand = new Label("Brand:");
+				Brand.addStyleName("erp-control-label");
 				Label BrandValue = new Label(resourceItem.getCommodity().getName());
+				BrandValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Brand, 2,0);
 				commodityInfo.addComponent(BrandValue, 3,0);
 
 				Label Quantity = new Label("Quantity:");
+				Quantity.addStyleName("erp-control-label");
 				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
+				QuantityValue.addStyleName("erp-form-control");
 				Label Tolerance = new Label("+"+new Double(resourceItem.getTolerancePlus()).toString()+"%/-"+new Double(resourceItem.getToleranceMinus()).toString()+"%");
+				Tolerance.addStyleName("erp-form-control");
 				Label unit = new Label(resourceItem.getUint()==null?"":resourceItem.getUint().getName());
 				commodityInfo.addComponent(Quantity, 0,1);
 				commodityInfo.addComponent(QuantityValue, 1,1);
-				commodityInfo.addComponent(Tolerance, 2,1);
+				commodityInfo.addComponent(Tolerance, 2,1,3,1);
 				commodityInfo.addComponent(unit, 3,1);
 
 				Label priceshortform = new Label("Price Short Form:");
+				priceshortform.addStyleName("erp-control-label");
 				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
+				priceshortformValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(priceshortform, 0,2);
 				commodityInfo.addComponent(priceshortformValue, 1,2,3,2);
 
 				Label priceformula = new Label("Price Detail:");
+				priceformula.addStyleName("erp-control-label");
 				Label priceformulaValue = new Label(resourceItem.getPriceFormula());
+				priceformulaValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(priceformula, 0,3);
 				commodityInfo.addComponent(priceformulaValue, 1,3);
 
 				Label currency = new Label("Currency:");
+				currency.addStyleName("erp-control-label");
 				Label cuurencyValue = new Label(resourceItem.getCurrency()==null?"":resourceItem.getCurrency().getName());
+				cuurencyValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(currency, 2,3);
 				commodityInfo.addComponent(cuurencyValue, 3,3);
 
-				commodityLayout.addComponent(commodityInfo);
-				HorizontalLayout commoperation = new HorizontalLayout();
-				commodityLayout.addComponent(commoperation);
-				commoperation.setWidth("100%");
+				//commodityLayout.addComponent(commodityInfo);
+				
+				//HorizontalLayout commoperation = new HorizontalLayout();
+				//commodityLayout.addComponent(commoperation);
+				//commoperation.setWidth("100%");
 
+				//按钮
 				Button commEdit = new Button("Edit");
-				commEdit.addStyleName("crm-btn crm-dark");
-				commEdit.addStyleName(ValoTheme.BUTTON_PRIMARY);
+				commEdit.addStyleName("erp-btn erp-dark");
+				//commEdit.addStyleName(ValoTheme.BUTTON_PRIMARY);
+				commodityPanel.addHeaderBtns(commEdit);
 
 				commEdit.addClickListener(e -> {
 					addIntentionCommodityWindow = new AddIntentionCommodityWindow(context);
@@ -776,15 +892,18 @@ public class IntentionDetailView extends CustomComponent{
 				});
 
 				Button commDel = new Button("Delete");
-				commDel.addStyleName("crm-btn crm-dark");
-				commDel.addStyleName(ValoTheme.BUTTON_PRIMARY);
+				commDel.addStyleName("erp-btn erp-secondary");
+				//commDel.addStyleName(ValoTheme.BUTTON_PRIMARY);
+				commodityPanel.addHeaderBtns(commDel);
 
 				if (contract.getStatusId() != null  && (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionDraft||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionRejected)) {
 
-					commoperation.addComponent(commEdit);
-					commoperation.setComponentAlignment(commEdit, Alignment.MIDDLE_LEFT);
-					commoperation.addComponent(commDel);
-					commoperation.setComponentAlignment(commDel, Alignment.MIDDLE_RIGHT);
+					//commoperation.addComponent(commEdit);
+					//commoperation.setComponentAlignment(commEdit, Alignment.MIDDLE_LEFT);
+					//commoperation.addComponent(commDel);
+					//commoperation.setComponentAlignment(commDel, Alignment.MIDDLE_RIGHT);
+					commodityPanel.addHeaderBtns(commEdit);
+					commodityPanel.addHeaderBtns(commDel);
 				}
 
 
@@ -808,8 +927,10 @@ public class IntentionDetailView extends CustomComponent{
 
 		if (contract.getStatusId() != null  && (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionDraft||contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionRejected)) {
 			commAdd.setVisible(true);
+			infoPanel.removeStyleName("erp-card-footer-hidden");
 		}else{
 			commAdd.setVisible(false);
+			infoPanel.addStyleName("erp-card-footer-hidden");
 		}
 
 	}
@@ -883,24 +1004,40 @@ public class IntentionDetailView extends CustomComponent{
 		if(resourceList.size() > 0){
 			int i = 1;
 			for(Contractresource resourceItem:resourceList){
+				//容器
+				ERPPanel commodityPanel = new ERPPanel();
+				commodityPanel.addStyleName("erp-mr-10");
+				commodityPanel.setHeader("Resource"+i+": "+resourceItem.getResourceRef());
+				commodityPanel.setWidth("");
+				commodityLayout.addComponent(commodityPanel);
+				
+				//gridview
 				GridLayout commodityInfo = new GridLayout(4, 4);
+				commodityInfo.addStyleName("erp-form-view");
 				commodityInfo.setWidth("100%");
 				commodityInfo.setSpacing(true);
 
-				commodityInfo.setCaption("Resource"+i+": "+resourceItem.getResourceRef());
+				//commodityInfo.setCaption("Resource"+i+": "+resourceItem.getResourceRef());
 				Label Commodity = new Label("Commodity:");
+				Commodity.addStyleName("erp-control-label");
 				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
+				CommodityValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Commodity, 0,0);
 				commodityInfo.addComponent(CommodityValue, 1,0);
 
 				Label Brand = new Label("Brand:");
+				Brand.addStyleName("erp-control-label");
 				Label BrandValue = new Label(resourceItem.getCommodity().getName());
+				BrandValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Brand, 2,0);
 				commodityInfo.addComponent(BrandValue, 3,0);
 
 				Label Quantity = new Label("Quantity:");
+				Quantity.addStyleName("erp-control-label");
 				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
+				QuantityValue.addStyleName("erp-form-control");
 				Label Tolerance = new Label("+"+new Double(resourceItem.getTolerancePlus()).toString()+"%/-"+new Double(resourceItem.getToleranceMinus()).toString()+"%");
+				Tolerance.addStyleName("erp-form-control");
 				Label unit = new Label(resourceItem.getUint()==null?"":resourceItem.getUint().getName());
 				commodityInfo.addComponent(Quantity, 0,1);
 				commodityInfo.addComponent(QuantityValue, 1,1);
@@ -908,12 +1045,16 @@ public class IntentionDetailView extends CustomComponent{
 				commodityInfo.addComponent(unit, 3,1);
 
 				Label priceshortform = new Label("Price Short Form:");
+				priceshortform.addStyleName("erp-control-label");
 				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
+				priceshortformValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(priceshortform, 0,2);
 				commodityInfo.addComponent(priceshortformValue, 1,2,3,2);
 
 				Label priceformula = new Label("Price Formula:");
+				priceformula.addStyleName("erp-control-label");
 				Label priceformulaValue = new Label(resourceItem.getPriceFormula());
+				priceformulaValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(priceformula, 0,3);
 				commodityInfo.addComponent(priceformulaValue, 1,3);
 				
@@ -923,15 +1064,19 @@ public class IntentionDetailView extends CustomComponent{
 				commodityInfo.addComponent(cuurencyValue, 3,3);
 
 				commodityLayout.addComponent(commodityInfo);
-				HorizontalLayout commoperation = new HorizontalLayout();
-				commodityLayout.addComponent(commoperation);
-				commoperation.setWidth("100%");
-
+				
+				
+				//HorizontalLayout commoperation = new HorizontalLayout();
+				//commodityLayout.addComponent(commoperation);
+				//commoperation.setWidth("100%");
+				
+				//按钮
 				Button commEdit = new Button("Edit");
-				commEdit.addStyleName("crm-btn crm-dark");
-				commEdit.addStyleName(ValoTheme.BUTTON_PRIMARY);
-				commoperation.addComponent(commEdit);
-				commoperation.setComponentAlignment(commEdit, Alignment.MIDDLE_LEFT);
+				commEdit.addStyleName("erp-btn erp-dark");
+				commodityPanel.addHeaderBtns(commEdit);
+				//commEdit.addStyleName(ValoTheme.BUTTON_PRIMARY);
+				//commoperation.addComponent(commEdit);
+				//commoperation.setComponentAlignment(commEdit, Alignment.MIDDLE_LEFT);
 
 				commEdit.addClickListener(e -> {
 					addIntentionCommodityWindow = new AddIntentionCommodityWindow(context);
@@ -941,10 +1086,11 @@ public class IntentionDetailView extends CustomComponent{
 				});
 
 				Button commDel = new Button("Delete");
-				commDel.addStyleName("crm-btn crm-dark");
-				commDel.addStyleName(ValoTheme.BUTTON_PRIMARY);
-				commoperation.addComponent(commDel);
-				commoperation.setComponentAlignment(commDel, Alignment.MIDDLE_LEFT);
+				commDel.addStyleName("erp-btn erp-dark");
+				commodityPanel.addHeaderBtns(commEdit);
+				//commDel.addStyleName(ValoTheme.BUTTON_PRIMARY);
+				//commoperation.addComponent(commDel);
+				//commoperation.setComponentAlignment(commDel, Alignment.MIDDLE_LEFT);
 
 				commDel.addClickListener(e -> {
 					contractresourcePriceService.deleteByContractResource(resourceItem);
