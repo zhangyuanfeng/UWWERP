@@ -23,4 +23,6 @@ public interface ContractInvoiceOffsetRepository extends CrudRepository<Contract
 	@Transactional
 	public void deleteByContractInvoice(ContractInvoice contractInvoice);
 
+	public ContractInvoiceOffset findByLinkContractInvoiceAndContractInvoice(ContractInvoice linkContractInvoice,
+			ContractInvoice contractInvoice);
 }

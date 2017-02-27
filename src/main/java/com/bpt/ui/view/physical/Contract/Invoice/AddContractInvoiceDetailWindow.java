@@ -55,22 +55,23 @@ public class AddContractInvoiceDetailWindow extends Window {
 	private List<ContractInvoiceDetail> InvoiceDetailList;
 
 	private List<ContractCost> contractCostList;
-	
+
 	private InvoiceSelect invoiceSelect;
-	
+
 	// 2017-02-21 BE-49
 	private ComboBox companyComboBox;
 	private List<Company> companyList;
 	private Company counterparty;
 
-	public AddContractInvoiceDetailWindow(@Autowired ApplicationContext context, InvoiceSelect invoiceSelect, List<Company> companyList) {
+	public AddContractInvoiceDetailWindow(@Autowired ApplicationContext context, InvoiceSelect invoiceSelect,
+			List<Company> companyList) {
 		super(); // Set window caption
 		center();
 		this.invoiceSelect = invoiceSelect;
 		this.companyList = companyList;
-		
+
 		counterparty = new Company();
-		
+
 		contractCostService = context.getBean(ContractCostService.class);
 
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
@@ -83,7 +84,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 
 		HorizontalLayout serachLayout = new HorizontalLayout();
 		mainLayout.addComponent(serachLayout);
-		
+
 		Label company = new Label("Company　");
 		companyComboBox = new ComboBox();
 		companyComboBox.setWidth("200px");
@@ -93,18 +94,18 @@ public class AddContractInvoiceDetailWindow extends Window {
 		companyComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		companyComboBox.setItemCaptionPropertyId("companyName");
 		companyComboBox.setValue(counterparty);
-		
+
 		Label space1 = new Label("");
 		space1.setWidth("20px");
-		
+
 		Label contractRef = new Label("Contract Ref　");
 		contractRefValue = new TextField();
-		
+
 		Label space2 = new Label("");
 		space2.setWidth("20px");
-		
+
 		Button search = new Button("Search");
-		
+
 		serachLayout.addComponent(company);
 		serachLayout.setComponentAlignment(company, Alignment.MIDDLE_RIGHT);
 		serachLayout.addComponent(companyComboBox);
@@ -116,27 +117,27 @@ public class AddContractInvoiceDetailWindow extends Window {
 		serachLayout.addComponent(search);
 
 		search.addClickListener(e -> {
-			if(companyComboBox.getValue() == null && StringUtils.isTrimEmpty(contractRefValue.getValue())) {
+			if (companyComboBox.getValue() == null && StringUtils.isTrimEmpty(contractRefValue.getValue())) {
 				Notification.show("Please enter a query condition.");
-				return ;
+				return;
 			}
-			
-			if(companyComboBox.getValue() == null) {
+
+			if (companyComboBox.getValue() == null) {
 				Notification.show("Please select a Company.");
-				return ;
+				return;
 			}
-			
+
 			contractCostList.clear();
-			
+
 			Company tmp = counterparty;
 			if (counterparty.getId() == null) {
 				if (companyComboBox.getValue() != null) {
 					tmp = (Company) companyComboBox.getValue();
 				}
-			} 
-			
+			}
+
 			contractCostList = contractCostService.findByCompanyAndContract(tmp.getId(), contractRefValue.getValue());
-			
+
 			initData();
 		});
 
@@ -150,7 +151,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		table.setColumnHeader("amount", "Total Amount");
 		table.setColumnHeader("balAmount", "Bal. Amount");
 		table.setColumnHeader("currency", "Currency");
-		
+
 		table.setPageLength(3);
 
 		table.addContainerProperty("select", CheckBox.class, null);
@@ -202,11 +203,11 @@ public class AddContractInvoiceDetailWindow extends Window {
 	public void initData() {
 		int j = 1;
 		table.removeAllItems();
-		
+
 		if (ObjectUtils.isEmpty(contractCostList)) {
-			return ;
+			return;
 		}
-		
+
 		for (ContractCost contractCost : contractCostList) {
 			CheckBox select = new CheckBox();
 			for (ContractInvoiceDetail selectinvoice : selectInvoiceDetailList) {
@@ -242,19 +243,25 @@ public class AddContractInvoiceDetailWindow extends Window {
 		table.setPageLength(table.getItemIds().size());
 	}
 
-	public void initData(Contract contract, List<ContractInvoiceDetail> selectInvoiceDetailList) {
-//		contractCostList = contractCostService.findByContract(contract);
+	public void initData(Company counterparty, Contract contract, List<ContractInvoiceDetail> selectInvoiceDetailList) {
+		// contractCostList = contractCostService.findByContract(contract);
 		contractCostList = new ArrayList<ContractCost>();
 		this.selectInvoiceDetailList = selectInvoiceDetailList;
 		if (contract != null)
 			contractRefValue.setValue(contract.getContractId());
-		if (ObjectUtils.isEmpty(selectInvoiceDetailList)) {
-			counterparty = new Company();
-			companyComboBox.setReadOnly(false);
-		} else {
-			counterparty = selectInvoiceDetailList.get(0).getContractCost().getCompany();
+		// if (ObjectUtils.isEmpty(selectInvoiceDetailList)) {
+		// counterparty = new Company();
+		// companyComboBox.setReadOnly(false);
+		// } else {
+		// counterparty =
+		// selectInvoiceDetailList.get(0).getContractCost().getCompany();
+		// companyComboBox.setValue(counterparty);
+		// companyComboBox.setReadOnly(true);
+		// }
+		if (counterparty != null) {
+			this.counterparty = counterparty;
 			companyComboBox.setValue(counterparty);
-			companyComboBox.setReadOnly(true);
+			companyComboBox.setEnabled(false);
 		}
 		initData();
 	}

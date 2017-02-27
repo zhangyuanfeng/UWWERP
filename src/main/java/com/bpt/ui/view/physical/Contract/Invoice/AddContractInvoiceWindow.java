@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.Vector;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.formula.functions.Count;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -245,7 +246,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		edit.addClickListener(e -> {
 			AddContractInvoiceDetailWindow addContractInvoiceDetailWindow = new AddContractInvoiceDetailWindow(context,
 					this, companyService.findAll());
-			addContractInvoiceDetailWindow.initData(contract, InvoiceDetailList);
+			addContractInvoiceDetailWindow.initData((Company) CounterpartyValue.getValue(), contract,
+					InvoiceDetailList);
 			// addContractInvoiceDetailWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addContractInvoiceDetailWindow);
 		});
@@ -298,7 +300,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		addLinkVoice.addClickListener(e -> {
 			AddContractInvoiceOffsetWindow addContractInvoiceOffsetWindow = context
 					.getBean(AddContractInvoiceOffsetWindow.class, this);
-			addContractInvoiceOffsetWindow.initData(contract, InvoiceOffsetList);
+			addContractInvoiceOffsetWindow.initData(this.contractInvoice, (Company) CounterpartyValue.getValue(),
+					contract, InvoiceOffsetList);
 			UI.getCurrent().addWindow(addContractInvoiceOffsetWindow);
 		});
 		// 关联发票的表格
@@ -509,6 +512,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					InvoiceOffsetList.remove(contractInvoiceOffset);
 					linkInvoiceContainer.removeItem(contractInvoiceOffset);
 					linkInvoiceTable.setPageLength(linkInvoiceTable.size());
+					// 删除
+					ContractInvoice linkContractInvoice = contractInvoiceOffset.getLinkContractInvoice();
+					ContractInvoiceOffset offset = contractInvoiceOffsetService
+							.findByLinkContractInvoiceAndContractInvoice(linkContractInvoice, contractInvoice);
+					if (offset != null) {
+						contractInvoiceOffsetService.delete(contractInvoiceOffset);
+					}
+					setCounterParty();
 					calculateAmount();
 				});
 				return delteBtn;
@@ -652,16 +663,19 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		Double amount = contractInvoice.getAmount();
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		AmountValue.setValue(amount.toString());
+		// AmountValue.setValue(amount.toString());
 		InvoiceRefValue.setValue(contractInvoice.getInvoiceRef());
-		CounterpartyValue.setValue(contractInvoice.getCounterpartyId());
+		// CounterpartyValue.setValue(contractInvoice.getCounterpartyId());
 		StatusValue.setValue(contractInvoice.getInvoiceStatusId().getName());
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate());
 		CurrencyValue.setValue(contractInvoice.getCurrency());
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
 		}
-
+		if (contractInvoice.getCounterpartyId() != null) {
+			setCounterParty();
+		}
+		calculateAmount();
 	}
 
 	// 提交后关闭
@@ -702,21 +716,26 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				contractInvoiceDetailService.delete(InvoiceDetail);
 			}
 			table.removeItem(rowId);
-			Double totalAmount = 0.0;
-			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
-				int iid = (Integer) ids.next();
-				com.vaadin.data.Item items = table.getItem(iid);
-				TextField payAmountSelect = (TextField) (items.getItemProperty("payAmount").getValue());
-				totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());
-			}
+			// Double totalAmount = 0.0;
+			// for (Iterator ids = table.getItemIds().iterator();
+			// ids.hasNext();) {
+			// int iid = (Integer) ids.next();
+			// com.vaadin.data.Item items = table.getItem(iid);
+			// TextField payAmountSelect = (TextField)
+			// (items.getItemProperty("payAmount").getValue());
+			// totalAmount +=
+			// NumberUtils.parseDouble(payAmountSelect.getValue());
+			// }
 			for (ContractInvoiceDetail InvoiceDetailOld : InvoiceDetailList) {
 				if (InvoiceDetailOld.getContractCost().getId() == new Integer(contractCostid.getValue()).intValue()) {
 					InvoiceDetailList.remove(InvoiceDetailOld);
 					break;
 				}
 			}
-			AmountValue.setValue(totalAmount.toString());
+			// AmountValue.setValue(totalAmount.toString());
 			table.setPageLength(table.getItemIds().size());
+			setCounterParty();
+			calculateAmount();
 		}
 	}
 
@@ -799,6 +818,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 		table.setPageLength(table.getItemIds().size());
 		this.InvoiceDetailList.addAll(InvoiceDetailList);
+		setCounterParty();
 	}
 
 	@Override
@@ -814,11 +834,31 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				InvoiceOffsetList.add(invoiceOffset);
 			}
 		}
-		calculateAmount();
+
 		linkInvoiceContainer.removeAllItems();
 		linkInvoiceContainer.addAll(InvoiceOffsetList);
 		linkInvoiceTable.setPageLength(linkInvoiceContainer.size());
+		setCounterParty();
+		calculateAmount();
 
+	}
+
+	// 控制当前发票的交易单位
+	private void setCounterParty() {
+		boolean enabled = InvoiceDetailList.size() > 0 || InvoiceOffsetList.size() > 0;
+		CounterpartyValue.setEnabled(!enabled);
+
+		Company company = null;
+		if (InvoiceDetailList.size() != 0) {
+			ContractInvoiceDetail detail = InvoiceDetailList.get(0);
+			company = detail.getContractCost().getCompany();
+		} else {
+			if (InvoiceOffsetList.size() != 0) {
+				ContractInvoiceOffset offset = InvoiceOffsetList.get(0);
+				company = offset.getLinkContractInvoice().getCounterpartyId();
+			}
+		}
+		CounterpartyValue.setValue(company);
 	}
 
 	private void calculateAmount() {
