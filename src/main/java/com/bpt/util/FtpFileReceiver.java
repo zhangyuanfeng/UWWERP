@@ -15,9 +15,9 @@ public class FtpFileReceiver implements Receiver {
 
 	// 创建输出流，用于写入数据
 	ByteArrayOutputStream fos = new ByteArrayOutputStream();
-	
+
 	private String oldName;
-	
+
 	private String newName;
 
 	public String getOldName() {
@@ -38,13 +38,9 @@ public class FtpFileReceiver implements Receiver {
 
 	@Override
 	public OutputStream receiveUpload(String filename, String mimeType) {
-		this.oldName=filename;
-		
-		this.newName=UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
-		
+		this.oldName = filename;
+		this.newName = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
 		return fos;
 	}
-
-
 
 }

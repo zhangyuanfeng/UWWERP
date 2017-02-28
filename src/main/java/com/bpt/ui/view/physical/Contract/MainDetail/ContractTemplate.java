@@ -45,7 +45,6 @@ public class ContractTemplate implements StreamSource {
 	}
 
 	public void initData(Contract contract, String templateName) {
-		System.out.println(">>>" + contract.getContractId());
 		this.contract = contract;
 		this.templateName = templateName;
 	}
@@ -161,7 +160,7 @@ public class ContractTemplate implements StreamSource {
 		ByteArrayOutputStream target = new ByteArrayOutputStream();
 		try {
 			// 从FTP服务器读取模板文件
-			FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/template");
+			FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/Template/");
 			ftpHelper.retrieveFile(templateName, source);
 			// 将文件与数据整合
 			fillDoc(new ByteArrayInputStream(source.toByteArray()), target, map);

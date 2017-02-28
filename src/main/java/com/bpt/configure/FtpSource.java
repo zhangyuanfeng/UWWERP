@@ -57,17 +57,23 @@ public class FtpSource implements StreamSource {
 			// 验证是否登陆成功
 			if (FTPReply.isPositiveCompletion(replyCode))
 				// 切换目录
-				ftpClient.changeWorkingDirectory("/ERP");
+				ftpClient.changeWorkingDirectory("/ERP/EventFile/");
 			ByteArrayInputStream bis = new ByteArrayInputStream(receiver.getFos().toByteArray());
 			// String name = UUID.randomUUID().toString() + "." +
 			// FileUtil.getExtensionName(receiver.getOldName());
 			ftpClient.storeFile(receiver.getNewName(), bis);
 			// 关闭连接
-			ftpClient.disconnect();
 
 		} catch (IOException e) {
 			e.getStackTrace();
 			System.out.println(e.getStackTrace());
+		} finally {
+			try {
+				ftpClient.quit();
+				ftpClient.disconnect();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
 		}
 	}
 
@@ -87,17 +93,25 @@ public class FtpSource implements StreamSource {
 			// 验证是否登陆成功
 			if (FTPReply.isPositiveCompletion(replyCode))
 				// 切换目录
-				ftpClient.changeWorkingDirectory("/ERP");
+				ftpClient.changeWorkingDirectory("/ERP/EventFile/");
 			try {
 				ftpClient.deleteFile(fileName);
 			} catch (Exception e) {
 				e.getMessage();
 				System.out.println("删除文件失败！请检查系统FTP设置,并确认FTP服务启动");
 			}
-			ftpClient.disconnect();
+
 		} catch (Exception e) {
 			e.getStackTrace();
 			System.out.println("删除文件失败！");
+		} finally {
+			try {
+				ftpClient.quit();
+				ftpClient.disconnect();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+
 		}
 	}
 
@@ -119,8 +133,9 @@ public class FtpSource implements StreamSource {
 			// 验证是否登陆成功
 			if (FTPReply.isPositiveCompletion(replyCode))
 				// 切换目录
-				ftpClient.changeWorkingDirectory("/ERP");
+				ftpClient.changeWorkingDirectory("/ERP/EventFile/");
 			try {
+				ftpClient.quit();
 				ftpClient.retrieveFile(newName, buffer);
 			} catch (Exception e) {
 				e.getMessage();

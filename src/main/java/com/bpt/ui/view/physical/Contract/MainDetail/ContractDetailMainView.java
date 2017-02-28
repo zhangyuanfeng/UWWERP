@@ -181,10 +181,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private ComboBox TeamValue;
 	private BeanItemContainer<UserMemeberItem> TeamContainer;
 
-	// 生成模版文件
-	private ContractTemplate contractTemplate;
-	private String filename = "Contract.docx";
-	private FileDownloader templateDownloader;
+
 
 	public ContractDetailMainView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -251,14 +248,6 @@ public class ContractDetailMainView extends CustomComponent {
 			buildEditMainInfo();
 		});
 
-		templateBtn = new Button("Down Template");
-		templateBtn.addStyleName("erp-btn erp-primary");
-		operation.addComponent(templateBtn);
-		operation.setComponentAlignment(templateBtn, Alignment.MIDDLE_LEFT);
-
-		// 根据模板生成相应的合同文件
-		contractTemplate = context.getBean(ContractTemplate.class);
-
 		Button commAdd = new Button("Add Commodity");
 		commAdd.addStyleName("erp-btn erp-primary");
 		commAdd.addClickListener(e -> {
@@ -281,13 +270,7 @@ public class ContractDetailMainView extends CustomComponent {
 		setCompositionRoot(panel);
 	}
 
-	private void initTemplate() {
-		if (templateDownloader != null)
-			templateDownloader.remove();
-		contractTemplate.initData(contract, filename);
-		templateDownloader = new FileDownloader(new StreamResource(contractTemplate, filename));
-		templateDownloader.extend(templateBtn);
-	}
+
 
 	private void buildEditMainInfo() {
 
@@ -889,8 +872,6 @@ public class ContractDetailMainView extends CustomComponent {
 
 	public void initDate(Contract contract) {
 		this.contract = contract;
-		// 初始化模版参数
-		initTemplate();
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 

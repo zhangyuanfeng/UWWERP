@@ -35,7 +35,7 @@ public class ErpApplicationTests {
 
 	}
 
-	public static void main(String[] args) throws Exception {
+	/*public static void main(String[] args) throws Exception {
 		Map<String, Object> map = buildData();
 		String sourceFileName = "C:\\Users\\dell9010\\Desktop\\Contract.docx";
 		String targetFileName = "C:\\Users\\dell9010\\Desktop\\Contract2.docx";
@@ -43,7 +43,7 @@ public class ErpApplicationTests {
 		InputStream soruce = new FileInputStream(new File(sourceFileName));
 		OutputStream target = new FileOutputStream(new File(targetFileName));
 		fillDoc(soruce, target, map);
-	}
+	}*/
 
 	private static Map<String, Object> buildData() {
 		Map<String, Object> contractMap = new HashMap<>();
