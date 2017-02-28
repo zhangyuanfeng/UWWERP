@@ -337,8 +337,9 @@ public class ContractDetailMainView extends CustomComponent {
 			addShipPartyWindow.initNewData(resourceItem);
 			UI.getCurrent().addWindow(addShipPartyWindow);
 		});
+		mainInfoPanel.addBottomComponents(commAdd,"left");
 
-		mainLayout.addComponent(commAdd);
+		//mainLayout.addComponent(commAdd);
 		mainLayout.addComponent(footLayout);
 		mainLayout.setSizeFull();
 		panel.setSizeFull();
