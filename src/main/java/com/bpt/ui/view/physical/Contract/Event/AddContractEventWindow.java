@@ -71,6 +71,7 @@ public class AddContractEventWindow extends Window {
 	private ComboBox eventPlaceValue;
 	private ComboBox vesslValue;
 	private ComboBox resourceValue ;
+	private BeanItemContainer<Contractresource> resourceValueContainer;
 	private TextField detailValue;
 	private Button submit;
 	// 上传
@@ -222,9 +223,7 @@ public class AddContractEventWindow extends Window {
 		gridLayout.addComponent(resource, 0, 6);
 		
 		resourceValue = new ComboBox();
-		List<Contractresource> resourceList = contractresourceService.findAll();
-		BeanItemContainer<Contractresource> resourceValueContainer = new BeanItemContainer<Contractresource>(Contractresource.class);
-		resourceValueContainer.addAll(resourceList);
+		resourceValueContainer = new BeanItemContainer<Contractresource>(Contractresource.class);
 		resourceValue.setContainerDataSource(resourceValueContainer);
 		resourceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		resourceValue.setItemCaptionPropertyId("resourceRef");
@@ -459,12 +458,19 @@ public class AddContractEventWindow extends Window {
 
 	public void initNewEvent(Contract contract) {
 		this.contract = contract;
+		
+		resourceValueContainer.removeAllItems();
+		resourceValueContainer.addAll(contractresourceService.findByContract(contract));
 	}
 
 	public void initEditData(ContractShipmentEvent contractShipmentEvent) {
 
 		this.contractShipmentEvent = contractShipmentEvent;
 		this.contract = contractShipmentEvent.getContract();
+		
+		resourceValueContainer.removeAllItems();
+		resourceValueContainer.addAll(contractresourceService.findByContract(contract));
+		
 		eventTypeValue.setValue(contractShipmentEvent.getEventId());
 		eventNameValue.setValue(contractShipmentEvent.getEventName());
 		EventDateValue.setValue(contractShipmentEvent.getEventTime());
