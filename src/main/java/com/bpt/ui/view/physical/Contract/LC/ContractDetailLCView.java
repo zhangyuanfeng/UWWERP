@@ -118,11 +118,11 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		table.setColumnHeader("status","Status");
 		table.setColumnHeader("issuingBank","Issuing Bank");
 		table.setColumnHeader("lcAmount","L/C Amount");
-		table.setColumnHeader("allocatedValue","Ctr Allocated Value");
-		table.setColumnHeader("balValue","Balance to Utilise");
+//		table.setColumnHeader("allocatedValue","Ctr Allocated Value");
+//		table.setColumnHeader("balValue","Balance to Utilise");
 		table.setColumnHeader("currency","L/C Currency");
 		table.setColumnHeader("type","L/C Type");
-		table.setColumnHeader("effectiveDate","Effective Date");
+//		table.setColumnHeader("effectiveDate","Effective Date");
 		table.setColumnHeader("expiryDate","Expiry Date");
 		table.setColumnHeader("allocatedCurrValue","Allocation to Curr Contract");
 		table.setColumnHeader("action","Action");
@@ -183,7 +183,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		    }
 		});
 		
-		table.addGeneratedColumn("allocatedValue", new ColumnGenerator()
+/*		table.addGeneratedColumn("allocatedValue", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -200,8 +200,8 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		    	
 		    }
 		});
-		
-		table.addGeneratedColumn("balValue", new ColumnGenerator()
+*/		
+/*		table.addGeneratedColumn("balValue", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -216,7 +216,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		    	
 		    }
 		});
-				
+*/				
 		table.addGeneratedColumn("currency", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
@@ -282,7 +282,8 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 			}
 		});
 		
-		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","allocatedValue","balValue","currency","type","effectiveDate","expiryDate","allocatedCurrValue","action");
+//		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","allocatedValue","balValue","currency","type","effectiveDate","expiryDate","allocatedCurrValue","action");
+		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","currency","type","expiryDate","allocatedCurrValue","action");
 		table.setWidth("100%");
 		table.setPageLength(14);
 		

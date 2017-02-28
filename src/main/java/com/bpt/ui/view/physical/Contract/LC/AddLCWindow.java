@@ -715,7 +715,7 @@ public class AddLCWindow extends Window {
 		
 		
 		table = new Table();
-		table.setWidth("70%");
+		table.setWidth("100%");
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 		
@@ -725,6 +725,7 @@ public class AddLCWindow extends Window {
 		table.setColumnHeader("allquantity","Quantity");
 		table.setColumnHeader("price","Unit Price");
 		table.setColumnHeader("totalamount","Total Amount");
+		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
 				
 		table.addGeneratedColumn("contractRef", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
@@ -800,8 +801,18 @@ public class AddLCWindow extends Window {
 		    }
 		});
 		
+		table.addGeneratedColumn("ppCalculation", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
+		    		return new Label(elementData.getProvisionalPriceCalculation());
+		    	
+		    }
+		});
 		
-		table.setVisibleColumns("contractRef","resourceRef","quantity","allquantity", "price","totalamount");
+		
+		table.setVisibleColumns("contractRef","resourceRef","quantity","allquantity", "price","totalamount","ppCalculation");
 		table.setPageLength(table.getItemIds().size());
 		mainLayout.addComponent(table);
 		

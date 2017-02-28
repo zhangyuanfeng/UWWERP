@@ -37,6 +37,9 @@ public class LcResourceMapping implements Serializable {
 	@Column(name="quantity_negative_tolerance")
 	private Double NegativeTolerance;
 
+	@Column(name="provisional_price_calculation")
+	private String ProvisionalPriceCalculation;
+
 	public LcResourceMapping() {
 	}
 
@@ -94,6 +97,14 @@ public class LcResourceMapping implements Serializable {
 
 	public void setNegativeTolerance(Double negativeTolerance) {
 		NegativeTolerance = negativeTolerance;
+	}
+
+	public String getProvisionalPriceCalculation() {
+		return ProvisionalPriceCalculation;
+	}
+
+	public void setProvisionalPriceCalculation(String provisionalPriceCalculation) {
+		ProvisionalPriceCalculation = provisionalPriceCalculation;
 	}
 
 	@Override

@@ -106,11 +106,11 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		table.setColumnHeader("status","Status");
 		table.setColumnHeader("issuingBank","Issuing Bank");
 		table.setColumnHeader("lcAmount","L/C Amount");
-		table.setColumnHeader("allocatedValue","Ctr Allocated Value");
-		table.setColumnHeader("balValue","Balance to Utilise");
+//		table.setColumnHeader("allocatedValue","Ctr Allocated Value");
+//		table.setColumnHeader("balValue","Balance to Utilise");
 		table.setColumnHeader("currency","L/C Currency");
 		table.setColumnHeader("type","L/C Type");
-		table.setColumnHeader("effectiveDate","Effective Date");
+//		table.setColumnHeader("effectiveDate","Effective Date");
 		table.setColumnHeader("expiryDate","Expiry Date");
 		
 		table.addGeneratedColumn("lcReference", new ColumnGenerator()
@@ -169,7 +169,7 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		    }
 		});
 		
-		table.addGeneratedColumn("allocatedValue", new ColumnGenerator()
+/*		table.addGeneratedColumn("allocatedValue", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -186,8 +186,8 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		    	
 		    }
 		});
-		
-		table.addGeneratedColumn("balValue", new ColumnGenerator()
+*/		
+/*		table.addGeneratedColumn("balValue", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -202,7 +202,7 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		    	
 		    }
 		});
-				
+*/				
 		table.addGeneratedColumn("currency", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
@@ -233,7 +233,8 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		});
 		
 		
-		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","allocatedValue","balValue","currency","type","effectiveDate","expiryDate");
+//		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","allocatedValue","balValue","currency","type","effectiveDate","expiryDate");
+		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","currency","type","expiryDate");
 		table.setSizeFull();
 		mainLayout.setExpandRatio(table, 1.0f);
 		
