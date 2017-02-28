@@ -1,4 +1,4 @@
-package com.bpt.ui.view.physical.Contract.MainDetail;
+package com.bpt.ui.view.physical.Contract.MainDetail.template;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -26,12 +26,11 @@ import com.bpt.configure.FtpHelper;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractresourceService;
-import com.vaadin.server.StreamResource.StreamSource;
 
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class ContractTemplate implements StreamSource {
+public class ContractWordTemplate implements ContractTemplate {
 
 	private Contract contract;
 	private String templateName;
@@ -41,7 +40,7 @@ public class ContractTemplate implements StreamSource {
 	@Autowired
 	private ApplicationContext context;
 
-	public ContractTemplate() {
+	public ContractWordTemplate() {
 	}
 
 	public void initData(Contract contract, String templateName) {
