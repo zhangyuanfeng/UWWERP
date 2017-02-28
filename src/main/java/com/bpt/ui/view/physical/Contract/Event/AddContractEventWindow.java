@@ -29,7 +29,9 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PlaceService;
 import com.bpt.service.ShipService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.ui.view.physical.Contract.MainDetail.ContractTemplate;
+import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
+import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
+import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
@@ -70,7 +72,7 @@ public class AddContractEventWindow extends Window {
 	private OptionGroup NeedUpdateValue;
 	private ComboBox eventPlaceValue;
 	private ComboBox vesslValue;
-	private ComboBox resourceValue ;
+	private ComboBox resourceValue;
 	private BeanItemContainer<Contractresource> resourceValueContainer;
 	private TextField detailValue;
 	private Button submit;
@@ -89,8 +91,8 @@ public class AddContractEventWindow extends Window {
 
 	private ContractEventFileService contractEventFileService;
 
-	private ContractresourceService contractresourceService; 
-	
+	private ContractresourceService contractresourceService;
+
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
 	@SuppressWarnings("unused")
@@ -128,7 +130,7 @@ public class AddContractEventWindow extends Window {
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		fileTemplateService = context.getBean(FileTemplateService.class);
 		contractresourceService = context.getBean(ContractresourceService.class);
-		
+
 		placeService = context.getBean(PlaceService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -217,13 +219,15 @@ public class AddContractEventWindow extends Window {
 		vesslValue.setItemCaptionPropertyId("name");
 		vesslValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(vesslValue, 1, 5);
-		
-		
+
 		Label resource = new Label("Contract Resource");
 		gridLayout.addComponent(resource, 0, 6);
-		
+
 		resourceValue = new ComboBox();
-		resourceValueContainer = new BeanItemContainer<Contractresource>(Contractresource.class);
+		List<Contractresource> resourceList = contractresourceService.findAll();
+		BeanItemContainer<Contractresource> resourceValueContainer = new BeanItemContainer<Contractresource>(
+				Contractresource.class);
+		resourceValueContainer.addAll(resourceList);
 		resourceValue.setContainerDataSource(resourceValueContainer);
 		resourceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		resourceValue.setItemCaptionPropertyId("resourceRef");
@@ -289,8 +293,18 @@ public class AddContractEventWindow extends Window {
 			// 生成模版文件
 			// 获取模版文件名称
 			String filename = template.getPath();
+
 			// 合同模版
-			ContractTemplate contractTemplate = context.getBean(ContractTemplate.class);
+			ContractTemplate contractTemplate = null;
+			if (filename.equals("Contract.docx")) {
+				contractTemplate = context.getBean(ContractWordTemplate.class);
+			} else if (filename.equals("Contract.xlsx")) {
+				contractTemplate = context.getBean(ContractExcelTemplate.class);
+			} else {
+				NotificationUtil.error("Template not found!");
+				return;
+			}
+
 			// 根据合同数据以及模板文件，进行初始化
 			contractTemplate.initData(contract, filename);
 			// 生成处理后的数据
@@ -432,13 +446,13 @@ public class AddContractEventWindow extends Window {
 			} else {
 				contractShipmentEvent.setParamenterUpdateNeed(0);
 			}
-			
+
 			contractShipmentEvent.setLocation((Place) eventPlaceValue.getValue());
-			
+
 			contractShipmentEvent.setVessel((Ship) vesslValue.getValue());
-			
+
 			contractShipmentEvent.setContractresource((Contractresource) resourceValue.getValue());
-			
+
 			contractShipmentEvent.setDetail(detailValue.getValue());
 			// save attachment
 
