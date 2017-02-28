@@ -11417,10 +11417,6 @@ div.v-layout.v-horizontal.v-widget {
 	display: block;
 }
 
-.steward .erp-card .erp-card-header .erp-btn, .steward .erp-card .erp-card-header .erp-form-control {
-	padding: 3px 13px;
-}
-
 .steward .erp-card .erp-card-header .v-filterselect {
 	height: 30px;
 }
@@ -11499,6 +11495,10 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-card-footer-hidden .erp-card-footer {
 	display: none;
+}
+
+.steward .erp-card .erp-card-header .erp-btn, .steward .erp-card .erp-card-header .erp-form-control, .steward .erp-card .erp-card-footer .erp-btn, .steward .erp-card .erp-card-footer .erp-form-control {
+	padding: 3px 13px;
 }
 
 .steward .erp-modal {

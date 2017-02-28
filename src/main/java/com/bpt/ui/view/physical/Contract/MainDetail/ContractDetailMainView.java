@@ -37,6 +37,7 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.ExcelDownload;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.ObjectUtils;
@@ -215,6 +216,9 @@ public class ContractDetailMainView extends CustomComponent {
 
 	@Autowired
 	private UserMemeberService userMemberService;
+	
+	//主信息容器
+	private ERPPanel mainInfoPanel;
 
 	public ContractDetailMainView(@Autowired ApplicationContext context) {
 		
@@ -250,7 +254,7 @@ public class ContractDetailMainView extends CustomComponent {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		//mainLayout.setWidth("100%");
-		mainLayout.addStyleName("erp-box-block erp-p-15 erp-bg-none");
+		mainLayout.addStyleName("erp-box-block erp-p-15");
 
 		// 主信息布局
 		mainInfoLayout = new VerticalLayout();
@@ -292,16 +296,20 @@ public class ContractDetailMainView extends CustomComponent {
 		footLayout.setWidth("100%");
 		footLayout.setHeight("5%");
 
+		//编辑主信息
 		Edit = new Button("Edit Contract Detail");
 		Edit.addStyleName("erp-btn erp-primary");
-		operation.addComponent(Edit);
-		operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
+		//operation.addComponent(Edit);
+		//operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
+		mainInfoPanel.addHeaderComponents(Edit);
 
+		//提交主信息
 		ConSubmit = new Button("Submit Contract");
 		ConSubmit.addStyleName("erp-btn erp-primary");
-		operation.addComponent(ConSubmit);
-		operation.setComponentAlignment(ConSubmit, Alignment.MIDDLE_CENTER);
-
+		//operation.addComponent(ConSubmit);
+		//operation.setComponentAlignment(ConSubmit, Alignment.MIDDLE_CENTER);
+		mainInfoPanel.addHeaderComponents(ConSubmit);
+		
 		Edit.addClickListener(e -> {
 			buildEditMainInfo();
 		});
@@ -324,6 +332,7 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 		
 
+		//添加商品
 		commAdd = new Button("Add Commodity");
 		commAdd.addStyleName("erp-btn erp-primary");
 		commAdd.addClickListener(e -> {
@@ -338,7 +347,9 @@ public class ContractDetailMainView extends CustomComponent {
 			UI.getCurrent().addWindow(addShipPartyWindow);
 		});
 
-		mainLayout.addComponent(commAdd);
+		//mainLayout.addComponent(commAdd);
+		mainInfoPanel.addBottomComponents(commAdd, "left");
+		
 		mainLayout.addComponent(footLayout);
 		mainLayout.setSizeFull();
 		panel.setSizeFull();
@@ -349,23 +360,34 @@ public class ContractDetailMainView extends CustomComponent {
 
 
 
+	//编辑主信息
 	private void buildEditMainInfo() {
 
 		mainInfoLayout.removeAllComponents();
 
+		//自定义容器
+		mainInfoPanel = new ERPPanel();
+		mainInfoPanel.setHeader("Main Detail");
+		mainInfoLayout.addComponent(mainInfoPanel);
+		
+		//gridview
 		GridLayout mainInfo  = new GridLayout(6, 8);
-
+		mainInfo.addStyleName("erp-form");
 		mainInfo.setWidth("100%");
 		mainInfo.setSpacing(true);
+		mainInfoPanel.addBodyContent(mainInfo);
+		//mainInfo.setCaption("Main Detail");
 
-		mainInfo.setCaption("Main Detail");
-
+		//
 		Label ContractReference = new Label("Contract Reference:");
+		ContractReference.addStyleName("erp-form-label");
 		refName = new Label(contract.getContractId());
+		refName.addStyleName("erp-form-label");
 		mainInfo.addComponent(ContractReference, 0,0);
 		mainInfo.addComponent(refName, 1,0);
 
 		Label Role = new Label("Role:");
+		Role.addStyleName("erp-form-label");
 		roleValue = new OptionGroup();
 		roleValue.addStyleName("erp-radio");
 		roleValue.setRequired(true);
@@ -395,14 +417,18 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		Label ContractDate = new Label("Contract Date:");
+		ContractDate.addStyleName("erp-form-label");
 		contractDateValue = new DateField();
+		contractDateValue.addStyleName("erp-form-control");
 		contractDateValue.setDateFormat("yyyy-MM-dd");
 		contractDateValue.setValue(contract.getContractDate());
 		mainInfo.addComponent(ContractDate, 0,1);
 		mainInfo.addComponent(contractDateValue, 1,1);
 
 		Label ContractType = new Label("Contract Type:");
+		ContractType.addStyleName("erp-form-label");
 		contractTypeValue = new ComboBox();
+		contractTypeValue.addStyleName("erp-form-control");
 		contractTypeValue.setRequired(true);
 		contractTypeValue.setRequiredError("Contract Type can not be null.");
 		ItemGroup contractTypeGroup = new ItemGroup();
@@ -429,7 +455,9 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		Label INCOTERMS = new Label("INCOTERMS:");
+		INCOTERMS.addStyleName("erp-form-label");
 		incotermsValue = new ComboBox();
+		incotermsValue.addStyleName("erp-form-control");
 		incotermsValue.setRequired(true);
 		incotermsValue.setRequiredError("INCOTERMS can not be null.");
 		ItemGroup incotermsGroup = new ItemGroup();
@@ -457,7 +485,9 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		Label Counterparty = new Label("Counterparty:");
+		Counterparty.addStyleName("erp-form-label");
 		CounterpartyValue = new ComboBox();
+		CounterpartyValue.addStyleName("erp-form-control");
 		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
@@ -469,7 +499,9 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(CounterpartyValue, 1,2);
 
 		Label Scounterparty = new Label("Ship to Counterparty:");
+		Scounterparty.addStyleName("erp-form-label");
 		SCounterpartyValue = new ComboBox();
+		SCounterpartyValue.addStyleName("erp-form-control");
 		List<Company> SCounterpartyValueList = companyService.findByCompanyTypeId(10);
 		BeanItemContainer<Company> SCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		SCounterpartyValueContainer.addAll(SCounterpartyValueList);
@@ -481,7 +513,9 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(SCounterpartyValue, 3,2);
 
 		Label Icounterparty = new Label("Invoice to Counterparty:");
+		Icounterparty.addStyleName("erp-form-label");
 		ICounterpartyValue = new ComboBox();
+		ICounterpartyValue.addStyleName("erp-form-control");
 		List<Company> ICounterpartyValueList = companyService.findByCompanyTypeId(10);
 		BeanItemContainer<Company> ICounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		ICounterpartyValueContainer.addAll(ICounterpartyValueList);
@@ -493,11 +527,10 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(ICounterpartyValue, 5,2);
 
 		Label Trader = new Label("Trader:");
+		Trader.addStyleName("erp-form-label");
 		mainInfo.addComponent(Trader, 0,3);
-
-		HorizontalLayout TraderLayout = new HorizontalLayout();
-
 		TraderValue = new ComboBox();
+		TraderValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(TraderValue, 1, 3);
 		List<User> TraderValueList = userService.findAll();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
@@ -508,9 +541,10 @@ public class ContractDetailMainView extends CustomComponent {
 		TraderValue.setValue(contract.getTraderId());
 
 		Label CostCenter = new Label("Cost Center:");
+		CostCenter.addStyleName("erp-form-label");
 		mainInfo.addComponent(CostCenter, 2,3);
-
 		TeamValue = new ComboBox();
+		TeamValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(TeamValue, 3, 3);
 		TeamValue.setRequired(true);
 		TeamValue.setRequiredError("Cost Center can not be null.");
@@ -581,7 +615,9 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		Label OperationUser = new Label("Operation User:");
+		OperationUser.addStyleName("erp-form-label");
 		OperationUserValue = new ComboBox();
+		OperationUserValue.addStyleName("erp-form-control");
 		List<User> OperationUserValueList = userService.findAll();
 		BeanItemContainer<User> OperationUserValueContainer = new BeanItemContainer<User>(User.class);
 		OperationUserValueContainer.addAll(OperationUserValueList);
@@ -593,7 +629,9 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(OperationUserValue, 5,3);
 
 		Label Broker = new Label("Broker:");
+		Broker.addStyleName("erp-form-label");
 		BrokerValue = new ComboBox();
+		BrokerValue.addStyleName("erp-form-control");
 		List<Company> BrokerValueList = companyService.findByCompanyTypeId(19);
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
@@ -605,7 +643,9 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(BrokerValue, 1,4);
 
 		Label CounterpartyRef = new Label("Counterparty Ref:");
+		CounterpartyRef.addStyleName("erp-form-label");
 		CounterpartyRefValue = new TextField();
+		CounterpartyRefValue.addStyleName("erp-form-control");
 		if (contract.getCounterpartyRef() != null)
 			CounterpartyRefValue.setValue(contract.getCounterpartyRef());
 		CounterpartyRefValue.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
@@ -624,7 +664,9 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		Label PaymentTerms = new Label("Payment Terms:");
+		PaymentTerms.addStyleName("erp-form-label");
 		PaymentTermsValue = new ComboBox();
+		PaymentTermsValue.addStyleName("erp-form-control");
 		ItemGroup PaymentTermsValueGroup = new ItemGroup();
 		PaymentTermsValueGroup.setId(ItemConstants.GROUP_PAYMENT_TERM);
 		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
@@ -638,7 +680,9 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(PaymentTermsValue, 5,4);
 
 		Label LoadLocation = new Label("Load Location:");
+		LoadLocation.addStyleName("erp-form-label");
 		LoadLocationValue = new ComboBox();
+		LoadLocationValue.addStyleName("erp-form-control");
 		List<Port> LoadLocationValueList = portService.findAll();
 		BeanItemContainer<Port> LoadLocationValueContainer = new BeanItemContainer<Port>(Port.class);
 		LoadLocationValueContainer.addAll(LoadLocationValueList);
@@ -650,7 +694,9 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(LoadLocationValue, 1,5);
 
 		Label UnloadLocation = new Label("Unload Location:");
+		UnloadLocation.addStyleName("erp-form-label");
 		UnloadLocationValue = new ComboBox();
+		UnloadLocationValue.addStyleName("erp-form-control");
 		List<Port> UnloadLocationValueList = portService.findAll();
 		BeanItemContainer<Port> UnloadLocationValueContainer = new BeanItemContainer<Port>(Port.class);
 		UnloadLocationValueContainer.addAll(UnloadLocationValueList);
@@ -662,7 +708,9 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(UnloadLocationValue, 3,5);
 
 		Label IONumber = new Label("IO Number:");
+		IONumber.addStyleName("erp-form-label");
 		IONumberValue = new TextField();
+		IONumberValue.addStyleName("erp-form-label");
 		IONumberValue.addValidator(new StringLengthValidator("The IO Number must be 0-50 characters.", 0, 50, true));
 		IONumberValue.setValue(contract.getIoNumber());
 		if(contract.getIoNumber()!=null)
@@ -707,7 +755,9 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		Label LoadDateStart = new Label("Load Date Start:");
+		LoadDateStart.addStyleName("erp-form-label");
 		LoadStartDateValue = new DateField();
+		LoadStartDateValue.addStyleName("erp-form-control");
 		LoadStartDateValue.addValidator(startValidator);
 		LoadStartDateValue.setDateFormat("yyyy-MM-dd");
 		LoadStartDateValue.setValue(contract.getLoadStartDate());
@@ -715,7 +765,9 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(LoadStartDateValue, 1,6);
 
 		Label LoadDateEnd = new Label("Load Date End:");
+		LoadDateEnd.addStyleName("erp-form-label");
 		LoadEndDateValue = new DateField();
+		LoadEndDateValue.addStyleName("erp-form-control");
 		LoadEndDateValue.addValidator(endValidator);
 		LoadEndDateValue.setDateFormat("yyyy-MM-dd");
 		LoadEndDateValue.setValue(contract.getLoadEndDate());
@@ -723,11 +775,14 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(LoadEndDateValue, 3,6);
 
 		Label UnloadDateEnd = new Label("Unload Date End:");
+		UnloadDateEnd.addStyleName("erp-form-label");
 		UnloadEndDateValue = new DateField();
+		UnloadEndDateValue.addStyleName("erp-form-control");
 		UnloadEndDateValue.setDateFormat("yyyy-MM-dd");
 		UnloadEndDateValue.setValue(contract.getLatestUnloadDate());
 		mainInfo.addComponent(UnloadDateEnd, 4,6);
 		mainInfo.addComponent(UnloadEndDateValue, 5,6);
+		
 		// 视为对手
 		Label regardCounterparty = new Label("Regard as Counterparty:");
 		Counterparty.addStyleName("erp-form-label");
@@ -745,10 +800,12 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// 最后付款日期
 		Label paymentDueDate = new Label("paymentDueDate:");
+		paymentDueDate.addStyleName("erp-form-label");
 		mainInfo.addComponent(paymentDueDate, 2,7);
 		HorizontalLayout paymentDueDateLayout = new HorizontalLayout();
 		paymentDueDateLayout.setWidth("200px");
 		paymentDueDatePre = new ComboBox();
+		paymentDueDatePre.addStyleName("erp-form-control");
 		paymentDueDatePre.addItems("LD","CD","DD");
 		paymentDueDatePre.setWidth("80px");
 
@@ -804,12 +861,15 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 		});
 
-		mainInfoLayout.addComponent(mainInfo);
+		//mainInfoLayout.addComponent(mainInfo);
 
-		operation.removeAllComponents();
+		//删除所有自定义容器头部组件
+		//operation.removeAllComponents();
+		mainInfoPanel.removeAllHeaderComponents();
 
+		//提交编辑
 		Submit = new Button("Submit");
-
+		Submit.addStyleName("erp-btn erp-dark");
 		Submit.addClickListener(e -> {
 			Submit.setEnabled(false);
 
@@ -817,35 +877,56 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoLayout.removeAllComponents();
 			buildMainInfo();
 			initDate(contract);
-			operation.removeAllComponents();
-			operation.addComponent(Edit);
-			operation.addComponent(ConSubmit);
-			operation.setComponentAlignment(ConSubmit, Alignment.MIDDLE_CENTER);
-			operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
-			operation.addComponent(templateBtn);
-			operation.setComponentAlignment(templateBtn, Alignment.MIDDLE_LEFT);
+			
+			//operation.removeAllComponents();
+			mainInfoPanel.removeAllHeaderComponents();
+			
+			//operation.addComponent(Edit);
+			mainInfoPanel.addHeaderComponents(Edit);
+			
+			//operation.addComponent(ConSubmit);
+			mainInfoPanel.addHeaderComponents(Edit);
+			
+			//operation.setComponentAlignment(ConSubmit, Alignment.MIDDLE_CENTER);
+			//operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
+			
+			//operation.addComponent(templateBtn);
+			//operation.setComponentAlignment(templateBtn, Alignment.MIDDLE_LEFT);
+			mainInfoPanel.addHeaderComponents(templateBtn);
+			
 		});
 
+		//取消编辑
 		Cancel = new Button("Cancel");
-
+		Cancel.addStyleName("erp-btn erp-secondary");
 		Cancel.addClickListener(e -> {
 			mainInfoLayout.removeAllComponents();
 			buildMainInfo();
 			initDate(contract);
-			operation.removeAllComponents();
-			operation.addComponent(Edit);
-			operation.addComponent(ConSubmit);
-			operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
-			operation.setComponentAlignment(ConSubmit, Alignment.MIDDLE_CENTER);
+			
+			//operation.removeAllComponents();
+			mainInfoPanel.removeAllHeaderComponents();
+			
+			//operation.addComponent(Edit);
+			mainInfoPanel.addHeaderComponents(Edit);
+			
+			//operation.addComponent(ConSubmit);
+			mainInfoPanel.addHeaderComponents(ConSubmit);
+			
+			//operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
+			//operation.setComponentAlignment(ConSubmit, Alignment.MIDDLE_CENTER);
 		});
 
-		operation.addComponent(Submit);
-		operation.addComponent(Cancel);
-		operation.setComponentAlignment(Submit, Alignment.MIDDLE_LEFT);
-		operation.setComponentAlignment(Cancel, Alignment.MIDDLE_LEFT);
+		//operation.addComponent(Submit);
+		mainInfoPanel.addHeaderComponents(Submit);
+		//operation.addComponent(Cancel);
+		mainInfoPanel.addHeaderComponents(Cancel);
+		//operation.setComponentAlignment(Submit, Alignment.MIDDLE_LEFT);
+		//operation.setComponentAlignment(Cancel, Alignment.MIDDLE_LEFT);
 
 	}
 
+	//更新主信息
 	private void UpdateMainInfo() {
 
 		contract.setRoleId((Item) roleValue.getValue());
@@ -887,124 +968,174 @@ public class ContractDetailMainView extends CustomComponent {
 
 		mainInfoLayout.removeAllComponents();
 
+		//自定义容器
+		mainInfoPanel = new ERPPanel();
+		mainInfoPanel.setHeader("Main Detail");
+		mainInfoLayout.addComponent(mainInfoPanel);
+		
+		//gridview
 		GridLayout mainInfo = new GridLayout(6, 8);
-
+		mainInfo.addStyleName("erp-form-view");
 		mainInfo.setWidth("100%");
-		mainInfo.setSpacing(true);
+		//mainInfo.setSpacing(true);
+		mainInfoPanel.addBodyContent(mainInfo);
 
-		mainInfo.setCaption("Main Detail");
-
+		//
 		Label ContractReference = new Label("Contract Reference:");
+		ContractReference.addStyleName("erp-control-label");
 		refName = new Label();
+		refName.addStyleName("erp-form-control");
 		mainInfo.addComponent(ContractReference, 0,0);
 		mainInfo.addComponent(refName, 1,0);
 
 		Label Role = new Label("Role:");
+		Role.addStyleName("erp-control-label");
 		role = new Label();
+		role.addStyleName("erp-form-control");
 		mainInfo.addComponent(Role, 2,0);
 		mainInfo.addComponent(role, 3,0);
 
 		Label ContractDate = new Label("Contract Date:");
+		ContractDate.addStyleName("erp-control-label");
 		contractDate = new Label();
+		contractDate.addStyleName("erp-form-control");
 		mainInfo.addComponent(ContractDate, 0,1);
 		mainInfo.addComponent(contractDate, 1,1);
 
 		Label ContractType = new Label("Contract Type:");
+		ContractType.addStyleName("erp-control-label");
 		contractType = new Label();
+		contractType.addStyleName("erp-form-control");
 		mainInfo.addComponent(ContractType, 2,1);
 		mainInfo.addComponent(contractType, 3,1);
 
 		Label INCOTERMS = new Label("INCOTERMS:");
+		INCOTERMS.addStyleName("erp-control-label");
 		incoterms = new Label();
+		incoterms.addStyleName("erp-form-control");
 		mainInfo.addComponent(INCOTERMS, 4,1);
 		mainInfo.addComponent(incoterms, 5,1);
 
 		Label Counterparty = new Label("Counterparty:");
+		Counterparty.addStyleName("erp-control-label");
 		counterparty = new Label();
+		counterparty.addStyleName("erp-form-control");
 		mainInfo.addComponent(Counterparty, 0,2);
 		mainInfo.addComponent(counterparty, 1,2);
 
 		Label Scounterparty = new Label("Ship to Counterparty:");
+		Scounterparty.addStyleName("erp-control-label");
 		scounterparty = new Label();
+		scounterparty.addStyleName("erp-form-control");
 		mainInfo.addComponent(Scounterparty, 2,2);
 		mainInfo.addComponent(scounterparty, 3,2);
 
 		Label Icounterparty = new Label("Invoice to Counterparty:");
+		Icounterparty.addStyleName("erp-control-label");
 		icounterparty = new Label();
+		icounterparty.addStyleName("erp-form-control");
 		mainInfo.addComponent(Icounterparty, 4,2);
 		mainInfo.addComponent(icounterparty, 5,2);
 
 		Label Trader = new Label("Trader:");
+		Trader.addStyleName("erp-control-label");
 		trader = new Label();
+		trader.addStyleName("erp-form-control");
 		mainInfo.addComponent(Trader, 0,3);
 		mainInfo.addComponent(trader, 1,3);
 
 		Label CostCenter = new Label("Cost Center:");
+		CostCenter.addStyleName("erp-control-label");
 		costCenter = new Label();
+		costCenter.addStyleName("erp-form-control");
 		mainInfo.addComponent(CostCenter, 2,3);
 		mainInfo.addComponent(costCenter, 3,3);
 
 		Label OperationUser = new Label("Operation User:");
+		OperationUser.addStyleName("erp-control-label");
 		operationUser = new Label();
+		operationUser.addStyleName("erp-form-control");
 		mainInfo.addComponent(OperationUser, 4,3);
 		mainInfo.addComponent(operationUser, 5,3);
 
 		Label Broker = new Label("Broker:");
+		Broker.addStyleName("erp-control-label");
 		broker = new Label();
+		broker.addStyleName("erp-form-control");
 		mainInfo.addComponent(Broker, 0,4);
 		mainInfo.addComponent(broker, 1,4);
 
 		Label CounterpartyRef = new Label("Counterparty Ref:");
+		CounterpartyRef.addStyleName("erp-control-label");
 		counterpartyRef = new Label();
+		counterpartyRef.addStyleName("erp-form-control");
 		mainInfo.addComponent(CounterpartyRef, 2,4);
 		mainInfo.addComponent(counterpartyRef, 3,4);
 
 		Label PaymentTerms = new Label("Payment Terms:");
+		PaymentTerms.addStyleName("erp-control-label");
 		paymentTerm = new Label();
+		paymentTerm.addStyleName("erp-form-control");
 		mainInfo.addComponent(PaymentTerms, 4,4);
 		mainInfo.addComponent(paymentTerm, 5,4);
 
 		Label LoadLocation = new Label("Load Location:");
+		LoadLocation.addStyleName("erp-control-label");
 		loadLocation = new Label();
+		loadLocation.addStyleName("erp-form-control");
 		mainInfo.addComponent(LoadLocation, 0,5);
 		mainInfo.addComponent(loadLocation, 1,5);
 
 		Label UnloadLocation = new Label("Unload Location:");
+		UnloadLocation.addStyleName("erp-control-label");
 		unloadLocation = new Label();
+		unloadLocation.addStyleName("erp-form-control");
 		mainInfo.addComponent(UnloadLocation, 2,5);
 		mainInfo.addComponent(unloadLocation, 3,5);
 
 		Label IONumber = new Label("IO Number:");
+		IONumber.addStyleName("erp-control-label");
 		ionumber = new Label();
+		ionumber.addStyleName("erp-form-control");
 		mainInfo.addComponent(IONumber, 4,5);
 		mainInfo.addComponent(ionumber, 5,5);
 
 		Label LoadDateStart = new Label("Load Date Start:");
+		LoadDateStart.addStyleName("erp-control-label");
 		loadDateStart = new Label();
+		loadDateStart.addStyleName("erp-form-control");
 		mainInfo.addComponent(LoadDateStart, 0,6);
 		mainInfo.addComponent(loadDateStart, 1,6);
 
 		Label LoadDateEnd = new Label("Load Date End:");
+		LoadDateEnd.addStyleName("erp-control-label");
 		loadDateEnd = new Label();
+		loadDateEnd.addStyleName("erp-form-control");
 		mainInfo.addComponent(LoadDateEnd, 2,6);
 		mainInfo.addComponent(loadDateEnd, 3,6);
 
 		Label UnloadDateEnd = new Label("Unload Date End:");
+		UnloadDateEnd.addStyleName("erp-control-label");
 		unloadDateEnd = new Label();
+		unloadDateEnd.addStyleName("erp-form-control");
 		mainInfo.addComponent(UnloadDateEnd, 4,6);
 		mainInfo.addComponent(unloadDateEnd, 5,6);
 
 		Label RegardCounterparty = new Label("Regard as Counterparty:");
+		RegardCounterparty.addStyleName("erp-control-label");
 		regardCounterparty = new Label();
+		regardCounterparty.addStyleName("erp-form-control");
 		mainInfo.addComponent(RegardCounterparty, 0,7);
 		mainInfo.addComponent(regardCounterparty, 1,7);
 
 		Label PaymentDueDate = new Label("paymentDueDate:");
+		PaymentDueDate.addStyleName("erp-control-label");
 		paymentDueDate = new Label();
+		paymentDueDate.addStyleName("erp-form-control");
 		mainInfo.addComponent(PaymentDueDate, 2,7);
 		mainInfo.addComponent(paymentDueDate, 3,7);
 
-		mainInfoLayout.addComponent(mainInfo);
+		//mainInfoLayout.addComponent(mainInfo);
 	}
 	// 初始化数据
 	public void initDate(Contract contract){
@@ -1068,54 +1199,77 @@ public class ContractDetailMainView extends CustomComponent {
 		if (resourceList.size() > 0) {
 			int i = 1;
 			for (Contractresource resourceItem : resourceList) {
+				//自定义容器
+				ERPPanel commodityInfoPanel = new ERPPanel();
+				commodityInfoPanel.setHeader("Resource"+i+": "+resourceItem.getResourceRef());
+				commodityLayout.addComponent(commodityInfoPanel);
+				
+				//gridview
 				GridLayout commodityInfo = new GridLayout(4, 4);
+				commodityInfo.addStyleName("erp-form-view");
 				commodityInfo.setWidth("100%");
-				commodityInfo.setSpacing(true);
+				//commodityInfo.setSpacing(true);
+				commodityInfoPanel.addBodyContent(commodityInfo);
 
-				commodityInfo.setCaption("Resource"+i+": "+resourceItem.getResourceRef());
+				//commodityInfo.setCaption("Resource"+i+": "+resourceItem.getResourceRef());
 				Label Commodity = new Label("Commodity:");
+				Commodity.addStyleName("erp-control-label");
 				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
+				CommodityValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Commodity, 0,0);
 				commodityInfo.addComponent(CommodityValue, 1,0);
 
 				Label Brand = new Label("Brand:");
+				Brand.addStyleName("erp-control-label");
 				Label BrandValue = new Label(resourceItem.getCommodity().getName());
+				BrandValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Brand, 2,0);
 				commodityInfo.addComponent(BrandValue, 3,0);
 
 				Label Quantity = new Label("Quantity:");
+				Quantity.addStyleName("erp-control-label");
 				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
+				QuantityValue.addStyleName("erp-form-control");
 				Label Tolerance = new Label("+"+new Double(resourceItem.getTolerancePlus()).toString()+"%/-"+new Double(resourceItem.getToleranceMinus()).toString()+"%");
+				Tolerance.addStyleName("erp-form-control");
 				Label unit = new Label(resourceItem.getUint()==null?"":resourceItem.getUint().getName());
+				unit.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Quantity, 0,1);
 				commodityInfo.addComponent(QuantityValue, 1,1);
 				commodityInfo.addComponent(Tolerance, 2,1);
 				commodityInfo.addComponent(unit, 3,1);
 
 				Label priceshortform = new Label("Price Short Form:");
+				priceshortform.addStyleName("erp-control-label");
 				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
+				priceshortformValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(priceshortform, 0,2);
 				commodityInfo.addComponent(priceshortformValue, 1,2,3,2);
 
 				Label priceformula = new Label("Price Detail:");
+				priceformula.addStyleName("erp-control-label");
 				Label priceformulaValue = new Label(resourceItem.getPriceFormula());
+				priceformulaValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(priceformula, 0,3);
 				commodityInfo.addComponent(priceformulaValue, 1,3);
 
 				Label currency = new Label("Currency:");
+				currency.addStyleName("erp-control-label");
 				Label cuurencyValue = new Label(resourceItem.getCurrency().getName());
+				cuurencyValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(currency, 2,3);
 				commodityInfo.addComponent(cuurencyValue, 3,3);
 
-				commodityLayout.addComponent(commodityInfo);
-				HorizontalLayout commoperation = new HorizontalLayout();
-				commodityLayout.addComponent(commoperation);
-				commoperation.setWidth("100%");
+				//commodityLayout.addComponent(commodityInfo);
+				//HorizontalLayout commoperation = new HorizontalLayout();
+				//commodityLayout.addComponent(commoperation);
+				//commoperation.setWidth("100%");
 
 				Button commEdit = new Button("Edit");
 				commEdit.addStyleName("erp-btn erp-primary");
-				commoperation.addComponent(commEdit);
-				commoperation.setComponentAlignment(commEdit, Alignment.MIDDLE_LEFT);
+				//commoperation.addComponent(commEdit);
+				//commoperation.setComponentAlignment(commEdit, Alignment.MIDDLE_LEFT);
+				commodityInfoPanel.addHeaderComponents(commEdit);
                 // 子项的编辑按钮
 				commEdit.addClickListener(e -> {
 					addShipPartyWindow = new AddCommodityWindow(context);
@@ -1125,9 +1279,10 @@ public class ContractDetailMainView extends CustomComponent {
 				});
 
 				Button commDel = new Button("Delete");
-				commoperation.addComponent(commDel);
-				commoperation.setComponentAlignment(commDel, Alignment.MIDDLE_LEFT);
-
+				commDel.addStyleName("erp-btn erp-secondary");
+				//commoperation.addComponent(commDel);
+				//commoperation.setComponentAlignment(commDel, Alignment.MIDDLE_LEFT);
+				commodityInfoPanel.addHeaderComponents(commDel);
 				commDel.addClickListener(e -> {
 					Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 					if(useAmount!=null){
@@ -1184,24 +1339,39 @@ public class ContractDetailMainView extends CustomComponent {
 		if (resourceList.size() > 0) {
 			int i = 1;
 			for (Contractresource resourceItem : resourceList) {
+				//自定义容器
+				ERPPanel commodityInfoPanel = new ERPPanel();
+				commodityInfoPanel.setHeader("Resource"+i+": "+resourceItem.getResourceRef());
+				commodityLayout.addComponent(commodityInfoPanel);
+				
+				//gridview
 				GridLayout commodityInfo = new GridLayout(4, 4);
+				commodityInfo.addStyleName("erp-form-view");
 				commodityInfo.setWidth("100%");
-				commodityInfo.setSpacing(true);
+				//commodityInfo.setSpacing(true);
+				commodityInfoPanel.addBodyContent(commodityInfo);
 
-				commodityInfo.setCaption("Resource"+i+": "+resourceItem.getResourceRef());
+				//commodityInfo.setCaption("Resource"+i+": "+resourceItem.getResourceRef());
 				Label Commodity = new Label("Commodity:");
+				Commodity.addStyleName("erp-control-label");
 				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
+				CommodityValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Commodity, 0,0);
 				commodityInfo.addComponent(CommodityValue, 1,0);
 
 				Label Brand = new Label("Brand:");
+				Brand.addStyleName("erp-control-label");
 				Label BrandValue = new Label(resourceItem.getCommodity().getName());
+				BrandValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Brand, 2,0);
 				commodityInfo.addComponent(BrandValue, 3,0);
 
 				Label Quantity = new Label("Quantity:");
+				Quantity.addStyleName("erp-control-label");
 				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
+				QuantityValue.addStyleName("erp-form-control");
 				Label Tolerance = new Label("+"+new Double(resourceItem.getTolerancePlus()).toString()+"%/-"+new Double(resourceItem.getToleranceMinus()).toString()+"%");
+				Tolerance.addStyleName("erp-form-control");
 				Label unit = new Label(resourceItem.getUint()==null?"":resourceItem.getUint().getName());
 				commodityInfo.addComponent(Quantity, 0,1);
 				commodityInfo.addComponent(QuantityValue, 1,1);
@@ -1223,7 +1393,7 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(currency, 2,3);
 				commodityInfo.addComponent(cuurencyValue, 3,3);
 
-				commodityLayout.addComponent(commodityInfo);
+				//commodityLayout.addComponent(commodityInfo);
 				/*		
 				Table table = new Table();
 
