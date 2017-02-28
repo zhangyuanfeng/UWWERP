@@ -29,6 +29,13 @@ public class LcResourceMapping implements Serializable {
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="resource_id")
 	private Contractresource resource;
+	
+	// 2017-02-28 BE-73
+	@Column(name="quantity_positive_tolerance")
+	private Double PositiveTolerance;
+	
+	@Column(name="quantity_negative_tolerance")
+	private Double NegativeTolerance;
 
 	public LcResourceMapping() {
 	}
@@ -71,6 +78,22 @@ public class LcResourceMapping implements Serializable {
 
 	public void setResource(Contractresource resource) {
 		this.resource = resource;
+	}
+
+	public Double getPositiveTolerance() {
+		return PositiveTolerance;
+	}
+
+	public void setPositiveTolerance(Double positiveTolerance) {
+		PositiveTolerance = positiveTolerance;
+	}
+
+	public Double getNegativeTolerance() {
+		return NegativeTolerance;
+	}
+
+	public void setNegativeTolerance(Double negativeTolerance) {
+		NegativeTolerance = negativeTolerance;
 	}
 
 	@Override

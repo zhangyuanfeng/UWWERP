@@ -757,7 +757,13 @@ public class AddLCWindow extends Window {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-	    		return new Label(elementData.getQunatity().toString());
+		    	
+		    	StringBuffer sb = new StringBuffer();
+		    	sb.append(elementData.getQunatity().toString()).append(" ")
+		    	.append("+").append(elementData.getPositiveTolerance().toString()).append("%")
+		    	.append("/-").append(elementData.getNegativeTolerance().toString()).append("%");
+		    	
+	    		return new Label(sb.toString());
 		    	
 		    }
 		});

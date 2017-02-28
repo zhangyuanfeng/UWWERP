@@ -28,6 +28,8 @@ import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.Component;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
@@ -135,12 +137,44 @@ public class AddLCDetailWindow extends Window {
 				}
 				
 				Label resourceRef = (Label) (item.getItemProperty("resourceRef").getValue());
-				TextField allquantity = (TextField) (item.getItemProperty("allquantity").getValue());
+				
+				HorizontalLayout quantityLayout = (HorizontalLayout) (item.getItemProperty("allquantity").getValue());
+				
+				Double quantity = 0D;
+				Double negative = 0D;
+				Double positive = 0D;
+				
+				Iterator<Component> iterator = quantityLayout.getComponentIterator();
+				while (iterator.hasNext()) {
+					Component component = iterator.next();
+					if (component instanceof TextField) {
+						TextField tmp = (TextField) component;
+						
+						Double d = StringUtils.isEmpty(tmp.getValue()) ? 0D : new Double(tmp.getValue());
+						
+						switch (component.getId()) {
+						case "quantity":
+							quantity = d;
+							break;
+						case "negative":
+							negative = d;
+							break;
+						case "positive":
+							positive = d;
+							break;
+						default:
+							break;
+						}
+					}
+				}
+				
 				TextField price = (TextField) (item.getItemProperty("price").getValue());
 					        
 				LcResourceMapping LCDetail = new LcResourceMapping();
 				LCDetail.setAmount(new Double(price.getValue()));
-				LCDetail.setQunatity(new Double(allquantity.getValue()));
+				LCDetail.setQunatity(quantity);
+				LCDetail.setPositiveTolerance(positive);
+				LCDetail.setNegativeTolerance(negative);
 				LCDetail.setResource(contractResourceService.findByResourceRef(resourceRef.getValue()));
 				
 				LCDetailList.add(LCDetail);
@@ -194,7 +228,7 @@ public class AddLCDetailWindow extends Window {
 		table.addContainerProperty("resourceRef",Label.class, null);
 		table.addContainerProperty("quantity", Label.class, null);
 		table.addContainerProperty("balquantity", Label.class, null);
-		table.addContainerProperty("allquantity",TextField.class, null);
+		table.addContainerProperty("allquantity",HorizontalLayout.class, null);
 		table.addContainerProperty("price",TextField.class, null);
 		table.addContainerProperty("totalamount",Label.class, null);
 		table.addContainerProperty("action", Button.class, null);
@@ -218,12 +252,44 @@ public class AddLCDetailWindow extends Window {
 			if(used !=null)
 					bal = bal - used;
 			Label balquantity = new Label(format.format(bal));
+			
+			HorizontalLayout quantityLayout = new HorizontalLayout();
+			
 			TextField allquantity = new TextField();
+			quantityLayout.addComponent(allquantity);
+			allquantity.setId("quantity");
 			allquantity.setValue(LCDetail.getQunatity().toString());
-			allquantity.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Libility must be a decimal up to two places precision"));
+			allquantity.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Quantity must be a decimal up to two places precision"));
+			
+			Label plus = new Label("+");
+			quantityLayout.addComponent(plus);
+			quantityLayout.setComponentAlignment(plus, Alignment.MIDDLE_RIGHT);
+			
+			TextField positive = new TextField();
+			quantityLayout.addComponent(positive);
+			positive.setId("positive");
+			positive.setValue(LCDetail.getPositiveTolerance().toString());
+			positive.setWidth("50px");
+			positive.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Quantity Positive Tolerance must be a decimal up to two places precision"));
+			
+			Label symbol = new Label("%/-");
+			quantityLayout.addComponent(symbol);
+			quantityLayout.setComponentAlignment(symbol, Alignment.MIDDLE_CENTER);
+			
+			TextField negative = new TextField();
+			quantityLayout.addComponent(negative);
+			negative.setId("negative");
+			negative.setValue(LCDetail.getNegativeTolerance().toString());
+			negative.setWidth("50px");
+			negative.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Quantity Negative Tolerance must be a decimal up to two places precision"));
+			
+			Label percent = new Label("%");
+			quantityLayout.addComponent(percent);
+			quantityLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
+			
 			TextField price = new TextField();
 			price.setValue(LCDetail.getAmount().toString());
-			price.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Libility must be a decimal up to two places precision"));
+			price.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Unit Price must be a decimal up to two places precision"));
 			Double totalAmount = LCDetail.getAmount()*LCDetail.getQunatity();
 			Label totalamount = new Label(format.format(totalAmount));
 			Button remove = new Button("Remove");
@@ -266,6 +332,29 @@ public class AddLCDetailWindow extends Window {
 		        }
 			});
 			
+			positive.addValueChangeListener(e -> {
+				try {
+					positive.validate();
+		        	submit.setEnabled(true);
+		        	
+		        } catch (InvalidValueException e2) {
+		            Notification.show(e2.getMessage());
+		            positive.setValidationVisible(true);
+		            submit.setEnabled(false);
+		        }
+			});
+			
+			negative.addValueChangeListener(e -> {
+				try {
+					negative.validate();
+		        	submit.setEnabled(true);
+		        	
+		        } catch (InvalidValueException e2) {
+		            Notification.show(e2.getMessage());
+		            negative.setValidationVisible(true);
+		            submit.setEnabled(false);
+		        }
+			});
 			
 			remove.addClickListener(
 					new RowDeleteListener(new Integer(tableIds)));
@@ -276,7 +365,7 @@ public class AddLCDetailWindow extends Window {
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = quantity;
 			linesTypical[3] = balquantity;
-			linesTypical[4] = allquantity;
+			linesTypical[4] = quantityLayout;
 			linesTypical[5] = price;
 			linesTypical[6] = totalamount;
 			linesTypical[7] = remove;
@@ -306,10 +395,40 @@ public class AddLCDetailWindow extends Window {
 		if(used !=null)
 				bal = bal - used;
 		Label balquantity = new Label(format.format(bal));
+		
+		HorizontalLayout quantityLayout = new HorizontalLayout();
+		
 		TextField allquantity = new TextField();
-		allquantity.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Libility must be a decimal up to two places precision"));
+		quantityLayout.addComponent(allquantity);
+		allquantity.setId("quantity");
+		allquantity.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Quantity must be a decimal up to two places precision"));
+		
+		Label plus = new Label("+");
+		quantityLayout.addComponent(plus);
+		quantityLayout.setComponentAlignment(plus, Alignment.MIDDLE_RIGHT);
+		
+		TextField positive = new TextField();
+		quantityLayout.addComponent(positive);
+		positive.setId("positive");
+		positive.setWidth("50px");
+		positive.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Quantity Positive Tolerance must be a decimal up to two places precision"));
+		
+		Label symbol = new Label("%/-");
+		quantityLayout.addComponent(symbol);
+		quantityLayout.setComponentAlignment(symbol, Alignment.MIDDLE_CENTER);
+		
+		TextField negative = new TextField();
+		quantityLayout.addComponent(negative);
+		negative.setId("negative");
+		negative.setWidth("50px");
+		negative.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Quantity Negative Tolerance must be a decimal up to two places precision"));
+		
+		Label percent = new Label("%");
+		quantityLayout.addComponent(percent);
+		quantityLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
+		
 		TextField price = new TextField();
-		price.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Libility must be a decimal up to two places precision"));
+		price.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Unit Price must be a decimal up to two places precision"));
 		Label totalamount = new Label();
 		Button remove = new Button("Remove");
 		
@@ -352,6 +471,29 @@ public class AddLCDetailWindow extends Window {
 	        }
 		});
 		
+		positive.addValueChangeListener(e -> {
+			try {
+				positive.validate();
+	        	submit.setEnabled(true);
+	        	
+	        } catch (InvalidValueException e2) {
+	            Notification.show(e2.getMessage());
+	            positive.setValidationVisible(true);
+	            submit.setEnabled(false);
+	        }
+		});
+		
+		negative.addValueChangeListener(e -> {
+			try {
+				negative.validate();
+	        	submit.setEnabled(true);
+	        	
+	        } catch (InvalidValueException e2) {
+	            Notification.show(e2.getMessage());
+	            negative.setValidationVisible(true);
+	            submit.setEnabled(false);
+	        }
+		});
 		
 		remove.addClickListener(
 				new RowDeleteListener(new Integer(tableIds)));
@@ -361,7 +503,7 @@ public class AddLCDetailWindow extends Window {
 		linesTypical[1] = LCresourceRef;
 		linesTypical[2] = quantity;
 		linesTypical[3] = balquantity;
-		linesTypical[4] = allquantity;
+		linesTypical[4] = quantityLayout;
 		linesTypical[5] = price;
 		linesTypical[6] = totalamount;
 		linesTypical[7] = remove;

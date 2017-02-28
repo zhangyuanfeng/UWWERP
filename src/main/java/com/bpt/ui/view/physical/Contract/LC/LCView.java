@@ -53,8 +53,6 @@ public class LCView extends CustomComponent implements BaseView {
 	
 	private AddLCWindow addLCWindow;
 	
-	private ERPPanel panel;
-
 	public LCView(@Autowired ApplicationContext context) {
 		this.context = context;
 		
@@ -67,17 +65,19 @@ public class LCView extends CustomComponent implements BaseView {
 
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		
-		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
+		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
 		
-		//自定义容器
-		panel = new ERPPanel();
-		panel.setHeader("");
-		mainLayout.addComponent(panel);
+		//工具条布局
+		CssLayout barlayout = new CssLayout();
+		barlayout.setWidth("100%");
+		mainLayout.addComponent(barlayout);
 		
 		//按钮
 		Button newLC = new Button("New L/C");
+		barlayout.addComponent(newLC);
 		newLC.setIcon(FontAwesome.PLUS);
 		newLC.addStyleName("erp-btn erp-primary erp-pull-right");
 		newLC.addClickListener(e -> {
@@ -86,14 +86,14 @@ public class LCView extends CustomComponent implements BaseView {
 			addLCWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addLCWindow);
 		});
-		panel.addHeaderComponents(newLC);
-		
 
 		//数据表
 		table = new Table();
+		mainLayout.addComponent(table);
 		//表格样式
+		table.setSizeFull();
 		table.addStyleName("erp-table erp-table-striped");
-		panel.addBodyContent(table);
+		table.setWidth("100%");
 		
 		//
 		container = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
@@ -235,7 +235,7 @@ public class LCView extends CustomComponent implements BaseView {
 		
 		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","allocatedValue","balValue","currency","type","effectiveDate","expiryDate");
 		table.setSizeFull();
-		
+		mainLayout.setExpandRatio(table, 1.0f);
 		
 		initDate();
 	
