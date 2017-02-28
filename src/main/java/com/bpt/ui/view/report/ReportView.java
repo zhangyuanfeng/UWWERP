@@ -1,7 +1,9 @@
 package com.bpt.ui.view.report;
 
+import com.bpt.ui.view.BaseView;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -12,7 +14,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = ReportView.REPORT_VIEW)
-public class ReportView extends CustomComponent implements View{
+public class ReportView extends CustomComponent implements BaseView{
 	public final static String REPORT_VIEW = "reportView";
 
 	public ReportView() {
@@ -54,6 +56,26 @@ public class ReportView extends CustomComponent implements View{
 	@Override
 	public void enter(ViewChangeEvent event) {
 
+	}
+
+	@Override
+	public String getPathName() {
+		return "Report";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.LIST;
+	}
+
+	@Override
+	public String getViewName() {
+		return REPORT_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return null;
 	}
 }
 
