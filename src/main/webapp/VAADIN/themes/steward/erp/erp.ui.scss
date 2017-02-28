@@ -609,10 +609,7 @@
     display: block;
   }
 
-  .erp-card .erp-card-header .erp-btn,
-  .erp-card .erp-card-header .erp-form-control{
-    padding:3px 13px;
-  }
+
   .erp-card .erp-card-header .v-filterselect{height:30px;}
   .erp-card .erp-card-header .erp-btn{margin-left:5px;}
   
@@ -683,6 +680,12 @@
 
   .erp-card-footer-hidden .erp-card-footer{
     display: none;
+  }
+  .erp-card .erp-card-header .erp-btn,
+  .erp-card .erp-card-header .erp-form-control,
+  .erp-card .erp-card-footer .erp-btn,
+  .erp-card .erp-card-footer .erp-form-control{
+    padding:3px 13px;
   }
 
 /*------------------------------------------------------------------------------------*/
