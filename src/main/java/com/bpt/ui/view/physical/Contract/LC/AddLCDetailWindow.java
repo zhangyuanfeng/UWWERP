@@ -268,7 +268,7 @@ public class AddLCDetailWindow extends Window {
 			TextField positive = new TextField();
 			quantityLayout.addComponent(positive);
 			positive.setId("positive");
-			positive.setValue(LCDetail.getPositiveTolerance().toString());
+			positive.setValue(LCDetail.getPositiveTolerance() == null ? "0" : LCDetail.getPositiveTolerance().toString());
 			positive.setWidth("50px");
 			positive.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Quantity Positive Tolerance must be a decimal up to two places precision"));
 			
@@ -279,7 +279,7 @@ public class AddLCDetailWindow extends Window {
 			TextField negative = new TextField();
 			quantityLayout.addComponent(negative);
 			negative.setId("negative");
-			negative.setValue(LCDetail.getNegativeTolerance().toString());
+			negative.setValue(LCDetail.getNegativeTolerance() == null ? "0" : LCDetail.getNegativeTolerance().toString());
 			negative.setWidth("50px");
 			negative.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Quantity Negative Tolerance must be a decimal up to two places precision"));
 			

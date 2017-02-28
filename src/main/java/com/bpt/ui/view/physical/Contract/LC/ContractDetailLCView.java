@@ -16,6 +16,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FontAwesome;
@@ -39,7 +40,7 @@ import com.vaadin.ui.themes.ValoTheme;
 @SuppressWarnings("serial")
 @Component
 @UIScope
-public class ContractDetailLCView extends CustomComponent {
+public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 
 
 	private ApplicationContext context;
@@ -95,7 +96,7 @@ public class ContractDetailLCView extends CustomComponent {
 		Button newLC = new Button("New L/C");
 		newLC.addStyleName("erp-btn erp-primary");
 		newLC.addClickListener(e -> {
-			addLCWindow = new AddLCWindow(context);
+			addLCWindow = new AddLCWindow(context, ContractDetailLCView.this);
 			addLCWindow.initDate(contract);
 			addLCWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addLCWindow);
@@ -134,8 +135,8 @@ public class ContractDetailLCView extends CustomComponent {
 		    	Button reference = new Button(elementData.getLcReference());
 		    	reference.setStyleName("link");
 		    	reference.addClickListener(e->{
-					addLCWindow = new AddLCWindow(context);
-					addLCWindow.initEditLCData(elementData);
+					addLCWindow = new AddLCWindow(context, ContractDetailLCView.this);
+					addLCWindow.initEditLCData(elementData, contract);
 					addLCWindow.setWidth("1200");
 					UI.getCurrent().addWindow(addLCWindow);
 		    	});
@@ -307,6 +308,11 @@ public class ContractDetailLCView extends CustomComponent {
 
 	public void setAddLCWindow(AddLCWindow addLCWindow) {
 		this.addLCWindow = addLCWindow;
+	}
+
+	@Override
+	public void refresh(Contract contract) {
+		initDate(contract);
 	}
 
 

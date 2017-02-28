@@ -38,7 +38,7 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = LCView.LC_VIEW)
-public class LCView extends CustomComponent implements BaseView {
+public class LCView extends CustomComponent implements BaseView, LCRefresh {
 	public final static String LC_VIEW = "LCView";
 
 	private ApplicationContext context;
@@ -81,7 +81,7 @@ public class LCView extends CustomComponent implements BaseView {
 		newLC.setIcon(FontAwesome.PLUS);
 		newLC.addStyleName("erp-btn erp-primary erp-pull-right");
 		newLC.addClickListener(e -> {
-			addLCWindow = new AddLCWindow(context);
+			addLCWindow = new AddLCWindow(context, LCView.this);
 			//addLCWindow.initNewEvent(contract);
 			addLCWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addLCWindow);
@@ -121,8 +121,8 @@ public class LCView extends CustomComponent implements BaseView {
 		    	Button reference = new Button(elementData.getLcReference());
 		    	reference.setStyleName("link");
 		    	reference.addClickListener(e->{
-					addLCWindow = new AddLCWindow(context);
-					addLCWindow.initEditLCData(elementData);
+					addLCWindow = new AddLCWindow(context, LCView.this);
+					addLCWindow.initEditLCData(elementData, null);
 					addLCWindow.setWidth("1200");
 					UI.getCurrent().addWindow(addLCWindow);
 		    	});
@@ -241,7 +241,7 @@ public class LCView extends CustomComponent implements BaseView {
 	
 	}
 
-	public void initDate(){
+	public void initDate() {
 		container.removeAllItems();
 		container.addAll(lcService.findAll());	
 	}
@@ -277,6 +277,11 @@ public class LCView extends CustomComponent implements BaseView {
 	@Override
 	public String getParentViewName() {
 		return PhysicalView.PHYSICAL_VIEW;
+	}
+
+	@Override
+	public void refresh(Contract contract) {
+		initDate();
 	}
 
 }

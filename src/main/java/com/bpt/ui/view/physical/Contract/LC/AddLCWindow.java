@@ -23,6 +23,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.UserService;
+import com.bpt.ui.view.physical.Contract.Invoice.InvoiceRefresh;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -125,9 +126,13 @@ public class AddLCWindow extends Window {
 	
 	private AddLCDetailWindow addLCDetailWindow;
 	
-	public AddLCWindow(@Autowired ApplicationContext context)  {  
+	private LCRefresh lcRefresh;
+	
+	public AddLCWindow(@Autowired ApplicationContext context, LCRefresh lcRefresh)  {  
 		super(); // Set window caption			
 		center();
+		
+		this.lcRefresh = lcRefresh;
 		
 		itemService = context.getBean(ItemService.class);
 		
@@ -710,7 +715,7 @@ public class AddLCWindow extends Window {
 		
 		
 		table = new Table();
-		
+		table.setWidth("70%");
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 		
@@ -759,9 +764,13 @@ public class AddLCWindow extends Window {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
 		    	
 		    	StringBuffer sb = new StringBuffer();
-		    	sb.append(elementData.getQunatity().toString()).append(" ")
-		    	.append("+").append(elementData.getPositiveTolerance().toString()).append("%")
-		    	.append("/-").append(elementData.getNegativeTolerance().toString()).append("%");
+		    	sb.append(elementData.getQunatity().toString());
+		    	if (elementData.getPositiveTolerance() != null)
+		    		sb.append(" ")
+		    		.append("+").append(elementData.getPositiveTolerance().toString()).append("%");
+		    	if (elementData.getNegativeTolerance() != null)
+		    	sb.append(elementData.getPositiveTolerance() == null ? " " : "/")
+		    	.append("-").append(elementData.getNegativeTolerance().toString()).append("%");
 		    	
 	    		return new Label(sb.toString());
 		    	
@@ -950,17 +959,17 @@ public class AddLCWindow extends Window {
 			lc.setLcDate(LCDateValue.getValue());
 			lc.setExpiryDate(ExpiryDateValue.getValue());
 			lc.setPlaceOfExpiry(PlaceOfExpiryValue.getValue());
-			if(LCAmountValue!=null)
+			if(LCAmountValue!=null&&!LCAmountValue.isEmpty())
 				lc.setLcAmount(new Double(LCAmountValue.getValue()));
-			if(UsanceDaysValue!=null)
+			if(UsanceDaysValue!=null&&!UsanceDaysValue.isEmpty())
 				lc.setUsanceDays(new Integer(UsanceDaysValue.getValue()));
-			if(RedClauseAmountValue!=null)
+			if(RedClauseAmountValue!=null&&!RedClauseAmountValue.isEmpty())
 				lc.setRedClauseAmount(new Double(RedClauseAmountValue.getValue()));
-			if(PositiveToleranceValue!=null)
+			if(PositiveToleranceValue!=null&&!PositiveToleranceValue.isEmpty())
 				lc.setPositiveTolerance(new Double(PositiveToleranceValue.getValue()));
-			if(NegativeToleranceValue!=null)
+			if(NegativeToleranceValue!=null&&!NegativeToleranceValue.isEmpty())
 				lc.setNegativeTolerance(new Double(NegativeToleranceValue.getValue()));
-			if(DocPresentationDaysValue!=null)
+			if(DocPresentationDaysValue!=null&&!DocPresentationDaysValue.isEmpty())
 				lc.setDocPresentationDays(new Integer(DocPresentationDaysValue.getValue()));
 			lc.setPresentation((String) PresentationValue.getValue());
 			lc.setPresentationBasis((Item) PresentationBasisValue.getValue());
@@ -1019,8 +1028,9 @@ public class AddLCWindow extends Window {
 		this.contract = contract;
 	}
 	
-	public void initEditLCData(Letterofcredit lc){
+	public void initEditLCData(Letterofcredit lc, Contract contract){
 			this.lc = lc ;
+			this.contract = contract;
 			
 			ImportedValue.setValue(lc.getImported());
 			RequestDateValue.setValue(lc.getRequestDate());
@@ -1083,7 +1093,8 @@ public class AddLCWindow extends Window {
 
     //提交后关闭
 	public void commitAfter() {		
-		close();	
+		close();
+		lcRefresh.refresh(contract);
 	}
 
 	public BeanItemContainer<LcResourceMapping> getLcResourceMappingContainer() {
