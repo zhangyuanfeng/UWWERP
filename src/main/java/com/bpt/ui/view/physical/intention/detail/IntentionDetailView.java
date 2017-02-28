@@ -1012,7 +1012,7 @@ public class IntentionDetailView extends CustomComponent{
 				GridLayout commodityInfo = new GridLayout(4, 4);
 				commodityInfo.addStyleName("erp-form-view");
 				commodityInfo.setWidth("100%");
-				commodityInfo.setSpacing(true);
+				commodityPanel.addBodyContent(commodityInfo);
 
 				//commodityInfo.setCaption("Resource"+i+": "+resourceItem.getResourceRef());
 				Label Commodity = new Label("Commodity:");
@@ -1053,7 +1053,6 @@ public class IntentionDetailView extends CustomComponent{
 				commodityInfo.addComponent(priceformula, 0,3);
 				commodityInfo.addComponent(priceformulaValue, 1,3,3,3);
 
-				commodityLayout.addComponent(commodityInfo);
 				
 				
 				//HorizontalLayout commoperation = new HorizontalLayout();
