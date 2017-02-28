@@ -258,13 +258,15 @@ public class ContractDetailMainView extends CustomComponent {
 		//主信息编辑按钮
 		Edit = new Button("Edit");
 		Edit.addStyleName("erp-btn erp-primary");
-		operation.addComponent(Edit);
-		
-		operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
+		//operation.addComponent(Edit);
+		//operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
 		Edit.addClickListener(e -> {
 			buildEditMainInfo();
 		});
+		mainInfoPanel.addHeaderComponents(Edit);
 		
+		
+		//添加商品
 		Button commAdd = new Button("Add Commodity");
 		commAdd.addStyleName("erp-btn erp-primary");
 		commAdd.addClickListener(e -> {
@@ -278,8 +280,9 @@ public class ContractDetailMainView extends CustomComponent {
 			addShipPartyWindow.initNewData(resourceItem);
 			UI.getCurrent().addWindow(addShipPartyWindow);
 		});
+		mainInfoPanel.addBottomComponents(commAdd,"left");
 
-		mainLayout.addComponent(commAdd);
+		//mainLayout.addComponent(commAdd);
 		mainLayout.addComponent(footLayout);
 		mainLayout.setSizeFull();
 		//panel.setSizeFull();

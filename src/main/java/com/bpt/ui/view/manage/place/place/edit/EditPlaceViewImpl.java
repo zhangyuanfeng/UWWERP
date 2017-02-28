@@ -9,6 +9,7 @@ import com.bpt.entity.City;
 import com.bpt.entity.Country;
 import com.bpt.entity.Place;
 import com.bpt.entity.Province;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
 import com.vaadin.data.Property.ValueChangeEvent;
@@ -18,6 +19,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -37,7 +39,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditPlaceViewImpl.EDITPLACE_VIEW)
-public class EditPlaceViewImpl extends CustomComponent implements View, EditPlaceView {
+public class EditPlaceViewImpl extends CustomComponent implements BaseView, EditPlaceView {
 	public final static String EDITPLACE_VIEW = "editPlaceIdView";
 	private EditPlacePresenter presenter;
 	private ComboBox countryComboBox;
@@ -314,5 +316,25 @@ public class EditPlaceViewImpl extends CustomComponent implements View, EditPlac
 	@Override
 	public void submitEnable() {
 		commit.setEnabled(true);
+	}
+
+	@Override
+	public String getPathName() {
+		return "Place details";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.MAP;
+	}
+
+	@Override
+	public String getViewName() {
+		return EDITPLACE_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return PlaceManageView.PLACE_MANAGE_VIEW;
 	}
 }

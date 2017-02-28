@@ -1,10 +1,10 @@
 package com.bpt.ui.view.physical.intention.detail;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
@@ -52,6 +52,7 @@ public class AddIntentionCommodityWindow extends Window {
 	private ComboBox CommodityValue;
 	private ComboBox BrandValue;
 	private TextField QuantityValue;
+	private ComboBox unitValue;
 	private TextField TolerPlusValue;
 	private TextField TolerMinusValue;
 	private TextField PriceShortFormValue;
@@ -70,7 +71,7 @@ public class AddIntentionCommodityWindow extends Window {
 		center();
 		this.context = context;
 		itemService = context.getBean(ItemService.class);
-
+		
 		commodityService = context.getBean(CommodityService.class);
 
 		contractresourceService = context.getBean(ContractresourceService.class);
@@ -170,7 +171,19 @@ public class AddIntentionCommodityWindow extends Window {
 		ToleranceLayout.addComponent(TolerMinusValue);
 		ToleranceLayout.addComponent(TolerEnd);
 
-		gridLayout.addComponent(ToleranceLayout, 2, 2, 3, 2);
+		gridLayout.addComponent(ToleranceLayout, 2, 2);
+		
+		unitValue = new ComboBox();
+		ItemGroup unitValueGroup = new ItemGroup();
+		unitValueGroup.setId(ItemConstants.GROUP_QUANTITY_TYPE);
+		List<Item> unitValueList = itemService.findByItemGroup(unitValueGroup);
+		BeanItemContainer<Item> unitValueContainer = new BeanItemContainer<Item>(Item.class);
+		unitValueContainer.addAll(unitValueList);
+		unitValue.setContainerDataSource(unitValueContainer);
+		unitValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		unitValue.setItemCaptionPropertyId("name");
+		unitValue.setNullSelectionAllowed(false);
+		gridLayout.addComponent(unitValue, 3, 2);
 
 		Label PriceShortForm = new Label("Price Short Form:");
 		gridLayout.addComponent(PriceShortForm, 0, 3);
@@ -238,6 +251,7 @@ public class AddIntentionCommodityWindow extends Window {
 			TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
 		PriceShortFormValue.setValue(resourceItem.getPriceDetail());
 		currencyValue.setValue(resourceItem.getCurrency());
+		unitValue.setValue(resourceItem.getUint());
 		if (resourceItem.getCounterpartyResource() != null) {
 			CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());
 			AllcateAmountValue.setValue(resourceItem.getQuantity().toString());
@@ -329,11 +343,13 @@ public class AddIntentionCommodityWindow extends Window {
 						Contractresource newbatch = new Contractresource();
 						newbatch.setCommodity(resourceItem.getCommodity());
 						newbatch.setQuantity(amount - allocateValue);
+						newbatch.setUint(resourceItem.getUint());
 						newbatch.setTolerancePlus(resourceItem.getTolerancePlus());
 						newbatch.setToleranceMinus(resourceItem.getToleranceMinus());
 						newbatch.setPriceDetail(resourceItem.getPriceDetail());
 						newbatch.setPriceFormula(resourceItem.getPriceFormula());
 						newbatch.setCurrency(resourceItem.getCurrency());
+						newbatch.setUint(resourceItem.getUint());
 						newbatch.setContract(resourceItem.getContract());
 						newbatch = contractresourceService.save(newbatch);
 
@@ -377,6 +393,7 @@ public class AddIntentionCommodityWindow extends Window {
 			resourceItem.setResourceRef(contractresourceService.findResourceRef(resourceItem.getContract(),
 					(Commodity) BrandValue.getValue()));
 		resourceItem.setCurrency((Item) currencyValue.getValue());
+		resourceItem.setUint((Item) unitValue.getValue());
 		resourceItem.setCounterpartyResource(
 				contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()));
 		resourceItem = contractresourceService.save(resourceItem);
