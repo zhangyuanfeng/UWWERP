@@ -36,7 +36,6 @@ import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.component.ExcelDownload;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
