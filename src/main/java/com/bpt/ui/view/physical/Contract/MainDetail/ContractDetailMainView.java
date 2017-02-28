@@ -28,6 +28,7 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -57,11 +58,12 @@ import com.vaadin.ui.VerticalLayout;
 @UIScope
 public class ContractDetailMainView extends CustomComponent {
 
-
+	private VerticalLayout mainLayout;
+	
 	private GridLayout grid;
 
 	private VerticalLayout mainInfoLayout;
-
+	
 	private ApplicationContext context;
 
 	private Contract contract;
@@ -187,6 +189,9 @@ public class ContractDetailMainView extends CustomComponent {
 	private ComboBox TeamValue;
 	private BeanItemContainer<UserMemeberItem> TeamContainer;
 
+	//主信息容器
+	private ERPPanel mainInfoPanel;
+	
 	public ContractDetailMainView(@Autowired ApplicationContext context) {
 		
 		this.context = context;
@@ -216,20 +221,22 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		setCaption("Main");
 
-		Panel panel = new Panel();
+		//Panel panel = new Panel();
+		
 		// 主布局
-		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		//mainLayout.setWidth("100%");
-		mainLayout.addStyleName("erp-box-block erp-p-15 erp-bg-none");
+		mainLayout.addStyleName("erp-box-block erp-p-15");
 
 		// 主信息布局
 		mainInfoLayout = new VerticalLayout();
-		// 初始化页面布局用Label显示
-		buildMainInfo();
 		mainInfoLayout.setWidth("100%");
 		mainInfoLayout.setSpacing(true);
 		mainLayout.addComponent(mainInfoLayout);
+		// 初始化页面布局用Label显示
+		buildMainInfo();
+	
 
 		operation = new HorizontalLayout();
 
@@ -248,15 +255,16 @@ public class ContractDetailMainView extends CustomComponent {
 		footLayout.setWidth("100%");
 		footLayout.setHeight("5%");
 
+		//主信息编辑按钮
 		Edit = new Button("Edit");
 		Edit.addStyleName("erp-btn erp-primary");
 		operation.addComponent(Edit);
+		
 		operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
-
 		Edit.addClickListener(e -> {
 			buildEditMainInfo();
 		});
-
+		
 		Button commAdd = new Button("Add Commodity");
 		commAdd.addStyleName("erp-btn erp-primary");
 		commAdd.addClickListener(e -> {
@@ -274,12 +282,13 @@ public class ContractDetailMainView extends CustomComponent {
 		mainLayout.addComponent(commAdd);
 		mainLayout.addComponent(footLayout);
 		mainLayout.setSizeFull();
-		panel.setSizeFull();
-		panel.setContent(mainLayout);
+		//panel.setSizeFull();
+		//panel.setContent(mainLayout);
 
-		setCompositionRoot(panel);
+		setCompositionRoot(mainLayout);
 	}
 
+	//编辑主信息
 	private void buildEditMainInfo() {
 
 		mainInfoLayout.removeAllComponents();
@@ -764,6 +773,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 	}
 
+	//更新主信息
 	private void UpdateMainInfo() {
 
 		contract.setRoleId((Item) roleValue.getValue());
@@ -800,129 +810,180 @@ public class ContractDetailMainView extends CustomComponent {
 
 		contractService.save(contract);
 	} 
+	
 	// Label显示的页面
 	private void buildMainInfo() {
 
 		mainInfoLayout.removeAllComponents();
-
+		
+		//容器
+		mainInfoPanel = new ERPPanel();
+		mainInfoPanel.setHeader("Main Detail");
+		mainInfoLayout.addComponent(mainInfoPanel);
+		
+		//gridview
 		GridLayout mainInfo = new GridLayout(6, 8);
+		mainInfo.addStyleName("erp-form-view");
+		mainInfo.setSizeFull();
+		mainInfoPanel.addBodyContent(mainInfo);
 
-		mainInfo.setWidth("100%");
-		mainInfo.setSpacing(true);
-
-		mainInfo.setCaption("Main Detail");
+		//mainInfo.setCaption("Main Detail");
 
 		Label ContractReference = new Label("Contract Reference:");
+		ContractReference.addStyleName("erp-control-label");
 		refName = new Label();
+		refName.addStyleName("erp-form-control");
 		mainInfo.addComponent(ContractReference, 0,0);
 		mainInfo.addComponent(refName, 1,0);
 
 		Label Role = new Label("Role:");
+		Role.addStyleName("erp-control-label");
 		role = new Label();
+		role.addStyleName("erp-form-control");
 		mainInfo.addComponent(Role, 2,0);
 		mainInfo.addComponent(role, 3,0);
 
 		Label ContractDate = new Label("Contract Date:");
+		ContractDate.addStyleName("erp-control-label");
 		contractDate = new Label();
+		contractDate.addStyleName("erp-form-control");
 		mainInfo.addComponent(ContractDate, 0,1);
 		mainInfo.addComponent(contractDate, 1,1);
 
 		Label ContractType = new Label("Contract Type:");
+		ContractType.addStyleName("erp-control-label");
 		contractType = new Label();
+		contractType.addStyleName("erp-form-control");
 		mainInfo.addComponent(ContractType, 2,1);
 		mainInfo.addComponent(contractType, 3,1);
 
 		Label INCOTERMS = new Label("INCOTERMS:");
+		INCOTERMS.addStyleName("erp-control-label");
 		incoterms = new Label();
+		incoterms.addStyleName("erp-form-control");
 		mainInfo.addComponent(INCOTERMS, 4,1);
 		mainInfo.addComponent(incoterms, 5,1);
 
 		Label Counterparty = new Label("Counterparty:");
+		Counterparty.addStyleName("erp-control-label");
 		counterparty = new Label();
+		counterparty.addStyleName("erp-form-control");
 		mainInfo.addComponent(Counterparty, 0,2);
 		mainInfo.addComponent(counterparty, 1,2);
 
 		Label Scounterparty = new Label("Ship to Counterparty:");
+		Scounterparty.addStyleName("erp-control-label");
 		scounterparty = new Label();
+		scounterparty.addStyleName("erp-form-control");
 		mainInfo.addComponent(Scounterparty, 2,2);
 		mainInfo.addComponent(scounterparty, 3,2);
 
 		Label Icounterparty = new Label("Invoice to Counterparty:");
+		Icounterparty.addStyleName("erp-control-label");
 		icounterparty = new Label();
+		icounterparty.addStyleName("erp-form-control");
 		mainInfo.addComponent(Icounterparty, 4,2);
 		mainInfo.addComponent(icounterparty, 5,2);
 
 		Label Trader = new Label("Trader:");
+		Trader.addStyleName("erp-control-label");
 		trader = new Label();
+		trader.addStyleName("erp-form-control");
 		mainInfo.addComponent(Trader, 0,3);
 		mainInfo.addComponent(trader, 1,3);
 
 		Label CostCenter = new Label("Cost Center:");
+		CostCenter.addStyleName("erp-control-label");
 		costCenter = new Label();
+		costCenter.addStyleName("erp-form-control");
 		mainInfo.addComponent(CostCenter, 2,3);
 		mainInfo.addComponent(costCenter, 3,3);
 
 		Label OperationUser = new Label("Operation User:");
+		OperationUser.addStyleName("erp-control-label");
 		operationUser = new Label();
+		operationUser.addStyleName("erp-form-control");
 		mainInfo.addComponent(OperationUser, 4,3);
 		mainInfo.addComponent(operationUser, 5,3);
 
 		Label Broker = new Label("Broker:");
+		Broker.addStyleName("erp-control-label");
 		broker = new Label();
+		broker.addStyleName("erp-form-control");
 		mainInfo.addComponent(Broker, 0,4);
 		mainInfo.addComponent(broker, 1,4);
 
 		Label CounterpartyRef = new Label("Counterparty Ref:");
+		CounterpartyRef.addStyleName("erp-control-label");
 		counterpartyRef = new Label();
+		counterpartyRef.addStyleName("erp-form-control");
 		mainInfo.addComponent(CounterpartyRef, 2,4);
 		mainInfo.addComponent(counterpartyRef, 3,4);
 
 		Label PaymentTerms = new Label("Payment Terms:");
+		PaymentTerms.addStyleName("erp-control-label");
 		paymentTerm = new Label();
+		paymentTerm.addStyleName("erp-form-control");
 		mainInfo.addComponent(PaymentTerms, 4,4);
 		mainInfo.addComponent(paymentTerm, 5,4);
 
 		Label LoadLocation = new Label("Load Location:");
+		LoadLocation.addStyleName("erp-control-label");
 		loadLocation = new Label();
+		loadLocation.addStyleName("erp-form-control");
 		mainInfo.addComponent(LoadLocation, 0,5);
 		mainInfo.addComponent(loadLocation, 1,5);
 
 		Label UnloadLocation = new Label("Unload Location:");
+		UnloadLocation.addStyleName("erp-control-label");
 		unloadLocation = new Label();
+		unloadLocation.addStyleName("erp-form-control");
 		mainInfo.addComponent(UnloadLocation, 2,5);
 		mainInfo.addComponent(unloadLocation, 3,5);
 
 		Label IONumber = new Label("IO Number:");
+		IONumber.addStyleName("erp-control-label");
 		ionumber = new Label();
+		ionumber.addStyleName("erp-form-control");
 		mainInfo.addComponent(IONumber, 4,5);
 		mainInfo.addComponent(ionumber, 5,5);
 
 		Label LoadDateStart = new Label("Load Date Start:");
+		LoadDateStart.addStyleName("erp-control-label");
 		loadDateStart = new Label();
+		loadDateStart.addStyleName("erp-form-control");
 		mainInfo.addComponent(LoadDateStart, 0,6);
 		mainInfo.addComponent(loadDateStart, 1,6);
 
 		Label LoadDateEnd = new Label("Load Date End:");
+		LoadDateEnd.addStyleName("erp-control-label");
 		loadDateEnd = new Label();
+		loadDateEnd.addStyleName("erp-form-control");
 		mainInfo.addComponent(LoadDateEnd, 2,6);
 		mainInfo.addComponent(loadDateEnd, 3,6);
 
 		Label UnloadDateEnd = new Label("Unload Date End:");
+		UnloadDateEnd.addStyleName("erp-control-label");
 		unloadDateEnd = new Label();
+		unloadDateEnd.addStyleName("erp-form-control");
 		mainInfo.addComponent(UnloadDateEnd, 4,6);
 		mainInfo.addComponent(unloadDateEnd, 5,6);
 
 		Label RegardCounterparty = new Label("Regard as Counterparty:");
+		RegardCounterparty.addStyleName("erp-control-label");
 		regardCounterparty = new Label();
+		regardCounterparty.addStyleName("erp-form-control");
 		mainInfo.addComponent(RegardCounterparty, 0,7);
 		mainInfo.addComponent(regardCounterparty, 1,7);
 
 		Label PaymentDueDate = new Label("paymentDueDate:");
+		PaymentDueDate.addStyleName("erp-control-label");
 		paymentDueDate = new Label();
+		paymentDueDate.addStyleName("erp-form-control");
 		mainInfo.addComponent(PaymentDueDate, 2,7);
 		mainInfo.addComponent(paymentDueDate, 3,7);
 
-		mainInfoLayout.addComponent(mainInfo);
+		//mainInfoLayout.addComponent(mainInfo);
 	}
 	// 初始化数据
 	public void initDate(Contract contract){
