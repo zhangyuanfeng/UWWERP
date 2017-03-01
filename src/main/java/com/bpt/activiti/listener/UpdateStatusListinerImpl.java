@@ -18,12 +18,14 @@ import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
+import com.bpt.service.LCService;
 import com.bpt.service.UserService;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
@@ -55,6 +57,9 @@ public class UpdateStatusListinerImpl implements TaskListener,ExecutionListener 
     @Autowired
 	public UserService userService;
     
+    @Autowired
+    public LCService lcService;
+    
     private FixedValue statusUpdate;
 	
      
@@ -64,7 +69,7 @@ public class UpdateStatusListinerImpl implements TaskListener,ExecutionListener 
     	
     	String costType = (String) delegateTask.getVariable("eventType");
     	
-    	if(costType.equals("Cost")){
+    	if(costType.equals("Cost")||costType.equals("ComodityCost")){
     		
 	    	ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
 	   
@@ -126,6 +131,23 @@ public class UpdateStatusListinerImpl implements TaskListener,ExecutionListener 
 	        		contract.setUpdateTime(new Date());
 	        		contract.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));;
 		        	contractService.save(contract);
+	        	}
+	        }
+    	}
+    	
+    	if(costType.equals("LC")){
+    		
+    		Letterofcredit LC = lcService.findById(NumberUtils.parseInt(costId));
+	   
+	        if(LC !=null){
+	        	ItemGroup statusGroup = new ItemGroup();
+	        	statusGroup.setId(ItemConstants.GROUP_LC_STATUS);
+	        	Item status = itemService.findByItemGroupAndName(statusGroup, statusUpdate.getValue(delegateTask).toString());
+	        	if(status!=null){
+	        		LC.setStatus(status);
+	        		LC.setUpdateTime(new Date());
+	        		LC.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));;
+	        		lcService.save(LC);
 	        	}
 	        }
     	}

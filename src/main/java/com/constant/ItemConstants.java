@@ -20,6 +20,8 @@ public class ItemConstants {
 	public static final int GROUP_INVOICE_TYPE = 32;
 	// 信用证类型
 	public static final int GROUP_LC_TYPE = 30;
+	// 信用证类型
+	public static final int GROUP_LC_STATUS = 31;
 	// 信用证形式的信贷
 	public static final int GROUP_LC_FORM_OF_CREDIT = 22;
 	// 信用证适用规则
@@ -79,6 +81,8 @@ public class ItemConstants {
 	public static final int ITEM_LC_DRAFT = 43;
 	// 信用证申请中
 	public static final int ITEM_LC_REQUEST = 44;
+	// 信用证申请中
+	public static final int ITEM_LC_Rejected = 46;
 	// 美元
 	public static final int ITEM_USD = 27;
 	// 首款

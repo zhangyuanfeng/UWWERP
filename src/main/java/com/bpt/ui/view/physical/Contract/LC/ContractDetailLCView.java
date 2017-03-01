@@ -19,6 +19,7 @@ import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
@@ -226,15 +227,17 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
 				
-				Button EditBtn=new Button("Edit");
-				horLayout.addComponents(EditBtn);
-				EditBtn.addStyleName("link");
-				EditBtn.addClickListener(e->{
-					addLCWindow = new AddLCWindow(context, ContractDetailLCView.this);
-					addLCWindow.initEditLCData(elementData, contract);
-					addLCWindow.setWidth("1200");
-					UI.getCurrent().addWindow(addLCWindow);
-				});
+				if(elementData.getStatus().getId()==ItemConstants.ITEM_LC_DRAFT || elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected){
+					Button EditBtn=new Button("Edit");
+					horLayout.addComponents(EditBtn);
+					EditBtn.addStyleName("link");
+					EditBtn.addClickListener(e->{
+						addLCWindow = new AddLCWindow(context, ContractDetailLCView.this);
+						addLCWindow.initEditLCData(elementData, contract);
+						addLCWindow.setWidth("1200");
+						UI.getCurrent().addWindow(addLCWindow);
+					});
+				}
 				
 				return horLayout;
 			}
