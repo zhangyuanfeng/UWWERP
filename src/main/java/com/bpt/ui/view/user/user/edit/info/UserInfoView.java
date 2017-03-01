@@ -198,6 +198,7 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		});
 		
 		teamsTable = new Table();
+		teamsTable.addStyleName("erp-table erp-table-striped");
 		mainLayout.addComponent(teamsTable);
 //		teamsTable.setCaption("User Teams");
 		teamsTable.setWidth("100%");

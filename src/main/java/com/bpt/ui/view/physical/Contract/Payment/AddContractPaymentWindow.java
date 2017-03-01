@@ -316,7 +316,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		mainLayout.addComponents(gridLayout);
 
 		table = new Table();
-
+        table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("invoiceId", "Invoice ID");
 		table.setColumnHeader("invoiceRef", "Invoice Ref");
 		table.setColumnHeader("invoiceType", "Invoice Type");

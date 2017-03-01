@@ -142,7 +142,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		});
 
 		table = new Table();
-
+        table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("select", " ");
 		table.setColumnHeader("id", "id");
 		table.setColumnHeader("costType", "Cost Type");

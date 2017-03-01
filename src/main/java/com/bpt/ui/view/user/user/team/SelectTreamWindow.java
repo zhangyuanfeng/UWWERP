@@ -172,6 +172,7 @@ public class SelectTreamWindow extends Window {
 	
 	private Table buildTable() {
 		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		table.setWidth("100%");
 
 		table.setColumnHeader("select", "");

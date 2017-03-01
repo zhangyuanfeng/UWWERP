@@ -105,6 +105,7 @@ public class AddLCDetailWindow extends Window {
 		mainLayout.addComponent(add);
 		
 		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		mainLayout.addComponent(table);	
 		// 提交
 		submit = new Button("Submit");

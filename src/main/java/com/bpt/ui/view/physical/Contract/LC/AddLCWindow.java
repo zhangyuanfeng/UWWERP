@@ -715,6 +715,7 @@ public class AddLCWindow extends Window {
 		
 		
 		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		table.setWidth("100%");
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);

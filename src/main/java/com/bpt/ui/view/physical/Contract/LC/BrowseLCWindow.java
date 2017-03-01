@@ -91,6 +91,7 @@ public class BrowseLCWindow extends Window {
 		mainLayout.addComponent(gridLayout);
 		
 		table =new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		mainLayout.addComponent(table);
 
 		Label Imported = new Label("Import/Export");
