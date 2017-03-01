@@ -2,15 +2,23 @@ package com.bpt.ui.view.physical.Contract.PriceCenter;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.regex.Pattern;
 
+import org.activiti.engine.FormService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -18,6 +26,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
+import com.bpt.entity.User;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractShipmentEventService;
@@ -26,9 +35,11 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -48,6 +59,8 @@ public class ApprovePriceViewWindow  extends Window{
 	
 	private ApplicationContext context;
 	
+	private ComboBox costTypeValue;
+	
 	private Label PriceDetailLayer;
 	
 	private OptionGroup costType;
@@ -64,6 +77,10 @@ public class ApprovePriceViewWindow  extends Window{
 	
 	private Label TotalPrice;
 	
+	private Button apply;
+	
+	private Double amount;
+	
 	private ContractresourceService contractresourceService;
 	
 	private CommodityTypicalValueService commodityTypicalValueService;
@@ -79,6 +96,12 @@ public class ApprovePriceViewWindow  extends Window{
 	private ExpressionCalculateService expressionCalculateService;
 	
 	private ContractCostService contractCostService;
+	
+	@Autowired
+	private RepositoryService repositoryService;
+
+	@Autowired
+	private FormService formService;
 	
 	public ApprovePriceViewWindow(@Autowired ApplicationContext context)  {  
 		super(); // Set window caption			
@@ -101,6 +124,11 @@ public class ApprovePriceViewWindow  extends Window{
 		
 		contractCostService = context.getBean(ContractCostService.class);
 		
+		repositoryService = context.getBean(RepositoryService.class);
+		
+		repositoryService = context.getBean(RepositoryService.class);
+		
+		formService = context.getBean(FormService.class);
 		
 		itemService = context.getBean(ItemService.class);
 		
@@ -108,7 +136,7 @@ public class ApprovePriceViewWindow  extends Window{
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		
-		PriceDetailLayer = new Label("");
+		PriceDetailLayer = new Label("Commodity Cost Detail");
 		mainLayout.addComponent(PriceDetailLayer);
 		mainLayout.setComponentAlignment(PriceDetailLayer, Alignment.BOTTOM_CENTER);
 		
@@ -120,7 +148,7 @@ public class ApprovePriceViewWindow  extends Window{
 		
 		actionLayout.addComponent(newCost);
 		
-		ComboBox costTypeValue = new ComboBox();
+		costTypeValue = new ComboBox();
 		ItemGroup CommodityValueGroup = new ItemGroup();
 		CommodityValueGroup.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
 		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
@@ -172,7 +200,7 @@ public class ApprovePriceViewWindow  extends Window{
 		TotalPrice = new Label();
 		mainLayout.addComponent(TotalPrice);
 		
-		Button apply = new Button("Apply");
+		apply = new Button("Apply");
 		apply.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(apply);
 		mainLayout.setComponentAlignment(apply, Alignment.MIDDLE_CENTER);
@@ -222,6 +250,47 @@ public class ApprovePriceViewWindow  extends Window{
 			
 		pricetable.setPageLength(pricetable.getItemIds().size());
 		
+		apply.addClickListener(e->{
+
+			ContractCost contractCost = new ContractCost();
+			contractCost.setContract(contractResource.getContract());
+			contractCost.setCostType((Item) costTypeValue.getValue());
+			contractCost.setCompany(contractResource.getContract().getCounterpartyId());
+			contractCost.setDate(new Date());
+			contractCost.setAmount(amount);
+			contractCost.setCurrency(contractResource.getCurrency());
+			contractCost.setContractresource(contractResource);
+			contractCost.setDetail(((Item) costTypeValue.getValue()).getName()+" base on "+QuantityPeriod+" quantity and "+ParameterPeriod+" parameter");
+				
+			contractCost.setCreateBy(getCurrentUser());
+			contractCost.setCreateTime(new Date());
+			contractCost.setUpdateBy(getCurrentUser());
+			contractCost.setUpdateTime(new Date());
+
+			ContractShipmentEvent Pevent = contractShipmentEventService.findByContractresourceAndEventName(contractResource, ParameterPeriod);
+		    
+			ContractShipmentEvent Qevent = contractShipmentEventService.findByContractresourceAndEventName(contractResource, QuantityPeriod);
+		    
+			contractCost.setQuantityPeriod(Qevent.getId());
+			contractCost.setParameterPeriod(Pevent.getId());
+			contractCost = contractCostService.save(contractCost);
+			
+			ProcessDefinition processDefintition = 	repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("ComodityCostConfirm").latestVersion().singleResult();
+
+			Map<String,String> variables = new HashMap<String,String>();
+			variables.put("costCenter", contractResource.getContract().getCostCenter().getCostCenterCode());
+			variables.put("eventType", "ComodityCost");
+			variables.put("eventAction", "Submit");
+			variables.put("eventUser", getCurrentUser().getUserid());
+			variables.put("eventId", new Integer(contractCost.getId()).toString());
+			
+			ProcessInstance processInstance =  formService.submitStartFormData(processDefintition.getId(), variables);
+			
+			close();
+			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+			view.setSelectedTab(view.getContractCostView());
+		});
 		
 	}
 	
@@ -294,6 +363,12 @@ public class ApprovePriceViewWindow  extends Window{
 				
 			}
 			totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();	 
+			amount = totalValue;
 			provisionaltotalValueLabel.setValue("Total Price: "+decimalFormat.format(totalValue));  
 	}
+	
+	private User getCurrentUser() {
+        return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+    }
+	
 }

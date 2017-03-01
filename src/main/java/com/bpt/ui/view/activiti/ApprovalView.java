@@ -13,12 +13,15 @@ import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.activiti.view.ComodityCostConfirmView;
+import com.bpt.activiti.view.ContractApproveView;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
+import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.image.ProcessInstanceImage;
 import com.bpt.ui.view.activiti.operation.ApproveOperation;
-import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailMainView;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailView;
 import com.bpt.util.NumberUtils;
 import com.vaadin.data.util.BeanItemContainer;
@@ -55,6 +58,8 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 	private FormService formService;
     @Autowired
 	public ContractService contractService;
+    @Autowired
+	public ContractCostService contractCostService;
 	@Autowired
 	private ApplicationContext context;
 	private Label titleLabel;
@@ -73,7 +78,7 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 		taskService = context.getBean(TaskService.class);
 		formService = context.getBean(FormService.class);
 		contractService =  context.getBean(ContractService.class);
-		
+		contractCostService =  context.getBean(ContractCostService.class);
 		initUI();
 	}
 
@@ -196,10 +201,20 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 					mainView.initDate(contract);
 					mainLayout.addComponent(mainView);
 	        	}else{
-	        		ContractDetailMainView mainView =context.getBean(ContractDetailMainView.class);
+	        		ContractApproveView mainView =context.getBean(ContractApproveView.class);
 					mainView.initDate(contract);
 					mainLayout.addComponent(mainView);
 	        	}
+	        }
+    	}
+    	
+    	if(costType.equals("ComodityCost")){
+    		
+    		ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
+	        if(contractCost !=null){
+	        		ComodityCostConfirmView mainView =context.getBean(ComodityCostConfirmView.class);
+					mainView.initData(contractCost);
+					mainLayout.addComponent(mainView);
 	        }
     	}
 

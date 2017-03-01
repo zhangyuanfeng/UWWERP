@@ -85,13 +85,16 @@ public class ContractDetail extends TabSheet implements BaseView {
 
 	public void initData(Contract contract) {
 		// this.contract = contract;
-		mainSheet.initDate(contract);
+		//mainSheet.initDate(contract);
 		this.setSelectedTab(mainSheet);
 		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {
 				// initData(contract) ;
 				TabSheet tabsheet = event.getTabSheet();
 				String caption = tabsheet.getSelectedTab().getCaption();
+				if (caption.equals("Main")) {
+					mainSheet.initDate(contract);
+				}
 				if (caption.equals("LC")) {
 					lcSheet.initDate(contract);
 				}

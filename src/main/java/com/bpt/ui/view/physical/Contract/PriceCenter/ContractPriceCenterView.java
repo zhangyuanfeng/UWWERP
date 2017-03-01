@@ -253,40 +253,6 @@ public class ContractPriceCenterView extends CustomComponent {
 				approvePriceViewWindow.setWidth("800px");
 				UI.getCurrent().addWindow(approvePriceViewWindow);
 				
-				/*	
-				Item costType = new Item();
-				costType.setId(ItemConstants.ITEM_PURCHASE);
-				ContractCost contractCost;
-				List<ContractCost> contractCosts = contractCostService.findByContractresourceAndCostType(resourceItem, costType);
-				if(contractCosts.size() > 0){
-					contractCost = contractCosts.get(0);
-					contractCost.setDate(new Date());
-					contractCost.setAmount(new Double(provisionaltotalValueLabel.getValue()));
-					contractCost.setDetail("Provisional Price Base on "+provisionalparameterPeriod.getValue());	
-					
-					// 2017-02-14 BE-32
-					contractCost.setUpdateBy(getCurrentUser());
-					contractCost.setUpdateTime(new Date());
-					
-				}else{
-					contractCost = new ContractCost();
-					contractCost.setCostType(costType);
-					contractCost.setCompany(contract.getCounterpartyId());
-					contractCost.setDate(new Date());
-					contractCost.setAmount(new Double(provisionaltotalValueLabel.getValue()));
-					contractCost.setCurrency(resourceItem.getCurrency());
-					contractCost.setContractresource(resourceItem);
-					contractCost.setDetail("Provisional Price Base on "+provisionalparameterPeriod.getValue());
-					
-					// 2017-02-14 BE-32
-					contractCost.setCreateBy(getCurrentUser());
-					contractCost.setCreateTime(new Date());
-					contractCost.setUpdateBy(getCurrentUser());
-					contractCost.setUpdateTime(new Date());
-				}
-				
-				contractCostService.save(contractCost);
-				*/
 			});
 			
 			//下拉选择事件

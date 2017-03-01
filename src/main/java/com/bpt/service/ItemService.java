@@ -33,7 +33,7 @@ public class ItemService {
 		return itemRepository.findById(id);
 	}
 	
-	public Item findByItemGroupAndName(ItemGroup gourpid,String name) {
+	public Item findByItemGroupAndName(ItemGroup gourpid, String name) {
 		return itemRepository.findByItemGroupAndName(gourpid,name);
 	}
 	
@@ -42,7 +42,7 @@ public class ItemService {
 			return null;
 		}
 		
-		return itemRepository.findByName(StringUtils.trimSpaces(name));
+		return itemRepository.findByName(StringUtils.trimSpaces(name).toLowerCase());
 	}
 
 	public Item save(Item contract) {

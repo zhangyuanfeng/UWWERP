@@ -18,6 +18,7 @@ import com.bpt.service.LCService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
+import com.bpt.util.StringUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
@@ -133,6 +134,8 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Letterofcredit elementData = (Letterofcredit) itemId;
 		    	Button reference = new Button(elementData.getLcReference());
+		    	if (StringUtils.isTrimEmpty(elementData.getLcReference()))
+		    		reference.setCaption(elementData.getId().toString());
 		    	reference.setStyleName("link");
 		    	reference.addClickListener(e->{
 					addLCWindow = new AddLCWindow(context, ContractDetailLCView.this);

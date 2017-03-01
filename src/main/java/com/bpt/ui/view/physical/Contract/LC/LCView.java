@@ -17,6 +17,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
+import com.bpt.util.StringUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -119,6 +120,8 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Letterofcredit elementData = (Letterofcredit) itemId;
 		    	Button reference = new Button(elementData.getLcReference());
+		    	if (StringUtils.isTrimEmpty(elementData.getLcReference()))
+		    		reference.setCaption(elementData.getId().toString());
 		    	reference.setStyleName("link");
 		    	reference.addClickListener(e->{
 					addLCWindow = new AddLCWindow(context, LCView.this);

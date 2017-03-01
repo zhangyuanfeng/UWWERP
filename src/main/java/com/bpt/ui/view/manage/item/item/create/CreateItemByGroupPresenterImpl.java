@@ -41,7 +41,7 @@ public class CreateItemByGroupPresenterImpl implements CreateItemByGroupPresente
 
 	@Override
 	public void submit() {
-		if (itemService.findByName(item.getName()).size() == 0) {
+		if (itemService.findByItemGroupAndName(item.getItemGroup(), item.getName()) == null) {
 			item.setCreateBy(getCurrentUser());
 			item.setCreateTime(new Date());
 			item.setUpdateBy(getCurrentUser());
