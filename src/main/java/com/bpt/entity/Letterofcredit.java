@@ -3,15 +3,13 @@ package com.bpt.entity;
 import java.io.Serializable;
 import javax.persistence.*;
 import java.util.Date;
-import java.util.List;
-
 
 /**
  * The persistent class for the letterofcredit database table.
  * 
  */
 @Entity
-@NamedQuery(name="Letterofcredit.findAll", query="SELECT l FROM Letterofcredit l")
+@NamedQuery(name = "Letterofcredit.findAll", query = "SELECT l FROM Letterofcredit l")
 public class Letterofcredit implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -20,659 +18,561 @@ public class Letterofcredit implements Serializable {
 	private Integer id;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="counterparty_id")
+	@JoinColumn(name = "counterparty_id")
 	private Company counterparty;
 
 	@Temporal(TemporalType.DATE)
-	@Column(name="effective_date")
+	@Column(name = "effective_date")
 	private Date effectiveDate;
 
 	@Temporal(TemporalType.DATE)
-	@Column(name="expiry_date")
+	@Column(name = "expiry_date")
 	private Date expiryDate;
-	
+
 	@Temporal(TemporalType.DATE)
-	@Column(name="request_date")
+	@Column(name = "request_date")
 	private Date requestDate;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="issue_bank_id")
+	@JoinColumn(name = "issue_bank_id")
 	private Company issueBank;
 
-	@Column(name="lc_amount")
+	@Column(name = "lc_amount")
 	private Double lcAmount;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="lc_currency_id")
+	@JoinColumn(name = "lc_currency_id")
 	private Item lcCurrency;
 
 	@Temporal(TemporalType.DATE)
-	@Column(name="lc_date")
+	@Column(name = "lc_date")
 	private Date lcDate;
 
-	@Column(name="lc_reference")
+	@Column(name = "lc_reference")
 	private String lcReference;
 
-	@Column(name="lc_short_desc")
+	@Column(name = "lc_short_desc")
 	private String lcShortDesc;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="lc_type_id")
+	@JoinColumn(name = "lc_type_id")
 	private Item lcType;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="status_id")
+	@JoinColumn(name = "status_id")
 	private Item status;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="legal_entity")
+	@JoinColumn(name = "legal_entity")
 	private Company legalEntity;
-	
+
 	private String tag;
-	
-	@Column(name="doc_credit")
+
+	@Column(name = "doc_credit")
 	private String docCredit;
-	
-	@Column(name="sight_usance")
+
+	@Column(name = "sight_usance")
 	private String sightUsance;
-	
-	@Column(name="back_to_back")
+
+	@Column(name = "back_to_back")
 	private String backToBack;
-	
-	@Column(name="red_clause")
+
+	@Column(name = "red_clause")
 	private String redClause;
-	
+
 	private String imported;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="form_of_credit")
+	@JoinColumn(name = "form_of_credit")
 	private Item formOfCredit;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="application_rule")
+	@JoinColumn(name = "application_rule")
 	private Item applicationRule;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="applicant")
+	@JoinColumn(name = "applicant")
 	private Company applicant;
-	
-	@Column(name="re_imbursement")
+
+	@Column(name = "re_imbursement")
 	private String reImbursement;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="day_type")
+	@JoinColumn(name = "day_type")
 	private Item dayType;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="holiday_type")
+	@JoinColumn(name = "holiday_type")
 	private Item holidayType;
-	
-	@Column(name="revolving_lc")
+
+	@Column(name = "revolving_lc")
 	private String revolvingLC;
-	
-	@Column(name="external_ref")
+
+	@Column(name = "external_ref")
 	private String externalRef;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="confirming_bank")
+	@JoinColumn(name = "confirming_bank")
 	private Company confirmingBank;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="advising_bank")
+	@JoinColumn(name = "advising_bank")
 	private Company advisingBank;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="reimbursing_bank")
+	@JoinColumn(name = "reimbursing_bank")
 	private Company reimbursingBank;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="negotiating_bank")
+	@JoinColumn(name = "negotiating_bank")
 	private Company negotiatingBank;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="available_by")
+	@JoinColumn(name = "available_by")
 	private Item availableBy;
-	
-	@Column(name="payment_assured")
+
+	@Column(name = "payment_assured")
 	private String paymentAssured;
-	
-	@Column(name="place_of_expiry")
+
+	@Column(name = "place_of_expiry")
 	private String placeOfExpiry;
-	
-	@Column(name="usance_days")
+
+	@Column(name = "usance_days")
 	private Integer usanceDays;
-	
-	@Column(name="red_clause_amount")
+
+	@Column(name = "red_clause_amount")
 	private Double redClauseAmount;
-	
-	@Column(name="positive_tolerance")
+
+	@Column(name = "positive_tolerance")
 	private Double positiveTolerance;
-	
-	@Column(name="negative_tolerance")
+
+	@Column(name = "negative_tolerance")
 	private Double negativeTolerance;
-	
-	@Column(name="doc_presentation_days")
+
+	@Column(name = "doc_presentation_days")
 	private Integer docPresentationDays;
-	
+
 	private String presentation;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="presentation_basis")
+	@JoinColumn(name = "presentation_basis")
 	private Item presentationBasis;
-	
-	@Column(name="partial_shipment_allowed")
+
+	@Column(name = "partial_shipment_allowed")
 	private String partialShipmentAllowed;
-		
-	@Column(name="transhipment_allowed")
+
+	@Column(name = "transhipment_allowed")
 	private String transhipmentAllowed;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="charges_account")
+	@JoinColumn(name = "charges_account")
 	private BankAccount chargesAccount;
-	
+
 	// 2017-02-14 BE-31
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="create_by")
+	@JoinColumn(name = "create_by")
 	private User createBy;
-	
-	@Column(name="create_time")
+
+	@Column(name = "create_time")
 	private Date createTime;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="update_by")
+	@JoinColumn(name = "update_by")
 	private User updateBy;
-	
-	@Column(name="update_time")
+
+	@Column(name = "update_time")
 	private Date updateTime;
-	
+
 	public Letterofcredit() {
 	}
-
 
 	public Integer getId() {
 		return id;
 	}
 
-
 	public void setId(Integer id) {
 		this.id = id;
 	}
-
 
 	public Company getCounterparty() {
 		return counterparty;
 	}
 
-
 	public void setCounterparty(Company counterparty) {
 		this.counterparty = counterparty;
 	}
-
 
 	public Date getEffectiveDate() {
 		return effectiveDate;
 	}
 
-
 	public void setEffectiveDate(Date effectiveDate) {
 		this.effectiveDate = effectiveDate;
 	}
-
 
 	public Date getExpiryDate() {
 		return expiryDate;
 	}
 
-
 	public void setExpiryDate(Date expiryDate) {
 		this.expiryDate = expiryDate;
 	}
-
 
 	public Company getIssueBank() {
 		return issueBank;
 	}
 
-
 	public void setIssueBank(Company issueBank) {
 		this.issueBank = issueBank;
 	}
-
 
 	public Double getLcAmount() {
 		return lcAmount;
 	}
 
-
 	public void setLcAmount(Double lcAmount) {
 		this.lcAmount = lcAmount;
 	}
-
 
 	public Item getLcCurrency() {
 		return lcCurrency;
 	}
 
-
 	public void setLcCurrency(Item lcCurrency) {
 		this.lcCurrency = lcCurrency;
 	}
-
 
 	public Date getLcDate() {
 		return lcDate;
 	}
 
-
 	public void setLcDate(Date lcDate) {
 		this.lcDate = lcDate;
 	}
-
 
 	public String getLcReference() {
 		return lcReference;
 	}
 
-
 	public void setLcReference(String lcReference) {
 		this.lcReference = lcReference;
 	}
-
 
 	public String getLcShortDesc() {
 		return lcShortDesc;
 	}
 
-
 	public void setLcShortDesc(String lcShortDesc) {
 		this.lcShortDesc = lcShortDesc;
 	}
-
 
 	public Item getLcType() {
 		return lcType;
 	}
 
-
 	public void setLcType(Item lcType) {
 		this.lcType = lcType;
 	}
-
 
 	public Item getStatus() {
 		return status;
 	}
 
-
 	public void setStatus(Item status) {
 		this.status = status;
 	}
-
 
 	public Company getLegalEntity() {
 		return legalEntity;
 	}
 
-
 	public void setLegalEntity(Company legalEntity) {
 		this.legalEntity = legalEntity;
 	}
-
 
 	public String getTag() {
 		return tag;
 	}
 
-
 	public void setTag(String tag) {
 		this.tag = tag;
 	}
-
 
 	public String getBackToBack() {
 		return backToBack;
 	}
 
-
 	public void setBackToBack(String backToBack) {
 		this.backToBack = backToBack;
 	}
-
 
 	public String getRedClause() {
 		return redClause;
 	}
 
-
 	public void setRedClause(String redClause) {
 		this.redClause = redClause;
 	}
-
 
 	public String getImported() {
 		return imported;
 	}
 
-
 	public void setImported(String imported) {
 		this.imported = imported;
 	}
-
 
 	public Item getFormOfCredit() {
 		return formOfCredit;
 	}
 
-
 	public void setFormOfCredit(Item formOfCredit) {
 		this.formOfCredit = formOfCredit;
 	}
-
 
 	public Item getApplicationRule() {
 		return applicationRule;
 	}
 
-
 	public void setApplicationRule(Item applicationRule) {
 		this.applicationRule = applicationRule;
 	}
-
 
 	public Company getApplicant() {
 		return applicant;
 	}
 
-
 	public void setApplicant(Company applicant) {
 		this.applicant = applicant;
 	}
-
 
 	public String getReImbursement() {
 		return reImbursement;
 	}
 
-
 	public void setReImbursement(String reImbursement) {
 		this.reImbursement = reImbursement;
 	}
-
 
 	public Item getDayType() {
 		return dayType;
 	}
 
-
 	public void setDayType(Item dayType) {
 		this.dayType = dayType;
 	}
-
 
 	public Item getHolidayType() {
 		return holidayType;
 	}
 
-
 	public void setHolidayType(Item holidayType) {
 		this.holidayType = holidayType;
 	}
-
 
 	public String getRevolvingLC() {
 		return revolvingLC;
 	}
 
-
 	public void setRevolvingLC(String revolvingLC) {
 		this.revolvingLC = revolvingLC;
 	}
-
 
 	public String getExternalRef() {
 		return externalRef;
 	}
 
-
 	public void setExternalRef(String externalRef) {
 		this.externalRef = externalRef;
 	}
-
 
 	public Company getConfirmingBank() {
 		return confirmingBank;
 	}
 
-
 	public void setConfirmingBank(Company confirmingBank) {
 		this.confirmingBank = confirmingBank;
 	}
-
 
 	public Company getAdvisingBank() {
 		return advisingBank;
 	}
 
-
 	public void setAdvisingBank(Company advisingBank) {
 		this.advisingBank = advisingBank;
 	}
-
 
 	public Company getReimbursingBank() {
 		return reimbursingBank;
 	}
 
-
 	public void setReimbursingBank(Company reimbursingBank) {
 		this.reimbursingBank = reimbursingBank;
 	}
-
 
 	public Company getNegotiatingBank() {
 		return negotiatingBank;
 	}
 
-
 	public void setNegotiatingBank(Company negotiatingBank) {
 		this.negotiatingBank = negotiatingBank;
 	}
-
 
 	public Item getAvailableBy() {
 		return availableBy;
 	}
 
-
 	public void setAvailableBy(Item availableBy) {
 		this.availableBy = availableBy;
 	}
-
 
 	public String getPaymentAssured() {
 		return paymentAssured;
 	}
 
-
 	public void setPaymentAssured(String paymentAssured) {
 		this.paymentAssured = paymentAssured;
 	}
-
 
 	public String getPlaceOfExpiry() {
 		return placeOfExpiry;
 	}
 
-
 	public void setPlaceOfExpiry(String placeOfExpiry) {
 		this.placeOfExpiry = placeOfExpiry;
 	}
-
 
 	public Integer getUsanceDays() {
 		return usanceDays;
 	}
 
-
 	public void setUsanceDays(Integer usanceDays) {
 		this.usanceDays = usanceDays;
 	}
-
 
 	public Double getRedClauseAmount() {
 		return redClauseAmount;
 	}
 
-
 	public void setRedClauseAmount(Double redClauseAmount) {
 		this.redClauseAmount = redClauseAmount;
 	}
-
 
 	public Double getPositiveTolerance() {
 		return positiveTolerance;
 	}
 
-
 	public void setPositiveTolerance(Double positiveTolerance) {
 		this.positiveTolerance = positiveTolerance;
 	}
-
 
 	public Double getNegativeTolerance() {
 		return negativeTolerance;
 	}
 
-
 	public void setNegativeTolerance(Double negativeTolerance) {
 		this.negativeTolerance = negativeTolerance;
 	}
-
 
 	public Integer getDocPresentationDays() {
 		return docPresentationDays;
 	}
 
-
 	public void setDocPresentationDays(Integer docPresentationDays) {
 		this.docPresentationDays = docPresentationDays;
 	}
-
 
 	public String getPresentation() {
 		return presentation;
 	}
 
-
 	public void setPresentation(String presentation) {
 		this.presentation = presentation;
 	}
-
 
 	public Item getPresentationBasis() {
 		return presentationBasis;
 	}
 
-
 	public void setPresentationBasis(Item presentationBasis) {
 		this.presentationBasis = presentationBasis;
 	}
-
 
 	public String getPartialShipmentAllowed() {
 		return partialShipmentAllowed;
 	}
 
-
 	public void setPartialShipmentAllowed(String partialShipmentAllowed) {
 		this.partialShipmentAllowed = partialShipmentAllowed;
 	}
-
 
 	public String getTranshipmentAllowed() {
 		return transhipmentAllowed;
 	}
 
-
 	public void setTranshipmentAllowed(String transhipmentAllowed) {
 		this.transhipmentAllowed = transhipmentAllowed;
 	}
-
 
 	public BankAccount getChargesAccount() {
 		return chargesAccount;
 	}
 
-
 	public void setChargesAccount(BankAccount chargesAccount) {
 		this.chargesAccount = chargesAccount;
 	}
-
 
 	public String getDocCredit() {
 		return docCredit;
 	}
 
-
 	public void setDocCredit(String docCredit) {
 		this.docCredit = docCredit;
 	}
-
 
 	public String getSightUsance() {
 		return sightUsance;
 	}
 
-
 	public void setSightUsance(String sightUsance) {
 		this.sightUsance = sightUsance;
 	}
-
 
 	public Date getRequestDate() {
 		return requestDate;
 	}
 
-
 	public void setRequestDate(Date requestDate) {
 		this.requestDate = requestDate;
 	}
-
 
 	public User getCreateBy() {
 		return createBy;
 	}
 
-
 	public void setCreateBy(User createBy) {
 		this.createBy = createBy;
 	}
-
 
 	public Date getCreateTime() {
 		return createTime;
 	}
 
-
 	public void setCreateTime(Date createTime) {
 		this.createTime = createTime;
 	}
-
 
 	public User getUpdateBy() {
 		return updateBy;
 	}
 
-
 	public void setUpdateBy(User updateBy) {
 		this.updateBy = updateBy;
 	}
 
-
 	public Date getUpdateTime() {
 		return updateTime;
 	}
-
 
 	public void setUpdateTime(Date updateTime) {
 		this.updateTime = updateTime;

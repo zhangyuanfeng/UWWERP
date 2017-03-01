@@ -30,6 +30,6 @@ public interface ContractRepository extends CrudRepository<Contract, Integer> {
 	public List<Contract> findByStatusId(ContractStatus statusId);
 
 	@Query("select c from Contract c where c.statusId.statusName like :condition%")	 
-	public List<Contract> findByStatusId(@Param("condition")  String condition);
+	public List<Contract> findByStatusIdName(@Param("condition")  String condition);
 
 }

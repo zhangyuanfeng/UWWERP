@@ -1,20 +1,13 @@
 package com.bpt.ui.page.login;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.ui.MainUI;
 import com.bpt.ui.event.LoginEvent;
 import com.vaadin.event.ShortcutAction.KeyCode;
 import com.vaadin.server.FontAwesome;
-import com.vaadin.server.StreamResource;
-import com.vaadin.server.ThemeResource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
@@ -81,7 +74,7 @@ public class LoginPage extends CustomComponent {
 		loginPanel.setExpandRatio(loginForm, 1f);
 
 		// 添加图片
-		//loginForm.addComponent(buildPicture());
+		// loginForm.addComponent(buildPicture());
 		// 添加用户名
 		loginForm.addComponent(buildName());
 		// 添加密码
@@ -183,23 +176,21 @@ public class LoginPage extends CustomComponent {
 			email.setValue(event.getAccount());
 		if (event.getPassword() != null)
 			password.setValue(event.getPassword());
-/*
-		if (event.getPictureURL() != null) {
-			ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-			StreamResource.StreamSource source = new StreamResource.StreamSource() {
-				@Override
-				public InputStream getStream() {
-					String directory = "/ERP/user";
-					FtpHelper ftpHelper = context.getBean(FtpHelper.class, directory);
-					ftpHelper.retrieveFile(event.getPictureURL(), outputStream);
-					return new ByteArrayInputStream(outputStream.toByteArray());
-				}
-			};
-			picture.setSource(new StreamResource(source, event.getPictureURL()));
-		} else {
-			picture.setSource(new ThemeResource("img/profile-pic-300px.jpg"));
-		}
-		*/
+		/*
+		 * if (event.getPictureURL() != null) { ByteArrayOutputStream
+		 * outputStream = new ByteArrayOutputStream();
+		 * StreamResource.StreamSource source = new
+		 * StreamResource.StreamSource() {
+		 * 
+		 * @Override public InputStream getStream() { String directory =
+		 * "/ERP/user"; FtpHelper ftpHelper = context.getBean(FtpHelper.class,
+		 * directory); ftpHelper.retrieveFile(event.getPictureURL(),
+		 * outputStream); return new
+		 * ByteArrayInputStream(outputStream.toByteArray()); } };
+		 * picture.setSource(new StreamResource(source, event.getPictureURL()));
+		 * } else { picture.setSource(new
+		 * ThemeResource("img/profile-pic-300px.jpg")); }
+		 */
 		if (event.getKeep() != null && event.getKeep().equals("Y"))
 			keep.setValue(true);
 

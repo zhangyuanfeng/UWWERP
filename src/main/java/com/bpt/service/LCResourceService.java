@@ -2,7 +2,6 @@ package com.bpt.service;
 
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
@@ -10,9 +9,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
-import com.bpt.repository.LCRepository;
 import com.bpt.repository.LCResourceRepository;
-
 
 @Service
 public class LCResourceService {
@@ -27,20 +24,20 @@ public class LCResourceService {
 	public List<LcResourceMapping> findByLetterofcredit(Letterofcredit lc) {
 		return lcResourceRepository.findByLetterofcredit(lc);
 	}
-	
-	public List<LcResourceMapping> findByResource(Contractresource resource){
+
+	public List<LcResourceMapping> findByResource(Contractresource resource) {
 		return lcResourceRepository.findByResource(resource);
 	}
-	
-	public List<Letterofcredit> findLCByContract(Contract contract){
+
+	public List<Letterofcredit> findLCByContract(Contract contract) {
 		return lcResourceRepository.findLCByContract(contract);
 	}
 
-	public Double findTotalAmountByLC(Letterofcredit lc){
+	public Double findTotalAmountByLC(Letterofcredit lc) {
 		return lcResourceRepository.findTotalAmountByLC(lc);
 	}
-	
-	public Double findTotalAmountByLCAndContract(Letterofcredit lc, Contract contract){
+
+	public Double findTotalAmountByLCAndContract(Letterofcredit lc, Contract contract) {
 		return lcResourceRepository.findTotalAmountByLCAndContract(lc, contract);
 	}
 
@@ -51,16 +48,16 @@ public class LCResourceService {
 	public void delete(LcResourceMapping lc) {
 		lcResourceRepository.delete(lc);
 	}
-	
-	public void deleteByLetterofcredit(Letterofcredit lc){
+
+	public void deleteByLetterofcredit(Letterofcredit lc) {
 		lcResourceRepository.deleteByLetterofcredit(lc);
 	}
-	
-	public Double findTotalAmountByLCAndResource(Item lcstatus, Contractresource resource){
+
+	public Double findTotalAmountByLCAndResource(Item lcstatus, Contractresource resource) {
 		return lcResourceRepository.findTotalAmountByLCAndResource(lcstatus, resource);
 	}
-	
-	public Double findTotalAmountByLCAndResourceAndLC(Item lcstatus, Contractresource resource, Letterofcredit lc){
+
+	public Double findTotalAmountByLCAndResourceAndLC(Item lcstatus, Contractresource resource, Letterofcredit lc) {
 		return lcResourceRepository.findTotalAmountByLCAndResourceAndLC(lcstatus, resource, lc);
 	}
 }

@@ -11,7 +11,6 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
-import com.bpt.entity.ContractCost;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.repository.ContractresourceRepository;
@@ -28,8 +27,8 @@ public class ContractresourceService {
 	public Contractresource findById(Integer id) {
 		return contractresourceRepository.findById(id);
 	}
-	
-	public Contractresource findByResourceRef(String resourceRef){
+
+	public Contractresource findByResourceRef(String resourceRef) {
 		return contractresourceRepository.findByResourceRef(resourceRef);
 	}
 
@@ -48,21 +47,21 @@ public class ContractresourceService {
 	public void delete(Contractresource contract) {
 		contractresourceRepository.delete(contract);
 	}
-	
-	public List<Contractresource> findByCommodity(Commodity commodity){
+
+	public List<Contractresource> findByCommodity(Commodity commodity) {
 		return contractresourceRepository.findByCommodity(commodity);
 	}
-	
-	public List<Contractresource> findCounterPartyResource(Item Role,Commodity commodity){
+
+	public List<Contractresource> findCounterPartyResource(Item Role, Commodity commodity) {
 		return contractresourceRepository.findCounterPartyResource(Role, commodity);
 	}
 
-	public Double findCounterPartyAmnout(Contractresource contractresource){
+	public Double findCounterPartyAmnout(Contractresource contractresource) {
 		return contractresourceRepository.findCounterPartyAmnout(contractresource);
 	}
-	
+
 	public List<Contractresource> queryByCondition(List<Condition> conditionList) {
-		 return contractresourceRepository.findAll(new Specification<Contractresource>(){
+		return contractresourceRepository.findAll(new Specification<Contractresource>() {
 
 			@Override
 			public Predicate toPredicate(Root<Contractresource> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
@@ -73,79 +72,78 @@ public class ContractresourceService {
 				for (Condition condition : conditionList) {
 					// 获取范围类型
 					int scopeType = condition.getScopeType();
-					if (scopeType == 4)  {// 4：等于（整形、浮点型）或者包含于（字符型）
+					if (scopeType == 4) {// 4：等于（整形、浮点型）或者包含于（字符型）
 						int dataType = condition.getDataType();
 						String str = condition.getStrList().get(0);
-						if(dataType==1) {
-							Predicate contractRefPredicate = cb.like(root.get("contract").get("contractId"), 
+						if (dataType == 1) {
+							Predicate contractRefPredicate = cb.like(root.get("contract").get("contractId"),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							
-							Predicate resourceRefPredicate = cb.equal(root.get("resourceRef"), 
+
+							Predicate resourceRefPredicate = cb.equal(root.get("resourceRef"),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							
+
 							predicateList.add(cb.or(contractRefPredicate, resourceRefPredicate));
-						}
-						else if(dataType==3) {// 3 字符
-							Predicate contractRefPredicate = cb.like(cb.upper(root.get("contract").get("contractId")), 
+						} else if (dataType == 3) {// 3 字符
+							Predicate contractRefPredicate = cb.like(cb.upper(root.get("contract").get("contractId")),
 									"%" + StringUtils.trimSpaces(str).toUpperCase() + "%");
-							
-							Predicate resourceRefPredicate = cb.equal(cb.upper(root.get("resourceRef")), 
+
+							Predicate resourceRefPredicate = cb.equal(cb.upper(root.get("resourceRef")),
 									"%" + StringUtils.trimSpaces(str).toUpperCase() + "%");
-							
+
 							predicateList.add(cb.or(contractRefPredicate, resourceRefPredicate));
 						}
 					}
-				}	
+				}
 				// 返回特殊条件组合
 				Predicate[] pre = new Predicate[predicateList.size()];
 				// 排序
-				//Order order = cb.desc(root.get("id"));
-				
+				// Order order = cb.desc(root.get("id"));
+
 				return query.where(predicateList.toArray(pre)).getRestriction();
 			}
-			 
-		 });
+
+		});
 	}
-	
-	public String findResourceRef(Contract contract,Commodity commodity){
-		
-		String findResourceRef = contract.getContractId()+commodity.getShortName();
-		
+
+	public String findResourceRef(Contract contract, Commodity commodity) {
+
+		String findResourceRef = contract.getContractId() + commodity.getShortName();
+
 		String maxRef = contractresourceRepository.findforResourceRef(contract, commodity);
-		
+
 		String num = "01";
-		
-		if(maxRef!=null&&maxRef.length()>2){
-			num = maxRef.substring(maxRef.length()-2, maxRef.length());
-		
-			if(num !=null&&NumberUtils.isIntegerNumber(num)){		
+
+		if (maxRef != null && maxRef.length() > 2) {
+			num = maxRef.substring(maxRef.length() - 2, maxRef.length());
+
+			if (num != null && NumberUtils.isIntegerNumber(num)) {
 				int runningnum = NumberUtils.parseInt(num);
 				runningnum = runningnum + 1;
 				num = new Integer(runningnum).toString();
-				if(num.length() == 1){
-					num = "0"+num;
+				if (num.length() == 1) {
+					num = "0" + num;
 				}
-			}else{
+			} else {
 				num = "01";
 			}
 		}
-		return findResourceRef+num;
+		return findResourceRef + num;
 	}
 
 	public List<Contractresource> findByContractAndResourceRef(Integer contractId, String resourceRef) {
 		if (contractId == null) {
 			return new ArrayList<Contractresource>();
 		}
-		
+
 		if (StringUtils.isTrimEmpty(resourceRef)) {
 			Contract contract = new Contract();
 			contract.setId(contractId);
-			
+
 			return contractresourceRepository.findByContract(contract);
 		}
-		
+
 		resourceRef = StringUtils.trimSpaces(resourceRef).toLowerCase();
-		
+
 		return contractresourceRepository.findByContractAndResourceRef(contractId, resourceRef);
 	}
 }

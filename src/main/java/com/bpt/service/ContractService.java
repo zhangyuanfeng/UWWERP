@@ -46,7 +46,7 @@ public class ContractService {
 	}
 
 	public List<Contract> findByStatusId(String name){
-		return contractRepository.findByStatusId(name);
+		return contractRepository.findByStatusIdName(name);
 	}
 
 	

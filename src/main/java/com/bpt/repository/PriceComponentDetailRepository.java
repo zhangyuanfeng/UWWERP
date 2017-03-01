@@ -8,12 +8,8 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.bpt.entity.ContractResourcePrice;
-import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.PriceComponentDetail;
-
-
 
 /**
  * @author 周昌旭
@@ -21,16 +17,17 @@ import com.bpt.entity.PriceComponentDetail;
  */
 @Repository
 
-public interface PriceComponentDetailRepository extends CrudRepository<PriceComponentDetail, Integer> ,JpaSpecificationExecutor<PriceComponentDetail>{
+public interface PriceComponentDetailRepository
+		extends CrudRepository<PriceComponentDetail, Integer>, JpaSpecificationExecutor<PriceComponentDetail> {
 
 	public PriceComponentDetail findById(Integer id);
-	
+
 	public PriceComponentDetail findByComponentName(String componentName);
-	
+
 	public List<PriceComponentDetail> findByComponentType(Item priceType);
-		
+
 	public List<PriceComponentDetail> findAll();
 
-    @Query("select p from PriceComponentDetail p where lower(p.componentName)= lower(:name)")
-    public PriceComponentDetail findBycomponentName(@Param("name") String name );
+	@Query("select p from PriceComponentDetail p where lower(p.componentName)= lower(:name)")
+	public PriceComponentDetail findBycomponentName(@Param("name") String name);
 }

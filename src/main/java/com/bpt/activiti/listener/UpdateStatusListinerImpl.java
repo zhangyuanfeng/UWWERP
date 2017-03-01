@@ -8,7 +8,6 @@ import org.activiti.engine.delegate.ExecutionListener;
 import org.activiti.engine.delegate.TaskListener;
 import org.activiti.engine.impl.el.FixedValue;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
@@ -27,109 +26,113 @@ import com.bpt.service.ItemService;
 import com.bpt.service.UserService;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
-  
+
 @Component
 @Scope("prototype")
-public class UpdateStatusListinerImpl implements TaskListener,ExecutionListener {  
-  
-    private static final long serialVersionUID = -3323445775884905692L;  
-    
-    @Autowired
+public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener {
+
+	private static final long serialVersionUID = -3323445775884905692L;
+
+	@Autowired
 	public ContractCostService contractCostService;
-    
-    @Autowired
+
+	@Autowired
 	public ContractPaymentService contractPaymentService;
-    
-    @Autowired
+
+	@Autowired
 	public ContractInvoiceService contractInvoiceService;
-    
-    @Autowired
+
+	@Autowired
 	public ContractService contractService;
-    
-    @Autowired
+
+	@Autowired
 	public ContractStatusService contractStatusService;
-    
-    @Autowired
+
+	@Autowired
 	public ItemService itemService;
-    
-    @Autowired
+
+	@Autowired
 	public UserService userService;
-    
-    private FixedValue statusUpdate;
-	
-     
-    public void notify(DelegateTask delegateTask) { 
-    	
-    	String costId = (String) delegateTask.getVariable("eventId");
-    	
-    	String costType = (String) delegateTask.getVariable("eventType");
-    	
-    	if(costType.equals("Cost")){
-    		
-	    	ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
-	   
-	        if(contractCost !=null){
-	        	ItemGroup statusGroup = new ItemGroup();
-	        	statusGroup.setId(ItemConstants.GROUP_COST_STATUS);
-	        	Item status = itemService.findByItemGroupAndName(statusGroup, statusUpdate.getValue(delegateTask).toString());
-	        	if(status!=null){
-		        	contractCost.setStatus(status);
-		        	contractCost.setUpdateTime(new Date());
-		        	contractCost.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));
-		        	contractCostService.save(contractCost);
-	        	}
-	        }
-    	}
-    	
-    	if(costType.equals("Payment")){
-    		
-	    	ContractPayment contractPayment = contractPaymentService.findById(NumberUtils.parseInt(costId));
-	   
-	        if(contractPayment !=null){
-	        	ItemGroup statusGroup = new ItemGroup();
-	        	statusGroup.setId(ItemConstants.GROUP_PAYMENT_STATUS);
-	        	Item status = itemService.findByItemGroupAndName(statusGroup, statusUpdate.getValue(delegateTask).toString());
-	        	if(status!=null){
-	        		contractPayment.setPaymentStatus(status);
-	        		contractPayment.setUpdateTime(new Date());
-	        		contractPayment.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));
-	        		contractPaymentService.save(contractPayment);
-	        	}
-	        }
-    	}
-    	
-    	if(costType.equals("Invoice")){
-    		
-	    	ContractInvoice contractInvoice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
-	   
-	        if(contractInvoice !=null){
-	        	ItemGroup statusGroup = new ItemGroup();
-	        	statusGroup.setId(ItemConstants.GROUP_INVOICE_STATUS);
-	        	Item status = itemService.findByItemGroupAndName(statusGroup, statusUpdate.getValue(delegateTask).toString());
-	        	if(status!=null){
-	        		contractInvoice.setInvoiceStatusId(status);
-	        		contractInvoice.setUpdateTime(new Date());
-	        		contractInvoice.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));
-	        		contractInvoiceService.save(contractInvoice);
-	        	}
-	        }
-    	}
-    	
-    	if(costType.equals("Contract")){
-    		
-    		Contract contract = contractService.findById(NumberUtils.parseInt(costId));
-	   
-	        if(contract !=null){
-	        	ContractStatus status = contractStatusService.findByName(statusUpdate.getValue(delegateTask).toString());
-	        	if(status!=null){
-	        		contract.setStatusId(status);
-	        		contract.setUpdateTime(new Date());
-	        		contract.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));;
-		        	contractService.save(contract);
-	        	}
-	        }
-    	}
-    }
+
+	private FixedValue statusUpdate;
+
+	public void notify(DelegateTask delegateTask) {
+
+		String costId = (String) delegateTask.getVariable("eventId");
+
+		String costType = (String) delegateTask.getVariable("eventType");
+
+		if (costType.equals("Cost")) {
+
+			ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
+
+			if (contractCost != null) {
+				ItemGroup statusGroup = new ItemGroup();
+				statusGroup.setId(ItemConstants.GROUP_COST_STATUS);
+				Item status = itemService.findByItemGroupAndName(statusGroup,
+						statusUpdate.getValue(delegateTask).toString());
+				if (status != null) {
+					contractCost.setStatus(status);
+					contractCost.setUpdateTime(new Date());
+					contractCost.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));
+					contractCostService.save(contractCost);
+				}
+			}
+		}
+
+		if (costType.equals("Payment")) {
+
+			ContractPayment contractPayment = contractPaymentService.findById(NumberUtils.parseInt(costId));
+
+			if (contractPayment != null) {
+				ItemGroup statusGroup = new ItemGroup();
+				statusGroup.setId(ItemConstants.GROUP_PAYMENT_STATUS);
+				Item status = itemService.findByItemGroupAndName(statusGroup,
+						statusUpdate.getValue(delegateTask).toString());
+				if (status != null) {
+					contractPayment.setPaymentStatus(status);
+					contractPayment.setUpdateTime(new Date());
+					contractPayment.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));
+					contractPaymentService.save(contractPayment);
+				}
+			}
+		}
+
+		if (costType.equals("Invoice")) {
+
+			ContractInvoice contractInvoice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
+
+			if (contractInvoice != null) {
+				ItemGroup statusGroup = new ItemGroup();
+				statusGroup.setId(ItemConstants.GROUP_INVOICE_STATUS);
+				Item status = itemService.findByItemGroupAndName(statusGroup,
+						statusUpdate.getValue(delegateTask).toString());
+				if (status != null) {
+					contractInvoice.setInvoiceStatusId(status);
+					contractInvoice.setUpdateTime(new Date());
+					contractInvoice.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));
+					contractInvoiceService.save(contractInvoice);
+				}
+			}
+		}
+
+		if (costType.equals("Contract")) {
+
+			Contract contract = contractService.findById(NumberUtils.parseInt(costId));
+
+			if (contract != null) {
+				ContractStatus status = contractStatusService
+						.findByName(statusUpdate.getValue(delegateTask).toString());
+				if (status != null) {
+					contract.setStatusId(status);
+					contract.setUpdateTime(new Date());
+					contract.setUpdateBy(userService.findByUserid(delegateTask.getAssignee()));
+					;
+					contractService.save(contract);
+				}
+			}
+		}
+	}
 
 	public FixedValue getStatusUpdate() {
 		return statusUpdate;
@@ -141,69 +144,72 @@ public class UpdateStatusListinerImpl implements TaskListener,ExecutionListener 
 
 	@Override
 	public void notify(DelegateExecution execution) throws Exception {
-    	
-    	String costId = (String) execution.getVariable("eventId");
-    	
-    	String costType = (String) execution.getVariable("eventType");
-    	
-    	if(costType.equals("Cost")){
-    		
-	    	ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
-	   
-	        if(contractCost !=null){
-	        	ItemGroup statusGroup = new ItemGroup();
-	        	statusGroup.setId(ItemConstants.GROUP_COST_STATUS);
-	        	Item status = itemService.findByItemGroupAndName(statusGroup, statusUpdate.getValue(execution).toString());
-	        	if(status!=null){
-		        	contractCost.setStatus(status);
-		        	contractCostService.save(contractCost);
-	        	}
-	        }
-    	}
-    	
-    	if(costType.equals("Payment")){
-    		
-	    	ContractPayment contractPayment = contractPaymentService.findById(NumberUtils.parseInt(costId));
-	   
-	        if(contractPayment !=null){
-	        	ItemGroup statusGroup = new ItemGroup();
-	        	statusGroup.setId(ItemConstants.GROUP_PAYMENT_STATUS);
-	        	Item status = itemService.findByItemGroupAndName(statusGroup, statusUpdate.getValue(execution).toString());
-	        	if(status!=null){
-	        		contractPayment.setPaymentStatus(status);
-	        		contractPaymentService.save(contractPayment);
-	        	}
-	        }
-    	}
-    	
-    	if(costType.equals("Invoice")){
-    		
-	    	ContractInvoice contractInvoice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
-	   
-	        if(contractInvoice !=null){
-	        	ItemGroup statusGroup = new ItemGroup();
-	        	statusGroup.setId(ItemConstants.GROUP_INVOICE_STATUS);
-	        	Item status = itemService.findByItemGroupAndName(statusGroup, statusUpdate.getValue(execution).toString());
-	        	if(status!=null){
-	        		contractInvoice.setInvoiceStatusId(status);
-	        		contractInvoiceService.save(contractInvoice);
-	        	}
-	        }
-    	}
-    	
-    	if(costType.equals("Contract")){
-    		System.out.println(costId);
-    		
-    		Contract contract = contractService.findById(NumberUtils.parseInt(costId));
-	   
-	        if(contract !=null){
-	        	ContractStatus status = contractStatusService.findByName(statusUpdate.getValue(execution).toString());
-	        	if(status!=null){
-	        		contract.setStatusId(status);
-		        	contractService.save(contract);
-	        	}
-	        }
-    	}
+
+		String costId = (String) execution.getVariable("eventId");
+
+		String costType = (String) execution.getVariable("eventType");
+
+		if (costType.equals("Cost")) {
+
+			ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
+
+			if (contractCost != null) {
+				ItemGroup statusGroup = new ItemGroup();
+				statusGroup.setId(ItemConstants.GROUP_COST_STATUS);
+				Item status = itemService.findByItemGroupAndName(statusGroup,
+						statusUpdate.getValue(execution).toString());
+				if (status != null) {
+					contractCost.setStatus(status);
+					contractCostService.save(contractCost);
+				}
+			}
+		}
+
+		if (costType.equals("Payment")) {
+
+			ContractPayment contractPayment = contractPaymentService.findById(NumberUtils.parseInt(costId));
+
+			if (contractPayment != null) {
+				ItemGroup statusGroup = new ItemGroup();
+				statusGroup.setId(ItemConstants.GROUP_PAYMENT_STATUS);
+				Item status = itemService.findByItemGroupAndName(statusGroup,
+						statusUpdate.getValue(execution).toString());
+				if (status != null) {
+					contractPayment.setPaymentStatus(status);
+					contractPaymentService.save(contractPayment);
+				}
+			}
+		}
+
+		if (costType.equals("Invoice")) {
+
+			ContractInvoice contractInvoice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
+
+			if (contractInvoice != null) {
+				ItemGroup statusGroup = new ItemGroup();
+				statusGroup.setId(ItemConstants.GROUP_INVOICE_STATUS);
+				Item status = itemService.findByItemGroupAndName(statusGroup,
+						statusUpdate.getValue(execution).toString());
+				if (status != null) {
+					contractInvoice.setInvoiceStatusId(status);
+					contractInvoiceService.save(contractInvoice);
+				}
+			}
+		}
+
+		if (costType.equals("Contract")) {
+			System.out.println(costId);
+
+			Contract contract = contractService.findById(NumberUtils.parseInt(costId));
+
+			if (contract != null) {
+				ContractStatus status = contractStatusService.findByName(statusUpdate.getValue(execution).toString());
+				if (status != null) {
+					contract.setStatusId(status);
+					contractService.save(contract);
+				}
+			}
+		}
 	}
-    
-}  
+
+}

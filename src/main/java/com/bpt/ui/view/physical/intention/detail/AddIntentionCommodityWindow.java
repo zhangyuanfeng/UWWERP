@@ -1,10 +1,14 @@
 package com.bpt.ui.view.physical.intention.detail;
 
-import java.util.Collection;
 import java.util.List;
+
+import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
@@ -34,19 +38,22 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
+@Component
+@Scope("prototype")
 public class AddIntentionCommodityWindow extends Window {
 
+	@Autowired
 	private ItemService itemService;
-
+	@Autowired
 	private CommodityService commodityService;
-
+	@Autowired
 	private ContractresourceService contractresourceService;
-
+	@Autowired
 	private ContractresourcePriceService contractresourcePriceService;
+	@Autowired
+	private ApplicationContext context;
 
 	private Contractresource resourceItem;
-
-	private ApplicationContext context;
 	private Contractresource counterpartyResource;
 
 	private ComboBox CommodityValue;
@@ -56,9 +63,11 @@ public class AddIntentionCommodityWindow extends Window {
 	private TextField TolerPlusValue;
 	private TextField TolerMinusValue;
 	private TextField PriceShortFormValue;
+	private TextField priceFormulaValue;
 	private TextField CounterpartyResourceValue;
 	private ComboBox currencyValue;
-    private Button EdidCounterparty;
+	private ComboBox incotermsValue;
+	private Button EdidCounterparty;
 	private Button submit;
 	private Label ResourceRef;
 	private Label AllcateAmount;
@@ -66,40 +75,43 @@ public class AddIntentionCommodityWindow extends Window {
 	private String ResourceOrBatch;
 	private Label CounterParty;
 
-	public AddIntentionCommodityWindow(@Autowired ApplicationContext context) {
-		super(); // Set window caption
-		center();
-		this.context = context;
-		itemService = context.getBean(ItemService.class);
-		
-		commodityService = context.getBean(CommodityService.class);
-
-		contractresourceService = context.getBean(ContractresourceService.class);
-
-		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
-
+	@PostConstruct
+	private void init() {
 		initUI();
-
+		initEvent();
 	}
 
-	public void initUI() {
+	private void initUI() {
+		center();
+		setModal(true);
+
+		Panel panel = new Panel();
+		setContent(panel);
+
+		//
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
+
+		// 资源号
+		ResourceOrBatch = "Resource Ref:";
 		ResourceRef = new Label();
-		mainLayout.addComponent(ResourceRef);
-		ResourceOrBatch = "Resource Ref.:";
 		ResourceRef.setValue(ResourceOrBatch);
+		mainLayout.addComponent(ResourceRef);
+
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(4, 6);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 		mainLayout.addComponent(gridLayout);
 
+		// 商品大类
 		Label Commodity = new Label("Commodity");
 		gridLayout.addComponent(Commodity, 0, 0);
 		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
 		CommodityValue = new ComboBox();
+		CommodityValue.setRequired(true);
+		CommodityValue.setRequiredError("Commodity can not be null.");
 		ItemGroup CommodityValueGroup = new ItemGroup();
 		CommodityValueGroup.setId(ItemConstants.GROUP_COMMODITY_TYPE);
 		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
@@ -111,54 +123,67 @@ public class AddIntentionCommodityWindow extends Window {
 		CommodityValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(CommodityValue, 1, 0);
 
+		// 商品
 		Label Brand = new Label("Brand");
 		gridLayout.addComponent(Brand, 2, 0);
 		gridLayout.setComponentAlignment(Brand, Alignment.MIDDLE_CENTER);
 		BrandValue = new ComboBox();
+		BrandValue.setRequired(true);
+		BrandValue.setRequiredError("Brand can not be null.");
 		BrandValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(BrandValue, 3, 0);
 
+		// 关联资源号
 		CounterParty = new Label("Resource:");
 		gridLayout.addComponent(CounterParty, 0, 1);
 		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
-		CounterpartyResourceValue = new TextField();
-		CounterpartyResourceValue.setEnabled(false);
 
-		EdidCounterparty = new Button("Allocate");
-
+		// 选择资源
 		HorizontalLayout resouceLayout = new HorizontalLayout();
-		resouceLayout.addComponent(CounterpartyResourceValue);
-		resouceLayout.addComponent(EdidCounterparty);
-
 		gridLayout.addComponent(resouceLayout, 1, 1);
 
+		CounterpartyResourceValue = new TextField();
+		CounterpartyResourceValue.setEnabled(false);
+		resouceLayout.addComponent(CounterpartyResourceValue);
+
+		EdidCounterparty = new Button("Allocate");
+		resouceLayout.addComponent(EdidCounterparty);
+
+		// 设置选择资源的分配量
 		AllcateAmount = new Label("Allocate Amount");
 		gridLayout.addComponent(AllcateAmount, 2, 1);
 
 		AllcateAmountValue = new TextField();
-
 		AllcateAmountValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(AllcateAmountValue, 3, 1);
 
+		// 数量
 		Label Quantity = new Label("Quantity");
 		gridLayout.addComponent(Quantity, 0, 2);
 		gridLayout.setComponentAlignment(Quantity, Alignment.MIDDLE_CENTER);
 		QuantityValue = new TextField();
+		QuantityValue.setRequired(true);
+		QuantityValue.setRequiredError("Quantity can not be null.");
 		QuantityValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(QuantityValue, 1, 2);
 
+		// 浮动
 		HorizontalLayout ToleranceLayout = new HorizontalLayout();
-
+		gridLayout.addComponent(ToleranceLayout, 2, 2);
 		Label Tolerplus = new Label("+");
 		TolerPlusValue = new TextField();
+		TolerPlusValue.setRequired(true);
+		TolerPlusValue.setRequiredError("Plus can not be null.");
 		TolerPlusValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Plus is a Double and has 1-3 decimal places."));
 		TolerPlusValue.setWidth("100");
 
 		Label TolerMinus = new Label("%/-");
 		TolerMinusValue = new TextField();
+		TolerMinusValue.setRequired(true);
+		TolerMinusValue.setRequiredError("Minus can not be null.");
 		TolerMinusValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Minus is a Double and has 1-3 decimal places."));
 		TolerMinusValue.setWidth("100");
@@ -171,9 +196,10 @@ public class AddIntentionCommodityWindow extends Window {
 		ToleranceLayout.addComponent(TolerMinusValue);
 		ToleranceLayout.addComponent(TolerEnd);
 
-		gridLayout.addComponent(ToleranceLayout, 2, 2);
-		
+		// 重量单位
 		unitValue = new ComboBox();
+		unitValue.setRequired(true);
+		unitValue.setRequiredError("Unit can not be null.");
 		ItemGroup unitValueGroup = new ItemGroup();
 		unitValueGroup.setId(ItemConstants.GROUP_QUANTITY_TYPE);
 		List<Item> unitValueList = itemService.findByItemGroup(unitValueGroup);
@@ -185,19 +211,31 @@ public class AddIntentionCommodityWindow extends Window {
 		unitValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(unitValue, 3, 2);
 
-		Label PriceShortForm = new Label("Price Short Form:");
+		// Price Short
+		Label PriceShortForm = new Label("Price Short:");
 		gridLayout.addComponent(PriceShortForm, 0, 3);
-		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
+		gridLayout.setComponentAlignment(PriceShortForm, Alignment.MIDDLE_CENTER);
 		PriceShortFormValue = new TextField();
 		PriceShortFormValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
-		PriceShortFormValue.setWidth("300");
-		gridLayout.addComponent(PriceShortFormValue, 1, 3, 2, 3);
+		gridLayout.addComponent(PriceShortFormValue, 1, 3);
 
+		// Price Details
+		Label priceFormulaLabel = new Label("Price Details:");
+		gridLayout.addComponent(priceFormulaLabel, 2, 3);
+		gridLayout.setComponentAlignment(priceFormulaLabel, Alignment.MIDDLE_CENTER);
+		priceFormulaValue = new TextField();
+		priceFormulaValue.addValidator(
+				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
+		gridLayout.addComponent(priceFormulaValue, 4, 3);
+
+		// Currency
 		Label Currency = new Label("Currency");
 		gridLayout.addComponent(Currency, 0, 4);
 		gridLayout.setComponentAlignment(Currency, Alignment.MIDDLE_CENTER);
 		currencyValue = new ComboBox();
+		currencyValue.setRequired(true);
+		currencyValue.setRequiredError("Currency can not be null.");
 		ItemGroup currencyValueGroup = new ItemGroup();
 		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
 		List<Item> currencyValueList = itemService.findByItemGroup(currencyValueGroup);
@@ -209,6 +247,36 @@ public class AddIntentionCommodityWindow extends Window {
 		currencyValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(currencyValue, 1, 4);
 
+		// Incoterms
+		Label incotermsLabel = new Label("Incoterms");
+		gridLayout.addComponent(incotermsLabel, 2, 4);
+		gridLayout.setComponentAlignment(incotermsLabel, Alignment.MIDDLE_CENTER);
+		incotermsValue = new ComboBox();
+		ItemGroup incotermsValueGroup = new ItemGroup();
+		incotermsValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
+		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsValueGroup);
+		BeanItemContainer<Item> incotermsContainer = new BeanItemContainer<Item>(Item.class);
+		incotermsContainer.addAll(incotermsValueList);
+		incotermsValue.setContainerDataSource(incotermsContainer);
+		incotermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		incotermsValue.setItemCaptionPropertyId("name");
+		incotermsValue.setNullSelectionAllowed(false);
+		gridLayout.addComponent(incotermsValue, 3, 4);
+
+		// Load Port
+
+		// Discharging Port
+
+		// Load port Laycan Start
+
+		// Load port Laycan End
+
+		// Latest shipment Date
+
+		// Latest Arrival Period
+
+		// Notes
+
 		// 提交
 		submit = new Button("Submit");
 		submit.setWidth("100px");
@@ -216,12 +284,8 @@ public class AddIntentionCommodityWindow extends Window {
 		mainLayout.addComponents(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-		Panel panel = new Panel();
 		panel.setContent(mainLayout);
-		setContent(panel);
-		setModal(true);
 
-		initEvent();
 	}
 
 	public void initData(Contractresource resourceItem) {
@@ -258,7 +322,7 @@ public class AddIntentionCommodityWindow extends Window {
 		}
 	}
 
-	public void initEvent() {
+	private void initEvent() {
 		EdidCounterparty.addClickListener(e -> {
 			if (BrandValue.getValue() == null || BrandValue.getValue().equals("")) {
 				Notification.show("Please select a Brand ");
@@ -331,8 +395,10 @@ public class AddIntentionCommodityWindow extends Window {
 			if (resourceItem.getContract().getRoleId().getId() != 1) {
 				if (contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()) != null) {
 					Double allocateValue = new Double(
-							AllcateAmountValue.getValue() == null ||AllcateAmountValue.getValue().equals("")? "0" : AllcateAmountValue.getValue());
-					Double amount = new Double(QuantityValue.getValue() == null ||QuantityValue.getValue().equals("")? "0" : QuantityValue.getValue());
+							AllcateAmountValue.getValue() == null || AllcateAmountValue.getValue().equals("") ? "0"
+									: AllcateAmountValue.getValue());
+					Double amount = new Double(QuantityValue.getValue() == null || QuantityValue.getValue().equals("")
+							? "0" : QuantityValue.getValue());
 					if (allocateValue > amount) {
 						Notification.show("Allocate Amount Cannot Greater Than Batch Amount");
 					} else if (allocateValue < amount) {

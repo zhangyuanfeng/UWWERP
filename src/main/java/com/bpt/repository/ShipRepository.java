@@ -9,8 +9,6 @@ import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Ship;
 
-
-
 /**
  * @author 周昌旭
  *
@@ -19,8 +17,8 @@ import com.bpt.entity.Ship;
 
 public interface ShipRepository extends CrudRepository<Ship, Integer> {
 
-	public Ship findById(int id);
-	
+	public Ship findById(Integer id);
+
 	@Query("select t from Ship t where lower(t.name)= lower(:name)")
 	public Ship findByName(@Param("name") String name);
 
@@ -28,7 +26,7 @@ public interface ShipRepository extends CrudRepository<Ship, Integer> {
 
 	@Query("from Ship s, Item t, Company c where s.shipTypeId=t.id and s.ownerId=c.id and (lower(s.name) like :condition% or lower(t.name) like :condition% or lower(c.companyName) like :condition%)")
 	public List<Object[]> queryByCondition(@Param("condition") String condition);
-	
+
 	@Query("from Ship s, Item t, Company c where s.shipTypeId=t.id and s.ownerId=c.id)")
 	public List<Object[]> findList();
 }
