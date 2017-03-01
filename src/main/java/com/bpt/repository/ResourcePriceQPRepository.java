@@ -5,17 +5,11 @@ import java.util.List;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.bpt.entity.Contract;
 import com.bpt.entity.ContractResourcePrice;
-import com.bpt.entity.Contractresource;
 import com.bpt.entity.ResourcePriceQp;
-import com.bpt.entity.User;
-
-
 
 /**
  * @author zyf
@@ -26,19 +20,20 @@ import com.bpt.entity.User;
 public interface ResourcePriceQPRepository extends CrudRepository<ResourcePriceQp, Integer> {
 
 	public ResourcePriceQp findById(Integer id);
-	
-	public ResourcePriceQp findByContractResourcePriceAndPriceIndexName(ContractResourcePrice contractResourcePrice,String priceIndexName);
-	
+
+	public ResourcePriceQp findByContractResourcePriceAndPriceIndexName(ContractResourcePrice contractResourcePrice,
+			String priceIndexName);
+
 	public List<ResourcePriceQp> findByContractResourcePrice(ContractResourcePrice contractid);
 
 	public List<ResourcePriceQp> findAll();
-	
-	@Transactional 
-	public void deleteByContractResourcePrice(ContractResourcePrice contractid);
-	
-	@Modifying 
+
 	@Transactional
-	@Query(value = "delete from resource_price_qp where contractresource_price_id in (select id from contractresource_price where contractresource_id = ?1)",nativeQuery = true)
+	public void deleteByContractResourcePrice(ContractResourcePrice contractid);
+
+	@Modifying
+	@Transactional
+	@Query(value = "delete from resource_price_qp where contractresource_price_id in (select id from contractresource_price where contractresource_id = ?1)", nativeQuery = true)
 	public void deleteByContractResource(Integer contractid);
-	
+
 }

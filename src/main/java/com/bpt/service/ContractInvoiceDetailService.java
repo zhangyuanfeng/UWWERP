@@ -6,7 +6,6 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -25,13 +24,14 @@ public class ContractInvoiceDetailService {
 	public ContractInvoiceDetail findById(Integer id) {
 		return contractInvoiceDetailRepository.findById(id);
 	}
-	
-	public ContractInvoiceDetail findByContractCostAndContractInvoice(ContractCost contractCost, ContractInvoice contractInvoice) {
-		if (contractCost == null || contractCost.getId() == null 
-				|| contractInvoice == null || contractInvoice.getId() == null) {
+
+	public ContractInvoiceDetail findByContractCostAndContractInvoice(ContractCost contractCost,
+			ContractInvoice contractInvoice) {
+		if (contractCost == null || contractCost.getId() == null || contractInvoice == null
+				|| contractInvoice.getId() == null) {
 			return null;
 		}
-		
+
 		return contractInvoiceDetailRepository.findByContractCostAndContractInvoice(contractCost, contractInvoice);
 	}
 
@@ -50,7 +50,7 @@ public class ContractInvoiceDetailService {
 	public Double findTotalAmountByContractCostAndInvoiceStatus(ContractCost type, Item Status) {
 		return contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type, Status);
 	}
-	
+
 	public Double findTotalInvoiceAmountByContractCost(ContractCost type) {
 		Double invoiced = 0.0;
 		Item InvoiceStatusRequest = new Item();
@@ -60,13 +60,16 @@ public class ContractInvoiceDetailService {
 		Item InvoiceStatusCompleted = new Item();
 		InvoiceStatusCompleted.setId(ItemConstants.ITEM_INVOICE_COMPLETED);
 
-		Double requestAmount = contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type, InvoiceStatusRequest);
-		Double approveAmount = contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type, InvoiceStatusApprove);
-		Double completeAmount = contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type, InvoiceStatusCompleted);
-		
-		invoiced = requestAmount!=null?invoiced + requestAmount:invoiced ;
-		invoiced = approveAmount!=null?invoiced + approveAmount:invoiced ;
-		invoiced = completeAmount!=null?invoiced + completeAmount:invoiced ;
+		Double requestAmount = contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type,
+				InvoiceStatusRequest);
+		Double approveAmount = contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type,
+				InvoiceStatusApprove);
+		Double completeAmount = contractInvoiceDetailRepository.findTotalAmountByContractCostAndInvoiceStatus(type,
+				InvoiceStatusCompleted);
+
+		invoiced = requestAmount != null ? invoiced + requestAmount : invoiced;
+		invoiced = approveAmount != null ? invoiced + approveAmount : invoiced;
+		invoiced = completeAmount != null ? invoiced + completeAmount : invoiced;
 		return invoiced;
 	}
 
@@ -77,25 +80,25 @@ public class ContractInvoiceDetailService {
 	public void delete(ContractInvoiceDetail contractInvoice) {
 		contractInvoiceDetailRepository.delete(contractInvoice);
 	}
-	
+
 	public void deleteByContractInvoice(ContractInvoice contractInvoice) {
 		contractInvoiceDetailRepository.deleteByContractInvoice(contractInvoice);
 	}
-	
+
 	public List<ContractInvoice> findByCompanyAndContract(Integer companyId, String contractId) {
 		if (companyId == null) {
 			return new ArrayList<ContractInvoice>();
 		}
-		
+
 		if (StringUtils.isTrimEmpty(contractId)) {
 			return contractInvoiceDetailRepository.findByCounterpartyId(companyId);
 		}
-		
+
 		contractId = StringUtils.trimSpaces(contractId).toLowerCase();
-		
+
 		return contractInvoiceDetailRepository.findByCounterpartyAndContract(companyId, contractId);
 	}
-	
+
 	public List<ContractInvoiceDetail> save(List<ContractInvoiceDetail> contractInvoiceDetails) {
 		return (List<ContractInvoiceDetail>) contractInvoiceDetailRepository.save(contractInvoiceDetails);
 	}
