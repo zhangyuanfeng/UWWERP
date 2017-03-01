@@ -626,9 +626,7 @@ public class AddLCWindow extends Window {
 		
 		Label LCReference = new Label("L/C Ref.");
 		LCReferenceValue = new TextField();
-		LCReferenceValue.setRequired(true);
-		LCReferenceValue.setRequiredError("L/C Ref. can not be null.");
-		LCReferenceValue.addValidator(new StringLengthValidator("L/C Ref. must be 1-50 characters.", 1, 50, false));
+		LCReferenceValue.addValidator(new StringLengthValidator("L/C Ref. must be 0-50 characters.", 0, 50, true));
 		
 		LCReferenceValue.addValueChangeListener(e -> {
 			try {
