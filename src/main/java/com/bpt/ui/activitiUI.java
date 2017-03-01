@@ -66,7 +66,7 @@ public class activitiUI extends UI{
 		mainLayout.addComponent(actionLayout);
 		
 		Table table = new Table();
-		
+		table.addStyleName("erp-table erp-table-striped");
 		table.setContainerDataSource(container);
 		
 		table.setColumnHeader("taskId","Task Id");

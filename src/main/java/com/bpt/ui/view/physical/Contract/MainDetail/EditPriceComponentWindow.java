@@ -196,7 +196,7 @@ public class EditPriceComponentWindow extends Window  {
 				
 		
 		table = new Table();
-		
+		table.addStyleName("erp-table erp-table-striped");
 		table.setCaption("QP Detail");
 		
 		table.setColumnHeader("priceIndexName","Index Name");

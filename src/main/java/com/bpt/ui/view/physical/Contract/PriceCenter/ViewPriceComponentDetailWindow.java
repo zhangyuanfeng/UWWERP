@@ -79,6 +79,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 		mainLayout.setMargin(true);
 		
 		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		mainLayout.addComponent(table);	
 		
 		close = new Button("Close");

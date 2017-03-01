@@ -106,6 +106,7 @@ public class AddLCDetailWindow extends Window {
 		mainLayout.addComponent(add);
 		
 		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		mainLayout.addComponent(table);	
 		table.setWidth("100%");
 		

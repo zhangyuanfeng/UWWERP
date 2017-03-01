@@ -125,6 +125,7 @@ public class SelectPriceTempleWindow extends Window {
 
 	private Table buildTable() {
 		Table templeTable = new Table();
+		templeTable.addStyleName("erp-table erp-table-striped");
 		templeContainer = new BeanItemContainer<PriceTemplate>(PriceTemplate.class);
 		templeTable.setContainerDataSource(templeContainer);
 

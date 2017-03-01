@@ -255,7 +255,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		mainLayout.addComponents(gridLayout);
 
 		table = new Table();
-
+        table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("contractRef", "Contract Id");
 		table.setColumnHeader("resrouceRef", "Resource Ref");
 		table.setColumnHeader("costId", "Cost Id");
@@ -428,6 +428,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 	private Table buildLinkInvoiceTable() {
 		linkInvoiceTable = new Table();
+		linkInvoiceTable.addStyleName("erp-table erp-table-striped");
 		linkInvoiceTable.setWidth("90%");
 
 		linkInvoiceContainer = new BeanItemContainer<ContractInvoiceOffset>(ContractInvoiceOffset.class);

@@ -65,7 +65,7 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 	private Label titleLabel;
 
 	private VerticalLayout documentInfoLayout;
-	private HorizontalLayout approvalInfoLayout;
+	private VerticalLayout approvalInfoLayout;
 	private VerticalLayout operationInfoLayout;
 	// 当前的任务
 	private Task task;
@@ -115,8 +115,8 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 		tabSheet.addTab(documentInfoLayout);
 
 		// 审批信息
-		approvalInfoLayout = new HorizontalLayout();
-		approvalInfoLayout.addStyleName("456 erp-box-block erp-scrollable-y");
+		approvalInfoLayout = new VerticalLayout();
+		approvalInfoLayout.addStyleName("456 erp-box-block erp-scrollable-y  erp-noshadow erp-noborder");
 		approvalInfoLayout.setCaption("Approval Info");
 		approvalInfoLayout.setSizeFull();
 		tabSheet.addTab(approvalInfoLayout);
@@ -224,15 +224,15 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 	// 审批历史
 	private HorizontalLayout buildApprovalInfo(String processInstanceId) {
 		HorizontalLayout mainLayout = new HorizontalLayout();
-		mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
+		//mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		
 		// 执行流程图
 		VerticalLayout imageContainer = new VerticalLayout();
 		imageContainer.setWidth("600");
-		imageContainer.setHeight("530");
-		imageContainer.addStyleName("erp-scrollable-y");
+		//imageContainer.setHeight("500");
+		//imageContainer.addStyleName("erp-scrollable-y");
 		mainLayout.addComponent(imageContainer);
 		Image image = buildProcessInstanceImage(processInstanceId);
 		image.setWidth("100%");

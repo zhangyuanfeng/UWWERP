@@ -156,6 +156,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 
 	private Table buildTable() {
 		invoiceTable = new Table();
+		invoiceTable.addStyleName("erp-table erp-table-striped");
 		invoiceTable.setWidth("100%");
 		invoiceTable.setPageLength(3);
 

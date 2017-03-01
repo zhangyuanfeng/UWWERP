@@ -362,7 +362,7 @@ public class AddCommodityWindow extends Window {
 		});
 
 		provisionalPriceTable = new Table();
-
+        provisionalPriceTable.addStyleName("erp-table erp-table-striped");
 		provisionalPriceTable.setCaption("Provisional Price");
 		provisionalPriceTable.setWidth("90%");
 		provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
@@ -449,7 +449,7 @@ public class AddCommodityWindow extends Window {
 		mainLayout.addComponent(proBtnLayout);
 
 		finalPriceTable = new Table();
-
+        finalPriceTable.addStyleName("erp-table erp-table-striped");
 		finalPriceTable.setCaption("Final Price");
 		finalPriceTable.setWidth("90%");
 		finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);

@@ -330,7 +330,7 @@ public class AddContractEventWindow extends Window {
 		 * 文件表格展示
 		 */
 		Table table = new Table();
-		table.addStyleName("crm-table crm-table-striped crm-table-hover");
+		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(7);
 		table.setWidth("100%");
 

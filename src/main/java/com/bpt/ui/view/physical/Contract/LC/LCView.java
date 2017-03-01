@@ -90,6 +90,7 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 
 		//数据表
 		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		mainLayout.addComponent(table);
 		//表格样式
 		table.setSizeFull();
