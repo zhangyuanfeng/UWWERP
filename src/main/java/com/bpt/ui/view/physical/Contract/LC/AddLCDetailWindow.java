@@ -314,14 +314,17 @@ public class AddLCDetailWindow extends Window {
 			Label totalamount = new Label(format.format(totalAmount));
 			
 			TextField ppCalculation = new TextField();
-			if (LCDetail.getProvisionalPriceCalculation() != null)
-				ppCalculation.setValue(LCDetail.getProvisionalPriceCalculation());
 			ppCalculation.setRequired(true);
 			ppCalculation.setRequiredError("Provisional Price Calculation can not be null.");
 			ppCalculation.addValidator(new StringLengthValidator("Provisional Price Calculation must be 1-250 characters.", 1, 250, false));
+			if (LCDetail.getProvisionalPriceCalculation() != null)
+				ppCalculation.setValue(LCDetail.getProvisionalPriceCalculation());
 			
 			DateField latestShipmentDate = new DateField();
+			latestShipmentDate.setRequired(true);
+			latestShipmentDate.setRequiredError("Latest Shipment Date can not be null.");
 			latestShipmentDate.setDateFormat("yyyy-MM-dd");
+			latestShipmentDate.setValue(LCDetail.getLatestShipmentDate());
 			
 			Button remove = new Button("Remove");
 			
@@ -395,6 +398,18 @@ public class AddLCDetailWindow extends Window {
 		        } catch (InvalidValueException e2) {
 		            Notification.show(e2.getMessage());
 		            ppCalculation.setValidationVisible(true);
+		            submit.setEnabled(false);
+		        }
+			});
+			
+			latestShipmentDate.addValueChangeListener(e -> {
+				try {
+					latestShipmentDate.validate();
+		        	submit.setEnabled(true);
+		        	
+		        } catch (InvalidValueException e2) {
+		            Notification.show(e2.getMessage());
+		            latestShipmentDate.setValidationVisible(true);
 		            submit.setEnabled(false);
 		        }
 			});
@@ -492,6 +507,8 @@ public class AddLCDetailWindow extends Window {
 		ppCalculation.addValidator(new StringLengthValidator("Provisional Price Calculation must be 1-250 characters.", 1, 250, false));
 		
 		DateField latestShipmentDate = new DateField();
+		latestShipmentDate.setRequired(true);
+		latestShipmentDate.setRequiredError("Latest Shipment Date can not be null.");
 		latestShipmentDate.setDateFormat("yyyy-MM-dd");
 		
 		Button remove = new Button("Remove");
@@ -567,6 +584,18 @@ public class AddLCDetailWindow extends Window {
 	        } catch (InvalidValueException e2) {
 	            Notification.show(e2.getMessage());
 	            ppCalculation.setValidationVisible(true);
+	            submit.setEnabled(false);
+	        }
+		});
+		
+		latestShipmentDate.addValueChangeListener(e -> {
+			try {
+				latestShipmentDate.validate();
+	        	submit.setEnabled(true);
+	        	
+	        } catch (InvalidValueException e2) {
+	            Notification.show(e2.getMessage());
+	            latestShipmentDate.setValidationVisible(true);
 	            submit.setEnabled(false);
 	        }
 		});
