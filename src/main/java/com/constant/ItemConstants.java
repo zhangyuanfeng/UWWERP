@@ -136,4 +136,8 @@ public class ItemConstants {
 	public static final int ITEM_TR_STATUS_ACTIVE = 165;
 
 	public static final int ITEM_TR_STATUS_SETTLED = 166;
+	// UCP Latest Version
+	public static final int ITEM_UCP = 101;
+	// 商业贸易商
+	public static final int ITEM_COMMERCIAL_TRADER = 10;
 }

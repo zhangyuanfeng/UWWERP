@@ -454,7 +454,7 @@ public class BrowseLCWindow extends Window {
 		if(letterofcredit.getExpiryDate()!=null)
 		ExpiryDateLabel.setValue(letterofcredit.getExpiryDate().toString());
 		if(letterofcredit.getPlaceOfExpiry()!=null)
-		PlaceOfExpiryLabel.setValue(letterofcredit.getPlaceOfExpiry());
+		PlaceOfExpiryLabel.setValue(letterofcredit.getPlaceOfExpiry().getName());
 
 		if(letterofcredit.getLcAmount()!=null){
 			DecimalFormat format = new DecimalFormat("##,###.00");

@@ -28,6 +28,7 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Component;
+import com.vaadin.ui.DateField;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
@@ -106,6 +107,8 @@ public class AddLCDetailWindow extends Window {
 		
 		table = new Table();
 		mainLayout.addComponent(table);	
+		table.setWidth("100%");
+		
 		// 提交
 		submit = new Button("Submit");
 		submit.setWidth("100px");
@@ -169,6 +172,8 @@ public class AddLCDetailWindow extends Window {
 				TextField price = (TextField) (item.getItemProperty("price").getValue());
 				
 				TextField ppCalculation = (TextField) (item.getItemProperty("ppCalculation").getValue());
+				
+				DateField latestShipmentDate = (DateField) (item.getItemProperty("latestShipmentDate").getValue());
 					        
 				LcResourceMapping LCDetail = new LcResourceMapping();
 				LCDetail.setAmount(new Double(price.getValue()));
@@ -177,6 +182,7 @@ public class AddLCDetailWindow extends Window {
 				LCDetail.setNegativeTolerance(negative);
 				LCDetail.setResource(contractResourceService.findByResourceRef(resourceRef.getValue()));
 				LCDetail.setProvisionalPriceCalculation(ppCalculation.getValue());
+				LCDetail.setLatestShipmentDate(latestShipmentDate.getValue());
 				
 				LCDetailList.add(LCDetail);
 				count ++;
@@ -221,9 +227,10 @@ public class AddLCDetailWindow extends Window {
 		table.setColumnHeader("quantity","Total Quantity");
 		table.setColumnHeader("balquantity","Balance Quantity");
 		table.setColumnHeader("allquantity","Quantity");
-		table.setColumnHeader("price","Unit Price");
-		table.setColumnHeader("totalamount","Total Amount");
+		table.setColumnHeader("price","Provisional Price");
 		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
+		table.setColumnHeader("totalamount","Total Amount");
+		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 		table.setColumnHeader("action","Action");
 		
 		table.addContainerProperty("contractRef", Label.class, null);
@@ -232,11 +239,12 @@ public class AddLCDetailWindow extends Window {
 		table.addContainerProperty("balquantity", Label.class, null);
 		table.addContainerProperty("allquantity",HorizontalLayout.class, null);
 		table.addContainerProperty("price",TextField.class, null);
-		table.addContainerProperty("totalamount",Label.class, null);
 		table.addContainerProperty("ppCalculation",TextField.class, null);
+		table.addContainerProperty("totalamount",Label.class, null);
+		table.addContainerProperty("latestShipmentDate",DateField.class, null);
 		table.addContainerProperty("action", Button.class, null);
 		
-		table.setVisibleColumns("contractRef","resourceRef","quantity","balquantity", "allquantity","price","totalamount","ppCalculation","action");
+		table.setVisibleColumns("contractRef","resourceRef","quantity","balquantity", "allquantity","price","ppCalculation","totalamount","latestShipmentDate","action");
 		
 		for(LcResourceMapping LCDetail:LCDetailList){
 			Label contractRef = new Label(LCDetail.getResource().getContract().getContractId());
@@ -311,6 +319,9 @@ public class AddLCDetailWindow extends Window {
 			ppCalculation.setRequired(true);
 			ppCalculation.setRequiredError("Provisional Price Calculation can not be null.");
 			ppCalculation.addValidator(new StringLengthValidator("Provisional Price Calculation must be 1-250 characters.", 1, 250, false));
+			
+			DateField latestShipmentDate = new DateField();
+			latestShipmentDate.setDateFormat("yyyy-MM-dd");
 			
 			Button remove = new Button("Remove");
 			
@@ -392,16 +403,18 @@ public class AddLCDetailWindow extends Window {
 					new RowDeleteListener(new Integer(tableIds)));
 			
 			
-			Object[] linesTypical = new Object[9] ;
+			Object[] linesTypical = new Object[10] ;
 			linesTypical[0] = contractRef;
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = quantity;
 			linesTypical[3] = balquantity;
 			linesTypical[4] = quantityLayout;
 			linesTypical[5] = price;
-			linesTypical[6] = totalamount;
-			linesTypical[7] = ppCalculation;
-			linesTypical[8] = remove;
+			linesTypical[6] = ppCalculation;
+			linesTypical[7] = totalamount;
+			linesTypical[8] = latestShipmentDate;
+			linesTypical[9] = remove;
+			
     		table.addItem(linesTypical , new Integer(tableIds));
     		tableIds++;
 		}
@@ -477,6 +490,9 @@ public class AddLCDetailWindow extends Window {
 		ppCalculation.setRequired(true);
 		ppCalculation.setRequiredError("Provisional Price Calculation can not be null.");
 		ppCalculation.addValidator(new StringLengthValidator("Provisional Price Calculation must be 1-250 characters.", 1, 250, false));
+		
+		DateField latestShipmentDate = new DateField();
+		latestShipmentDate.setDateFormat("yyyy-MM-dd");
 		
 		Button remove = new Button("Remove");
 		
@@ -558,16 +574,17 @@ public class AddLCDetailWindow extends Window {
 		remove.addClickListener(
 				new RowDeleteListener(new Integer(tableIds)));
 		
-		Object[] linesTypical = new Object[9] ;
+		Object[] linesTypical = new Object[10] ;
 		linesTypical[0] = LCcontractRef;
 		linesTypical[1] = LCresourceRef;
 		linesTypical[2] = quantity;
 		linesTypical[3] = balquantity;
 		linesTypical[4] = quantityLayout;
 		linesTypical[5] = price;
-		linesTypical[6] = totalamount;
-		linesTypical[7] = ppCalculation;
-		linesTypical[8] = remove;
+		linesTypical[6] = ppCalculation;
+		linesTypical[7] = totalamount;
+		linesTypical[8] = latestShipmentDate;
+		linesTypical[9] = remove;
 		
 		table.addItem(linesTypical , new Integer(tableIds));
 		tableIds++;

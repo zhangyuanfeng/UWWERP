@@ -136,9 +136,6 @@ public class Letterofcredit implements Serializable {
 	@Column(name="payment_assured")
 	private String paymentAssured;
 	
-	@Column(name="place_of_expiry")
-	private String placeOfExpiry;
-	
 	@Column(name="usance_days")
 	private Integer usanceDays;
 	
@@ -184,6 +181,16 @@ public class Letterofcredit implements Serializable {
 	
 	@Column(name="update_time")
 	private Date updateTime;
+	
+	@Column(name="lc_amount_calculation")
+	private String lcAmountCalculation;
+	
+	@Column(name="annual_interest_rate")
+	private String annualInterestRate;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="place_of_expiry_id")
+	private Place placeOfExpiry;
 	
 	public Letterofcredit() {
 	}
@@ -499,12 +506,12 @@ public class Letterofcredit implements Serializable {
 	}
 
 
-	public String getPlaceOfExpiry() {
+	public Place getPlaceOfExpiry() {
 		return placeOfExpiry;
 	}
 
 
-	public void setPlaceOfExpiry(String placeOfExpiry) {
+	public void setPlaceOfExpiry(Place placeOfExpiry) {
 		this.placeOfExpiry = placeOfExpiry;
 	}
 
@@ -676,5 +683,25 @@ public class Letterofcredit implements Serializable {
 
 	public void setUpdateTime(Date updateTime) {
 		this.updateTime = updateTime;
+	}
+
+
+	public String getLcAmountCalculation() {
+		return lcAmountCalculation;
+	}
+
+
+	public void setLcAmountCalculation(String lcAmountCalculation) {
+		this.lcAmountCalculation = lcAmountCalculation;
+	}
+
+
+	public String getAnnualInterestRate() {
+		return annualInterestRate;
+	}
+
+
+	public void setAnnualInterestRate(String annualInterestRate) {
+		this.annualInterestRate = annualInterestRate;
 	}
 }
