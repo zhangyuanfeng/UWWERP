@@ -218,7 +218,8 @@ public class EditPriceComponentWindow extends Window  {
 		mainLayout.addComponent(table);
 		// 提交
 		submitButton = new Button("Submit");
-		submitButton.setWidth("100px");
+		submitButton.addStyleName("erp-btn erp-dark");
+		//submitButton.setWidth("100px");
 		
 		mainLayout.addComponents(submitButton);
 		mainLayout.setComponentAlignment(submitButton, Alignment.MIDDLE_CENTER);

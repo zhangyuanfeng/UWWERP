@@ -348,6 +348,24 @@
     width: auto;
     height: auto;
   }
+
+  /*日期*/
+  .erp-form-control.erp-form-control-date{
+    display: inline-block;
+    width: auto;
+    margin-right:10px;
+  }
+
+  .erp-form-control.erp-form-control-date .v-textfield{
+    border:none;
+  }
+  .erp-form-control.v-datefield-popup{
+    width: auto;
+    background: rgb(255, 255, 255);
+    height: auto;
+    display: initial;
+    line-height: normal;
+  }
   /*-----------zcx-----------------*/
   .erp-form-error {
     color: #FF0000;

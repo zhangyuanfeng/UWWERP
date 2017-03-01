@@ -915,7 +915,8 @@ public class AddLCWindow extends Window {
 		});
 
 		submit = new Button("Submit");
-		submit.setWidth("100px");
+		submit.addStyleName("erp-btn erp-dark");
+		//submit.setWidth("100px");
 		
 		submit.addClickListener(e -> {
 			

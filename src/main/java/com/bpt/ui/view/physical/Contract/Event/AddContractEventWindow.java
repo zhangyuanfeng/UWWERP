@@ -428,8 +428,8 @@ public class AddContractEventWindow extends Window {
 		});
 		// submit
 		submit = new Button("Submit");
-		submit.addStyleName("crm-btn crm-dark");
-		submit.setWidth("100px");
+		submit.addStyleName("erp-btn erp-dark");
+		//submit.setWidth("100px");
 		// save
 		submit.addClickListener(e -> {
 

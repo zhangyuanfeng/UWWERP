@@ -11161,6 +11161,24 @@ div.v-layout.v-horizontal.v-widget {
 	height: auto;
 }
 
+.steward .erp-form-control.erp-form-control-date {
+	display: inline-block;
+	width: auto;
+	margin-right: 10px;
+}
+
+.steward .erp-form-control.erp-form-control-date .v-textfield {
+	border: none;
+}
+
+.steward .erp-form-control.v-datefield-popup {
+	width: auto;
+	background: white;
+	height: auto;
+	display: initial;
+	line-height: normal;
+}
+
 .steward .erp-form-error {
 	color: #FF0000;
 	display: block;

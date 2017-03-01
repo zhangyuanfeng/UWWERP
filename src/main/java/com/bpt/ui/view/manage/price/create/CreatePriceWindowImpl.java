@@ -75,6 +75,7 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 		mainLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 		
 		submit=new Button("submit");
+		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 		
