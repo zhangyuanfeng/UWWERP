@@ -13,6 +13,7 @@ public class ERPPanel extends VerticalLayout{
 	private CssLayout wrappanel;
 	private VerticalLayout panelStyle;
 	private CssLayout panelHeader;
+	private CssLayout panelHeaderComponentContainer;
 	private Label phlabel;
 	private CssLayout panelBody;
 	@SuppressWarnings("unused")
@@ -31,7 +32,7 @@ public class ERPPanel extends VerticalLayout{
 		//布局
 		panelStyle = new VerticalLayout();
 		panelStyle.setWidth("100%");
-		panelStyle.addStyleName("erp-card");
+		panelStyle.addStyleName("erp-card erp-card-footer-hidden");
 		//wrappanel.addComponent(panelStyle);
 		//头部
 		panelHeader=new CssLayout();
@@ -43,6 +44,12 @@ public class ERPPanel extends VerticalLayout{
 		phlabel.addStyleName("erp-fs-14 erp-pull-left");
 		phlabel.setWidth("");
 		panelHeader.addComponents(phlabel);
+		
+		//头部组件容器
+		panelHeaderComponentContainer = new CssLayout();
+		panelHeaderComponentContainer.addStyleName("erp-pull-right");
+		panelHeader.addComponent(panelHeaderComponentContainer);
+		
 		//身体
 		panelBody = new CssLayout();
 		panelBody.addStyleName("erp-card-body");
@@ -51,7 +58,7 @@ public class ERPPanel extends VerticalLayout{
 		panelStyle.setExpandRatio(panelBody, 1.0f);
 		//底部
 		panelBottom = new CssLayout();
-		panelBottom.addStyleName("erp-card-bottom erp-hidden");
+		panelBottom.addStyleName("erp-card-footer");
 		panelBottom.setWidth("100%");
 		panelStyle.addComponent(panelBottom);
 		
@@ -94,8 +101,17 @@ public class ERPPanel extends VerticalLayout{
 	public void addHeaderComponents(Component component){
 		//样式
 		component.addStyleName("erp-pull-right");
-		panelHeader.addComponent(component);
+		panelHeaderComponentContainer.addComponent(component);
 	}
+	//添加头部组件
+	public void removeHeaderComponents(Component component){
+		panelHeaderComponentContainer.removeComponent(component);
+	}
+	//删除所有头部组件
+	public void removeAllHeaderComponents(){
+		panelHeaderComponentContainer.removeAllComponents();
+	}
+	
 	
 	//设置显示内容
 	public void addBodyContent(Component bodyCotent){
@@ -111,11 +127,9 @@ public class ERPPanel extends VerticalLayout{
 	 * @param pos  (left,cener,right)
 	 */
 	public void addBottomComponents(Component component, String pos){
-		panelBottom.removeStyleName("erp-hidden");
+		panelStyle.removeStyleName("erp-card-footer-hidden");
 		//样式
 		if(pos!=null){
-			component.addStyleName("erp-pull-"+pos);
-		}else{
 			component.addStyleName("erp-pull-left");
 		}
 		panelBottom.addComponent(component);

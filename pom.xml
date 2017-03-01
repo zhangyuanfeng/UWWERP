@@ -163,6 +163,28 @@
 			<artifactId>scala-library</artifactId>
 			<version>2.11.0</version>
 		</dependency>
+		<!-- filteringtable -->
+		<dependency>
+			<groupId>org.vaadin.addons</groupId>
+			<artifactId>filteringtable</artifactId>
+			<version>0.9.15.v7</version>
+			<scope>system</scope>
+			<systemPath>${basedir}/lib/filteringtable-0.9.15.v7.jar</systemPath>
+		</dependency>
+		<dependency>
+			<groupId>org.vaadin.addons</groupId>
+			<artifactId>popupbutton</artifactId>
+			<version>2.5.0</version>
+			<scope>system</scope>
+			<systemPath>${basedir}/lib/popupbutton-2.5.0.jar</systemPath>
+		</dependency>
+		<dependency>
+			<groupId>org.vaadin.addons</groupId>
+			<artifactId>ratingstars</artifactId>
+			<version>2.1</version>
+			<scope>system</scope>
+			<systemPath>${basedir}/lib/ratingstars-2.1.jar</systemPath>
+		</dependency>
 	</dependencies>
 
 	<dependencyManagement>

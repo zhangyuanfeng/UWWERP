@@ -50,6 +50,7 @@ public class FtpHelper {
 		} finally {
 			// 关闭连接
 			try {
+				ftpClient.quit();
 				ftpClient.disconnect();
 			} catch (IOException e) {
 				e.printStackTrace();
@@ -81,6 +82,7 @@ public class FtpHelper {
 		} finally {
 			// 关闭连接
 			try {
+				ftpClient.quit();
 				ftpClient.disconnect();
 			} catch (IOException e) {
 				e.printStackTrace();
@@ -115,6 +117,7 @@ public class FtpHelper {
 		} finally {
 			// 关闭连接
 			try {
+				ftpClient.quit();
 				ftpClient.disconnect();
 			} catch (IOException e) {
 				e.printStackTrace();

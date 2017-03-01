@@ -86,6 +86,7 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 		setCompositionRoot(mainLayout);
 
 		VerticalLayout contentLayout = buildContentLayout();
+		contentLayout.setSizeFull();
 		mainLayout.addComponent(contentLayout);
 		mainLayout.setExpandRatio(contentLayout, 1.0f);
 
@@ -103,12 +104,14 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 
 		// 文档信息
 		documentInfoLayout = new VerticalLayout();
+		documentInfoLayout.addStyleName("123");
 		documentInfoLayout.setCaption("Document Info");
 		documentInfoLayout.setSizeFull();
 		tabSheet.addTab(documentInfoLayout);
 
 		// 审批信息
 		approvalInfoLayout = new HorizontalLayout();
+		approvalInfoLayout.addStyleName("456");
 		approvalInfoLayout.setCaption("Approval Info");
 		approvalInfoLayout.setSizeFull();
 		tabSheet.addTab(approvalInfoLayout);
@@ -147,16 +150,16 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 		approvalInfoLayout.addComponent(approvalInfo);
 
 		// 操作
-		VerticalLayout operation = buildOperationLayout();
+		CustomComponent operation = buildOperationLayout();
 		operationInfoLayout.removeAllComponents();
 		operationInfoLayout.addComponent(operation);
 	}
 
-	private VerticalLayout buildOperationLayout() {
-		VerticalLayout mainLayout = new VerticalLayout();
+	private CustomComponent buildOperationLayout() {
+		//VerticalLayout mainLayout = new VerticalLayout();
 
-		Label line = new Label("<HR style=\"height:1px;border:none;border-top:1px solid #BFBFBF;\">", ContentMode.HTML);
-		mainLayout.addComponent(line);
+		//Label line = new Label("<HR style=\"height:1px;border:none;border-top:1px solid #BFBFBF;\">", ContentMode.HTML);
+		//mainLayout.addComponent(line);
 		CustomComponent component = null;
 		/*
 		String formKey = formService.getTaskFormData(task.getId()).getFormKey();
@@ -172,9 +175,9 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 		}
 		 */
 		component = (CustomComponent) context.getBean(ApproveOperation.class, task);
-		mainLayout.addComponent(component);
+		//mainLayout.addComponent(component);
 
-		return mainLayout;
+		return component;
 	}
 
 	private VerticalLayout buildDocumentInfo(String processInstanceId) {
@@ -206,15 +209,28 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 	// 审批历史
 	private HorizontalLayout buildApprovalInfo(String processInstanceId) {
 		HorizontalLayout mainLayout = new HorizontalLayout();
+		mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
 		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
+		
 		// 执行流程图
+		VerticalLayout imageContainer = new VerticalLayout();
+		imageContainer.setWidth("600");
+		imageContainer.setHeight("530");
+		imageContainer.addStyleName("erp-scrollable-y");
+		mainLayout.addComponent(imageContainer);
 		Image image = buildProcessInstanceImage(processInstanceId);
-		image.setWidth("600");
-		mainLayout.addComponent(image);
+		image.setWidth("100%");
+		imageContainer.addComponent(image);
+		
 		// 审批信息
+		VerticalLayout tableContainer = new VerticalLayout();
+		tableContainer.setSizeFull();
+		mainLayout.addComponent(tableContainer);
+		mainLayout.setExpandRatio(tableContainer, 1.0f);
 		Table table = buildApprovalTable(processInstanceId);
-		mainLayout.addComponent(table);
-		mainLayout.setExpandRatio(table, 1.0f);
+		tableContainer.addComponent(table);
+		tableContainer.setExpandRatio(table, 1.0f);
 		return mainLayout;
 	}
 
@@ -223,6 +239,8 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 		BeanItemContainer<ApprovalInfo> container = new BeanItemContainer<>(ApprovalInfo.class);
 
 		Table table = new Table();
+		table.setSizeFull();
+		table.addStyleName("erp-table erp-table-striped");
 		table.setWidth("100%");
 		table.setContainerDataSource(container);
 		table.setColumnHeader("taskId", "Task ID");

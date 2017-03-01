@@ -11,8 +11,10 @@ public class DisplayConstants {
 	public static final String COMPANY = "Company List";
 	public static final String EXCEL = "Excel Import";
 	public static final String DERIVATIVE = "Derivative";
-	public static final String USER = "User Manage";
+	public static final String FINANCE = "Finance";
+	public static final String USER = "Organization";
 	public static final String MANAGE = "Data Manage";
+	public static final String REPORT = "Report";
 	public static final String MEMU_SIGNOUT = "Sign out";
 
 	public static String myTasks = "My Tasks";

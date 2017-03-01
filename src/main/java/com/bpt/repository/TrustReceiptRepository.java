@@ -1,0 +1,17 @@
+package com.bpt.repository;
+
+import java.util.List;
+
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.stereotype.Repository;
+
+import com.bpt.entity.Item;
+import com.bpt.entity.TrustReceipt;
+
+@Repository
+public interface TrustReceiptRepository extends CrudRepository<TrustReceipt, Integer> {
+
+	public List<TrustReceipt> findAll();
+
+	public List<TrustReceipt> findByStatus(Item status);
+}

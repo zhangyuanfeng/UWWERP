@@ -2,10 +2,15 @@ package com.bpt.ui.view.physical.Contract;
 
 import java.util.List;
 
+
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.TaskService;
+import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
+import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.ui.view.BaseView;
@@ -14,6 +19,7 @@ import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -40,6 +46,9 @@ public class ContractView extends CustomComponent implements BaseView {
 	private ContractService contractService;
 
 	private ContractStatusService contractStatusService;
+	
+	@Autowired
+	private TaskService taskService;
 	
 	private MenuBar status;
 
@@ -187,6 +196,9 @@ public class ContractView extends CustomComponent implements BaseView {
 
 		table.setVisibleColumns("contractRef", "contractDate", "status", "role", "counterparty", "trader");
 
+		//List<Task> tasklist = taskService.createTaskQuery().taskCandidateOrAssigned(getCurrentUser().getUserid()).processVariableValueEquals("eventType","Contract").orderByTaskId().list();
+			
+				 
 		container.addAll(contractService.findByStatusId("Contract"));
 		return table;
 	}
@@ -203,7 +215,6 @@ public class ContractView extends CustomComponent implements BaseView {
 		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Contract");
 		for (ContractStatus contractStatus : contractStatusList) {
 			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);
-		
 		}
 		return status;
 
@@ -250,4 +261,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		return PhysicalView.PHYSICAL_VIEW;
 	}
 
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 }

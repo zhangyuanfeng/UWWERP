@@ -55,6 +55,8 @@ public class AddContractInvoiceOffsetWindow extends Window {
 	private Table invoiceTable;
 	private Map<Integer, ContractInvoice> tempMap = new HashMap<>();
 	private LinkInvoiceSelect linkInvoiceSelect;
+	private Company counterparty;
+	private ContractInvoice contractInvoice;
 
 	public AddContractInvoiceOffsetWindow(LinkInvoiceSelect linkInvoiceSelect) {
 		this.linkInvoiceSelect = linkInvoiceSelect;
@@ -67,11 +69,18 @@ public class AddContractInvoiceOffsetWindow extends Window {
 		initData();
 	}
 
-	public void initData(Contract contract, List<ContractInvoiceOffset> selectInvoiceOffsetList) {
+	public void initData(ContractInvoice contractInvoice, Company counterparty, Contract contract,
+			List<ContractInvoiceOffset> selectInvoiceOffsetList) {
+		this.contractInvoice = contractInvoice;
 		this.contract = contract;
+		this.counterparty = counterparty;
 		this.selectInvoiceOffsetList = selectInvoiceOffsetList;
 		if (contract != null)
 			contractRefValue.setValue(contract.getContractId());
+		if (counterparty != null) {
+			companyComboBox.setEnabled(false);
+			companyComboBox.setValue(counterparty);
+		}
 
 	}
 
@@ -88,10 +97,16 @@ public class AddContractInvoiceOffsetWindow extends Window {
 			if (companyComboBox.getValue() != null)
 				companyCode = ((Company) companyComboBox.getValue()).getCompanyCode();
 			String contractId = contractRefValue.getValue();
-			System.out.println(companyCode + "/" + contractId);
+			// System.out.println(companyCode + "/" + contractId);
 			List<ContractInvoice> contractInvoices = contractInvoiceService
 					.findByInvoiceByCompanyAndContract(companyCode, contractId);
-			invoiceContainer.addAll(contractInvoices);
+
+			for (ContractInvoice contractInvoice : contractInvoices) {
+				// 自己不再关联自己
+				if (contractInvoice.getId().equals(this.contractInvoice.getId()))
+					continue;
+				invoiceContainer.addItem(contractInvoice);
+			}
 		});
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);

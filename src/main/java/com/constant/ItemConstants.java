@@ -44,6 +44,8 @@ public class ItemConstants {
 	public static final int GROUP_INCORTERM_TYPE = 15;
 	// 付款方式
 	public static final int GROUP_PAYMENT_TERM = 7;
+	// 付款方式
+	public static final int GROUP_REAL_PAYMENT_TERM = 48;
 	// UOM
 	public static final int GROUP_UOM_TYPE = 36;
 	// 报价期限类型
@@ -54,8 +56,14 @@ public class ItemConstants {
 	public static final int GROUP_PAYMENT_STATUS = 28;
 	// 付款状态
 	public static final int GROUP_INVOICE_STATUS = 33;
+	// 保险状态
+	public static final int GROUP_INSURANCE_STATUS = 46;
+	// 信任收据状态
+	public static final int GROUP_TRUST_RECEIPT_STATUS = 47;
+	// 保涵状态
+	public static final int GROUP_LOI_STATUS = 49;
 
-	/******************************************************************************/	
+	/******************************************************************************/
 
 	// 申请开票
 	public static final int ITEM_INVOICE_REQUEST = 62;
@@ -111,7 +119,7 @@ public class ItemConstants {
 	public static final int CONTRACT_STATUS_ContractDraft = 1;
 
 	public static final int CONTRACT_STATUS_ContractRejected = 14;
-	
+
 	public static final int PRICE_INDEX_WMT = 4;
 
 	public static final int PRICE_INDEX_DMT = 8;
@@ -120,4 +128,16 @@ public class ItemConstants {
 
 	public static final int PRICE_INDEX_MT = 15;
 
+	// 贸易公司
+	public static final int ITEM_TRADER = 10;
+	// 保险公司
+	public static final int ITEM_INSURANCE = 125;
+	// 保险草稿
+	public static final int ITEM_INSURANCE_DRAFT = 159;
+
+	public static final int ITEM_WMT = 146;
+
+	public static final int ITEM_TR_STATUS_ACTIVE = 165;
+
+	public static final int ITEM_TR_STATUS_SETTLED = 166;
 }
