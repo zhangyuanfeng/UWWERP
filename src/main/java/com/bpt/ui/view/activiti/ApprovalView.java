@@ -109,14 +109,14 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 
 		// 文档信息
 		documentInfoLayout = new VerticalLayout();
-		documentInfoLayout.addStyleName("123");
+		documentInfoLayout.addStyleName("123 erp-box-block erp-scrollable-y erp-p-0 erp-nobackground erp-noshadow erp-noborder");
 		documentInfoLayout.setCaption("Document Info");
 		documentInfoLayout.setSizeFull();
 		tabSheet.addTab(documentInfoLayout);
 
 		// 审批信息
 		approvalInfoLayout = new HorizontalLayout();
-		approvalInfoLayout.addStyleName("456");
+		approvalInfoLayout.addStyleName("456 erp-box-block erp-scrollable-y");
 		approvalInfoLayout.setCaption("Approval Info");
 		approvalInfoLayout.setSizeFull();
 		tabSheet.addTab(approvalInfoLayout);

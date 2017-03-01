@@ -12,7 +12,7 @@ public class ReportCard extends CustomComponent {
 	public ReportCard(ReportType excelType) {
 
 		// 卡片展示样式
-		this.addStyleName("erp-physicalView-item");
+		this.addStyleName("erp-customCardView-item erp-physicalView-item");
 
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();

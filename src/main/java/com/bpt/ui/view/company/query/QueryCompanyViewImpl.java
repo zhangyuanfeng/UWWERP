@@ -179,7 +179,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 	private Table buildTable() {
 
 		table = new Table();
-		table.addStyleName("crm-table crm-table-striped crm-table-hover");
+		table.addStyleName("erp-table erp-table-striped erp-table-hover");
 		table.setPageLength(10);
 		
 		container = new BeanItemContainer<Company>(Company.class);

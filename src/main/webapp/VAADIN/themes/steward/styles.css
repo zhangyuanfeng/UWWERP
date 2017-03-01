@@ -11240,6 +11240,7 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: none;
 	text-shadow: none;
 	border-radius: 0;
+	background: #fff;
 }
 
 .steward .erp-input-group .erp-input-addon:after {

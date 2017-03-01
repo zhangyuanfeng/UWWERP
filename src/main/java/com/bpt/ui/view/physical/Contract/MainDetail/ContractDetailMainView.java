@@ -244,6 +244,7 @@ public class ContractDetailMainView extends CustomComponent {
 		setCaption("Main");
 
 		Panel panel = new Panel();
+		panel.addStyleName("erp-p-0 erp-nobackground erp-noshadow erp-noborder");
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
