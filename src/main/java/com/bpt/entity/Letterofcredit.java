@@ -134,9 +134,6 @@ public class Letterofcredit implements Serializable {
 	@Column(name = "payment_assured")
 	private String paymentAssured;
 
-	@Column(name = "place_of_expiry")
-	private String placeOfExpiry;
-
 	@Column(name = "usance_days")
 	private Integer usanceDays;
 

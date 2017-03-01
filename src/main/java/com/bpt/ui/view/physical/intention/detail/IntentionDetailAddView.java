@@ -5,6 +5,8 @@ import java.util.List;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
@@ -66,30 +68,41 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	@Autowired
 	private UserMemeberService userMemberService;
 
-	private TextField intentionRef;
-	private ComboBox roleValue;
-	private ComboBox counterpartyBox;
-	private ComboBox traderBox;
-	private ComboBox operationUserBox;
-	private ComboBox brokerBox;
-	private ComboBox paymentTermBox;
-	private ComboBox costCenterBox;
-	private DateField offerDateDateField;
-	private TextField statusValue;
-	private ComboBox offerTypeBox;
-	private Button submitBtn;
-	private Button cancelBtn;
-
-	// 初始化数据
-	private void initData() {
+	private TextField intentionRef = new TextField();
+	private ComboBox roleValue = new ComboBox() ;
+	private ComboBox counterpartyBox= new ComboBox() ;
+	private ComboBox traderBox= new ComboBox();
+	private ComboBox operationUserBox= new ComboBox();
+	private ComboBox brokerBox= new ComboBox();
+	private ComboBox paymentTermBox= new ComboBox();
+	private ComboBox costCenterBox= new ComboBox();
+	private DateField offerDateDateField = new DateField();
+	private TextField statusValue= new TextField();
+	private ComboBox offerTypeBox= new ComboBox();
+	private Button submitBtn = new Button();
+	private Button cancelBtn = new Button();
 	
 	//自定义容器
 	private ERPPanel infoPanel;
 	
     public IntentionDetailAddView(@Autowired ApplicationContext context){
+    	
+    	contractService = context.getBean(ContractService.class);
+    	
+    	itemService = context.getBean(ItemService.class);
+    	
+    	companyService = context.getBean(CompanyService.class);
+    	
+    	userService = context.getBean(UserService.class);
+    	
+    	contractStatusService = context.getBean(ContractStatusService.class);
+    	
+    	userMemberService = context.getBean(UserMemeberService.class);
+    	
 		contract = new Contract();
 		contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
 
+		intentionRef = new TextField();
 		intentionRef.clear();
 		if (contract.getContractId() != null)
 			intentionRef.setValue(contract.getContractId());
@@ -160,19 +173,13 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		mainLayout.addComponent(btnLayout);
 	}
 	
-	public void buildInfo(){
-		mainLayout.removeAllComponents();
-		//自定义容器
-		infoPanel = new ERPPanel();
-		infoPanel.setHeader("Intention Detail");
-		mainLayout.addComponent(infoPanel);
+	public GridLayout buildGridLayout(){
 		
 		//gridview
 		GridLayout infoGrid=new GridLayout(6,8);
 		infoGrid.setSizeFull();
 		infoGrid.setSpacing(true);
 		infoGrid.addStyleName("erp-form");
-		infoPanel.addBodyContent(infoGrid);
 		
 		//意向号
 		Label ContractReference = new Label("Intention Reference:");
@@ -339,10 +346,11 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		btnLayout.addComponent(cancelBtn);
 		btnLayout.setComponentAlignment(cancelBtn, Alignment.MIDDLE_LEFT);
 		
-		infoPanel.addBottomComponents(btnLayout, "left");
+		//infoPanel.addBottomComponents(btnLayout, "left");
 		//mainLayout.addComponent(btnLayout);
 		
-		initEvent();	
+		initEvent();
+		return btnLayout;	
 	}
 
 	private void initEvent() {
@@ -397,13 +405,11 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 
 		cancelBtn.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
-			initData();
 		});
 	}
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		initData();
 	}
 
 	public void submitAfter() {
