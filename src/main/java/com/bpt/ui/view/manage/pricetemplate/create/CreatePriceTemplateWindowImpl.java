@@ -122,6 +122,7 @@ public class CreatePriceTemplateWindowImpl extends Window implements CreatePrice
 		dataTypeLayout.addComponent(precision);
 		
 		submit=new Button("submit");
+		submit.addStyleName("erp-btn erp-dark");
 		dataTypeLayout.addComponent(submit);
 	}
 	

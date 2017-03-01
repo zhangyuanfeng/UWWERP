@@ -160,7 +160,8 @@ public class UpdateUserWindow extends Window {
 		VerticalLayout mainLayout = new VerticalLayout();
 
 		submit = new Button("Submit");
-		submit.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		submit.addStyleName("erp-btn erp-dark");
+		//submit.addStyleName(ValoTheme.BUTTON_PRIMARY);
 		submit.focus();
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);

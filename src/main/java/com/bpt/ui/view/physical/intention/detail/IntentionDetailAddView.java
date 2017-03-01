@@ -21,6 +21,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
@@ -35,6 +36,7 @@ import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
@@ -87,6 +89,9 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 	
 	private UserMemeberService userMemberService;
 	
+	//自定义容器
+	private ERPPanel infoPanel;
+	
     public IntentionDetailAddView(@Autowired ApplicationContext context){
 		contract = new Contract();
 		
@@ -124,16 +129,24 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 	
 	public void buildInfo(){
 		mainLayout.removeAllComponents();
+		//自定义容器
+		infoPanel = new ERPPanel();
+		infoPanel.setHeader("Intention Detail");
+		mainLayout.addComponent(infoPanel);
+		
+		//gridview
 		GridLayout infoGrid=new GridLayout(6,8);
-		mainLayout.addComponent(infoGrid);
-		infoGrid.setCaption("Intention Detail");
-		infoGrid.setWidth("100%");
+		infoGrid.setSizeFull();
 		infoGrid.setSpacing(true);
+		infoGrid.addStyleName("erp-form");
+		infoPanel.addBodyContent(infoGrid);
 		
 		//意向号
 		Label ContractReference = new Label("Intention Reference:");
+		ContractReference.addStyleName("erp-form-label");
 		infoGrid.addComponent(ContractReference, 0,0);		
 		intentionRef=new TextField();
+		intentionRef.addStyleName("erp-form-control");
 		infoGrid.addComponent(intentionRef, 1, 0);
 		
 		if(contract.getContractId()!=null){
@@ -143,8 +156,10 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 		
 		//合同角色
 		Label roleLabel = new Label("Role:");
+		ContractReference.addStyleName("erp-form-label");
 		infoGrid.addComponent(roleLabel, 2, 0);
 		roleValue = new OptionGroup();
+		roleValue.addStyleName("erp-radio");
 		roleValue.setRequired(true);
 		roleValue.setRequiredError("Role can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
@@ -160,8 +175,10 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 		infoGrid.addComponent(roleValue, 3, 0);
 		
 		Label counterpartyLabel = new Label("Counterparty:");
+		counterpartyLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(counterpartyLabel, 0, 1);
 		counterpartyBox = new ComboBox();
+		counterpartyBox.addStyleName("erp-form-control");
 		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
@@ -171,8 +188,10 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 		infoGrid.addComponent(counterpartyBox, 1, 1);
 		
 		Label incotermsLabel = new Label("Incoterms:");
+		incotermsLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(incotermsLabel, 2, 1);
 		incotermsBox = new ComboBox();
+		incotermsBox.addStyleName("erp-form-control");
 		ItemGroup incotermsGroup = new ItemGroup();
 		incotermsGroup.setId(ItemConstants.GROUP_INCORTERM_TYPE);
 		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsGroup);
@@ -184,8 +203,10 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 		infoGrid.addComponent(incotermsBox, 3, 1);
 		
 		Label traderLabel = new Label("Trader:");
+		traderLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(traderLabel, 0, 2);
 		traderBox = new ComboBox();
+		traderBox.addStyleName("erp-form-control");
 		List<User> TraderValueList = userService.findAll();
 		BeanItemContainer<User> TraderValueContainer  = new BeanItemContainer<User>(User.class);
 		TraderValueContainer.addAll(TraderValueList);
@@ -195,8 +216,10 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 		infoGrid.addComponent(traderBox, 1, 2);
 
 		Label operationUserLabel = new Label("Operation User:");
+		operationUserLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(operationUserLabel, 2, 2);
 		operationUserBox = new ComboBox();
+		operationUserBox.addStyleName("erp-form-control");
 		List<User> OperationUserValueList = userService.findAll();
 		BeanItemContainer<User> OperationUserValueContainer  = new BeanItemContainer<User>(User.class);
 		OperationUserValueContainer.addAll(OperationUserValueList);
@@ -206,8 +229,10 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 		infoGrid.addComponent(operationUserBox, 3, 2);
 		
 		Label brokerLabel = new Label("Broker:");
+		brokerLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(brokerLabel, 4, 2);
 		brokerBox = new ComboBox();
+		brokerBox.addStyleName("erp-form-control");
 		List<Company> BrokerValueList = companyService.findByCompanyTypeId(19);
 		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
 		BrokerValueContainer.addAll(BrokerValueList);
@@ -216,8 +241,10 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 		infoGrid.addComponent(brokerBox, 5, 2);
 		
 		Label loadLocationLabel = new Label("Load Location:");
+		loadLocationLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(loadLocationLabel, 0, 3);
 		loadLocationBox = new ComboBox();
+		loadLocationBox.addStyleName("erp-form-control");
 		List<Port> LoadLocationValueList = portService.findAll();
 		BeanItemContainer<Port> LoadLocationValueContainer = new BeanItemContainer<Port>(Port.class);
 		LoadLocationValueContainer.addAll(LoadLocationValueList);
@@ -227,8 +254,10 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 		infoGrid.addComponent(loadLocationBox, 1, 3);
 		
 		Label unloadLocationLabel = new Label("Unload Location:");
+		unloadLocationLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(unloadLocationLabel, 2, 3);
 		unloadLocationBox = new ComboBox();
+		unloadLocationBox.addStyleName("erp-form-control");
 		List<Port> UnloadLocationValueList = portService.findAll();
 	    BeanItemContainer<Port> UnloadLocationValueContainer = new BeanItemContainer<Port>(Port.class);
 		UnloadLocationValueContainer.addAll(UnloadLocationValueList);
@@ -247,27 +276,35 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 		DateRangeValidator endValidator = new DateRangeValidator("The Load Date End is greater than or equal to The Load Date Start.", startCalendar.getTime(), endCalendar.getTime(), null);
 		
 		Label loadDateStartLabel = new Label("Load Date Start:");
+		loadDateStartLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(loadDateStartLabel, 0, 4);
 		loadStartDateValue = new DateField();
+		loadStartDateValue.addStyleName("erp-form-control");
 		loadStartDateValue.addValidator(startValidator);
 		loadStartDateValue.setDateFormat("yyyy-MM-dd");
 		infoGrid.addComponent(loadStartDateValue, 1, 4);
 		
 		Label loadDateEndLabel = new Label("Load Date End:");
+		loadDateEndLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(loadDateEndLabel, 2, 4);
 		loadEndDateValue = new DateField();
+		loadEndDateValue.addStyleName("erp-form-control");
 		loadEndDateValue.addValidator(endValidator);
 		loadEndDateValue.setDateFormat("yyyy-MM-dd");
 		infoGrid.addComponent(loadEndDateValue, 3, 4);
 		
 		Label unloadDateEndLabel = new Label("Unload Date End:");
+		unloadDateEndLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(unloadDateEndLabel, 4, 4);
 		unloadEndDateValue = new DateField();
+		unloadEndDateValue.addStyleName("erp-form-control");
 		unloadEndDateValue.setDateFormat("yyyy-MM-dd");
 		infoGrid.addComponent(unloadEndDateValue, 5, 4);		
 		
 	    Label ContractType = new Label("Contract Type:");
+	    ContractType.addStyleName("erp-form-label");
 		contractTypeValue = new ComboBox();
+		contractTypeValue.addStyleName("erp-form-control");
 		contractTypeValue.setRequired(true);
 		contractTypeValue.setRequiredError("Contract Type can not be null.");
 		ItemGroup contractTypeGroup = new ItemGroup();
@@ -282,19 +319,19 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 		infoGrid.addComponent(contractTypeValue, 5, 3);		
 		
 		Label status=new Label("Status");
-		
+		status.addStyleName("erp-form-label");
 		infoGrid.addComponent(status, 4, 1);
-		
 		ContractStatus intentionStatus = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft);
 		Label statusValue = new Label(intentionStatus.getStatusName());
+		statusValue.addStyleName("erp-form-label");
 		contract.setStatusId(intentionStatus);
 		infoGrid.addComponent(statusValue, 5, 1);
 		
 		Label costCenter=new Label("Cost Center");
-		
+		costCenter.addStyleName("erp-form-label");
 		infoGrid.addComponent(costCenter, 4, 0);
-		
 		costCenterBox = new ComboBox();
+		costCenterBox.addStyleName("erp-form-control");
 		costCenterBox.setRequired(true);
 		costCenterBox.setRequiredError("Cost Center can not be null.");
 		List<CompanyTeam> costCenterList = userMemberService.findTeamByUser((User) VaadinSession.getCurrent().getAttribute(User.class.getName()));
@@ -304,6 +341,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 		costCenterBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		costCenterBox.setItemCaptionPropertyId("name");	
 		infoGrid.addComponent(costCenterBox, 5, 0);
+		
 	    // 视为对手
 		Label regardCounterparty = new Label("Regard as Counterparty:");
 		regardCounterparty.addStyleName("erp-form-label");
@@ -321,10 +359,12 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 		
 		// 最后付款日期
 		Label paymentDueDate = new Label("paymentDueDate:");
+		paymentDueDate.addStyleName("erp-form-label");
 		infoGrid.addComponent(paymentDueDate, 2,5);
 		HorizontalLayout paymentDueDateLayout = new HorizontalLayout();
 		paymentDueDateLayout.setWidth("200px");
 		paymentDueDatePre = new ComboBox();
+		paymentDueDatePre.addStyleName("erp-form-control");
 		paymentDueDatePre.setWidth("80px");
 		paymentDueDatePre.setNullSelectionItemId("");
 		paymentDueDatePre.addItems("LD","CD","DD");
@@ -338,15 +378,18 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 		HorizontalLayout btnLayout=new HorizontalLayout();
 		btnLayout.setWidth("100%");
 		submitBtn =new Button("Submit");
-		submitBtn.addStyleName("crm-btn crm-dark");
-		submitBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		submitBtn.addStyleName("erp-btn erp-dark erp-mr-5");
 		btnLayout.addComponent(submitBtn);
+		btnLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_RIGHT);
 		
 		cancelBtn=new Button("Cancel");
-		cancelBtn.addStyleName("crm-btn crm-dark");
-		cancelBtn.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		cancelBtn.addStyleName("erp-btn erp-secondary");
 		btnLayout.addComponent(cancelBtn);
-		mainLayout.addComponent(btnLayout);
+		btnLayout.setComponentAlignment(cancelBtn, Alignment.MIDDLE_LEFT);
+		
+		infoPanel.addBottomComponents(btnLayout, "left");
+		//mainLayout.addComponent(btnLayout);
+		
 		initEvent();	
 	}
 	

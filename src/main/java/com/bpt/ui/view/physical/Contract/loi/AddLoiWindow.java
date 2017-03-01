@@ -118,8 +118,8 @@ public class AddLoiWindow extends Window {
 
 		// 提交
 		submit = new Button("Submit");
-		submit.setWidth("100px");
-		submit.addStyleName("erp-btn erp-primary");
+		//submit.setWidth("100px");
+		submit.addStyleName("erp-btn erp-dark");
 
 		mainLayout.addComponents(gridLayout, submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);

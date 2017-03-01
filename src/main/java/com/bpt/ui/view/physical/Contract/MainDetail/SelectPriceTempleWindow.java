@@ -114,6 +114,7 @@ public class SelectPriceTempleWindow extends Window {
 		mainLayout.addComponent(table);
 
 		submit = new Button("Submit");
+		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 
 		setCaption("Select Price Template");

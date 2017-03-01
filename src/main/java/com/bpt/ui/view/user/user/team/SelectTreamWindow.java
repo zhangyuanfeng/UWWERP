@@ -105,6 +105,7 @@ public class SelectTreamWindow extends Window {
 		mainLayout.addComponent(table);
 
 		submit = new Button("Submit");
+		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 
 		setCaption("Select Team");

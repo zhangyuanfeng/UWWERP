@@ -211,7 +211,8 @@ public class AddIntentionCommodityWindow extends Window {
 
 		// 提交
 		submit = new Button("Submit");
-		submit.setWidth("100px");
+		submit.addStyleName("erp-btn erp-dark");
+		//submit.setWidth("100px");
 
 		mainLayout.addComponents(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
