@@ -205,7 +205,6 @@ public class ContractDetailParameterView extends CustomComponent {
 
 			List<ResourceComponent> typicalComponent = resourceComponentService
 					.findByContractresourceAndEvent(resourceItem, contractShipEvent);
-			if (!isSell) {
 				if (shipeventList.size() > 0) {
 					for (ContractShipmentEvent shipevent : shipeventList) {
 						if (contractShipEvent != null) {
@@ -217,28 +216,17 @@ public class ContractDetailParameterView extends CustomComponent {
 						}
 					}
 				}
-			} else {
+			 if (isSell) {
 				if (resourceeventList != null) {
-					for (ContractShipmentEvent shipevent : resourceeventList) {
+					for (ContractShipmentEvent shipevent : shipeventList) {
 						if (contractShipEvent != null) {
 							if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
-								visableList.add(shipevent.getEventName());
-								table.addContainerProperty(shipevent.getEventName(), TextField.class, null);
-
 								Select select = new Select(shipevent.getEventName());
 								select.addItem("other loading");
 								select.addItem("other first load");
 								select.addItem("other unload");
 								select.addValueChangeListener(new ValueChangeListener() {
 									public void valueChange(ValueChangeEvent event) {
-										// System.out.println(event.getProperty().getValue());
-										// TextField newText = new TextField();
-										// newText.addValidator(new
-										// RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-										// "The newText is a Double and has 1-3
-										// decimal places."));
-										// newText.setValue(df.format(Double.valueOf("1111")));
-										// table.getItem(3).getItemProperty(shipevent.getEventName()).setValue(newText);
 										int rnum = 1;
 										List<ContractShipmentEvent> resourceeventList2=contractShipmentEventService
 										.findByContractAndParamenterUpdateNeed(resourceItem.getCounterpartyResource().getContract(), 1);
