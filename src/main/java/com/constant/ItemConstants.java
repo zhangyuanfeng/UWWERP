@@ -69,6 +69,10 @@ public class ItemConstants {
 
 	/******************************************************************************/
 
+	// 买方
+	public static final int ITEM_ROLE_BUYER = 1;
+	// 卖方
+	public static final int ITEM_ROLE_SELLER = 2;
 	// 申请开票
 	public static final int ITEM_INVOICE_REQUEST = 62;
 	// 待开票
