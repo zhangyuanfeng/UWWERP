@@ -348,6 +348,24 @@
     width: auto;
     height: auto;
   }
+
+  /*日期*/
+  .erp-form-control.erp-form-control-date{
+    display: inline-block;
+    width: auto;
+    margin-right:10px;
+  }
+
+  .erp-form-control.erp-form-control-date .v-textfield{
+    border:none;
+  }
+  .erp-form-control.v-datefield-popup{
+    width: auto;
+    background: rgb(255, 255, 255);
+    height: auto;
+    display: initial;
+    line-height: normal;
+  }
   /*-----------zcx-----------------*/
   .erp-form-error {
     color: #FF0000;
@@ -433,6 +451,8 @@
     box-shadow: none;
     text-shadow: none;
     border-radius: 0;
+    background:#fff;
+
   }
   .erp-input-group .erp-input-addon:after {
     display: none;
@@ -609,10 +629,7 @@
     display: block;
   }
 
-  .erp-card .erp-card-header .erp-btn,
-  .erp-card .erp-card-header .erp-form-control{
-    padding:3px 13px;
-  }
+
   .erp-card .erp-card-header .v-filterselect{height:30px;}
   .erp-card .erp-card-header .erp-btn{margin-left:5px;}
   
@@ -683,6 +700,12 @@
 
   .erp-card-footer-hidden .erp-card-footer{
     display: none;
+  }
+  .erp-card .erp-card-header .erp-btn,
+  .erp-card .erp-card-header .erp-form-control,
+  .erp-card .erp-card-footer .erp-btn,
+  .erp-card .erp-card-footer .erp-form-control{
+    padding:3px 13px;
   }
 
 /*------------------------------------------------------------------------------------*/

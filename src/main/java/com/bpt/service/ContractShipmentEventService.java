@@ -73,4 +73,9 @@ public class ContractShipmentEventService {
 		// TODO Auto-generated method stub
 		return contractShipmentEventRepository.findByContractAndEventName(contract, string);
 	}
+	
+	public ContractShipmentEvent findByContractresourceAndEventName(Contractresource contractresource, String string) {
+		// TODO Auto-generated method stub
+		return contractShipmentEventRepository.findByContractresourceAndEventName(contractresource.getContract(),contractresource, string);
+	}
 }

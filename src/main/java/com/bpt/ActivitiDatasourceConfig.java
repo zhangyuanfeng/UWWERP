@@ -11,27 +11,22 @@ import org.springframework.boot.autoconfigure.jdbc.DataSourceBuilder;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
 import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
 public class ActivitiDatasourceConfig extends AbstractProcessEngineAutoConfiguration {
 
-    @Bean
-    @ConfigurationProperties(prefix = "spring.datasource.secondary")
-    public DataSource activitiDataSource() {
-        return DataSourceBuilder.create().build();
-    }
+	@Bean
+	@ConfigurationProperties(prefix = "spring.datasource.secondary")
+	public DataSource activitiDataSource() {
+		return DataSourceBuilder.create().build();
+	}
 
-    @Bean
-    public SpringProcessEngineConfiguration springProcessEngineConfiguration(
-            PlatformTransactionManager transactionManager,
-            SpringAsyncExecutor springAsyncExecutor) throws IOException {
+	@Bean
+	public SpringProcessEngineConfiguration springProcessEngineConfiguration(
+			PlatformTransactionManager transactionManager, SpringAsyncExecutor springAsyncExecutor) throws IOException {
 
-        return baseSpringProcessEngineConfiguration(
-                activitiDataSource(),
-                transactionManager,
-                springAsyncExecutor);
-    }
+		return baseSpringProcessEngineConfiguration(activitiDataSource(), transactionManager, springAsyncExecutor);
+	}
 
 }

@@ -13,12 +13,23 @@ import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.activiti.view.ComodityCostConfirmView;
+import com.bpt.activiti.view.ContractApproveView;
+import com.bpt.activiti.view.LCApproveView;
+import com.bpt.activiti.view.PaymentApproveView;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractPayment;
+import com.bpt.entity.Letterofcredit;
+import com.bpt.service.ContractCostService;
+import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
+import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.image.ProcessInstanceImage;
 import com.bpt.ui.view.activiti.operation.ApproveOperation;
-import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailMainView;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailView;
 import com.bpt.util.NumberUtils;
 import com.vaadin.data.util.BeanItemContainer;
@@ -55,12 +66,20 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 	private FormService formService;
     @Autowired
 	public ContractService contractService;
+    @Autowired
+	public ContractCostService contractCostService;
+    @Autowired
+    public LCService lcService;
+    @Autowired
+    public ContractInvoiceService contractInvoiceService;
+    @Autowired
+    public ContractPaymentService contractPaymentService;
 	@Autowired
 	private ApplicationContext context;
 	private Label titleLabel;
 
 	private VerticalLayout documentInfoLayout;
-	private HorizontalLayout approvalInfoLayout;
+	private VerticalLayout approvalInfoLayout;
 	private VerticalLayout operationInfoLayout;
 	// 当前的任务
 	private Task task;
@@ -73,7 +92,10 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 		taskService = context.getBean(TaskService.class);
 		formService = context.getBean(FormService.class);
 		contractService =  context.getBean(ContractService.class);
-		
+		contractCostService =  context.getBean(ContractCostService.class);
+		lcService =  context.getBean(LCService.class);
+		contractInvoiceService = context.getBean(ContractInvoiceService.class);
+		contractPaymentService = context.getBean(ContractPaymentService.class);
 		initUI();
 	}
 
@@ -104,14 +126,14 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 
 		// 文档信息
 		documentInfoLayout = new VerticalLayout();
-		documentInfoLayout.addStyleName("123");
+		documentInfoLayout.addStyleName("123 erp-box-block erp-scrollable-y erp-p-0 erp-nobackground erp-noshadow erp-noborder");
 		documentInfoLayout.setCaption("Document Info");
 		documentInfoLayout.setSizeFull();
 		tabSheet.addTab(documentInfoLayout);
 
 		// 审批信息
-		approvalInfoLayout = new HorizontalLayout();
-		approvalInfoLayout.addStyleName("456");
+		approvalInfoLayout = new VerticalLayout();
+		approvalInfoLayout.addStyleName("456 erp-box-block erp-scrollable-y  erp-noshadow erp-noborder");
 		approvalInfoLayout.setCaption("Approval Info");
 		approvalInfoLayout.setSizeFull();
 		tabSheet.addTab(approvalInfoLayout);
@@ -196,28 +218,59 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 					mainView.initDate(contract);
 					mainLayout.addComponent(mainView);
 	        	}else{
-	        		ContractDetailMainView mainView =context.getBean(ContractDetailMainView.class);
+	        		ContractApproveView mainView =context.getBean(ContractApproveView.class);
 					mainView.initDate(contract);
 					mainLayout.addComponent(mainView);
 	        	}
 	        }
     	}
+    	
+    	if(costType.equals("ComodityCost")){
+    		
+    		ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
+	        if(contractCost !=null){
+	        		ComodityCostConfirmView mainView =context.getBean(ComodityCostConfirmView.class);
+					mainView.initData(contractCost);
+					mainLayout.addComponent(mainView);
+	        }
+    	}
+    	
+    	if(costType.equals("LC")){
+    		
+    		Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
+	        if(contractCost !=null){
+	        	LCApproveView mainView =context.getBean(LCApproveView.class);
+					mainView.initBrowseData(contractCost);
+					mainLayout.addComponent(mainView);
+	        }
+    	}
 
+    	if(costType.equals("Payment")){
+    		ContractPayment payment = contractPaymentService
+					.findById(NumberUtils.parseInt(costId));
+	        if(payment !=null){
+	        	PaymentApproveView mainView =context.getBean(PaymentApproveView.class);
+					mainView.initData(payment);
+					mainLayout.addComponent(mainView);
+	        }
+    	}
+
+    	
 		return mainLayout;
 	}
 
 	// 审批历史
 	private HorizontalLayout buildApprovalInfo(String processInstanceId) {
 		HorizontalLayout mainLayout = new HorizontalLayout();
-		mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
+		//mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		
 		// 执行流程图
 		VerticalLayout imageContainer = new VerticalLayout();
 		imageContainer.setWidth("600");
-		imageContainer.setHeight("530");
-		imageContainer.addStyleName("erp-scrollable-y");
+		//imageContainer.setHeight("500");
+		//imageContainer.addStyleName("erp-scrollable-y");
 		mainLayout.addComponent(imageContainer);
 		Image image = buildProcessInstanceImage(processInstanceId);
 		image.setWidth("100%");

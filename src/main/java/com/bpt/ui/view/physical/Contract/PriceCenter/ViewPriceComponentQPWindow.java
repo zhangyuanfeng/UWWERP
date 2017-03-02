@@ -89,6 +89,7 @@ public class ViewPriceComponentQPWindow extends Window {
 		mainLayout.setMargin(true);
 		
 		QPtable = new Table();
+		QPtable.addStyleName("erp-table erp-table-striped");
 		mainLayout.addComponent(QPtable);
 		
 		QPcontainer = new BeanItemContainer<ResourcePriceQp>(ResourcePriceQp.class);
@@ -155,6 +156,7 @@ public class ViewPriceComponentQPWindow extends Window {
 		QPtable.setPageLength(QPtable.getItemIds().size());
 		
 		QPValuetable = new Table();
+		QPValuetable.addStyleName("erp-table erp-table-striped");
 		mainLayout.addComponent(QPValuetable);	
 		
 		QPValuecontainer = new BeanItemContainer<MarketElement>(MarketElement.class);

@@ -12,10 +12,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
-import com.bpt.entity.ContractPayment;
-import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
-import com.bpt.entity.Letterofcredit;
 
 /**
  * @author zyf
@@ -30,12 +27,13 @@ public interface ContractInvoiceDetailRepository extends CrudRepository<Contract
 	public List<ContractInvoiceDetail> findByContractCostContract(Contract type);
 
 	public List<ContractInvoiceDetail> findByContractInvoice(ContractInvoice contractInvoice);
-	
-	public ContractInvoiceDetail findByContractCostAndContractInvoice(ContractCost contractCost,ContractInvoice contractInvoice) ;
+
+	public ContractInvoiceDetail findByContractCostAndContractInvoice(ContractCost contractCost,
+			ContractInvoice contractInvoice);
 
 	@Transactional
 	public void deleteByContractInvoice(ContractInvoice contractInvoice);
-	
+
 	@Query("select SUM(amount) from ContractInvoiceDetail o where o.contractInvoice = ?1")
 	public Double findTotalAmountByContractInvoice(ContractInvoice contractInvoice);
 
@@ -44,10 +42,11 @@ public interface ContractInvoiceDetailRepository extends CrudRepository<Contract
 
 	@Query("select distinct o.contractInvoice from ContractInvoiceDetail o  where o.contractCost.contract = ?1 ")
 	public List<ContractInvoice> findContractInvoiceByContract(Contract contract);
-	
+
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t where t.contractInvoice.counterpartyId.id= :counterpartyId")
 	public List<ContractInvoice> findByCounterpartyId(@Param("counterpartyId") int counterpartyId);
-	
+
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t where t.contractInvoice.counterpartyId.id= :counterpartyId and lower(t.contractCost.contract.contractId) like %:contractId%")
-	public List<ContractInvoice> findByCounterpartyAndContract(@Param("counterpartyId") int counterpartyId, @Param("contractId") String contractId);
+	public List<ContractInvoice> findByCounterpartyAndContract(@Param("counterpartyId") int counterpartyId,
+			@Param("contractId") String contractId);
 }

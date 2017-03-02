@@ -1,7 +1,18 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
+import javax.persistence.Table;
 
 
 /**
@@ -29,6 +40,19 @@ public class LcResourceMapping implements Serializable {
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="resource_id")
 	private Contractresource resource;
+	
+	// 2017-02-28 BE-73
+	@Column(name="quantity_positive_tolerance")
+	private Double PositiveTolerance;
+	
+	@Column(name="quantity_negative_tolerance")
+	private Double NegativeTolerance;
+
+	@Column(name="provisional_price_calculation")
+	private String ProvisionalPriceCalculation;
+	
+	@Column(name="latest_shipment_date")
+	private Date latestShipmentDate;
 
 	public LcResourceMapping() {
 	}
@@ -73,12 +97,44 @@ public class LcResourceMapping implements Serializable {
 		this.resource = resource;
 	}
 
+	public Double getPositiveTolerance() {
+		return PositiveTolerance;
+	}
+
+	public void setPositiveTolerance(Double positiveTolerance) {
+		PositiveTolerance = positiveTolerance;
+	}
+
+	public Double getNegativeTolerance() {
+		return NegativeTolerance;
+	}
+
+	public void setNegativeTolerance(Double negativeTolerance) {
+		NegativeTolerance = negativeTolerance;
+	}
+
+	public String getProvisionalPriceCalculation() {
+		return ProvisionalPriceCalculation;
+	}
+
+	public void setProvisionalPriceCalculation(String provisionalPriceCalculation) {
+		ProvisionalPriceCalculation = provisionalPriceCalculation;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 41;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		return result;
+	}
+
+	public Date getLatestShipmentDate() {
+		return latestShipmentDate;
+	}
+
+	public void setLatestShipmentDate(Date latestShipmentDate) {
+		this.latestShipmentDate = latestShipmentDate;
 	}
 
 	@Override

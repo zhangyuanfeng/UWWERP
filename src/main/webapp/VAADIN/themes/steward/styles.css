@@ -11161,6 +11161,24 @@ div.v-layout.v-horizontal.v-widget {
 	height: auto;
 }
 
+.steward .erp-form-control.erp-form-control-date {
+	display: inline-block;
+	width: auto;
+	margin-right: 10px;
+}
+
+.steward .erp-form-control.erp-form-control-date .v-textfield {
+	border: none;
+}
+
+.steward .erp-form-control.v-datefield-popup {
+	width: auto;
+	background: white;
+	height: auto;
+	display: initial;
+	line-height: normal;
+}
+
 .steward .erp-form-error {
 	color: #FF0000;
 	display: block;
@@ -11240,6 +11258,7 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: none;
 	text-shadow: none;
 	border-radius: 0;
+	background: #fff;
 }
 
 .steward .erp-input-group .erp-input-addon:after {
@@ -11417,10 +11436,6 @@ div.v-layout.v-horizontal.v-widget {
 	display: block;
 }
 
-.steward .erp-card .erp-card-header .erp-btn, .steward .erp-card .erp-card-header .erp-form-control {
-	padding: 3px 13px;
-}
-
 .steward .erp-card .erp-card-header .v-filterselect {
 	height: 30px;
 }
@@ -11499,6 +11514,10 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-card-footer-hidden .erp-card-footer {
 	display: none;
+}
+
+.steward .erp-card .erp-card-header .erp-btn, .steward .erp-card .erp-card-header .erp-form-control, .steward .erp-card .erp-card-footer .erp-btn, .steward .erp-card .erp-card-footer .erp-form-control {
+	padding: 3px 13px;
 }
 
 .steward .erp-modal {

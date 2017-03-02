@@ -195,7 +195,7 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 		//内容
 		// 关联客户
 		typicalValueList = new Table();
-		typicalValueList.addStyleName("crm-table crm-table-striped crm-table-hover");
+		typicalValueList.addStyleName("erp-table erp-table-striped");
 		panel.addBodyContent(typicalValueList);
 		
 		typicalValueList.setColumnHeader("id", "ID");

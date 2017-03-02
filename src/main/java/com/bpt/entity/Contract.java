@@ -15,13 +15,12 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
-
 /**
  * The persistent class for the contract database table.
  * 
  */
 @Entity
-@NamedQuery(name="Contract.findAll", query="SELECT c FROM Contract c")
+@NamedQuery(name = "Contract.findAll", query = "SELECT c FROM Contract c")
 public class Contract implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -30,10 +29,10 @@ public class Contract implements Serializable {
 	private Integer id;
 
 	@Temporal(TemporalType.TIMESTAMP)
-	@Column(name="contract_date")
+	@Column(name = "contract_date")
 	private Date contractDate;
 
-	@Column(name="contract_id")
+	@Column(name = "contract_id")
 	private String contractId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
@@ -41,105 +40,112 @@ public class Contract implements Serializable {
 	private Item contractTypeId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="counterparty_id")
+	@JoinColumn(name = "counterparty_id")
 	private Company counterpartyId;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="regard_counterparty_id")
+	@JoinColumn(name = "regard_counterparty_id")
 	private Company regardCounterpartyId;
-	
-	@Column(name="payment_due_date")
+
+	@Column(name = "payment_due_date")
 	private String paymentDueDate;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="currency_id")
+	@JoinColumn(name = "currency_id")
 	private Item currencyId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="invoice_counterparty_id")
+	@JoinColumn(name = "invoice_counterparty_id")
 	private Company invoiceCounterpartyId;
 
 	@Temporal(TemporalType.TIMESTAMP)
-	@Column(name="last_update_time")
+	@Column(name = "last_update_time")
 	private Date lastUpdateTime;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="operation_user_id")
+	@JoinColumn(name = "operation_user_id")
 	private User operationUserId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="payment_term_id")
+	@JoinColumn(name = "payment_term_id")
 	private Item paymentTermId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="role_id")
+	@JoinColumn(name = "role_id")
 	private Item roleId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="ship_counterparty_id")
+	@JoinColumn(name = "ship_counterparty_id")
 	private Company shipCounterpartyId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="status_id")
+	@JoinColumn(name = "status_id")
 	private ContractStatus statusId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="broker_id")
-	private Company  broker;
+	@JoinColumn(name = "broker_id")
+	private Company broker;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="trader_id")
+	@JoinColumn(name = "trader_id")
 	private User traderId;
-	
-	@Column(name="io_number")
+
+	@Column(name = "io_number")
 	private String ioNumber;
-	
-	@Column(name="counterparty_ref")
+
+	@Column(name = "counterparty_ref")
 	private String counterpartyRef;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="load_location_id")
+	@JoinColumn(name = "load_location_id")
 	private Port loadLocation;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="unload_location_id")
+	@JoinColumn(name = "unload_location_id")
 	private Port unloadLocation;
-	
+
 	@Temporal(TemporalType.DATE)
-	@Column(name="load_date_start")
+	@Column(name = "load_date_start")
 	private Date latestUnloadDate;
 
 	@Temporal(TemporalType.DATE)
-	@Column(name="load_date_end")
+	@Column(name = "load_date_end")
 	private Date loadEndDate;
 
 	@Temporal(TemporalType.DATE)
-	@Column(name="unload_date_end")
-	private Date loadStartDate;	
-	
+	@Column(name = "unload_date_end")
+	private Date loadStartDate;
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="incoterms_type_id")
+	@JoinColumn(name = "incoterms_type_id")
 	private Item incorterms;
 
 	// 2017-02-14 BE-30
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="create_by")
+	@JoinColumn(name = "create_by")
 	private User createBy;
-	
-	@Column(name="create_time")
+
+	@Column(name = "create_time")
 	private Date createTime;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="update_by")
+	@JoinColumn(name = "update_by")
 	private User updateBy;
-	
-	@Column(name="update_time")
+
+	@Column(name = "update_time")
 	private Date updateTime;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="cost_center")
+	@JoinColumn(name = "cost_center")
 	private CompanyTeam costCenter;
-	
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "offer_type_id")
+	private Item offerType;
+
+	@Column(name = "offer_date")
+	private Date offerDate;
+
 	public Contract() {
 	}
 
@@ -248,7 +254,7 @@ public class Contract implements Serializable {
 	}
 
 	public Company getBroker() {
-		return  broker;
+		return broker;
 	}
 
 	public void setBroker(Company broker) {
@@ -382,7 +388,23 @@ public class Contract implements Serializable {
 	public void setPaymentDueDate(String paymentDueDate) {
 		this.paymentDueDate = paymentDueDate;
 	}
-	
+
+	public Item getOfferType() {
+		return offerType;
+	}
+
+	public void setOfferType(Item offerType) {
+		this.offerType = offerType;
+	}
+
+	public Date getOfferDate() {
+		return offerDate;
+	}
+
+	public void setOfferDate(Date offerDate) {
+		this.offerDate = offerDate;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 32;

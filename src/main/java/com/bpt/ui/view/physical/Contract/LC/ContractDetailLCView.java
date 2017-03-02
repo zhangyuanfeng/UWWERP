@@ -16,7 +16,9 @@ import com.bpt.service.ContractService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
+import com.bpt.util.StringUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
@@ -39,7 +41,7 @@ import com.vaadin.ui.themes.ValoTheme;
 @SuppressWarnings("serial")
 @Component
 @UIScope
-public class ContractDetailLCView extends CustomComponent {
+public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 
 
 	private ApplicationContext context;
@@ -95,7 +97,7 @@ public class ContractDetailLCView extends CustomComponent {
 		Button newLC = new Button("New L/C");
 		newLC.addStyleName("erp-btn erp-primary");
 		newLC.addClickListener(e -> {
-			addLCWindow = new AddLCWindow(context);
+			addLCWindow = new AddLCWindow(context, ContractDetailLCView.this);
 			addLCWindow.initDate(contract);
 			addLCWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addLCWindow);
@@ -117,33 +119,11 @@ public class ContractDetailLCView extends CustomComponent {
 		table.setColumnHeader("status","Status");
 		table.setColumnHeader("issuingBank","Issuing Bank");
 		table.setColumnHeader("lcAmount","L/C Amount");
-		table.setColumnHeader("allocatedValue","Ctr Allocated Value");
-		table.setColumnHeader("balValue","Balance to Utilise");
 		table.setColumnHeader("currency","L/C Currency");
 		table.setColumnHeader("type","L/C Type");
-		table.setColumnHeader("effectiveDate","Effective Date");
 		table.setColumnHeader("expiryDate","Expiry Date");
 		table.setColumnHeader("allocatedCurrValue","Allocation to Curr Contract");
 		table.setColumnHeader("action","Action");
-		
-		table.addGeneratedColumn("lcReference", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Letterofcredit elementData = (Letterofcredit) itemId;
-		    	Button reference = new Button(elementData.getLcReference());
-		    	reference.setStyleName("link");
-		    	reference.addClickListener(e->{
-					addLCWindow = new AddLCWindow(context);
-					addLCWindow.initEditLCData(elementData);
-					addLCWindow.setWidth("1200");
-					UI.getCurrent().addWindow(addLCWindow);
-		    	});
-		    		
-	    		return reference;
-		    	
-		    }
-		});
 		
 		table.addGeneratedColumn("status", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
@@ -182,40 +162,6 @@ public class ContractDetailLCView extends CustomComponent {
 		    }
 		});
 		
-		table.addGeneratedColumn("allocatedValue", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Letterofcredit elementData = (Letterofcredit) itemId; 		
-		    	Double currValue = lcResourceService.findTotalAmountByLC(elementData);
-		    	if(currValue!= null){
-		    		DecimalFormat format = new DecimalFormat("#.00");
-		    		String sMoney = format.format(currValue);
-		    		return new Label(sMoney);
-		    	}else{
-		    		return new Label();
-		    	}
-		    	
-		    	
-		    }
-		});
-		
-		table.addGeneratedColumn("balValue", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Letterofcredit elementData = (Letterofcredit) itemId;
-		    	Double bal = elementData.getLcAmount();
-				Double used = lcResourceService.findTotalAmountByLC(elementData);
-				if(used !=null)
-						bal = bal - used;
-				DecimalFormat format = new DecimalFormat("#.00");
-				String sMoney = format.format(bal);
-	    		return new Label(sMoney);
-		    	
-		    }
-		});
-				
 		table.addGeneratedColumn("currency", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
@@ -267,8 +213,11 @@ public class ContractDetailLCView extends CustomComponent {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
-				HorizontalLayout horLayout=new HorizontalLayout();				
+				
+				HorizontalLayout horLayout=new HorizontalLayout();	
+				
 				Button BrowseBtn=new Button("Browse");
+				horLayout.addComponents(BrowseBtn);
 				BrowseBtn.addStyleName("link");
 				BrowseBtn.addClickListener(e->{
 					BrowseLCWindow browseLCWindow =new BrowseLCWindow(context);	
@@ -276,12 +225,22 @@ public class ContractDetailLCView extends CustomComponent {
 					browseLCWindow.setWidth("1200px");
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
-				horLayout.addComponents(BrowseBtn);
+				
+				Button EditBtn=new Button("Edit");
+				horLayout.addComponents(EditBtn);
+				EditBtn.addStyleName("link");
+				EditBtn.addClickListener(e->{
+					addLCWindow = new AddLCWindow(context, ContractDetailLCView.this);
+					addLCWindow.initEditLCData(elementData, contract);
+					addLCWindow.setWidth("1200");
+					UI.getCurrent().addWindow(addLCWindow);
+				});
+				
 				return horLayout;
 			}
 		});
 		
-		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","allocatedValue","balValue","currency","type","effectiveDate","expiryDate","allocatedCurrValue","action");
+		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","currency","type","expiryDate","allocatedCurrValue","action");
 		table.setWidth("100%");
 		table.setPageLength(14);
 		
@@ -307,6 +266,11 @@ public class ContractDetailLCView extends CustomComponent {
 
 	public void setAddLCWindow(AddLCWindow addLCWindow) {
 		this.addLCWindow = addLCWindow;
+	}
+
+	@Override
+	public void refresh(Contract contract) {
+		initDate(contract);
 	}
 
 

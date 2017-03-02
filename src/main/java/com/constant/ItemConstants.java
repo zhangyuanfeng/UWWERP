@@ -20,6 +20,8 @@ public class ItemConstants {
 	public static final int GROUP_INVOICE_TYPE = 32;
 	// 信用证类型
 	public static final int GROUP_LC_TYPE = 30;
+	// 信用证类型
+	public static final int GROUP_LC_STATUS = 31;
 	// 信用证形式的信贷
 	public static final int GROUP_LC_FORM_OF_CREDIT = 22;
 	// 信用证适用规则
@@ -60,9 +62,17 @@ public class ItemConstants {
 	public static final int GROUP_INSURANCE_STATUS = 46;
 	// 信任收据状态
 	public static final int GROUP_TRUST_RECEIPT_STATUS = 47;
+	// 保涵状态
+	public static final int GROUP_LOI_STATUS = 49;
+	// 报盘类型
+	public static final int GROUP_OFFER_TYPE = 50;
 
 	/******************************************************************************/
 
+	// 买方
+	public static final int ITEM_ROLE_BUYER = 1;
+	// 卖方
+	public static final int ITEM_ROLE_SELLER = 2;
 	// 申请开票
 	public static final int ITEM_INVOICE_REQUEST = 62;
 	// 待开票
@@ -77,6 +87,8 @@ public class ItemConstants {
 	public static final int ITEM_LC_DRAFT = 43;
 	// 信用证申请中
 	public static final int ITEM_LC_REQUEST = 44;
+	// 信用证申请中
+	public static final int ITEM_LC_Rejected = 46;
 	// 美元
 	public static final int ITEM_USD = 27;
 	// 首款
@@ -125,15 +137,21 @@ public class ItemConstants {
 	public static final int PRICE_INDEX_Moisture = 9;
 
 	public static final int PRICE_INDEX_MT = 15;
-	
+
+	// 贸易公司
+	public static final int ITEM_TRADER = 10;
 	// 保险公司
 	public static final int ITEM_INSURANCE = 125;
 	// 保险草稿
 	public static final int ITEM_INSURANCE_DRAFT = 159;
-	
+
 	public static final int ITEM_WMT = 146;
 
 	public static final int ITEM_TR_STATUS_ACTIVE = 165;
 
 	public static final int ITEM_TR_STATUS_SETTLED = 166;
+	// UCP Latest Version
+	public static final int ITEM_UCP = 101;
+	// 商业贸易商
+	public static final int ITEM_COMMERCIAL_TRADER = 10;
 }

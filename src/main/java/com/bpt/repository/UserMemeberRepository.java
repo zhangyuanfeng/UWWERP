@@ -5,7 +5,6 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.CompanyTeam;
@@ -13,18 +12,19 @@ import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
 
 @Repository
-public interface UserMemeberRepository extends CrudRepository<UserMemeber, Integer>, JpaSpecificationExecutor<UserMemeber> {
+public interface UserMemeberRepository
+		extends CrudRepository<UserMemeber, Integer>, JpaSpecificationExecutor<UserMemeber> {
 
 	public UserMemeber findById(Integer id);
-	
+
 	public UserMemeber findByUserAndTeam(User user, CompanyTeam team);
-	
+
 	public List<UserMemeber> findAll();
-	
+
 	public List<UserMemeber> findByUser(User user);
-	
+
 	public void deleteByUser(User user);
-	
+
 	@Query("select team from UserMemeber t where t.user = ?1")
-    public List<CompanyTeam> findTeamByUser(User user);
+	public List<CompanyTeam> findTeamByUser(User user);
 }

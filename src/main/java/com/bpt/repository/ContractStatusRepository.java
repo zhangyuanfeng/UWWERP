@@ -8,17 +8,17 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.bpt.entity.City;
 import com.bpt.entity.ContractStatus;
 
 @Repository
-public interface ContractStatusRepository extends CrudRepository<ContractStatus,Integer>,JpaSpecificationExecutor<ContractStatus>{
+public interface ContractStatusRepository
+		extends CrudRepository<ContractStatus, Integer>, JpaSpecificationExecutor<ContractStatus> {
 
 	public List<ContractStatus> findAll();
-	
-	@Query("select c from ContractStatus c where c.statusName like :condition%")	 
-	public List<ContractStatus> findByStatusName(@Param("condition")  String condition);
-	
+
+	@Query("select c from ContractStatus c where c.statusName like :condition%")
+	public List<ContractStatus> findByStatusName(@Param("condition") String condition);
+
 	@Query("select t from ContractStatus t where lower(t.statusName)= lower(:name)")
-    public ContractStatus findByName(@Param("name") String name);
+	public ContractStatus findByName(@Param("name") String name);
 }

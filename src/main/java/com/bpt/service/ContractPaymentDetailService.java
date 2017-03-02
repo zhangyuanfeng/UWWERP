@@ -5,7 +5,6 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
@@ -42,24 +41,25 @@ public class ContractPaymentDetailService {
 	public void delete(ContractPaymentDetail contract) {
 		contractPaymentDetailRepository.delete(contract);
 	}
-	
+
 	public void deleteByPayment(ContractPayment payment) {
 		contractPaymentDetailRepository.deleteByPayment(payment);
 	}
 
-	public ContractPaymentDetail findByContractInvoiceAndPayment(ContractInvoice contractInvoice, ContractPayment contractPayment) {
-		if (contractInvoice == null || contractInvoice.getId() == null 
-				|| contractPayment == null || contractPayment.getId() == null) {
+	public ContractPaymentDetail findByContractInvoiceAndPayment(ContractInvoice contractInvoice,
+			ContractPayment contractPayment) {
+		if (contractInvoice == null || contractInvoice.getId() == null || contractPayment == null
+				|| contractPayment.getId() == null) {
 			return null;
 		}
-		
+
 		return contractPaymentDetailRepository.findByContractInvoiceAndPayment(contractInvoice, contractPayment);
 	}
-	
+
 	public Double findTotalAmountByContractInvoice(ContractInvoice contractInvoice) {
 		return contractPaymentDetailRepository.findTotalAmountByContractInvoice(contractInvoice);
 	}
-	
+
 	public List<ContractPaymentDetail> save(List<ContractPaymentDetail> contractPaymentDetails) {
 		return (List<ContractPaymentDetail>) contractPaymentDetailRepository.save(contractPaymentDetails);
 	}

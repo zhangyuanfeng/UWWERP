@@ -59,7 +59,7 @@ public class EditIntentionCounterpartyResourceWindow extends Window{
 		mainLayout.addComponent(Barnd);
 		
 		table = new Table();
-		
+		table.addStyleName("erp-table erp-table-striped");
 		container = new BeanItemContainer<Contractresource>(Contractresource.class);
 		table.setContainerDataSource(container);
 		

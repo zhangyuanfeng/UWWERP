@@ -1,15 +1,16 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.util.Date;
 
+import javax.persistence.*;
 
 /**
  * The persistent class for the contractresource database table.
  * 
  */
 @Entity
-@NamedQuery(name="Contractresource.findAll", query="SELECT c FROM Contractresource c")
+@NamedQuery(name = "Contractresource.findAll", query = "SELECT c FROM Contractresource c")
 public class Contractresource implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -18,50 +19,77 @@ public class Contractresource implements Serializable {
 	private Integer id;
 
 	private Double quantity;
-	
-	@ManyToOne(fetch=FetchType.EAGER)
+
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "unit")
 	private Item uint;
-	
-	@Column(name="balance_qty")
+
+	@Column(name = "balance_qty")
 	private Double balQty;
 
-	@ManyToOne(fetch=FetchType.EAGER)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "contract_id")
 	private Contract contract;
 
-	@ManyToOne(fetch=FetchType.EAGER)
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "commodity_id")
 	private Commodity commodity;
-	
-	@Column(name="tolerance_minus")
+
+	@Column(name = "tolerance_minus")
 	private Double toleranceMinus;
 
-	@Column(name="tolerance_plus")
+	@Column(name = "tolerance_plus")
 	private Double tolerancePlus;
-	
-	@Column(name="price_short_form")
+
+	@Column(name = "price_short_form")
 	private String priceDetail;
-	
-	@Column(name="price_formula")
+
+	@Column(name = "price_formula")
 	private String priceFormula;
-	
-	@Column(name="resource_ref")
+
+	@Column(name = "resource_ref")
 	private String resourceRef;
-	
-	@ManyToOne(fetch=FetchType.EAGER)
+
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "counterparty_resource")
 	private Contractresource counterpartyResource;
-	
-	@ManyToOne(fetch=FetchType.EAGER)
+
+	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "currency")
 	private Item currency;
-	
+
 	// 2017-02-12 BE-63
-	@Column(name="provisional_QP_remarks")
+	@Column(name = "provisional_QP_remarks")
 	private String provisionalQPRemarks;
-	@Column(name="final_QP_remarks")
+
+	@Column(name = "final_QP_remarks")
 	private String finalQPRemarks;
+
+	@Column(name = "laycan_start_date")
+	private Date laycanStartDate;
+
+	@Column(name = "laycan_end_date")
+	private Date laycanEndDate;
+
+	@Column(name = "latest_shipment_date")
+	private Date latestShipmentDate;
+
+	@Column(name = "latest_arrival_period_date")
+	private Date latestArrivalPeriodDate;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "load_port_id")
+	private Port loadPort;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "discharging_port_id")
+	private Port dischargingPort;
+
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "incoterms_id")
+	private Item incoterms;
+
+	private String memo;
 
 	public Contractresource() {
 	}
@@ -186,6 +214,70 @@ public class Contractresource implements Serializable {
 		this.finalQPRemarks = finalQPRemarks;
 	}
 
+	public Date getLaycanStartDate() {
+		return laycanStartDate;
+	}
+
+	public void setLaycanStartDate(Date laycanStartDate) {
+		this.laycanStartDate = laycanStartDate;
+	}
+
+	public Date getLaycanEndDate() {
+		return laycanEndDate;
+	}
+
+	public void setLaycanEndDate(Date laycanEndDate) {
+		this.laycanEndDate = laycanEndDate;
+	}
+
+	public Date getLatestShipmentDate() {
+		return latestShipmentDate;
+	}
+
+	public void setLatestShipmentDate(Date latestShipmentDate) {
+		this.latestShipmentDate = latestShipmentDate;
+	}
+
+	public Date getLatestArrivalPeriodDate() {
+		return latestArrivalPeriodDate;
+	}
+
+	public void setLatestArrivalPeriodDate(Date latestArrivalPeriodDate) {
+		this.latestArrivalPeriodDate = latestArrivalPeriodDate;
+	}
+
+	public Port getLoadPort() {
+		return loadPort;
+	}
+
+	public void setLoadPort(Port loadPort) {
+		this.loadPort = loadPort;
+	}
+
+	public Port getDischargingPort() {
+		return dischargingPort;
+	}
+
+	public void setDischargingPort(Port dischargingPort) {
+		this.dischargingPort = dischargingPort;
+	}
+
+	public Item getIncoterms() {
+		return incoterms;
+	}
+
+	public void setIncoterms(Item incoterms) {
+		this.incoterms = incoterms;
+	}
+
+	public String getMemo() {
+		return memo;
+	}
+
+	public void setMemo(String memo) {
+		this.memo = memo;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -217,6 +309,4 @@ public class Contractresource implements Serializable {
 		return true;
 	}
 
-	
-	
 }

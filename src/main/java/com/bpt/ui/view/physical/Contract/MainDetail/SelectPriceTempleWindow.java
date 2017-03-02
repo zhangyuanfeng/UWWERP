@@ -114,6 +114,7 @@ public class SelectPriceTempleWindow extends Window {
 		mainLayout.addComponent(table);
 
 		submit = new Button("Submit");
+		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 
 		setCaption("Select Price Template");
@@ -125,6 +126,7 @@ public class SelectPriceTempleWindow extends Window {
 
 	private Table buildTable() {
 		Table templeTable = new Table();
+		templeTable.addStyleName("erp-table erp-table-striped");
 		templeContainer = new BeanItemContainer<PriceTemplate>(PriceTemplate.class);
 		templeTable.setContainerDataSource(templeContainer);
 

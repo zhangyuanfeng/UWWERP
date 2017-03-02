@@ -4,12 +4,20 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.Vector;
 
+import org.activiti.engine.FormService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.TaskService;
+import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.runtime.ProcessInstance;
+import org.activiti.engine.task.Task;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -76,7 +84,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private Label requestDateValue;
 	private TextField detailValue;
 
+	private Button save;
 	private Button submit;
+	private Button resubmit;
+	private Button cancel;
 
 	private ItemService itemService;
 
@@ -110,6 +121,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 	private int j = 1;
 	private PaymentRefresh paymentRefresh;
+	
+	@Autowired
+	private RepositoryService repositoryService;
+
+	@Autowired
+	private FormService formService;
+
+	@Autowired
+	private TaskService taskService;
 
 	public AddContractPaymentWindow(@Autowired ApplicationContext context, PaymentRefresh paymentRefresh) {
 		super(); // Set window caption
@@ -130,6 +150,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		lcResourceService = context.getBean(LCResourceService.class);
 
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
+		
+		repositoryService = context.getBean(RepositoryService.class);
+		
+		formService = context.getBean(FormService.class);
+		
+		taskService = context.getBean(TaskService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -140,8 +166,16 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
-		Button save = new Button("Save");
-		submit = new Button("Submit");
+		save = new Button("Save Draft");
+		save.addStyleName("erp-btn erp-primary");
+		submit = new Button("Submit Payment");
+		submit.addStyleName("erp-btn erp-dark");
+		
+		resubmit = new Button("Submit Payment");
+		resubmit.addStyleName("erp-btn erp-dark");
+		
+		cancel = new Button("Delete Payment");
+		cancel.addStyleName("erp-btn erp-primary");
 
 		Label PaymentRef = new Label("Payment Ref");
 		gridLayout.addComponent(PaymentRef, 0, 0);
@@ -316,7 +350,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		mainLayout.addComponents(gridLayout);
 
 		table = new Table();
-
+        table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("invoiceId", "Invoice ID");
 		table.setColumnHeader("invoiceRef", "Invoice Ref");
 		table.setColumnHeader("invoiceType", "Invoice Type");
@@ -444,7 +478,58 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			// 批量新增Details
 			contractPaymentDetailService.save(contractPaymentDetails);
 
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("PaymentConfirm").latestVersion().singleResult();
+
+			Map<String, String> variables = new HashMap<String, String>();
+			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+			variables.put("eventType", "Payment");
+			variables.put("eventAction", "Submit");
+			variables.put("eventUser", getCurrentUser().getUserid());
+			variables.put("eventId", new Integer(contractPayment.getId()).toString());
+
+			ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
+			
 			commitAfter();
+		});
+		
+		resubmit.addClickListener(e->{
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Payment")
+					.processVariableValueEquals("eventId", new Integer(contractPayment.getId()).toString()).list(); 
+			for(Task task:taskList){
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "ReSubmit");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
+					
+		    commitAfter();
+		});
+		
+		cancel.addClickListener(e->{
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Payment")
+					.processVariableValueEquals("eventId", new Integer(contractPayment.getId()).toString()).list(); 
+			for(Task task:taskList){
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "Delete");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
+			
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("PaymentConfirm").latestVersion().singleResult();
+			if(taskList.size() == 0){
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+				variables.put("eventType", "Payment");
+				variables.put("eventAction", "Delete");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(contractPayment.getId()).toString());
+	
+				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
+			}
 		});
 
 		ActionLayout.addComponent(save);
@@ -452,6 +537,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		ActionLayout.addComponent(submit);
 		mainLayout.addComponent(ActionLayout);
 		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+		ActionLayout.addComponent(resubmit);
+		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
+		ActionLayout.addComponent(cancel);
+		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 
 		Panel panel = new Panel();
 		panel.setContent(mainLayout);
@@ -562,6 +651,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		LCValue.setContainerDataSource(LCValueContainer);
 		LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		LCValue.setItemCaptionPropertyId("lcReference");
+		LCValue.setValue(contractPayment.getLc());
 
 		j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {

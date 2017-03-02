@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.PriceCenter;
 
+import java.text.DecimalFormat;
 import java.util.Iterator;
 import java.util.List;
 import java.util.StringTokenizer;
@@ -14,13 +15,18 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.ContractResourcePrice;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourceComponent;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.PriceComponentService;
+import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.calculate.ExpressionCalculateService;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -52,6 +58,10 @@ public class ViewPriceComponentDetailWindow extends Window {
 	
 	private ExpressionCalculateService expressionCalculateService;
 	
+	private ContractShipmentEventService contractShipmentEventService;
+	
+	private ResourceComponentService resourceComponentService;
+	
 	public ViewPriceComponentDetailWindow(@Autowired ApplicationContext context)  {  
 		super(); // Set window caption			
 		center();
@@ -60,11 +70,16 @@ public class ViewPriceComponentDetailWindow extends Window {
 		
 		priceComponentService = context.getBean(PriceComponentService.class);
 		
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		
+		resourceComponentService = context.getBean(ResourceComponentService.class);
+		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		
 		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		mainLayout.addComponent(table);	
 		
 		close = new Button("Close");
@@ -82,9 +97,11 @@ public class ViewPriceComponentDetailWindow extends Window {
 	}
 
 
-	public void initData(ContractResourcePrice contractResourcePrice,String ParameterPeriod){
+	public void initData(ContractResourcePrice contractResourcePrice,String ParameterPeriod,String QuantityPeriod){
 		int j = 1;
 			
+		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
+		
 		table.setColumnHeader("IndexName","Index Name");
 		table.setColumnHeader("IndexType","Index Type");
 		table.setColumnHeader("IndexValue","Index Value");
@@ -101,13 +118,61 @@ public class ViewPriceComponentDetailWindow extends Window {
 		
 		StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/"); 
 		
+		PriceIndex priceIndexWMT = priceComponentService.findByComponentCode("WMT");
+	    ContractShipmentEvent event = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(),QuantityPeriod);
+	    ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,priceIndexWMT);
+	   
+	    Double WMT = resourceComponent.getValue();
+	    
+		Object[] linesTypicalWMT = new Object[4] ;
+		linesTypicalWMT[0] = new Label("WMT");
+		linesTypicalWMT[1] = new Label("Commodity Component");
+		linesTypicalWMT[2] = new Label(decimalFormat.format(WMT));
+		
+		table.addItem(linesTypicalWMT , new Integer(j));
+		
+		j ++ ;
+		
+		ContractShipmentEvent Pevent = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), ParameterPeriod);
+		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), Pevent,unitIndex);
+		Double DMT = resourceComponent.getValue() * (100 - unitComponent.getValue())/100;
+		
+	    
+		Object[] linesTypicalDMT = new Object[4] ;
+		linesTypicalDMT[0] = new Label("DMT");
+		linesTypicalDMT[1] = new Label("Commodity Component");
+		linesTypicalDMT[2] = new Label(decimalFormat.format(DMT));
+		
+		table.addItem(linesTypicalDMT , new Integer(j));
+		
+		j ++ ;
+	    
+
+		PriceIndex FeIndex = priceComponentService.findByComponentCode("Fe");
+		ResourceComponent FeComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), Pevent,FeIndex);
+		
+		Double Fe = FeComponent.getValue();
+		
+		Object[] linesTypicalFe = new Object[4] ;
+		linesTypicalFe[0] = new Label("Fe");
+		linesTypicalFe[1] = new Label("Commodity Component");
+		linesTypicalFe[2] = new Label(decimalFormat.format(Fe));
+		
+		table.addItem(linesTypicalFe , new Integer(j));
+		
+		j ++ ;
+		
+		
 		Vector elements = new Vector();
 		while( st.hasMoreElements() ){
 		    String element = st.nextToken().trim();
 		    if(!element.equals("Round")){
 		    	Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?"); 		    	
 		    	if(!pattern.matcher(element).matches()){
-		    		elements.addElement(element);
+		    		if(!elements.contains(element)&&!elements.equals("WMT")&&!elements.equals("DMT")&&!elements.equals("Fe")){
+		    			elements.addElement(element);
+		    		}
 		    	}
 		    }
 		}
@@ -129,7 +194,10 @@ public class ViewPriceComponentDetailWindow extends Window {
 			linesTypical[0] = IndexNameLabel;
 			linesTypical[1] = IndexTypeLabel;
 			linesTypical[2] = IndexValueLabel;
-			linesTypical[3] = detail;
+			
+			if(priceIndex.getComponentType().getId() != ItemConstants.ITEM_COMMODITY_COMPONENT){
+				linesTypical[3] = detail;
+			}
 			
 			detail.addClickListener(e->{
 				ViewPriceComponentQPWindow viewPriceComponentQPWindow = new ViewPriceComponentQPWindow(context);

@@ -106,7 +106,7 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 	private Table buildTable() {
 
 		table = new Table();
-		table.addStyleName("crm-table crm-table-striped crm-table-hover");
+		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(10);
 		
 		container = new BeanItemContainer<Item>(Item.class);

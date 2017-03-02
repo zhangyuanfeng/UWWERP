@@ -162,7 +162,8 @@ public class CreatePriceFormulaWindowImpl extends Window {
 		
 		// 提交
 		submitButton = new Button("Submit");
-		submitButton.setWidth("100px");
+		submitButton.addStyleName("erp-btn erp-dark");
+		//submitButton.setWidth("100px");
 		
 		mainLayout.addComponents(submitButton);
 		mainLayout.setComponentAlignment(submitButton, Alignment.MIDDLE_CENTER);

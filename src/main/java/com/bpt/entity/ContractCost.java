@@ -72,6 +72,12 @@ public class ContractCost implements Serializable {
 	
 	@Column(name="update_time")
 	private Date updateTime;
+	
+	@Column(name="quantity_period")
+	private Integer quantityPeriod;
+	
+	@Column(name="parameter_period")
+	private Integer parameterPeriod;
 
 	public ContractCost() {
 	}
@@ -203,6 +209,22 @@ public class ContractCost implements Serializable {
 
 	public void setStatus(Item status) {
 		this.status = status;
+	}
+
+	public Integer getQuantityPeriod() {
+		return quantityPeriod;
+	}
+
+	public void setQuantityPeriod(Integer quantityPeriod) {
+		this.quantityPeriod = quantityPeriod;
+	}
+
+	public Integer getParameterPeriod() {
+		return parameterPeriod;
+	}
+
+	public void setParameterPeriod(Integer parameterPeriod) {
+		this.parameterPeriod = parameterPeriod;
 	}
 	
 	

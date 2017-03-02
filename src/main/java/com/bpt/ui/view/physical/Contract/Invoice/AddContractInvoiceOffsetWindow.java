@@ -143,8 +143,8 @@ public class AddContractInvoiceOffsetWindow extends Window {
 
 		// 提交
 		submit = new Button("Submit");
-		submit.setWidth("100px");
-		submit.addStyleName("erp-btn erp-primary");
+		//submit.setWidth("100px");
+		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
@@ -156,6 +156,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 
 	private Table buildTable() {
 		invoiceTable = new Table();
+		invoiceTable.addStyleName("erp-table erp-table-striped");
 		invoiceTable.setWidth("100%");
 		invoiceTable.setPageLength(3);
 
