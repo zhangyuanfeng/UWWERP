@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.util.Collection;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.repository.query.Param;
@@ -49,5 +50,9 @@ public class ContractInvoiceService {
 
 	public List<ContractInvoice> findByInvoiceByCompanyAndContract(String companyCode, String contractId) {
 		return contractInvoiceRepository.findByInvoiceByCompanyAndContract(companyCode, contractId);
+	}
+
+	public List<ContractInvoice> findByStatusId(Item itemstatusId) {
+		return contractInvoiceRepositor.findByStatusId(itemstatusId);
 	};
 }

@@ -28,5 +28,6 @@ public interface ContractInvoiceRepository extends CrudRepository<ContractInvoic
 	public List<ContractInvoice> findByInvoiceByCompanyAndContract(@Param("companyCode") String companyCode,
 			@Param("contractId") String contractId);
 	
+	public List<ContractInvoice> findByStatusId();
 
 }

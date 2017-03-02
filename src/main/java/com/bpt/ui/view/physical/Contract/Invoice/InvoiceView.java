@@ -1,14 +1,19 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
+import java.util.List;
+
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.Item;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ItemService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
+import com.bpt.ui.view.physical.Contract.ContractView.SearchCommand;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -20,6 +25,9 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.MenuBar;
+import com.vaadin.ui.MenuBar.Command;
+import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.VerticalLayout;
@@ -40,7 +48,11 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 	private Button addContract;
 	@Autowired
 	private ApplicationContext context;
+	
+	private MenuBar status;
 
+	private ItemService itemService;
+	
 	@Override
 	public void enter(ViewChangeEvent event) {
 		initData();
@@ -180,6 +192,47 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 		});
 	}
 
+	
+	private MenuBar buildMenuBar(){
+		status = new MenuBar();
+		status.addStyleName("erp-menubar");
+		List<Item> invoiceStatusList = itemService.findByGroup(33);
+		for(Item item : invoiceStatusList){
+			status.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
+		}
+		return status;
+	}
+	
+	class SearchCommand implements Command{
+		
+		private Item item;
+		
+		public SearchCommand(Item item){
+			this.item = item;
+		}
+		
+		@Override
+		public void menuSelected(MenuItem selectedItem) {
+			for(MenuItem it : status.getItems()){
+				it.setChecked(false);
+			}
+			selectedItem.setChecked(true);
+			container.removeAllItems();
+			container.addAll(contractInvoiceService.findByStatusId(item));	
+		}
+		
+	}
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
 	@Override
 	public void refresh() {
 		initData();
