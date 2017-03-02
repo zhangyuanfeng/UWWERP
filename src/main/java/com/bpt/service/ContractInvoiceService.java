@@ -49,6 +49,6 @@ public class ContractInvoiceService {
 	}
 
 	public List<ContractInvoice> findByStatusId(Item itemstatusId) {
-		return contractInvoiceRepositor.findByStatusId(itemstatusId);
+		return contractInvoiceRepository.findByInvoiceStatusId(itemstatusId);
 	};
 }

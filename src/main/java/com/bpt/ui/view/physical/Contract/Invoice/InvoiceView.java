@@ -13,9 +13,7 @@ import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
-import com.bpt.ui.view.physical.Contract.ContractView.SearchCommand;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -50,7 +48,7 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 	private ApplicationContext context;
 	
 	private MenuBar status;
-
+	@Autowired
 	private ItemService itemService;
 	
 	@Override
@@ -82,6 +80,10 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 		CssLayout barlayout = new CssLayout();
 		barlayout.setWidth("100%");
 		mainLayout.addComponent(barlayout);
+		
+		//选项
+		MenuBar menuBar = buildMenuBar();
+		barlayout.addComponent(menuBar);
 		
 		//按钮
 		addContract = new Button("New Invoice");
@@ -222,15 +224,6 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 		}
 		
 	}
-	
-	
-	
-	
-	
-	
-	
-	
-	
 	
 	
 	@Override
