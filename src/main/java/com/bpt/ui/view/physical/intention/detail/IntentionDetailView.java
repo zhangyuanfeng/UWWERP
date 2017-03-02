@@ -1,6 +1,5 @@
 package com.bpt.ui.view.physical.intention.detail;
 
-import static org.mockito.Matchers.contains;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
