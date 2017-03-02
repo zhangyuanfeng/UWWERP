@@ -131,11 +131,12 @@ public class ContractDetailParameterView extends CustomComponent {
 			List<ContractShipmentEvent> shipeventList = contractShipmentEventService
 					.findByContractResouceAndParamenterUpdateNeed(resourceItem, 1);
 
+			/*
 			if (resourceItem.getCounterpartyResource() != null) {
 				resourceeventList = contractShipmentEventService
 						.findByContractAndParamenterUpdateNeed(resourceItem.getCounterpartyResource().getContract(), 1);
 			}
-
+			 */
 			// Label Commodity = new Label();
 			// Commodity.addStyleName("erp-fs-14 erp-pull-left");
 			if (!isSell) {
@@ -197,31 +198,16 @@ public class ContractDetailParameterView extends CustomComponent {
 			visableList.add("MaxValue");
 			visableList.add("MinValue");
 
-			if (!isSell) {
-				if (shipeventList.size() > 0) {
+			if (shipeventList.size() > 0) {
 
-					for (ContractShipmentEvent shipevent : shipeventList) {
-						if (contractShipEvent != null) {
-							if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
-								visableList.add(shipevent.getEventName());
-								table.addContainerProperty(shipevent.getEventName(), TextField.class, null);
-							}
-
+				for (ContractShipmentEvent shipevent : shipeventList) {
+					if (contractShipEvent != null) {
+						if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
+							visableList.add(shipevent.getEventName());
+							table.addContainerProperty(shipevent.getEventName(), TextField.class, null);
 						}
 					}
 				}
-			} else {
-				if (resourceeventList != null) {
-					for (ContractShipmentEvent shipevent : resourceeventList) {
-						if (contractShipEvent != null) {
-							if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
-								visableList.add(shipevent.getEventName());
-								table.addContainerProperty(shipevent.getEventName(), TextField.class, null);
-							}
-						}
-					}
-				}
-
 			}
 
 			List<ResourceComponent> typicalComponent = resourceComponentService
