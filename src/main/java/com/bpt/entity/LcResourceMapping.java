@@ -126,6 +126,7 @@ public class LcResourceMapping implements Serializable {
 		final int prime = 41;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
+		result = prime * result + ((resource == null) ? 0 : resource.hashCode());
 		return result;
 	}
 
@@ -150,6 +151,11 @@ public class LcResourceMapping implements Serializable {
 			if (other.id != null)
 				return false;
 		} else if (!id.equals(other.id))
+			return false;
+		if (resource == null) {
+			if (other.resource != null)
+				return false;
+		} else if (!resource.equals(other.resource))
 			return false;
 		return true;
 	}
