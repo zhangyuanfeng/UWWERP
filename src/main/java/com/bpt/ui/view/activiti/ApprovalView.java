@@ -16,10 +16,15 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.activiti.view.ComodityCostConfirmView;
 import com.bpt.activiti.view.ContractApproveView;
 import com.bpt.activiti.view.LCApproveView;
+import com.bpt.activiti.view.PaymentApproveView;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractCostService;
+import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
@@ -65,6 +70,10 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 	public ContractCostService contractCostService;
     @Autowired
     public LCService lcService;
+    @Autowired
+    public ContractInvoiceService contractInvoiceService;
+    @Autowired
+    public ContractPaymentService contractPaymentService;
 	@Autowired
 	private ApplicationContext context;
 	private Label titleLabel;
@@ -85,6 +94,8 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 		contractService =  context.getBean(ContractService.class);
 		contractCostService =  context.getBean(ContractCostService.class);
 		lcService =  context.getBean(LCService.class);
+		contractInvoiceService = context.getBean(ContractInvoiceService.class);
+		contractPaymentService = context.getBean(ContractPaymentService.class);
 		initUI();
 	}
 
@@ -234,6 +245,17 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 	        }
     	}
 
+    	if(costType.equals("Payment")){
+    		ContractPayment payment = contractPaymentService
+					.findById(NumberUtils.parseInt(costId));
+	        if(payment !=null){
+	        	PaymentApproveView mainView =context.getBean(PaymentApproveView.class);
+					mainView.initData(payment);
+					mainLayout.addComponent(mainView);
+	        }
+    	}
+
+    	
 		return mainLayout;
 	}
 

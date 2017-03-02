@@ -472,18 +472,12 @@ public class AddContractEventWindow extends Window {
 
 	public void initNewEvent(Contract contract) {
 		this.contract = contract;
-		
-		resourceValueContainer.removeAllItems();
-		resourceValueContainer.addAll(contractresourceService.findByContract(contract));
 	}
 
 	public void initEditData(ContractShipmentEvent contractShipmentEvent) {
 
 		this.contractShipmentEvent = contractShipmentEvent;
 		this.contract = contractShipmentEvent.getContract();
-		
-		resourceValueContainer.removeAllItems();
-		resourceValueContainer.addAll(contractresourceService.findByContract(contract));
 		
 		eventTypeValue.setValue(contractShipmentEvent.getEventId());
 		eventNameValue.setValue(contractShipmentEvent.getEventName());

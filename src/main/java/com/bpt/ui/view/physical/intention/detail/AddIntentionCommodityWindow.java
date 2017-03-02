@@ -238,15 +238,6 @@ public class AddIntentionCommodityWindow extends Window {
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
 		gridLayout.addComponent(PriceShortFormValue, 1, 4);
 
-		// Price Details
-		Label priceFormulaLabel = new Label("Price Details:");
-		gridLayout.addComponent(priceFormulaLabel, 2, 4);
-		gridLayout.setComponentAlignment(priceFormulaLabel, Alignment.MIDDLE_CENTER);
-		priceFormulaValue = new TextField();
-		priceFormulaValue.addValidator(
-				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
-		gridLayout.addComponent(priceFormulaValue, 3, 4);
-
 		// Currency
 		Label Currency = new Label("Currency");
 		gridLayout.addComponent(Currency, 2, 3);
@@ -265,10 +256,6 @@ public class AddIntentionCommodityWindow extends Window {
 		currencyValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(currencyValue, 3, 3);
 
-		PriceShortFormValue.setWidth("100%");
-		PriceShortFormValue.addValidator(
-				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
-		gridLayout.addComponent(PriceShortFormValue, 1, 4, 3, 4);
 
 		// Price Details
 		Label priceFormulaLabel = new Label("Price Details");
