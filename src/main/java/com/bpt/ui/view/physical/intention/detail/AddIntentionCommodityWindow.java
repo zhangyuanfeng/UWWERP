@@ -13,11 +13,14 @@ import com.bpt.entity.Commodity;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.Port;
 import com.bpt.service.CommodityService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
+import com.bpt.service.PortService;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -27,6 +30,7 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
@@ -52,6 +56,8 @@ public class AddIntentionCommodityWindow extends Window {
 	private ContractresourcePriceService contractresourcePriceService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private PortService portService;
 
 	private Contractresource resourceItem;
 	private Contractresource counterpartyResource;
@@ -74,6 +80,13 @@ public class AddIntentionCommodityWindow extends Window {
 	private TextField AllcateAmountValue;
 	private String ResourceOrBatch;
 	private Label CounterParty;
+	private ComboBox loadPortValue;
+	private ComboBox dischargingPortValue;
+	private DateField laycanStartDateValue;
+	private DateField laycanEndDateValue;
+	private DateField latestShipmentDateValue;
+	private DateField latestArrivalPeriodDateValue;
+	private TextField memoValue;
 
 	@PostConstruct
 	private void init() {
@@ -84,6 +97,7 @@ public class AddIntentionCommodityWindow extends Window {
 	private void initUI() {
 		center();
 		setModal(true);
+		setWidth("800px");
 
 		Panel panel = new Panel();
 		setContent(panel);
@@ -100,7 +114,7 @@ public class AddIntentionCommodityWindow extends Window {
 		mainLayout.addComponent(ResourceRef);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(4, 6);
+		GridLayout gridLayout = new GridLayout(4, 11);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 		mainLayout.addComponent(gridLayout);
@@ -171,7 +185,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 		// 浮动
 		HorizontalLayout ToleranceLayout = new HorizontalLayout();
-		gridLayout.addComponent(ToleranceLayout, 2, 2);
+		gridLayout.addComponent(ToleranceLayout, 2, 2, 3, 2);
 		Label Tolerplus = new Label("+");
 		TolerPlusValue = new TextField();
 		TolerPlusValue.setRequired(true);
@@ -197,6 +211,9 @@ public class AddIntentionCommodityWindow extends Window {
 		ToleranceLayout.addComponent(TolerEnd);
 
 		// 重量单位
+		Label unitForm = new Label("Unit");
+		gridLayout.addComponent(unitForm, 0, 3);
+		gridLayout.setComponentAlignment(unitForm, Alignment.MIDDLE_CENTER);
 		unitValue = new ComboBox();
 		unitValue.setRequired(true);
 		unitValue.setRequiredError("Unit can not be null.");
@@ -209,29 +226,11 @@ public class AddIntentionCommodityWindow extends Window {
 		unitValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		unitValue.setItemCaptionPropertyId("name");
 		unitValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(unitValue, 3, 2);
-
-		// Price Short
-		Label PriceShortForm = new Label("Price Short:");
-		gridLayout.addComponent(PriceShortForm, 0, 3);
-		gridLayout.setComponentAlignment(PriceShortForm, Alignment.MIDDLE_CENTER);
-		PriceShortFormValue = new TextField();
-		PriceShortFormValue.addValidator(
-				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
-		gridLayout.addComponent(PriceShortFormValue, 1, 3);
-
-		// Price Details
-		Label priceFormulaLabel = new Label("Price Details:");
-		gridLayout.addComponent(priceFormulaLabel, 2, 3);
-		gridLayout.setComponentAlignment(priceFormulaLabel, Alignment.MIDDLE_CENTER);
-		priceFormulaValue = new TextField();
-		priceFormulaValue.addValidator(
-				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
-		gridLayout.addComponent(priceFormulaValue, 4, 3);
+		gridLayout.addComponent(unitValue, 1, 3);
 
 		// Currency
 		Label Currency = new Label("Currency");
-		gridLayout.addComponent(Currency, 0, 4);
+		gridLayout.addComponent(Currency, 2, 3);
 		gridLayout.setComponentAlignment(Currency, Alignment.MIDDLE_CENTER);
 		currencyValue = new ComboBox();
 		currencyValue.setRequired(true);
@@ -245,15 +244,94 @@ public class AddIntentionCommodityWindow extends Window {
 		currencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		currencyValue.setItemCaptionPropertyId("name");
 		currencyValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(currencyValue, 1, 4);
+		gridLayout.addComponent(currencyValue, 3, 3);
 
+		// Price Short
+		Label PriceShortForm = new Label("Price Short");
+		gridLayout.addComponent(PriceShortForm, 0, 4);
+		gridLayout.setComponentAlignment(PriceShortForm, Alignment.MIDDLE_CENTER);
+		PriceShortFormValue = new TextField();
+
+		PriceShortFormValue.addValidator(
+				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
+		gridLayout.addComponent(PriceShortFormValue, 1, 4, 3, 4);
+
+		// Price Details
+		Label priceFormulaLabel = new Label("Price Details");
+		gridLayout.addComponent(priceFormulaLabel, 0, 5);
+		gridLayout.setComponentAlignment(priceFormulaLabel, Alignment.MIDDLE_CENTER);
+		priceFormulaValue = new TextField();
+
+		priceFormulaValue.addValidator(
+				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
+		gridLayout.addComponent(priceFormulaValue, 1, 5, 3, 5);
+
+		// Load Port
+		Label loadPortLabel = new Label("Load Port");
+		gridLayout.addComponent(loadPortLabel, 0, 6);
+		gridLayout.setComponentAlignment(loadPortLabel, Alignment.MIDDLE_CENTER);
+		loadPortValue = new ComboBox();
+		loadPortValue.setRequired(true);
+		loadPortValue.setRequiredError("Load Port can not be null.");
+		BeanItemContainer<Port> loadPortContainer = new BeanItemContainer<Port>(Port.class);
+		List<Port> loadPortValueList = portService.findAll();
+		loadPortContainer.addAll(loadPortValueList);
+		loadPortValue.setContainerDataSource(loadPortContainer);
+		loadPortValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		loadPortValue.setItemCaptionPropertyId("name");
+		loadPortValue.setNullSelectionAllowed(false);
+		gridLayout.addComponent(loadPortValue, 1, 6);
+
+		// Discharging Port
+		Label dischargingPortLabel = new Label("Discharging Port");
+		gridLayout.addComponent(dischargingPortLabel, 2, 6);
+		gridLayout.setComponentAlignment(dischargingPortLabel, Alignment.MIDDLE_CENTER);
+		dischargingPortValue = new ComboBox();
+		dischargingPortValue.setRequired(true);
+		dischargingPortValue.setRequiredError("Discharging Port can not be null.");
+		BeanItemContainer<Port> dischargingPortContainer = new BeanItemContainer<Port>(Port.class);
+		List<Port> dischargingPortValueList = portService.findAll();
+		dischargingPortContainer.addAll(dischargingPortValueList);
+		dischargingPortValue.setContainerDataSource(loadPortContainer);
+		dischargingPortValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		dischargingPortValue.setItemCaptionPropertyId("name");
+		dischargingPortValue.setNullSelectionAllowed(false);
+		gridLayout.addComponent(dischargingPortValue, 3, 6);
+
+		// Load port Laycan Start
+		Label laycanStartDateLabel = new Label("Laycan Start Date");
+		gridLayout.addComponent(laycanStartDateLabel, 0, 7);
+		gridLayout.setComponentAlignment(laycanStartDateLabel, Alignment.MIDDLE_CENTER);
+		laycanStartDateValue = new DateField();
+		gridLayout.addComponent(laycanStartDateValue, 1, 7);
+
+		// Load port Laycan End
+		Label laycanEndDateLabel = new Label("Laycan End Date");
+		gridLayout.addComponent(laycanEndDateLabel, 2, 7);
+		gridLayout.setComponentAlignment(laycanEndDateLabel, Alignment.MIDDLE_CENTER);
+		laycanEndDateValue = new DateField();
+		gridLayout.addComponent(laycanEndDateValue, 3, 7);
+
+		// Latest shipment Date
+		Label latestShipmentDateLabel = new Label("Latest Shipment Date");
+		gridLayout.addComponent(latestShipmentDateLabel, 0, 8);
+		gridLayout.setComponentAlignment(latestShipmentDateLabel, Alignment.MIDDLE_CENTER);
+		latestShipmentDateValue = new DateField();
+		gridLayout.addComponent(latestShipmentDateValue, 1, 8);
+
+		// Latest Arrival Period
+		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period Date");
+		gridLayout.addComponent(latestArrivalPeriodDateLabel, 2, 8);
+		gridLayout.setComponentAlignment(latestArrivalPeriodDateLabel, Alignment.MIDDLE_CENTER);
+		latestArrivalPeriodDateValue = new DateField();
+		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 8);
 		// Incoterms
 		Label incotermsLabel = new Label("Incoterms");
-		gridLayout.addComponent(incotermsLabel, 2, 4);
+		gridLayout.addComponent(incotermsLabel, 0, 9);
 		gridLayout.setComponentAlignment(incotermsLabel, Alignment.MIDDLE_CENTER);
 		incotermsValue = new ComboBox();
 		ItemGroup incotermsValueGroup = new ItemGroup();
-		incotermsValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
+		incotermsValueGroup.setId(ItemConstants.GROUP_INCORTERM_TYPE);
 		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsValueGroup);
 		BeanItemContainer<Item> incotermsContainer = new BeanItemContainer<Item>(Item.class);
 		incotermsContainer.addAll(incotermsValueList);
@@ -261,21 +339,13 @@ public class AddIntentionCommodityWindow extends Window {
 		incotermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		incotermsValue.setItemCaptionPropertyId("name");
 		incotermsValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(incotermsValue, 3, 4);
-
-		// Load Port
-
-		// Discharging Port
-
-		// Load port Laycan Start
-
-		// Load port Laycan End
-
-		// Latest shipment Date
-
-		// Latest Arrival Period
-
+		gridLayout.addComponent(incotermsValue, 1, 9);
 		// Notes
+		Label memoLabel = new Label("Memo");
+		gridLayout.addComponent(memoLabel, 0, 10);
+		gridLayout.setComponentAlignment(memoLabel, Alignment.MIDDLE_CENTER);
+		memoValue = new TextField();
+		gridLayout.addComponent(memoValue, 1, 10, 3, 10);
 
 		// 提交
 		submit = new Button("Submit");
@@ -320,6 +390,16 @@ public class AddIntentionCommodityWindow extends Window {
 			CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());
 			AllcateAmountValue.setValue(resourceItem.getQuantity().toString());
 		}
+
+		priceFormulaValue.setValue(resourceItem.getPriceFormula());
+		incotermsValue.setValue(resourceItem.getIncoterms());
+		loadPortValue.setValue(resourceItem.getLoadPort());
+		dischargingPortValue.setValue(resourceItem.getDischargingPort());
+		laycanStartDateValue.setValue(resourceItem.getLaycanStartDate());
+		laycanEndDateValue.setValue(resourceItem.getLaycanEndDate());
+		latestShipmentDateValue.setValue(resourceItem.getLatestShipmentDate());
+		latestArrivalPeriodDateValue.setValue(resourceItem.getLatestArrivalPeriodDate());
+		memoValue.setValue(resourceItem.getMemo());
 	}
 
 	private void initEvent() {
@@ -330,7 +410,7 @@ public class AddIntentionCommodityWindow extends Window {
 			}
 			EditIntentionCounterpartyResourceWindow editIntentionCounterpartyResourceWindow = new EditIntentionCounterpartyResourceWindow(
 					context);
-			editIntentionCounterpartyResourceWindow.setWidth("1000");
+			// editIntentionCounterpartyResourceWindow.setWidth("1000");
 			UI.getCurrent().addWindow(editIntentionCounterpartyResourceWindow);
 			editIntentionCounterpartyResourceWindow.inint((com.bpt.entity.Commodity) BrandValue.getValue());
 			editIntentionCounterpartyResourceWindow.setTextField(CounterpartyResourceValue);
@@ -417,8 +497,14 @@ public class AddIntentionCommodityWindow extends Window {
 						newbatch.setCurrency(resourceItem.getCurrency());
 						newbatch.setUint(resourceItem.getUint());
 						newbatch.setContract(resourceItem.getContract());
-						newbatch = contractresourceService.save(newbatch);
+						newbatch.setIncoterms(resourceItem.getIncoterms());
+						newbatch.setLoadPort(resourceItem.getLoadPort());
+						newbatch.setDischargingPort(resourceItem.getDischargingPort());
+						newbatch.setLatestArrivalPeriodDate(resourceItem.getLatestArrivalPeriodDate());
+						newbatch.setLatestShipmentDate(resourceItem.getLatestShipmentDate());
+						newbatch.setMemo(resourceItem.getMemo());
 
+						newbatch = contractresourceService.save(newbatch);
 						contractresourcePriceService.copyPrice(resourceItem, newbatch);
 					} else {
 						save();
@@ -444,6 +530,36 @@ public class AddIntentionCommodityWindow extends Window {
 
 	private void save() {
 		// submit.setEnabled(false);
+
+		if (CommodityValue.getValue() == null || CommodityValue.getValue().equals("")) {
+			NotificationUtil.error("Commodity cannot be null");
+			return;
+		}
+		if (BrandValue.getValue() == null || BrandValue.getValue().equals("")) {
+			NotificationUtil.error("Brand cannot be null");
+			return;
+		}
+		if (QuantityValue.getValue() == null || QuantityValue.getValue().equals("")) {
+			NotificationUtil.error("Quantity cannot be null");
+			return;
+		}
+		if (unitValue.getValue() == null || unitValue.getValue().equals("")) {
+			NotificationUtil.error("Unit cannot be null");
+			return;
+		}
+		if (currencyValue.getValue() == null || currencyValue.getValue().equals("")) {
+			NotificationUtil.error("Currency cannot be null");
+			return;
+		}
+		if (loadPortValue.getValue() == null || loadPortValue.getValue().equals("")) {
+			NotificationUtil.error("Load Port cannot be null");
+			return;
+		}
+		if (dischargingPortValue.getValue() == null || dischargingPortValue.getValue().equals("")) {
+			NotificationUtil.error("Discharging Port cannot be null");
+			return;
+		}
+
 		resourceItem.setCommodity((Commodity) BrandValue.getValue());
 		resourceItem.setQuantity(new Double(QuantityValue.getValue() == null || QuantityValue.getValue().equals("")
 				? "0" : QuantityValue.getValue()));
@@ -452,24 +568,32 @@ public class AddIntentionCommodityWindow extends Window {
 		resourceItem.setTolerancePlus(new Double(TolerPlusValue.getValue() == null ? "0" : TolerPlusValue.getValue()));
 		resourceItem
 				.setToleranceMinus(new Double(TolerMinusValue.getValue() == null ? "0" : TolerMinusValue.getValue()));
-		if (BrandValue.getValue() == null || BrandValue.getValue().equals("")) {
-			Notification.show("BrandValue cannot be null");
-			return;
-		} else
-			resourceItem.setResourceRef(contractresourceService.findResourceRef(resourceItem.getContract(),
-					(Commodity) BrandValue.getValue()));
+
+		resourceItem.setResourceRef(
+				contractresourceService.findResourceRef(resourceItem.getContract(), (Commodity) BrandValue.getValue()));
 		resourceItem.setCurrency((Item) currencyValue.getValue());
 		resourceItem.setUint((Item) unitValue.getValue());
 		resourceItem.setCounterpartyResource(
 				contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()));
+
+		resourceItem.setPriceDetail(PriceShortFormValue.getValue());
+		resourceItem.setPriceFormula(priceFormulaValue.getValue());
+		resourceItem.setIncoterms((Item) incotermsValue.getValue());
+		resourceItem.setLoadPort((Port) loadPortValue.getValue());
+		resourceItem.setDischargingPort((Port) dischargingPortValue.getValue());
+
+		resourceItem.setLaycanStartDate(laycanStartDateValue.getValue());
+		resourceItem.setLaycanEndDate(laycanEndDateValue.getValue());
+		resourceItem.setLatestShipmentDate(latestShipmentDateValue.getValue());
+		resourceItem.setLatestArrivalPeriodDate(latestArrivalPeriodDateValue.getValue());
+		resourceItem.setMemo(memoValue.getValue());
+
 		resourceItem = contractresourceService.save(resourceItem);
 
 		refreshCounterPartyResourceBal(resourceItem);
-
 		if (resourceItem.getCounterpartyResource() != null) {
 			refreshCounterPartyResourceBal(resourceItem.getCounterpartyResource());
 		}
-
 		if (counterpartyResource != null) {
 			refreshCounterPartyResourceBal(counterpartyResource);
 		}
