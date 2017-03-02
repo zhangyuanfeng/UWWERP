@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
@@ -26,11 +27,13 @@ import com.bpt.ui.component.ERPPanel;
 import com.constant.ItemConstants;
 import com.vaadin.data.Property;
 import com.vaadin.data.Property.ValueChangeEvent;
+import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CssLayout;
@@ -38,8 +41,10 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.NativeSelect;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
+import com.vaadin.ui.Select;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
@@ -126,7 +131,7 @@ public class ContractDetailParameterView extends CustomComponent {
 			// panel.addStyleName("erp-pull-left erp-mr-15");
 			mainLayout.addComponent(panel);
 
-			List<ContractShipmentEvent> resourceeventList = new Vector();
+			List<ContractShipmentEvent> resourceeventList = null;
 
 			List<ContractShipmentEvent> shipeventList = contractShipmentEventService
 					.findByContractResouceAndParamenterUpdateNeed(resourceItem, 1);
@@ -179,6 +184,7 @@ public class ContractDetailParameterView extends CustomComponent {
 			table.setColumnHeader("MaxValue", "Max Value");
 			table.setColumnHeader("MinValue", "Min Value");
 
+			// 指标元素
 			BeanItemContainer<PriceIndex> elementName = new BeanItemContainer<PriceIndex>(PriceIndex.class);
 			Item componentGroup = new Item();
 			componentGroup.setId(ItemConstants.ITEM_COMMODITY_COMPONENT);
@@ -197,16 +203,17 @@ public class ContractDetailParameterView extends CustomComponent {
 			visableList.add("MaxValue");
 			visableList.add("MinValue");
 
+			List<ResourceComponent> typicalComponent = resourceComponentService
+					.findByContractresourceAndEvent(resourceItem, contractShipEvent);
 			if (!isSell) {
 				if (shipeventList.size() > 0) {
-
 					for (ContractShipmentEvent shipevent : shipeventList) {
 						if (contractShipEvent != null) {
 							if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
 								visableList.add(shipevent.getEventName());
 								table.addContainerProperty(shipevent.getEventName(), TextField.class, null);
-							}
 
+							}
 						}
 					}
 				}
@@ -217,15 +224,52 @@ public class ContractDetailParameterView extends CustomComponent {
 							if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
 								visableList.add(shipevent.getEventName());
 								table.addContainerProperty(shipevent.getEventName(), TextField.class, null);
+
+								Select select = new Select(shipevent.getEventName());
+								select.addItem("other loading");
+								select.addItem("other first load");
+								select.addItem("other unload");
+								select.addValueChangeListener(new ValueChangeListener() {
+									public void valueChange(ValueChangeEvent event) {
+										// System.out.println(event.getProperty().getValue());
+										// TextField newText = new TextField();
+										// newText.addValidator(new
+										// RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+										// "The newText is a Double and has 1-3
+										// decimal places."));
+										// newText.setValue(df.format(Double.valueOf("1111")));
+										// table.getItem(3).getItemProperty(shipevent.getEventName()).setValue(newText);
+										int rnum = 1;
+										List<ContractShipmentEvent> resourceeventList2=contractShipmentEventService
+										.findByContractAndParamenterUpdateNeed(resourceItem.getCounterpartyResource().getContract(), 1);
+										for (ResourceComponent typicalValue : typicalComponent) {
+											for (ContractShipmentEvent resource : resourceeventList2) {
+												if (resource != null) {
+													if (!resource.getEventId().equals(resource.getEventId())) {
+														ResourceComponent resourcecomponentEvent = resourceComponentService
+																.findByContractresourceAndEventAndPriceComponent(
+																		resourceItem, resource,
+																		typicalValue.getPriceComponent());
+														TextField newText = new TextField();
+														newText.addValidator(new RegexpValidator(
+																"^\\d{1,10}(.\\d{0,3})?$",
+																"The newText is a Double and has 1-3 decimal places."));
+														newText.setValue(df.format(resourcecomponentEvent.getValue()));
+														table.getItem(rnum).getItemProperty(resource.getEventName())
+																.setValue(newText);
+													}
+												}
+											}
+										}
+									}
+								});
+								mainLayout.addComponent(select);
 							}
 						}
 					}
 				}
 
 			}
-
-			List<ResourceComponent> typicalComponent = resourceComponentService
-					.findByContractresourceAndEvent(resourceItem, contractShipEvent);
 
 			System.out.println(typicalComponent.size());
 			int j = 1;
@@ -296,7 +340,7 @@ public class ContractDetailParameterView extends CustomComponent {
 
 				if (shipeventList.size() > 0) {
 					for (ContractShipmentEvent shipevent : shipeventList) {
-						if(contractShipEvent!=null){
+						if (contractShipEvent != null) {
 							if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
 								ResourceComponent resourcecomponentEvent = resourceComponentService
 										.findByContractresourceAndEventAndPriceComponent(resourceItem, shipevent,
@@ -437,7 +481,6 @@ public class ContractDetailParameterView extends CustomComponent {
 			if (isSell) {
 				addOneRow.setVisible(false);
 			}
-
 			addOneRow.addClickListener(e -> {
 				ComboBox ParameterNameTypical = new ComboBox();
 				ParameterNameTypical.setContainerDataSource(elementName);
@@ -543,13 +586,13 @@ public class ContractDetailParameterView extends CustomComponent {
 					}
 					if (shipeventList.size() > 0) {
 						for (ContractShipmentEvent shipevent : shipeventList) {
-							if(contractShipEvent!=null){
+							if (contractShipEvent != null) {
 								if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
 									ResourceComponent resourcecomponentEvent = resourceComponentService
 											.findByContractresourceAndEventAndPriceComponent(resourceItem, shipevent,
 													priceComponent);
-									TextField ComponentValue = (TextField) (item.getItemProperty(shipevent.getEventName())
-											.getValue());
+									TextField ComponentValue = (TextField) (item
+											.getItemProperty(shipevent.getEventName()).getValue());
 									if (resourcecomponentEvent != null) {
 										if (ComponentValue.getValue() != null && !ComponentValue.getValue().isEmpty())
 											resourcecomponentEvent.setValue(new Double(ComponentValue.getValue()));
