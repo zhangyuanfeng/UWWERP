@@ -727,6 +727,7 @@ public class IntentionDetailView extends CustomComponent {
 				priceformula.addStyleName("erp-control-label");
 				Label priceformulaValue = new Label(resourceItem.getPriceFormula());
 				priceformulaValue.addStyleName("erp-form-control");
+				priceformulaValue.setWidth("100%");
 				commodityInfo.addComponent(priceformula, 0, 4);
 				commodityInfo.addComponent(priceformulaValue, 1, 4, 3, 4);
 
@@ -805,13 +806,15 @@ public class IntentionDetailView extends CustomComponent {
 				Label incotermsValue = new Label(
 						resourceItem.getIncoterms() == null ? "" : resourceItem.getIncoterms().getName());
 				incotermsValue.addStyleName("erp-form-control");
-				commodityInfo.addComponent(incotermsValue, 1, 8);
-				// Memo
-				Label memoLabel = new Label("Memo:");
+				incotermsValue.setWidth("100%");
+				commodityInfo.addComponent(incotermsValue, 1, 8, 3, 8);
+				// Notes
+				Label memoLabel = new Label("Notes:");
 				memoLabel.addStyleName("erp-control-label");
 				commodityInfo.addComponent(memoLabel, 0, 9);
 				Label memoValue = new Label(resourceItem.getMemo() == null ? "" : resourceItem.getMemo());
 				memoValue.addStyleName("erp-form-control");
+				memoValue.setWidth("100%");
 				commodityInfo.addComponent(memoValue, 1, 9, 3, 9);
 
 				// commodityLayout.addComponent(commodityInfo);
@@ -1009,12 +1012,13 @@ public class IntentionDetailView extends CustomComponent {
 				commodityInfo.addComponent(priceshortform, 0, 3);
 				commodityInfo.addComponent(priceshortformValue, 1, 3, 3, 3);
 
-				Label priceformula = new Label("Price Formula:");
+				Label priceformula = new Label("Price Detail:");
 				priceformula.addStyleName("erp-control-label");
 				Label priceformulaValue = new Label(resourceItem.getPriceFormula());
 				priceformulaValue.addStyleName("erp-form-control");
+				priceformulaValue.setWidth("100%");
 				commodityInfo.addComponent(priceformula, 0, 4);
-				commodityInfo.addComponent(priceformulaValue, 1, 4);
+				commodityInfo.addComponent(priceformulaValue, 1, 4, 3, 4);
 
 				// Load Port
 				Label loadPortLabel = new Label("Load Port:");
@@ -1091,15 +1095,17 @@ public class IntentionDetailView extends CustomComponent {
 				Label incotermsValue = new Label(
 						resourceItem.getIncoterms() == null ? "" : resourceItem.getIncoterms().getName());
 				incotermsValue.addStyleName("erp-form-control");
-				commodityInfo.addComponent(incotermsValue, 1, 8);
+				incotermsValue.setWidth("100%");
+				commodityInfo.addComponent(incotermsValue, 1, 8, 3, 8);
 
-				// Memo
-				Label memoLabel = new Label("Memo:");
+				// Notes
+				Label memoLabel = new Label("Notes:");
 				memoLabel.addStyleName("erp-control-label");
 				commodityInfo.addComponent(memoLabel, 0, 9);
 				Label memoValue = new Label(resourceItem.getMemo() == null ? "" : resourceItem.getMemo());
 				memoValue.addStyleName("erp-form-control");
-				commodityInfo.addComponent(memoValue, 1, 9);
+				memoValue.setWidth("100%");
+				commodityInfo.addComponent(memoValue, 1, 9, 3, 9);
 				// HorizontalLayout commoperation = new HorizontalLayout();
 				// commodityLayout.addComponent(commoperation);
 				// commoperation.setWidth("100%");
@@ -1115,7 +1121,6 @@ public class IntentionDetailView extends CustomComponent {
 
 				commEdit.addClickListener(e -> {
 					addIntentionCommodityWindow = context.getBean(AddIntentionCommodityWindow.class);
-					addIntentionCommodityWindow.setWidth("1000");
 					addIntentionCommodityWindow.initData(resourceItem);
 					UI.getCurrent().addWindow(addIntentionCommodityWindow);
 				});
