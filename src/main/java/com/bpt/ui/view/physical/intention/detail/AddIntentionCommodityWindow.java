@@ -36,6 +36,7 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
+import com.vaadin.ui.TextArea;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -69,7 +70,7 @@ public class AddIntentionCommodityWindow extends Window {
 	private TextField TolerPlusValue;
 	private TextField TolerMinusValue;
 	private TextField PriceShortFormValue;
-	private TextField priceFormulaValue;
+	private TextArea priceFormulaValue;
 	private TextField CounterpartyResourceValue;
 	private ComboBox currencyValue;
 	private ComboBox incotermsValue;
@@ -86,7 +87,7 @@ public class AddIntentionCommodityWindow extends Window {
 	private DateField laycanEndDateValue;
 	private DateField latestShipmentDateValue;
 	private DateField latestArrivalPeriodDateValue;
-	private TextField memoValue;
+	private TextArea memoValue;
 
 	@PostConstruct
 	private void init() {
@@ -97,7 +98,7 @@ public class AddIntentionCommodityWindow extends Window {
 	private void initUI() {
 		center();
 		setModal(true);
-		setWidth("800px");
+		setWidth("900px");
 
 		Panel panel = new Panel();
 		setContent(panel);
@@ -251,7 +252,7 @@ public class AddIntentionCommodityWindow extends Window {
 		gridLayout.addComponent(PriceShortForm, 0, 4);
 		gridLayout.setComponentAlignment(PriceShortForm, Alignment.MIDDLE_CENTER);
 		PriceShortFormValue = new TextField();
-
+		PriceShortFormValue.setWidth("100%");
 		PriceShortFormValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
 		gridLayout.addComponent(PriceShortFormValue, 1, 4, 3, 4);
@@ -260,8 +261,9 @@ public class AddIntentionCommodityWindow extends Window {
 		Label priceFormulaLabel = new Label("Price Details");
 		gridLayout.addComponent(priceFormulaLabel, 0, 5);
 		gridLayout.setComponentAlignment(priceFormulaLabel, Alignment.MIDDLE_CENTER);
-		priceFormulaValue = new TextField();
-
+		priceFormulaValue = new TextArea();
+		priceFormulaValue.setWidth("100%");
+		priceFormulaValue.setHeight("60px");
 		priceFormulaValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
 		gridLayout.addComponent(priceFormulaValue, 1, 5, 3, 5);
@@ -341,10 +343,12 @@ public class AddIntentionCommodityWindow extends Window {
 		incotermsValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(incotermsValue, 1, 9);
 		// Notes
-		Label memoLabel = new Label("Memo");
+		Label memoLabel = new Label("Notes");
 		gridLayout.addComponent(memoLabel, 0, 10);
 		gridLayout.setComponentAlignment(memoLabel, Alignment.MIDDLE_CENTER);
-		memoValue = new TextField();
+		memoValue = new TextArea();
+		memoValue.setWidth("100%");
+		memoValue.setHeight("60px");
 		gridLayout.addComponent(memoValue, 1, 10, 3, 10);
 
 		// 提交

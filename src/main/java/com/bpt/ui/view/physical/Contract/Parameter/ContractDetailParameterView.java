@@ -296,7 +296,7 @@ public class ContractDetailParameterView extends CustomComponent {
 
 				if (shipeventList.size() > 0) {
 					for (ContractShipmentEvent shipevent : shipeventList) {
-						if(contractShipEvent!=null){
+						if (contractShipEvent != null) {
 							if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
 								ResourceComponent resourcecomponentEvent = resourceComponentService
 										.findByContractresourceAndEventAndPriceComponent(resourceItem, shipevent,
@@ -543,13 +543,13 @@ public class ContractDetailParameterView extends CustomComponent {
 					}
 					if (shipeventList.size() > 0) {
 						for (ContractShipmentEvent shipevent : shipeventList) {
-							if(contractShipEvent!=null){
+							if (contractShipEvent != null) {
 								if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
 									ResourceComponent resourcecomponentEvent = resourceComponentService
 											.findByContractresourceAndEventAndPriceComponent(resourceItem, shipevent,
 													priceComponent);
-									TextField ComponentValue = (TextField) (item.getItemProperty(shipevent.getEventName())
-											.getValue());
+									TextField ComponentValue = (TextField) (item
+											.getItemProperty(shipevent.getEventName()).getValue());
 									if (resourcecomponentEvent != null) {
 										if (ComponentValue.getValue() != null && !ComponentValue.getValue().isEmpty())
 											resourcecomponentEvent.setValue(new Double(ComponentValue.getValue()));
