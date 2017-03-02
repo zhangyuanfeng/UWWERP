@@ -227,7 +227,7 @@ public class AddIntentionCommodityWindow extends Window {
 		priceFormulaValue = new TextField();
 		priceFormulaValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
-		gridLayout.addComponent(priceFormulaValue, 4, 3);
+		gridLayout.addComponent(priceFormulaValue, 3, 3);
 
 		// Currency
 		Label Currency = new Label("Currency");

@@ -141,7 +141,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.setWidth("100%");
 
 		Button save = new Button("Save");
-		submit.addStyleName("erp-btn erp-primary");
+		save.addStyleName("erp-btn erp-primary");
 		submit = new Button("Submit");
 		submit.addStyleName("erp-btn erp-dark");
 
