@@ -71,6 +71,7 @@ public class BrowseLCWindow extends Window {
 	private Label LCReferenceLabel;
 	private Label LCDescLabel;
 	private Label costDetailLabel;
+	private Label LatestShipmentDateLabel;
 	private Table table;
 	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
 	@Autowired
@@ -84,7 +85,7 @@ public class BrowseLCWindow extends Window {
         initUI();
 	}
 
-	private void initUI(){
+	private void initUI() {
 		Panel panel = new Panel();
 		setContent(panel);
 		setModal(true);
@@ -93,210 +94,211 @@ public class BrowseLCWindow extends Window {
 		panel.setContent(mainLayout);
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		
+
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(6, 15);
+		GridLayout gridLayout = new GridLayout(6, 11);
+		mainLayout.addComponents(gridLayout);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
-		mainLayout.addComponent(gridLayout);
-		
-		table =new Table();
-		table.addStyleName("erp-table erp-table-striped");
-		mainLayout.addComponent(table);
 
-				Label Imported = new Label("Import/Export");
-				ImportedLabel = new Label();
-				
-				Label RequestDate = new Label("Request Date");
-				RequestDateLabel = new Label();
-				
-				Label Status = new Label("L/C Status");
-				StatusLabel = new Label();
-				
-				Label SightUsance = new Label("Sight/Usance");
-				SightUsanceLabel = new Label();
-				
-				Label ApplicationRule = new Label("Applicable Rule");
-				ApplicationRuleLabel = new Label();
-				
-				Label Applicant = new Label("Applicant");
-				ApplicantLabel = new Label();
-				
-				Label Beneficiary = new Label("Beneficiary");
-				BeneficiaryLabel = new Label();
-				
-				Label ReImbursement = new Label("TT Reimbursement Allowed");
-				ReImbursementLabel = new Label();
-				
-				Label AdvisingBank = new Label("Advising Bank");
-				AdvisingBankLabel = new Label();
-				
-				Label NegotiatingBank = new Label("Negotiating Bank");
-				NegotiatingBankLabel = new Label();
-				
-				Label AvailableBy = new Label("Available By");
-				AvailableByLabel = new Label();
-				
-				Label ExpiryDate = new Label("Date of Expiry");
-				ExpiryDateLabel = new Label();
-				
-				Label PlaceOfExpiry = new Label("Place of Expiry");
-				PlaceOfExpiryLabel = new Label();
-				
-				HorizontalLayout LCAmountLayout = new HorizontalLayout();
-				
-				Label LCAmount = new Label("L/C Amount");
-				LCAmountLabel = new Label();
-				
-				Label PositiveTolerance = new Label("Amount Positive Tolerance %");
-				PositiveToleranceLabel = new Label();
-				
-				Label NegativeTolerance = new Label("Amount Negative Tolerance %");
-				NegativeToleranceLabel = new Label();
-				
-				LCAmountLayout.addComponent(LCAmountLabel);
-				Label plus = new Label(" +");
-				LCAmountLayout.addComponent(plus);
-				LCAmountLayout.addComponent(PositiveToleranceLabel);
-				Label symbol = new Label("%/-");
-				LCAmountLayout.addComponent(symbol);
-				LCAmountLayout.addComponent(NegativeToleranceLabel);
-				Label percent = new Label("%");
-				LCAmountLayout.addComponent(percent);
-				
-				Label LCAmountCalculation = new Label("L/C Amount Calculation");
-				LCAmountCalculationLabel = new Label();
-				
-				Label LCCurrency = new Label("L/C Currency");
-				LCCurrencyLabel = new Label();
-				
-				Label UsanceDays = new Label("Usance Days");
-				UsanceDaysLabel = new Label();
-				
-				Label AnnualInterestRate = new Label("Usance interest rate per annum");
-				AnnualInterestRateLabel = new Label();
-				
-				Label DocPresentationDays = new Label("Presentation");
-				DocPresentationDaysLabel = new Label();
-				
-				Label Presentation = new Label("Presentation Days");
-				PresentationLabel = new Label();
-				
-				Label PresentationBasis = new Label("Presentation Basis");
-				PresentationBasisLabel = new Label();
+		Label Imported = new Label("Import/Export");
+		ImportedLabel = new Label();
 
-				Label PartialShipmentAllowed = new Label("Partial Shipment Allowed");
-				PartialShipmentAllowedLabel = new Label();
-				
-				Label TranshipmentAllowed = new Label("Transhipment Allowed");
-				TranshipmentAllowedLabel = new Label();
-				
-				gridLayout.addComponent(Imported, 0, 0);
-				gridLayout.addComponent(ImportedLabel, 1, 0);
-				gridLayout.addComponent(RequestDate, 2, 0);
-				gridLayout.addComponent(RequestDateLabel, 3,0);
-				gridLayout.addComponent(Status, 4, 0);
-				gridLayout.addComponent(StatusLabel, 5,0);
-				
-				gridLayout.addComponent(SightUsance, 0, 1);
-				gridLayout.addComponent(SightUsanceLabel, 1, 1);
-				gridLayout.addComponent(ApplicationRule, 2, 1);
-				gridLayout.addComponent(ApplicationRuleLabel, 3, 1);
-				
-				gridLayout.addComponent(Applicant, 0, 2);
-				gridLayout.addComponent(ApplicantLabel, 1,2);
-				gridLayout.addComponent(Beneficiary, 2, 2);
-				gridLayout.addComponent(BeneficiaryLabel, 3,2);
-				gridLayout.addComponent(ReImbursement, 4, 2);
-				gridLayout.addComponent(ReImbursementLabel, 5, 2);
-				
-				gridLayout.addComponent(AdvisingBank, 0, 3);
-				gridLayout.addComponent(AdvisingBankLabel, 1,3);
-				gridLayout.addComponent(NegotiatingBank, 2, 3);
-				gridLayout.addComponent(NegotiatingBankLabel, 3,3);
-				gridLayout.addComponent(AvailableBy, 4, 3);
-				gridLayout.addComponent(AvailableByLabel, 5, 3);
-				
-				gridLayout.addComponent(ExpiryDate, 0, 4);
-				gridLayout.addComponent(ExpiryDateLabel, 1, 4);	
-				gridLayout.addComponent(PlaceOfExpiry, 2, 4);
-				gridLayout.addComponent(PlaceOfExpiryLabel, 3, 4);
-				
-				gridLayout.addComponent(LCAmount, 0, 5);
-				gridLayout.addComponent(LCAmountLayout, 1, 5, 3, 5);
-				
-				gridLayout.addComponent(LCAmountCalculation, 0, 6);
-				gridLayout.addComponent(LCAmountCalculationLabel, 1, 6);
-				gridLayout.addComponent(LCCurrency, 2, 6);
-				gridLayout.addComponent(LCCurrencyLabel, 3, 6);
-				
-				gridLayout.addComponent(UsanceDays, 0, 7);
-				gridLayout.addComponent(UsanceDaysLabel, 1, 7);
-				gridLayout.addComponent(AnnualInterestRate, 2, 7);
-				gridLayout.addComponent(AnnualInterestRateLabel, 3, 7);
-				
-				gridLayout.addComponent(DocPresentationDays, 0, 8);
-				gridLayout.addComponent(DocPresentationDaysLabel, 1, 8);
-				gridLayout.addComponent(Presentation, 2, 8);
-				gridLayout.addComponent(PresentationLabel, 3, 8);
-				gridLayout.addComponent(PresentationBasis, 4, 8);
-				gridLayout.addComponent(PresentationBasisLabel, 5, 8);
-				
-				gridLayout.addComponent(PartialShipmentAllowed, 0, 9);
-				gridLayout.addComponent(PartialShipmentAllowedLabel, 1, 9);	
-				gridLayout.addComponent(TranshipmentAllowed, 2, 9);
-				gridLayout.addComponent(TranshipmentAllowedLabel, 3, 9);
-				
-				HorizontalLayout detailsLayout = new HorizontalLayout();
-				mainLayout.addComponents(detailsLayout);
-				
-				Label detailLabel = new Label("L/C Resource Detail:");
-				detailsLayout.addComponent(detailLabel);
-				detailsLayout.setExpandRatio(detailLabel, 1.0f);
-				detailsLayout.setComponentAlignment(detailLabel, Alignment.MIDDLE_LEFT);
-				
-				mainLayout.addComponent(buildTable());
-				
-				HorizontalLayout financeLayout = new HorizontalLayout();
-				mainLayout.addComponents(financeLayout);
-				
-				Label financeLabel = new Label("Finance:");
-				financeLayout.addComponent(financeLabel);
-				financeLayout.setExpandRatio(financeLabel, 1.0f);
-				financeLayout.setComponentAlignment(financeLabel, Alignment.MIDDLE_LEFT);
-				
-				// 表单布局
-				GridLayout financeGrid = new GridLayout(6, 3);
-				mainLayout.addComponents(financeGrid);
-				financeGrid.setSpacing(true);
-				financeGrid.setWidth("100%");
-				
-				Label LCReference = new Label("L/C Ref.");
-				LCReferenceLabel = new Label();
-				
-				Label LCDesc = new Label("L/C Short Desc.");
-				LCDescLabel = new Label();
-				
-				Label LCType = new Label("L/C Type");
-				LCTypeLabel = new Label();
-				
-				Label IssuingBank = new Label("Issuing Bank");
-				IssuingBankLabel = new Label();
-				
-				Label LCDate = new Label("Date of Issue");
-				LCDateLabel = new Label();
-				
-				financeGrid.addComponent(LCReference, 0, 0);
-				financeGrid.addComponent(LCReferenceLabel, 1, 0);	
-				financeGrid.addComponent(LCDesc, 2, 0);
-				financeGrid.addComponent(LCDescLabel, 3, 0);
-				
-				financeGrid.addComponent(LCType, 0, 1);
-				financeGrid.addComponent(LCTypeLabel, 1, 1);	
-				financeGrid.addComponent(IssuingBank, 2, 1);
-				financeGrid.addComponent(IssuingBankLabel, 3,1);
-				financeGrid.addComponent(LCDate, 4, 1);
-				financeGrid.addComponent(LCDateLabel, 5, 1);
+		Label RequestDate = new Label("Request Date");
+		RequestDateLabel = new Label();
+
+		Label Status = new Label("L/C Status");
+		StatusLabel = new Label();
+
+		Label SightUsance = new Label("Sight/Usance");
+		SightUsanceLabel = new Label();
+
+		Label ApplicationRule = new Label("Applicable Rule");
+		ApplicationRuleLabel = new Label();
+
+		Label Applicant = new Label("Applicant");
+		ApplicantLabel = new Label();
+
+		Label Beneficiary = new Label("Beneficiary");
+		BeneficiaryLabel = new Label();
+
+		Label ReImbursement = new Label("TT Reimbursement Allowed");
+		ReImbursementLabel = new Label();
+
+		Label AdvisingBank = new Label("Advising Bank");
+		AdvisingBankLabel = new Label();
+
+		Label NegotiatingBank = new Label("Negotiating Bank");
+		NegotiatingBankLabel = new Label();
+
+		Label AvailableBy = new Label("Available By");
+		AvailableByLabel = new Label();
+
+		Label ExpiryDate = new Label("Date of Expiry");
+		ExpiryDateLabel = new Label();
+
+		Label PlaceOfExpiry = new Label("Place of Expiry");
+		PlaceOfExpiryLabel = new Label();
+
+		HorizontalLayout LCAmountLayout = new HorizontalLayout();
+
+		Label LCAmount = new Label("L/C Amount");
+		LCAmountLabel = new Label();
+
+		Label PositiveTolerance = new Label("Amount Positive Tolerance %");
+		PositiveToleranceLabel = new Label();
+
+		Label NegativeTolerance = new Label("Amount Negative Tolerance %");
+		NegativeToleranceLabel = new Label();
+
+		LCAmountLayout.addComponent(LCAmountLabel);
+		Label plus = new Label(" +");
+		LCAmountLayout.addComponent(plus);
+		LCAmountLayout.addComponent(PositiveToleranceLabel);
+		Label symbol = new Label("%/-");
+		LCAmountLayout.addComponent(symbol);
+		LCAmountLayout.addComponent(NegativeToleranceLabel);
+		Label percent = new Label("%");
+		LCAmountLayout.addComponent(percent);
+
+		Label LCAmountCalculation = new Label("L/C Amount Calculation");
+		LCAmountCalculationLabel = new Label();
+
+		Label LCCurrency = new Label("L/C Currency");
+		LCCurrencyLabel = new Label();
+
+		Label UsanceDays = new Label("Usance Days");
+		UsanceDaysLabel = new Label();
+
+		Label AnnualInterestRate = new Label("Usance interest rate per annum");
+		AnnualInterestRateLabel = new Label();
+
+		Label DocPresentationDays = new Label("Presentation");
+		DocPresentationDaysLabel = new Label();
+
+		Label Presentation = new Label("Presentation Days");
+		PresentationLabel = new Label();
+
+		Label PresentationBasis = new Label("Presentation Basis");
+		PresentationBasisLabel = new Label();
+
+		Label PartialShipmentAllowed = new Label("Partial Shipment Allowed");
+		PartialShipmentAllowedLabel = new Label();
+
+		Label TranshipmentAllowed = new Label("Transhipment Allowed");
+		TranshipmentAllowedLabel = new Label();
+
+		Label LatestShipmentDate = new Label("Latest Shipment Date");
+		LatestShipmentDateLabel = new Label();
+
+		gridLayout.addComponent(Imported, 0, 0);
+		gridLayout.addComponent(ImportedLabel, 1, 0);
+		gridLayout.addComponent(RequestDate, 2, 0);
+		gridLayout.addComponent(RequestDateLabel, 3, 0);
+		gridLayout.addComponent(Status, 4, 0);
+		gridLayout.addComponent(StatusLabel, 5, 0);
+
+		gridLayout.addComponent(SightUsance, 0, 1);
+		gridLayout.addComponent(SightUsanceLabel, 1, 1);
+		gridLayout.addComponent(ApplicationRule, 2, 1);
+		gridLayout.addComponent(ApplicationRuleLabel, 3, 1);
+
+		gridLayout.addComponent(Applicant, 0, 2);
+		gridLayout.addComponent(ApplicantLabel, 1, 2);
+		gridLayout.addComponent(Beneficiary, 2, 2);
+		gridLayout.addComponent(BeneficiaryLabel, 3, 2);
+		gridLayout.addComponent(ReImbursement, 4, 2);
+		gridLayout.addComponent(ReImbursementLabel, 5, 2);
+
+		gridLayout.addComponent(AdvisingBank, 0, 3);
+		gridLayout.addComponent(AdvisingBankLabel, 1, 3);
+		gridLayout.addComponent(NegotiatingBank, 2, 3);
+		gridLayout.addComponent(NegotiatingBankLabel, 3, 3);
+		gridLayout.addComponent(AvailableBy, 4, 3);
+		gridLayout.addComponent(AvailableByLabel, 5, 3);
+
+		gridLayout.addComponent(ExpiryDate, 0, 4);
+		gridLayout.addComponent(ExpiryDateLabel, 1, 4);
+		gridLayout.addComponent(PlaceOfExpiry, 2, 4);
+		gridLayout.addComponent(PlaceOfExpiryLabel, 3, 4);
+
+		gridLayout.addComponent(LCAmount, 0, 5);
+		gridLayout.addComponent(LCAmountLayout, 1, 5, 3, 5);
+
+		gridLayout.addComponent(LCAmountCalculation, 0, 6);
+		gridLayout.addComponent(LCAmountCalculationLabel, 1, 6);
+		gridLayout.addComponent(LCCurrency, 2, 6);
+		gridLayout.addComponent(LCCurrencyLabel, 3, 6);
+
+		gridLayout.addComponent(UsanceDays, 0, 7);
+		gridLayout.addComponent(UsanceDaysLabel, 1, 7);
+		gridLayout.addComponent(AnnualInterestRate, 2, 7);
+		gridLayout.addComponent(AnnualInterestRateLabel, 3, 7);
+
+		gridLayout.addComponent(DocPresentationDays, 0, 8);
+		gridLayout.addComponent(DocPresentationDaysLabel, 1, 8);
+		gridLayout.addComponent(Presentation, 2, 8);
+		gridLayout.addComponent(PresentationLabel, 3, 8);
+		gridLayout.addComponent(PresentationBasis, 4, 8);
+		gridLayout.addComponent(PresentationBasisLabel, 5, 8);
+
+		gridLayout.addComponent(PartialShipmentAllowed, 0, 9);
+		gridLayout.addComponent(PartialShipmentAllowedLabel, 1, 9);
+		gridLayout.addComponent(TranshipmentAllowed, 2, 9);
+		gridLayout.addComponent(TranshipmentAllowedLabel, 3, 9);
+		gridLayout.addComponent(LatestShipmentDate, 4, 9);
+		gridLayout.addComponent(LatestShipmentDateLabel, 5, 9);
+
+		HorizontalLayout detailsLayout = new HorizontalLayout();
+		mainLayout.addComponents(detailsLayout);
+
+		Label detailLabel = new Label("L/C Resource Detail:");
+		detailsLayout.addComponent(detailLabel);
+		detailsLayout.setExpandRatio(detailLabel, 1.0f);
+		detailsLayout.setComponentAlignment(detailLabel, Alignment.MIDDLE_LEFT);
+
+		mainLayout.addComponent(buildTable());
+
+		HorizontalLayout financeLayout = new HorizontalLayout();
+		mainLayout.addComponents(financeLayout);
+
+		Label financeLabel = new Label("Finance:");
+		financeLayout.addComponent(financeLabel);
+		financeLayout.setExpandRatio(financeLabel, 1.0f);
+		financeLayout.setComponentAlignment(financeLabel, Alignment.MIDDLE_LEFT);
+
+		// 表单布局
+		GridLayout financeGrid = new GridLayout(6, 3);
+		mainLayout.addComponents(financeGrid);
+		financeGrid.setSpacing(true);
+		financeGrid.setWidth("100%");
+
+		Label LCReference = new Label("L/C Ref.");
+		LCReferenceLabel = new Label();
+
+		Label LCDesc = new Label("L/C Short Desc.");
+		LCDescLabel = new Label();
+
+		Label LCType = new Label("L/C Type");
+		LCTypeLabel = new Label();
+
+		Label IssuingBank = new Label("Issuing Bank");
+		IssuingBankLabel = new Label();
+
+		Label LCDate = new Label("Date of Issue");
+		LCDateLabel = new Label();
+
+		financeGrid.addComponent(LCReference, 0, 0);
+		financeGrid.addComponent(LCReferenceLabel, 1, 0);
+		financeGrid.addComponent(LCDesc, 2, 0);
+		financeGrid.addComponent(LCDescLabel, 3, 0);
+
+		financeGrid.addComponent(LCType, 0, 1);
+		financeGrid.addComponent(LCTypeLabel, 1, 1);
+		financeGrid.addComponent(IssuingBank, 2, 1);
+		financeGrid.addComponent(IssuingBankLabel, 3, 1);
+		financeGrid.addComponent(LCDate, 4, 1);
+		financeGrid.addComponent(LCDateLabel, 5, 1);
 	}
 	
 	private Table buildTable() {
@@ -312,7 +314,7 @@ public class BrowseLCWindow extends Window {
 		table.setColumnHeader("price","Provisional Price");
 		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
 //		table.setColumnHeader("totalamount","Total Amount");
-		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
+//		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 				
 		table.addGeneratedColumn("contractRef", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
@@ -396,8 +398,8 @@ public class BrowseLCWindow extends Window {
 		    }
 		});
 */		
-//		table.setVisibleColumns("contractRef","resourceRef","quantity","allquantity", "price","ppCalculation","totalamount");
-		table.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation", "latestShipmentDate");
+//		table.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation", "latestShipmentDate");
+		table.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation");
 		table.setPageLength(table.getItemIds().size());
 		
 		return table;
@@ -455,7 +457,8 @@ public class BrowseLCWindow extends Window {
 		AnnualInterestRateLabel.setValue(letterofcredit.getAnnualInterestRate());
 		LCReferenceLabel.setValue(letterofcredit.getLcReference());
 		LCDescLabel.setValue(letterofcredit.getLcShortDesc());
-		
+		if (letterofcredit.getLatestShipmentDate() != null)
+			LatestShipmentDateLabel.setValue(sdf.format(letterofcredit.getLatestShipmentDate()));
 			
 		List<LcResourceMapping> LcResourceMappingList = lcResourceService.findByLetterofcredit(letterofcredit);
 		LcResourceMappingContainer.removeAllItems();

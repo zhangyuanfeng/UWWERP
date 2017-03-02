@@ -2,17 +2,9 @@ package com.bpt.ui.view.physical.Contract.LC;
 
 import java.text.DecimalFormat;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Vector;
 
-import org.activiti.engine.FormService;
-import org.activiti.engine.task.Task;
-import org.activiti.engine.RepositoryService;
-import org.activiti.engine.TaskService;
-import org.activiti.engine.repository.ProcessDefinition;
-import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -91,11 +83,10 @@ public class AddLCWindow extends Window {
 	private OptionGroup TranshipmentAllowedValue;
 	private TextField LCReferenceValue;
 	private TextField LCDescValue;
+	private DateField LatestShipmentDateValue;
 	
 	private Button save;
 	private Button submit;
-	private Button resubmit;
-	private Button cancel;
 	
 	private ItemService itemService;
 	
@@ -127,15 +118,6 @@ public class AddLCWindow extends Window {
 	
 	private LCRefresh lcRefresh;
 	
-	@Autowired
-	private RepositoryService repositoryService;
-
-	@Autowired
-	private FormService formService;
-
-	@Autowired
-	private TaskService taskService;
-	
 	public AddLCWindow(@Autowired ApplicationContext context, LCRefresh lcRefresh)  {  
 		super(); // Set window caption			
 		center();
@@ -155,12 +137,6 @@ public class AddLCWindow extends Window {
 		bankAccountService = context.getBean(BankAccountService.class);
 		
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
-		
-		repositoryService = context.getBean(RepositoryService.class);
-		
-		formService = context.getBean(FormService.class);
-		
-		taskService = context.getBean(TaskService.class);
 		
 		LcResourceMappingList = new Vector(); 
 		
@@ -515,10 +491,12 @@ public class AddLCWindow extends Window {
 		DocPresentationDaysValue.addValueChangeListener(e -> {
 			try {
 				DocPresentationDaysValue.validate();
+				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				DocPresentationDaysValue.setValidationVisible(true);
+				save.setEnabled(false);
 				submit.setEnabled(false);
 			}
 		});
@@ -553,6 +531,25 @@ public class AddLCWindow extends Window {
 		TranshipmentAllowedValue.addItem("No");
 		TranshipmentAllowedValue.setValue("No");
 		TranshipmentAllowedValue.addStyleName("horizontal");
+		
+		Label LatestShipmentDate = new Label("Latest Shipment Date");
+		LatestShipmentDateValue = new DateField();
+		LatestShipmentDateValue.setRequired(true);
+		LatestShipmentDateValue.setRequiredError("Latest Shipment Date can not be null.");
+		LatestShipmentDateValue.setDateFormat("yyyy-MM-dd");
+		
+		LatestShipmentDateValue.addValueChangeListener(e -> {
+			try {
+				LatestShipmentDateValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				LatestShipmentDateValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
 		
 		gridLayout.addComponent(Imported, 0, 0);
 		gridLayout.addComponent(ImportedValue, 1, 0);
@@ -609,6 +606,9 @@ public class AddLCWindow extends Window {
 		gridLayout.addComponent(PartialShipmentAllowedValue, 1, 9);	
 		gridLayout.addComponent(TranshipmentAllowed, 2, 9);
 		gridLayout.addComponent(TranshipmentAllowedValue, 3, 9);
+		gridLayout.addComponent(LatestShipmentDate, 4, 9);
+		gridLayout.addComponent(LatestShipmentDateValue, 5, 9);
+		
 		
 		HorizontalLayout detailsLayout = new HorizontalLayout();
 		mainLayout.addComponents(detailsLayout);
@@ -638,11 +638,6 @@ public class AddLCWindow extends Window {
 		HorizontalLayout financeLayout = new HorizontalLayout();
 		mainLayout.addComponents(financeLayout);
 		
-		table = new Table();
-		table.addStyleName("erp-table erp-table-striped");
-		table.setWidth("100%");
-		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
-		table.setContainerDataSource(LcResourceMappingContainer);
 		Label financeLabel = new Label("Finance:");
 		financeLayout.addComponent(financeLabel);
 		financeLayout.setExpandRatio(financeLabel, 1.0f);
@@ -727,28 +722,17 @@ public class AddLCWindow extends Window {
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		
-		save = new Button("Save Draft");
-		save.addStyleName("erp-btn erp-primary");
+		save = new Button("Save");
+		save.setWidth("100px");
 
-		submit = new Button("Submit LC");
-		submit.addStyleName("erp-btn erp-primary");
-		
-		resubmit = new Button("Submit LC");
-		resubmit.addStyleName("erp-btn erp-primary");
-		
-		cancel = new Button("Delete LC");
-		cancel.addStyleName("erp-btn erp-primary");
+		submit = new Button("Submit");
+		submit.setWidth("100px");
 
 		ActionLayout.addComponent(save);
-		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_LEFT);
+		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 		ActionLayout.addComponent(submit);
 		mainLayout.addComponent(ActionLayout);
 		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
-		ActionLayout.addComponent(resubmit);
-		ActionLayout.setComponentAlignment(resubmit, Alignment.MIDDLE_CENTER);
-		ActionLayout.addComponent(cancel);
-		ActionLayout.setComponentAlignment(cancel, Alignment.MIDDLE_RIGHT);
-
 
 		Panel panel = new Panel();
 		panel.setContent(mainLayout);
@@ -880,7 +864,8 @@ public class AddLCWindow extends Window {
 			lc.setAnnualInterestRate(AnnualInterestRateValue.getValue());
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
-		
+			lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
+			
 			lc = lcService.save(lc);
 			
 			List<LcResourceMapping> LcOldResourceMappingList = lcResourceService.findByLetterofcredit(lc);
@@ -899,10 +884,6 @@ public class AddLCWindow extends Window {
 			
 		    commitAfter();						
 		});
-
-		submit = new Button("Submit");
-		submit.addStyleName("erp-btn erp-dark");
-		//submit.setWidth("100px");
 		
 		submit.addClickListener(e -> {
 			
@@ -920,11 +901,15 @@ public class AddLCWindow extends Window {
 			
 			lc.setUpdateBy(getCurrentUser());
 			lc.setUpdateTime(new Date());
-	
+			
+			Item lcstatus = new Item();
+			lcstatus.setId(ItemConstants.ITEM_LC_REQUEST);
+			
 			Item usdCurreny = new Item();
 			usdCurreny.setId(ItemConstants.ITEM_USD);
 			
 			lc.setLcCurrency(usdCurreny);
+			lc.setStatus(lcstatus);
 			lc.setImported((String) ImportedValue.getValue());
 			lc.setRequestDate(RequestDateValue.getValue());
 			lc.setSightUsance((String) SightUsanceValue.getValue());
@@ -958,6 +943,7 @@ public class AddLCWindow extends Window {
 			lc.setAnnualInterestRate(AnnualInterestRateValue.getValue());
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
+			lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
 			
 			lc = lcService.save(lc);
 			
@@ -974,60 +960,8 @@ public class AddLCWindow extends Window {
 					lcResourceService.save(lcresource);
 			}
 			
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("LCConfirm").latestVersion().singleResult();
-
-			Map<String, String> variables = new HashMap<String, String>();
-			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-			variables.put("eventType", "LC");
-			variables.put("eventAction", "Submit");
-			variables.put("eventUser", getCurrentUser().getUserid());
-			variables.put("eventId", new Integer(lc.getId()).toString());
-
-			ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
-	
+			
 		    commitAfter();						
-		});
-		
-		resubmit.addClickListener(e->{
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
-					.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list(); 
-			for(Task task:taskList){
-				Map<String, String> processInsteanceVariables = new HashMap<>();
-				processInsteanceVariables.put("RejectedAction", "ReSubmit");
-				taskService.setVariables(task.getId(), processInsteanceVariables);
-				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-				taskService.complete(task.getId());
-			}
-			
-		    commitAfter();
-		});
-		
-		cancel.addClickListener(e->{
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
-					.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list(); 
-			for(Task task:taskList){
-				Map<String, String> processInsteanceVariables = new HashMap<>();
-				processInsteanceVariables.put("RejectedAction", "Delete");
-				taskService.setVariables(task.getId(), processInsteanceVariables);
-				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-				taskService.complete(task.getId());
-			}
-			
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("LCConfirm").latestVersion().singleResult();
-			if(taskList.size() == 0){
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-				variables.put("eventType", "LC");
-				variables.put("eventAction", "Delete");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(lc.getId()).toString());
-	
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
-			}
-			
-		    commitAfter();
 		});
 	}
 	
@@ -1044,7 +978,7 @@ public class AddLCWindow extends Window {
 		table.setColumnHeader("price","Provisional Price");
 		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
 //		table.setColumnHeader("totalamount","Total Amount");
-		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
+//		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 				
 		table.addGeneratedColumn("contractRef", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
@@ -1128,8 +1062,8 @@ public class AddLCWindow extends Window {
 		    }
 		});
 */		
-//		table.setVisibleColumns("contractRef","resourceRef","quantity","allquantity", "price","ppCalculation","totalamount");
-		table.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation", "latestShipmentDate");
+//		table.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation", "latestShipmentDate");
+		table.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation");
 		table.setPageLength(table.getItemIds().size());
 		
 		return table;
@@ -1150,7 +1084,6 @@ public class AddLCWindow extends Window {
 	
 	public void initDate(Contract contract){
 		this.contract = contract;
-		resubmit.setVisible(false);
 	}
 	
 	public void initEditLCData(Letterofcredit lc, Contract contract){
@@ -1193,6 +1126,7 @@ public class AddLCWindow extends Window {
 			AnnualInterestRateValue.setValue(lc.getAnnualInterestRate());
 			LCReferenceValue.setValue(lc.getLcReference());
 			LCDescValue.setValue(lc.getLcShortDesc());
+			LatestShipmentDateValue.setValue(lc.getLatestShipmentDate());
 			
 			LcResourceMappingList = lcResourceService.findByLetterofcredit(lc);
 			
@@ -1200,23 +1134,6 @@ public class AddLCWindow extends Window {
 			LcResourceMappingContainer.addAll(LcResourceMappingList);
 			
 			table.setPageLength(table.getItemIds().size());
-			
-			if(lc.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT){
-				save.setVisible(true);
-				submit.setVisible(true);
-				resubmit.setVisible(false);
-				cancel.setVisible(true);
-			}else if(lc.getStatus().getId() == ItemConstants.ITEM_LC_Rejected){
-				save.setVisible(false);
-				submit.setVisible(false);
-				resubmit.setVisible(true);
-				cancel.setVisible(true);
-			}else{
-				save.setVisible(false);
-				submit.setVisible(false);
-				resubmit.setVisible(false);
-				cancel.setVisible(false);
-			}
 	}
 	
 
