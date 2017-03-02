@@ -92,6 +92,9 @@ public class ContractDetail extends TabSheet implements BaseView {
 				// initData(contract) ;
 				TabSheet tabsheet = event.getTabSheet();
 				String caption = tabsheet.getSelectedTab().getCaption();
+				if (caption.equals("Main")) {
+					mainSheet.initDate(contract);
+				}
 				if (caption.equals("LC")) {
 					lcSheet.initDate(contract);
 				}

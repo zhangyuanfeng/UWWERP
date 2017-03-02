@@ -17,6 +17,8 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
+import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -89,6 +91,7 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 
 		//数据表
 		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		mainLayout.addComponent(table);
 		//表格样式
 		table.setSizeFull();
@@ -106,31 +109,10 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		table.setColumnHeader("status","Status");
 		table.setColumnHeader("issuingBank","Issuing Bank");
 		table.setColumnHeader("lcAmount","L/C Amount");
-//		table.setColumnHeader("allocatedValue","Ctr Allocated Value");
-//		table.setColumnHeader("balValue","Balance to Utilise");
 		table.setColumnHeader("currency","L/C Currency");
 		table.setColumnHeader("type","L/C Type");
-//		table.setColumnHeader("effectiveDate","Effective Date");
 		table.setColumnHeader("expiryDate","Expiry Date");
-		
-		table.addGeneratedColumn("lcReference", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Letterofcredit elementData = (Letterofcredit) itemId;
-		    	Button reference = new Button(elementData.getLcReference());
-		    	reference.setStyleName("link");
-		    	reference.addClickListener(e->{
-					addLCWindow = new AddLCWindow(context, LCView.this);
-					addLCWindow.initEditLCData(elementData, null);
-					addLCWindow.setWidth("1200");
-					UI.getCurrent().addWindow(addLCWindow);
-		    	});
-		    		
-	    		return reference;
-		    	
-		    }
-		});
+		table.setColumnHeader("action","Action");
 		
 		table.addGeneratedColumn("status", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
@@ -169,40 +151,6 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		    }
 		});
 		
-/*		table.addGeneratedColumn("allocatedValue", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Letterofcredit elementData = (Letterofcredit) itemId; 		
-		    	Double currValue = lcResourceService.findTotalAmountByLC(elementData);
-		    	if(currValue!= null){
-		    		DecimalFormat format = new DecimalFormat("#.00");
-		    		String sMoney = format.format(currValue);
-		    		return new Label(sMoney);
-		    	}else{
-		    		return new Label();
-		    	}
-		    	
-		    	
-		    }
-		});
-*/		
-/*		table.addGeneratedColumn("balValue", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Letterofcredit elementData = (Letterofcredit) itemId;
-		    	Double bal = elementData.getLcAmount();
-				Double used = lcResourceService.findTotalAmountByLC(elementData);
-				if(used !=null)
-						bal = bal - used;
-				DecimalFormat format = new DecimalFormat("#.00");
-				String sMoney = format.format(bal);
-	    		return new Label(sMoney);
-		    	
-		    }
-		});
-*/				
 		table.addGeneratedColumn("currency", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
@@ -232,9 +180,40 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		    }
 		});
 		
+table.addGeneratedColumn("action", new ColumnGenerator() {
+			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Letterofcredit elementData = (Letterofcredit) itemId;
+				
+				HorizontalLayout horLayout=new HorizontalLayout();	
+				
+				Button BrowseBtn=new Button("Browse");
+				horLayout.addComponents(BrowseBtn);
+				BrowseBtn.addStyleName("link");
+				BrowseBtn.addClickListener(e->{
+					BrowseLCWindow browseLCWindow =new BrowseLCWindow(context);	
+					browseLCWindow.initBrowseData(elementData);
+					browseLCWindow.setWidth("1200px");
+					UI.getCurrent().addWindow(browseLCWindow);
+				});
+				
+				if(elementData.getStatus().getId()==ItemConstants.ITEM_LC_DRAFT || elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected){
+					Button EditBtn=new Button("Edit");
+					horLayout.addComponents(EditBtn);
+					EditBtn.addStyleName("link");
+					EditBtn.addClickListener(e->{
+						addLCWindow = new AddLCWindow(context, LCView.this);
+						addLCWindow.initEditLCData(elementData, null);
+						addLCWindow.setWidth("1200");
+						UI.getCurrent().addWindow(addLCWindow);
+					});
+				}
+				return horLayout;
+			}
+		});
 		
-//		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","allocatedValue","balValue","currency","type","effectiveDate","expiryDate");
-		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","currency","type","expiryDate");
+		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","currency","type","expiryDate","action");
 		table.setSizeFull();
 		mainLayout.setExpandRatio(table, 1.0f);
 		

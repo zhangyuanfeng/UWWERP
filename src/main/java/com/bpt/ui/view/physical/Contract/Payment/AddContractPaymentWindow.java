@@ -141,7 +141,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.setWidth("100%");
 
 		Button save = new Button("Save");
+		submit.addStyleName("erp-btn erp-primary");
 		submit = new Button("Submit");
+		submit.addStyleName("erp-btn erp-dark");
 
 		Label PaymentRef = new Label("Payment Ref");
 		gridLayout.addComponent(PaymentRef, 0, 0);
@@ -316,7 +318,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		mainLayout.addComponents(gridLayout);
 
 		table = new Table();
-
+        table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("invoiceId", "Invoice ID");
 		table.setColumnHeader("invoiceRef", "Invoice Ref");
 		table.setColumnHeader("invoiceType", "Invoice Type");

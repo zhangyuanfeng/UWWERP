@@ -16,6 +16,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Port;
@@ -717,6 +718,11 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		contract.setPaymentDueDate(paymentDueDatePre.getValue()+paymentDueDateTxt.getValue());
 		contract.setContractId(contractService.findContractSequeue());
 		
+		ContractStatus status = new ContractStatus();
+		status.setId(ItemConstants.CONTRACT_STATUS_ContractDraft);
+		
+		contract.setStatusId(status);
+		
 		// 2017-02-14 BE-30
 		contract.setCreateBy(getCurrentUser());
 		contract.setCreateTime(new Date());
@@ -741,44 +747,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		createEvent.setEventTime(new Date());
 		createEvent.setParamenterUpdateNeed(1);
 		contractShipmentEventService.save(createEvent,null);
-		
-		/*
-		ContractShipmentEvent loadEvent = new ContractShipmentEvent();
-		loadEvent.setContract(contract);
-		Item loadItem = new Item();
-		loadItem.setId(ItemConstants.ITEM_LOAD);
-		loadEvent.setEventId(loadItem);
-		loadEvent.setEventName("Load");
-		loadEvent.setEventTime(LoadEndDateValue.getValue());
-		loadEvent.setParamenterUpdateNeed(1);
-		loadEvent.setLocation(((Port) LoadLocationValue.getValue()).getPlace());
-		
-		contractShipmentEventService.save(loadEvent,null);
-		
-		ContractShipmentEvent unloadEvent = new ContractShipmentEvent();
-		loadEvent.setContract(contract);
-		Item unloadItem = new Item();
-		unloadItem.setId(ItemConstants.ITEM_UNLOAD);
-		unloadEvent.setEventId(unloadItem);
-		unloadEvent.setEventName("Unload");
-		unloadEvent.setEventTime(UnloadEndDateValue.getValue());
-		unloadEvent.setParamenterUpdateNeed(1);
-		unloadEvent.setLocation(((Port) UnloadLocationValue.getValue()).getPlace());
-		
-		contractShipmentEventService.save(unloadEvent,null);	
-
-		ProcessDefinition processDefintition = 	repositoryService.createProcessDefinitionQuery()
-				.processDefinitionKey("SaveDraft").latestVersion().singleResult();
-
-		Map<String,String> variables = new HashMap<String,String>();
-		variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-		variables.put("eventType", "Contract");
-		variables.put("eventAction", "Submit");
-		variables.put("eventUser", getCurrentUser().getUserid());
-		variables.put("eventId", new Integer(contract.getId()).toString());
-
-		ProcessInstance processInstance =  formService.submitStartFormData(processDefintition.getId(), variables);
-		*/
 	}
 
 	public Contract getContract() {

@@ -141,6 +141,7 @@ public class CreateUserCompanyWindowImpl extends Window implements CreateUserCom
 	
 	public Table bulidCompanysTable() {
 		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		table.setWidth("100%");
 		
 		container = new BeanItemContainer<UserCompany>(UserCompany.class);

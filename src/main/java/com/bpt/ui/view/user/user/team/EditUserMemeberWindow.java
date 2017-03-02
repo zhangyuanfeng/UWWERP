@@ -91,7 +91,8 @@ public class EditUserMemeberWindow extends Window  {
 				
 		// 提交
 		submitButton = new Button("Submit");
-		submitButton.setWidth("100px");
+		//submitButton.setWidth("100px");
+		submitButton.addStyleName("erp-btn erp-dark");
 		submitButton.addClickListener(e -> {
 			
 			submitButton.setEnabled(false);

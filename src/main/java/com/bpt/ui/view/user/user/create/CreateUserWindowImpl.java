@@ -303,6 +303,7 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 	
 	public Table bulidTeamsTable() {
 		teamsTable = new Table();
+		teamsTable.addStyleName("erp-table erp-table-striped");
 //		teamsTable.setCaption("User Teams");
 		teamsTable.setWidth("100%");
 		

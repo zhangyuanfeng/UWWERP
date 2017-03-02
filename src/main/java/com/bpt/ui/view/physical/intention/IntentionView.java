@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
+import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.ui.view.BaseView;
@@ -32,54 +33,55 @@ import com.vaadin.ui.UI;
 @UIScope
 @SpringView(name = IntentionView.INTENTION_VIEW)
 public class IntentionView extends CustomComponent implements BaseView {
-	
+
 	public final static String INTENTION_VIEW = "IntentionView";
-	
-	private BeanItemContainer<Contract> container;	
+
+	private BeanItemContainer<Contract> container;
 	private ContractService contractService;
 	private Button addIntention;
 	private MenuBar status;
 	private ContractStatusService contractStatusService;
-	
-	public IntentionView(@Autowired ApplicationContext context){
-		
+
+	public IntentionView(@Autowired ApplicationContext context) {
+
 		contractService = context.getBean(ContractService.class);
-		contractStatusService=context.getBean(ContractStatusService.class);
-		
+		contractStatusService = context.getBean(ContractStatusService.class);
+
 		initUI();
 		initEvent();
-		
+
 	}
-	public void initUI(){
+
+	public void initUI() {
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		
-		//工具条布局
+
+		// 工具条布局
 		CssLayout barlayout = new CssLayout();
 		barlayout.setWidth("100%");
 		mainLayout.addComponent(barlayout);
-		
-		//选项
+
+		// 选项
 		MenuBar menuBar = buildMenuBar();
 		barlayout.addComponent(menuBar);
 
-		//表格数据布局
+		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
 		contentLayout.setSpacing(true);
 		contentLayout.setSizeFull();
 		mainLayout.addComponent(contentLayout);
-		mainLayout.setExpandRatio(contentLayout,1f);
-		
-		//数据表
+		mainLayout.setExpandRatio(contentLayout, 1f);
+
+		// 数据表
 		Table table = buildTable();
 		table.setSizeFull();
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1.0f);
-		
-		//添加
+
+		// 添加
 		addIntention = new Button("New Intention");
 		addIntention.setIcon(FontAwesome.PLUS);
 		addIntention.addStyleName("erp-btn erp-primary erp-pull-right");
@@ -89,32 +91,23 @@ public class IntentionView extends CustomComponent implements BaseView {
 		setCompositionRoot(mainLayout);
 
 	}
-	
+
 	private Table buildTable() {
+		container = new BeanItemContainer<Contract>(Contract.class);
 
 		Table table = new Table();
-		table.addStyleName("erp-table erp-table-striped");
-		
-		container = new BeanItemContainer<Contract>(Contract.class);
-		table.setContainerDataSource(container);
-
-		// Allow selecting items from the table.
 		table.setSelectable(true);
+		table.setContainerDataSource(container);
+		table.addStyleName("erp-table erp-table-striped");
 
 		table.setColumnHeader("contractRef", "Ref #");
 		table.setColumnHeader("status", "Status");
 		table.setColumnHeader("role", "Role");
 		table.setColumnHeader("counterparty", "CounterParty");
 		table.setColumnHeader("trader", "Trader");
+		table.setColumnHeader("operatorUser", "OperatorUser");
 
-		table.addGeneratedColumn("contractRef", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+		table.addGeneratedColumn("contractRef", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Contract contract = (Contract) itemId;
@@ -133,26 +126,17 @@ public class IntentionView extends CustomComponent implements BaseView {
 			}
 		});
 
-		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("status", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Contract elementData = (Contract) itemId;
-				if (elementData.getStatusId() != null) {
+				if (elementData.getStatusId() != null)
 					return new Label(elementData.getStatusId().getStatusName());
-				} else
-					return new Label();
+				return null;
 			}
 		});
 
-		table.addGeneratedColumn("role", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("role", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Contract elementData = (Contract) itemId;
@@ -160,68 +144,58 @@ public class IntentionView extends CustomComponent implements BaseView {
 			}
 		});
 
-		table.addGeneratedColumn("counterparty", new ColumnGenerator() { // or
-																			// instead
-																			// of
-																			// "Action"
-																			// you
-																			// can
-																			// add
-																			// ""
+		table.addGeneratedColumn("counterparty", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Contract elementData = (Contract) itemId;
-				if (elementData.getCounterpartyId() != null) {
+				if (elementData.getCounterpartyId() != null)
 					return new Label(elementData.getCounterpartyId().getCompanyCode());
-				} else
-					return new Label();
+				return null;
 			}
 		});
 
-		table.addGeneratedColumn("trader", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("trader", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Contract elementData = (Contract) itemId;
-				if (elementData.getTraderId() != null) {
+				if (elementData.getTraderId() != null)
 					return new Label(elementData.getTraderId().getUserid());
-				} else
-					return new Label();
+				return null;
 			}
 		});
-
-		table.setVisibleColumns("contractRef", "status", "role", "counterparty", "trader");
+		table.addGeneratedColumn("operatorUser", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Contract elementData = (Contract) itemId;
+				User user = elementData.getOperationUserId();
+				if (user != null)
+					return new Label(user.getLastname() + user.getFirstname());
+				return null;
+			}
+		});
+		table.setVisibleColumns("contractRef", "status", "role", "counterparty", "trader", "operatorUser");
 
 		container.addAll(contractService.findByStatusId("Offer"));
 		return table;
 	}
 
-	
-	public void initEvent(){
+	public void initEvent() {
 		addIntention.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(IntentionDetailAddView.INTENTION_ADD);
-			IntentionDetailAddView view = (IntentionDetailAddView) UI.getCurrent().getNavigator().getCurrentView();
-			view.buildInfo();
-			view.buildBtn();				
-
 		});
 
 	}
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		
+
 	}
 
-	
-	public void refresh(){
+	public void refresh() {
 		container.removeAllItems();
 		container.addAll(contractService.findByStatusId("Offer"));
 	}
-	
+
 	private MenuBar buildMenuBar() {
 
 		status = new MenuBar();
@@ -229,7 +203,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Intention");
 		for (ContractStatus contractStatus : contractStatusList) {
 			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);
-		
+
 		}
 		return status;
 
@@ -245,10 +219,10 @@ public class IntentionView extends CustomComponent implements BaseView {
 
 		@Override
 		public void menuSelected(MenuItem selectedItem) {
-			
+
 			for (MenuItem item : status.getItems()) {
-                item.setChecked(false);
-            }
+				item.setChecked(false);
+			}
 			selectedItem.setChecked(true);
 			container.removeAllItems();
 			container.addAll(contractService.findByStatusId(contractStatus));

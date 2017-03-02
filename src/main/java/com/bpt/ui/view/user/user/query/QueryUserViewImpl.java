@@ -62,7 +62,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 		mainLayout.setSpacing(true);
 		
 		VerticalLayout bodyLayout = buildInfo();
-		bodyLayout.addStyleName("crm-box-block");
+		bodyLayout.addStyleName("erp-box-block");
 		mainLayout.addComponent(bodyLayout);
 		mainLayout.setExpandRatio(bodyLayout, 15 * 1.0f);
 

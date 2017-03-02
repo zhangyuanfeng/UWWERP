@@ -78,6 +78,7 @@ public class SelectCompanyWindow extends Window {
 		mainLayout.addComponent(table);
 
 		submit = new Button("Submit");
+		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 
 		setCaption("Select Company");
@@ -132,6 +133,7 @@ public class SelectCompanyWindow extends Window {
 	
 	private Table buildTable() {
 		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		table.setWidth("100%");
 
 		table.setColumnHeader("select", "");

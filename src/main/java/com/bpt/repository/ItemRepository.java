@@ -19,7 +19,7 @@ public interface ItemRepository extends CrudRepository<Item, Integer> {
 	
 	public Item findById(Integer id);
 
-	@Query("select t from Item t where lower(t.name)= lower(:name)")
+	@Query("select t from Item t where lower(t.name) like :name")
 	public List<Item> findByName(@Param("name") String name);
 	
 	public List<Item> queryByName(String condition);
@@ -34,6 +34,6 @@ public interface ItemRepository extends CrudRepository<Item, Integer> {
 	 @Query("select t from Item t where t.itemGroup.id= :itemGroupId")
 	public List<Item> findByGroup(@Param("itemGroupId")  Integer itemGroupId); 
 	 
-	 public Item findByItemGroupAndName(ItemGroup gourpid,String name) ;
+	 public Item findByItemGroupAndName(ItemGroup gourpid, String name) ;
 
 }

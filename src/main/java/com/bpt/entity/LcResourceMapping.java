@@ -1,7 +1,18 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
+import javax.persistence.Table;
 
 
 /**
@@ -39,6 +50,9 @@ public class LcResourceMapping implements Serializable {
 
 	@Column(name="provisional_price_calculation")
 	private String ProvisionalPriceCalculation;
+	
+	@Column(name="latest_shipment_date")
+	private Date latestShipmentDate;
 
 	public LcResourceMapping() {
 	}
@@ -113,6 +127,14 @@ public class LcResourceMapping implements Serializable {
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		return result;
+	}
+
+	public Date getLatestShipmentDate() {
+		return latestShipmentDate;
+	}
+
+	public void setLatestShipmentDate(Date latestShipmentDate) {
+		this.latestShipmentDate = latestShipmentDate;
 	}
 
 	@Override

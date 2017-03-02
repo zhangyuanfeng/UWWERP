@@ -142,7 +142,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		});
 
 		table = new Table();
-
+        table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("select", " ");
 		table.setColumnHeader("id", "id");
 		table.setColumnHeader("costType", "Cost Type");
@@ -168,7 +168,8 @@ public class AddContractInvoiceDetailWindow extends Window {
 		mainLayout.addComponent(table);
 		// 提交
 		submit = new Button("Submit");
-		submit.setWidth("100px");
+		submit.addStyleName("erp-btn erp-dark");
+		//submit.setWidth("100px");
 
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);

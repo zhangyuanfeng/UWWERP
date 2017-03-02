@@ -101,6 +101,7 @@ public class QueryPriceTemplateSheetImpl extends CustomComponent implements Quer
 		mainlayout.setExpandRatio(panel, 1.0f);
 		
 		table=new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		panel.setContent(table);
 		priceTemplateContainer=new BeanItemContainer<PriceTemplate>(PriceTemplate.class);
 		table.setContainerDataSource(priceTemplateContainer);

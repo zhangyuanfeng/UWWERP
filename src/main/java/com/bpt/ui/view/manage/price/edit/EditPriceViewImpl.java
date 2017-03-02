@@ -95,6 +95,7 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 		mainLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 		
 		submit=new Button("submit");
+		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 
 		setSizeFull();

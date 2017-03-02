@@ -204,7 +204,7 @@ public class ContractCostEventView extends CustomComponent {
 		otherTable = new Table();
 		otherPanel.addBodyContent(otherTable);
 		otherTable.setWidth("100%");
-		otherTable.addStyleName("erp-otherTable erp-otherTable-striped erp-mb-10");
+		otherTable.addStyleName("erp-table erp-table-striped erp-mb-10");
 
 		otherContainer = new BeanItemContainer<ContractCost>(ContractCost.class);
 		otherTable.setContainerDataSource(otherContainer);

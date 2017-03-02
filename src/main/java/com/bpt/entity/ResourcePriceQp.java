@@ -3,57 +3,55 @@ package com.bpt.entity;
 import java.io.Serializable;
 import javax.persistence.*;
 
-
 /**
  * The persistent class for the resource_price_qp database table.
  * 
  */
 @Entity
-@Table(name="resource_price_qp")
-@NamedQuery(name="ResourcePriceQp.findAll", query="SELECT r FROM ResourcePriceQp r")
+@Table(name = "resource_price_qp")
+@NamedQuery(name = "ResourcePriceQp.findAll", query = "SELECT r FROM ResourcePriceQp r")
 public class ResourcePriceQp implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
-	private int id;
+	private Integer id;
 
-	@Column(name="day_after")
+	@Column(name = "day_after")
 	private Integer dayAfter;
 
-	@Column(name="day_before")
+	@Column(name = "day_before")
 	private Integer dayBefore;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="period_type_id")
+	@JoinColumn(name = "period_type_id")
 	private Item periodTypeId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="price_index_name_id")
+	@JoinColumn(name = "price_index_name_id")
 	private PriceIndex priceIndexNameId;
-	
-	@Column(name="price_index_name")
+
+	@Column(name = "price_index_name")
 	private String priceIndexName;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="reference_event_id")
+	@JoinColumn(name = "reference_event_id")
 	private ContractShipmentEvent referenceEventId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="contractresource_price_id")
+	@JoinColumn(name = "contractresource_price_id")
 	private ContractResourcePrice contractResourcePrice;
 
 	public ResourcePriceQp() {
 	}
 
-	public int getId() {
+	public Integer getId() {
 		return this.id;
 	}
 
-	public void setId(int id) {
+	public void setId(Integer id) {
 		this.id = id;
 	}
-
 
 	public Item getPeriodTypeId() {
 		return periodTypeId;
@@ -78,7 +76,6 @@ public class ResourcePriceQp implements Serializable {
 	public void setReferenceEventId(ContractShipmentEvent referenceEventId) {
 		this.referenceEventId = referenceEventId;
 	}
-
 
 	public ContractResourcePrice getContractResourcePrice() {
 		return contractResourcePrice;
@@ -111,7 +108,5 @@ public class ResourcePriceQp implements Serializable {
 	public void setPriceIndexName(String priceIndexName) {
 		this.priceIndexName = priceIndexName;
 	}
-
-
 
 }
