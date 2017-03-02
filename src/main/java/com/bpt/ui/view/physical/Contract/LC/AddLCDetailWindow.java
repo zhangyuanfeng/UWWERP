@@ -106,14 +106,12 @@ public class AddLCDetailWindow extends Window {
 		mainLayout.addComponent(add);
 		
 		table = new Table();
-		table.addStyleName("erp-table erp-table-striped");
 		mainLayout.addComponent(table);	
 		table.setWidth("100%");
 		
 		// 提交
 		submit = new Button("Submit");
-		submit.addStyleName("erp-btn erp-dark");
-		//submit.setWidth("100px");
+		submit.setWidth("100px");
 		
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
@@ -175,7 +173,7 @@ public class AddLCDetailWindow extends Window {
 				
 				TextField ppCalculation = (TextField) (item.getItemProperty("ppCalculation").getValue());
 				
-				DateField latestShipmentDate = (DateField) (item.getItemProperty("latestShipmentDate").getValue());
+//				DateField latestShipmentDate = (DateField) (item.getItemProperty("latestShipmentDate").getValue());
 					        
 				LcResourceMapping LCDetail = new LcResourceMapping();
 				LCDetail.setAmount(new Double(price.getValue()));
@@ -184,7 +182,7 @@ public class AddLCDetailWindow extends Window {
 				LCDetail.setNegativeTolerance(negative);
 				LCDetail.setResource(contractResourceService.findByResourceRef(resourceRef.getValue()));
 				LCDetail.setProvisionalPriceCalculation(ppCalculation.getValue());
-				LCDetail.setLatestShipmentDate(latestShipmentDate.getValue());
+//				LCDetail.setLatestShipmentDate(latestShipmentDate.getValue());
 				
 				LCDetailList.add(LCDetail);
 				count ++;
@@ -232,7 +230,7 @@ public class AddLCDetailWindow extends Window {
 		table.setColumnHeader("price","Provisional Price");
 		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
 		table.setColumnHeader("totalamount","Total Amount");
-		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
+//		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 		table.setColumnHeader("action","Action");
 		
 		table.addContainerProperty("contractRef", Label.class, null);
@@ -243,10 +241,11 @@ public class AddLCDetailWindow extends Window {
 		table.addContainerProperty("price",TextField.class, null);
 		table.addContainerProperty("ppCalculation",TextField.class, null);
 		table.addContainerProperty("totalamount",Label.class, null);
-		table.addContainerProperty("latestShipmentDate",DateField.class, null);
+//		table.addContainerProperty("latestShipmentDate",DateField.class, null);
 		table.addContainerProperty("action", Button.class, null);
 		
-		table.setVisibleColumns("contractRef","resourceRef","quantity","balquantity", "allquantity","price","ppCalculation","totalamount","latestShipmentDate","action");
+//		table.setVisibleColumns("contractRef","resourceRef","quantity","balquantity", "allquantity","price","ppCalculation","totalamount","latestShipmentDate","action");
+		table.setVisibleColumns("contractRef","resourceRef","quantity","balquantity", "allquantity","price","ppCalculation","totalamount","action");
 		
 		for(LcResourceMapping LCDetail:LCDetailList){
 			Label contractRef = new Label(LCDetail.getResource().getContract().getContractId());
@@ -274,7 +273,7 @@ public class AddLCDetailWindow extends Window {
 			allquantity.setValue(LCDetail.getQunatity().toString());
 			allquantity.setRequired(true);
 			allquantity.setRequiredError("Quantity can not be null.");
-			allquantity.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Quantity must be a decimal up to two places precision"));
+			allquantity.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity must be a decimal up to two places precision"));
 			
 			Label plus = new Label("+");
 			quantityLayout.addComponent(plus);
@@ -287,7 +286,7 @@ public class AddLCDetailWindow extends Window {
 			positive.setWidth("50px");
 			positive.setRequired(true);
 			positive.setRequiredError("Quantity Positive Tolerance can not be null.");
-			positive.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Quantity Positive Tolerance must be a decimal up to two places precision"));
+			positive.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity Positive Tolerance must be a decimal up to two places precision"));
 			
 			Label symbol = new Label("% / -");
 			quantityLayout.addComponent(symbol);
@@ -300,7 +299,7 @@ public class AddLCDetailWindow extends Window {
 			negative.setWidth("50px");
 			negative.setRequired(true);
 			negative.setRequiredError("Quantity Negative Tolerance can not be null.");
-			negative.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Quantity Negative Tolerance must be a decimal up to two places precision"));
+			negative.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity Negative Tolerance must be a decimal up to two places precision"));
 			
 			Label percent = new Label("%");
 			quantityLayout.addComponent(percent);
@@ -310,7 +309,7 @@ public class AddLCDetailWindow extends Window {
 			price.setValue(LCDetail.getAmount().toString());
 			price.setRequired(true);
 			price.setRequiredError("Unit Price can not be null.");
-			price.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Unit Price must be a decimal up to two places precision"));
+			price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Unit Price must be a decimal up to two places precision"));
 			
 			Double totalAmount = LCDetail.getAmount()*LCDetail.getQunatity();
 			Label totalamount = new Label(format.format(totalAmount));
@@ -420,7 +419,7 @@ public class AddLCDetailWindow extends Window {
 					new RowDeleteListener(new Integer(tableIds)));
 			
 			
-			Object[] linesTypical = new Object[10] ;
+			Object[] linesTypical = new Object[9] ;
 			linesTypical[0] = contractRef;
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = quantity;
@@ -429,8 +428,8 @@ public class AddLCDetailWindow extends Window {
 			linesTypical[5] = price;
 			linesTypical[6] = ppCalculation;
 			linesTypical[7] = totalamount;
-			linesTypical[8] = latestShipmentDate;
-			linesTypical[9] = remove;
+//			linesTypical[8] = latestShipmentDate;
+			linesTypical[8] = remove;
 			
     		table.addItem(linesTypical , new Integer(tableIds));
     		tableIds++;
@@ -466,7 +465,7 @@ public class AddLCDetailWindow extends Window {
 		allquantity.setId("quantity");
 		allquantity.setRequired(true);
 		allquantity.setRequiredError("Quantity can not be null.");
-		allquantity.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Quantity must be a decimal up to two places precision"));
+		allquantity.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity must be a decimal up to two places precision"));
 		
 		Label plus = new Label("+");
 		quantityLayout.addComponent(plus);
@@ -478,7 +477,7 @@ public class AddLCDetailWindow extends Window {
 		positive.setWidth("50px");
 		positive.setRequired(true);
 		positive.setRequiredError("Quantity Positive Tolerance can not be null.");
-		positive.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Quantity Positive Tolerance must be a decimal up to two places precision"));
+		positive.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity Positive Tolerance must be a decimal up to two places precision"));
 		
 		Label symbol = new Label("% / -");
 		quantityLayout.addComponent(symbol);
@@ -490,7 +489,7 @@ public class AddLCDetailWindow extends Window {
 		negative.setWidth("50px");
 		negative.setRequired(true);
 		negative.setRequiredError("Quantity Negative Tolerance can not be null.");
-		negative.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Quantity Negative Tolerance must be a decimal up to two places precision"));
+		negative.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity Negative Tolerance must be a decimal up to two places precision"));
 		
 		Label percent = new Label("%");
 		quantityLayout.addComponent(percent);
@@ -499,7 +498,7 @@ public class AddLCDetailWindow extends Window {
 		TextField price = new TextField();
 		price.setRequired(true);
 		price.setRequiredError("Unit Price can not be null.");
-		price.addValidator(new RegexpValidator("[1-9][0-9]*(\\.[0-9]{1,2}){0,1}", "Unit Price must be a decimal up to two places precision"));
+		price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Unit Price must be a decimal up to two places precision"));
 		
 		Label totalamount = new Label();
 		
@@ -605,7 +604,7 @@ public class AddLCDetailWindow extends Window {
 		remove.addClickListener(
 				new RowDeleteListener(new Integer(tableIds)));
 		
-		Object[] linesTypical = new Object[10] ;
+		Object[] linesTypical = new Object[9] ;
 		linesTypical[0] = LCcontractRef;
 		linesTypical[1] = LCresourceRef;
 		linesTypical[2] = quantity;
@@ -614,8 +613,8 @@ public class AddLCDetailWindow extends Window {
 		linesTypical[5] = price;
 		linesTypical[6] = ppCalculation;
 		linesTypical[7] = totalamount;
-		linesTypical[8] = latestShipmentDate;
-		linesTypical[9] = remove;
+//		linesTypical[8] = latestShipmentDate;
+		linesTypical[8] = remove;
 		
 		table.addItem(linesTypical , new Integer(tableIds));
 		tableIds++;

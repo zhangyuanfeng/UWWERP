@@ -190,6 +190,9 @@ public class Letterofcredit implements Serializable {
 	@JoinColumn(name="place_of_expiry_id")
 	private Place placeOfExpiry;
 	
+	@Column(name="latest_shipment_date")
+	private Date latestShipmentDate;
+	
 	public Letterofcredit() {
 	}
 
@@ -603,5 +606,13 @@ public class Letterofcredit implements Serializable {
 
 	public void setAnnualInterestRate(String annualInterestRate) {
 		this.annualInterestRate = annualInterestRate;
+	}
+
+	public Date getLatestShipmentDate() {
+		return latestShipmentDate;
+	}
+
+	public void setLatestShipmentDate(Date latestShipmentDate) {
+		this.latestShipmentDate = latestShipmentDate;
 	}
 }
