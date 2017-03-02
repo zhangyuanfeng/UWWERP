@@ -15,10 +15,13 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.activiti.view.ComodityCostConfirmView;
 import com.bpt.activiti.view.ContractApproveView;
+import com.bpt.activiti.view.LCApproveView;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractService;
+import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.image.ProcessInstanceImage;
 import com.bpt.ui.view.activiti.operation.ApproveOperation;
@@ -60,6 +63,8 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 	public ContractService contractService;
     @Autowired
 	public ContractCostService contractCostService;
+    @Autowired
+    public LCService lcService;
 	@Autowired
 	private ApplicationContext context;
 	private Label titleLabel;
@@ -79,6 +84,7 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 		formService = context.getBean(FormService.class);
 		contractService =  context.getBean(ContractService.class);
 		contractCostService =  context.getBean(ContractCostService.class);
+		lcService =  context.getBean(LCService.class);
 		initUI();
 	}
 
@@ -214,6 +220,16 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 	        if(contractCost !=null){
 	        		ComodityCostConfirmView mainView =context.getBean(ComodityCostConfirmView.class);
 					mainView.initData(contractCost);
+					mainLayout.addComponent(mainView);
+	        }
+    	}
+    	
+    	if(costType.equals("LC")){
+    		
+    		Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
+	        if(contractCost !=null){
+	        	LCApproveView mainView =context.getBean(LCApproveView.class);
+					mainView.initBrowseData(contractCost);
 					mainLayout.addComponent(mainView);
 	        }
     	}
