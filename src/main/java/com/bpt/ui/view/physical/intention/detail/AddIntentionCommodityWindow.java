@@ -230,21 +230,21 @@ public class AddIntentionCommodityWindow extends Window {
 
 		// Price Short
 		Label PriceShortForm = new Label("Price Short:");
-		gridLayout.addComponent(PriceShortForm, 0, 3);
+		gridLayout.addComponent(PriceShortForm, 0, 4);
 		gridLayout.setComponentAlignment(PriceShortForm, Alignment.MIDDLE_CENTER);
 		PriceShortFormValue = new TextField();
 		PriceShortFormValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
-		gridLayout.addComponent(PriceShortFormValue, 1, 3);
+		gridLayout.addComponent(PriceShortFormValue, 1, 4);
 
 		// Price Details
 		Label priceFormulaLabel = new Label("Price Details:");
-		gridLayout.addComponent(priceFormulaLabel, 2, 3);
+		gridLayout.addComponent(priceFormulaLabel, 2, 4);
 		gridLayout.setComponentAlignment(priceFormulaLabel, Alignment.MIDDLE_CENTER);
 		priceFormulaValue = new TextField();
 		priceFormulaValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
-		gridLayout.addComponent(priceFormulaValue, 3, 3);
+		gridLayout.addComponent(priceFormulaValue, 3, 4);
 
 		// Currency
 		Label Currency = new Label("Currency");
@@ -264,21 +264,6 @@ public class AddIntentionCommodityWindow extends Window {
 		currencyValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(currencyValue, 3, 3);
 
-		// Price Short
-		Label PriceShortForm = new Label("Price Short");
-		gridLayout.addComponent(PriceShortForm, 0, 4);
-		gridLayout.setComponentAlignment(PriceShortForm, Alignment.MIDDLE_CENTER);
-		PriceShortFormValue = new TextField();
-
-		PriceShortFormValue.addValidator(
-				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
-		gridLayout.addComponent(PriceShortFormValue, 1, 4, 3, 4);
-
-		// Price Details
-		Label priceFormulaLabel = new Label("Price Details");
-		gridLayout.addComponent(priceFormulaLabel, 0, 5);
-		gridLayout.setComponentAlignment(priceFormulaLabel, Alignment.MIDDLE_CENTER);
-		priceFormulaValue = new TextField();
 
 		priceFormulaValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
