@@ -140,7 +140,7 @@ public class AddLCResourceWindow extends Window {
 		});
 		
 		table = new Table();
-		table.addStyleName("erp-table erp-table-striped");
+		
 		table.setColumnHeader("select","Select");	
 		table.setColumnHeader("contractRef","Contract Ref");
 		table.setColumnHeader("resourceRef","Resource Ref");

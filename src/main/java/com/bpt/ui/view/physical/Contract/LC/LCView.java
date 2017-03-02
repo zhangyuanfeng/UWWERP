@@ -18,7 +18,6 @@ import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
 import com.bpt.util.StringUtils;
-import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -91,7 +90,6 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 
 		//数据表
 		table = new Table();
-		table.addStyleName("erp-table erp-table-striped");
 		mainLayout.addComponent(table);
 		//表格样式
 		table.setSizeFull();
@@ -198,17 +196,16 @@ table.addGeneratedColumn("action", new ColumnGenerator() {
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
 				
-				if(elementData.getStatus().getId()==ItemConstants.ITEM_LC_DRAFT || elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected){
-					Button EditBtn=new Button("Edit");
-					horLayout.addComponents(EditBtn);
-					EditBtn.addStyleName("link");
-					EditBtn.addClickListener(e->{
-						addLCWindow = new AddLCWindow(context, LCView.this);
-						addLCWindow.initEditLCData(elementData, null);
-						addLCWindow.setWidth("1200");
-						UI.getCurrent().addWindow(addLCWindow);
-					});
-				}
+				Button EditBtn=new Button("Edit");
+				horLayout.addComponents(EditBtn);
+				EditBtn.addStyleName("link");
+				EditBtn.addClickListener(e->{
+					addLCWindow = new AddLCWindow(context, LCView.this);
+					addLCWindow.initEditLCData(elementData, null);
+					addLCWindow.setWidth("1200");
+					UI.getCurrent().addWindow(addLCWindow);
+				});
+				
 				return horLayout;
 			}
 		});
