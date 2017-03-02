@@ -375,19 +375,20 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView{
 	}
 	
 	public void buildBtn(){
-		HorizontalLayout btnLayout=new HorizontalLayout();
-		btnLayout.setWidth("100%");
+		//HorizontalLayout btnLayout=new HorizontalLayout();
+		//btnLayout.setWidth("100%");
 		submitBtn =new Button("Submit");
 		submitBtn.addStyleName("erp-btn erp-dark erp-mr-5");
-		btnLayout.addComponent(submitBtn);
-		btnLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_RIGHT);
+		//btnLayout.addComponent(submitBtn);
+		//btnLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_RIGHT);
+		infoPanel.addHeaderComponents(submitBtn);
 		
 		cancelBtn=new Button("Cancel");
 		cancelBtn.addStyleName("erp-btn erp-secondary");
-		btnLayout.addComponent(cancelBtn);
-		btnLayout.setComponentAlignment(cancelBtn, Alignment.MIDDLE_LEFT);
+		//btnLayout.addComponent(cancelBtn);
+		//btnLayout.setComponentAlignment(cancelBtn, Alignment.MIDDLE_LEFT);
+		infoPanel.addHeaderComponents(cancelBtn);
 		
-		infoPanel.addBottomComponents(btnLayout, "left");
 		//mainLayout.addComponent(btnLayout);
 		
 		initEvent();	
