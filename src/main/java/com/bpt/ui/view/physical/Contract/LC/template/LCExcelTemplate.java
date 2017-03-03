@@ -46,23 +46,18 @@ import com.bpt.util.StringUtils;
 @Scope("prototype")
 public class LCExcelTemplate implements LCTemplate {
 
-	private Letterofcredit lc;
+	private Map<String, Object> map;
 	private String templateName;
-	@Autowired
-	private LCResourceService lcResourceService;
 	@Autowired
 	private ApplicationContext context;
 
-	public void initData(Letterofcredit lc, String templateName) {
-		this.lc = lc;
+	public void initData(Map<String, Object> map, String templateName) {
+		this.map = map;
 		this.templateName = templateName;
 	}
 
 	@Override
 	public InputStream getStream() {
-
-		Map<String, Object> map = buildData();
-		
 		ByteArrayOutputStream source = new ByteArrayOutputStream();
 		ByteArrayOutputStream target = new ByteArrayOutputStream();
 		
@@ -77,157 +72,6 @@ public class LCExcelTemplate implements LCTemplate {
 		}
 		return new ByteArrayInputStream(target.toByteArray());
 
-	}
-
-	private Map<String, Object> buildData() {
-		// 查询出合同主项的子项信息
-		List<LcResourceMapping> lcResourceList = lcResourceService.findByLetterofcredit(lc);
-
-		// 将信息转换称Map
-		Map<String, Object> lcMap = new HashMap<>();
-		
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		DecimalFormat df = new DecimalFormat("#.00");
-
-		// 主项
-		Map<String, String> lcMain = new HashMap<>();
-		lcMap.put("main", lcMain);
-		
-		if (lc.getRequestDate() != null)
-			lcMain.put("${requestDate}", sdf.format(lc.getRequestDate()));
-		
-		if (lc.getApplicant() != null) {
-			lcMain.put("${applicant}", lc.getApplicant().getCompanyName());
-			
-			if (!StringUtils.isTrimEmpty(lc.getApplicant().getCompanyAddress()))
-				lcMain.put("${applicantAddress}", lc.getApplicant().getCompanyAddress());
-		}
-		
-		if (lc.getCounterparty() != null) {
-			lcMain.put("${counterparty}", lc.getCounterparty().getCompanyName());
-			
-			if (!StringUtils.isTrimEmpty(lc.getCounterparty().getCompanyAddress()))
-				lcMain.put("${counterpartyAddress}", lc.getCounterparty().getCompanyAddress());
-		}
-		
-		if (lc.getAdvisingBank() != null)
-			lcMain.put("${advisingBank}", lc.getAdvisingBank().getCompanyName());
-		
-		if (!StringUtils.isTrimEmpty(lc.getSightUsance()))
-			lcMain.put("${sightUsance}", lc.getSightUsance());
-		
-		if (lc.getExpiryDate() != null)
-			lcMain.put("${expiryDate}", sdf.format(lc.getExpiryDate()));
-		
-		if (lc.getPlaceOfExpiry() != null)
-			lcMain.put("${placeOfExpiry}", lc.getPlaceOfExpiry().getName());
-		
-		if (lc.getLcAmount() != null)
-			lcMain.put("${lcAmount}", df.format(lc.getLcAmount()));
-		
-		double positive = lc.getPositiveTolerance() == null ? 0D : lc.getPositiveTolerance().doubleValue();
-		double negative = lc.getNegativeTolerance() == null ? 0D : lc.getNegativeTolerance().doubleValue();
-		
-		StringBuffer sb = new StringBuffer();
-		if (positive == negative) {
-			if (positive > 0) {
-				sb.append("+/-").append(df.format(positive));
-			}
-		} else {
-			if (positive > 0)
-	    		sb.append("+").append(df.format(positive));
-	    	if (negative > 0)
-	    	sb.append(positive > 0 ? "" : "/")
-	    	.append("-").append(df.format(negative));
-		}
-		
-		if (!sb.toString().equals(""))
-			lcMain.put("${lcAmounTolerance}", sb.toString());
-		
-//		if (lc.getLatestShipmentDate() != null)
-//			lcMain.put("${latestShipmentDate}", sdf.format(lc.getLatestShipmentDate()));
-		
-		if (!StringUtils.isTrimEmpty(lc.getPartialShipmentAllowed())) {
-			if (lc.getPartialShipmentAllowed().toLowerCase().equals("yes"))
-				lcMain.put("${partialShipmentAllowed}", "Yes Allowed");
-			else
-				lcMain.put("${partialShipmentAllowed}", "Not Allowed");
-		}
-		
-		if (!StringUtils.isTrimEmpty(lc.getTranshipmentAllowed())) {
-			if (lc.getTranshipmentAllowed().toLowerCase().equals("yes"))
-				lcMain.put("${partialShipmentAllowed}", "Yes Allowed");
-			else
-				lcMain.put("${partialShipmentAllowed}", "Not Allowed");
-		}
-
-		// 资源
-		List<Map<String, String>> lcResourceMapList = new ArrayList<>();
-		lcMap.put("lcResourceList", lcResourceMapList);
-
-		if (ObjectUtils.isEmpty(lcResourceList)) 
-		{
-			return lcMap;
-		}
-		
-		if (lcResourceList.get(0).getResource() != null && lcResourceList.get(0).getResource().getContract() != null) {
-			Contract contract = lcResourceList.get(0).getResource().getContract();
-			if (contract.getLoadLocation() != null)
-				lcMain.put("${loadLocation}", contract.getLoadLocation().getName());
-			if (contract.getUnloadLocation() != null)
-				lcMain.put("${unloadLocation}", contract.getUnloadLocation().getName());
-		}
-		
-		for (LcResourceMapping lcResource : lcResourceList) {
-			if (lcResource.getResource() == null) {
-				continue ;
-			}
-			
-			Contractresource resource = lcResource.getResource();
-			
-			Map<String, String> map = new HashMap<>();
-			lcResourceMapList.add(map);
-			
-			if (resource.getCommodity() != null) {
-				map.put("${commodityName}", resource.getCommodity().getName());
-				
-				if (resource.getCommodity().getCountry() != null)
-					map.put("${commodityCountry}", resource.getCommodity().getCountry().getName());
-			}
-			
-			if (lcResource.getQunatity() != null)
-				map.put("${resourceQunatity}", df.format(lcResource.getQunatity()));
-			
-			positive = lcResource.getPositiveTolerance() == null ? 0D : lcResource.getPositiveTolerance().doubleValue();
-			negative = lcResource.getNegativeTolerance() == null ? 0D : lcResource.getNegativeTolerance().doubleValue();
-			
-			sb = new StringBuffer();
-			if (positive == negative) {
-				if (positive > 0) {
-					sb.append("+/-").append(df.format(positive));
-				}
-			} else {
-				if (positive > 0)
-		    		sb.append("+").append(df.format(positive));
-		    	if (negative > 0)
-		    	sb.append(positive > 0 ? "" : "/")
-		    	.append("-").append(df.format(negative));
-			}
-			
-			if (!sb.toString().equals(""))
-				lcMain.put("${resourceQunatityTolerance}", sb.toString());
-			
-			sb = new StringBuffer();
-//			sb.append(resource.getCurrency().getName())
-//			.append(resource.getPriceDetail())
-//			.append("/").append(resource.getUint())
-//			.append(" ").append(resource.getContract().getIncorterms());
-//			
-			if (!sb.toString().equals(""))
-				map.put("${provisionalPrice}", sb.toString());
-		}
-
-		return lcMap;
 	}
 	
 	@SuppressWarnings({ "unchecked", "deprecation" })

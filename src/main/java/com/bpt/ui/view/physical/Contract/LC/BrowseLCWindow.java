@@ -2,41 +2,30 @@ package com.bpt.ui.view.physical.Contract.LC;
 
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.entity.Company;
-import com.bpt.entity.Item;
-import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
-import com.bpt.entity.Place;
 import com.bpt.service.LCResourceService;
-import com.constant.ItemConstants;
-import com.vaadin.data.Validator.InvalidValueException;
+import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
+import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
+import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.validator.RegexpValidator;
-import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.StreamResource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 public class BrowseLCWindow extends Window {
@@ -74,14 +63,18 @@ public class BrowseLCWindow extends Window {
 	private Label LatestShipmentDateLabel;
 	private Table table;
 	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
+	private Button lcApplicationDownload;
+	private Button importApprovalDownload;
 	@Autowired
 	private LCResourceService lcResourceService;
+	
+	private ApplicationContext context;
 
 	public BrowseLCWindow(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 		center();
 		lcResourceService=context.getBean(LCResourceService.class);
-
+		this.context = context;
         initUI();
 	}
 
@@ -299,6 +292,19 @@ public class BrowseLCWindow extends Window {
 		financeGrid.addComponent(IssuingBankLabel, 3, 1);
 		financeGrid.addComponent(LCDate, 4, 1);
 		financeGrid.addComponent(LCDateLabel, 5, 1);
+
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		mainLayout.addComponent(ActionLayout);
+		
+		lcApplicationDownload = new Button("Download : LC Application");
+		ActionLayout.addComponent(lcApplicationDownload);
+		ActionLayout.setComponentAlignment(lcApplicationDownload, Alignment.MIDDLE_CENTER);
+		lcApplicationDownload.addStyleName("erp-btn erp-primary");
+		
+		importApprovalDownload = new Button("Download : Import Approval");
+		ActionLayout.addComponent(importApprovalDownload);
+		ActionLayout.setComponentAlignment(importApprovalDownload, Alignment.MIDDLE_CENTER);
+		importApprovalDownload.addStyleName("erp-btn erp-primary");
 	}
 	
 	private Table buildTable() {
@@ -464,6 +470,25 @@ public class BrowseLCWindow extends Window {
 		LcResourceMappingContainer.removeAllItems();
 		LcResourceMappingContainer.addAll(LcResourceMappingList);
 	
+		LCApplication lcApplication = context.getBean(LCApplication.class);
+		
+		LCExcelTemplate lcApplicationTemplate = context.getBean(LCExcelTemplate.class);
+		// 根据合同数据以及模板文件，进行初始化
+		lcApplicationTemplate.initData(lcApplication.getConfig(letterofcredit), "LC_Application.xlsx");
+					
+		StreamResource lcApplicationResource = new StreamResource(lcApplicationTemplate, "LC_Application.xlsx"); 
+		FileDownloader lcApplicationDownloader = new FileDownloader(lcApplicationResource); 
+		lcApplicationDownloader.extend(lcApplicationDownload);
+		
+		ImportApproval importApproval = context.getBean(ImportApproval.class);
+		
+		LCExcelTemplate importApprovalTemplate = context.getBean(LCExcelTemplate.class);
+		// 根据合同数据以及模板文件，进行初始化
+		importApprovalTemplate.initData(importApproval.getConfig(letterofcredit), "Import_Approval.xlsx");
+					
+		StreamResource importApprovalResource = new StreamResource(importApprovalTemplate, "Import_Approval.xlsx"); 
+		FileDownloader importApprovalDownloader = new FileDownloader(importApprovalResource); 
+		importApprovalDownloader.extend(importApprovalDownload);
 	}
 	
 }
