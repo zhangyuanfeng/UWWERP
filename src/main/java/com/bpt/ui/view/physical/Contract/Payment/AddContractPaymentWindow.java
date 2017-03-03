@@ -158,8 +158,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		taskService = context.getBean(TaskService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
+		//mainLayout.setMargin(true);
+		
 		// 表单布局
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 6);
@@ -167,15 +169,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.setWidth("100%");
 
 		save = new Button("Save Draft");
-		save.addStyleName("erp-btn erp-primary");
+		save.addStyleName("erp-btn erp-primary erp-mr-5");
 		submit = new Button("Submit Payment");
-		submit.addStyleName("erp-btn erp-dark");
+		submit.addStyleName("erp-btn erp-dark erp-mr-5");
 		
 		resubmit = new Button("Submit Payment");
-		resubmit.addStyleName("erp-btn erp-dark");
+		resubmit.addStyleName("erp-btn erp-dark erp-mr-5");
 		
 		cancel = new Button("Delete Payment");
-		cancel.addStyleName("erp-btn erp-primary");
+		cancel.addStyleName("erp-btn erp-secondary");
 
 		Label PaymentRef = new Label("Payment Ref");
 		gridLayout.addComponent(PaymentRef, 0, 0);
@@ -382,8 +384,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
-
-		save.setWidth("100px");
+		mainLayout.addComponent(ActionLayout);
+		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
+		
 		save.addClickListener(e -> {
 			save.setEnabled(false);
 			
@@ -431,7 +434,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			commitAfter();
 		});
 
-		submit.setWidth("100px");
+		//submit.setWidth("100px");
 
 		submit.addClickListener(e -> {
 
@@ -535,17 +538,17 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		ActionLayout.addComponent(save);
 		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 		ActionLayout.addComponent(submit);
-		mainLayout.addComponent(ActionLayout);
 		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 		ActionLayout.addComponent(resubmit);
 		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 		ActionLayout.addComponent(cancel);
 		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 
-		Panel panel = new Panel();
-		panel.setContent(mainLayout);
-		setContent(panel);
+		//Panel panel = new Panel();
+		//panel.setContent(mainLayout);
+		setContent(mainLayout);
 		setModal(true);
+		setCaption("Browse");
 	}
 	
 	private List<ContractPaymentDetail> checkDetailTable() {

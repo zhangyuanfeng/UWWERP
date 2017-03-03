@@ -122,8 +122,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		contractCostService = context.getBean(ContractCostService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
+		//mainLayout.setMargin(true);
+		
 		// 表单布局
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 4);
@@ -310,9 +312,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
-
+		mainLayout.addComponent(ActionLayout);
+		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
+		
 		Button save = new Button("Save");
-		save.setWidth("100px");
+		save.addStyleName("erp-btn erp-primary erp-mr-5");
 		save.addClickListener(e -> {
 			save.setEnabled(false);
 
@@ -418,13 +422,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		ActionLayout.addComponent(save);
 		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 		ActionLayout.addComponent(submit);
-		mainLayout.addComponent(ActionLayout);
 		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-		Panel panel = new Panel();
-		panel.setContent(mainLayout);
-		setContent(panel);
+		//Panel panel = new Panel();
+		//panel.setContent(mainLayout);
+		setContent(mainLayout);
 		setModal(true);
+		setCaption("Browse");
 	}
 
 	private Table buildLinkInvoiceTable() {
