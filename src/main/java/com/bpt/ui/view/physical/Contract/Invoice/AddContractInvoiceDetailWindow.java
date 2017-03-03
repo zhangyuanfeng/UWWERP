@@ -92,7 +92,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		companyContainer.addAll(companyList);
 		companyComboBox.setContainerDataSource(companyContainer);
 		companyComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		companyComboBox.setItemCaptionPropertyId("companyName");
+		companyComboBox.setItemCaptionPropertyId("companyCode");
 		companyComboBox.setValue(counterparty);
 
 		Label space1 = new Label("");
@@ -122,11 +122,11 @@ public class AddContractInvoiceDetailWindow extends Window {
 				return;
 			}
 
-			if (companyComboBox.getValue() == null) {
+/*			if (companyComboBox.getValue() == null) {
 				Notification.show("Please select a Company.");
 				return;
 			}
-
+*/
 			contractCostList.clear();
 
 			Company tmp = counterparty;
@@ -174,18 +174,43 @@ public class AddContractInvoiceDetailWindow extends Window {
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 			InvoiceDetailList.clear();
+			
+			int count = 0;
+			String companyName = "";
+			
 			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 				int iid = (Integer) ids.next();
 				com.vaadin.data.Item item = table.getItem(iid);
 				CheckBox select = (CheckBox) (item.getItemProperty("select").getValue());
 				Label contractCostid = (Label) (item.getItemProperty("id").getValue());
-				ContractCost contractCost = contractCostService
-						.findById(new Integer(contractCostid.getValue()).intValue());
-				if (select.getValue() == true && select.isEnabled()) {
-					ContractInvoiceDetail InvoiceDetail = new ContractInvoiceDetail();
-					InvoiceDetail.setContractCost(contractCost);
-					InvoiceDetail.setCurrency(contractCost.getCurrency());
-					InvoiceDetailList.add(InvoiceDetail);
+				
+				Label counterParty = (Label) (item.getItemProperty("counterParty").getValue());
+				
+				if (select.getValue()) {
+					if (count == 0) {
+						companyName = counterParty.getValue();
+					} else {
+						String tmp = counterParty.getValue();
+
+						if (!StringUtils.equals(companyName, tmp)) {
+							count += 1;
+							Notification.show("Please select the same Company, error in line " + count + ".");
+							return ;
+						}
+					}
+					
+					if (select.isEnabled()) {
+						ContractCost contractCost = contractCostService
+								.findById(new Integer(contractCostid.getValue()).intValue());
+						
+						if (contractCost == null) {
+							continue;
+						}
+						ContractInvoiceDetail InvoiceDetail = new ContractInvoiceDetail();
+						InvoiceDetail.setContractCost(contractCost);
+						InvoiceDetail.setCurrency(contractCost.getCurrency());
+						InvoiceDetailList.add(InvoiceDetail);
+					}
 				}
 			}
 
