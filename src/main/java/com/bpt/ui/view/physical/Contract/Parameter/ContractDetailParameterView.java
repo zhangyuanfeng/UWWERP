@@ -185,7 +185,6 @@ public class ContractDetailParameterView extends CustomComponent {
 			//对应的resource event
 			List<String> commodityList = new ArrayList<String>();
 
-			if (!isSell) {
 				if (shipeventList.size() > 0) {
 					for (ContractShipmentEvent shipevent : shipeventList) {
 						if (contractShipEvent != null) {
@@ -202,8 +201,6 @@ public class ContractDetailParameterView extends CustomComponent {
 					for (ContractShipmentEvent shipevent : shipeventList) {
 						if (contractShipEvent != null) {
 							if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
-								visableList.add(shipevent.getEventName());
-								table.addContainerProperty(shipevent.getEventName(), TextField.class, null);
 								commodityList.add(shipevent.getEventName());
 							}
 						}
@@ -217,11 +214,9 @@ public class ContractDetailParameterView extends CustomComponent {
 						}
 					}
 					if (selectList.size() > 0) {
-						for (String selectName : selectList) {
-							out:for (String commodityName : commodityList) {
+						for (String commodityName : commodityList) {
 								//判断resource的event与sell合同的event
-								if (commodityName.equals(selectName)) {
-									Select select = new Select(selectName);
+									Select select = new Select(commodityName);
 									for (String selectItemName : selectList) {
 										select.addItem(selectItemName);
 									}
@@ -239,7 +234,6 @@ public class ContractDetailParameterView extends CustomComponent {
 													if (resource != null) {
 														if (!resource.getEventId()
 																.equals(contractShipEvent.getEventId())) {
-															if (select.getCaption().equals(resource.getEventName())) {
 																ContractShipmentEvent cseResource = null;
 																for (ContractShipmentEvent resourcecse : resourceeventList2) {
 																	if (resourcecse.getEventName()
@@ -261,7 +255,7 @@ public class ContractDetailParameterView extends CustomComponent {
 																	newText.setValue(df
 																			.format(resourcecomponentEvent.getValue()));
 																	table.getItem(rnum)
-																			.getItemProperty(resource.getEventName())
+																			.getItemProperty(commodityName)
 																			.setValue(newText);
 																} else {
 																	TextField newText = new TextField();
@@ -270,10 +264,9 @@ public class ContractDetailParameterView extends CustomComponent {
 																			"The newText is a Double and has 1-3 decimal places."));
 																	newText.setValue("");
 																	table.getItem(rnum)
-																			.getItemProperty(resource.getEventName())
+																			.getItemProperty(commodityName)
 																			.setValue(newText);
 																}
-															}
 														}
 													}
 												}
@@ -282,15 +275,12 @@ public class ContractDetailParameterView extends CustomComponent {
 										}
 									});
 									mainLayout.addComponent(select);
-									break out;
-								}
-							}
 						}
 					}
 				}
 			}
 
-			System.out.println(typicalComponent.size());
+
 			int j = 1;
 			for (ResourceComponent typicalValue : typicalComponent) {
 				ComboBox ParameterNameTypical = new ComboBox();
@@ -528,6 +518,7 @@ public class ContractDetailParameterView extends CustomComponent {
 			});
 			table.setPageLength(table.getItemIds().size());
 			i++;
+		
 		}
 
 	}
