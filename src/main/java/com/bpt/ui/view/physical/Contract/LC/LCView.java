@@ -178,7 +178,7 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		    }
 		});
 		
-table.addGeneratedColumn("action", new ColumnGenerator() {
+		table.addGeneratedColumn("action", new ColumnGenerator() {
 			
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
