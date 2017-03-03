@@ -225,7 +225,7 @@ public class AddContractCostWindow extends Window {
 			contractCost.setCurrency((Item) currencyValue.getValue());
 			contractCost.setDetail(detailValue.getValue());		
 			
-			if(contract != null && !costCenter.equals(contract.getContractId())){
+			if(!costCenter.equals(contract.getContractId())){
 				contractCost.setContractresource(contractresource);
 			}
 			
