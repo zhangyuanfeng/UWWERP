@@ -224,10 +224,13 @@ public class AddContractEventWindow extends Window {
 		gridLayout.addComponent(resource, 0, 6);
 
 		resourceValue = new ComboBox();
-		List<Contractresource> resourceList = contractresourceService.findAll();
+/*		List<Contractresource> resourceList = contractresourceService.findByContract(this.contract);
+		
 		BeanItemContainer<Contractresource> resourceValueContainer = new BeanItemContainer<Contractresource>(
 				Contractresource.class);
 		resourceValueContainer.addAll(resourceList);
+*/		 
+		resourceValueContainer = new BeanItemContainer<Contractresource>(Contractresource.class);
 		resourceValue.setContainerDataSource(resourceValueContainer);
 		resourceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		resourceValue.setItemCaptionPropertyId("resourceRef");
@@ -470,8 +473,13 @@ public class AddContractEventWindow extends Window {
 		setModal(true);
 	}
 
+	//查询出该合同关联的资源
 	public void initNewEvent(Contract contract) {
 		this.contract = contract;
+		List<Contractresource> resourceList = contractresourceService.findByContract(contract);		
+		resourceValueContainer.removeAllItems(); 
+		resourceValueContainer.addAll(resourceList);
+
 	}
 
 	public void initEditData(ContractShipmentEvent contractShipmentEvent) {
