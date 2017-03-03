@@ -57,14 +57,8 @@ public class ContractCostService {
 	}
 	
 	public List<ContractCost> findByCompanyAndContract(Integer companyId, String contractId) {
-		if (companyId == null && StringUtils.isTrimEmpty(contractId)) {
-			return new ArrayList<ContractCost>();
-		}
-		
 		if (companyId == null) {
-			contractId = StringUtils.trimSpaces(contractId).toLowerCase();
-			
-			return contractCostRepository.findByContract(contractId);
+			return new ArrayList<ContractCost>();
 		}
 		
 		if (StringUtils.isTrimEmpty(contractId)) {
@@ -83,5 +77,13 @@ public class ContractCostService {
 		}
 		
 		return contractCostRepository.findByContractAndCostTypeItemGroup(contract, costTypeGroup);
+	}
+	
+	public List<ContractCost> findByCostTypeItemGroup(ItemGroup costTypeGroup) {
+		if (costTypeGroup == null || costTypeGroup.getId() == null) {
+			return new ArrayList<ContractCost>();
+		}
+		
+		return contractCostRepository.findByCostTypeItemGroup(costTypeGroup);
 	}
 }
