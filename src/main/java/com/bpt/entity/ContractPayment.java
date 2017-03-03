@@ -81,6 +81,10 @@ public class ContractPayment implements Serializable {
 	
 	@Column(name="update_time")
 	private Date updateTime;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="payment_role_id")
+	private  Item payRole;
 
 	public ContractPayment() {
 	}
@@ -228,4 +232,14 @@ public class ContractPayment implements Serializable {
 	public void setUpdateTime(Date updateTime) {
 		this.updateTime = updateTime;
 	}
+
+	public Item getPayRole() {
+		return payRole;
+	}
+
+	public void setPayRole(Item payRole) {
+		this.payRole = payRole;
+	}
+	
+	
 }
