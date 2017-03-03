@@ -236,7 +236,7 @@ public class IntentionDetailView extends CustomComponent {
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		setCompositionRoot(mainLayout);
-
+// 
 		/*----------------------------意向详情----------------------------------------*/
 		// 容器
 		infoPanel = new ERPPanel();
@@ -260,8 +260,9 @@ public class IntentionDetailView extends CustomComponent {
 
 		// 布局
 		commodityLayout = new HorizontalLayout();
+		commodityLayout.setSizeFull();
 		commodityLayout.addStyleName("erp-scrollable-x");
-		commodityLayout.setWidth("100%");
+		//commodityLayout.setWidth("100%");
 		// commodityLayout.setCaption("Commodity");
 		mainLayout.addComponent(commodityLayout);
 		// commodityPanel.addBodyContent(commodityLayout);
@@ -273,19 +274,19 @@ public class IntentionDetailView extends CustomComponent {
 
 		// actionLayout.removeAllComponents();
 		editBtn = new Button("Edit");
-		editBtn.addStyleName("erp-btn erp-dark");
+		editBtn.addStyleName("erp-btn erp-primary");
 		infoPanel.addHeaderBtns(editBtn);
 
 		// 审批
 		postBtn = new Button("Post");
-		postBtn.addStyleName("erp-btn erp-dark");
+		postBtn.addStyleName("erp-btn erp-primary");
 		infoPanel.addHeaderBtns(postBtn);
 
 		generateBtn = new Button("Generate Contract");
 		generateBtn.addStyleName("erp-btn erp-dark");
 
 		deleteBtn = new Button("Delete");
-		deleteBtn.addStyleName("erp-btn erp-dark");
+		deleteBtn.addStyleName("erp-btn erp-secondary");
 
 		// actionLayout.removeAllComponents();
 		// infoPanel.removeAllHeaderComponents();
@@ -295,11 +296,11 @@ public class IntentionDetailView extends CustomComponent {
 
 		// 取消
 		cancelBtn = new Button("Cancel");
-		cancelBtn.addStyleName("erp-btn erp-dark");
+		cancelBtn.addStyleName("erp-btn erp-secondary");
 
 		// 新增资源
 		commAdd = new Button("Add Commodity");
-		commAdd.addStyleName("erp-btn erp-dark");
+		commAdd.addStyleName("erp-btn erp-primary");
 		infoPanel.addFooterCompents(commAdd, "left");
 
 	}

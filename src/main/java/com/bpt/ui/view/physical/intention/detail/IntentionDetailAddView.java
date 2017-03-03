@@ -157,21 +157,33 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	}
 
 	public void initUI() {
-		setCaption("New Intention");
+		//setCaption("New Intention");
 		setSizeFull();
-		Panel panel = new Panel();
-		panel.setSizeFull();
-		setCompositionRoot(panel);
+		
+		//Panel panel = new Panel();
+		//panel.setSizeFull();
+		//setCompositionRoot(panel);
 
+		//主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setMargin(true);
-		panel.setContent(mainLayout);
+		mainLayout.addStyleName("erp-box-block");
+		mainLayout.setSizeFull();
+		setCompositionRoot(mainLayout);
+		//mainLayout.setMargin(true);
+		//panel.setContent(mainLayout);
 
+		//自定义容器
+		ERPPanel infoPanel = new ERPPanel();
+		infoPanel.setHeader("New Intention");
+		mainLayout.addComponent(infoPanel);
+				
 		GridLayout infoGrid = buildGridLayout();
-		mainLayout.addComponent(infoGrid);
+		//mainLayout.addComponent(infoGrid);
+		infoPanel.addBodyContent(infoGrid);
 
 		HorizontalLayout btnLayout = buildBtnLayout();
-		mainLayout.addComponent(btnLayout);
+		//mainLayout.addComponent(btnLayout);
+		infoPanel.addHeaderComponents(btnLayout);
 	}
 
 	public GridLayout buildGridLayout() {
@@ -196,7 +208,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		ContractReference.addStyleName("erp-form-label");
 		infoGrid.addComponent(roleLabel, 2, 0);
 		roleValue = new ComboBox();
-		roleValue.addStyleName("erp-radio");
+		roleValue.addStyleName("erp-form-control");
 		roleValue.setRequired(true);
 		roleValue.setRequiredError("Role can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
@@ -211,10 +223,12 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 
 		// Status
 		Label status = new Label("Status");
+		status.addStyleName("erp-form-label");
 		infoGrid.addComponent(status, 4, 0);
 		// ContractStatus intentionStatus =
 		// contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft);
 		statusValue = new TextField();
+		statusValue.addStyleName("erp-form-control");
 		statusValue.setEnabled(false);
 		infoGrid.addComponent(statusValue, 5, 0);
 
@@ -269,8 +283,10 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 
 		// Offer Type
 		Label offerTypeLabel = new Label("Offer Type:");
+		offerTypeLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(offerTypeLabel, 0, 2);
 		offerTypeBox = new ComboBox();
+		offerTypeBox.addStyleName("erp-form-control");
 		offerTypeBox.setRequired(true);
 		offerTypeBox.setRequiredError("Offer Type can not be null.");
 		List<Item> OofferTypeList = itemService.findByGroup(ItemConstants.GROUP_OFFER_TYPE);
@@ -283,8 +299,10 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 
 		// Offer Date
 		Label offerDateLabel = new Label("Offer Date:");
+		offerDateLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(offerDateLabel, 2, 2);
 		offerDateDateField = new DateField();
+		offerDateDateField.addStyleName("erp-form-control");
 		offerDateDateField.setRequired(true);
 		offerDateDateField.setRequiredError("Offer Date can not be null.");
 		infoGrid.addComponent(offerDateDateField, 3, 2);
@@ -307,8 +325,10 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 
 		// Payment Type
 		Label paymentTermLabel = new Label("Payment Type:");
+		paymentTermLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(paymentTermLabel, 0, 3);
 		paymentTermBox = new ComboBox();
+		paymentTermBox.addStyleName("erp-form-control");
 		List<Item> paymentTermList = itemService.findAll();
 		BeanItemContainer<Item> paymentTermContainer = new BeanItemContainer<Item>(Item.class);
 		paymentTermContainer.addAll(paymentTermList);

@@ -11561,6 +11561,10 @@ div.v-layout.v-horizontal.v-widget {
 	color: #333;
 }
 
+.steward .v-window-contents {
+	padding-bottom: 10px;
+}
+
 .steward .erp-tabs .v-tabsheet-tabitemcell .v-tabsheet-tabitem-selected .v-caption.v-caption {
 	color: #55595c;
 	background-color: #fff;
