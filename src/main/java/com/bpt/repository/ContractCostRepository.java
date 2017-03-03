@@ -36,4 +36,6 @@ public interface ContractCostRepository extends CrudRepository<ContractCost, Int
 	public List<ContractCost> findByCompanyAndContract(@Param("companyId") int companyId, @Param("contractId") String contractId);
 
 	public List<ContractCost> findByContractAndCostTypeItemGroup(Contract contract, ItemGroup costTypeGroup);
+	
+	public List<ContractCost> findByCostTypeItemGroup(ItemGroup costTypeGroup);
 }

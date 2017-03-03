@@ -1,53 +1,42 @@
 package com.bpt.ui.view.physical.Contract.Cost;
 
-import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
-import com.bpt.entity.ContractShipmentEvent;
-import com.bpt.entity.Contractresource;
 import com.bpt.entity.ItemGroup;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractService;
-import com.bpt.service.ContractShipmentEventService;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.ui.view.physical.Contract.MainDetail.AddCommodityWindow;
-import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.util.ERPPanel;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")
-@Component
 @UIScope
-public class ContractCostEventView extends CustomComponent {
-
+@SpringView(name = CostView.CONTRACTCOST_VIEW)
+public class CostView extends CustomComponent implements BaseView, CostRefresh {
+	public final static String CONTRACTCOST_VIEW = "ContractCostView";
 
 	private GridLayout grid;
 	private ApplicationContext context;
 	private TextField searchText;
-	
-	private Contract contract;
 	
 	private ContractService contractService;
 	
@@ -64,9 +53,8 @@ public class ContractCostEventView extends CustomComponent {
 	private BeanItemContainer<ContractCost> otherContainer;
 	private Table otherTable ;
 
-	public ContractCostEventView(@Autowired ApplicationContext context) {
+	public CostView(@Autowired ApplicationContext context) {
 		this.context = context;
-		contract = new Contract();
 
 		contractCostService = context.getBean(ContractCostService.class);
 
@@ -84,14 +72,11 @@ public class ContractCostEventView extends CustomComponent {
 		// 自定义容器
 		panel = new ERPPanel();
 		mainLayout.addComponent(panel);
+		panel.setHeader("Commodity Cost");
 		panel.setHeight("");
 		panel.setPanelHeight("250px");
 		panel.setHeader("Contract Reference");
 		
-		// Commodity Cost
-		Label commodityCost = new Label("Commodity Cost");
-		panel.addBodyContent(commodityCost);
-
 		// 表格
 		table = new Table();
 		panel.addBodyContent(table);
@@ -181,6 +166,7 @@ public class ContractCostEventView extends CustomComponent {
 		// 自定义容器
 		otherPanel = new ERPPanel();
 		mainLayout.addComponent(otherPanel);
+		otherPanel.setHeader("Other Cost");
 		otherPanel.setHeight("");
 		otherPanel.setPanelHeight("300px");
 		otherPanel.setHeader("Contract Reference");
@@ -190,16 +176,12 @@ public class ContractCostEventView extends CustomComponent {
 		otherPanel.addHeaderBtns(addContract);
 		addContract.addStyleName("erp-btn erp-primary");
 		addContract.addClickListener(e -> {
-			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context);
-			addContractEventWindow.initNewEvent(contract);
+			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context, CostView.this);
+			addContractEventWindow.initNewCost(null);
 			addContractEventWindow.setWidth("500px");
 			UI.getCurrent().addWindow(addContractEventWindow);
 		});
 		
-		// Other Cost
-		Label otherCost = new Label("Other Cost");
-		otherPanel.addBodyContent(otherCost);
-
 		// 表格
 		otherTable = new Table();
 		otherPanel.addBodyContent(otherTable);
@@ -269,7 +251,7 @@ public class ContractCostEventView extends CustomComponent {
 				Button editButton = new Button("Edit");
 
 				editButton.addClickListener(e -> {
-					AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context);
+					AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context, CostView.this);
 					addContractEventWindow.initEditData(elementData);
 					addContractEventWindow.setWidth("500");
 					UI.getCurrent().addWindow(addContractEventWindow);
@@ -291,33 +273,51 @@ public class ContractCostEventView extends CustomComponent {
 
 		otherTable.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail",
 				"Action");
+		
+		initDate();
 	}
 
 
-	public void initDate(Contract contract){
-		this.contract = contract;
-		
+	public void initDate(){
 		ItemGroup group = new ItemGroup();
 		group.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
-		
-		panel.setHeader("Contract Reference: "+contract.getContractId());
 		container.removeAllItems();
-		container.addAll(contractCostService.findByContractAndCostTypeItemGroup(contract, group));
+		container.addAll(contractCostService.findByCostTypeItemGroup(group));
 		
 		group.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
-		
-		otherPanel.setHeader("Contract Reference: "+contract.getContractId());
 		otherContainer.removeAllItems();
-		otherContainer.addAll(contractCostService.findByContractAndCostTypeItemGroup(contract, group));
-	}
-	
-	public Contract getContract() {
-		return contract;
-	}
-
-	public void setContract(Contract contract) {
-		this.contract = contract;
+		otherContainer.addAll(contractCostService.findByCostTypeItemGroup(group));
 	}
 
 
+	@Override
+	public void enter(ViewChangeEvent event) {
+	}
+
+
+	@Override
+	public void refresh(Contract contract) {
+		initDate();
+	}
+
+
+	@Override
+	public String getPathName() {
+		return "Cost Book";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return null;
+	}
+
+	@Override
+	public String getViewName() {
+		return CONTRACTCOST_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return PhysicalView.PHYSICAL_VIEW;
+	}
 }

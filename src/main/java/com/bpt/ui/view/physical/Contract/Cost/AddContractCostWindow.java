@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Cost;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -17,7 +18,6 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -34,7 +34,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -66,7 +65,9 @@ public class AddContractCostWindow extends Window {
 	
 	private ContractCost contractCost;
 	
-	public AddContractCostWindow(@Autowired ApplicationContext context)  {  
+	private CostRefresh costRefresh;
+	
+	public AddContractCostWindow(@Autowired ApplicationContext context, CostRefresh costRefresh)  {  
 		super(); // Set window caption			
 		center();
 		
@@ -77,6 +78,8 @@ public class AddContractCostWindow extends Window {
 		contractresourceService = context.getBean(ContractresourceService.class);
 		
 		contractCostService = context.getBean(ContractCostService.class);
+		
+		this.costRefresh = costRefresh;
 		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -188,9 +191,20 @@ public class AddContractCostWindow extends Window {
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 			
+			String costCenter = "";
+			if (costCenterValue.getValue() != null)
+				costCenter = costCenterValue.getValue().toString();
+			
+			Contractresource contractresource = contractresourceService.findByResourceRef(costCenter);
+			
 			if(contractCost == null){
 				contractCost = new ContractCost();
-				contractCost.setContract(contract);
+				if (contract == null)
+					if (contractresource != null)
+					contractCost.setContract(contractresource.getContract());
+				else
+					contractCost.setContract(contract);
+				
 				contractCost.setPayedAmount(0.0);
 				contractCost.setRequestedAmount(0.0);
 			}
@@ -211,8 +225,7 @@ public class AddContractCostWindow extends Window {
 			contractCost.setCurrency((Item) currencyValue.getValue());
 			contractCost.setDetail(detailValue.getValue());		
 			
-			if(!costCenterValue.getValue().toString().equals(contract.getContractId())){
-				Contractresource contractresource = contractresourceService.findByResourceRef(costCenterValue.getValue().toString());
+			if(!costCenter.equals(contract.getContractId())){
 				contractCost.setContractresource(contractresource);
 			}
 			
@@ -231,11 +244,16 @@ public class AddContractCostWindow extends Window {
 	}
 
 
-	public void initNewEvent(Contract contract) {
+	public void initNewCost(Contract contract) {
 			this.contract = contract;
-			List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
+			List<Contractresource> ContractresourceList = new ArrayList<>();
 			costCenterValue.removeAllItems();
-			costCenterValue.addItem(contract.getContractId());
+			if (contract == null) {
+				ContractresourceList = contractresourceService.findAll();
+			} else {
+				ContractresourceList = contractresourceService.findByContract(contract);
+				costCenterValue.addItem(contract.getContractId());
+			}
 			for(Contractresource contractresource:ContractresourceList){
 				costCenterValue.addItem(contractresource.getResourceRef());
 			}
@@ -267,8 +285,8 @@ public class AddContractCostWindow extends Window {
     //提交后关闭
 	public void commitAfter() {
 		close();	
-		ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-		view.getContractCostView().initDate(contract);
+		
+		costRefresh.refresh(contract);
 	}
 		
 	private User getCurrentUser() {

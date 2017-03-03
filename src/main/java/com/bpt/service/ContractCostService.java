@@ -78,4 +78,12 @@ public class ContractCostService {
 		
 		return contractCostRepository.findByContractAndCostTypeItemGroup(contract, costTypeGroup);
 	}
+	
+	public List<ContractCost> findByCostTypeItemGroup(ItemGroup costTypeGroup) {
+		if (costTypeGroup == null || costTypeGroup.getId() == null) {
+			return new ArrayList<ContractCost>();
+		}
+		
+		return contractCostRepository.findByCostTypeItemGroup(costTypeGroup);
+	}
 }
