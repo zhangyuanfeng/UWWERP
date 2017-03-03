@@ -9,6 +9,7 @@ import com.bpt.entity.ContractPayment;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -138,16 +139,30 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				Button editButton = new Button("Edit");
-				editButton.addClickListener(e -> {
-					addContractPaymentWindow = new AddContractPaymentWindow(context, PaymentView.this);
-					addContractPaymentWindow.initEditData(elementData);
-					addContractPaymentWindow.setContract(null);
-					addContractPaymentWindow.setWidth("1500");
-					UI.getCurrent().addWindow(addContractPaymentWindow);
+				
+				if(elementData.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_DRAFT || elementData.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_REJECT){
+					Button editButton = new Button("Edit");
+					editButton.addClickListener(e -> {
+						addContractPaymentWindow = new AddContractPaymentWindow(context, PaymentView.this);
+						addContractPaymentWindow.initEditData(elementData);
+						addContractPaymentWindow.setContract(null);
+						addContractPaymentWindow.setWidth("1500");
+						UI.getCurrent().addWindow(addContractPaymentWindow);
+					});
+					editButton.setStyleName("link");
+					operationLayout.addComponents(editButton);
+				}
+				Button browseButton = new Button("Browse");
+				browseButton.addClickListener(e -> {
+					BrowsePaymentWindow browsePaymentWindow = new BrowsePaymentWindow(context);
+					browsePaymentWindow.initData(elementData);
+					browsePaymentWindow.setWidth("1500");
+					UI.getCurrent().addWindow(browsePaymentWindow);
 				});
-				editButton.setStyleName("link");
-				operationLayout.addComponents(editButton);
+				browseButton.setStyleName("link");
+				
+				operationLayout.addComponents(browseButton);
+
 				return operationLayout;
 			}
 		});

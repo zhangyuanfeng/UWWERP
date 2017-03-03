@@ -109,6 +109,8 @@ public class ItemConstants {
 	public static final int ITEM_PAYMENT_DRAFT = 35;
 	// 申请付款
 	public static final int ITEM_PAYMENT_REQUEST = 36;
+	// 付款Reject
+	public static final int ITEM_PAYMENT_REJECT = 40;
 	// 采购费
 	public static final int ITEM_PURCHASE = 29;
 

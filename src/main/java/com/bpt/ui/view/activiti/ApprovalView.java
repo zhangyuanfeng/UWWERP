@@ -81,6 +81,7 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 	private VerticalLayout documentInfoLayout;
 	private VerticalLayout approvalInfoLayout;
 	private VerticalLayout operationInfoLayout;
+	private TabSheet tabSheet;
 	// 当前的任务
 	private Task task;
 
@@ -119,7 +120,7 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 	// 内容布局
 	private VerticalLayout buildContentLayout() {
 		VerticalLayout mainLayout = new VerticalLayout();
-		TabSheet tabSheet = new TabSheet();
+		tabSheet = new TabSheet();
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
 		
@@ -171,6 +172,7 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 		approvalInfoLayout.removeAllComponents();
 		approvalInfoLayout.addComponent(approvalInfo);
 
+		tabSheet.setSelectedTab(documentInfoLayout);
 		// 操作
 		CustomComponent operation = buildOperationLayout();
 		operationInfoLayout.removeAllComponents();
@@ -205,7 +207,7 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 	private VerticalLayout buildDocumentInfo(String processInstanceId) {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
-		
+		mainLayout.removeAllComponents();
     	String costId = (String) taskService.getVariable(task.getId(), "eventId");
     	
     	String costType = (String) taskService.getVariable(task.getId(), "eventType");    	
@@ -265,7 +267,7 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 		//mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		
+		mainLayout.removeAllComponents();
 		// 执行流程图
 		VerticalLayout imageContainer = new VerticalLayout();
 		imageContainer.setWidth("600");
@@ -292,6 +294,7 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 		BeanItemContainer<ApprovalInfo> container = new BeanItemContainer<>(ApprovalInfo.class);
 
 		Table table = new Table();
+		table.removeAllItems();
 		table.setSizeFull();
 		table.addStyleName("erp-table erp-table-striped");
 		table.setWidth("100%");

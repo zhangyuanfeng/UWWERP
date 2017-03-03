@@ -546,6 +546,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		panel.setContent(mainLayout);
 		setContent(panel);
 		setModal(true);
+		
+		save.setVisible(true);
+		submit.setVisible(true);
+		resubmit.setVisible(false);
+		cancel.setVisible(true);
 	}
 	
 	private List<ContractPaymentDetail> checkDetailTable() {
@@ -600,7 +605,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	}
 
 	public void initNewEvent(Contract contract) {
-//		this.contract = contract;
+		this.contract = contract;
 		contractPayment = new ContractPayment();
 		PaymentDetailList = new Vector();
 		List<Letterofcredit> LCValueList = lcResourceService.findLCByContract(contract);
@@ -612,6 +617,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		LCValue.setItemCaptionPropertyId("lcReference");
 		table.removeAllItems();
 		table.setPageLength(table.getItemIds().size());
+		
+		save.setVisible(true);
+		submit.setVisible(true);
+		resubmit.setVisible(false);
+		cancel.setVisible(true);
 	}
 
 	public void initEditData(ContractPayment contractPayment) {
@@ -715,6 +725,22 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		}
 		table.setPageLength(table.getItemIds().size());
 
+		if(contractPayment.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_DRAFT ){
+			save.setVisible(true);
+			submit.setVisible(true);
+			resubmit.setVisible(false);
+			cancel.setVisible(true);
+		}else if(contractPayment.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_REJECT){
+			save.setVisible(false);
+			submit.setVisible(false);
+			resubmit.setVisible(true);
+			cancel.setVisible(true);
+		}else{
+			save.setVisible(false);
+			submit.setVisible(false);
+			resubmit.setVisible(false);
+			cancel.setVisible(false);
+		}
 	}
 
 	public void initEditPaymentData() {

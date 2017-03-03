@@ -172,10 +172,9 @@ public class PaymentApproveView extends CustomComponent {
 		table.addContainerProperty("counterParty", Label.class, null);
 		table.addContainerProperty("invoiceDetail", Label.class, null);
 		table.addContainerProperty("amount", Label.class, null);
-		table.addContainerProperty("payAmount", TextField.class, null);
+		table.addContainerProperty("payAmount", Label.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("invoiceId", Label.class, null);
-		table.addContainerProperty("action", Button.class, null);
 		table.setWidth("90%");
 		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail",
 				"amount", "payAmount", "currency");
@@ -215,8 +214,8 @@ public class PaymentApproveView extends CustomComponent {
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
 		}
-		
-		LCValue.setValue(contractPayment.getLc().getLcReference());
+		if(contractPayment.getLc() !=null)
+			LCValue.setValue(contractPayment.getLc().getLcReference());
 
 		int j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
