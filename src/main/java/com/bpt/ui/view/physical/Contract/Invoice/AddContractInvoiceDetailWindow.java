@@ -194,10 +194,13 @@ public class AddContractInvoiceDetailWindow extends Window {
 
 						if (!StringUtils.equals(companyName, tmp)) {
 							count += 1;
+							submit.setEnabled(true);
 							Notification.show("Please select the same Company, error in line " + count + ".");
 							return ;
 						}
 					}
+					
+					count ++;
 					
 					if (select.isEnabled()) {
 						ContractCost contractCost = contractCostService
