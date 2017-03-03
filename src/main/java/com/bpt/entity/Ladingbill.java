@@ -21,32 +21,16 @@ public class Ladingbill implements Serializable {
 	private Double weight;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="bill_type_id")
-	private Item billType;
-
-	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="resource_id")
 	private Contractresource resource;
 
 	@Column(name="bl_ref")
 	private String blRef;
 	
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="shipper")
-	private Company shipper;
-	
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="carrier")
-	private Company carrier;
-
 	@Temporal(TemporalType.DATE)
 	@Column(name="issue_date")
 	private Date issueDate;
-	
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="issue_place")
-	private Place issuePlace;
-	
+		
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="vessel")
 	private Ship vessel;
@@ -59,8 +43,9 @@ public class Ladingbill implements Serializable {
 	@JoinColumn(name="discharge_port")
 	private Port dischargePort;
 	
-	@Column(name="total_package")
-	private Integer totalPackage;
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="event_id")
+	private ContractShipmentEvent event;
 	
 	private String detail;
 	
@@ -83,14 +68,6 @@ public class Ladingbill implements Serializable {
 		this.weight = weight;
 	}
 
-	public Item getBillType() {
-		return billType;
-	}
-
-	public void setBillType(Item billType) {
-		this.billType = billType;
-	}
-
 	public Contractresource getResource() {
 		return resource;
 	}
@@ -107,36 +84,12 @@ public class Ladingbill implements Serializable {
 		this.blRef = blRef;
 	}
 
-	public Company getShipper() {
-		return shipper;
-	}
-
-	public void setShipper(Company shipper) {
-		this.shipper = shipper;
-	}
-
-	public Company getCarrier() {
-		return carrier;
-	}
-
-	public void setCarrier(Company carrier) {
-		this.carrier = carrier;
-	}
-
 	public Date getIssueDate() {
 		return issueDate;
 	}
 
 	public void setIssueDate(Date issueDate) {
 		this.issueDate = issueDate;
-	}
-
-	public Place getIssuePlace() {
-		return issuePlace;
-	}
-
-	public void setIssuePlace(Place issuePlace) {
-		this.issuePlace = issuePlace;
 	}
 
 	public Ship getVessel() {
@@ -163,12 +116,12 @@ public class Ladingbill implements Serializable {
 		this.dischargePort = dischargePort;
 	}
 
-	public Integer getTotalPackage() {
-		return totalPackage;
+	public ContractShipmentEvent getEvent() {
+		return event;
 	}
 
-	public void setTotalPackage(Integer totalPackage) {
-		this.totalPackage = totalPackage;
+	public void setEvent(ContractShipmentEvent event) {
+		this.event = event;
 	}
 
 	public String getDetail() {

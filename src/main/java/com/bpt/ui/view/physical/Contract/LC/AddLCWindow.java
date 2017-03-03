@@ -2,9 +2,7 @@ package com.bpt.ui.view.physical.Contract.LC;
 
 import java.text.DecimalFormat;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Vector;
 
 import org.activiti.engine.FormService;
@@ -95,8 +93,6 @@ public class AddLCWindow extends Window {
 	
 	private Button save;
 	private Button submit;
-	private Button resubmit;
-	private Button cancel;
 	
 	private ItemService itemService;
 	
@@ -128,15 +124,6 @@ public class AddLCWindow extends Window {
 	
 	private LCRefresh lcRefresh;
 	
-	@Autowired
-	private RepositoryService repositoryService;
-
-	@Autowired
-	private FormService formService;
-
-	@Autowired
-	private TaskService taskService;
-	
 	public AddLCWindow(@Autowired ApplicationContext context, LCRefresh lcRefresh)  {  
 		super(); // Set window caption			
 		center();
@@ -156,12 +143,6 @@ public class AddLCWindow extends Window {
 		bankAccountService = context.getBean(BankAccountService.class);
 		
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
-		
-		repositoryService = context.getBean(RepositoryService.class);
-		
-		formService = context.getBean(FormService.class);
-		
-		taskService = context.getBean(TaskService.class);
 		
 		LcResourceMappingList = new Vector(); 
 		
@@ -747,27 +728,17 @@ public class AddLCWindow extends Window {
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		
-		save = new Button("Save Draft");
-		save.addStyleName("erp-btn erp-primary");
+		save = new Button("Save");
+		save.setWidth("100px");
 
-		submit = new Button("Submit LC");
-		submit.addStyleName("erp-btn erp-primary");
-		
-		resubmit = new Button("Submit LC");
-		resubmit.addStyleName("erp-btn erp-primary");
-		
-		cancel = new Button("Delete LC");
-		cancel.addStyleName("erp-btn erp-primary");
+		submit = new Button("Submit");
+		submit.setWidth("100px");
 
 		ActionLayout.addComponent(save);
-		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_LEFT);
+		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 		ActionLayout.addComponent(submit);
 		mainLayout.addComponent(ActionLayout);
 		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
-		ActionLayout.addComponent(resubmit);
-		ActionLayout.setComponentAlignment(resubmit, Alignment.MIDDLE_CENTER);
-		ActionLayout.addComponent(cancel);
-		ActionLayout.setComponentAlignment(cancel, Alignment.MIDDLE_RIGHT);
 
 		Panel panel = new Panel();
 		panel.setContent(mainLayout);
@@ -941,6 +912,7 @@ public class AddLCWindow extends Window {
 			usdCurreny.setId(ItemConstants.ITEM_USD);
 			
 			lc.setLcCurrency(usdCurreny);
+			lc.setStatus(lcstatus);
 			lc.setImported((String) ImportedValue.getValue());
 			lc.setRequestDate(RequestDateValue.getValue());
 			lc.setSightUsance((String) SightUsanceValue.getValue());
@@ -1004,47 +976,6 @@ public class AddLCWindow extends Window {
 			ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
 			
 		    commitAfter();						
-		});
-		
-		resubmit.addClickListener(e->{
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
-					.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list(); 
-			for(Task task:taskList){
-				Map<String, String> processInsteanceVariables = new HashMap<>();
-				processInsteanceVariables.put("RejectedAction", "ReSubmit");
-				taskService.setVariables(task.getId(), processInsteanceVariables);
-				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-				taskService.complete(task.getId());
-			}
-			
-		    commitAfter();
-		});
-		
-		cancel.addClickListener(e->{
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
-					.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list(); 
-			for(Task task:taskList){
-				Map<String, String> processInsteanceVariables = new HashMap<>();
-				processInsteanceVariables.put("RejectedAction", "Delete");
-				taskService.setVariables(task.getId(), processInsteanceVariables);
-				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-				taskService.complete(task.getId());
-			}
-			
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("LCConfirm").latestVersion().singleResult();
-			if(taskList.size() == 0){
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-				variables.put("eventType", "LC");
-				variables.put("eventAction", "Delete");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(lc.getId()).toString());
-	
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
-			}
-			
-		    commitAfter();
 		});
 	}
 	
