@@ -13,6 +13,7 @@ import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -26,7 +27,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
@@ -68,8 +68,8 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 		container.addAll(contractInvoiceService.findAll());
 
 	}
+	
 	private void initUI() {
-		Panel panel = new Panel();
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
@@ -194,17 +194,17 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 		});
 	}
 
-	
+	//MenuBar组件的创建
 	private MenuBar buildMenuBar(){
 		status = new MenuBar();
 		status.addStyleName("erp-menubar");
-		List<Item> invoiceStatusList = itemService.findByGroup(33);
+		List<Item> invoiceStatusList = itemService.findByGroup(ItemConstants.GROUP_INVOICE_STATUS);
 		for(Item item : invoiceStatusList){
 			status.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
 		}
 		return status;
 	}
-	
+	//根据状态搜索invoice列表
 	class SearchCommand implements Command{
 		
 		private Item item;
