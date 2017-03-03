@@ -256,7 +256,6 @@ public class AddIntentionCommodityWindow extends Window {
 		currencyValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(currencyValue, 3, 3);
 
-
 		// Price Details
 		Label priceFormulaLabel = new Label("Price Details");
 		gridLayout.addComponent(priceFormulaLabel, 0, 5);
@@ -354,7 +353,7 @@ public class AddIntentionCommodityWindow extends Window {
 		// 提交
 		submit = new Button("Submit");
 		submit.addStyleName("erp-btn erp-dark");
-		//submit.setWidth("100px");
+		// submit.setWidth("100px");
 
 		mainLayout.addComponents(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
@@ -388,7 +387,7 @@ public class AddIntentionCommodityWindow extends Window {
 			TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
 		if (resourceItem.getToleranceMinus() != null)
 			TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
-		PriceShortFormValue.setValue(resourceItem.getPriceDetail());
+
 		currencyValue.setValue(resourceItem.getCurrency());
 		unitValue.setValue(resourceItem.getUint());
 		if (resourceItem.getCounterpartyResource() != null) {
@@ -396,7 +395,15 @@ public class AddIntentionCommodityWindow extends Window {
 			AllcateAmountValue.setValue(resourceItem.getQuantity().toString());
 		}
 
-		priceFormulaValue.setValue(resourceItem.getPriceFormula());
+		if (resourceItem.getPriceDetail() == null || resourceItem.getPriceDetail().equals(""))
+			PriceShortFormValue.clear();
+		else
+			PriceShortFormValue.setValue(resourceItem.getPriceDetail());
+
+		if (resourceItem.getPriceFormula() == null || resourceItem.getPriceFormula().equals(""))
+			priceFormulaValue.clear();
+		else
+			priceFormulaValue.setValue(resourceItem.getPriceFormula());
 		incotermsValue.setValue(resourceItem.getIncoterms());
 		loadPortValue.setValue(resourceItem.getLoadPort());
 		dischargingPortValue.setValue(resourceItem.getDischargingPort());
@@ -404,7 +411,11 @@ public class AddIntentionCommodityWindow extends Window {
 		laycanEndDateValue.setValue(resourceItem.getLaycanEndDate());
 		latestShipmentDateValue.setValue(resourceItem.getLatestShipmentDate());
 		latestArrivalPeriodDateValue.setValue(resourceItem.getLatestArrivalPeriodDate());
-		memoValue.setValue(resourceItem.getMemo());
+
+		if (resourceItem.getMemo() == null || resourceItem.getMemo().equals(""))
+			memoValue.clear();
+		else
+			memoValue.setValue(resourceItem.getMemo());
 	}
 
 	private void initEvent() {
@@ -581,8 +592,16 @@ public class AddIntentionCommodityWindow extends Window {
 		resourceItem.setCounterpartyResource(
 				contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()));
 
-		resourceItem.setPriceDetail(PriceShortFormValue.getValue());
-		resourceItem.setPriceFormula(priceFormulaValue.getValue());
+		if (PriceShortFormValue.getValue() == null || PriceShortFormValue.getValue().equals(""))
+			resourceItem.setPriceDetail(null);
+		else
+			resourceItem.setPriceDetail(PriceShortFormValue.getValue());
+
+		if (priceFormulaValue.getValue() == null || priceFormulaValue.getValue().equals(""))
+			resourceItem.setPriceFormula(null);
+		else
+			resourceItem.setPriceFormula(priceFormulaValue.getValue());
+
 		resourceItem.setIncoterms((Item) incotermsValue.getValue());
 		resourceItem.setLoadPort((Port) loadPortValue.getValue());
 		resourceItem.setDischargingPort((Port) dischargingPortValue.getValue());
@@ -591,7 +610,10 @@ public class AddIntentionCommodityWindow extends Window {
 		resourceItem.setLaycanEndDate(laycanEndDateValue.getValue());
 		resourceItem.setLatestShipmentDate(latestShipmentDateValue.getValue());
 		resourceItem.setLatestArrivalPeriodDate(latestArrivalPeriodDateValue.getValue());
-		resourceItem.setMemo(memoValue.getValue());
+		if (memoValue.getValue() == null || memoValue.getValue().equals(""))
+			resourceItem.setMemo(null);
+		else
+			resourceItem.setMemo(memoValue.getValue());
 
 		resourceItem = contractresourceService.save(resourceItem);
 

@@ -155,7 +155,7 @@ public class IntentionDetailView extends CustomComponent {
 			buildEditBtn();
 			updateData();
 		});
-
+		// 修改意向主项信息
 		submitBtn.addClickListener(e -> {
 			submit();
 			buildInfo();
@@ -922,7 +922,7 @@ public class IntentionDetailView extends CustomComponent {
 		this.contract = contract;
 	}
 
-	// 点击提交的方法
+	// 主项中点击提交的方法
 	public void submit() {
 		contract = getContract();
 		contract.setContractId(intentionRef.getValue());
@@ -939,7 +939,8 @@ public class IntentionDetailView extends CustomComponent {
 
 		contract.setPaymentTermId((Item) paymentTermBox.getValue());
 		contract.setBroker((Company) brokerBox.getValue());
-
+		contract.setUpdateBy(getCurrentUser());
+		contract.setUpdateTime(new Date());
 		contractService.save(contract);
 	}
 
