@@ -159,8 +159,7 @@ public class LCExcelTemplate implements LCTemplate {
 						cell.setCellValue(value);
 						
 						listMap = (List<Map<String, String>>) map.get(listMapName);
-						if (!ObjectUtils.isEmpty(listMap) && listMap.size() > 1)
-							blockStartCell = cell;
+						blockStartCell = cell;
 					}
 					
 					if (value.matches("#iterator_end#" + listMapName + "#")) {
@@ -170,8 +169,7 @@ public class LCExcelTemplate implements LCTemplate {
 						value = matcher.replaceAll("");
 						cell.setCellValue(value);
 						
-						if (!ObjectUtils.isEmpty(listMap) && listMap.size() > 1)
-							blockEndCell = cell;
+						blockEndCell = cell;
 					}
 					
 					Map<String, String> tmp = new HashMap<String, String>();
@@ -225,87 +223,88 @@ public class LCExcelTemplate implements LCTemplate {
 
 	private Sheet replaceBlock(Workbook book, Sheet sheet, Cell blockStartCell, Cell blockEndCell, List<Map<String, String>> listMap) {
 		if (sheet == null 
-				|| blockStartCell == null || blockEndCell == null
-				|| ObjectUtils.isEmpty(listMap)) {
+				|| blockStartCell == null || blockEndCell == null) {
 			return sheet;
 		}
 		
-		Map<String, String> sourceMap = listMap.get(0);
-		listMap.remove(0);
-		
-		int iteratorIndex = 2;
+		Map<String, String> sourceMap = ObjectUtils.isEmpty(listMap) ? new HashMap<String, String>() : listMap.get(0);
 		
 		// 可用的最后一行
 		int stratRowNum = blockStartCell.getRowIndex();
 		// 可用的最后一行
 		int lastRowNum = blockEndCell.getRowIndex();
 		
-		int iteratorRowNum = blockEndCell.getRowIndex() + 1;
-					
-		for (Map<String, String> map : listMap) {
-			// 空行
-			sheet.shiftRows(iteratorRowNum, sheet.getLastRowNum(), 1);
-			sheet.createRow(iteratorRowNum);
-			iteratorRowNum ++;
+		if (!ObjectUtils.isEmpty(listMap) && listMap.size() > 1) {
+			listMap.remove(0);
 			
-			for (int r = stratRowNum; r <= lastRowNum; r++) {
-				// 获取指定数据行
-				Row sourceRow = sheet.getRow(r);
-				
+			int iteratorIndex = 2;
+			int iteratorRowNum = blockEndCell.getRowIndex() + 1;
+						
+			for (Map<String, String> map : listMap) {
+				// 空行
 				sheet.shiftRows(iteratorRowNum, sheet.getLastRowNum(), 1);
-				Row row = sheet.createRow(iteratorRowNum);
+				sheet.createRow(iteratorRowNum);
 				iteratorRowNum ++;
-						
-				// 允许为空
-				if (null == sourceRow)
-					continue;
-				// 可用的第一个单元格的序号
-				int firstDataNum = sourceRow.getFirstCellNum();
-				if (r == stratRowNum) {
-					firstDataNum = blockStartCell.getColumnIndex();
-				}
-				// 可用的最后一个单元格的序号
-				int lastDataNum = sourceRow.getLastCellNum();
-				// 遍历当前行中的每一个（可用）的单元格
-				for (int c = firstDataNum; c < lastDataNum; c++) {
-					// 获取单元各以及所在列的信息
-					Cell sourceCell = sourceRow.getCell(c);
+				
+				for (int r = stratRowNum; r <= lastRowNum; r++) {
+					// 获取指定数据行
+					Row sourceRow = sheet.getRow(r);
 					
-					// 复制单元格
-					Cell newCell = copyCell(book, sourceCell, row.createCell(sourceCell.getColumnIndex()));
-					
+					sheet.shiftRows(iteratorRowNum, sheet.getLastRowNum(), 1);
+					Row row = sheet.createRow(iteratorRowNum);
+					iteratorRowNum ++;
+							
 					// 允许为空
-					if (sourceCell == null || sourceCell.getCellType() != Cell.CELL_TYPE_STRING
-							|| StringUtils.isTrimEmpty(sourceCell.getStringCellValue())) {
+					if (null == sourceRow)
 						continue;
+					// 可用的第一个单元格的序号
+					int firstDataNum = sourceRow.getFirstCellNum();
+					if (r == stratRowNum) {
+						firstDataNum = blockStartCell.getColumnIndex();
 					}
-					
-					// 替换单元格内容
-					String value = sourceCell.getStringCellValue();
-					
-					Matcher iMmatcher = Pattern.compile("#iterator_index#").matcher(value);
-					value = iMmatcher.replaceAll(iteratorIndex + "");
-					newCell.setCellValue(value);
-					
-					Map<String, String> tmp = new HashMap<String, String>();
-					Matcher matcher = Pattern.compile("\\$\\{[a-zA-Z0-9_]+\\}").matcher(value);
-					while (matcher.find()) {
-						tmp.put(matcher.group(), matcher.group().replaceAll("[^a-zA-Z0-9_]", ""));
-					}
-
-					if (ObjectUtils.isEmpty(tmp)) {
-						continue;
-					}
-
-					// 写入单元格内容
-//					newCell.setCellType(Cell.CELL_TYPE_STRING);
-					newCell.setCellValue(replaceCell(value, tmp, map));
+					// 可用的最后一个单元格的序号
+					int lastDataNum = sourceRow.getLastCellNum();
+					// 遍历当前行中的每一个（可用）的单元格
+					for (int c = firstDataNum; c < lastDataNum; c++) {
+						// 获取单元各以及所在列的信息
+						Cell sourceCell = sourceRow.getCell(c);
 						
-				}// for (int c = firstDataNum; c < lastDataNum; c++)
-			} // for (int r = stratRowNum; r <= lastRowNum; r++)
-			
-			iteratorIndex ++;
-		} // end for (Map<String, String> map : listMap)
+						// 复制单元格
+						Cell newCell = copyCell(book, sourceCell, row.createCell(sourceCell.getColumnIndex()));
+						
+						// 允许为空
+						if (sourceCell == null || sourceCell.getCellType() != Cell.CELL_TYPE_STRING
+								|| StringUtils.isTrimEmpty(sourceCell.getStringCellValue())) {
+							continue;
+						}
+						
+						// 替换单元格内容
+						String value = sourceCell.getStringCellValue();
+						
+						Matcher iMmatcher = Pattern.compile("#iterator_index#").matcher(value);
+						value = iMmatcher.replaceAll(iteratorIndex + "");
+						newCell.setCellValue(value);
+						
+						Map<String, String> tmp = new HashMap<String, String>();
+						Matcher matcher = Pattern.compile("\\$\\{[a-zA-Z0-9_]+\\}").matcher(value);
+						while (matcher.find()) {
+							tmp.put(matcher.group(), matcher.group().replaceAll("[^a-zA-Z0-9_]", ""));
+						}
+
+						if (ObjectUtils.isEmpty(tmp)) {
+							continue;
+						}
+
+						// 写入单元格内容
+//						newCell.setCellType(Cell.CELL_TYPE_STRING);
+						newCell.setCellValue(replaceCell(value, tmp, map));
+							
+					}// for (int c = firstDataNum; c < lastDataNum; c++)
+				} // for (int r = stratRowNum; r <= lastRowNum; r++)
+				
+				iteratorIndex ++;
+			} // end for (Map<String, String> map : listMap)
+		}
 		
 		for (int r = stratRowNum; r <= lastRowNum; r++) {
 			// 获取指定数据行

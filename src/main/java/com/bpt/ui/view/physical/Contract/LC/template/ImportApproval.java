@@ -127,6 +127,9 @@ public class ImportApproval {
 			sb_resource.append(sb_resource.toString().equals("") ? "" : ", ")
 			.append(resource.getResourceRef());
 			
+			if (!sb_qty.toString().equals("")) 
+				sb_qty.append((char)10);
+			
 			sb_qty.append(commodityName).append(":");
 			
 			if (lcResource.getQunatity() != null) {
@@ -139,7 +142,8 @@ public class ImportApproval {
 					sb_qty.append(resource.getUint().getName());
 			}
 			
-			sb_qty.append((char)10).append((char)13);
+			if (!sb_price.toString().equals("")) 
+				sb_price.append((char)10);
 			
 			sb_price.append(commodityName).append(":");
 			
@@ -152,8 +156,6 @@ public class ImportApproval {
 				if (resource.getUint() != null)
 					sb_price.append("/").append(resource.getUint().getName());
 			}
-			
-			sb_price.append((char)10).append((char)13);
 		}
 		
 		if (!sb_commodity.toString().equals(""))
