@@ -118,7 +118,7 @@ public class ImportApproval {
 			lcResourceMapList.add(map);
 			
 			if (resource.getCommodity() != null) {
-				commodityName = resource.getCommodity().getName();
+				commodityName = resource.getCommodity().getShortName();
 				
 				sb_commodity.append(sb_commodity.toString().equals("") ? "" : ", ")
 				.append(commodityName);
