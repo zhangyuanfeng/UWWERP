@@ -170,7 +170,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		mainLayout.addStyleName("erp-box-block erp-p-15");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		
 		// 主信息布局
 		//mainInfoLayout = new VerticalLayout();
 		//buildEditMainInfo();
