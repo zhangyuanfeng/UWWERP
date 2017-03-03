@@ -52,7 +52,7 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 			addContractPaymentWindow = new AddContractPaymentWindow(context, this);
 			addContractPaymentWindow.initNewEvent(null);
 			addContractPaymentWindow.setContract(null);
-			addContractPaymentWindow.setWidth("1350px");
+			addContractPaymentWindow.setWidth("1350px"); 
 			UI.getCurrent().addWindow(addContractPaymentWindow);
 		});
 	}

@@ -84,7 +84,7 @@ public class ContractPayment implements Serializable {
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="payment_role_id")
-	private  Item payRole;
+	private  Item payRole; 
 
 	public ContractPayment() {
 	}

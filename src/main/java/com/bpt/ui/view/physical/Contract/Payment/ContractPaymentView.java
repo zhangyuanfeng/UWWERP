@@ -204,7 +204,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 						addContractPaymentWindow = new AddContractPaymentWindow(context, ContractPaymentView.this);
 						addContractPaymentWindow.initEditData(elementData);
 						addContractPaymentWindow.setContract(contract);
-						addContractPaymentWindow.setWidth("1350px");
+						addContractPaymentWindow.setWidth("1350px"); 
 						UI.getCurrent().addWindow(addContractPaymentWindow);
 					});
 					editButton.setStyleName("link");
