@@ -217,14 +217,14 @@ public class ContractDetailParameterView extends CustomComponent {
 						}
 					}
 					if (selectList.size() > 0) {
-						for (String selectName : selectList) {
-							out:for (String commodityName : commodityList) {
+						for (String commodityName : commodityList) {
+							Select select = new Select(commodityName);
+							for (String selectName : selectList) {
 								//判断resource的event与sell合同的event
-								if (commodityName.equals(selectName)) {
-									Select select = new Select(selectName);
+//								if (commodityName.equals(selectName)) {
 									for (String selectItemName : selectList) {
 										select.addItem(selectItemName);
-									}
+//									}
 									select.addValueChangeListener(new ValueChangeListener() {
 										@SuppressWarnings("unchecked")
 										public void valueChange(ValueChangeEvent event) {
@@ -281,10 +281,9 @@ public class ContractDetailParameterView extends CustomComponent {
 											}
 										}
 									});
-									mainLayout.addComponent(select);
-									break out;
 								}
 							}
+							mainLayout.addComponent(select);
 						}
 					}
 				}
