@@ -2,7 +2,9 @@ package com.bpt.ui.view.physical.Contract.LC;
 
 import java.text.DecimalFormat;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Vector;
 
 import org.activiti.engine.FormService;
@@ -93,6 +95,8 @@ public class AddLCWindow extends Window {
 	
 	private Button save;
 	private Button submit;
+	private Button resubmit;
+	private Button cancel;
 	
 	private ItemService itemService;
 	
@@ -124,6 +128,15 @@ public class AddLCWindow extends Window {
 	
 	private LCRefresh lcRefresh;
 	
+	@Autowired
+	private RepositoryService repositoryService;
+
+	@Autowired
+	private FormService formService;
+
+	@Autowired
+	private TaskService taskService;
+	
 	public AddLCWindow(@Autowired ApplicationContext context, LCRefresh lcRefresh)  {  
 		super(); // Set window caption			
 		center();
@@ -146,6 +159,11 @@ public class AddLCWindow extends Window {
 		
 		LcResourceMappingList = new Vector(); 
 		
+		repositoryService = context.getBean(RepositoryService.class);
+		
+		formService = context.getBean(FormService.class);
+		
+		taskService = context.getBean(TaskService.class);
 		
 		//Panel panel = new Panel();
 		//panel.setContent(mainLayout);
@@ -994,7 +1012,6 @@ public class AddLCWindow extends Window {
 			usdCurreny.setId(ItemConstants.ITEM_USD);
 			
 			lc.setLcCurrency(usdCurreny);
-			lc.setStatus(lcstatus);
 			lc.setImported((String) ImportedValue.getValue());
 			lc.setRequestDate(RequestDateValue.getValue());
 			lc.setSightUsance((String) SightUsanceValue.getValue());
