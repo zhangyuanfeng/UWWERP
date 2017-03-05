@@ -154,4 +154,8 @@ public class ItemConstants {
 	public static final int ITEM_UCP = 101;
 	// 商业贸易商
 	public static final int ITEM_COMMERCIAL_TRADER = 10;
+
+	// ***************************************************************
+
+	
 }
