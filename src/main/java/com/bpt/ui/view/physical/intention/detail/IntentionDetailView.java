@@ -674,8 +674,8 @@ public class IntentionDetailView extends CustomComponent {
 				commodityInfo.setWidth("100%");
 				commodityPanel.addBodyContent(commodityInfo);
 
-				// commodityInfo.setCaption("Resource"+i+":
-				// "+resourceItem.getResourceRef());
+				// ************* Line 1 *****************
+
 				Label Commodity = new Label("Commodity:");
 				Commodity.addStyleName("erp-control-label");
 				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
@@ -690,6 +690,7 @@ public class IntentionDetailView extends CustomComponent {
 				commodityInfo.addComponent(Brand, 2, 0);
 				commodityInfo.addComponent(BrandValue, 3, 0);
 
+				// ************* Line 2 *****************
 				Label Quantity = new Label("Quantity:");
 				Quantity.addStyleName("erp-control-label");
 				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
@@ -701,6 +702,7 @@ public class IntentionDetailView extends CustomComponent {
 				commodityInfo.addComponent(QuantityValue, 1, 1);
 				commodityInfo.addComponent(Tolerance, 2, 1, 3, 1);
 
+				// ************* Line 3 *****************
 				Label unitform = new Label("Unit:");
 				unitform.addStyleName("erp-control-label");
 				commodityInfo.addComponent(unitform, 0, 2);
@@ -716,12 +718,15 @@ public class IntentionDetailView extends CustomComponent {
 				commodityInfo.addComponent(currency, 2, 2);
 				commodityInfo.addComponent(cuurencyValue, 3, 2);
 
+				// ************* Line 4 *****************
 				Label priceshortform = new Label("Price Short Form:");
 				priceshortform.addStyleName("erp-control-label");
 				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
 				priceshortformValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(priceshortform, 0, 3);
 				commodityInfo.addComponent(priceshortformValue, 1, 3, 3, 3);
+
+				// ************* Line 5 *****************
 
 				Label priceformula = new Label("Price Detail:");
 				priceformula.addStyleName("erp-control-label");
@@ -731,6 +736,7 @@ public class IntentionDetailView extends CustomComponent {
 				commodityInfo.addComponent(priceformula, 0, 4);
 				commodityInfo.addComponent(priceformulaValue, 1, 4, 3, 4);
 
+				// ************* Line 6 *****************
 				// Load Port
 				Label loadPortLabel = new Label("Load Port:");
 				loadPortLabel.addStyleName("erp-control-label");
@@ -740,7 +746,7 @@ public class IntentionDetailView extends CustomComponent {
 				loadPortValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(loadPortValue, 1, 5);
 
-				// Load Port
+				// Discharging Port
 				Label dischargingPortLabel = new Label("Discharging Port:");
 				dischargingPortLabel.addStyleName("erp-control-label");
 				commodityInfo.addComponent(dischargingPortLabel, 2, 5);
@@ -749,7 +755,8 @@ public class IntentionDetailView extends CustomComponent {
 				dischargingPortValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(dischargingPortValue, 3, 5);
 
-				// Load Port
+				// ************* Line 7 *****************
+				// Laycan Start Date
 				Label laycanStartDateLabel = new Label("Laycan Start Date:");
 				laycanStartDateLabel.addStyleName("erp-control-label");
 				commodityInfo.addComponent(laycanStartDateLabel, 0, 6);
@@ -775,6 +782,7 @@ public class IntentionDetailView extends CustomComponent {
 				laycanEndDateValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(laycanEndDateValue, 3, 6);
 
+				// ************* Line 8 *****************
 				// Latest shipment Date
 				Label latestShipmentDateLabel = new Label("Latest shipment Date:");
 				latestShipmentDateLabel.addStyleName("erp-control-label");
@@ -799,6 +807,7 @@ public class IntentionDetailView extends CustomComponent {
 				latestArrivalPeriodDateValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 7);
 
+				// ************* Line 9 *****************
 				// Incoterms
 				Label incotermsLabel = new Label("Incoterms:");
 				incotermsLabel.addStyleName("erp-control-label");
@@ -808,6 +817,8 @@ public class IntentionDetailView extends CustomComponent {
 				incotermsValue.addStyleName("erp-form-control");
 				incotermsValue.setWidth("100%");
 				commodityInfo.addComponent(incotermsValue, 1, 8, 3, 8);
+
+				// ************* Line 10 *****************
 				// Notes
 				Label memoLabel = new Label("Notes:");
 				memoLabel.addStyleName("erp-control-label");
@@ -963,8 +974,7 @@ public class IntentionDetailView extends CustomComponent {
 				commodityInfo.setWidth("100%");
 				commodityPanel.addBodyContent(commodityInfo);
 
-				// commodityInfo.setCaption("Resource"+i+":
-				// "+resourceItem.getResourceRef());
+				// ************ Line 1 ******************
 				Label Commodity = new Label("Commodity:");
 				Commodity.addStyleName("erp-control-label");
 				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
@@ -979,6 +989,7 @@ public class IntentionDetailView extends CustomComponent {
 				commodityInfo.addComponent(Brand, 2, 0);
 				commodityInfo.addComponent(BrandValue, 3, 0);
 
+				// ************ Line 2 ******************
 				Label Quantity = new Label("Quantity:");
 				Quantity.addStyleName("erp-control-label");
 				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
@@ -986,11 +997,11 @@ public class IntentionDetailView extends CustomComponent {
 				Label Tolerance = new Label("+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
 						+ new Double(resourceItem.getToleranceMinus()).toString() + "%");
 				Tolerance.addStyleName("erp-form-control");
-
 				commodityInfo.addComponent(Quantity, 0, 1);
 				commodityInfo.addComponent(QuantityValue, 1, 1);
 				commodityInfo.addComponent(Tolerance, 2, 1, 3, 1);
 
+				// ************ Line 3 ******************
 				Label unitLabel = new Label("Unit:");
 				unitLabel.addStyleName("erp-control-label");
 				commodityInfo.addComponent(unitLabel, 0, 2);
@@ -1006,6 +1017,7 @@ public class IntentionDetailView extends CustomComponent {
 				commodityInfo.addComponent(currency, 2, 2);
 				commodityInfo.addComponent(cuurencyValue, 3, 2);
 
+				// ************ Line 4 ******************
 				Label priceshortform = new Label("Price Short Form:");
 				priceshortform.addStyleName("erp-control-label");
 				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
@@ -1013,6 +1025,7 @@ public class IntentionDetailView extends CustomComponent {
 				commodityInfo.addComponent(priceshortform, 0, 3);
 				commodityInfo.addComponent(priceshortformValue, 1, 3, 3, 3);
 
+				// ************ Line 5 ******************
 				Label priceformula = new Label("Price Detail:");
 				priceformula.addStyleName("erp-control-label");
 				Label priceformulaValue = new Label(resourceItem.getPriceFormula());
@@ -1021,6 +1034,7 @@ public class IntentionDetailView extends CustomComponent {
 				commodityInfo.addComponent(priceformula, 0, 4);
 				commodityInfo.addComponent(priceformulaValue, 1, 4, 3, 4);
 
+				// ************ Line 6 ******************
 				// Load Port
 				Label loadPortLabel = new Label("Load Port:");
 				loadPortLabel.addStyleName("erp-control-label");
@@ -1039,6 +1053,7 @@ public class IntentionDetailView extends CustomComponent {
 				dischargingPortValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(dischargingPortValue, 3, 5);
 
+				// ************ Line 7 ******************
 				// Load Port
 				Label laycanStartDateLabel = new Label("Laycan Start Date:");
 				laycanStartDateLabel.addStyleName("erp-control-label");
@@ -1065,6 +1080,7 @@ public class IntentionDetailView extends CustomComponent {
 				laycanEndDateValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(laycanEndDateValue, 3, 6);
 
+				// ************ Line 8 ******************
 				// Latest shipment Date
 				Label latestShipmentDateLabel = new Label("Latest shipment Date:");
 				latestShipmentDateLabel.addStyleName("erp-control-label");
@@ -1089,6 +1105,7 @@ public class IntentionDetailView extends CustomComponent {
 				latestArrivalPeriodDateValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 7);
 
+				// ************ Line 9 ******************
 				// Incoterms
 				Label incotermsLabel = new Label("Incoterms:");
 				incotermsLabel.addStyleName("erp-control-label");
@@ -1099,6 +1116,7 @@ public class IntentionDetailView extends CustomComponent {
 				incotermsValue.setWidth("100%");
 				commodityInfo.addComponent(incotermsValue, 1, 8, 3, 8);
 
+				// ************ Line 10 ******************
 				// Notes
 				Label memoLabel = new Label("Notes:");
 				memoLabel.addStyleName("erp-control-label");

@@ -91,6 +91,25 @@ public class Contractresource implements Serializable {
 
 	private String memo;
 
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "settlement_id")
+	private Item Settlement;
+
+	@Column(name = "is_floor_price")
+	private Boolean isFloorPrice;
+
+	@Column(name = "floor_price_details")
+	private String floorPriceDetails;
+
+	@Column(name = "load_date_start")
+	private Date loadDateStart;
+
+	@Column(name = "load_date_end")
+	private Date loadDateEnd;
+
+	@Column(name = "unload_date_end")
+	private Date unloadDateEnd;
+
 	public Contractresource() {
 	}
 
@@ -276,6 +295,54 @@ public class Contractresource implements Serializable {
 
 	public void setMemo(String memo) {
 		this.memo = memo;
+	}
+
+	public Item getSettlement() {
+		return Settlement;
+	}
+
+	public void setSettlement(Item settlement) {
+		Settlement = settlement;
+	}
+
+	public Boolean getIsFloorPrice() {
+		return isFloorPrice;
+	}
+
+	public void setIsFloorPrice(Boolean isFloorPrice) {
+		this.isFloorPrice = isFloorPrice;
+	}
+
+	public String getFloorPriceDetails() {
+		return floorPriceDetails;
+	}
+
+	public void setFloorPriceDetails(String floorPriceDetails) {
+		this.floorPriceDetails = floorPriceDetails;
+	}
+
+	public Date getLoadDateStart() {
+		return loadDateStart;
+	}
+
+	public void setLoadDateStart(Date loadDateStart) {
+		this.loadDateStart = loadDateStart;
+	}
+
+	public Date getLoadDateEnd() {
+		return loadDateEnd;
+	}
+
+	public void setLoadDateEnd(Date loadDateEnd) {
+		this.loadDateEnd = loadDateEnd;
+	}
+
+	public Date getUnloadDateEnd() {
+		return unloadDateEnd;
+	}
+
+	public void setUnloadDateEnd(Date unloadDateEnd) {
+		this.unloadDateEnd = unloadDateEnd;
 	}
 
 	@Override
