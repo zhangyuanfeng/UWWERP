@@ -146,6 +146,29 @@ public class Contract implements Serializable {
 	@Column(name = "offer_date")
 	private Date offerDate;
 
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "offer_counterparty_id")
+	private Company offerCounterparty;
+
+	private String strategy;
+
+	@Column(name = "payment_terms_remarks")
+	private String paymentTermsRemarks;
+
+	@Column(name = "ciq_due_date")
+	private Integer ciqDueDate;
+
+	private String turntime;
+
+	@Column(name = "demurrage_rate")
+	private Double demurrageRate;
+
+	@Column(name = "additional_remarks")
+	private String additionalRemarks;
+
+	@Column(name = "offer_confirmation_date")
+	private Date offerConfirmationDate;
+
 	public Contract() {
 	}
 
@@ -403,6 +426,70 @@ public class Contract implements Serializable {
 
 	public void setOfferDate(Date offerDate) {
 		this.offerDate = offerDate;
+	}
+
+	public Company getOfferCounterparty() {
+		return offerCounterparty;
+	}
+
+	public void setOfferCounterparty(Company offerCounterparty) {
+		this.offerCounterparty = offerCounterparty;
+	}
+
+	public String getStrategy() {
+		return strategy;
+	}
+
+	public void setStrategy(String strategy) {
+		this.strategy = strategy;
+	}
+
+	public String getPaymentTermsRemarks() {
+		return paymentTermsRemarks;
+	}
+
+	public void setPaymentTermsRemarks(String paymentTermsRemarks) {
+		this.paymentTermsRemarks = paymentTermsRemarks;
+	}
+
+	public Integer getCiqDueDate() {
+		return ciqDueDate;
+	}
+
+	public void setCiqDueDate(Integer ciqDueDate) {
+		this.ciqDueDate = ciqDueDate;
+	}
+
+	public String getTurntime() {
+		return turntime;
+	}
+
+	public void setTurntime(String turntime) {
+		this.turntime = turntime;
+	}
+
+	public Double getDemurrageRate() {
+		return demurrageRate;
+	}
+
+	public void setDemurrageRate(Double demurrageRate) {
+		this.demurrageRate = demurrageRate;
+	}
+
+	public String getAdditionalRemarks() {
+		return additionalRemarks;
+	}
+
+	public void setAdditionalRemarks(String additionalRemarks) {
+		this.additionalRemarks = additionalRemarks;
+	}
+
+	public Date getOfferConfirmationDate() {
+		return offerConfirmationDate;
+	}
+
+	public void setOfferConfirmationDate(Date offerConfirmationDate) {
+		this.offerConfirmationDate = offerConfirmationDate;
 	}
 
 	@Override
