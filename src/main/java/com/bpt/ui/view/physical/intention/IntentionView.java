@@ -55,9 +55,10 @@ public class IntentionView extends CustomComponent implements BaseView {
 	public void initUI() {
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
+		setCompositionRoot(mainLayout);
 
 		// 工具条布局
 		CssLayout barlayout = new CssLayout();
