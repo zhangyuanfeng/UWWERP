@@ -12,7 +12,14 @@
       <extensionElements>
         <activiti:formProperty id="ApproveAction" name="ApproveAction" type="string" required="true"></activiti:formProperty>
         <activiti:formProperty id="ApproveCmnt" name="ApproveCmnt" type="string" required="true"></activiti:formProperty>
-        <activiti:taskListener event="create" class="com.bpt.activiti.listener.GetManagerByCostCenterListinerImpl"></activiti:taskListener>
+        <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
+          <activiti:field name="department">
+            <activiti:string><![CDATA[General Department]]></activiti:string>
+          </activiti:field>
+          <activiti:field name="role">
+            <activiti:string><![CDATA[01]]></activiti:string>
+          </activiti:field>
+        </activiti:taskListener>
         <activiti:taskListener event="create" class="com.bpt.activiti.listener.UpdateStatusListinerImpl">
           <activiti:field name="statusUpdate">
             <activiti:string><![CDATA[Pending Approval]]></activiti:string>
@@ -59,7 +66,18 @@
     <sequenceFlow id="flow13" name="Resubmit" sourceRef="Rejected" targetRef="Approve">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${RejectedAction == 'ReSubmit'}]]></conditionExpression>
     </sequenceFlow>
-    <userTask id="usertask1" name="General Dept Mgr Confirm"></userTask>
+    <userTask id="usertask1" name="General Dept Mgr Confirm">
+      <extensionElements>
+        <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
+          <activiti:field name="department">
+            <activiti:string><![CDATA[General Department]]></activiti:string>
+          </activiti:field>
+          <activiti:field name="role">
+            <activiti:string><![CDATA[02]]></activiti:string>
+          </activiti:field>
+        </activiti:taskListener>
+      </extensionElements>
+    </userTask>
     <sequenceFlow id="flow14" name="Approve" sourceRef="Approve" targetRef="usertask1">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
@@ -130,14 +148,14 @@
         <omgdi:waypoint x="210.0" y="203.0"></omgdi:waypoint>
         <omgdi:waypoint x="210.0" y="261.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="227.0" y="222.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="42.0" x="227.0" y="222.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow15" id="BPMNEdge_flow15">
         <omgdi:waypoint x="210.0" y="331.0"></omgdi:waypoint>
         <omgdi:waypoint x="210.0" y="400.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="227.0" y="349.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="42.0" x="227.0" y="349.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow16" id="BPMNEdge_flow16">
@@ -145,7 +163,7 @@
         <omgdi:waypoint x="430.0" y="295.0"></omgdi:waypoint>
         <omgdi:waypoint x="430.0" y="196.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="339.0" y="301.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="30.0" x="339.0" y="301.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
