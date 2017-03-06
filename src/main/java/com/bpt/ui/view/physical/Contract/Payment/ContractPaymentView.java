@@ -37,7 +37,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 	private BeanItemContainer<ContractPayment> container;
 
 	private Label ContractReference;
-	
+
 	private ERPPanel panel;
 
 	private AddContractPaymentWindow addContractPaymentWindow;
@@ -49,28 +49,26 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 
-	
 		//
 		setSizeFull();
-		
+
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		mainLayout.addStyleName("erp-box-block erp-p-15");
 		setCompositionRoot(mainLayout);
 
-		
-		//自定义容器
+		// 自定义容器
 		panel = new ERPPanel();
 		panel.setHeader("Contract Reference:");
 		mainLayout.addComponent(panel);
 
-		//表格
+		// 表格
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
 		panel.addBodyContent(table);
-		
-		//按钮
+
+		// 按钮
 		Button addContract = new Button("New Payment");
 		addContract.addStyleName("erp-btn erp-primary");
 		addContract.addClickListener(e -> {
@@ -155,7 +153,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				if(elementData.getCurrency()==null)
+				if (elementData.getCurrency() == null)
 					return new Label("");
 				return new Label(elementData.getCurrency().getName());
 
@@ -188,7 +186,8 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 				ContractPayment elementData = (ContractPayment) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
 
-				if(elementData.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_DRAFT || elementData.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_REJECT){
+				if (elementData.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_DRAFT
+						|| elementData.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_REJECT) {
 					Button editButton = new Button("Edit");
 					editButton.addClickListener(e -> {
 						addContractPaymentWindow = new AddContractPaymentWindow(context, ContractPaymentView.this);
@@ -202,7 +201,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 				}
 				Button browseButton = new Button("Browse");
 				browseButton.addClickListener(e -> {
-					BrowsePaymentWindow browsePaymentWindow = new BrowsePaymentWindow(context);
+					BrowsePaymentWindow browsePaymentWindow = context.getBean(BrowsePaymentWindow.class);
 					browsePaymentWindow.initData(elementData);
 					browsePaymentWindow.setWidth("1500");
 					UI.getCurrent().addWindow(browsePaymentWindow);
@@ -215,7 +214,6 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "status",
 				"estPaymentDate", "paymentDate", "requestPaymentDate", "requestBy", "detail", "Action");
 		table.setWidth("100%");
-
 
 	}
 

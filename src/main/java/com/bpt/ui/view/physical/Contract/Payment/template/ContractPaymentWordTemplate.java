@@ -1,0 +1,227 @@
+package com.bpt.ui.view.physical.Contract.Payment.template;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import org.apache.poi.xwpf.usermodel.XWPFParagraph;
+import org.apache.poi.xwpf.usermodel.XWPFRun;
+import org.apache.poi.xwpf.usermodel.XWPFTable;
+import org.apache.poi.xwpf.usermodel.XWPFTableCell;
+import org.apache.poi.xwpf.usermodel.XWPFTableRow;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.configure.FtpHelper;
+import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.ContractPayment;
+import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.entity.Contractresource;
+import com.bpt.service.ContractInvoiceDetailService;
+import com.bpt.service.ContractPaymentDetailService;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
+
+	private ContractPayment contractPayment;
+	private String templateName;
+
+	@Autowired
+	private ApplicationContext context;
+	@Autowired
+	private ContractPaymentDetailService contractPaymentDetailService;
+	@Autowired
+	private ContractInvoiceDetailService contractInvoiceDetailService;
+
+	public void initData(ContractPayment contractPayment, String templateName) {
+		this.contractPayment = contractPayment;
+		this.templateName = templateName;
+	}
+
+	private Map<String, String> buildData() {
+
+		// 重量
+		StringBuffer quantity = new StringBuffer();
+		// 商品名称
+		StringBuffer commodityName = new StringBuffer();
+		// 资源编号
+		StringBuffer resourceRef = new StringBuffer();
+		// 合同编号
+		StringBuffer countractRef = new StringBuffer();
+		// 发票编号
+		StringBuffer invoiceRef = new StringBuffer();
+
+		// 获取付款所针对的付款明细
+		List<ContractPaymentDetail> contractPaymentDetails = contractPaymentDetailService
+				.findByPayment(contractPayment);
+
+		for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
+			// 从付款明细中获取发票
+			ContractInvoice contractInvoice = contractPaymentDetail.getContractInvoice();
+			invoiceRef.append(contractInvoice.getInvoiceRef()).append("/");
+
+			// 根据发票查寻发票明细
+			List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService
+					.findByContractInvoice(contractInvoice);
+
+			for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
+				// 从发票明细中获取费用
+				ContractCost contractCost = contractInvoiceDetail.getContractCost();
+				// 从费用中获取资源
+				Contractresource contractresource = contractCost.getContractresource();
+
+				Contract contract = null;
+				// 从资源获取合同
+				if (contractresource != null) {
+					contract = contractresource.getContract();
+				}
+
+				countractRef.append(contract == null ? "" : contract.getContractId()).append("/");
+				resourceRef.append(contractresource == null ? "" : contractresource.getResourceRef()).append("/");
+				commodityName.append(contractresource == null ? "" : contractresource.getCommodity().getName())
+						.append("/");
+			}
+		}
+
+		deleteChar(quantity);
+		deleteChar(countractRef);
+		deleteChar(resourceRef);
+		deleteChar(commodityName);
+		deleteChar(invoiceRef);
+
+		// 将信息转换称Map
+		Map<String, String> contractPaymentMap = new HashMap<>();
+		// 生成的子项信息
+		contractPaymentMap.put("${Quantity}", quantity.toString());
+		contractPaymentMap.put("${ContractRef}", countractRef.toString());
+		contractPaymentMap.put("${ResourceRef}", resourceRef.toString());
+		contractPaymentMap.put("${CommodityName}", commodityName.toString());
+		contractPaymentMap.put("${InvoiceRef}", invoiceRef.toString());
+
+		// 主项信息
+		contractPaymentMap.put("${PaymentDate}",
+				contractPayment.getPaymentDate() == null ? "" : contractPayment.getPaymentDate().toString());
+		contractPaymentMap.put("${PaymentTerm}",
+				contractPayment.getPaymentTerm() == null ? "" : contractPayment.getPaymentTerm().getName());
+		contractPaymentMap.put("${LCNO}",
+				contractPayment.getLc() == null ? "" : contractPayment.getLc().getLcReference());
+		contractPaymentMap.put("${BankName}", contractPayment.getBankAccount() == null ? ""
+				: contractPayment.getBankAccount().getBank().getCompanyName());
+		contractPaymentMap.put("${Currency}",
+				contractPayment.getCurrency() == null ? "" : contractPayment.getCurrency().getName());
+		contractPaymentMap.put("${Amount}",
+				contractPayment.getAmount() == null ? "" : contractPayment.getAmount().toString());
+		contractPaymentMap.put("${CounterParty}",
+				contractPayment.getCounterparty() == null ? "" : contractPayment.getCounterparty().getCompanyName());
+
+		return contractPaymentMap;
+	}
+
+	private void deleteChar(StringBuffer buffer) {
+		if (buffer.length() > 0)
+			buffer.deleteCharAt(buffer.length() - 1);
+	}
+
+	@SuppressWarnings("unchecked")
+	public void fillDoc(InputStream soruce, OutputStream target, Map<String, String> map) throws IOException {
+		// 通过流来创建文件，扩展型高些
+		@SuppressWarnings("resource")
+		XWPFDocument doc = new XWPFDocument(soruce);
+		// 获取文件中表格的迭代器
+		Iterator<XWPFTable> tables = doc.getTablesIterator();
+		int i = 0;
+		while (tables.hasNext()) {
+			XWPFTable table = tables.next();
+			if (i == 0) {
+				fillTabel(table, map);
+			}
+			i++;
+		}
+		// 将处理过的文档写入到输出流中
+		doc.write(target);
+	}
+
+	private void fillTabel(XWPFTable table, Map<String, String> obj) {
+		List<XWPFTableRow> rows = table.getRows();
+		for (XWPFTableRow row : rows) {
+			List<XWPFTableCell> cells = row.getTableCells();
+			for (XWPFTableCell cell : cells) {
+				String key = cell.getText();
+				String value = obj.get(key);
+				// cell.setText(value);
+				if (value != null)
+					readParagraph(cell, value);
+			}
+		}
+	}
+
+	private void readParagraph(XWPFTableCell cell, String value) {
+		List<XWPFParagraph> paragraphs = cell.getParagraphs();
+		for (XWPFParagraph paragraph : paragraphs) {
+			List<XWPFRun> runs = paragraph.getRuns();
+			for (XWPFRun run : runs) {
+				run.setText(value, 0);
+			}
+		}
+	}
+
+	// 根据行模板及数据对象生成新的行
+	private static void fillTable(XWPFTable table, int templateIndex, List<Map<String, String>> objs) {
+		if (table == null || objs == null)
+			return;
+		// 获取模版行
+		XWPFTableRow rowTemplate = table.getRow(templateIndex);
+		List<XWPFTableCell> cells = rowTemplate.getTableCells();
+		// 新生成的行在模版行下面
+		int pos = templateIndex;
+		for (Map<String, String> obj : objs) {
+			// 一个对象生个一行
+			XWPFTableRow row = table.insertNewTableRow(++pos);
+			// 根据模版行中的参数来设置数值
+			for (XWPFTableCell cell : cells) {
+				// 获取cell中的变量
+				String key = cell.getText();
+				// 根据变量到obj中取出对应的值
+				String value = obj.get(key);
+				// 生成一个cell
+				XWPFTableCell tempCell = row.createCell();
+				// 将值填入到新生成的cell中
+				tempCell.setText(value);
+			}
+		}
+		table.removeRow(templateIndex);
+	}
+
+	@Override
+	public InputStream getStream() {
+
+		Map<String, String> map = buildData();
+		ByteArrayOutputStream source = new ByteArrayOutputStream();
+		ByteArrayOutputStream target = new ByteArrayOutputStream();
+		try {
+			// 从FTP服务器读取模板文件
+			FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/Template/");
+			ftpHelper.retrieveFile(templateName, source);
+			// 将文件与数据整合
+			fillDoc(new ByteArrayInputStream(source.toByteArray()), target, map);
+		} catch (Exception e) {
+			System.out.println(e.getMessage());
+		}
+		return new ByteArrayInputStream(target.toByteArray());
+		// return new ByteArrayInputStream(source.toByteArray());
+	}
+
+}
