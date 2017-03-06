@@ -72,7 +72,7 @@ public class QueryUserCompanyViewImpl extends CustomComponent implements BaseVie
 		bodyLayout.addComponent(headerLayout);
 
 		Table table = buildTable();
-		table.setWidth("100%");
+		table.setSizeFull();
 		bodyLayout.addComponent(table);
 		bodyLayout.setExpandRatio(table, 1.0f);
 		
@@ -118,6 +118,7 @@ public class QueryUserCompanyViewImpl extends CustomComponent implements BaseVie
 	private Table buildTable() {
 
 		table = new Table();
+		table.setSizeFull();
 		table.addStyleName("erp-table erp-table-striped");;
 		table.setPageLength(10);
 		
