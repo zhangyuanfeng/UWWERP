@@ -176,10 +176,10 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 		otherPanel.addHeaderBtns(addContract);
 		addContract.addStyleName("erp-btn erp-primary");
 		addContract.addClickListener(e -> {
-			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context);
-			addContractEventWindow.initNewEvent(null);
-			addContractEventWindow.setWidth("500px");
-			UI.getCurrent().addWindow(addContractEventWindow);
+			AddCostWindow addCostWindow = new AddCostWindow(context, CostView.this);
+			addCostWindow.initNewCost(null);
+			addCostWindow.setWidth("500px");
+			UI.getCurrent().addWindow(addCostWindow);
 		});
 		
 		// 表格
@@ -251,10 +251,10 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 				Button editButton = new Button("Edit");
 
 				editButton.addClickListener(e -> {
-					AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context);
-					addContractEventWindow.initEditData(elementData);
-					addContractEventWindow.setWidth("500");
-					UI.getCurrent().addWindow(addContractEventWindow);
+					AddCostWindow addCostWindow = new AddCostWindow(context, CostView.this);
+					addCostWindow.initEditData(elementData);
+					addCostWindow.setWidth("500");
+					UI.getCurrent().addWindow(addCostWindow);
 				});
 				editButton.setStyleName("link");
 
