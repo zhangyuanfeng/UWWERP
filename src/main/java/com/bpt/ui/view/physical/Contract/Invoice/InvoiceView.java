@@ -72,9 +72,9 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 	private void initUI() {
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
 		
 		//工具条布局
 		CssLayout barlayout = new CssLayout();
