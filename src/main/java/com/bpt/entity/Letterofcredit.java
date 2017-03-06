@@ -193,6 +193,9 @@ public class Letterofcredit implements Serializable {
 	@Column(name="latest_shipment_date")
 	private Date latestShipmentDate;
 	
+	@Column(name="latest_open_date")
+	private Date latestOpenDate;
+	
 	public Letterofcredit() {
 	}
 
@@ -614,5 +617,13 @@ public class Letterofcredit implements Serializable {
 
 	public void setLatestShipmentDate(Date latestShipmentDate) {
 		this.latestShipmentDate = latestShipmentDate;
+	}
+
+	public Date getLatestOpenDate() {
+		return latestOpenDate;
+	}
+
+	public void setLatestOpenDate(Date latestOpenDate) {
+		this.latestOpenDate = latestOpenDate;
 	}
 }

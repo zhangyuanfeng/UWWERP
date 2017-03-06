@@ -191,8 +191,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherPanel.addHeaderBtns(addContract);
 		addContract.addStyleName("erp-btn erp-primary");
 		addContract.addClickListener(e -> {
-			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context);
-			addContractEventWindow.initNewEvent(contract);
+			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context, ContractDetailCostView.this);
+			addContractEventWindow.initNewCost(contract);
 			addContractEventWindow.setWidth("500px");
 			UI.getCurrent().addWindow(addContractEventWindow);
 		});
@@ -270,7 +270,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				Button editButton = new Button("Edit");
 
 				editButton.addClickListener(e -> {
-					AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context);
+					AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context, ContractDetailCostView.this);
 					addContractEventWindow.initEditData(elementData);
 					addContractEventWindow.setWidth("500");
 					UI.getCurrent().addWindow(addContractEventWindow);

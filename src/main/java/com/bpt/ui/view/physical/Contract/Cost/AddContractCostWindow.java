@@ -2,10 +2,10 @@ package com.bpt.ui.view.physical.Contract.Cost;
  
 import java.util.Date;
 import java.util.List;
- 
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
- 
+
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
@@ -17,7 +17,6 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -34,7 +33,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
  
@@ -66,7 +64,9 @@ public class AddContractCostWindow extends Window {
     
     private ContractCost contractCost;
     
-    public AddContractCostWindow(@Autowired ApplicationContext context)  {  
+    private CostRefresh costRefresh;
+    
+    public AddContractCostWindow(@Autowired ApplicationContext context, CostRefresh costRefresh)  {  
         super(); // Set window caption            
         center();
         
@@ -77,6 +77,8 @@ public class AddContractCostWindow extends Window {
         contractresourceService = context.getBean(ContractresourceService.class);
         
         contractCostService = context.getBean(ContractCostService.class);
+        
+        this.costRefresh = costRefresh;
         
         VerticalLayout mainLayout = new VerticalLayout();
         mainLayout.setSpacing(true);
@@ -216,6 +218,10 @@ public class AddContractCostWindow extends Window {
                 contractCost.setContractresource(contractresource);
             }
             
+            Item status = new Item();
+            status.setId(ItemConstants.ITEM_COST_PENDING_APPROVAL);
+            contractCost.setStatus(status);
+            
             contractCostService.save(contractCost);
                 
             commitAfter();                        
@@ -231,7 +237,7 @@ public class AddContractCostWindow extends Window {
     }
  
  
-    public void initNewEvent(Contract contract) {
+    public void initNewCost(Contract contract) {
             this.contract = contract;
             List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
             costCenterValue.removeAllItems();
@@ -267,8 +273,8 @@ public class AddContractCostWindow extends Window {
     //提交后关闭
     public void commitAfter() {
         close();    
-        ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-        view.getContractCostView().initDate(contract);
+        
+        costRefresh.refresh(contract);
     }
         
     private User getCurrentUser() {

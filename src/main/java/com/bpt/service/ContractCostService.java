@@ -91,4 +91,16 @@ public class ContractCostService {
 		
 		return contractCostRepository.findByCostTypeItemGroup(costTypeGroup);
 	}
+	
+	public List<ContractCost> findByStatus(Item status) {
+		if (status == null || status.getId() == null) {
+			return new ArrayList<ContractCost>();
+		}
+		
+		return contractCostRepository.findByStatus(status);
+	}
+	
+	public List<ContractCost> findAll() {
+		return contractCostRepository.findAll();
+	}
 }

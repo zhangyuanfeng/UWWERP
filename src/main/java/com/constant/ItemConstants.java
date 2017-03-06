@@ -158,6 +158,9 @@ public class ItemConstants {
 	public static final int ITEM_UCP = 101;
 	// 商业贸易商
 	public static final int ITEM_COMMERCIAL_TRADER = 10;
+	// 申请确认
+	public static final int ITEM_COST_PENDING_APPROVAL = 128;
+	
 
 	// ***************************************************************
 
