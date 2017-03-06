@@ -1,13 +1,17 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.util.Date;
 import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.OneToMany;
 
@@ -40,7 +44,67 @@ public class Ship implements Serializable {
 	//bi-directional many-to-one association to ContractShipmentInfo
 	@OneToMany(mappedBy="ship")
 	private List<ContractShipmentInfo> contractShipmentInfos;
-
+	
+	private String parameters;
+	
+	private Integer dwt;
+	
+	@Column(name="keel_height")
+	private Double keelHeight;
+	
+	@Column(name="previous_name")
+	private String previousName;
+	
+	@Column(name="date_of_build")
+	private Date buildDate;
+	
+	private String flag;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "class_society_id")
+	private Item classSocietyId ;
+	
+	private Double draught;
+	
+	private Double loa;
+	
+	private Double beam;
+	
+	@Column(name="moulded_depth")
+	private Double mouldedDepth;
+	
+	@Column(name="keel_to_hatch_coaming_distance")
+	private Double keelToHatchCoamingDistance;
+	
+	private Double tpc;
+	
+	private Double grt;
+	
+	private Double nrt;
+	
+	@Column(name="wlthc_normal")
+	private Double wlthcNormal;
+	
+	@Column(name="wlthc_fully")
+	private Double wlthcFully;
+	
+	private Boolean strengthened;
+	
+	@Column(name="equipped_with_centreline_compass")
+	private Boolean equippedWithCentrelineCompass;
+	
+	@Column(name="last_drydock_date")
+	private  Date lastDrydockDate;
+	
+	@Column(name="p_i_club")
+	private String piClub;
+	
+	@Column(name="hull_machinery_value")
+	private Double hullMachineryValue;
+	
+	@Column(name="insurers_detail")
+	private String insurersDetail; 
+	
 	public Ship() {
 	}
 
@@ -112,6 +176,190 @@ public class Ship implements Serializable {
 		contractShipmentInfo.setShip(null);
 
 		return contractShipmentInfo;
+	}
+	
+	public String getParameters() {
+		return parameters;
+	}
+
+	public void setParameters(String parameters) {
+		this.parameters = parameters;
+	}
+
+	public Integer getDwt() {
+		return dwt;
+	}
+
+	public void setDwt(Integer dwt) {
+		this.dwt = dwt;
+	}
+
+	public Double getKeelHeight() {
+		return keelHeight;
+	}
+
+	public void setKeelHeight(Double keelHeight) {
+		this.keelHeight = keelHeight;
+	}
+
+	public String getPreviousName() {
+		return previousName;
+	}
+
+	public void setPreviousName(String previousName) {
+		this.previousName = previousName;
+	}
+
+	public Date getBuildDate() {
+		return buildDate;
+	}
+
+	public void setBuildDate(Date buildDate) {
+		this.buildDate = buildDate;
+	}
+
+	public String getFlag() {
+		return flag;
+	}
+
+	public void setFlag(String flag) {
+		this.flag = flag;
+	}
+
+	public Item getClassSocietyId() {
+		return classSocietyId;
+	}
+
+	public void setClassSocietyId(Item classSocietyId) {
+		this.classSocietyId = classSocietyId;
+	}
+
+	public Double getDraught() {
+		return draught;
+	}
+
+	public void setDraught(Double draught) {
+		this.draught = draught;
+	}
+
+	public Double getLoa() {
+		return loa;
+	}
+
+	public void setLoa(Double loa) {
+		this.loa = loa;
+	}
+
+	public Double getBeam() {
+		return beam;
+	}
+
+	public void setBeam(Double beam) {
+		this.beam = beam;
+	}
+
+	public Double getMouldedDepth() {
+		return mouldedDepth;
+	}
+
+	public void setMouldedDepth(Double mouldedDepth) {
+		this.mouldedDepth = mouldedDepth;
+	}
+
+	public Double getKeelToHatchCoamingDistance() {
+		return keelToHatchCoamingDistance;
+	}
+
+	public void setKeelToHatchCoamingDistance(Double keelToHatchCoamingDistance) {
+		this.keelToHatchCoamingDistance = keelToHatchCoamingDistance;
+	}
+
+	public Double getTpc() {
+		return tpc;
+	}
+
+	public void setTpc(Double tpc) {
+		this.tpc = tpc;
+	}
+
+	public Double getGrt() {
+		return grt;
+	}
+
+	public void setGrt(Double grt) {
+		this.grt = grt;
+	}
+
+	public Double getNrt() {
+		return nrt;
+	}
+
+	public void setNrt(Double nrt) {
+		this.nrt = nrt;
+	}
+
+	public Double getWlthcNormal() {
+		return wlthcNormal;
+	}
+
+	public void setWlthcNormal(Double wlthcNormal) {
+		this.wlthcNormal = wlthcNormal;
+	}
+
+	public Double getWlthcFully() {
+		return wlthcFully;
+	}
+
+	public void setWlthcFully(Double wlthcFully) {
+		this.wlthcFully = wlthcFully;
+	}
+
+	public Boolean getStrengthened() {
+		return strengthened;
+	}
+
+	public void setStrengthened(Boolean strengthened) {
+		this.strengthened = strengthened;
+	}
+
+	public Boolean getEquippedWithCentrelineCompass() {
+		return equippedWithCentrelineCompass;
+	}
+
+	public void setEquippedWithCentrelineCompass(Boolean equippedWithCentrelineCompass) {
+		this.equippedWithCentrelineCompass = equippedWithCentrelineCompass;
+	}
+
+	public Date getLastDrydockDate() {
+		return lastDrydockDate;
+	}
+
+	public void setLastDrydockDate(Date lastDrydockDate) {
+		this.lastDrydockDate = lastDrydockDate;
+	}
+
+	public String getPiClub() {
+		return piClub;
+	}
+
+	public void setPiClub(String piClub) {
+		this.piClub = piClub;
+	}
+
+	public Double getHullMachineryValue() {
+		return hullMachineryValue;
+	}
+
+	public void setHullMachineryValue(Double hullMachineryValue) {
+		this.hullMachineryValue = hullMachineryValue;
+	}
+
+	public String getInsurersDetail() {
+		return insurersDetail;
+	}
+
+	public void setInsurersDetail(String insurersDetail) {
+		this.insurersDetail = insurersDetail;
 	}
 
 	@Override

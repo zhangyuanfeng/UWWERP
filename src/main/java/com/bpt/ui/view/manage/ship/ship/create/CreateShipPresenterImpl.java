@@ -38,8 +38,10 @@ public class CreateShipPresenterImpl implements CreateShipPresenter {
 	public void init() {
 		ItemGroup itemGroup = itemGroupService.findByName("Ship Type");
 		
-		view.setShipTypeOwnerList(itemService.findByItemGroup(itemGroup), companyService.findAll());
+		view.setShipTypeOwnerList(itemService.findByItemGroup(itemGroup), companyService.findByCompanyTypeId(47));
 		
+		view.setClassSocietyList(itemService.findByGroup(52));
+				
 		ship = new Ship();
 		view.setShip(ship, new Item(), new Company());
 	}

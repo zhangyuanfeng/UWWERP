@@ -37,7 +37,8 @@ public class EditShipPresenterImpl implements EditShipPresenter {
 	public void findOne(Integer id) {
 		ItemGroup itemGroup = itemGroupService.findByName("Ship Type");
 		
-		editShipView.initShipTypeOwnerCombox(itemService.findByItemGroup(itemGroup), companyService.findAll());
+		editShipView.initShipTypeOwnerCombox(itemService.findByItemGroup(itemGroup), companyService.findByCompanyTypeId(47));
+		editShipView.setClassSocietyList(itemService.findByGroup(52));
 		
 		ship = shipService.findById(id);
 		Item type = ship.getShipTypeId() == null ? null : itemService.findById(ship.getShipTypeId());
