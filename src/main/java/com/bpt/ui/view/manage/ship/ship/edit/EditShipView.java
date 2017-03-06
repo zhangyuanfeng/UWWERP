@@ -19,4 +19,6 @@ public interface EditShipView {
 	public void showInfo(String info);
 	
 	public void submitEnable();
+	
+	public void setClassSocietyList(List<Item> classSocietyList);
 }

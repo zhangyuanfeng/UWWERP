@@ -16,4 +16,6 @@ public interface CreateShipWindow {
 	public void submitAfter();
 	
 	public void submitEnable();
+	
+	public void setClassSocietyList(List<Item> classSocietyList);
 }

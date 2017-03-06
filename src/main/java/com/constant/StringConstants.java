@@ -134,7 +134,7 @@ public class StringConstants {
     public static final String ENGLISH_NAME = "英文名";
     public static final String SHIP_RADIO = "船舶无线电";
     public static final String CARRYING_WEIGHT = "载重";
-    public static final String DRAUGHT = "吃水";
+    //public static final String DRAUGHT = "吃水";
     public static final String SIZE = "尺寸";
     public static final String ORE_NAME = "品种名称";
     public static final String DIGGINGS = "矿山";
@@ -206,6 +206,7 @@ public class StringConstants {
     public static final String PLACE_NAME_CANNOT_BE_NULL = "Place Name can not be null.";
     public static final String PLACE_NAME_ALREADY_EXISTS = "The Place Name already exists.";
     public static final String PLACE_CANNOT_DELETE = "The Place is used and can not be deleted.";
+
     // Port
     public static final String PORT_PLACE = "Port Place";
     public static final String PORT_NAME = "Port Name";
@@ -219,6 +220,31 @@ public class StringConstants {
     public static final String SHIP_IMO = "Ship IMO";
     public static final String SHIP_MMSI = "Ship MMSI";
     public static final String SHIP_NAME = "Ship Name";
+    public static final String PARAMETERS="Parameters";
+    public static final String DWT="Dwt";
+    public static final String KEEL_HEIGHT="Keel Height";
+    public static final String PREVIOUS_NAME="Previous Name";
+    public static final String BUILD_DATE="Build Date";
+    public static final String FLAG="Flag";
+    public static final String CLASS_SOCIETY_ID="Class Society Id";
+    public static final String DRAUGHT="Draught";
+    public static final String LOA="Loa";
+    public static final String BEAM="Beam";
+    public static final String MOULDED_DEPTH="Moulded Depth";
+    public static final String KEEL_TO_HATCH_COAMING_DISTANCE="Keel To Hatch Coaming Distance";
+    public static final String TPC="Tpc";
+    public static final String GRT="Grt";
+    public static final String NRT="Nrt";
+    public static final String WLTHC_NORMAL="Wlthc Normal";
+    public static final String WLTHC_FULLY="Wlthc Fully";
+    public static final String STRENGTHENED="Strengthened";
+    public static final String EQUIPPED_WITH_CENTREL_LINR_COMPASS="Equipped With Centre Line Compass";
+    public static final String LAST_DRYDOCK_DATE="Last Drydock Date";
+    public static final String PICLUB="PiClub";
+    public static final String HULL_MACHINERY_VALUE="Hull Machinery Value";
+    public static final String INSURERS_DETAIL="Insurers Detail";
+    public static final String SHIP_OWNER_CAN_NOT_BE_NULL="Ship Owner  can not be null";
+    public static final String SHIP_TYPE_CAN_NOT_BE_NULL="Ship type can not be null";
     public static final String SHIP_NAME_CANNOT_BE_NULL = "Ship Name can not be null.";
     public static final String SHIP_NAME_ALREADY_EXISTS = "Ship Name already exists.";
     public static final String SHIP_USED_CANNOT_DELETE = "The Ship is used and can not be deleted.";

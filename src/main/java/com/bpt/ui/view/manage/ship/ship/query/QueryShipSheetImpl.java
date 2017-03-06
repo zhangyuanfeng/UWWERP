@@ -86,7 +86,8 @@ public class QueryShipSheetImpl extends CustomComponent implements QueryShipShee
 		
 		add = new Button("Add Ship");
 		add.setIcon(FontAwesome.PLUS);
-		add.addStyleName("crm-btn crm-dark");
+		//add.addStyleName("crm-btn crm-dark");
+		add.addStyleName("erp-btn erp-primary");
 		btnLayout.addComponent(add);
 		btnLayout.setComponentAlignment(add, Alignment.MIDDLE_RIGHT);
 
@@ -97,6 +98,7 @@ public class QueryShipSheetImpl extends CustomComponent implements QueryShipShee
 		
 		grid = new GridLayout(3, 1);
 		grid.setWidth("100%");
+		grid.setSpacing(true);
 		grid.setPrimaryStyleName("crm-gridLayout");
 		
 		panel.setContent(grid);
@@ -116,6 +118,7 @@ public class QueryShipSheetImpl extends CustomComponent implements QueryShipShee
 		// 添加
 		add.addClickListener(e -> {
 			Window window = (Window) context.getBean(CreateShipWindow.class);
+			window.setWidth("1050px");
 			UI.getCurrent().addWindow(window);
 		});
 
