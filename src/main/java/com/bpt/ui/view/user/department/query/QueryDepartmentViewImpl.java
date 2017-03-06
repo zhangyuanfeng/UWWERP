@@ -56,59 +56,74 @@ public class QueryDepartmentViewImpl extends CustomComponent implements BaseView
 	}
 
 	private void init() {
+		setSizeFull();
 		// 主布局
-		VerticalLayout mainlayout = new VerticalLayout();
-		mainlayout.setSizeFull();
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block");
+		mainLayout.setSizeFull();
+		setCompositionRoot(mainLayout);
 		
+		/*
 		GridLayout operationLayout = new GridLayout(2, 1);
 		operationLayout.setWidth("100%");
 		operationLayout.setHeight("80px");
 		mainlayout.addComponent(operationLayout);
+		 */
+		
+		// 查询布局
+		CssLayout headerLayout = buildOptionLayout();
+		mainLayout.addComponent(headerLayout);
+		
+		
 
+		Table table = buildTable();
+		table.setSizeFull();
+		mainLayout.addComponent(table);
+		mainLayout.setExpandRatio(table, 1.0f);
+		
+		setCompositionRoot(mainLayout);
+		initEvent();
+	}
+	
+	//操作栏
+	private CssLayout buildOptionLayout(){
+		//
+		CssLayout headerLayout = new CssLayout();
+		headerLayout.addStyleName("erp-pb-10 erp-clearfix");
+		headerLayout.setWidth("100%");
+		
 		// 搜索框
 		searchText = new TextField();
 		searchText.setInputPrompt("name/company");
 		searchText.setWidth("100%");
-		searchText.addStyleName("crm-form-control");
+		searchText.addStyleName("erp-form-control");
 		// 文本框回车查询
 		searchText.addValueChangeListener(e -> search());
-		
+				
 		searchBtn = new Button(FontAwesome.SEARCH);
-		searchBtn.addStyleName("crm-input-addon");
+		searchBtn.addStyleName("erp-input-addon");
 		// 搜索按钮
 		searchBtn.addClickListener(e -> {
 			search();
 		});
 		CssLayout grouplayout = new CssLayout(searchText, searchBtn);
 		grouplayout.setWidth("500px");
-		grouplayout.setStyleName(ValoTheme.LAYOUT_COMPONENT_GROUP);
-		grouplayout.addStyleName("crm-input-group");
-		operationLayout.addComponent(grouplayout, 0, 0);
-		operationLayout.setComponentAlignment(grouplayout, Alignment.MIDDLE_LEFT);
-		// 添加
-		HorizontalLayout btnLayout = new HorizontalLayout();
-		operationLayout.setWidth("100%");
-		operationLayout.addComponent(btnLayout, 1, 0);
-		operationLayout.setComponentAlignment(btnLayout, Alignment.MIDDLE_RIGHT);
+		grouplayout.addStyleName("erp-input-group");
+		headerLayout.addComponent(grouplayout);
 		
+		// 添加
 		add = new Button("Add Department");
 		add.setIcon(FontAwesome.PLUS);
-		add.addStyleName("crm-btn crm-dark");
-		btnLayout.addComponent(add);
-		btnLayout.setComponentAlignment(add, Alignment.MIDDLE_RIGHT);
-
-		Table table = buildTable();
-		table.setWidth("100%");
-		mainlayout.addComponent(table);
-		mainlayout.setExpandRatio(table, 1.0f);
+		add.addStyleName("erp-btn erp-primary erp-pull-right");
+		headerLayout.addComponent(add);
 		
-		setCompositionRoot(mainlayout);
-		initEvent();
+		return headerLayout;
 	}
 	
 	private Table buildTable() {
 
 		table = new Table();
+		table.setSizeFull();
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(10);
 		

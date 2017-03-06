@@ -40,7 +40,7 @@ public class ItemManageView extends CustomComponent implements BaseView {
 
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("crm-box-block");
+		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 
@@ -48,7 +48,7 @@ public class ItemManageView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(panel);
 
 		panel.setSizeFull();
-		panel.addStyleName("crm-box-block crm-noborder crm-p-0");
+		panel.addStyleName("erp-box-block erp-noborder erp-p-0");
 
 		// 网格布局
 		GridLayout selectLayout = new GridLayout(3, 1);
@@ -63,7 +63,7 @@ public class ItemManageView extends CustomComponent implements BaseView {
 		for (ItemGroup tmp : list) {
 			itemGroupCard = new ItemGroupCard(tmp);
 			// 添加模块样式类
-			itemGroupCard.addStyleName("crm-card crm-card-block");
+			itemGroupCard.addStyleName("erp-card erp-card-block");
 			selectLayout.addComponent(itemGroupCard);
 			selectLayout.setComponentAlignment(itemGroupCard, Alignment.MIDDLE_CENTER);
 		}
