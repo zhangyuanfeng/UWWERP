@@ -18,6 +18,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.StreamResource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
@@ -41,7 +42,7 @@ public class BrowseLCWindow extends Window {
 	private Label IssuingBankLabel;
 	private Label AdvisingBankLabel;
 	private Label NegotiatingBankLabel;
-	private Label AvailableByLabel;
+//	private Label AvailableByLabel;
 	private Label LCDateLabel;
 	private Label ExpiryDateLabel;
 	private Label PlaceOfExpiryLabel;
@@ -61,6 +62,7 @@ public class BrowseLCWindow extends Window {
 	private Label LCDescLabel;
 	private Label costDetailLabel;
 	private Label LatestShipmentDateLabel;
+	private Label LatestOpenDateLabel;
 	private Table table;
 	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
 	private Button lcApplicationDownload;
@@ -151,8 +153,8 @@ public class BrowseLCWindow extends Window {
 
 		Label AvailableBy = new Label("Available By");
 		AvailableBy.addStyleName("erp-control-label");
-		AvailableByLabel = new Label();
-		AvailableByLabel.addStyleName("erp-form-control");
+		LatestOpenDateLabel = new Label();
+		LatestOpenDateLabel.addStyleName("erp-form-control");
 
 		Label ExpiryDate = new Label("Date of Expiry");
 		ExpiryDate.addStyleName("erp-control-label");
@@ -270,7 +272,7 @@ public class BrowseLCWindow extends Window {
 		gridLayout.addComponent(NegotiatingBank, 2, 3);
 		gridLayout.addComponent(NegotiatingBankLabel, 3, 3);
 		gridLayout.addComponent(AvailableBy, 4, 3);
-		gridLayout.addComponent(AvailableByLabel, 5, 3);
+		gridLayout.addComponent(LatestOpenDateLabel, 5, 3);
 
 		gridLayout.addComponent(ExpiryDate, 0, 4);
 		gridLayout.addComponent(ExpiryDateLabel, 1, 4);
@@ -509,8 +511,8 @@ public class BrowseLCWindow extends Window {
 		AdvisingBankLabel.setValue(letterofcredit.getAdvisingBank().getCompanyCode());
 		if (letterofcredit.getNegotiatingBank() != null)
 		NegotiatingBankLabel.setValue(letterofcredit.getNegotiatingBank().getCompanyCode());
-		if (letterofcredit.getAvailableBy() != null)
-		AvailableByLabel.setValue(letterofcredit.getAvailableBy().getName());;
+		if (letterofcredit.getLatestOpenDate() != null)
+			LatestOpenDateLabel.setValue(sdf.format(letterofcredit.getLatestOpenDate()));
 		if (letterofcredit.getLcDate() != null)
 		LCDateLabel.setValue(sdf.format(letterofcredit.getLcDate()));
 		if (letterofcredit.getExpiryDate() != null)

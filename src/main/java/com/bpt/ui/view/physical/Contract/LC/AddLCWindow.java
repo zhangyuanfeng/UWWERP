@@ -73,7 +73,7 @@ public class AddLCWindow extends Window {
 	private ComboBox IssuingBankValue;
 	private ComboBox AdvisingBankValue;
 	private ComboBox NegotiatingBankValue;
-	private ComboBox AvailableByValue;
+//	private ComboBox AvailableByValue;
 	private DateField LCDateValue;
 	private DateField ExpiryDateValue;
 	private ComboBox PlaceOfExpiryValue;
@@ -92,6 +92,7 @@ public class AddLCWindow extends Window {
 	private TextField LCReferenceValue;
 	private TextField LCDescValue;
 	private DateField LatestShipmentDateValue;
+	private DateField LatestOpenDateValue;
 	
 	private Button save;
 	private Button submit;
@@ -334,16 +335,19 @@ public class AddLCWindow extends Window {
 		
 		Label AvailableBy = new Label("Available By");
 		AvailableBy.addStyleName("erp-form-label");
-		AvailableByValue = new ComboBox();
-		AvailableByValue.addStyleName("erp-form-control");
-		ItemGroup AvailableByValueGroup = new ItemGroup();
-		AvailableByValueGroup.setId(ItemConstants.GROUP_LC_AVAILABLE_BY);
-		List<Item> AvailableByValueList = itemService.findByItemGroup(AvailableByValueGroup);
-		BeanItemContainer<Item> AvailableByContainer = new BeanItemContainer<Item>(Item.class);
-		AvailableByContainer.addAll(AvailableByValueList);
-		AvailableByValue.setContainerDataSource(AvailableByContainer);
-		AvailableByValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		AvailableByValue.setItemCaptionPropertyId("name");	
+//		AvailableByValue = new ComboBox();
+//		AvailableByValue.addStyleName("erp-form-control");
+//		ItemGroup AvailableByValueGroup = new ItemGroup();
+//		AvailableByValueGroup.setId(ItemConstants.GROUP_LC_AVAILABLE_BY);
+//		List<Item> AvailableByValueList = itemService.findByItemGroup(AvailableByValueGroup);
+//		BeanItemContainer<Item> AvailableByContainer = new BeanItemContainer<Item>(Item.class);
+//		AvailableByContainer.addAll(AvailableByValueList);
+//		AvailableByValue.setContainerDataSource(AvailableByContainer);
+//		AvailableByValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+//		AvailableByValue.setItemCaptionPropertyId("name");
+		LatestOpenDateValue = new DateField();
+		LatestOpenDateValue.addStyleName("erp-form-control");
+		LatestOpenDateValue.setDateFormat("yyyy-MM-dd");
 		
 		Label ExpiryDate = new Label("Date of Expiry");
 		ExpiryDate.addStyleName("erp-form-label");
@@ -666,7 +670,7 @@ public class AddLCWindow extends Window {
 		gridLayout.addComponent(NegotiatingBank, 2, 3);
 		gridLayout.addComponent(NegotiatingBankValue, 3,3);
 		gridLayout.addComponent(AvailableBy, 4, 3);
-		gridLayout.addComponent(AvailableByValue, 5, 3);
+		gridLayout.addComponent(LatestOpenDateValue, 5, 3);
 		
 		gridLayout.addComponent(ExpiryDate, 0, 4);
 		gridLayout.addComponent(ExpiryDateValue, 1, 4);	
@@ -948,7 +952,7 @@ public class AddLCWindow extends Window {
 			lc.setIssueBank((Company) IssuingBankValue.getValue());
 			lc.setAdvisingBank((Company) AdvisingBankValue.getValue());
 			lc.setNegotiatingBank((Company) NegotiatingBankValue.getValue());
-			lc.setAvailableBy((Item) AvailableByValue.getValue());
+//			lc.setAvailableBy((Item) AvailableByValue.getValue());
 			lc.setLcDate(LCDateValue.getValue());
 			lc.setExpiryDate(ExpiryDateValue.getValue());
 			lc.setPlaceOfExpiry((Place) PlaceOfExpiryValue.getValue());
@@ -971,6 +975,7 @@ public class AddLCWindow extends Window {
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
 			lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
+			lc.setLatestOpenDate(LatestOpenDateValue.getValue());
 			
 			lc = lcService.save(lc);
 			
@@ -1023,7 +1028,7 @@ public class AddLCWindow extends Window {
 			lc.setIssueBank((Company) IssuingBankValue.getValue());
 			lc.setAdvisingBank((Company) AdvisingBankValue.getValue());
 			lc.setNegotiatingBank((Company) NegotiatingBankValue.getValue());
-			lc.setAvailableBy((Item) AvailableByValue.getValue());
+//			lc.setAvailableBy((Item) AvailableByValue.getValue());
 			lc.setLcDate(LCDateValue.getValue());
 			lc.setExpiryDate(ExpiryDateValue.getValue());
 			lc.setPlaceOfExpiry((Place) PlaceOfExpiryValue.getValue());
@@ -1046,6 +1051,7 @@ public class AddLCWindow extends Window {
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
 			lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
+			lc.setLatestOpenDate(LatestOpenDateValue.getValue());
 			
 			lc = lcService.save(lc);
 			
@@ -1220,7 +1226,7 @@ public class AddLCWindow extends Window {
 			IssuingBankValue.setValue(lc.getIssueBank());;
 			AdvisingBankValue.setValue(lc.getAdvisingBank());;
 			NegotiatingBankValue.setValue(lc.getNegotiatingBank());;
-			AvailableByValue.setValue(lc.getAvailableBy());;
+//			AvailableByValue.setValue(lc.getAvailableBy());
 			LCDateValue.setValue(lc.getLcDate());;
 			ExpiryDateValue.setValue(lc.getExpiryDate());;
 			PlaceOfExpiryValue.setValue(lc.getPlaceOfExpiry());;
@@ -1245,6 +1251,7 @@ public class AddLCWindow extends Window {
 			LCReferenceValue.setValue(lc.getLcReference());
 			LCDescValue.setValue(lc.getLcShortDesc());
 			LatestShipmentDateValue.setValue(lc.getLatestShipmentDate());
+			LatestOpenDateValue.setValue(lc.getLatestOpenDate());
 			
 			LcResourceMappingList = lcResourceService.findByLetterofcredit(lc);
 			
