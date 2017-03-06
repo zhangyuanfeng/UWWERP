@@ -62,7 +62,7 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 			addContractPaymentWindow = new AddContractPaymentWindow(context, this);
 			addContractPaymentWindow.initNewEvent(null);
 			addContractPaymentWindow.setContract(null);
-			addContractPaymentWindow.setWidth("1500");
+			addContractPaymentWindow.setWidth("1350px"); 
 			UI.getCurrent().addWindow(addContractPaymentWindow);
 		});
 	}
@@ -105,6 +105,7 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 		table.setColumnHeader("amount", "Amount");
 		table.setColumnHeader("currency", "Currency");
 		table.setColumnHeader("status", "Status");
+		table.setColumnHeader("payRole", "PayMent Role");
 		table.setColumnHeader("estPaymentDate", "Est. Payment Date");
 		table.setColumnHeader("paymentDate", "Payment Date");
 		table.setColumnHeader("requestPaymentDate", "Request Date");
@@ -135,6 +136,16 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 
 			}
 		});
+		
+		table.addGeneratedColumn("payRole", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				return new Label(elementData.getPayRole()==null? "":elementData.getPayRole().getName());
+			}
+		});
+
+		
 		table.addGeneratedColumn("currency", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -167,7 +178,7 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 						addContractPaymentWindow = new AddContractPaymentWindow(context, PaymentView.this);
 						addContractPaymentWindow.initEditData(elementData);
 						addContractPaymentWindow.setContract(null);
-						addContractPaymentWindow.setWidth("1500");
+						addContractPaymentWindow.setWidth("1350px");
 						UI.getCurrent().addWindow(addContractPaymentWindow);
 					});
 					editButton.setStyleName("link");
@@ -187,7 +198,7 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 				return operationLayout;
 			}
 		});
-		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "status",
+		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "status", "payRole",
 				"estPaymentDate", "paymentDate", "requestPaymentDate", "requestBy", "detail", "Action");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);

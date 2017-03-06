@@ -83,6 +83,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private DateField PaymentDateValue;
 	private Label requestDateValue;
 	private TextField detailValue;
+	private ComboBox payRoleBox;
 
 	private Button save;
 	private Button submit;
@@ -118,6 +119,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private BeanItemContainer<ContractPaymentDetail> contractInvoiceContainer;
 
 	private List<ContractPaymentDetail> PaymentDetailList;
+	
+	private BeanItemContainer<Item> itemContainer;  
 
 	private int j = 1;
 	private PaymentRefresh paymentRefresh;
@@ -130,6 +133,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 	@Autowired
 	private TaskService taskService;
+	
 
 	public AddContractPaymentWindow(@Autowired ApplicationContext context, PaymentRefresh paymentRefresh) {
 		super(); // Set window caption
@@ -166,7 +170,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 6);
 		gridLayout.setSpacing(true);
-		gridLayout.setWidth("100%");
+		gridLayout.setWidth("100%"); 
 
 		save = new Button("Save Draft");
 		save.addStyleName("erp-btn erp-primary erp-mr-5");
@@ -328,7 +332,18 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-500 characters.", 0, 500, true));
-		gridLayout.addComponent(detailValue, 3, 4, 5, 4);
+		gridLayout.addComponent(detailValue, 3, 4);
+		
+		Label payRole=new Label("Payment Role:");
+		gridLayout.addComponent(payRole, 4, 4);
+		payRoleBox=new ComboBox();
+		List<Item>  payRoleList=itemService.findByGroup(51);
+		itemContainer=new BeanItemContainer<Item>(Item.class);
+		payRoleBox.setContainerDataSource(itemContainer);
+		payRoleBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		payRoleBox.setItemCaptionPropertyId("name");
+		itemContainer.addAll(payRoleList);
+		gridLayout.addComponent(payRoleBox, 5, 4);
 
 		Label invoiceDetail = new Label("Invoice Detail:");
 		gridLayout.addComponent(invoiceDetail, 0, 5);
@@ -416,11 +431,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setBankAccount((BankAccount) AccountValue.getValue());
 			contractPayment.setEstPaymentDate(estimatePaymentDateValue.getValue());
 			contractPayment.setPaymentDate(PaymentDateValue.getValue());
+			contractPayment.setPayRole((Item) payRoleBox.getValue());
 
 			Item paymentStatus = new Item();
 			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_DRAFT);
 			contractPayment.setPaymentStatus(paymentStatus);
-
+			
 			contractPayment = contractPaymentService.save(contractPayment);
 
 			// Detail集赋予contractPayment
@@ -466,6 +482,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setBankAccount((BankAccount) AccountValue.getValue());
 			contractPayment.setEstPaymentDate(estimatePaymentDateValue.getValue());
 			contractPayment.setPaymentDate(PaymentDateValue.getValue());
+			contractPayment.setPayRole((Item) payRoleBox.getValue());
 
 			Item paymentStatus = new Item();
 			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_REQUEST);
@@ -644,6 +661,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		OperationUserValue.setValue(contractPayment.getRequester());
 		PaymentTermsValue.setValue(contractPayment.getPaymentTerm());
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
+		payRoleBox.setValue(contractPayment.getPayRole());
 		if (contractPayment.getBankAccount() != null) {
 			AccountValue.setValue(contractPayment.getBankAccount());
 			BankValue.setValue(contractPayment.getBankAccount().getBank());
