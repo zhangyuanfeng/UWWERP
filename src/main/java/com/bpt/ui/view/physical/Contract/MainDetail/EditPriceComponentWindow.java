@@ -250,11 +250,11 @@ public class EditPriceComponentWindow extends Window  {
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 			
 			if(contractResourcePrice.getPriceType().getName().equals("Provisional Price")){
-				view.getMainSheet().getAddShipPartyWindow().addProvisionalPrice(contractResourcePrice);
+				view.getMainSheet().getAddShipPartyWindow().refreshProvisionalPriceTable();;
 			}
 			
 			if(contractResourcePrice.getPriceType().getName().equals("Final Price")){
-				view.getMainSheet().getAddShipPartyWindow().addFinalPrice(contractResourcePrice);
+				view.getMainSheet().getAddShipPartyWindow().refreshFinalPriceTable();;
 			}
 			
 			resourcePriceQPService.deleteByContractResourcePrice(contractResourcePrice);

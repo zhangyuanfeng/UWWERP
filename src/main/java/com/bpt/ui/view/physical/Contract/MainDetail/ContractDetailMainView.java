@@ -298,7 +298,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addBottomComponents(commAdd, "left");
 
 		// mainLayout.addComponent(commAdd);
-		mainInfoPanel.addBottomComponents(commAdd, "left");
+		//mainInfoPanel.addBottomComponents(commAdd, "left");
 
 		mainLayout.addComponent(footLayout);
 		mainLayout.setSizeFull();
@@ -556,14 +556,14 @@ public class ContractDetailMainView extends CustomComponent {
 		TraderValue.setValue(contract.getTraderId());
 
 		// Cost Center
-		Label CostCenter = new Label("Cost Center:");
+		Label CostCenter = new Label("Bussiness Team:");
 		CostCenter.addStyleName("erp-form-label");
 		mainInfo.addComponent(CostCenter, 2, 5);
 		TeamValue = new ComboBox();
 		TeamValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(TeamValue, 3, 5);
 		TeamValue.setRequired(true);
-		TeamValue.setRequiredError("Cost Center can not be null.");
+		TeamValue.setRequiredError("Bussiness Team can not be null.");
 		List<CompanyTeam> costCenterList = userMemberService
 				.findTeamByUser((User) VaadinSession.getCurrent().getAttribute(User.class.getName()));
 		BeanItemContainer<CompanyTeam> costCenterContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
@@ -913,7 +913,7 @@ public class ContractDetailMainView extends CustomComponent {
 			return false;
 		}
 		if (TeamValue.getValue() == null || TeamValue.getValue().equals("")) {
-			NotificationUtil.error("Cost Center can not be null");
+			NotificationUtil.error("Bussiness Team can not be null");
 			return false;
 		}
 
@@ -1171,7 +1171,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(trader, 1, 5);
 
 		// Cost Center
-		Label CostCenter = new Label("Cost Center:");
+		Label CostCenter = new Label("Bussiness Team:");
 		CostCenter.addStyleName("erp-control-label");
 		costCenter = new Label();
 		costCenter.addStyleName("erp-form-control");
@@ -1847,7 +1847,7 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(incotermsValue, 1, 8);
 				commodityInfo.addComponent(settlementLabel, 2, 8);
 				commodityInfo.addComponent(settlementValue, 3, 8);
-				commodityInfo.addComponent(settlementLabel, 0, 9);
+				commodityInfo.addComponent(feSettlementLabel, 0, 9);
 				commodityInfo.addComponent(feSettlementValue, 1, 9);
 				commodityInfo.addComponent(chemicalSettlementLabel, 2, 9);
 				commodityInfo.addComponent(chemicalSettlementValue, 3, 9);
@@ -1858,13 +1858,10 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(memoLabel, 0, 12);
 				commodityInfo.addComponent(memoValue, 1, 12, 3, 12);
 				
-				HorizontalLayout commoperation = new HorizontalLayout();
-				commodityLayout.addComponent(commoperation);
-				commoperation.setWidth("100%");
 
-				Button commEdit = new Button("Edit");
-				commoperation.addComponent(commEdit);
-				commoperation.setComponentAlignment(commEdit, Alignment.MIDDLE_LEFT);
+
+				Button commEdit = new Button("Edit");				
+				commodityInfoPanel.addHeaderComponents(commEdit);
 
 				commEdit.addClickListener(e -> {
 					addShipPartyWindow = new AddCommodityWindow(context);
@@ -1874,8 +1871,7 @@ public class ContractDetailMainView extends CustomComponent {
 				});
 
 				Button commDel = new Button("Delete");
-				commoperation.addComponent(commDel);
-				commoperation.setComponentAlignment(commDel, Alignment.MIDDLE_LEFT);
+				commodityInfoPanel.addHeaderComponents(commDel);
 
 				commDel.addClickListener(e -> {
 					Double useAmount = contractresourceService

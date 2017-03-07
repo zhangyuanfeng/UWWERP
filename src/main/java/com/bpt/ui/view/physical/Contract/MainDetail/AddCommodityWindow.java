@@ -625,7 +625,7 @@ public class AddCommodityWindow extends Window {
 					Item finalPriceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
 					finalPriceContainer.addAll(contractresourcePriceService
 							.findByContractResourceAndPriceType(resourceItem, finalPriceType));
-					finalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
+					finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
 				});
 
 				deleteButton.setStyleName("link");
@@ -1193,6 +1193,22 @@ public class AddCommodityWindow extends Window {
 
 	public void setEditPriceComponentWindow(EditPriceComponentWindow editPriceComponentWindow) {
 		this.editPriceComponentWindow = editPriceComponentWindow;
+	}
+	
+	public void refreshFinalPriceTable() {
+		finalPriceContainer.removeAllItems();
+		Item finalPriceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
+		finalPriceContainer.addAll(contractresourcePriceService
+				.findByContractResourceAndPriceType(resourceItem, finalPriceType));
+		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
+	}
+	
+	public void refreshProvisionalPriceTable() {
+		provisionalPriceContainer.removeAllItems();
+		Item provisionalPriceType = itemService.findById(ItemConstants.ITEM_PROVISIONAL_PRICE);
+		provisionalPriceContainer.addAll(contractresourcePriceService
+				.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
+		provisionalPriceTable.setPageLength(provisionalPriceContainer.getItemIds().size());
 	}
 
 }

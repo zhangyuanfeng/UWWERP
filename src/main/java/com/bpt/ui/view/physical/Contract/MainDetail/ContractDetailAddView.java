@@ -177,7 +177,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			return false;
 		}
 		if (TeamValue.getValue() == null || TeamValue.getValue().equals("")) {
-			NotificationUtil.error("Cost Center can not be null");
+			NotificationUtil.error("Bussiness Team can not be null");
 			return false;
 		}
 
@@ -614,12 +614,12 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		TraderValue.setItemCaptionPropertyId("userid");
 
 		// Cost Center
-		Label CostCenter = new Label("Cost Center:");
+		Label CostCenter = new Label("Bussiness Team:");
 		CostCenter.addStyleName("erp-form-label");
 		TeamValue = new ComboBox();
 		TeamValue.addStyleName("erp-form-control");
 		TeamValue.setRequired(true);
-		TeamValue.setRequiredError("Cost Center can not be null.");
+		TeamValue.setRequiredError("Bussiness Team can not be null.");
 		TeamContainer = new BeanItemContainer<UserMemeberItem>(UserMemeberItem.class);
 		TeamValue.setContainerDataSource(TeamContainer);
 		TeamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
