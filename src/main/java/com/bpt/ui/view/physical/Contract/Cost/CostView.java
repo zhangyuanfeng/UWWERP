@@ -7,16 +7,12 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
-import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.service.ContractCostService;
-import com.bpt.service.ContractService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
-import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
-import com.bpt.util.ERPPanel;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -26,13 +22,11 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.MenuBar.Command;
@@ -43,10 +37,8 @@ import com.vaadin.ui.MenuBar.MenuItem;
 @SpringView(name = CostView.CONTRACTCOST_VIEW)
 public class CostView extends CustomComponent implements BaseView, CostRefresh {
 	public final static String CONTRACTCOST_VIEW = "ContractCostView";
-
-	private GridLayout grid;
+	
 	private ApplicationContext context;
-	private TextField searchText;
 	
 	private ItemService itemService;
 	
@@ -121,6 +113,7 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 		table.setColumnHeader("amount", "Amount");
 		table.setColumnHeader("currency", "Currency");
 		table.setColumnHeader("detail", "Detail");
+		table.setColumnHeader("paymentTerm", "Payment Term");
 		table.setColumnHeader("Action", "Action");
 
 		table.addStyleName("components-inside");
@@ -133,7 +126,7 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 				if (elementData.getContractresource() != null) {
 					return new Label(elementData.getContractresource().getResourceRef());
 				} else {
-					return new Label(elementData.getContract().getContractId());
+					return new Label(elementData.getContract()==null?null:elementData.getContract().getContractId());
 				}
 
 			}
@@ -165,6 +158,16 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 
 			}
 		});
+		
+		table.addGeneratedColumn("paymentTerm", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				return new Label(elementData.getPaymentTerm()==null?"":elementData.getPaymentTerm().getName());
+
+			}
+		});
+
 
 		table.addGeneratedColumn("Action", new ColumnGenerator() { 
 			@Override
@@ -198,7 +201,7 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 			}
 		});
 
-		table.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail",
+		table.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail", "paymentTerm",
 				"Action");
 		
 		return table;
