@@ -109,6 +109,14 @@ public class Contractresource implements Serializable {
 
 	@Column(name = "unload_date_end")
 	private Date unloadDateEnd;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "fe_settlement_id")
+	private Item FeSettlement;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "chemical_settlement_id")
+	private Item ChemicalSettlement;
 
 	public Contractresource() {
 	}
@@ -343,6 +351,22 @@ public class Contractresource implements Serializable {
 
 	public void setUnloadDateEnd(Date unloadDateEnd) {
 		this.unloadDateEnd = unloadDateEnd;
+	}
+
+	public Item getFeSettlement() {
+		return FeSettlement;
+	}
+
+	public void setFeSettlement(Item feSettlement) {
+		FeSettlement = feSettlement;
+	}
+
+	public Item getChemicalSettlement() {
+		return ChemicalSettlement;
+	}
+
+	public void setChemicalSettlement(Item chemicalSettlement) {
+		ChemicalSettlement = chemicalSettlement;
 	}
 
 	@Override

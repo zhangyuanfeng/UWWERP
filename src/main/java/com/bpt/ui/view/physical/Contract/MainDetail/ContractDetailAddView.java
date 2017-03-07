@@ -30,6 +30,7 @@ import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -434,25 +435,20 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		// Contract Reference
 		Label ContractReference = new Label("Contract Reference:");
 		ContractReference.addStyleName("erp-form-label");
-		mainInfo.addComponent(ContractReference, 0, 0);
-
 		ContractRefValue = new TextField();
 		ContractRefValue.setEnabled(false);
 		ContractRefValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(ContractRefValue, 1, 0);
+		
 
 		// Role
 		Label Role = new Label("Role:");
 		Role.addStyleName("erp-form-label");
-		mainInfo.addComponent(Role, 2, 0);
-
 		roleValue = new OptionGroup();
 		roleValue.addStyleName("erp-radio");
 		roleValue.addStyleName("horizontal");
 		roleValue.setRequired(true);
 		roleValue.setRequiredError("Role can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
-		mainInfo.addComponent(roleValue, 3, 0);
 		roleValueGroup.setId(ItemConstants.GROUP_CONTRACT_ROLE);
 		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
 		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
@@ -464,19 +460,14 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		// Status
 		Label statusLabel = new Label("Status:");
 		statusLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(statusLabel, 4, 0);
-
 		statusValue = new TextField();
 		statusValue.setEnabled(false);
-		mainInfo.addComponent(statusValue, 5, 0);
 		statusValue.addStyleName("erp-form-control");
 
 		// ****************************** Line 2 *****************************
 		// Offer Counterparty
 		Label offerCounterparty = new Label("Offer Counterparty:");
 		offerCounterparty.addStyleName("erp-form-label");
-		mainInfo.addComponent(offerCounterparty, 0, 1);
-
 		offerCounterpartyValue = new ComboBox();
 		offerCounterpartyValue.addStyleName("erp-form-control");
 		List<Company> offerCounterpartyValueList = companyService.findAll();
@@ -485,7 +476,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		offerCounterpartyValue.setContainerDataSource(offerCounterpartyValueContainer);
 		offerCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		offerCounterpartyValue.setItemCaptionPropertyId("companyCode");
-		mainInfo.addComponent(offerCounterpartyValue, 1, 1);
 
 		// Contract Counterparty
 		Label Counterparty = new Label("Contract Counterparty:");
@@ -502,11 +492,9 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
 		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
-		mainInfo.addComponent(Counterparty, 2, 1);
-		mainInfo.addComponent(CounterpartyValue, 3, 1);
 
 		// LC issuer
-		Label Scounterparty = new Label("LC issuer:");
+		Label Scounterparty = new Label("LC Counterparty:");
 		Scounterparty.addStyleName("erp-form-label");
 		SCounterpartyValue = new ComboBox();
 		SCounterpartyValue.addStyleName("erp-form-control");
@@ -516,8 +504,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		SCounterpartyValue.setContainerDataSource(SCounterpartyValueContainer);
 		SCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		SCounterpartyValue.setItemCaptionPropertyId("companyCode");
-		mainInfo.addComponent(Scounterparty, 4, 1);
-		mainInfo.addComponent(SCounterpartyValue, 5, 1);
 
 		// ****************************** Line 3 *****************************
 		// Settlement Counterparty
@@ -531,8 +517,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		ICounterpartyValue.setContainerDataSource(ICounterpartyValueContainer);
 		ICounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		ICounterpartyValue.setItemCaptionPropertyId("companyCode");
-		mainInfo.addComponent(Icounterparty, 0, 2);
-		mainInfo.addComponent(ICounterpartyValue, 1, 2);
 
 		// Regard as Counterparty
 		Label regardCounterparty = new Label("Regard as Counterparty:");
@@ -546,8 +530,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		regardCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		// 特殊，显示中文名称
 		regardCounterpartyValue.setItemCaptionPropertyId("companyNameCn");
-		mainInfo.addComponent(regardCounterparty, 2, 2);
-		mainInfo.addComponent(regardCounterpartyValue, 3, 2);
 
 		// Broker
 		Label Broker = new Label("Broker:");
@@ -560,8 +542,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		BrokerValue.setContainerDataSource(BrokerValueContainer);
 		BrokerValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		BrokerValue.setItemCaptionPropertyId("companyCode");
-		mainInfo.addComponent(Broker, 4, 2);
-		mainInfo.addComponent(BrokerValue, 5, 2);
 
 		// ****************************** Line 4 *****************************
 		// Contract Date:
@@ -570,23 +550,17 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		contractDateValue = new DateField();
 		contractDateValue.addStyleName("erp-form-control");
 		contractDateValue.setDateFormat("yyyy-MM-dd");
-		mainInfo.addComponent(ContractDate, 0, 3);
-		mainInfo.addComponent(contractDateValue, 1, 3);
 
 		// Offer Confirmation Date
 		Label offerConfirmationDate = new Label("Offer Confirmation Date:");
 		offerConfirmationDate.addStyleName("erp-form-label");
-		mainInfo.addComponent(offerConfirmationDate, 2, 3);
 		offerConfirmationDateValue = new DateField();
 		offerConfirmationDateValue.addStyleName("erp-form-control");
 		offerConfirmationDateValue.setDateFormat("yyyy-MM-dd");
-		mainInfo.addComponent(offerConfirmationDateValue, 3, 3);
 
 		// Contract Type
 		Label ContractType = new Label("Contract Type:");
 		ContractType.addStyleName("erp-form-label");
-		mainInfo.addComponent(ContractType, 4, 3);
-
 		contractTypeValue = new ComboBox();
 		contractTypeValue.addStyleName("erp-form-control");
 		contractTypeValue.setRequired(true);
@@ -599,7 +573,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		contractTypeValue.setContainerDataSource(contractTypeValueContainer);
 		contractTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		contractTypeValue.setItemCaptionPropertyId("name");
-		mainInfo.addComponent(contractTypeValue, 5, 3);
+		
 
 		// ****************************** Line 5 *****************************
 		// Counterparty Ref
@@ -610,37 +584,27 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 
 		CounterpartyRefValue
 				.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
-		mainInfo.addComponent(CounterpartyRef, 0, 4);
-		mainInfo.addComponent(CounterpartyRefValue, 1, 4);
 
 		// Demurrage Rate
 		Label demurrageRateLabel = new Label("Demurrage Rate:");
 		demurrageRateLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(demurrageRateLabel, 2, 4);
-
 		demurrageRateValue = new TextField();
 		demurrageRateValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(demurrageRateValue, 3, 4);
-
 		// CIQ Due Date
 		Label ciqDueDateLabel = new Label("CIQ Due Date(After NOR):");
 		ciqDueDateLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(ciqDueDateLabel, 4, 4);
-
 		ciqDueDateValue = new TextField();
+		ciqDueDateValue.addValidator(new RegexpValidator("^\\d{1,10}$","The CIQ Due Date is a positive Integer."));
 		ciqDueDateValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(ciqDueDateValue, 5, 4);
 
 		// ****************************** Line 6 *****************************
 		// Trader
 		Label Trader = new Label("Trader:");
-		mainInfo.addComponent(Trader, 0, 5);
 		Trader.addStyleName("erp-form-label");
 
 		TraderValue = new ComboBox();
 		TraderValue.setRequired(true);
 		TraderValue.setRequiredError("Trader can not be null.");
-		mainInfo.addComponent(TraderValue, 1, 5);
 		TraderValue.addStyleName("erp-form-control");
 		List<User> TraderValueList = userService.findAll();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
@@ -651,11 +615,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 
 		// Cost Center
 		Label CostCenter = new Label("Cost Center:");
-		mainInfo.addComponent(CostCenter, 2, 5);
 		CostCenter.addStyleName("erp-form-label");
-
 		TeamValue = new ComboBox();
-		mainInfo.addComponent(TeamValue, 3, 5);
 		TeamValue.addStyleName("erp-form-control");
 		TeamValue.setRequired(true);
 		TeamValue.setRequiredError("Cost Center can not be null.");
@@ -678,22 +639,15 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		OperationUserValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		OperationUserValue.setItemCaptionPropertyId("userid");
 
-		mainInfo.addComponent(OperationUser, 4, 5);
-		mainInfo.addComponent(OperationUserValue, 5, 5);
-
 		// ****************************** Line 7 *****************************
 		// Turntime
 		Label turntimeLabel = new Label("Turntime:");
 		turntimeLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(turntimeLabel, 0, 6);
-
 		turntimeValue = new TextField();
 		turntimeValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(turntimeValue, 1, 6);
 
 		// PaymentDueDate
-		Label paymentDueDate = new Label("PaymentDueDate:");
-		mainInfo.addComponent(paymentDueDate, 2, 6);
+		Label paymentDueDate = new Label("Payment Due Date:");
 		HorizontalLayout paymentDueDateLayout = new HorizontalLayout();
 		paymentDueDateLayout.setWidth("200px");
 		paymentDueDatePre = new ComboBox();
@@ -703,12 +657,10 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		paymentDueDateTxt = new TextField();
 		paymentDueDateTxt.setWidth("90px");
 		paymentDueDateLayout.addComponents(paymentDueDatePre, paymentDueDateTxt);
-		mainInfo.addComponent(paymentDueDateLayout, 3, 6);
 
 		// Payment Terms
 		Label PaymentTerms = new Label("Payment Terms:");
 		PaymentTerms.addStyleName("erp-form-label");
-		mainInfo.addComponent(PaymentTerms, 4, 6);
 
 		PaymentTermsValue = new ComboBox();
 		PaymentTermsValue.addStyleName("erp-form-control");
@@ -722,42 +674,82 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		PaymentTermsValue.setContainerDataSource(PaymentTermsValueContainer);
 		PaymentTermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		PaymentTermsValue.setItemCaptionPropertyId("name");
-		mainInfo.addComponent(PaymentTermsValue, 5, 6);
 
 		// ****************************** Line 8 *****************************
 		// Payment Terms Remarks
 		Label paymentTermsRemarksLabel = new Label("Payment Terms Remarks:");
 		paymentTermsRemarksLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(paymentTermsRemarksLabel, 0, 7);
-
 		paymentTermsRemarksValue = new TextArea();
 		paymentTermsRemarksValue.setHeight("60px");
 		paymentTermsRemarksValue.setWidth("100%");
 		// paymentTermsRemarksValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(paymentTermsRemarksValue, 1, 7, 5, 7);
 
 		// ****************************** Line 9 *****************************
 		// Strategy
 		Label strategyLabel = new Label("Strategy:");
 		strategyLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(strategyLabel, 0, 8);
-
 		strategyValue = new TextArea();
 		strategyValue.setHeight("60px");
 		strategyValue.setWidth("100%");
 		// strategyValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(strategyValue, 1, 8, 5, 8);
 
 		// ****************************** Line 10 *****************************
 		// Additional Remarks
 		Label additionalRemarksLabel = new Label("Additional Remarks:");
 		additionalRemarksLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(additionalRemarksLabel, 0, 9);
-
 		additionalRemarksValue = new TextArea();
 		additionalRemarksValue.setHeight("60px");
 		additionalRemarksValue.setWidth("100%");
 		// additionalRemarksValue.addStyleName("erp-form-control");
+		
+		mainInfo.addComponent(ContractReference, 0, 0);
+		mainInfo.addComponent(ContractRefValue, 1, 0);
+		mainInfo.addComponent(Role, 2, 0);
+		mainInfo.addComponent(roleValue, 3, 0);
+		mainInfo.addComponent(statusLabel, 4, 0);
+		mainInfo.addComponent(statusValue, 5, 0);
+		
+		mainInfo.addComponent(offerCounterparty, 0, 1);
+		mainInfo.addComponent(offerCounterpartyValue, 1, 1);
+		mainInfo.addComponent(Counterparty, 2, 1);
+		mainInfo.addComponent(CounterpartyValue, 3, 1);
+		mainInfo.addComponent(Scounterparty, 4, 1);
+		mainInfo.addComponent(SCounterpartyValue, 5, 1);
+		mainInfo.addComponent(Icounterparty, 0, 2);
+		mainInfo.addComponent(ICounterpartyValue, 1, 2);
+		mainInfo.addComponent(regardCounterparty, 2, 2);
+		mainInfo.addComponent(regardCounterpartyValue, 3, 2);
+		mainInfo.addComponent(Broker, 4, 2);
+		mainInfo.addComponent(BrokerValue, 5, 2);
+		mainInfo.addComponent(ContractDate, 0, 3);
+		mainInfo.addComponent(contractDateValue, 1, 3);
+		mainInfo.addComponent(offerConfirmationDate, 2, 3);
+		mainInfo.addComponent(offerConfirmationDateValue, 3, 3);
+		mainInfo.addComponent(ContractType, 4, 3);
+		mainInfo.addComponent(contractTypeValue, 5, 3);
+		mainInfo.addComponent(CounterpartyRef, 0, 4);
+		mainInfo.addComponent(CounterpartyRefValue, 1, 4);
+		mainInfo.addComponent(demurrageRateLabel, 2, 4);
+		mainInfo.addComponent(demurrageRateValue, 3, 4);
+		mainInfo.addComponent(ciqDueDateLabel, 4, 4);
+		mainInfo.addComponent(ciqDueDateValue, 5, 4);
+		mainInfo.addComponent(Trader, 0, 5);
+		mainInfo.addComponent(TraderValue, 1, 5);
+		mainInfo.addComponent(CostCenter, 2, 5);
+		mainInfo.addComponent(TeamValue, 3, 5);
+		mainInfo.addComponent(OperationUser, 4, 5);
+		mainInfo.addComponent(OperationUserValue, 5, 5);
+		mainInfo.addComponent(turntimeLabel, 0, 6);
+		mainInfo.addComponent(turntimeValue, 1, 6);
+		mainInfo.addComponent(paymentDueDate, 2, 6);
+		mainInfo.addComponent(paymentDueDateLayout, 3, 6);
+		mainInfo.addComponent(PaymentTerms, 4, 6);
+		mainInfo.addComponent(PaymentTermsValue, 5, 6);
+		mainInfo.addComponent(paymentTermsRemarksLabel, 0, 7);
+		mainInfo.addComponent(paymentTermsRemarksValue, 1, 7, 5, 7);
+		mainInfo.addComponent(strategyLabel, 0, 8);
+		mainInfo.addComponent(strategyValue, 1, 8, 5, 8);
+		mainInfo.addComponent(additionalRemarksLabel, 0, 9);
 		mainInfo.addComponent(additionalRemarksValue, 1, 9, 5, 9);
 
 		return panel;
