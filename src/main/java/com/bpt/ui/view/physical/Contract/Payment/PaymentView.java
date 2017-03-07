@@ -79,16 +79,16 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 
-		//工具条布局
+		// 工具条布局
 		CssLayout barlayout = new CssLayout();
 		barlayout.setWidth("100%");
 		mainLayout.addComponent(barlayout);
-		
-		//选项
+
+		// 选项
 		MenuBar menuBar = buildMenuBar();
 		barlayout.addComponent(menuBar);
-		
-		//按钮
+
+		// 按钮
 		addContract = new Button("New Payment");
 		addContract.setIcon(FontAwesome.PLUS);
 		addContract.addStyleName("erp-btn erp-primary erp-pull-right");
@@ -116,6 +116,8 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
+				if (elementData.getCounterparty() == null)
+					return null;
 				return new Label(elementData.getCounterparty().getCompanyName());
 
 			}
@@ -150,7 +152,7 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				if(elementData.getCurrency()==null)
+				if (elementData.getCurrency() == null)
 					return new Label("");
 				return new Label(elementData.getCurrency().getName());
 
@@ -171,8 +173,9 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				
-				if(elementData.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_DRAFT || elementData.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_REJECT){
+
+				if (elementData.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_DRAFT
+						|| elementData.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_REJECT) {
 					Button editButton = new Button("Edit");
 					editButton.addClickListener(e -> {
 						addContractPaymentWindow = new AddContractPaymentWindow(context, PaymentView.this);
@@ -186,13 +189,13 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 				}
 				Button browseButton = new Button("Browse");
 				browseButton.addClickListener(e -> {
-					BrowsePaymentWindow browsePaymentWindow = new BrowsePaymentWindow(context);
+					BrowsePaymentWindow browsePaymentWindow = context.getBean(BrowsePaymentWindow.class);
 					browsePaymentWindow.initData(elementData);
 					browsePaymentWindow.setWidth("1500");
 					UI.getCurrent().addWindow(browsePaymentWindow);
 				});
 				browseButton.setStyleName("link");
-				
+
 				operationLayout.addComponents(browseButton);
 
 				return operationLayout;
@@ -204,41 +207,40 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
 
-
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
 
-	//MenuBar组件的创建
+	// MenuBar组件的创建
 	private MenuBar buildMenuBar() {
 		status = new MenuBar();
 		status.addStyleName("erp-menubar");
 		List<Item> paymentStatusList = itemService.findByGroup(ItemConstants.GROUP_PAYMENT_STATUS);
-		for(Item item : paymentStatusList){
+		for (Item item : paymentStatusList) {
 			status.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
 		}
 		return status;
 	}
-	//根据状态搜索payment列表
-	class SearchCommand implements Command{
+
+	// 根据状态搜索payment列表
+	class SearchCommand implements Command {
 		private Item item;
-		
-		public SearchCommand(Item item){
+
+		public SearchCommand(Item item) {
 			this.item = item;
 		}
-		
+
 		@Override
-		public void menuSelected(MenuItem selectedItem){
-			for(MenuItem it : status.getItems()){
+		public void menuSelected(MenuItem selectedItem) {
+			for (MenuItem it : status.getItems()) {
 				it.setChecked(false);
 			}
 			selectedItem.setChecked(true);
 			container.removeAllItems();
 			container.addAll(contractPaymentService.findByPaymentStatus(item));
 		}
-		
+
 	}
-	
 
 	@Override
 	public void enter(ViewChangeEvent event) {
@@ -254,6 +256,7 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 	public String getPathName() {
 		return "Payment Book";
 	}
+
 	@Override
 	public FontAwesome getPathIcon() {
 		return FontAwesome.FILE_WORD_O;
@@ -263,7 +266,7 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 	public String getViewName() {
 		return PAYMENT_VIEW;
 	}
-	
+
 	@Override
 	public String getParentViewName() {
 		return PhysicalView.PHYSICAL_VIEW;

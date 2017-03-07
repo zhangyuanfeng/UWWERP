@@ -73,10 +73,15 @@ public class FtpHelper {
 			ftpClient.setControlEncoding("UTF-8");
 			// 验证是否登陆成功
 			if (FTPReply.isPositiveCompletion(replyCode)) {
-				// 切换目录
+				// System.out.println("Login OK");
+				// // 切换目录
+				// System.out.println("ftpDirectory:" + directory);
+				// System.out.println("ftpFilename:" + filename);
 				ftpClient.changeWorkingDirectory(directory);
+				ftpClient.retrieveFile(filename, outputStream);
+			} else {
+				// System.out.println("Login Failed");
 			}
-			ftpClient.retrieveFile(filename, outputStream);
 		} catch (Exception e) {
 			System.out.println(e.getMessage());
 		} finally {

@@ -212,7 +212,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 				}
 				Button browseButton = new Button("Browse");
 				browseButton.addClickListener(e -> {
-					BrowsePaymentWindow browsePaymentWindow = new BrowsePaymentWindow(context);
+					BrowsePaymentWindow browsePaymentWindow = context.getBean(BrowsePaymentWindow.class);
 					browsePaymentWindow.initData(elementData);
 					browsePaymentWindow.setWidth("1500");
 					UI.getCurrent().addWindow(browsePaymentWindow);
