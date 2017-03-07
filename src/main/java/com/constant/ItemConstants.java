@@ -67,8 +67,11 @@ public class ItemConstants {
 	// 报盘类型
 	public static final int GROUP_OFFER_TYPE = 50;
 	// 结算指标
-	public static final int GROUP_SETTLEMENT = 53;
-
+	public static final int GROUP_WEIGHTP_SETTLEMENT = 53;
+	// 结算指标
+	public static final int GROUP_FE_SETTLEMENT = 56;
+	// 结算指标
+	public static final int GROUP_CHEMICAL_SETTLEMENT = 57;
 	/******************************************************************************/
 
 	// 买方
