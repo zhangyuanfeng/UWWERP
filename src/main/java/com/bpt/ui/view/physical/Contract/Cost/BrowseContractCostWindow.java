@@ -19,6 +19,7 @@ public class BrowseContractCostWindow extends Window {
     private Label AmountLabel;
     private Label CurrencyLabel;
     private Label detailLabel;
+    private Label paymentTermLabel;
 
 	public BrowseContractCostWindow(){
 		super(); // Set window caption			
@@ -38,7 +39,7 @@ public class BrowseContractCostWindow extends Window {
 		mainLayout.setMargin(true);
 		panel.setContent(mainLayout);
 		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(2, 7);
+		GridLayout gridLayout = new GridLayout(2, 8);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("80%");
 		mainLayout.addComponent(gridLayout);
@@ -90,7 +91,15 @@ public class BrowseContractCostWindow extends Window {
 		detailLabel = new Label();
 		detail.addStyleName("erp-form-label");
 		detailLabel.addStyleName("erp-form-label");
-		gridLayout.addComponent(detailLabel, 1, 6);		
+		gridLayout.addComponent(detailLabel, 1, 6);	
+		
+		Label paymentTerm=new Label("Payment Term");
+		gridLayout.addComponent(paymentTerm, 0, 7);
+		paymentTermLabel=new Label();
+		paymentTerm.addStyleName("erp-form-label");
+		paymentTermLabel.addStyleName("erp-form-label");
+		gridLayout.addComponent(paymentTermLabel, 1, 7);	
+		
   }
   
       public void initBrowseData(ContractCost contractCost){
@@ -111,6 +120,7 @@ public class BrowseContractCostWindow extends Window {
     	  CurrencyLabel.setValue(contractCost.getCurrency().getName());
     	  if(contractCost.getDetail()!=null)
     	  detailLabel.setValue(contractCost.getDetail());
-
+          if(contractCost.getPaymentTerm()!=null)
+          paymentTermLabel.setValue(contractCost.getPaymentTerm().getName());
       }
 }

@@ -224,13 +224,9 @@ public class AddContractEventWindow extends Window {
 		gridLayout.addComponent(resource, 0, 6);
 
 		resourceValue = new ComboBox();
-/*		List<Contractresource> resourceList = contractresourceService.findByContract(this.contract);
-		
-		BeanItemContainer<Contractresource> resourceValueContainer = new BeanItemContainer<Contractresource>(
-				Contractresource.class);
-		resourceValueContainer.addAll(resourceList);
-*/		 
-		resourceValueContainer = new BeanItemContainer<Contractresource>(Contractresource.class);
+		List<Contractresource> resourceList = contractresourceService.findAll();
+		resourceValueContainer = new BeanItemContainer<Contractresource>(Contractresource.class);	
+		resourceValueContainer.addAll(resourceList);	
 		resourceValue.setContainerDataSource(resourceValueContainer);
 		resourceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		resourceValue.setItemCaptionPropertyId("resourceRef");

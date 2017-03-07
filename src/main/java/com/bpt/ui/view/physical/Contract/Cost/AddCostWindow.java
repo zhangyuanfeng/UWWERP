@@ -50,7 +50,9 @@ public class AddCostWindow extends Window {
 	private Button submit;
 	private ComboBox costCenterValue;
 	private ComboBox contractValue;
-	
+    private ComboBox paymentTermValue;
+    private BeanItemContainer<Item>  paymentTermContainer;
+    
 	private ItemService itemService;
 	
 	private CompanyService companyService;
@@ -60,8 +62,6 @@ public class AddCostWindow extends Window {
 	private ContractresourceService contractresourceService;
 	
 	private ContractCostService contractCostService;
-	
-	private ApplicationContext context;
 
 	private ContractCost contractCost;
 	
@@ -88,7 +88,7 @@ public class AddCostWindow extends Window {
 		mainLayout.setMargin(true);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(2, 8);
+		GridLayout gridLayout = new GridLayout(2, 9);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("80%");
 		
@@ -198,6 +198,15 @@ public class AddCostWindow extends Window {
 			}
 		});
 		
+        Label paymentTerm=new Label("Payment Term");
+        paymentTermValue=new ComboBox();
+        List<Item>  paymentTermList=itemService.findByGroup(ItemConstants.GROUP_PAYMENT_TERM);
+        paymentTermContainer=new BeanItemContainer<Item>(Item.class);
+        paymentTermContainer.addAll(paymentTermList);
+        paymentTermValue.setContainerDataSource(paymentTermContainer);
+        paymentTermValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+        paymentTermValue.setItemCaptionPropertyId("name");
+        paymentTermValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(Contract, 0, 0);
 		gridLayout.addComponent(contractValue, 1, 0);
 		gridLayout.addComponent(CostCenter, 0, 1);
@@ -214,6 +223,9 @@ public class AddCostWindow extends Window {
 		gridLayout.addComponent(currencyValue, 1, 6);
 		gridLayout.addComponent(detail, 0, 7);
 		gridLayout.addComponent(detailValue, 1, 7);
+		gridLayout.addComponent(paymentTerm, 0, 8);
+		gridLayout.addComponent(paymentTermValue, 1, 8);
+		
 		
 		// 提交
 		submit = new Button("Submit");
@@ -250,9 +262,11 @@ public class AddCostWindow extends Window {
 			contractCost.setCostType((Item) costTypeValue.getValue());
 			contractCost.setCompany((Company)counterpartyValue.getValue());
 			contractCost.setDate(costDateValue.getValue());
-			contractCost.setAmount(new Double(amountValue.getValue() == null ? "0" : amountValue.getValue()));
+			if(amountValue.getValue() != null&&(!amountValue.getValue().equals("")))
+			contractCost.setAmount(new Double(amountValue.getValue()));
 			contractCost.setCurrency((Item) currencyValue.getValue());
 			contractCost.setDetail(detailValue.getValue());		
+			contractCost.setPaymentTerm((Item) paymentTermValue.getValue());
 			
 			if(!costCenter.equals(contract.getContractId())){
 				contractCost.setContractresource(contractresource);
@@ -300,8 +314,11 @@ public class AddCostWindow extends Window {
 		counterpartyValue.setValue(contractCost.getCompany());
 		costDateValue.setValue(contractCost.getDate());
 		detailValue.setValue(contractCost.getDetail());
+		if(contractCost.getAmount()!=null)
 		amountValue.setValue(contractCost.getAmount().toString());
 		currencyValue.setValue(contractCost.getCurrency());
+		if(contractCost.getPaymentTerm()!=null)
+		paymentTermValue.setValue(contractCost.getPaymentTerm());
 	}
 	
 
