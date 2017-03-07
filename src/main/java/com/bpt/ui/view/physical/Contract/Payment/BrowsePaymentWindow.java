@@ -199,7 +199,7 @@ public class BrowsePaymentWindow extends Window {
 
 	private void download(ContractPayment contractPayment) {
 		// 模版名称
-		String templateName = "PaymentWord.docx";
+		String templateName = "PaymentWordTest.docx";
 		// 模版
 		ContractPaymentTemplate template = (ContractPaymentTemplate) context.getBean(ContractPaymentWordTemplate.class);
 		template.initData(contractPayment, templateName);

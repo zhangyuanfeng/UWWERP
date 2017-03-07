@@ -73,26 +73,25 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 			ContractInvoice contractInvoice = contractPaymentDetail.getContractInvoice();
 			invoiceRef.append(contractInvoice.getInvoiceRef()).append("/");
 
-			// 根据发票查寻发票明细
+			// 根据发票查寻发票明细(费用的封装)
 			List<ContractInvoiceDetail> contractInvoiceDetails = contractInvoiceDetailService
 					.findByContractInvoice(contractInvoice);
 
 			for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
 				// 从发票明细中获取费用
 				ContractCost contractCost = contractInvoiceDetail.getContractCost();
+				// 从费用中获取合同
+				Contract contract = contractCost.getContract();
+				countractRef.append(contract == null ? "" : contract.getContractId()).append("/");
+
 				// 从费用中获取资源
 				Contractresource contractresource = contractCost.getContractresource();
-
-				Contract contract = null;
-				// 从资源获取合同
+				// 费用可能是对整个合同，也可只是针对合同中某个明细开的
 				if (contractresource != null) {
-					contract = contractresource.getContract();
+					resourceRef.append(contractresource == null ? "" : contractresource.getResourceRef()).append("/");
+					commodityName.append(contractresource == null ? "" : contractresource.getCommodity().getName())
+							.append("/");
 				}
-
-				countractRef.append(contract == null ? "" : contract.getContractId()).append("/");
-				resourceRef.append(contractresource == null ? "" : contractresource.getResourceRef()).append("/");
-				commodityName.append(contractresource == null ? "" : contractresource.getCommodity().getName())
-						.append("/");
 			}
 		}
 
@@ -104,6 +103,7 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 
 		// 将信息转换称Map
 		Map<String, String> contractPaymentMap = new HashMap<>();
+
 		// 生成的子项信息
 		contractPaymentMap.put("${Quantity}", quantity.toString());
 		contractPaymentMap.put("${ContractRef}", countractRef.toString());
@@ -124,8 +124,14 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 				contractPayment.getCurrency() == null ? "" : contractPayment.getCurrency().getName());
 		contractPaymentMap.put("${Amount}",
 				contractPayment.getAmount() == null ? "" : contractPayment.getAmount().toString());
-		contractPaymentMap.put("${CounterParty}",
+		contractPaymentMap.put("${CounterPartyCode}",
+				contractPayment.getCounterparty() == null ? "" : contractPayment.getCounterparty().getCompanyCode());
+		contractPaymentMap.put("${CounterPartyName}",
 				contractPayment.getCounterparty() == null ? "" : contractPayment.getCounterparty().getCompanyName());
+		// 取值尚未明确的字段
+		contractPaymentMap.put("${Department}", "");
+		contractPaymentMap.put("${ShipName}", "");
+		contractPaymentMap.put("${LadingDate}", "");
 
 		return contractPaymentMap;
 	}
@@ -159,21 +165,23 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 		for (XWPFTableRow row : rows) {
 			List<XWPFTableCell> cells = row.getTableCells();
 			for (XWPFTableCell cell : cells) {
-				String key = cell.getText();
-				String value = obj.get(key);
-				// cell.setText(value);
-				if (value != null)
-					readParagraph(cell, value);
+				// String key = cell.getText();
+				// System.out.println("cell :" + key);
+				readParagraph(cell, obj);
 			}
 		}
 	}
 
-	private void readParagraph(XWPFTableCell cell, String value) {
+	private void readParagraph(XWPFTableCell cell, Map<String, String> obj) {
 		List<XWPFParagraph> paragraphs = cell.getParagraphs();
 		for (XWPFParagraph paragraph : paragraphs) {
 			List<XWPFRun> runs = paragraph.getRuns();
 			for (XWPFRun run : runs) {
-				run.setText(value, 0);
+				String key = run.text();
+				// System.out.println("key:" + key);
+				String value = obj.get(key);
+				if (value != null)
+					run.setText(value, 0);
 			}
 		}
 	}
