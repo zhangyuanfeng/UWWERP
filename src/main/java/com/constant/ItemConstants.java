@@ -68,6 +68,8 @@ public class ItemConstants {
 	public static final int GROUP_OFFER_TYPE = 50;
 	// 结算指标
 	public static final int GROUP_SETTLEMENT = 53;
+	
+	public static final int GROUP_QP_EVENT_TYPE = 54;
 
 	/******************************************************************************/
 
@@ -163,5 +165,25 @@ public class ItemConstants {
 	
 
 	// ***************************************************************
+	
+	public static final int ITEM_QP_Event_Month = 16;
+	
+	public static final int ITEM_QP_Event_MonthPlus1 = 17;
+	
+	public static final int ITEM_QP_Continue_Period = 21;
+	
+	public static final int ITEM_QP_UnContinue_Period = 22;
+	
+	public static final int ITEM_QP_Date_Range = 198;
+	
+	public static final int ITEM_Load_Port_Nor_date  = 199;
+	
+	public static final int ITEM_Discharge_Port_Nor_date  = 201;
+	
+	public static final int ITEM_BL_date  = 200;
+	
+	public static final int  ITEM_Load_Port_Nor = 206;
+	
+	public static final int ITEM_Discharge_Port_Nor  = 211;
 
 }

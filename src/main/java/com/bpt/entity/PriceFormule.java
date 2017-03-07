@@ -23,9 +23,6 @@ public class PriceFormule implements Serializable {
 	@Column(name="price_formule")
 	private String priceFormule;
 
-	//bi-directional many-to-one association to Commodity
-	@ManyToOne(fetch=FetchType.LAZY)
-	private Commodity commodity;
 
 	public PriceFormule() {
 	}
@@ -52,14 +49,6 @@ public class PriceFormule implements Serializable {
 
 	public void setPriceFormule(String priceFormule) {
 		this.priceFormule = priceFormule;
-	}
-
-	public Commodity getCommodity() {
-		return this.commodity;
-	}
-
-	public void setCommodity(Commodity commodity) {
-		this.commodity = commodity;
 	}
 
 }
