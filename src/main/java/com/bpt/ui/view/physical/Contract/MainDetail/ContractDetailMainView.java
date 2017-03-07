@@ -1862,7 +1862,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				Button commEdit = new Button("Edit");				
 				commodityInfoPanel.addHeaderComponents(commEdit);
-
+				commEdit.addStyleName("erp-btn erp-primary");
 				commEdit.addClickListener(e -> {
 					addShipPartyWindow = new AddCommodityWindow(context);
 					addShipPartyWindow.initData(resourceItem);
@@ -1872,7 +1872,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				Button commDel = new Button("Delete");
 				commodityInfoPanel.addHeaderComponents(commDel);
-
+				commDel.addStyleName("erp-btn erp-secondary");
 				commDel.addClickListener(e -> {
 					Double useAmount = contractresourceService
 							.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
