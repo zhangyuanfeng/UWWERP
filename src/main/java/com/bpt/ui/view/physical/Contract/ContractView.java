@@ -3,9 +3,7 @@ package com.bpt.ui.view.physical.Contract;
 import java.util.List;
 
 
-import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
-import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Contract;
@@ -51,9 +49,11 @@ public class ContractView extends CustomComponent implements BaseView {
 	private TaskService taskService;
 	
 	private MenuBar status;
+	
+	private ApplicationContext context;
 
 	public ContractView(@Autowired ApplicationContext context) {
-
+		this.context = context;
 		contractService = context.getBean(ContractService.class);
 		contractStatusService = context.getBean(ContractStatusService.class);
 		init();
@@ -128,6 +128,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		// table.setColumnHeader("commodity","Cmdty");
 		// table.setColumnHeader("brand","brand");
 		table.setColumnHeader("trader", "Trader");
+		table.setColumnHeader("action", "Action");
 
 		table.addGeneratedColumn("contractRef", new ColumnGenerator() { // or
 																		// instead
@@ -195,8 +196,32 @@ public class ContractView extends CustomComponent implements BaseView {
 					return new Label();
 			}
 		});
+		
+		table.addGeneratedColumn("action", new  ColumnGenerator() {
+			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId){
+				Contract elementData = (Contract)itemId;
+				
+				HorizontalLayout horLayout=new HorizontalLayout();	
+				
+				Button BrowseBtn=new Button("Browse");
+				horLayout.addComponent(BrowseBtn);
+				BrowseBtn.addStyleName("link");
+				BrowseBtn.addClickListener(e->{
+					BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+					window.initBrowseData(elementData);
+					UI.getCurrent().addWindow(window);
 
-		table.setVisibleColumns("contractRef", "contractDate", "status", "role", "counterparty", "trader");
+				});
+				
+				return horLayout;
+			}
+		});
+		
+		
+
+		table.setVisibleColumns("contractRef", "contractDate", "status", "role", "counterparty", "trader","action");
 
 		//List<Task> tasklist = taskService.createTaskQuery().taskCandidateOrAssigned(getCurrentUser().getUserid()).processVariableValueEquals("eventType","Contract").orderByTaskId().list();
 			

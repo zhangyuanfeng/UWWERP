@@ -509,7 +509,7 @@ public class AddCommodityWindow extends Window {
 				editButton.addClickListener(e -> {
 					editPriceComponentWindow = new EditPriceComponentWindow(context);
 					editPriceComponentWindow.initValue(elementData);
-					editPriceComponentWindow.setWidth("1000");
+					editPriceComponentWindow.setWidth("1500");
 					UI.getCurrent().addWindow(editPriceComponentWindow);
 				});
 
@@ -544,7 +544,7 @@ public class AddCommodityWindow extends Window {
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
 			Item priceType = itemService.findById(ItemConstants.ITEM_PROVISIONAL_PRICE);
 			editPriceComponentWindow.initNewValue(priceType, resourceItem);
-			editPriceComponentWindow.setWidth("1000");
+			editPriceComponentWindow.setWidth("1500");
 			UI.getCurrent().addWindow(editPriceComponentWindow);
 		});
 
@@ -596,7 +596,7 @@ public class AddCommodityWindow extends Window {
 				editButton.addClickListener(e -> {
 					editPriceComponentWindow = new EditPriceComponentWindow(context);
 					editPriceComponentWindow.initValue(elementData);
-					editPriceComponentWindow.setWidth("1000");
+					editPriceComponentWindow.setWidth("1500");
 					UI.getCurrent().addWindow(editPriceComponentWindow);
 				});
 
@@ -628,7 +628,7 @@ public class AddCommodityWindow extends Window {
 		finalBtnLayout.addComponent(addFinal);
 		addFinal.addClickListener(e -> {
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
-			editPriceComponentWindow.setWidth("1000");
+			editPriceComponentWindow.setWidth("1500");
 			Item priceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
 			;
 			editPriceComponentWindow.initNewValue(priceType, resourceItem);
