@@ -160,7 +160,9 @@ public class ItemConstants {
 	public static final int ITEM_COMMERCIAL_TRADER = 10;
 	// 申请确认
 	public static final int ITEM_COST_PENDING_APPROVAL = 128;
-	
+
+	// 合同时间 报船
+	public static final int ITEM_VESSEL_NOMINATION = 170;
 
 	// ***************************************************************
 

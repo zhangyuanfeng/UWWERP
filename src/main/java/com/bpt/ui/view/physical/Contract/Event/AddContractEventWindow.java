@@ -1,7 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Event;
 
 import java.io.ByteArrayInputStream;
-import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -19,15 +19,11 @@ import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
-import com.bpt.entity.Place;
-import com.bpt.entity.Ship;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
-import com.bpt.service.PlaceService;
-import com.bpt.service.ShipService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
@@ -50,7 +46,6 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
-import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
@@ -69,37 +64,21 @@ public class AddContractEventWindow extends Window {
 	private ComboBox eventTypeValue;
 	private TextField eventNameValue;
 	private DateField EventDateValue;
-	private OptionGroup NeedUpdateValue;
-	private ComboBox eventPlaceValue;
-	private ComboBox vesslValue;
 	private ComboBox resourceValue;
 	private BeanItemContainer<Contractresource> resourceValueContainer;
-	private TextField detailValue;
 	private Button submit;
 	// 上传
 	private Upload upload;
 	// 接收器
 	private FtpFileReceiver receiver;
-
 	private ItemService itemService;
-
-	private ShipService shipService;
-
-	private PlaceService placeService;
-
 	private ContractShipmentEventService contractShipmentEventService;
-
 	private ContractEventFileService contractEventFileService;
-
 	private ContractresourceService contractresourceService;
-
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
 	@SuppressWarnings("unused")
 	private ApplicationContext context;
-
-	@SuppressWarnings("unused")
-	private Label ResourceRef;
 
 	private Contract contract;
 
@@ -107,31 +86,24 @@ public class AddContractEventWindow extends Window {
 
 	private FtpSource ftpSource;
 
-	// private Map<ContractEventFile, FileNameCard> cardMap = new
-	// HashMap<ContractEventFile, FileNameCard>();
-
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 
 	private FileTemplateService fileTemplateService;
 	private BeanItemContainer<FileTemplate> fileTemplateContainer;
+	// 可能的事件集合
+	private List<ContractShipmentEvent> contractShipmentEvents = new ArrayList<>();
 
 	public AddContractEventWindow(@Autowired ApplicationContext context) {
-		super(); // Set window caption
+		super();
 		this.context = context;
 
 		center();
 
 		itemService = context.getBean(ItemService.class);
-
-		shipService = context.getBean(ShipService.class);
-
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		fileTemplateService = context.getBean(FileTemplateService.class);
 		contractresourceService = context.getBean(ContractresourceService.class);
-
-		placeService = context.getBean(PlaceService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
@@ -140,15 +112,18 @@ public class AddContractEventWindow extends Window {
 		// 水平布局
 		HorizontalLayout contentLayout = new HorizontalLayout();
 		mainLayout.addComponent(contentLayout);
+
 		// 左边表单布局
 		GridLayout gridLayout = new GridLayout(2, 8);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("400px");
 
+		// Event Type
 		Label Commodity = new Label("Event Type");
 		gridLayout.addComponent(Commodity, 0, 0);
 
 		eventTypeValue = new ComboBox();
+		eventTypeValue.setRequired(true);
 		ItemGroup CommodityValueGroup = new ItemGroup();
 		CommodityValueGroup.setId(ItemConstants.GROUP_CONTRACT_EVENT);
 		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
@@ -160,6 +135,7 @@ public class AddContractEventWindow extends Window {
 		eventTypeValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(eventTypeValue, 1, 0);
 
+		// Event Name
 		Label EventName = new Label("Event Name");
 		gridLayout.addComponent(EventName, 0, 1);
 		gridLayout.setComponentAlignment(EventName, Alignment.MIDDLE_CENTER);
@@ -177,85 +153,24 @@ public class AddContractEventWindow extends Window {
 			}
 		});
 
+		// Event Time
 		Label EventTime = new Label("Event Time");
 		gridLayout.addComponent(EventTime, 0, 2);
 		gridLayout.setComponentAlignment(EventTime, Alignment.MIDDLE_CENTER);
 		EventDateValue = new DateField();
 		gridLayout.addComponent(EventDateValue, 1, 2);
 
-		Label NeedUpdate = new Label("Need Update Parameter");
-		gridLayout.addComponent(NeedUpdate, 0, 3);
-		gridLayout.setComponentAlignment(NeedUpdate, Alignment.MIDDLE_CENTER);
-		NeedUpdateValue = new OptionGroup();
-		NeedUpdateValue.addStyleName("erp-radio");
-		NeedUpdateValue.addItem("Yes");
-		NeedUpdateValue.addItem("No");
-		NeedUpdateValue.setValue("No");
-		NeedUpdateValue.addStyleName("horizontal");
-		gridLayout.addComponent(NeedUpdateValue, 1, 3);
-
-		Label eventPlace = new Label("Event Place");
-		gridLayout.addComponent(eventPlace, 0, 4);
-
-		eventPlaceValue = new ComboBox();
-		List<Place> eventPlaceValueList = placeService.findAll();
-		BeanItemContainer<Place> eventPlaceValueContainer = new BeanItemContainer<Place>(Place.class);
-		eventPlaceValueContainer.addAll(eventPlaceValueList);
-		eventPlaceValue.setContainerDataSource(eventPlaceValueContainer);
-		eventPlaceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		eventPlaceValue.setItemCaptionPropertyId("name");
-		eventPlaceValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(eventPlaceValue, 1, 4);
-
-		Label vessel = new Label("Vessel Name");
-		gridLayout.addComponent(vessel, 0, 5);
-
-		vesslValue = new ComboBox();
-		List<Ship> vesslValueList = shipService.findAll();
-		BeanItemContainer<Ship> vesslValueContainer = new BeanItemContainer<Ship>(Ship.class);
-		vesslValueContainer.addAll(vesslValueList);
-		vesslValue.setContainerDataSource(vesslValueContainer);
-		vesslValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		vesslValue.setItemCaptionPropertyId("name");
-		vesslValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(vesslValue, 1, 5);
-
+		// 资源
 		Label resource = new Label("Contract Resource");
-		gridLayout.addComponent(resource, 0, 6);
-
+		gridLayout.addComponent(resource, 0, 3);
 		resourceValue = new ComboBox();
-/*		List<Contractresource> resourceList = contractresourceService.findByContract(this.contract);
-		
-		BeanItemContainer<Contractresource> resourceValueContainer = new BeanItemContainer<Contractresource>(
-				Contractresource.class);
-		resourceValueContainer.addAll(resourceList);
-*/		 
 		resourceValueContainer = new BeanItemContainer<Contractresource>(Contractresource.class);
 		resourceValue.setContainerDataSource(resourceValueContainer);
 		resourceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		resourceValue.setItemCaptionPropertyId("resourceRef");
 		resourceValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(resourceValue, 1, 6);
+		gridLayout.addComponent(resourceValue, 1, 3);
 
-		Label detail = new Label("Detail");
-		gridLayout.addComponent(detail, 0, 7);
-		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
-		detailValue = new TextField();
-		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-50 characters.", 0, 50, true));
-		gridLayout.addComponent(detailValue, 1, 7);
-
-		detailValue.addValueChangeListener(e -> {
-			try {
-				detailValue.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				detailValue.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});
-
-		// 提交
 		// 右边的上传文件文件布局
 		VerticalLayout rightlayout = new VerticalLayout();
 		rightlayout.setSpacing(true);
@@ -329,6 +244,7 @@ public class AddContractEventWindow extends Window {
 			// "上传成功！更名为:->" + contractEventFile.getFileLocation());
 
 		});
+
 		/**
 		 * 文件表格展示
 		 */
@@ -362,11 +278,7 @@ public class AddContractEventWindow extends Window {
 				return descriptiontxt;
 			}
 		});
-		table.addGeneratedColumn("action", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
@@ -432,35 +344,54 @@ public class AddContractEventWindow extends Window {
 		// submit
 		submit = new Button("Submit");
 		submit.addStyleName("erp-btn erp-dark");
-		//submit.setWidth("100px");
+
 		// save
 		submit.addClickListener(e -> {
-
+			// 验证
+			if (eventTypeValue.getValue() == null) {
+				NotificationUtil.error("Event Type can not be null!");
+				return;
+			}
+			// 禁用
 			submit.setEnabled(false);
+
+			contractShipmentEvents.clear();
+			// 如果为空，表示新增
 			if (contractShipmentEvent == null) {
-				contractShipmentEvent = new ContractShipmentEvent();
-				contractShipmentEvent.setContract(contract);
+
+				List<Contractresource> contractresources = new ArrayList<>();
+				if (resourceValue.getValue() == null) {
+					// 将合同所有的资源都添加进去
+					contractresources.addAll(resourceValueContainer.getItemIds());
+				} else {
+					// 只添加选择的资源
+					contractresources.add((Contractresource) resourceValue.getValue());
+				}
+
+				for (Contractresource contractresource : contractresources) {
+
+					ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+					contractShipmentEvent.setContract(contract);
+					contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
+					contractShipmentEvent.setEventTime(EventDateValue.getValue());
+					contractShipmentEvent.setContractresource(contractresource);
+					if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
+						contractShipmentEvent.setEventName(eventNameValue.getValue());
+					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+
+					contractShipmentEvents.add(contractShipmentEvent);
+				}
+
+			} else {// 修改
+				contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
+				contractShipmentEvent.setEventTime(EventDateValue.getValue());
+				if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
+					contractShipmentEvent.setEventName(eventNameValue.getValue());
+				if (resourceValue.getValue() != null)
+					contractShipmentEvent.setContractresource((Contractresource) resourceValue.getValue());
+				contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+				contractShipmentEvents.add(contractShipmentEvent);
 			}
-			contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
-			contractShipmentEvent.setEventName(eventNameValue.getValue());
-			contractShipmentEvent.setEventTime(EventDateValue.getValue());
-			if (NeedUpdateValue.getValue().equals("Yes")) {
-				contractShipmentEvent.setParamenterUpdateNeed(1);
-			} else {
-				contractShipmentEvent.setParamenterUpdateNeed(0);
-			}
-
-			contractShipmentEvent.setLocation((Place) eventPlaceValue.getValue());
-
-			contractShipmentEvent.setVessel((Ship) vesslValue.getValue());
-
-			contractShipmentEvent.setContractresource((Contractresource) resourceValue.getValue());
-
-			contractShipmentEvent.setDetail(detailValue.getValue());
-			// save attachment
-
-			contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-
 			commitAfter();
 		});
 
@@ -473,49 +404,43 @@ public class AddContractEventWindow extends Window {
 		setModal(true);
 	}
 
-	//查询出该合同关联的资源
+	// 查询出该合同关联的资源
 	public void initNewEvent(Contract contract) {
 		this.contract = contract;
-		List<Contractresource> resourceList = contractresourceService.findByContract(contract);		
-		resourceValueContainer.removeAllItems(); 
+		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+		resourceValueContainer.removeAllItems();
 		resourceValueContainer.addAll(resourceList);
-
 	}
 
 	public void initEditData(ContractShipmentEvent contractShipmentEvent) {
 
 		this.contractShipmentEvent = contractShipmentEvent;
 		this.contract = contractShipmentEvent.getContract();
-		
+		initNewEvent(contract);
+
 		eventTypeValue.setValue(contractShipmentEvent.getEventId());
-		eventNameValue.setValue(contractShipmentEvent.getEventName());
+		if (contractShipmentEvent.getEventName() != null)
+			eventNameValue.setValue(contractShipmentEvent.getEventName());
 		EventDateValue.setValue(contractShipmentEvent.getEventTime());
-		detailValue.setValue(contractShipmentEvent.getDetail());
-		vesslValue.setValue(contractShipmentEvent.getVessel());
-		eventPlaceValue.setValue(contractShipmentEvent.getLocation());
 		resourceValue.setValue(contractShipmentEvent.getContractresource());
 
-		if (contractShipmentEvent.getParamenterUpdateNeed() != null
-				&& contractShipmentEvent.getParamenterUpdateNeed() == 1) {
-			NeedUpdateValue.setValue("Yes");
-		} else {
-			NeedUpdateValue.setValue("No");
-		}
 		// Init already exists attachment
 		if (contractShipmentEvent.getContractEventFileList() != null) {
-			for (ContractEventFile contractEventFile : contractShipmentEvent.getContractEventFileList()) {
-				contractEventFileList.add(contractEventFile);
-				contractEventFileContainer.removeAllItems();
-				contractEventFileContainer.addAll(contractEventFileList);
-			}
+			contractEventFileList.addAll(contractShipmentEvent.getContractEventFileList());
+			contractEventFileContainer.removeAllItems();
 		}
+
 	}
 
 	// 提交后关闭
 	public void commitAfter() {
 		close();
-		ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-		view.getContractDetailEventView().initDate(contract);
+		if (contractShipmentEvent.getEventId().getId().equals(ItemConstants.ITEM_VESSEL_NOMINATION)) {
+			// 跳转
+		} else {
+			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+			view.getContractDetailEventView().initDate(contract);
+		}
 	}
 
 }

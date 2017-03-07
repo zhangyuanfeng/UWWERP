@@ -1,0 +1,64 @@
+package com.bpt.ui.view.physical.Contract.Event;
+
+import com.bpt.entity.Ship;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.Label;
+
+@SuppressWarnings("serial")
+public class ShipInfoCard extends CustomComponent {
+
+	private Label imoValue;
+	private Label dwtValue;
+	private Label kellHeightValue;
+
+	public void init(Ship ship) {
+
+		if (ship.getImo() == null || ship.getImo().equals(""))
+			imoValue.setValue("");
+		else
+			imoValue.setValue(ship.getImo());
+
+		if (ship.getDwt() == null || ship.getDwt().toString().equals(""))
+			dwtValue.setValue("");
+		else
+			dwtValue.setValue(ship.getDwt().toString());
+
+		if (ship.getKeelHeight() == null || ship.getKeelHeight().toString().equals(""))
+			kellHeightValue.setValue("");
+		else
+			kellHeightValue.setValue(ship.getKeelHeight().toString());
+	}
+
+	public ShipInfoCard() {
+
+		// gridview
+		GridLayout commodityInfo = new GridLayout(4, 2);
+		setCompositionRoot(commodityInfo);
+		commodityInfo.addStyleName("erp-form-view");
+		commodityInfo.setWidth("100%");
+
+		// ************* Line 1 *****************
+		Label imoLabel = new Label("IMO Number:");
+		imoLabel.addStyleName("erp-control-label");
+		imoValue = new Label();
+		imoValue.addStyleName("erp-form-control");
+		commodityInfo.addComponent(imoLabel, 0, 0);
+		commodityInfo.addComponent(imoValue, 1, 0);
+
+		Label dwtLabel = new Label("DWT:");
+		dwtLabel.addStyleName("erp-control-label");
+		dwtValue = new Label();
+		dwtValue.addStyleName("erp-form-control");
+		commodityInfo.addComponent(dwtLabel, 2, 0);
+		commodityInfo.addComponent(dwtValue, 3, 0);
+
+		// ************* Line 2 *****************
+		Label kellHeightLabel = new Label("keel height:");
+		kellHeightLabel.addStyleName("erp-control-label");
+		kellHeightValue = new Label();
+		kellHeightValue.addStyleName("erp-form-control");
+		commodityInfo.addComponent(kellHeightLabel, 0, 1);
+		commodityInfo.addComponent(kellHeightValue, 1, 1, 3, 1);
+	}
+}
