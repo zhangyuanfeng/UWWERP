@@ -18,18 +18,14 @@ public class PlaceCard extends CustomComponent{
 	
 	public PlaceCard(Place place){
 		this.palceId = place.getId();
-		
-        Panel panel=new Panel();
-        panel.setHeight("150px");
-        panel.setWidth("95%");
-        panel.addStyleName("default-card");
-        
+		this.addStyleName("erp-manage-card");
 		VerticalLayout mainlay=new VerticalLayout();
+        mainlay .addStyleName("erp-card erp-bg-white erp-p-10");
 		mainlay.setSpacing(true);
 		mainlay.setSizeFull();
 		
 		Label name = new Label(place.getName());
-		name.addStyleName(ValoTheme.LABEL_HUGE);
+		name.addStyleName("erp-manage-card-name");
 		
 		StringBuffer tmp = new StringBuffer();
 		
@@ -48,19 +44,18 @@ public class PlaceCard extends CustomComponent{
 		}
 		
 		Label desc = new Label(StringUtils.isTrimEmpty(tmp.toString()) ? place.getDesc() : tmp.toString());
-		desc.addStyleName(ValoTheme.LABEL_LARGE);
+		desc.addStyleName("erp-manage-card-desc");
 		
 		mainlay.addComponents(name, desc);
 				
-		panel.setContent(mainlay);
-		panel.addClickListener(e-> {
+		mainlay.addLayoutClickListener(e-> {
 				UI.getCurrent().getNavigator().navigateTo(EditPlaceViewImpl.EDITPLACE_VIEW);
 				EditPlaceView editPlaceView = (EditPlaceView) UI.getCurrent().getNavigator()
 						.getCurrentView();
 				editPlaceView.init(palceId);				
 			});
 		
-		setCompositionRoot(panel);
+		setCompositionRoot(mainlay);
 	}
 
 }

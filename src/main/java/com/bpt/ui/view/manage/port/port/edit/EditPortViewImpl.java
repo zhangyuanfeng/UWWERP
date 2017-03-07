@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Place;
 import com.bpt.entity.Port;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.port.PortManageView;
 import com.constant.StringConstants;
@@ -55,71 +56,86 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 	}
 
 	public void initUI() {
-		addStyleName("default-textfield");
+		setSizeFull();
 		
-		Panel panel = new Panel();
-		panel.setSizeFull();
-		
-		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		panel.setContent(mainLayout);
+		mainLayout.setSizeFull();
+		mainLayout.addStyleName("erp-box-block");
+		
+		//自定义容器
+		ERPPanel panel = new ERPPanel();
+		panel.setWidth("500");
+		panel.setHeader("Detail");
+		mainLayout.addComponent(panel);
 
-		HorizontalLayout operation = new HorizontalLayout();
-		mainLayout.addComponent(operation);
-		operation.setWidth("400px");
-
+		//返回
 		back = new Button(StringConstants.BACK);
-		operation.addComponent(back);
-		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
+		back.addStyleName("erp-btn erp-secondary");
+		panel.addHeaderComponents(back);
 		
 		delete = new Button(StringConstants.DELETE);
 //		operation.addComponent(delete);
 //		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
-
-		VerticalLayout countryLayout = new VerticalLayout();
-		mainLayout.addComponent(countryLayout);
+		//提交
+		commit = new Button(StringConstants.SUBMIT);
+		commit.addStyleName("erp-btn erp-dark");
+		panel.addHeaderComponents(commit);
 		
+		//表单
+		VerticalLayout formLayout = new VerticalLayout();
+		formLayout.addStyleName("erp-form");
+		panel.addBodyContent(formLayout);
+		
+		HorizontalLayout placeLayout = new HorizontalLayout();
+		placeLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(placeLayout);
 		Label placeLabel = new Label(StringConstants.PORT_PLACE);
-		countryLayout.addComponent(placeLabel);
+		placeLabel.addStyleName("erp-form-label");
+		placeLabel.setWidth("160px");
+		placeLayout.addComponent(placeLabel);
 		placeComboBox = new ComboBox();
+		placeComboBox.addStyleName("erp-form-control");
 		placeContainer = new BeanItemContainer<Place>(Place.class);
 		placeComboBox.setContainerDataSource(placeContainer);
 		placeComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		placeComboBox.setItemCaptionPropertyId("name");
 		placeComboBox.setFilteringMode(FilteringMode.CONTAINS);
 		placeComboBox.setNullSelectionItemId("");
-		countryLayout.addComponent(placeComboBox);
+		placeLayout.addComponent(placeComboBox);
 
-		VerticalLayout nameLayout = new VerticalLayout();
-		mainLayout.addComponent(nameLayout);
 		
+		HorizontalLayout nameLayout = new HorizontalLayout();
+		mainLayout.addStyleName("erp-form-group erp-form-control-required");
+		formLayout.addComponent(nameLayout);
 		Label nameLabel = new Label(StringConstants.PORT_NAME);
+		nameLabel.addStyleName("erp-form-label");
+		nameLabel.setWidth("160px");
 		nameLayout.addComponent(nameLabel);
 		portName = new TextField();
+		portName.addStyleName("erp-form-control");
 		portName.setRequired(true);
 		portName.setRequiredError(StringConstants.PORT_NAME_CANNOT_BE_NULL);
 		portName.addValidator(new StringLengthValidator("The Port Name must be 1-255 characters.", 1, 255, false));
 		portName.setImmediate(true);
 		nameLayout.addComponent(portName);
 
-		VerticalLayout descLayout = new VerticalLayout();
-		mainLayout.addComponent(descLayout);
+		HorizontalLayout descLayout = new HorizontalLayout();
+		descLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(descLayout);
 		Label descriptionLabel = new Label(StringConstants.PORT_DESC);
+		descriptionLabel.addStyleName("erp-form-label");
+		descriptionLabel.setWidth("160px");
 		descLayout.addComponent(descriptionLabel);
 		portDesc = new TextField();
+		portDesc.addStyleName("erp-form-control");
 		portDesc.addValidator(new StringLengthValidator("The Port Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(portDesc);
        
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 
-		commit = new Button(StringConstants.SUBMIT);
-		commit.setWidth("400px");
-		descLayout.addComponent(commit);
+	
 
-		setSizeFull();
-		setCompositionRoot(panel);
+		setCompositionRoot(mainLayout);
 
 	}
 
