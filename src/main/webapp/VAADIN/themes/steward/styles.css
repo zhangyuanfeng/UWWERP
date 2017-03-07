@@ -11074,6 +11074,7 @@ div.v-layout.v-horizontal.v-widget {
 .steward .erp-form-group {
 	margin-bottom: 13px;
 	display: block;
+	position: relative;
 }
 
 .steward .erp-form-group .v-captiontext, .steward .erp-form-label {
@@ -11112,6 +11113,20 @@ div.v-layout.v-horizontal.v-widget {
 .steward .erp-form-help {
 	color: #555;
 	display: block;
+}
+
+.steward .erp-form-control.v-required ~ .v-caption.v-caption-erp-form-control > .v-required-field-indicator {
+	position: absolute;
+	left: 0;
+	top: 0;
+}
+
+.steward .erp-form-control-required .erp-form-label, .steward .v-caption-erp-form-control-required .v-captiontext {
+	padding-left: 10px;
+}
+
+.steward .erp-form-control-required .v-slot-erp-form-control {
+	margin-bottom: -13px;
 }
 
 .steward .erp-form-view {
@@ -13153,7 +13168,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .erp-manage-card {
-	padding: 0 20px 20px 0px !important;
+	padding: 20px;
 }
 
 .steward .erp-manage-card > .erp-card {

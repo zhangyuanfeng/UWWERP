@@ -264,6 +264,7 @@
   .erp-form-group {
     margin-bottom: 13px;
     display: block;
+    position: relative;
   }
   .erp-form-group .v-captiontext,
   .erp-form-label {
@@ -302,6 +303,21 @@
     color: #555;
     display: block;
   }
+
+  /*必填项*/
+  .erp-form-control.v-required ~ .v-caption.v-caption-erp-form-control > .v-required-field-indicator{
+    position: absolute;
+    left:0;
+    top:0;
+  }
+  .erp-form-control-required .erp-form-label,
+  .v-caption-erp-form-control-required .v-captiontext{
+    padding-left:10px;
+  }
+  .erp-form-control-required .v-slot-erp-form-control{
+    margin-bottom:-13px;
+  }
+
 
   /*展示用表单*/
   .erp-form-view {
