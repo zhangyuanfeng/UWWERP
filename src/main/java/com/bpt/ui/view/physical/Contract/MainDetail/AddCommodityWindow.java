@@ -276,8 +276,7 @@ public class AddCommodityWindow extends Window {
 		currencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		currencyValue.setItemCaptionPropertyId("name");
 		currencyValue.setNullSelectionAllowed(false);
-		Item usdCurreny = new Item();
-		usdCurreny.setId(ItemConstants.ITEM_USD);
+		Item usdCurreny = itemService.findById(ItemConstants.ITEM_USD);
 		currencyValue.setValue(usdCurreny);
 
 		// ******************** Line 5 ****************
