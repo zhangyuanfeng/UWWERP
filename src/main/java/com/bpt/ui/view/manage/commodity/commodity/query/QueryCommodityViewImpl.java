@@ -56,60 +56,65 @@ public class QueryCommodityViewImpl extends CustomComponent implements View, Que
 	private void initUI() {
 		setSizeFull();
 		setCaption(DisplayConstants.commodity);
+		
 		// 主布局
-		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSizeFull();
-		setCompositionRoot(mainLayout);
+		VerticalLayout mainlayout = new VerticalLayout();
+		mainlayout.addStyleName("erp-box-block");
+		mainlayout.setSizeFull();
 
-		// 头布局
-		GridLayout headerLayout = new GridLayout(2, 1);
+		// 查询布局
+		CssLayout headerLayout = buildOptionLayout();
+		mainlayout.addComponent(headerLayout);
+
+		
+		// 体布局
+		Panel panel = new Panel();
+		panel.setSizeFull();
+		panel.addStyleName("erp-nobackground erp-noborder erp-p-0");
+		
+		// 网格布局
+		grid = new GridLayout(3, 1);
+		grid.setWidth("100%");
+		grid.setSpacing(true);
+		grid.setPrimaryStyleName("erp-gridLayout");
+		panel.setContent(grid);
+		
+		mainlayout.addComponent(panel);
+		mainlayout.setExpandRatio(panel, 1.0f);
+		
+		setCompositionRoot(mainlayout);
+
+		initEvent();
+	}
+	
+	private CssLayout buildOptionLayout(){
+		CssLayout headerLayout = new CssLayout();
+		headerLayout.addStyleName("erp-pb-10 erp-clearfix");
 		headerLayout.setWidth("100%");
-		headerLayout.setHeight("80px");
-		mainLayout.addComponent(headerLayout);
-
+		
 		// 搜索框
 		searchText = new TextField();
 		searchText.setInputPrompt("class/name/origin/manufactory");
 		searchText.setWidth("100%");
-		searchText.addStyleName("crm-form-control");
+		searchText.addStyleName("erp-form-control");
 		// 搜索按钮
 		searchButton = new Button(FontAwesome.SEARCH);
-		searchButton.addStyleName("crm-input-addon");
+		searchButton.addStyleName("erp-input-addon");
 		// 组布局
 		CssLayout group = new CssLayout(searchText, searchButton);
 		group.setWidth("500px");
 		group.addStyleName(ValoTheme.LAYOUT_COMPONENT_GROUP);
 		//添加输入框组样式类
-		group.addStyleName("crm-input-group");
-		headerLayout.addComponent(group, 0, 0);
-		headerLayout.setComponentAlignment(group, Alignment.MIDDLE_LEFT);
-
-		// 操作按钮
-		HorizontalLayout operationLayout = new HorizontalLayout();
-		operationLayout.setWidth("100%");
-		headerLayout.addComponent(operationLayout, 1, 0);
-		headerLayout.setComponentAlignment(operationLayout, Alignment.MIDDLE_RIGHT);
+		group.addStyleName("erp-input-group");
+		headerLayout.addComponent(group);
 
 		// 新增
 		createButton = new Button(StringConstants.ADD_COMMODITY);
 		createButton.setIcon(FontAwesome.PLUS);
-		createButton.addStyleName("crm-btn crm-dark");
-		operationLayout.addComponent(createButton);
-		operationLayout.setComponentAlignment(createButton, Alignment.MIDDLE_RIGHT);
+		createButton.addStyleName("erp-btn erp-primary erp-pull-right");
+		headerLayout.addComponent(createButton);
 		
-		// 体布局
-		Panel bodyPanel = new Panel();
-		bodyPanel.setSizeFull();
-		bodyPanel.addStyleName("crm-box-block crm-noborder crm-p-0");
-		mainLayout.addComponent(bodyPanel);
-		mainLayout.setExpandRatio(bodyPanel, 1.0f);
-		// 网格布局
-		grid = new GridLayout(4, 1);
-		grid.setWidth("100%");
-		grid.setPrimaryStyleName("crm-gridLayout");
-		bodyPanel.setContent(grid);
-
-		initEvent();
+		return headerLayout;
 	}
 
 	private void initEvent() {

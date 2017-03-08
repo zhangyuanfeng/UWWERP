@@ -108,15 +108,19 @@
   /*宽度*/
   .erp-min-xs {
     min-width: 80px !important;
+    width: 80px !important;
   }
   .erp-min-sm {
     min-width: 100px !important;;
+    width: 100px !important;;
   }
   .erp-min-md {
     min-width: 120px !important;;
+    width: 120px !important;;
   }
   .erp-min-lg {
     min-width: 140px !important;;
+    width: 140px !important;;
   }
 
   /*------------------------------------------------------------------------------------*/
@@ -263,6 +267,7 @@
 
   .erp-form-group {
     margin-bottom: 13px;
+    margin-right:10px;
     display: block;
     position: relative;
   }
@@ -270,6 +275,10 @@
   .erp-form-label {
     //margin-bottom: 6px;
     margin-top:6px;
+  }
+  .erp-form-group .erp-form-label{
+    white-space: normal;
+    word-break: break-all;
   }
   .erp-form-control {
     display: block;

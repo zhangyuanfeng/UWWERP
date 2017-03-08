@@ -8,6 +8,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.ui.component.BPTPanel;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
 import com.bpt.ui.view.manage.commodity.commodity.edit.EditCommodityViewImpl;
@@ -72,131 +73,125 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 	}
 
 	private void initUI() {
-		// 外层再添加一个CssLayout
-		VerticalLayout outLayout = new VerticalLayout();
-		outLayout.setSizeFull();
+		setSizeFull();
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSizeFull();
+		mainLayout.addStyleName("erp-box-block");
+		setCompositionRoot(mainLayout);
 		/*-------------------------------------------------------*/
 
-		HorizontalLayout mainlayout = new HorizontalLayout();
-		mainlayout.setSpacing(true);
-		mainlayout.setSizeFull();
-		mainlayout.addStyleName("crm-noborder crm-nobackground");
-		outLayout.addComponent(mainlayout);
-		outLayout.setExpandRatio(mainlayout, 1.0f);
-		//左侧布局
-		VerticalLayout lft = new VerticalLayout();
-		lft.setSpacing(true);
-		mainlayout.addComponents(lft);
-		//右侧布局
-		VerticalLayout rgt = new VerticalLayout();
-		rgt.setSpacing(true);
-		mainlayout.addComponents(rgt);
+		//information
+		ERPPanel lft = buildCommodityInfo();
+		mainLayout.addComponents(lft);
+		mainLayout.setExpandRatio(lft, .4f);
 		
-		// Commodity布局
-		BPTPanel partyInfoLayout = buildCommodityInfo();
-		//mainLayout.addComponent(partyInfoLayout,0,0);
-		lft.addComponent(partyInfoLayout);
-		
-		// TypicalValue布局
-		BPTPanel typicalValueLayout = buildTypicalValueLayout();
-		//mainLayout.addComponent(shipPartyLayout,1,0);
-		rgt.addComponent(typicalValueLayout);
+		//typical value
+		VerticalLayout rgt = buildTypicalValueLayout();
+		mainLayout.addComponents(rgt);
+		mainLayout.setExpandRatio(rgt, .5f);
 
-		setSizeFull();
-		setCompositionRoot(outLayout);
+		
+		
 	}
 	
-	private BPTPanel buildCommodityInfo() {
-		BPTPanel panel = new BPTPanel();
+	private ERPPanel buildCommodityInfo() {
+		ERPPanel panel = new ERPPanel();
 		panel.setHeader(StringConstants.COMMODITY_INFO);
 		
 		// 编辑
 		editCommodity = new Button(StringConstants.EDIT_COMMODITY);
 		editCommodity.setIcon(FontAwesome.EDIT);
-		editCommodity.addStyleName("crm-btn crm-primary crm-btn-xs crm-pull-right");
-		panel.addHeaderBtns(editCommodity);
+		editCommodity.addStyleName("erp-btn erp-primary");
+		panel.addHeaderComponents(editCommodity);
 		
 		//内容
 		parytInfo = new GridLayout(4, 6);
-		parytInfo.addStyleName("crm-form-view");
+		parytInfo.addStyleName("erp-form-view");
 		parytInfo.setSizeFull();
-		parytInfo.setHeight("100%");
 		panel.addBodyContent(parytInfo);	 
 		
 		Label nameLabel = new Label(StringConstants.COMMODITY_NAME+":");
-		nameLabel.addStyleName("crm-control-label");
+		nameLabel.addStyleName("erp-control-label");
 		name = new Label();
-		name.addStyleName("crm-form-control");
+		name.addStyleName("erp-form-control");
 		parytInfo.addComponent(nameLabel, 0, 0);
 		parytInfo.addComponent(name, 1, 0, 3, 0);
 
 		Label shortNameLabel = new Label(StringConstants.COMMODITY_NAME_SHORT+":");
-		shortNameLabel.addStyleName("crm-control-label");
+		shortNameLabel.addStyleName("erp-control-label");
 		shortName = new Label();
-		shortName.addStyleName("crm-form-control");
+		shortName.addStyleName("erp-form-control");
 		parytInfo.addComponent(shortNameLabel, 0, 1);
 		parytInfo.addComponent(shortName, 1, 1);
 
 		Label cnNameLabel = new Label(StringConstants.COMMODITY_NAME_CN+":");
-		cnNameLabel.addStyleName("crm-control-label");
+		cnNameLabel.addStyleName("erp-control-label");
 		cnName = new Label();
-		cnName.addStyleName("crm-form-control");
+		cnName.addStyleName("erp-form-control");
 		parytInfo.addComponent(cnNameLabel, 2, 1);
 		parytInfo.addComponent(cnName, 3, 1);
 		
 		Label groupLabel = new Label(StringConstants.COMMODITY_GROUP+":");
-		groupLabel.addStyleName("crm-control-label");
+		groupLabel.addStyleName("erp-control-label");
 		group = new Label();
-		group.addStyleName("crm-form-control");
+		group.addStyleName("erp-form-control");
 		parytInfo.addComponent(groupLabel, 0, 2);
 		parytInfo.addComponent(group, 1, 2, 3, 2);
 		
 		Label gradeLabel = new Label(StringConstants.COMMODITY_GRADE+":");
-		gradeLabel.addStyleName("crm-control-label");
+		gradeLabel.addStyleName("erp-control-label");
 		grade = new Label();
-		grade.addStyleName("crm-form-control");
+		grade.addStyleName("erp-form-control");
 		parytInfo.addComponent(gradeLabel, 0, 3);
 		parytInfo.addComponent(grade, 1, 3, 3, 3);
 
 		Label countryLabel = new Label(StringConstants.COMMODITY_COUNTRY+":");
-		countryLabel.addStyleName("crm-control-label");
+		countryLabel.addStyleName("erp-control-label");
 		country = new Label();
-		country.addStyleName("crm-form-control");
+		country.addStyleName("erp-form-control");
 		parytInfo.addComponent(countryLabel, 0, 4);
 		parytInfo.addComponent(country, 1, 4);
 
 		Label manufactoryLabel = new Label(StringConstants.COMMODITY_MANUFACTORY+":");
-		manufactoryLabel.addStyleName("crm-control-label");
+		manufactoryLabel.addStyleName("erp-control-label");
 		manufactory = new Label();
-		manufactory.addStyleName("crm-form-control");
+		manufactory.addStyleName("erp-form-control");
 		parytInfo.addComponent(manufactoryLabel, 2, 4);
 		parytInfo.addComponent(manufactory, 3, 4);
 
 		Label descLabel = new Label(StringConstants.COMMODITY_DESC+":");
-		descLabel.addStyleName("crm-control-label");
+		descLabel.addStyleName("erp-control-label");
 		description = new Label();
-		description.addStyleName("crm-form-control");
+		description.addStyleName("erp-form-control");
 		parytInfo.addComponent(descLabel, 0, 5);
 		parytInfo.addComponent(description, 1, 5, 3, 5);
 
 		return panel;
 	}
 	
-	private BPTPanel buildTypicalValueLayout() {
-		BPTPanel panel = new BPTPanel();
-		panel.setHeader(DisplayConstants.typicalValue);
+	private VerticalLayout buildTypicalValueLayout() {
+		VerticalLayout panel = new VerticalLayout();
 		
+		HorizontalLayout toolbar = new HorizontalLayout();
+		toolbar.addStyleName("erp-mb-10");
+		toolbar.setWidth("100%");
+		panel.addComponent(toolbar);
+		//标题
+		Label title = new Label(DisplayConstants.typicalValue);
+		title.addStyleName("erp-pull-left");
+		toolbar.addComponent(title);
 		// 新增
 		addTypicalValue = new Button(StringConstants.ADD);
 		addTypicalValue.setIcon(FontAwesome.PLUS);
-		addTypicalValue.addStyleName("crm-btn crm-dark crm-btn-xs crm-pull-right");
-		panel.addHeaderBtns(addTypicalValue);
-
+		addTypicalValue.addStyleName("erp-btn erp-primary erp-pull-right");
+		toolbar.addComponent(addTypicalValue);
+		
 		//内容
 		// 关联客户
 		typicalValueList = new Table();
 		typicalValueList.addStyleName("erp-table erp-table-striped");
-		panel.addBodyContent(typicalValueList);
+		panel.addComponent(typicalValueList);
 		
 		typicalValueList.setColumnHeader("id", "ID");
 		typicalValueList.setColumnHeader("commodity", StringConstants.TYPICALVALUE_COMMODITY);

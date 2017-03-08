@@ -24,11 +24,10 @@ public class CommodityManageView extends CustomComponent implements BaseView {
 	private TabSheet tabSheet;
 
 	public CommodityManageView(@Autowired ApplicationContext context) {
-		addStyleName("crm-box-block");
 		setSizeFull();
 		tabSheet=new TabSheet();
 		tabSheet.setSizeFull();
-		addStyleName("crm-tabs2");
+		addStyleName("erp-tabs2");
 		setCompositionRoot(tabSheet);
 
 		// 商品
