@@ -167,7 +167,8 @@ public class ItemConstants {
 	public static final int ITEM_COMMERCIAL_TRADER = 10;
 	// 申请确认
 	public static final int ITEM_COST_PENDING_APPROVAL = 128;
-	
+	// 信用证已寄出
+	public static final int ITEM_LC_SENT = 149;
 
 	// ***************************************************************
 	

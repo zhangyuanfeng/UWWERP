@@ -1,20 +1,35 @@
 package com.bpt.ui.view.physical.Contract.loi;
 
+import java.io.ByteArrayInputStream;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configure.FtpHelper;
 import com.bpt.entity.Company;
+import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
 import com.bpt.entity.Loi;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LoiService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
+import com.bpt.ui.view.physical.Contract.loi.template.IssueContactSheet;
+import com.bpt.util.FileUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -25,7 +40,6 @@ import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 @Component
@@ -38,6 +52,9 @@ public class AddLoiWindow extends Window {
 	private CompanyService companyService;
 	@Autowired
 	private LoiService loiService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
+	
 	private TextField idValue;
 	private ComboBox agentValue;
 	private ComboBox deliverValue;
@@ -49,8 +66,17 @@ public class AddLoiWindow extends Window {
 	private BeanItemContainer<Item> statusContainer;
 	private Loi loi;
 
+	@SuppressWarnings("unused")
+	private ApplicationContext context;
+	
+	public AddLoiWindow(@Autowired ApplicationContext context) {
+		this.context = context;
+	}
+	
 	@PostConstruct
 	private void init() {
+		
+		
 		initUI();
 		initEvent();
 		initData();
@@ -88,9 +114,45 @@ public class AddLoiWindow extends Window {
 			loi.setDeliver((Company) deliverValue.getValue());
 			loi.setStatus((Item) statusValue.getValue());
 			loi.setRemark(remarkValue.getValue());
+			
 			loiService.save(loi);
+			
+			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+			
+			contractShipmentEvent.setContract(loi.getContract());
+			
+			Item event = new Item();
+			event.setId(ItemConstants.ITEM_LC_SENT);
+			contractShipmentEvent.setEventId(event);
+			
+			contractShipmentEvent.setEventTime(new Date());
+			
+			IssueContactSheet issueContactSheet = context.getBean(IssueContactSheet.class);
+			
+			// 合同模版
+			ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
+			// 根据合同数据以及模板文件，进行初始化
+			excelTemplate.initData(issueContactSheet.getConfig(loi), "LOI_Issue_Contact_Sheet.xlsx");
+			// 生成处理后的数据
+			ByteArrayInputStream inputStream = (ByteArrayInputStream) excelTemplate.getStream();
+			// 生成新文件名，保存到FTP中的文件名
+			String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName("LOI_Issue_Contact_Sheet.xlsx");
+			// FTP文件处理器
+			FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
+			ftpHelper.storeFile(newFilename, inputStream);
+			
+			Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+			ContractEventFile contractEventFile = new ContractEventFile();
+			contractEventFile.setFileLocation(newFilename);
+			contractEventFile.setFileDescription("模版生成文件");
+			contractEventFile.setFileName(newFilename);
+			contractEventFileList.add(contractEventFile);
+			
+			contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+			
 			commitAfter();
 		});
+		
 		submit.setEnabled(true);
 	}
 
