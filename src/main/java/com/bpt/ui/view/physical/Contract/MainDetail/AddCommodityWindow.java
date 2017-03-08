@@ -73,6 +73,9 @@ public class AddCommodityWindow extends Window {
 	private ComboBox chemicalSettlementValue;
 	private DateField laycanStartDateValue;
 	private DateField laycanEndDateValue;
+	private DateField loadStartDateValue;
+	private DateField loadEndDateValue;
+	private DateField dischargeEndDateValue;
 	private DateField latestShipmentDateValue;
 	private DateField latestArrivalPeriodDateValue;
 	private TextArea memoValue;
@@ -82,6 +85,8 @@ public class AddCommodityWindow extends Window {
 	private ComboBox currencyValue;
 	private Label CounterpartyBal;
 	private CheckBox isFloorPriceValue;
+	private TextField turntimeValue;
+	private TextField demurrageRateValue;
 	private Button EdidCounterparty;
 	private Button submit;
 
@@ -158,7 +163,7 @@ public class AddCommodityWindow extends Window {
 		ResourceOrBatch = "Resource Ref.:";
 		ResourceRef.setValue(ResourceOrBatch);
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(4, 16);
+		GridLayout gridLayout = new GridLayout(4, 19);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
@@ -184,6 +189,17 @@ public class AddCommodityWindow extends Window {
 		BrandValue.setRequired(true);
 		BrandValue.setRequiredError("Brand can not be null.");
 		BrandValue.setNullSelectionAllowed(false);
+		
+		BrandValue.addValueChangeListener(e -> {
+			try {
+				BrandValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				BrandValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		// ******************** Line 2 ****************
 		CounterParty = new Label("Resource:");
@@ -208,7 +224,17 @@ public class AddCommodityWindow extends Window {
 		AllcateAmountValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
 		
-
+		AllcateAmountValue.addValueChangeListener(e -> {
+			try {
+				AllcateAmountValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				AllcateAmountValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
 		// ******************** Line 3 ****************
 		Label Quantity = new Label("Quantity");
 		QuantityValue = new TextField();
@@ -217,6 +243,17 @@ public class AddCommodityWindow extends Window {
 		QuantityValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
 
+		QuantityValue.addValueChangeListener(e -> {
+			try {
+				QuantityValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				QuantityValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
 		// 浮动
 		HorizontalLayout ToleranceLayout = new HorizontalLayout();
 		Label Tolerplus = new Label("+");
@@ -226,6 +263,17 @@ public class AddCommodityWindow extends Window {
 		TolerPlusValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Plus is a Double and has 1-3 decimal places."));
 		TolerPlusValue.setWidth("100");
+		
+		TolerPlusValue.addValueChangeListener(e -> {
+			try {
+				TolerPlusValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				TolerPlusValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		Label TolerMinus = new Label("%/-");
 		TolerMinusValue = new TextField();
@@ -235,6 +283,17 @@ public class AddCommodityWindow extends Window {
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Minus is a Double and has 1-3 decimal places."));
 		TolerMinusValue.setWidth("100");
 		Label TolerEnd = new Label("%");
+		
+		TolerMinusValue.addValueChangeListener(e -> {
+			try {
+				TolerMinusValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				TolerMinusValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		ToleranceLayout.addComponent(Tolerplus);
 		ToleranceLayout.addComponent(TolerPlusValue);
@@ -257,6 +316,18 @@ public class AddCommodityWindow extends Window {
 		unitValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		unitValue.setItemCaptionPropertyId("name");
 		unitValue.setNullSelectionAllowed(false);
+		
+		unitValue.addValueChangeListener(e -> {
+			try {
+				unitValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				unitValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
 		// 默认值
 		Item WMTItem = new Item();
 		WMTItem.setId(ItemConstants.ITEM_WMT);
@@ -278,6 +349,17 @@ public class AddCommodityWindow extends Window {
 		currencyValue.setNullSelectionAllowed(false);
 		Item usdCurreny = itemService.findById(ItemConstants.ITEM_USD);
 		currencyValue.setValue(usdCurreny);
+		
+		currencyValue.addValueChangeListener(e -> {
+			try {
+				currencyValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				currencyValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		// ******************** Line 5 ****************
 		Label PriceShortForm = new Label("Price Short Form:");
@@ -285,6 +367,17 @@ public class AddCommodityWindow extends Window {
 		PriceShortFormValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
 		PriceShortFormValue.setWidth("100%");
+		
+		PriceShortFormValue.addValueChangeListener(e -> {
+			try {
+				PriceShortFormValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				PriceShortFormValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		// ******************** Line 6 ****************
 		// Price Details
@@ -294,6 +387,27 @@ public class AddCommodityWindow extends Window {
 		priceFormulaValue.setHeight("60px");
 		priceFormulaValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
+		
+		priceFormulaValue.addValueChangeListener(e -> {
+			try {
+				priceFormulaValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				priceFormulaValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		// Load port Laycan Start
+		Label laycanStartDateLabel = new Label("Laycan Start Date");
+		laycanStartDateValue = new DateField();
+		laycanStartDateValue.setDateFormat("yyyy-MM-dd");
+
+		// Load port Laycan End
+		Label laycanEndDateLabel = new Label("Laycan End Date");
+		laycanEndDateValue = new DateField();
+		laycanEndDateValue.setDateFormat("yyyy-MM-dd");
 
 		// Load Port
 		Label loadPortLabel = new Label("Load Port");
@@ -307,6 +421,27 @@ public class AddCommodityWindow extends Window {
 		loadPortValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		loadPortValue.setItemCaptionPropertyId("name");
 		loadPortValue.setNullSelectionAllowed(false);
+		
+		loadPortValue.addValueChangeListener(e -> {
+			try {
+				loadPortValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				loadPortValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		// Load Start
+		Label loadStartDateValueLabel = new Label("Load Start Date");
+		loadStartDateValue = new DateField();
+		loadStartDateValue.setDateFormat("yyyy-MM-dd");
+
+		// Load End
+		Label loadEndDateValueLabel = new Label("Load End Date");
+		loadEndDateValue = new DateField();
+		loadEndDateValue.setDateFormat("yyyy-MM-dd");
 
 		// Discharging Port
 		Label dischargingPortLabel = new Label("Discharging Port");
@@ -320,24 +455,22 @@ public class AddCommodityWindow extends Window {
 		dischargingPortValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		dischargingPortValue.setItemCaptionPropertyId("name");
 		dischargingPortValue.setNullSelectionAllowed(false);
-
-		// Load port Laycan Start
-		Label laycanStartDateLabel = new Label("Laycan Start Date");
-		laycanStartDateValue = new DateField();
-		laycanStartDateValue.setDateFormat("yyyy-MM-dd");
-
-		// Load port Laycan End
-		Label laycanEndDateLabel = new Label("Laycan End Date");
-		laycanEndDateValue = new DateField();
-		laycanEndDateValue.setDateFormat("yyyy-MM-dd");
-
-		// Latest shipment Date
-		Label latestShipmentDateLabel = new Label("Latest Shipment Date");
-		latestShipmentDateValue = new DateField();
-
-		// Latest Arrival Period
-		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period Date");
-		latestArrivalPeriodDateValue = new DateField();
+		
+		dischargingPortValue.addValueChangeListener(e -> {
+			try {
+				dischargingPortValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				dischargingPortValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		// Discharge End
+		Label dischargeEndDateValueLabel = new Label("Discharge End Date");
+		dischargeEndDateValue = new DateField();
+		dischargeEndDateValue.setDateFormat("yyyy-MM-dd");
 
 		// Incoterms
 		Label incotermsLabel = new Label("Incoterms");
@@ -367,11 +500,22 @@ public class AddCommodityWindow extends Window {
 		settlementValue.setItemCaptionPropertyId("name");
 		settlementValue.setNullSelectionAllowed(false);
 		
+		settlementValue.addValueChangeListener(e -> {
+			try {
+				settlementValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				settlementValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
 		Label feSettlementLabel = new Label("Fe Settlement");
 		feSettlementValue = new ComboBox();
 		ItemGroup feSettlementValueGroup = new ItemGroup();
 		feSettlementValueGroup.setId(ItemConstants.GROUP_FE_SETTLEMENT);
-		List<Item> feSettlementValueList = itemService.findByItemGroup(settlementValueGroup);
+		List<Item> feSettlementValueList = itemService.findByItemGroup(feSettlementValueGroup);
 		BeanItemContainer<Item> feSettlementValueContainer = new BeanItemContainer<Item>(Item.class);
 		feSettlementValueContainer.addAll(feSettlementValueList);
 		feSettlementValue.setContainerDataSource(feSettlementValueContainer);
@@ -383,10 +527,10 @@ public class AddCommodityWindow extends Window {
 		chemicalSettlementValue = new ComboBox();
 		ItemGroup chemicalSettlementValueGroup = new ItemGroup();
 		chemicalSettlementValueGroup.setId(ItemConstants.GROUP_CHEMICAL_SETTLEMENT);
-		List<Item> chemicalSettlementValueList = itemService.findByItemGroup(settlementValueGroup);
+		List<Item> chemicalSettlementValueList = itemService.findByItemGroup(chemicalSettlementValueGroup);
 		BeanItemContainer<Item> chemicalSettlementValueContainer = new BeanItemContainer<Item>(Item.class);
-		feSettlementValueContainer.addAll(chemicalSettlementValueList);
-		chemicalSettlementValue.setContainerDataSource(feSettlementValueContainer);
+		chemicalSettlementValueContainer.addAll(chemicalSettlementValueList);
+		chemicalSettlementValue.setContainerDataSource(chemicalSettlementValueContainer);
 		chemicalSettlementValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		chemicalSettlementValue.setItemCaptionPropertyId("name");
 		chemicalSettlementValue.setNullSelectionAllowed(false);
@@ -401,12 +545,6 @@ public class AddCommodityWindow extends Window {
 		floorPriceDetailsValue = new TextArea();
 		floorPriceDetailsValue.setWidth("100%");
 		floorPriceDetailsValue.setHeight("60px");
-
-		// Notes
-		Label memoLabel = new Label("Notes");
-		memoValue = new TextArea();
-		memoValue.setWidth("100%");
-		memoValue.setHeight("60px");
 
 		// 2017-02-12 BE-63
 		Label ProvisionalQPRemarks = new Label("Provisional QP Remarks:");
@@ -444,6 +582,47 @@ public class AddCommodityWindow extends Window {
 			}
 		});
 		
+		// Notes
+		Label memoLabel = new Label("Notes");
+		memoValue = new TextArea();
+		memoValue.setWidth("100%");
+		memoValue.setHeight("60px");
+		
+		Label turntimeLabel = new Label("Turntime");
+		turntimeLabel.addStyleName("erp-form-label");
+		turntimeValue = new TextField();
+		turntimeValue.addStyleName("erp-form-control");
+		
+		// Demurrage Rate
+		Label demurrageRateLabel = new Label("Demurrage Rate");
+		demurrageRateLabel.addStyleName("erp-form-label");
+		demurrageRateValue = new TextField();
+		demurrageRateValue.addStyleName("erp-form-control");
+		demurrageRateValue.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Demurrage Rate is a Double and has 1-3 decimal places."));
+		demurrageRateValue.setWidth("100");
+		
+		demurrageRateValue.addValueChangeListener(e -> {
+			try {
+				demurrageRateValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				demurrageRateValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		// Latest shipment Date
+		Label latestShipmentDateLabel = new Label("Latest Shipment Date");
+		latestShipmentDateValue = new DateField();
+		latestShipmentDateValue.setDateFormat("yyyy-MM-dd");
+
+		// Latest Arrival Period
+		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period Date");
+		latestArrivalPeriodDateValue = new DateField();
+		latestArrivalPeriodDateValue.setDateFormat("yyyy-MM-dd");
+		
 		gridLayout.addComponent(Commodity, 0, 0);
 		gridLayout.addComponent(CommodityValue, 1, 0);
 		gridLayout.addComponent(Brand, 2, 0);
@@ -463,36 +642,46 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addComponent(PriceShortFormValue, 1, 4, 3, 4);
 		gridLayout.addComponent(priceFormulaLabel, 0, 5);
 		gridLayout.addComponent(priceFormulaValue, 1, 5, 3, 5);
-		gridLayout.addComponent(loadPortLabel, 0, 6);
-		gridLayout.addComponent(loadPortValue, 1, 6);
-		gridLayout.addComponent(dischargingPortLabel, 2, 6);
-		gridLayout.addComponent(dischargingPortValue, 3, 6);
-		gridLayout.addComponent(laycanStartDateLabel, 0, 7);
-		gridLayout.addComponent(laycanStartDateValue, 1, 7);
-		gridLayout.addComponent(laycanEndDateLabel, 2, 7);
-		gridLayout.addComponent(laycanEndDateValue, 3, 7);
-		gridLayout.addComponent(latestShipmentDateLabel, 0, 8);
-		gridLayout.addComponent(latestShipmentDateValue, 1, 8);
-		gridLayout.addComponent(latestArrivalPeriodDateLabel, 2, 8);
-		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 8);
-		gridLayout.addComponent(incotermsLabel, 0, 9);
-		gridLayout.addComponent(incotermsValue, 1, 9);
-		gridLayout.addComponent(settlementLabel, 2, 9);
-		gridLayout.addComponent(settlementValue, 3, 9);
-		gridLayout.addComponent(feSettlementLabel, 0, 10);
-		gridLayout.addComponent(feSettlementValue, 1, 10);
-		gridLayout.addComponent(chemicalSettlementLabel, 2, 10);
-		gridLayout.addComponent(chemicalSettlementValue, 3, 10);
-		gridLayout.addComponent(isFloorPriceLabel, 0, 11);
-		gridLayout.addComponent(isFloorPriceValue, 1, 11);
-		gridLayout.addComponent(floorPriceDetailsLabel, 0, 12);
-		gridLayout.addComponent(floorPriceDetailsValue, 1, 12, 3, 12);
-		gridLayout.addComponent(ProvisionalQPRemarks, 0, 13);
-		gridLayout.addComponent(ProvisionalQPRemarksValue, 1, 13);
-		gridLayout.addComponent(FinalQPRemarks, 2, 13);
-		gridLayout.addComponent(FinalQPRemarksValue, 3, 13);
-		gridLayout.addComponent(memoLabel, 0, 14);
-		gridLayout.addComponent(memoValue, 1, 14, 3, 14);
+		gridLayout.addComponent(laycanStartDateLabel, 0, 6);
+		gridLayout.addComponent(laycanStartDateValue, 1, 6);
+		gridLayout.addComponent(laycanEndDateLabel, 2, 6);
+		gridLayout.addComponent(laycanEndDateValue, 3, 6);
+		gridLayout.addComponent(loadPortLabel, 0, 7);
+		gridLayout.addComponent(loadPortValue, 1, 7);
+		gridLayout.addComponent(loadStartDateValueLabel, 0, 8);
+		gridLayout.addComponent(loadStartDateValue, 1, 8);
+		gridLayout.addComponent(loadEndDateValueLabel, 2, 8);
+		gridLayout.addComponent(loadEndDateValue, 3, 8);
+		gridLayout.addComponent(dischargingPortLabel, 0, 9);
+		gridLayout.addComponent(dischargingPortValue, 1, 9);
+		gridLayout.addComponent(dischargeEndDateValueLabel, 2, 9);
+		gridLayout.addComponent(dischargeEndDateValue, 3, 9);
+		gridLayout.addComponent(incotermsLabel, 0, 10);
+		gridLayout.addComponent(incotermsValue, 1, 10);
+		gridLayout.addComponent(settlementLabel, 2, 10);
+		gridLayout.addComponent(settlementValue, 3, 10);
+		gridLayout.addComponent(feSettlementLabel, 0, 11);
+		gridLayout.addComponent(feSettlementValue, 1, 11);
+		gridLayout.addComponent(chemicalSettlementLabel, 2, 11);
+		gridLayout.addComponent(chemicalSettlementValue, 3, 11);
+		gridLayout.addComponent(isFloorPriceLabel, 0, 12);
+		gridLayout.addComponent(isFloorPriceValue, 1, 12);
+		gridLayout.addComponent(floorPriceDetailsLabel, 0, 13);
+		gridLayout.addComponent(floorPriceDetailsValue, 1, 13, 3, 13);
+		gridLayout.addComponent(ProvisionalQPRemarks, 0, 14);
+		gridLayout.addComponent(ProvisionalQPRemarksValue, 1, 14);
+		gridLayout.addComponent(FinalQPRemarks, 2, 14);
+		gridLayout.addComponent(FinalQPRemarksValue, 3, 14);
+		gridLayout.addComponent(memoLabel, 0, 15);
+		gridLayout.addComponent(memoValue, 1, 15, 3, 15);
+		gridLayout.addComponent(turntimeLabel, 0, 16);
+		gridLayout.addComponent(turntimeValue, 1, 16);
+		gridLayout.addComponent(demurrageRateLabel, 2, 16);
+		gridLayout.addComponent(demurrageRateValue, 3, 16);
+		gridLayout.addComponent(latestShipmentDateLabel, 0, 17);
+		gridLayout.addComponent(latestShipmentDateValue, 1, 17);
+		gridLayout.addComponent(latestArrivalPeriodDateLabel, 2, 17);
+		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 17);
 
 		provisionalPriceTable = new Table();
 		provisionalPriceTable.addStyleName("erp-table erp-table-striped");
@@ -686,12 +875,12 @@ public class AddCommodityWindow extends Window {
 	}
 
 	private void initEvent() {
-		laycanStartDateValue.addValueChangeListener(e -> {
-			if (laycanStartDateValue.getValue() != null) {
+		loadStartDateValue.addValueChangeListener(e -> {
+			if (loadStartDateValue.getValue() != null) {
 				Calendar calendar = Calendar.getInstance();   
-				calendar.setTime(laycanStartDateValue.getValue()); 
+				calendar.setTime(loadStartDateValue.getValue()); 
 				calendar.add(Calendar.DATE, 9);
-				laycanEndDateValue.setValue(calendar.getTime());
+				loadEndDateValue.setValue(calendar.getTime());
 			}
 		});
 		
@@ -743,6 +932,15 @@ public class AddCommodityWindow extends Window {
 			BrandValue.setContainerDataSource(CommodityValueContainer);
 			BrandValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			BrandValue.setItemCaptionPropertyId("name");
+			
+			try {
+				CommodityValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				CommodityValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
 		});
 	}
 
@@ -812,11 +1010,16 @@ public class AddCommodityWindow extends Window {
 			resourceItem.setLoadPort(null);
 		else
 			resourceItem.setLoadPort((Port) loadPortValue.getValue());
+		
+		resourceItem.setLoadDateStart(loadStartDateValue.getValue());
+		resourceItem.setLoadDateEnd(loadEndDateValue.getValue());
 
 		if (dischargingPortValue.getValue() == null)
 			resourceItem.setDischargingPort(null);
 		else
 			resourceItem.setDischargingPort((Port) dischargingPortValue.getValue());
+		
+		resourceItem.setUnloadDateEnd(dischargeEndDateValue.getValue());
 
 		resourceItem.setLaycanStartDate(laycanStartDateValue.getValue());
 		resourceItem.setLaycanEndDate(laycanEndDateValue.getValue());
@@ -859,6 +1062,11 @@ public class AddCommodityWindow extends Window {
 			resourceItem.setFinalQPRemarks(null);
 		else
 			resourceItem.setFinalQPRemarks(FinalQPRemarksValue.getValue());
+		
+		resourceItem.setTurntime(turntimeValue.getValue());
+		
+		if (demurrageRateValue.getValue() != null)
+			resourceItem.setDemurrageRate(new Double(demurrageRateValue.getValue()));
 
 		if (resourceItem.getId() == null) {
 			resourceItem = contractresourceService.save(resourceItem);
@@ -1070,7 +1278,10 @@ public class AddCommodityWindow extends Window {
 		unitValue.setValue(resourceItem.getUint());
 		incotermsValue.setValue(resourceItem.getIncoterms());
 		loadPortValue.setValue(resourceItem.getLoadPort());
+		loadStartDateValue.setValue(resourceItem.getLoadDateStart());
+		loadEndDateValue.setValue(resourceItem.getLoadDateEnd());
 		dischargingPortValue.setValue(resourceItem.getDischargingPort());
+		dischargeEndDateValue.setValue(resourceItem.getUnloadDateEnd());
 		laycanStartDateValue.setValue(resourceItem.getLaycanStartDate());
 		laycanEndDateValue.setValue(resourceItem.getLaycanEndDate());
 		latestShipmentDateValue.setValue(resourceItem.getLatestShipmentDate());
@@ -1081,6 +1292,10 @@ public class AddCommodityWindow extends Window {
 		isFloorPriceValue.setValue(resourceItem.getIsFloorPrice());
 		if (resourceItem.getFloorPriceDetails() != null && !resourceItem.getFloorPriceDetails().equals(""))
 			floorPriceDetailsValue.setValue(resourceItem.getFloorPriceDetails());
+		
+		turntimeValue.setValue(resourceItem.getTurntime());
+		if (resourceItem.getDemurrageRate() != null)
+			demurrageRateValue.setValue(resourceItem.getDemurrageRate().toString());
 
 		if (resourceItem.getCounterpartyResource() != null) {
 			CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());

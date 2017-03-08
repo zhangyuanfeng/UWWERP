@@ -103,8 +103,6 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label additionalRemarksLabel;
 	private Label strategyLabel;
 	private Label paymentTermsRemarksLabel;
-	private Label turntimeLabel;
-	private Label demurrageRateLabel;
 	private Label ciqDueDateLabel;
 	private Label offerConfirmationDate;
 	private Label status;
@@ -161,9 +159,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label statusValue;
 	private ComboBox offerCounterpartyValue;
 	private DateField offerConfirmationDateValue;
-	private TextField demurrageRateValue;
 	private TextField ciqDueDateValue;
-	private TextField turntimeValue;
 	private TextArea paymentTermsRemarksValue;
 	private TextArea strategyValue;
 	private TextArea additionalRemarksValue;
@@ -515,27 +511,16 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(CounterpartyRef, 0, 4);
 		mainInfo.addComponent(CounterpartyRefValue, 1, 4);
 
-		// Demurrage Rate
-		Label demurrageRateLabel = new Label("Demurrage Rate:");
-		demurrageRateLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(demurrageRateLabel, 2, 4);
-
-		demurrageRateValue = new TextField();
-		if (contract.getDemurrageRate() != null)
-			demurrageRateValue.setValue(contract.getDemurrageRate().toString());
-		demurrageRateValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(demurrageRateValue, 3, 4);
-
 		// CIQ Due Date
 		Label ciqDueDateLabel = new Label("CIQ Due Date(After NOR):");
 		ciqDueDateLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(ciqDueDateLabel, 4, 4);
+		mainInfo.addComponent(ciqDueDateLabel, 2, 4);
 
 		ciqDueDateValue = new TextField();
 		if (contract.getCiqDueDate() != null && !contract.getCiqDueDate().equals(""))
 			ciqDueDateValue.setValue(contract.getCiqDueDate().toString());
 		ciqDueDateValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(ciqDueDateValue, 5, 4);
+		mainInfo.addComponent(ciqDueDateValue, 3, 4);
 
 		// ****************************** Line 6 *****************************
 		// Trader
@@ -631,21 +616,10 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(OperationUserValue, 5, 5);
 
 		// ****************************** Line 7 *****************************
-		// Turntime
-		Label turntimeLabel = new Label("Turntime:");
-		turntimeLabel.addStyleName("erp-form-label");
-		mainInfo.addComponent(turntimeLabel, 0, 6);
-
-		turntimeValue = new TextField();
-		if (contract.getTurntime() != null && !contract.getTurntime().equals(""))
-			turntimeValue.setValue(contract.getTurntime());
-		turntimeValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(turntimeValue, 1, 6);
-
 		// 最后付款日期
 		Label paymentDueDate = new Label("paymentDueDate:");
 		paymentDueDate.addStyleName("erp-form-label");
-		mainInfo.addComponent(paymentDueDate, 2, 6);
+		mainInfo.addComponent(paymentDueDate, 0, 6);
 		HorizontalLayout paymentDueDateLayout = new HorizontalLayout();
 		paymentDueDateLayout.setWidth("200px");
 		paymentDueDatePre = new ComboBox();
@@ -671,7 +645,7 @@ public class ContractDetailMainView extends CustomComponent {
 		paymentDueDateTxt.setWidth("90px");
 		paymentDueDateTxt.setValue(lastName);
 		paymentDueDateLayout.addComponents(paymentDueDatePre, paymentDueDateTxt);
-		mainInfo.addComponent(paymentDueDateLayout, 3, 6);
+		mainInfo.addComponent(paymentDueDateLayout, 1, 6);
 
 		// Payment Terms
 		Label PaymentTerms = new Label("Payment Terms:");
@@ -689,8 +663,8 @@ public class ContractDetailMainView extends CustomComponent {
 		PaymentTermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		PaymentTermsValue.setItemCaptionPropertyId("name");
 		PaymentTermsValue.setValue(contract.getPaymentTermId());
-		mainInfo.addComponent(PaymentTerms, 4, 6);
-		mainInfo.addComponent(PaymentTermsValue, 5, 6);
+		mainInfo.addComponent(PaymentTerms, 2, 6);
+		mainInfo.addComponent(PaymentTermsValue, 3, 6);
 
 		// ****************************** Line 8 *****************************
 		// Payment Terms Remarks
@@ -976,15 +950,6 @@ public class ContractDetailMainView extends CustomComponent {
 		else
 			contract.setAdditionalRemarks(additionalRemarksValue.getValue());
 
-		if (demurrageRateValue.getValue() == null || demurrageRateValue.getValue().equals(""))
-			contract.setDemurrageRate(null);
-		else
-			contract.setDemurrageRate(Double.parseDouble(demurrageRateValue.getValue()));
-		if (turntimeValue.getValue() == null || turntimeValue.getValue().equals(""))
-			contract.setTurntime(null);
-		else
-			contract.setTurntime(turntimeValue.getValue());
-
 		if (offerCounterpartyValue.getValue() == null)
 			contract.setOfferCounterparty(null);
 		else
@@ -1145,21 +1110,13 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(CounterpartyRef, 0, 4);
 		mainInfo.addComponent(counterpartyRef, 1, 4);
 
-		// Demurrage Rate
-		Label DemurrageRateLabel = new Label("Demurrage Rate:");
-		DemurrageRateLabel.addStyleName("erp-control-label");
-		mainInfo.addComponent(DemurrageRateLabel, 2, 4);
-		demurrageRateLabel = new Label();
-		demurrageRateLabel.addStyleName("erp-form-control");
-		mainInfo.addComponent(demurrageRateLabel, 3, 4);
-
 		// CIQ Due Date
 		Label CiqDueDateLabel = new Label("CIQ Due Date(After NOR):");
 		CiqDueDateLabel.addStyleName("erp-control-label");
-		mainInfo.addComponent(CiqDueDateLabel, 4, 4);
+		mainInfo.addComponent(CiqDueDateLabel, 2, 4);
 		ciqDueDateLabel = new Label();
 		ciqDueDateLabel.addStyleName("erp-form-control");
-		mainInfo.addComponent(ciqDueDateLabel, 5, 4);
+		mainInfo.addComponent(ciqDueDateLabel, 3, 4);
 
 		// *********************** Line 6 **************************************
 		// Trader
@@ -1187,29 +1144,21 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(operationUser, 5, 5);
 
 		// *********************** Line 7 **************************************
-		// Turntime
-		Label TurntimeLabel = new Label("Turntime:");
-		TurntimeLabel.addStyleName("erp-control-label");
-		mainInfo.addComponent(TurntimeLabel, 0, 6);
-		turntimeLabel = new Label();
-		turntimeLabel.addStyleName("erp-form-control");
-		mainInfo.addComponent(turntimeLabel, 1, 6);
-
 		// PaymentDueDate
 		Label PaymentDueDate = new Label("paymentDueDate:");
 		PaymentDueDate.addStyleName("erp-control-label");
 		paymentDueDate = new Label();
 		paymentDueDate.addStyleName("erp-form-control");
-		mainInfo.addComponent(PaymentDueDate, 2, 6);
-		mainInfo.addComponent(paymentDueDate, 3, 6);
+		mainInfo.addComponent(PaymentDueDate, 0, 6);
+		mainInfo.addComponent(paymentDueDate, 1, 6);
 
 		// Payment Terms
 		Label PaymentTerms = new Label("Payment Terms:");
 		PaymentTerms.addStyleName("erp-control-label");
 		paymentTerm = new Label();
 		paymentTerm.addStyleName("erp-form-control");
-		mainInfo.addComponent(PaymentTerms, 4, 6);
-		mainInfo.addComponent(paymentTerm, 5, 6);
+		mainInfo.addComponent(PaymentTerms, 2, 6);
+		mainInfo.addComponent(paymentTerm, 3, 6);
 
 		// *********************** Line 8 **************************************
 		// Payment Terms Remarks
@@ -1287,10 +1236,6 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getContractTypeId() != null)
 			contractType.setValue(contract.getContractTypeId().getName());
 
-		demurrageRateLabel.setValue(null);
-		if (contract.getDemurrageRate() != null)
-			demurrageRateLabel.setValue(contract.getDemurrageRate().toString());
-
 		ciqDueDateLabel.setValue(null);
 		if (contract.getCiqDueDate() != null)
 			ciqDueDateLabel.setValue(contract.getCiqDueDate().toString());
@@ -1306,10 +1251,6 @@ public class ContractDetailMainView extends CustomComponent {
 		operationUser.setValue(null);
 		if (contract.getOperationUserId() != null)
 			operationUser.setValue(contract.getOperationUserId().getUserid());
-
-		turntimeLabel.setValue(null);
-		if (contract.getTurntime() != null)
-			turntimeLabel.setValue(contract.getTurntime());
 
 		paymentDueDate.setValue(null);
 		if (contract.getPaymentDueDate() != null)
@@ -1349,6 +1290,7 @@ public class ContractDetailMainView extends CustomComponent {
 		if (resourceList.size() > 0) {
 			int i = 1;
 			for (Contractresource resourceItem : resourceList) {
+				SimpleDateFormat sdfhms = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
 				// 自定义容器
 				ERPPanel commodityInfoPanel = new ERPPanel();
 				// commodityInfoPanel.addStyleName("erp-mr-10");
@@ -1356,7 +1298,7 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityLayout.addComponent(commodityInfoPanel);
 
 				// gridview
-				GridLayout commodityInfo = new GridLayout(4, 14);
+				GridLayout commodityInfo = new GridLayout(4, 19);
 				commodityInfo.addStyleName("erp-form-view");
 				commodityInfo.setWidth("100%");
 				// commodityInfo.setSpacing(true);
@@ -1407,12 +1349,54 @@ public class ContractDetailMainView extends CustomComponent {
 				priceformulaValue.addStyleName("erp-form-control");
 
 				// ************* Line 6 *****************
+				// Laycan Start Date
+				Label laycanStartDateLabel = new Label("Laycan Start Date:");
+				laycanStartDateLabel.addStyleName("erp-control-label");
+
+				Label laycanStartDateValue;
+				if (resourceItem.getLaycanStartDate() != null)
+					laycanStartDateValue = new Label(sdfhms.format(resourceItem.getLaycanStartDate()));
+				else
+					laycanStartDateValue = new Label();
+				laycanStartDateValue.addStyleName("erp-form-control");
+				
+				// Laycan End Date
+				Label laycanEndDateLabel = new Label("Laycan End Date:");
+				laycanEndDateLabel.addStyleName("erp-control-label");
+				Label laycanEndDateValue;
+				if (resourceItem.getLaycanEndDate() != null)
+					laycanEndDateValue = new Label(sdfhms.format(resourceItem.getLaycanEndDate()));
+				else
+					laycanEndDateValue = new Label();
+				laycanEndDateValue.addStyleName("erp-form-control");
+				
+				// ************* Line 7 *****************
 				// Load Port
 				Label loadPortLabel = new Label("Load Port:");
 				loadPortLabel.addStyleName("erp-control-label");
 				Label loadPortValue = new Label(
 						resourceItem.getLoadPort() == null ? "" : resourceItem.getLoadPort().getName());
 				loadPortValue.addStyleName("erp-form-control");
+				
+				// Load Start Date
+				Label loadStartDateValueLabel = new Label("Load Start Date:");
+				loadStartDateValueLabel.addStyleName("erp-control-label");
+				Label loadStartDateValue;
+				if (resourceItem.getLoadDateStart() != null)
+					loadStartDateValue = new Label(sdfhms.format(resourceItem.getLoadDateStart()));
+				else
+					loadStartDateValue = new Label();
+				loadStartDateValue.addStyleName("erp-form-control");
+				
+				// Load End Date
+				Label loadEndDateValueLabel = new Label("Load End Date:");
+				loadEndDateValueLabel.addStyleName("erp-control-label");
+				Label loadEndDateValue;
+				if (resourceItem.getLoadDateEnd() != null)
+					loadEndDateValue = new Label(sdfhms.format(resourceItem.getLoadDateEnd()));
+				else
+					loadEndDateValue = new Label();
+				loadEndDateValue.addStyleName("erp-form-control");
 
 				// Discharging Port
 				Label dischargingPortLabel = new Label("Discharging Port:");
@@ -1421,52 +1405,17 @@ public class ContractDetailMainView extends CustomComponent {
 						resourceItem.getDischargingPort() == null ? "" : resourceItem.getDischargingPort().getName());
 				dischargingPortValue.addStyleName("erp-form-control");
 				
-				// ************* Line 7 *****************
-				// Laycan Start Date
-				Label laycanStartDateLabel = new Label("Laycan Start Date:");
-				laycanStartDateLabel.addStyleName("erp-control-label");
-
-				SimpleDateFormat fomater = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
-				Label laycanStartDateValue;
-				if (resourceItem.getLaycanStartDate() != null)
-					laycanStartDateValue = new Label(fomater.format(resourceItem.getLaycanStartDate()));
+				// Discharge End Date
+				Label dischargeEndDateValueLabel = new Label("Discharge End Date:");
+				dischargeEndDateValueLabel.addStyleName("erp-control-label");
+				Label dischargeEndDateValue;
+				if (resourceItem.getUnloadDateEnd() != null)
+					dischargeEndDateValue = new Label(sdfhms.format(resourceItem.getUnloadDateEnd()));
 				else
-					laycanStartDateValue = new Label();
-				laycanStartDateValue.addStyleName("erp-form-control");
+					dischargeEndDateValue = new Label();
+				dischargeEndDateValue.addStyleName("erp-form-control");
 				
-
-				// Load Port
-				Label laycanEndDateLabel = new Label("Laycan End Date:");
-				laycanEndDateLabel.addStyleName("erp-control-label");
-				Label laycanEndDateValue;
-				if (resourceItem.getLaycanEndDate() != null)
-					laycanEndDateValue = new Label(fomater.format(resourceItem.getLaycanEndDate()));
-				else
-					laycanEndDateValue = new Label();
-				laycanEndDateValue.addStyleName("erp-form-control");
-
 				// ************* Line 8 *****************
-				// Latest shipment Date
-				Label latestShipmentDateLabel = new Label("Latest shipment Date:");
-				latestShipmentDateLabel.addStyleName("erp-control-label");
-				Label latestShipmentDateValue;
-				if (resourceItem.getLatestShipmentDate() != null)
-					latestShipmentDateValue = new Label(fomater.format(resourceItem.getLatestShipmentDate()));
-				else
-					latestShipmentDateValue = new Label();
-				latestShipmentDateValue.addStyleName("erp-form-control");
-
-				// Latest Arrival Period
-				Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period:");
-				latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
-				Label latestArrivalPeriodDateValue;
-				if (resourceItem.getLatestArrivalPeriodDate() != null)
-					latestArrivalPeriodDateValue = new Label(fomater.format(resourceItem.getLatestArrivalPeriodDate()));
-				else
-					latestArrivalPeriodDateValue = new Label();
-				latestArrivalPeriodDateValue.addStyleName("erp-form-control");
-
-				// ************* Line 9 *****************
 				// Incoterms
 				Label incotermsLabel = new Label("Incoterms:");
 				incotermsLabel.addStyleName("erp-control-label");
@@ -1524,6 +1473,38 @@ public class ContractDetailMainView extends CustomComponent {
 				Label memoValue = new Label(resourceItem.getMemo() == null ? "" : resourceItem.getMemo());
 				memoValue.addStyleName("erp-form-control");
 				memoValue.setWidth("100%");
+				
+				// Turntime
+				Label turntimeLabel = new Label("Turntime:");
+				turntimeLabel.addStyleName("erp-control-label");
+				Label turntimeValue = new Label(resourceItem.getTurntime() == null ? "" : resourceItem.getTurntime());
+				turntimeLabel.addStyleName("erp-form-control");
+				
+				// Demurrage Rate
+				Label demurrageRateLabel = new Label("Demurrage Rate:");
+				demurrageRateLabel.addStyleName("erp-control-label");
+				Label demurrageRateValue = new Label(resourceItem.getDemurrageRate() == null ? "" : resourceItem.getDemurrageRate().toString());
+				demurrageRateLabel.addStyleName("erp-form-control");
+				
+				// Latest shipment Date
+				Label latestShipmentDateLabel = new Label("Latest shipment Date:");
+				latestShipmentDateLabel.addStyleName("erp-control-label");
+				Label latestShipmentDateValue;
+				if (resourceItem.getLatestShipmentDate() != null)
+					latestShipmentDateValue = new Label(sdfhms.format(resourceItem.getLatestShipmentDate()));
+				else
+					latestShipmentDateValue = new Label();
+				latestShipmentDateValue.addStyleName("erp-form-control");
+
+				// Latest Arrival Period
+				Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period:");
+				latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
+				Label latestArrivalPeriodDateValue;
+				if (resourceItem.getLatestArrivalPeriodDate() != null)
+					latestArrivalPeriodDateValue = new Label(sdfhms.format(resourceItem.getLatestArrivalPeriodDate()));
+				else
+					latestArrivalPeriodDateValue = new Label();
+				latestArrivalPeriodDateValue.addStyleName("erp-form-control");
 
 				commodityInfo.addComponent(Commodity, 0, 0);
 				commodityInfo.addComponent(CommodityValue, 1, 0);
@@ -1540,32 +1521,42 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(priceshortformValue, 1, 3, 3, 3);
 				commodityInfo.addComponent(priceformula, 0, 4);
 				commodityInfo.addComponent(priceformulaValue, 1, 4, 3, 4);
-				commodityInfo.addComponent(loadPortLabel, 0, 5);
-				commodityInfo.addComponent(loadPortValue, 1, 5);
-				commodityInfo.addComponent(dischargingPortLabel, 2, 5);
-				commodityInfo.addComponent(dischargingPortValue, 3, 5);
-				commodityInfo.addComponent(laycanStartDateLabel, 0, 6);
-				commodityInfo.addComponent(laycanStartDateValue, 1, 6);
-				commodityInfo.addComponent(laycanEndDateLabel, 2, 6);
-				commodityInfo.addComponent(laycanEndDateValue, 3, 6);
-				commodityInfo.addComponent(latestShipmentDateLabel, 0, 7);
-				commodityInfo.addComponent(latestShipmentDateValue, 1, 7);
-				commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 7);
-				commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 7);
-				commodityInfo.addComponent(incotermsLabel, 0, 8);
-				commodityInfo.addComponent(incotermsValue, 1, 8);
-				commodityInfo.addComponent(settlementLabel, 2, 8);
-				commodityInfo.addComponent(settlementValue, 3, 8);
-				commodityInfo.addComponent(feSettlementLabel, 0, 9);
-				commodityInfo.addComponent(feSettlementValue, 1, 9);
-				commodityInfo.addComponent(chemicalSettlementLabel, 2, 9);
-				commodityInfo.addComponent(chemicalSettlementValue, 3, 9);
-				commodityInfo.addComponent(isFloorPriceLabel, 0, 10);
-				commodityInfo.addComponent(isFloorPriceValue, 1, 10, 3, 10);
-				commodityInfo.addComponent(floorPriceDetailsLabel, 0, 11);
-				commodityInfo.addComponent(floorPriceDetailsValue, 1, 11, 3, 11);
-				commodityInfo.addComponent(memoLabel, 0, 12);
-				commodityInfo.addComponent(memoValue, 1, 12, 3, 12);
+				commodityInfo.addComponent(laycanStartDateLabel, 0, 5);
+				commodityInfo.addComponent(laycanStartDateValue, 1, 5);
+				commodityInfo.addComponent(laycanEndDateLabel, 2, 5);
+				commodityInfo.addComponent(laycanEndDateValue, 3, 5);
+				commodityInfo.addComponent(loadPortLabel, 0, 6);
+				commodityInfo.addComponent(loadPortValue, 1, 6);
+				commodityInfo.addComponent(loadStartDateValueLabel, 0, 9);
+				commodityInfo.addComponent(loadStartDateValue, 1, 9);
+				commodityInfo.addComponent(loadEndDateValueLabel, 2, 9);
+				commodityInfo.addComponent(loadEndDateValue, 3, 9);
+				commodityInfo.addComponent(dischargingPortLabel, 0, 10);
+				commodityInfo.addComponent(dischargingPortValue, 1, 10);
+				commodityInfo.addComponent(dischargeEndDateValueLabel, 2, 10);
+				commodityInfo.addComponent(dischargeEndDateValue, 3, 10);
+				commodityInfo.addComponent(incotermsLabel, 0, 11);
+				commodityInfo.addComponent(incotermsValue, 1, 11);
+				commodityInfo.addComponent(settlementLabel, 2, 11);
+				commodityInfo.addComponent(settlementValue, 3, 11);
+				commodityInfo.addComponent(feSettlementLabel, 0, 12);
+				commodityInfo.addComponent(feSettlementValue, 1, 12);
+				commodityInfo.addComponent(chemicalSettlementLabel, 2, 12);
+				commodityInfo.addComponent(chemicalSettlementValue, 3, 12);
+				commodityInfo.addComponent(isFloorPriceLabel, 0, 13);
+				commodityInfo.addComponent(isFloorPriceValue, 1, 13, 3, 13);
+				commodityInfo.addComponent(floorPriceDetailsLabel, 0, 14);
+				commodityInfo.addComponent(floorPriceDetailsValue, 1, 14, 3, 14);
+				commodityInfo.addComponent(memoLabel, 0, 15);
+				commodityInfo.addComponent(memoValue, 1, 15, 3, 15);
+				commodityInfo.addComponent(turntimeLabel, 0, 16);
+				commodityInfo.addComponent(turntimeValue, 1, 16);
+				commodityInfo.addComponent(demurrageRateLabel, 2, 16);
+				commodityInfo.addComponent(demurrageRateValue, 3, 16);
+				commodityInfo.addComponent(latestShipmentDateLabel, 0, 17);
+				commodityInfo.addComponent(latestShipmentDateValue, 1, 17);
+				commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 17);
+				commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 17);
 
 				// commodityLayout.addComponent(commodityInfo);
 				// HorizontalLayout commoperation = new HorizontalLayout();
@@ -1640,6 +1631,8 @@ public class ContractDetailMainView extends CustomComponent {
 		if (resourceList.size() > 0) {
 			int i = 1;
 			for (Contractresource resourceItem : resourceList) {
+				SimpleDateFormat sdfhms = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
+				
 				// 自定义容器
 				ERPPanel commodityInfoPanel = new ERPPanel();
 				// commodityInfoPanel.addStyleName("erp-mr-10");
@@ -1647,13 +1640,13 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityLayout.addComponent(commodityInfoPanel);
 
 				// gridview
-				GridLayout commodityInfo = new GridLayout(4, 14);
+				GridLayout commodityInfo = new GridLayout(4, 19);
 				commodityInfo.addStyleName("erp-form-view");
 				commodityInfo.setWidth("100%");
 				// commodityInfo.setSpacing(true);
 				commodityInfoPanel.addBodyContent(commodityInfo);
 
-				// ************ Line 1 ******************
+				// ************* Line 1 *****************
 				Label Commodity = new Label("Commodity:");
 				Commodity.addStyleName("erp-control-label");
 				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
@@ -1664,7 +1657,7 @@ public class ContractDetailMainView extends CustomComponent {
 				Label BrandValue = new Label(resourceItem.getCommodity().getName());
 				BrandValue.addStyleName("erp-form-control");
 
-				// ************ Line 2 ******************
+				// ************* Line 2 *****************
 				Label Quantity = new Label("Quantity:");
 				Quantity.addStyleName("erp-control-label");
 				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
@@ -1673,91 +1666,98 @@ public class ContractDetailMainView extends CustomComponent {
 						+ new Double(resourceItem.getToleranceMinus()).toString() + "%");
 				Tolerance.addStyleName("erp-form-control");
 
-				// ************ Line 3 ******************
-				Label unitLabel = new Label("Unit:");
-				unitLabel.addStyleName("erp-control-label");
+				// ************* Line 3 *****************
+				Label unitform = new Label("Unit:");
+				unitform.addStyleName("erp-control-label");
 				Label unit = new Label(resourceItem.getUint() == null ? "" : resourceItem.getUint().getName());
 				unit.addStyleName("erp-form-control");
 
 				Label currency = new Label("Currency:");
 				currency.addStyleName("erp-control-label");
-				Label cuurencyValue = new Label(
-						resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName());
+				Label cuurencyValue = new Label(resourceItem.getCurrency().getName());
 				cuurencyValue.addStyleName("erp-form-control");
 
-				// ************ Line 4 ******************
+				// ************* Line 4 *****************
+
 				Label priceshortform = new Label("Price Short Form:");
 				priceshortform.addStyleName("erp-control-label");
 				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
 				priceshortformValue.addStyleName("erp-form-control");
 
-				// ************ Line 5 ******************
+				// ************* Line 5 *****************
 				Label priceformula = new Label("Price Detail:");
 				priceformula.addStyleName("erp-control-label");
 				Label priceformulaValue = new Label(resourceItem.getPriceFormula());
 				priceformulaValue.addStyleName("erp-form-control");
-				priceformulaValue.setWidth("100%");
 
-				// ************ Line 6 ******************
+				// ************* Line 6 *****************
+				// Laycan Start Date
+				Label laycanStartDateLabel = new Label("Laycan Start Date:");
+				laycanStartDateLabel.addStyleName("erp-control-label");
+
+				Label laycanStartDateValue;
+				if (resourceItem.getLaycanStartDate() != null)
+					laycanStartDateValue = new Label(sdfhms.format(resourceItem.getLaycanStartDate()));
+				else
+					laycanStartDateValue = new Label();
+				laycanStartDateValue.addStyleName("erp-form-control");
+				
+				// Laycan End Date
+				Label laycanEndDateLabel = new Label("Laycan End Date:");
+				laycanEndDateLabel.addStyleName("erp-control-label");
+				Label laycanEndDateValue;
+				if (resourceItem.getLaycanEndDate() != null)
+					laycanEndDateValue = new Label(sdfhms.format(resourceItem.getLaycanEndDate()));
+				else
+					laycanEndDateValue = new Label();
+				laycanEndDateValue.addStyleName("erp-form-control");
+				
+				// ************* Line 7 *****************
 				// Load Port
 				Label loadPortLabel = new Label("Load Port:");
 				loadPortLabel.addStyleName("erp-control-label");
 				Label loadPortValue = new Label(
 						resourceItem.getLoadPort() == null ? "" : resourceItem.getLoadPort().getName());
 				loadPortValue.addStyleName("erp-form-control");
+				
+				// Load Start Date
+				Label loadStartDateValueLabel = new Label("Load Start Date:");
+				loadStartDateValueLabel.addStyleName("erp-control-label");
+				Label loadStartDateValue;
+				if (resourceItem.getLoadDateStart() != null)
+					loadStartDateValue = new Label(sdfhms.format(resourceItem.getLoadDateStart()));
+				else
+					loadStartDateValue = new Label();
+				loadStartDateValue.addStyleName("erp-form-control");
+				
+				// Load End Date
+				Label loadEndDateValueLabel = new Label("Load End Date:");
+				loadEndDateValueLabel.addStyleName("erp-control-label");
+				Label loadEndDateValue;
+				if (resourceItem.getLoadDateEnd() != null)
+					loadEndDateValue = new Label(sdfhms.format(resourceItem.getLoadDateEnd()));
+				else
+					loadEndDateValue = new Label();
+				loadEndDateValue.addStyleName("erp-form-control");
 
-				// Load Port
+				// Discharging Port
 				Label dischargingPortLabel = new Label("Discharging Port:");
 				dischargingPortLabel.addStyleName("erp-control-label");
 				Label dischargingPortValue = new Label(
 						resourceItem.getDischargingPort() == null ? "" : resourceItem.getDischargingPort().getName());
 				dischargingPortValue.addStyleName("erp-form-control");
-
-				// ************ Line 7 ******************
-				// Load Port
-				Label laycanStartDateLabel = new Label("Laycan Start Date:");
-				laycanStartDateLabel.addStyleName("erp-control-label");
-
-				SimpleDateFormat fomater = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
-				Label laycanStartDateValue;
-				if (resourceItem.getLaycanStartDate() != null)
-					laycanStartDateValue = new Label(fomater.format(resourceItem.getLaycanStartDate()));
+				
+				// Discharge End Date
+				Label dischargeEndDateValueLabel = new Label("Discharge End Date:");
+				dischargeEndDateValueLabel.addStyleName("erp-control-label");
+				Label dischargeEndDateValue;
+				if (resourceItem.getUnloadDateEnd() != null)
+					dischargeEndDateValue = new Label(sdfhms.format(resourceItem.getUnloadDateEnd()));
 				else
-					laycanStartDateValue = new Label();
-				laycanStartDateValue.addStyleName("erp-form-control");
-
-				// Load Port
-				Label laycanEndDateLabel = new Label("Laycan End Date:");
-				laycanEndDateLabel.addStyleName("erp-control-label");
-				Label laycanEndDateValue;
-				if (resourceItem.getLaycanEndDate() != null)
-					laycanEndDateValue = new Label(fomater.format(resourceItem.getLaycanEndDate()));
-				else
-					laycanEndDateValue = new Label();
-				laycanEndDateValue.addStyleName("erp-form-control");
-
-				// ************ Line 8 ******************
-				// Latest shipment Date
-				Label latestShipmentDateLabel = new Label("Latest shipment Date:");
-				latestShipmentDateLabel.addStyleName("erp-control-label");
-				Label latestShipmentDateValue;
-				if (resourceItem.getLatestShipmentDate() != null)
-					latestShipmentDateValue = new Label(fomater.format(resourceItem.getLatestShipmentDate()));
-				else
-					latestShipmentDateValue = new Label();
-				latestShipmentDateValue.addStyleName("erp-form-control");
-
-				// Latest Arrival Period
-				Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period:");
-				latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
-				Label latestArrivalPeriodDateValue;
-				if (resourceItem.getLatestArrivalPeriodDate() != null)
-					latestArrivalPeriodDateValue = new Label(fomater.format(resourceItem.getLatestArrivalPeriodDate()));
-				else
-					latestArrivalPeriodDateValue = new Label();
-				latestArrivalPeriodDateValue.addStyleName("erp-form-control");
-
-				// ************ Line 9 ******************
+					dischargeEndDateValue = new Label();
+				dischargeEndDateValue.addStyleName("erp-form-control");
+				
+				// ************* Line 8 *****************
 				// Incoterms
 				Label incotermsLabel = new Label("Incoterms:");
 				incotermsLabel.addStyleName("erp-control-label");
@@ -1808,7 +1808,7 @@ public class ContractDetailMainView extends CustomComponent {
 				floorPriceDetailsValue.addStyleName("erp-form-control");
 				floorPriceDetailsValue.setWidth("100%");
 
-				// ************ Line 10 ******************
+				// ************* Line 12 *****************
 				// Notes
 				Label memoLabel = new Label("Notes:");
 				memoLabel.addStyleName("erp-control-label");
@@ -1816,6 +1816,38 @@ public class ContractDetailMainView extends CustomComponent {
 				memoValue.addStyleName("erp-form-control");
 				memoValue.setWidth("100%");
 				
+				// Turntime
+				Label turntimeLabel = new Label("Turntime:");
+				turntimeLabel.addStyleName("erp-control-label");
+				Label turntimeValue = new Label(resourceItem.getTurntime() == null ? "" : resourceItem.getTurntime());
+				turntimeLabel.addStyleName("erp-form-control");
+				
+				// Demurrage Rate
+				Label demurrageRateLabel = new Label("Demurrage Rate:");
+				demurrageRateLabel.addStyleName("erp-control-label");
+				Label demurrageRateValue = new Label(resourceItem.getDemurrageRate() == null ? "" : resourceItem.getDemurrageRate().toString());
+				demurrageRateLabel.addStyleName("erp-form-control");
+				
+				// Latest shipment Date
+				Label latestShipmentDateLabel = new Label("Latest shipment Date:");
+				latestShipmentDateLabel.addStyleName("erp-control-label");
+				Label latestShipmentDateValue;
+				if (resourceItem.getLatestShipmentDate() != null)
+					latestShipmentDateValue = new Label(sdfhms.format(resourceItem.getLatestShipmentDate()));
+				else
+					latestShipmentDateValue = new Label();
+				latestShipmentDateValue.addStyleName("erp-form-control");
+
+				// Latest Arrival Period
+				Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period:");
+				latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
+				Label latestArrivalPeriodDateValue;
+				if (resourceItem.getLatestArrivalPeriodDate() != null)
+					latestArrivalPeriodDateValue = new Label(sdfhms.format(resourceItem.getLatestArrivalPeriodDate()));
+				else
+					latestArrivalPeriodDateValue = new Label();
+				latestArrivalPeriodDateValue.addStyleName("erp-form-control");
+
 				commodityInfo.addComponent(Commodity, 0, 0);
 				commodityInfo.addComponent(CommodityValue, 1, 0);
 				commodityInfo.addComponent(Brand, 2, 0);
@@ -1823,7 +1855,7 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(Quantity, 0, 1);
 				commodityInfo.addComponent(QuantityValue, 1, 1);
 				commodityInfo.addComponent(Tolerance, 2, 1, 3, 1);
-				commodityInfo.addComponent(unitLabel, 0, 2);
+				commodityInfo.addComponent(unitform, 0, 2);
 				commodityInfo.addComponent(unit, 1, 2);
 				commodityInfo.addComponent(currency, 2, 2);
 				commodityInfo.addComponent(cuurencyValue, 3, 2);
@@ -1831,34 +1863,42 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(priceshortformValue, 1, 3, 3, 3);
 				commodityInfo.addComponent(priceformula, 0, 4);
 				commodityInfo.addComponent(priceformulaValue, 1, 4, 3, 4);
-				commodityInfo.addComponent(loadPortLabel, 0, 5);
-				commodityInfo.addComponent(loadPortValue, 1, 5);
-				commodityInfo.addComponent(dischargingPortLabel, 2, 5);
-				commodityInfo.addComponent(dischargingPortValue, 3, 5);
-				commodityInfo.addComponent(laycanStartDateLabel, 0, 6);
-				commodityInfo.addComponent(laycanStartDateValue, 1, 6);
-				commodityInfo.addComponent(laycanEndDateLabel, 2, 6);
-				commodityInfo.addComponent(laycanEndDateValue, 3, 6);
-				commodityInfo.addComponent(latestShipmentDateLabel, 0, 7);
-				commodityInfo.addComponent(latestShipmentDateValue, 1, 7);
-				commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 7);
-				commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 7);
-				commodityInfo.addComponent(incotermsLabel, 0, 8);
-				commodityInfo.addComponent(incotermsValue, 1, 8);
-				commodityInfo.addComponent(settlementLabel, 2, 8);
-				commodityInfo.addComponent(settlementValue, 3, 8);
-				commodityInfo.addComponent(feSettlementLabel, 0, 9);
-				commodityInfo.addComponent(feSettlementValue, 1, 9);
-				commodityInfo.addComponent(chemicalSettlementLabel, 2, 9);
-				commodityInfo.addComponent(chemicalSettlementValue, 3, 9);
-				commodityInfo.addComponent(isFloorPriceLabel, 0, 10);
-				commodityInfo.addComponent(isFloorPriceValue, 1, 10, 3, 10);
-				commodityInfo.addComponent(floorPriceDetailsLabel, 0, 11);
-				commodityInfo.addComponent(floorPriceDetailsValue, 1, 11, 3, 11);
-				commodityInfo.addComponent(memoLabel, 0, 12);
-				commodityInfo.addComponent(memoValue, 1, 12, 3, 12);
-				
-
+				commodityInfo.addComponent(laycanStartDateLabel, 0, 5);
+				commodityInfo.addComponent(laycanStartDateValue, 1, 5);
+				commodityInfo.addComponent(laycanEndDateLabel, 2, 5);
+				commodityInfo.addComponent(laycanEndDateValue, 3, 5);
+				commodityInfo.addComponent(loadPortLabel, 0, 6);
+				commodityInfo.addComponent(loadPortValue, 1, 6);
+				commodityInfo.addComponent(loadStartDateValueLabel, 0, 9);
+				commodityInfo.addComponent(loadStartDateValue, 1, 9);
+				commodityInfo.addComponent(loadEndDateValueLabel, 2, 9);
+				commodityInfo.addComponent(loadEndDateValue, 3, 9);
+				commodityInfo.addComponent(dischargingPortLabel, 0, 10);
+				commodityInfo.addComponent(dischargingPortValue, 1, 10);
+				commodityInfo.addComponent(dischargeEndDateValueLabel, 2, 10);
+				commodityInfo.addComponent(dischargeEndDateValue, 3, 10);
+				commodityInfo.addComponent(incotermsLabel, 0, 11);
+				commodityInfo.addComponent(incotermsValue, 1, 11);
+				commodityInfo.addComponent(settlementLabel, 2, 11);
+				commodityInfo.addComponent(settlementValue, 3, 11);
+				commodityInfo.addComponent(feSettlementLabel, 0, 12);
+				commodityInfo.addComponent(feSettlementValue, 1, 12);
+				commodityInfo.addComponent(chemicalSettlementLabel, 2, 12);
+				commodityInfo.addComponent(chemicalSettlementValue, 3, 12);
+				commodityInfo.addComponent(isFloorPriceLabel, 0, 13);
+				commodityInfo.addComponent(isFloorPriceValue, 1, 13, 3, 13);
+				commodityInfo.addComponent(floorPriceDetailsLabel, 0, 14);
+				commodityInfo.addComponent(floorPriceDetailsValue, 1, 14, 3, 14);
+				commodityInfo.addComponent(memoLabel, 0, 15);
+				commodityInfo.addComponent(memoValue, 1, 15, 3, 15);
+				commodityInfo.addComponent(turntimeLabel, 0, 16);
+				commodityInfo.addComponent(turntimeValue, 1, 16);
+				commodityInfo.addComponent(demurrageRateLabel, 2, 16);
+				commodityInfo.addComponent(demurrageRateValue, 3, 16);
+				commodityInfo.addComponent(latestShipmentDateLabel, 0, 17);
+				commodityInfo.addComponent(latestShipmentDateValue, 1, 17);
+				commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 17);
+				commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 17);
 
 				Button commEdit = new Button("Edit");				
 				commodityInfoPanel.addHeaderComponents(commEdit);

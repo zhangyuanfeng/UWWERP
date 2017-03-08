@@ -118,6 +118,11 @@ public class Contractresource implements Serializable {
 	@JoinColumn(name = "chemical_settlement_id")
 	private Item ChemicalSettlement;
 
+	private String turntime;
+
+	@Column(name = "demurrage_rate")
+	private Double demurrageRate;
+	
 	public Contractresource() {
 	}
 
@@ -367,6 +372,22 @@ public class Contractresource implements Serializable {
 
 	public void setChemicalSettlement(Item chemicalSettlement) {
 		ChemicalSettlement = chemicalSettlement;
+	}
+
+	public String getTurntime() {
+		return turntime;
+	}
+
+	public void setTurntime(String turntime) {
+		this.turntime = turntime;
+	}
+
+	public Double getDemurrageRate() {
+		return demurrageRate;
+	}
+
+	public void setDemurrageRate(Double demurrageRate) {
+		this.demurrageRate = demurrageRate;
 	}
 
 	@Override

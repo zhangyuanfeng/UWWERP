@@ -117,6 +117,7 @@ public class AddLoiWindow extends Window {
 			
 			loiService.save(loi);
 			
+			// 2017-03-08 BE-101
 			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
 			
 			contractShipmentEvent.setContract(loi.getContract());
