@@ -75,7 +75,7 @@ public class ItemConstants {
 	public static final int GROUP_SETTLEMENT = 53;
 	// 投保条款
 	public static final int GROUP_INSURANCE_COVER = 58;
-	
+
 	public static final int GROUP_QP_EVENT_TYPE = 54;
 
 	/******************************************************************************/
@@ -172,29 +172,39 @@ public class ItemConstants {
 	// 信用证已寄出
 	public static final int ITEM_LC_SENT = 149;
 
-	// 合同时间 报船
+	// 合同事件-报船
 	public static final int ITEM_VESSEL_NOMINATION = 170;
+	// 合同事件-装港指标
+	public static final int ITEM_LOADING_QUALITY = 132;
+	// 合同事件-宣卸港
+	public static final int ITEM_DISPORT_DECLARATION = 173;
+	// 合同事件-结算
+	public static final int ITEM_ACTUAL_RESULTS = 136;
+	// 合同事件-出卸货保函
+	public static final int ITEM_LOI = 174;
+	// 合同事件-装货
+	public static final int ITEM_DISPORT_RESULTS = 20;
 
 	// ***************************************************************
-	
+
 	public static final int ITEM_QP_Event_Month = 16;
-	
+
 	public static final int ITEM_QP_Event_MonthPlus1 = 17;
-	
+
 	public static final int ITEM_QP_Continue_Period = 21;
-	
+
 	public static final int ITEM_QP_UnContinue_Period = 22;
-	
+
 	public static final int ITEM_QP_Date_Range = 198;
-	
-	public static final int ITEM_Load_Port_Nor_date  = 199;
-	
-	public static final int ITEM_Discharge_Port_Nor_date  = 201;
-	
-	public static final int ITEM_BL_date  = 200;
-	
-	public static final int  ITEM_Load_Port_Nor = 206;
-	
-	public static final int ITEM_Actual_Results  = 136;
+
+	public static final int ITEM_Load_Port_Nor_date = 199;
+
+	public static final int ITEM_Discharge_Port_Nor_date = 201;
+
+	public static final int ITEM_BL_date = 200;
+
+	public static final int ITEM_Load_Port_Nor = 206;
+
+	public static final int ITEM_Actual_Results = 136;
 
 }

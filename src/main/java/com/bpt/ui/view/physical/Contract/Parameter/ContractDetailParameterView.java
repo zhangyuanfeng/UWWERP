@@ -67,11 +67,11 @@ public class ContractDetailParameterView extends CustomComponent {
 	private ResourceComponentService resourceComponentService;
 
 	private PriceComponentService priceComponentService;
-	
+
 	private BLResourceMappingService blResourceMappingService;
-	
+
 	private BLDDMappingService blDDMappingService;
-	
+
 	private BillLadingService billLadingService;
 	
 	private DisportDeclarationService disportDeclarationService;
@@ -95,11 +95,11 @@ public class ContractDetailParameterView extends CustomComponent {
 		priceComponentService = context.getBean(PriceComponentService.class);
 
 		resourceComponentService = context.getBean(ResourceComponentService.class);
-		
-		blResourceMappingService= context.getBean(BLResourceMappingService.class);
-		
+
+		blResourceMappingService = context.getBean(BLResourceMappingService.class);
+
 		blDDMappingService = context.getBean(BLDDMappingService.class);
-		
+
 		itemService = context.getBean(ItemService.class);
 		
 		billLadingService = context.getBean(BillLadingService.class);
@@ -153,11 +153,13 @@ public class ContractDetailParameterView extends CustomComponent {
 			List<ContractShipmentEvent> resourceeventList = null;
 
 			Item actualResult = itemService.findById(ItemConstants.ITEM_Actual_Results);
-			
-			List<ContractShipmentEvent> resulteventList = contractShipmentEventService.findByContractresourceAndEventId(resourceItem, actualResult);
-			
-			List<Ladingbill> blList = blResourceMappingService.findBLByResource(resourceItem);
 
+			List<ContractShipmentEvent> resulteventList = contractShipmentEventService
+					.findByContractresourceAndEventId(resourceItem, actualResult);
+			// 有误
+			// List<Ladingbill> blList =
+			// blResourceMappingService.findBLByResource(resourceItem);
+			List<Ladingbill> blList = new ArrayList<>();
 			if (resourceItem.getCounterpartyResource() != null) {
 				resourceeventList = contractShipmentEventService
 						.findByContractAndParamenterUpdateNeed(resourceItem.getCounterpartyResource().getContract(), 1);
@@ -213,23 +215,26 @@ public class ContractDetailParameterView extends CustomComponent {
 
 			List<ResourceComponent> typicalComponent = resourceComponentService
 					.findByContractresourceAndEvent(resourceItem, contractShipEvent);
-			//下拉框对象
+			// 下拉框对象
 			List<String> selectList = new ArrayList<String>();
-			//对应的resource event
+			// 对应的resource event
 			List<String> commodityList = new ArrayList<String>();
-			
+
 			for (Ladingbill bl : blList) {
 				visableList.add(bl.getBlRef()+"|Load|"+bl.getLoadingPort().getName());
 				table.addContainerProperty(bl.getBlRef()+"|Load|"+bl.getLoadingPort().getName(), TextField.class, null);
 			}
 
-			
 			if (!isSell) {
-				List<Contractresource> sellResourcelist = contractresourceService.findByCounterpartyResource(resourceItem);
-				
-				for(Contractresource sellResource:sellResourcelist){
-					List<Ladingbill> sellblList = blResourceMappingService.findBLByResource(sellResource);
-					for(Ladingbill sellbl:sellblList){
+				List<Contractresource> sellResourcelist = contractresourceService
+						.findByCounterpartyResource(resourceItem);
+
+				for (Contractresource sellResource : sellResourcelist) {
+					// 有误
+					// List<Ladingbill> sellblList =
+					// blResourceMappingService.findBLByResource(sellResource);
+					List<Ladingbill> sellblList = new ArrayList<>();
+					for (Ladingbill sellbl : sellblList) {
 						List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
 						for(BLDDMapping blDDMap:blDDMapList){
 							visableList.add(sellbl.getBlRef()+"|Disport|"+blDDMap.getDisportDeclaration().getPort().getName());
@@ -239,7 +244,7 @@ public class ContractDetailParameterView extends CustomComponent {
 				}
 			} else {
 				List<Ladingbill> sellblList = blResourceMappingService.findBLByResource(resourceItem);
-				for(Ladingbill sellbl:sellblList){
+				for (Ladingbill sellbl : sellblList) {
 					List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
 					for(BLDDMapping blDDMap:blDDMapList){
 						visableList.add(sellbl.getBlRef()+"|Disport|"+blDDMap.getDisportDeclaration().getPort().getName());
@@ -247,119 +252,74 @@ public class ContractDetailParameterView extends CustomComponent {
 					}
 				}
 			}
-			
-			for(ContractShipmentEvent resultevent : resulteventList){
+
+			for (ContractShipmentEvent resultevent : resulteventList) {
 				visableList.add(resultevent.getEventName());
 				table.addContainerProperty(resultevent.getEventName(), TextField.class, null);
 			}
-			
-			
+
 			/*
-			if (!isSell) {
-				if (shipeventList.size() > 0) {
-					for (ContractShipmentEvent shipevent : shipeventList) {
-						if (contractShipEvent != null) {
-							if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
-								visableList.add(shipevent.getEventName());
-								table.addContainerProperty(shipevent.getEventName(), TextField.class, null);
-							}
-						}
-					}
-				}
-			} else {
-				if (resourceeventList != null) {
-					//添加event指标
-					for (ContractShipmentEvent shipevent : shipeventList) {
-						if (contractShipEvent != null) {
-							if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
-								visableList.add(shipevent.getEventName());
-								table.addContainerProperty(shipevent.getEventName(), TextField.class, null);
-								commodityList.add(shipevent.getEventName());
-							}
-						}
-					}
-					//获取下拉框对象内容
-					for (ContractShipmentEvent shipevent : resourceeventList) {
-						if (contractShipEvent != null) {
-							if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
-								selectList.add(shipevent.getEventName());
-							}
-						}
-					}
-					if (selectList.size() > 0) {
-						for (String commodityName : commodityList) {
-							Select select = new Select(commodityName);
-							for (String selectName : selectList) {
-								//判断resource的event与sell合同的event
-//								if (commodityName.equals(selectName)) {
-									for (String selectItemName : selectList) {
-										select.addItem(selectItemName);
-//									}
-									select.addValueChangeListener(new ValueChangeListener() {
-										@SuppressWarnings("unchecked")
-										public void valueChange(ValueChangeEvent event) {
-											String changeValue = (String) event.getProperty().getValue();
-											int rnum = 1;
-											List<ContractShipmentEvent> resourceeventList2 = contractShipmentEventService
-													.findByContractAndParamenterUpdateNeed(
-															resourceItem.getCounterpartyResource().getContract(), 1);
-											//获取resource数据
-											for (ResourceComponent typicalValue : typicalComponent) {
-												for (ContractShipmentEvent resource : resourceeventList2) {
-													if (resource != null) {
-														if (!resource.getEventId()
-																.equals(contractShipEvent.getEventId())) {
-//															if (select.getCaption().equals(resource.getEventName())) {
-																ContractShipmentEvent cseResource = null;
-																for (ContractShipmentEvent resourcecse : resourceeventList2) {
-																	if (resourcecse.getEventName()
-																			.equals(changeValue)) {
-																		cseResource = resourcecse;
-																		break;
-																	}
-																}
-																ResourceComponent resourcecomponentEvent = resourceComponentService
-																		.findByContractresourceAndEventAndPriceComponent(
-																				resourceItem.getCounterpartyResource(),
-																				cseResource,
-																				typicalValue.getPriceComponent());
-																if (resourcecomponentEvent != null) {
-																	TextField newText = new TextField();
-																	newText.addValidator(new RegexpValidator(
-																			"^\\d{1,10}(.\\d{0,3})?$",
-																			"The newText is a Double and has 1-3 decimal places."));
-																	newText.setValue(df
-																			.format(resourcecomponentEvent.getValue()));
-																	table.getItem(rnum)
-																			.getItemProperty(commodityName)
-																			.setValue(newText);
-																} else {
-																	TextField newText = new TextField();
-																	newText.addValidator(new RegexpValidator(
-																			"^\\d{1,10}(.\\d{0,3})?$",
-																			"The newText is a Double and has 1-3 decimal places."));
-																	newText.setValue("");
-																	table.getItem(rnum)
-																			.getItemProperty(commodityName)
-																			.setValue(newText);
-																}
-//															}
-														}
-													}
-												}
-												rnum++;
-											}
-										}
-									});
-								}
-							}
-							mainLayout.addComponent(select);
-						}
-					}
-				}
-			}
-			*/
-			
+			 * if (!isSell) { if (shipeventList.size() > 0) { for
+			 * (ContractShipmentEvent shipevent : shipeventList) { if
+			 * (contractShipEvent != null) { if
+			 * (!shipevent.getEventId().equals(contractShipEvent.getEventId()))
+			 * { visableList.add(shipevent.getEventName());
+			 * table.addContainerProperty(shipevent.getEventName(),
+			 * TextField.class, null); } } } } } else { if (resourceeventList !=
+			 * null) { //添加event指标 for (ContractShipmentEvent shipevent :
+			 * shipeventList) { if (contractShipEvent != null) { if
+			 * (!shipevent.getEventId().equals(contractShipEvent.getEventId()))
+			 * { visableList.add(shipevent.getEventName());
+			 * table.addContainerProperty(shipevent.getEventName(),
+			 * TextField.class, null);
+			 * commodityList.add(shipevent.getEventName()); } } } //获取下拉框对象内容
+			 * for (ContractShipmentEvent shipevent : resourceeventList) { if
+			 * (contractShipEvent != null) { if
+			 * (!shipevent.getEventId().equals(contractShipEvent.getEventId()))
+			 * { selectList.add(shipevent.getEventName()); } } } if
+			 * (selectList.size() > 0) { for (String commodityName :
+			 * commodityList) { Select select = new Select(commodityName); for
+			 * (String selectName : selectList) {
+			 * //判断resource的event与sell合同的event // if
+			 * (commodityName.equals(selectName)) { for (String selectItemName :
+			 * selectList) { select.addItem(selectItemName); // }
+			 * select.addValueChangeListener(new ValueChangeListener() {
+			 * 
+			 * @SuppressWarnings("unchecked") public void
+			 * valueChange(ValueChangeEvent event) { String changeValue =
+			 * (String) event.getProperty().getValue(); int rnum = 1;
+			 * List<ContractShipmentEvent> resourceeventList2 =
+			 * contractShipmentEventService
+			 * .findByContractAndParamenterUpdateNeed(
+			 * resourceItem.getCounterpartyResource().getContract(), 1);
+			 * //获取resource数据 for (ResourceComponent typicalValue :
+			 * typicalComponent) { for (ContractShipmentEvent resource :
+			 * resourceeventList2) { if (resource != null) { if
+			 * (!resource.getEventId() .equals(contractShipEvent.getEventId()))
+			 * { // if (select.getCaption().equals(resource.getEventName())) {
+			 * ContractShipmentEvent cseResource = null; for
+			 * (ContractShipmentEvent resourcecse : resourceeventList2) { if
+			 * (resourcecse.getEventName() .equals(changeValue)) { cseResource =
+			 * resourcecse; break; } } ResourceComponent resourcecomponentEvent
+			 * = resourceComponentService
+			 * .findByContractresourceAndEventAndPriceComponent(
+			 * resourceItem.getCounterpartyResource(), cseResource,
+			 * typicalValue.getPriceComponent()); if (resourcecomponentEvent !=
+			 * null) { TextField newText = new TextField();
+			 * newText.addValidator(new RegexpValidator(
+			 * "^\\d{1,10}(.\\d{0,3})?$",
+			 * "The newText is a Double and has 1-3 decimal places."));
+			 * newText.setValue(df .format(resourcecomponentEvent.getValue()));
+			 * table.getItem(rnum) .getItemProperty(commodityName)
+			 * .setValue(newText); } else { TextField newText = new TextField();
+			 * newText.addValidator(new RegexpValidator(
+			 * "^\\d{1,10}(.\\d{0,3})?$",
+			 * "The newText is a Double and has 1-3 decimal places."));
+			 * newText.setValue(""); table.getItem(rnum)
+			 * .getItemProperty(commodityName) .setValue(newText); } // } } } }
+			 * rnum++; } } }); } } mainLayout.addComponent(select); } } } }
+			 */
+
 			int j = 1;
 			for (ResourceComponent typicalValue : typicalComponent) {
 				ComboBox ParameterNameTypical = new ComboBox();
@@ -497,7 +457,8 @@ public class ContractDetailParameterView extends CustomComponent {
 				title[k] = visableList.get(k);
 			}
 
-			table.setVisibleColumns(title);
+			// 有误
+			// table.setVisibleColumns(title);
 			panel.addBodyContent(table);
 
 			if (isSell) {

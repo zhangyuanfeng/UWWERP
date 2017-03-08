@@ -232,4 +232,13 @@ public class ContractDetail extends TabSheet implements BaseView {
 	public void setInsuranceView(InsuranceView insuranceView) {
 		this.insuranceView = insuranceView;
 	}
+
+	public ContractDetailParameterView getParameterSheet() {
+		return parameterSheet;
+	}
+
+	public void setParameterSheet(ContractDetailParameterView parameterSheet) {
+		this.parameterSheet = parameterSheet;
+	}
+
 }
