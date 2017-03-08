@@ -613,7 +613,11 @@ public class ContractDetailParameterView extends CustomComponent {
 						TextField ContractValue = (TextField) (item.getItemProperty("TypicalValue").getValue());
 
 						if (resourcecomponent != null) {
-							resourcecomponent.setValue(new Double(ContractValue.getValue()));
+							if (ContractValue.getValue() != null && !ContractValue.getValue().isEmpty()){
+								resourcecomponent.setValue(new Double(ContractValue.getValue()));
+							}else{
+								resourcecomponent.setValue(new Double(0));
+							}
 							if (MaxValueValue.getValue() != null && !MaxValueValue.getValue().isEmpty())
 								resourcecomponent.setMaxValue(new Double(MaxValueValue.getValue()));
 							if (MinValueValue.getValue() != null && !MinValueValue.getValue().isEmpty())
@@ -624,7 +628,11 @@ public class ContractDetailParameterView extends CustomComponent {
 							newresourcecomponent.setContractresource(resourceItem);
 							newresourcecomponent.setPriceComponent(priceComponent);
 							newresourcecomponent.setEvent(contractShipEvent);
-							newresourcecomponent.setValue(new Double(ContractValue.getValue()));
+							if (ContractValue.getValue() != null && !ContractValue.getValue().isEmpty()){
+								newresourcecomponent.setValue(new Double(ContractValue.getValue()));
+							}else{
+								newresourcecomponent.setValue(0.0);
+							}
 							if (MaxValueValue.getValue() != null && !MaxValueValue.getValue().isEmpty())
 								newresourcecomponent.setMaxValue(new Double(MaxValueValue.getValue()));
 							if (MinValueValue.getValue() != null && !MinValueValue.getValue().isEmpty())
@@ -643,13 +651,10 @@ public class ContractDetailParameterView extends CustomComponent {
 				    		}
 							if(elements.size() >= 3){
 								String flag = (String) elements.get(1);
-								
-								if(flag == "Load"){
+								if(flag.equals("Load")){
 									TextField ComponentValue = (TextField) (item
 											.getItemProperty(visableName).getValue());
-									
 									Ladingbill bl = billLadingService.findByResourceAndBlRef(resourceItem, (String) elements.get(0));
-									
 									ResourceComponent resourcecomponentEvent = resourceComponentService
 											.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, bl, null,priceComponent);
 									if(resourcecomponentEvent!=null){
@@ -671,7 +676,7 @@ public class ContractDetailParameterView extends CustomComponent {
 									}
 								}
 								
-								if(flag == "Disport"){
+								if(flag.equals("Disport")){
 									TextField ComponentValue = (TextField) (item
 											.getItemProperty(visableName).getValue());
 									
