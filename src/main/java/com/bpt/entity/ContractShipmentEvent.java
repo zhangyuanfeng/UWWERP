@@ -60,6 +60,10 @@ public class ContractShipmentEvent implements Serializable {
 	@Column(name="paramenter_update")
 	private Integer paramenterUpdateNeed;
 	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="subevent_type")
+	private Item subeventType;
+	
 	/**
 	 * 附件
 	 */
@@ -172,6 +176,16 @@ public class ContractShipmentEvent implements Serializable {
 
 	public void setParamenterUpdateNeed(Integer paramenterUpdateNeed) {
 		this.paramenterUpdateNeed = paramenterUpdateNeed;
+	}
+	
+	
+
+	public Item getSubeventType() {
+		return subeventType;
+	}
+
+	public void setSubeventType(Item subeventType) {
+		this.subeventType = subeventType;
 	}
 
 	@Override

@@ -1,45 +1,37 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import javax.annotation.PostConstruct;
 
-import org.activiti.engine.FormService;
-import org.activiti.engine.RepositoryService;
-import org.activiti.engine.repository.ProcessDefinition;
-import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Company;
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
-import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
-import com.bpt.entity.Port;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
-import com.bpt.service.PortService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.ContractView;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.validator.DateRangeValidator;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
@@ -55,6 +47,7 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
+import com.vaadin.ui.TextArea;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -65,191 +58,153 @@ import com.vaadin.ui.VerticalLayout;
 public class ContractDetailAddView extends CustomComponent implements BaseView {
 
 	public final static String CONTRACT_ADD = "contractAdd";
-	private VerticalLayout mainInfoLayout;
-	
+
 	private Contract contract;
-	
+	@Autowired
+	private ContractStatusService contractStatusService;
+	@Autowired
 	private ContractService contractService;
-	
+	@Autowired
 	private ItemService itemService;
-	
+	@Autowired
 	private CompanyService companyService;
-	
+	@Autowired
 	private UserService userService;
-	
-	private PortService portService;
-	
+	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
-	
-	private VerticalLayout commodityLayout;
-	
-	private HorizontalLayout operation;
-	
-	private ComboBox paymentDueDatePre;
-	
-	private TextField paymentDueDateTxt;
-	
-	private Button Edit;
-	
-	private TextField ContractRefValue;
-	
-	private OptionGroup roleValue;
-	
-	private DateField contractDateValue;
-	
-	private ComboBox contractTypeValue;
-	
-	private ComboBox incotermsValue;
-	
-	private ComboBox CounterpartyValue;
-	
-	private ComboBox regardCounterpartyValue;
-	
-	private ComboBox ICounterpartyValue;
-	
-	private ComboBox SCounterpartyValue;
-	
-	private ComboBox TraderValue;
-	
-	private ComboBox OperationUserValue;
-	
-	private ComboBox BrokerValue;
-	
-	private TextField CounterpartyRefValue;
-	
-	private ComboBox PaymentTermsValue;
-	
-	private ComboBox LoadLocationValue;
-	
-	private ComboBox UnloadLocationValue;
-	
-	private TextField IONumberValue;
-	
-	private DateField LoadStartDateValue;
-	
-	private DateField LoadEndDateValue;
-	
-	private DateField UnloadEndDateValue;
-	
-	private AddCommodityWindow addShipPartyWindow;
-	
-	// 2017-02-17 BE-45
+	@Autowired
 	private UserMemeberService userMemeberService;
-	
+
+	private ComboBox paymentDueDatePre;
+	private TextField paymentDueDateTxt;
+	private Button Edit;
+	private TextField ContractRefValue;
+	private TextField statusValue;
+	private OptionGroup roleValue;
+	private DateField contractDateValue;
+	private DateField offerConfirmationDateValue;
+	private ComboBox contractTypeValue;
+	private ComboBox CounterpartyValue;
+	private ComboBox offerCounterpartyValue;
+	private ComboBox regardCounterpartyValue;
+	private ComboBox ICounterpartyValue;
+	private ComboBox SCounterpartyValue;
+	private ComboBox TraderValue;
+	private ComboBox OperationUserValue;
+	private ComboBox BrokerValue;
+	private TextField CounterpartyRefValue;
+	private TextField demurrageRateValue;
+	private TextField ciqDueDateValue;
+	private TextField turntimeValue;
+	private TextArea paymentTermsRemarksValue;
+	private TextArea additionalRemarksValue;
+	private TextArea strategyValue;
+	private ComboBox PaymentTermsValue;
+	private AddCommodityWindow addShipPartyWindow;
 	private ComboBox TeamValue;
 	private BeanItemContainer<UserMemeberItem> TeamContainer;
-	
-	@Autowired
-	private RepositoryService repositoryService;
 
-	@Autowired
-	private FormService formService;
+	@PostConstruct
+	private void init() {
+		initUI();
+		initEvent();
+		initData();
+	}
 
-	public ContractDetailAddView(@Autowired ApplicationContext context) {
-		contract = new Contract();
-		
-		contractService = context.getBean(ContractService.class);
-		
-		itemService = context.getBean(ItemService.class);
-		
-		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-		
-		companyService = context.getBean(CompanyService.class);
-		
-		userService = context.getBean(UserService.class);
-		
-		portService = context.getBean(PortService.class);
-		
-		userMemeberService = context.getBean(UserMemeberService.class);
-		
-		//setCaption("New Contract");
-		
-		//Panel panel = new Panel();
+	private void initUI() {
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-box-block erp-p-15");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		
+
 		// 主信息布局
-		//mainInfoLayout = new VerticalLayout();
-		//buildEditMainInfo();
-		//mainInfoLayout.setWidth("100%");
-		//mainInfoLayout.setSpacing(true);
-		//mainLayout.addComponent(mainInfoLayout);
-		
+		// mainInfoLayout = new VerticalLayout();
+		// buildEditMainInfo();
+		// mainInfoLayout.setWidth("100%");
+		// mainInfoLayout.setSpacing(true);
+		// mainLayout.addComponent(mainInfoLayout);
+
 		ERPPanel panel = buildEditMainInfo();
 		mainLayout.addComponent(panel);
-		
-		
+
 		// 主信息布局
-	   // commodityLayout = new VerticalLayout();
-	   // commodityLayout.setWidth("100%");
-	   // commodityLayout.setSpacing(true);
-		//commodityLayout.setCaption("Commodity");
-		//mainLayout.addComponent(commodityLayout);
-		
-		
-		//operation = new HorizontalLayout();
-		//operation.setWidth("100%");
-		//保存按钮
+		// commodityLayout = new VerticalLayout();
+		// commodityLayout.setWidth("100%");
+		// commodityLayout.setSpacing(true);
+		// commodityLayout.setCaption("Commodity");
+		// mainLayout.addComponent(commodityLayout);
+
+		// operation = new HorizontalLayout();
+		// operation.setWidth("100%");
+		// 保存按钮
 		Edit = new Button("Save Contract");
 		Edit.setIcon(FontAwesome.SAVE);
 		Edit.addStyleName("erp-btn erp-primary");
-		//operation.addComponent(Edit);
-		//operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
+		// operation.addComponent(Edit);
+		// operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
 		panel.addHeaderComponents(Edit);
-		
-		Edit.addClickListener(e -> {
-			UpdateMainInfo();
-			UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
-			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-			view.initData(contract);
-		});	
-		//mainLayout.addComponent(operation);
-		
-		//VerticalLayout footLayout = new VerticalLayout();
-		//footLayout.setWidth("100%");
-		//footLayout.setHeight("5%");
-		//mainLayout.addComponent(footLayout);
-		
-		//panel.setSizeFull();
-		//panel.setContent(mainLayout);
-		
+
+		// mainLayout.addComponent(operation);
+
+		// VerticalLayout footLayout = new VerticalLayout();
+		// footLayout.setWidth("100%");
+		// footLayout.setHeight("5%");
+		// mainLayout.addComponent(footLayout);
+
+		// panel.setSizeFull();
+		// panel.setContent(mainLayout);
+
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
 
-	private ERPPanel buildEditMainInfo() {
-		
-		//mainInfoLayout.removeAllComponents();
-		
-		//自定义面板
-		ERPPanel panel = new ERPPanel();
-		panel.setHeader("Main Detail");
-		
-		GridLayout mainInfo  = new GridLayout(6, 8);
-		mainInfo.addStyleName("erp-form");
-		panel.addBodyContent(mainInfo);	//添加grid
-		//mainInfo.setWidth("100%");
-		mainInfo.setSpacing(true);
-		mainInfo.setSizeFull();
-		
-		//mainInfo.setCaption("Main Detail");
-		Label ContractReference = new Label("Contract Reference:");
-		ContractReference.addStyleName("erp-form-label");
-		ContractRefValue = new TextField();
-		ContractRefValue.addStyleName("erp-form-control");
-		ContractRefValue.setRequired(true);
-		ContractRefValue.setRequiredError("Contract Reference can not be null.");
-		ContractRefValue.addValidator(new StringLengthValidator("The Contract Reference must be 1-50 characters.", 1, 50, false));
-		if(contract.getContractId()!=null){
-			ContractRefValue.setValue(contract.getContractId());
+	private boolean check() {
+		if (roleValue.getValue() == null || roleValue.getValue().equals("")) {
+			NotificationUtil.error("Role can not be null");
+			return false;
 		}
-		ContractRefValue.setEnabled(false);
-		mainInfo.addComponent(ContractReference, 0,0);
-		mainInfo.addComponent(ContractRefValue, 1,0);
-		
+		if (CounterpartyValue.getValue() == null || CounterpartyValue.getValue().equals("")) {
+			NotificationUtil.error("Contract Counterparyt can not be null");
+			return false;
+		}
+		if (contractTypeValue.getValue() == null || contractTypeValue.getValue().equals("")) {
+			NotificationUtil.error("Contract Type can not be null");
+			return false;
+		}
+		if (TraderValue.getValue() == null || TraderValue.getValue().equals("")) {
+			NotificationUtil.error("Trader can not be null");
+			return false;
+		}
+		if (TeamValue.getValue() == null || TeamValue.getValue().equals("")) {
+			NotificationUtil.error("Bussiness Team can not be null");
+			return false;
+		}
+
+		if (OperationUserValue.getValue() == null || OperationUserValue.getValue().equals("")) {
+			NotificationUtil.error("Operation User can not be null");
+			return false;
+		}
+		if (PaymentTermsValue.getValue() == null || PaymentTermsValue.getValue().equals("")) {
+			NotificationUtil.error("PaymentTermsValue can not be null");
+			return false;
+		}
+
+		return true;
+	}
+
+	private void initEvent() {
+		Edit.addClickListener(e -> {
+			// 验证
+			if (!check())
+				return;
+			// 保存
+			UpdateMainInfo();
+			// 跳转
+			UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+			view.initData(contract);
+		});
 		ContractRefValue.addValueChangeListener(e -> {
 			try {
 				ContractRefValue.validate();
@@ -260,26 +215,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 				Edit.setEnabled(false);
 			}
 		});
-		
-		Label Role = new Label("Role:");
-		Role.addStyleName("erp-form-label");
-		roleValue = new OptionGroup();
-		roleValue.addStyleName("erp-radio");
-		roleValue.setRequired(true);
-		roleValue.setRequiredError("Role can not be null.");
-		ItemGroup roleValueGroup = new ItemGroup();
-		roleValueGroup.setId(ItemConstants.GROUP_CONTRACT_ROLE);
-		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
-		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
-		roleValueContainer.addAll(roleValueList);
-		roleValue.setContainerDataSource(roleValueContainer);
-		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		roleValue.setItemCaptionPropertyId("name");	
-		roleValue.setValue(contract.getRoleId());
-		roleValue.addStyleName("horizontal");
-		mainInfo.addComponent(Role, 2,0);
-		mainInfo.addComponent(roleValue, 3,0,5,0);
-		
+
 		roleValue.addValueChangeListener(e -> {
 			try {
 				roleValue.validate();
@@ -290,16 +226,339 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 				Edit.setEnabled(false);
 			}
 		});
+
+		contractTypeValue.addValueChangeListener(e -> {
+			try {
+				contractTypeValue.validate();
+				Edit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				contractTypeValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
+
+		TraderValue.addValueChangeListener(e -> {
+			TeamContainer.removeAllItems();
+
+			if (e.getProperty().getValue() == null) {
+				TeamValue.setRequired(false);
+			} else {
+				User user = (User) e.getProperty().getValue();
+
+				List<UserMemeber> teamList = userMemeberService.findByUser(user);
+
+				List<UserMemeberItem> itemList = new ArrayList<UserMemeberItem>();
+
+				if (!ObjectUtils.isEmpty(teamList)) {
+					for (UserMemeber tmp : teamList) {
+						itemList.add(new UserMemeberItem(tmp));
+					}
+				}
+
+				TeamContainer.addAll(itemList);
+
+				// TeamValue.setRequired(true);
+			}
+		});
+
+		TeamValue.addValueChangeListener(e -> {
+			try {
+				if (TeamValue.isRequired()) {
+					TeamValue.validate();
+					Edit.setEnabled(true);
+				}
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				TeamValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
+
+		CounterpartyRefValue.addValueChangeListener(e -> {
+			try {
+				CounterpartyRefValue.validate();
+				Edit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				CounterpartyRefValue.setValidationVisible(true);
+				Edit.setEnabled(false);
+			}
+		});
+
+		TraderValue.addValueChangeListener(e -> {
+			if (TraderValue.getValue() == null) {
+				TeamContainer.removeAllItems();
+				return;
+			}
+
+			List<UserMemeber> teams = userMemeberService.findByUser((User) TraderValue.getValue());
+			List<UserMemeberItem> items = new ArrayList<UserMemeberItem>();
+			if (!ObjectUtils.isEmpty(teams)) {
+				for (UserMemeber tmp : teams) {
+					items.add(new UserMemeberItem(tmp));
+				}
+			}
+			TeamContainer.removeAllItems();
+			TeamContainer.addAll(items);
+		});
+
+		offerCounterpartyValue.addValueChangeListener(e -> {
+			Company company = (Company) offerCounterpartyValue.getValue();
+			if (company != null) {
+				CounterpartyValue.setValue(company);
+			}
+		});
+
+		CounterpartyValue.addValueChangeListener(e -> {
+			Company company = (Company) CounterpartyValue.getValue();
+			if (company != null) {
+				SCounterpartyValue.setValue(company);
+			}
+		});
+
+		SCounterpartyValue.addValueChangeListener(e -> {
+			Company company = (Company) SCounterpartyValue.getValue();
+			if (company != null) {
+				ICounterpartyValue.setValue(company);
+			}
+		});
+
+	}
+
+	private void initData() {
+		contract = new Contract();
+		contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractDraft));
+
+		ContractRefValue.clear();
+		if (contract.getContractId() != null)
+			ContractRefValue.setValue(contract.getContractId());
+
+		roleValue.clear();
+		if (contract.getRoleId() != null)
+			roleValue.setValue(contract.getRoleId());
+
+		statusValue.clear();
+		if (contract.getStatusId() != null)
+			statusValue.setValue(contract.getStatusId().getStatusName());
+
+		offerCounterpartyValue.clear();
+		if (contract.getOfferCounterparty() != null)
+			offerCounterpartyValue.setValue(contract.getOfferCounterparty());
+
+		contractTypeValue.clear();
+		if (contract.getContractTypeId() != null)
+			contractTypeValue.setValue(contract.getContractTypeId());
+
+		offerConfirmationDateValue.clear();
+		if (contract.getContractDate() != null)
+			offerConfirmationDateValue.setValue(contract.getContractDate());
+
+		BrokerValue.clear();
+		if (contract.getBroker() != null)
+			BrokerValue.setValue(contract.getBroker());
+
+		regardCounterpartyValue.clear();
+		if (contract.getRegardCounterpartyId() != null)
+			regardCounterpartyValue.setValue(contract.getRegardCounterpartyId());
+
+		ICounterpartyValue.clear();
+		if (contract.getInvoiceCounterpartyId() != null)
+			ICounterpartyValue.setValue(contract.getInvoiceCounterpartyId());
+
+		SCounterpartyValue.clear();
+		if (contract.getShipCounterpartyId() != null)
+			SCounterpartyValue.setValue(contract.getShipCounterpartyId());
+
+		CounterpartyValue.clear();
+		if (contract.getCounterpartyId() != null)
+			CounterpartyValue.setValue(contract.getCounterpartyId());
+
+		additionalRemarksValue.clear();
+		if (contract.getAdditionalRemarks() != null)
+			additionalRemarksValue.setValue(contract.getAdditionalRemarks());
+
+		strategyValue.clear();
+		if (contract.getStrategy() != null)
+			strategyValue.setValue(contract.getStrategy());
+
+		paymentTermsRemarksValue.clear();
+		if (contract.getPaymentTermsRemarks() != null)
+			paymentTermsRemarksValue.setValue(contract.getPaymentTermsRemarks());
+
+		PaymentTermsValue.clear();
+		if (contract.getPaymentTermId() != null)
+			PaymentTermsValue.setValue(contract.getPaymentTermId().getName());
+
+		turntimeValue.clear();
+		if (contract.getTurntime() != null)
+			turntimeValue.setValue(contract.getTurntime());
+
+		OperationUserValue.clear();
+		if (contract.getOperationUserId() != null)
+			OperationUserValue.setValue(contract.getOperationUserId());
+
+		TraderValue.clear();
+		if (contract.getTraderId() != null)
+			TraderValue.setValue(contract.getTraderId());
+
+		ciqDueDateValue.clear();
+		if (contract.getCiqDueDate() != null)
+			ciqDueDateValue.setValue(contract.getCiqDueDate().toString());
+
+		demurrageRateValue.clear();
+		if (contract.getDemurrageRate() != null)
+			demurrageRateValue.setValue(contract.getDemurrageRate().toString());
+
+		CounterpartyRefValue.clear();
+		if (contract.getCounterpartyRef() != null)
+			CounterpartyRefValue.setValue(contract.getCounterpartyRef());
+
+	}
+
+	private ERPPanel buildEditMainInfo() {
+
+		// mainInfoLayout.removeAllComponents();
+
+		// 自定义面板
+		ERPPanel panel = new ERPPanel();
+		panel.setHeader("Main Detail");
+
+		GridLayout mainInfo = new GridLayout(6, 10);
+		mainInfo.addStyleName("erp-form");
+		panel.addBodyContent(mainInfo); // 添加grid
+		// mainInfo.setWidth("100%");
+		mainInfo.setSpacing(true);
+		mainInfo.setSizeFull();
+
+		// ****************************** Line 1 *****************************
+		// Contract Reference
+		Label ContractReference = new Label("Contract Reference:");
+		ContractReference.addStyleName("erp-form-label");
+		ContractRefValue = new TextField();
+		ContractRefValue.setEnabled(false);
+		ContractRefValue.addStyleName("erp-form-control");
 		
+
+		// Role
+		Label Role = new Label("Role:");
+		Role.addStyleName("erp-form-label");
+		roleValue = new OptionGroup();
+		roleValue.addStyleName("erp-radio");
+		roleValue.addStyleName("horizontal");
+		roleValue.setRequired(true);
+		roleValue.setRequiredError("Role can not be null.");
+		ItemGroup roleValueGroup = new ItemGroup();
+		roleValueGroup.setId(ItemConstants.GROUP_CONTRACT_ROLE);
+		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
+		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
+		roleValueContainer.addAll(roleValueList);
+		roleValue.setContainerDataSource(roleValueContainer);
+		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		roleValue.setItemCaptionPropertyId("name");
+
+		// Status
+		Label statusLabel = new Label("Status:");
+		statusLabel.addStyleName("erp-form-label");
+		statusValue = new TextField();
+		statusValue.setEnabled(false);
+		statusValue.addStyleName("erp-form-control");
+
+		// ****************************** Line 2 *****************************
+		// Offer Counterparty
+		Label offerCounterparty = new Label("Offer Counterparty:");
+		offerCounterparty.addStyleName("erp-form-label");
+		offerCounterpartyValue = new ComboBox();
+		offerCounterpartyValue.addStyleName("erp-form-control");
+		List<Company> offerCounterpartyValueList = companyService.findAll();
+		BeanItemContainer<Company> offerCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		offerCounterpartyValueContainer.addAll(offerCounterpartyValueList);
+		offerCounterpartyValue.setContainerDataSource(offerCounterpartyValueContainer);
+		offerCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		offerCounterpartyValue.setItemCaptionPropertyId("companyCode");
+
+		// Contract Counterparty
+		Label Counterparty = new Label("Contract Counterparty:");
+		Counterparty.addStyleName("erp-form-label");
+		CounterpartyValue = new ComboBox();
+		CounterpartyValue.addStyleName("erp-form-control");
+		CounterpartyValue.setRequired(true);
+		CounterpartyValue.setRequiredError("Contract Counterparty can not be null.");
+		// List<Company> CounterpartyValueList =
+		// companyService.findByCompanyTypeId(10);
+		List<Company> CounterpartyValueList = companyService.findAll();
+		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		CounterpartyValueContainer.addAll(CounterpartyValueList);
+		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
+		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		CounterpartyValue.setItemCaptionPropertyId("companyCode");
+
+		// LC issuer
+		Label Scounterparty = new Label("LC Counterparty:");
+		Scounterparty.addStyleName("erp-form-label");
+		SCounterpartyValue = new ComboBox();
+		SCounterpartyValue.addStyleName("erp-form-control");
+		List<Company> SCounterpartyValueList = companyService.findByCompanyTypeId(10);
+		BeanItemContainer<Company> SCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		SCounterpartyValueContainer.addAll(SCounterpartyValueList);
+		SCounterpartyValue.setContainerDataSource(SCounterpartyValueContainer);
+		SCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		SCounterpartyValue.setItemCaptionPropertyId("companyCode");
+
+		// ****************************** Line 3 *****************************
+		// Settlement Counterparty
+		Label Icounterparty = new Label("Settlement Counterparty:");
+		Icounterparty.addStyleName("erp-form-label");
+		ICounterpartyValue = new ComboBox();
+		ICounterpartyValue.addStyleName("erp-form-control");
+		List<Company> ICounterpartyValueList = companyService.findByCompanyTypeId(10);
+		BeanItemContainer<Company> ICounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		ICounterpartyValueContainer.addAll(ICounterpartyValueList);
+		ICounterpartyValue.setContainerDataSource(ICounterpartyValueContainer);
+		ICounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		ICounterpartyValue.setItemCaptionPropertyId("companyCode");
+
+		// Regard as Counterparty
+		Label regardCounterparty = new Label("Regard as Counterparty:");
+		regardCounterparty.addStyleName("erp-form-label");
+		regardCounterpartyValue = new ComboBox();
+		regardCounterpartyValue.addStyleName("erp-form-control");
+		List<Company> regardCounterpartyValueList = companyService.findByCompanyTypeId(10);
+		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
+		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
+		regardCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		// 特殊，显示中文名称
+		regardCounterpartyValue.setItemCaptionPropertyId("companyNameCn");
+
+		// Broker
+		Label Broker = new Label("Broker:");
+		Broker.addStyleName("erp-form-label");
+		BrokerValue = new ComboBox();
+		BrokerValue.addStyleName("erp-form-control");
+		List<Company> BrokerValueList = companyService.findByCompanyTypeId(19);
+		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
+		BrokerValueContainer.addAll(BrokerValueList);
+		BrokerValue.setContainerDataSource(BrokerValueContainer);
+		BrokerValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		BrokerValue.setItemCaptionPropertyId("companyCode");
+
+		// ****************************** Line 4 *****************************
+		// Contract Date:
 		Label ContractDate = new Label("Contract Date:");
 		ContractDate.addStyleName("erp-form-label");
 		contractDateValue = new DateField();
 		contractDateValue.addStyleName("erp-form-control");
 		contractDateValue.setDateFormat("yyyy-MM-dd");
-		contractDateValue.setValue(contract.getContractDate());
-		mainInfo.addComponent(ContractDate, 0,1);
-		mainInfo.addComponent(contractDateValue, 1,1);
-		
+
+		// Offer Confirmation Date
+		Label offerConfirmationDate = new Label("Offer Confirmation Date:");
+		offerConfirmationDate.addStyleName("erp-form-label");
+		offerConfirmationDateValue = new DateField();
+		offerConfirmationDateValue.addStyleName("erp-form-control");
+		offerConfirmationDateValue.setDateFormat("yyyy-MM-dd");
+
+		// Contract Type
 		Label ContractType = new Label("Contract Type:");
 		ContractType.addStyleName("erp-form-label");
 		contractTypeValue = new ComboBox();
@@ -313,229 +572,100 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		contractTypeValueContainer.addAll(contractTypeList);
 		contractTypeValue.setContainerDataSource(contractTypeValueContainer);
 		contractTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		contractTypeValue.setItemCaptionPropertyId("name");	
-		contractTypeValue.setValue(contract.getContractTypeId());
-		mainInfo.addComponent(ContractType, 2,1);
-		mainInfo.addComponent(contractTypeValue, 3,1);
+		contractTypeValue.setItemCaptionPropertyId("name");
 		
-		contractTypeValue.addValueChangeListener(e -> {
-			try {
-				contractTypeValue.validate();
-				Edit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				contractTypeValue.setValidationVisible(true);
-				Edit.setEnabled(false);
-			}
-		});
-		
-		Label INCOTERMS = new Label("INCOTERMS:");
-		INCOTERMS.addStyleName("erp-form-label");
-		incotermsValue = new ComboBox();
-		incotermsValue.addStyleName("erp-form-control");
-		incotermsValue.setRequired(true);
-		incotermsValue.setRequiredError("INCOTERMS can not be null.");
-		ItemGroup incotermsGroup = new ItemGroup();
-		incotermsGroup.setId(ItemConstants.GROUP_INCORTERM_TYPE);
-		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsGroup);
-		BeanItemContainer<Item> incotermsValueContainer = new BeanItemContainer<Item>(Item.class);
-		incotermsValueContainer.addAll(incotermsValueList);
-		incotermsValue.setContainerDataSource(incotermsValueContainer);
-		incotermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		incotermsValue.setItemCaptionPropertyId("name");	
-		incotermsValue.setValue(contract.getIncorterms());
-		mainInfo.addComponent(INCOTERMS, 4,1);
-		mainInfo.addComponent(incotermsValue, 5,1);	
-		
-		incotermsValue.addValueChangeListener(e -> {
-			try {
-				incotermsValue.validate();
-				Edit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				incotermsValue.setValidationVisible(true);
-				Edit.setEnabled(false);
-			}
-		});
-		
-		Label Counterparty = new Label("Counterparty:");
-		Counterparty.addStyleName("erp-form-label");
-		CounterpartyValue = new ComboBox();
-		CounterpartyValue.addStyleName("erp-form-control");
-		//List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
-		List<Company> CounterpartyValueList = companyService.findAll();
-		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
-		CounterpartyValueContainer.addAll(CounterpartyValueList);
-		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
-		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		CounterpartyValue.setItemCaptionPropertyId("companyCode");	
-		CounterpartyValue.setValue(contract.getCounterpartyId());
-		mainInfo.addComponent(Counterparty, 0,2);
-		mainInfo.addComponent(CounterpartyValue, 1,2);
-		
-		Label Scounterparty = new Label("Ship to Counterparty:");
-		Scounterparty.addStyleName("erp-form-label");
-		SCounterpartyValue = new ComboBox();
-		SCounterpartyValue.addStyleName("erp-form-control");
-		List<Company> SCounterpartyValueList = companyService.findByCompanyTypeId(10);
-		BeanItemContainer<Company> SCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
-		SCounterpartyValueContainer.addAll(SCounterpartyValueList);
-		SCounterpartyValue.setContainerDataSource(SCounterpartyValueContainer);
-		SCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		SCounterpartyValue.setItemCaptionPropertyId("companyCode");	
-		SCounterpartyValue.setValue(contract.getShipCounterpartyId());
-		mainInfo.addComponent(Scounterparty, 2,2);
-		mainInfo.addComponent(SCounterpartyValue, 3,2);
-		
-		Label Icounterparty = new Label("Invoice to Counterparty:");
-		Icounterparty.addStyleName("erp-form-label");
-		ICounterpartyValue = new ComboBox();
-		ICounterpartyValue.addStyleName("erp-form-control");
-		List<Company> ICounterpartyValueList = companyService.findByCompanyTypeId(10);
-		BeanItemContainer<Company> ICounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
-		ICounterpartyValueContainer.addAll(ICounterpartyValueList);
-		ICounterpartyValue.setContainerDataSource(ICounterpartyValueContainer);
-		ICounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		ICounterpartyValue.setItemCaptionPropertyId("companyCode");	
-		ICounterpartyValue.setValue(contract.getInvoiceCounterpartyId());
-		mainInfo.addComponent(Icounterparty, 4,2);
-		mainInfo.addComponent(ICounterpartyValue, 5,2);
-		
+
+		// ****************************** Line 5 *****************************
+		// Counterparty Ref
+		Label CounterpartyRef = new Label("Counterparty Ref:");
+		CounterpartyRef.addStyleName("erp-form-label");
+		CounterpartyRefValue = new TextField();
+		CounterpartyRefValue.addStyleName("erp-form-control");
+
+		CounterpartyRefValue
+				.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
+
+		// Demurrage Rate
+		Label demurrageRateLabel = new Label("Demurrage Rate:");
+		demurrageRateLabel.addStyleName("erp-form-label");
+		demurrageRateValue = new TextField();
+		demurrageRateValue.addStyleName("erp-form-control");
+		// CIQ Due Date
+		Label ciqDueDateLabel = new Label("CIQ Due Date(After NOR):");
+		ciqDueDateLabel.addStyleName("erp-form-label");
+		ciqDueDateValue = new TextField();
+		ciqDueDateValue.addValidator(new RegexpValidator("^\\d{1,10}$","The CIQ Due Date is a positive Integer."));
+		ciqDueDateValue.addStyleName("erp-form-control");
+
+		// ****************************** Line 6 *****************************
+		// Trader
 		Label Trader = new Label("Trader:");
-		mainInfo.addComponent(Trader, 0,3);
 		Trader.addStyleName("erp-form-label");
-		
-		HorizontalLayout TraderLayout = new HorizontalLayout();
-		
+
 		TraderValue = new ComboBox();
-		mainInfo.addComponent(TraderValue, 1,3);
+		TraderValue.setRequired(true);
+		TraderValue.setRequiredError("Trader can not be null.");
 		TraderValue.addStyleName("erp-form-control");
 		List<User> TraderValueList = userService.findAll();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
 		TraderValueContainer.addAll(TraderValueList);
 		TraderValue.setContainerDataSource(TraderValueContainer);
 		TraderValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		TraderValue.setItemCaptionPropertyId("userid");	
-		TraderValue.setValue(contract.getTraderId());
-		
-		Label CostCenter = new Label("Cost Center:");
-		mainInfo.addComponent(CostCenter, 2,3);
+		TraderValue.setItemCaptionPropertyId("userid");
+
+		// Cost Center
+		Label CostCenter = new Label("Bussiness Team:");
 		CostCenter.addStyleName("erp-form-label");
-		
 		TeamValue = new ComboBox();
-		mainInfo.addComponent(TeamValue, 3,3);
-		TeamValue.setRequiredError("Team can not be null.");
 		TeamValue.addStyleName("erp-form-control");
-//		TeamValue.setWidth("350px");
-		
-		List<UserMemeber> teams = userMemeberService.findByUser(contract.getTraderId());
-		List<UserMemeberItem> items = new ArrayList<UserMemeberItem>();
-		
-		if (!ObjectUtils.isEmpty(teams)) {
-			for (UserMemeber tmp : teams) {
-				items.add(new UserMemeberItem(tmp));
-			}
-		}
-		
+		TeamValue.setRequired(true);
+		TeamValue.setRequiredError("Bussiness Team can not be null.");
 		TeamContainer = new BeanItemContainer<UserMemeberItem>(UserMemeberItem.class);
-		TeamContainer.addAll(items);
-		
 		TeamValue.setContainerDataSource(TeamContainer);
 		TeamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		TeamValue.setItemCaptionPropertyId("desc");	
-		
-//		TraderLayout.addComponents(TraderValue, TeamValue);
-//		mainInfo.addComponent(TraderLayout, 1, 3, 3, 3);
-		
-		TraderValue.addValueChangeListener(e -> {
-			TeamContainer.removeAllItems();
-			
-			if (e.getProperty().getValue() == null) {
-				TeamValue.setRequired(false);
-			} else {
-				User user = (User) e.getProperty().getValue();
-				
-				List<UserMemeber> teamList = userMemeberService.findByUser(user);
-				
-				List<UserMemeberItem> itemList = new ArrayList<UserMemeberItem>();
-				
-				if (!ObjectUtils.isEmpty(teamList)) {
-					for (UserMemeber tmp : teamList) {
-						itemList.add(new UserMemeberItem(tmp));
-					}
-				}
-				
-				TeamContainer.addAll(itemList);
-				
-//				TeamValue.setRequired(true);
-			}
-		});
-		
-		TeamValue.addValueChangeListener(e -> {
-			try {
-				if (TeamValue.isRequired()) {
-					TeamValue.validate();
-					Edit.setEnabled(true);
-				}
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				TeamValue.setValidationVisible(true);
-				Edit.setEnabled(false);
-			}
-		});
-		
+		TeamValue.setItemCaptionPropertyId("desc");
+
+		// Operation User
 		Label OperationUser = new Label("Operation User:");
 		OperationUser.addStyleName("erp-form-label");
 		OperationUserValue = new ComboBox();
 		OperationUserValue.addStyleName("erp-form-control");
+		OperationUserValue.setRequired(true);
+		OperationUserValue.setRequiredError("Operation User can not be null.");
 		List<User> OperationUserValueList = userService.findAll();
 		BeanItemContainer<User> OperationUserValueContainer = new BeanItemContainer<User>(User.class);
 		OperationUserValueContainer.addAll(OperationUserValueList);
 		OperationUserValue.setContainerDataSource(OperationUserValueContainer);
 		OperationUserValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		OperationUserValue.setItemCaptionPropertyId("userid");	
-		OperationUserValue.setValue(contract.getOperationUserId());
-		mainInfo.addComponent(OperationUser, 4,3);
-		mainInfo.addComponent(OperationUserValue, 5,3);
-		
-		Label Broker = new Label("Broker:");
-		Broker.addStyleName("erp-form-label");
-		BrokerValue = new ComboBox();
-		BrokerValue.addStyleName("erp-form-control");
-		List<Company> BrokerValueList = companyService.findByCompanyTypeId(19);
-		BeanItemContainer<Company> BrokerValueContainer = new BeanItemContainer<Company>(Company.class);
-		BrokerValueContainer.addAll(BrokerValueList);
-		BrokerValue.setContainerDataSource(BrokerValueContainer);
-		BrokerValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		BrokerValue.setItemCaptionPropertyId("companyCode");	
-		BrokerValue.setValue(contract.getBroker());
-		mainInfo.addComponent(Broker, 0,4);
-		mainInfo.addComponent(BrokerValue, 1,4);
-		
-		Label CounterpartyRef = new Label("Counterparty Ref:");
-		CounterpartyRef.addStyleName("erp-form-label");
-		CounterpartyRefValue = new TextField();
-		CounterpartyRefValue.addStyleName("erp-form-control");
-		CounterpartyRefValue.setValue(contract.getCounterpartyRef());
-		CounterpartyRefValue.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
-		mainInfo.addComponent(CounterpartyRef, 2,4);
-		mainInfo.addComponent(CounterpartyRefValue, 3,4);
-		
-		CounterpartyRefValue.addValueChangeListener(e -> {
-			try {
-				CounterpartyRefValue.validate();
-				Edit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				CounterpartyRefValue.setValidationVisible(true);
-				Edit.setEnabled(false);
-			}
-		});
-		
+		OperationUserValue.setItemCaptionPropertyId("userid");
+
+		// ****************************** Line 7 *****************************
+		// Turntime
+		Label turntimeLabel = new Label("Turntime:");
+		turntimeLabel.addStyleName("erp-form-label");
+		turntimeValue = new TextField();
+		turntimeValue.addStyleName("erp-form-control");
+
+		// PaymentDueDate
+		Label paymentDueDate = new Label("Payment Due Date:");
+		HorizontalLayout paymentDueDateLayout = new HorizontalLayout();
+		paymentDueDateLayout.setWidth("200px");
+		paymentDueDatePre = new ComboBox();
+		paymentDueDatePre.setWidth("80px");
+		paymentDueDatePre.setNullSelectionItemId("");
+		paymentDueDatePre.addItems("LD", "CD", "DD");
+		paymentDueDateTxt = new TextField();
+		paymentDueDateTxt.setWidth("90px");
+		paymentDueDateLayout.addComponents(paymentDueDatePre, paymentDueDateTxt);
+
+		// Payment Terms
 		Label PaymentTerms = new Label("Payment Terms:");
 		PaymentTerms.addStyleName("erp-form-label");
+
 		PaymentTermsValue = new ComboBox();
 		PaymentTermsValue.addStyleName("erp-form-control");
+		PaymentTermsValue.setRequired(true);
+		PaymentTermsValue.setRequiredError("Payment Terms can not be null.");
 		ItemGroup PaymentTermsValueGroup = new ItemGroup();
 		PaymentTermsValueGroup.setId(ItemConstants.GROUP_PAYMENT_TERM);
 		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
@@ -543,202 +673,182 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		PaymentTermsValueContainer.addAll(PaymentTermsValueList);
 		PaymentTermsValue.setContainerDataSource(PaymentTermsValueContainer);
 		PaymentTermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		PaymentTermsValue.setItemCaptionPropertyId("name");	
-		PaymentTermsValue.setValue(contract.getPaymentTermId());
-		mainInfo.addComponent(PaymentTerms, 4,4);
-		mainInfo.addComponent(PaymentTermsValue, 5,4);
+		PaymentTermsValue.setItemCaptionPropertyId("name");
+
+		// ****************************** Line 8 *****************************
+		// Payment Terms Remarks
+		Label paymentTermsRemarksLabel = new Label("Payment Terms Remarks:");
+		paymentTermsRemarksLabel.addStyleName("erp-form-label");
+		paymentTermsRemarksValue = new TextArea();
+		paymentTermsRemarksValue.setHeight("60px");
+		paymentTermsRemarksValue.setWidth("100%");
+		// paymentTermsRemarksValue.addStyleName("erp-form-control");
+
+		// ****************************** Line 9 *****************************
+		// Strategy
+		Label strategyLabel = new Label("Strategy:");
+		strategyLabel.addStyleName("erp-form-label");
+		strategyValue = new TextArea();
+		strategyValue.setHeight("60px");
+		strategyValue.setWidth("100%");
+		// strategyValue.addStyleName("erp-form-control");
+
+		// ****************************** Line 10 *****************************
+		// Additional Remarks
+		Label additionalRemarksLabel = new Label("Additional Remarks:");
+		additionalRemarksLabel.addStyleName("erp-form-label");
+		additionalRemarksValue = new TextArea();
+		additionalRemarksValue.setHeight("60px");
+		additionalRemarksValue.setWidth("100%");
+		// additionalRemarksValue.addStyleName("erp-form-control");
 		
-		Label LoadLocation = new Label("Load Location:");
-		LoadLocation.addStyleName("erp-form-label");
-		LoadLocationValue = new ComboBox();
-		LoadLocationValue.addStyleName("erp-form-control");
-		List<Port> LoadLocationValueList = portService.findAll();
-		BeanItemContainer<Port> LoadLocationValueContainer = new BeanItemContainer<Port>(Port.class);
-		LoadLocationValueContainer.addAll(LoadLocationValueList);
-		LoadLocationValue.setContainerDataSource(LoadLocationValueContainer);
-		LoadLocationValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		LoadLocationValue.setItemCaptionPropertyId("name");	
-		LoadLocationValue.setValue(contract.getLoadLocation());
-		mainInfo.addComponent(LoadLocation, 0,5);
-		mainInfo.addComponent(LoadLocationValue, 1,5);
+		mainInfo.addComponent(ContractReference, 0, 0);
+		mainInfo.addComponent(ContractRefValue, 1, 0);
+		mainInfo.addComponent(Role, 2, 0);
+		mainInfo.addComponent(roleValue, 3, 0);
+		mainInfo.addComponent(statusLabel, 4, 0);
+		mainInfo.addComponent(statusValue, 5, 0);
 		
-		Label UnloadLocation = new Label("Unload Location:");
-		UnloadLocation.addStyleName("erp-form-label");
-		UnloadLocationValue = new ComboBox();
-		UnloadLocationValue.addStyleName("erp-form-control");
-		List<Port> UnloadLocationValueList = portService.findAll();
-		BeanItemContainer<Port> UnloadLocationValueContainer = new BeanItemContainer<Port>(Port.class);
-		UnloadLocationValueContainer.addAll(UnloadLocationValueList);
-		UnloadLocationValue.setContainerDataSource(UnloadLocationValueContainer);
-		UnloadLocationValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		UnloadLocationValue.setItemCaptionPropertyId("name");	
-		UnloadLocationValue.setValue(contract.getUnloadLocation());
-		mainInfo.addComponent(UnloadLocation, 2,5);
-		mainInfo.addComponent(UnloadLocationValue, 3,5);
-		
-		Label IONumber = new Label("IO Number:");
-		IONumber.addStyleName("erp-form-label");
-		IONumberValue = new TextField();
-		IONumberValue.addStyleName("erp-form-control");
-		IONumberValue.addValidator(new StringLengthValidator("The IO Number must be 0-50 characters.", 0, 50, true));
-		if(contract.getIoNumber()!=null)
-			IONumberValue.setValue(contract.getIoNumber());
-		mainInfo.addComponent(IONumber, 4,5);
-		mainInfo.addComponent(IONumberValue, 5,5);
-		
-		IONumberValue.addValueChangeListener(e -> {
-			try {
-				IONumberValue.validate();
-				Edit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				IONumberValue.setValidationVisible(true);
-				Edit.setEnabled(false);
-			}
-		});
-		
-		Calendar startCalendar = Calendar.getInstance();
-		startCalendar.add(Calendar.YEAR, -2);
-		
-		Calendar endCalendar = Calendar.getInstance();
-		endCalendar.add(Calendar.YEAR, 8);
-		
-		DateRangeValidator startValidator = new DateRangeValidator("The Load Date Start is less than or equal to The Load Date End.", startCalendar.getTime(), endCalendar.getTime(), null);
-		DateRangeValidator endValidator = new DateRangeValidator("The Load Date End is greater than or equal to The Load Date Start.", startCalendar.getTime(), endCalendar.getTime(), null);
-		
-		Label LoadDateStart = new Label("Load Date Start:");
-		LoadDateStart.addStyleName("erp-form-label");
-		LoadStartDateValue = new DateField();
-		LoadStartDateValue.addStyleName("erp-form-control");
-		LoadStartDateValue.addValidator(startValidator);
-		LoadStartDateValue.setDateFormat("yyyy-MM-dd");
-		LoadStartDateValue.setValue(contract.getLoadStartDate());
-		mainInfo.addComponent(LoadDateStart, 0,6);
-		mainInfo.addComponent(LoadStartDateValue, 1,6);
-		
-		Label LoadDateEnd = new Label("Load Date End:");
-		LoadDateEnd.addStyleName("erp-form-label");
-		LoadEndDateValue = new DateField();
-		LoadEndDateValue.addStyleName("erp-form-control");
-		LoadEndDateValue.addValidator(endValidator);
-		LoadEndDateValue.setDateFormat("yyyy-MM-dd");
-		LoadEndDateValue.setValue(contract.getLoadEndDate());
-		mainInfo.addComponent(LoadDateEnd, 2,6);
-		mainInfo.addComponent(LoadEndDateValue, 3,6);
-		
-		Label UnloadDateEnd = new Label("Unload Date End:");
-		UnloadDateEnd.addStyleName("erp-form-label");
-		UnloadEndDateValue = new DateField();
-		UnloadEndDateValue.addStyleName("erp-form-control");
-		UnloadEndDateValue.setDateFormat("yyyy-MM-dd");
-		UnloadEndDateValue.setValue(contract.getLatestUnloadDate());
-		mainInfo.addComponent(UnloadDateEnd, 4,6);
-		mainInfo.addComponent(UnloadEndDateValue, 5,6);
-		
-	    // 视为对手
-		Label regardCounterparty = new Label("Regard as Counterparty:");
-		regardCounterparty.addStyleName("erp-form-label");
-		regardCounterpartyValue = new ComboBox();
-		regardCounterpartyValue.addStyleName("erp-form-control");
-		List<Company> regardCounterpartyValueList = companyService.findByCompanyTypeId(10);
-		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
-		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
-		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
-		regardCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		regardCounterpartyValue.setItemCaptionPropertyId("companyCode");	
-		regardCounterpartyValue.setValue(contract.getRegardCounterpartyId());
-		mainInfo.addComponent(regardCounterparty, 0,7);
-		mainInfo.addComponent(regardCounterpartyValue, 1,7);
-		// 最后付款日期
-		Label paymentDueDate = new Label("paymentDueDate:");
-		mainInfo.addComponent(paymentDueDate, 2,7);
-		HorizontalLayout paymentDueDateLayout = new HorizontalLayout();
-		paymentDueDateLayout.setWidth("200px");
-		paymentDueDatePre = new ComboBox();
-		paymentDueDatePre.setWidth("80px");
-		paymentDueDatePre.setNullSelectionItemId("");
-		paymentDueDatePre.addItems("LD","CD","DD");
-		paymentDueDateTxt = new TextField();
-		paymentDueDateTxt.setWidth("90px");
-		paymentDueDateLayout.addComponents(paymentDueDatePre,paymentDueDateTxt);
-		mainInfo.addComponent(paymentDueDateLayout, 3,7);
-		
-		
-		LoadStartDateValue.addValueChangeListener(e -> {
-			try {
-				LoadStartDateValue.validate();
-				Edit.setEnabled(true);
-				
-				endValidator.setMinValue(LoadStartDateValue.getValue());
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				LoadStartDateValue.setValidationVisible(true);
-				Edit.setEnabled(false);
-			}
-		});
-		
-		LoadEndDateValue.addValueChangeListener(e -> {
-			try {
-				LoadEndDateValue.validate();
-				Edit.setEnabled(true);
-				
-				startValidator.setMaxValue(LoadEndDateValue.getValue());
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				LoadEndDateValue.setValidationVisible(true);
-				Edit.setEnabled(false);
-			}
-		});
-		
-		//mainInfoLayout.addComponent(mainInfo);
+		mainInfo.addComponent(offerCounterparty, 0, 1);
+		mainInfo.addComponent(offerCounterpartyValue, 1, 1);
+		mainInfo.addComponent(Counterparty, 2, 1);
+		mainInfo.addComponent(CounterpartyValue, 3, 1);
+		mainInfo.addComponent(Scounterparty, 4, 1);
+		mainInfo.addComponent(SCounterpartyValue, 5, 1);
+		mainInfo.addComponent(Icounterparty, 0, 2);
+		mainInfo.addComponent(ICounterpartyValue, 1, 2);
+		mainInfo.addComponent(regardCounterparty, 2, 2);
+		mainInfo.addComponent(regardCounterpartyValue, 3, 2);
+		mainInfo.addComponent(Broker, 4, 2);
+		mainInfo.addComponent(BrokerValue, 5, 2);
+		mainInfo.addComponent(ContractDate, 0, 3);
+		mainInfo.addComponent(contractDateValue, 1, 3);
+		mainInfo.addComponent(offerConfirmationDate, 2, 3);
+		mainInfo.addComponent(offerConfirmationDateValue, 3, 3);
+		mainInfo.addComponent(ContractType, 4, 3);
+		mainInfo.addComponent(contractTypeValue, 5, 3);
+		mainInfo.addComponent(CounterpartyRef, 0, 4);
+		mainInfo.addComponent(CounterpartyRefValue, 1, 4);
+		mainInfo.addComponent(demurrageRateLabel, 2, 4);
+		mainInfo.addComponent(demurrageRateValue, 3, 4);
+		mainInfo.addComponent(ciqDueDateLabel, 4, 4);
+		mainInfo.addComponent(ciqDueDateValue, 5, 4);
+		mainInfo.addComponent(Trader, 0, 5);
+		mainInfo.addComponent(TraderValue, 1, 5);
+		mainInfo.addComponent(CostCenter, 2, 5);
+		mainInfo.addComponent(TeamValue, 3, 5);
+		mainInfo.addComponent(OperationUser, 4, 5);
+		mainInfo.addComponent(OperationUserValue, 5, 5);
+		mainInfo.addComponent(turntimeLabel, 0, 6);
+		mainInfo.addComponent(turntimeValue, 1, 6);
+		mainInfo.addComponent(paymentDueDate, 2, 6);
+		mainInfo.addComponent(paymentDueDateLayout, 3, 6);
+		mainInfo.addComponent(PaymentTerms, 4, 6);
+		mainInfo.addComponent(PaymentTermsValue, 5, 6);
+		mainInfo.addComponent(paymentTermsRemarksLabel, 0, 7);
+		mainInfo.addComponent(paymentTermsRemarksValue, 1, 7, 5, 7);
+		mainInfo.addComponent(strategyLabel, 0, 8);
+		mainInfo.addComponent(strategyValue, 1, 8, 5, 8);
+		mainInfo.addComponent(additionalRemarksLabel, 0, 9);
+		mainInfo.addComponent(additionalRemarksValue, 1, 9, 5, 9);
+
 		return panel;
 	}
 
+	// 保存主项信息
 	private void UpdateMainInfo() {
-		
+
 		contract.setContractId(ContractRefValue.getValue());
 		contract.setRoleId((Item) roleValue.getValue());
 		contract.setContractDate(contractDateValue.getValue());
 		contract.setContractTypeId((Item) contractTypeValue.getValue());
 		contract.setCounterpartyId((Company) CounterpartyValue.getValue());
-		contract.setShipCounterpartyId((Company) ICounterpartyValue.getValue());
-		contract.setInvoiceCounterpartyId((Company) SCounterpartyValue.getValue());
-		contract.setTraderId((User) TraderValue.getValue());
-		contract.setOperationUserId((User) OperationUserValue.getValue());
-		contract.setIncorterms((Item)incotermsValue.getValue());
-		contract.setBroker((Company) BrokerValue.getValue());
-		contract.setCounterpartyRef(CounterpartyRefValue.getValue());
-		contract.setPaymentTermId((Item) PaymentTermsValue.getValue());
-		contract.setLoadLocation((Port) LoadLocationValue.getValue());
-		contract.setUnloadLocation((Port) UnloadLocationValue.getValue());
-		contract.setIoNumber(IONumberValue.getValue());
-		contract.setLoadStartDate(LoadStartDateValue.getValue());
-		contract.setLoadEndDate(LoadEndDateValue.getValue());
-		contract.setLatestUnloadDate(UnloadEndDateValue.getValue());
 		contract.setRegardCounterpartyId((Company) regardCounterpartyValue.getValue());
-		contract.setPaymentDueDate(paymentDueDatePre.getValue()+paymentDueDateTxt.getValue());
-		contract.setContractId(contractService.findContractSequeue());
-		
-		ContractStatus status = new ContractStatus();
-		status.setId(ItemConstants.CONTRACT_STATUS_ContractDraft);
-		
-		contract.setStatusId(status);
-		
-		// 2017-02-14 BE-30
 		contract.setCreateBy(getCurrentUser());
 		contract.setCreateTime(new Date());
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
-		
-		// 2017-02-14 BE-45
+
+		if (ICounterpartyValue.getValue() != null)
+			contract.setShipCounterpartyId((Company) ICounterpartyValue.getValue());
+
+		if (SCounterpartyValue.getValue() != null)
+			contract.setInvoiceCounterpartyId((Company) SCounterpartyValue.getValue());
+
+		if (TraderValue.getValue() != null)
+			contract.setTraderId((User) TraderValue.getValue());
+
+		if (OperationUserValue.getValue() != null)
+			contract.setOperationUserId((User) OperationUserValue.getValue());
+
+		if (BrokerValue.getValue() != null)
+			contract.setBroker((Company) BrokerValue.getValue());
+
+		if (PaymentTermsValue.getValue() != null)
+			contract.setPaymentTermId((Item) PaymentTermsValue.getValue());
+
+		if (additionalRemarksValue.getValue() == null || additionalRemarksValue.getValue().equals(""))
+			contract.setAdditionalRemarks(null);
+		else
+			contract.setAdditionalRemarks(additionalRemarksValue.getValue());
+
+		if (demurrageRateValue.getValue() == null || demurrageRateValue.getValue().equals(""))
+			contract.setDemurrageRate(null);
+		else
+			contract.setDemurrageRate(Double.parseDouble(demurrageRateValue.getValue()));
+
+		if (CounterpartyRefValue.getValue() != null)
+			contract.setCounterpartyRef(CounterpartyRefValue.getValue());
+		else
+			contract.setCounterpartyRef(null);
+
+		if (turntimeValue.getValue() == null || turntimeValue.getValue().equals(""))
+			contract.setTurntime(null);
+		else
+			contract.setTurntime(turntimeValue.getValue());
+
+		if (offerConfirmationDateValue.getValue() == null || offerConfirmationDateValue.equals(""))
+			contract.setOfferConfirmationDate(null);
+		else
+			contract.setOfferConfirmationDate(offerConfirmationDateValue.getValue());
+
+		if (ciqDueDateValue.getValue() == null || ciqDueDateValue.getValue().equals(""))
+			contract.setCiqDueDate(null);
+		else
+			contract.setCiqDueDate(Integer.parseInt(ciqDueDateValue.getValue()));
+
+		if (paymentTermsRemarksValue.getValue() == null || paymentTermsRemarksValue.getValue().equals(""))
+			contract.setPaymentTermsRemarks(null);
+		else
+			contract.setPaymentTermsRemarks(paymentTermsRemarksValue.getValue());
+
+		// Strategy
+		if (strategyValue.getValue() == null || strategyValue.getValue().equals(""))
+			contract.setStrategy(null);
+		else
+			contract.setStrategy(strategyValue.getValue());
+		// Offer Counterparty
+		if (offerCounterpartyValue.getValue() != null)
+			contract.setOfferCounterparty((Company) offerCounterpartyValue.getValue());
+
+		if (paymentDueDatePre.getValue() == null && paymentDueDateTxt.getValue().equals(""))
+			contract.setPaymentDueDate(null);
+		else
+			contract.setPaymentDueDate(paymentDueDatePre.getValue() + paymentDueDateTxt.getValue());
+
+		if (contractService.findContractSequeue() == null || contractService.findContractSequeue().equals(""))
+			contract.setContractId(null);
+		else
+			contract.setContractId(contractService.findContractSequeue());
+
+		// contract.setCostCenter((CompanyTeam) TeamValue.getValue());
 		if (TeamValue.getValue() != null) {
 			UserMemeberItem item = (UserMemeberItem) TeamValue.getValue();
-			
 			contract.setCostCenter(item.getTeam());
 		}
-        
+		// 保存
 		contract = contractService.save(contract);
-		
+
 		ContractShipmentEvent createEvent = new ContractShipmentEvent();
 		createEvent.setContract(contract);
 		Item createItem = new Item();
@@ -747,7 +857,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		createEvent.setEventName("Contract Create");
 		createEvent.setEventTime(new Date());
 		createEvent.setParamenterUpdateNeed(1);
-		contractShipmentEventService.save(createEvent,null);
+		contractShipmentEventService.save(createEvent, null);
 	}
 
 	public Contract getContract() {
@@ -768,21 +878,22 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-//		contract = new Contract();
-//		buildEditMainInfo();
-//		Edit.addClickListener(e -> {
-//			Edit.setEnabled(false);
-//			
-//			UpdateMainInfo();
-//			UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
-//			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-//			view.initData(contract);
-//		});
+		initData();
+		// buildEditMainInfo();
+		// Edit.addClickListener(e -> {
+		// Edit.setEnabled(false);
+		//
+		// UpdateMainInfo();
+		// UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+		// ContractDetail view = (ContractDetail)
+		// UI.getCurrent().getNavigator().getCurrentView();
+		// view.initData(contract);
+		// });
 	}
 
 	private User getCurrentUser() {
-        return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
-    }
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 
 	@Override
 	public String getPathName() {

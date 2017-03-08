@@ -78,6 +78,10 @@ public class ContractCost implements Serializable {
 	
 	@Column(name="parameter_period")
 	private Integer parameterPeriod;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="payment_term")
+	private Item  paymentTerm;
 
 	public ContractCost() {
 	}
@@ -226,6 +230,13 @@ public class ContractCost implements Serializable {
 	public void setParameterPeriod(Integer parameterPeriod) {
 		this.parameterPeriod = parameterPeriod;
 	}
-	
+
+	public Item getPaymentTerm() {
+		return paymentTerm;
+	}
+
+	public void setPaymentTerm(Item paymentTerm) {
+		this.paymentTerm = paymentTerm;
+	}	
 	
 }

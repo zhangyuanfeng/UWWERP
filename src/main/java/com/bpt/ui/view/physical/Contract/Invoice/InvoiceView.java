@@ -1,16 +1,20 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
+import java.util.List;
+
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.Item;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ItemService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -20,7 +24,9 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
+import com.vaadin.ui.MenuBar;
+import com.vaadin.ui.MenuBar.Command;
+import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
@@ -40,7 +46,11 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 	private Button addContract;
 	@Autowired
 	private ApplicationContext context;
-
+	
+	private MenuBar status;
+	@Autowired
+	private ItemService itemService;
+	
 	@Override
 	public void enter(ViewChangeEvent event) {
 		initData();
@@ -58,18 +68,22 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 		container.addAll(contractInvoiceService.findAll());
 
 	}
+	
 	private void initUI() {
-		Panel panel = new Panel();
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
 		
 		//工具条布局
 		CssLayout barlayout = new CssLayout();
 		barlayout.setWidth("100%");
 		mainLayout.addComponent(barlayout);
+		
+		//选项
+		MenuBar menuBar = buildMenuBar();
+		barlayout.addComponent(menuBar);
 		
 		//按钮
 		addContract = new Button("New Invoice");
@@ -180,6 +194,38 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 		});
 	}
 
+	//MenuBar组件的创建
+	private MenuBar buildMenuBar(){
+		status = new MenuBar();
+		status.addStyleName("erp-menubar");
+		List<Item> invoiceStatusList = itemService.findByGroup(ItemConstants.GROUP_INVOICE_STATUS);
+		for(Item item : invoiceStatusList){
+			status.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
+		}
+		return status;
+	}
+	//根据状态搜索invoice列表
+	class SearchCommand implements Command{
+		
+		private Item item;
+		
+		public SearchCommand(Item item){
+			this.item = item;
+		}
+		
+		@Override
+		public void menuSelected(MenuItem selectedItem) {
+			for(MenuItem it : status.getItems()){
+				it.setChecked(false);
+			}
+			selectedItem.setChecked(true);
+			container.removeAllItems();
+			container.addAll(contractInvoiceService.findByStatusId(item));	
+		}
+		
+	}
+	
+	
 	@Override
 	public void refresh() {
 		initData();

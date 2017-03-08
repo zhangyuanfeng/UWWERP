@@ -1,5 +1,7 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +14,7 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.Port;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.service.CommodityService;
@@ -20,10 +23,12 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
+import com.bpt.service.PortService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -32,7 +37,9 @@ import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
@@ -56,12 +63,25 @@ public class AddCommodityWindow extends Window {
 	private TextField TolerPlusValue;
 	private TextField TolerMinusValue;
 	private TextField PriceShortFormValue;
-	private TextArea PriceFormulaValue;
+	private TextArea priceFormulaValue;
+	private TextArea floorPriceDetailsValue;
+	private ComboBox loadPortValue;
+	private ComboBox dischargingPortValue;
+	private ComboBox incotermsValue;
+	private ComboBox settlementValue;
+	private ComboBox feSettlementValue;
+	private ComboBox chemicalSettlementValue;
+	private DateField laycanStartDateValue;
+	private DateField laycanEndDateValue;
+	private DateField latestShipmentDateValue;
+	private DateField latestArrivalPeriodDateValue;
+	private TextArea memoValue;
 	private TextField CounterpartyResourceValue;
 	private TextField ProvisionalQPRemarksValue;
 	private TextField FinalQPRemarksValue;
 	private ComboBox currencyValue;
 	private Label CounterpartyBal;
+	private CheckBox isFloorPriceValue;
 	private Button EdidCounterparty;
 	private Button submit;
 
@@ -88,12 +108,14 @@ public class AddCommodityWindow extends Window {
 	private Contractresource counterpartyResource;
 
 	private ResourcePriceQPService resourcePriceQPService;
-	
+
 	private CommodityTypicalValueService commodityTypicalValueService;
-	
+
 	private ContractShipmentEventService contractShipmentEventService;
-	
+
 	private ResourceComponentService resourceComponentService;
+
+	private PortService portService;
 
 	private Label ResourceRef;
 
@@ -117,15 +139,15 @@ public class AddCommodityWindow extends Window {
 		contractresourceService = context.getBean(ContractresourceService.class);
 
 		priceComponentService = context.getBean(PriceComponentService.class);
-
+		portService = context.getBean(PortService.class);
 		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
 
 		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
-		
+
 		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
-		
+
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-		
+
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -136,14 +158,16 @@ public class AddCommodityWindow extends Window {
 		ResourceOrBatch = "Resource Ref.:";
 		ResourceRef.setValue(ResourceOrBatch);
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(4, 7);
+		GridLayout gridLayout = new GridLayout(4, 16);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
+		// ******************** Line 1 ****************
+		// Commodity
 		Label Commodity = new Label("Commodity");
-		gridLayout.addComponent(Commodity, 0, 0);
-		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
 		CommodityValue = new ComboBox();
+		CommodityValue.setRequired(true);
+		CommodityValue.setRequiredError("Commodity can not be null.");
 		ItemGroup CommodityValueGroup = new ItemGroup();
 		CommodityValueGroup.setId(ItemConstants.GROUP_COMMODITY_TYPE);
 		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
@@ -153,28 +177,23 @@ public class AddCommodityWindow extends Window {
 		CommodityValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		CommodityValue.setItemCaptionPropertyId("name");
 		CommodityValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(CommodityValue, 1, 0);
 
+		// 商品
 		Label Brand = new Label("Brand");
-		gridLayout.addComponent(Brand, 2, 0);
-		gridLayout.setComponentAlignment(Brand, Alignment.MIDDLE_CENTER);
 		BrandValue = new ComboBox();
+		BrandValue.setRequired(true);
+		BrandValue.setRequiredError("Brand can not be null.");
 		BrandValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(BrandValue, 3, 0);
 
+		// ******************** Line 2 ****************
 		CounterParty = new Label("Resource:");
-		gridLayout.addComponent(CounterParty, 0, 1);
-		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
 		CounterpartyResourceValue = new TextField();
 		CounterpartyResourceValue.setEnabled(false);
 
 		EdidCounterparty = new Button("Allocate");
-
 		HorizontalLayout resouceLayout = new HorizontalLayout();
 		resouceLayout.addComponent(CounterpartyResourceValue);
 		resouceLayout.addComponent(EdidCounterparty);
-
-		gridLayout.addComponent(resouceLayout, 1, 1);
 
 		EdidCounterparty.addClickListener(e -> {
 			EditCounterpartyResourceWindow editCounterpartyResourceWindow = new EditCounterpartyResourceWindow(context);
@@ -184,81 +203,37 @@ public class AddCommodityWindow extends Window {
 		});
 
 		AllcateAmount = new Label("Allocate Amount");
-		gridLayout.addComponent(AllcateAmount, 2, 1);
-
 		AllcateAmountValue = new TextField();
 
 		AllcateAmountValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
-		gridLayout.addComponent(AllcateAmountValue, 3, 1);
-
-		AllcateAmountValue.addValueChangeListener(e -> {
-			try {
-				AllcateAmountValue.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				AllcateAmountValue.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});
-
-		Label Quantity = new Label("Quantity");
-		gridLayout.addComponent(Quantity, 0, 2);
-		gridLayout.setComponentAlignment(Quantity, Alignment.MIDDLE_CENTER);
-		QuantityValue = new TextField();
-		QuantityValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
-		gridLayout.addComponent(QuantityValue, 1, 2);
 		
 
-		QuantityValue.addValueChangeListener(e -> {
-			try {
-				QuantityValue.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				QuantityValue.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});
+		// ******************** Line 3 ****************
+		Label Quantity = new Label("Quantity");
+		QuantityValue = new TextField();
+		QuantityValue.setRequired(true);
+		QuantityValue.setRequiredError("Quantity can not be null.");
+		QuantityValue.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
 
+		// 浮动
 		HorizontalLayout ToleranceLayout = new HorizontalLayout();
-
 		Label Tolerplus = new Label("+");
 		TolerPlusValue = new TextField();
+		TolerPlusValue.setRequired(true);
+		TolerPlusValue.setRequiredError("Plus can not be null.");
 		TolerPlusValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Plus is a Double and has 1-3 decimal places."));
 		TolerPlusValue.setWidth("100");
 
-		TolerPlusValue.addValueChangeListener(e -> {
-			try {
-				TolerPlusValue.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				TolerPlusValue.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});
-
 		Label TolerMinus = new Label("%/-");
 		TolerMinusValue = new TextField();
+		TolerMinusValue.setRequired(true);
+		TolerMinusValue.setRequiredError("Minus can not be null.");
 		TolerMinusValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Minus is a Double and has 1-3 decimal places."));
 		TolerMinusValue.setWidth("100");
-
-		TolerMinusValue.addValueChangeListener(e -> {
-			try {
-				TolerMinusValue.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				TolerMinusValue.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});
-
 		Label TolerEnd = new Label("%");
 
 		ToleranceLayout.addComponent(Tolerplus);
@@ -267,9 +242,12 @@ public class AddCommodityWindow extends Window {
 		ToleranceLayout.addComponent(TolerMinusValue);
 		ToleranceLayout.addComponent(TolerEnd);
 
-		gridLayout.addComponent(ToleranceLayout, 2, 2);
-		
+		// ******************** Line 4 ****************
+		// Unit
+		Label unitForm = new Label("Unit");
 		unitValue = new ComboBox();
+		unitValue.setRequired(true);
+		unitValue.setRequiredError("Unit can not be null.");
 		ItemGroup unitValueGroup = new ItemGroup();
 		unitValueGroup.setId(ItemConstants.GROUP_QUANTITY_TYPE);
 		List<Item> unitValueList = itemService.findByItemGroup(unitValueGroup);
@@ -279,35 +257,16 @@ public class AddCommodityWindow extends Window {
 		unitValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		unitValue.setItemCaptionPropertyId("name");
 		unitValue.setNullSelectionAllowed(false);
+		// 默认值
 		Item WMTItem = new Item();
 		WMTItem.setId(ItemConstants.ITEM_WMT);
 		unitValue.setValue(WMTItem);
-		gridLayout.addComponent(unitValue, 3, 2);
 
-		Label PriceShortForm = new Label("Price Short Form:");
-		gridLayout.addComponent(PriceShortForm, 0, 3);
-		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
-		PriceShortFormValue = new TextField();
-		PriceShortFormValue.addValidator(
-				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
-		PriceShortFormValue.setWidth("300");
-		gridLayout.addComponent(PriceShortFormValue, 1, 3, 2, 3);
-
-		PriceShortFormValue.addValueChangeListener(e -> {
-			try {
-				PriceShortFormValue.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				PriceShortFormValue.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});
-
+		// Currency
 		Label Currency = new Label("Currency");
-		gridLayout.addComponent(Currency, 0, 4);
-		gridLayout.setComponentAlignment(Currency, Alignment.MIDDLE_CENTER);
 		currencyValue = new ComboBox();
+		currencyValue.setRequired(true);
+		currencyValue.setRequiredError("Currency can not be null.");
 		ItemGroup currencyValueGroup = new ItemGroup();
 		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
 		List<Item> currencyValueList = itemService.findByItemGroup(currencyValueGroup);
@@ -317,18 +276,145 @@ public class AddCommodityWindow extends Window {
 		currencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		currencyValue.setItemCaptionPropertyId("name");
 		currencyValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(currencyValue, 1, 4);
+		Item usdCurreny = itemService.findById(ItemConstants.ITEM_USD);
+		currencyValue.setValue(usdCurreny);
+
+		// ******************** Line 5 ****************
+		Label PriceShortForm = new Label("Price Short Form:");
+		PriceShortFormValue = new TextField();
+		PriceShortFormValue.addValidator(
+				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
+		PriceShortFormValue.setWidth("100%");
+
+		// ******************** Line 6 ****************
+		// Price Details
+		Label priceFormulaLabel = new Label("Price Details");
+		priceFormulaValue = new TextArea();
+		priceFormulaValue.setWidth("100%");
+		priceFormulaValue.setHeight("60px");
+		priceFormulaValue.addValidator(
+				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
+
+		// Load Port
+		Label loadPortLabel = new Label("Load Port");
+		loadPortValue = new ComboBox();
+		loadPortValue.setRequired(true);
+		loadPortValue.setRequiredError("Load Port can not be null.");
+		BeanItemContainer<Port> loadPortContainer = new BeanItemContainer<Port>(Port.class);
+		List<Port> loadPortValueList = portService.findAll();
+		loadPortContainer.addAll(loadPortValueList);
+		loadPortValue.setContainerDataSource(loadPortContainer);
+		loadPortValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		loadPortValue.setItemCaptionPropertyId("name");
+		loadPortValue.setNullSelectionAllowed(false);
+
+		// Discharging Port
+		Label dischargingPortLabel = new Label("Discharging Port");
+		dischargingPortValue = new ComboBox();
+		dischargingPortValue.setRequired(true);
+		dischargingPortValue.setRequiredError("Discharging Port can not be null.");
+		BeanItemContainer<Port> dischargingPortContainer = new BeanItemContainer<Port>(Port.class);
+		List<Port> dischargingPortValueList = portService.findAll();
+		dischargingPortContainer.addAll(dischargingPortValueList);
+		dischargingPortValue.setContainerDataSource(loadPortContainer);
+		dischargingPortValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		dischargingPortValue.setItemCaptionPropertyId("name");
+		dischargingPortValue.setNullSelectionAllowed(false);
+
+		// Load port Laycan Start
+		Label laycanStartDateLabel = new Label("Laycan Start Date");
+		laycanStartDateValue = new DateField();
+		laycanStartDateValue.setDateFormat("yyyy-MM-dd");
+
+		// Load port Laycan End
+		Label laycanEndDateLabel = new Label("Laycan End Date");
+		laycanEndDateValue = new DateField();
+		laycanEndDateValue.setDateFormat("yyyy-MM-dd");
+
+		// Latest shipment Date
+		Label latestShipmentDateLabel = new Label("Latest Shipment Date");
+		latestShipmentDateValue = new DateField();
+
+		// Latest Arrival Period
+		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period Date");
+		latestArrivalPeriodDateValue = new DateField();
+
+		// Incoterms
+		Label incotermsLabel = new Label("Incoterms");
+		incotermsValue = new ComboBox();
+		ItemGroup incotermsValueGroup = new ItemGroup();
+		incotermsValueGroup.setId(ItemConstants.GROUP_INCORTERM_TYPE);
+		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsValueGroup);
+		BeanItemContainer<Item> incotermsContainer = new BeanItemContainer<Item>(Item.class);
+		incotermsContainer.addAll(incotermsValueList);
+		incotermsValue.setContainerDataSource(incotermsContainer);
+		incotermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		incotermsValue.setItemCaptionPropertyId("name");
+		incotermsValue.setNullSelectionAllowed(false);
+
+		// Settlement
+		Label settlementLabel = new Label("Weight Settlement");
+		settlementValue = new ComboBox();
+		settlementValue.setRequired(true);
+		settlementValue.setRequiredError("Weight Settlement can not be null.");
+		ItemGroup settlementValueGroup = new ItemGroup();
+		settlementValueGroup.setId(ItemConstants.GROUP_WEIGHTP_SETTLEMENT);
+		List<Item> settlementValueList = itemService.findByItemGroup(settlementValueGroup);
+		BeanItemContainer<Item> settlementContainer = new BeanItemContainer<Item>(Item.class);
+		settlementContainer.addAll(settlementValueList);
+		settlementValue.setContainerDataSource(settlementContainer);
+		settlementValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		settlementValue.setItemCaptionPropertyId("name");
+		settlementValue.setNullSelectionAllowed(false);
 		
+		Label feSettlementLabel = new Label("Fe Settlement");
+		feSettlementValue = new ComboBox();
+		ItemGroup feSettlementValueGroup = new ItemGroup();
+		feSettlementValueGroup.setId(ItemConstants.GROUP_FE_SETTLEMENT);
+		List<Item> feSettlementValueList = itemService.findByItemGroup(settlementValueGroup);
+		BeanItemContainer<Item> feSettlementValueContainer = new BeanItemContainer<Item>(Item.class);
+		feSettlementValueContainer.addAll(feSettlementValueList);
+		feSettlementValue.setContainerDataSource(feSettlementValueContainer);
+		feSettlementValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		feSettlementValue.setItemCaptionPropertyId("name");
+		feSettlementValue.setNullSelectionAllowed(false);
+		
+		Label chemicalSettlementLabel = new Label("Chemical Settlement");
+		chemicalSettlementValue = new ComboBox();
+		ItemGroup chemicalSettlementValueGroup = new ItemGroup();
+		chemicalSettlementValueGroup.setId(ItemConstants.GROUP_CHEMICAL_SETTLEMENT);
+		List<Item> chemicalSettlementValueList = itemService.findByItemGroup(settlementValueGroup);
+		BeanItemContainer<Item> chemicalSettlementValueContainer = new BeanItemContainer<Item>(Item.class);
+		feSettlementValueContainer.addAll(chemicalSettlementValueList);
+		chemicalSettlementValue.setContainerDataSource(feSettlementValueContainer);
+		chemicalSettlementValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		chemicalSettlementValue.setItemCaptionPropertyId("name");
+		chemicalSettlementValue.setNullSelectionAllowed(false);
+
+		// Floor Price Applicable
+		Label isFloorPriceLabel = new Label("Floor Price Applicable:");
+		isFloorPriceLabel.addStyleName("erp-form-label");
+		isFloorPriceValue = new CheckBox();
+
+		// Floor Price Details
+		Label floorPriceDetailsLabel = new Label("Floor Price Details");
+		floorPriceDetailsValue = new TextArea();
+		floorPriceDetailsValue.setWidth("100%");
+		floorPriceDetailsValue.setHeight("60px");
+
+		// Notes
+		Label memoLabel = new Label("Notes");
+		memoValue = new TextArea();
+		memoValue.setWidth("100%");
+		memoValue.setHeight("60px");
+
 		// 2017-02-12 BE-63
 		Label ProvisionalQPRemarks = new Label("Provisional QP Remarks:");
-		gridLayout.addComponent(ProvisionalQPRemarks, 0, 5);
-		gridLayout.setComponentAlignment(ProvisionalQPRemarks, Alignment.MIDDLE_CENTER);
 		ProvisionalQPRemarksValue = new TextField();
 		ProvisionalQPRemarksValue.addValidator(
 				new StringLengthValidator("The Provisional QP Remarks must be 0-250 characters.", 0, 250, true));
 		ProvisionalQPRemarksValue.setWidth("250px");
-		gridLayout.addComponent(ProvisionalQPRemarksValue, 1, 5);
-		
+
 		ProvisionalQPRemarksValue.addValueChangeListener(e -> {
 			try {
 				ProvisionalQPRemarksValue.validate();
@@ -339,16 +425,13 @@ public class AddCommodityWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		// 2017-02-12 BE-63
 		Label FinalQPRemarks = new Label("Final QP Remarks:");
-		gridLayout.addComponent(FinalQPRemarks, 2, 5);
-		gridLayout.setComponentAlignment(FinalQPRemarks, Alignment.MIDDLE_CENTER);
 		FinalQPRemarksValue = new TextField();
 		FinalQPRemarksValue.addValidator(
 				new StringLengthValidator("The Final QP Remarks must be 0-250 characters.", 0, 250, true));
 		FinalQPRemarksValue.setWidth("250px");
-		gridLayout.addComponent(FinalQPRemarksValue, 3, 5);
 
 		FinalQPRemarksValue.addValueChangeListener(e -> {
 			try {
@@ -360,9 +443,59 @@ public class AddCommodityWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
+		
+		gridLayout.addComponent(Commodity, 0, 0);
+		gridLayout.addComponent(CommodityValue, 1, 0);
+		gridLayout.addComponent(Brand, 2, 0);
+		gridLayout.addComponent(BrandValue, 3, 0);
+		gridLayout.addComponent(CounterParty, 0, 1);
+		gridLayout.addComponent(resouceLayout, 1, 1);
+		gridLayout.addComponent(AllcateAmount, 2, 1);
+		gridLayout.addComponent(AllcateAmountValue, 3, 1);
+		gridLayout.addComponent(Quantity, 0, 2);
+		gridLayout.addComponent(QuantityValue, 1, 2);
+		gridLayout.addComponent(ToleranceLayout, 2, 2, 3, 2);
+		gridLayout.addComponent(unitForm, 0, 3);
+		gridLayout.addComponent(unitValue, 1, 3);
+		gridLayout.addComponent(Currency, 2, 3);
+		gridLayout.addComponent(currencyValue, 3, 3);
+		gridLayout.addComponent(PriceShortForm, 0, 4);
+		gridLayout.addComponent(PriceShortFormValue, 1, 4, 3, 4);
+		gridLayout.addComponent(priceFormulaLabel, 0, 5);
+		gridLayout.addComponent(priceFormulaValue, 1, 5, 3, 5);
+		gridLayout.addComponent(loadPortLabel, 0, 6);
+		gridLayout.addComponent(loadPortValue, 1, 6);
+		gridLayout.addComponent(dischargingPortLabel, 2, 6);
+		gridLayout.addComponent(dischargingPortValue, 3, 6);
+		gridLayout.addComponent(laycanStartDateLabel, 0, 7);
+		gridLayout.addComponent(laycanStartDateValue, 1, 7);
+		gridLayout.addComponent(laycanEndDateLabel, 2, 7);
+		gridLayout.addComponent(laycanEndDateValue, 3, 7);
+		gridLayout.addComponent(latestShipmentDateLabel, 0, 8);
+		gridLayout.addComponent(latestShipmentDateValue, 1, 8);
+		gridLayout.addComponent(latestArrivalPeriodDateLabel, 2, 8);
+		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 8);
+		gridLayout.addComponent(incotermsLabel, 0, 9);
+		gridLayout.addComponent(incotermsValue, 1, 9);
+		gridLayout.addComponent(settlementLabel, 2, 9);
+		gridLayout.addComponent(settlementValue, 3, 9);
+		gridLayout.addComponent(feSettlementLabel, 0, 10);
+		gridLayout.addComponent(feSettlementValue, 1, 10);
+		gridLayout.addComponent(chemicalSettlementLabel, 2, 10);
+		gridLayout.addComponent(chemicalSettlementValue, 3, 10);
+		gridLayout.addComponent(isFloorPriceLabel, 0, 11);
+		gridLayout.addComponent(isFloorPriceValue, 1, 11);
+		gridLayout.addComponent(floorPriceDetailsLabel, 0, 12);
+		gridLayout.addComponent(floorPriceDetailsValue, 1, 12, 3, 12);
+		gridLayout.addComponent(ProvisionalQPRemarks, 0, 13);
+		gridLayout.addComponent(ProvisionalQPRemarksValue, 1, 13);
+		gridLayout.addComponent(FinalQPRemarks, 2, 13);
+		gridLayout.addComponent(FinalQPRemarksValue, 3, 13);
+		gridLayout.addComponent(memoLabel, 0, 14);
+		gridLayout.addComponent(memoValue, 1, 14, 3, 14);
 
 		provisionalPriceTable = new Table();
-        provisionalPriceTable.addStyleName("erp-table erp-table-striped");
+		provisionalPriceTable.addStyleName("erp-table erp-table-striped");
 		provisionalPriceTable.setCaption("Provisional Price");
 		provisionalPriceTable.setWidth("90%");
 		provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
@@ -373,7 +506,7 @@ public class AddCommodityWindow extends Window {
 		provisionalPriceTable.setColumnHeader("precision", "Precision");
 		provisionalPriceTable.setColumnHeader("action", "Action");
 
-		provisionalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() { 
+		provisionalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
@@ -390,7 +523,7 @@ public class AddCommodityWindow extends Window {
 				editButton.addClickListener(e -> {
 					editPriceComponentWindow = new EditPriceComponentWindow(context);
 					editPriceComponentWindow.initValue(elementData);
-					editPriceComponentWindow.setWidth("1000");
+					editPriceComponentWindow.setWidth("1500");
 					UI.getCurrent().addWindow(editPriceComponentWindow);
 				});
 
@@ -424,8 +557,8 @@ public class AddCommodityWindow extends Window {
 		addProvisional.addClickListener(e -> {
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
 			Item priceType = itemService.findById(ItemConstants.ITEM_PROVISIONAL_PRICE);
-			editPriceComponentWindow.initNewValue(priceType,resourceItem);
-			editPriceComponentWindow.setWidth("1000");
+			editPriceComponentWindow.initNewValue(priceType, resourceItem);
+			editPriceComponentWindow.setWidth("1500");
 			UI.getCurrent().addWindow(editPriceComponentWindow);
 		});
 
@@ -449,7 +582,7 @@ public class AddCommodityWindow extends Window {
 		mainLayout.addComponent(proBtnLayout);
 
 		finalPriceTable = new Table();
-        finalPriceTable.addStyleName("erp-table erp-table-striped");
+		finalPriceTable.addStyleName("erp-table erp-table-striped");
 		finalPriceTable.setCaption("Final Price");
 		finalPriceTable.setWidth("90%");
 		finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
@@ -460,14 +593,7 @@ public class AddCommodityWindow extends Window {
 		finalPriceTable.setColumnHeader("precision", "Precision");
 		finalPriceTable.setColumnHeader("action", "Action");
 
-		finalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() { // or
-																			// instead
-																			// of
-																			// "Action"
-																			// you
-																			// can
-																			// add
-																			// ""
+		finalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
@@ -484,7 +610,7 @@ public class AddCommodityWindow extends Window {
 				editButton.addClickListener(e -> {
 					editPriceComponentWindow = new EditPriceComponentWindow(context);
 					editPriceComponentWindow.initValue(elementData);
-					editPriceComponentWindow.setWidth("1000");
+					editPriceComponentWindow.setWidth("1500");
 					UI.getCurrent().addWindow(editPriceComponentWindow);
 				});
 
@@ -499,7 +625,7 @@ public class AddCommodityWindow extends Window {
 					Item finalPriceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
 					finalPriceContainer.addAll(contractresourcePriceService
 							.findByContractResourceAndPriceType(resourceItem, finalPriceType));
-					finalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
+					finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
 				});
 
 				deleteButton.setStyleName("link");
@@ -516,10 +642,11 @@ public class AddCommodityWindow extends Window {
 		finalBtnLayout.addComponent(addFinal);
 		addFinal.addClickListener(e -> {
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
-			editPriceComponentWindow.setWidth("1000");
-			Item priceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);;
-			editPriceComponentWindow.initNewValue(priceType,resourceItem);
-            UI.getCurrent().addWindow(editPriceComponentWindow);
+			editPriceComponentWindow.setWidth("1500");
+			Item priceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
+			;
+			editPriceComponentWindow.initNewValue(priceType, resourceItem);
+			UI.getCurrent().addWindow(editPriceComponentWindow);
 		});
 
 		Button selectFinal = new Button("Select Price Temple");
@@ -542,28 +669,10 @@ public class AddCommodityWindow extends Window {
 		mainLayout.addComponents(finalPriceTable);
 		mainLayout.addComponent(finalBtnLayout);
 
-		PriceFormulaValue = new TextArea("Price Detail");
-		PriceFormulaValue.addValidator(
-				new StringLengthValidator("The Price Detail Form must be 0-500 characters.", 0, 500, true));
-		PriceFormulaValue.setHeight("200");
-		PriceFormulaValue.setWidth("500");
-		mainLayout.addComponent(PriceFormulaValue);
-
-		PriceFormulaValue.addValueChangeListener(e -> {
-			try {
-				PriceFormulaValue.validate();
-				submit.setEnabled(true);
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				PriceFormulaValue.setValidationVisible(true);
-				submit.setEnabled(false);
-			}
-		});
-
 		// 提交
 		submit = new Button("Submit");
 		submit.addStyleName("erp-btn erp-dark");
-		//submit.setWidth("100px");
+		// submit.setWidth("100px");
 
 		mainLayout.addComponents(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
@@ -577,6 +686,15 @@ public class AddCommodityWindow extends Window {
 	}
 
 	private void initEvent() {
+		laycanStartDateValue.addValueChangeListener(e -> {
+			if (laycanStartDateValue.getValue() != null) {
+				Calendar calendar = Calendar.getInstance();   
+				calendar.setTime(laycanStartDateValue.getValue()); 
+				calendar.add(Calendar.DATE, 9);
+				laycanEndDateValue.setValue(calendar.getTime());
+			}
+		});
+		
 		submit.addClickListener(e -> {
 			if (resourceItem.getContract().getRoleId().getId() != 1) {
 				if (contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()) != null) {
@@ -599,11 +717,11 @@ public class AddCommodityWindow extends Window {
 						newbatch.setPriceFormula(resourceItem.getPriceFormula());
 						newbatch.setCurrency(resourceItem.getCurrency());
 						newbatch.setContract(resourceItem.getContract());
-						
+
 						// 2017-02-12 BE-63
 						newbatch.setProvisionalQPRemarks(resourceItem.getProvisionalQPRemarks());
 						newbatch.setFinalQPRemarks(resourceItem.getFinalQPRemarks());
-						
+
 						newbatch = contractresourceService.save(newbatch);
 
 						contractresourcePriceService.copyPrice(resourceItem, newbatch);
@@ -629,25 +747,118 @@ public class AddCommodityWindow extends Window {
 	}
 
 	private void save() {
-		submit.setEnabled(false);
+		if (CommodityValue.getValue() == null || CommodityValue.getValue().equals("")) {
+			NotificationUtil.error("Commodity cannot be null");
+			return;
+		}
+		if (BrandValue.getValue() == null || BrandValue.getValue().equals("")) {
+			NotificationUtil.error("Brand cannot be null");
+			return;
+		}
+		if (QuantityValue.getValue() == null || QuantityValue.getValue().equals("")) {
+			NotificationUtil.error("Quantity cannot be null");
+			return;
+		}
+		if (unitValue.getValue() == null || unitValue.getValue().equals("")) {
+			NotificationUtil.error("Unit cannot be null");
+			return;
+		}
+		if (currencyValue.getValue() == null || currencyValue.getValue().equals("")) {
+			NotificationUtil.error("Currency cannot be null");
+			return;
+		}
+		if (loadPortValue.getValue() == null || loadPortValue.getValue().equals("")) {
+			NotificationUtil.error("Load Port cannot be null");
+			return;
+		}
+		if (dischargingPortValue.getValue() == null || dischargingPortValue.getValue().equals("")) {
+			NotificationUtil.error("Discharging Port cannot be null");
+			return;
+		}
+		if (settlementValue.getValue() == null) {
+			NotificationUtil.error("Settlement cannot be null");
+			return;
+		}
+
 		resourceItem.setCommodity((Commodity) BrandValue.getValue());
 		resourceItem.setQuantity(new Double(QuantityValue.getValue() == null ? "0" : QuantityValue.getValue()));
 		resourceItem.setBalQty(new Double(QuantityValue.getValue() == null ? "0" : QuantityValue.getValue()));
 		resourceItem.setTolerancePlus(new Double(TolerPlusValue.getValue() == null ? "0" : TolerPlusValue.getValue()));
 		resourceItem
 				.setToleranceMinus(new Double(TolerMinusValue.getValue() == null ? "0" : TolerMinusValue.getValue()));
-		resourceItem.setPriceDetail(PriceShortFormValue.getValue());
-		resourceItem.setPriceFormula(PriceFormulaValue.getValue());
 		resourceItem.setResourceRef(
 				contractresourceService.findResourceRef(resourceItem.getContract(), (Commodity) BrandValue.getValue()));
 		resourceItem.setCurrency((Item) currencyValue.getValue());
 		resourceItem.setUint((Item) unitValue.getValue());
 		resourceItem.setCounterpartyResource(
 				contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()));
+
+		if (PriceShortFormValue.getValue() == null || PriceShortFormValue.getValue().equals(""))
+			resourceItem.setPriceDetail(null);
+		else
+			resourceItem.setPriceDetail(PriceShortFormValue.getValue());
+
+		if (priceFormulaValue.getValue() == null || priceFormulaValue.getValue().equals(""))
+			resourceItem.setPriceFormula(null);
+		else
+			resourceItem.setPriceFormula(priceFormulaValue.getValue());
+
+		if (incotermsValue.getValue() == null)
+			resourceItem.setIncoterms(null);
+		else
+			resourceItem.setIncoterms((Item) incotermsValue.getValue());
+
+		if (loadPortValue.getValue() == null)
+			resourceItem.setLoadPort(null);
+		else
+			resourceItem.setLoadPort((Port) loadPortValue.getValue());
+
+		if (dischargingPortValue.getValue() == null)
+			resourceItem.setDischargingPort(null);
+		else
+			resourceItem.setDischargingPort((Port) dischargingPortValue.getValue());
+
+		resourceItem.setLaycanStartDate(laycanStartDateValue.getValue());
+		resourceItem.setLaycanEndDate(laycanEndDateValue.getValue());
+		resourceItem.setLatestShipmentDate(latestShipmentDateValue.getValue());
+		resourceItem.setLatestArrivalPeriodDate(latestArrivalPeriodDateValue.getValue());
+
+		if (memoValue.getValue() == null || memoValue.getValue().equals(""))
+			resourceItem.setMemo(null);
+		else
+			resourceItem.setMemo(memoValue.getValue());
+
+		if (settlementValue.getValue() == null)
+			resourceItem.setSettlement(null);
+		else
+			resourceItem.setSettlement((Item) settlementValue.getValue());
 		
-		// 2017-02-12 BE-63
-		resourceItem.setProvisionalQPRemarks(ProvisionalQPRemarksValue.getValue());
-		resourceItem.setFinalQPRemarks(FinalQPRemarksValue.getValue());
+		if (feSettlementValue.getValue() == null)
+			resourceItem.setFeSettlement(null);
+		else
+			resourceItem.setFeSettlement((Item) feSettlementValue.getValue());
+		
+		if (chemicalSettlementValue.getValue() == null)
+			resourceItem.setChemicalSettlement(null);
+		else
+			resourceItem.setChemicalSettlement((Item) chemicalSettlementValue.getValue());
+
+		resourceItem.setIsFloorPrice(isFloorPriceValue.getValue());
+
+		if (floorPriceDetailsValue.getValue().equals(""))
+			resourceItem.setFloorPriceDetails(null);
+		else
+			resourceItem.setFloorPriceDetails(floorPriceDetailsValue.getValue());
+
+		if (ProvisionalQPRemarksValue.getValue().equals(""))
+			resourceItem.setProvisionalQPRemarks(null);
+		else
+			resourceItem.setProvisionalQPRemarks(ProvisionalQPRemarksValue.getValue());
+
+		if (FinalQPRemarksValue.getValue().equals(""))
+			resourceItem.setFinalQPRemarks(null);
+		else
+			resourceItem.setFinalQPRemarks(FinalQPRemarksValue.getValue());
 
 		if (resourceItem.getId() == null) {
 			resourceItem = contractresourceService.save(resourceItem);
@@ -661,140 +872,148 @@ public class AddCommodityWindow extends Window {
 				finalPriceItem.setContractResource(resourceItem);
 				contractresourcePriceService.save(finalPriceItem);
 			}
-			
-			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService.findByCommodity(resourceItem.getCommodity());
-			
+
+			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
+					.findByCommodity(resourceItem.getCommodity());
+
 			boolean water = false;
 			Double waterValue = 0.0;
-			
-			for(CommodityTypicalValue typicalValue:typicalValueList){
+
+			for (CommodityTypicalValue typicalValue : typicalValueList) {
 				ResourceComponent resourcecomponent = new ResourceComponent();
 				resourcecomponent.setContractresource(resourceItem);
 				Item contractEvent = new Item();
-				contractEvent.setId(ItemConstants.ITEM_CONTRACT); 
-				ContractShipmentEvent contractShipEvent  = contractShipmentEventService.findByContractAndEventId(resourceItem.getContract(),contractEvent);
+				contractEvent.setId(ItemConstants.ITEM_CONTRACT);
+				ContractShipmentEvent contractShipEvent = contractShipmentEventService
+						.findByContractAndEventId(resourceItem.getContract(), contractEvent);
 				resourcecomponent.setEvent(contractShipEvent);
 				resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
 				resourcecomponent.setValue(new Double(typicalValue.getStandardValue()));
 				resourceComponentService.save(resourcecomponent);
-				if(typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture){
+				if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
 					water = true;
 					waterValue = new Double(typicalValue.getStandardValue());
 				}
 			}
-			
-			if(((Item)unitValue.getValue()).getName().equals("DMT")){
+
+			if (((Item) unitValue.getValue()).getName().equals("DMT")) {
 				ResourceComponent resourcecomponentDMT = new ResourceComponent();
 				resourcecomponentDMT.setContractresource(resourceItem);
 				Item contractEvent = new Item();
 				contractEvent.setId(ItemConstants.ITEM_CONTRACT);
-				ContractShipmentEvent contractShipEvent  = contractShipmentEventService.findByContractAndEventId(resourceItem.getContract(),contractEvent);
+				ContractShipmentEvent contractShipEvent = contractShipmentEventService
+						.findByContractAndEventId(resourceItem.getContract(), contractEvent);
 				PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
 				PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
 				resourcecomponentDMT.setEvent(contractShipEvent);
 				resourcecomponentDMT.setPriceComponent(DMT);
 				Double DMTValue = resourceItem.getQuantity();
 				resourcecomponentDMT.setValue(DMTValue);
-				resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus())/100);
-				resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus())/100);
+				resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
+				resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
 				resourceComponentService.save(resourcecomponentDMT);
-				
-				Double WMTValue = DMTValue * 100/(100 - waterValue);
+
+				Double WMTValue = DMTValue * 100 / (100 - waterValue);
 				ResourceComponent resourcecomponentWMT = new ResourceComponent();
 				resourcecomponentWMT.setContractresource(resourceItem);
 				resourcecomponentWMT.setEvent(contractShipEvent);
 				resourcecomponentWMT.setPriceComponent(WMT);
 				resourcecomponentWMT.setValue(WMTValue);
-				resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus())/100);
-				resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus())/100);
+				resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
+				resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
 				resourceComponentService.save(resourcecomponentWMT);
-				
-			}else if(((Item)unitValue.getValue()).getName().equals("WMT")){
+
+			} else if (((Item) unitValue.getValue()).getName().equals("WMT")) {
 				ResourceComponent resourcecomponentDMT = new ResourceComponent();
 				resourcecomponentDMT.setContractresource(resourceItem);
 				Item contractEvent = new Item();
 				contractEvent.setId(ItemConstants.ITEM_CONTRACT);
-				ContractShipmentEvent contractShipEvent  = contractShipmentEventService.findByContractAndEventId(resourceItem.getContract(),contractEvent);
+				ContractShipmentEvent contractShipEvent = contractShipmentEventService
+						.findByContractAndEventId(resourceItem.getContract(), contractEvent);
 				PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
 				PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
 				resourcecomponentDMT.setEvent(contractShipEvent);
 				resourcecomponentDMT.setPriceComponent(DMT);
 				Double WMTValue = resourceItem.getQuantity();
-				Double DMTValue = WMTValue * (100 - waterValue)/100;
+				Double DMTValue = WMTValue * (100 - waterValue) / 100;
 				resourcecomponentDMT.setValue(DMTValue);
-				resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus())/100);
-				resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus())/100);
+				resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
+				resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
 				resourceComponentService.save(resourcecomponentDMT);
-				
+
 				ResourceComponent resourcecomponentWMT = new ResourceComponent();
 				resourcecomponentWMT.setContractresource(resourceItem);
 				resourcecomponentWMT.setEvent(contractShipEvent);
 				resourcecomponentWMT.setPriceComponent(WMT);
 				resourcecomponentWMT.setValue(WMTValue);
-				resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus())/100);
-				resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus())/100);
+				resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
+				resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
 				resourceComponentService.save(resourcecomponentWMT);
 			}
-			
+
 		} else {
 			resourceItem = contractresourceService.save(resourceItem);
 			Item contractEvent = new Item();
 			contractEvent.setId(ItemConstants.ITEM_CONTRACT);
-			ContractShipmentEvent contractShipEvent  = contractShipmentEventService.findByContractAndEventId(resourceItem.getContract(),contractEvent);
-						
-			PriceIndex WATER = priceComponentService.findById(ItemConstants.PRICE_INDEX_Moisture); 
-			
-			ResourceComponent resourcecomponentWater = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent, WATER);
-			
+			ContractShipmentEvent contractShipEvent = contractShipmentEventService
+					.findByContractAndEventId(resourceItem.getContract(), contractEvent);
+
+			PriceIndex WATER = priceComponentService.findById(ItemConstants.PRICE_INDEX_Moisture);
+
+			ResourceComponent resourcecomponentWater = resourceComponentService
+					.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent, WATER);
+
 			PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
 			PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
-			
-			if(resourcecomponentWater!=null){
-			
+
+			if (resourcecomponentWater != null) {
+
 				Double waterValue = resourcecomponentWater.getValue();
 
-				ResourceComponent resourcecomponentDMT = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent, DMT);
-				if(resourcecomponentDMT == null){
+				ResourceComponent resourcecomponentDMT = resourceComponentService
+						.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent, DMT);
+				if (resourcecomponentDMT == null) {
 					resourcecomponentDMT = new ResourceComponent();
 					resourcecomponentDMT.setContractresource(resourceItem);
 					resourcecomponentDMT.setEvent(contractShipEvent);
 					resourcecomponentDMT.setPriceComponent(DMT);
 				}
-				
-				ResourceComponent resourcecomponentWMT = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent, WMT);
-				if(resourcecomponentWMT == null){
+
+				ResourceComponent resourcecomponentWMT = resourceComponentService
+						.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent, WMT);
+				if (resourcecomponentWMT == null) {
 					resourcecomponentWMT = new ResourceComponent();
 					resourcecomponentWMT.setContractresource(resourceItem);
 					resourcecomponentWMT.setEvent(contractShipEvent);
 					resourcecomponentWMT.setPriceComponent(WMT);
 				}
-		
-				if(((Item)unitValue.getValue()).getName().equals("DMT")){
-				
+
+				if (((Item) unitValue.getValue()).getName().equals("DMT")) {
+
 					Double DMTValue = resourceItem.getQuantity();
 					resourcecomponentDMT.setValue(DMTValue);
-					resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus())/100);
-					resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus())/100);
-					resourceComponentService.save(resourcecomponentDMT);		
-					Double WMTValue = DMTValue * 100/(100 - waterValue);
-	
-					resourcecomponentWMT.setValue(WMTValue);
-					resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus())/100);
-					resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus())/100);
-					resourceComponentService.save(resourcecomponentWMT);
-					
-				}else if(((Item)unitValue.getValue()).getName().equals("WMT")){
-	
-					Double WMTValue = resourceItem.getQuantity();
-					Double DMTValue = WMTValue * (100 - waterValue)/100;
-					resourcecomponentDMT.setValue(DMTValue);
-					resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus())/100);
-					resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus())/100);
+					resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
+					resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
 					resourceComponentService.save(resourcecomponentDMT);
-			
+					Double WMTValue = DMTValue * 100 / (100 - waterValue);
+
 					resourcecomponentWMT.setValue(WMTValue);
-					resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus())/100);
-					resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus())/100);
+					resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
+					resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+					resourceComponentService.save(resourcecomponentWMT);
+
+				} else if (((Item) unitValue.getValue()).getName().equals("WMT")) {
+
+					Double WMTValue = resourceItem.getQuantity();
+					Double DMTValue = WMTValue * (100 - waterValue) / 100;
+					resourcecomponentDMT.setValue(DMTValue);
+					resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
+					resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+					resourceComponentService.save(resourcecomponentDMT);
+
+					resourcecomponentWMT.setValue(WMTValue);
+					resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
+					resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
 					resourceComponentService.save(resourcecomponentWMT);
 				}
 			}
@@ -840,12 +1059,29 @@ public class AddCommodityWindow extends Window {
 			TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
 		if (resourceItem.getToleranceMinus() != null)
 			TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
-		PriceShortFormValue.setValue(resourceItem.getPriceDetail());
-		;
-		PriceFormulaValue.setValue(resourceItem.getPriceFormula());
-		;
+
+		if (resourceItem.getPriceDetail() != null && !resourceItem.getPriceDetail().equals(""))
+			PriceShortFormValue.setValue(resourceItem.getPriceDetail());
+
+		if (resourceItem.getPriceFormula() != null && !resourceItem.getPriceFormula().equals(""))
+			priceFormulaValue.setValue(resourceItem.getPriceFormula());
+
 		currencyValue.setValue(resourceItem.getCurrency());
 		unitValue.setValue(resourceItem.getUint());
+		incotermsValue.setValue(resourceItem.getIncoterms());
+		loadPortValue.setValue(resourceItem.getLoadPort());
+		dischargingPortValue.setValue(resourceItem.getDischargingPort());
+		laycanStartDateValue.setValue(resourceItem.getLaycanStartDate());
+		laycanEndDateValue.setValue(resourceItem.getLaycanEndDate());
+		latestShipmentDateValue.setValue(resourceItem.getLatestShipmentDate());
+		latestArrivalPeriodDateValue.setValue(resourceItem.getLatestArrivalPeriodDate());
+		settlementValue.setValue(resourceItem.getSettlement());
+		feSettlementValue.setValue(resourceItem.getFeSettlement());
+		chemicalSettlementValue.setValue(resourceItem.getChemicalSettlement());
+		isFloorPriceValue.setValue(resourceItem.getIsFloorPrice());
+		if (resourceItem.getFloorPriceDetails() != null && !resourceItem.getFloorPriceDetails().equals(""))
+			floorPriceDetailsValue.setValue(resourceItem.getFloorPriceDetails());
+
 		if (resourceItem.getCounterpartyResource() != null) {
 			CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());
 			AllcateAmountValue.setValue(resourceItem.getQuantity().toString());
@@ -858,10 +1094,17 @@ public class AddCommodityWindow extends Window {
 						.findResourceRef(resourceItem.getContract(), (Commodity) BrandValue.getValue()));
 			}
 		});
-		
+
 		// 2017-02-12 BE-63
-		ProvisionalQPRemarksValue.setValue(resourceItem.getProvisionalQPRemarks());
-		FinalQPRemarksValue.setValue(resourceItem.getFinalQPRemarks());
+		if (resourceItem.getProvisionalQPRemarks() != null && !resourceItem.getProvisionalQPRemarks().equals(""))
+			ProvisionalQPRemarksValue.setValue(resourceItem.getProvisionalQPRemarks());
+		if (resourceItem.getFinalQPRemarks() != null && !resourceItem.getFinalQPRemarks().equals(""))
+			FinalQPRemarksValue.setValue(resourceItem.getFinalQPRemarks());
+
+		if (resourceItem.getMemo() == null || resourceItem.getMemo().equals(""))
+			memoValue.clear();
+		else
+			memoValue.setValue(resourceItem.getMemo());
 
 		Item provisionalPriceType = new Item();
 		provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
@@ -950,6 +1193,22 @@ public class AddCommodityWindow extends Window {
 
 	public void setEditPriceComponentWindow(EditPriceComponentWindow editPriceComponentWindow) {
 		this.editPriceComponentWindow = editPriceComponentWindow;
+	}
+	
+	public void refreshFinalPriceTable() {
+		finalPriceContainer.removeAllItems();
+		Item finalPriceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
+		finalPriceContainer.addAll(contractresourcePriceService
+				.findByContractResourceAndPriceType(resourceItem, finalPriceType));
+		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
+	}
+	
+	public void refreshProvisionalPriceTable() {
+		provisionalPriceContainer.removeAllItems();
+		Item provisionalPriceType = itemService.findById(ItemConstants.ITEM_PROVISIONAL_PRICE);
+		provisionalPriceContainer.addAll(contractresourcePriceService
+				.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
+		provisionalPriceTable.setPageLength(provisionalPriceContainer.getItemIds().size());
 	}
 
 }

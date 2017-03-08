@@ -1,6 +1,8 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.util.Date;
+
 import javax.persistence.*;
 
 /**
@@ -22,6 +24,12 @@ public class ResourcePriceQp implements Serializable {
 
 	@Column(name = "day_before")
 	private Integer dayBefore;
+	
+	@Column(name = "period_start_date")
+	private Date startDay;
+	
+	@Column(name = "period_end_date")
+	private Date endDay;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "period_type_id")
@@ -36,7 +44,7 @@ public class ResourcePriceQp implements Serializable {
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "reference_event_id")
-	private ContractShipmentEvent referenceEventId;
+	private Item referenceEventId;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "contractresource_price_id")
@@ -69,11 +77,11 @@ public class ResourcePriceQp implements Serializable {
 		this.priceIndexNameId = priceIndexNameId;
 	}
 
-	public ContractShipmentEvent getReferenceEventId() {
+	public Item getReferenceEventId() {
 		return referenceEventId;
 	}
 
-	public void setReferenceEventId(ContractShipmentEvent referenceEventId) {
+	public void setReferenceEventId(Item referenceEventId) {
 		this.referenceEventId = referenceEventId;
 	}
 
@@ -109,4 +117,21 @@ public class ResourcePriceQp implements Serializable {
 		this.priceIndexName = priceIndexName;
 	}
 
+	public Date getStartDay() {
+		return startDay;
+	}
+
+	public void setStartDay(Date startDay) {
+		this.startDay = startDay;
+	}
+
+	public Date getEndDay() {
+		return endDay;
+	}
+
+	public void setEndDay(Date endDay) {
+		this.endDay = endDay;
+	}
+
+	
 }

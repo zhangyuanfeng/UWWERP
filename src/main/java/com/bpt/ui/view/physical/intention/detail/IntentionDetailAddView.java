@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.intention.detail;
 
+import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -69,36 +70,36 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private UserMemeberService userMemberService;
 
 	private TextField intentionRef = new TextField();
-	private ComboBox roleValue = new ComboBox() ;
-	private ComboBox counterpartyBox= new ComboBox() ;
-	private ComboBox traderBox= new ComboBox();
-	private ComboBox operationUserBox= new ComboBox();
-	private ComboBox brokerBox= new ComboBox();
-	private ComboBox paymentTermBox= new ComboBox();
-	private ComboBox costCenterBox= new ComboBox();
+	private ComboBox roleValue = new ComboBox();
+	private ComboBox counterpartyBox = new ComboBox();
+	private ComboBox traderBox = new ComboBox();
+	private ComboBox operationUserBox = new ComboBox();
+	private ComboBox brokerBox = new ComboBox();
+	private ComboBox paymentTermBox = new ComboBox();
+	private ComboBox costCenterBox = new ComboBox();
 	private DateField offerDateDateField = new DateField();
-	private TextField statusValue= new TextField();
-	private ComboBox offerTypeBox= new ComboBox();
+	private TextField statusValue = new TextField();
+	private ComboBox offerTypeBox = new ComboBox();
 	private Button submitBtn = new Button();
 	private Button cancelBtn = new Button();
-	
-	//自定义容器
+
+	// 自定义容器
 	private ERPPanel infoPanel;
-	
-    public IntentionDetailAddView(@Autowired ApplicationContext context){
-    	
-    	contractService = context.getBean(ContractService.class);
-    	
-    	itemService = context.getBean(ItemService.class);
-    	
-    	companyService = context.getBean(CompanyService.class);
-    	
-    	userService = context.getBean(UserService.class);
-    	
-    	contractStatusService = context.getBean(ContractStatusService.class);
-    	
-    	userMemberService = context.getBean(UserMemeberService.class);
-    	
+
+	public IntentionDetailAddView(@Autowired ApplicationContext context) {
+
+		contractService = context.getBean(ContractService.class);
+
+		itemService = context.getBean(ItemService.class);
+
+		companyService = context.getBean(CompanyService.class);
+
+		userService = context.getBean(UserService.class);
+
+		contractStatusService = context.getBean(ContractStatusService.class);
+
+		userMemberService = context.getBean(UserMemeberService.class);
+
 		contract = new Contract();
 		contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
 
@@ -156,32 +157,44 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	}
 
 	public void initUI() {
-		setCaption("New Intention");
+		//setCaption("New Intention");
 		setSizeFull();
-		Panel panel = new Panel();
-		panel.setSizeFull();
-		setCompositionRoot(panel);
+		
+		//Panel panel = new Panel();
+		//panel.setSizeFull();
+		//setCompositionRoot(panel);
 
+		//主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setMargin(true);
-		panel.setContent(mainLayout);
+		mainLayout.addStyleName("erp-box-block");
+		mainLayout.setSizeFull();
+		setCompositionRoot(mainLayout);
+		//mainLayout.setMargin(true);
+		//panel.setContent(mainLayout);
 
+		//自定义容器
+		ERPPanel infoPanel = new ERPPanel();
+		infoPanel.setHeader("New Intention");
+		mainLayout.addComponent(infoPanel);
+				
 		GridLayout infoGrid = buildGridLayout();
-		mainLayout.addComponent(infoGrid);
+		//mainLayout.addComponent(infoGrid);
+		infoPanel.addBodyContent(infoGrid);
 
 		HorizontalLayout btnLayout = buildBtnLayout();
-		mainLayout.addComponent(btnLayout);
+		//mainLayout.addComponent(btnLayout);
+		infoPanel.addHeaderComponents(btnLayout);
 	}
-	
-	public GridLayout buildGridLayout(){
-		
-		//gridview
-		GridLayout infoGrid=new GridLayout(6,8);
+
+	public GridLayout buildGridLayout() {
+
+		// gridview
+		GridLayout infoGrid = new GridLayout(6, 8);
 		infoGrid.setSizeFull();
 		infoGrid.setSpacing(true);
 		infoGrid.addStyleName("erp-form");
-		
-		//意向号
+
+		// 意向号
 		Label ContractReference = new Label("Intention Reference:");
 		infoGrid.addComponent(ContractReference, 0, 0);
 		intentionRef = new TextField();
@@ -195,7 +208,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		ContractReference.addStyleName("erp-form-label");
 		infoGrid.addComponent(roleLabel, 2, 0);
 		roleValue = new ComboBox();
-		roleValue.addStyleName("erp-radio");
+		roleValue.addStyleName("erp-form-control");
 		roleValue.setRequired(true);
 		roleValue.setRequiredError("Role can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
@@ -210,10 +223,12 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 
 		// Status
 		Label status = new Label("Status");
+		status.addStyleName("erp-form-label");
 		infoGrid.addComponent(status, 4, 0);
 		// ContractStatus intentionStatus =
 		// contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft);
 		statusValue = new TextField();
+		statusValue.addStyleName("erp-form-control");
 		statusValue.setEnabled(false);
 		infoGrid.addComponent(statusValue, 5, 0);
 
@@ -268,8 +283,10 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 
 		// Offer Type
 		Label offerTypeLabel = new Label("Offer Type:");
+		offerTypeLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(offerTypeLabel, 0, 2);
 		offerTypeBox = new ComboBox();
+		offerTypeBox.addStyleName("erp-form-control");
 		offerTypeBox.setRequired(true);
 		offerTypeBox.setRequiredError("Offer Type can not be null.");
 		List<Item> OofferTypeList = itemService.findByGroup(ItemConstants.GROUP_OFFER_TYPE);
@@ -282,8 +299,10 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 
 		// Offer Date
 		Label offerDateLabel = new Label("Offer Date:");
+		offerDateLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(offerDateLabel, 2, 2);
 		offerDateDateField = new DateField();
+		offerDateDateField.addStyleName("erp-form-control");
 		offerDateDateField.setRequired(true);
 		offerDateDateField.setRequiredError("Offer Date can not be null.");
 		infoGrid.addComponent(offerDateDateField, 3, 2);
@@ -306,8 +325,10 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 
 		// Payment Type
 		Label paymentTermLabel = new Label("Payment Type:");
+		paymentTermLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(paymentTermLabel, 0, 3);
 		paymentTermBox = new ComboBox();
+		paymentTermBox.addStyleName("erp-form-control");
 		List<Item> paymentTermList = itemService.findAll();
 		BeanItemContainer<Item> paymentTermContainer = new BeanItemContainer<Item>(Item.class);
 		paymentTermContainer.addAll(paymentTermList);
@@ -340,17 +361,17 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		submitBtn.addStyleName("erp-btn erp-dark erp-mr-5");
 		btnLayout.addComponent(submitBtn);
 		btnLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_RIGHT);
-		
-		cancelBtn=new Button("Cancel");
+
+		cancelBtn = new Button("Cancel");
 		cancelBtn.addStyleName("erp-btn erp-secondary");
 		btnLayout.addComponent(cancelBtn);
 		btnLayout.setComponentAlignment(cancelBtn, Alignment.MIDDLE_LEFT);
-		
-		//infoPanel.addBottomComponents(btnLayout, "left");
-		//mainLayout.addComponent(btnLayout);
-		
+
+		// infoPanel.addBottomComponents(btnLayout, "left");
+		// mainLayout.addComponent(btnLayout);
+
 		initEvent();
-		return btnLayout;	
+		return btnLayout;
 	}
 
 	private void initEvent() {
@@ -399,6 +420,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			contract.setOperationUserId((User) operationUserBox.getValue());
 			contract.setPaymentTermId((Item) paymentTermBox.getValue());
 			contract.setBroker((Company) brokerBox.getValue());
+			contract.setCreateBy(getCurrentUser());
+			contract.setCreateTime(new Date());
 			contract = contractService.save(contract);
 			submitAfter();
 		});
@@ -406,6 +429,10 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		cancelBtn.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
 		});
+	}
+
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	@Override

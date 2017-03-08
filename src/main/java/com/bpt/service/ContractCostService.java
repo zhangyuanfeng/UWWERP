@@ -28,7 +28,7 @@ public class ContractCostService {
 		if (contract == null) {
 			return new ArrayList<ContractCost>();
 		}
-		
+
 		return contractCostRepository.findByContract(contract);
 	}
 
@@ -40,42 +40,67 @@ public class ContractCostService {
 		contractCostRepository.delete(contract);
 	}
 
-	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource,Item costType){
+	public List<ContractCost> findByContractresourceAndCostType(Contractresource contractresource, Item costType) {
 		return contractCostRepository.findByContractresourceAndCostType(contractresource, costType);
 	}
 
-	public List<ContractCost> findByContractContractId(String contractId){
+	public List<ContractCost> findByContractContractId(String contractId) {
 		return contractCostRepository.findByContractContractId(contractId);
 	}
 
-	public List<ContractCost> findByCompanyAndContractContractId(String company,String contractId){
-		return contractCostRepository.findByCompanyCompanyCodeAndContractContractId(company,contractId);
+	public List<ContractCost> findByCompanyAndContractContractId(String company, String contractId) {
+		return contractCostRepository.findByCompanyCompanyCodeAndContractContractId(company, contractId);
 	}
 
-	public List<ContractCost> findByCompany(String company){
+	public List<ContractCost> findByCompany(String company) {
 		return contractCostRepository.findByCompanyCompanyCode(company);
 	}
-	
+
 	public List<ContractCost> findByCompanyAndContract(Integer companyId, String contractId) {
-		if (companyId == null) {
+		if (companyId == null && StringUtils.isTrimEmpty(contractId)) {
 			return new ArrayList<ContractCost>();
 		}
-		
+		if (companyId == null) {
+			contractId = StringUtils.trimSpaces(contractId).toLowerCase();
+
+			return contractCostRepository.findByContractId(contractId);
+		}
+
 		if (StringUtils.isTrimEmpty(contractId)) {
 			return contractCostRepository.findByCompanyId(companyId);
 		}
-		
+
 		contractId = StringUtils.trimSpaces(contractId).toLowerCase();
-		
+
 		return contractCostRepository.findByCompanyAndContract(companyId, contractId);
 	}
-	
+
 	public List<ContractCost> findByContractAndCostTypeItemGroup(Contract contract, ItemGroup costTypeGroup) {
-		if (contract == null || contract.getId() == null
-				|| costTypeGroup == null || costTypeGroup.getId() == null) {
+
+		if (contract == null || contract.getId() == null || costTypeGroup == null || costTypeGroup.getId() == null) {
 			return new ArrayList<ContractCost>();
 		}
-		
+
 		return contractCostRepository.findByContractAndCostTypeItemGroup(contract, costTypeGroup);
+	}
+
+	public List<ContractCost> findByCostTypeItemGroup(ItemGroup costTypeGroup) {
+		if (costTypeGroup == null || costTypeGroup.getId() == null) {
+			return new ArrayList<ContractCost>();
+		}
+
+		return contractCostRepository.findByCostTypeItemGroup(costTypeGroup);
+	}
+
+	public List<ContractCost> findByStatus(Item status) {
+		if (status == null || status.getId() == null) {
+			return new ArrayList<ContractCost>();
+		}
+
+		return contractCostRepository.findByStatus(status);
+	}
+
+	public List<ContractCost> findAll() {
+		return contractCostRepository.findAll();
 	}
 }

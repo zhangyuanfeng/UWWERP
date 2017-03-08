@@ -29,6 +29,10 @@ public class ContractresourceService {
 	}
 
 	public Contractresource findByResourceRef(String resourceRef) {
+		if (StringUtils.isTrimEmpty(resourceRef)) {
+			return null;
+		}
+		
 		return contractresourceRepository.findByResourceRef(resourceRef);
 	}
 

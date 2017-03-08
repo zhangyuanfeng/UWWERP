@@ -13,8 +13,8 @@ import com.bpt.ui.view.manage.ship.ShipManageView;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.label.ContentMode;
@@ -23,8 +23,11 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.DateField;
+import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
@@ -49,6 +52,30 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 	private Button commit;
 	private Button back;
 	private Button delete;
+	private TextField parameters;
+	private TextField dwt;
+	private TextField keelHeight;
+	private TextField previousName;
+	private DateField buildDate;
+	private TextField flag;
+	private ComboBox classSocietyIdBox;
+	private TextField draught;
+	private TextField loa;
+	private TextField beam;
+	private TextField mouldedDepth;
+	private TextField keelToHatchCoamingDistance;
+	private TextField tpc;
+	private TextField grt;
+	private TextField nrt;
+	private TextField wlthcNormal;
+    private TextField wlthcFully;
+    private CheckBox strengthenedCheck;
+    private CheckBox equippedWithCentrelineCompassCheck;
+    private DateField lastDrydockDate;
+	private TextField piClub;
+    private TextField hullMachineryValue;
+    private TextField insurersDetail;
+    private BeanItemContainer<Item> classSocietyContainer;
 
 	public EditShipViewImpl(@Autowired ApplicationContext context) {
 		presenter = context.getBean(EditShipPresenter.class, this);
@@ -74,6 +101,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		operation.setWidth("400px");
 
 		back = new Button(StringConstants.BACK);
+		back.addStyleName("erp-btn erp-primary");
 		operation.addComponent(back);
 		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
 		
@@ -81,12 +109,19 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 //		operation.addComponent(delete);
 //		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
 		
+		GridLayout grid=new GridLayout(4,7);
+		grid.setWidth("100%");
+		grid.setSpacing(true);
+		mainLayout.addComponent(grid);
+		
 		VerticalLayout shipOwnerLayout = new VerticalLayout();
-		mainLayout.addComponent(shipOwnerLayout);
+		grid.addComponent(shipOwnerLayout,0,0);
 		
 		Label shipOwnerLabel = new Label(StringConstants.SHIP_OWNER);
 		shipOwnerLayout.addComponent(shipOwnerLabel);
 		shipOwnerComboBox = new ComboBox();
+		shipOwnerComboBox.setRequired(true);
+		shipOwnerComboBox.setRequiredError(StringConstants.SHIP_OWNER_CAN_NOT_BE_NULL);
 		shipOwnerContainer = new BeanItemContainer<Company>(Company.class);
 		shipOwnerComboBox.setContainerDataSource(shipOwnerContainer);
 		shipOwnerComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -94,11 +129,13 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		shipOwnerLayout.addComponent(shipOwnerComboBox);
 
 		VerticalLayout shipTypeLayout = new VerticalLayout();
-		mainLayout.addComponent(shipTypeLayout);
+		grid.addComponent(shipTypeLayout,0,1);
 		
 		Label shipTypeLabel = new Label(StringConstants.SHIP_TYPE);
 		shipTypeLayout.addComponent(shipTypeLabel);
 		shipTypeComboBox = new ComboBox();
+		shipTypeComboBox.setRequired(true);
+		shipTypeComboBox.setRequiredError(StringConstants.SHIP_TYPE_CAN_NOT_BE_NULL);
 		shipTypeContainer = new BeanItemContainer<Item>(Item.class);
 		shipTypeComboBox.setContainerDataSource(shipTypeContainer);
 		shipTypeComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -106,7 +143,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		shipTypeLayout.addComponent(shipTypeComboBox);
 		
 		VerticalLayout imoLayout = new VerticalLayout();
-		mainLayout.addComponent(imoLayout);
+		grid.addComponent(imoLayout,0,2);
 		Label imoLabel = new Label(StringConstants.SHIP_IMO);
 		imoLayout.addComponent(imoLabel);
 		imo = new TextField();
@@ -114,7 +151,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		imoLayout.addComponent(imo);
 		
 		VerticalLayout mmsiLayout = new VerticalLayout();
-		mainLayout.addComponent(mmsiLayout);
+		grid.addComponent(mmsiLayout,0,3);
 		Label mmsiLabel = new Label(StringConstants.SHIP_MMSI);
 		mmsiLayout.addComponent(mmsiLabel);
 		mmsi = new TextField();
@@ -122,7 +159,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		mmsiLayout.addComponent(mmsi);
 		
 		VerticalLayout nameLayout = new VerticalLayout();
-		mainLayout.addComponent(nameLayout);
+		grid.addComponent(nameLayout,0,4);
 		
 		Label nameLabel = new Label(StringConstants.SHIP_NAME);
 		nameLayout.addComponent(nameLabel);
@@ -133,11 +170,254 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 
-		nameLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
+		//parameters布局
+		VerticalLayout parametersLayout=new VerticalLayout();
+		grid.addComponent(parametersLayout,0,5);
+		
+		Label parametersLabel=new Label(StringConstants.PARAMETERS);
+		parametersLayout.addComponent(parametersLabel);
+		parameters=new TextField();
+		parameters.addValidator(new StringLengthValidator("The Parameters must be 0-50 characters.", 0, 50, true));
+		parametersLayout.addComponent(parameters);
+		
+		//dwt布局
+		VerticalLayout dwtLayout=new VerticalLayout();
+		grid.addComponent(dwtLayout,0,6);
+		
+		Label dwtLabel=new Label(StringConstants.DWT);
+		dwtLayout.addComponent(dwtLabel);
+		dwt=new TextField();
+		dwt.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Dwt is a Double and has 1-3 decimal places."));
+		dwtLayout.addComponent(dwt);
+		
+		//keel height布局
+		VerticalLayout keelHeightLayout=new VerticalLayout();
+		grid.addComponent(keelHeightLayout,1,0);
+		
+		Label keelHeightLabel=new Label(StringConstants.KEEL_HEIGHT);
+		keelHeightLayout.addComponent(keelHeightLabel);
+		keelHeight=new TextField();
+		keelHeight.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Keel Height is a Double and has 1-3 decimal places."));
+		keelHeightLayout.addComponent(keelHeight);
+		
+		//previous name布局
+		VerticalLayout previousNameLayout=new VerticalLayout();
+		grid.addComponent(previousNameLayout,1,1);
+		
+		Label previousNameLabel=new Label(StringConstants.PREVIOUS_NAME);
+		previousNameLayout.addComponent(previousNameLabel);
+		previousName=new TextField();
+		previousName.addValidator(new StringLengthValidator("The PreviousName must be 0-50 characters.", 0, 50, true));
+		previousNameLayout.addComponent(previousName);
+		
+		//buildDate布局
+		VerticalLayout buildDateLayout=new VerticalLayout();
+		grid.addComponent(buildDateLayout,1,2);
+		
+		Label buildDateLabel=new Label(StringConstants.BUILD_DATE);
+		buildDateLayout.addComponent(buildDateLabel);
+		buildDate=new DateField();
+		buildDateLayout.addComponent(buildDate);
+		
+		//flag布局
+		VerticalLayout flagLayout=new VerticalLayout();
+		grid.addComponent(flagLayout,1,3);
+		
+		Label flagLabel=new Label(StringConstants.FLAG);
+		flagLayout.addComponent(flagLabel);
+		flag=new TextField();
+		flag.addValidator(new StringLengthValidator("The Flag must be 0-50 characters.", 0, 50, true));
+		flagLayout.addComponent(flag);
+		
+		//classSocietyId布局
+		VerticalLayout classSocietyIdLayout=new VerticalLayout();
+		grid.addComponent(classSocietyIdLayout,1,4);
+		
+		Label classSocietyIdLabel=new Label(StringConstants.CLASS_SOCIETY_ID);
+		classSocietyIdLayout.addComponent(classSocietyIdLabel);
+		classSocietyIdBox=new ComboBox();
+		classSocietyContainer = new BeanItemContainer<Item>(Item.class);
+		classSocietyIdBox.setContainerDataSource(classSocietyContainer);
+		classSocietyIdBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		classSocietyIdBox.setItemCaptionPropertyId("name");
+		classSocietyIdLayout.addComponent(classSocietyIdBox);
+		
+		//draught布局
+		VerticalLayout draughtLayout=new VerticalLayout();
+		grid.addComponent(draughtLayout,1,5);
+		
+		Label draughtLabel=new Label(StringConstants.DRAUGHT);
+		draughtLayout.addComponent(draughtLabel);
+		draught=new TextField();
+		draught.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Draught is a Double and has 1-3 decimal places."));
+		draughtLayout.addComponent(draught);
+		
+		//loa布局
+		VerticalLayout loaLayout=new VerticalLayout();
+		grid.addComponent(loaLayout,1,6);
+		
+		Label loaLabel=new Label(StringConstants.LOA);
+		loaLayout.addComponent(loaLabel);
+		loa=new TextField();
+		loa.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Loa is a Double and has 1-3 decimal places."));
+		loaLayout.addComponent(loa);
+		
+		//beam布局
+		VerticalLayout beamLayout=new VerticalLayout();
+		grid.addComponent(beamLayout,2,0);
+		
+		Label beamLabel=new Label(StringConstants.BEAM);
+		beamLayout.addComponent(beamLabel);
+		beam=new TextField();
+		beam.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Beam is a Double and has 1-3 decimal places."));
+		beamLayout.addComponent(beam);
+		
+		//mouldedDepth布局
+		VerticalLayout mouldedDepthLayout=new VerticalLayout();
+		grid.addComponent(mouldedDepthLayout,2,1);
+		
+		Label mouldedDepthLabel=new Label(StringConstants.MOULDED_DEPTH);
+		mouldedDepthLayout.addComponent(mouldedDepthLabel);
+		mouldedDepth=new TextField();
+		mouldedDepth.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Moulded Depth is a Double and has 1-3 decimal places."));
+		mouldedDepthLayout.addComponent(mouldedDepth);
+		
+		//keelToHatchCoamingDistance布局
+		VerticalLayout keelToHatchCoamingDistanceLayout=new VerticalLayout();
+		grid.addComponent(keelToHatchCoamingDistanceLayout,2,2);
+		
+		Label keelToHatchCoamingDistanceLabel=new Label(StringConstants.KEEL_TO_HATCH_COAMING_DISTANCE);
+		keelToHatchCoamingDistanceLayout.addComponent(keelToHatchCoamingDistanceLabel);
+		keelToHatchCoamingDistance=new TextField();
+		mouldedDepth.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Moulded Depth is a Double and has 1-3 decimal places."));
+		keelToHatchCoamingDistanceLayout.addComponent(keelToHatchCoamingDistance);
+		
+		//tpc布局
+		VerticalLayout tpcLayout=new VerticalLayout();
+		grid.addComponent(tpcLayout,2,3);
+		
+		Label tpcLabel=new Label(StringConstants.TPC);
+		tpcLayout.addComponent(tpcLabel);
+		tpc=new TextField();
+		tpc.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Tpc is a Double and has 1-3 decimal places."));
+		tpcLayout.addComponent(tpc);
+		
+		//grt布局
+		VerticalLayout grtLayout=new VerticalLayout();
+		grid.addComponent(grtLayout,2,4);
+		
+		Label grtLabel=new Label(StringConstants.GRT);
+		grtLayout.addComponent(grtLabel);
+		grt=new TextField();
+		grt.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Grt is a Double and has 1-3 decimal places."));
+		grtLayout.addComponent(grt);
+		
+		//nrt布局
+		VerticalLayout nrtLayout=new VerticalLayout();
+		grid.addComponent(nrtLayout,2,5);
+		
+		Label nrtLabel=new Label(StringConstants.NRT);
+		nrtLayout.addComponent(nrtLabel);
+		nrt=new TextField();
+		nrt.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Nrt is a Double and has 1-3 decimal places."));
+		nrtLayout.addComponent(nrt);
+				
+		//wlthcNormal布局
+		VerticalLayout wlthcNormalLayout=new VerticalLayout();
+		grid.addComponent(wlthcNormalLayout,2,6);
+		
+		Label wlthcNormalLabel=new Label(StringConstants.WLTHC_NORMAL);
+		wlthcNormalLayout.addComponent(wlthcNormalLabel);
+		wlthcNormal=new TextField();
+		wlthcNormal.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Wlthc Normal is a Double and has 1-3 decimal places."));
+		wlthcNormalLayout.addComponent(wlthcNormal);
+		
+		//wlthcFully布局
+		VerticalLayout wlthcFullyLayout=new VerticalLayout();
+		grid.addComponent(wlthcFullyLayout,3,0);
+		
+		Label wlthcFullyLabel=new Label(StringConstants.WLTHC_FULLY);
+		wlthcFullyLayout.addComponent(wlthcFullyLabel);
+		wlthcFully=new TextField();
+		wlthcFully.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Wlthc Fully is a Double and has 1-3 decimal places."));
+		wlthcFullyLayout.addComponent(wlthcFully);
+		
+		//strengthened布局
+		VerticalLayout strengthenedLayout=new VerticalLayout();
+		grid.addComponent(strengthenedLayout,3,1);
+		
+		Label strengthenedLabel=new Label(StringConstants.STRENGTHENED);
+		strengthenedLayout.addComponent(strengthenedLabel);
+		strengthenedCheck=new CheckBox();
+		strengthenedLayout.addComponent(strengthenedCheck);
+		
+		//equippedWithCentrelineCompass布局
+		VerticalLayout equippedWithCentrelineCompassLayout=new VerticalLayout();
+		grid.addComponent(equippedWithCentrelineCompassLayout,3,2);
+		
+		Label equippedWithCentrelineCompassLabel=new Label(StringConstants.EQUIPPED_WITH_CENTREL_LINR_COMPASS);
+		equippedWithCentrelineCompassLayout.addComponent(equippedWithCentrelineCompassLabel);
+		equippedWithCentrelineCompassCheck=new CheckBox();
+		equippedWithCentrelineCompassLayout.addComponent(equippedWithCentrelineCompassCheck);
+		
+		//lastDrydockDate布局
+		VerticalLayout lastDrydockDateLayout=new VerticalLayout();
+		grid.addComponent(lastDrydockDateLayout,3,3);
+		
+		Label lastDrydockDateLabel=new Label(StringConstants.LAST_DRYDOCK_DATE);
+		lastDrydockDateLayout.addComponent(lastDrydockDateLabel);
+		lastDrydockDate=new DateField();
+		lastDrydockDateLayout.addComponent(lastDrydockDate);
+		
+		//piClub布局
+		VerticalLayout piClubLayout=new VerticalLayout();
+		grid.addComponent(piClubLayout,3,4);
+		
+		Label piClubLabel=new Label(StringConstants.PICLUB);
+		piClubLayout.addComponent(piClubLabel);
+		piClub=new TextField();
+		piClub.addValidator(new StringLengthValidator("The PiClub must be 0-50 characters.", 0, 50, true));
+		piClubLayout.addComponent(piClub);
+		
+		//hullMachineryValue布局
+		VerticalLayout hullMachineryValuelayout=new VerticalLayout();
+		grid.addComponent(hullMachineryValuelayout,3,5);
+		
+		Label hullMachineryValueLabel=new Label(StringConstants.HULL_MACHINERY_VALUE);
+		hullMachineryValuelayout.addComponent(hullMachineryValueLabel);
+		hullMachineryValue=new TextField();
+		hullMachineryValue.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Hull Machinery Value is a Double and has 1-3 decimal places."));
+		hullMachineryValuelayout.addComponent(hullMachineryValue);
+		
+		//insurersDetail布局
+		VerticalLayout insurersDetailLayout=new VerticalLayout();
+		grid.addComponent(insurersDetailLayout,3,6);
+		
+		Label insurersDetailLabel=new Label(StringConstants.INSURERS_DETAIL);
+		insurersDetailLayout.addComponent(insurersDetailLabel);
+		insurersDetail=new TextField();
+		insurersDetail.addValidator(new StringLengthValidator("The Insurers Detail must be 0-50 characters.", 0, 50, true));
+		insurersDetailLayout.addComponent(insurersDetail);
+
+		insurersDetailLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 
 		commit = new Button(StringConstants.SUBMIT);
+		commit.addStyleName("erp-btn erp-primary");
 		commit.setWidth("400px");
-		nameLayout.addComponent(commit);
+		mainLayout.addComponent(commit);
 
 		setSizeFull();
 		setCompositionRoot(panel);
@@ -178,8 +458,229 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 			}
 		});
 		
+		parameters.addValueChangeListener(e -> {
+			try {
+				parameters.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				parameters.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+
+		dwt.addValueChangeListener(e -> {
+			try {
+				dwt.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				dwt.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+
+		keelHeight.addValueChangeListener(e -> {
+			try {
+				keelHeight.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				keelHeight.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		previousName.addValueChangeListener(e -> {
+			try {
+				previousName.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				previousName.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+
+		buildDate.addValueChangeListener(e -> {
+			try {
+				buildDate.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				buildDate.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		flag.addValueChangeListener(e -> {
+			try {
+				flag.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				flag.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+
+		draught.addValueChangeListener(e -> {
+			try {
+				draught.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				draught.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+
+		loa.addValueChangeListener(e -> {
+			try {
+				loa.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				loa.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		beam.addValueChangeListener(e -> {
+			try {
+				beam.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				beam.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+
+		mouldedDepth.addValueChangeListener(e -> {
+			try {
+				mouldedDepth.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				mouldedDepth.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+
+		keelToHatchCoamingDistance.addValueChangeListener(e -> {
+			try {
+				keelToHatchCoamingDistance.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				keelToHatchCoamingDistance.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+
+		tpc.addValueChangeListener(e -> {
+			try {
+				tpc.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				tpc.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		grt.addValueChangeListener(e -> {
+			try {
+				grt.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				grt.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+		
+		nrt.addValueChangeListener(e -> {
+			try {
+				nrt.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				nrt.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+
+		wlthcNormal.addValueChangeListener(e -> {
+			try {
+				wlthcNormal.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				wlthcNormal.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+
+		wlthcFully.addValueChangeListener(e -> {
+			try {
+				wlthcFully.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				wlthcFully.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+
+		piClub.addValueChangeListener(e -> {
+			try {
+				piClub.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				piClub.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+
+		hullMachineryValue.addValueChangeListener(e -> {
+			try {
+				hullMachineryValue.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				hullMachineryValue.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+
+		insurersDetail.addValueChangeListener(e -> {
+			try {
+				insurersDetail.validate();
+				commit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				insurersDetail.setValidationVisible(true);
+				commit.setEnabled(false);
+			}
+		});
+
+		
 		commit.addClickListener(e -> {
-			commit.setEnabled(false);
+			//commit.setEnabled(false);
+			
+			if(shipOwnerComboBox.getValue()==null){
+				Notification.show(StringConstants.SHIP_OWNER_CAN_NOT_BE_NULL);
+				return;
+			}
+			
+			if(shipTypeComboBox.getValue()==null){
+				Notification.show(StringConstants.SHIP_TYPE_CAN_NOT_BE_NULL);
+				return;
+			}
 
 			Ship ship = presenter.getShip();
 
@@ -200,7 +701,63 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 			ship.setMmsi(mmsi.getValue());
 			ship.setImo(imo.getValue());
 			ship.setName(name.getValue());
-
+			
+			ship.setParameters(parameters.getValue());
+			
+			if((dwt.getValue()!=null)&&(!dwt.getValue().equals("")))
+			ship.setDwt(new Integer(dwt.getValue()));
+			
+			if((keelHeight.getValue()!=null)&&(!keelHeight.getValue().equals("")))
+			ship.setKeelHeight(new Double(keelHeight.getValue()));
+			
+			ship.setPreviousName(previousName.getValue());
+			ship.setBuildDate(buildDate.getValue());
+			ship.setFlag(flag.getValue());
+			ship.setClassSocietyId((Item) classSocietyIdBox.getValue());
+			
+			if((draught.getValue()!=null)&&(!draught.getValue().equals("")))
+			ship.setDraught(new Double(draught.getValue()));
+			
+			if((loa.getValue()!=null)&&(!loa.getValue().equals("")))
+			ship.setLoa(new Double(loa.getValue()));
+			
+			if((beam.getValue()!=null)&&(!beam.getValue().equals("")))
+			ship.setBeam(new Double(beam.getValue()));
+			
+			if((mouldedDepth.getValue()!=null)&&(!mouldedDepth.getValue().equals("")))
+			ship.setMouldedDepth(new Double(mouldedDepth.getValue()));
+			
+			if((keelToHatchCoamingDistance.getValue()!=null)&&(!keelToHatchCoamingDistance.getValue().equals("")))
+			ship.setKeelToHatchCoamingDistance(new Double(keelToHatchCoamingDistance.getValue()));
+			
+			if((tpc.getValue()!=null)&&(!tpc.getValue().equals("")))
+			ship.setTpc(new Double(tpc.getValue()));
+			
+			if((grt.getValue()!=null)&&(!grt.getValue().equals("")))
+			ship.setGrt(new Double(grt.getValue()));
+			
+			if((nrt.getValue()!=null)&&(!nrt.getValue().equals("")))
+			ship.setNrt(new Double(nrt.getValue()));
+			
+			if((wlthcNormal.getValue()!=null)&&(!wlthcNormal.getValue().equals("")))
+			ship.setWlthcNormal(new Double(wlthcNormal.getValue()));
+			
+			if((wlthcFully.getValue()!=null)&&(!wlthcFully.getValue().equals("")))
+			ship.setWlthcFully(new Double(wlthcFully.getValue()));
+			
+			ship.setStrengthened(strengthenedCheck.getValue());
+			
+			ship.setEquippedWithCentrelineCompass(equippedWithCentrelineCompassCheck.getValue());
+			
+			ship.setLastDrydockDate(lastDrydockDate.getValue());
+			
+			ship.setPiClub(piClub.getValue());
+			
+			if((hullMachineryValue.getValue()!=null)&&(!hullMachineryValue.getValue().equals("")))
+			ship.setHullMachineryValue(new Double(hullMachineryValue.getValue()));
+			
+			ship.setInsurersDetail(insurersDetail.getValue());
+			
 			if (name.getValue().isEmpty())
 				showInfo(StringConstants.SHIP_NAME_CANNOT_BE_NULL);
 			else {
@@ -247,9 +804,122 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 			name.clear();
 		else
 			name.setValue(ship.getName());
+		if(ship.getParameters()==null)
+	       parameters.clear();
+		else
+			parameters.setValue(ship.getParameters());	
+		
+		if(ship.getDwt()==null)
+			dwt.clear();
+		else
+			dwt.setValue(ship.getDwt().toString());
+		
+		if(ship.getKeelHeight()==null)
+			keelHeight.clear();
+		else
+			keelHeight.setValue(ship.getKeelHeight().toString());
+		
+		if(ship.getPreviousName()==null)
+			previousName.clear();
+		else
+			previousName.setValue(ship.getPreviousName());
+		
+		if(ship.getBuildDate()==null)
+	        buildDate.clear();
+		else
+			buildDate.setValue(ship.getBuildDate());
+		
+		if(ship.getFlag()==null)
+			flag.clear();
+		else
+			flag.setValue(ship.getFlag());
+		
+		if(ship.getClassSocietyId()==null)
+		   classSocietyIdBox.clear();
+		else
+			classSocietyIdBox.setValue(ship.getClassSocietyId());
+		
+		if(ship.getDraught()==null)
+		    draught.clear();
+		else
+			draught.setValue(ship.getDraught().toString());
+		
+		if(ship.getLoa()==null)
+		    loa.clear();
+		else
+			loa.setValue(ship.getLoa().toString());
+		
+		if(ship.getBeam()==null)
+			beam.clear();
+		else
+			beam.setValue(ship.getBeam().toString());
+		
+		if(ship.getMouldedDepth()==null)
+			mouldedDepth.clear();
+		else
+			mouldedDepth.setValue(ship.getMouldedDepth().toString());
+		
+		if(ship.getKeelToHatchCoamingDistance()==null)
+			keelToHatchCoamingDistance.clear();
+		else
+			keelToHatchCoamingDistance.setValue(ship.getKeelToHatchCoamingDistance().toString());
+		
+		if(ship.getTpc()==null)
+		 	tpc.clear();
+		else
+			tpc.setValue(ship.getTpc().toString());
+		
+		if(ship.getGrt()==null)
+			grt.clear();
+		else
+			grt.setValue(ship.getGrt().toString());
+		
+		if(ship.getNrt()==null)
+			nrt.clear();
+		else
+			nrt.setValue(ship.getNrt().toString());
+		
+		if(ship.getWlthcNormal()==null)
+			wlthcNormal.clear();
+		else
+			wlthcNormal.setValue(ship.getWlthcNormal().toString());
+		
+		if(ship.getWlthcFully()==null)
+			wlthcFully.clear();
+		else
+			wlthcFully.setValue(ship.getWlthcFully().toString());
+		
+		strengthenedCheck.setValue(ship.getStrengthened());
+		equippedWithCentrelineCompassCheck.setValue(ship.getEquippedWithCentrelineCompass());
+		
+		if(ship.getLastDrydockDate()==null)
+			lastDrydockDate.clear();
+		else
+			lastDrydockDate.setValue(ship.getLastDrydockDate());
+		
+		if(ship.getPiClub()==null)
+			piClub.clear();
+		else
+			piClub.setValue(ship.getPiClub());
+		
+		if(ship.getHullMachineryValue()==null)
+			hullMachineryValue.clear();
+		else
+			hullMachineryValue.setValue(ship.getHullMachineryValue().toString());
+		
+		if(ship.getInsurersDetail()==null)
+			insurersDetail.clear();
+		else
+			insurersDetail.setValue(ship.getInsurersDetail());
+			
+			
+			
+			
+			
+			
 	}
 
-	// 初始化国家下拉框
+	// 初始化下拉框
 	public void initShipTypeOwnerCombox(List<Item> shipTypeList, List<Company> shipOwnerList) {
 		shipTypeContainer.removeAllItems();
 		shipTypeContainer.addAll(shipTypeList);
@@ -303,5 +973,13 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 	@Override
 	public String getParentViewName() {
 		return ShipManageView.SHIP_MANAGE_VIEW;
+	}
+
+	@Override
+	public void setClassSocietyList(List<Item> classSocietyList) {
+		classSocietyContainer.removeAllItems();
+		classSocietyContainer.addAll(classSocietyList);
+
+		
 	}
 }

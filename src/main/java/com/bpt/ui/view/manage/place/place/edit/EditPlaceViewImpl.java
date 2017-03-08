@@ -9,6 +9,7 @@ import com.bpt.entity.City;
 import com.bpt.entity.Country;
 import com.bpt.entity.Place;
 import com.bpt.entity.Province;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
@@ -62,35 +63,48 @@ public class EditPlaceViewImpl extends CustomComponent implements BaseView, Edit
 	}
 
 	public void initUI() {
-		addStyleName("default-textfield");
+		setSizeFull();
 		
-		Panel panel = new Panel();
-		panel.setSizeFull();
-		
-		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		panel.setContent(mainLayout);
-
-		HorizontalLayout operation = new HorizontalLayout();
-		mainLayout.addComponent(operation);
-		operation.setWidth("400px");
-
-		back = new Button(StringConstants.BACK);
-		operation.addComponent(back);
-		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
+		mainLayout.setSizeFull();
+		mainLayout.addStyleName("erp-box-block");
 		
+		//自定义容器
+		ERPPanel panel = new ERPPanel();
+		panel.setWidth("500");
+		panel.setHeader("Detail");
+		mainLayout.addComponent(panel);
+		
+		//返回
+		back = new Button(StringConstants.BACK);
+		back.addStyleName("erp-btn erp-secondary");
+		panel.addHeaderComponents(back);
+		
+		//删除
 		delete = new Button(StringConstants.DELETE);
 //		operation.addComponent(delete);
 //		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
+		
+		//保存
+		commit = new Button(StringConstants.SUBMIT);
+		commit.addStyleName("erp-btn erp-dark");
+		panel.addHeaderComponents(commit);
 
+		
+		VerticalLayout formLayout = new VerticalLayout();
+		formLayout.addStyleName("erp-form");
+		panel.addBodyContent(formLayout);
+		
 		// 国家名称Lab及国家下拉框
-		VerticalLayout countryLayout = new VerticalLayout();
-		mainLayout.addComponent(countryLayout);
+		HorizontalLayout countryLayout = new HorizontalLayout();
+		countryLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(countryLayout);
 		Label countryLabel = new Label(StringConstants.PLACE_COUNTRY);
+		countryLabel.setWidth("160px");
+		countryLabel.addStyleName("erp-form-label");
 		countryLayout.addComponent(countryLabel);
 		countryComboBox = new ComboBox();
+		countryComboBox.addStyleName("erp-form-control");
 		countryContainer = new BeanItemContainer<Country>(Country.class);
 		countryComboBox.setContainerDataSource(countryContainer);
 		countryComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -99,11 +113,15 @@ public class EditPlaceViewImpl extends CustomComponent implements BaseView, Edit
 		countryLayout.addComponent(countryComboBox);
 		
 		// 省份名称Lab及省份下拉框
-		VerticalLayout provinceLayout = new VerticalLayout();
-		mainLayout.addComponent(provinceLayout);
+		HorizontalLayout provinceLayout = new HorizontalLayout();
+		provinceLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(provinceLayout);
 		Label provinceLabel = new Label(StringConstants.PLACE_PROVINCE);
+		provinceLabel.setWidth("160px");
+		provinceLabel.addStyleName("erp-form-label");
 		provinceLayout.addComponent(provinceLabel);
 		provinceComboBox = new ComboBox();
+		provinceComboBox.addStyleName("erp-form-control");
 		provinceContainer = new BeanItemContainer<Province>(Province.class);
 		provinceComboBox.setContainerDataSource(provinceContainer);
 		provinceComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -112,11 +130,15 @@ public class EditPlaceViewImpl extends CustomComponent implements BaseView, Edit
 		provinceLayout.addComponent(provinceComboBox);
 		
 		// 国家名称Lab及国家下拉框
-		VerticalLayout cityLayout = new VerticalLayout();
-		mainLayout.addComponent(cityLayout);
+		HorizontalLayout cityLayout = new HorizontalLayout();
+		cityLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(cityLayout);
 		Label cityLabel = new Label(StringConstants.PLACE_CITY);
+		cityLabel.setWidth("160px");
+		cityLabel.addStyleName("erp-form-label");
 		cityLayout.addComponent(cityLabel);
 		cityComboBox = new ComboBox();
+		cityComboBox.addStyleName("erp-form-control");
 		cityContainer = new BeanItemContainer<City>(City.class);
 		cityComboBox.setContainerDataSource(cityContainer);
 		cityComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -124,33 +146,39 @@ public class EditPlaceViewImpl extends CustomComponent implements BaseView, Edit
 		cityComboBox.setNullSelectionItemId("");
 		cityLayout.addComponent(cityComboBox);
 		
-		VerticalLayout nameLayout = new VerticalLayout();
-		mainLayout.addComponent(nameLayout);
+		HorizontalLayout nameLayout = new HorizontalLayout();
+		nameLayout.addStyleName("erp-form-group erp-form-control-required");
+		formLayout.addComponent(nameLayout);
 		Label nameLabel = new Label(StringConstants.PLACE_DESC);
+		nameLabel.setWidth("160px");
+		nameLabel.addStyleName("erp-form-label");
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.addStyleName("erp-form-control");
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.PLACE_NAME_CANNOT_BE_NULL);
 		name.addValidator(new StringLengthValidator("The Place Name must be 1-255 characters.", 1, 255, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
-		VerticalLayout descLayout = new VerticalLayout();
-		mainLayout.addComponent(descLayout);
+		HorizontalLayout descLayout = new HorizontalLayout();
+		descLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(descLayout);
 		Label descLabel = new Label(StringConstants.PLACE_DESC);
+		descLabel.setWidth("160px");
+		descLabel.addStyleName("erp-form-label");
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
+		desc.addStyleName("erp-form-control");
 		desc.addValidator(new StringLengthValidator("The Place Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
        
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 
-		commit = new Button(StringConstants.SUBMIT);
-		commit.setWidth("400px");
-		descLayout.addComponent(commit);
+		
 
-		setSizeFull();
-		setCompositionRoot(panel);
+		
+		setCompositionRoot(mainLayout);
 
 	}
 

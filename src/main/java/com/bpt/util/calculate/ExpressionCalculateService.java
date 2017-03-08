@@ -2,6 +2,7 @@ package com.bpt.util.calculate;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
+import java.util.List;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.regex.Pattern;
@@ -12,15 +13,22 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
+import com.bpt.repository.BillLadingRepository;
 import com.bpt.repository.CommodityTypicalValueRepository;
 import com.bpt.repository.ContractShipmentEventRepository;
+import com.bpt.repository.ItemRepository;
 import com.bpt.repository.MarketElementRepository;
 import com.bpt.repository.PriceComponentRepository;
 import com.bpt.repository.ResourceComponentRepository;
 import com.bpt.repository.ResourcePriceQPRepository;
+import com.bpt.service.BillLadingService;
+import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ItemService;
+import com.constant.ItemConstants;
 
 import fr.expression4j.basic.MathematicalElement;
 import fr.expression4j.basic.Operator;
@@ -61,6 +69,15 @@ public class ExpressionCalculateService {
 	
 	@Autowired
 	private ResourcePriceQPRepository resourcePriceQPRepository;
+	
+	@Autowired
+	private ContractShipmentEventRepository contractShipmentEventService;
+	
+	@Autowired
+	private ItemRepository itemService;
+	
+	@Autowired
+	private BillLadingRepository billLadingService;
 	
 	public Double getPrice(ContractResourcePrice contractResourcePrice,String ParameterPeriod){
 		
@@ -186,44 +203,48 @@ public class ExpressionCalculateService {
     			}
     		}
     	}else{
-    		Date startDay;
-    		Date endDay;
+    		Date startDay = new Date();
+    		Date endDay = new Date();
     		ResourcePriceQp resourcePriceQp = resourcePriceQPRepository.findByContractResourcePriceAndPriceIndexName(contractResourcePrice, indexName);
-    		ContractShipmentEvent event = resourcePriceQp.getReferenceEventId();
-    		if(resourcePriceQp.getPeriodTypeId().getName().equals("Event Month")){
-    			Date eventDate = event.getEventTime();
+    		
+    		if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month){
+    			Date eventDate = getEventDate(resourcePriceQp);
     	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
     	        gcLast.setTime(eventDate);
     	        gcLast.add(Calendar.MONTH, 0);  
     	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
     	        startDay = gcLast.getTime();
     	        gcLast.add(Calendar.MONTH, 1);  
-    	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
     	        endDay = gcLast.getTime();
     	        value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
-    		}else if(resourcePriceQp.getPeriodTypeId().getName().equals("Event Month +1")){
-    			Date eventDate = event.getEventTime();
+    		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
+    			Date eventDate = getEventDate(resourcePriceQp);
     	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
     	        gcLast.setTime(eventDate);
     	        gcLast.add(Calendar.MONTH, 1);  
     	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
     	        startDay = gcLast.getTime();
-    	        gcLast.add(Calendar.MONTH, 2);  
-    	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
+    	        gcLast.add(Calendar.MONTH, 1);  
     	        endDay = gcLast.getTime();
     	        value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
-    		}else if(resourcePriceQp.getPeriodTypeId().getName().equals("Continue Period")){
-    			Date eventDate = event.getEventTime();
+    		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period){
+    			Date eventDate = getEventDate(resourcePriceQp);
     	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
     	        gcLast.setTime(eventDate);
     	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());  
     	        startDay = gcLast.getTime();
     	        gcLast.setTime(eventDate);
-    	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter()+1);  
+    	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() +1);  
     	        endDay = gcLast.getTime();
     	        value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
-    		}else if(resourcePriceQp.getPeriodTypeId().getName().equals("Uncontinue Period")){
-    			Date eventDate = event.getEventTime();
+    		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range){
+    			if(resourcePriceQp.getStartDay()!=null)
+    				startDay = resourcePriceQp.getStartDay() ;
+    			if(resourcePriceQp.getEndDay()!=null)
+    				endDay = resourcePriceQp.getEndDay() ;
+    			value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+    		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period){
+    			Date eventDate = getEventDate(resourcePriceQp);
     	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
     	        gcLast.setTime(eventDate);
     	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());  
@@ -250,4 +271,24 @@ public class ExpressionCalculateService {
 		return me;
     	
     }
+    
+	private Date getEventDate(ResourcePriceQp elementData){
+		ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+		Date LabelValue = new Date();
+		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Load_Port_Nor_date){
+			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
+					elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
+			LabelValue = contractShipmentEvent.getEventTime();
+		}
+		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Discharge_Port_Nor_date){
+			List<Ladingbill> bl = billLadingService.findByResource(elementData.getContractResourcePrice().getContractResource());
+			if(bl.size() > 0)
+				LabelValue = bl.get(0).getIssueDate();
+		}
+		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date){
+			
+			LabelValue = contractShipmentEvent.getEventTime();
+		}
+		return LabelValue;
+	}
 }

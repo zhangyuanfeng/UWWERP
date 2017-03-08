@@ -83,6 +83,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private DateField PaymentDateValue;
 	private Label requestDateValue;
 	private TextField detailValue;
+	private ComboBox payRoleBox;
 
 	private Button save;
 	private Button submit;
@@ -118,6 +119,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private BeanItemContainer<ContractPaymentDetail> contractInvoiceContainer;
 
 	private List<ContractPaymentDetail> PaymentDetailList;
+	
+	private BeanItemContainer<Item> itemContainer;  
 
 	private int j = 1;
 	private PaymentRefresh paymentRefresh;
@@ -130,6 +133,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 	@Autowired
 	private TaskService taskService;
+	
 
 	public AddContractPaymentWindow(@Autowired ApplicationContext context, PaymentRefresh paymentRefresh) {
 		super(); // Set window caption
@@ -158,24 +162,26 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		taskService = context.getBean(TaskService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
+		//mainLayout.setMargin(true);
+		
 		// 表单布局
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 6);
 		gridLayout.setSpacing(true);
-		gridLayout.setWidth("100%");
+		gridLayout.setWidth("100%"); 
 
 		save = new Button("Save Draft");
-		save.addStyleName("erp-btn erp-primary");
+		save.addStyleName("erp-btn erp-primary erp-mr-5");
 		submit = new Button("Submit Payment");
-		submit.addStyleName("erp-btn erp-dark");
+		submit.addStyleName("erp-btn erp-dark erp-mr-5");
 		
 		resubmit = new Button("Submit Payment");
-		resubmit.addStyleName("erp-btn erp-dark");
+		resubmit.addStyleName("erp-btn erp-dark erp-mr-5");
 		
 		cancel = new Button("Delete Payment");
-		cancel.addStyleName("erp-btn erp-primary");
+		cancel.addStyleName("erp-btn erp-secondary");
 
 		Label PaymentRef = new Label("Payment Ref");
 		gridLayout.addComponent(PaymentRef, 0, 0);
@@ -326,7 +332,18 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-500 characters.", 0, 500, true));
-		gridLayout.addComponent(detailValue, 3, 4, 5, 4);
+		gridLayout.addComponent(detailValue, 3, 4);
+		
+		Label payRole=new Label("Payment Role:");
+		gridLayout.addComponent(payRole, 4, 4);
+		payRoleBox=new ComboBox();
+		List<Item>  payRoleList=itemService.findByGroup(51);
+		itemContainer=new BeanItemContainer<Item>(Item.class);
+		payRoleBox.setContainerDataSource(itemContainer);
+		payRoleBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		payRoleBox.setItemCaptionPropertyId("name");
+		itemContainer.addAll(payRoleList);
+		gridLayout.addComponent(payRoleBox, 5, 4);
 
 		Label invoiceDetail = new Label("Invoice Detail:");
 		gridLayout.addComponent(invoiceDetail, 0, 5);
@@ -382,8 +399,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
-
-		save.setWidth("100px");
+		mainLayout.addComponent(ActionLayout);
+		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
+		
 		save.addClickListener(e -> {
 			save.setEnabled(false);
 			
@@ -413,11 +431,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setBankAccount((BankAccount) AccountValue.getValue());
 			contractPayment.setEstPaymentDate(estimatePaymentDateValue.getValue());
 			contractPayment.setPaymentDate(PaymentDateValue.getValue());
+			contractPayment.setPayRole((Item) payRoleBox.getValue());
 
 			Item paymentStatus = new Item();
 			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_DRAFT);
 			contractPayment.setPaymentStatus(paymentStatus);
-
+			
 			contractPayment = contractPaymentService.save(contractPayment);
 
 			// Detail集赋予contractPayment
@@ -431,7 +450,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			commitAfter();
 		});
 
-		submit.setWidth("100px");
+		//submit.setWidth("100px");
 
 		submit.addClickListener(e -> {
 
@@ -463,6 +482,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setBankAccount((BankAccount) AccountValue.getValue());
 			contractPayment.setEstPaymentDate(estimatePaymentDateValue.getValue());
 			contractPayment.setPaymentDate(PaymentDateValue.getValue());
+			contractPayment.setPayRole((Item) payRoleBox.getValue());
 
 			Item paymentStatus = new Item();
 			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_REQUEST);
@@ -535,17 +555,21 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		ActionLayout.addComponent(save);
 		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 		ActionLayout.addComponent(submit);
-		mainLayout.addComponent(ActionLayout);
 		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 		ActionLayout.addComponent(resubmit);
 		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 		ActionLayout.addComponent(cancel);
 		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 
-		Panel panel = new Panel();
-		panel.setContent(mainLayout);
-		setContent(panel);
+		//Panel panel = new Panel();
+		//panel.setContent(mainLayout);
+		setContent(mainLayout);
 		setModal(true);
+		
+		save.setVisible(true);
+		submit.setVisible(true);
+		resubmit.setVisible(false);
+		cancel.setVisible(true);
 	}
 	
 	private List<ContractPaymentDetail> checkDetailTable() {
@@ -600,7 +624,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	}
 
 	public void initNewEvent(Contract contract) {
-//		this.contract = contract;
+		this.contract = contract;
 		contractPayment = new ContractPayment();
 		PaymentDetailList = new Vector();
 		List<Letterofcredit> LCValueList = lcResourceService.findLCByContract(contract);
@@ -612,6 +636,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		LCValue.setItemCaptionPropertyId("lcReference");
 		table.removeAllItems();
 		table.setPageLength(table.getItemIds().size());
+		
+		save.setVisible(true);
+		submit.setVisible(true);
+		resubmit.setVisible(false);
+		cancel.setVisible(true);
 	}
 
 	public void initEditData(ContractPayment contractPayment) {
@@ -632,6 +661,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		OperationUserValue.setValue(contractPayment.getRequester());
 		PaymentTermsValue.setValue(contractPayment.getPaymentTerm());
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
+		payRoleBox.setValue(contractPayment.getPayRole());
 		if (contractPayment.getBankAccount() != null) {
 			AccountValue.setValue(contractPayment.getBankAccount());
 			BankValue.setValue(contractPayment.getBankAccount().getBank());
@@ -715,6 +745,22 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		}
 		table.setPageLength(table.getItemIds().size());
 
+		if(contractPayment.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_DRAFT ){
+			save.setVisible(true);
+			submit.setVisible(true);
+			resubmit.setVisible(false);
+			cancel.setVisible(true);
+		}else if(contractPayment.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_REJECT){
+			save.setVisible(false);
+			submit.setVisible(false);
+			resubmit.setVisible(true);
+			cancel.setVisible(true);
+		}else{
+			save.setVisible(false);
+			submit.setVisible(false);
+			resubmit.setVisible(false);
+			cancel.setVisible(false);
+		}
 	}
 
 	public void initEditPaymentData() {

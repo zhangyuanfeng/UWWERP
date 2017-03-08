@@ -66,6 +66,15 @@ public class ItemConstants {
 	public static final int GROUP_LOI_STATUS = 49;
 	// 报盘类型
 	public static final int GROUP_OFFER_TYPE = 50;
+	// 结算指标
+	public static final int GROUP_WEIGHTP_SETTLEMENT = 53;
+	// 结算指标
+	public static final int GROUP_FE_SETTLEMENT = 56;
+	// 结算指标
+	public static final int GROUP_CHEMICAL_SETTLEMENT = 57;
+	public static final int GROUP_SETTLEMENT = 53;
+	
+	public static final int GROUP_QP_EVENT_TYPE = 54;
 
 	/******************************************************************************/
 
@@ -109,6 +118,8 @@ public class ItemConstants {
 	public static final int ITEM_PAYMENT_DRAFT = 35;
 	// 申请付款
 	public static final int ITEM_PAYMENT_REQUEST = 36;
+	// 付款Reject
+	public static final int ITEM_PAYMENT_REJECT = 40;
 	// 采购费
 	public static final int ITEM_PURCHASE = 29;
 
@@ -154,4 +165,30 @@ public class ItemConstants {
 	public static final int ITEM_UCP = 101;
 	// 商业贸易商
 	public static final int ITEM_COMMERCIAL_TRADER = 10;
+	// 申请确认
+	public static final int ITEM_COST_PENDING_APPROVAL = 128;
+	
+
+	// ***************************************************************
+	
+	public static final int ITEM_QP_Event_Month = 16;
+	
+	public static final int ITEM_QP_Event_MonthPlus1 = 17;
+	
+	public static final int ITEM_QP_Continue_Period = 21;
+	
+	public static final int ITEM_QP_UnContinue_Period = 22;
+	
+	public static final int ITEM_QP_Date_Range = 198;
+	
+	public static final int ITEM_Load_Port_Nor_date  = 199;
+	
+	public static final int ITEM_Discharge_Port_Nor_date  = 201;
+	
+	public static final int ITEM_BL_date  = 200;
+	
+	public static final int  ITEM_Load_Port_Nor = 206;
+	
+	public static final int ITEM_Discharge_Port_Nor  = 211;
+
 }

@@ -33,6 +33,7 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
@@ -204,6 +205,8 @@ public class EditPriceComponentWindow extends Window  {
 		table.setColumnHeader("referenceEvent","QP Event");
 		table.setColumnHeader("daysBefore","Before Days");
 		table.setColumnHeader("daysAfter","After Days");
+		table.setColumnHeader("dateStart","Start Date");
+		table.setColumnHeader("dateEnd","End Date");
 		
 		table.addStyleName("components-inside");
 
@@ -211,9 +214,11 @@ public class EditPriceComponentWindow extends Window  {
 		table.addContainerProperty("periodType", ComboBox.class, null);
 		table.addContainerProperty("daysBefore", TextField.class, null);
 		table.addContainerProperty("daysAfter", TextField.class, null);
+		table.addContainerProperty("dateStart", DateField.class, null);
+		table.addContainerProperty("dateEnd", DateField.class, null);
 		table.addContainerProperty("referenceEvent", ComboBox.class,  null);
 
-		table.setVisibleColumns("priceIndexName","periodType", "referenceEvent","daysBefore","daysAfter");
+		table.setVisibleColumns("priceIndexName","periodType", "referenceEvent","daysBefore","daysAfter","dateStart","dateEnd");
 		table.setPageLength(table.getItemIds().size());
 		mainLayout.addComponent(table);
 		// 提交
@@ -245,11 +250,11 @@ public class EditPriceComponentWindow extends Window  {
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 			
 			if(contractResourcePrice.getPriceType().getName().equals("Provisional Price")){
-				view.getMainSheet().getAddShipPartyWindow().addProvisionalPrice(contractResourcePrice);
+				view.getMainSheet().getAddShipPartyWindow().refreshProvisionalPriceTable();;
 			}
 			
 			if(contractResourcePrice.getPriceType().getName().equals("Final Price")){
-				view.getMainSheet().getAddShipPartyWindow().addFinalPrice(contractResourcePrice);
+				view.getMainSheet().getAddShipPartyWindow().refreshFinalPriceTable();;
 			}
 			
 			resourcePriceQPService.deleteByContractResourcePrice(contractResourcePrice);
@@ -263,11 +268,13 @@ public class EditPriceComponentWindow extends Window  {
 			    TextField daysBefore = (TextField) (item.getItemProperty("daysBefore").getValue());
 			    TextField daysAfter = (TextField) (item.getItemProperty("daysAfter").getValue());	
 			    Label indexName = (Label) (item.getItemProperty("priceIndexName").getValue());
+			    DateField startDate = (DateField) (item.getItemProperty("dateStart").getValue());	
+			    DateField endDate = (DateField) (item.getItemProperty("dateEnd").getValue());	
 			    
 			    PriceIndex priceIndex = priceComponentService.findByComponentCode(indexName.getValue());
 			    ResourcePriceQp resourcePriceQp = container.get(iid);
 			    resourcePriceQp.setPeriodTypeId((Item) periodTypeValue.getValue());
-			    resourcePriceQp.setReferenceEventId((ContractShipmentEvent) referenceEventValue.getValue());
+			    resourcePriceQp.setReferenceEventId((Item) referenceEventValue.getValue());
 			    resourcePriceQp.setPriceIndexName(priceIndex.getComponentCode());
 			    resourcePriceQp.setPriceIndexNameId(priceIndex);
 			    
@@ -277,6 +284,10 @@ public class EditPriceComponentWindow extends Window  {
 			    if(daysAfter.getValue()!=null && !daysAfter.getValue().isEmpty()){
 			    	resourcePriceQp.setDayAfter(new Integer(daysAfter.getValue()));
 			    }
+			    
+
+			    resourcePriceQp.setStartDay(startDate.getValue());
+			    resourcePriceQp.setEndDay(endDate.getValue());
 			    
 			    resourcePriceQPService.save(resourcePriceQp);
 			}
@@ -354,13 +365,15 @@ public class EditPriceComponentWindow extends Window  {
 				periodTypeValue.setItemCaptionPropertyId("name");	
 				periodTypeValue.setValue(elementData.getPeriodTypeId());
 				
-		    ComboBox referenceEventValue = new ComboBox();
-				List<ContractShipmentEvent> referenceEventValueGroupList = contractShipmentEventService.findByContractAndParamenterUpdateNeed(contractResourcePrice.getContractResource().getContract(), 1);
-				BeanItemContainer<ContractShipmentEvent> referenceEventValueGroupListContainer = new BeanItemContainer<ContractShipmentEvent>(ContractShipmentEvent.class);
-				referenceEventValueGroupListContainer.addAll(referenceEventValueGroupList);
-				referenceEventValue.setContainerDataSource(referenceEventValueGroupListContainer);
+				ComboBox referenceEventValue = new ComboBox();
+		    	ItemGroup referenceEventValueGroup = new ItemGroup();
+		    	referenceEventValueGroup.setId(ItemConstants.GROUP_QP_EVENT_TYPE);
+				List<Item> referenceEventValueList = itemService.findByItemGroup(referenceEventValueGroup);
+				BeanItemContainer<Item> referenceEventValueContainer = new BeanItemContainer<Item>(Item.class);
+				referenceEventValueContainer.addAll(referenceEventValueList);
+				referenceEventValue.setContainerDataSource(referenceEventValueContainer);
 				referenceEventValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-				referenceEventValue.setItemCaptionPropertyId("eventName");	
+				referenceEventValue.setItemCaptionPropertyId("name");	
 				referenceEventValue.setValue(elementData.getReferenceEventId());
 				
 			TextField daysBefore;
@@ -399,41 +412,85 @@ public class EditPriceComponentWindow extends Window  {
 			        }
 				});
 		    	
+		    DateField startDate = new DateField();
+		    if(elementData.getStartDay()!=null)
+		    	startDate.setValue(elementData.getStartDay());
+		    
+		    DateField EndDay = new DateField();
+		    if(elementData.getEndDay()!=null)
+		    	EndDay.setValue(elementData.getEndDay());
+		    	
 		    	periodTypeValue.addValueChangeListener(e -> {
 		    		Item item = (Item) periodTypeValue.getValue();
-		    		if(item.getId() == 21 || item.getId() == 22 ){
+		    		if(item.getId() == ItemConstants.ITEM_QP_Continue_Period || item.getId() == ItemConstants.ITEM_QP_UnContinue_Period ){
 		    			daysBefore.setEnabled(true);
 		    			daysAfter.setEnabled(true);
+		    			startDate.setEnabled(false);
+		    			EndDay.setEnabled(false);
+		    			startDate.setValue(null);
+		    			EndDay.setValue(null);
 		    			if(elementData.getDayAfter()!=null)
 		    				daysAfter.setValue(elementData.getDayAfter().toString());
 		    			if(elementData.getDayBefore()!=null)
 		    				daysBefore.setValue(elementData.getDayBefore().toString());
-		    		}else{
+		    			referenceEventValue.setEnabled(true);
+		    		}else if(item.getId() == ItemConstants.ITEM_QP_Event_Month || item.getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
 		    			daysBefore.setValue("");
 		    			daysAfter.setValue("");	
 		    			daysBefore.setEnabled(false);
 		    			daysAfter.setEnabled(false);
+		    			startDate.setEnabled(false);
+		    			EndDay.setEnabled(false);
+		    			startDate.setValue(null);
+		    			EndDay.setValue(null);
+		    			referenceEventValue.setEnabled(true);
+		    		}else if(item.getId() == ItemConstants.ITEM_QP_Date_Range ){
+		    			startDate.setEnabled(true);
+		    			EndDay.setEnabled(true);
+		    			daysBefore.setEnabled(false);
+		    			daysAfter.setEnabled(false);
+		    			referenceEventValue.setValue(null);
+		    			referenceEventValue.setEnabled(false);
 		    		}
 		    	});
 		    	
 		    	if(elementData.getPeriodTypeId()!=null){	
-		    		if(elementData.getPeriodTypeId().getId() == 22 || elementData.getPeriodTypeId().getId() == 21 ){
+		    		if(elementData.getId() == ItemConstants.ITEM_QP_Continue_Period || elementData.getId() == ItemConstants.ITEM_QP_UnContinue_Period ){
 		    			daysBefore.setEnabled(true);
 		    			daysAfter.setEnabled(true);
+		    			startDate.setEnabled(false);
+		    			EndDay.setEnabled(false);
+		    			startDate.setValue(null);
+		    			EndDay.setValue(null);
 		    			if(elementData.getDayAfter()!=null)
 		    				daysAfter.setValue(elementData.getDayAfter().toString());
 		    			if(elementData.getDayBefore()!=null)
 		    				daysBefore.setValue(elementData.getDayBefore().toString());
-		    		}else{
-		    			daysBefore.setValue("");;
+		    			referenceEventValue.setEnabled(true);
+		    		}else if(elementData.getId() == ItemConstants.ITEM_QP_Event_Month || elementData.getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
+		    			daysBefore.setValue("");
 		    			daysAfter.setValue("");	
 		    			daysBefore.setEnabled(false);
 		    			daysAfter.setEnabled(false);
+		    			startDate.setEnabled(false);
+		    			EndDay.setEnabled(false);
+		    			startDate.setValue(null);
+		    			EndDay.setValue(null);
+		    			referenceEventValue.setEnabled(true);
+		    		}else if(elementData.getId() == ItemConstants.ITEM_QP_Date_Range ){
+		    			startDate.setEnabled(true);
+		    			EndDay.setEnabled(true);
+		    			startDate.setValue(null);
+		    			EndDay.setValue(null);
+		    			daysBefore.setEnabled(false);
+		    			daysAfter.setEnabled(false);
+		    			referenceEventValue.setValue(null);
+		    			referenceEventValue.setEnabled(false);
 		    		}
 		    	}
 		    	
 	    		table.addItem(new Object[] {priceIndexName, periodTypeValue,
-				  referenceEventValue, daysBefore , daysAfter }, new Integer(i));
+				  referenceEventValue, daysBefore , daysAfter,startDate,EndDay }, new Integer(i));
 	    		
 			}
 			table.setPageLength(table.getItemIds().size());

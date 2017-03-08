@@ -120,6 +120,7 @@ public class AddIntentionCommodityWindow extends Window {
 		gridLayout.setWidth("100%");
 		mainLayout.addComponent(gridLayout);
 
+		// ******************** Line 1 ****************
 		// 商品大类
 		Label Commodity = new Label("Commodity");
 		gridLayout.addComponent(Commodity, 0, 0);
@@ -148,6 +149,7 @@ public class AddIntentionCommodityWindow extends Window {
 		BrandValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(BrandValue, 3, 0);
 
+		// ******************** Line 2 ****************
 		// 关联资源号
 		CounterParty = new Label("Resource:");
 		gridLayout.addComponent(CounterParty, 0, 1);
@@ -173,6 +175,7 @@ public class AddIntentionCommodityWindow extends Window {
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(AllcateAmountValue, 3, 1);
 
+		// ******************** Line 3 ****************
 		// 数量
 		Label Quantity = new Label("Quantity");
 		gridLayout.addComponent(Quantity, 0, 2);
@@ -202,7 +205,6 @@ public class AddIntentionCommodityWindow extends Window {
 		TolerMinusValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Minus is a Double and has 1-3 decimal places."));
 		TolerMinusValue.setWidth("100");
-
 		Label TolerEnd = new Label("%");
 
 		ToleranceLayout.addComponent(Tolerplus);
@@ -211,6 +213,7 @@ public class AddIntentionCommodityWindow extends Window {
 		ToleranceLayout.addComponent(TolerMinusValue);
 		ToleranceLayout.addComponent(TolerEnd);
 
+		// ******************** Line 4 ****************
 		// 重量单位
 		Label unitForm = new Label("Unit");
 		gridLayout.addComponent(unitForm, 0, 3);
@@ -228,15 +231,10 @@ public class AddIntentionCommodityWindow extends Window {
 		unitValue.setItemCaptionPropertyId("name");
 		unitValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(unitValue, 1, 3);
-
-		// Price Short
-		Label PriceShortForm = new Label("Price Short:");
-		gridLayout.addComponent(PriceShortForm, 0, 4);
-		gridLayout.setComponentAlignment(PriceShortForm, Alignment.MIDDLE_CENTER);
-		PriceShortFormValue = new TextField();
-		PriceShortFormValue.addValidator(
-				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
-		gridLayout.addComponent(PriceShortFormValue, 1, 4);
+		// 默认值
+		Item WMTItem = new Item();
+		WMTItem.setId(ItemConstants.ITEM_WMT);
+		unitValue.setValue(WMTItem);
 
 		// Currency
 		Label Currency = new Label("Currency");
@@ -256,7 +254,17 @@ public class AddIntentionCommodityWindow extends Window {
 		currencyValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(currencyValue, 3, 3);
 
+		// ******************** Line 5 ****************
+		// Price Short
+		Label PriceShortForm = new Label("Price Short Form:");
+		gridLayout.addComponent(PriceShortForm, 0, 4);
+		gridLayout.setComponentAlignment(PriceShortForm, Alignment.MIDDLE_CENTER);
+		PriceShortFormValue = new TextField();
+		PriceShortFormValue.addValidator(
+				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
+		gridLayout.addComponent(PriceShortFormValue, 1, 4, 3, 4);
 
+		// ******************** Line 6 ****************
 		// Price Details
 		Label priceFormulaLabel = new Label("Price Details");
 		gridLayout.addComponent(priceFormulaLabel, 0, 5);
@@ -327,6 +335,7 @@ public class AddIntentionCommodityWindow extends Window {
 		gridLayout.setComponentAlignment(latestArrivalPeriodDateLabel, Alignment.MIDDLE_CENTER);
 		latestArrivalPeriodDateValue = new DateField();
 		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 8);
+
 		// Incoterms
 		Label incotermsLabel = new Label("Incoterms");
 		gridLayout.addComponent(incotermsLabel, 0, 9);
@@ -342,6 +351,7 @@ public class AddIntentionCommodityWindow extends Window {
 		incotermsValue.setItemCaptionPropertyId("name");
 		incotermsValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(incotermsValue, 1, 9);
+
 		// Notes
 		Label memoLabel = new Label("Notes");
 		gridLayout.addComponent(memoLabel, 0, 10);
@@ -354,7 +364,7 @@ public class AddIntentionCommodityWindow extends Window {
 		// 提交
 		submit = new Button("Submit");
 		submit.addStyleName("erp-btn erp-dark");
-		//submit.setWidth("100px");
+		// submit.setWidth("100px");
 
 		mainLayout.addComponents(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
@@ -388,7 +398,7 @@ public class AddIntentionCommodityWindow extends Window {
 			TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
 		if (resourceItem.getToleranceMinus() != null)
 			TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
-		PriceShortFormValue.setValue(resourceItem.getPriceDetail());
+
 		currencyValue.setValue(resourceItem.getCurrency());
 		unitValue.setValue(resourceItem.getUint());
 		if (resourceItem.getCounterpartyResource() != null) {
@@ -396,7 +406,15 @@ public class AddIntentionCommodityWindow extends Window {
 			AllcateAmountValue.setValue(resourceItem.getQuantity().toString());
 		}
 
-		priceFormulaValue.setValue(resourceItem.getPriceFormula());
+		if (resourceItem.getPriceDetail() == null || resourceItem.getPriceDetail().equals(""))
+			PriceShortFormValue.clear();
+		else
+			PriceShortFormValue.setValue(resourceItem.getPriceDetail());
+
+		if (resourceItem.getPriceFormula() == null || resourceItem.getPriceFormula().equals(""))
+			priceFormulaValue.clear();
+		else
+			priceFormulaValue.setValue(resourceItem.getPriceFormula());
 		incotermsValue.setValue(resourceItem.getIncoterms());
 		loadPortValue.setValue(resourceItem.getLoadPort());
 		dischargingPortValue.setValue(resourceItem.getDischargingPort());
@@ -404,7 +422,11 @@ public class AddIntentionCommodityWindow extends Window {
 		laycanEndDateValue.setValue(resourceItem.getLaycanEndDate());
 		latestShipmentDateValue.setValue(resourceItem.getLatestShipmentDate());
 		latestArrivalPeriodDateValue.setValue(resourceItem.getLatestArrivalPeriodDate());
-		memoValue.setValue(resourceItem.getMemo());
+
+		if (resourceItem.getMemo() == null || resourceItem.getMemo().equals(""))
+			memoValue.clear();
+		else
+			memoValue.setValue(resourceItem.getMemo());
 	}
 
 	private void initEvent() {
@@ -581,17 +603,39 @@ public class AddIntentionCommodityWindow extends Window {
 		resourceItem.setCounterpartyResource(
 				contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()));
 
-		resourceItem.setPriceDetail(PriceShortFormValue.getValue());
-		resourceItem.setPriceFormula(priceFormulaValue.getValue());
-		resourceItem.setIncoterms((Item) incotermsValue.getValue());
-		resourceItem.setLoadPort((Port) loadPortValue.getValue());
-		resourceItem.setDischargingPort((Port) dischargingPortValue.getValue());
+		if (PriceShortFormValue.getValue() == null || PriceShortFormValue.getValue().equals(""))
+			resourceItem.setPriceDetail(null);
+		else
+			resourceItem.setPriceDetail(PriceShortFormValue.getValue());
+
+		if (priceFormulaValue.getValue() == null || priceFormulaValue.getValue().equals(""))
+			resourceItem.setPriceFormula(null);
+		else
+			resourceItem.setPriceFormula(priceFormulaValue.getValue());
+
+		if (incotermsValue.getValue() == null)
+			resourceItem.setIncoterms(null);
+		else
+			resourceItem.setIncoterms((Item) incotermsValue.getValue());
+
+		if (loadPortValue.getValue() == null)
+			resourceItem.setLoadPort(null);
+		else
+			resourceItem.setLoadPort((Port) loadPortValue.getValue());
+
+		if (dischargingPortValue.getValue() == null)
+			resourceItem.setDischargingPort(null);
+		else
+			resourceItem.setDischargingPort((Port) dischargingPortValue.getValue());
 
 		resourceItem.setLaycanStartDate(laycanStartDateValue.getValue());
 		resourceItem.setLaycanEndDate(laycanEndDateValue.getValue());
 		resourceItem.setLatestShipmentDate(latestShipmentDateValue.getValue());
 		resourceItem.setLatestArrivalPeriodDate(latestArrivalPeriodDateValue.getValue());
-		resourceItem.setMemo(memoValue.getValue());
+		if (memoValue.getValue() == null || memoValue.getValue().equals(""))
+			resourceItem.setMemo(null);
+		else
+			resourceItem.setMemo(memoValue.getValue());
 
 		resourceItem = contractresourceService.save(resourceItem);
 

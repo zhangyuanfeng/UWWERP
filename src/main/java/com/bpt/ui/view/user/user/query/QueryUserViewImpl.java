@@ -18,10 +18,12 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -34,7 +36,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 
 	public final static String USER_VIEW = "userView";
 
-	private GridLayout partyListLayout;
+	//private GridLayout partyListLayout;
 
 	private QueryUserPresenterImpl presenter;
 	private ApplicationContext context;
@@ -46,6 +48,8 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 	private Pageable pageable;
 	private Page<User> page;
 	private LoadPanel panel;
+	private CssLayout panellyt;
+	
 
 	public QueryUserViewImpl(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -58,33 +62,24 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 	public void initUI(){
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
-		mainLayout.setSpacing(true);
-		
-		VerticalLayout bodyLayout = buildInfo();
-		bodyLayout.addStyleName("erp-box-block");
-		mainLayout.addComponent(bodyLayout);
-		mainLayout.setExpandRatio(bodyLayout, 15 * 1.0f);
-
-		setSizeFull();
 		setCompositionRoot(mainLayout);
-	}
-
-	public VerticalLayout buildInfo(){
-		VerticalLayout bodyLayout=new VerticalLayout();
-		bodyLayout.setSizeFull();
-
+		
+		//展示
 		// 查询布局
 		CssLayout headerLayout = buildOptionLayout();
-		bodyLayout.addComponent(headerLayout);
+		mainLayout.addComponent(headerLayout);
 
 		//内容布局
 		panel = buildLoadPanel();	
 		panel.setWidth("100%");
-		bodyLayout.addComponent(panel);
-		bodyLayout.setExpandRatio(panel, 1.0f);
+		mainLayout.addComponent(panel);
+		mainLayout.setExpandRatio(panel, 1.0f);
 
-		return bodyLayout;		
+
+		setSizeFull();
+		setCompositionRoot(mainLayout);
 	}
 
 	// 查询布局
@@ -97,18 +92,18 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 		searchtext = new TextField();
 		searchtext.setWidth("100%");
 		searchtext.setInputPrompt("Please enter search criteria.");
-		searchtext.addStyleName("crm-form-control");
+		searchtext.addStyleName("erp-form-control");
 
 		// 搜索按钮
 		search = new Button(FontAwesome.SEARCH);
-		search.addStyleName("crm-input-addon");
+		search.addStyleName("erp-input-addon");
 
 		// 查询布局
 		CssLayout group = new CssLayout(searchtext,search);		
 		group.setWidth("500px");
 		group.addStyleName(ValoTheme.LAYOUT_COMPONENT_GROUP);
 		//添加输入框组样式类
-		group.addStyleName("crm-input-group");
+		group.addStyleName("erp-input-group");
 		headerLayout.addComponent(group);
 
 		// 添加按钮
@@ -121,16 +116,12 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 	}
 	//内容布局
 	public LoadPanel buildLoadPanel(){
+		//自定义布局
 		panel = new LoadPanel();
-		panel.setStyleName("crm-scrollpanel");
-		panel.setSizeFull();
-
-		// 内容布局
-		partyListLayout = new GridLayout(3, 1);
-		partyListLayout.setWidth("100%");
-		partyListLayout.setSpacing(false);
-		partyListLayout.setPrimaryStyleName("crm-gridLayout");
-		panel.setContent(partyListLayout);
+		
+		panellyt = new CssLayout();
+		panellyt.addStyleName("erp-customCardView erp-scrollabled-y");
+		panel.setContent(panellyt);
 
 		return panel;		
 	}
@@ -138,8 +129,8 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 
 
 	public void showPartyList(Page<User> list) {
-		partyListLayout.removeAllComponents();	
-		panel.init();
+		panellyt.removeAllComponents();
+		
 
 		page = list;
 		for (User entity : list.getContent()) {
@@ -149,7 +140,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 
 	public void showPartyInfo(User entity) {
 		UserCard pc = new UserCard(entity);
-		partyListLayout.addComponent(pc);
+		panellyt.addComponent(pc);
 	}
 
 	/**
@@ -166,13 +157,14 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 			@Override
 			public void textChange(TextChangeEvent event) {
 
-				partyListLayout.removeAllComponents();	
-				panel.init();
+				panellyt.removeAllComponents();	
 
 				pageable = new PageRequest(0, 12);
 				String str = event.getText();
 				presenter.search(str);
 
+
+				
 				panel.setLoadHandler(new LoadHandler() {
 
 					@Override
@@ -191,7 +183,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 					}
 
 				});
-
+				
 			}
 		});
 
@@ -228,8 +220,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 	}
 
 	public void buttonSearch(){
-		partyListLayout.removeAllComponents();	
-		panel.init();
+		panellyt.removeAllComponents();	
 
 		pageable = new PageRequest(0, 12);
 
@@ -252,6 +243,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 			}
 
 		});
+		
 	}
 
 	@Override

@@ -73,7 +73,7 @@ public class AddLCWindow extends Window {
 	private ComboBox IssuingBankValue;
 	private ComboBox AdvisingBankValue;
 	private ComboBox NegotiatingBankValue;
-	private ComboBox AvailableByValue;
+//	private ComboBox AvailableByValue;
 	private DateField LCDateValue;
 	private DateField ExpiryDateValue;
 	private ComboBox PlaceOfExpiryValue;
@@ -92,6 +92,7 @@ public class AddLCWindow extends Window {
 	private TextField LCReferenceValue;
 	private TextField LCDescValue;
 	private DateField LatestShipmentDateValue;
+	private DateField LatestOpenDateValue;
 	
 	private Button save;
 	private Button submit;
@@ -157,26 +158,38 @@ public class AddLCWindow extends Window {
 		
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
 		
+		LcResourceMappingList = new Vector(); 
+		
 		repositoryService = context.getBean(RepositoryService.class);
 		
 		formService = context.getBean(FormService.class);
 		
 		taskService = context.getBean(TaskService.class);
 		
-		LcResourceMappingList = new Vector(); 
+		//Panel panel = new Panel();
+		//panel.setContent(mainLayout);
+		//setContent(panel);
+		setCaption("Browse");
+		setModal(true);
+		
 		
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-p-15  erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
+		//mainLayout.setMargin(true);
+		setContent(mainLayout);
 
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 11);
+		gridLayout.addStyleName("erp-form");
 		mainLayout.addComponents(gridLayout);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
 		Label Imported = new Label("Import/Export");
+		Imported.addStyleName("erp-form-label");
 		ImportedValue = new OptionGroup();
+		ImportedValue.addStyleName("erp-radio");
 		ImportedValue.setRequired(true);
 		ImportedValue.setRequiredError("Import/Export can not be null.");
 		ImportedValue.addItem("Import");
@@ -184,23 +197,31 @@ public class AddLCWindow extends Window {
 		ImportedValue.addStyleName("horizontal");
 		
 		Label RequestDate = new Label("Request Date");
+		RequestDate.addStyleName("erp-form-label");
 		RequestDateValue = new DateField();
+		RequestDateValue.addStyleName("erp-form-control");
 		RequestDateValue.setDateFormat("yyyy-MM-dd");
 		RequestDateValue.setValue(new Date());
 		
 		Label Status = new Label("L/C Status");
+		Status.addStyleName("erp-form-label");
 		StatusValue = new TextField();
+		StatusValue.addStyleName("erp-form-control");
 		StatusValue.setEnabled(false);
 		
 		Label SightUsance = new Label("Sight/Usance");
+		SightUsance.addStyleName("erp-form-label");
 		SightUsanceValue = new OptionGroup();
+		SightUsanceValue.addStyleName("erp-radio");
 		SightUsanceValue.addItem("Sight");
 		SightUsanceValue.addItem("Usance");
 		SightUsanceValue.setValue("Sight");
 		SightUsanceValue.addStyleName("horizontal");
 		
 		Label ApplicationRule = new Label("Applicable Rule");
+		ApplicationRule.addStyleName("erp-form-label");
 		ApplicationRuleValue = new ComboBox();
+		ApplicationRuleValue.addStyleName("erp-form-control");
 		ItemGroup ApplicationRuleValueGroup = new ItemGroup();
 		ApplicationRuleValueGroup.setId(ItemConstants.GROUP_LC_APPLICABLE_RULE);
 		List<Item> ApplicationRuleValueList = itemService.findByItemGroup(ApplicationRuleValueGroup);
@@ -212,7 +233,9 @@ public class AddLCWindow extends Window {
 		ApplicationRuleValue.setValue(itemService.findById(ItemConstants.ITEM_UCP));
 		
 		Label Applicant = new Label("Applicant");
+		Applicant.addStyleName("erp-form-label");
 		ApplicantValue = new ComboBox();
+		ApplicantValue.addStyleName("erp-form-control");
 		ApplicantValue.setRequired(true);
 		ApplicantValue.setRequiredError("Applicant can not be null.");
 		ApplicantValueContainer = new BeanItemContainer<Company>(Company.class);
@@ -234,7 +257,9 @@ public class AddLCWindow extends Window {
 		});
 		
 		Label Beneficiary = new Label("Beneficiary");
+		Beneficiary.addStyleName("erp-form-label");
 		BeneficiaryValue = new ComboBox();
+		BeneficiaryValue.addStyleName("erp-form-control");
 		BeneficiaryValue.setRequired(true);
 		BeneficiaryValue.setRequiredError("Beneficiary can not be null.");
 		BeneficiaryValueContainer = new BeanItemContainer<Company>(Company.class);
@@ -256,14 +281,18 @@ public class AddLCWindow extends Window {
 		});
 		
 		Label ReImbursement = new Label("TT Reimbursement Allowed");
+		ReImbursement.addStyleName("erp-form-label");
 		ReImbursementValue = new OptionGroup();
+		ReImbursementValue.addStyleName("erp-radio");
 		ReImbursementValue.addItem("Yes");
 		ReImbursementValue.addItem("No");
 		ReImbursementValue.setValue("No");
 		ReImbursementValue.addStyleName("horizontal");
 		
 		Label AdvisingBank = new Label("Advising Bank");
+		AdvisingBank.addStyleName("erp-form-label");
 		AdvisingBankValue = new ComboBox();
+		AdvisingBankValue.addStyleName("erp-form-control");
 		AdvisingBankValue.setRequired(true);
 		AdvisingBankValue.setRequiredError("Advising Bank can not be null.");
 		List<Company> AdvisingBankValueList = companyService.findByCompanyTypeId(ItemConstants.ITEM_BANK);
@@ -294,7 +323,9 @@ public class AddLCWindow extends Window {
 		});
 		
 		Label NegotiatingBank = new Label("Negotiating Bank");
+		NegotiatingBank.addStyleName("erp-form-label");
 		NegotiatingBankValue = new ComboBox();
+		NegotiatingBankValue.addStyleName("erp-form-control");
 		List<Company> NegotiatingBankValueList = companyService.findByCompanyTypeId(ItemConstants.ITEM_BANK);
 		BeanItemContainer<Company> NegotiatingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 		NegotiatingBankValueContainer.addAll(NegotiatingBankValueList);
@@ -303,18 +334,25 @@ public class AddLCWindow extends Window {
 		NegotiatingBankValue.setItemCaptionPropertyId("companyCode");	
 		
 		Label AvailableBy = new Label("Available By");
-		AvailableByValue = new ComboBox();
-		ItemGroup AvailableByValueGroup = new ItemGroup();
-		AvailableByValueGroup.setId(ItemConstants.GROUP_LC_AVAILABLE_BY);
-		List<Item> AvailableByValueList = itemService.findByItemGroup(AvailableByValueGroup);
-		BeanItemContainer<Item> AvailableByContainer = new BeanItemContainer<Item>(Item.class);
-		AvailableByContainer.addAll(AvailableByValueList);
-		AvailableByValue.setContainerDataSource(AvailableByContainer);
-		AvailableByValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		AvailableByValue.setItemCaptionPropertyId("name");	
+		AvailableBy.addStyleName("erp-form-label");
+//		AvailableByValue = new ComboBox();
+//		AvailableByValue.addStyleName("erp-form-control");
+//		ItemGroup AvailableByValueGroup = new ItemGroup();
+//		AvailableByValueGroup.setId(ItemConstants.GROUP_LC_AVAILABLE_BY);
+//		List<Item> AvailableByValueList = itemService.findByItemGroup(AvailableByValueGroup);
+//		BeanItemContainer<Item> AvailableByContainer = new BeanItemContainer<Item>(Item.class);
+//		AvailableByContainer.addAll(AvailableByValueList);
+//		AvailableByValue.setContainerDataSource(AvailableByContainer);
+//		AvailableByValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+//		AvailableByValue.setItemCaptionPropertyId("name");
+		LatestOpenDateValue = new DateField();
+		LatestOpenDateValue.addStyleName("erp-form-control");
+		LatestOpenDateValue.setDateFormat("yyyy-MM-dd");
 		
 		Label ExpiryDate = new Label("Date of Expiry");
+		ExpiryDate.addStyleName("erp-form-label");
 		ExpiryDateValue = new DateField();
+		ExpiryDateValue.addStyleName("erp-form-control");
 		ExpiryDateValue.setDateFormat("yyyy-MM-dd");
 		ExpiryDateValue.setRequired(true);
 		ExpiryDateValue.setRequiredError("Date of Expiry can not be null.");
@@ -333,7 +371,9 @@ public class AddLCWindow extends Window {
 		});
 		
 		Label PlaceOfExpiry = new Label("Place of Expiry");
+		PlaceOfExpiry.addStyleName("erp-form-label");
 		PlaceOfExpiryValue = new ComboBox();
+		PlaceOfExpiryValue.addStyleName("erp-form-control");
 		PlaceOfExpiryValue.setRequired(true);
 		PlaceOfExpiryValue.setRequiredError("Place of Expiry can not be null.");
 		List<Place> PlaceValueList = placeService.findAll();
@@ -360,7 +400,9 @@ public class AddLCWindow extends Window {
 		HorizontalLayout LCAmountLayout = new HorizontalLayout();
 		
 		Label LCAmount = new Label("L/C Amount");
+		LCAmount.addStyleName("erp-form-label");
 		LCAmountValue = new TextField();
+		LCAmountValue.addStyleName("erp-form-control");
 		LCAmountValue.setRequired(true);
 		LCAmountValue.setRequiredError("L/C Amount can not be null.");
 		LCAmountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The L/C Amount is a Double and has 1-3 decimal places."));
@@ -379,9 +421,12 @@ public class AddLCWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
+		LCAmountLayout.addComponent(LCAmountValue);
 		
 		Label PositiveTolerance = new Label("Amount Positive Tolerance %");
+		PositiveTolerance.addStyleName("erp-form-label");
 		PositiveToleranceValue = new TextField();
+		PositiveToleranceValue.addStyleName("erp-form-control");
 		PositiveToleranceValue.setRequired(true);
 		PositiveToleranceValue.setRequiredError("Amount Positive Tolerance can not be null.");
 		PositiveToleranceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Positive Tolerance is a Double and has 1-3 decimal places."));
@@ -399,7 +444,9 @@ public class AddLCWindow extends Window {
 		});
 		
 		Label NegativeTolerance = new Label("Amount Negative Tolerance %");
+		NegativeTolerance.addStyleName("erp-form-label");
 		NegativeToleranceValue = new TextField();
+		NegativeToleranceValue.addStyleName("erp-form-control");
 		NegativeToleranceValue.setRequired(true);
 		NegativeToleranceValue.setRequiredError("Amount Negative Tolerance can not be null.");
 		NegativeToleranceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Negative Tolerance is a Double and has 1-3 decimal places."));
@@ -416,21 +463,26 @@ public class AddLCWindow extends Window {
 			}
 		});
 		
-		LCAmountLayout.addComponent(LCAmountValue);
+		
 		Label plus = new Label("+");
+		plus.addStyleName("erp-form-label");
 		LCAmountLayout.addComponent(plus);
 		LCAmountLayout.setComponentAlignment(plus, Alignment.MIDDLE_RIGHT);
 		LCAmountLayout.addComponent(PositiveToleranceValue);
 		Label symbol = new Label("% / -");
+		symbol.addStyleName("erp-form-label");
 		LCAmountLayout.addComponent(symbol);
 		LCAmountLayout.setComponentAlignment(symbol, Alignment.MIDDLE_CENTER);
 		LCAmountLayout.addComponent(NegativeToleranceValue);
 		Label percent = new Label("%");
+		percent.addStyleName("erp-form-label");
 		LCAmountLayout.addComponent(percent);
 		LCAmountLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
 		
 		Label LCAmountCalculation = new Label("L/C Amount Calculation");
+		LCAmountCalculation.addStyleName("erp-form-label");
 		LCAmountCalculationValue = new TextField();
+		LCAmountCalculationValue.addStyleName("erp-form-control");
 		LCAmountCalculationValue.setRequired(true);
 		LCAmountCalculationValue.setRequiredError("L/C Amount Calculation can not be null.");
 		LCAmountCalculationValue.addValidator(new StringLengthValidator("The L/C Amount Calculation must be 1-255 characters.", 1, 255, false));
@@ -447,7 +499,9 @@ public class AddLCWindow extends Window {
 		});
 		
 		Label LCCurrency = new Label("L/C Currency");
+		LCCurrency.addStyleName("erp-form-label");
 		LCCurrencyValue = new ComboBox();
+		LCCurrencyValue.addStyleName("erp-form-control");
 		LCCurrencyValue.setRequired(true);
 		LCCurrencyValue.setRequiredError("Place of Expiry can not be null.");
 		List<Item> LCCurrencyList = itemService.findByGroup(ItemConstants.GROUP_CURRENCY_TYPE);
@@ -474,7 +528,9 @@ public class AddLCWindow extends Window {
 		});
 		
 		Label UsanceDays = new Label("Usance Days");
+		UsanceDays.addStyleName("erp-form-label");
 		UsanceDaysValue = new TextField();
+		UsanceDaysValue.addStyleName("erp-form-control");
 		UsanceDaysValue.setRequiredError("Usance Days can not be null.");
 		UsanceDaysValue.addValidator(new RegexpValidator("^\\d{1,10}$","The Usance Days is a positive Integer."));
 		
@@ -492,7 +548,9 @@ public class AddLCWindow extends Window {
 		});
 		
 		Label AnnualInterestRate = new Label("Usance interest rate per annum");
+		AnnualInterestRate.addStyleName("erp-form-label");
 		AnnualInterestRateValue = new TextField();
+		AnnualInterestRateValue.addStyleName("erp-form-control");
 		AnnualInterestRateValue.setRequiredError("Usance interest rate per annum can not be null.");
 		AnnualInterestRateValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Usance interest rate per annum is a Double and has 1-3 decimal places."));
 		
@@ -510,7 +568,9 @@ public class AddLCWindow extends Window {
 		});
 		
 		Label DocPresentationDays = new Label("Presentation");
+		DocPresentationDays.addStyleName("erp-form-label");
 		DocPresentationDaysValue = new TextField();
+		DocPresentationDaysValue.addStyleName("erp-form-control");
 		DocPresentationDaysValue.addValidator(new RegexpValidator("^\\d{1,10}$","The Presentation Days is a positive integer."));
 
 		DocPresentationDaysValue.addValueChangeListener(e -> {
@@ -527,13 +587,17 @@ public class AddLCWindow extends Window {
 		});
 		
 		Label Presentation = new Label("Presentation Days");
+		Presentation.addStyleName("erp-form-label");
 		PresentationValue = new OptionGroup();
+		PresentationValue.addStyleName("erp-radio");
 		PresentationValue.addItem("Before");
 		PresentationValue.addItem("After");
 		PresentationValue.addStyleName("horizontal");
 		
 		Label PresentationBasis = new Label("Presentation Basis");
+		PresentationBasis.addStyleName("erp-form-label");
 		PresentationBasisValue = new ComboBox();
+		PresentationBasisValue.addStyleName("erp-form-control");
 		ItemGroup PresentationBasisValueGroup = new ItemGroup();
 		PresentationBasisValueGroup.setId(ItemConstants.GROUP_LC_PRESENTATION_BASIS);
 		List<Item> PresentationBasisValueList = itemService.findByItemGroup(PresentationBasisValueGroup);
@@ -544,21 +608,27 @@ public class AddLCWindow extends Window {
 		PresentationBasisValue.setItemCaptionPropertyId("name");	
 
 		Label PartialShipmentAllowed = new Label("Partial Shipment Allowed");
+		PartialShipmentAllowed.addStyleName("erp-form-label");
 		PartialShipmentAllowedValue = new OptionGroup();
+		PartialShipmentAllowedValue.addStyleName("erp-radio");
 		PartialShipmentAllowedValue.addItem("Yes");
 		PartialShipmentAllowedValue.addItem("No");
 		PartialShipmentAllowedValue.setValue("No");
 		PartialShipmentAllowedValue.addStyleName("horizontal");
 		
 		Label TranshipmentAllowed = new Label("Transhipment Allowed");
+		TranshipmentAllowed.addStyleName("erp-form-label");
 		TranshipmentAllowedValue = new OptionGroup();
+		TranshipmentAllowedValue.addStyleName("erp-radio");
 		TranshipmentAllowedValue.addItem("Yes");
 		TranshipmentAllowedValue.addItem("No");
 		TranshipmentAllowedValue.setValue("No");
 		TranshipmentAllowedValue.addStyleName("horizontal");
 		
 		Label LatestShipmentDate = new Label("Latest Shipment Date");
+		LatestShipmentDate.addStyleName("erp-form-label");
 		LatestShipmentDateValue = new DateField();
+		LatestShipmentDateValue.addStyleName("erp-form-control");
 		LatestShipmentDateValue.setRequired(true);
 		LatestShipmentDateValue.setRequiredError("Latest Shipment Date can not be null.");
 		LatestShipmentDateValue.setDateFormat("yyyy-MM-dd");
@@ -600,7 +670,7 @@ public class AddLCWindow extends Window {
 		gridLayout.addComponent(NegotiatingBank, 2, 3);
 		gridLayout.addComponent(NegotiatingBankValue, 3,3);
 		gridLayout.addComponent(AvailableBy, 4, 3);
-		gridLayout.addComponent(AvailableByValue, 5, 3);
+		gridLayout.addComponent(LatestOpenDateValue, 5, 3);
 		
 		gridLayout.addComponent(ExpiryDate, 0, 4);
 		gridLayout.addComponent(ExpiryDateValue, 1, 4);	
@@ -670,12 +740,15 @@ public class AddLCWindow extends Window {
 		
 		// 表单布局
 		GridLayout financeGrid = new GridLayout(6, 3);
+		financeGrid.addStyleName("erp-form");
 		mainLayout.addComponents(financeGrid);
 		financeGrid.setSpacing(true);
 		financeGrid.setWidth("100%");
 		
 		Label LCReference = new Label("L/C Ref.");
+		LCReference.addStyleName("erp-form-label");
 		LCReferenceValue = new TextField();
+		LCReferenceValue.addStyleName("erp-form-control");
 		LCReferenceValue.addValidator(new StringLengthValidator("L/C Ref. must be 0-50 characters.", 0, 50, true));
 		
 		LCReferenceValue.addValueChangeListener(e -> {
@@ -692,7 +765,9 @@ public class AddLCWindow extends Window {
 		});
 		
 		Label LCDesc = new Label("L/C Short Desc.");
+		LCDesc.addStyleName("erp-form-label");
 		LCDescValue = new TextField();
+		LCDescValue.addStyleName("erp-form-control");
 		LCDescValue.addValidator(new StringLengthValidator("L/C Short Desc. must be 0-255 characters.", 0, 255, true));
 		
 		LCDescValue.addValueChangeListener(e -> {
@@ -709,7 +784,9 @@ public class AddLCWindow extends Window {
 		});
 		
 		Label LCType = new Label("L/C Type");
+		LCType.addStyleName("erp-form-label");
 		LCTypeValue = new ComboBox();
+		LCTypeValue.addStyleName("erp-form-control");
 		ItemGroup LCTypeValueGroup = new ItemGroup();
 		LCTypeValueGroup.setId(ItemConstants.GROUP_LC_TYPE);
 		List<Item> LCTypeValueList = itemService.findByItemGroup(LCTypeValueGroup);
@@ -720,7 +797,9 @@ public class AddLCWindow extends Window {
 		LCTypeValue.setItemCaptionPropertyId("name");	
 		
 		Label IssuingBank = new Label("Issuing Bank");
+		IssuingBank.addStyleName("erp-form-label");
 		IssuingBankValue = new ComboBox();
+		IssuingBankValue.addStyleName("erp-form-control");
 		List<Company> IssuingBankValueList = companyService.findByCompanyTypeId(34);
 		BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
 		IssuingBankValueContainer.addAll(IssuingBankValueList);
@@ -729,7 +808,9 @@ public class AddLCWindow extends Window {
 		IssuingBankValue.setItemCaptionPropertyId("companyCode");	
 		
 		Label LCDate = new Label("Date of Issue");
+		LCDate.addStyleName("erp-form-label");
 		LCDateValue = new DateField();
+		LCDateValue.addStyleName("erp-form-control");
 		LCDateValue.setDateFormat("yyyy-MM-dd");
 		
 		financeGrid.addComponent(LCReference, 0, 0);
@@ -746,33 +827,27 @@ public class AddLCWindow extends Window {
 		
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
+		mainLayout.addComponent(ActionLayout);
+		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 		
 		save = new Button("Save Draft");
-		save.addStyleName("erp-btn erp-primary");
+		save.addStyleName("erp-btn erp-primary erp-mr-5");
 
 		submit = new Button("Submit LC");
-		submit.addStyleName("erp-btn erp-primary");
+		submit.addStyleName("erp-btn erp-dark erp-mr-5");
 		
-		resubmit = new Button("Submit LC");
-		resubmit.addStyleName("erp-btn erp-primary");
+		resubmit = new Button("Resubmit LC");
+		resubmit.addStyleName("erp-btn erp-dark erp-mr-5");
 		
 		cancel = new Button("Delete LC");
-		cancel.addStyleName("erp-btn erp-primary");
+		cancel.addStyleName("erp-btn erp-secondary");
 
 		ActionLayout.addComponent(save);
-		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_LEFT);
+		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 		ActionLayout.addComponent(submit);
-		mainLayout.addComponent(ActionLayout);
 		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
-		ActionLayout.addComponent(resubmit);
-		ActionLayout.setComponentAlignment(resubmit, Alignment.MIDDLE_CENTER);
-		ActionLayout.addComponent(cancel);
-		ActionLayout.setComponentAlignment(cancel, Alignment.MIDDLE_RIGHT);
+		
 
-		Panel panel = new Panel();
-		panel.setContent(mainLayout);
-		setContent(panel);
-		setModal(true);
 		
 		initEvent();
 	}
@@ -877,7 +952,7 @@ public class AddLCWindow extends Window {
 			lc.setIssueBank((Company) IssuingBankValue.getValue());
 			lc.setAdvisingBank((Company) AdvisingBankValue.getValue());
 			lc.setNegotiatingBank((Company) NegotiatingBankValue.getValue());
-			lc.setAvailableBy((Item) AvailableByValue.getValue());
+//			lc.setAvailableBy((Item) AvailableByValue.getValue());
 			lc.setLcDate(LCDateValue.getValue());
 			lc.setExpiryDate(ExpiryDateValue.getValue());
 			lc.setPlaceOfExpiry((Place) PlaceOfExpiryValue.getValue());
@@ -900,6 +975,7 @@ public class AddLCWindow extends Window {
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
 			lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
+			lc.setLatestOpenDate(LatestOpenDateValue.getValue());
 			
 			lc = lcService.save(lc);
 			
@@ -952,7 +1028,7 @@ public class AddLCWindow extends Window {
 			lc.setIssueBank((Company) IssuingBankValue.getValue());
 			lc.setAdvisingBank((Company) AdvisingBankValue.getValue());
 			lc.setNegotiatingBank((Company) NegotiatingBankValue.getValue());
-			lc.setAvailableBy((Item) AvailableByValue.getValue());
+//			lc.setAvailableBy((Item) AvailableByValue.getValue());
 			lc.setLcDate(LCDateValue.getValue());
 			lc.setExpiryDate(ExpiryDateValue.getValue());
 			lc.setPlaceOfExpiry((Place) PlaceOfExpiryValue.getValue());
@@ -975,6 +1051,7 @@ public class AddLCWindow extends Window {
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
 			lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
+			lc.setLatestOpenDate(LatestOpenDateValue.getValue());
 			
 			lc = lcService.save(lc);
 			
@@ -1005,51 +1082,11 @@ public class AddLCWindow extends Window {
 			
 		    commitAfter();						
 		});
-		
-		resubmit.addClickListener(e->{
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
-					.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list(); 
-			for(Task task:taskList){
-				Map<String, String> processInsteanceVariables = new HashMap<>();
-				processInsteanceVariables.put("RejectedAction", "ReSubmit");
-				taskService.setVariables(task.getId(), processInsteanceVariables);
-				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-				taskService.complete(task.getId());
-			}
-			
-		    commitAfter();
-		});
-		
-		cancel.addClickListener(e->{
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
-					.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list(); 
-			for(Task task:taskList){
-				Map<String, String> processInsteanceVariables = new HashMap<>();
-				processInsteanceVariables.put("RejectedAction", "Delete");
-				taskService.setVariables(task.getId(), processInsteanceVariables);
-				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-				taskService.complete(task.getId());
-			}
-			
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("LCConfirm").latestVersion().singleResult();
-			if(taskList.size() == 0){
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-				variables.put("eventType", "LC");
-				variables.put("eventAction", "Delete");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(lc.getId()).toString());
-	
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
-			}
-			
-		    commitAfter();
-		});
 	}
 	
 	private Table buildTable() {
 		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		table.setWidth("100%");
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
@@ -1189,7 +1226,7 @@ public class AddLCWindow extends Window {
 			IssuingBankValue.setValue(lc.getIssueBank());;
 			AdvisingBankValue.setValue(lc.getAdvisingBank());;
 			NegotiatingBankValue.setValue(lc.getNegotiatingBank());;
-			AvailableByValue.setValue(lc.getAvailableBy());;
+//			AvailableByValue.setValue(lc.getAvailableBy());
 			LCDateValue.setValue(lc.getLcDate());;
 			ExpiryDateValue.setValue(lc.getExpiryDate());;
 			PlaceOfExpiryValue.setValue(lc.getPlaceOfExpiry());;
@@ -1214,6 +1251,7 @@ public class AddLCWindow extends Window {
 			LCReferenceValue.setValue(lc.getLcReference());
 			LCDescValue.setValue(lc.getLcShortDesc());
 			LatestShipmentDateValue.setValue(lc.getLatestShipmentDate());
+			LatestOpenDateValue.setValue(lc.getLatestOpenDate());
 			
 			LcResourceMappingList = lcResourceService.findByLetterofcredit(lc);
 			

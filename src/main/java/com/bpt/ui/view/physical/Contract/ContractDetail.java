@@ -6,7 +6,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Contract;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.AttachmentBrowseCenter.BrowseCenterView;
-import com.bpt.ui.view.physical.Contract.Cost.ContractCostEventView;
+import com.bpt.ui.view.physical.Contract.Cost.ContractDetailCostView;
 import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
 import com.bpt.ui.view.physical.Contract.Insurance.InsuranceView;
 import com.bpt.ui.view.physical.Contract.Invoice.ContractInvoiceView;
@@ -39,7 +39,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 
 	private ContractDetailEventView contractDetailEventView;
 
-	private ContractCostEventView contractCostView;
+	private ContractDetailCostView contractCostView;
 
 	private ContractPaymentView contractPaymentView;
 
@@ -67,7 +67,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 		addTab(parameterSheet);
 		contractPriceCenterView = context.getBean(ContractPriceCenterView.class);
 		addTab(contractPriceCenterView);
-		contractCostView = context.getBean(ContractCostEventView.class);
+		contractCostView = context.getBean(ContractDetailCostView.class);
 		addTab(contractCostView);
 		contractPaymentView = context.getBean(ContractPaymentView.class);
 		addTab(contractPaymentView);
@@ -173,11 +173,11 @@ public class ContractDetail extends TabSheet implements BaseView {
 		this.loiView = loiView;
 	}
 
-	public ContractCostEventView getContractCostView() {
+	public ContractDetailCostView getContractCostView() {
 		return contractCostView;
 	}
 
-	public void setContractCostView(ContractCostEventView contractCostView) {
+	public void setContractCostView(ContractDetailCostView contractCostView) {
 		this.contractCostView = contractCostView;
 	}
 

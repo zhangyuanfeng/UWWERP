@@ -1166,7 +1166,7 @@
 
   }
   .erp-manage-card {
-    padding: 0 20px 20px 00px !important;
+    padding: 20px;
   }
   .erp-manage-card > .erp-card {
     border-radius: 4px;
@@ -1375,6 +1375,50 @@
     width: 100px;
   }
   .erp-excelView-item .erp-btn.erp-dark:hover {
+    background: $erp-primary;
+  }
+
+  /*------------------------------------------------------------------------------------*/
+  /*用户片卡展示*/
+  .erp-userView-item {
+    width: 186px !important;
+    width:220px !important;
+    height: 257px;
+    background: #fff;
+    border-radius: 6px;
+    margin: 5px 32px 32px 5px;
+    box-shadow: 0px 5px 5px rgba(0, 0, 0, 0.16), 1px 0 5px rgba(0, 0, 0, 0.16);
+  }
+  .erp-userView-item-layout {
+    height: 257px;
+    padding: 45px 0 30px;
+    display: block;
+  }
+  .erp-userView-item .erp-userView-item-title,
+  .erp-userView-item .erp-userView-item-desc {
+    text-align: center;
+    text-shadow: 0 1px 0px #fff;
+  }
+  .erp-userView-item .erp-userView-item-icon {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 30px;
+    border-radius:100%;
+  }
+  .erp-userView-item .erp-userView-item-title {
+    font-size: 18px;
+    color: $erp-font;
+    margin-bottom: 10px;
+  }
+  .erp-userView-item .erp-userView-item-desc {
+    font-size: 12px;
+    font-family:"microsoft yahei";
+    margin-bottom: 20px;
+  }
+  .erp-userView-item .erp-btn {
+    width: 100px;
+  }
+  .erp-userView-item .erp-btn.erp-dark:hover {
     background: $erp-primary;
   }
 }

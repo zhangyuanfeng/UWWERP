@@ -18,22 +18,28 @@ import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.MarketElement;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourcePriceQp;
+import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ItemService;
 import com.bpt.service.MarketElementService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.calculate.ExpressionCalculateService;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.DateField;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
@@ -72,6 +78,12 @@ public class ViewPriceComponentQPWindow extends Window {
 	
 	private MarketElementService marketElementService;
 	
+	private ContractShipmentEventService contractShipmentEventService;
+	
+	private ItemService itemService;
+	
+	private BillLadingService billLadingService;
+	
 	public ViewPriceComponentQPWindow(@Autowired ApplicationContext context)  {  
 		super(); // Set window caption			
 		center();
@@ -83,6 +95,12 @@ public class ViewPriceComponentQPWindow extends Window {
 		priceComponentService = context.getBean(PriceComponentService.class);
 		
 		marketElementService = context.getBean(MarketElementService.class);
+		
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		
+		itemService = context.getBean(ItemService.class);
+		
+		billLadingService = context.getBean(BillLadingService.class);
 		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -103,6 +121,8 @@ public class ViewPriceComponentQPWindow extends Window {
 		QPtable.setColumnHeader("referenceEventDate","Event Date");
 		QPtable.setColumnHeader("daysBefore","Before Days");
 		QPtable.setColumnHeader("daysAfter","After Days");
+		QPtable.setColumnHeader("dateStart", "Start Date");
+		QPtable.setColumnHeader("dateEnd", "End Date");
 		
 		QPtable.addGeneratedColumn("periodType", new ColumnGenerator() {
 			@Override
@@ -116,15 +136,21 @@ public class ViewPriceComponentQPWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ResourcePriceQp elementData = (ResourcePriceQp) itemId;
-				return new Label(elementData.getReferenceEventId().getEventName());
+				return new Label(elementData.getReferenceEventId().getName());
 			}
 		});
+		
+		
 		
 		QPtable.addGeneratedColumn("referenceEventDate", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ResourcePriceQp elementData = (ResourcePriceQp) itemId;
-				return new Label(elementData.getReferenceEventId().getEventTime().toString());
+				if(elementData.getReferenceEventId()!=null){
+					return new Label(getEventDate(elementData).toString());
+				}else{
+					return new Label();
+				}
 			}
 		});
 		
@@ -137,6 +163,83 @@ public class ViewPriceComponentQPWindow extends Window {
 				}else{
 					return new Label();
 				}
+			}
+		});
+		
+		QPtable.addGeneratedColumn("dateStart", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ResourcePriceQp elementData = (ResourcePriceQp) itemId;
+				if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month){
+					Date eventDate = getEventDate(elementData);
+	    	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+	    	        gcLast.setTime(eventDate);
+	    	        gcLast.add(Calendar.MONTH, 0);  
+	    	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
+	    	        Date startDay = gcLast.getTime();
+					return new Label(startDay.toString());
+				}else if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
+					Date eventDate = getEventDate(elementData);
+	    	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+	    	        gcLast.setTime(eventDate);
+	    	        gcLast.add(Calendar.MONTH, 1);  
+	    	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
+	    	        Date startDay = gcLast.getTime();
+					return new Label(startDay.toString());
+				}else if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period || elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period){
+	    			Date eventDate = getEventDate(elementData);
+	    	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+	    	        gcLast.setTime(eventDate);
+	    	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - elementData.getDayBefore());  
+	    	        Date startDay = gcLast.getTime();
+					return new Label(startDay.toString());
+				}else if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range){
+					if(elementData.getStartDay()!=null)
+						return new Label(elementData.getStartDay().toString());
+				}
+					
+				return new Label();
+				
+			}
+		});
+		
+		QPtable.addGeneratedColumn("dateEnd", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ResourcePriceQp elementData = (ResourcePriceQp) itemId;
+				Date endDay = new Date();
+				if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month){
+					Date eventDate = getEventDate(elementData);
+	    	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+	    	        gcLast.setTime(eventDate);
+	    	        gcLast.add(Calendar.MONTH, 1);  
+	    	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
+	    	        gcLast.add(Calendar.DAY_OF_MONTH, -1);
+	    	        endDay = gcLast.getTime();
+					return new Label(endDay.toString());
+				}else if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
+					Date eventDate = getEventDate(elementData);
+	    	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+	    	        gcLast.setTime(eventDate);
+	    	        gcLast.add(Calendar.MONTH, 2);  
+	    	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
+	    	        gcLast.add(Calendar.DAY_OF_MONTH, -1);
+	    	        endDay = gcLast.getTime();
+					return new Label(endDay.toString());
+				}else if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period || elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period){
+	    			Date eventDate = getEventDate(elementData);
+	    	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+	    	        gcLast.setTime(eventDate);
+	    	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + elementData.getDayAfter());  
+	    	        endDay = gcLast.getTime();
+					return new Label(endDay.toString());
+				}else if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range){
+					if(elementData.getStartDay()!=null)
+						return new Label(elementData.getEndDay().toString());
+				}
+					
+				return new Label();
+				
 			}
 		});
 		
@@ -191,74 +294,75 @@ public class ViewPriceComponentQPWindow extends Window {
 
 	public void initData(ContractResourcePrice contractResourcePrice,String indexName,String Value){
 		PriceIndex priceIndex = priceComponentService.findByComponentCode(indexName);
-		Date startDay;
-		Date endDay;
+		Date startDay = new Date(); ;
+		Date endDay = new Date();;
 		ResourcePriceQp resourcePriceQp = resourcePriceQPService.findByContractResourcePriceAndPriceIndexName(contractResourcePrice, indexName);
-		ContractShipmentEvent event = resourcePriceQp.getReferenceEventId();
-		
+	
 		QPValuecontainer.removeAllItems();
 		QPcontainer.removeAllItems();
 		
 		QPcontainer.addBean(resourcePriceQp);
+
 		
-		if(resourcePriceQp.getPeriodTypeId().getName().equals("Event Month")){
-			Date eventDate = event.getEventTime();
+		if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month){
+			Date eventDate = getEventDate(resourcePriceQp);
 	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 	        gcLast.setTime(eventDate);
 	        gcLast.add(Calendar.MONTH, 0);  
 	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
 	        startDay = gcLast.getTime();
 	        gcLast.add(Calendar.MONTH, 1);  
-	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
 	        endDay = gcLast.getTime();
-	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
-		}else if(resourcePriceQp.getPeriodTypeId().getName().equals("Event Month +1")){
-			Date eventDate = event.getEventTime();
+		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
+			Date eventDate = getEventDate(resourcePriceQp);
 	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 	        gcLast.setTime(eventDate);
 	        gcLast.add(Calendar.MONTH, 1);  
 	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
 	        startDay = gcLast.getTime();
-	        gcLast.add(Calendar.MONTH, 2);  
-	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
+	        gcLast.add(Calendar.MONTH, 1);  
 	        endDay = gcLast.getTime();
-	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
-		}else if(resourcePriceQp.getPeriodTypeId().getName().equals("Continue Period")){
-			Date eventDate = event.getEventTime();
+		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period || resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period){
+			Date eventDate = getEventDate(resourcePriceQp);
 	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 	        gcLast.setTime(eventDate);
 	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());  
 	        startDay = gcLast.getTime();
 	        gcLast.setTime(eventDate);
-	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter()+1);  
+	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() +1);  
 	        endDay = gcLast.getTime();
-	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
-		}else if(resourcePriceQp.getPeriodTypeId().getName().equals("Uncontinue Period")){
-			Date eventDate = event.getEventTime();
-	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
-	        
-	        gcLast.setTime(eventDate);
-	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());  
-	        startDay = gcLast.getTime();
-	        gcLast.setTime(eventDate);
-	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE));  
-	        endDay = gcLast.getTime();
-	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
-
-	        
-	        gcLast.setTime(eventDate);
-	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) +1);  
-	        startDay = gcLast.getTime();
-	        gcLast.setTime(eventDate);
-	        gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter()+1);  
-	        endDay = gcLast.getTime();
-	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
-	        
-
+		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range){
+			if(resourcePriceQp.getStartDay()!=null)
+				startDay = resourcePriceQp.getStartDay() ;
+			if(resourcePriceQp.getEndDay()!=null)
+				endDay = resourcePriceQp.getEndDay() ;
 		}
+		
+
+	    QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
+	
 		QPtable.setPageLength(QPtable.getItemIds().size());
 		QPValuetable.setPageLength(QPValuetable.getItemIds().size());
 		value.setValue("Index Avg Value: "+Value);
 	}
 	
+	private Date getEventDate(ResourcePriceQp elementData){
+		ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+		Date LabelValue = new Date();
+		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Load_Port_Nor_date){
+			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
+					elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
+			LabelValue = contractShipmentEvent.getEventTime();
+		}
+		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Discharge_Port_Nor_date){
+			List<Ladingbill> bl = billLadingService.findByResource(elementData.getContractResourcePrice().getContractResource());
+			if(bl.size() > 0)
+				LabelValue = bl.get(0).getIssueDate();
+		}
+		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date){
+			
+			LabelValue = contractShipmentEvent.getEventTime();
+		}
+		return LabelValue;
+	}
 }

@@ -18,33 +18,29 @@ public class PortCard extends CustomComponent{
 	
 	public PortCard(Port port){
 		this.portId = port.getId();
-        Panel panel=new Panel();
-        panel.setHeight("150px");
-        panel.setWidth("95%");
-        panel.addStyleName("default-card");
-        
+		this.addStyleName("erp-manage-card");
 		VerticalLayout mainlay=new VerticalLayout();
+        mainlay .addStyleName("erp-card erp-bg-white erp-p-10");
 		mainlay.setSpacing(true);
 		mainlay.setSizeFull();
 		
 		Label name=new Label(port.getName());
-		name.addStyleName(ValoTheme.LABEL_HUGE);
+		name.addStyleName("erp-manage-card-name");
 		
 		String str = port.getPlace() == null ? "" : port.getPlace().getName();
 		
 		Label desc=new Label(StringUtils.isTrimEmpty(str) ? port.getDesc() : str);
-		desc.addStyleName(ValoTheme.LABEL_LARGE);
-		mainlay.addComponents(name,desc);
+		desc.addStyleName("erp-manage-card-desc");
+		mainlay.addComponents(name, desc);
 				
-		panel.setContent(mainlay);
-		panel.addClickListener(e-> {
+		mainlay.addLayoutClickListener(e-> {
 				UI.getCurrent().getNavigator().navigateTo(EditPortViewImpl.EDITPORT_VIEW);
 				EditPortView editPortView = (EditPortView) UI.getCurrent().getNavigator()
 						.getCurrentView();
 				editPortView.init(portId);				
 			});
 		
-		setCompositionRoot(panel);
+		setCompositionRoot(mainlay);
 	}
 
 }

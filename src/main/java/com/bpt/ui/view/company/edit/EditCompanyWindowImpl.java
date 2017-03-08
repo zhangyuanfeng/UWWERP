@@ -72,8 +72,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 
 		//保存按钮
 		submit = new Button(StringConstants.SAVE);
-		submit.setWidth("200px");		
-		submit.addStyleName("crm-btn crm-primary");
+		submit.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
@@ -107,14 +106,15 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 	public GridLayout buildGrid(){	
 		// 表格布局
 		grid = new GridLayout(2, 8);
+		grid.addStyleName("erp-form");
 		grid.setWidth("100%");
-		grid.setColumnExpandRatio(0, 4 * 1.0f);
-		grid.setColumnExpandRatio(1, 1.0f);
 
 		companyType = new Label();
+		companyType.addStyleName("erp-form-label");
 		companyType.setCaption(StringConstants.COMPANY_TYPE);
 		
 		companyCode = new TextField(StringConstants.COMPANY_CODE);
+		companyCode.addStyleName("erp-form-control");
 		companyCode.setRequired(true);
 		companyCode.setRequiredError(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
 		companyCode.addValidator(new StringLengthValidator("The Company Code must be 1-20 characters.", 1, 20, false));
@@ -128,6 +128,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		companyTypeComboBox.setNullSelectionItemId("");
 */		
 		companyName = new TextField(StringConstants.COMPANY_NAME);
+		companyName.addStyleName("erp-form-control");
 		companyName.setWidth("250px");
 		companyName.setRequired(true);
 		companyName.setRequiredError(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
@@ -135,20 +136,25 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		companyName.setImmediate(true);
 		
 		companyNameCn = new TextField(StringConstants.COMPANY_NAME_CN);
+		companyNameCn.addStyleName("erp-form-control");
 		companyNameCn.setWidth("250px");
 		companyNameCn.addValidator(new StringLengthValidator("The Company Name Cn must be 1-255 characters.", 0, 255, true));
 		
 		companyAddress = new TextField(StringConstants.COMPANY_ADDRESS);
+		companyAddress.addStyleName("erp-form-control");
 		companyAddress.setWidth("300px");
 		companyAddress.addValidator(new StringLengthValidator("The Company Address must be 1-255 characters.", 0, 255, true));
 		
 		companyPhone = new TextField(StringConstants.COMPANY_PHONE);
+		companyPhone.addStyleName("erp-form-control");
 		companyPhone.addValidator(new StringLengthValidator("The Company Phone must be 1-50 characters.", 0, 50, true));
 		
 		companyFax = new TextField(StringConstants.COMPANY_FAX);
+		companyFax.addStyleName("erp-form-control");
 		companyFax.addValidator(new StringLengthValidator("The Company Fax must be 1-50 characters.", 0, 50, true));
 		
 		companyEmail = new TextField(StringConstants.COMPANY_EMAIL);
+		companyEmail.addStyleName("erp-form-control");
 		companyEmail.setWidth("250px");
 		companyEmail.addValidator(new StringLengthValidator("The Company Email must be 1-100 characters.", 0, 100, true));
 
@@ -358,7 +364,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 		boolean flag=true;
 		if (StringUtils.isTrimEmpty(companyCode.getValue())) {
 //			companyCode.setValue(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
-			companyCode.addStyleName("crm-form-group error");
+			companyCode.addStyleName("erp-form-group error");
 			flag= false;
 		}else{
 			Company company = presenter.getCompany();
@@ -367,20 +373,20 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 				showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
 				flag= false;
 			}else{			
-				companyCode.removeStyleName("crm-form-group error");
+				companyCode.removeStyleName("erp-form-group error");
 			}
 		}
 		/*if (companyTypeComboBox.getValue() == null) {
 			companyTypeComboBox.setValue(StringConstants.COMPANY_TYPE_CANNOT_BE_NULL);
-			companyTypeComboBox.addStyleName("crm-form-group error");
+			companyTypeComboBox.addStyleName("erp-form-group error");
 			flag= false;
 		}else{
 			companyTypeComboBox.setValue("");
-			companyTypeComboBox.removeStyleName("crm-form-group error");
+			companyTypeComboBox.removeStyleName("erp-form-group error");
 		}*/
 		if (StringUtils.isTrimEmpty(companyName.getValue())) {
 //			companyName.setValue(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
-			companyName.addStyleName("crm-form-group error");
+			companyName.addStyleName("erp-form-group error");
 			flag= false;
 		}else{
 			Company company = presenter.getCompany();
@@ -389,7 +395,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 				showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
 				flag= false;
 			}else{			
-				companyName.removeStyleName("crm-form-group error");
+				companyName.removeStyleName("erp-form-group error");
 			}
 		}		
 

@@ -14,6 +14,7 @@ import com.bpt.ui.view.user.user.team.AfterEditUserMemeber;
 import com.bpt.ui.view.user.user.team.AfterSelectTeam;
 import com.bpt.ui.view.user.user.team.EditUserMemeberWindow;
 import com.bpt.ui.view.user.user.team.SelectTreamWindow;
+import com.bpt.util.ERPPanel;
 import com.constant.DisplayConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -71,118 +72,99 @@ public class UserInfoView extends CustomComponent implements BaseView {
 	}
 
 	private void initUI() {
-		// 外层再添加一个VerticalLayout
-		VerticalLayout outLayout = new VerticalLayout();
-		outLayout.setSizeFull();
-		
-		// panel滚动
-		Panel panel = new Panel();
-		panel.setSizeFull();
-		outLayout.addComponent(panel);
-		outLayout.setExpandRatio(panel, 14 * 1.0f);
+		setSizeFull();
 		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setMargin(true);
+		mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
+		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		panel.setContent(mainLayout);
-
-		VerticalLayout userInfoLayout = buildUserInfo();
-		userInfoLayout.setSpacing(true);
+		setCompositionRoot(mainLayout);
+		
+		// 用户信息布局
+		ERPPanel userInfoLayout = buildUserInfo();
 		mainLayout.addComponent(userInfoLayout);
 		
+		//团队信息
 		VerticalLayout teamsInfoLayout = buildTeamsInfo();
 		teamsInfoLayout.setSpacing(true);
 		mainLayout.addComponent(teamsInfoLayout);
 
-		setSizeFull();
-		setCompositionRoot(outLayout);
+		
 	}
 
-	private VerticalLayout buildUserInfo() {
-		VerticalLayout ver = new VerticalLayout();
-
-		HorizontalLayout optionLayout = new HorizontalLayout();
-
-		Label partyInfo = new Label(StringConstants.USER_INFO);
-		partyInfo.addStyleName("crm-fs-16 crm-fb crm-txt-blue");
+	//基本信息
+	private ERPPanel buildUserInfo() {
+		ERPPanel panel = new ERPPanel();
+		panel.setSizeUndefined();
+		panel.setHeader(StringConstants.USER_INFO);
+		
 		// 编辑
 		editUser = new Button(StringConstants.EDIT_USER);
-		editUser.addStyleName(ValoTheme.BUTTON_PRIMARY);
-		editUser.addStyleName("crm-btn crm-secondary");
-
-		optionLayout.setWidth("500px");
-		optionLayout.addComponents(partyInfo, editUser);
-		optionLayout.setComponentAlignment(editUser, Alignment.MIDDLE_RIGHT);
-
-		ver.addComponent(optionLayout);
+		editUser.addStyleName("erp-btn erp-dark");
+		panel.addHeaderBtns(editUser);
 
 		// 客户基本信息
 		parytInfo = new GridLayout(2, 6);
-		parytInfo.addStyleName("crm-form-view");
-		parytInfo.setWidth("700px");
-		parytInfo.setSpacing(false);
-		parytInfo.setColumnExpandRatio(0, 1.0f);
-		parytInfo.setColumnExpandRatio(1, 4 * 1.0f);
-		ver.addComponent(parytInfo);
+		parytInfo.addStyleName("erp-form-view");
+		parytInfo.setSizeUndefined();
+		panel.addBodyContent(parytInfo);
 
 		Label useridLabel = new Label(StringConstants.USER_ACCOUNT+":");
-		useridLabel.addStyleName("crm-control-label");
+		useridLabel.addStyleName("erp-control-label");
 		userid = new Label();
-		userid.addStyleName("crm-form-control");
+		userid.addStyleName("erp-form-control");
 		parytInfo.addComponent(useridLabel, 0, 0);
 		parytInfo.addComponent(userid, 1, 0);
 		
 		Label passwordLabel = new Label(StringConstants.USER_PWD+":");
-		passwordLabel.addStyleName("crm-control-label");
+		passwordLabel.addStyleName("erp-control-label");
 		password = new Label();
-		password.addStyleName("crm-form-control");
+		password.addStyleName("erp-form-control");
 		parytInfo.addComponent(passwordLabel, 0, 1);
 		parytInfo.addComponent(password, 1, 1);
 
 		Label firstnameLabel = new Label(StringConstants.USER_FIRSTNAME+":");
-		firstnameLabel.addStyleName("crm-control-label");
+		firstnameLabel.addStyleName("erp-control-label");
 		firstname = new Label();
-		firstname.addStyleName("crm-form-control");
+		firstname.addStyleName("erp-form-control");
 		parytInfo.addComponent(firstnameLabel, 0, 2);
 		parytInfo.addComponent(firstname, 1, 2);
 
 		Label lastnameLabel = new Label(StringConstants.USER_LASTNAME+":");
-		lastnameLabel.addStyleName("crm-control-label");
+		lastnameLabel.addStyleName("erp-control-label");
 		lastname = new Label();
-		lastname.addStyleName("crm-form-control");
+		lastname.addStyleName("erp-form-control");
 		parytInfo.addComponent(lastnameLabel, 0, 3);
 		parytInfo.addComponent(lastname, 1, 3);
 		
 		Label mobileLabel = new Label(StringConstants.USER_MOBILE+":");
-		mobileLabel.addStyleName("crm-control-label");
+		mobileLabel.addStyleName("erp-control-label");
 		mobile = new Label();
-		mobile.addStyleName("crm-form-control");
+		mobile.addStyleName("erp-form-control");
 		parytInfo.addComponent(mobileLabel, 0, 4);
 		parytInfo.addComponent(mobile, 1, 4);
 
 		Label emailLabel = new Label(StringConstants.USER_EMAIL+":");
-		emailLabel.addStyleName("crm-control-label");
+		emailLabel.addStyleName("erp-control-label");
 		email = new Label();
-		email.addStyleName("crm-form-control");
+		email.addStyleName("erp-form-control");
 		parytInfo.addComponent(emailLabel, 0, 5);
 		parytInfo.addComponent(email, 1, 5);
 		
-		return ver;
+		return panel;
 	}
 
-	public VerticalLayout buildTeamsInfo() {
-		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("700px");
+	//团队信息
+	public ERPPanel buildTeamsInfo() {
+		ERPPanel panel = new ERPPanel();
+		panel.setHeader(StringConstants.USER_TEAM);
 		
-		HorizontalLayout btnLayout = new HorizontalLayout();
-		mainLayout.addComponent(btnLayout);
-		btnLayout.setSpacing(true);
-		mainLayout.setComponentAlignment(btnLayout, Alignment.TOP_RIGHT);
-
+		//添加团队信息 
 		Button selectTeam = new Button("Select Team");
+		selectTeam.addStyleName("erp-btn erp-primary");
 		selectTeam.setIcon(FontAwesome.PLUS);
-		btnLayout.addComponent(selectTeam);
+		panel.addHeaderBtns(selectTeam);
 		selectTeam.addClickListener(e -> {
 			AfterSelectTeam prvAfter = new AfterSelectTeam() {
 				@Override
@@ -197,11 +179,13 @@ public class UserInfoView extends CustomComponent implements BaseView {
 			UI.getCurrent().addWindow(window);
 		});
 		
+		//表格
 		teamsTable = new Table();
 		teamsTable.addStyleName("erp-table erp-table-striped");
-		mainLayout.addComponent(teamsTable);
-//		teamsTable.setCaption("User Teams");
 		teamsTable.setWidth("100%");
+		panel.addBodyContent(teamsTable);
+//		teamsTable.setCaption("User Teams");
+		
 		
 		teamsContainer = new BeanItemContainer<UserMemeber>(UserMemeber.class);
 		teamsTable.setContainerDataSource(teamsContainer);
@@ -302,7 +286,7 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		
 		teamsTable.setVisibleColumns("company", "department", "team", "role", "action");
 
-		return mainLayout;
+		return panel;
 	}
 	// 用于显示客户基本信息
 	public void initUserInfo(User user, List<UserMemeber> userMemebers) {

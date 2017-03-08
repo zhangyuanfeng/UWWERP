@@ -1,60 +1,37 @@
 package com.bpt.ui.view.physical.Contract.Cost;
 
-import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
-import com.bpt.entity.ContractShipmentEvent;
-import com.bpt.entity.Contractresource;
 import com.bpt.entity.ItemGroup;
 import com.bpt.service.ContractCostService;
-import com.bpt.service.ContractService;
-import com.bpt.service.ContractShipmentEventService;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.ui.view.physical.Contract.MainDetail.AddCommodityWindow;
-import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
 import com.bpt.util.ERPPanel;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")
 @Component
 @UIScope
-public class ContractCostEventView extends CustomComponent {
+public class ContractDetailCostView extends CustomComponent implements CostRefresh {
 
-
-	private GridLayout grid;
 	private ApplicationContext context;
-	private TextField searchText;
 	
 	private Contract contract;
 	
-	private ContractService contractService;
-	
 	private ContractCostService contractCostService;
-	
-	private Label ContractReference;
-	
+		
 	// 2017-02-24 BE-67
 	private ERPPanel panel;
 	private BeanItemContainer<ContractCost> container;
@@ -64,7 +41,7 @@ public class ContractCostEventView extends CustomComponent {
 	private BeanItemContainer<ContractCost> otherContainer;
 	private Table otherTable ;
 
-	public ContractCostEventView(@Autowired ApplicationContext context) {
+	public ContractDetailCostView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contract = new Contract();
 
@@ -108,6 +85,7 @@ public class ContractCostEventView extends CustomComponent {
 		table.setColumnHeader("amount", "Amount");
 		table.setColumnHeader("currency", "Currency");
 		table.setColumnHeader("detail", "Detail");
+		table.setColumnHeader("paymentTerm", "Payment Term");
 		table.setColumnHeader("Action", "Action");
 
 		table.addStyleName("components-inside");
@@ -152,6 +130,16 @@ public class ContractCostEventView extends CustomComponent {
 
 			}
 		});
+		
+		table.addGeneratedColumn("paymentTerm", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				return new Label(elementData.getPaymentTerm()==null?"":elementData.getPaymentTerm().getName());
+
+			}
+		});
+
 
 		table.addGeneratedColumn("Action", new ColumnGenerator() {
 			@Override
@@ -174,7 +162,7 @@ public class ContractCostEventView extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail",
+		table.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail","paymentTerm",
 				"Action");
 
 		// 2017-02-24 BE-67
@@ -190,8 +178,8 @@ public class ContractCostEventView extends CustomComponent {
 		otherPanel.addHeaderBtns(addContract);
 		addContract.addStyleName("erp-btn erp-primary");
 		addContract.addClickListener(e -> {
-			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context);
-			addContractEventWindow.initNewEvent(contract);
+			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context, ContractDetailCostView.this);
+			addContractEventWindow.initNewCost(contract);
 			addContractEventWindow.setWidth("500px");
 			UI.getCurrent().addWindow(addContractEventWindow);
 		});
@@ -216,6 +204,7 @@ public class ContractCostEventView extends CustomComponent {
 		otherTable.setColumnHeader("amount", "Amount");
 		otherTable.setColumnHeader("currency", "Currency");
 		otherTable.setColumnHeader("detail", "Detail");
+		otherTable.setColumnHeader("paymentTerm", "Payment Term");
 		otherTable.setColumnHeader("Action", "Action");
 
 		otherTable.addStyleName("components-inside");
@@ -261,6 +250,16 @@ public class ContractCostEventView extends CustomComponent {
 			}
 		});
 
+		otherTable.addGeneratedColumn("paymentTerm", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				return new Label(elementData.getPaymentTerm()==null?"":elementData.getPaymentTerm().getName());
+
+			}
+		});
+
+		
 		otherTable.addGeneratedColumn("Action", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -269,7 +268,7 @@ public class ContractCostEventView extends CustomComponent {
 				Button editButton = new Button("Edit");
 
 				editButton.addClickListener(e -> {
-					AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context);
+					AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context, ContractDetailCostView.this);
 					addContractEventWindow.initEditData(elementData);
 					addContractEventWindow.setWidth("500");
 					UI.getCurrent().addWindow(addContractEventWindow);
@@ -289,7 +288,7 @@ public class ContractCostEventView extends CustomComponent {
 			}
 		});
 
-		otherTable.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail",
+		otherTable.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail", "paymentTerm",
 				"Action");
 	}
 
@@ -320,4 +319,8 @@ public class ContractCostEventView extends CustomComponent {
 	}
 
 
+	@Override
+	public void refresh(Contract contract) {
+		initDate(contract);
+	}
 }

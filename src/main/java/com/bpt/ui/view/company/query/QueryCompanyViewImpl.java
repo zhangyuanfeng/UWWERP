@@ -112,7 +112,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		bodyLayout.setExpandRatio(panel, 1.0f);
 */
 		Table table = buildTable();
-		table.setWidth("100%");
+		table.setSizeFull();
 		bodyLayout.addComponent(table);
 		bodyLayout.setExpandRatio(table, 1.0f);
 		
@@ -179,6 +179,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 	private Table buildTable() {
 
 		table = new Table();
+		table.setSizeFull();
 		table.addStyleName("erp-table erp-table-striped erp-table-hover");
 		table.setPageLength(10);
 		

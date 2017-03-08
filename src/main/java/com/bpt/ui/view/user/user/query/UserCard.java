@@ -1,8 +1,21 @@
 package com.bpt.ui.view.user.user.query;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.configure.FtpHelper;
 import com.bpt.entity.User;
 import com.bpt.ui.view.user.user.edit.info.UserInfoView;
+import com.vaadin.server.StreamResource;
+import com.vaadin.server.ThemeResource;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.Image;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.UI;
@@ -13,20 +26,36 @@ import com.vaadin.ui.themes.ValoTheme;
 public class UserCard extends CustomComponent{
 	
 	private Integer userId;
+	private Label userName;
+	private Image modluleIcon;
+	private ApplicationContext context;
 	
 	public UserCard(User user){
 		this.userId = user.getId();
-        Panel panel=new Panel();
-        panel.setHeight("150px");
-        panel.setWidth("95%");
-        panel.addStyleName("default-card");
-        
-		VerticalLayout mainlay=new VerticalLayout();
-		mainlay.setSpacing(true);
-		mainlay.setSizeFull();
+      
+		//卡片展示样式
+		this.addStyleName("erp-customCardView-item erp-userView-item");
+						
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-userView-item-layout");
+		mainLayout.setSizeFull();
+		setCompositionRoot(mainLayout);
 		
-		Label name=new Label(user.getUserid());
-		name.addStyleName(ValoTheme.LABEL_HUGE);
+		//头像
+		modluleIcon = new Image(null, new ThemeResource("img/profile-pie-300px.jpg"));
+		modluleIcon.setWidth("80px");
+		modluleIcon.setHeight("80px");
+		modluleIcon.addStyleName("erp-userView-item-icon");
+		mainLayout.addComponent(modluleIcon);
+		mainLayout.setComponentAlignment(modluleIcon, Alignment.MIDDLE_CENTER);
+		//初始用户信息
+		setUserImage(user);
+
+		//姓名
+		userName=new Label(user.getFirstname() + " " + user.getLastname());
+		userName.addStyleName("erp-userView-item-title");
+		mainLayout.addComponents(userName);
 		
 		StringBuffer description = new StringBuffer();
 		description.append(user.getFirstname() == null ? "" : user.getFirstname());
@@ -36,19 +65,39 @@ public class UserCard extends CustomComponent{
 				.append(user.getLastname());
 		}
 		
-		Label desc=new Label(description.toString());
-		desc.addStyleName(ValoTheme.LABEL_LARGE);
-		mainlay.addComponents(name,desc);
-				
-		panel.setContent(mainlay);
-		panel.addClickListener(e-> {
+		//按钮
+		Button moduleBtn = new Button("Click to view");
+		moduleBtn.addStyleName("erp-btn erp-dark erp-radius-circle-22");
+		moduleBtn.addClickListener(e-> {
 				UI.getCurrent().getNavigator().navigateTo(UserInfoView.USER_INFO_VIEW);
 				UserInfoView view = (UserInfoView) UI.getCurrent().getNavigator()
 						.getCurrentView();
 				view.getPresenter().findOne(userId);;				
 			});
+		mainLayout.addComponents(moduleBtn);
+		mainLayout.setComponentAlignment(moduleBtn, Alignment.BOTTOM_CENTER);
 		
-		setCompositionRoot(panel);
+		
 	}
+	
+	public void setUserImage(User user) {
+		// 图片
+		if (user.getPicture() != null) {
+			StreamResource.StreamSource source = new StreamResource.StreamSource() {
+				@Override
+				public InputStream getStream() {
+					String directory = "/ERP/user";
+					FtpHelper ftpHelper = context.getBean(FtpHelper.class, directory);
+					ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+					ftpHelper.retrieveFile(user.getPicture(), outputStream);
+					return new ByteArrayInputStream(outputStream.toByteArray());
+				}
+			};
+			modluleIcon.setSource(new StreamResource(source, user.getPicture()));
+		} else {
+			modluleIcon.setSource(new ThemeResource("img/profile-pic-300px.jpg"));
+		}
+	}
+
 
 }
