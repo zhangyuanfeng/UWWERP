@@ -239,7 +239,7 @@ public class ContractDetailParameterView extends CustomComponent {
 													if (resource != null) {
 														if (!resource.getEventId()
 																.equals(contractShipEvent.getEventId())) {
-															if (select.getCaption().equals(resource.getEventName())) {
+//															if (select.getCaption().equals(resource.getEventName())) {
 																ContractShipmentEvent cseResource = null;
 																for (ContractShipmentEvent resourcecse : resourceeventList2) {
 																	if (resourcecse.getEventName()
@@ -261,7 +261,7 @@ public class ContractDetailParameterView extends CustomComponent {
 																	newText.setValue(df
 																			.format(resourcecomponentEvent.getValue()));
 																	table.getItem(rnum)
-																			.getItemProperty(resource.getEventName())
+																			.getItemProperty(commodityName)
 																			.setValue(newText);
 																} else {
 																	TextField newText = new TextField();
@@ -270,10 +270,10 @@ public class ContractDetailParameterView extends CustomComponent {
 																			"The newText is a Double and has 1-3 decimal places."));
 																	newText.setValue("");
 																	table.getItem(rnum)
-																			.getItemProperty(resource.getEventName())
+																			.getItemProperty(commodityName)
 																			.setValue(newText);
 																}
-															}
+//															}
 														}
 													}
 												}
