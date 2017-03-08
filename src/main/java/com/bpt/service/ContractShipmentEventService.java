@@ -20,10 +20,9 @@ public class ContractShipmentEventService {
 
 	@Autowired
 	private ContractShipmentEventRepository contractShipmentEventRepository;
-	
+
 	@Autowired
 	private ContractEventFileRepository contractEventFileRepository;
-
 
 	public ContractShipmentEvent findById(int id) {
 		return contractShipmentEventRepository.findById(id);
@@ -32,7 +31,7 @@ public class ContractShipmentEventService {
 	public List<ContractShipmentEvent> findByContract(Contract type) {
 		return contractShipmentEventRepository.findByContractOrderByEventTime(type);
 	}
-	
+
 	public List<ContractShipmentEvent> findEventByContract(Contract contract) {
 		return contractShipmentEventRepository.findByContract(contract);
 	}
@@ -40,33 +39,36 @@ public class ContractShipmentEventService {
 	public List<ContractShipmentEvent> findByContractAndParamenterUpdateNeed(Contract type, Integer need) {
 		return contractShipmentEventRepository.findByContractAndParamenterUpdateNeed(type, need);
 	}
-	
-	public List<ContractShipmentEvent> findByContractResouceAndParamenterUpdateNeed(Contractresource resource, Integer need) {
-		return contractShipmentEventRepository.findByContractResourcAndParamenterUpdateNeed(resource.getContract(), resource, need);
+
+	public List<ContractShipmentEvent> findByContractResouceAndParamenterUpdateNeed(Contractresource resource,
+			Integer need) {
+		return contractShipmentEventRepository.findByContractResourcAndParamenterUpdateNeed(resource.getContract(),
+				resource, need);
 	}
 
 	public ContractShipmentEvent findByContractAndEventId(Contract type, Item event) {
 		return contractShipmentEventRepository.findByContractAndEventId(type, event);
 	}
+
 	
 	public List<ContractShipmentEvent> findByContractresourceAndEventId(Contractresource resource,Item eventType){
 		return contractShipmentEventRepository.findByContractresourceAndEventId(resource, eventType);
 	}
 	
-	public ContractShipmentEvent save(ContractShipmentEvent contract, Set<ContractEventFile> contractEventFileLis) {
+	public ContractShipmentEvent save(ContractShipmentEvent contractShipmentEvent, Set<ContractEventFile> contractEventFileLis) {
 		if (!ObjectUtils.isEmpty(contractEventFileLis)) {
 			for (ContractEventFile textInfoField : contractEventFileLis) {
-				textInfoField.setContractShipmentEvent(contract);
+				textInfoField.setContractShipmentEvent(contractShipmentEvent);
 			}
 
-			contract.setContractEventFileList(contractEventFileLis);
+			contractShipmentEvent.setContractEventFileList(contractEventFileLis);
 		}
 
-		contractShipmentEventRepository.save(contract);
+		contractShipmentEventRepository.save(contractShipmentEvent);
 
 		contractEventFileRepository.save(contractEventFileLis);
 
-		return contract;
+		return contractShipmentEvent;
 	}
 
 	public void delete(ContractShipmentEvent contract) {
@@ -77,10 +79,11 @@ public class ContractShipmentEventService {
 		// TODO Auto-generated method stub
 		return contractShipmentEventRepository.findByContractAndEventName(contract, string);
 	}
-	
+
 	public ContractShipmentEvent findByContractresourceAndEventName(Contractresource contractresource, String string) {
 		// TODO Auto-generated method stub
-		return contractShipmentEventRepository.findByContractresourceAndEventName(contractresource.getContract(),contractresource, string);
+		return contractShipmentEventRepository.findByContractresourceAndEventName(contractresource.getContract(),
+				contractresource, string);
 	}
 	
 	public ContractShipmentEvent findByContractresourceAndSubeventType(Contractresource resource,Item subeventType){

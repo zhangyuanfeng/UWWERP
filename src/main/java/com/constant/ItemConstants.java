@@ -73,6 +73,8 @@ public class ItemConstants {
 	// 结算指标
 	public static final int GROUP_CHEMICAL_SETTLEMENT = 57;
 	public static final int GROUP_SETTLEMENT = 53;
+	// 投保条款
+	public static final int GROUP_INSURANCE_COVER = 58;
 	
 	public static final int GROUP_QP_EVENT_TYPE = 54;
 
@@ -169,6 +171,9 @@ public class ItemConstants {
 	public static final int ITEM_COST_PENDING_APPROVAL = 128;
 	// 信用证已寄出
 	public static final int ITEM_LC_SENT = 149;
+
+	// 合同时间 报船
+	public static final int ITEM_VESSEL_NOMINATION = 170;
 
 	// ***************************************************************
 	
