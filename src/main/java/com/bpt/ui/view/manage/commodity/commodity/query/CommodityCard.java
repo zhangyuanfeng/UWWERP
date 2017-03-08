@@ -11,6 +11,7 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Image;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 public class CommodityCard extends CustomComponent {
@@ -19,6 +20,8 @@ public class CommodityCard extends CustomComponent {
 
 	private Label descriptionLabel;
 
+	private VerticalLayout mainlay;
+	
 	public CommodityCard(Commodity commodity) {
 		this.id = commodity.getId();
 		initUI(commodity);
@@ -26,24 +29,17 @@ public class CommodityCard extends CustomComponent {
 	}
 
 	private void initUI(Commodity commodity) {
-		addStyleName(" crm-manage-card");
-		setWidth("100%");
-		setHeight("150px");
-
-		panel = new HorizontalLayout();
-		panel.setSizeFull();
-		panel.addStyleName("crm-card crm-card-block");
-
-		// 左布局
-		CssLayout lftLayout = new CssLayout();
-		lftLayout.addStyleName("crm-pull-left");
-		panel.addComponent(lftLayout);
-		panel.setExpandRatio(lftLayout, 0.8f);
+		this.addStyleName("erp-manage-card");
+		mainlay=new VerticalLayout();
+        mainlay .addStyleName("erp-card erp-bg-white erp-p-10");
+		mainlay.setSpacing(true);
+		mainlay.setSizeFull();
+		
 
 		// 模块
 		Label modluleLabel = new Label(commodity.getName());
-		modluleLabel.addStyleName("crm-manage-card-name");
-		lftLayout.addComponent(modluleLabel);
+		modluleLabel.addStyleName("erp-manage-card-name");
+		mainlay.addComponent(modluleLabel);
 
 		StringBuffer sb = new StringBuffer();
 		if (!StringUtils.isTrimEmpty(commodity.getGrade()))
@@ -58,24 +54,24 @@ public class CommodityCard extends CustomComponent {
 			.append(commodity.getCountry().getName());
 
 		descriptionLabel = new Label(sb.toString());
-		descriptionLabel.addStyleName("crm-manage-card-desc");
-		lftLayout.addComponent(descriptionLabel);
+		descriptionLabel.addStyleName("erp-manage-card-desc");
+		mainlay.addComponent(descriptionLabel);
 		
 		//图片
 		// 左布局
-		CssLayout rgtLayout = new CssLayout();
+		/*CssLayout rgtLayout = new CssLayout();
 		rgtLayout.setWidth("");
 		rgtLayout.addStyleName("crm-pull-right crm-manage-card-imgbox");
 		panel.addComponent(rgtLayout);
 		Image img = new Image(null,new ThemeResource("img/product-t.png"));
 		img.addStyleName("crm-manage-card-img");
 		rgtLayout.addComponent(img);
-
-		setCompositionRoot(panel);
+*/
+		setCompositionRoot(mainlay);
 	}
 
 	private void initEvent() {
-		panel.addLayoutClickListener(e -> {
+		mainlay.addLayoutClickListener(e -> {
 			Navigator navigator = UI.getCurrent().getNavigator();
 			navigator.navigateTo(CommodityInfoView.COMMODITY_INFO_VIEW);
 			CommodityInfoView view = (CommodityInfoView) navigator.getCurrentView();

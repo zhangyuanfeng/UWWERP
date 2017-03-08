@@ -18,6 +18,7 @@ public class PortCard extends CustomComponent{
 	
 	public PortCard(Port port){
 		this.portId = port.getId();
+		
 		this.addStyleName("erp-manage-card");
 		VerticalLayout mainlay=new VerticalLayout();
         mainlay .addStyleName("erp-card erp-bg-white erp-p-10");

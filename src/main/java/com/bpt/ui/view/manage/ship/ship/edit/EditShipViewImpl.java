@@ -8,6 +8,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ship;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.ship.ShipManageView;
 import com.constant.StringConstants;
@@ -85,41 +86,49 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 	}
 
 	public void initUI() {
-		addStyleName("default-textfield");
-		
-		Panel panel = new Panel();
-		panel.setSizeFull();
+		setSizeFull();
 		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		panel.setContent(mainLayout);
+		mainLayout.setSizeFull();
+		mainLayout.addStyleName("erp-box-block");
+		
+		//自定义容器
+		//自定义容器
+		ERPPanel panel = new ERPPanel();
+		panel.setWidth("100%");
+		panel.setHeader("Detail");
+		mainLayout.addComponent(panel);
 
-		HorizontalLayout operation = new HorizontalLayout();
-		mainLayout.addComponent(operation);
-		operation.setWidth("400px");
-
+		//返回
 		back = new Button(StringConstants.BACK);
-		back.addStyleName("erp-btn erp-primary");
-		operation.addComponent(back);
-		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
+		back.addStyleName("erp-btn erp-secondary");
+		panel.addHeaderComponents(back);
 		
 		delete = new Button(StringConstants.DELETE);
 //		operation.addComponent(delete);
 //		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
 		
+		//保存
+		commit = new Button(StringConstants.SUBMIT);
+		commit.addStyleName("erp-btn erp-dark");
+		panel.addHeaderComponents(commit);
+		
+		//grid view
 		GridLayout grid=new GridLayout(4,7);
-		grid.setWidth("100%");
+		grid.addStyleName("erp-form");
 		grid.setSpacing(true);
-		mainLayout.addComponent(grid);
+		panel.addBodyContent(grid);
 		
-		VerticalLayout shipOwnerLayout = new VerticalLayout();
+		//
+		HorizontalLayout shipOwnerLayout = new HorizontalLayout();
+		shipOwnerLayout.addStyleName("erp-form-group erp-form-control-required");
 		grid.addComponent(shipOwnerLayout,0,0);
-		
 		Label shipOwnerLabel = new Label(StringConstants.SHIP_OWNER);
+		shipOwnerLabel.addStyleName("erp-form-label erp-min-lg");
 		shipOwnerLayout.addComponent(shipOwnerLabel);
 		shipOwnerComboBox = new ComboBox();
+		shipOwnerComboBox.addStyleName("erp-form-control");
 		shipOwnerComboBox.setRequired(true);
 		shipOwnerComboBox.setRequiredError(StringConstants.SHIP_OWNER_CAN_NOT_BE_NULL);
 		shipOwnerContainer = new BeanItemContainer<Company>(Company.class);
@@ -128,12 +137,15 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		shipOwnerComboBox.setItemCaptionPropertyId("companyName");
 		shipOwnerLayout.addComponent(shipOwnerComboBox);
 
-		VerticalLayout shipTypeLayout = new VerticalLayout();
+		//
+		HorizontalLayout shipTypeLayout = new HorizontalLayout();
+		shipTypeLayout.addStyleName("erp-form-group erp-form-control-required");
 		grid.addComponent(shipTypeLayout,0,1);
-		
 		Label shipTypeLabel = new Label(StringConstants.SHIP_TYPE);
+		shipTypeLabel.addStyleName("erp-form-label erp-min-lg");
 		shipTypeLayout.addComponent(shipTypeLabel);
 		shipTypeComboBox = new ComboBox();
+		shipTypeComboBox.addStyleName("erp-form-control");
 		shipTypeComboBox.setRequired(true);
 		shipTypeComboBox.setRequiredError(StringConstants.SHIP_TYPE_CAN_NOT_BE_NULL);
 		shipTypeContainer = new BeanItemContainer<Item>(Item.class);
@@ -142,28 +154,39 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		shipTypeComboBox.setItemCaptionPropertyId("name");
 		shipTypeLayout.addComponent(shipTypeComboBox);
 		
-		VerticalLayout imoLayout = new VerticalLayout();
+		//
+		HorizontalLayout imoLayout = new HorizontalLayout();
+		imoLayout.addStyleName("erp-form-group");
 		grid.addComponent(imoLayout,0,2);
 		Label imoLabel = new Label(StringConstants.SHIP_IMO);
+		imoLabel.addStyleName("erp-form-label erp-min-lg");
 		imoLayout.addComponent(imoLabel);
 		imo = new TextField();
+		imo.addStyleName("erp-form-control");
 		imo.addValidator(new StringLengthValidator("The Ship IMO must be 0-50 characters.", 0, 50, true));
 		imoLayout.addComponent(imo);
 		
-		VerticalLayout mmsiLayout = new VerticalLayout();
+		//
+		HorizontalLayout mmsiLayout = new HorizontalLayout();
+		mmsiLayout.addStyleName("erp-form-group");
 		grid.addComponent(mmsiLayout,0,3);
 		Label mmsiLabel = new Label(StringConstants.SHIP_MMSI);
+		mmsiLabel.addStyleName("erp-form-label erp-min-lg");
 		mmsiLayout.addComponent(mmsiLabel);
 		mmsi = new TextField();
+		mmsi.addStyleName("erp-form-control");
 		mmsi.addValidator(new StringLengthValidator("The Ship MMSI must be 0-50 characters.", 0, 50, true));
 		mmsiLayout.addComponent(mmsi);
 		
-		VerticalLayout nameLayout = new VerticalLayout();
+		//
+		HorizontalLayout nameLayout = new HorizontalLayout();
+		nameLayout.addStyleName("erp-form-group erp-form-control-required");
 		grid.addComponent(nameLayout,0,4);
-		
 		Label nameLabel = new Label(StringConstants.SHIP_NAME);
+		nameLabel.addStyleName("erp-form-label erp-min-lg");
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.addStyleName("erp-form-control");
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.SHIP_NAME_CANNOT_BE_NULL);
 		name.addValidator(new StringLengthValidator("The Ship Name must be 1-255 characters.", 1, 255, false));
@@ -171,73 +194,87 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		nameLayout.addComponent(name);
 
 		//parameters布局
-		VerticalLayout parametersLayout=new VerticalLayout();
+		HorizontalLayout parametersLayout=new HorizontalLayout();
+		parametersLayout.addStyleName("erp-form-group");
 		grid.addComponent(parametersLayout,0,5);
-		
 		Label parametersLabel=new Label(StringConstants.PARAMETERS);
+		parametersLabel.addStyleName("erp-form-label erp-min-lg");
 		parametersLayout.addComponent(parametersLabel);
 		parameters=new TextField();
+		parameters.addStyleName("erp-form-control");
 		parameters.addValidator(new StringLengthValidator("The Parameters must be 0-50 characters.", 0, 50, true));
 		parametersLayout.addComponent(parameters);
 		
 		//dwt布局
-		VerticalLayout dwtLayout=new VerticalLayout();
+		HorizontalLayout dwtLayout=new HorizontalLayout();
+		dwtLayout.addStyleName("erp-form-group");
 		grid.addComponent(dwtLayout,0,6);
-		
 		Label dwtLabel=new Label(StringConstants.DWT);
+		dwtLabel.addStyleName("erp-form-label erp-min-lg");
 		dwtLayout.addComponent(dwtLabel);
 		dwt=new TextField();
+		dwt.addStyleName("erp-form-control");
 		dwt.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Dwt is a Double and has 1-3 decimal places."));
 		dwtLayout.addComponent(dwt);
 		
 		//keel height布局
-		VerticalLayout keelHeightLayout=new VerticalLayout();
+		HorizontalLayout keelHeightLayout=new HorizontalLayout();
+		keelHeightLayout.addStyleName("erp-form-group");
 		grid.addComponent(keelHeightLayout,1,0);
-		
 		Label keelHeightLabel=new Label(StringConstants.KEEL_HEIGHT);
+		keelHeightLabel.addStyleName("erp-form-label erp-min-lg");
 		keelHeightLayout.addComponent(keelHeightLabel);
 		keelHeight=new TextField();
+		keelHeight.addStyleName("erp-form-control");
 		keelHeight.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Keel Height is a Double and has 1-3 decimal places."));
 		keelHeightLayout.addComponent(keelHeight);
 		
 		//previous name布局
-		VerticalLayout previousNameLayout=new VerticalLayout();
+		HorizontalLayout previousNameLayout=new HorizontalLayout();
+		previousNameLayout.addStyleName("erp-form-group");
 		grid.addComponent(previousNameLayout,1,1);
-		
 		Label previousNameLabel=new Label(StringConstants.PREVIOUS_NAME);
+		previousNameLabel.addStyleName("erp-form-label erp-min-lg");
 		previousNameLayout.addComponent(previousNameLabel);
 		previousName=new TextField();
+		previousName.addStyleName("erp-form-control");
 		previousName.addValidator(new StringLengthValidator("The PreviousName must be 0-50 characters.", 0, 50, true));
 		previousNameLayout.addComponent(previousName);
 		
 		//buildDate布局
-		VerticalLayout buildDateLayout=new VerticalLayout();
+		HorizontalLayout buildDateLayout=new HorizontalLayout();
+		buildDateLayout.addStyleName("erp-form-group");
 		grid.addComponent(buildDateLayout,1,2);
-		
 		Label buildDateLabel=new Label(StringConstants.BUILD_DATE);
+		buildDateLabel.addStyleName("erp-form-label erp-min-lg");
 		buildDateLayout.addComponent(buildDateLabel);
 		buildDate=new DateField();
+		buildDate.addStyleName("erp-form-control");
 		buildDateLayout.addComponent(buildDate);
 		
 		//flag布局
-		VerticalLayout flagLayout=new VerticalLayout();
+		HorizontalLayout flagLayout=new HorizontalLayout();
+		flagLayout.addStyleName("erp-form-group");
 		grid.addComponent(flagLayout,1,3);
-		
 		Label flagLabel=new Label(StringConstants.FLAG);
+		flagLabel.addStyleName("erp-form-label erp-min-lg");
 		flagLayout.addComponent(flagLabel);
 		flag=new TextField();
+		flag.addStyleName("erp-form-control");
 		flag.addValidator(new StringLengthValidator("The Flag must be 0-50 characters.", 0, 50, true));
 		flagLayout.addComponent(flag);
 		
 		//classSocietyId布局
-		VerticalLayout classSocietyIdLayout=new VerticalLayout();
+		HorizontalLayout classSocietyIdLayout=new HorizontalLayout();
+		classSocietyIdLayout.addStyleName("erp-form-group");
 		grid.addComponent(classSocietyIdLayout,1,4);
-		
 		Label classSocietyIdLabel=new Label(StringConstants.CLASS_SOCIETY_ID);
+		classSocietyIdLabel.addStyleName("erp-form-label erp-min-lg");
 		classSocietyIdLayout.addComponent(classSocietyIdLabel);
 		classSocietyIdBox=new ComboBox();
+		classSocietyIdBox.addStyleName("erp-form-control");
 		classSocietyContainer = new BeanItemContainer<Item>(Item.class);
 		classSocietyIdBox.setContainerDataSource(classSocietyContainer);
 		classSocietyIdBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -245,182 +282,210 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		classSocietyIdLayout.addComponent(classSocietyIdBox);
 		
 		//draught布局
-		VerticalLayout draughtLayout=new VerticalLayout();
+		HorizontalLayout draughtLayout=new HorizontalLayout();
+		draughtLayout.addStyleName("erp-form-group");
 		grid.addComponent(draughtLayout,1,5);
-		
 		Label draughtLabel=new Label(StringConstants.DRAUGHT);
+		draughtLabel.addStyleName("erp-form-label erp-min-lg");
 		draughtLayout.addComponent(draughtLabel);
 		draught=new TextField();
+		draught.addStyleName("erp-form-control");
 		draught.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Draught is a Double and has 1-3 decimal places."));
 		draughtLayout.addComponent(draught);
 		
 		//loa布局
-		VerticalLayout loaLayout=new VerticalLayout();
+		HorizontalLayout loaLayout=new HorizontalLayout();
+		loaLayout.addStyleName("erp-form-group");
 		grid.addComponent(loaLayout,1,6);
-		
 		Label loaLabel=new Label(StringConstants.LOA);
+		loaLabel.addStyleName("erp-form-label erp-min-lg");
 		loaLayout.addComponent(loaLabel);
 		loa=new TextField();
+		loa.addStyleName("erp-form-control");
 		loa.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Loa is a Double and has 1-3 decimal places."));
 		loaLayout.addComponent(loa);
 		
 		//beam布局
-		VerticalLayout beamLayout=new VerticalLayout();
+		HorizontalLayout beamLayout=new HorizontalLayout();
+		beamLayout.addStyleName("erp-form-group");
 		grid.addComponent(beamLayout,2,0);
-		
 		Label beamLabel=new Label(StringConstants.BEAM);
+		beamLabel.addStyleName("erp-form-label erp-min-lg");
 		beamLayout.addComponent(beamLabel);
 		beam=new TextField();
+		beam.addStyleName("erp-form-control");
 		beam.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Beam is a Double and has 1-3 decimal places."));
 		beamLayout.addComponent(beam);
 		
 		//mouldedDepth布局
-		VerticalLayout mouldedDepthLayout=new VerticalLayout();
+		HorizontalLayout mouldedDepthLayout=new HorizontalLayout();
+		mouldedDepthLayout.addStyleName("erp-form-group");
 		grid.addComponent(mouldedDepthLayout,2,1);
-		
 		Label mouldedDepthLabel=new Label(StringConstants.MOULDED_DEPTH);
+		mouldedDepthLabel.addStyleName("erp-form-label erp-min-lg");
 		mouldedDepthLayout.addComponent(mouldedDepthLabel);
 		mouldedDepth=new TextField();
+		mouldedDepth.addStyleName("erp-form-control");
 		mouldedDepth.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Moulded Depth is a Double and has 1-3 decimal places."));
 		mouldedDepthLayout.addComponent(mouldedDepth);
 		
 		//keelToHatchCoamingDistance布局
-		VerticalLayout keelToHatchCoamingDistanceLayout=new VerticalLayout();
+		HorizontalLayout keelToHatchCoamingDistanceLayout=new HorizontalLayout();
+		keelToHatchCoamingDistanceLayout.addStyleName("erp-form-group");
 		grid.addComponent(keelToHatchCoamingDistanceLayout,2,2);
-		
 		Label keelToHatchCoamingDistanceLabel=new Label(StringConstants.KEEL_TO_HATCH_COAMING_DISTANCE);
+		keelToHatchCoamingDistanceLabel.addStyleName("erp-form-label erp-min-lg");
 		keelToHatchCoamingDistanceLayout.addComponent(keelToHatchCoamingDistanceLabel);
 		keelToHatchCoamingDistance=new TextField();
+		keelToHatchCoamingDistance.addStyleName("erp-form-control");
 		mouldedDepth.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Moulded Depth is a Double and has 1-3 decimal places."));
 		keelToHatchCoamingDistanceLayout.addComponent(keelToHatchCoamingDistance);
 		
 		//tpc布局
-		VerticalLayout tpcLayout=new VerticalLayout();
+		HorizontalLayout tpcLayout=new HorizontalLayout();
+		tpcLayout.addStyleName("erp-form-group");
 		grid.addComponent(tpcLayout,2,3);
-		
 		Label tpcLabel=new Label(StringConstants.TPC);
+		tpcLabel.addStyleName("erp-form-label erp-min-lg");
 		tpcLayout.addComponent(tpcLabel);
 		tpc=new TextField();
+		tpc.addStyleName("erp-form-control");
 		tpc.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Tpc is a Double and has 1-3 decimal places."));
 		tpcLayout.addComponent(tpc);
 		
 		//grt布局
-		VerticalLayout grtLayout=new VerticalLayout();
+		HorizontalLayout grtLayout=new HorizontalLayout();
+		grtLayout.addStyleName("erp-form-group");
 		grid.addComponent(grtLayout,2,4);
-		
 		Label grtLabel=new Label(StringConstants.GRT);
+		grtLabel.addStyleName("erp-form-label erp-min-lg");
 		grtLayout.addComponent(grtLabel);
 		grt=new TextField();
+		grt.addStyleName("erp-form-control");
 		grt.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Grt is a Double and has 1-3 decimal places."));
 		grtLayout.addComponent(grt);
 		
 		//nrt布局
-		VerticalLayout nrtLayout=new VerticalLayout();
+		HorizontalLayout nrtLayout=new HorizontalLayout();
+		nrtLayout.addStyleName("erp-form-group");
 		grid.addComponent(nrtLayout,2,5);
-		
 		Label nrtLabel=new Label(StringConstants.NRT);
+		nrtLabel.addStyleName("erp-form-label erp-min-lg");
 		nrtLayout.addComponent(nrtLabel);
 		nrt=new TextField();
+		nrt.addStyleName("erp-form-control");
 		nrt.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Nrt is a Double and has 1-3 decimal places."));
 		nrtLayout.addComponent(nrt);
 				
 		//wlthcNormal布局
-		VerticalLayout wlthcNormalLayout=new VerticalLayout();
+		HorizontalLayout wlthcNormalLayout=new HorizontalLayout();
+		wlthcNormalLayout.addStyleName("erp-form-group");
 		grid.addComponent(wlthcNormalLayout,2,6);
-		
 		Label wlthcNormalLabel=new Label(StringConstants.WLTHC_NORMAL);
+		wlthcNormalLabel.addStyleName("erp-form-label erp-min-lg");
 		wlthcNormalLayout.addComponent(wlthcNormalLabel);
 		wlthcNormal=new TextField();
+		wlthcNormal.addStyleName("erp-form-control");
 		wlthcNormal.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Wlthc Normal is a Double and has 1-3 decimal places."));
 		wlthcNormalLayout.addComponent(wlthcNormal);
 		
 		//wlthcFully布局
-		VerticalLayout wlthcFullyLayout=new VerticalLayout();
+		HorizontalLayout wlthcFullyLayout=new HorizontalLayout();
+		wlthcFullyLayout.addStyleName("erp-form-group");
 		grid.addComponent(wlthcFullyLayout,3,0);
-		
 		Label wlthcFullyLabel=new Label(StringConstants.WLTHC_FULLY);
+		wlthcFullyLabel.addStyleName("erp-form-label erp-min-lg");
 		wlthcFullyLayout.addComponent(wlthcFullyLabel);
 		wlthcFully=new TextField();
+		wlthcFully.addStyleName("erp-form-control");
 		wlthcFully.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Wlthc Fully is a Double and has 1-3 decimal places."));
 		wlthcFullyLayout.addComponent(wlthcFully);
 		
 		//strengthened布局
-		VerticalLayout strengthenedLayout=new VerticalLayout();
+		HorizontalLayout strengthenedLayout=new HorizontalLayout();
+		strengthenedLayout.addStyleName("erp-form-group");
 		grid.addComponent(strengthenedLayout,3,1);
-		
 		Label strengthenedLabel=new Label(StringConstants.STRENGTHENED);
+		strengthenedLabel.addStyleName("erp-form-label erp-min-lg");
 		strengthenedLayout.addComponent(strengthenedLabel);
 		strengthenedCheck=new CheckBox();
+		strengthenedCheck.addStyleName("erp-checkbox");
 		strengthenedLayout.addComponent(strengthenedCheck);
 		
 		//equippedWithCentrelineCompass布局
-		VerticalLayout equippedWithCentrelineCompassLayout=new VerticalLayout();
+		HorizontalLayout equippedWithCentrelineCompassLayout=new HorizontalLayout();
+		equippedWithCentrelineCompassLayout.addStyleName("erp-form-group");
 		grid.addComponent(equippedWithCentrelineCompassLayout,3,2);
-		
 		Label equippedWithCentrelineCompassLabel=new Label(StringConstants.EQUIPPED_WITH_CENTREL_LINR_COMPASS);
+		equippedWithCentrelineCompassLabel.addStyleName("erp-form-label erp-min-lg");
 		equippedWithCentrelineCompassLayout.addComponent(equippedWithCentrelineCompassLabel);
 		equippedWithCentrelineCompassCheck=new CheckBox();
+		equippedWithCentrelineCompassCheck.addStyleName("erp-checkbox");
 		equippedWithCentrelineCompassLayout.addComponent(equippedWithCentrelineCompassCheck);
 		
 		//lastDrydockDate布局
-		VerticalLayout lastDrydockDateLayout=new VerticalLayout();
+		HorizontalLayout lastDrydockDateLayout=new HorizontalLayout();
+		lastDrydockDateLayout.addStyleName("erp-form-group");
 		grid.addComponent(lastDrydockDateLayout,3,3);
-		
 		Label lastDrydockDateLabel=new Label(StringConstants.LAST_DRYDOCK_DATE);
+		lastDrydockDateLabel.addStyleName("erp-form-label erp-min-lg");
 		lastDrydockDateLayout.addComponent(lastDrydockDateLabel);
 		lastDrydockDate=new DateField();
+		lastDrydockDate.addStyleName("erp-form-control");
 		lastDrydockDateLayout.addComponent(lastDrydockDate);
 		
 		//piClub布局
-		VerticalLayout piClubLayout=new VerticalLayout();
+		HorizontalLayout piClubLayout=new HorizontalLayout();
+		piClubLayout.addStyleName("erp-form-group");
 		grid.addComponent(piClubLayout,3,4);
-		
 		Label piClubLabel=new Label(StringConstants.PICLUB);
+		piClubLabel.addStyleName("erp-form-label erp-min-lg");
 		piClubLayout.addComponent(piClubLabel);
 		piClub=new TextField();
+		piClub.addStyleName("erp-form-control");
 		piClub.addValidator(new StringLengthValidator("The PiClub must be 0-50 characters.", 0, 50, true));
 		piClubLayout.addComponent(piClub);
 		
 		//hullMachineryValue布局
-		VerticalLayout hullMachineryValuelayout=new VerticalLayout();
+		HorizontalLayout hullMachineryValuelayout=new HorizontalLayout();
+		hullMachineryValuelayout.addStyleName("erp-form-group");
 		grid.addComponent(hullMachineryValuelayout,3,5);
-		
 		Label hullMachineryValueLabel=new Label(StringConstants.HULL_MACHINERY_VALUE);
+		hullMachineryValueLabel.addStyleName("erp-form-label erp-min-lg");
 		hullMachineryValuelayout.addComponent(hullMachineryValueLabel);
 		hullMachineryValue=new TextField();
+		hullMachineryValue.addStyleName("erp-form-control");
 		hullMachineryValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Hull Machinery Value is a Double and has 1-3 decimal places."));
 		hullMachineryValuelayout.addComponent(hullMachineryValue);
 		
 		//insurersDetail布局
-		VerticalLayout insurersDetailLayout=new VerticalLayout();
+		HorizontalLayout insurersDetailLayout=new HorizontalLayout();
+		insurersDetailLayout.addStyleName("erp-form-group");
 		grid.addComponent(insurersDetailLayout,3,6);
-		
 		Label insurersDetailLabel=new Label(StringConstants.INSURERS_DETAIL);
+		insurersDetailLabel.addStyleName("erp-form-label erp-min-lg");
 		insurersDetailLayout.addComponent(insurersDetailLabel);
 		insurersDetail=new TextField();
+		insurersDetail.addStyleName("erp-form-control");
 		insurersDetail.addValidator(new StringLengthValidator("The Insurers Detail must be 0-50 characters.", 0, 50, true));
 		insurersDetailLayout.addComponent(insurersDetail);
 
 		insurersDetailLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 
-		commit = new Button(StringConstants.SUBMIT);
-		commit.addStyleName("erp-btn erp-primary");
-		commit.setWidth("400px");
-		mainLayout.addComponent(commit);
+		
 
-		setSizeFull();
-		setCompositionRoot(panel);
+		setCompositionRoot(mainLayout);
 
 	}
 

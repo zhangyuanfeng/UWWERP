@@ -10916,18 +10916,22 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-min-xs {
 	min-width: 80px !important;
+	width: 80px !important;
 }
 
 .steward .erp-min-sm {
 	min-width: 100px !important;
+	width: 100px !important;
 }
 
 .steward .erp-min-md {
 	min-width: 120px !important;
+	width: 120px !important;
 }
 
 .steward .erp-min-lg {
 	min-width: 140px !important;
+	width: 140px !important;
 }
 
 .steward .erp-notification {
@@ -11073,12 +11077,18 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-form-group {
 	margin-bottom: 13px;
+	margin-right: 10px;
 	display: block;
 	position: relative;
 }
 
 .steward .erp-form-group .v-captiontext, .steward .erp-form-label {
 	margin-top: 6px;
+}
+
+.steward .erp-form-group .erp-form-label {
+	white-space: normal;
+	word-break: break-all;
 }
 
 .steward .erp-form-control {

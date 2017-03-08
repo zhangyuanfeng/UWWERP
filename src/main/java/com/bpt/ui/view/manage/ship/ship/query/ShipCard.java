@@ -19,17 +19,15 @@ public class ShipCard extends CustomComponent{
 	
 	public ShipCard(Ship ship, Item type, Company owner){
 		this.shipId = ship.getId();
-        Panel panel=new Panel();
-        panel.setHeight("150px");
-        panel.setWidth("95%");
-        panel.addStyleName("default-card");
-        
+      
+		this.addStyleName("erp-manage-card");
 		VerticalLayout mainlay=new VerticalLayout();
+        mainlay .addStyleName("erp-card erp-bg-white erp-p-10");
 		mainlay.setSpacing(true);
 		mainlay.setSizeFull();
-		
+        
 		Label name=new Label(ship.getName());
-		name.addStyleName(ValoTheme.LABEL_HUGE);
+		name.addStyleName("erp-manage-card-name");
 		
 		StringBuffer description = new StringBuffer();
 		description.append(type == null ? "" : type.getName());
@@ -37,18 +35,17 @@ public class ShipCard extends CustomComponent{
 			.append(owner == null ? "" : owner.getCompanyName());
 		
 		Label desc=new Label(description.toString());
-		desc.addStyleName(ValoTheme.LABEL_LARGE);
-		mainlay.addComponents(name,desc);
+		desc.addStyleName("erp-manage-card-desc");
+		mainlay.addComponents(name, desc);
 				
-		panel.setContent(mainlay);
-		panel.addClickListener(e-> {
+		mainlay.addLayoutClickListener(e-> {
 				UI.getCurrent().getNavigator().navigateTo(EditShipViewImpl.EDITSHIP_VIEW);
 				EditShipView editShipView = (EditShipView) UI.getCurrent().getNavigator()
 						.getCurrentView();
 				editShipView.init(shipId);				
 			});
 		
-		setCompositionRoot(panel);
+		setCompositionRoot(mainlay);
 	}
 
 }
