@@ -31,6 +31,8 @@ public interface ContractresourceRepository extends CrudRepository<Contractresou
 	
 	public List<Contractresource> findByCommodity(Commodity commodity);
 	
+	public List<Contractresource> findByCounterpartyResource(Contractresource contractresource);
+	
 	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.balQty >0")
 	public List<Contractresource> findCounterPartyResource(Item Role,Commodity commodity);
 

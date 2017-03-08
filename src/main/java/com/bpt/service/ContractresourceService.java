@@ -63,6 +63,10 @@ public class ContractresourceService {
 	public Double findCounterPartyAmnout(Contractresource contractresource) {
 		return contractresourceRepository.findCounterPartyAmnout(contractresource);
 	}
+	
+	public List<Contractresource> findByCounterpartyResource(Contractresource contractresource){
+		return contractresourceRepository.findByCounterpartyResource(contractresource);
+	}
 
 	public List<Contractresource> queryByCondition(List<Condition> conditionList) {
 		return contractresourceRepository.findAll(new Specification<Contractresource>() {

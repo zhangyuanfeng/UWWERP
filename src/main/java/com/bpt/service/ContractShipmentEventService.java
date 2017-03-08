@@ -49,6 +49,10 @@ public class ContractShipmentEventService {
 		return contractShipmentEventRepository.findByContractAndEventId(type, event);
 	}
 	
+	public List<ContractShipmentEvent> findByContractresourceAndEventId(Contractresource resource,Item eventType){
+		return contractShipmentEventRepository.findByContractresourceAndEventId(resource, eventType);
+	}
+	
 	public ContractShipmentEvent save(ContractShipmentEvent contract, Set<ContractEventFile> contractEventFileLis) {
 		if (!ObjectUtils.isEmpty(contractEventFileLis)) {
 			for (ContractEventFile textInfoField : contractEventFileLis) {

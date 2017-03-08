@@ -10,6 +10,7 @@ import java.util.Date;
  * 
  */
 @Entity
+@Table(name="ladingbill")
 @NamedQuery(name="Ladingbill.findAll", query="SELECT l FROM Ladingbill l")
 public class Ladingbill implements Serializable {
 	private static final long serialVersionUID = 1L;

@@ -10,15 +10,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
+import com.bpt.service.BLDDMappingService;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
@@ -57,6 +62,12 @@ public class ContractDetailParameterView extends CustomComponent {
 	private ResourceComponentService resourceComponentService;
 
 	private PriceComponentService priceComponentService;
+	
+	private BLResourceMappingService blResourceMappingService;
+	
+	private BLDDMappingService blDDMappingService;
+	
+	private ItemService itemService;
 
 	private Boolean isSell;
 
@@ -75,6 +86,12 @@ public class ContractDetailParameterView extends CustomComponent {
 		priceComponentService = context.getBean(PriceComponentService.class);
 
 		resourceComponentService = context.getBean(ResourceComponentService.class);
+		
+		blResourceMappingService= context.getBean(BLResourceMappingService.class);
+		
+		blDDMappingService = context.getBean(BLDDMappingService.class);
+		
+		itemService = context.getBean(ItemService.class);
 
 		setCaption("Parameter");
 		setSizeFull();
@@ -122,8 +139,11 @@ public class ContractDetailParameterView extends CustomComponent {
 
 			List<ContractShipmentEvent> resourceeventList = null;
 
-			List<ContractShipmentEvent> shipeventList = contractShipmentEventService
-					.findByContractResouceAndParamenterUpdateNeed(resourceItem, 1);
+			Item actualResult = itemService.findById(ItemConstants.ITEM_Actual_Results);
+			
+			List<ContractShipmentEvent> resulteventList = contractShipmentEventService.findByContractresourceAndEventId(resourceItem, actualResult);
+			
+			List<Ladingbill> blList = blResourceMappingService.findBLByResource(resourceItem);
 
 			if (resourceItem.getCounterpartyResource() != null) {
 				resourceeventList = contractShipmentEventService
@@ -184,7 +204,44 @@ public class ContractDetailParameterView extends CustomComponent {
 			List<String> selectList = new ArrayList<String>();
 			//对应的resource event
 			List<String> commodityList = new ArrayList<String>();
+			
+			for (Ladingbill bl : blList) {
+				visableList.add(bl.getLoadingPort().getName()+" "+bl.getBlRef());
+				table.addContainerProperty(bl.getLoadingPort().getName()+" "+bl.getBlRef(), TextField.class, null);
+			}
 
+			
+			if (!isSell) {
+				List<Contractresource> sellResourcelist = contractresourceService.findByCounterpartyResource(resourceItem);
+				
+				for(Contractresource sellResource:sellResourcelist){
+					List<Ladingbill> sellblList = blResourceMappingService.findBLByResource(sellResource);
+					for(Ladingbill sellbl:sellblList){
+						List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
+						for(BLDDMapping blDDMap:blDDMapList){
+							visableList.add(blDDMap.getDisportDeclaration().getPort().getName()+" "+sellbl.getBlRef());
+							table.addContainerProperty(blDDMap.getDisportDeclaration().getPort().getName()+" "+sellbl.getBlRef(), TextField.class, null);
+						}
+					}
+				}
+			} else {
+				List<Ladingbill> sellblList = blResourceMappingService.findBLByResource(resourceItem);
+				for(Ladingbill sellbl:sellblList){
+					List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
+					for(BLDDMapping blDDMap:blDDMapList){
+						visableList.add(blDDMap.getDisportDeclaration().getPort().getName()+" "+sellbl.getBlRef());
+						table.addContainerProperty(blDDMap.getDisportDeclaration().getPort().getName()+" "+sellbl.getBlRef(), TextField.class, null);
+					}
+				}
+			}
+			
+			for(ContractShipmentEvent resultevent : resulteventList){
+				visableList.add(resultevent.getEventName());
+				table.addContainerProperty(resultevent.getEventName(), TextField.class, null);
+			}
+			
+			
+			/*
 			if (!isSell) {
 				if (shipeventList.size() > 0) {
 					for (ContractShipmentEvent shipevent : shipeventList) {
@@ -288,8 +345,8 @@ public class ContractDetailParameterView extends CustomComponent {
 					}
 				}
 			}
-
-			System.out.println(typicalComponent.size());
+			*/
+			
 			int j = 1;
 			for (ResourceComponent typicalValue : typicalComponent) {
 				ComboBox ParameterNameTypical = new ComboBox();
@@ -355,8 +412,8 @@ public class ContractDetailParameterView extends CustomComponent {
 				titleListTypical.add(TypicalValueTypical);
 				titleListTypical.add(MaxValueTypical);
 				titleListTypical.add(MinValueTypical);
-				if (shipeventList.size() > 0) {
-					for (ContractShipmentEvent shipevent : shipeventList) {
+				if (resulteventList.size() > 0) {
+					for (ContractShipmentEvent shipevent : resulteventList) {
 						if (contractShipEvent != null) {
 							if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
 								ResourceComponent resourcecomponentEvent = resourceComponentService
@@ -440,8 +497,8 @@ public class ContractDetailParameterView extends CustomComponent {
 				titleListTypical.add(MaxValueTypical);
 				titleListTypical.add(MinValueTypical);
 
-				if (shipeventList.size() > 0) {
-					for (ContractShipmentEvent shipevent : shipeventList) {
+				if (resulteventList.size() > 0) {
+					for (ContractShipmentEvent shipevent : resulteventList) {
 						TextField oneTextField = new TextField();
 						titleListTypical.add(oneTextField);
 					}
@@ -496,8 +553,8 @@ public class ContractDetailParameterView extends CustomComponent {
 							resourceComponentService.save(newresourcecomponent);
 						}
 					}
-					if (shipeventList.size() > 0) {
-						for (ContractShipmentEvent shipevent : shipeventList) {
+					if (resulteventList.size() > 0) {
+						for (ContractShipmentEvent shipevent : resulteventList) {
 							if (contractShipEvent != null) {
 								if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
 									ResourceComponent resourcecomponentEvent = resourceComponentService

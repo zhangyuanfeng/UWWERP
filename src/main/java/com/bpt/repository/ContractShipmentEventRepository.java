@@ -28,6 +28,8 @@ public interface ContractShipmentEventRepository extends CrudRepository<Contract
 	
 	public List<ContractShipmentEvent> findByContract(Contract contract);
 	
+	public List<ContractShipmentEvent> findByContractresourceAndEventId(Contractresource resource,Item eventType);
+	
 	public List<ContractShipmentEvent> findByContractAndParamenterUpdateNeed(Contract contract,Integer need);
 	
 	@Query ("select o from ContractShipmentEvent o where o.contract = ?1  and (o.contractresource = ?2 or o.contractresource is null) and o.paramenterUpdateNeed = ?3")
