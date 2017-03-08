@@ -185,6 +185,7 @@ public class ContractDetailParameterView extends CustomComponent {
 			//对应的resource event
 			List<String> commodityList = new ArrayList<String>();
 
+			if (!isSell) {
 				if (shipeventList.size() > 0) {
 					for (ContractShipmentEvent shipevent : shipeventList) {
 						if (contractShipEvent != null) {
@@ -195,12 +196,14 @@ public class ContractDetailParameterView extends CustomComponent {
 						}
 					}
 				}
-			 if (isSell) {
+			} else {
 				if (resourceeventList != null) {
 					//添加event指标
 					for (ContractShipmentEvent shipevent : shipeventList) {
 						if (contractShipEvent != null) {
 							if (!shipevent.getEventId().equals(contractShipEvent.getEventId())) {
+								visableList.add(shipevent.getEventName());
+								table.addContainerProperty(shipevent.getEventName(), TextField.class, null);
 								commodityList.add(shipevent.getEventName());
 							}
 						}
@@ -286,7 +289,7 @@ public class ContractDetailParameterView extends CustomComponent {
 				}
 			}
 
-
+			System.out.println(typicalComponent.size());
 			int j = 1;
 			for (ResourceComponent typicalValue : typicalComponent) {
 				ComboBox ParameterNameTypical = new ComboBox();
@@ -524,7 +527,6 @@ public class ContractDetailParameterView extends CustomComponent {
 			});
 			table.setPageLength(table.getItemIds().size());
 			i++;
-		
 		}
 
 	}
