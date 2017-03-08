@@ -215,11 +215,13 @@ public class ContractDetailParameterView extends CustomComponent {
 					}
 					if (selectList.size() > 0) {
 						for (String commodityName : commodityList) {
+							Select select = new Select(commodityName);
+							for (String selectName : selectList) {
 								//判断resource的event与sell合同的event
-									Select select = new Select(commodityName);
+//								if (commodityName.equals(selectName)) {
 									for (String selectItemName : selectList) {
 										select.addItem(selectItemName);
-									}
+//									}
 									select.addValueChangeListener(new ValueChangeListener() {
 										@SuppressWarnings("unchecked")
 										public void valueChange(ValueChangeEvent event) {
@@ -234,6 +236,7 @@ public class ContractDetailParameterView extends CustomComponent {
 													if (resource != null) {
 														if (!resource.getEventId()
 																.equals(contractShipEvent.getEventId())) {
+//															if (select.getCaption().equals(resource.getEventName())) {
 																ContractShipmentEvent cseResource = null;
 																for (ContractShipmentEvent resourcecse : resourceeventList2) {
 																	if (resourcecse.getEventName()
@@ -267,6 +270,7 @@ public class ContractDetailParameterView extends CustomComponent {
 																			.getItemProperty(commodityName)
 																			.setValue(newText);
 																}
+//															}
 														}
 													}
 												}
@@ -274,7 +278,9 @@ public class ContractDetailParameterView extends CustomComponent {
 											}
 										}
 									});
-									mainLayout.addComponent(select);
+								}
+							}
+							mainLayout.addComponent(select);
 						}
 					}
 				}
