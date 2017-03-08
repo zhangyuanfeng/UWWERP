@@ -10,7 +10,18 @@ import com.vaadin.ui.Label;
 @SuppressWarnings("serial")
 public class ResourceInfoCard extends CustomComponent {
 
-	public ResourceInfoCard(Contractresource resource) {
+	private Label latestArrivalPeriodDateValue;
+	private Label latestShipmentDateValue;
+	private Label laycanEndDateValue;
+	private Label laycanStartDateValue;
+	private Label QuantityValue;
+	private Label Tolerance;
+	private Label contractRefValue;
+	private Label CommodityValue;
+	private Label resourceRefValue;
+	private Label BrandValue;
+
+	public ResourceInfoCard() {
 
 		// gridview
 		GridLayout commodityInfo = new GridLayout(4, 6);
@@ -21,14 +32,14 @@ public class ResourceInfoCard extends CustomComponent {
 		// ************* Line 1 *****************
 		Label contractRef = new Label("Contract Ref:");
 		contractRef.addStyleName("erp-control-label");
-		Label contractRefValue = new Label(resource.getContract().getContractId());
+		contractRefValue = new Label();
 		contractRefValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(contractRef, 0, 0);
 		commodityInfo.addComponent(contractRefValue, 1, 0);
 
 		Label resourceRef = new Label("Resource Ref:");
 		resourceRef.addStyleName("erp-control-label");
-		Label resourceRefValue = new Label(resource.getResourceRef());
+		resourceRefValue = new Label();
 		resourceRefValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(resourceRef, 2, 0);
 		commodityInfo.addComponent(resourceRefValue, 3, 0);
@@ -36,14 +47,15 @@ public class ResourceInfoCard extends CustomComponent {
 		// ************* Line 2 *****************
 		Label Commodity = new Label("Commodity:");
 		Commodity.addStyleName("erp-control-label");
-		Label CommodityValue = new Label(resource.getCommodity().getGroup().getName());
+		CommodityValue = new Label();
+
 		CommodityValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(Commodity, 0, 1);
 		commodityInfo.addComponent(CommodityValue, 1, 1);
 
 		Label Brand = new Label("Brand:");
 		Brand.addStyleName("erp-control-label");
-		Label BrandValue = new Label(resource.getCommodity().getName());
+		BrandValue = new Label();
 		BrandValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(Brand, 2, 1);
 		commodityInfo.addComponent(BrandValue, 3, 1);
@@ -51,10 +63,9 @@ public class ResourceInfoCard extends CustomComponent {
 		// ************* Line 3 *****************
 		Label Quantity = new Label("Quantity:");
 		Quantity.addStyleName("erp-control-label");
-		Label QuantityValue = new Label(new Double(resource.getQuantity()).toString());
+		QuantityValue = new Label();
 		QuantityValue.addStyleName("erp-form-control");
-		Label Tolerance = new Label("+" + new Double(resource.getTolerancePlus()).toString() + "%/-"
-				+ new Double(resource.getToleranceMinus()).toString() + "%");
+		Tolerance = new Label();
 		Tolerance.addStyleName("erp-form-control");
 		commodityInfo.addComponent(Quantity, 0, 2);
 		commodityInfo.addComponent(QuantityValue, 1, 2);
@@ -66,12 +77,7 @@ public class ResourceInfoCard extends CustomComponent {
 		laycanStartDateLabel.addStyleName("erp-control-label");
 		commodityInfo.addComponent(laycanStartDateLabel, 0, 3);
 
-		SimpleDateFormat fomater = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
-		Label laycanStartDateValue;
-		if (resource.getLaycanStartDate() != null)
-			laycanStartDateValue = new Label(fomater.format(resource.getLaycanStartDate()));
-		else
-			laycanStartDateValue = new Label();
+		laycanStartDateValue = new Label();
 		laycanStartDateValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(laycanStartDateValue, 1, 3);
 
@@ -79,11 +85,7 @@ public class ResourceInfoCard extends CustomComponent {
 		Label laycanEndDateLabel = new Label("Laycan End Date:");
 		laycanEndDateLabel.addStyleName("erp-control-label");
 		commodityInfo.addComponent(laycanEndDateLabel, 2, 3);
-		Label laycanEndDateValue;
-		if (resource.getLaycanEndDate() != null)
-			laycanEndDateValue = new Label(fomater.format(resource.getLaycanEndDate()));
-		else
-			laycanEndDateValue = new Label();
+		laycanEndDateValue = new Label();
 		laycanEndDateValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(laycanEndDateValue, 3, 3);
 
@@ -91,11 +93,7 @@ public class ResourceInfoCard extends CustomComponent {
 		Label latestShipmentDateLabel = new Label("Latest shipment Date:");
 		latestShipmentDateLabel.addStyleName("erp-control-label");
 		commodityInfo.addComponent(latestShipmentDateLabel, 0, 4);
-		Label latestShipmentDateValue;
-		if (resource.getLatestShipmentDate() != null)
-			latestShipmentDateValue = new Label(fomater.format(resource.getLatestShipmentDate()));
-		else
-			latestShipmentDateValue = new Label();
+		latestShipmentDateValue = new Label();
 		latestShipmentDateValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(latestShipmentDateValue, 1, 4);
 
@@ -103,14 +101,45 @@ public class ResourceInfoCard extends CustomComponent {
 		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period:");
 		latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
 		commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 4);
-		Label latestArrivalPeriodDateValue;
-		if (resource.getLatestArrivalPeriodDate() != null)
-			latestArrivalPeriodDateValue = new Label(fomater.format(resource.getLatestArrivalPeriodDate()));
-		else
-			latestArrivalPeriodDateValue = new Label();
+		latestArrivalPeriodDateValue = new Label();
+
 		latestArrivalPeriodDateValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 4);
 
+	}
+
+	// 初始化数据
+	public void init(Contractresource resource) {
+
+		SimpleDateFormat fomater = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
+
+		CommodityValue.setValue(resource.getCommodity().getGroup().getName());
+		resourceRefValue.setValue(resource.getResourceRef());
+		BrandValue.setValue(resource.getCommodity().getName());
+		contractRefValue.setValue(resource.getContract().getContractId());
+		QuantityValue.setValue(new Double(resource.getQuantity()).toString());
+		Tolerance.setValue("+" + new Double(resource.getTolerancePlus()).toString() + "%/-"
+				+ new Double(resource.getToleranceMinus()).toString() + "%");
+
+		if (resource.getLaycanStartDate() != null)
+			laycanStartDateValue.setValue(fomater.format(resource.getLaycanStartDate()));
+		else
+			laycanStartDateValue.setValue("");
+
+		if (resource.getLaycanEndDate() != null)
+			laycanEndDateValue.setValue(fomater.format(resource.getLaycanEndDate()));
+		else
+			laycanEndDateValue.setValue("");
+
+		if (resource.getLatestShipmentDate() != null)
+			latestShipmentDateValue.setValue(fomater.format(resource.getLatestShipmentDate()));
+		else
+			latestShipmentDateValue.setValue("");
+
+		if (resource.getLatestArrivalPeriodDate() != null)
+			latestArrivalPeriodDateValue.setValue(fomater.format(resource.getLatestArrivalPeriodDate()));
+		else
+			latestArrivalPeriodDateValue.setValue("");
 	}
 
 }

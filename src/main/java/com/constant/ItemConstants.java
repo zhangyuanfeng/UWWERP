@@ -68,6 +68,8 @@ public class ItemConstants {
 	public static final int GROUP_OFFER_TYPE = 50;
 	// 结算指标
 	public static final int GROUP_SETTLEMENT = 53;
+	// 投保条款
+	public static final int GROUP_INSURANCE_COVER = 58;
 
 	/******************************************************************************/
 

@@ -285,13 +285,12 @@ public class AddContractEventWindow extends Window {
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				// Download Button
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
-				downloadButton.addClickListener(e -> {
-					String oldname = contractEventFile.getFileName();
-					String newName = contractEventFile.getFileLocation();
-					FileDownloader fileDownloader = new FileDownloader(
-							new StreamResource(context.getBean(FtpSource.class, newName), oldname));
-					fileDownloader.extend(downloadButton);
-				});
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
 				// Delete Button
 				Button deleteBtn = new Button(FontAwesome.TRASH_O);
 				deleteBtn.addClickListener(e -> {
@@ -435,11 +434,21 @@ public class AddContractEventWindow extends Window {
 	// 提交后关闭
 	public void commitAfter() {
 		close();
-		if (contractShipmentEvent.getEventId().getId().equals(ItemConstants.ITEM_VESSEL_NOMINATION)) {
-			// 跳转
-		} else {
+
+		if (eventTypeValue.getValue() == null) {
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 			view.getContractDetailEventView().initDate(contract);
+		}
+
+		Item eventType = (Item) eventTypeValue.getValue();
+		if (eventType.getId().equals(ItemConstants.ITEM_VESSEL_NOMINATION)) {
+			// 跳转到报盘处理界面
+			UI.getCurrent().getNavigator().navigateTo(VesselNominationView.VESSEL_NOMINATION_VIEW);
+			VesselNominationView view = (VesselNominationView) UI.getCurrent().getNavigator().getCurrentView();
+			view.init(contractShipmentEvents);
+			// 跳转
+		} else {
+
 		}
 	}
 

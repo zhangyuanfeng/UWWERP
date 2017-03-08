@@ -13,6 +13,12 @@ public class ShipInfoCard extends CustomComponent {
 	private Label kellHeightValue;
 
 	public void init(Ship ship) {
+		if (ship == null) {
+			imoValue.setValue("");
+			dwtValue.setValue("");
+			kellHeightValue.setValue("");
+			return;
+		}
 
 		if (ship.getImo() == null || ship.getImo().equals(""))
 			imoValue.setValue("");
