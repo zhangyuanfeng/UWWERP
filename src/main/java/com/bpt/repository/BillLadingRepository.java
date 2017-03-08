@@ -22,4 +22,5 @@ public interface BillLadingRepository extends CrudRepository<Ladingbill, Integer
 	
 	public List<Ladingbill> findByResource(Contractresource contractresource);
 
+	public Ladingbill findByResourceAndBlRef(Contractresource contractresource,String blRef);
 }

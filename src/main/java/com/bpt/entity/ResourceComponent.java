@@ -38,6 +38,14 @@ public class ResourceComponent implements Serializable {
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="event_id")
 	private ContractShipmentEvent event;
+	
+	@ManyToOne(fetch=FetchType.EAGER)
+	@JoinColumn(name="bl_id")
+	private Ladingbill bl;
+	
+	@ManyToOne(fetch=FetchType.EAGER)
+	@JoinColumn(name="dd_id")
+	private DisportDeclaration disportDeclaration;
 
 	public ResourceComponent() {
 	}
@@ -96,6 +104,22 @@ public class ResourceComponent implements Serializable {
 
 	public void setEvent(ContractShipmentEvent event) {
 		this.event = event;
+	}
+
+	public Ladingbill getBl() {
+		return bl;
+	}
+
+	public void setBl(Ladingbill bl) {
+		this.bl = bl;
+	}
+
+	public DisportDeclaration getDisportDeclaration() {
+		return disportDeclaration;
+	}
+
+	public void setDisportDeclaration(DisportDeclaration disportDeclaration) {
+		this.disportDeclaration = disportDeclaration;
 	}
 
 

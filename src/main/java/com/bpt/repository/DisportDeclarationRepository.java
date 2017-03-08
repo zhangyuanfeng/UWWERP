@@ -23,4 +23,5 @@ public interface DisportDeclarationRepository extends CrudRepository<DisportDecl
 	
 	public List<DisportDeclaration> findByResource(Contractresource contractresource);
 
+	public DisportDeclaration findByResourceAndPortName(Contractresource contractresource,String portName);
 }

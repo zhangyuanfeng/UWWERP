@@ -10,6 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.DisportDeclaration;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 
@@ -26,6 +28,9 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	public List<ResourceComponent> findByContractresourceAndEvent(Contractresource contractresource,
 			ContractShipmentEvent event);
 
+	public ResourceComponent findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(Contractresource contractresource,
+			Ladingbill bl, DisportDeclaration disportDeclaration, PriceIndex priceComponent);
+	
 	public ResourceComponent findByContractresourceAndEventAndPriceComponent(Contractresource contractresource,
 			ContractShipmentEvent event, PriceIndex priceComponent);
 
