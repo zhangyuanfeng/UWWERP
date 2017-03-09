@@ -6,6 +6,7 @@ import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.regex.Pattern;
 
+import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -113,7 +114,6 @@ public class EditPriceComponentWindow extends Window  {
 		gridLayout.addComponent(ComponentName, 0,0);
 		
 		ComponentNameValue = new ComboBox();
-		//PriceFormulaValue.addValidator(new StringLengthValidator("The Component Name Form must be 0-255 characters.", 0, 255, true));
 		gridLayout.addComponent(ComponentNameValue, 1, 0);
 		
 		ComponentNameValue.addValueChangeListener(e -> {
@@ -201,6 +201,7 @@ public class EditPriceComponentWindow extends Window  {
 		table.setCaption("QP Detail");
 		
 		table.setColumnHeader("priceIndexName","Index Name");
+		table.setColumnHeader("precision","Index Precision");
 		table.setColumnHeader("periodType","QP Type");
 		table.setColumnHeader("referenceEvent","QP Event");
 		table.setColumnHeader("daysBefore","Before Days");
@@ -211,6 +212,7 @@ public class EditPriceComponentWindow extends Window  {
 		table.addStyleName("components-inside");
 
 		table.addContainerProperty("priceIndexName", Label.class, null);
+		table.addContainerProperty("precision", TextField.class, null);
 		table.addContainerProperty("periodType", ComboBox.class, null);
 		table.addContainerProperty("daysBefore", TextField.class, null);
 		table.addContainerProperty("daysAfter", TextField.class, null);
@@ -218,7 +220,7 @@ public class EditPriceComponentWindow extends Window  {
 		table.addContainerProperty("dateEnd", DateField.class, null);
 		table.addContainerProperty("referenceEvent", ComboBox.class,  null);
 
-		table.setVisibleColumns("priceIndexName","periodType", "referenceEvent","daysBefore","daysAfter","dateStart","dateEnd");
+		table.setVisibleColumns("priceIndexName","precision","periodType", "referenceEvent","daysBefore","daysAfter","dateStart","dateEnd");
 		table.setPageLength(table.getItemIds().size());
 		mainLayout.addComponent(table);
 		// 提交
@@ -270,6 +272,7 @@ public class EditPriceComponentWindow extends Window  {
 			    Label indexName = (Label) (item.getItemProperty("priceIndexName").getValue());
 			    DateField startDate = (DateField) (item.getItemProperty("dateStart").getValue());	
 			    DateField endDate = (DateField) (item.getItemProperty("dateEnd").getValue());	
+			    TextField precisionValue = (TextField) (item.getItemProperty("precision").getValue());
 			    
 			    PriceIndex priceIndex = priceComponentService.findByComponentCode(indexName.getValue());
 			    ResourcePriceQp resourcePriceQp = container.get(iid);
@@ -277,6 +280,9 @@ public class EditPriceComponentWindow extends Window  {
 			    resourcePriceQp.setReferenceEventId((Item) referenceEventValue.getValue());
 			    resourcePriceQp.setPriceIndexName(priceIndex.getComponentCode());
 			    resourcePriceQp.setPriceIndexNameId(priceIndex);
+			    if(precisionValue.getValue()!=null){
+			    	resourcePriceQp.setPrecisionValue(NumberUtils.toInt(precisionValue.getValue()));
+			    }
 			    
 			    if(daysBefore.getValue()!=null && !daysBefore.getValue().isEmpty()){
 			    	resourcePriceQp.setDayBefore(new Integer(daysBefore.getValue()));
@@ -320,8 +326,8 @@ public class EditPriceComponentWindow extends Window  {
 		uomTypeValue.setValue(contractResourcePrice.getUomType());
 		PrecisionValue.setValue(contractResourcePrice.getPrecision().toString());
 		PriceFormulaValue.setValue(contractResourcePrice.getComponentDetail());
-		container = resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
-		refreshQPTable();
+		//container = resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
+		//refreshQPTable();
 	}
 	
 	public void initNewValue(Item PriceType,Contractresource resourceItem ){
@@ -350,10 +356,26 @@ public class EditPriceComponentWindow extends Window  {
 	
 	private void refreshQPTable(){
 		table.removeAllItems();
-		
+		System.out.println("container"+container.size());
 		for (int i=0; i<container.size(); i++) {
 			ResourcePriceQp elementData = container.get(i);
 			Label priceIndexName = new Label(elementData.getPriceIndexNameId().getComponentCode());
+			TextField precision = new TextField();
+			precision.addValidator(new RegexpValidator("^\\d{1,10}$","The Precision is a positive integer."));
+			if(elementData.getPrecisionValue()!=null)
+				precision.setValue(elementData.getPrecisionValue().toString());
+			precision.addValueChangeListener(e -> {
+				try {
+					precision.validate();
+					submitButton.setEnabled(true);
+				} catch (InvalidValueException invalidValueException) {
+					Notification.show(invalidValueException.getMessage());
+					precision.setValidationVisible(true);
+					submitButton.setEnabled(false);
+				}
+			});
+			
+			
 		    ComboBox periodTypeValue = new ComboBox();
 				ItemGroup periodTypeValueGroup = new ItemGroup();
 				periodTypeValueGroup.setId(ItemConstants.GROUP_QUOTATION_PERIOD_TYPE);
@@ -489,7 +511,7 @@ public class EditPriceComponentWindow extends Window  {
 		    		}
 		    	}
 		    	
-	    		table.addItem(new Object[] {priceIndexName, periodTypeValue,
+	    		table.addItem(new Object[] {priceIndexName, precision, periodTypeValue,
 				  referenceEventValue, daysBefore , daysAfter,startDate,EndDay }, new Integer(i));
 	    		
 			}
@@ -503,7 +525,7 @@ public class EditPriceComponentWindow extends Window  {
         List<PriceIndex> PriceComponentList = new Vector();
         while( st.hasMoreElements() ){
             String element = st.nextToken().trim();
-            if(!element.equals("Round")){
+            if(!element.equals("Round")&&!element.equals("Max")){
                 Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");                 
                 if(!pattern.matcher(element).matches()){
                     PriceIndex component = priceComponentService.findByComponentCode(element);
@@ -546,6 +568,7 @@ public class EditPriceComponentWindow extends Window  {
                     break;
                 }
             }
+
             if(!has){
                 ResourcePriceQp newQP = new ResourcePriceQp();
                 newQP.setPriceIndexNameId(component);
@@ -554,7 +577,7 @@ public class EditPriceComponentWindow extends Window  {
                 tableupdate = true;
             }
         }
-        
+
         if(tableupdate){
             updatePriceQP = true;
             refreshQPTable();

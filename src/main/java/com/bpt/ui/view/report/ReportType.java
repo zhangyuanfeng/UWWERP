@@ -1,20 +1,20 @@
 package com.bpt.ui.view.report;
 
-import com.bpt.ui.view.report.ARAPListing.ARAPListingView;
 import com.bpt.ui.view.report.Inventory.InventoryView;
 import com.bpt.ui.view.report.PNLAllocation.PNLAllocationView;
 import com.bpt.ui.view.report.PNLVessel.PNLVesselView;
 import com.bpt.ui.view.report.Resource.ResourceView;
 import com.bpt.ui.view.report.Settlement.SettlementView;
+import com.bpt.ui.view.report.WeeklySummary.WeeklySummaryView;
 
 public enum ReportType {
 
-//	INVENTORY_VIEW("Inventory",InventoryView.INVENTORY_VIEW,"Inventory Report"),
-	RESOURCE_VIEW("Resource", ResourceView.RESOURCE_VIEW, "Resource Report");
+	INVENTORY_VIEW("Inventory",InventoryView.INVENTORY_VIEW,"Inventory Report"),
+	RESOURCE_VIEW("Resource", ResourceView.RESOURCE_VIEW, "Resource Report"),
+	WEEKLY_SUMMARY_VIEW("WeeklySummary", WeeklySummaryView.WEEKLY_SUMMARY_VIEW, "WeeklySummary Report");
 //	PNL_ALLOCATION_VIEW("PNLAllocation", PNLAllocationView.PNL_ALLOCATION_VIEW, "PNLAllocation Report"),
 //	PNL_VESSEL_VIEW("PNLVessel", PNLVesselView.PNL_VESSEL_VIEW, "PNLVessel Report"),
 //	SETTLEMENT_VIEW("Settlement", SettlementView.SETTLEMENT_VIEW, "Settlement Report"),
-//	AR_AP_LISTING_VIEW("ARAPListing", ARAPListingView.AR_AP_LISTING_VIEW, "AR_AP_Listing Report");
 	/**
 	 * 模块
 	 */

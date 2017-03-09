@@ -22,7 +22,7 @@ public interface BLResourceMappingRepository extends CrudRepository<BLResourceMa
 
 	public BLResourceMapping findById(Integer id);
 	
-	@Query("select bl from BLResourceMapping where contractResource = ?1")
+	@Query("select i.bl from BLResourceMapping i where i.contractResource = ?1")
 	public List<Ladingbill> findBLByResource(Contractresource contractresource);
 
 }

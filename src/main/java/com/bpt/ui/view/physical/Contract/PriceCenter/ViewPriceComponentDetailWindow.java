@@ -119,8 +119,8 @@ public class ViewPriceComponentDetailWindow extends Window {
 		StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/"); 
 		
 		PriceIndex priceIndexWMT = priceComponentService.findByComponentCode("WMT");
-	    ContractShipmentEvent event = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(),QuantityPeriod);
-	    ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,priceIndexWMT);
+		ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(
+	    		contractResourcePrice.getContractResource(),QuantityPeriod,priceIndexWMT);
 	   
 	    Double WMT = resourceComponent.getValue();
 	    
@@ -133,9 +133,9 @@ public class ViewPriceComponentDetailWindow extends Window {
 		
 		j ++ ;
 		
-		ContractShipmentEvent Pevent = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), ParameterPeriod);
 		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
-		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), Pevent,unitIndex);
+		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(
+	    		contractResourcePrice.getContractResource(),ParameterPeriod,unitIndex);
 		Double DMT = resourceComponent.getValue() * (100 - unitComponent.getValue())/100;
 		
 	    
@@ -150,8 +150,8 @@ public class ViewPriceComponentDetailWindow extends Window {
 	    
 
 		PriceIndex FeIndex = priceComponentService.findByComponentCode("Fe");
-		ResourceComponent FeComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), Pevent,FeIndex);
-		
+		ResourceComponent FeComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(
+	    		contractResourcePrice.getContractResource(),ParameterPeriod,FeIndex);
 		Double Fe = FeComponent.getValue();
 		
 		Object[] linesTypicalFe = new Object[4] ;

@@ -18,6 +18,9 @@ public class ResourcePriceQp implements Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
+	
+	@Column(name = "precision_value")
+	private Integer precisionValue;
 
 	@Column(name = "day_after")
 	private Integer dayAfter;
@@ -131,6 +134,14 @@ public class ResourcePriceQp implements Serializable {
 
 	public void setEndDay(Date endDay) {
 		this.endDay = endDay;
+	}
+
+	public Integer getPrecisionValue() {
+		return precisionValue;
+	}
+
+	public void setPrecisionValue(Integer precisionValue) {
+		this.precisionValue = precisionValue;
 	}
 
 	

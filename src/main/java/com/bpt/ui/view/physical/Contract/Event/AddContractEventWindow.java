@@ -25,9 +25,12 @@ import com.bpt.service.FileTemplateService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.Event.VesselMovement.VesselMovementView;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
+import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
+import com.bpt.ui.view.physical.Contract.loi.LoiView;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
@@ -165,8 +168,8 @@ public class AddContractEventWindow extends Window {
 		gridLayout.addComponent(resource, 0, 3);
 		resourceValue = new ComboBox();
 		List<Contractresource> resourceList = contractresourceService.findAll();
-		resourceValueContainer = new BeanItemContainer<Contractresource>(Contractresource.class);	
-		resourceValueContainer.addAll(resourceList);	
+		resourceValueContainer = new BeanItemContainer<Contractresource>(Contractresource.class);
+		resourceValueContainer.addAll(resourceList);
 		resourceValue.setContainerDataSource(resourceValueContainer);
 		resourceValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		resourceValue.setItemCaptionPropertyId("resourceRef");
@@ -348,6 +351,7 @@ public class AddContractEventWindow extends Window {
 
 		// save
 		submit.addClickListener(e -> {
+			submit.setEnabled(false);
 			// 验证
 			if (eventTypeValue.getValue() == null) {
 				NotificationUtil.error("Event Type can not be null!");
@@ -437,21 +441,51 @@ public class AddContractEventWindow extends Window {
 	public void commitAfter() {
 		close();
 
+		// 如果未选择事件则刷新当前界面
 		if (eventTypeValue.getValue() == null) {
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 			view.getContractDetailEventView().initDate(contract);
 		}
 
+		ContractDetail view;
+		// 取出事件类型
 		Item eventType = (Item) eventTypeValue.getValue();
-		if (eventType.getId().equals(ItemConstants.ITEM_VESSEL_NOMINATION)) {
-			// 跳转到报盘处理界面
+		// 根据事件类型的不同跳转到不同的界面进行后续相关的处理
+		switch ((int) eventType.getId()) {
+		case ItemConstants.ITEM_VESSEL_NOMINATION:
+			// 报船
 			UI.getCurrent().getNavigator().navigateTo(VesselNominationView.VESSEL_NOMINATION_VIEW);
-			VesselNominationView view = (VesselNominationView) UI.getCurrent().getNavigator().getCurrentView();
-			view.init(contractShipmentEvents);
+			VesselNominationView NominationView = (VesselNominationView) UI.getCurrent().getNavigator().getCurrentView();
+			NominationView.init(contractShipmentEvents);
 			// 跳转
-		} else {
-
+		case ItemConstants.ITEM_Vessel_Movement:
+			// 跳转到Vessel Movement处理界面
+			UI.getCurrent().getNavigator().navigateTo(VesselMovementView.VESSEL_MOVEMENT_VIEW);
+			VesselMovementView Movementview = (VesselMovementView) UI.getCurrent().getNavigator().getCurrentView();
+			Movementview.init(contractShipmentEvents);
+		case ItemConstants.ITEM_LOI:
+			// 装港指标
+			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+			LoiView loiView = view.getLoiView();
+			loiView.initData(contract);
+			view.setSelectedTab(loiView);
+			break;
+		case ItemConstants.ITEM_LOADING_QUALITY:
+		case ItemConstants.ITEM_DISPORT_RESULTS:
+		case ItemConstants.ITEM_ACTUAL_RESULTS:
+			// Loading Quality
+			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+			ContractDetailParameterView contractDetailParameterView = view.getParameterSheet();
+			contractDetailParameterView.initDate(contract);
+			view.setSelectedTab(contractDetailParameterView);
+			break;
+		default:
+			// 刷新当前界面
+			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+			view.getContractDetailEventView().initDate(contract);
+			break;
 		}
+
 	}
 
 }

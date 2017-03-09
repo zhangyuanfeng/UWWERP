@@ -27,6 +27,7 @@ import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
@@ -69,8 +70,6 @@ import com.vaadin.ui.VerticalLayout;
 @UIScope
 public class ContractDetailMainView extends CustomComponent {
 
-	private GridLayout grid;
-
 	private VerticalLayout mainInfoLayout;
 
 	private ApplicationContext context;
@@ -94,6 +93,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private ContractresourcePriceService contractresourcePriceService;
 
 	private ResourceComponentService resourceComponentService;
+	
+	private ContractShipmentEventService contractShipmentEventService;
 
 	private VerticalLayout commodityLayout;
 
@@ -112,7 +113,6 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label role;
 	private Label contractDate;
 	private Label contractType;
-	private Label incoterms;
 	private Label counterparty;
 	private Label scounterparty;
 	private Label trader;
@@ -122,16 +122,9 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label broker;
 	private Label counterpartyRef;
 	private Label paymentTerm;
-	private Label loadLocation;
-	private Label unloadLocation;
-	private Label ionumber;
-	private Label loadDateStart;
-	private Label loadDateEnd;
-	private Label unloadDateEnd;
 	private Label regardCounterparty;
 	private Label paymentDueDate;
 	private Button Edit;
-	private Button templateBtn;
 	private Button Cancel;
 	private Button ConSubmit;
 	private Button Submit;
@@ -139,7 +132,6 @@ public class ContractDetailMainView extends CustomComponent {
 	private OptionGroup roleValue;
 	private DateField contractDateValue;
 	private ComboBox contractTypeValue;
-	private ComboBox incotermsValue;
 	private ComboBox CounterpartyValue;
 	private ComboBox ICounterpartyValue;
 	private ComboBox SCounterpartyValue;
@@ -148,12 +140,6 @@ public class ContractDetailMainView extends CustomComponent {
 	private ComboBox BrokerValue;
 	private TextField CounterpartyRefValue;
 	private ComboBox PaymentTermsValue;
-	private ComboBox LoadLocationValue;
-	private ComboBox UnloadLocationValue;
-	private TextField IONumberValue;
-	private DateField LoadStartDateValue;
-	private DateField LoadEndDateValue;
-	private DateField UnloadEndDateValue;
 	private ComboBox regardCounterpartyValue;
 	private ComboBox paymentDueDatePre;
 	private TextField paymentDueDateTxt;
@@ -199,7 +185,7 @@ public class ContractDetailMainView extends CustomComponent {
 		userService = context.getBean(UserService.class);
 		portService = context.getBean(PortService.class);
 		userMemeberService = context.getBean(UserMemeberService.class);
-
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		// setSizeFull();
 
 		setCaption("Main");
@@ -275,10 +261,10 @@ public class ContractDetailMainView extends CustomComponent {
 			variables.put("eventUser", getCurrentUser().getUserid());
 			variables.put("eventId", new Integer(contract.getId()).toString());
 
-			ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
+			formService.submitStartFormData(processDefintition.getId(), variables);
 
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+			UI.getCurrent().getNavigator().getCurrentView();
 		});
 
 		// 添加商品
@@ -1601,6 +1587,7 @@ public class ContractDetailMainView extends CustomComponent {
 						resourcePriceQPService.deleteByContractresource(resourceItem);
 						resourceComponentService.deleteByContractresource(resourceItem);
 						contractresourcePriceService.deleteByContractResource(resourceItem);
+						contractShipmentEventService.deleteByContractresource(resourceItem);
 						contractresourceService.delete(resourceItem);
 						if (resourceItem.getCounterpartyResource() != null) {
 							Double CTuseAmount = contractresourceService

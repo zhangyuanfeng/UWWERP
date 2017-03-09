@@ -291,6 +291,10 @@ public class StringConstants {
     public static final String STRATEGY = "策略手段";
     public static final String TAG_DEFINE = "标签定义";
     public static final String DECRIPTION = "描述";
+    
+    //ContractShipEvent
+    public static final String MOVEMENT_TYPE_CAN_NOT_BE_NULL="MoveMent Type can not be null";
+    public static final String PORT_CAN_NOT_BE_NULL="Port can not be null";
  
     // 提示信息
     public static final String ADD_SUCESSFUL = "New success.";
@@ -530,8 +534,9 @@ public class StringConstants {
     //report所用sql
     public static final String Inventory_Report_Query="reportSql"+File.separator+"Inventory.sql";
 	public static final String Resource_Report_Query="reportSql"+File.separator+"Resource.sql";
+	public static final String WEEKLY_SUMMARY_BUY_Query="reportSql"+File.separator+"WeeklySummaryBuy.sql";
+	public static final String WEEKLY_SUMMARY_SELL_Query="reportSql"+File.separator+"WeeklySummarySell.sql";
 	public static final String PNL_Allocation_Report_Query="reportSql"+File.separator+"PNL Allocation Report Query.sql";
 	public static final String PNL_Vessel_Report_Query="reportSql"+File.separator+"PNL Vessel Report Query.sql";
 	public static final String Settlement_Report_Query="reportSql"+File.separator+"Settlement Report Query.sql";
-	public static final String AR_AP_LISTING="reportSql"+File.separator+"AR_AP_Listing.sql";
 }
