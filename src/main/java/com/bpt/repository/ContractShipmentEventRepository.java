@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -42,6 +44,8 @@ public interface ContractShipmentEventRepository extends CrudRepository<Contract
 	
 	public ContractShipmentEvent findByContractresourceAndSubeventType(Contractresource resource,Item subeventType);
 	
+	@Transactional
+	public void deleteByContractresource(Contractresource resource);
 	
 	public List<ContractShipmentEvent> findAll();
 

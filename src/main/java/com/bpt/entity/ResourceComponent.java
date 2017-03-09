@@ -20,6 +20,9 @@ public class ResourceComponent implements Serializable {
 
 	@Column(name="max_value")
 	private Double maxValue;
+	
+	@Column(name = "component_name")
+	private String componentName;
 
 	@Column(name="min_value")
 	private Double minValue;
@@ -122,5 +125,13 @@ public class ResourceComponent implements Serializable {
 		this.disportDeclaration = disportDeclaration;
 	}
 
+	public String getComponentName() {
+		return componentName;
+	}
 
+	public void setComponentName(String componentName) {
+		this.componentName = componentName;
+	}
+
+	
 }

@@ -31,6 +31,10 @@ public class ContractShipmentEventService {
 	public List<ContractShipmentEvent> findByContract(Contract type) {
 		return contractShipmentEventRepository.findByContractOrderByEventTime(type);
 	}
+	
+	public void deleteByContractresource(Contractresource resource){
+		contractShipmentEventRepository.deleteByContractresource(resource);
+	}
 
 	public List<ContractShipmentEvent> findEventByContract(Contract contract) {
 		return contractShipmentEventRepository.findByContract(contract);

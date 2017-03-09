@@ -141,17 +141,16 @@ public class ContractPriceCenterView extends CustomComponent {
 			panel.setHeader("Commodity:"+resourceItem.getResourceRef());
 			mainLayout.addComponent(panel);
 			
-			List<ContractShipmentEvent> shipeventList = contractShipmentEventService.findByContractResouceAndParamenterUpdateNeed(resourceItem,1);
-			
+			List<String> ComponentNamelist = resourceComponentService.QueryDistinctComponetNameByContractresource(resourceItem);
 			//选择
 			CssLayout pppLayout = new CssLayout();
 			pppLayout.addStyleName("erp-form-group erp-mb-0");
 			ComboBox provisionalQuantityPeriod = new ComboBox("Choose Quantity Period: ");
 			pppLayout.addComponent(provisionalQuantityPeriod);
 			ComboBox provisionalparameterPeriod = new ComboBox("Choose Parameter Period: ");
-			for(ContractShipmentEvent shipevent:shipeventList){
-				provisionalQuantityPeriod.addItem(shipevent.getEventName());
-				provisionalparameterPeriod.addItem(shipevent.getEventName());
+			for(String name:ComponentNamelist){
+				provisionalQuantityPeriod.addItem(name);
+				provisionalparameterPeriod.addItem(name);
 			}
 			pppLayout.addComponent(provisionalparameterPeriod);
 			panel.addHeaderComponents(pppLayout);
@@ -292,9 +291,9 @@ public class ContractPriceCenterView extends CustomComponent {
 			ComboBox finalQuantityPeriod = new ComboBox("Choose Quantity Period: ");
 			fppLayout.addComponent(finalQuantityPeriod);
 			ComboBox finalparameterPeriod = new ComboBox("Choose Parameter Period: ");
-			for(ContractShipmentEvent shipevent:shipeventList){
-				finalQuantityPeriod.addItem(shipevent.getEventName());
-				finalparameterPeriod.addItem(shipevent.getEventName());
+			for(String name:ComponentNamelist){
+				finalQuantityPeriod.addItem(name);
+				finalparameterPeriod.addItem(name);
 			}
 			fppLayout.addComponent(finalparameterPeriod);
 			Fppanel.addHeaderComponents(fppLayout);
@@ -467,24 +466,21 @@ public class ContractPriceCenterView extends CustomComponent {
 					amount = 1.0;
 				}else{
 					PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
-				    ContractShipmentEvent event = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), provisionalQuantityPeriod.getValue().toString());
-				    ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,priceIndex);
+				    ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(), (String) provisionalQuantityPeriod.getValue(),priceIndex);
 				    if(resourceComponent!=null){
 				    	if(uom.getValue().toString().startsWith("WMT")){
 				    		amount = resourceComponent.getValue();
 				    	}else{
-				    		ContractShipmentEvent Pevent = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), provisionalparameterPeriod.getValue().toString());
-							PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
-				    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), Pevent,unitIndex);
+				    		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+				    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),  (String) provisionalparameterPeriod.getValue(),unitIndex);
 				    		amount = resourceComponent.getValue() * (100 - unitComponent.getValue())/100;
 				    	}
 				    }
 				    
 				    //DMTU or WMTU
 				    if(uom.getValue().toString().length() == 4){
-				    	ContractShipmentEvent Pevent = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), provisionalparameterPeriod.getValue().toString());
-						PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
-			    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), Pevent,unitIndex);
+				    	PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
+			    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),  (String) provisionalparameterPeriod.getValue() ,unitIndex);
 			    		if(unitComponent!=null){
 			    			unit = unitComponent.getValue();
 			    		}

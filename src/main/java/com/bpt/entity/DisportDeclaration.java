@@ -32,10 +32,6 @@ public class DisportDeclaration implements Serializable {
 	@Temporal(TemporalType.DATE)
 	@Column(name="create_time")
 	private Date createTime;
-		
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="vessel")
-	private Ship vessel;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="disport_agent")
@@ -91,14 +87,6 @@ public class DisportDeclaration implements Serializable {
 
 	public void setCreateTime(Date createTime) {
 		this.createTime = createTime;
-	}
-
-	public Ship getVessel() {
-		return vessel;
-	}
-
-	public void setVessel(Ship vessel) {
-		this.vessel = vessel;
 	}
 
 	public Company getDisportAgent() {

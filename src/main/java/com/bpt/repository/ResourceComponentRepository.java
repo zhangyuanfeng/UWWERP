@@ -31,6 +31,8 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	public ResourceComponent findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(Contractresource contractresource,
 			Ladingbill bl, DisportDeclaration disportDeclaration, PriceIndex priceComponent);
 	
+	public ResourceComponent findByContractresourceAndComponentNameAndPriceComponent(Contractresource contractresource,String componentName, PriceIndex priceComponent);
+	
 	public ResourceComponent findByContractresourceAndEventAndPriceComponent(Contractresource contractresource,
 			ContractShipmentEvent event, PriceIndex priceComponent);
 
@@ -42,4 +44,7 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	@Query("select distinct r.priceComponent FROM ResourceComponent r WHERE r.contractresource=?1 AND NOT EXISTS (select c FROM CommodityTypicalValue c WHERE c.priceComponent = r.priceComponent AND c.commodity=?2)")
 	public List<PriceIndex> QueryDistinctCompontByContractresource(Contractresource contractresource,
 			Commodity commodity);
+	
+	@Query("select distinct r.componentName FROM ResourceComponent r WHERE r.contractresource=?1 ")
+	public List<String> QueryDistinctComponetNameByContractresource(Contractresource contractresource);
 }

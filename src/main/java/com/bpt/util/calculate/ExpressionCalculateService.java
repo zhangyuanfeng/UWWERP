@@ -1,4 +1,5 @@
 package com.bpt.util.calculate;
+import java.math.BigDecimal;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
@@ -88,6 +89,8 @@ public class ExpressionCalculateService {
             			.createExpressionModel("CustomOperatorExpressionModel");
             	                        
             	      //create the new operator
+            		  Operator maxOperator = 
+            					OperatorFactory.createOperator("max","$",false);
             	      Operator supOperator = 
             			OperatorFactory.createOperator("sup","#",false);
             	      Operator plusOperator = 
@@ -104,6 +107,7 @@ public class ExpressionCalculateService {
             	      customOperatorExpressionModel.addBinaryOperator(minusOperator,3);
             	      customOperatorExpressionModel.addBinaryOperator(divOperator,4);
             	      customOperatorExpressionModel.addBinaryOperator(timeOperator,5);
+            	      customOperatorExpressionModel.addBinaryOperator(maxOperator,6);
             	      
             	      //add standardexpression element
             	      customOperatorExpressionModel.addExpressionElement(
@@ -127,10 +131,13 @@ public class ExpressionCalculateService {
             supOperatorManager.addOperatorImpl(new OperatorMinusRealReal());
             supOperatorManager.addOperatorImpl(new OperatorDivRealReal());
             supOperatorManager.addOperatorImpl(new OperatorTimeRealReal());
-
+            supOperatorManager.addOperatorImpl(new OperatorMaxRealReal());
 
     		Expression  expression = ExpressionFactory.createExpression("Round(x,y)=x#y",
     	              ExpressionFactory.getCatalog(),customOperatorExpressionModel);
+    		
+    		Expression  expression3 = ExpressionFactory.createExpression("Max(x,y)=x$y",
+  	              ExpressionFactory.getCatalog(),customOperatorExpressionModel);
     		
     		String userexpression = contractResourcePrice.getComponentDetail();
     		
@@ -139,11 +146,10 @@ public class ExpressionCalculateService {
     		Vector elements = new Vector();
     		while( st.hasMoreElements() ){
     		    String element = st.nextToken().trim();
-    		    if(!element.equals("Round")){
+    		    if(!element.equals("Round")&&!element.equals("Max")){
     		    	Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?"); 		    	
     		    	if(!pattern.matcher(element).matches()){
     		    		elements.addElement(element);
-    	    		    System.out.println(element);
     		    	}
     		    }
     		}
@@ -161,8 +167,6 @@ public class ExpressionCalculateService {
     		}
     		
     		expreessionString = expreessionString + ")=" + userexpression;
-    		
-    		System.out.println(expreessionString);
     		
     		Expression  expression2 = ExpressionFactory.createExpression(expreessionString
     				,ExpressionFactory.getCatalog(),customOperatorExpressionModel);
@@ -190,14 +194,13 @@ public class ExpressionCalculateService {
     	PriceIndex priceIndex = priceComponentRepository.findByComponentCode(indexName);
     	
     	if(priceIndex.getComponentType().getId()==15){
-    		if(ParameterPeriod.equals("Typical Value")){
+    		if(ParameterPeriod.equals("Contract Value")){
     			CommodityTypicalValue commodityTypicalValue = commodityTypicalValueRepository.findByCommodityAndPriceComponent(contractResourcePrice.getContractResource().getCommodity(), priceIndex);
     			if(commodityTypicalValue!=null){
     				value = new Double(commodityTypicalValue.getStandardValue());;
     			}
     		}else{
-    			ContractShipmentEvent event = contractShipmentEventRepository.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), ParameterPeriod);
-    			ResourceComponent resourceComponent = resourceComponentRepository.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,priceIndex);
+    			ResourceComponent resourceComponent = resourceComponentRepository.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(), ParameterPeriod ,priceIndex);
     			if(resourceComponent != null){
     				value = resourceComponent.getValue();
     			}
@@ -263,10 +266,15 @@ public class ExpressionCalculateService {
     	        if(value1!=null&&value2!=null)
     	        	value = (value1 + value2)/2;
     		}
+    		
+    		BigDecimal b = new BigDecimal(value);
+    		value = b.setScale(resourcePriceQp.getPrecisionValue(), BigDecimal.ROUND_HALF_UP).doubleValue();
+    		
     	}
     	
     	if(value==null)
     		value = 0.0;
+
     	MathematicalElement me = NumberFactory.createReal(value);
 		return me;
     	

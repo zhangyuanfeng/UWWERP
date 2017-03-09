@@ -38,6 +38,10 @@ public class BillLadingService {
 	public Ladingbill findByResourceAndBlRef(Contractresource contractresource,String blRef){
 		return billLadingRepository.findByResourceAndBlRef(contractresource, blRef);
 	}
+	
+	public Ladingbill findByResourceCounterpartyResourceAndBlRef(Contractresource contractresource,String blRef){
+		return billLadingRepository.findByResourceCounterpartyResourceAndBlRef(contractresource, blRef);
+	}
     
 	public void save(Ladingbill bl){
 		billLadingRepository.save(bl);
