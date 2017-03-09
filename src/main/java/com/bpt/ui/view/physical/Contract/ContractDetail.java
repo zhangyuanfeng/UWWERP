@@ -29,7 +29,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 
 	public final static String CONTRACT_DETAIL = "contractDetail";
 
-	// private Contract contract;
+	private Contract contractItem;
 
 	private ContractDetailMainView mainSheet;
 
@@ -84,51 +84,48 @@ public class ContractDetail extends TabSheet implements BaseView {
 	}
 
 	public void initData(Contract contract) {
-		// this.contract = contract;
-		mainSheet.initDate(contract);
+		contractItem = contract;
+		mainSheet.initDate(contractItem);
 		this.setSelectedTab(mainSheet);
 		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {
-				// initData(contract) ;
 				TabSheet tabsheet = event.getTabSheet();
 				String caption = tabsheet.getSelectedTab().getCaption();
 				if (caption.equals("Main")) {
-					mainSheet.initDate(contract);
+					mainSheet.initDate(contractItem);
 				}
 				if (caption.equals("LC")) {
-					lcSheet.initDate(contract);
+					lcSheet.initDate(contractItem);
 				}
 				if (caption.equals("Parameter")) {
-					parameterSheet.initDate(contract);
+					parameterSheet.initDate(contractItem);
 				}
 				if (caption.equals("Contract Cost")) {
-					contractCostView.initDate(contract);
+					contractCostView.initDate(contractItem);
 				}
 				if (caption.equals("Contract Event")) {
-					contractDetailEventView.initDate(contract);
+					contractDetailEventView.initDate(contractItem);
 				}
 				if (caption.equals("Payment")) {
-					contractPaymentView.initDate(contract);
+					contractPaymentView.initDate(contractItem);
 				}
 				if (caption.equals("Invoice")) {
-					contractInvoiceView.initDate(contract);
+					contractInvoiceView.initDate(contractItem);
 				}
 				if (caption.equals("Price Center")) {
-					contractPriceCenterView.initDate(contract);
+					contractPriceCenterView.initDate(contractItem);
 				}
 				if (caption.equals("Attachment Center")) {
-					browseCenterView.initDate(contract);
+					browseCenterView.initDate(contractItem);
 				}
 				if (caption.equals("Insurance")) {
-					insuranceView.initDate(contract);
+					insuranceView.initDate(contractItem);
 				}
 				if (caption.equals("LOI")) {
-					loiView.initData(contract);
+					loiView.initData(contractItem);
 				}
 			}
 		});
-
-		lcSheet.initDate(contract);
 	}
 
 	public void refresh() {

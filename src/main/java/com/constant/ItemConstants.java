@@ -177,10 +177,12 @@ public class ItemConstants {
 
 	// 合同事件-报船
 	public static final int ITEM_VESSEL_NOMINATION = 170;
+	// 合同时间 宣卸港
+	public static final int ITEM_DISPORT_DECLARATION = 173;
+	// 代理
+	public static final int ITEM_AGENCY = 71;
 	// 合同事件-装港指标
 	public static final int ITEM_LOADING_QUALITY = 132;
-	// 合同事件-宣卸港
-	public static final int ITEM_DISPORT_DECLARATION = 173;
 	// 合同事件-结算
 	public static final int ITEM_ACTUAL_RESULTS = 136;
 	// 合同事件-出卸货保函

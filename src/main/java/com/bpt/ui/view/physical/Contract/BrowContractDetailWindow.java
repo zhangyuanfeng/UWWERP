@@ -475,12 +475,14 @@ public class BrowContractDetailWindow extends Window {
 		
 		contractEventFileList.clear();
 		
-		if(contractShipmentEvent.getContractEventFileList()!=null){
+		if(contractShipmentEvent!=null && contractShipmentEvent.getContractEventFileList()!=null){
 			for (ContractEventFile contractEventFile : contractShipmentEvent.getContractEventFileList()) {
 				contractEventFileList.add(contractEventFile);
-				contractEventFileContainer.removeAllItems();
-				contractEventFileContainer.addAll(contractEventFileList);
 			}
+			contractEventFileContainer.removeAllItems();
+			contractEventFileContainer.addAll(contractEventFileList);
+		}else{
+			contractEventFileContainer.removeAllItems();
 		}
 		
 		table.setPageLength(table.getItemIds().size());

@@ -32,7 +32,7 @@ public class DisportDeclaration implements Serializable {
 	@Temporal(TemporalType.DATE)
 	@Column(name="create_time")
 	private Date createTime;
-	
+		
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="disport_agent")
 	private Company disportAgent;

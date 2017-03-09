@@ -51,4 +51,8 @@ public class BillLadingService {
 	public void delete(Ladingbill bl){
 		billLadingRepository.delete(bl);
 	}
+	
+	public Double getLoadTotalQty(Contractresource contractresource) {
+		return billLadingRepository.getLoadTotalQty(contractresource);
+	}
 }

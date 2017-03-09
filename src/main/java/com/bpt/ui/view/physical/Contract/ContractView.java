@@ -125,8 +125,6 @@ public class ContractView extends CustomComponent implements BaseView {
 		table.setColumnHeader("status", "Status");
 		table.setColumnHeader("role", "Role");
 		table.setColumnHeader("counterparty", "CounterParty");
-		// table.setColumnHeader("commodity","Cmdty");
-		// table.setColumnHeader("brand","brand");
 		table.setColumnHeader("trader", "Trader");
 		table.setColumnHeader("action", "Action");
 

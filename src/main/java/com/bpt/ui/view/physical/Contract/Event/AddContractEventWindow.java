@@ -15,17 +15,18 @@ import com.bpt.configure.FtpSource;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
-import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.FileTemplateService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.VesselMovementView;
+import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.DisportDeclarationEventView;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
@@ -35,12 +36,15 @@ import com.vaadin.data.Validator.InvalidValueException;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -51,15 +55,14 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
 public class AddContractEventWindow extends Window {
@@ -468,9 +471,7 @@ public class AddContractEventWindow extends Window {
 		case ItemConstants.ITEM_LOI:
 			// 装港指标
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-			LoiView loiView = view.getLoiView();
-			loiView.initData(contract);
-			view.setSelectedTab(loiView);
+			view.setSelectedTab(view.getLoiView());
 			break;
 		case ItemConstants.ITEM_LOADING_QUALITY:
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
@@ -478,15 +479,20 @@ public class AddContractEventWindow extends Window {
 			break;
 		case ItemConstants.ITEM_DISPORT_RESULTS:
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-			view.getContractDetailEventView().initDate(contract);
+			view.setSelectedTab(view.getParameterSheet());
 			break;
 		case ItemConstants.ITEM_ACTUAL_RESULTS:
 			// Loading Quality
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-			ContractDetailParameterView contractDetailParameterView = view.getParameterSheet();
-			contractDetailParameterView.initDate(contract);
-			view.setSelectedTab(contractDetailParameterView);
+			view.setSelectedTab(view.getParameterSheet());
 			break;
+		case ItemConstants.ITEM_DISPORT_DECLARATION:
+			// 跳转到报盘处理界面
+			UI.getCurrent().getNavigator().navigateTo(DisportDeclarationEventView.DISPORT_DECLARATION_VIEW);
+			DisportDeclarationEventView DisportDeclarationview = (DisportDeclarationEventView) UI.getCurrent().getNavigator().getCurrentView();
+			DisportDeclarationview.init(contractShipmentEvents);
+			break;
+			// 跳转
 		default:
 			// 刷新当前界面
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
