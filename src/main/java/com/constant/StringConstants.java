@@ -291,6 +291,10 @@ public class StringConstants {
     public static final String STRATEGY = "策略手段";
     public static final String TAG_DEFINE = "标签定义";
     public static final String DECRIPTION = "描述";
+    
+    //ContractShipEvent
+    public static final String MOVEMENT_TYPE_CAN_NOT_BE_NULL="MoveMent Type can not be null";
+    public static final String PORT_CAN_NOT_BE_NULL="Port can not be null";
  
     // 提示信息
     public static final String ADD_SUCESSFUL = "New success.";

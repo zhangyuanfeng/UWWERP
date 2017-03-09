@@ -25,6 +25,7 @@ import com.bpt.service.FileTemplateService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.Event.VesselMovement.VesselMovementView;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
@@ -454,10 +455,14 @@ public class AddContractEventWindow extends Window {
 		case ItemConstants.ITEM_VESSEL_NOMINATION:
 			// 报船
 			UI.getCurrent().getNavigator().navigateTo(VesselNominationView.VESSEL_NOMINATION_VIEW);
-			VesselNominationView vesselNominationview = (VesselNominationView) UI.getCurrent().getNavigator()
-					.getCurrentView();
-			vesselNominationview.init(contractShipmentEvents);
-			break;
+			VesselNominationView NominationView = (VesselNominationView) UI.getCurrent().getNavigator().getCurrentView();
+			NominationView.init(contractShipmentEvents);
+			// 跳转
+		case ItemConstants.ITEM_Vessel_Movement:
+			// 跳转到Vessel Movement处理界面
+			UI.getCurrent().getNavigator().navigateTo(VesselMovementView.VESSEL_MOVEMENT_VIEW);
+			VesselMovementView Movementview = (VesselMovementView) UI.getCurrent().getNavigator().getCurrentView();
+			Movementview.init(contractShipmentEvents);
 		case ItemConstants.ITEM_LOI:
 			// 装港指标
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();

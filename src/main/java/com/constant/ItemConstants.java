@@ -77,6 +77,9 @@ public class ItemConstants {
 	public static final int GROUP_INSURANCE_COVER = 58;
 
 	public static final int GROUP_QP_EVENT_TYPE = 54;
+	
+	//Movement Type 
+	public static final int Movement_Type = 55;
 
 	/******************************************************************************/
 
@@ -184,6 +187,9 @@ public class ItemConstants {
 	public static final int ITEM_LOI = 174;
 	// 合同事件-装货
 	public static final int ITEM_DISPORT_RESULTS = 20;
+	
+	// 合同事件-报船
+	public static final int ITEM_Vessel_Movement = 224;
 
 	// ***************************************************************
 
