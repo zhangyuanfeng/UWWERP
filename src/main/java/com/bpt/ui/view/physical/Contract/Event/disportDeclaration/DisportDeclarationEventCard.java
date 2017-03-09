@@ -123,7 +123,7 @@ public class DisportDeclarationEventCard extends CustomComponent {
 		
 		disportDeclaration = new DisportDeclaration();
 		disportDeclaration.setResource(resource);
-		disportDeclaration.setVessel(ship);
+
 		// 设置标题
 		panel.setHeader("Resource:" + index);
 		
