@@ -8,6 +8,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.item.ItemManageView;
 import com.bpt.ui.view.manage.item.item.ItemView;
@@ -58,35 +59,46 @@ public class EditItemByGroupViewImpl extends CustomComponent implements BaseView
 	}
 
 	public void initUI() {
-		addStyleName("default-textfield");
+		setSizeFull();
 		
-		Panel panel = new Panel();
-		panel.setSizeFull();
-		
-		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		panel.setContent(mainLayout);
-
-		HorizontalLayout operation = new HorizontalLayout();
-		mainLayout.addComponent(operation);
-		operation.setWidth("400px");
-
-		back = new Button(StringConstants.BACK);
-		operation.addComponent(back);
-		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
+		mainLayout.setSizeFull();
+		mainLayout.addStyleName("erp-box-block");
 		
+		//自定义容器
+		ERPPanel panel = new ERPPanel();
+		panel.setWidth("500");
+		panel.setHeader("Detail");
+		mainLayout.addComponent(panel);
+
+		//返回
+		back = new Button(StringConstants.BACK);
+		back.addStyleName("erp-btn erp-secondary");
+		panel.addHeaderComponents(back);
+		//删除
 		delete = new Button(StringConstants.DELETE);
 //		operation.addComponent(delete);
 //		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
-
-		VerticalLayout itemGroupLayout = new VerticalLayout();
-		mainLayout.addComponent(itemGroupLayout);
+		//提交
+		commit = new Button(StringConstants.SUBMIT);
+		commit.addStyleName("erp-btn erp-dark");
+		panel.addHeaderComponents(commit);
 		
+		//表单
+		VerticalLayout formLayout = new VerticalLayout();
+		formLayout.addStyleName("erp-form");
+		panel.addBodyContent(formLayout);
+				
+		//
+		HorizontalLayout itemGroupLayout = new HorizontalLayout();
+		itemGroupLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(itemGroupLayout);	
 		Label itemGroupLabel = new Label(StringConstants.ITEM_GROUP);
+		itemGroupLabel.setWidth("150px");
+		itemGroupLabel.addStyleName("erp-form-label");
 		itemGroupLayout.addComponent(itemGroupLabel);
 		itemGroup = new Label();
+		itemGroup.addStyleName("erp-form-label");
 		itemGroupLayout.addComponent(itemGroup);
 /*		itemGroupComboBox = new ComboBox();
 		itemGroupContainer = new BeanItemContainer<ItemGroup>(ItemGroup.class);
@@ -95,77 +107,85 @@ public class EditItemByGroupViewImpl extends CustomComponent implements BaseView
 		itemGroupComboBox.setItemCaptionPropertyId("groupName");
 		itemGroupLayout.addComponent(itemGroupComboBox);
 */
-		VerticalLayout nameLayout = new VerticalLayout();
-		mainLayout.addComponent(nameLayout);
 		
+		HorizontalLayout nameLayout = new HorizontalLayout();
+		itemGroupLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(itemGroupLayout);
 		Label nameLabel = new Label(StringConstants.ITEM_NAME);
+		nameLabel.setWidth("150px");
+		nameLabel.addStyleName("erp-form-label");
 		nameLayout.addComponent(nameLabel);
 		itemName = new TextField();
+		itemName.addStyleName("erp-form-label");
 		itemName.setRequired(true);
 		itemName.setRequiredError(StringConstants.GROUP_NAME_CANNOT_BE_NULL);
 		itemName.addValidator(new StringLengthValidator("The Item Name must be 1-50 characters.", 1, 50, false));
 		itemName.setImmediate(true);
 		nameLayout.addComponent(itemName);
 
-		VerticalLayout descLayout = new VerticalLayout();
-		mainLayout.addComponent(descLayout);
+		//
+		HorizontalLayout descLayout = new HorizontalLayout();
+		descLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(descLayout);
 		Label descriptionLabel = new Label(StringConstants.ITEM_DESC);
+		descriptionLabel.setWidth("150px");
+		descriptionLabel.addStyleName("erp-form-label");
 		descLayout.addComponent(descriptionLabel);
 		itemDesc = new TextField();
+		itemDesc.addStyleName("erp-form-control");
 		itemDesc.addValidator(new StringLengthValidator("The Item Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(itemDesc);
 		
-		VerticalLayout createByLayout = new VerticalLayout();
-//		mainLayout.addComponent(itemGroupLayout);
+		//
+		HorizontalLayout createByLayout = new HorizontalLayout();
+		createByLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(createByLayout);
 		Label createByLabel = new Label("Create By");
+		createByLabel.addStyleName("erp-form-label");
 		createByLabel.setWidth("150px");
 		createByLayout.addComponent(createByLabel);
 		createBy = new Label();
+		createBy.addStyleName("erp-form-label");
 		createByLayout.addComponent(createBy);
 		
-		VerticalLayout createTimeLayout = new VerticalLayout();
-//		mainLayout.addComponent(itemGroupLayout);
+		//
+		HorizontalLayout createTimeLayout = new HorizontalLayout();
+		createTimeLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(createTimeLayout);
 		Label createTimeLabel = new Label("Create Time");
+		createTimeLabel.addStyleName("erp-form-label");
 		createTimeLabel.setWidth("150px");
 		createTimeLayout.addComponent(createTimeLabel);
 		createTime = new Label();
+		createTime.addStyleName("erp-form-label");
 		createTimeLayout.addComponent(createTime);
-		
-		HorizontalLayout createlLayout = new HorizontalLayout();
-		mainLayout.addComponent(createlLayout);
-		createlLayout.addComponents(createByLayout, createTimeLayout);
-		
-		VerticalLayout updateByLayout = new VerticalLayout();
-//		mainLayout.addComponent(itemGroupLayout);
+	
+		//
+		HorizontalLayout updateByLayout = new HorizontalLayout();
+		updateByLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(updateByLayout);
 		Label updateByLabel = new Label("Last Update By");
+		updateByLabel.addStyleName("erp-form-label");
 		updateByLabel.setWidth("150px");
 		updateByLayout.addComponent(updateByLabel);
 		updateBy = new Label();
+		updateBy.addStyleName("erp-form-label");
 		updateByLayout.addComponent(updateBy);
 		
-		VerticalLayout updateTimeLayout = new VerticalLayout();
-//		mainLayout.addComponent(itemGroupLayout);
+		//
+		HorizontalLayout updateTimeLayout = new HorizontalLayout();
+		updateTimeLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(updateTimeLayout);
 		Label updateTimeLabel = new Label("Last Update Time");
+		updateTimeLabel.addStyleName("erp-form-label");
 		updateTimeLabel.setWidth("150px");
 		updateTimeLayout.addComponent(updateTimeLabel);
 		updateTime = new Label();
+		updateTime.addStyleName("erp-form-label");
 		updateTimeLayout.addComponent(updateTime);
-		
-		HorizontalLayout updatelLayout = new HorizontalLayout();
-		mainLayout.addComponent(updatelLayout);
-		updatelLayout.addComponents(updateByLayout, updateTimeLayout);
-		
-		VerticalLayout commitLayout = new VerticalLayout();
-		mainLayout.addComponent(commitLayout);
-       
-		commitLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 
-		commit = new Button(StringConstants.SUBMIT);
-		commit.setWidth("400px");
-		commitLayout.addComponent(commit);
 
-		setSizeFull();
-		setCompositionRoot(panel);
+		setCompositionRoot(mainLayout);
 
 	}
 

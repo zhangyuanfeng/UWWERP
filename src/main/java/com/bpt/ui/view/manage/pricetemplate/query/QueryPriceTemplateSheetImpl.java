@@ -54,55 +54,25 @@ public class QueryPriceTemplateSheetImpl extends CustomComponent implements Quer
 	
 	private void initUI(){
 		setCaption("Price Template");
+		setSizeFull();
+		
 		// 主布局
 		VerticalLayout mainlayout = new VerticalLayout();
+		mainlayout.addStyleName("erp-box-block");
 		mainlayout.setSizeFull();
 		setCompositionRoot(mainlayout);
-		
-		GridLayout operationLayout = new GridLayout(2, 1);
-		operationLayout.setWidth("100%");
-		operationLayout.setHeight("80px");
-		mainlayout.addComponent(operationLayout);
 
-		// 搜索框
-		searchText = new TextField();
-		searchText.setInputPrompt("templateName/priceType/componentName/componentDetail");
-		searchText.setWidth("100%");
-		searchText.addStyleName("crm-form-control");
-		// 文本框回车查询
-		searchText.addValueChangeListener(e->search());
+		// 查询布局
+		CssLayout headerLayout = buildOptionLayout();
+		mainlayout.addComponent(headerLayout);
 		
-		searchBtn = new Button(FontAwesome.SEARCH);
-		searchBtn.addStyleName("crm-input-addon");
-		
-		CssLayout grouplayout = new CssLayout(searchText, searchBtn);
-		grouplayout.setWidth("500px");
-		grouplayout.setStyleName(ValoTheme.LAYOUT_COMPONENT_GROUP);
-		grouplayout.addStyleName("crm-input-group");
-		operationLayout.addComponent(grouplayout, 0, 0);
-		operationLayout.setComponentAlignment(grouplayout, Alignment.MIDDLE_LEFT);
-		// 添加
-		HorizontalLayout btnLayout = new HorizontalLayout();
-		operationLayout.setWidth("100%");
-		operationLayout.addComponent(btnLayout, 1, 0);
-		operationLayout.setComponentAlignment(btnLayout, Alignment.MIDDLE_RIGHT);
-		
-		add = new Button("Add Price Template");
-		add.setIcon(FontAwesome.PLUS);
-		add.addStyleName("crm-btn crm-dark");
-
-		btnLayout.addComponent(add);
-		btnLayout.setComponentAlignment(add, Alignment.MIDDLE_RIGHT);
-
-		Panel panel = new Panel();
-		panel.setSizeFull();
-		panel.addStyleName("crm-box-block crm-noborder crm-p-0");
-		mainlayout.addComponent(panel);
-		mainlayout.setExpandRatio(panel, 1.0f);
 		
 		table=new Table();
+		table.setSizeFull();
 		table.addStyleName("erp-table erp-table-striped");
-		panel.setContent(table);
+		mainlayout.addComponent(table);
+		mainlayout.setExpandRatio(table, 1f);
+		
 		priceTemplateContainer=new BeanItemContainer<PriceTemplate>(PriceTemplate.class);
 		table.setContainerDataSource(priceTemplateContainer);
 		table.setColumnHeader("templateName","Template Name");
@@ -196,6 +166,38 @@ public class QueryPriceTemplateSheetImpl extends CustomComponent implements Quer
 
 		table.setVisibleColumns("templateName","priceType","componentName","componentDetail","uomType","precision","action");
 		
+	}
+	
+	private CssLayout buildOptionLayout(){
+		CssLayout headerLayout = new CssLayout();
+		headerLayout.addStyleName("erp-pb-10 erp-clearfix");
+		headerLayout.setWidth("100%");
+		
+		// 搜索框
+		searchText = new TextField();
+		searchText.setInputPrompt("templateName/priceType/componentName/componentDetail");
+		searchText.setWidth("100%");
+		searchText.addStyleName("erp-form-control");
+		// 文本框回车查询
+		searchText.addValueChangeListener(e->search());
+				
+		searchBtn = new Button(FontAwesome.SEARCH);
+		searchBtn.addStyleName("erp-input-addon");
+				
+		CssLayout grouplayout = new CssLayout(searchText, searchBtn);
+		grouplayout.setWidth("500px");
+		grouplayout.setStyleName(ValoTheme.LAYOUT_COMPONENT_GROUP);
+		grouplayout.addStyleName("erp-input-group");
+		headerLayout.addComponent(grouplayout);
+		
+		// 添加
+		add = new Button("Add Price Template");
+		add.setIcon(FontAwesome.PLUS);
+		add.addStyleName("erp-btn erp-primary erp-pull-right");
+		headerLayout.addComponent(add);
+				
+		return headerLayout;
+
 	}
 	
 	@Override

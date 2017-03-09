@@ -18,29 +18,26 @@ public class PriceCard extends CustomComponent{
 	public PriceCard(PriceComponentDetail priceComponentDetail){
 		this.PriceComponentDetailId=priceComponentDetail.getId();
 		
-        Panel panel=new Panel();
-        panel.setHeight("150px");
-        panel.setWidth("95%");
-        panel.addStyleName("default-card");
-        
+		this.addStyleName("erp-manage-card");
 		VerticalLayout mainlay=new VerticalLayout();
-		panel.setContent(mainlay);
+        mainlay .addStyleName("erp-card erp-bg-white erp-p-10");
 		mainlay.setSpacing(true);
 		mainlay.setSizeFull();
 		
 		Label name=new Label(priceComponentDetail.getComponentName());
-		name.addStyleName(ValoTheme.LABEL_HUGE);
+		name.addStyleName("erp-manage-card-name");
 		mainlay.addComponent(name);
 		
 		Label detail=new Label(priceComponentDetail.getComponentDetail());
+		detail.addStyleName("erp-manage-card-desc");
 		mainlay.addComponent(detail);
 		
-		panel.addClickListener(e->{
+		mainlay.addLayoutClickListener(e->{
 			UI.getCurrent().getNavigator().navigateTo(EditPriceViewImpl.EDITPRICE_VIEW);
 			EditPriceView editPriceView=(EditPriceView) UI.getCurrent().getNavigator().getCurrentView();
 			editPriceView.init(PriceComponentDetailId);
 		});
 
-		setCompositionRoot(panel);
+		setCompositionRoot(mainlay);
 	}
 }
