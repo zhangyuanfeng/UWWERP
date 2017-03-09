@@ -185,6 +185,9 @@ public class ItemConstants {
 	// 合同事件-装货
 	public static final int ITEM_DISPORT_RESULTS = 20;
 
+	// 装船
+	public static final int ITEM_LOADING_QUANTITY = 18;
+
 	// ***************************************************************
 
 	public static final int ITEM_QP_Event_Month = 16;

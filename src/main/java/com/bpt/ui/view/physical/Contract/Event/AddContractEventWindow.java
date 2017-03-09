@@ -25,6 +25,8 @@ import com.bpt.service.FileTemplateService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityView;
+import com.bpt.ui.view.physical.Contract.Event.VesselNomination.VesselNominationView;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
@@ -473,6 +475,13 @@ public class AddContractEventWindow extends Window {
 			ContractDetailParameterView contractDetailParameterView = view.getParameterSheet();
 			contractDetailParameterView.initDate(contract);
 			view.setSelectedTab(contractDetailParameterView);
+			break;
+		case ItemConstants.ITEM_LOADING_QUANTITY:
+			// 报船
+			UI.getCurrent().getNavigator().navigateTo(LoadingQuantityView.LOADING_QUANTITY_VIEW);
+			LoadingQuantityView loadingQuantityView = (LoadingQuantityView) UI.getCurrent().getNavigator()
+					.getCurrentView();
+			loadingQuantityView.init(contractShipmentEvents);
 			break;
 		default:
 			// 刷新当前界面

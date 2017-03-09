@@ -27,28 +27,31 @@ import com.bpt.util.StringUtils;
 
 @Service
 public class BLMappingService {
-	
+
 	@Autowired
 	private BLMappingRepository blMappingRepository;
-	
-	public BLMapping findById(Integer id){
+
+	public BLMapping findById(Integer id) {
 		return blMappingRepository.findById(id);
 	}
 
-	public List<Ladingbill> findBLByParent(Contractresource contractresource){
+	public List<Ladingbill> findBLByParent(Contractresource contractresource) {
 		return blMappingRepository.findBLByParent(contractresource);
 	}
-	
-	public Double findParentUsedAmount(Contractresource contractresource){
+
+	public Double findParentUsedAmount(Contractresource contractresource) {
 		return blMappingRepository.findParentUsedAmount(contractresource);
 	}
-    
-	public void save(BLMapping blm){
+
+	public void save(BLMapping blm) {
 		blMappingRepository.save(blm);
 	}
 
-	
-	public void delete(BLMapping blm){
+	public void delete(BLMapping blm) {
 		blMappingRepository.delete(blm);
+	}
+
+	public List<Ladingbill> findByParentBL(Ladingbill ladingbill) {
+		return blMappingRepository.findByParentBL(ladingbill);
 	}
 }

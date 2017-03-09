@@ -1,4 +1,4 @@
-package com.bpt.ui.view.physical.Contract.Event;
+package com.bpt.ui.view.physical.Contract.Event.VesselNomination;
 
 import java.io.ByteArrayInputStream;
 import java.util.HashSet;
@@ -28,6 +28,7 @@ import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.service.ShipService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;

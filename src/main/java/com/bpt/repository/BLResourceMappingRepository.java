@@ -4,25 +4,22 @@ import java.util.List;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.BLResourceMapping;
-import com.bpt.entity.City;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ladingbill;
-import com.bpt.entity.Province;
 
 /**
  * @author zyf
  *
  */
 @Repository
-
 public interface BLResourceMappingRepository extends CrudRepository<BLResourceMapping, Integer> {
 
 	public BLResourceMapping findById(Integer id);
-	
-	@Query("select bl from BLResourceMapping where contractResource = ?1")
-	public List<Ladingbill> findBLByResource(Contractresource contractresource);
 
+	@Query("select m.bl from BLResourceMapping m where m.contractResource =	 ?1")
+	public List<Ladingbill> findBLByContractResource(Contractresource contractresource);
 }

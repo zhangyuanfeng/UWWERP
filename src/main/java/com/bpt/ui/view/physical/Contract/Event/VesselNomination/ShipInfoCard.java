@@ -1,4 +1,4 @@
-package com.bpt.ui.view.physical.Contract.Event;
+package com.bpt.ui.view.physical.Contract.Event.VesselNomination;
 
 import com.bpt.entity.Ship;
 import com.vaadin.ui.CustomComponent;
