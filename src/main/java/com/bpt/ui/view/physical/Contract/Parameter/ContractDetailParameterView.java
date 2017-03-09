@@ -1,5 +1,5 @@
 package com.bpt.ui.view.physical.Contract.Parameter;
-
+ 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
+ 
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
@@ -50,7 +50,7 @@ import com.vaadin.ui.Select;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
-
+ 
 @SuppressWarnings({ "serial", "deprecation" })
 @Component
 @UIScope

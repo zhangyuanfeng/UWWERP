@@ -1,5 +1,6 @@
 package com.bpt.ui.view.report.Inventory;
 
+import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.ArrayList;
@@ -18,16 +19,20 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.OperationFilterDecorator;
 import com.bpt.ui.view.report.OperationFilterGenerator;
+import com.bpt.ui.view.report.ReportView;
 import com.constant.StringConstants;
 import com.vaadin.data.Container;
 import com.vaadin.data.Property;
+import com.vaadin.data.Property.ReadOnlyException;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -47,7 +52,7 @@ import com.vaadin.ui.themes.Reindeer;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = InventoryView.INVENTORY_VIEW)
-public class InventoryView extends CustomComponent implements View{
+public class InventoryView extends CustomComponent implements BaseView {
 	public final static String INVENTORY_VIEW = "InventoryView";
 
 	@Autowired
@@ -68,7 +73,7 @@ public class InventoryView extends CustomComponent implements View{
 	private List<Map<String, Object>> datas = null;
 
 	@PostConstruct
-	public void OperationView() {
+	public void OperationView() throws ReadOnlyException, UnsupportedEncodingException {
 		// 查询处理数据
 		ProcessingData(StringConstants.Inventory_Report_Query);
 
@@ -121,8 +126,10 @@ public class InventoryView extends CustomComponent implements View{
 	 * 分页
 	 * 
 	 * @return
+	 * @throws UnsupportedEncodingException
+	 * @throws ReadOnlyException
 	 */
-	private Component buildPagedTableTab() {
+	private Component buildPagedTableTab() throws ReadOnlyException, UnsupportedEncodingException {
 		/* Create FilterTable */
 		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
 
@@ -136,7 +143,8 @@ public class InventoryView extends CustomComponent implements View{
 		return mainLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+	private PagedFilterTable<IndexedContainer> buildPagedFilterTable()
+			throws ReadOnlyException, UnsupportedEncodingException {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
 		filterTable.setPageLength(10);
 		filterTable.setWidth("100%");
@@ -158,7 +166,7 @@ public class InventoryView extends CustomComponent implements View{
 
 		filterTable.setColumnReorderingAllowed(true);
 		filterTable.setContainerDataSource(buildContainer());
-//		filterTable.setVisibleColumns(stringTabs);
+		// filterTable.setVisibleColumns(stringTabs);
 
 		return filterTable;
 	}
@@ -376,9 +384,11 @@ public class InventoryView extends CustomComponent implements View{
 	 * 处理页面数据部分
 	 * 
 	 * @return
+	 * @throws UnsupportedEncodingException
+	 * @throws ReadOnlyException
 	 */
 	@SuppressWarnings("unchecked")
-	private Container buildContainer() {
+	private Container buildContainer() throws ReadOnlyException, UnsupportedEncodingException {
 		IndexedContainer cont = new IndexedContainer();
 
 		if (datas != null && datas.size() > 0) {
@@ -388,7 +398,7 @@ public class InventoryView extends CustomComponent implements View{
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal) {
+							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal|| dMap.get(cp) instanceof Double) {
 								if (cont.getContainerProperty(0, cp) == null) {
 									cont.addContainerProperty(cp, Double.class, null);
 									cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
@@ -450,5 +460,25 @@ public class InventoryView extends CustomComponent implements View{
 	@Override
 	public void enter(ViewChangeEvent event) {
 
+	}
+
+	@Override
+	public String getPathName() {
+		return "Inventory Report";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_WORD_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return INVENTORY_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return ReportView.REPORT_VIEW;
 	}
 }

@@ -530,8 +530,9 @@ public class StringConstants {
     //report所用sql
     public static final String Inventory_Report_Query="reportSql"+File.separator+"Inventory.sql";
 	public static final String Resource_Report_Query="reportSql"+File.separator+"Resource.sql";
+	public static final String WEEKLY_SUMMARY_BUY_Query="reportSql"+File.separator+"WeeklySummaryBuy.sql";
+	public static final String WEEKLY_SUMMARY_SELL_Query="reportSql"+File.separator+"WeeklySummarySell.sql";
 	public static final String PNL_Allocation_Report_Query="reportSql"+File.separator+"PNL Allocation Report Query.sql";
 	public static final String PNL_Vessel_Report_Query="reportSql"+File.separator+"PNL Vessel Report Query.sql";
 	public static final String Settlement_Report_Query="reportSql"+File.separator+"Settlement Report Query.sql";
-	public static final String AR_AP_LISTING="reportSql"+File.separator+"AR_AP_Listing.sql";
 }
