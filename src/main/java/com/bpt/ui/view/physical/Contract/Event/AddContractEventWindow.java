@@ -32,6 +32,7 @@ import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplat
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -451,11 +452,13 @@ public class AddContractEventWindow extends Window {
 			view.init(contractShipmentEvents);
 			// 跳转
 		} else if (eventType.getId().equals(ItemConstants.ITEM_DISPORT_DECLARATION)) {
-			// 跳转到报盘处理界面
-			UI.getCurrent().getNavigator().navigateTo(DisportDeclarationEventView.DISPORT_DECLARATION_VIEW);
-			DisportDeclarationEventView view = (DisportDeclarationEventView) UI.getCurrent().getNavigator().getCurrentView();
-			view.init(contractShipmentEvents);
-			// 跳转
+			if (!ObjectUtils.isEmpty(resourceValueContainer.getItemIds())) {
+				// 跳转到报盘处理界面
+				UI.getCurrent().getNavigator().navigateTo(DisportDeclarationEventView.DISPORT_DECLARATION_VIEW);
+				DisportDeclarationEventView view = (DisportDeclarationEventView) UI.getCurrent().getNavigator().getCurrentView();
+				view.init(contractShipmentEvents);
+				// 跳转
+			}
 		} else {
 
 		}

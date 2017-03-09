@@ -117,7 +117,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		panel = new ERPPanel();
 		setCompositionRoot(panel);
 
-		GridLayout mainInfo = new GridLayout(2, 6);
+		GridLayout mainInfo = new GridLayout(6, 3);
 		panel.addBodyContent(mainInfo);
 		mainInfo.addStyleName("erp-form");
 		mainInfo.setWidth("100%");
@@ -167,14 +167,14 @@ public class DisportDeclarationCard extends CustomComponent {
 		
 		mainInfo.addComponent(DisportDeclaration, 0, 0);
 		mainInfo.addComponent(DisportDeclarationValue, 1, 0);
-		mainInfo.addComponent(DisportAgent, 0, 1);
-		mainInfo.addComponent(DisportAgentValue, 1, 1);
-		mainInfo.addComponent(AgentNominator, 0, 2);
-		mainInfo.addComponent(AgentNominatorValue, 1, 2);
+		mainInfo.addComponent(DisportAgent, 2, 0);
+		mainInfo.addComponent(DisportAgentValue, 3, 0);
+		mainInfo.addComponent(AgentNominator, 4, 0);
+		mainInfo.addComponent(AgentNominatorValue, 5, 0);
 		
-		mainInfo.addComponent(QtyDeclared, 0, 3);
-		mainInfo.addComponent(QtyDeclaredValue, 1, 3);
-		mainInfo.addComponent(SelectBill, 1, 4);
+		mainInfo.addComponent(QtyDeclared, 0, 1);
+		mainInfo.addComponent(QtyDeclaredValue, 1, 1);
+		mainInfo.addComponent(SelectBill, 5, 1);
 		
 		Table table = new Table();
 		BeanItemContainer<BLDDMapping> blDDMappingContainer = new BeanItemContainer<BLDDMapping>(BLDDMapping.class);
@@ -205,7 +205,7 @@ public class DisportDeclarationCard extends CustomComponent {
 			
 			blDDMappingList.addAll(blDDMappingContainer.getItemIds());
 			
-			SelectCompanyWindow window = context.getBean(SelectCompanyWindow.class, 
+			SelectBLDDMappingWindow window = context.getBean(SelectBLDDMappingWindow.class, 
 					disportDeclaration.getResource(), blDDMappingList, prvAfter);
 			UI.getCurrent().addWindow(window);
 		});
