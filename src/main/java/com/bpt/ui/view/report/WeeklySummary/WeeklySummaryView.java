@@ -1,4 +1,4 @@
-package com.bpt.ui.view.report.ARAPListing;
+package com.bpt.ui.view.report.WeeklySummary;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
@@ -18,8 +18,10 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.OperationFilterDecorator;
 import com.bpt.ui.view.report.OperationFilterGenerator;
+import com.bpt.ui.view.report.ReportView;
 import com.constant.StringConstants;
 import com.vaadin.data.Container;
 import com.vaadin.data.Property;
@@ -28,6 +30,7 @@ import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -46,31 +49,40 @@ import com.vaadin.ui.themes.Reindeer;
 
 @SuppressWarnings("serial")
 @UIScope
-@SpringView(name = ARAPListingView.AR_AP_LISTING_VIEW)
-public class ARAPListingView extends CustomComponent implements View{
-	public final static String AR_AP_LISTING_VIEW = "ARAPListingView";
+@SpringView(name = WeeklySummaryView.WEEKLY_SUMMARY_VIEW)
+public class WeeklySummaryView extends CustomComponent implements BaseView{
+	public final static String WEEKLY_SUMMARY_VIEW = "WeeklySummaryView";
 
 	@Autowired
 	private ReportService reportService;
 
 	/**
-	 * 列名
+	 * Buy列名
 	 */
-	private List<String> tabs = null;
+	private List<String> tabsBuy = null;
+	/**
+	 * Sell列名
+	 */
+	private List<String> tabsSell = null;
 	/**
 	 * 需要传给filterTable.setVisibleColumns的数组
 	 */
-	private String[] stringTabs = null;
+//	private String[] stringTabs = null;
 
 	/**
-	 * 数据集合
+	 * Buy数据集合
 	 */
-	private List<Map<String, Object>> datas = null;
+	private List<Map<String, Object>> datasBuy = null;
+	/**
+	 * Sell数据集合
+	 */
+	private List<Map<String, Object>> datasSell = null;
 
 	@PostConstruct
 	public void OperationView() {
 		// 查询处理数据
-		ProcessingData(StringConstants.AR_AP_LISTING);
+		ProcessingDataBuy(StringConstants.WEEKLY_SUMMARY_BUY_Query);
+		ProcessingDataSell(StringConstants.WEEKLY_SUMMARY_SELL_Query);
 
 		setLocale(new Locale("ENGLISH"));
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -83,37 +95,55 @@ public class ARAPListingView extends CustomComponent implements View{
 		mainLayout.addComponent(ts);
 		mainLayout.setExpandRatio(ts, 1);
 
-		ts.addTab(buildPagedTableTab(), "AR_AP_Listing Report");
-
+		ts.addTab(buildPagedTableTab(datasBuy,tabsBuy), "WeeklySummaryBuy Report");
+		ts.addTab(buildPagedTableTab(datasSell,tabsSell), "WeeklySummarySell Report");
 		// setContent(mainLayout);
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
 
 	/**
-	 * 查询和处理数据
+	 * 查询和处理Buy数据
 	 */
 	@SuppressWarnings("rawtypes")
-	private void ProcessingData(String fileName) {
+	private void ProcessingDataBuy(String fileName) {
 		// 获取所需数据
-		datas = reportService.findMapObj(fileName);
+		datasBuy = reportService.findMapObj(fileName);
 		// 处理数据 获得所有列名
-		tabs = new ArrayList<String>();
-		if (datas != null) {
-			for (Map<String, Object> map : datas) {
+		tabsBuy = new ArrayList<String>();
+		if (datasBuy != null) {
+			for (Map<String, Object> map : datasBuy) {
 				Iterator<?> iter = map.entrySet().iterator();
 				while (iter.hasNext()) {
 					Map.Entry entry = (Map.Entry) iter.next();
 					Object key = entry.getKey();
 					Object val = entry.getValue();
-					tabs.add(key.toString());
+					tabsBuy.add(key.toString());
 				}
 				break;
 			}
 		}
-		// 需要传给filterTable.setVisibleColumns的数组
-		if (tabs != null && tabs.size() > 0) {
-			stringTabs = (String[]) tabs.toArray(new String[tabs.size()]);
+	}
+	/**
+	 * 查询和处理Sell数据
+	 */
+	@SuppressWarnings("rawtypes")
+	private void ProcessingDataSell(String fileName) {
+		// 获取所需数据
+		datasSell = reportService.findMapObj(fileName);
+		// 处理数据 获得所有列名
+		tabsSell = new ArrayList<String>();
+		if (datasSell != null) {
+			for (Map<String, Object> map : datasSell) {
+				Iterator<?> iter = map.entrySet().iterator();
+				while (iter.hasNext()) {
+					Map.Entry entry = (Map.Entry) iter.next();
+					Object key = entry.getKey();
+					Object val = entry.getValue();
+					tabsSell.add(key.toString());
+				}
+				break;
+			}
 		}
 	}
 
@@ -122,9 +152,9 @@ public class ARAPListingView extends CustomComponent implements View{
 	 * 
 	 * @return
 	 */
-	private Component buildPagedTableTab() {
+	private Component buildPagedTableTab(List<Map<String,Object>> datas,List<String> tabs) {
 		/* Create FilterTable */
-		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
+		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable(datas,tabs);
 
 		final VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -136,7 +166,7 @@ public class ARAPListingView extends CustomComponent implements View{
 		return mainLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+	private PagedFilterTable<IndexedContainer> buildPagedFilterTable(List<Map<String,Object>> datas,List<String> tabs) {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
 		filterTable.setPageLength(10);
 		filterTable.setWidth("100%");
@@ -157,7 +187,7 @@ public class ARAPListingView extends CustomComponent implements View{
 		// filterTable.setColumnCollapsed("temp", true);
 
 		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setContainerDataSource(buildContainer());
+		filterTable.setContainerDataSource(buildContainer(datas,tabs));
 //		filterTable.setVisibleColumns(stringTabs);
 
 		return filterTable;
@@ -378,7 +408,7 @@ public class ARAPListingView extends CustomComponent implements View{
 	 * @return
 	 */
 	@SuppressWarnings("unchecked")
-	private Container buildContainer() {
+	private Container buildContainer(List<Map<String,Object>> datas,List<String> tabs) {
 		IndexedContainer cont = new IndexedContainer();
 
 		if (datas != null && datas.size() > 0) {
@@ -388,7 +418,7 @@ public class ARAPListingView extends CustomComponent implements View{
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal) {
+							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal|| dMap.get(cp) instanceof Double) {
 								if (cont.getContainerProperty(0, cp) == null) {
 									cont.addContainerProperty(cp, Double.class, null);
 									cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
@@ -450,5 +480,25 @@ public class ARAPListingView extends CustomComponent implements View{
 	@Override
 	public void enter(ViewChangeEvent event) {
 
+	}
+
+	@Override
+	public String getPathName() {
+		return "WeeklySummary Report";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_WORD_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return WEEKLY_SUMMARY_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return ReportView.REPORT_VIEW;
 	}
 }
