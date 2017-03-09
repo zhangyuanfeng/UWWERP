@@ -1,0 +1,242 @@
+package com.bpt.ui.view.physical.Contract.Event.disportDeclaration;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.BLDDMapping;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.Ladingbill;
+import com.bpt.service.BillLadingService;
+import com.bpt.util.ObjectUtils;
+import com.bpt.util.StringUtils;
+import com.vaadin.data.Validator.InvalidValueException;
+import com.vaadin.data.validator.RegexpValidator;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CheckBox;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class SelectBLDDMappingWindow extends Window {
+
+	private Button submit;
+	private Table table;
+	private Map<Integer, Ladingbill> ladingbillMap;
+	private Map<Integer, Double> existsMap;
+	
+	private Contractresource resource;
+	private AfterBLDDMappingSelect after;
+	
+	@Autowired
+	private BillLadingService billLadingService;
+	
+	public SelectBLDDMappingWindow(Contractresource resource, List<BLDDMapping> blDDMappingList, AfterBLDDMappingSelect after) {
+		this.resource = resource;
+		this.after = after;
+		
+		existsMap = new HashMap<>();
+		if (!ObjectUtils.isEmpty(blDDMappingList)) {
+			for (BLDDMapping tmp : blDDMappingList) {
+				if (tmp.getBl() == null) {
+					continue;
+				}
+				existsMap.put(tmp.getBl().getId(), tmp.getAmount());
+			}
+		}
+	}
+	
+	@PostConstruct
+	private void init() {
+		initUI();
+		initEvent();
+		initData();
+	}
+
+	private void initUI() {
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setWidth("750px");
+		mainLayout.setMargin(true);
+		mainLayout.setSpacing(true);
+
+		Table table = buildTable();
+		mainLayout.addComponent(table);
+
+		submit = new Button("Submit");
+		submit.addStyleName("erp-btn erp-dark");
+		mainLayout.addComponent(submit);
+
+		setCaption("Select Bill");
+		center();
+		setModal(true);
+		setContent(mainLayout);
+	}
+
+	@SuppressWarnings("rawtypes")
+	private void initEvent() {
+		submit.addClickListener(e -> {
+			submit.setEnabled(false);
+			try {
+				List<BLDDMapping> blDDMappings = new ArrayList<>();
+				
+				for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+					int iid = (Integer) ids.next();
+					
+				    com.vaadin.data.Item item = table.getItem(iid);
+				    
+				    CheckBox select = (CheckBox) (item.getItemProperty("select").getValue());
+				    Label blId = (Label) (item.getItemProperty("blId").getValue());
+				    TextField amount = (TextField) (item.getItemProperty("amount").getValue());
+				    
+				    if (select.getValue() && !StringUtils.isTrimEmpty(amount.getValue())
+				    		&& new BigDecimal(amount.getValue()).compareTo(new BigDecimal(0)) > 0) {
+				    	
+				    	BLDDMapping tmp = new BLDDMapping();
+						
+				    	Ladingbill ladingbill = ladingbillMap.get(new Integer(blId.getValue()).intValue());
+						tmp.setBl(ladingbill);
+						tmp.setAmount(new Double(amount.getValue()));
+						
+						blDDMappings.add(tmp);
+				    }
+				}
+				
+				after.afterSelected(blDDMappings);
+			} catch (Exception se) {
+				Notification.show("Something is wrong!");
+				submit.setEnabled(true);
+//				se.printStackTrace();
+			}
+			
+			close();
+		});
+	}
+	
+	private Table buildTable() {
+		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setWidth("100%");
+
+		table.setColumnHeader("select", "");
+		table.setColumnHeader("blId", "Bill ID");
+		table.setColumnHeader("blRef", "Bill Ref.");
+		table.setColumnHeader("weight", "Bill Qty");
+		table.setColumnHeader("amount", "Qty");
+		table.setPageLength(3);
+		
+		table.addContainerProperty("select", CheckBox.class, null);
+		table.addContainerProperty("blId", Label.class, null);
+		table.addContainerProperty("blRef", Label.class, null);
+		table.addContainerProperty("weight", Label.class, null);
+		table.addContainerProperty("amount", TextField.class, null);
+		
+		table.setVisibleColumns("select", "blId", "blRef", "weight", "amount");
+		
+		return table;
+	}
+
+	public void initData(){
+		
+		List<Ladingbill> ladingbillList = billLadingService.findByResource(resource);
+		
+		int j = 1;
+		
+		table.removeAllItems();
+		ladingbillMap = new HashMap<>();
+		
+		for (Ladingbill tmp : ladingbillList) {
+			CheckBox select = new CheckBox();
+			if (existsMap.containsKey(tmp.getId())) {
+				select.setValue(true);
+			}
+
+			Label blId = new Label(tmp.getId().toString());
+			
+			Label blRef = new Label(tmp.getBlRef());
+			
+			String BillQty = tmp.getWeight() == null ? "0" : tmp.getWeight().toString();
+			Label weight = new Label(BillQty);
+			if (tmp.getWeight() == null) {
+				select.setEnabled(false);
+			}
+			
+			TextField amount = new TextField();
+			if (existsMap.containsKey(tmp.getId())) {
+				amount.setValue(existsMap.get(tmp.getId()).toString());
+			}
+			amount.setRequiredError("Qty can not be null.");
+			amount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Qty must be a decimal up to two places precision"));
+			
+			select.addValueChangeListener(e -> {
+				if(select.getValue()) {
+					amount.setRequired(true);
+				} else {
+					amount.setRequired(false);
+				}
+			});
+			
+			amount.addValueChangeListener(e -> {
+				if(amount.getValue() != null){
+					String Qty = amount.getValue();
+					
+					if (new BigDecimal(Qty).compareTo(new BigDecimal(0)) <= 0) {
+						Notification.show("Qty is greater than 0.");
+						 amount.setValidationVisible(true);
+						submit.setEnabled(false);
+						return;
+					} else {
+						if (new BigDecimal(Qty).compareTo(new BigDecimal(BillQty)) > 0) {
+							Notification.show("Qty can not be greater than Bill Qty.");
+							 amount.setValidationVisible(true);
+							submit.setEnabled(false);
+							return;
+						}
+					}
+				} 
+				
+		        try {
+		        	amount.validate();
+		        	submit.setEnabled(true);
+		        	
+		        } catch (InvalidValueException e2) {
+		            Notification.show(e2.getMessage());
+		            amount.setValidationVisible(true);
+		            submit.setEnabled(false);
+		        }
+			});
+			
+			Object[] linesTypical = new Object[6];
+			linesTypical[0] = select;
+			linesTypical[1] = blId;
+			linesTypical[2] = blRef;
+			linesTypical[3] = weight;
+			linesTypical[4] = amount;
+			
+			table.addItem(linesTypical, new Integer(j));
+			j++;
+			
+			ladingbillMap.put(tmp.getId(), tmp);
+		}
+		
+		if (table.getItemIds().size() > 7) {
+			table.setPageLength(7);
+		} else {
+			table.setPageLength(table.getItemIds().size());
+		}
+	}
+}

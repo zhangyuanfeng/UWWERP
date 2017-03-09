@@ -1,0 +1,287 @@
+package com.bpt.ui.view.physical.Contract.Event.disportDeclaration;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.BLDDMapping;
+import com.bpt.entity.Company;
+import com.bpt.entity.Contract;
+import com.bpt.entity.DisportDeclaration;
+import com.bpt.entity.Port;
+import com.bpt.entity.User;
+import com.bpt.service.CompanyService;
+import com.bpt.service.ContractService;
+import com.bpt.service.DisportDeclarationService;
+import com.bpt.service.PortService;
+import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.user.company.create.SelectCompanyWindow;
+import com.bpt.util.ObjectUtils;
+import com.constant.ItemConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class DisportDeclarationCard extends CustomComponent {
+
+	private ComboBox DisportDeclarationValue;
+	private BeanItemContainer<Port> DisportDeclarationContainer;
+	private ComboBox DisportAgentValue;
+	private BeanItemContainer<Company> DisportAgentContainer;
+	private ComboBox AgentNominatorValue;
+	private BeanItemContainer<Company> AgentNominatorContainer;
+	private TextField QtyDeclaredValue;
+	private ERPPanel panel;
+
+	private DisportDeclaration disportDeclaration;
+	private Set<BLDDMapping> blDDMappingList = new HashSet<BLDDMapping>();
+	
+	@Autowired
+	private PortService portService;
+	@Autowired
+	private CompanyService companyService;
+	@Autowired
+	private ContractService contractService;
+	@Autowired
+	private DisportDeclarationService disportDeclarationService;
+	@Autowired
+	private ApplicationContext context;
+
+	public DisportDeclarationCard() {
+		
+	}
+	
+	@PostConstruct
+	private void init() {
+		initUI();
+	}
+
+	// 初始化数据
+	public void init(DisportDeclaration disportDeclaration) {
+		this.disportDeclaration = disportDeclaration;
+		
+		// 港口
+		List<Port> ports = portService.findAll();
+		DisportDeclarationContainer.removeAllItems();
+		DisportDeclarationContainer.addAll(ports);
+
+		// 代理AgentNominator
+		List<Company> agencys = companyService.findByCompanyTypeId(ItemConstants.ITEM_AGENCY);
+		DisportAgentContainer.removeAllItems();
+		DisportAgentContainer.addAll(agencys);
+
+		// 提名
+		List<Company> nominators = new ArrayList<Company>();
+		
+		if (disportDeclaration.getResource() != null && disportDeclaration.getResource().getContract() != null) {
+			Contract contract = contractService.findById(disportDeclaration.getResource().getContract().getId());
+			
+			if (contract != null) {
+				nominators.add(contract.getBroker());
+				nominators.add(contract.getCounterpartyId());
+				nominators.add(contract.getInvoiceCounterpartyId());
+				nominators.add(contract.getOfferCounterparty());
+				nominators.add(contract.getRegardCounterpartyId());
+				nominators.add(contract.getShipCounterpartyId());
+			}
+		}
+		AgentNominatorContainer.removeAllItems();
+		AgentNominatorContainer.addAll(nominators);
+	}
+
+	private void initUI() {
+
+		// 自定义容器
+		panel = new ERPPanel();
+		setCompositionRoot(panel);
+
+		GridLayout mainInfo = new GridLayout(2, 6);
+		panel.addBodyContent(mainInfo);
+		mainInfo.addStyleName("erp-form");
+		mainInfo.setWidth("100%");
+		mainInfo.setSpacing(true);
+
+		// ****************************** Line 1 *****************************
+		Label DisportDeclaration = new Label("Contract Ref.");
+		DisportDeclaration.addStyleName("erp-control-label");
+		DisportDeclarationValue = new ComboBox();
+		DisportDeclarationValue.addStyleName("erp-form-control");
+		DisportDeclarationContainer = new BeanItemContainer<Port>(Port.class); 
+		DisportDeclarationValue.setContainerDataSource(DisportDeclarationContainer);
+		DisportDeclarationValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		DisportDeclarationValue.setNewItemsAllowed(true);
+		DisportDeclarationValue.setItemCaptionPropertyId("name");
+		
+		Label DisportAgent = new Label("Disport Agent");
+		DisportAgent.addStyleName("erp-control-label");
+		DisportAgentValue = new ComboBox();
+		DisportAgentValue.addStyleName("erp-form-control");
+		DisportAgentContainer = new BeanItemContainer<Company>(Company.class); 
+		DisportAgentValue.setContainerDataSource(DisportAgentContainer);
+		DisportAgentValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		DisportAgentValue.setNewItemsAllowed(true);
+		DisportAgentValue.setItemCaptionPropertyId("companyCode");
+		
+		Label AgentNominator = new Label("Agent Nominator");
+		AgentNominator.addStyleName("erp-control-label");
+		AgentNominatorValue = new ComboBox();
+		AgentNominatorValue.addStyleName("erp-form-control");
+		AgentNominatorContainer = new BeanItemContainer<Company>(Company.class); 
+		AgentNominatorValue.setContainerDataSource(AgentNominatorContainer);
+		AgentNominatorValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		AgentNominatorValue.setNewItemsAllowed(true);
+		AgentNominatorValue.setItemCaptionPropertyId("companyCode");
+		
+
+		// ****************************** Line 2 *****************************
+		Label QtyDeclared = new Label("Qty Declared");
+		QtyDeclared.addStyleName("erp-control-label");
+		QtyDeclaredValue = new TextField();
+		QtyDeclaredValue.setEnabled(false);
+		QtyDeclaredValue.addStyleName("erp-form-control");
+		
+		Button SelectBill = new Button("Select Bill");
+		SelectBill.addStyleName("erp-btn erp-primary");
+		
+		mainInfo.addComponent(DisportDeclaration, 0, 0);
+		mainInfo.addComponent(DisportDeclarationValue, 1, 0);
+		mainInfo.addComponent(DisportAgent, 0, 1);
+		mainInfo.addComponent(DisportAgentValue, 1, 1);
+		mainInfo.addComponent(AgentNominator, 0, 2);
+		mainInfo.addComponent(AgentNominatorValue, 1, 2);
+		
+		mainInfo.addComponent(QtyDeclared, 0, 3);
+		mainInfo.addComponent(QtyDeclaredValue, 1, 3);
+		mainInfo.addComponent(SelectBill, 1, 4);
+		
+		Table table = new Table();
+		BeanItemContainer<BLDDMapping> blDDMappingContainer = new BeanItemContainer<BLDDMapping>(BLDDMapping.class);
+		SelectBill.addClickListener(e -> {
+			AfterBLDDMappingSelect prvAfter = new AfterBLDDMappingSelect() {
+				@Override
+				public void afterSelected(List<BLDDMapping> blDDMappings) {
+					blDDMappingContainer.removeAllItems();
+					blDDMappingContainer.addAll(blDDMappings);
+					table.setPageLength(blDDMappingContainer.size());
+					
+					blDDMappingList.clear();
+					if (ObjectUtils.isEmpty(blDDMappings)) 
+						return;
+					
+					BigDecimal Qty = new BigDecimal(0);
+					for (BLDDMapping tmp : blDDMappings) {
+						blDDMappingList.add(tmp);
+						
+						Qty = Qty.add(new BigDecimal(tmp.getAmount()));
+						
+						QtyDeclaredValue.setValue(Qty.toString());
+					}
+				}
+			};
+			
+			List<BLDDMapping> blDDMappingList = new ArrayList<BLDDMapping>();
+			
+			blDDMappingList.addAll(blDDMappingContainer.getItemIds());
+			
+			SelectCompanyWindow window = context.getBean(SelectCompanyWindow.class, 
+					disportDeclaration.getResource(), blDDMappingList, prvAfter);
+			UI.getCurrent().addWindow(window);
+		});
+		
+		panel.addBodyContent(table);
+		
+		table.addStyleName("erp-table erp-table-striped");
+		table.setPageLength(3);
+		table.setWidth("100%");
+		table.setColumnHeader("blId", "Bill ID");
+		table.setColumnHeader("blRef", "Bill Ref.");
+		table.setColumnHeader("weight", "Bill Qty");
+		table.setColumnHeader("amount", "Qty");
+
+		table.setContainerDataSource(blDDMappingContainer);
+
+		table.addGeneratedColumn("blId", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLDDMapping elementData = (BLDDMapping) itemId;
+				
+				return new Label(elementData.getBl().getId().toString());
+			}
+		});
+		
+		table.addGeneratedColumn("blRef", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLDDMapping elementData = (BLDDMapping) itemId;
+				
+				return new Label(elementData.getBl().getBlRef());
+			}
+		});
+		
+		table.addGeneratedColumn("weight", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLDDMapping elementData = (BLDDMapping) itemId;
+				
+				return new Label(elementData.getBl().getWeight().toString());
+			}
+		});
+
+		table.setVisibleColumns("blId", "blRef", "weight", "amount");
+	}
+	
+	public void submit() {
+		DisportDeclaration disportDeclaration = getDisportDeclaration();
+		disportDeclarationService.save(disportDeclaration, blDDMappingList);
+	}
+	
+	private DisportDeclaration getDisportDeclaration() {
+
+		// port
+		if (DisportDeclarationValue.getValue() != null)
+			disportDeclaration.setPort((Port) DisportDeclarationValue.getValue());
+
+		if (DisportAgentValue.getValue() != null)
+			disportDeclaration.setDisportAgent((Company) DisportAgentValue.getValue());
+
+		if (AgentNominatorValue.getValue() != null)
+			disportDeclaration.setAgentNominator((Company) AgentNominatorValue.getValue());
+		
+		if (QtyDeclaredValue.getValue()!= null)
+			disportDeclaration.setQuantity(new Double(QtyDeclaredValue.getValue()));
+		
+		disportDeclaration.setCreateBy(getCurrentUser());
+		disportDeclaration.setCreateTime(new Date());
+
+		return disportDeclaration;
+	}
+	
+	private User getCurrentUser() {
+        return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+    }
+}

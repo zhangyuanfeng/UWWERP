@@ -174,6 +174,10 @@ public class ItemConstants {
 
 	// 合同时间 报船
 	public static final int ITEM_VESSEL_NOMINATION = 170;
+	// 合同时间 宣卸港
+	public static final int ITEM_DISPORT_DECLARATION = 173;
+	// 代理
+	public static final int ITEM_AGENCY = 71;
 
 	// ***************************************************************
 	

@@ -15,29 +15,31 @@ import com.bpt.configure.FtpSource;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
-import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.FileTemplateService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.DisportDeclarationEventView;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
-import com.vaadin.data.Validator.InvalidValueException;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -48,15 +50,14 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
 public class AddContractEventWindow extends Window {
@@ -447,6 +448,12 @@ public class AddContractEventWindow extends Window {
 			// 跳转到报盘处理界面
 			UI.getCurrent().getNavigator().navigateTo(VesselNominationView.VESSEL_NOMINATION_VIEW);
 			VesselNominationView view = (VesselNominationView) UI.getCurrent().getNavigator().getCurrentView();
+			view.init(contractShipmentEvents);
+			// 跳转
+		} else if (eventType.getId().equals(ItemConstants.ITEM_DISPORT_DECLARATION)) {
+			// 跳转到报盘处理界面
+			UI.getCurrent().getNavigator().navigateTo(DisportDeclarationEventView.DISPORT_DECLARATION_VIEW);
+			DisportDeclarationEventView view = (DisportDeclarationEventView) UI.getCurrent().getNavigator().getCurrentView();
 			view.init(contractShipmentEvents);
 			// 跳转
 		} else {
