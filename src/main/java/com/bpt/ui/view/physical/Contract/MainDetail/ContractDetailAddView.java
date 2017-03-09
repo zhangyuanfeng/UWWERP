@@ -90,12 +90,11 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 	private ComboBox ICounterpartyValue;
 	private ComboBox SCounterpartyValue;
 	private ComboBox TraderValue;
-	private ComboBox OperationUserValue;
 	private ComboBox BrokerValue;
 	private TextField CounterpartyRefValue;
-	private TextField demurrageRateValue;
+//	private TextField demurrageRateValue;
 	private TextField ciqDueDateValue;
-	private TextField turntimeValue;
+//	private TextField turntimeValue;
 	private TextArea paymentTermsRemarksValue;
 	private TextArea additionalRemarksValue;
 	private TextArea strategyValue;
@@ -181,10 +180,10 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			return false;
 		}
 
-		if (OperationUserValue.getValue() == null || OperationUserValue.getValue().equals("")) {
-			NotificationUtil.error("Operation User can not be null");
-			return false;
-		}
+//		if (OperationUserValue.getValue() == null || OperationUserValue.getValue().equals("")) {
+//			NotificationUtil.error("Operation User can not be null");
+//			return false;
+//		}
 		if (PaymentTermsValue.getValue() == null || PaymentTermsValue.getValue().equals("")) {
 			NotificationUtil.error("PaymentTermsValue can not be null");
 			return false;
@@ -390,14 +389,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		if (contract.getPaymentTermId() != null)
 			PaymentTermsValue.setValue(contract.getPaymentTermId().getName());
 
-		turntimeValue.clear();
-		if (contract.getTurntime() != null)
-			turntimeValue.setValue(contract.getTurntime());
-
-		OperationUserValue.clear();
-		if (contract.getOperationUserId() != null)
-			OperationUserValue.setValue(contract.getOperationUserId());
-
 		TraderValue.clear();
 		if (contract.getTraderId() != null)
 			TraderValue.setValue(contract.getTraderId());
@@ -405,10 +396,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		ciqDueDateValue.clear();
 		if (contract.getCiqDueDate() != null)
 			ciqDueDateValue.setValue(contract.getCiqDueDate().toString());
-
-		demurrageRateValue.clear();
-		if (contract.getDemurrageRate() != null)
-			demurrageRateValue.setValue(contract.getDemurrageRate().toString());
 
 		CounterpartyRefValue.clear();
 		if (contract.getCounterpartyRef() != null)
@@ -585,11 +572,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		CounterpartyRefValue
 				.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
 
-		// Demurrage Rate
-		Label demurrageRateLabel = new Label("Demurrage Rate:");
-		demurrageRateLabel.addStyleName("erp-form-label");
-		demurrageRateValue = new TextField();
-		demurrageRateValue.addStyleName("erp-form-control");
 		// CIQ Due Date
 		Label ciqDueDateLabel = new Label("CIQ Due Date(After NOR):");
 		ciqDueDateLabel.addStyleName("erp-form-label");
@@ -625,27 +607,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		TeamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		TeamValue.setItemCaptionPropertyId("desc");
 
-		// Operation User
-		Label OperationUser = new Label("Operation User:");
-		OperationUser.addStyleName("erp-form-label");
-		OperationUserValue = new ComboBox();
-		OperationUserValue.addStyleName("erp-form-control");
-		OperationUserValue.setRequired(true);
-		OperationUserValue.setRequiredError("Operation User can not be null.");
-		List<User> OperationUserValueList = userService.findAll();
-		BeanItemContainer<User> OperationUserValueContainer = new BeanItemContainer<User>(User.class);
-		OperationUserValueContainer.addAll(OperationUserValueList);
-		OperationUserValue.setContainerDataSource(OperationUserValueContainer);
-		OperationUserValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		OperationUserValue.setItemCaptionPropertyId("userid");
-
 		// ****************************** Line 7 *****************************
-		// Turntime
-		Label turntimeLabel = new Label("Turntime:");
-		turntimeLabel.addStyleName("erp-form-label");
-		turntimeValue = new TextField();
-		turntimeValue.addStyleName("erp-form-control");
-
 		// PaymentDueDate
 		Label paymentDueDate = new Label("Payment Due Date:");
 		HorizontalLayout paymentDueDateLayout = new HorizontalLayout();
@@ -655,7 +617,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		paymentDueDatePre.setNullSelectionItemId("");
 		paymentDueDatePre.addItems("LD", "CD", "DD");
 		paymentDueDateTxt = new TextField();
-		paymentDueDateTxt.setWidth("90px");
+		paymentDueDateTxt.setWidth("100px");
 		paymentDueDateLayout.addComponents(paymentDueDatePre, paymentDueDateTxt);
 
 		// Payment Terms
@@ -708,7 +670,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		mainInfo.addComponent(roleValue, 3, 0);
 		mainInfo.addComponent(statusLabel, 4, 0);
 		mainInfo.addComponent(statusValue, 5, 0);
-		
 		mainInfo.addComponent(offerCounterparty, 0, 1);
 		mainInfo.addComponent(offerCounterpartyValue, 1, 1);
 		mainInfo.addComponent(Counterparty, 2, 1);
@@ -729,22 +690,16 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		mainInfo.addComponent(contractTypeValue, 5, 3);
 		mainInfo.addComponent(CounterpartyRef, 0, 4);
 		mainInfo.addComponent(CounterpartyRefValue, 1, 4);
-		mainInfo.addComponent(demurrageRateLabel, 2, 4);
-		mainInfo.addComponent(demurrageRateValue, 3, 4);
-		mainInfo.addComponent(ciqDueDateLabel, 4, 4);
-		mainInfo.addComponent(ciqDueDateValue, 5, 4);
+		mainInfo.addComponent(ciqDueDateLabel, 2, 4);
+		mainInfo.addComponent(ciqDueDateValue, 3, 4);
 		mainInfo.addComponent(Trader, 0, 5);
 		mainInfo.addComponent(TraderValue, 1, 5);
 		mainInfo.addComponent(CostCenter, 2, 5);
 		mainInfo.addComponent(TeamValue, 3, 5);
-		mainInfo.addComponent(OperationUser, 4, 5);
-		mainInfo.addComponent(OperationUserValue, 5, 5);
-		mainInfo.addComponent(turntimeLabel, 0, 6);
-		mainInfo.addComponent(turntimeValue, 1, 6);
-		mainInfo.addComponent(paymentDueDate, 2, 6);
-		mainInfo.addComponent(paymentDueDateLayout, 3, 6);
-		mainInfo.addComponent(PaymentTerms, 4, 6);
-		mainInfo.addComponent(PaymentTermsValue, 5, 6);
+		mainInfo.addComponent(paymentDueDate, 0, 6);
+		mainInfo.addComponent(paymentDueDateLayout, 1, 6);
+		mainInfo.addComponent(PaymentTerms, 2, 6);
+		mainInfo.addComponent(PaymentTermsValue, 3, 6);
 		mainInfo.addComponent(paymentTermsRemarksLabel, 0, 7);
 		mainInfo.addComponent(paymentTermsRemarksValue, 1, 7, 5, 7);
 		mainInfo.addComponent(strategyLabel, 0, 8);
@@ -778,8 +733,9 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		if (TraderValue.getValue() != null)
 			contract.setTraderId((User) TraderValue.getValue());
 
-		if (OperationUserValue.getValue() != null)
-			contract.setOperationUserId((User) OperationUserValue.getValue());
+		contract.setOperationUserId(getCurrentUser());
+//		if (OperationUserValue.getValue() != null)
+//			contract.setOperationUserId((User) OperationUserValue.getValue());
 
 		if (BrokerValue.getValue() != null)
 			contract.setBroker((Company) BrokerValue.getValue());
@@ -792,20 +748,10 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		else
 			contract.setAdditionalRemarks(additionalRemarksValue.getValue());
 
-		if (demurrageRateValue.getValue() == null || demurrageRateValue.getValue().equals(""))
-			contract.setDemurrageRate(null);
-		else
-			contract.setDemurrageRate(Double.parseDouble(demurrageRateValue.getValue()));
-
 		if (CounterpartyRefValue.getValue() != null)
 			contract.setCounterpartyRef(CounterpartyRefValue.getValue());
 		else
 			contract.setCounterpartyRef(null);
-
-		if (turntimeValue.getValue() == null || turntimeValue.getValue().equals(""))
-			contract.setTurntime(null);
-		else
-			contract.setTurntime(turntimeValue.getValue());
 
 		if (offerConfirmationDateValue.getValue() == null || offerConfirmationDateValue.equals(""))
 			contract.setOfferConfirmationDate(null);
@@ -834,7 +780,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		if (paymentDueDatePre.getValue() == null && paymentDueDateTxt.getValue().equals(""))
 			contract.setPaymentDueDate(null);
 		else
-			contract.setPaymentDueDate(paymentDueDatePre.getValue() + paymentDueDateTxt.getValue());
+//			contract.setPaymentDueDate(paymentDueDatePre.getValue() + paymentDueDateTxt.getValue());
 
 		if (contractService.findContractSequeue() == null || contractService.findContractSequeue().equals(""))
 			contract.setContractId(null);
