@@ -124,13 +124,13 @@ public class ERPPanel extends VerticalLayout{
 	/**
 	 * 
 	 * @param component
-	 * @param pos  (left,cener,right)
+	 * @param pos  (left,right)
 	 */
 	public void addBottomComponents(Component component, String pos){
 		panelStyle.removeStyleName("erp-card-footer-hidden");
 		//样式
 		if(pos!=null){
-			component.addStyleName("erp-pull-left");
+			component.addStyleName("erp-pull-"+pos);
 		}
 		panelBottom.addComponent(component);
 	}
