@@ -110,7 +110,7 @@ public class CreateItemGroupWindowImpl extends Window implements CreateItemGroup
 
 		// 保存按钮
 		submit = new Button(StringConstants.SAVE);
-		submit.setWidth("100%");
+		submit.addStyleName("erp-btn erp-dark");
 		descLayout.addComponent(submit);
 		panel.setContent(mainLayout);
 

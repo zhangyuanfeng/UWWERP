@@ -56,7 +56,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		// 提交按钮
 		submit = new Button(StringConstants.SUBMIT);
 		submit.setWidth("100px");
-		submit.addStyleName("crm-btn crm-primary");
+		submit.addStyleName("erp-btn erp-dark");
 		mianLayout.addComponents(gridLayout, submit);
 		mianLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 	}
@@ -64,9 +64,12 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 	public GridLayout buildGrid(){
 		// 用于放置字段的表单布局
 		GridLayout gridLayout = new GridLayout(1, 2);
+		gridLayout.addStyleName("erp-form");
+		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
 		priceComponentComboBox = new ComboBox(StringConstants.TYPICALVALUE_PARAMETERCODE);
+		priceComponentComboBox.addStyleName("erp-form-control");
 		priceComponentComboBox.setRequired(true);
 		priceComponentComboBox.setRequiredError(StringConstants.TYPICALVALUE_PARAMETERCODE_CANNOT_BE_NULL);
 		priceComponentContainer= new BeanItemContainer<PriceIndex>(PriceIndex.class);
@@ -76,6 +79,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		priceComponentComboBox.setNullSelectionItemId("");
 		
 		standardValue = new TextField(StringConstants.TYPICALVALUE_STANDARDVALUE);
+		standardValue.addStyleName("erp-form-control");
 		standardValue.setRequired(true);
 		standardValue.setRequiredError(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
 		standardValue.addValidator(new RegexpValidator("^\\d{1,2}(.\\d{0,3})?$","The Standard Value is a Double and has 1-3 decimal places."));

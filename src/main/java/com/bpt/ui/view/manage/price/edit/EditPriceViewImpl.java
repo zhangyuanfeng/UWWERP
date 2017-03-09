@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.PriceComponentDetail;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.price.PriceManageView;
 import com.constant.StringConstants;
@@ -52,54 +53,76 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 	}
 	
 	private void initUI(){
-		addStyleName("default-textfield");
+		setSizeFull();
 		
-		Panel panel = new Panel();
-		panel.setSizeFull();
-
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		panel.setContent(mainLayout);
-
-		HorizontalLayout operation = new HorizontalLayout();
-		mainLayout.addComponent(operation);
-		operation.setWidth("220px");
-
-		back = new Button(StringConstants.BACK);
-		operation.addComponent(back);
-		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
-		delete = new Button(StringConstants.DELETE);
-		operation.addComponent(delete);
-		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
+		mainLayout.setSizeFull();
+		mainLayout.addStyleName("erp-box-block");
 		
+		//自定义容器
+		ERPPanel panel = new ERPPanel();
+		panel.setWidth("500");
+		panel.setHeader("Detail");
+		mainLayout.addComponent(panel);
+
+		//返回
+		back = new Button(StringConstants.BACK);
+		back.addStyleName("erp-btn erp-secondary");
+		panel.addHeaderComponents(back);
+		//删除
+		delete = new Button(StringConstants.DELETE);
+		delete.addStyleName("erp-btn erp-danger");
+		panel.addHeaderComponents(delete);
+		//保存
+		submit=new Button("submit");
+		submit.addStyleName("erp-btn erp-dark");
+		panel.addHeaderComponents(submit);
+		
+		//表单
+		VerticalLayout formLayout = new VerticalLayout();
+		formLayout.addStyleName("erp-form");
+		panel.addBodyContent(formLayout);
+		
+		HorizontalLayout componentTypeLayout = new HorizontalLayout();
+		componentTypeLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(componentTypeLayout);
 		Label componentType=new Label("Component Type");
-		mainLayout.addComponent(componentType);
+		componentType.setWidth("120");
+		componentType.addStyleName("erp-form-label");
+		componentTypeLayout.addComponent(componentType);
 		componentTypeBox=new ComboBox();
+		componentTypeBox.addStyleName("erp-form-control");
 		componentTypeContainer=new BeanItemContainer<Item>(Item.class);
 		componentTypeBox.setContainerDataSource(componentTypeContainer);
 		componentTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		componentTypeBox.setItemCaptionPropertyId("name");
-		mainLayout.addComponent(componentTypeBox);
+		componentTypeLayout.addComponent(componentTypeBox);
 
+		HorizontalLayout componentNameLayout = new HorizontalLayout();
+		componentNameLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(componentNameLayout);
 		Label componentNameLabel=new Label("Component Name");
+		componentNameLabel.setWidth("120");
+		componentNameLabel.addStyleName("erp-form-label");
 		componentName =new TextField();
-		mainLayout.addComponent(componentNameLabel);
-		mainLayout.addComponent(componentName);
+		componentName.addStyleName("erp-form-control");
+		componentNameLayout.addComponent(componentNameLabel);
+		componentNameLayout.addComponent(componentName);
 
+		HorizontalLayout componentDetailLayout = new HorizontalLayout();
+		componentDetailLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(componentDetailLayout);
 		Label componentDetailLabel=new Label("Component Detail");
-		mainLayout.addComponent(componentDetailLabel);
+		componentDetailLabel.setWidth("120");
+		componentDetailLabel.addStyleName("erp-form-label");
+		componentDetailLayout.addComponent(componentDetailLabel);
 		componentDetail =new TextField();
-		mainLayout.addComponent(componentDetail);
+		componentDetail.addStyleName("erp-form-control");
+		componentDetailLayout.addComponent(componentDetail);
+		componentDetailLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 		
-		mainLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
-		
-		submit=new Button("submit");
-		submit.addStyleName("erp-btn erp-dark");
-		mainLayout.addComponent(submit);
 
-		setSizeFull();
-		setCompositionRoot(panel);
+		setCompositionRoot(mainLayout);
 
 	}
 	

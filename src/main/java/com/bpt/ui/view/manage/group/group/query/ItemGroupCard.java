@@ -18,30 +18,26 @@ public class ItemGroupCard extends CustomComponent{
 	public ItemGroupCard(ItemGroup itemGroup){
 		this.itemGroupId = itemGroup.getId();
 		
-		Panel panel=new Panel();		
-		panel.setHeight("150px");
-		panel.setWidth("95%");
-		panel.addStyleName("default-card");
-		
+		this.addStyleName("erp-manage-card");
 		VerticalLayout mainlay=new VerticalLayout();
+        mainlay .addStyleName("erp-card erp-bg-white erp-p-10");
 		mainlay.setSpacing(true);
 		mainlay.setSizeFull();
 			
 		Label name=new Label(itemGroup.getGroupName());
-		name.addStyleName(ValoTheme.LABEL_HUGE);
+		name.addStyleName("erp-manage-card-name");
 		
 		Label desc=new Label(itemGroup.getGroupDesc());
-		desc.addStyleName(ValoTheme.LABEL_LARGE);
+		desc.addStyleName("erp-manage-card-desc");
 		mainlay.addComponents(name,desc);
-		panel.setContent(mainlay);
 		
-		panel.addClickListener(e-> {
+		mainlay.addLayoutClickListener(e-> {
 				UI.getCurrent().getNavigator().navigateTo(EditItemGroupViewImpl.EDITITEMGROUP_VIEW);
 				EditItemGroupView editItemGroup = (EditItemGroupView) UI.getCurrent().getNavigator()
 						.getCurrentView();
 				editItemGroup.init(itemGroupId);
 			});
-		setCompositionRoot(panel);
+		setCompositionRoot(mainlay);
 	}
 		
 } 

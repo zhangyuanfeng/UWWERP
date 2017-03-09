@@ -28,7 +28,7 @@ public class ItemManageView extends CustomComponent implements BaseView {
 	public final static String MANAGE_ITEM = "itemManageView";
 
 	@Autowired
-	private ItemGroupPresenter presenter;
+	private ItemGroupPresenter presenter;	
 
 	@PostConstruct
 	private void init() {
@@ -37,35 +37,32 @@ public class ItemManageView extends CustomComponent implements BaseView {
 
 	private void initUI() {
 		setSizeFull();
-
+		
 		// 主布局
-		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-box-block");
-		mainLayout.setSizeFull();
-		setCompositionRoot(mainLayout);
-
+		VerticalLayout mainlayout = new VerticalLayout();
+		mainlayout.addStyleName("erp-box-block");
+		mainlayout.setSizeFull();
+		setCompositionRoot(mainlayout);
+		
 		Panel panel = new Panel();
-		mainLayout.addComponent(panel);
-
 		panel.setSizeFull();
-		panel.addStyleName("erp-box-block erp-noborder erp-p-0");
-
+		panel.addStyleName("erp-nobackground erp-noborder erp-p-0");
+		mainlayout.addComponent(panel);
+		mainlayout.setExpandRatio(panel, 1.0f);
+		
 		// 网格布局
 		GridLayout selectLayout = new GridLayout(3, 1);
 		panel.setContent(selectLayout);
-
 		selectLayout.setWidth("100%");
 		selectLayout.setSpacing(true);
-		selectLayout.addStyleName("grid-layout-space-large");
+		selectLayout.setPrimaryStyleName("erp-gridLayout");
 
 		ItemGroupCard itemGroupCard = null;
 		List<ItemGroup> list = presenter.itemGroupList();
 		for (ItemGroup tmp : list) {
 			itemGroupCard = new ItemGroupCard(tmp);
 			// 添加模块样式类
-			itemGroupCard.addStyleName("erp-card erp-card-block");
 			selectLayout.addComponent(itemGroupCard);
-			selectLayout.setComponentAlignment(itemGroupCard, Alignment.MIDDLE_CENTER);
 		}
 
 	}

@@ -16,7 +16,12 @@ public class ItemGroupCard extends CustomComponent {
 	public ItemGroupCard(ItemGroup itemGroup) {
 
 		// 主布局
-		VerticalLayout mainLayout = new VerticalLayout();
+		this.addStyleName("erp-manage-card");
+		VerticalLayout mainLayout=new VerticalLayout();
+		mainLayout .addStyleName("erp-card erp-bg-white erp-p-10");
+		mainLayout.setSpacing(true);
+		mainLayout.setSizeFull();
+		
 		mainLayout.addLayoutClickListener(new LayoutClickListener() {
 
 			@Override
@@ -29,22 +34,13 @@ public class ItemGroupCard extends CustomComponent {
 
 		// 模块
 		Label modluleLabel = new Label(itemGroup.getGroupName());
-		modluleLabel.addStyleName(ValoTheme.LABEL_HUGE);
-		// 添加样式类
-		modluleLabel.addStyleName("crm-card-header");
+		modluleLabel.addStyleName("erp-manage-card-name");
 		mainLayout.addComponent(modluleLabel);
-
-		// 内容布局
-		VerticalLayout content = new VerticalLayout();
-		content.addStyleName("crm-card-body");
-		mainLayout.addComponent(content);
 
 		// 描述
 		Label descriptionLabel = new Label(itemGroup.getGroupDesc());
-		descriptionLabel.addStyleName(ValoTheme.LABEL_LARGE);
-		// 添加样式类
-		descriptionLabel.addStyleName("crm-card-content");
-		content.addComponent(descriptionLabel);
+		descriptionLabel.addStyleName("erp-manage-card-desc");
+		mainLayout.addComponent(descriptionLabel);
 
 		// 按钮
 		/*

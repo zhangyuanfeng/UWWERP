@@ -53,6 +53,8 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 
 	private void init() {
 		setCaption(DisplayConstants.item);
+		setSizeFull();
+		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-box-block");
@@ -100,7 +102,7 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 		// 添加
 		add = new Button("Add Item");
 		add.setIcon(FontAwesome.PLUS);
-		add.addStyleName("erp-btn erp-dark");
+		add.addStyleName("erp-btn erp-primary erp-pull-right");
 		headerLayout.addComponent(add);
 		
 		return headerLayout;
@@ -110,7 +112,7 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setPageLength(10);
+		//table.setPageLength(10);
 		
 		container = new BeanItemContainer<Item>(Item.class);
 		table.setContainerDataSource(container);

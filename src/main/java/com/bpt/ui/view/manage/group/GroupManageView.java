@@ -26,7 +26,7 @@ public class GroupManageView extends CustomComponent implements BaseView {
 		setSizeFull();
 		tabSheet=new TabSheet();
 		tabSheet.setSizeFull();
-		addStyleName("crm-tabs");
+		addStyleName("erp-tabs2");
 	
 		setCompositionRoot(tabSheet);
 		

@@ -64,38 +64,28 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 
 		// 总布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
+		mainLayout.setWidth("600");
 		mainLayout.setMargin(true);
+		mainLayout.setSpacing(true);
 		setContent(mainLayout);
 
 		// 替代panel并使垂直布局具有滚动条的效果，
-		VerticalLayout replacePanel = buildPanel();
-		mainLayout.addComponent(replacePanel);
+		VerticalLayout infoPanel = buildInfo();
+		mainLayout.addComponent(infoPanel);
 
 		//保存按钮
 		submit = new Button(StringConstants.SAVE);
-		submit.setWidth("200px");		
-		submit.addStyleName("crm-btn crm-primary");
+		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-	}
-	//放置一个垂直布局，代替Panel，使具有滚动条的效果
-	public  VerticalLayout buildPanel(){
-		VerticalLayout replacePanel = new VerticalLayout();
-		replacePanel.setWidth("400px");
-		replacePanel.addStyleName("vertical-layout-scroll-hight");
-		//用于放置GridLayout的布局
-		VerticalLayout replacePanelItem = buildInfo();
-		replacePanel.addComponent(replacePanelItem);		
-
-		return replacePanel;
 	}
 
 	//放置表格的布局
 	public VerticalLayout buildInfo(){		
 		VerticalLayout replacePanelItem = new VerticalLayout();
-		replacePanelItem.setWidth("100%");
+		replacePanelItem.addStyleName("erp-scrollable-y");	//垂直滚动条
+		replacePanelItem.setWidth("100%");	
 		// 表格布局
 		grid = buildGrid();
 		replacePanelItem.addComponent(grid);
@@ -103,27 +93,33 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 		return replacePanelItem;		
 	}
 
+	//表格
 	public GridLayout buildGrid(){	
 		// 表格布局
 		grid = new GridLayout(2, 6);
+		grid.addStyleName("erp-form");
 		grid.setWidth("100%");
 
 		name = new TextField(StringConstants.COMMODITY_NAME);
+		name.addStyleName("erp-form-control");
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
 		name.addValidator(new StringLengthValidator("The Comodity Code must be 1-50 characters.", 1, 50, false));
 		name.setImmediate(true);
 
 		shortName = new TextField(StringConstants.COMMODITY_NAME_SHORT);
+		shortName.addStyleName("erp-form-control");
 		shortName.setRequired(true);
 		shortName.setRequiredError(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
 		shortName.addValidator(new StringLengthValidator("The Comodity Short Name must be 1-50 characters.", 1, 50, false));
 		shortName.setImmediate(true);
 		
 		cnName = new TextField(StringConstants.COMMODITY_NAME_CN);
+		cnName.addStyleName("erp-form-control");
 		cnName.addValidator(new StringLengthValidator("The Comodity Name CN must be 0-50 characters.", 0, 50, true));
 		
 		groupComboBox = new ComboBox(StringConstants.COMMODITY_GROUP);
+		groupComboBox.addStyleName("erp-form-control");
 		groupContainer = new BeanItemContainer<Item>(Item.class);
 		groupComboBox.setContainerDataSource(groupContainer);
 		groupComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -131,9 +127,11 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 		groupComboBox.setNullSelectionItemId("");
 		
 		grade = new TextField(StringConstants.COMMODITY_GRADE);
+		grade.addStyleName("erp-form-control");
 		grade.addValidator(new StringLengthValidator("The Comodity Grade must be 0-50 characters.", 0, 50, true));
 		
 		countryComboBox = new ComboBox(StringConstants.COMMODITY_COUNTRY);
+		countryComboBox.addStyleName("erp-form-control");
 		countryContainer = new BeanItemContainer<Country>(Country.class);
 		countryComboBox.setContainerDataSource(countryContainer);
 		countryComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -141,6 +139,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 		countryComboBox.setNullSelectionItemId("");
 		
 		manufactoryComboBox = new ComboBox(StringConstants.COMMODITY_MANUFACTORY);
+		manufactoryComboBox.addStyleName("erp-form-control");
 		manufactoryContainer = new BeanItemContainer<Company>(Company.class);
 		manufactoryComboBox.setContainerDataSource(manufactoryContainer);
 		manufactoryComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -148,6 +147,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 		manufactoryComboBox.setNullSelectionItemId("");
 
 		description = new TextField(StringConstants.COMMODITY_DESC);
+		description.addStyleName("erp-form-control");
 		description.addValidator(new StringLengthValidator("The Comodity Description must be 0-255 characters.", 0, 255, true));
 
 		grid.addComponent(name, 0, 0, 1, 0);
