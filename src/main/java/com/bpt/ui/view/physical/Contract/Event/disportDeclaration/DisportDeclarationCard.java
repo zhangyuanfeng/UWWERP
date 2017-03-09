@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Event.disportDeclaration;
 
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -25,7 +26,6 @@ import com.bpt.service.ContractService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.PortService;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.view.user.company.create.SelectCompanyWindow;
 import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -191,12 +191,18 @@ public class DisportDeclarationCard extends CustomComponent {
 						return;
 					
 					BigDecimal Qty = new BigDecimal(0);
+					DecimalFormat df = new DecimalFormat("##,###.00"); 
+					
 					for (BLDDMapping tmp : blDDMappings) {
 						blDDMappingList.add(tmp);
 						
 						Qty = Qty.add(new BigDecimal(tmp.getAmount()));
-						
-						QtyDeclaredValue.setValue(Qty.toString());
+					}
+					
+					if (Qty.compareTo(new BigDecimal(0)) > 0) {
+						QtyDeclaredValue.setValue(df.format(Qty));
+					} else {
+						QtyDeclaredValue.setValue("0.00");
 					}
 				}
 			};
