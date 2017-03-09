@@ -326,7 +326,7 @@ public class EditPriceComponentWindow extends Window  {
 		uomTypeValue.setValue(contractResourcePrice.getUomType());
 		PrecisionValue.setValue(contractResourcePrice.getPrecision().toString());
 		PriceFormulaValue.setValue(contractResourcePrice.getComponentDetail());
-		//container = resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
+		container = resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
 		//refreshQPTable();
 	}
 	
@@ -356,7 +356,6 @@ public class EditPriceComponentWindow extends Window  {
 	
 	private void refreshQPTable(){
 		table.removeAllItems();
-		System.out.println("container"+container.size());
 		for (int i=0; i<container.size(); i++) {
 			ResourcePriceQp elementData = container.get(i);
 			Label priceIndexName = new Label(elementData.getPriceIndexNameId().getComponentCode());

@@ -457,12 +457,14 @@ public class AddContractEventWindow extends Window {
 			UI.getCurrent().getNavigator().navigateTo(VesselNominationView.VESSEL_NOMINATION_VIEW);
 			VesselNominationView NominationView = (VesselNominationView) UI.getCurrent().getNavigator().getCurrentView();
 			NominationView.init(contractShipmentEvents);
+			break;
 			// 跳转
 		case ItemConstants.ITEM_Vessel_Movement:
 			// 跳转到Vessel Movement处理界面
 			UI.getCurrent().getNavigator().navigateTo(VesselMovementView.VESSEL_MOVEMENT_VIEW);
 			VesselMovementView Movementview = (VesselMovementView) UI.getCurrent().getNavigator().getCurrentView();
 			Movementview.init(contractShipmentEvents);
+			break;
 		case ItemConstants.ITEM_LOI:
 			// 装港指标
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
@@ -471,7 +473,13 @@ public class AddContractEventWindow extends Window {
 			view.setSelectedTab(loiView);
 			break;
 		case ItemConstants.ITEM_LOADING_QUALITY:
+			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+			view.getContractDetailEventView().initDate(contract);
+			break;
 		case ItemConstants.ITEM_DISPORT_RESULTS:
+			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+			view.getContractDetailEventView().initDate(contract);
+			break;
 		case ItemConstants.ITEM_ACTUAL_RESULTS:
 			// Loading Quality
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();

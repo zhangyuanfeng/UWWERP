@@ -211,6 +211,7 @@ public class ContractView extends CustomComponent implements BaseView {
 				BrowseBtn.addClickListener(e->{
 					BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
 					window.initBrowseData(elementData);
+					window.setWidth("1200");
 					UI.getCurrent().addWindow(window);
 
 				});
