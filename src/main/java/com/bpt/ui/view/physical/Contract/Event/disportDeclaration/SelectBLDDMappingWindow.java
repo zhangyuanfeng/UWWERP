@@ -102,6 +102,16 @@ public class SelectBLDDMappingWindow extends Window {
 				    Label blId = (Label) (item.getItemProperty("blId").getValue());
 				    TextField amount = (TextField) (item.getItemProperty("amount").getValue());
 				    
+				    try {
+			        	amount.validate();
+			        	submit.setEnabled(true);
+			        	
+			        } catch (InvalidValueException e2) {
+			            Notification.show(e2.getMessage());
+			            amount.setValidationVisible(true);
+			            submit.setEnabled(false);
+			        }
+				    
 				    if (select.getValue() && !StringUtils.isTrimEmpty(amount.getValue())
 				    		&& new BigDecimal(amount.getValue()).compareTo(new BigDecimal(0)) > 0) {
 				    	

@@ -395,8 +395,13 @@ public class DisportDeclarationEventCard extends CustomComponent {
 		mainLayout.setWidth("100%");
 
 		// 左侧录入信息
+		VerticalLayout leftLayout = new VerticalLayout();
+		mainLayout.addComponent(leftLayout);
+		leftLayout.setSpacing(true);
+		leftLayout.setWidth("90%");
+		
 		resoruceInfoCard = new ResourceInfoCard();
-		mainLayout.addComponent(resoruceInfoCard);
+		leftLayout.addComponent(resoruceInfoCard);
 
 		// 右侧附件信息
 		VerticalLayout fileLayout = buildFileLayout();
