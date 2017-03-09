@@ -124,7 +124,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		mainInfo.setSpacing(true);
 
 		// ****************************** Line 1 *****************************
-		Label DisportDeclaration = new Label("Contract Ref.");
+		Label DisportDeclaration = new Label("Disport Declaration");
 		DisportDeclaration.addStyleName("erp-control-label");
 		DisportDeclarationValue = new ComboBox();
 		DisportDeclarationValue.addStyleName("erp-form-control");

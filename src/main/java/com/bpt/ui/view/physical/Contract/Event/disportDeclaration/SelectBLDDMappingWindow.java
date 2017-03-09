@@ -65,7 +65,6 @@ public class SelectBLDDMappingWindow extends Window {
 	private void init() {
 		initUI();
 		initEvent();
-		initData();
 	}
 
 	private void initUI() {
@@ -147,12 +146,11 @@ public class SelectBLDDMappingWindow extends Window {
 		
 		table.setVisibleColumns("select", "blId", "blRef", "weight", "amount");
 		
-		return table;
-	}
-
-	public void initData(){
-		
 		List<Ladingbill> ladingbillList = billLadingService.findByResource(resource);
+		
+		if (ObjectUtils.isEmpty(ladingbillList)) {
+			return table;
+		}
 		
 		int j = 1;
 		
@@ -220,7 +218,7 @@ public class SelectBLDDMappingWindow extends Window {
 		        }
 			});
 			
-			Object[] linesTypical = new Object[6];
+			Object[] linesTypical = new Object[5];
 			linesTypical[0] = select;
 			linesTypical[1] = blId;
 			linesTypical[2] = blRef;
@@ -238,5 +236,7 @@ public class SelectBLDDMappingWindow extends Window {
 		} else {
 			table.setPageLength(table.getItemIds().size());
 		}
+	
+		return table;
 	}
 }
