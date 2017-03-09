@@ -25,6 +25,7 @@ import com.bpt.service.FileTemplateService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.Event.VesselMovement.VesselMovementView;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
@@ -449,9 +450,14 @@ public class AddContractEventWindow extends Window {
 			VesselNominationView view = (VesselNominationView) UI.getCurrent().getNavigator().getCurrentView();
 			view.init(contractShipmentEvents);
 			// 跳转
-		} else {
-
-		}
+		} else if(eventType.getId().equals(224)){
+			// 跳转到Vessel Movement处理界面
+			UI.getCurrent().getNavigator().navigateTo(VesselMovementView.VESSEL_MOVEMENT_VIEW);
+			VesselMovementView view = (VesselMovementView) UI.getCurrent().getNavigator().getCurrentView();
+			view.init(contractShipmentEvents);
+		} else{
+			
+		}		
 	}
 
 }

@@ -77,6 +77,9 @@ public class ItemConstants {
 	public static final int GROUP_INSURANCE_COVER = 58;
 	
 	public static final int GROUP_QP_EVENT_TYPE = 54;
+	
+	//Movement Type 
+	public static final int Movement_Type = 55;
 
 	/******************************************************************************/
 
