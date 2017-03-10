@@ -65,7 +65,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class DisportDeclarationEventCard extends CustomComponent {
+public class DisportDeclarationEventCard extends CustomComponent implements DisportDeclarationEventRefresh {
 
 	private ResourceInfoCard resoruceInfoCard;
 	private ERPPanel panel;
@@ -142,7 +142,7 @@ public class DisportDeclarationEventCard extends CustomComponent {
 		contractEventFileContainer.addAll(contractEventFileList);
 
 		DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-		card.init(disportDeclaration);
+		card.init(disportDeclaration, DisportDeclarationEventCard.this);
 		cardLayout.addComponent(card);
 		cards.add(card);
 	}
@@ -185,7 +185,7 @@ public class DisportDeclarationEventCard extends CustomComponent {
 		addDisportDeclaration.addStyleName("erp-btn erp-primary");
 		addDisportDeclaration.addClickListener(e -> {
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-			card.init(disportDeclaration);
+			card.init(disportDeclaration, DisportDeclarationEventCard.this);
 			cardLayout.addComponent(card);
 			cards.add(card);
 		});
@@ -419,5 +419,11 @@ public class DisportDeclarationEventCard extends CustomComponent {
 		}
 		
 		NotificationUtil.success("Sumbit success!");
+	}
+
+	@Override
+	public void refresh(DisportDeclarationCard card) {
+		cards.remove(card);
+		cardLayout.removeComponent(card);
 	}
 }

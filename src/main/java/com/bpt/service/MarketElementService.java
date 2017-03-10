@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.MarketElement;
 import com.bpt.entity.PriceIndex;
 import com.bpt.repository.MarketElementRepository;
+import com.bpt.util.ObjectUtils;
 
 @Service
 public class MarketElementService {
@@ -25,6 +27,22 @@ public class MarketElementService {
 	}
 	
 	public List<MarketElement> save(List<MarketElement> marketElementList) {
+		if (ObjectUtils.isEmpty(marketElementList))
+			return marketElementList;
+		
+		for (MarketElement element : marketElementList) {
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+			
+			if (element.getDate() == null && element.getElement() == null)
+				continue;
+			
+			MarketElement tmp = marketElementRepository.findByDateAndAlement(sdf.format(element.getDate()), element.getElement());
+			
+			if (tmp != null) {
+				element.setId(tmp.getId());
+			}
+		}
+		
 		return (List<MarketElement>) marketElementRepository.save(marketElementList);
 	}
 

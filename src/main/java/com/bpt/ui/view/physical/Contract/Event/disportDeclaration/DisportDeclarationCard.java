@@ -29,6 +29,7 @@ import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.navigator.View;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
@@ -53,10 +54,12 @@ public class DisportDeclarationCard extends CustomComponent {
 	private ComboBox AgentNominatorValue;
 	private BeanItemContainer<Company> AgentNominatorContainer;
 	private TextField QtyDeclaredValue;
+	private BeanItemContainer<BLDDMapping> blDDMappingContainer;
 	private ERPPanel panel;
 
 	private DisportDeclaration disportDeclaration;
 	private Set<BLDDMapping> blDDMappingList = new HashSet<BLDDMapping>();
+	private DisportDeclarationEventRefresh DDRefresh;
 	
 	@Autowired
 	private PortService portService;
@@ -79,8 +82,9 @@ public class DisportDeclarationCard extends CustomComponent {
 	}
 
 	// 初始化数据
-	public void init(DisportDeclaration disportDeclaration) {
+	public void init(DisportDeclaration disportDeclaration, DisportDeclarationEventRefresh DDRefresh) {
 		this.disportDeclaration = disportDeclaration;
+		this.DDRefresh = DDRefresh;
 		
 		// 港口
 		List<Port> ports = portService.findAll();
@@ -116,6 +120,15 @@ public class DisportDeclarationCard extends CustomComponent {
 		// 自定义容器
 		panel = new ERPPanel();
 		setCompositionRoot(panel);
+		
+		// 按钮
+		Button RemoveButton = new Button("Remove");
+		panel.addHeaderComponents(RemoveButton);
+		RemoveButton.addStyleName("erp-btn erp-primary");
+		RemoveButton.addClickListener(e -> {
+			DDRefresh.refresh(this);
+		});
+
 
 		GridLayout mainInfo = new GridLayout(6, 3);
 		panel.addBodyContent(mainInfo);
@@ -177,7 +190,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		mainInfo.addComponent(SelectBill, 5, 1);
 		
 		Table table = new Table();
-		BeanItemContainer<BLDDMapping> blDDMappingContainer = new BeanItemContainer<BLDDMapping>(BLDDMapping.class);
+		blDDMappingContainer = new BeanItemContainer<BLDDMapping>(BLDDMapping.class);
 		SelectBill.addClickListener(e -> {
 			AfterBLDDMappingSelect prvAfter = new AfterBLDDMappingSelect() {
 				@Override
