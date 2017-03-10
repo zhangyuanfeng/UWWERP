@@ -30,7 +30,7 @@ public class AttachmentCard extends CustomComponent {
 		table.setContainerDataSource(contractEventFileContainer);
 		
 		table.addStyleName("erp-table erp-table-striped");
-		table.setPageLength(7);
+		table.setPageLength(5);
 		table.setWidth("100%");
 		
 		table.setColumnHeader("fileName","File Name");

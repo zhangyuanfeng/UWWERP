@@ -75,8 +75,11 @@ public class BrowseDisportDeclarationEventView extends Window {
 
 		List<DisportDeclaration> list = disportDeclarationService.findByResource(resource);
 		if (!ObjectUtils.isEmpty(list)) {
-			BrowseDisportDeclarationCard card = context.getBean(BrowseDisportDeclarationCard.class);
-			cardLayout.addComponent(card);
+			for (DisportDeclaration disportDeclaration : list) {
+				BrowseDisportDeclarationCard card = context.getBean(BrowseDisportDeclarationCard.class);
+				card.init(disportDeclaration);
+				cardLayout.addComponent(card);
+			}
 		}
 	}
 
@@ -87,55 +90,51 @@ public class BrowseDisportDeclarationEventView extends Window {
 		setModal(true);
 		
 		// 输入信息
-		HorizontalLayout mainLayout = buildMainLayout();
+		VerticalLayout mainLayout = new VerticalLayout();
 		panel.setContent(mainLayout);
 		mainLayout.setWidth("100%");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		
-		VerticalLayout layoutLayout = new VerticalLayout();
-		panel.setContent(layoutLayout);
-		layoutLayout.setWidth("100%");
+		HorizontalLayout contentLayout = new HorizontalLayout();
+		contentLayout.setWidth("100%");
+		mainLayout.addComponent(contentLayout);
 		
-		// 填方卡片的布局
-		cardLayout = new VerticalLayout();
-		layoutLayout.addComponent(cardLayout);
-		layoutLayout.setExpandRatio(cardLayout, 1f);
-		
-		cardLayout.removeAllComponents();
-	}
-
-	// 输入信息，包括基本字段以及附件
-	private HorizontalLayout buildMainLayout() {
-
-		// 水平布局
-		HorizontalLayout mainLayout = new HorizontalLayout();
-		mainLayout.setWidth("100%");
-
 		// 左侧录入信息
-		VerticalLayout leftLayout = new VerticalLayout();
-		mainLayout.addComponent(leftLayout);
-		leftLayout.setWidth("300px");
+		VerticalLayout InfoLayout = new VerticalLayout();
+		contentLayout.addComponent(InfoLayout);
+		contentLayout.setExpandRatio(InfoLayout, 3 * 1.0F);
+		InfoLayout.setCaption("Event Info");
 		
 		eventInfoCard = new EventInfoCard();
-		leftLayout.addComponent(eventInfoCard);
+		InfoLayout.addComponent(eventInfoCard);
 		
-		VerticalLayout secondLayout = new VerticalLayout();
-		mainLayout.addComponent(secondLayout);
-		secondLayout.setWidth("300px");
+		VerticalLayout resourceLayout = new VerticalLayout();
+		contentLayout.addComponent(resourceLayout);
+		contentLayout.setExpandRatio(resourceLayout, 3 * 1.0F);
+		resourceLayout.setCaption("ResourceLayout Info");
 		
 		resoruceInfoCard = new ResourceInfoCard();
-		secondLayout.addComponent(resoruceInfoCard);
+		resourceLayout.addComponent(resoruceInfoCard);
 
 		// 右侧附件信息
 		VerticalLayout attachmentLayout = new VerticalLayout();
-		mainLayout.addComponent(attachmentLayout);
-		secondLayout.setWidth("300px");
-		attachmentLayout.setSpacing(true);
+		contentLayout.addComponent(attachmentLayout);
+		contentLayout.setExpandRatio(attachmentLayout, 4 * 1.0F);
+		attachmentLayout.setCaption("Attachment Info");
 		
 		attachmentCard = new AttachmentCard(context);
 		attachmentLayout.addComponent(attachmentCard);
-
-		return mainLayout;
+		
+		VerticalLayout listLayout = new VerticalLayout();
+		mainLayout.addComponent(listLayout);
+		listLayout.setWidth("100%");
+		
+		// 填方卡片的布局
+		cardLayout = new VerticalLayout();
+		listLayout.addComponent(cardLayout);
+		listLayout.setExpandRatio(cardLayout, 1f);
+		
+		cardLayout.removeAllComponents();
 	}
 }
