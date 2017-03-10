@@ -107,7 +107,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 		headerLayout.addComponent(group);
 
 		// 添加按钮
-		plus = new Button(StringConstants.ADD_COMPANY);
+		plus = new Button(StringConstants.ADD_USER);
 		plus.setIcon(FontAwesome.PLUS);
 		plus.addStyleName("erp-btn erp-primary erp-pull-right");
 		headerLayout.addComponent(plus);
