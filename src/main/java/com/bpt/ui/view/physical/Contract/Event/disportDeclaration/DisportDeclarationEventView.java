@@ -9,15 +9,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.NotificationUtil;
+import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -27,6 +31,7 @@ public class DisportDeclarationEventView extends CustomComponent implements Base
 
 	public final static String DISPORT_DECLARATION_VIEW = "disportDeclarationView";
 
+	private Contract contract;
 	private List<DisportDeclarationEventCard> cards = new ArrayList<>();
 
 	private VerticalLayout cardLayout;
@@ -47,7 +52,17 @@ public class DisportDeclarationEventView extends CustomComponent implements Base
 				card.submit();
 			}
 			NotificationUtil.success("Sumbit success!");
+			
+			submitAfter();
 		});
+	}
+	
+	//保存后跳转
+	public void submitAfter(){
+		UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+		ContractDetail view =(ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+        view.initData(contract);
+        view.setSelectedTab(view.getContractDetailEventView());		
 	}
 
 	private void initUI() {
@@ -82,6 +97,11 @@ public class DisportDeclarationEventView extends CustomComponent implements Base
 			cardLayout.addComponent(card);
 			cards.add(card);
 			index++;
+			
+			if (contract == null)
+				contract = contractShipmentEvent.getContract();
+			else
+				continue;
 		}
 	}
 
@@ -106,7 +126,7 @@ public class DisportDeclarationEventView extends CustomComponent implements Base
 
 	@Override
 	public String getParentViewName() {
-		return ContractView.CONTRACT_VIEW;
+		return ContractDetail.CONTRACT_DETAIL;
 	}
 
 }

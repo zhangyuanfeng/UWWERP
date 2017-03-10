@@ -325,8 +325,7 @@ public class MarketElementExcelHandler {
 			String criteria = dataCell.getStringCellValue();
 			PriceIndex element = priceComponentService.findByCode(criteria);
 			if (element == null) {
-				// errorInfo(dataCell, "客户[" + partyName + "]不存在");
-				NotificationUtil.error("客户[" + criteria + "]不存在");
+				NotificationUtil.error("元素名称[" + criteria + "]不存在");
 			}
 			marketElement.setElement(element);
 			break;
