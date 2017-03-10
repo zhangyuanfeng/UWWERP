@@ -38,6 +38,7 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
@@ -133,6 +134,13 @@ public class AddContractEventWindow extends Window {
 		ItemGroup CommodityValueGroup = new ItemGroup();
 		CommodityValueGroup.setId(ItemConstants.GROUP_CONTRACT_EVENT);
 		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
+		// Item itemm=null;
+		for (Item item : CommodityValueList) {
+			if (item.getId().equals(ItemConstants.CONTRACT_CREATE)) {
+				CommodityValueList.remove(item);
+				break;
+			}
+		}
 		BeanItemContainer<Item> CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
 		CommodityValueContainer.addAll(CommodityValueList);
 		eventTypeValue.setContainerDataSource(CommodityValueContainer);
@@ -375,6 +383,26 @@ public class AddContractEventWindow extends Window {
 					// 只添加选择的资源
 					contractresources.add((Contractresource) resourceValue.getValue());
 				}
+				// 特殊Event type同资源下允许存在一条
+				for (Contractresource contractresource : contractresources) {
+					Item eventType = (Item) eventTypeValue.getValue();
+					switch ((int) eventType.getId()) {
+					case ItemConstants.LOADING_QUANTITY: // Loading Quantity
+					case ItemConstants.ITEM_VESSEL_NOMINATION: // Vessel Nomination																
+					case ItemConstants.ITEM_DISPORT_DECLARATION: // Disport Declaration
+																	
+						List<ContractShipmentEvent> list = contractShipmentEventService
+								.findByContractresourceAndEventId(contractresource, eventType);
+						if (list.size() > 0) {
+							submit.setEnabled(true);
+							NotificationUtil.error(StringConstants.THIS_EVENT_TYPE_HAS_EXIST);
+							return;
+						}
+						break;
+					default:
+						break;
+					}
+				}
 
 				for (Contractresource contractresource : contractresources) {
 
@@ -385,8 +413,8 @@ public class AddContractEventWindow extends Window {
 					contractShipmentEvent.setContractresource(contractresource);
 					if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
 						contractShipmentEvent.setEventName(eventNameValue.getValue());
-					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-
+					// contractShipmentEventService.save(contractShipmentEvent,
+					// contractEventFileList);
 					contractShipmentEvents.add(contractShipmentEvent);
 				}
 
@@ -458,10 +486,11 @@ public class AddContractEventWindow extends Window {
 		case ItemConstants.ITEM_VESSEL_NOMINATION:
 			// 报船
 			UI.getCurrent().getNavigator().navigateTo(VesselNominationView.VESSEL_NOMINATION_VIEW);
-			VesselNominationView NominationView = (VesselNominationView) UI.getCurrent().getNavigator().getCurrentView();
+			VesselNominationView NominationView = (VesselNominationView) UI.getCurrent().getNavigator()
+					.getCurrentView();
 			NominationView.init(contractShipmentEvents);
 			break;
-			// 跳转
+		// 跳转
 		case ItemConstants.ITEM_Vessel_Movement:
 			// 跳转到Vessel Movement处理界面
 			UI.getCurrent().getNavigator().navigateTo(VesselMovementView.VESSEL_MOVEMENT_VIEW);
@@ -489,10 +518,11 @@ public class AddContractEventWindow extends Window {
 		case ItemConstants.ITEM_DISPORT_DECLARATION:
 			// 跳转到报盘处理界面
 			UI.getCurrent().getNavigator().navigateTo(DisportDeclarationEventView.DISPORT_DECLARATION_VIEW);
-			DisportDeclarationEventView DisportDeclarationview = (DisportDeclarationEventView) UI.getCurrent().getNavigator().getCurrentView();
+			DisportDeclarationEventView DisportDeclarationview = (DisportDeclarationEventView) UI.getCurrent()
+					.getNavigator().getCurrentView();
 			DisportDeclarationview.init(contractShipmentEvents);
 			break;
-			// 跳转
+		// 跳转
 		default:
 			// 刷新当前界面
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();

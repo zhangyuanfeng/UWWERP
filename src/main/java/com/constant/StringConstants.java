@@ -295,6 +295,7 @@ public class StringConstants {
     //ContractShipEvent
     public static final String MOVEMENT_TYPE_CAN_NOT_BE_NULL="MoveMent Type can not be null";
     public static final String PORT_CAN_NOT_BE_NULL="Port can not be null";
+    public static final String THIS_EVENT_TYPE_HAS_EXIST="This event type has exist";
  
     // 提示信息
     public static final String ADD_SUCESSFUL = "New success.";
