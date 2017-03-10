@@ -47,7 +47,6 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 
 	private ApplicationContext context;
 
-//	private BeanItemContainer<MarketElement> container;
 	private Table table;
 	private List<MarketElement> marketElementList;
 
@@ -65,7 +64,6 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		// mainLayout.setHeight("100%");
 
 		VerticalLayout title = buildTitle();
 		title.setHeight("40px");
@@ -88,23 +86,12 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped erp-table-hover");
-//		container = new BeanItemContainer<MarketElement>(MarketElement.class);
-//		table.setContainerDataSource(container);
-        // 加入基础字段的列标题
-//		table.setColumnHeader("id", "序号");
+
+		// 加入基础字段的列标题
 		table.setColumnHeader("date", "日期");
 		table.setColumnHeader("element", "元素名称");
 		table.setColumnHeader("value", "元素值");
 		
-/*		table.addGeneratedColumn("element", new ColumnGenerator() {
-
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				MarketElement marketElement = (MarketElement) itemId;
-				return new Label(marketElement.getElement().getComponentCode());
-			}
-		});
-*/		
 		table.addContainerProperty("date", Label.class, null);
 		table.addContainerProperty("element", Label.class, null);
 		table.addContainerProperty("value", Label.class, null);
@@ -117,7 +104,6 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 	private CssLayout buildOperation() {
 		CssLayout mainLayout = new CssLayout();
 		mainLayout.addStyleName("erp-transactionExcel-upload");
-		//mainLayout.setSizeFull();
 		
 		Label label = new Label("Excel文件上传:");
 		label.setStyleName("erp-texcel-upload-caption");
@@ -136,10 +122,8 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 				File file = receiver.getFile();
 				MarketElementExcelHandler handler = context.getBean(MarketElementExcelHandler.class);
 				try {
+					table.removeAllItems();
 					marketElementList = handler.decodeExcelFile(file);
-					
-//					container.removeAllItems();
-//					container.addAll(marketElementList);
 					
 					if (!ObjectUtils.isEmpty(marketElementList)) {
 						SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"); 
@@ -175,7 +159,6 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		});
 
 		Button uploadBtn = new Button("开始上传");
-		//uploadBtn.setWidth("100px");
 		uploadBtn.addStyleName("erp-btn erp-warning erp-btn-xs");
 		mainLayout.addComponent(uploadBtn);
 		
