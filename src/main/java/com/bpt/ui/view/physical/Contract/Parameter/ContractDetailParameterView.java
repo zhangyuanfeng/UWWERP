@@ -517,6 +517,7 @@ public class ContractDetailParameterView extends CustomComponent {
 								resourcecomponent.setMaxValue(new Double(MaxValueValue.getValue()));
 							if (MinValueValue.getValue() != null && !MinValueValue.getValue().isEmpty())
 								resourcecomponent.setMinValue(new Double(MinValueValue.getValue()));
+							resourcecomponent.setComponentName("Contract Value");
 							resourceComponentService.save(resourcecomponent);
 						} else {
 							ResourceComponent newresourcecomponent = new ResourceComponent();
@@ -559,6 +560,7 @@ public class ContractDetailParameterView extends CustomComponent {
 										}else{
 											resourcecomponentEvent.setValue(null);
 										}
+										resourcecomponentEvent.setComponentName((String) visableName);
 										resourceComponentService.save(resourcecomponentEvent);
 									}else {
 										ResourceComponent newresourcecomponentEvent = new ResourceComponent();
@@ -592,6 +594,7 @@ public class ContractDetailParameterView extends CustomComponent {
 										}else{
 											resourcecomponentEvent.setValue(null);
 										}
+										resourcecomponentEvent.setComponentName((String) visableName);
 										resourceComponentService.save(resourcecomponentEvent);
 									}else {
 										ResourceComponent newresourcecomponentEvent = new ResourceComponent();
@@ -615,6 +618,7 @@ public class ContractDetailParameterView extends CustomComponent {
 									}else{
 										resourcecomponentEvent.setValue(null);
 									}
+									resourcecomponentEvent.setComponentName((String) visableName);
 									resourceComponentService.save(resourcecomponentEvent);
 								}else {
 									ResourceComponent newresourcecomponentEvent = new ResourceComponent();
@@ -622,6 +626,7 @@ public class ContractDetailParameterView extends CustomComponent {
 									newresourcecomponentEvent.setPriceComponent(priceComponent);
 									newresourcecomponentEvent.setEvent(resultEvent);
 									newresourcecomponentEvent.setComponentName((String) visableName);
+									
 									if (ComponentValue.getValue() != null && !ComponentValue.getValue().isEmpty()){
 										newresourcecomponentEvent.setValue(new Double(ComponentValue.getValue()));
 										resourceComponentService.save(newresourcecomponentEvent);

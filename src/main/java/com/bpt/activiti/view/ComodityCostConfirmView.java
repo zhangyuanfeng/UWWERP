@@ -117,7 +117,7 @@ public class ComodityCostConfirmView  extends CustomComponent{
 	    private Label AmountLabel;
 	    private Label CurrencyLabel;
 	    private Label detailLabel;
-	    private Label statusLabel;
+	    private Label paymentModeLabel;
 	
 	public ComodityCostConfirmView(@Autowired ApplicationContext context)  {  
 		super(); // Set window caption			
@@ -210,12 +210,12 @@ public class ComodityCostConfirmView  extends CustomComponent{
 		detailLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(detailLabel, 1, 3);		
 		
-		Label status = new Label("Status");
-		gridLayout.addComponent(status, 2, 3);
-		statusLabel = new Label();
-		status.addStyleName("erp-form-label");
-		statusLabel.addStyleName("erp-form-label");
-		gridLayout.addComponent(statusLabel, 3, 3);	
+		Label paymentMode = new Label("Payment Mode");
+		gridLayout.addComponent(paymentMode, 2, 3);
+		paymentModeLabel = new Label();
+		paymentModeLabel.addStyleName("erp-form-label");
+		paymentModeLabel.addStyleName("erp-form-label");
+		gridLayout.addComponent(paymentModeLabel, 3, 3);	
 		
 		ParameterPeriodLabel = new Label();
 		
@@ -280,18 +280,14 @@ public class ComodityCostConfirmView  extends CustomComponent{
   		  CurrencyLabel.setValue(contractCost.getCurrency().getName());
   	  if(contractCost.getDetail()!=null)
   		  detailLabel.setValue(contractCost.getDetail());
-  	  if(contractCost.getStatus()!=null)
-  		  statusLabel.setValue(contractCost.getStatus().getName());
+  	  if(contractCost.getPaymentTerm()!=null)
+  		  paymentModeLabel.setValue(contractCost.getPaymentTerm().getName());
   	  
 		Contractresource contractResource = contractCost.getContractresource();
 		
-		ContractShipmentEvent Pevent = contractShipmentEventService.findById(contractCost.getParameterPeriod());
+		String ParameterPeriod =contractCost.getParameterPeriodName();
 		
-		ContractShipmentEvent Qevent = contractShipmentEventService.findById(contractCost.getQuantityPeriod());
-				
-		String ParameterPeriod = Pevent.getEventName();
-		
-		String QuantityPeriod = Qevent.getEventName();
+		String QuantityPeriod = contractCost.getQuantityPeriodName();
 		
 		Item PriceType = contractCost.getCostType();
 		
@@ -371,24 +367,21 @@ public class ComodityCostConfirmView  extends CustomComponent{
 					amount = 1.0;
 				}else{
 					PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
-				    ContractShipmentEvent event = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), provisionalQuantityPeriod);
-				    ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,priceIndex);
+				    ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(), (String) provisionalQuantityPeriod,priceIndex);
 				    if(resourceComponent!=null){
 				    	if(uom.getValue().toString().startsWith("WMT")){
 				    		amount = resourceComponent.getValue();
 				    	}else{
-				    		ContractShipmentEvent Pevent = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), provisionalparameterPeriod);
-							PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
-				    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), Pevent,unitIndex);
+				    		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+				    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),  (String) provisionalparameterPeriod,unitIndex);
 				    		amount = resourceComponent.getValue() * (100 - unitComponent.getValue())/100;
 				    	}
 				    }
 				    
 				    //DMTU or WMTU
 				    if(uom.getValue().toString().length() == 4){
-				    	ContractShipmentEvent Pevent = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), provisionalparameterPeriod);
-						PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
-			    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), Pevent,unitIndex);
+				    	PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
+			    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),  (String) provisionalparameterPeriod ,unitIndex);
 			    		if(unitComponent!=null){
 			    			unit = unitComponent.getValue();
 			    		}
@@ -401,8 +394,7 @@ public class ComodityCostConfirmView  extends CustomComponent{
 				
 			}
 			totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();	 
-			amount = totalValue;
-			provisionaltotalValueLabel.setValue("Total Price: "+decimalFormat.format(totalValue));  
+			provisionaltotalValueLabel.setValue(decimalFormat.format(totalValue));  
 	}
 	
 	private User getCurrentUser() {

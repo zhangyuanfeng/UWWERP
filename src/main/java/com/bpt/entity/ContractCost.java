@@ -43,6 +43,12 @@ public class ContractCost implements Serializable {
 	private Date date;
 
 	private String detail;
+	
+	@Column(name="quantity_period_name")
+	private String quantityPeriodName;
+	
+	@Column(name="parameter_period_name")
+	private String parameterPeriodName;
 
 	//bi-directional many-to-one association to Company
 	@ManyToOne(fetch=FetchType.EAGER)
@@ -237,6 +243,23 @@ public class ContractCost implements Serializable {
 
 	public void setPaymentTerm(Item paymentTerm) {
 		this.paymentTerm = paymentTerm;
+	}
+
+	public String getQuantityPeriodName() {
+		return quantityPeriodName;
+	}
+
+	public void setQuantityPeriodName(String quantityPeriodName) {
+		this.quantityPeriodName = quantityPeriodName;
+	}
+
+	public String getParameterPeriodName() {
+		return parameterPeriodName;
+	}
+
+	public void setParameterPeriodName(String parameterPeriodName) {
+		this.parameterPeriodName = parameterPeriodName;
 	}	
+	
 	
 }

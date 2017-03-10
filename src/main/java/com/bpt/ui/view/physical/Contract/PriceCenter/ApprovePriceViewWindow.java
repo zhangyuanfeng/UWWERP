@@ -61,6 +61,8 @@ public class ApprovePriceViewWindow  extends Window{
 	
 	private ComboBox costTypeValue;
 	
+	private ComboBox paymentModeValue;
+	
 	private Label PriceDetailLayer;
 	
 	private OptionGroup costType;
@@ -160,6 +162,25 @@ public class ApprovePriceViewWindow  extends Window{
 		costTypeValue.setNullSelectionAllowed(false);
 		
 		actionLayout.addComponent(costTypeValue);
+		
+		HorizontalLayout paymentModeLayout = new HorizontalLayout();
+		mainLayout.addComponent(paymentModeLayout);
+		
+		Label paymentMode = new Label ("Payment Mode");
+		paymentModeLayout.addComponent(paymentMode);
+		
+		paymentModeValue = new ComboBox();
+		ItemGroup paymentModeGroup = new ItemGroup();
+		paymentModeGroup.setId(ItemConstants.GROUP_PAYMENT_TERM);
+		List<Item> paymentModeList = itemService.findByItemGroup(paymentModeGroup);
+		BeanItemContainer<Item> paymentModeGroupContainer = new BeanItemContainer<Item>(Item.class);
+		paymentModeGroupContainer.addAll(paymentModeList);
+		paymentModeValue.setContainerDataSource(CommodityValueContainer);
+		paymentModeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		paymentModeValue.setItemCaptionPropertyId("name");
+		paymentModeValue.setNullSelectionAllowed(false);
+		
+		paymentModeLayout.addComponent(paymentModeValue);
 		
 		ParameterPeriodLabel = new Label();
 		
@@ -266,13 +287,11 @@ public class ApprovePriceViewWindow  extends Window{
 			contractCost.setCreateTime(new Date());
 			contractCost.setUpdateBy(getCurrentUser());
 			contractCost.setUpdateTime(new Date());
+			
+			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());
 
-			ContractShipmentEvent Pevent = contractShipmentEventService.findByContractresourceAndEventName(contractResource, ParameterPeriod);
-		    
-			ContractShipmentEvent Qevent = contractShipmentEventService.findByContractresourceAndEventName(contractResource, QuantityPeriod);
-		    
-			contractCost.setQuantityPeriod(Qevent.getId());
-			contractCost.setParameterPeriod(Pevent.getId());
+			contractCost.setQuantityPeriodName(QuantityPeriod);
+			contractCost.setParameterPeriodName(ParameterPeriod);
 			contractCost = contractCostService.save(contractCost);
 			
 			ProcessDefinition processDefintition = 	repositoryService.createProcessDefinitionQuery()
@@ -333,24 +352,21 @@ public class ApprovePriceViewWindow  extends Window{
 					amount = 1.0;
 				}else{
 					PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
-				    ContractShipmentEvent event = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), provisionalQuantityPeriod);
-				    ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), event,priceIndex);
+				    ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(), (String) provisionalQuantityPeriod,priceIndex);
 				    if(resourceComponent!=null){
 				    	if(uom.getValue().toString().startsWith("WMT")){
 				    		amount = resourceComponent.getValue();
 				    	}else{
-				    		ContractShipmentEvent Pevent = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), provisionalparameterPeriod);
-							PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
-				    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), Pevent,unitIndex);
+				    		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+				    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),  (String) provisionalparameterPeriod,unitIndex);
 				    		amount = resourceComponent.getValue() * (100 - unitComponent.getValue())/100;
 				    	}
 				    }
 				    
 				    //DMTU or WMTU
 				    if(uom.getValue().toString().length() == 4){
-				    	ContractShipmentEvent Pevent = contractShipmentEventService.findByContractAndEventName(contractResourcePrice.getContractResource().getContract(), provisionalparameterPeriod);
-						PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
-			    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(contractResourcePrice.getContractResource(), Pevent,unitIndex);
+				    	PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
+			    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),  (String) provisionalparameterPeriod ,unitIndex);
 			    		if(unitComponent!=null){
 			    			unit = unitComponent.getValue();
 			    		}
@@ -363,8 +379,7 @@ public class ApprovePriceViewWindow  extends Window{
 				
 			}
 			totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();	 
-			amount = totalValue;
-			provisionaltotalValueLabel.setValue("Total Price: "+decimalFormat.format(totalValue));  
+			provisionaltotalValueLabel.setValue(decimalFormat.format(totalValue));  
 	}
 	
 	private User getCurrentUser() {
