@@ -30,7 +30,7 @@ public class ResourceInfoCard extends CustomComponent {
 		commodityInfo.addStyleName("erp-form-view");
 		commodityInfo.setWidth("100%");
 		commodityInfo.setColumnExpandRatio(0, 1.0f);
-		commodityInfo.setColumnExpandRatio(1, 3 * 1.0f);
+		commodityInfo.setColumnExpandRatio(1, 2 * 1.0f);
 
 		// ************* Line 1 *****************
 		Label contractRef = new Label("Contract Ref:");

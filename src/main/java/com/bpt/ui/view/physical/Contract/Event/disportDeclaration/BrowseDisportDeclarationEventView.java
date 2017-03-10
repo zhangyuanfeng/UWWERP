@@ -15,6 +15,7 @@ import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
 import com.constant.ItemConstants;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.VerticalLayout;
@@ -92,39 +93,38 @@ public class BrowseDisportDeclarationEventView extends Window {
 		// 输入信息
 		VerticalLayout mainLayout = new VerticalLayout();
 		panel.setContent(mainLayout);
-		mainLayout.setWidth("100%");
+		mainLayout.setWidth("1000px");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		
 		HorizontalLayout contentLayout = new HorizontalLayout();
 		contentLayout.setWidth("100%");
+		contentLayout.setSizeFull();
 		mainLayout.addComponent(contentLayout);
 		
 		// 左侧录入信息
-		VerticalLayout InfoLayout = new VerticalLayout();
-		contentLayout.addComponent(InfoLayout);
-		contentLayout.setExpandRatio(InfoLayout, 3 * 1.0F);
-		InfoLayout.setCaption("Event Info");
+		VerticalLayout leftLayout = new VerticalLayout();
+		contentLayout.addComponent(leftLayout);
+//		contentLayout.setExpandRatio(leftLayout, 3.0f);
 		
 		eventInfoCard = new EventInfoCard();
-		InfoLayout.addComponent(eventInfoCard);
-		
-		VerticalLayout resourceLayout = new VerticalLayout();
-		contentLayout.addComponent(resourceLayout);
-		contentLayout.setExpandRatio(resourceLayout, 3 * 1.0F);
-		resourceLayout.setCaption("ResourceLayout Info");
+		leftLayout.addComponent(eventInfoCard);
+		eventInfoCard.setCaption("Event Info");
 		
 		resoruceInfoCard = new ResourceInfoCard();
-		resourceLayout.addComponent(resoruceInfoCard);
+		leftLayout.addComponent(resoruceInfoCard);
+		resoruceInfoCard.setCaption("ResourceLayout Info");
 
 		// 右侧附件信息
 		VerticalLayout attachmentLayout = new VerticalLayout();
 		contentLayout.addComponent(attachmentLayout);
-		contentLayout.setExpandRatio(attachmentLayout, 4 * 1.0F);
-		attachmentLayout.setCaption("Attachment Info");
+//		contentLayout.setExpandRatio(attachmentLayout, 2.0f);
 		
 		attachmentCard = new AttachmentCard(context);
 		attachmentLayout.addComponent(attachmentCard);
+		attachmentLayout.setComponentAlignment(attachmentCard, Alignment.TOP_RIGHT);
+		attachmentCard.setCaption("Attachment Info");
+		attachmentCard.setWidth("90%");
 		
 		VerticalLayout listLayout = new VerticalLayout();
 		mainLayout.addComponent(listLayout);

@@ -21,7 +21,7 @@ public class EventInfoCard extends CustomComponent {
 		eventInfo.addStyleName("erp-form-view");
 		eventInfo.setWidth("100%");
 		eventInfo.setColumnExpandRatio(0, 1.0f);
-		eventInfo.setColumnExpandRatio(1, 3 * 1.0f);
+		eventInfo.setColumnExpandRatio(1, 2 * 1.0f);
 
 		// ************* Line 1 *****************
 		Label EventType = new Label("Event Type:");
