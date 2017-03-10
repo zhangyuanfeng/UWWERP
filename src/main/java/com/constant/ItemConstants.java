@@ -189,6 +189,11 @@ public class ItemConstants {
 	public static final int ITEM_LOI = 174;
 	// 合同事件-装货
 	public static final int ITEM_DISPORT_RESULTS = 20;
+	//装船	
+	public static final int  LOADING_QUANTITY=18;
+
+	//合同创建
+	public static final int CONTRACT_CREATE=26;
 	
 	// 合同事件-报船
 	public static final int ITEM_Vessel_Movement = 224;
