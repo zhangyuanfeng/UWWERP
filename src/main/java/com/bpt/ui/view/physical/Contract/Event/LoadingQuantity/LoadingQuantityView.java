@@ -1,0 +1,111 @@
+package com.bpt.ui.view.physical.Contract.Event.LoadingQuantity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.Contract.ContractView;
+import com.bpt.util.NotificationUtil;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.VerticalLayout;
+
+@SuppressWarnings("serial")
+@Component
+@SpringView(name = LoadingQuantityView.LOADING_QUANTITY_VIEW)
+public class LoadingQuantityView extends CustomComponent implements BaseView {
+
+	public final static String LOADING_QUANTITY_VIEW = "loadingQuantityView";
+
+	private List<LoadingQuantityCard> cards = new ArrayList<>();
+	private VerticalLayout cardLayout;
+	private Button submtit;
+	@Autowired
+	private ApplicationContext context;
+
+	@PostConstruct
+	private void init() {
+		initUI();
+		initEvent();
+	}
+
+	private void initUI() {
+		setSizeFull();
+
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSizeFull();
+		mainLayout.addStyleName("erp-box-block erp-p-15 erp-scrollable-y");
+		// panel.setContent(mainLayout);
+		setCompositionRoot(mainLayout);
+
+		// 提交
+		submtit = new Button("Sumbit");
+		submtit.addStyleName("erp-btn erp-primary");
+		mainLayout.addComponent(submtit);
+
+		// 填方卡片的布局
+		cardLayout = new VerticalLayout();
+		mainLayout.addComponent(cardLayout);
+		mainLayout.setExpandRatio(cardLayout, 1f);
+
+	}
+
+	public void init(List<ContractShipmentEvent> contractShipmentEvents) {
+		cardLayout.removeAllComponents();
+
+		int index = 1;
+		for (ContractShipmentEvent contractShipmentEvent : contractShipmentEvents) {
+			LoadingQuantityCard card = context.getBean(LoadingQuantityCard.class);
+			card.init(contractShipmentEvent, index);
+			cardLayout.addComponent(card);
+			cards.add(card);
+			index++;
+		}
+	}
+
+	private void initEvent() {
+		submtit.addClickListener(e -> {
+			// 保存
+			for (LoadingQuantityCard card : cards) {
+				card.submit();
+			}
+			NotificationUtil.success("Sumbit success!");
+		});
+	}
+
+	@Override
+	public void enter(ViewChangeEvent event) {
+
+	}
+
+	@Override
+	public String getPathName() {
+		return "Loading Quantity";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_WORD_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return LOADING_QUANTITY_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return ContractView.CONTRACT_VIEW;
+	}
+}

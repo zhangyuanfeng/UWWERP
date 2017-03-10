@@ -1,0 +1,629 @@
+package com.bpt.ui.view.physical.Contract.Event.LoadingQuantity;
+
+import java.io.ByteArrayInputStream;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Set;
+import java.util.UUID;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.configure.FtpHelper;
+import com.bpt.configure.FtpSource;
+import com.bpt.entity.BLMapping;
+import com.bpt.entity.BLResourceMapping;
+import com.bpt.entity.Contract;
+import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.FileTemplate;
+import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
+import com.bpt.entity.Port;
+import com.bpt.entity.Ship;
+import com.bpt.service.BLMappingService;
+import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.BillLadingService;
+import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.FileTemplateService;
+import com.bpt.service.PortService;
+import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
+import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
+import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
+import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
+import com.bpt.util.FileUtil;
+import com.bpt.util.FtpFileReceiver;
+import com.bpt.util.NotificationUtil;
+import com.constant.ItemConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.DateField;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Upload;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class LoadingQuantityCard extends CustomComponent implements LadingbillSelect {
+	private ContractShipmentEvent contractShipmentEvent;
+
+	private ERPPanel panel;
+	@Autowired
+	private FileTemplateService fileTemplateService;
+	@Autowired
+	private ApplicationContext context;
+	@Autowired
+	private ContractEventFileService contractEventFileService;
+	@Autowired
+	private PortService portService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private BillLadingService billLadingService;
+	@Autowired
+	private BLResourceMappingService bLResourceMappingService;
+	@Autowired
+	private BLMappingService bLMappingService;
+
+	// 上传
+	private Upload upload;
+	// 接收器
+	private FtpFileReceiver receiver;
+	private FtpHelper ftpHelper;
+	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+	private BeanItemContainer<FileTemplate> fileTemplateContainer;
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+	private Button createFileBtn;
+	private ComboBox fileTemplateComboBox;
+
+	private ResourceInfoCard resoruceInfoCard;
+	private ShipInfoCard shipInfoCard;
+	private BeanItemContainer<Port> portContainer;
+	private ComboBox portOfLoadingValue;
+	private BeanItemContainer<BLResourceMapping> mappingContainer;
+
+	// 资源-提单映射
+	private List<BLResourceMapping> mappings = new ArrayList<>();
+	// 提单-提单映射
+	private List<BLMapping> bLMappings = new ArrayList<>();
+	private Button addLadingbill;
+	SimpleDateFormat format = new SimpleDateFormat("yyy-MM-dd hh:mm:ss");
+
+	private Contract contract;
+	private Contractresource resource;
+
+	@PostConstruct
+	private void init() {
+		initUI();
+		initEvent();
+		initData();
+	}
+
+	private void initEvent() {
+		// 新增提单
+		addLadingbill.addClickListener(e -> {
+
+			// 卖盘
+			if (contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER)) {
+				SelectLaingbillWindow window = context.getBean(SelectLaingbillWindow.class, this);
+				window.init(resource.getCounterpartyResource(), bLMappings);
+				UI.getCurrent().addWindow(window);
+			} else {
+				// 买盘
+				BLResourceMapping mapping = new BLResourceMapping();
+				Ladingbill ladingbill = new Ladingbill();
+				mapping.setBl(ladingbill);
+				mapping.setContractResource(resource);
+
+				mappings.add(mapping);
+				mappingContainer.removeAllItems();
+				mappingContainer.addAll(mappings);
+			}
+		});
+
+		upload.addSucceededListener(new SucceededListener() {
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
+				// create object
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
+
+					ftpHelper.storeFile(receiver.getNewName(),
+							new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					contractEventFileList.add(contractEventFile);
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
+					System.out.println(
+							contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
+				} else {
+					NotificationUtil.error("Please select the correct file upload ");
+				}
+
+			}
+		});
+
+		createFileBtn.addClickListener(e -> {
+			FileTemplate template = (FileTemplate) fileTemplateComboBox.getValue();
+			if (template == null) {
+				NotificationUtil.error("Plase select a file template to create a file");
+				return;
+			}
+			// 生成模版文件
+
+			// 获取模版文件名称
+			String filename = template.getPath();
+
+			// 合同模版
+			ContractTemplate contractTemplate = null;
+			if (filename.equals("Contract.docx")) {
+				contractTemplate = context.getBean(ContractWordTemplate.class);
+			} else if (filename.equals("Contract.xlsx")) {
+				contractTemplate = context.getBean(ContractExcelTemplate.class);
+			} else {
+				NotificationUtil.error("Template not found!");
+				return;
+			}
+
+			// 根据合同数据以及模板文件，进行初始化
+			contractTemplate.initData(contractShipmentEvent.getContract(), filename);
+			// 生成处理后的数据
+			ByteArrayInputStream inputStream = (ByteArrayInputStream) contractTemplate.getStream();
+			// 生成新文件名，保存到FTP中的文件名
+			String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
+
+			ftpHelper.storeFile(newFilename, inputStream);
+
+			ContractEventFile contractEventFile = new ContractEventFile();
+			contractEventFile.setFileLocation(newFilename);
+			contractEventFile.setFileDescription("模版生成文件");
+			contractEventFile.setFileName(newFilename);
+			contractEventFileList.add(contractEventFile);
+
+			contractEventFileContainer.removeAllItems();
+			contractEventFileContainer.addAll(contractEventFileList);
+
+		});
+	}
+
+	private void initData() {
+
+		// 初始化船只
+		List<Port> ports = portService.findAll();
+		portContainer.addAll(ports);
+
+		// 初始化合同模版
+		fileTemplateContainer.addAll(fileTemplateService.findAll());
+
+		// FTP文件处理器
+		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
+
+	}
+
+	private void initUI() {
+
+		// 自定义容器
+		panel = new ERPPanel();
+		setCompositionRoot(panel);
+
+		// 资源常规信息
+		resoruceInfoCard = new ResourceInfoCard();
+		panel.addBodyContent(resoruceInfoCard);
+
+		// 船信息
+
+		shipInfoCard = new ShipInfoCard();
+		panel.addBodyContent(shipInfoCard);
+
+		// 输入信息
+		HorizontalLayout mainLayout = buildMainLayout();
+		panel.addBodyContent(mainLayout);
+	}
+
+	// 输入信息，包括基本字段以及附件
+	private HorizontalLayout buildMainLayout() {
+
+		// 水平布局
+		HorizontalLayout mainLayout = new HorizontalLayout();
+		mainLayout.setWidth("100%");
+
+		// 左侧录入信息
+		VerticalLayout infoLayout = buildInfoLayout();
+		mainLayout.addComponent(infoLayout);
+
+		// 右侧附件信息
+		VerticalLayout fileLayout = buildFileLayout();
+		mainLayout.addComponent(fileLayout);
+
+		return mainLayout;
+	}
+
+	// 录入信息
+	private VerticalLayout buildInfoLayout() {
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+
+		GridLayout formLayout = buildFormLayout();
+		mainLayout.addComponent(formLayout);
+
+		addLadingbill = new Button("Add Ladingbill");
+		addLadingbill.addStyleName("erp-btn erp-primary");
+		mainLayout.addComponent(addLadingbill);
+
+		Table ladingBillTable = buildLadingBillTable();
+		mainLayout.addComponent(ladingBillTable);
+
+		return mainLayout;
+	}
+
+	// 提单表格
+	private Table buildLadingBillTable() {
+		Table table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setPageLength(3);
+		table.setWidth("100%");
+		table.setColumnHeader("lotNo", "Lot No");
+		table.setColumnHeader("blRef", "BL NO");
+		table.setColumnHeader("issueDate", "BL Date");
+		table.setColumnHeader("weight", "Load Qty");
+		table.setColumnHeader("action", "Action");
+
+		mappingContainer = new BeanItemContainer<BLResourceMapping>(BLResourceMapping.class);
+		table.setContainerDataSource(mappingContainer);
+
+		// 在表格中的序列号，从1开始
+		table.addGeneratedColumn("lotNo", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLResourceMapping mapping = (BLResourceMapping) itemId;
+				int index = mappings.indexOf(mapping) + 1;
+				return new Label("" + index);
+			}
+		});
+
+		// 提单号
+		table.addGeneratedColumn("blRef", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLResourceMapping mapping = (BLResourceMapping) itemId;
+				Ladingbill ladingbill = mapping.getBl();
+				TextField blRefValue = new TextField();
+				if (ladingbill.getBlRef() != null) {
+					blRefValue.setValue(ladingbill.getBlRef());
+					blRefValue.setEnabled(false);
+				}
+				blRefValue.addValueChangeListener(e -> {
+					if (!blRefValue.getValue().equals(""))
+						ladingbill.setBlRef(blRefValue.getValue());
+					else
+						ladingbill.setBlRef(null);
+				});
+				return blRefValue;
+			}
+		});
+
+		// 提单日
+		table.addGeneratedColumn("issueDate", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLResourceMapping mapping = (BLResourceMapping) itemId;
+				Ladingbill ladingbill = mapping.getBl();
+				DateField issueDateValue = new DateField();
+				if (ladingbill.getIssueDate() != null) {
+					issueDateValue.setValue(ladingbill.getIssueDate());
+					issueDateValue.setEnabled(false);
+				}
+				issueDateValue.addValueChangeListener(e -> {
+					if (issueDateValue.getValue() != null)
+						ladingbill.setIssueDate(issueDateValue.getValue());
+					else
+						ladingbill.setIssueDate(null);
+				});
+				return issueDateValue;
+			}
+		});
+
+		// 提单量
+		table.addGeneratedColumn("weight", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLResourceMapping mapping = (BLResourceMapping) itemId;
+				Ladingbill ladingbill = mapping.getBl();
+				TextField weightValue = new TextField();
+				if (ladingbill.getWeight() != null) {
+					weightValue.setValue(ladingbill.getWeight().toString());
+					weightValue.setEnabled(false);
+				}
+				weightValue.addValueChangeListener(e -> {
+					if (!weightValue.getValue().equals(""))
+						ladingbill.setWeight(Double.valueOf(weightValue.getValue()));
+					else
+						ladingbill.setWeight(null);
+				});
+
+				return weightValue;
+			}
+		});
+
+		// 在表格中的序列号，从1开始
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLResourceMapping mapping = (BLResourceMapping) itemId;
+				Button deleteLadingbill = new Button("Delete");
+				deleteLadingbill.addClickListener(e -> {
+					deleteLadingbill(mapping);
+				});
+				return deleteLadingbill;
+			}
+		});
+		table.setVisibleColumns("lotNo", "blRef", "issueDate", "weight", "action");
+
+		return table;
+	}
+
+	private void deleteLadingbill(BLResourceMapping mapping) {
+		mappings.remove(mapping);
+		// 直接从容器中删除，是否也行？能同步吗？
+		mappingContainer.removeAllItems();
+		mappingContainer.addAll(mappings);
+	}
+
+	private GridLayout buildFormLayout() {
+		// 录入信息
+		GridLayout mainInfo = new GridLayout(2, 5);
+		mainInfo.addStyleName("erp-form");
+		mainInfo.setWidth("100%");
+		mainInfo.setSpacing(true);
+
+		// ****************************** Line 1 *****************************
+		// Port of Loading
+		Label portOfLoadingLabel = new Label("Port of Loading:");
+		portOfLoadingLabel.addStyleName("erp-form-label");
+		mainInfo.addComponent(portOfLoadingLabel, 0, 0);
+
+		portContainer = new BeanItemContainer<Port>(Port.class);
+		portOfLoadingValue = new ComboBox();
+		portOfLoadingValue.addStyleName("erp-form-control");
+		portOfLoadingValue.setContainerDataSource(portContainer);
+		portOfLoadingValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		portOfLoadingValue.setItemCaptionPropertyId("name");
+		mainInfo.addComponent(portOfLoadingValue, 1, 0);
+
+		return mainInfo;
+	}
+
+	private VerticalLayout buildFileLayout() {
+
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+
+		// 标题
+		Label caption = new Label("Attachment upload");
+		mainLayout.addComponent(caption);
+
+		// 上传附件
+		// 接收器
+		receiver = new FtpFileReceiver();
+		// 上传器
+		upload = new Upload(null, receiver);
+		upload.addStyleName("erp-primary");
+		mainLayout.addComponent(upload);
+
+		// 生成模版功能
+		HorizontalLayout createTemplateLayout = buildCreateTemplate();
+		mainLayout.addComponent(createTemplateLayout);
+
+		// 附件表格功能
+		Table table = buildTable();
+		mainLayout.addComponent(table);
+
+		return mainLayout;
+	}
+
+	private HorizontalLayout buildCreateTemplate() {
+
+		// 自动生成模版文件到附件中
+		HorizontalLayout fileTemplateLayout = new HorizontalLayout();
+		fileTemplateLayout.setWidth("100%");
+
+		// 选择文件模版
+		fileTemplateComboBox = new ComboBox();
+		fileTemplateComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		fileTemplateComboBox.setItemCaptionPropertyId("name");
+		fileTemplateContainer = new BeanItemContainer<>(FileTemplate.class);
+		fileTemplateComboBox.setContainerDataSource(fileTemplateContainer);
+		fileTemplateLayout.addComponent(fileTemplateComboBox);
+
+		// 生成模版文件
+		createFileBtn = new Button("Create Template File");
+		createFileBtn.addStyleName("erp-btn erp-primary");
+		fileTemplateLayout.addComponent(createFileBtn);
+
+		return fileTemplateLayout;
+	}
+
+	// 显示附件表格
+	private Table buildTable() {
+
+		Table table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setPageLength(3);
+		table.setWidth("100%");
+		table.setColumnHeader("fileName", "File Name");
+		table.setColumnHeader("fileDescription", "File Description");
+		table.setColumnHeader("action", "Action");
+
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		table.setContainerDataSource(contractEventFileContainer);
+
+		// 附件 描述
+		table.addGeneratedColumn("fileDescription", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				TextField descriptiontxt = new TextField();
+				descriptiontxt.setValue(contractEventFile.getFileDescription());
+				descriptiontxt.addValueChangeListener(e -> {
+					contractEventFile.setFileDescription(descriptiontxt.getValue());
+
+				});
+				return descriptiontxt;
+			}
+		});
+
+		// 操作
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+
+				// 为组件绑定下载事件
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
+				// Delete Button
+				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				deleteBtn.addClickListener(e -> {
+					// 删除
+					if (contractEventFile.getId() != null) {
+						contractEventFileService.delete(contractEventFile);
+					}
+
+					// Delete this file from FTP
+					ftpHelper.deleteFile(contractEventFile.getFileLocation());
+
+					contractEventFileList.remove(contractEventFile);
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
+				});
+				operationLayout.addComponents(downloadButton, deleteBtn);
+				return operationLayout;
+			}
+		});
+
+		table.setVisibleColumns("fileName", "fileDescription", "action");
+		return table;
+	}
+
+	// 初始化数据
+	public void init(ContractShipmentEvent contractShipmentEvent, int index) {
+		this.contractShipmentEvent = contractShipmentEvent;
+		this.resource = contractShipmentEvent.getContractresource();
+		this.contract = this.resource.getContract();
+		// 设置标题
+		panel.setHeader("Resource:" + index);
+
+		// 设置资源信息
+		Contractresource resource = contractShipmentEvent.getContractresource();
+		resoruceInfoCard.init(resource);
+
+		// 设置船信息
+		Item eventType = new Item();
+		eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
+		List<ContractShipmentEvent> events = contractShipmentEventService.findByContractresourceAndEventId(resource,
+				eventType);
+		Ship ship = null;
+		for (ContractShipmentEvent event : events) {
+			if (event.getVessel() != null) {
+				ship = event.getVessel();
+				break;
+			}
+		}
+		shipInfoCard.init(ship);
+
+		contractEventFileList.clear();
+		if (contractShipmentEvent.getContractEventFileList() != null)
+			contractEventFileList.addAll(contractShipmentEvent.getContractEventFileList());
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
+	}
+
+	public void submit() {
+		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
+		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+
+		for (BLResourceMapping mapping : mappings) {
+			Ladingbill bill = mapping.getBl();
+			billLadingService.save(bill);
+			bLResourceMappingService.save(mapping);
+		}
+		// 卖盘
+		if (contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER)) {
+
+			for (BLMapping blMapping : bLMappings) {
+				bLMappingService.save(blMapping);
+			}
+
+		}
+
+	}
+
+	private ContractShipmentEvent getContractShipmentEvent() {
+
+		// portOfLoading
+		if (portOfLoadingValue.getValue() == null)
+			contractShipmentEvent.setLoadingPort(null);
+		else
+			contractShipmentEvent.setLoadingPort((Port) portOfLoadingValue.getValue());
+
+		return contractShipmentEvent;
+	}
+
+	@Override
+	public void setLading(List<BLMapping> bLMappings) {
+		this.bLMappings = bLMappings;
+		mappings.clear();
+		for (BLMapping BLMapping : bLMappings) {
+
+			Ladingbill ladingbill = BLMapping.getChildBL();
+			BLResourceMapping mapping = new BLResourceMapping();
+			mapping.setContractResource(resource);
+			mapping.setBl(ladingbill);
+			mappings.add(mapping);
+		}
+		mappingContainer.removeAllItems();
+		mappingContainer.addAll(mappings);
+	}
+
+}

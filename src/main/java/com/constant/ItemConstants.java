@@ -193,6 +193,9 @@ public class ItemConstants {
 	// 合同事件-报船
 	public static final int ITEM_Vessel_Movement = 224;
 
+	// 装船
+	public static final int ITEM_LOADING_QUANTITY = 18;
+
 	// ***************************************************************
 
 	public static final int ITEM_QP_Event_Month = 16;

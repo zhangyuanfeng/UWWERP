@@ -1,4 +1,4 @@
-package com.bpt.ui.view.physical.Contract.Event;
+package com.bpt.ui.view.physical.Contract.Event.VesselNomination;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +28,6 @@ public class VesselNominationView extends CustomComponent implements BaseView {
 	public final static String VESSEL_NOMINATION_VIEW = "vesselNominationView";
 
 	private List<VesselNominationCard> cards = new ArrayList<>();
-
 	private VerticalLayout cardLayout;
 	private Button submtit;
 	@Autowired

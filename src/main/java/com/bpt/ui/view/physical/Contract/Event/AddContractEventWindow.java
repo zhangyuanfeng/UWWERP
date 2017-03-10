@@ -25,6 +25,8 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityView;
+import com.bpt.ui.view.physical.Contract.Event.VesselNomination.VesselNominationView;
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.VesselMovementView;
 import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.DisportDeclarationEventView;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
@@ -485,6 +487,13 @@ public class AddContractEventWindow extends Window {
 			// Loading Quality
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 			view.setSelectedTab(view.getParameterSheet());
+			break;
+		case ItemConstants.ITEM_LOADING_QUANTITY:
+			// 报船
+			UI.getCurrent().getNavigator().navigateTo(LoadingQuantityView.LOADING_QUANTITY_VIEW);
+			LoadingQuantityView loadingQuantityView = (LoadingQuantityView) UI.getCurrent().getNavigator()
+					.getCurrentView();
+			loadingQuantityView.init(contractShipmentEvents);
 			break;
 		case ItemConstants.ITEM_DISPORT_DECLARATION:
 			// 跳转到报盘处理界面
