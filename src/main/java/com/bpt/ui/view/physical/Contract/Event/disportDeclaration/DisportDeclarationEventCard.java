@@ -22,17 +22,12 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
-import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ship;
-import com.bpt.service.BillLadingService;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FileTemplateService;
-import com.bpt.service.ItemService;
-import com.bpt.service.ShipService;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.view.physical.Contract.Cost.AddContractCostWindow;
-import com.bpt.ui.view.physical.Contract.Cost.ContractDetailCostView;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
@@ -45,18 +40,15 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.AbstractSelect.NewItemHandler;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
@@ -78,7 +70,7 @@ public class DisportDeclarationEventCard extends CustomComponent {
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
-	private BillLadingService billLadingService;
+	private BLResourceMappingService blResourceMappingService;
 	@Autowired
 	private FileTemplateService fileTemplateService;
 	@Autowired
@@ -128,7 +120,7 @@ public class DisportDeclarationEventCard extends CustomComponent {
 		panel.setHeader("Resource:" + index);
 		
 		// 提单总量
-		Double loadTotalQty = billLadingService.getLoadTotalQty(resource);
+		Double loadTotalQty = blResourceMappingService.getLoadTotalQty(resource);
 
 		// 设置资源信息
 		resoruceInfoCard.init(resource, loadTotalQty, ship);

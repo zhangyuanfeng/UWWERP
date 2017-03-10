@@ -25,6 +25,7 @@ public interface BillLadingRepository extends CrudRepository<Ladingbill, Integer
 
 	@Query("select SUM(l.weight) from Ladingbill l where l.resource = ?1")
 	public Double getLoadTotalQty(Contractresource contractresource);
+	
 	@Query("select i.bl from BLResourceMapping i where i.contractResource = ?1 and i.bl.blRef = ?2 ")
 	public Ladingbill findByResourceAndBlRef(Contractresource contractresource,String blRef);
 	
