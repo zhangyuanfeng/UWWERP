@@ -5,8 +5,11 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Item;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityWindow;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -162,10 +165,7 @@ public class ContractDetailEventView extends CustomComponent {
 				Button BrowseBtn = new Button("Browse");
 				BrowseBtn.addStyleName("link");
 				BrowseBtn.addClickListener(e -> {
-					BrowseContractEventWindow browseContractEventWindow = new BrowseContractEventWindow(context);
-					browseContractEventWindow.setCaption("Browse");
-					browseContractEventWindow.initBrowseData(elementData);
-					UI.getCurrent().addWindow(browseContractEventWindow);
+					browseWindow(elementData);
 				});
 				operationLayout.addComponents(editButton, BrowseBtn);
 				return operationLayout;
@@ -178,6 +178,21 @@ public class ContractDetailEventView extends CustomComponent {
 		panel.addBodyContent(table);
 
 		setCompositionRoot(mainLayout);
+	}
+
+	public void browseWindow(ContractShipmentEvent contractShipmentEvent) {
+		Item type = contractShipmentEvent.getEventId();
+		switch ((int) type.getId()) {
+		case ItemConstants.ITEM_LOADING_QUANTITY:
+			LoadingQuantityWindow window = context.getBean(LoadingQuantityWindow.class);
+			window.setCaption("Browse");
+			window.init(contractShipmentEvent);
+			UI.getCurrent().addWindow(window);
+			break;
+		default:
+			break;
+		}
+
 	}
 
 	public void initDate(Contract contract) {
