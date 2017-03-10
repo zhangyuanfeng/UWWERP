@@ -1,116 +1,66 @@
 package com.bpt.ui.view.physical.Contract.Event.disportDeclaration;
 
+import java.util.Set;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
-import com.vaadin.ui.Alignment;
+import com.vaadin.server.StreamResource;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 public class AttachmentCard extends CustomComponent {
-
-	private Button closeButton;
-
-	private Button downloadBtn;
-
-
-	public Button getCloseButton() {
-		return closeButton;
-	}
-
-	public void setCloseButton(Button closeButton) {
-		this.closeButton = closeButton;
-	}
-
-	public Button getDownloadBtn() {
-		return downloadBtn;
-	}
-
-	public void setDownloadBtn(Button downloadBtn) {
-		this.downloadBtn = downloadBtn;
-	}
-
-	private ContractEventFile contractEventFile;
-
-	public AttachmentCard(ContractEventFile contractEventFile) {
-		this.contractEventFile=contractEventFile;
-
-		Panel panel = new Panel();
-		panel.addStyleName("crm-transactionInfo-tagge");
-		panel.setWidth("290px");
-		HorizontalLayout mainLayout = new HorizontalLayout();
-		mainLayout.setWidth("100%");
-		panel.setContent(mainLayout);
-
-		Label iocnLabel = new Label();
-		iocnLabel.setWidth("30px");
-		iocnLabel.setIcon(FontAwesome.FILE_TEXT);
-		mainLayout.addComponent(iocnLabel);
-		mainLayout.setComponentAlignment(iocnLabel, Alignment.BOTTOM_LEFT);
-
-		// 标签名称
-		if(String.valueOf(contractEventFile.getFileName().charAt(0)).getBytes().length==1){//English
-
-			if(contractEventFile.getFileName().length()<=18){
-				Label nameLabel = new Label(contractEventFile.getFileName());
-				mainLayout.addComponent(nameLabel);
-				nameLabel.setWidth("100%");
-				mainLayout.setExpandRatio(nameLabel, 1.0f);
-				mainLayout.setComponentAlignment(nameLabel, Alignment.MIDDLE_CENTER);
-			}else{
-				String name = contractEventFile.getFileName();
-				String splitName = name.substring(0, 18);
-				Label nameLabel = new Label(splitName);
-				mainLayout.addComponent(nameLabel);
-				nameLabel.setWidth("100%");
-				mainLayout.setExpandRatio(nameLabel, 1.0f);
-				mainLayout.setComponentAlignment(nameLabel, Alignment.MIDDLE_CENTER);
-
-				panel.setDescription(contractEventFile.getFileName());
+	
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+	
+	public AttachmentCard(@Autowired ApplicationContext context) {
+		Table table = new Table();
+		setCompositionRoot(table);
+		
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		table.setContainerDataSource(contractEventFileContainer);
+		
+		table.addStyleName("erp-table erp-table-striped");
+		table.setPageLength(7);
+		table.setWidth("100%");
+		
+		table.setColumnHeader("fileName","File Name");
+		table.setColumnHeader("fileDescription","File Description");
+		table.setColumnHeader("action","Action");
+		
+		table.addGeneratedColumn("action", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				downloadButton.addClickListener(e -> {
+					String oldname = contractEventFile.getFileName();
+					String newName = contractEventFile.getFileLocation();
+					FileDownloader fileDownloader = new FileDownloader(new StreamResource(context.getBean(FtpSource.class,newName),oldname));
+					fileDownloader.extend(downloadButton);
+				});				
+				operationLayout.addComponents(downloadButton);
+				return operationLayout;
 			}
-		}else{                                                                             //Chinese
-			if(contractEventFile.getFileName().length()<=8){
-				Label nameLabel = new Label(contractEventFile.getFileName());
-				mainLayout.addComponent(nameLabel);
-				nameLabel.setWidth("100%");
-				mainLayout.setExpandRatio(nameLabel, 1.0f);
-				mainLayout.setComponentAlignment(nameLabel, Alignment.MIDDLE_CENTER);
-			}else{
-				String name = contractEventFile.getFileName();
-				String splitName = name.substring(0, 8);
-				Label nameLabel = new Label(splitName);
-				mainLayout.addComponent(nameLabel);
-				nameLabel.setWidth("100%");
-				mainLayout.setExpandRatio(nameLabel, 1.0f);
-				mainLayout.setComponentAlignment(nameLabel, Alignment.MIDDLE_CENTER);
-
-				panel.setDescription(contractEventFile.getFileName());
-			}
-		}
-		// 下载按钮
-		downloadBtn = new Button(FontAwesome.DOWNLOAD);
-		mainLayout.addComponent(downloadBtn);
-
-		// 删除按钮
-		closeButton = new Button(FontAwesome.CLOSE);
-		closeButton.addStyleName("button-borderless-extend");
-		mainLayout.addComponent(closeButton);
-		mainLayout.setComponentAlignment(closeButton, Alignment.MIDDLE_RIGHT);
-
-		setCompositionRoot(panel);
+		});
+		
+		table.setVisibleColumns("fileName","fileDescription", "action");
 	}
-
-	public void addClickListener(ClickListener listener) {
-		closeButton.addClickListener(listener);
+	
+	public void init(Set<ContractEventFile> contractEventFileList){
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
 	}
-
-	public ContractEventFile getContractEventFile() {
-		return contractEventFile;
-	}
-
-
 }
