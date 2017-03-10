@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ladingbill;
-import com.bpt.service.BillLadingService;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -44,7 +44,7 @@ public class SelectBLDDMappingWindow extends Window {
 	private AfterBLDDMappingSelect after;
 	
 	@Autowired
-	private BillLadingService billLadingService;
+	private BLResourceMappingService blResourceMappingService;
 	
 	public SelectBLDDMappingWindow(Contractresource resource, List<BLDDMapping> blDDMappingList, AfterBLDDMappingSelect after) {
 		this.resource = resource;
@@ -156,7 +156,7 @@ public class SelectBLDDMappingWindow extends Window {
 		
 		table.setVisibleColumns("select", "blId", "blRef", "weight", "amount");
 		
-		List<Ladingbill> ladingbillList = billLadingService.findByResource(resource);
+		List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
 		
 		if (ObjectUtils.isEmpty(ladingbillList)) {
 			return table;

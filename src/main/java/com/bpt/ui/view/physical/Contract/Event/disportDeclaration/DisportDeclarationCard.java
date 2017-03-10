@@ -27,9 +27,9 @@ import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.PortService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.ObjectUtils;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.navigator.View;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
@@ -291,7 +291,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		if (AgentNominatorValue.getValue() != null)
 			disportDeclaration.setAgentNominator((Company) AgentNominatorValue.getValue());
 		
-		if (QtyDeclaredValue.getValue()!= null)
+		if (!StringUtils.isTrimEmpty(QtyDeclaredValue.getValue()))
 			disportDeclaration.setQuantity(new Double(QtyDeclaredValue.getValue()));
 		
 		disportDeclaration.setCreateBy(getCurrentUser());
