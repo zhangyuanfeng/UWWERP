@@ -147,6 +147,13 @@ public class EditPriceFormulaWindow extends Window  {
 		});
 		calLayout.addComponent(round);
 		
+		Button max = new Button("Max");
+		round.setWidth("10%");;
+		round.addClickListener(e -> {
+			expressionAdd("Max");	
+		});
+		calLayout.addComponent(round);
+		
 		Button comm = new Button(",");
 		comm.addClickListener(e -> {
 			expressionAdd(",");	
