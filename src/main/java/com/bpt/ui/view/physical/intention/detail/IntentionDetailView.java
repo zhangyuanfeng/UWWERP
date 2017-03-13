@@ -163,6 +163,7 @@ public class IntentionDetailView extends CustomComponent {
 		
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 		
+		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
 		
 	}
 	
