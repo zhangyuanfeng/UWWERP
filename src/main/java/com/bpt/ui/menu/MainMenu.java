@@ -59,7 +59,7 @@ public final class MainMenu extends CustomComponent {
 	private MenuItemButton selectedButton;
 	// 当前选中二级菜单
 	private ChildMenuItemButton selectedChildMenuItem;
-	
+
 	public MainMenu(@Autowired ApplicationContext context) {
 		this.context = context;
 		// 设置菜单样式
@@ -90,20 +90,20 @@ public final class MainMenu extends CustomComponent {
 		final VerticalLayout menuContent = new VerticalLayout();
 		menuContent.addStyleName("erp-sidebar");
 		menuContent.addStyleName(ValoTheme.MENU_PART);
-		//menuContent.addStyleName("no-vertical-drag-hints");
-		//menuContent.addStyleName("no-horizontal-drag-hints");
+		// menuContent.addStyleName("no-vertical-drag-hints");
+		// menuContent.addStyleName("no-horizontal-drag-hints");
 		menuContent.setWidth("200px");
 		menuContent.setHeight("100%");
 
 		// 添加系统logo
 		menuContent.addComponent(buildSidebarHeader());
-		//用户信息
+		// 用户信息
 		menuContent.addComponent(buildUserMenu());
-		//系统菜单
+		// 系统菜单
 		Component menus = buildMenuItems();
 		menuContent.addComponent(menus);
 		menuContent.setExpandRatio(menus, 1.0f);
-		//退出菜单
+		// 退出菜单
 		ViewType view = ViewType.getByViewName("signout");
 		MenuItemButton menuItemComponent = new MenuItemButton(view);
 		menuItemComponent.addStyleName("erp-menu-signout ");
@@ -127,6 +127,7 @@ public final class MainMenu extends CustomComponent {
 	 * @return
 	 */
 	private Component buildUserMenu() {
+		
 		CssLayout bar = new CssLayout();
 		bar.addStyleName("erp-user-menu");
 
@@ -148,6 +149,7 @@ public final class MainMenu extends CustomComponent {
 		edit.addStyleName("erp-btn erp-user-menu-btn");
 		bar.addComponent(edit);
 		edit.addClickListener(e -> {
+
 			UpdateUserWindow window = context.getBean(UpdateUserWindow.class);
 			UI.getCurrent().addWindow(window);
 			window.addCloseListener(new CloseListener() {
@@ -190,6 +192,7 @@ public final class MainMenu extends CustomComponent {
 	 * @return
 	 */
 	private Component buildMenuItems() {
+		
 		VerticalLayout menuItems = new VerticalLayout();
 		menuItems.setSizeFull();
 		menuItems.addStyleName("valo-menuitems");
@@ -199,16 +202,12 @@ public final class MainMenu extends CustomComponent {
 			if (!view.getViewName().equals("signout")) {
 				MenuItemButton menuItemComponent = new MenuItemButton(view);
 				menuItems.addComponent(menuItemComponent);
-	
+
 				if (view == ViewType.HOME) {
 					selectedButton = menuItemComponent;
 					selectedButton.addStyleName("erp-menu-item-selected");
 				}
 			}
-			// 注销
-			//if (view.getViewName().equals("signout")) {
-			//	menuItemComponent.addStyleName("erp-menu-signout");
-			//}
 		}
 		return menuItems;
 
@@ -231,8 +230,8 @@ public final class MainMenu extends CustomComponent {
 			setStyleName("erp-menu-item");
 
 			CssLayout layout = new CssLayout();
-			//含有子级菜单
-			if(view.getViewName().equals("physicalView")){
+			// 含有子级菜单
+			if (view.getViewName().equals("physicalView")) {
 				layout.addStyleName("erp-menu-item-hasChild");
 			}
 			layout.setWidth("100%");
@@ -245,15 +244,15 @@ public final class MainMenu extends CustomComponent {
 			layout.addComponent(icon);
 
 			// 名称
-			//Label name = new Label(view.getCaption(), ContentMode.HTML);
+			// Label name = new Label(view.getCaption(), ContentMode.HTML);
 			Button name = new Button(view.getCaption());
 			name.setWidth("");
 			name.addStyleName("erp-menu-item-name");
 			layout.addComponent(name);
 
 			// 提示
-			//layout.addLayoutClickListener(e -> {
-			name.addClickListener(e -> {	
+			// layout.addLayoutClickListener(e -> {
+			name.addClickListener(e -> {
 				if (view.getViewName().equals("signout")) {
 					MainUI.getEventBus().post(new LogoutEvent());
 				} else {
@@ -262,29 +261,28 @@ public final class MainMenu extends CustomComponent {
 						selectedButton = this;
 						addStyleName("erp-menu-item-selected");
 					}
-					//如有子级，点击展开
-					if(view.getViewName().equals("physicalView")){
-						if(isOpen){
+					// 如有子级，点击展开
+					if (view.getViewName().equals("physicalView")) {
+						if (isOpen) {
 							layout.removeStyleName("toggled");
 							isOpen = false;
-						}else{
+						} else {
 							layout.addStyleName("toggled");
 							isOpen = true;
 						}
 					}
-					
+
 					UI.getCurrent().getNavigator().navigateTo(view.getViewName());
-					
+
 				}
 			});
-			
-			
-			//生成子级菜单
-			if(view.getViewName().equals("physicalView")){
+
+			// 生成子级菜单
+			if (view.getViewName().equals("physicalView")) {
 				CssLayout childListlayout = new CssLayout();
 				childListlayout.addStyleName("erp-menu-item-children");
 				layout.addComponent(childListlayout);
-				
+
 				for (PhysicalType manageType : PhysicalType.values()) {
 					ChildMenuItemButton childItem = new ChildMenuItemButton(manageType);
 					childListlayout.addComponent(childItem);
@@ -294,32 +292,32 @@ public final class MainMenu extends CustomComponent {
 		}
 
 	}
-	
-	//二级菜单子项
+
+	// 二级菜单子项
 	public final class ChildMenuItemButton extends CustomComponent {
 		public ChildMenuItemButton(final PhysicalType manageType) {
-			
-				CssLayout childlayout = new CssLayout();
-				childlayout.addStyleName("erp-menu-item");
-				childlayout.setWidth("100%");
-				setCompositionRoot(childlayout);
-				
-				//名称
-				Label modluleLabel = new Label(manageType.getModule(),ContentMode.HTML);
-				modluleLabel.addStyleName("erp-menu-item-name");
-				childlayout.addComponent(modluleLabel);
-				//点击切换页面
-				childlayout.addLayoutClickListener(e -> {
-					if (this != selectedChildMenuItem && selectedChildMenuItem != null) {
-						selectedChildMenuItem.removeStyleName("erp-menu-item-selected");
-						selectedChildMenuItem = this;
-						addStyleName("erp-menu-item-selected");
-					}else{
-						selectedChildMenuItem = this;
-						addStyleName("erp-menu-item-selected");
-					}
-					UI.getCurrent().getNavigator().navigateTo(manageType.getViewName());
-				});
+
+			CssLayout childlayout = new CssLayout();
+			childlayout.addStyleName("erp-menu-item");
+			childlayout.setWidth("100%");
+			setCompositionRoot(childlayout);
+
+			// 名称
+			Label modluleLabel = new Label(manageType.getModule(), ContentMode.HTML);
+			modluleLabel.addStyleName("erp-menu-item-name");
+			childlayout.addComponent(modluleLabel);
+			// 点击切换页面
+			childlayout.addLayoutClickListener(e -> {
+				if (this != selectedChildMenuItem && selectedChildMenuItem != null) {
+					selectedChildMenuItem.removeStyleName("erp-menu-item-selected");
+					selectedChildMenuItem = this;
+					addStyleName("erp-menu-item-selected");
+				} else {
+					selectedChildMenuItem = this;
+					addStyleName("erp-menu-item-selected");
+				}
+				UI.getCurrent().getNavigator().navigateTo(manageType.getViewName());
+			});
 		}
 	}
 
