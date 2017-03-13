@@ -597,10 +597,11 @@ public class AddCommodityWindow extends Window {
 		Label demurrageRateLabel = new Label("Demurrage Rate");
 		demurrageRateLabel.addStyleName("erp-form-label");
 		demurrageRateValue = new TextField();
+		demurrageRateValue.setRequired(true);
+		demurrageRateValue.setRequiredError("Demurrage Rate can not be null.");
 		demurrageRateValue.addStyleName("erp-form-control");
 		demurrageRateValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Demurrage Rate is a Double and has 1-3 decimal places."));
-		demurrageRateValue.setWidth("100");
+				new StringLengthValidator("The Demurrage Rate must be 1-250 characters.", 1, 250, false));
 		
 		demurrageRateValue.addValueChangeListener(e -> {
 			try {
@@ -1065,8 +1066,7 @@ public class AddCommodityWindow extends Window {
 		
 		resourceItem.setTurntime(turntimeValue.getValue());
 		
-		if (demurrageRateValue.getValue() != null)
-			resourceItem.setDemurrageRate(new Double(demurrageRateValue.getValue()));
+		resourceItem.setDemurrageRate(demurrageRateValue.getValue());
 
 		if (resourceItem.getId() == null) {
 			resourceItem = contractresourceService.save(resourceItem);

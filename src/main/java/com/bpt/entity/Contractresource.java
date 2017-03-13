@@ -121,7 +121,7 @@ public class Contractresource implements Serializable {
 	private String turntime;
 
 	@Column(name = "demurrage_rate")
-	private Double demurrageRate;
+	private String demurrageRate;
 	
 	public Contractresource() {
 	}
@@ -382,11 +382,11 @@ public class Contractresource implements Serializable {
 		this.turntime = turntime;
 	}
 
-	public Double getDemurrageRate() {
+	public String getDemurrageRate() {
 		return demurrageRate;
 	}
 
-	public void setDemurrageRate(Double demurrageRate) {
+	public void setDemurrageRate(String demurrageRate) {
 		this.demurrageRate = demurrageRate;
 	}
 
