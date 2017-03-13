@@ -327,7 +327,7 @@ public class EditPriceComponentWindow extends Window  {
 		PrecisionValue.setValue(contractResourcePrice.getPrecision().toString());
 		PriceFormulaValue.setValue(contractResourcePrice.getComponentDetail());
 		container = resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
-		//refreshQPTable();
+		refreshQPTable();
 	}
 	
 	public void initNewValue(Item PriceType,Contractresource resourceItem ){
@@ -376,31 +376,28 @@ public class EditPriceComponentWindow extends Window  {
 			
 			
 		    ComboBox periodTypeValue = new ComboBox();
-				ItemGroup periodTypeValueGroup = new ItemGroup();
-				periodTypeValueGroup.setId(ItemConstants.GROUP_QUOTATION_PERIOD_TYPE);
-				List<Item> periodTypeValueList = itemService.findByItemGroup(periodTypeValueGroup);
-				BeanItemContainer<Item> periodTypeValueContainer = new BeanItemContainer<Item>(Item.class);
-				periodTypeValueContainer.addAll(periodTypeValueList);
-				periodTypeValue.setContainerDataSource(periodTypeValueContainer);
-				periodTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-				periodTypeValue.setItemCaptionPropertyId("name");	
-				periodTypeValue.setValue(elementData.getPeriodTypeId());
+			ItemGroup periodTypeValueGroup = new ItemGroup();
+			periodTypeValueGroup.setId(ItemConstants.GROUP_QUOTATION_PERIOD_TYPE);
+			List<Item> periodTypeValueList = itemService.findByItemGroup(periodTypeValueGroup);
+			BeanItemContainer<Item> periodTypeValueContainer = new BeanItemContainer<Item>(Item.class);
+			periodTypeValueContainer.addAll(periodTypeValueList);
+			periodTypeValue.setContainerDataSource(periodTypeValueContainer);
+			periodTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+			periodTypeValue.setItemCaptionPropertyId("name");	
+			periodTypeValue.setValue(elementData.getPeriodTypeId());
 				
-				ComboBox referenceEventValue = new ComboBox();
-		    	ItemGroup referenceEventValueGroup = new ItemGroup();
-		    	referenceEventValueGroup.setId(ItemConstants.GROUP_QP_EVENT_TYPE);
-				List<Item> referenceEventValueList = itemService.findByItemGroup(referenceEventValueGroup);
-				BeanItemContainer<Item> referenceEventValueContainer = new BeanItemContainer<Item>(Item.class);
-				referenceEventValueContainer.addAll(referenceEventValueList);
-				referenceEventValue.setContainerDataSource(referenceEventValueContainer);
-				referenceEventValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+			ComboBox referenceEventValue = new ComboBox();
+		    ItemGroup referenceEventValueGroup = new ItemGroup();
+		    referenceEventValueGroup.setId(ItemConstants.GROUP_QP_EVENT_TYPE);
+			List<Item> referenceEventValueList = itemService.findByItemGroup(referenceEventValueGroup);
+			BeanItemContainer<Item> referenceEventValueContainer = new BeanItemContainer<Item>(Item.class);
+			referenceEventValueContainer.addAll(referenceEventValueList);
+			referenceEventValue.setContainerDataSource(referenceEventValueContainer);
+			referenceEventValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 				referenceEventValue.setItemCaptionPropertyId("name");	
 				referenceEventValue.setValue(elementData.getReferenceEventId());
 				
-			TextField daysBefore;
-		    	if(elementData.getDayBefore()!=null)
-		    		daysBefore = new TextField(elementData.getDayBefore().toString());
-		    	else daysBefore = new TextField();
+			TextField daysBefore = new TextField();
 		    	
 		    	daysBefore.addValidator(new RegexpValidator("^\\d{1,10}$","The daysBefore Value is a positive Integer"));
 		    	daysBefore.addValueChangeListener(e -> {
@@ -415,68 +412,62 @@ public class EditPriceComponentWindow extends Window  {
 			        }
 				});
 		    	
-			TextField daysAfter;
-		    	if(elementData.getDayAfter()!=null)
-		    		daysAfter = new TextField(elementData.getDayAfter().toString());
-		    	else daysAfter = new TextField();
+			TextField daysAfter = new TextField();
 		    	
-		    	daysAfter.addValidator(new RegexpValidator("^\\d{1,10}$","The daysAfter Value is a positive Integer"));
-		    	daysAfter.addValueChangeListener(e -> {
-			        try {
-			        	daysAfter.validate();
-			        	submitButton.setEnabled(true);
-			        	
-			        } catch (InvalidValueException e2) {
-			            Notification.show(e2.getMessage());
-			            daysAfter.setValidationVisible(true);
-			            submitButton.setEnabled(false);
-			        }
+		    daysAfter.addValidator(new RegexpValidator("^\\d{1,10}$","The daysAfter Value is a positive Integer"));
+		    daysAfter.addValueChangeListener(e -> {
+			      try {
+			        daysAfter.validate();
+			        submitButton.setEnabled(true);
+			      } catch (InvalidValueException e2) {
+			        Notification.show(e2.getMessage());
+			        daysAfter.setValidationVisible(true);
+			         submitButton.setEnabled(false);
+			      }
 				});
 		    	
 		    DateField startDate = new DateField();
-		    if(elementData.getStartDay()!=null)
-		    	startDate.setValue(elementData.getStartDay());
 		    
 		    DateField EndDay = new DateField();
-		    if(elementData.getEndDay()!=null)
-		    	EndDay.setValue(elementData.getEndDay());
 		    	
-		    	periodTypeValue.addValueChangeListener(e -> {
-		    		Item item = (Item) periodTypeValue.getValue();
-		    		if(item.getId() == ItemConstants.ITEM_QP_Continue_Period || item.getId() == ItemConstants.ITEM_QP_UnContinue_Period ){
-		    			daysBefore.setEnabled(true);
-		    			daysAfter.setEnabled(true);
-		    			startDate.setEnabled(false);
-		    			EndDay.setEnabled(false);
-		    			startDate.setValue(null);
-		    			EndDay.setValue(null);
-		    			if(elementData.getDayAfter()!=null)
-		    				daysAfter.setValue(elementData.getDayAfter().toString());
-		    			if(elementData.getDayBefore()!=null)
-		    				daysBefore.setValue(elementData.getDayBefore().toString());
-		    			referenceEventValue.setEnabled(true);
-		    		}else if(item.getId() == ItemConstants.ITEM_QP_Event_Month || item.getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
-		    			daysBefore.setValue("");
-		    			daysAfter.setValue("");	
-		    			daysBefore.setEnabled(false);
-		    			daysAfter.setEnabled(false);
-		    			startDate.setEnabled(false);
-		    			EndDay.setEnabled(false);
-		    			startDate.setValue(null);
-		    			EndDay.setValue(null);
-		    			referenceEventValue.setEnabled(true);
-		    		}else if(item.getId() == ItemConstants.ITEM_QP_Date_Range ){
-		    			startDate.setEnabled(true);
-		    			EndDay.setEnabled(true);
-		    			daysBefore.setEnabled(false);
-		    			daysAfter.setEnabled(false);
-		    			referenceEventValue.setValue(null);
-		    			referenceEventValue.setEnabled(false);
-		    		}
+		    periodTypeValue.addValueChangeListener(e -> {
+		    	Item item = (Item) periodTypeValue.getValue();
+		    	if(item.getId() == ItemConstants.ITEM_QP_Continue_Period || item.getId() == ItemConstants.ITEM_QP_UnContinue_Period ){
+		    		daysBefore.setEnabled(true);
+		    		daysAfter.setEnabled(true);
+		    		startDate.setEnabled(false);
+		    		EndDay.setEnabled(false);
+		    		startDate.setValue(null);
+		    		EndDay.setValue(null);
+		    		if(elementData.getDayAfter()!=null)
+		    			daysAfter.setValue(elementData.getDayAfter().toString());
+		    		if(elementData.getDayBefore()!=null)
+		    			daysBefore.setValue(elementData.getDayBefore().toString());
+		    		referenceEventValue.setEnabled(true);
+		    	}else if(item.getId() == ItemConstants.ITEM_QP_Event_Month || item.getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
+		    		daysBefore.setValue("");
+		    		daysAfter.setValue("");	
+		    		daysBefore.setEnabled(false);
+		    		daysAfter.setEnabled(false);
+		    		startDate.setEnabled(false);
+		    		EndDay.setEnabled(false);
+		    		startDate.setValue(null);
+		    		EndDay.setValue(null);
+		    		referenceEventValue.setEnabled(true);
+		    	}else if(item.getId() == ItemConstants.ITEM_QP_Date_Range ){
+		    		startDate.setEnabled(true);
+		    		EndDay.setEnabled(true);
+	    			startDate.setValue(elementData.getStartDay());
+	    			EndDay.setValue(elementData.getEndDay());
+		    		daysBefore.setEnabled(false);
+		    		daysAfter.setEnabled(false);
+		    		referenceEventValue.setValue(null);
+		    		referenceEventValue.setEnabled(false);
+		    	}
 		    	});
 		    	
 		    	if(elementData.getPeriodTypeId()!=null){	
-		    		if(elementData.getId() == ItemConstants.ITEM_QP_Continue_Period || elementData.getId() == ItemConstants.ITEM_QP_UnContinue_Period ){
+		    		if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period || elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period ){
 		    			daysBefore.setEnabled(true);
 		    			daysAfter.setEnabled(true);
 		    			startDate.setEnabled(false);
@@ -488,7 +479,7 @@ public class EditPriceComponentWindow extends Window  {
 		    			if(elementData.getDayBefore()!=null)
 		    				daysBefore.setValue(elementData.getDayBefore().toString());
 		    			referenceEventValue.setEnabled(true);
-		    		}else if(elementData.getId() == ItemConstants.ITEM_QP_Event_Month || elementData.getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
+		    		}else if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month || elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
 		    			daysBefore.setValue("");
 		    			daysAfter.setValue("");	
 		    			daysBefore.setEnabled(false);
@@ -498,11 +489,11 @@ public class EditPriceComponentWindow extends Window  {
 		    			startDate.setValue(null);
 		    			EndDay.setValue(null);
 		    			referenceEventValue.setEnabled(true);
-		    		}else if(elementData.getId() == ItemConstants.ITEM_QP_Date_Range ){
+		    		}else if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range ){
 		    			startDate.setEnabled(true);
 		    			EndDay.setEnabled(true);
-		    			startDate.setValue(null);
-		    			EndDay.setValue(null);
+		    			startDate.setValue(elementData.getStartDay());
+		    			EndDay.setValue(elementData.getEndDay());
 		    			daysBefore.setEnabled(false);
 		    			daysAfter.setEnabled(false);
 		    			referenceEventValue.setValue(null);

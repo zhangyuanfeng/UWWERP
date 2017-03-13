@@ -26,6 +26,7 @@ import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.FileTemplate;
@@ -1951,6 +1952,107 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(latestShipmentDateValue, 1, 17);
 				commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 17);
 				commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 17);
+				
+				Table provisionalPriceTable = new Table();
+				provisionalPriceTable.addStyleName("erp-table erp-table-striped");
+				provisionalPriceTable.setCaption("Provisional Price");
+				provisionalPriceTable.setWidth("90%");
+				BeanItemContainer provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
+				provisionalPriceTable.setContainerDataSource(provisionalPriceContainer);
+				
+				Item provisionalPriceType = new Item();
+				provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
+				provisionalPriceContainer.addAll(
+						contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
+				provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
+
+				
+				provisionalPriceTable.setColumnHeader("componentName", "Component Name");
+				provisionalPriceTable.setColumnHeader("componentDetail", "Detail");
+				provisionalPriceTable.setColumnHeader("uom", "UOM");
+				provisionalPriceTable.setColumnHeader("precision", "Precision");
+				provisionalPriceTable.setColumnHeader("action", "Action");
+
+				provisionalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
+					@Override
+					public Object generateCell(final Table source, final Object itemId, Object columnId) {
+						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+						return new Label(elementData.getUomType().getName());
+					}
+				});
+
+				provisionalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
+					@Override
+					public Object generateCell(final Table source, final Object itemId, Object columnId) {
+						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+						HorizontalLayout operationLayout = new HorizontalLayout();
+						Button editButton = new Button("View");
+						editButton.addClickListener(e -> {
+							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
+							editPriceComponentWindow.initValue(elementData);
+							editPriceComponentWindow.setWidth("1500");
+							UI.getCurrent().addWindow(editPriceComponentWindow);
+						});
+
+						editButton.setStyleName("link");
+						operationLayout.addComponents(editButton);
+
+						return operationLayout;
+					}
+				});
+				provisionalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
+
+				commodityLayout.addComponents(provisionalPriceTable);
+
+				Table finalPriceTable = new Table();
+				finalPriceTable.addStyleName("erp-table erp-table-striped");
+				finalPriceTable.setCaption("Final Price");
+				finalPriceTable.setWidth("90%");
+				BeanItemContainer finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
+				finalPriceTable.setContainerDataSource(finalPriceContainer);
+				finalPriceTable.setColumnHeader("componentName", "Component Name");
+				finalPriceTable.setColumnHeader("componentDetail", "Detail");
+				finalPriceTable.setColumnHeader("uom", "UOM");
+				finalPriceTable.setColumnHeader("precision", "Precision");
+				finalPriceTable.setColumnHeader("action", "Action");
+				
+				Item finalPriceType = new Item();
+				finalPriceType.setId(ItemConstants.ITEM_FINAL_PRICE);
+				finalPriceContainer
+						.addAll(contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
+				finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
+
+
+				finalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
+					@Override
+					public Object generateCell(final Table source, final Object itemId, Object columnId) {
+						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+						return new Label(elementData.getUomType().getName());
+					}
+				});
+
+				finalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
+					@Override
+					public Object generateCell(final Table source, final Object itemId, Object columnId) {
+						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+						HorizontalLayout operationLayout = new HorizontalLayout();
+						Button editButton = new Button("View");
+						editButton.addClickListener(e -> {
+							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
+							editPriceComponentWindow.initValue(elementData);
+							editPriceComponentWindow.setWidth("1500");
+							UI.getCurrent().addWindow(editPriceComponentWindow);
+						});
+
+						editButton.setStyleName("link");
+						operationLayout.addComponents(editButton);
+
+						return operationLayout;
+					}
+				});
+				finalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
+
+				commodityLayout.addComponents(finalPriceTable);
 
 				Button commEdit = new Button("Edit");				
 				commodityInfoPanel.addHeaderComponents(commEdit);

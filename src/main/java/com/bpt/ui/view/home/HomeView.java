@@ -95,7 +95,7 @@ public class HomeView extends CustomComponent implements BaseView {
 		table.setColumnHeader("taskId","Task Id");
 		table.setColumnHeader("processName","Process Name");
 		table.setColumnHeader("taskName","Task Name");
-		table.setColumnHeader("taskCandidate","Task Candidate");
+		table.setColumnHeader("taskRef","Task Reference");
 		table.setColumnHeader("taskTime","Task Time");
 		table.setColumnHeader("eventUser","Submit By");
 		table.setColumnHeader("action","Action");
@@ -132,12 +132,12 @@ public class HomeView extends CustomComponent implements BaseView {
 		    }
 		});
 		
-		table.addGeneratedColumn("taskCandidate", new ColumnGenerator()
+		table.addGeneratedColumn("taskRef", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Task elementData = (Task) itemId;
-		    	return new Label((String) taskService.getVariable(elementData.getId(), "cost_center"));
+		    	return new Label((String) taskService.getVariable(elementData.getId(), "costId"));
 		    	
 		    }
 		});
@@ -179,7 +179,7 @@ public class HomeView extends CustomComponent implements BaseView {
 		    }
 		});
 		
-		table.setVisibleColumns("taskId","processName","taskName","taskCandidate","taskTime","eventUser","action");
+		table.setVisibleColumns("taskId","processName","taskName","taskRef","taskTime","eventUser","action");
 		table.setWidth("100%");
 		
 		contentLayout.addComponent(table);

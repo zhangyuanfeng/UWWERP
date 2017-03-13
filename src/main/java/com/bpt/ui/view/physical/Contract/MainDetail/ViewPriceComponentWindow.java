@@ -306,7 +306,7 @@ public class ViewPriceComponentWindow extends Window  {
 		    	EndDay.setEnabled(false);
 			    
 		    	if(elementData.getPeriodTypeId()!=null){	
-		    		if(elementData.getId() == ItemConstants.ITEM_QP_Continue_Period || elementData.getId() == ItemConstants.ITEM_QP_UnContinue_Period ){
+		    		if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period || elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period ){
 		    			daysBefore.setEnabled(true);
 		    			daysAfter.setEnabled(true);
 		    			startDate.setEnabled(false);
@@ -318,7 +318,7 @@ public class ViewPriceComponentWindow extends Window  {
 		    			if(elementData.getDayBefore()!=null)
 		    				daysBefore.setValue(elementData.getDayBefore().toString());
 		    			referenceEventValue.setEnabled(true);
-		    		}else if(elementData.getId() == ItemConstants.ITEM_QP_Event_Month || elementData.getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
+		    		}else if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month || elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
 		    			daysBefore.setValue("");
 		    			daysAfter.setValue("");	
 		    			daysBefore.setEnabled(false);
@@ -328,7 +328,7 @@ public class ViewPriceComponentWindow extends Window  {
 		    			startDate.setValue(null);
 		    			EndDay.setValue(null);
 		    			referenceEventValue.setEnabled(true);
-		    		}else if(elementData.getId() == ItemConstants.ITEM_QP_Date_Range ){
+		    		}else if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range ){
 		    			startDate.setEnabled(true);
 		    			EndDay.setEnabled(true);
 		    			startDate.setValue(null);
