@@ -13,7 +13,7 @@
       <extensionElements>
         <activiti:executionListener event="start" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
-            <activiti:string><![CDATA[Intention Confirm]]></activiti:string>
+            <activiti:string><![CDATA[Offer Confirm]]></activiti:string>
           </activiti:field>
         </activiti:executionListener>
       </extensionElements>
@@ -25,7 +25,7 @@
       <extensionElements>
         <activiti:executionListener event="start" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
-            <activiti:string><![CDATA[Intention Cancel]]></activiti:string>
+            <activiti:string><![CDATA[Offer Cancel]]></activiti:string>
           </activiti:field>
         </activiti:executionListener>
       </extensionElements>
@@ -49,14 +49,14 @@
         <omgdi:waypoint x="177.0" y="122.0"></omgdi:waypoint>
         <omgdi:waypoint x="177.0" y="180.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="180.0" y="139.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="32.0" x="180.0" y="139.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow2" id="BPMNEdge_flow2">
         <omgdi:waypoint x="195.0" y="104.0"></omgdi:waypoint>
         <omgdi:waypoint x="260.0" y="104.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="195.0" y="104.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="30.0" x="195.0" y="104.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>

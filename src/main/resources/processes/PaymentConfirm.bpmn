@@ -76,10 +76,10 @@
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
-            <activiti:string><![CDATA[Company Manager]]></activiti:string>
+            <activiti:string><![CDATA[Executive Office]]></activiti:string>
           </activiti:field>
           <activiti:field name="role">
-            <activiti:string><![CDATA[01]]></activiti:string>
+            <activiti:string><![CDATA[02]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>
@@ -260,7 +260,7 @@
         <omgdi:waypoint x="172.0" y="150.0"></omgdi:waypoint>
         <omgdi:waypoint x="171.0" y="167.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="119.0" y="151.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="42.0" x="119.0" y="151.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow40" id="BPMNEdge_flow40">
