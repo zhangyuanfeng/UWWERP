@@ -31,4 +31,7 @@ public interface UserRepository extends CrudRepository<User, Integer>, JpaSpecif
 
 	@Query("select count(t.id) from User t where lower(t.userid)= lower(:userid)")
 	public int countByUserid(@Param("userid") String userid);
+	
+	//查找处于活动中的用户
+	public List<User> findByIsActived(Boolean isActive);
 }

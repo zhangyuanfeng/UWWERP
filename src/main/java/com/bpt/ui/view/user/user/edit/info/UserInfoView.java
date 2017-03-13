@@ -15,26 +15,21 @@ import com.bpt.ui.view.user.user.team.AfterSelectTeam;
 import com.bpt.ui.view.user.user.team.EditUserMemeberWindow;
 import com.bpt.ui.view.user.user.team.SelectTreamWindow;
 import com.bpt.util.ERPPanel;
-import com.constant.DisplayConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -53,6 +48,7 @@ public class UserInfoView extends CustomComponent implements BaseView {
 	private Label lastname;
 	private Label mobile;
 	private Label email;
+	private Label isActived;
 	
 	private Button editUser;
 
@@ -103,9 +99,11 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		editUser = new Button(StringConstants.EDIT_USER);
 		editUser.addStyleName("erp-btn erp-dark");
 		panel.addHeaderBtns(editUser);
+		
+		
 
 		// 客户基本信息
-		parytInfo = new GridLayout(2, 6);
+		parytInfo = new GridLayout(2, 7);
 		parytInfo.addStyleName("erp-form-view");
 		parytInfo.setSizeUndefined();
 		panel.addBodyContent(parytInfo);
@@ -151,6 +149,13 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		email.addStyleName("erp-form-control");
 		parytInfo.addComponent(emailLabel, 0, 5);
 		parytInfo.addComponent(email, 1, 5);
+		
+		Label isActivedLabel=new Label("isActived");
+		isActivedLabel.addStyleName("erp-control-label");
+		isActived=new Label();
+		isActived.addStyleName("erp-form-control");
+		parytInfo.addComponent(isActivedLabel, 0, 6);
+		parytInfo.addComponent(isActived, 1, 6);
 		
 		return panel;
 	}
@@ -307,6 +312,9 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		
 		if (user.getEmail()!=null)
 			email.setValue(user.getEmail());
+		
+		if(user.getIsActived()!=null)
+	       isActived.setValue(user.getIsActived()==true?"Active":"DeActive");
 		
 		teamsContainer.removeAllItems();
 		teamsContainer.addAll(userMemebers);
