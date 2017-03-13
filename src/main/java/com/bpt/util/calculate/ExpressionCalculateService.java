@@ -266,7 +266,8 @@ public class ExpressionCalculateService {
     	        if(value1!=null&&value2!=null)
     	        	value = (value1 + value2)/2;
     		}
-    		
+    		if(value == null)
+    			value = 0.0;
     		BigDecimal b = new BigDecimal(value);
     		value = b.setScale(resourcePriceQp.getPrecisionValue(), BigDecimal.ROUND_HALF_UP).doubleValue();
     		

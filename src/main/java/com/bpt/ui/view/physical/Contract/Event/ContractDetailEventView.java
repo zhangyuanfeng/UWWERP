@@ -7,6 +7,9 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.physical.Contract.Event.VesselMovement.BrowseVesselMovementView;
+import com.bpt.ui.view.physical.Contract.Event.VesselNomination.BrowseVesselNominationView;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -161,12 +164,7 @@ public class ContractDetailEventView extends CustomComponent {
 
 				Button BrowseBtn = new Button("Browse");
 				BrowseBtn.addStyleName("link");
-				BrowseBtn.addClickListener(e -> {
-					BrowseContractEventWindow browseContractEventWindow = new BrowseContractEventWindow(context);
-					browseContractEventWindow.setCaption("Browse");
-					browseContractEventWindow.initBrowseData(elementData);
-					UI.getCurrent().addWindow(browseContractEventWindow);
-				});
+				BrowseBtn.addClickListener(e -> {browseWindow(elementData);});
 				operationLayout.addComponents(editButton, BrowseBtn);
 				return operationLayout;
 			}
@@ -180,6 +178,28 @@ public class ContractDetailEventView extends CustomComponent {
 		setCompositionRoot(mainLayout);
 	}
 
+	public void browseWindow(ContractShipmentEvent elementData){
+		switch ((int)elementData.getEventId().getId()) {
+		case ItemConstants.ITEM_Vessel_Movement:
+			BrowseVesselMovementView browseVesselMovementWindow = new BrowseVesselMovementView(context);
+			browseVesselMovementWindow.setWidth("800px");
+			browseVesselMovementWindow.setCaption("Browse");
+			browseVesselMovementWindow.initData(elementData);
+			UI.getCurrent().addWindow(browseVesselMovementWindow);
+			break;
+		case  ItemConstants.ITEM_VESSEL_NOMINATION:
+			BrowseVesselNominationView browseVesselNominationWindow = new BrowseVesselNominationView(context);
+			browseVesselNominationWindow.setWidth("800px");
+			browseVesselNominationWindow.setCaption("Browse");
+			browseVesselNominationWindow.initData(elementData);
+			UI.getCurrent().addWindow(browseVesselNominationWindow);
+			break;
+		default:
+			break;
+		}
+	}
+	
+	
 	public void initDate(Contract contract) {
 		this.contract = contract;
 

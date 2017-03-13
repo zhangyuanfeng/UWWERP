@@ -148,11 +148,11 @@ public class EditPriceFormulaWindow extends Window  {
 		calLayout.addComponent(round);
 		
 		Button max = new Button("Max");
-		round.setWidth("10%");;
-		round.addClickListener(e -> {
+		max.setWidth("10%");;
+		max.addClickListener(e -> {
 			expressionAdd("Max");	
 		});
-		calLayout.addComponent(round);
+		calLayout.addComponent(max);
 		
 		Button comm = new Button(",");
 		comm.addClickListener(e -> {
