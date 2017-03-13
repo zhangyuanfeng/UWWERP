@@ -20,7 +20,7 @@
             <activiti:string><![CDATA[01]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
-        <activiti:taskListener event="create" class="com.bpt.activiti.listener.UpdateStatusListinerImpl">
+        <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
             <activiti:string><![CDATA[Pending Approval]]></activiti:string>
           </activiti:field>
@@ -30,7 +30,7 @@
     <sequenceFlow id="flow1" name="Submit to Confirm" sourceRef="startevent1" targetRef="Approve"></sequenceFlow>
     <endEvent id="endevent2" name="End">
       <extensionElements>
-        <activiti:executionListener event="start" class="com.bpt.activiti.listener.UpdateStatusListinerImpl">
+        <activiti:executionListener event="start" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
             <activiti:string><![CDATA[Approved]]></activiti:string>
           </activiti:field>
@@ -41,7 +41,7 @@
       <extensionElements>
         <activiti:formProperty id="RejectedAction" name="RejectedAction" type="string" required="true"></activiti:formProperty>
         <activiti:taskListener event="create" class="com.bpt.activiti.listener.GetMemberByCostCenterListinerImpl"></activiti:taskListener>
-        <activiti:taskListener event="create" class="com.bpt.activiti.listener.UpdateStatusListinerImpl">
+        <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
             <activiti:string><![CDATA[Rejected]]></activiti:string>
           </activiti:field>
@@ -50,7 +50,7 @@
     </userTask>
     <endEvent id="endevent3" name="End">
       <extensionElements>
-        <activiti:executionListener event="start" class="com.bpt.activiti.listener.UpdateStatusListinerImpl">
+        <activiti:executionListener event="start" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
             <activiti:string><![CDATA[Cancel]]></activiti:string>
           </activiti:field>

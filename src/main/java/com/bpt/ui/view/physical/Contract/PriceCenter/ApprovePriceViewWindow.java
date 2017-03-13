@@ -146,7 +146,7 @@ public class ApprovePriceViewWindow  extends Window{
 		mainLayout.addComponent(actionLayout);
 		
 		
-		Label newCost = new Label("Create a new ");
+		Label newCost = new Label("Create a new  ");
 		
 		actionLayout.addComponent(newCost);
 		
@@ -166,7 +166,7 @@ public class ApprovePriceViewWindow  extends Window{
 		HorizontalLayout paymentModeLayout = new HorizontalLayout();
 		mainLayout.addComponent(paymentModeLayout);
 		
-		Label paymentMode = new Label ("Payment Mode");
+		Label paymentMode = new Label ("Payment Mode  ");
 		paymentModeLayout.addComponent(paymentMode);
 		
 		paymentModeValue = new ComboBox();
@@ -175,7 +175,7 @@ public class ApprovePriceViewWindow  extends Window{
 		List<Item> paymentModeList = itemService.findByItemGroup(paymentModeGroup);
 		BeanItemContainer<Item> paymentModeGroupContainer = new BeanItemContainer<Item>(Item.class);
 		paymentModeGroupContainer.addAll(paymentModeList);
-		paymentModeValue.setContainerDataSource(CommodityValueContainer);
+		paymentModeValue.setContainerDataSource(paymentModeGroupContainer);
 		paymentModeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		paymentModeValue.setItemCaptionPropertyId("name");
 		paymentModeValue.setNullSelectionAllowed(false);
@@ -302,8 +302,9 @@ public class ApprovePriceViewWindow  extends Window{
 			variables.put("eventType", "ComodityCost");
 			variables.put("eventAction", "Submit");
 			variables.put("eventUser", getCurrentUser().getUserid());
+			variables.put("eventUser", getCurrentUser().getUserid());
 			variables.put("eventId", new Integer(contractCost.getId()).toString());
-			
+
 			ProcessInstance processInstance =  formService.submitStartFormData(processDefintition.getId(), variables);
 			
 			close();
@@ -374,11 +375,10 @@ public class ApprovePriceViewWindow  extends Window{
 				}
 			    
 				totalamount = (new BigDecimal(unitvalue*amount*unit)).setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
-				totalValue = totalValue + totalamount;
-				totalvalue.setValue(decimalFormat.format(totalamount));	
-				
+				totalValue = totalValue + totalamount;			
 			}
-			totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();	 
+			totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();	
+			amount = totalValue;
 			provisionaltotalValueLabel.setValue(decimalFormat.format(totalValue));  
 	}
 	
