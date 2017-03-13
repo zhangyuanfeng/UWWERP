@@ -19,6 +19,8 @@ import com.bpt.ui.component.CustomTextField;
 import com.bpt.ui.event.UpdateUserEvent;
 import com.bpt.util.FileUtil;
 import com.bpt.util.ImageReceiver;
+import com.vaadin.data.Validator.InvalidValueException;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.server.Page;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.ThemeResource;
@@ -73,6 +75,18 @@ public class UpdateUserWindow extends Window {
 	}
 
 	private void initEvent() {
+		
+		mobileField.getField().addValueChangeListener(e -> {
+			try {
+				mobileField.getField().validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				mobileField.getField().setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+
 
 		upload.addFailedListener(e -> {
 			this.loadFalg = false;
@@ -192,6 +206,7 @@ public class UpdateUserWindow extends Window {
 		mainLayout.addComponent(emailField);
 
 		mobileField = new CustomTextField("Mobile");
+		mobileField.getField().addValidator(new RegexpValidator("(^1\\d{10}$)|(^[1-9]\\d{7}$)","The Mobile number is not in the correct format."));
 		mainLayout.addComponent(mobileField);
 
 		return mainLayout;

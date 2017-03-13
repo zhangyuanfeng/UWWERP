@@ -283,7 +283,7 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 		lastname = new TextField(StringConstants.USER_LASTNAME);
 		lastname.addValidator(new StringLengthValidator("The Last Name must be 0-50 characters.", 0, 50, true));
 		
-		mobile = new TextField(StringConstants.USER_MOBILE);
+		mobile = new TextField(StringConstants.USER_MOBILE); 
 		mobile.addValidator(new RegexpValidator("(^1\\d{10}$)|(^[1-9]\\d{7}$)","The Mobile number is not in the correct format."));
         
 		email = new TextField(StringConstants.USER_EMAIL);
