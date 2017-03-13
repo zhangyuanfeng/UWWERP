@@ -46,7 +46,7 @@ public class IntentionDetail extends TabSheet  implements BaseView{
 
 	@Override
 	public String getPathName() {
-		return "Intention Detail";
+		return "Offer Detail";
 	}
 
 	@Override
