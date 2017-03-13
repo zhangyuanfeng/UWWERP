@@ -169,26 +169,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 				Button BrowseBtn = new Button("Browse");
 				BrowseBtn.addStyleName("link");
 				BrowseBtn.addClickListener(e -> {
-					// 取出事件类型
-					Item eventType = elementData.getEventId();
-
-					// 根据事件类型的不同跳转到不同的界面进行后续相关的处理
-					switch ((int) eventType.getId()) {
-					case ItemConstants.ITEM_DISPORT_DECLARATION:
-						// 跳转到报盘处理界面
-						BrowseDisportDeclarationEventView browse = new BrowseDisportDeclarationEventView(context);
-						browse.setCaption("Browse");
-						browse.init(elementData);
-						UI.getCurrent().addWindow(browse);
-						break;
-					// 跳转
-					default:
-						BrowseContractEventWindow browseContractEventWindow = new BrowseContractEventWindow(context);
-						browseContractEventWindow.setCaption("Browse");
-						browseContractEventWindow.initBrowseData(elementData);
-						UI.getCurrent().addWindow(browseContractEventWindow);
-						break;
-					}
+					browseWindow(elementData);
 				});
 				operationLayout.addComponents(editButton, BrowseBtn);
 				return operationLayout;
