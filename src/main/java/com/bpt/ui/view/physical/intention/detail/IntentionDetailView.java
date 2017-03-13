@@ -171,6 +171,8 @@ public class IntentionDetailView extends CustomComponent {
 	@PostConstruct
 	private void init() {
 		initUI();
+		editInfo();
+		buildInfo();
 		initEvent();
 	}
 
@@ -321,7 +323,7 @@ public class IntentionDetailView extends CustomComponent {
 		// actionLayout.removeAllComponents();
 		// infoPanel.removeAllHeaderComponents();
 		// 提交
-		submitBtn = new Button("Submit");
+		submitBtn = new Button("Save");
 		submitBtn.addStyleName("erp-btn erp-dark");
 
 		// 取消
@@ -371,7 +373,7 @@ public class IntentionDetailView extends CustomComponent {
 		infoGrid.addComponent(status, 4, 0);
 		statusValue = new TextField();
 		statusValue.setEnabled(false);
-		infoGrid.addComponent(statusValueLabel, 5, 0);
+		infoGrid.addComponent(statusValue, 5, 0);
 
 		// Counterparty
 		Label counterpartyLabel = new Label("Counterparty");
@@ -539,7 +541,7 @@ public class IntentionDetailView extends CustomComponent {
 		infoGrid.addComponent(intentionRefLabel, 1, 0);
 
 		// 合同角色
-		Label roleLabel = new Label("Role");
+		Label roleLabel = new Label("Buy/Sell");
 		roleLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(roleLabel, 2, 0);
 		roleLLabel = new Label();

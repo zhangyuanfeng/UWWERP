@@ -488,7 +488,7 @@ public class BrowContractDetailWindow extends Window {
 		table.setPageLength(table.getItemIds().size());
 		
 		// 初始化子项资源
-				List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+			List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 				commodityLayout.removeAllComponents();
 				if (resourceList.size() > 0) {
 					int i = 1;

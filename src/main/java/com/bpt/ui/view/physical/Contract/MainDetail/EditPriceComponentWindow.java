@@ -327,7 +327,11 @@ public class EditPriceComponentWindow extends Window  {
 		PrecisionValue.setValue(contractResourcePrice.getPrecision().toString());
 		PriceFormulaValue.setValue(contractResourcePrice.getComponentDetail());
 		container = resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
-		refreshQPTable();
+		if(container!=null&&container.size()>0){
+			refreshQPTable();
+		}else{
+			rebuildQPtable();
+		}
 	}
 	
 	public void initNewValue(Item PriceType,Contractresource resourceItem ){
@@ -536,6 +540,11 @@ public class EditPriceComponentWindow extends Window  {
         if(container == null){
             container = new Vector();
         }
+        
+        List<ResourcePriceQp> newContainer = new Vector();
+        
+        newContainer.addAll(container);
+        
         for(ResourcePriceQp qp:container){
             boolean has = false;
             for(PriceIndex component:PriceComponentList){
@@ -545,7 +554,7 @@ public class EditPriceComponentWindow extends Window  {
                 }
             }
             if(!has){
-                container.remove(qp);
+            	newContainer.remove(qp);
                 tableupdate = true;
             }
         }
@@ -563,10 +572,12 @@ public class EditPriceComponentWindow extends Window  {
                 ResourcePriceQp newQP = new ResourcePriceQp();
                 newQP.setPriceIndexNameId(component);
                 newQP.setContractResourcePrice(contractResourcePrice);
-                container.add(newQP);
+                newContainer.add(newQP);
                 tableupdate = true;
             }
         }
+        
+        container = newContainer;
 
         if(tableupdate){
             updatePriceQP = true;

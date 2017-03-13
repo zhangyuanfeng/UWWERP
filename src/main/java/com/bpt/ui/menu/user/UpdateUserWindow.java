@@ -75,7 +75,7 @@ public class UpdateUserWindow extends Window {
 	}
 
 	private void initEvent() {
-		
+
 		mobileField.getField().addValueChangeListener(e -> {
 			try {
 				mobileField.getField().validate();
@@ -86,7 +86,6 @@ public class UpdateUserWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
-
 
 		upload.addFailedListener(e -> {
 			this.loadFalg = false;
@@ -175,7 +174,7 @@ public class UpdateUserWindow extends Window {
 
 		submit = new Button("Submit");
 		submit.addStyleName("erp-btn erp-dark");
-		//submit.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		// submit.addStyleName(ValoTheme.BUTTON_PRIMARY);
 		submit.focus();
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
@@ -206,7 +205,8 @@ public class UpdateUserWindow extends Window {
 		mainLayout.addComponent(emailField);
 
 		mobileField = new CustomTextField("Mobile");
-		mobileField.getField().addValidator(new RegexpValidator("(^1\\d{10}$)|(^[1-9]\\d{7}$)","The Mobile number is not in the correct format."));
+		mobileField.getField().addValidator(
+				new RegexpValidator("(^1\\d{10}$)|(^[1-9]\\d{7}$)", "The Mobile number is not in the correct format."));
 		mainLayout.addComponent(mobileField);
 
 		return mainLayout;

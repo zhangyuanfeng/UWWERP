@@ -8,7 +8,7 @@ import com.vaadin.ui.Upload.Receiver;
 @SuppressWarnings("serial")
 public class ImageReceiver implements Receiver {
 
-	private ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+	private ByteArrayOutputStream outputStream;
 
 	private String filename;
 
@@ -40,6 +40,7 @@ public class ImageReceiver implements Receiver {
 
 	@Override
 	public OutputStream receiveUpload(String filename, String mimeType) {
+		this.outputStream = new ByteArrayOutputStream();
 		this.filename = filename;
 		this.mimeType = mimeType;
 		return outputStream;
