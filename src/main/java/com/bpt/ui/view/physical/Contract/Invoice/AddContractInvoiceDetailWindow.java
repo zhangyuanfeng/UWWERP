@@ -177,6 +177,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 			
 			int count = 0;
 			String companyName = "";
+			int line = 1;
 			
 			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 				int iid = (Integer) ids.next();
@@ -195,7 +196,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 						if (!StringUtils.equals(companyName, tmp)) {
 							count += 1;
 							submit.setEnabled(true);
-							Notification.show("Please select the same Company, error in line " + count + ".");
+							Notification.show("Please select the same Company, error in line " + line + ".");
 							return ;
 						}
 					}
@@ -215,6 +216,8 @@ public class AddContractInvoiceDetailWindow extends Window {
 						InvoiceDetailList.add(InvoiceDetail);
 					}
 				}
+				
+				line ++;
 			}
 
 			invoiceSelect.initEditInvoiceData(InvoiceDetailList);
