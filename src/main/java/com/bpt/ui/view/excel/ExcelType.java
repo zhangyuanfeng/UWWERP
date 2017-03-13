@@ -1,10 +1,12 @@
 package com.bpt.ui.view.excel;
 
 import com.bpt.ui.view.excel.market.MarketElementExcelView;
+import com.bpt.ui.view.excel.market.MarketElementManageView;
 
 public enum ExcelType {
 
-	MARKET_EXCEL("市场数据", MarketElementExcelView.MARKET_ELEMENT_EXCEL_VIEW, "市场数据Excel导入、模版");
+	MARKET_EXCEL("市场数据", MarketElementExcelView.MARKET_ELEMENT_EXCEL_VIEW, "市场数据Excel导入、模版"),
+    MARKET_MANAGE("市场数据查询",MarketElementManageView.MARKET_ELEMENT_MANAGE_VIEW,"市场数据查询");	
 
 	/**
 	 * 模块

@@ -1,0 +1,287 @@
+package com.bpt.ui.view.excel.market;
+
+import java.util.List;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import com.bpt.entity.MarketElement;
+import com.bpt.entity.PriceIndex;
+import com.bpt.service.MarketElementService;
+import com.bpt.service.PriceComponentService;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.excel.ExcelView;
+import com.bpt.util.NotificationUtil;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.DateField;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Table.ColumnGenerator;
+
+@SuppressWarnings("serial")
+@UIScope
+@SpringView(name = MarketElementManageView.MARKET_ELEMENT_MANAGE_VIEW)
+public class MarketElementManageView extends CustomComponent implements BaseView {
+
+	public final static String MARKET_ELEMENT_MANAGE_VIEW = "marketElementManageView";
+
+	private BeanItemContainer<MarketElement> container;
+
+	private Button searchBtn;
+	private ComboBox priceIndexValue;
+	private DateField startDateValue;
+	private DateField endDateValue;
+	private Label elementLabel;
+	private Label dateLabel;
+	private Label toLabel;
+	private Label averageValue ;
+	private BeanItemContainer<PriceIndex> priceIndexContainer;
+	
+	@Autowired
+	private MarketElementService marketElementService;
+	@Autowired
+	private PriceComponentService priceComponentService;
+
+	@PostConstruct
+	private void init() {
+		initUI();
+		initEvent();
+	}
+
+	private void initUI() {
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block");
+		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
+		setCompositionRoot(mainLayout);
+
+		// 工具条布局
+		HorizontalLayout barlayout = new HorizontalLayout();
+		mainLayout.addComponent(barlayout);
+
+		// 按照price_index表搜索
+		elementLabel = new Label("Element:");
+		elementLabel.setStyleName("erp-form-label ");
+		barlayout.addComponent(elementLabel);
+		List<PriceIndex> priceIndexList = priceComponentService.findAll();
+		priceIndexContainer = new BeanItemContainer<PriceIndex>(PriceIndex.class);
+		priceIndexContainer.addAll(priceIndexList);
+		priceIndexValue = new ComboBox();
+		priceIndexValue.setRequired(true);
+		priceIndexValue.addStyleName("erp-form-control");
+		priceIndexValue.setImmediate(true);
+		priceIndexValue.setContainerDataSource(priceIndexContainer);
+		priceIndexValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		priceIndexValue.setItemCaptionPropertyId("componentName");
+		barlayout.addComponent(priceIndexValue);
+
+		// 按照起止时间段搜索
+		dateLabel = new Label("Date:");
+		dateLabel.setStyleName("erp-form-label ");
+		barlayout.addComponent(dateLabel);
+		Label startDate = new Label("Start Date:");
+		startDate.addStyleName("erp-form-label");
+		startDateValue = new DateField();
+		startDateValue.setRequired(true);
+		startDateValue.addStyleName("erp-form-control");
+		startDateValue.setDateFormat("yyyy-MM-dd");
+		barlayout.addComponent(startDateValue);
+		
+		toLabel = new Label("--");
+		toLabel.setStyleName("erp-form-label ");
+		barlayout.addComponent(toLabel);
+
+		Label endDate = new Label("End Date:");
+		endDate.addStyleName("erp-form-label");
+		endDateValue = new DateField();
+		endDateValue.setRequired(true);
+		endDateValue.addStyleName("erp-form-control");
+		endDateValue.setDateFormat("yyyy-MM-dd");
+		barlayout.addComponent(endDateValue);
+		
+		//Search
+		searchBtn = new Button("Search");
+		searchBtn.setWidth("120px");
+		searchBtn.addStyleName("erp-form-control");
+		barlayout.addComponent(searchBtn);
+		
+		// 表格数据布局
+		VerticalLayout contentLayout = new VerticalLayout();
+		contentLayout.setSpacing(true);
+		contentLayout.setSizeFull();
+		mainLayout.addComponent(contentLayout);
+		mainLayout.setExpandRatio(contentLayout, 1f);
+
+		// 数据表
+		Table table = buildTable();
+		table.setSizeFull();
+		contentLayout.addComponent(table);
+		contentLayout.setExpandRatio(table, 1f);
+		
+		//平均值
+		HorizontalLayout arevageValueLayout = buildArevageValue();
+		contentLayout.addComponent(arevageValueLayout);
+		contentLayout.setComponentAlignment(arevageValueLayout, Alignment.MIDDLE_RIGHT);
+
+		setSizeFull();
+		setCompositionRoot(mainLayout);
+
+	}
+	
+	private HorizontalLayout buildArevageValue(){
+		HorizontalLayout mainLayout = new HorizontalLayout();
+		Label caption = new Label("Average Value:");
+		mainLayout.addComponent(caption);
+		
+		averageValue = new Label();
+		averageValue.setWidth("100px");
+		mainLayout.addComponent(averageValue);
+		
+		return mainLayout;
+	}
+
+	private void initEvent() {
+		searchBtn.addClickListener(e -> {
+			if(priceIndexValue.getValue()==null){
+				NotificationUtil.error("Element can not be null");
+				return ;
+			}
+			if(startDateValue.getValue()==null){
+				NotificationUtil.error("Date can not be null");
+				return ;
+			}
+			if(endDateValue.getValue()==null){
+				NotificationUtil.error("Date can not be null");
+				return ;
+			}
+			
+			PriceIndex priceIndex = null;
+			if(priceIndexValue.getValue()!=null)
+			priceIndex =(PriceIndex) priceIndexValue.getValue();
+			//搜索结果列表
+			List<MarketElement> marketList = marketElementService.findListByElementAndPeriod(priceIndex,startDateValue.getValue(),endDateValue.getValue());
+			updatePriceIndex(marketList);
+			//结果元素平均值
+			Double value = null ;
+			value = marketElementService.findByElementAndPeriod(priceIndex,startDateValue.getValue(),endDateValue.getValue());
+			updateValue(value);
+
+		});
+	}
+	
+	private void updatePriceIndex(List<MarketElement> marketList){
+		container.removeAllItems();
+		container.addAll(marketList);
+	}
+	
+	private void updateValue(Double value){
+		if(value == null)
+			averageValue.setValue("");
+		averageValue.setValue(value.toString());
+	}
+
+	private Table buildTable() {
+
+		Table table = new Table();
+
+		container = new BeanItemContainer<MarketElement>(MarketElement.class);
+		table.setContainerDataSource(container);
+		// 表格样式
+		table.addStyleName("erp-table erp-table-striped");
+
+		table.setSelectable(true);
+
+		table.setColumnHeader("id", "ID");
+		table.setColumnHeader("date", "Date");
+		table.setColumnHeader("element", "Element");
+		table.setColumnHeader("value", "Value");
+
+		table.addGeneratedColumn("id", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				MarketElement elementData = (MarketElement) itemId;
+				if (elementData.getId() != null) {
+					return new Label(elementData.getId().toString());
+				} else
+					return new Label();
+			}
+		});
+
+		table.addGeneratedColumn("date", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				MarketElement elementData = (MarketElement) itemId;
+				if (elementData.getDate() != null) {
+					return new Label(elementData.getDate().toString());
+				} else
+					return new Label();
+			}
+		});
+
+		table.addGeneratedColumn("element", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				MarketElement elementData = (MarketElement) itemId;
+				if (elementData.getElement() != null) {
+					return new Label(elementData.getElement().getComponentName());
+				} else
+					return new Label();
+			}
+		});
+
+		table.addGeneratedColumn("value", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				MarketElement elementData = (MarketElement) itemId;
+				if (elementData.getValue() != null) {
+					return new Label(elementData.getValue().toString());
+				} else
+					return new Label();
+			}
+		});
+
+		table.setVisibleColumns("id", "date", "element", "value");
+
+		container.addAll(marketElementService.findAll());
+
+		return table;
+	}
+
+	@Override
+	public void enter(ViewChangeEvent event) {
+		init();
+	}
+
+	@Override
+	public String getPathName() {
+		return "Market data list";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_EXCEL_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return MARKET_ELEMENT_MANAGE_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return ExcelView.EXCEL_VIEW;
+	}
+
+}

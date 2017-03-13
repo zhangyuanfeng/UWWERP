@@ -13400,6 +13400,10 @@ div.v-layout.v-horizontal.v-widget {
 	background: url(img/icon/excel-date.png) center 0 no-repeat;
 }
 
+.steward .erp-excelView-item-icon.excelView-data {
+	background: url(img/icon/company-other.png) center 0 no-repeat;
+}
+
 .steward .erp-excelView-item .erp-excelView-item-title {
 	font-size: 18px;
 	color: #2a2f41;
