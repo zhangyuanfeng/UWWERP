@@ -14,8 +14,10 @@ import java.util.UUID;
 
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
+import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.runtime.ProcessInstance;
+import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -109,6 +111,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private UserService userService;
 
 	private PortService portService;
+	
+	private TaskService taskService;
 
 	private ContractresourceService contractresourceService;
 
@@ -151,6 +155,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Button Edit;
 	private Button Cancel;
 	private Button ConSubmit;
+	private Button ConCancel;
 	private Button Submit;
 	private Button commAdd;
 	private OptionGroup roleValue;
@@ -217,6 +222,7 @@ public class ContractDetailMainView extends CustomComponent {
 		userMemeberService = context.getBean(UserMemeberService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
+		taskService = context.getBean(TaskService.class);
 		// setSizeFull();
 
 		setCaption("Main");
@@ -371,11 +377,44 @@ public class ContractDetailMainView extends CustomComponent {
 		// operation.addComponent(ConSubmit);
 		// operation.setComponentAlignment(ConSubmit, Alignment.MIDDLE_CENTER);
 		mainInfoPanel.addHeaderComponents(ConSubmit);
+		
+		ConCancel = new Button("Contract Cancel");
+		ConCancel.addStyleName("erp-btn erp-primary");
+		mainInfoPanel.addHeaderComponents(ConCancel);
 
 		Edit.addClickListener(e -> {
 			buildEditMainInfo();
 		});
 
+		ConCancel.addClickListener(e -> {
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list(); 
+			for(Task task:taskList){
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "Delete");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
+			
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
+			if(taskList.size() == 0){
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+				variables.put("eventType", "Contract");
+				variables.put("eventAction", "Delete");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(contract.getId()).toString());
+	
+				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
+			}
+			
+			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+			UI.getCurrent().getNavigator().getCurrentView();
+			
+		});
+		
 		ConSubmit.addClickListener(e -> {
 			
 			if(contractType.getValue()==null){
@@ -388,20 +427,36 @@ public class ContractDetailMainView extends CustomComponent {
 				return;
 			}
 			
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
-
-			Map<String, String> variables = new HashMap<String, String>();
-			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-			variables.put("eventType", "Contract");
-			variables.put("eventAction", "Submit");
-			variables.put("eventUser", getCurrentUser().getUserid());
-			variables.put("eventId", new Integer(contract.getId()).toString());
-
-			formService.submitStartFormData(processDefintition.getId(), variables);
-
-			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-			UI.getCurrent().getNavigator().getCurrentView();
+			if(contract.getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractDraft){
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
+	
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+				variables.put("eventType", "Contract");
+				variables.put("eventAction", "Submit");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(contract.getId()).toString());
+	
+				formService.submitStartFormData(processDefintition.getId(), variables);
+	
+				UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+				UI.getCurrent().getNavigator().getCurrentView();
+			}
+			
+			if(contract.getStatusId().getId()==ItemConstants.CONTRACT_STATUS_IntentionRejected){
+				List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+						.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list(); 
+				for(Task task:taskList){
+					Map<String, String> processInsteanceVariables = new HashMap<>();
+					processInsteanceVariables.put("RejectedAction", "ReSubmit");
+					taskService.setVariables(task.getId(), processInsteanceVariables);
+					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+					taskService.complete(task.getId());
+				}
+				UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+				UI.getCurrent().getNavigator().getCurrentView();
+			}
 		});
 
 		// 添加商品
@@ -873,6 +928,8 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(Edit);
 
 			mainInfoPanel.addHeaderComponents(ConSubmit);
+			
+			mainInfoPanel.addHeaderComponents(ConCancel);
 
 		});
 
@@ -886,6 +943,8 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(Edit);
 
 			mainInfoPanel.addHeaderComponents(ConSubmit);
+			
+			mainInfoPanel.addHeaderComponents(ConCancel);
 
 		});
 
@@ -1321,10 +1380,12 @@ public class ContractDetailMainView extends CustomComponent {
 			Edit.setVisible(true);
 			ConSubmit.setVisible(true);
 			commAdd.setVisible(true);
+			ConCancel.setVisible(true);
 		} else {
 			Edit.setVisible(false);
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
+			ConCancel.setVisible(false);
 		}
 
 		Item contractEvent = new Item();
