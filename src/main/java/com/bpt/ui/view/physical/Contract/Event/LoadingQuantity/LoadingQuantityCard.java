@@ -585,6 +585,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 		for (BLResourceMapping mapping : mappings) {
 			Ladingbill bill = mapping.getBl();
+			bill.setLoadingPort((Port) portOfLoadingValue.getValue());
 			billLadingService.save(bill);
 			bLResourceMappingService.save(mapping);
 		}

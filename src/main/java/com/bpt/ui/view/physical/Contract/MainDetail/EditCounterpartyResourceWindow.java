@@ -67,8 +67,8 @@ public class EditCounterpartyResourceWindow extends Window {
 
 		table.setColumnHeader("resourceRef", "Resource #");
 		table.setColumnHeader("counterParty", "Counter Party");
-		table.setColumnHeader("loadPeriod", "Loading Period");
-		table.setColumnHeader("unloadDate", "Latest Unload Date");
+		table.setColumnHeader("loadPeriod", "Laycan Period");
+		table.setColumnHeader("unloadDate", "Latest Arrival Date");
 		table.setColumnHeader("quantity", "Qty");
 		table.setColumnHeader("balQty", "Bal Qty");
 		table.setColumnHeader("action", "Action");
@@ -104,8 +104,8 @@ public class EditCounterpartyResourceWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Contractresource elementData = (Contractresource) itemId;
-				Date startload = elementData.getContract().getLoadStartDate();
-				Date endLoad = elementData.getContract().getLoadEndDate();
+		    	Date startload = elementData.getLaycanStartDate();
+		    	Date endLoad = elementData.getLaycanEndDate();
 				StringBuffer buffer = new StringBuffer();
 				buffer.append(startload == null ? "" : sdf.format(startload));
 				buffer.append(" - ");
@@ -117,7 +117,7 @@ public class EditCounterpartyResourceWindow extends Window {
 		table.addGeneratedColumn("unloadDate", new ColumnGenerator() {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Contractresource elementData = (Contractresource) itemId;
-				Date startunload = elementData.getContract().getLatestUnloadDate();
+				Date startunload = elementData.getLatestArrivalPeriodDate();
 				return new Label(startunload == null ? null : sdf.format(startunload));
 			}
 		});
