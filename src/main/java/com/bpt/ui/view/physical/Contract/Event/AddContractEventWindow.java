@@ -415,8 +415,7 @@ public class AddContractEventWindow extends Window {
 					contractShipmentEvent.setContractresource(contractresource);
 					if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
 						contractShipmentEvent.setEventName(eventNameValue.getValue());
-					// contractShipmentEventService.save(contractShipmentEvent,
-					// contractEventFileList);
+					contractShipmentEventService.save(contractShipmentEvent,contractEventFileList);
 					contractShipmentEvents.add(contractShipmentEvent);
 				}
 

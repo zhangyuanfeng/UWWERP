@@ -88,6 +88,8 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Button createFileBtn;
 	private ComboBox fileTemplateComboBox;
+	
+	private Contractresource resource;
 
 	public DisportDeclarationEventCard() {
 
@@ -98,7 +100,7 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		this.contractShipmentEvent = contractShipmentEvent;
 		
 		// 设置资源信息
-		Contractresource resource = contractShipmentEvent.getContractresource();
+		 resource = contractShipmentEvent.getContractresource();
 				
 		// 设置船信息
 		Item eventType = new Item();
@@ -134,6 +136,8 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		contractEventFileContainer.addAll(contractEventFileList);
 
 		DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
+		DisportDeclaration disportDeclaration = new DisportDeclaration();
+		disportDeclaration.setResource(resource);
 		card.init(disportDeclaration, DisportDeclarationEventCard.this);
 		cardLayout.addComponent(card);
 		cards.add(card);
@@ -177,6 +181,8 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		addDisportDeclaration.addStyleName("erp-btn erp-primary");
 		addDisportDeclaration.addClickListener(e -> {
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
+			DisportDeclaration disportDeclaration = new DisportDeclaration();
+			disportDeclaration.setResource(resource);
 			card.init(disportDeclaration, DisportDeclarationEventCard.this);
 			cardLayout.addComponent(card);
 			cards.add(card);
