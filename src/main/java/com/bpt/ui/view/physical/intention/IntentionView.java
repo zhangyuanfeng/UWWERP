@@ -83,7 +83,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 		contentLayout.setExpandRatio(table, 1.0f);
 
 		// 添加
-		addIntention = new Button("New Intention");
+		addIntention = new Button("New Offer");
 		addIntention.setIcon(FontAwesome.PLUS);
 		addIntention.addStyleName("erp-btn erp-primary erp-pull-right");
 		barlayout.addComponent(addIntention);
@@ -201,7 +201,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 
 		status = new MenuBar();
 		status.addStyleName("erp-menubar");
-		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Intention");
+		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Offer");
 		for (ContractStatus contractStatus : contractStatusList) {
 			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);
 
@@ -233,7 +233,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Intention Book";
+		return "Offer Book";
 	}
 
 	@Override

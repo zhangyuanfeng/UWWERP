@@ -16,7 +16,7 @@ import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
 public enum PhysicalType {
 
 //	ELEMENTDATA_HISTORY("指数", ElementDataView.ElementData_VIEW, "历史指数值"),
-	CONTRACTiNTENTION_VIEW("Intention",IntentionView.INTENTION_VIEW,"Intention Book"),
+	CONTRACTiNTENTION_VIEW("Offer",IntentionView.INTENTION_VIEW,"Offer Book"),
 	CONTRACT_VIEW("Contract", ContractView.CONTRACT_VIEW, "Contract Book"),
 	COST_VIEW("Cost", CostView.CONTRACTCOST_VIEW, "Cost Book"),
 	LC_VIEW("LC", LCView.LC_VIEW, "L/C Book"),

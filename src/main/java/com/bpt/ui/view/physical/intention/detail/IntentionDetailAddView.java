@@ -11,7 +11,6 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
-import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
@@ -26,6 +25,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.constant.ItemConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -42,11 +42,10 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
+import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -70,7 +69,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private UserMemeberService userMemberService;
 
 	private TextField intentionRef = new TextField();
-	private ComboBox roleValue = new ComboBox();
+	private OptionGroup roleValue = new OptionGroup();
 	private ComboBox counterpartyBox = new ComboBox();
 	private ComboBox traderBox = new ComboBox();
 	private ComboBox operationUserBox = new ComboBox();
@@ -157,7 +156,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	}
 
 	public void initUI() {
-		//setCaption("New Intention");
+		//setCaption("New Offer");
 		setSizeFull();
 		
 		//Panel panel = new Panel();
@@ -174,7 +173,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 
 		//自定义容器
 		ERPPanel infoPanel = new ERPPanel();
-		infoPanel.setHeader("New Intention");
+		infoPanel.setHeader("New Offer");
 		mainLayout.addComponent(infoPanel);
 				
 		GridLayout infoGrid = buildGridLayout();
@@ -195,7 +194,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addStyleName("erp-form");
 
 		// 意向号
-		Label ContractReference = new Label("Intention Reference:");
+		Label ContractReference = new Label("Offer Reference");
 		infoGrid.addComponent(ContractReference, 0, 0);
 		intentionRef = new TextField();
 		intentionRef.setEnabled(false);
@@ -204,11 +203,12 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addComponent(intentionRef, 1, 0);
 
 		// 合同角色
-		Label roleLabel = new Label("Role:");
+		Label roleLabel = new Label("Buy/Sell");
 		ContractReference.addStyleName("erp-form-label");
 		infoGrid.addComponent(roleLabel, 2, 0);
-		roleValue = new ComboBox();
-		roleValue.addStyleName("erp-form-control");
+		roleValue = new OptionGroup();
+		roleValue.addStyleName("erp-radio");
+		roleValue.addStyleName("horizontal");
 		roleValue.setRequired(true);
 		roleValue.setRequiredError("Role can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
@@ -233,7 +233,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addComponent(statusValue, 5, 0);
 
 		// Counterparty
-		Label counterpartyLabel = new Label("Counterparty:");
+		Label counterpartyLabel = new Label("Counterparty");
 		counterpartyLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(counterpartyLabel, 0, 1);
 		counterpartyBox = new ComboBox();
@@ -249,7 +249,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addComponent(counterpartyBox, 1, 1);
 
 		// Cost Center
-		Label costCenter = new Label("Cost Center");
+		Label costCenter = new Label("Int. BU");
 		infoGrid.addComponent(costCenter, 2, 1);
 		costCenter.addStyleName("erp-form-label");
 		costCenterBox = new ComboBox();
@@ -266,7 +266,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addComponent(costCenterBox, 3, 1);
 
 		// Trader
-		Label traderLabel = new Label("Trader:");
+		Label traderLabel = new Label("Trader");
 		infoGrid.addComponent(traderLabel, 4, 1);
 		traderLabel.addStyleName("erp-form-label");
 		traderBox = new ComboBox();
@@ -280,9 +280,11 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		traderBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		traderBox.setItemCaptionPropertyId("userid");
 		infoGrid.addComponent(traderBox, 5, 1);
+		
+		
 
 		// Offer Type
-		Label offerTypeLabel = new Label("Offer Type:");
+		Label offerTypeLabel = new Label("Offer Type");
 		offerTypeLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(offerTypeLabel, 0, 2);
 		offerTypeBox = new ComboBox();
@@ -298,7 +300,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addComponent(offerTypeBox, 1, 2);
 
 		// Offer Date
-		Label offerDateLabel = new Label("Offer Date:");
+		Label offerDateLabel = new Label("Offer Date");
 		offerDateLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(offerDateLabel, 2, 2);
 		offerDateDateField = new DateField();
@@ -308,7 +310,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addComponent(offerDateDateField, 3, 2);
 
 		// Operation User
-		Label operationUserLabel = new Label("Operation User:");
+		Label operationUserLabel = new Label("Operation User");
 		infoGrid.addComponent(operationUserLabel, 4, 2);
 		operationUserLabel.addStyleName("erp-form-label");
 		operationUserBox = new ComboBox();
@@ -324,7 +326,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addComponent(operationUserBox, 5, 2);
 
 		// Payment Type
-		Label paymentTermLabel = new Label("Payment Type:");
+		Label paymentTermLabel = new Label("Payment Type");
 		paymentTermLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(paymentTermLabel, 0, 3);
 		paymentTermBox = new ComboBox();
@@ -340,7 +342,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addComponent(paymentTermBox, 1, 3);
 
 		// Broker
-		Label brokerLabel = new Label("Broker:");
+		Label brokerLabel = new Label("Broker");
 		infoGrid.addComponent(brokerLabel, 2, 3);
 		brokerLabel.addStyleName("erp-form-label");
 		brokerBox = new ComboBox();
@@ -377,6 +379,12 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	}
 
 	private void initEvent() {
+		traderBox.addValueChangeListener(e -> {
+			if (operationUserBox.getValue() == null && traderBox.getValue() != null) {
+				operationUserBox.setValue((User) traderBox.getValue());
+			}
+		});
+		
 		// 提交按钮的点击事件
 		submitBtn.addClickListener(e -> {
 
@@ -449,7 +457,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 
 	@Override
 	public String getPathName() {
-		return "New Intention";
+		return "New Offer";
 	}
 
 	@Override
