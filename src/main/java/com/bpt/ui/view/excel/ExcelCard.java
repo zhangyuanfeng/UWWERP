@@ -1,16 +1,13 @@
 package com.bpt.ui.view.excel;
 
-import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
-import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")
 public class ExcelCard extends CustomComponent {
@@ -31,9 +28,10 @@ public class ExcelCard extends CustomComponent {
 		modluleIcon.addStyleName("erp-excelView-item-icon");
 		if(excelType.getModule().equals("市场数据")){
 			modluleIcon.addStyleName("excelView-chart");
-		}
-		else if(excelType.getModule().equals("每日期货交易")){
+		}else if(excelType.getModule().equals("每日期货交易")){
 			modluleIcon.addStyleName("excelView-date");
+		}else if(excelType.getModule().equals("市场数据查询")){
+			modluleIcon.addStyleName("excelView-data");
 		}
 		mainLayout.addComponent(modluleIcon);
 		mainLayout.setComponentAlignment(modluleIcon, Alignment.MIDDLE_CENTER);
@@ -60,7 +58,7 @@ public class ExcelCard extends CustomComponent {
 		});
 		mainLayout.addComponent(moduleBtn);
 		mainLayout.setComponentAlignment(moduleBtn, Alignment.BOTTOM_CENTER);
-
+		
 		setCompositionRoot(mainLayout);
 	}
 }

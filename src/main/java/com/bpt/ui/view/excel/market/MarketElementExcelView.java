@@ -15,7 +15,6 @@ import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.util.FileReceiver;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.TemplateDownload;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -46,7 +45,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 	private MarketElementService marketElementService;
 
 	private ApplicationContext context;
-
+	
 //	private BeanItemContainer<MarketElement> container;
 	private Table table;
 	private List<MarketElement> marketElementList;
