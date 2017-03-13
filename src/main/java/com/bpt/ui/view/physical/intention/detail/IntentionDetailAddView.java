@@ -450,9 +450,9 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	}
 
 	public void submitAfter() {
-		UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
-		IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
-		view.initData(contract);
+		UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
+		IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
+		view.refresh();
 	}
 
 	@Override
