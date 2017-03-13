@@ -1,5 +1,5 @@
 package com.bpt.ui.view.physical.Contract;
 
-public interface ContractDetailRefresh {
+public interface ContractTabRefresh {
 	public void refresh();
 }

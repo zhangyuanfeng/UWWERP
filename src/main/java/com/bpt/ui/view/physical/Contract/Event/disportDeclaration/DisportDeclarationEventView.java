@@ -13,21 +13,18 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.ui.view.physical.Contract.ContractView;
+import com.bpt.ui.view.physical.Contract.Event.AbstractEventView;
 import com.bpt.util.NotificationUtil;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
 @SpringView(name = DisportDeclarationEventView.DISPORT_DECLARATION_VIEW)
-public class DisportDeclarationEventView extends CustomComponent implements BaseView {
+public class DisportDeclarationEventView extends AbstractEventView implements BaseView {
 
 	public final static String DISPORT_DECLARATION_VIEW = "disportDeclarationView";
 
@@ -51,18 +48,9 @@ public class DisportDeclarationEventView extends CustomComponent implements Base
 			for (DisportDeclarationEventCard card : cards) {
 				card.submit();
 			}
-			NotificationUtil.success("Sumbit success!");
-			
 			submitAfter();
+			NotificationUtil.success("Sumbit success!");
 		});
-	}
-	
-	//保存后跳转
-	public void submitAfter(){
-		UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
-		ContractDetail view =(ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-        view.initData(contract);
-        view.setSelectedTab(view.getContractDetailEventView());		
 	}
 
 	private void initUI() {
@@ -97,7 +85,7 @@ public class DisportDeclarationEventView extends CustomComponent implements Base
 			cardLayout.addComponent(card);
 			cards.add(card);
 			index++;
-			
+
 			if (contract == null)
 				contract = contractShipmentEvent.getContract();
 			else

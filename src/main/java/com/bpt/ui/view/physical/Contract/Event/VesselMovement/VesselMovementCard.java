@@ -62,7 +62,7 @@ import com.vaadin.ui.Upload.SucceededListener;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class VesselMovementCard extends CustomComponent{
+public class VesselMovementCard extends CustomComponent {
 
 	private ShipCard shipCard;
 	private ResourceInfoCard resoruceInfoCard;
@@ -73,11 +73,11 @@ public class VesselMovementCard extends CustomComponent{
 	private BeanItemContainer<Item> movementTypeContainer;
 	private BeanItemContainer<Port> portContainer;
 	private ERPPanel panel;
-	private Boolean  submitFail;
+	private Boolean submitFail;
 
 	private ContractShipmentEvent contractShipmentEvent;
 	@Autowired
-	private PortService portService;	
+	private PortService portService;
 	@Autowired
 	private ItemService itemService;
 	@Autowired
@@ -100,17 +100,17 @@ public class VesselMovementCard extends CustomComponent{
 	private Button createFileBtn;
 	private ComboBox fileTemplateComboBox;
 
-	public VesselMovementCard(){
-		
+	public VesselMovementCard() {
+
 	}
-	
+
 	@PostConstruct
 	private void init() {
 		initUI();
 		initEvent();
 		initData();
 	}
-	
+
 	private void initUI() {
 
 		// 自定义容器
@@ -129,33 +129,33 @@ public class VesselMovementCard extends CustomComponent{
 		HorizontalLayout mainLayout = buildMainLayout();
 		panel.addBodyContent(mainLayout);
 	}
-	
+
 	private ContractShipmentEvent getContractShipmentEvent() {
 
-		// Movement Type 
+		// Movement Type
 		if (movementTypeValue.getValue() == null || movementTypeValue.getValue().equals(""))
 			contractShipmentEvent.setSubeventType(null);
-		else		
-		    contractShipmentEvent.setSubeventType((Item) movementTypeValue.getValue());
+		else
+			contractShipmentEvent.setSubeventType((Item) movementTypeValue.getValue());
 
 		// port
-			if (portValue.getValue() == null || portValue.getValue().equals(""))
+		if (portValue.getValue() == null || portValue.getValue().equals(""))
 			contractShipmentEvent.setInsuredAmount(null);
-		else{
-			if(judgeMovementType())
-				contractShipmentEvent.setLoadingPort((Port) portValue.getValue()); 
+		else {
+			if (judgeMovementType())
+				contractShipmentEvent.setLoadingPort((Port) portValue.getValue());
 			else
 				contractShipmentEvent.setUnloadingPort((Port) portValue.getValue());
 		}
-			
-		// Movement Time 
+
+		// Movement Time
 		if (movementTimeValue.getValue() != null)
 			contractShipmentEvent.setEventTime(movementTimeValue.getValue());
 
 		return contractShipmentEvent;
 	}
 
-	private void initEvent() {		
+	private void initEvent() {
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
@@ -220,7 +220,7 @@ public class VesselMovementCard extends CustomComponent{
 			contractEventFileContainer.addAll(contractEventFileList);
 		});
 	}
-	
+
 	// 初始化数据
 	public void init(ContractShipmentEvent contractShipmentEvent, int index) {
 		this.contractShipmentEvent = contractShipmentEvent;
@@ -232,19 +232,19 @@ public class VesselMovementCard extends CustomComponent{
 		resoruceInfoCard.init(resource);
 
 		// 设置船信息
-		Item vesselNomination  = new Item();
+		Item vesselNomination = new Item();
 		vesselNomination.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
-		List<ContractShipmentEvent> contractShipmentEventList=
-				contractShipmentEventService.findByContractresourceAndEventId(resource, vesselNomination);
-		Ship shipp=null;
-		for(ContractShipmentEvent contractShipmentEventt :contractShipmentEventList){
-			if(contractShipmentEventt.getVessel()!=null){
-			  shipp=contractShipmentEventt.getVessel();
-			break;
+		List<ContractShipmentEvent> contractShipmentEventList = contractShipmentEventService
+				.findByContractresourceAndEventId(resource, vesselNomination);
+		Ship shipp = null;
+		for (ContractShipmentEvent contractShipmentEventt : contractShipmentEventList) {
+			if (contractShipmentEventt.getVessel() != null) {
+				shipp = contractShipmentEventt.getVessel();
+				break;
 			}
 		}
 		shipCard.init(shipp);
-		
+
 		// 设置附件信息
 		// 初始化附件
 		contractEventFileList.clear();
@@ -253,20 +253,20 @@ public class VesselMovementCard extends CustomComponent{
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
 	}
-	
+
 	private GridLayout buildInfoLayout() {
 		GridLayout mainInfo = new GridLayout(2, 5);
 		mainInfo.addStyleName("erp-form");
 		mainInfo.setWidth("100%");
 		mainInfo.setSpacing(true);
 
-		// Movement Type 
+		// Movement Type
 		Label movementTypeLabel = new Label("Movement Type :");
 		movementTypeLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(movementTypeLabel, 0, 0);
 
-		movementTypeValue  = new ComboBox();
-		movementTypeContainer=new BeanItemContainer<Item>(Item.class);
+		movementTypeValue = new ComboBox();
+		movementTypeContainer = new BeanItemContainer<Item>(Item.class);
 		movementTypeValue.addStyleName("erp-form-control");
 		movementTypeValue.setContainerDataSource(movementTypeContainer);
 		movementTypeValue.setImmediate(true);
@@ -293,8 +293,8 @@ public class VesselMovementCard extends CustomComponent{
 		portValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(portValue, 1, 1);
 
-		// Movement Time 
-		Label movementTimeLabel  = new Label("Movement Time :");
+		// Movement Time
+		Label movementTimeLabel = new Label("Movement Time :");
 		movementTimeLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(movementTimeLabel, 0, 2);
 
@@ -447,25 +447,25 @@ public class VesselMovementCard extends CustomComponent{
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 	}
 
-	public boolean getFail(){
-		submitFail=false;//true为有空值，不能保存
-		if(movementTypeValue.getValue()==null|| movementTypeValue.getValue().equals("")){
+	public boolean getFail() {
+		submitFail = false;// true为有空值，不能保存
+		if (movementTypeValue.getValue() == null || movementTypeValue.getValue().equals("")) {
 			NotificationUtil.error(StringConstants.MOVEMENT_TYPE_CAN_NOT_BE_NULL);
-			return submitFail=true;
+			return submitFail = true;
 		}
-		if(portValue.getValue()==null|| portValue.getValue().equals("")){
+		if (portValue.getValue() == null || portValue.getValue().equals("")) {
 			NotificationUtil.error(StringConstants.PORT_CAN_NOT_BE_NULL);
-		    return submitFail=true;
+			return submitFail = true;
 		}
-		return submitFail;		
+		return submitFail;
 	}
-	
+
 	private void initData() {
 		// 初始Port
 		List<Port> ports = portService.findAll();
 		portContainer.addAll(ports);
 
-		// 初始化Movement Type 
+		// 初始化Movement Type
 		ItemGroup movementTypeGroup = new ItemGroup();
 		movementTypeGroup.setId(ItemConstants.Movement_Type);
 		List<Item> movementTypeList = itemService.findByItemGroup(movementTypeGroup);
@@ -477,14 +477,12 @@ public class VesselMovementCard extends CustomComponent{
 		// FTP文件处理器
 		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
 	}
-	
-	//判断Movement Type的类型，Load 开头保存在 port_of_loading，Discharge 名字开头保存在 port_of_unloading
-	private  Boolean  judgeMovementType(){
-		Boolean bMovementType=false;
-		Item eventType = (Item) movementTypeValue.getValue();		   
-		return bMovementType=eventType.getName().startsWith("Load");		
+
+	// 判断Movement Type的类型，Load 开头保存在 port_of_loading，Discharge 名字开头保存在
+	// port_of_unloading
+	private Boolean judgeMovementType() {
+		Item eventType = (Item) movementTypeValue.getValue();
+		return eventType.getName().startsWith("Load");
 	}
 
-	
-	
 }

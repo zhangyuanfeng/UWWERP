@@ -11,28 +11,26 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ship;
 import com.bpt.ui.view.manage.ship.ShipRefresh;
 import com.bpt.ui.view.manage.ship.ship.create.CreateShipWindow;
+import com.bpt.ui.view.manage.ship.ship.create.ShipSubmitAfter;
 import com.constant.DisplayConstants;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")
 @Component
 @UIScope
-public class QueryShipSheetImpl extends CustomComponent implements QueryShipSheet, ShipRefresh {
+public class QueryShipSheetImpl extends CustomComponent implements QueryShipSheet, ShipRefresh, ShipSubmitAfter {
 
 	private QueryShipPresenter queryShipPresenter;
 	private GridLayout grid;
@@ -50,41 +48,40 @@ public class QueryShipSheetImpl extends CustomComponent implements QueryShipShee
 	private void init() {
 		setCaption(DisplayConstants.ship);
 		setSizeFull();
-		
+
 		// 主布局
 		VerticalLayout mainlayout = new VerticalLayout();
 		mainlayout.addStyleName("erp-box-block");
 		mainlayout.setSizeFull();
-		
+
 		// 查询布局
 		CssLayout headerLayout = buildOptionLayout();
 		mainlayout.addComponent(headerLayout);
 
-		
 		// 下方卡片布局
 		Panel panel = new Panel();
 		panel.setSizeFull();
 		panel.addStyleName("erp-nobackground erp-noborder erp-p-0");
-		
+
 		grid = new GridLayout(3, 1);
 		grid.setWidth("100%");
 		grid.setSpacing(true);
 		grid.setPrimaryStyleName("erp-gridLayout");
-		
+
 		panel.setContent(grid);
 
 		mainlayout.addComponent(panel);
 		mainlayout.setExpandRatio(panel, 1.0f);
-		
+
 		setCompositionRoot(mainlayout);
 		initEvent();
 	}
 
-	private CssLayout buildOptionLayout(){
+	private CssLayout buildOptionLayout() {
 		CssLayout headerLayout = new CssLayout();
 		headerLayout.addStyleName("erp-pb-10 erp-clearfix");
 		headerLayout.setWidth("100%");
-		
+
 		// 搜索框
 		searchText = new TextField();
 		searchText.setInputPrompt("name/type/owner");
@@ -92,7 +89,7 @@ public class QueryShipSheetImpl extends CustomComponent implements QueryShipShee
 		searchText.addStyleName("erp-form-control");
 		// 文本框回车查询
 		searchText.addValueChangeListener(e -> search());
-		
+
 		searchBtn = new Button(FontAwesome.SEARCH);
 		searchBtn.addStyleName("erp-input-addon");
 		// 搜索按钮
@@ -103,7 +100,7 @@ public class QueryShipSheetImpl extends CustomComponent implements QueryShipShee
 		grouplayout.setWidth("500px");
 		grouplayout.addStyleName("erp-input-group");
 		headerLayout.addComponent(grouplayout);
-		
+
 		// 添加
 		add = new Button("Add Ship");
 		add.setIcon(FontAwesome.PLUS);
@@ -112,7 +109,7 @@ public class QueryShipSheetImpl extends CustomComponent implements QueryShipShee
 
 		return headerLayout;
 	}
-	
+
 	public void initEvent() {
 		// 搜索按钮
 		searchBtn.addClickListener(e -> {
@@ -120,14 +117,13 @@ public class QueryShipSheetImpl extends CustomComponent implements QueryShipShee
 		});
 		// 添加
 		add.addClickListener(e -> {
-			Window window = (Window) context.getBean(CreateShipWindow.class);
-			window.setWidth("1050px");
+			Window window = (Window) context.getBean(CreateShipWindow.class, QueryShipSheetImpl.this);
 			UI.getCurrent().addWindow(window);
 		});
 
 		// 搜索框的值改变事件
-		searchText.addTextChangeListener( new TextChangeListener() {
-			
+		searchText.addTextChangeListener(new TextChangeListener() {
+
 			@Override
 			public void textChange(TextChangeEvent event) {
 				String str = event.getText();
@@ -135,11 +131,11 @@ public class QueryShipSheetImpl extends CustomComponent implements QueryShipShee
 			}
 		});
 	}
-	
+
 	@Override
 	public void setShipList(List<Object[]> shipList) {
 		grid.removeAllComponents();
-		for (Object[] objs: shipList) {
+		for (Object[] objs : shipList) {
 			ShipCard shipCard = new ShipCard((Ship) objs[0], (Item) objs[1], (Company) objs[2]);
 			grid.addComponent(shipCard);
 		}
@@ -152,5 +148,10 @@ public class QueryShipSheetImpl extends CustomComponent implements QueryShipShee
 
 	public void search() {
 		queryShipPresenter.queryByCondition(searchText.getValue());
+	}
+
+	@Override
+	public void sumbit(Ship ship) {
+		refresh();
 	}
 }

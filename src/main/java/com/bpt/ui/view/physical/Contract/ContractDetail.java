@@ -129,7 +129,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 	}
 
 	public void refresh() {
-		ContractDetailRefresh districtRefresh = (ContractDetailRefresh) getSelectedTab();
+		ContractTabRefresh districtRefresh = (ContractTabRefresh) getSelectedTab();
 		districtRefresh.refresh();
 	}
 
