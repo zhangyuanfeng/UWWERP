@@ -398,6 +398,27 @@ public class InventoryView extends CustomComponent implements BaseView {
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
+							if("FE".equals(cp)){
+								//元素指标数为空值时排序
+								if (cont.getContainerProperty(0, "FE") == null) {
+									cont.addContainerProperty("FE", Double.class, null);
+								}
+								if (cont.getContainerProperty(0, "SI") == null) {
+									cont.addContainerProperty("SI", Double.class, null);
+								}
+								if (cont.getContainerProperty(0, "AL") == null) {
+									cont.addContainerProperty("AL", Double.class, null);
+								}
+								if (cont.getContainerProperty(0, "P") == null) {
+									cont.addContainerProperty("P", Double.class, null);
+								}
+								if (cont.getContainerProperty(0, "S") == null) {
+									cont.addContainerProperty("S", Double.class, null);
+								}
+								if (cont.getContainerProperty(0, "H2O") == null) {
+									cont.addContainerProperty("H2O", Double.class, null);
+								}
+							}
 							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal|| dMap.get(cp) instanceof Double) {
 								if (cont.getContainerProperty(0, cp) == null) {
 									cont.addContainerProperty(cp, Double.class, null);
