@@ -1236,7 +1236,7 @@
   }
   .erp-physicalView-item-layout {
     height: 266px;
-    padding: 50% 0;
+    padding: 50% 10px;
     display: block;
   }
   .erp-physicalView-item .erp-physicalView-item-title,
@@ -1248,6 +1248,7 @@
     font-size: 28px;
     font-weight: bold;
     color: #414B56;
+    word-break: break-all;
   }
   .erp-physicalView-item .erp-physicalView-item-desc {
     font-size: 14px;

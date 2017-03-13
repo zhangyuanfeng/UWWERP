@@ -71,10 +71,10 @@ public class HomeView extends CustomComponent implements BaseView {
 		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block");
+		setCompositionRoot(mainLayout);
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		setCompositionRoot(mainLayout);
 		
 		//mainLayout.addComponent(new Label("MainPage"));
 		
