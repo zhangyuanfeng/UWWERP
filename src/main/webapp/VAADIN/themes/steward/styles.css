@@ -13255,7 +13255,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-physicalView-item-layout {
 	height: 266px;
-	padding: 50% 0;
+	padding: 50% 10px;
 	display: block;
 }
 
@@ -13268,6 +13268,7 @@ div.v-layout.v-horizontal.v-widget {
 	font-size: 28px;
 	font-weight: bold;
 	color: #414B56;
+	word-break: break-all;
 }
 
 .steward .erp-physicalView-item .erp-physicalView-item-desc {
