@@ -377,6 +377,17 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		ConSubmit.addClickListener(e -> {
+			
+			if(contractType.getValue()==null){
+				NotificationUtil.error("Contract Type can not be null.");
+				return;
+			}
+			
+			if(paymentTerm.getValue()==null){
+				NotificationUtil.error("Payment Terms can not be null.");
+				return;
+			}
+			
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
 
