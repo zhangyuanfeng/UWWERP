@@ -1,0 +1,259 @@
+package com.bpt.ui.view.physical.Contract.Event.LoadingQuantity;
+
+import java.text.SimpleDateFormat;
+import java.util.List;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.configure.FtpSource;
+import com.bpt.entity.BLResourceMapping;
+import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
+import com.bpt.entity.Ship;
+import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.ContractShipmentEventService;
+import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
+import com.constant.ItemConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.DateField;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+import com.vaadin.ui.Table.ColumnGenerator;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class LoadingQuantityWindow extends Window {
+
+	private ResourceInfoCard resourceInfoCard;
+	private Label shipNameValue;
+	private Label portOfLoadingValue;
+	private SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
+	private BeanItemContainer<Ladingbill> mappingContainer;
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+
+	public LoadingQuantityWindow() {
+		initUI();
+	}
+
+	@Autowired
+	private ApplicationContext context;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private BLResourceMappingService bLResourceMappingService;
+
+	private void initUI() {
+		setModal(true);
+		center();
+		setWidth("800px");
+
+		Panel panel = new Panel();
+		setContent(panel);
+
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setMargin(true);
+		mainLayout.setSpacing(true);
+		panel.setContent(mainLayout);
+
+		// 资源常规信息
+		resourceInfoCard = new ResourceInfoCard();
+		mainLayout.addComponent(resourceInfoCard);
+
+		// 船、装港
+		GridLayout infoLayout = buildInfo();
+		mainLayout.addComponent(infoLayout);
+
+		HorizontalLayout tableLayout = buildTable();
+		mainLayout.addComponent(tableLayout);
+	}
+
+	// 提单表格、附件表格
+	private HorizontalLayout buildTable() {
+		HorizontalLayout mainLayout = new HorizontalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setWidth("100%");
+
+		Table mappingTable = buildBLResourceMappingTable();
+		mainLayout.addComponent(mappingTable);
+
+		Table fileTable = buildFileTable();
+		mainLayout.addComponent(fileTable);
+
+		return mainLayout;
+	}
+
+	// 附件表格
+	private Table buildFileTable() {
+
+		Table table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setPageLength(5);
+		table.setWidth("100%");
+		table.setColumnHeader("fileName", "File Name");
+		table.setColumnHeader("fileDescription", "File Description");
+		table.setColumnHeader("action", "Action");
+
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		table.setContainerDataSource(contractEventFileContainer);
+
+		// 操作
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+
+				// 为组件绑定下载事件
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
+				operationLayout.addComponents(downloadButton);
+				return operationLayout;
+			}
+		});
+
+		table.setVisibleColumns("fileName", "fileDescription", "action");
+		return table;
+	}
+
+	// 提单表格
+	private Table buildBLResourceMappingTable() {
+
+		Table table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setPageLength(5);
+		table.setWidth("100%");
+		table.setColumnHeader("blRef", "BL NO");
+		table.setColumnHeader("issueDate", "BL Date");
+		table.setColumnHeader("weight", "Load Qty");
+
+		mappingContainer = new BeanItemContainer<Ladingbill>(Ladingbill.class);
+		table.setContainerDataSource(mappingContainer);
+
+		// 提单号
+		table.addGeneratedColumn("blRef", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Ladingbill ladingbill = (Ladingbill) itemId;
+				if (ladingbill.getBlRef() == null)
+					return null;
+				return new Label(ladingbill.getBlRef());
+			}
+		});
+
+		// 提单日
+		table.addGeneratedColumn("issueDate", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Ladingbill ladingbill = (Ladingbill) itemId;
+				if (ladingbill.getIssueDate() == null)
+					return null;
+				return new Label(format.format(ladingbill.getIssueDate()));
+			}
+		});
+
+		// 提单量
+		table.addGeneratedColumn("weight", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Ladingbill ladingbill = (Ladingbill) itemId;
+				if (ladingbill.getWeight() == null)
+					return null;
+				return new Label(ladingbill.getWeight().toString());
+			}
+		});
+		table.setVisibleColumns("blRef", "issueDate", "weight");
+		return table;
+
+	}
+
+	private GridLayout buildInfo() {
+		// gridview
+		GridLayout mainLayout = new GridLayout(4, 1);
+		mainLayout.addStyleName("erp-form-view");
+		mainLayout.setWidth("100%");
+
+		// ************* Line 1 *****************
+		Label shipNameLabel = new Label("Vessel:");
+		shipNameLabel.addStyleName("erp-control-label");
+		mainLayout.addComponent(shipNameLabel, 0, 0);
+		shipNameValue = new Label();
+		shipNameValue.addStyleName("erp-form-control");
+		mainLayout.addComponent(shipNameValue, 1, 0);
+
+		// Port of Loading
+		Label portOfLoadingLabel = new Label("Port of Loading:");
+		portOfLoadingLabel.addStyleName("erp-control-label");
+		mainLayout.addComponent(portOfLoadingLabel, 2, 0);
+		portOfLoadingValue = new Label();
+		portOfLoadingValue.addStyleName("erp-form-control");
+		mainLayout.addComponent(portOfLoadingValue, 3, 0);
+
+		return mainLayout;
+	}
+
+	public void init(ContractShipmentEvent contractShipmentEvent) {
+		Contractresource resource = contractShipmentEvent.getContractresource();
+		// 设置资源信息
+		resourceInfoCard.init(resource);
+		// 初始化船只
+		initShip(resource);
+		// 初始化装港
+		initPort(contractShipmentEvent);
+		// 初始化附件信息
+		contractEventFileContainer.addAll(contractShipmentEvent.getContractEventFileList());
+		// 初始化提单信息
+		mappingContainer.addAll(bLResourceMappingService.findBLByResource(resource));
+
+	}
+
+	private void initPort(ContractShipmentEvent contractShipmentEvent) {
+		if (contractShipmentEvent.getLoadingPort() != null)
+			portOfLoadingValue.setValue(contractShipmentEvent.getLoadingPort().getName());
+	}
+
+	private void initShip(Contractresource resource) {
+		// 设置船信息
+		Item eventType = new Item();
+		eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
+		List<ContractShipmentEvent> events = contractShipmentEventService.findByContractresourceAndEventId(resource,
+				eventType);
+		Ship ship = null;
+		for (ContractShipmentEvent event : events) {
+			if (event.getVessel() != null) {
+				ship = event.getVessel();
+				break;
+			}
+		}
+		if (ship != null)
+			shipNameValue.setValue(ship.getName());
+	}
+
+}

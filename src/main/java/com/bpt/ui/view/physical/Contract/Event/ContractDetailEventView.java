@@ -9,6 +9,7 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityWindow;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.BrowseDisportDeclarationEventView;
 import com.constant.ItemConstants;
@@ -218,6 +219,12 @@ public class ContractDetailEventView extends CustomComponent {
 			browseVesselNominationWindow.setCaption("Browse");
 			browseVesselNominationWindow.initData(elementData);
 			UI.getCurrent().addWindow(browseVesselNominationWindow);
+			break;
+		case ItemConstants.ITEM_LOADING_QUANTITY:
+			LoadingQuantityWindow window = context.getBean(LoadingQuantityWindow.class);
+			window.setCaption("Browse");
+			window.init(elementData);
+			UI.getCurrent().addWindow(window);
 			break;
 		default:
 			break;

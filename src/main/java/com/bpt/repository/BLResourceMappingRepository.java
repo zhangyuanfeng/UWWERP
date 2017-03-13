@@ -28,7 +28,5 @@ public interface BLResourceMappingRepository extends CrudRepository<BLResourceMa
 	
 	@Query("select m.bl from BLResourceMapping m where m.contractResource =	 ?1")
 	public List<Ladingbill> findBLByContractResource(Contractresource contractresource);
-	
-	@Query("select SUM(l.bl.weight) from BLResourceMapping l where l.contractResource = ?1")
-    public Double getLoadTotalQty(Contractresource contractresource);
+
 }

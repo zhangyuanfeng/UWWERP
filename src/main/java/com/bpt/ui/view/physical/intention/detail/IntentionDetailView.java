@@ -1212,101 +1212,81 @@ public class IntentionDetailView extends CustomComponent {
 		createEvent.setParamenterUpdateNeed(1);
 		contractShipmentEventService.save(createEvent, null);
 
-		/*
-		 * if (contract.getLoadEndDate() != null) { ContractShipmentEvent
-		 * loadEvent = new ContractShipmentEvent();
-		 * loadEvent.setContract(contract); Item loadItem = new Item();
-		 * loadItem.setId(ItemConstants.ITEM_LOAD);
-		 * loadEvent.setEventId(loadItem); loadEvent.setEventName("Load");
-		 * loadEvent.setEventTime(contract.getLoadEndDate());
-		 * loadEvent.setParamenterUpdateNeed(1);
-		 * loadEvent.setLocation(contract.getLoadLocation().getPlace());
-		 * 
-		 * contractShipmentEventService.save(loadEvent,null); }
-		 * 
-		 * if (contract.getLatestUnloadDate() != null) { ContractShipmentEvent
-		 * unloadEvent = new ContractShipmentEvent();
-		 * unloadEvent.setContract(contract); Item unloadItem = new Item();
-		 * unloadItem.setId(ItemConstants.ITEM_UNLOAD);
-		 * unloadEvent.setEventId(unloadItem);
-		 * unloadEvent.setEventName("Unload");
-		 * unloadEvent.setEventTime(contract.getLatestUnloadDate());
-		 * unloadEvent.setParamenterUpdateNeed(1);
-		 * unloadEvent.setLocation(contract.getUnloadLocation().getPlace());
-		 * 
-		 * contractShipmentEventService.save(unloadEvent,null); }
-		 */
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 
-		if (!ObjectUtils.isEmpty(resourceList)) {
-			for (Contractresource resourceItem : resourceList) {
-
+		for (Contractresource resourceItem : resourceList) {
+				
+				List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
+						.findByCommodity(resourceItem.getCommodity());
+				
 				Item contractEvent = new Item();
 				contractEvent.setId(ItemConstants.ITEM_CONTRACT);
 				ContractShipmentEvent contractShipEvent = contractShipmentEventService
 						.findByContractAndEventId(resourceItem.getContract(), contractEvent);
-
-				PriceIndex WATER = priceComponentService.findById(ItemConstants.PRICE_INDEX_Moisture);
-
-				ResourceComponent resourcecomponentWater = resourceComponentService
-						.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent, WATER);
-
-				PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
-				PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
-
-				if (resourcecomponentWater != null) {
-
-					Double waterValue = resourcecomponentWater.getValue();
-
-					ResourceComponent resourcecomponentDMT = resourceComponentService
-							.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent, DMT);
-					if (resourcecomponentDMT == null) {
-						resourcecomponentDMT = new ResourceComponent();
-						resourcecomponentDMT.setContractresource(resourceItem);
-						resourcecomponentDMT.setEvent(contractShipEvent);
-						resourcecomponentDMT.setPriceComponent(DMT);
-					}
-
-					ResourceComponent resourcecomponentWMT = resourceComponentService
-							.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent, WMT);
-					if (resourcecomponentWMT == null) {
-						resourcecomponentWMT = new ResourceComponent();
-						resourcecomponentWMT.setContractresource(resourceItem);
-						resourcecomponentWMT.setEvent(contractShipEvent);
-						resourcecomponentWMT.setPriceComponent(WMT);
-					}
-
-					if (resourceItem.getUint().getName().equals("DMT")) {
-
-						Double DMTValue = resourceItem.getQuantity();
-						resourcecomponentDMT.setValue(DMTValue);
-						resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
-						resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
-						resourceComponentService.save(resourcecomponentDMT);
-						Double WMTValue = DMTValue * 100 / (100 - waterValue);
-
-						resourcecomponentWMT.setValue(WMTValue);
-						resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
-						resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
-						resourceComponentService.save(resourcecomponentWMT);
-
-					} else if (resourceItem.getUint().getName().equals("WMT")) {
-
-						Double WMTValue = resourceItem.getQuantity();
-						Double DMTValue = WMTValue * (100 - waterValue) / 100;
-						resourcecomponentDMT.setValue(DMTValue);
-						resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
-						resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
-						resourceComponentService.save(resourcecomponentDMT);
-
-						resourcecomponentWMT.setValue(WMTValue);
-						resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
-						resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
-						resourceComponentService.save(resourcecomponentWMT);
+				
+				boolean water = false;
+				Double waterValue = 0.0;
+				
+				for (CommodityTypicalValue typicalValue : typicalValueList) {
+					ResourceComponent resourcecomponent = new ResourceComponent();
+					resourcecomponent.setContractresource(resourceItem);
+					resourcecomponent.setEvent(contractShipEvent);
+					resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
+					resourcecomponent.setValue(new Double(typicalValue.getStandardValue()));
+					resourceComponentService.save(resourcecomponent);
+					if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
+						water = true;
+						waterValue = new Double(typicalValue.getStandardValue());
 					}
 				}
+
+				if (resourceItem.getUint().getName().equals("DMT")) {
+					ResourceComponent resourcecomponentDMT = new ResourceComponent();
+					resourcecomponentDMT.setContractresource(resourceItem);
+					PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
+					PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
+					resourcecomponentDMT.setEvent(contractShipEvent);
+					resourcecomponentDMT.setPriceComponent(DMT);
+					Double DMTValue = resourceItem.getQuantity();
+					resourcecomponentDMT.setValue(DMTValue);
+					resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
+					resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+					resourceComponentService.save(resourcecomponentDMT);
+
+					Double WMTValue = DMTValue * 100 / (100 - waterValue);
+					ResourceComponent resourcecomponentWMT = new ResourceComponent();
+					resourcecomponentWMT.setContractresource(resourceItem);
+					resourcecomponentWMT.setEvent(contractShipEvent);
+					resourcecomponentWMT.setPriceComponent(WMT);
+					resourcecomponentWMT.setValue(WMTValue);
+					resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
+					resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+					resourceComponentService.save(resourcecomponentWMT);
+
+				} else if (resourceItem.getUint().getName().equals("WMT")) {
+					ResourceComponent resourcecomponentDMT = new ResourceComponent();
+					resourcecomponentDMT.setContractresource(resourceItem);
+					PriceIndex WMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_WMT);
+					PriceIndex DMT = priceComponentService.findById(ItemConstants.PRICE_INDEX_DMT);
+					resourcecomponentDMT.setEvent(contractShipEvent);
+					resourcecomponentDMT.setPriceComponent(DMT);
+					Double WMTValue = resourceItem.getQuantity();
+					Double DMTValue = WMTValue * (100 - waterValue) / 100;
+					resourcecomponentDMT.setValue(DMTValue);
+					resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
+					resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+					resourceComponentService.save(resourcecomponentDMT);
+
+					ResourceComponent resourcecomponentWMT = new ResourceComponent();
+					resourcecomponentWMT.setContractresource(resourceItem);
+					resourcecomponentWMT.setEvent(contractShipEvent);
+					resourcecomponentWMT.setPriceComponent(WMT);
+					resourcecomponentWMT.setValue(WMTValue);
+					resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
+					resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
+					resourceComponentService.save(resourcecomponentWMT);
+				}
 			}
-		}
 		return contract;
 	}
 
