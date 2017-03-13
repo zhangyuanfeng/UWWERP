@@ -15,7 +15,7 @@ public interface QueryUserView {
 
 	public void search();
 
-	public void showPartyList(Page<User> list);
+	public void showUserList(Page<User> list);
 
 	public Pageable getPageable();
 }
