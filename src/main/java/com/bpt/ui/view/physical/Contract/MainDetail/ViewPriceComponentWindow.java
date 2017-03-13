@@ -265,50 +265,11 @@ public class ViewPriceComponentWindow extends Window  {
 		    	startDate.setValue(elementData.getStartDay());
 		    startDate.setEnabled(false);
 	    	
-		    DateField EndDay = new DateField();
-		    if(elementData.getEndDay()!=null)
-		    	EndDay.setValue(elementData.getEndDay());
-		    	
-		    	periodTypeValue.addValueChangeListener(e -> {
-		    		Item item = (Item) periodTypeValue.getValue();
-		    		if(item.getId() == ItemConstants.ITEM_QP_Continue_Period || item.getId() == ItemConstants.ITEM_QP_UnContinue_Period ){
-		    			daysBefore.setEnabled(true);
-		    			daysAfter.setEnabled(true);
-		    			startDate.setEnabled(false);
-		    			EndDay.setEnabled(false);
-		    			startDate.setValue(null);
-		    			EndDay.setValue(null);
-		    			if(elementData.getDayAfter()!=null)
-		    				daysAfter.setValue(elementData.getDayAfter().toString());
-		    			if(elementData.getDayBefore()!=null)
-		    				daysBefore.setValue(elementData.getDayBefore().toString());
-		    			referenceEventValue.setEnabled(true);
-		    		}else if(item.getId() == ItemConstants.ITEM_QP_Event_Month || item.getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
-		    			daysBefore.setValue("");
-		    			daysAfter.setValue("");	
-		    			daysBefore.setEnabled(false);
-		    			daysAfter.setEnabled(false);
-		    			startDate.setEnabled(false);
-		    			EndDay.setEnabled(false);
-		    			startDate.setValue(null);
-		    			EndDay.setValue(null);
-		    			referenceEventValue.setEnabled(true);
-		    		}else if(item.getId() == ItemConstants.ITEM_QP_Date_Range ){
-		    			startDate.setEnabled(true);
-		    			EndDay.setEnabled(true);
-		    			daysBefore.setEnabled(false);
-		    			daysAfter.setEnabled(false);
-		    			referenceEventValue.setValue(null);
-		    			referenceEventValue.setEnabled(false);
-		    		}
-		    	});
-		    	
-		    	EndDay.setEnabled(false);
-			    
+		    DateField EndDay = new DateField();    
 		    	if(elementData.getPeriodTypeId()!=null){	
 		    		if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period || elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period ){
-		    			daysBefore.setEnabled(true);
-		    			daysAfter.setEnabled(true);
+		    			daysBefore.setEnabled(false);
+		    			daysAfter.setEnabled(false);
 		    			startDate.setEnabled(false);
 		    			EndDay.setEnabled(false);
 		    			startDate.setValue(null);
@@ -329,10 +290,10 @@ public class ViewPriceComponentWindow extends Window  {
 		    			EndDay.setValue(null);
 		    			referenceEventValue.setEnabled(true);
 		    		}else if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range ){
-		    			startDate.setEnabled(true);
-		    			EndDay.setEnabled(true);
-		    			startDate.setValue(null);
-		    			EndDay.setValue(null);
+		    			startDate.setEnabled(false);
+		    			EndDay.setEnabled(false);
+		    			startDate.setValue(elementData.getStartDay());
+		    			EndDay.setValue(elementData.getEndDay());
 		    			daysBefore.setEnabled(false);
 		    			daysAfter.setEnabled(false);
 		    			referenceEventValue.setValue(null);
