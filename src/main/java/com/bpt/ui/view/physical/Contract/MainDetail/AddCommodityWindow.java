@@ -29,6 +29,7 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -73,9 +74,9 @@ public class AddCommodityWindow extends Window {
 	private ComboBox chemicalSettlementValue;
 	private DateField laycanStartDateValue;
 	private DateField laycanEndDateValue;
-	private DateField loadStartDateValue;
-	private DateField loadEndDateValue;
-	private DateField dischargeEndDateValue;
+//	private DateField loadStartDateValue;
+//	private DateField loadEndDateValue;
+//	private DateField dischargeEndDateValue;
 	private DateField latestShipmentDateValue;
 	private DateField latestArrivalPeriodDateValue;
 	private TextArea memoValue;
@@ -434,14 +435,14 @@ public class AddCommodityWindow extends Window {
 		});
 		
 		// Load Start
-		Label loadStartDateValueLabel = new Label("Load Start Date");
-		loadStartDateValue = new DateField();
-		loadStartDateValue.setDateFormat("yyyy-MM-dd");
+//		Label loadStartDateValueLabel = new Label("Load Start Date");
+//		loadStartDateValue = new DateField();
+//		loadStartDateValue.setDateFormat("yyyy-MM-dd");
 
 		// Load End
-		Label loadEndDateValueLabel = new Label("Load End Date");
-		loadEndDateValue = new DateField();
-		loadEndDateValue.setDateFormat("yyyy-MM-dd");
+//		Label loadEndDateValueLabel = new Label("Load End Date");
+//		loadEndDateValue = new DateField();
+//		loadEndDateValue.setDateFormat("yyyy-MM-dd");
 
 		// Discharging Port
 		Label dischargingPortLabel = new Label("Discharging Port");
@@ -468,9 +469,9 @@ public class AddCommodityWindow extends Window {
 		});
 		
 		// Discharge End
-		Label dischargeEndDateValueLabel = new Label("Discharge End Date");
-		dischargeEndDateValue = new DateField();
-		dischargeEndDateValue.setDateFormat("yyyy-MM-dd");
+//		Label dischargeEndDateValueLabel = new Label("Discharge End Date");
+//		dischargeEndDateValue = new DateField();
+//		dischargeEndDateValue.setDateFormat("yyyy-MM-dd");
 
 		// Incoterms
 		Label incotermsLabel = new Label("Incoterms");
@@ -649,40 +650,40 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addComponent(laycanEndDateValue, 3, 6);
 		gridLayout.addComponent(loadPortLabel, 0, 7);
 		gridLayout.addComponent(loadPortValue, 1, 7);
-		gridLayout.addComponent(loadStartDateValueLabel, 0, 8);
-		gridLayout.addComponent(loadStartDateValue, 1, 8);
-		gridLayout.addComponent(loadEndDateValueLabel, 2, 8);
-		gridLayout.addComponent(loadEndDateValue, 3, 8);
-		gridLayout.addComponent(dischargingPortLabel, 0, 9);
-		gridLayout.addComponent(dischargingPortValue, 1, 9);
-		gridLayout.addComponent(dischargeEndDateValueLabel, 2, 9);
-		gridLayout.addComponent(dischargeEndDateValue, 3, 9);
-		gridLayout.addComponent(incotermsLabel, 0, 10);
-		gridLayout.addComponent(incotermsValue, 1, 10);
-		gridLayout.addComponent(settlementLabel, 2, 10);
-		gridLayout.addComponent(settlementValue, 3, 10);
-		gridLayout.addComponent(feSettlementLabel, 0, 11);
-		gridLayout.addComponent(feSettlementValue, 1, 11);
-		gridLayout.addComponent(chemicalSettlementLabel, 2, 11);
-		gridLayout.addComponent(chemicalSettlementValue, 3, 11);
-		gridLayout.addComponent(isFloorPriceLabel, 0, 12);
-		gridLayout.addComponent(isFloorPriceValue, 1, 12);
-		gridLayout.addComponent(floorPriceDetailsLabel, 0, 13);
-		gridLayout.addComponent(floorPriceDetailsValue, 1, 13, 3, 13);
-		gridLayout.addComponent(ProvisionalQPRemarks, 0, 14);
-		gridLayout.addComponent(ProvisionalQPRemarksValue, 1, 14);
-		gridLayout.addComponent(FinalQPRemarks, 2, 14);
-		gridLayout.addComponent(FinalQPRemarksValue, 3, 14);
-		gridLayout.addComponent(memoLabel, 0, 15);
-		gridLayout.addComponent(memoValue, 1, 15, 3, 15);
-		gridLayout.addComponent(turntimeLabel, 0, 16);
-		gridLayout.addComponent(turntimeValue, 1, 16);
-		gridLayout.addComponent(demurrageRateLabel, 2, 16);
-		gridLayout.addComponent(demurrageRateValue, 3, 16);
-		gridLayout.addComponent(latestShipmentDateLabel, 0, 17);
-		gridLayout.addComponent(latestShipmentDateValue, 1, 17);
-		gridLayout.addComponent(latestArrivalPeriodDateLabel, 2, 17);
-		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 17);
+		gridLayout.addComponent(latestShipmentDateLabel, 2, 7);
+		gridLayout.addComponent(latestShipmentDateValue, 3, 7);
+//		gridLayout.addComponent(loadStartDateValueLabel, 0, 8);
+//		gridLayout.addComponent(loadStartDateValue, 1, 8);
+//		gridLayout.addComponent(loadEndDateValueLabel, 2, 8);
+//		gridLayout.addComponent(loadEndDateValue, 3, 8);
+		gridLayout.addComponent(dischargingPortLabel, 0, 8);
+		gridLayout.addComponent(dischargingPortValue, 1, 8);
+//		gridLayout.addComponent(dischargeEndDateValueLabel, 2, 9);
+//		gridLayout.addComponent(dischargeEndDateValue, 3, 9);
+		gridLayout.addComponent(latestArrivalPeriodDateLabel, 2, 8);
+		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 8);
+		gridLayout.addComponent(incotermsLabel, 0, 9);
+		gridLayout.addComponent(incotermsValue, 1, 9);
+		gridLayout.addComponent(settlementLabel, 2, 9);
+		gridLayout.addComponent(settlementValue, 3, 9);
+		gridLayout.addComponent(feSettlementLabel, 0, 10);
+		gridLayout.addComponent(feSettlementValue, 1, 10);
+		gridLayout.addComponent(chemicalSettlementLabel, 2, 10);
+		gridLayout.addComponent(chemicalSettlementValue, 3, 10);
+		gridLayout.addComponent(isFloorPriceLabel, 0, 11);
+		gridLayout.addComponent(isFloorPriceValue, 1, 11);
+		gridLayout.addComponent(floorPriceDetailsLabel, 0, 12);
+		gridLayout.addComponent(floorPriceDetailsValue, 1, 12, 3, 12);
+		gridLayout.addComponent(ProvisionalQPRemarks, 0, 13);
+		gridLayout.addComponent(ProvisionalQPRemarksValue, 1, 13);
+		gridLayout.addComponent(FinalQPRemarks, 2, 13);
+		gridLayout.addComponent(FinalQPRemarksValue, 3, 13);
+		gridLayout.addComponent(memoLabel, 0, 14);
+		gridLayout.addComponent(memoValue, 1, 14, 3, 14);
+		gridLayout.addComponent(turntimeLabel, 0, 15);
+		gridLayout.addComponent(turntimeValue, 1, 15);
+		gridLayout.addComponent(demurrageRateLabel, 2, 15);
+		gridLayout.addComponent(demurrageRateValue, 3, 15);
 
 		provisionalPriceTable = new Table();
 		provisionalPriceTable.addStyleName("erp-table erp-table-striped");
@@ -876,12 +877,12 @@ public class AddCommodityWindow extends Window {
 	}
 
 	private void initEvent() {
-		loadStartDateValue.addValueChangeListener(e -> {
-			if (loadStartDateValue.getValue() != null) {
+		laycanStartDateValue.addValueChangeListener(e -> {
+			if (laycanStartDateValue.getValue() != null) {
 				Calendar calendar = Calendar.getInstance();   
-				calendar.setTime(loadStartDateValue.getValue()); 
+				calendar.setTime(laycanStartDateValue.getValue()); 
 				calendar.add(Calendar.DATE, 9);
-				loadEndDateValue.setValue(calendar.getTime());
+				laycanEndDateValue.setValue(calendar.getTime());
 			}
 		});
 		
@@ -1012,15 +1013,15 @@ public class AddCommodityWindow extends Window {
 		else
 			resourceItem.setLoadPort((Port) loadPortValue.getValue());
 		
-		resourceItem.setLoadDateStart(loadStartDateValue.getValue());
-		resourceItem.setLoadDateEnd(loadEndDateValue.getValue());
+//		resourceItem.setLoadDateStart(loadStartDateValue.getValue());
+//		resourceItem.setLoadDateEnd(loadEndDateValue.getValue());
 
 		if (dischargingPortValue.getValue() == null)
 			resourceItem.setDischargingPort(null);
 		else
 			resourceItem.setDischargingPort((Port) dischargingPortValue.getValue());
 		
-		resourceItem.setUnloadDateEnd(dischargeEndDateValue.getValue());
+//		resourceItem.setUnloadDateEnd(dischargeEndDateValue.getValue());
 
 		resourceItem.setLaycanStartDate(laycanStartDateValue.getValue());
 		resourceItem.setLaycanEndDate(laycanEndDateValue.getValue());
@@ -1066,7 +1067,8 @@ public class AddCommodityWindow extends Window {
 		
 		resourceItem.setTurntime(turntimeValue.getValue());
 		
-		resourceItem.setDemurrageRate(demurrageRateValue.getValue());
+		if (!StringUtils.isTrimEmpty(demurrageRateValue.getValue()))
+			resourceItem.setDemurrageRate(new Double(demurrageRateValue.getValue()));
 
 		if (resourceItem.getId() == null) {
 			resourceItem = contractresourceService.save(resourceItem);
@@ -1278,10 +1280,10 @@ public class AddCommodityWindow extends Window {
 		unitValue.setValue(resourceItem.getUint());
 		incotermsValue.setValue(resourceItem.getIncoterms());
 		loadPortValue.setValue(resourceItem.getLoadPort());
-		loadStartDateValue.setValue(resourceItem.getLoadDateStart());
-		loadEndDateValue.setValue(resourceItem.getLoadDateEnd());
+//		loadStartDateValue.setValue(resourceItem.getLoadDateStart());
+//		loadEndDateValue.setValue(resourceItem.getLoadDateEnd());
 		dischargingPortValue.setValue(resourceItem.getDischargingPort());
-		dischargeEndDateValue.setValue(resourceItem.getUnloadDateEnd());
+//		dischargeEndDateValue.setValue(resourceItem.getUnloadDateEnd());
 		laycanStartDateValue.setValue(resourceItem.getLaycanStartDate());
 		laycanEndDateValue.setValue(resourceItem.getLaycanEndDate());
 		latestShipmentDateValue.setValue(resourceItem.getLatestShipmentDate());
