@@ -28,21 +28,17 @@ public class QueryUserPresenterImpl implements QueryUserPresneter {
 
 	public void findAll() {
 		Page<User> list = userService.findAll(userView.getPageable());
-		userView.showPartyList(list);
+		userView.showUserList(list);
 	}
 
 	public void delete(Integer userId) {
 		userService.delete(userId);
 		Page<User> list = userService.findAll(userView.getPageable());
-		userView.showPartyList(list);
+		userView.showUserList(list);
 	}
 
 	public void search(String condition) {
-		if (condition.isEmpty()) {
-			userView.showPartyList(userService.findAll(userView.getPageable()));
-		} else {
-			Page<User> list = userService.queryByCondition(KeyDecodeUtil.decode(condition), userView.getPageable());
-			userView.showPartyList(list);
-		}
+		Page<User> list = userService.queryByCondition(KeyDecodeUtil.decode(condition), userView.getPageable());
+		userView.showUserList(list);
 	}
 }
