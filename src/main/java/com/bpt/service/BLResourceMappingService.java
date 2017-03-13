@@ -33,6 +33,6 @@ public class BLResourceMappingService {
 	}
 	
 	public Double getLoadTotalQty(Contractresource contractresource) {
-		return blResourceMappingRepository.getLoadTotalQty(contractresource);
-	}
+        return blResourceMappingRepository.getLoadTotalQty(contractresource);
+    }
 }

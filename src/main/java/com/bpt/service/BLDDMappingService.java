@@ -17,6 +17,7 @@ import com.bpt.entity.BLMapping;
 import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.City;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Province;
 import com.bpt.repository.BLDDMappingRepository;
@@ -48,5 +49,9 @@ public class BLDDMappingService {
 	
 	public void delete(BLDDMapping blm){
 		blDDMappingRepository.delete(blm);
+	}
+	
+	public List<BLDDMapping> findByDisportDeclaration(DisportDeclaration disportDeclaration) {
+		return blDDMappingRepository.findByDisportDeclaration(disportDeclaration);
 	}
 }

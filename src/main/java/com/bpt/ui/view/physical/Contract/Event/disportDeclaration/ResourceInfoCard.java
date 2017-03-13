@@ -25,12 +25,12 @@ public class ResourceInfoCard extends CustomComponent {
 	
 	public ResourceInfoCard() {
 		// gridview
-		GridLayout commodityInfo = new GridLayout(4, 7);
+		GridLayout commodityInfo = new GridLayout(2, 7);
 		setCompositionRoot(commodityInfo);
 		commodityInfo.addStyleName("erp-form-view");
 		commodityInfo.setWidth("100%");
 		commodityInfo.setColumnExpandRatio(0, 1.0f);
-		commodityInfo.setColumnExpandRatio(1, 3 * 1.0f);
+		commodityInfo.setColumnExpandRatio(1, 2 * 1.0f);
 
 		// ************* Line 1 *****************
 		Label contractRef = new Label("Contract Ref:");
@@ -51,7 +51,6 @@ public class ResourceInfoCard extends CustomComponent {
 		Label Commodity = new Label("Commodity:");
 		Commodity.addStyleName("erp-control-label");
 		CommodityValue = new Label();
-
 		CommodityValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(Commodity, 0, 2);
 		commodityInfo.addComponent(CommodityValue, 1, 2);

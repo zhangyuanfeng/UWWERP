@@ -3,13 +3,17 @@ package com.bpt.ui.view.physical.Contract.Event;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Item;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.BrowseDisportDeclarationEventView;
+import com.constant.ItemConstants;
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.BrowseVesselMovementView;
 import com.bpt.ui.view.physical.Contract.Event.VesselNomination.BrowseVesselNominationView;
-import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -17,9 +21,9 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @Component
@@ -164,7 +168,28 @@ public class ContractDetailEventView extends CustomComponent {
 
 				Button BrowseBtn = new Button("Browse");
 				BrowseBtn.addStyleName("link");
-				BrowseBtn.addClickListener(e -> {browseWindow(elementData);});
+				BrowseBtn.addClickListener(e -> {
+					// 取出事件类型
+					Item eventType = elementData.getEventId();
+					
+					// 根据事件类型的不同跳转到不同的界面进行后续相关的处理
+					switch ((int) eventType.getId()) {
+					case ItemConstants.ITEM_DISPORT_DECLARATION:
+						// 跳转到报盘处理界面
+						BrowseDisportDeclarationEventView browse = new BrowseDisportDeclarationEventView(context);
+						browse.setCaption("Browse");
+						browse.init(elementData);
+						UI.getCurrent().addWindow(browse);
+						break;
+						// 跳转
+					default:
+						BrowseContractEventWindow browseContractEventWindow = new BrowseContractEventWindow(context);
+						browseContractEventWindow.setCaption("Browse");
+						browseContractEventWindow.initBrowseData(elementData);
+						UI.getCurrent().addWindow(browseContractEventWindow);
+						break;
+					}
+				});
 				operationLayout.addComponents(editButton, BrowseBtn);
 				return operationLayout;
 			}

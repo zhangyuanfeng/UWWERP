@@ -11,6 +11,7 @@ import com.bpt.entity.BLMapping;
 import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.City;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Province;
 
@@ -25,5 +26,7 @@ public interface BLDDMappingRepository extends CrudRepository<BLDDMapping, Integ
 	public BLDDMapping findById(Integer id);
 	
 	public List<BLDDMapping> findByBl(Ladingbill bl);
+	
+	public List<BLDDMapping> findByDisportDeclaration(DisportDeclaration disportDeclaration);
 	
 }
