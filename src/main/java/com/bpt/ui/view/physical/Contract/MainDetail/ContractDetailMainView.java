@@ -829,7 +829,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.removeAllHeaderComponents();
 
 		// 提交编辑
-		Submit = new Button("Submit");
+		Submit = new Button("Save");
 		Submit.addStyleName("erp-btn erp-dark");
 
 		// 取消编辑
@@ -842,7 +842,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addHeaderComponents(Cancel);
 		// operation.setComponentAlignment(Submit, Alignment.MIDDLE_LEFT);
 		// operation.setComponentAlignment(Cancel, Alignment.MIDDLE_LEFT);
-	
+		mainInfoPanel.addBottomComponents(commAdd, "left");
 		initEvent();
 
 	}
