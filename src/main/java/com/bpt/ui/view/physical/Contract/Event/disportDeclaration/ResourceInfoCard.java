@@ -1,14 +1,8 @@
 package com.bpt.ui.view.physical.Contract.Event.disportDeclaration;
 
 import java.text.DecimalFormat;
-import java.text.SimpleDateFormat;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
-
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ship;
-import com.bpt.service.BillLadingService;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
@@ -22,7 +16,7 @@ public class ResourceInfoCard extends CustomComponent {
 	private Label CommodityValue;
 	private Label resourceRefValue;
 	private Label BrandValue;
-	
+
 	public ResourceInfoCard() {
 		// gridview
 		GridLayout commodityInfo = new GridLayout(2, 7);
@@ -69,7 +63,7 @@ public class ResourceInfoCard extends CustomComponent {
 		VesselValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(Vessel, 0, 4);
 		commodityInfo.addComponent(VesselValue, 1, 4);
-		
+
 		Label Quantity = new Label("Load Total Qty:");
 		Quantity.addStyleName("erp-control-label");
 		QuantityValue = new Label();
@@ -81,16 +75,16 @@ public class ResourceInfoCard extends CustomComponent {
 	// 初始化数据
 	public void init(Contractresource resource, Double loadTotalQty, Ship ship) {
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
-		DecimalFormat df = new DecimalFormat("##,###.00"); 
+		// SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
+		DecimalFormat df = new DecimalFormat("##,###.00");
 
 		CommodityValue.setValue(resource.getCommodity().getGroup().getName());
 		resourceRefValue.setValue(resource.getResourceRef());
 		BrandValue.setValue(resource.getCommodity().getName());
 		contractRefValue.setValue(resource.getContract().getContractId());
-		if (ship != null) 
+		if (ship != null)
 			VesselValue.setValue(ship.getName());
-		
+
 		if (loadTotalQty != null)
 			QuantityValue.setValue(df.format(loadTotalQty));
 	}

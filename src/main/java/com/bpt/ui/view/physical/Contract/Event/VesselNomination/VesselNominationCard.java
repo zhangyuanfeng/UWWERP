@@ -28,6 +28,8 @@ import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.service.ShipService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.manage.ship.ship.create.CreateShipWindow;
+import com.bpt.ui.view.manage.ship.ship.create.ShipSubmitAfter;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
@@ -48,10 +50,11 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.AbstractSelect.NewItemHandler;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
@@ -59,7 +62,7 @@ import com.vaadin.ui.Upload.SucceededListener;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class VesselNominationCard extends CustomComponent {
+public class VesselNominationCard extends CustomComponent implements ShipSubmitAfter {
 
 	private ShipInfoCard shipInfoCard;
 	private ResourceInfoCard resoruceInfoCard;
@@ -71,6 +74,7 @@ public class VesselNominationCard extends CustomComponent {
 	private BeanItemContainer<Ship> shipContainer;
 	private BeanItemContainer<Item> insuranceCoverContainer;
 	private ERPPanel panel;
+	private Button addShip;
 
 	private ContractShipmentEvent contractShipmentEvent;
 	@Autowired
@@ -127,8 +131,7 @@ public class VesselNominationCard extends CustomComponent {
 
 	private void initData() {
 		// 初始化船只
-		List<Ship> ships = shipService.findAll();
-		shipContainer.addAll(ships);
+		initShip();
 
 		// 初始化投保条款
 		ItemGroup contractTypeGroup = new ItemGroup();
@@ -141,6 +144,11 @@ public class VesselNominationCard extends CustomComponent {
 
 		// FTP文件处理器
 		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
+	}
+
+	private void initShip() {
+		shipContainer.removeAllItems();
+		shipContainer.addAll(shipService.findAll());
 	}
 
 	@PostConstruct
@@ -203,22 +211,15 @@ public class VesselNominationCard extends CustomComponent {
 	}
 
 	private void initEvent() {
-		shipValue.addValueChangeListener(e -> {
-			shipInfoCard.init((Ship) shipValue.getValue());
+		// 新增船只
+		addShip.addClickListener(e -> {
+			Window window = (Window) context.getBean(CreateShipWindow.class, VesselNominationCard.this);
+			UI.getCurrent().addWindow(window);
 		});
 
-		shipValue.setNewItemHandler(new NewItemHandler() {
-			@Override
-			public void addNewItem(String newItemCaption) {
-				Ship ship = new Ship();
-				ship.setName(newItemCaption);
-
-				shipService.save(ship);
-				shipContainer.addBean(ship);
-
-				shipValue.select(ship);
-				NotificationUtil.success("Added new Ship called " + newItemCaption);
-			}
+		// 根据选择的船只展示其信息
+		shipValue.addValueChangeListener(e -> {
+			shipInfoCard.init((Ship) shipValue.getValue());
 		});
 
 		upload.addSucceededListener(new SucceededListener() {
@@ -301,6 +302,10 @@ public class VesselNominationCard extends CustomComponent {
 		shipLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(shipLabel, 0, 0);
 
+		// 封装船下拉框以及新增船按钮
+		HorizontalLayout shipLayout = new HorizontalLayout();
+		mainInfo.addComponent(shipLayout, 1, 0);
+
 		shipContainer = new BeanItemContainer<Ship>(Ship.class);
 		shipValue = new ComboBox();
 		shipValue.addStyleName("erp-form-control");
@@ -309,7 +314,12 @@ public class VesselNominationCard extends CustomComponent {
 		shipValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		shipValue.setNewItemsAllowed(true);
 		shipValue.setItemCaptionPropertyId("name");
-		mainInfo.addComponent(shipValue, 1, 0);
+		shipLayout.addComponent(shipValue);
+
+		// Add Ship
+		addShip = new Button("Add Ship");
+		addShip.addStyleName("link");
+		shipLayout.addComponent(addShip);
 
 		// Demurrage Rate
 		Label demurrageRateLabel = new Label("Demurrage Rate:");
@@ -497,5 +507,11 @@ public class VesselNominationCard extends CustomComponent {
 	public void submit() {
 		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+	}
+
+	@Override
+	public void sumbit(Ship ship) {
+		initShip();
+		shipValue.setValue(ship);
 	}
 }

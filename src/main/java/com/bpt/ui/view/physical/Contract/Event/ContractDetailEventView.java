@@ -9,8 +9,8 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.physical.Contract.ContractTabRefresh;
 import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityWindow;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.BrowseDisportDeclarationEventView;
 import com.constant.ItemConstants;
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.BrowseVesselMovementView;
@@ -29,9 +29,8 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @Component
 @UIScope
-public class ContractDetailEventView extends CustomComponent {
+public class ContractDetailEventView extends CustomComponent implements ContractTabRefresh {
 
-	@SuppressWarnings("unused")
 	private ApplicationContext context;
 	private Contract contract;
 	private Table table;
@@ -172,7 +171,7 @@ public class ContractDetailEventView extends CustomComponent {
 				BrowseBtn.addClickListener(e -> {
 					// 取出事件类型
 					Item eventType = elementData.getEventId();
-					
+
 					// 根据事件类型的不同跳转到不同的界面进行后续相关的处理
 					switch ((int) eventType.getId()) {
 					case ItemConstants.ITEM_DISPORT_DECLARATION:
@@ -182,7 +181,7 @@ public class ContractDetailEventView extends CustomComponent {
 						browse.init(elementData);
 						UI.getCurrent().addWindow(browse);
 						break;
-						// 跳转
+					// 跳转
 					default:
 						BrowseContractEventWindow browseContractEventWindow = new BrowseContractEventWindow(context);
 						browseContractEventWindow.setCaption("Browse");
@@ -204,8 +203,8 @@ public class ContractDetailEventView extends CustomComponent {
 		setCompositionRoot(mainLayout);
 	}
 
-	public void browseWindow(ContractShipmentEvent elementData){
-		switch ((int)elementData.getEventId().getId()) {
+	public void browseWindow(ContractShipmentEvent elementData) {
+		switch ((int) elementData.getEventId().getId()) {
 		case ItemConstants.ITEM_Vessel_Movement:
 			BrowseVesselMovementView browseVesselMovementWindow = new BrowseVesselMovementView(context);
 			browseVesselMovementWindow.setWidth("800px");
@@ -213,7 +212,7 @@ public class ContractDetailEventView extends CustomComponent {
 			browseVesselMovementWindow.initData(elementData);
 			UI.getCurrent().addWindow(browseVesselMovementWindow);
 			break;
-		case  ItemConstants.ITEM_VESSEL_NOMINATION:
+		case ItemConstants.ITEM_VESSEL_NOMINATION:
 			BrowseVesselNominationView browseVesselNominationWindow = new BrowseVesselNominationView(context);
 			browseVesselNominationWindow.setWidth("800px");
 			browseVesselNominationWindow.setCaption("Browse");
@@ -230,8 +229,7 @@ public class ContractDetailEventView extends CustomComponent {
 			break;
 		}
 	}
-	
-	
+
 	public void initDate(Contract contract) {
 		this.contract = contract;
 
@@ -246,6 +244,12 @@ public class ContractDetailEventView extends CustomComponent {
 
 	public void setContract(Contract contract) {
 		this.contract = contract;
+	}
+
+	@Override
+	public void refresh() {
+		container.removeAllItems();
+		container.addAll(contractShipmentEventService.findByContract(contract));
 	}
 
 }

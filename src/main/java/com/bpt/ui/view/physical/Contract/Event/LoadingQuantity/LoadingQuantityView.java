@@ -12,18 +12,18 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractView;
+import com.bpt.ui.view.physical.Contract.Event.AbstractEventView;
 import com.bpt.util.NotificationUtil;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
 @SpringView(name = LoadingQuantityView.LOADING_QUANTITY_VIEW)
-public class LoadingQuantityView extends CustomComponent implements BaseView {
+public class LoadingQuantityView extends AbstractEventView implements BaseView {
 
 	public final static String LOADING_QUANTITY_VIEW = "loadingQuantityView";
 
@@ -80,6 +80,8 @@ public class LoadingQuantityView extends CustomComponent implements BaseView {
 			for (LoadingQuantityCard card : cards) {
 				card.submit();
 			}
+			
+			submitAfter();
 			NotificationUtil.success("Sumbit success!");
 		});
 	}

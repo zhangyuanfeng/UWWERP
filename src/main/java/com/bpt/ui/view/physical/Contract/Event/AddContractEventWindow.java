@@ -32,16 +32,12 @@ import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.DisportDeclara
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
-import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
-import com.bpt.ui.view.physical.Contract.loi.LoiView;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
-import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FileDownloader;
@@ -390,9 +386,11 @@ public class AddContractEventWindow extends Window {
 					Item eventType = (Item) eventTypeValue.getValue();
 					switch ((int) eventType.getId()) {
 					case ItemConstants.LOADING_QUANTITY: // Loading Quantity
-					case ItemConstants.ITEM_VESSEL_NOMINATION: // Vessel Nomination																
-					case ItemConstants.ITEM_DISPORT_DECLARATION: // Disport Declaration
-																	
+					case ItemConstants.ITEM_VESSEL_NOMINATION: // Vessel
+																// Nomination
+					case ItemConstants.ITEM_DISPORT_DECLARATION: // Disport
+																	// Declaration
+
 						List<ContractShipmentEvent> list = contractShipmentEventService
 								.findByContractresourceAndEventId(contractresource, eventType);
 						if (list.size() > 0) {

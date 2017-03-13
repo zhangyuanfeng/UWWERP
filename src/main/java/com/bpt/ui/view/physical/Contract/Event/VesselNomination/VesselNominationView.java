@@ -12,18 +12,18 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractView;
+import com.bpt.ui.view.physical.Contract.Event.AbstractEventView;
 import com.bpt.util.NotificationUtil;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
 @SpringView(name = VesselNominationView.VESSEL_NOMINATION_VIEW)
-public class VesselNominationView extends CustomComponent implements BaseView {
+public class VesselNominationView extends AbstractEventView implements BaseView {
 
 	public final static String VESSEL_NOMINATION_VIEW = "vesselNominationView";
 
@@ -44,7 +44,8 @@ public class VesselNominationView extends CustomComponent implements BaseView {
 			// 保存
 			for (VesselNominationCard card : cards) {
 				card.submit();
-			}
+			}			
+			submitAfter();
 			NotificationUtil.success("Sumbit success!");
 		});
 	}
