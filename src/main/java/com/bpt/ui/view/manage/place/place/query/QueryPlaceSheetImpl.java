@@ -62,7 +62,7 @@ public class QueryPlaceSheetImpl extends CustomComponent implements QueryPlaceSh
 		// 下方卡片布局
 		Panel panel = new Panel();
 		panel.setSizeFull();
-		panel.addStyleName("erp-nobackground erp-noborder crm-p-0");
+		panel.addStyleName("erp-nobackground erp-noborder erp-p-0");
 		
 		grid = new GridLayout(3, 1);
 		grid.setWidth("100%");

@@ -11106,6 +11106,10 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: none;
 }
 
+.steward .erp-form-group.erp-form-control {
+	border: none;
+}
+
 .steward .erp-form .v-filterselect {
 	border: none;
 }
@@ -11319,7 +11323,7 @@ div.v-layout.v-horizontal.v-widget {
 	border-right: none;
 }
 
-.steward .erp-checkbox > input ~ label:before, .steward .erp-checkbox > input ~ label:after {
+.steward .v-table-cell-content .v-checkbox > input ~ label:before, .steward .v-table-cell-content .v-checkbox > input ~ label:after, .steward .erp-checkbox > input ~ label:before, .steward .erp-checkbox > input ~ label:after {
 	height: 16px !important;
 	width: 16px !important;
 	line-height: 16px;
@@ -11328,18 +11332,18 @@ div.v-layout.v-horizontal.v-widget {
 	left: 0;
 }
 
-.steward .erp-checkbox > input ~ label:before, .steward .erp-radio .v-radiobutton > input ~ label:before {
+.steward .v-table-cell-content .v-checkbox > input ~ label:before, .steward .erp-checkbox > input ~ label:before, .steward .erp-radio .v-radiobutton > input ~ label:before {
 	border: 1px solid rgba(0, 0, 0, 0.15) !important;
 	background: transparent !important;
 	box-shadow: none !important;
 	text-shadow: none !important;
 }
 
-.steward .erp-checkbox > input:checked ~ label:before {
+.steward .v-table-cell-content .v-checkbox > input:checked ~ label:before, .steward .erp-checkbox > input:checked ~ label:before {
 	background: #3e70c9 !important;
 }
 
-.steward .erp-checkbox > input:checked ~ label:after {
+.steward .v-table-cell-content .v-checkbox > input:checked ~ label:after, .steward .erp-checkbox > input:checked ~ label:after {
 	color: #ffffff !important;
 }
 

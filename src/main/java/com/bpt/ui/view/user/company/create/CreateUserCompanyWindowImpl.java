@@ -110,7 +110,7 @@ public class CreateUserCompanyWindowImpl extends Window implements CreateUserCom
 		mainLayout.setComponentAlignment(btnLayout, Alignment.TOP_RIGHT);
 
 		Button selectTeam = new Button("Select Company");
-		selectTeam.addStyleName("erp-btn erp-primary");
+		selectTeam.addStyleName("erp-btn erp-primary erp-mb-5");
 		selectTeam.setIcon(FontAwesome.PLUS);
 		btnLayout.addComponent(selectTeam);
 		selectTeam.addClickListener(e -> {

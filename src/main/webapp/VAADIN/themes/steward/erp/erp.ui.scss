@@ -299,6 +299,9 @@
     -ms-box-shadow: none;
     box-shadow: none;
   }
+  .erp-form-group.erp-form-control{
+    border:none;
+  }
   .erp-form .v-filterselect{border:none;}
   .erp-form .v-filterselect .v-filterselect-input{
     border: 1px solid rgba(0, 0, 0, 0.15);
@@ -505,6 +508,8 @@
   }
 
   /*checkbox,radio*/
+  .v-table-cell-content .v-checkbox > input ~ label:before,
+  .v-table-cell-content .v-checkbox > input ~ label:after,
   .erp-checkbox > input ~ label:before, .erp-checkbox > input ~ label:after {
     height: 16px !important;
     width: 16px !important;
@@ -514,6 +519,7 @@
     left: 0;
   }
 
+  .v-table-cell-content .v-checkbox > input ~ label:before,
   .erp-checkbox > input ~ label:before,
   .erp-radio .v-radiobutton > input ~ label:before {
     border: 1px solid rgba(0, 0, 0, 0.15) !important;
@@ -522,9 +528,11 @@
     text-shadow: none !important;
 
   }
+  .v-table-cell-content .v-checkbox > input:checked ~ label:before,
   .erp-checkbox > input:checked ~ label:before {
     background: $erp-form-control-blue !important;
   }
+  .v-table-cell-content .v-checkbox > input:checked ~ label:after,
   .erp-checkbox > input:checked ~ label:after {
     color: #ffffff !important;
   }
