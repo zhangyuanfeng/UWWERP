@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 
 import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
@@ -26,6 +27,7 @@ import com.bpt.entity.Ship;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
@@ -71,6 +73,8 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private BLResourceMappingService blResourceMappingService;
+	@Autowired
+	private DisportDeclarationService disportDeclarationService;
 	@Autowired
 	private FileTemplateService fileTemplateService;
 	@Autowired
@@ -136,11 +140,22 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		contractEventFileContainer.addAll(contractEventFileList);
 
 		DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-		DisportDeclaration disportDeclaration = new DisportDeclaration();
-		disportDeclaration.setResource(resource);
-		card.init(disportDeclaration, DisportDeclarationEventCard.this);
-		cardLayout.addComponent(card);
-		cards.add(card);
+		
+		List<DisportDeclaration> disportDeclarationList = disportDeclarationService.findByResource(resource);
+		if (ObjectUtils.isEmpty(disportDeclarationList)) {
+			DisportDeclaration disportDeclaration = new DisportDeclaration();
+			disportDeclaration.setResource(resource);
+			card.init(disportDeclaration, DisportDeclarationEventCard.this);
+			cardLayout.addComponent(card);
+			cards.add(card);
+		} else {
+			for (DisportDeclaration disportDeclaration : disportDeclarationList) {
+				disportDeclaration.setResource(resource);
+				card.init(disportDeclaration, DisportDeclarationEventCard.this);
+				cardLayout.addComponent(card);
+				cards.add(card);
+			}
+		}
 	}
 
 	private void initData() {

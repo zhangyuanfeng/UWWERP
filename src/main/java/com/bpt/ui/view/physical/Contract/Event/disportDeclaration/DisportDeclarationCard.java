@@ -37,6 +37,7 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HasComponents;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
@@ -144,6 +145,9 @@ public class DisportDeclarationCard extends CustomComponent {
 		
 		// 按钮
 		Button RemoveButton = new Button("Remove");
+		if (disportDeclaration != null && disportDeclaration.getId() != null) {
+			RemoveButton.setEnabled(false);
+		}
 		panel.addHeaderComponents(RemoveButton);
 		RemoveButton.addStyleName("erp-btn erp-primary");
 		RemoveButton.addClickListener(e -> {
@@ -296,7 +300,17 @@ public class DisportDeclarationCard extends CustomComponent {
 	}
 	
 	public void submit() {
+		
+		 HasComponents component = UI.getCurrent().getContent().getParent();
+		 UI c = component.getUI();
+		 
 		DisportDeclaration disportDeclaration = getDisportDeclaration();
+		
+		List<BLDDMapping> list = blDDMappingService.findByDisportDeclaration(disportDeclaration);
+		if (!ObjectUtils.isEmpty(list)) {
+			blDDMappingService.delete(list);
+		}
+		
 		disportDeclarationService.save(disportDeclaration, blDDMappingList);
 	}
 	
