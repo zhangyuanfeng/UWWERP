@@ -21,6 +21,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Port;
 import com.bpt.entity.User;
+import com.bpt.service.BLDDMappingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
 import com.bpt.service.DisportDeclarationService;
@@ -70,6 +71,8 @@ public class DisportDeclarationCard extends CustomComponent {
 	@Autowired
 	private DisportDeclarationService disportDeclarationService;
 	@Autowired
+	private BLDDMappingService blDDMappingService;
+	@Autowired
 	private ApplicationContext context;
 
 	public DisportDeclarationCard() {
@@ -111,8 +114,26 @@ public class DisportDeclarationCard extends CustomComponent {
 				nominators.add(contract.getShipCounterpartyId());
 			}
 		}
+		
 		AgentNominatorContainer.removeAllItems();
 		AgentNominatorContainer.addAll(nominators);
+		
+		blDDMappingContainer.removeAllItems();
+		if (disportDeclaration != null && disportDeclaration.getId() != null) {
+			if (disportDeclaration.getPort() != null)
+				DisportDeclarationValue.setValue(disportDeclaration.getPort());
+			
+			if (disportDeclaration.getDisportAgent() != null)
+				DisportAgentValue.setValue(disportDeclaration.getDisportAgent());
+			
+			if (disportDeclaration.getAgentNominator() != null)
+				AgentNominatorValue.setValue(disportDeclaration.getAgentNominator());
+			
+			if (disportDeclaration.getQuantity() != null)
+				QtyDeclaredValue.setValue(disportDeclaration.getQuantity().toString());
+			
+			blDDMappingContainer.addAll(blDDMappingService.findByDisportDeclaration(disportDeclaration));
+		}
 	}
 
 	private void initUI() {
@@ -292,7 +313,7 @@ public class DisportDeclarationCard extends CustomComponent {
 			disportDeclaration.setAgentNominator((Company) AgentNominatorValue.getValue());
 		
 		if (!StringUtils.isTrimEmpty(QtyDeclaredValue.getValue()))
-			disportDeclaration.setQuantity(new Double(QtyDeclaredValue.getValue()));
+			disportDeclaration.setQuantity(new Double(QtyDeclaredValue.getValue().replaceAll(",", "")));
 		
 		disportDeclaration.setCreateBy(getCurrentUser());
 		disportDeclaration.setCreateTime(new Date());

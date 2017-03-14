@@ -6,15 +6,14 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
-import com.bpt.entity.Item;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractTabRefresh;
 import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityWindow;
-import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.BrowseDisportDeclarationEventView;
-import com.constant.ItemConstants;
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.BrowseVesselMovementView;
 import com.bpt.ui.view.physical.Contract.Event.VesselNomination.BrowseVesselNominationView;
+import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.BrowseDisportDeclarationEventView;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -205,6 +204,13 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			window.setCaption("Browse");
 			window.init(elementData);
 			UI.getCurrent().addWindow(window);
+			break;
+		case ItemConstants.ITEM_DISPORT_DECLARATION:
+			BrowseDisportDeclarationEventView browseDisportDeclarationEventView = new BrowseDisportDeclarationEventView(context);
+			browseDisportDeclarationEventView.setWidth("800px");
+			browseDisportDeclarationEventView.setCaption("Browse");
+			browseDisportDeclarationEventView.init(elementData);
+			UI.getCurrent().addWindow(browseDisportDeclarationEventView);
 			break;
 		default:
 			break;
