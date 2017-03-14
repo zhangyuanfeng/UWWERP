@@ -11090,7 +11090,7 @@ div.v-layout.v-horizontal.v-widget {
 	word-break: break-all;
 }
 
-.steward .erp-form-control, .steward .erp-form .v-filterselect, .steward .erp-form .v-textfield, .steward .erp-form .v-textarea {
+.steward .erp-form-control, .steward .erp-form .v-textarea, .steward .erp-form .v-textfield {
 	display: block;
 	border: 1px solid rgba(0, 0, 0, 0.15);
 	border: 1px solid #b7b9bd;
@@ -11106,11 +11106,20 @@ div.v-layout.v-horizontal.v-widget {
 	box-shadow: none;
 }
 
-.steward .erp-form .v-filterselect-input {
+.steward .erp-form .v-filterselect {
 	border: none;
 }
 
-.steward .erp-form-control:focus, .steward .erp-form .v-filterselect:focus, .steward .erp-form .v-textfield:focus, .steward .erp-form .v-textarea:focus {
+.steward .erp-form .v-filterselect .v-filterselect-input {
+	border: 1px solid rgba(0, 0, 0, 0.15);
+	background: #fff;
+	color: #55595c;
+	border-radius: 0;
+	height: 34px;
+	line-height: 1.25;
+}
+
+.steward .erp-form-control:focus {
 	border: 1px solid rgba(0, 0, 0, 0.15);
 	outline: none;
 	-webkit-transition: all 0.2s ease-in-out;
@@ -11143,8 +11152,16 @@ div.v-layout.v-horizontal.v-widget {
 	margin-bottom: -13px;
 }
 
-.steward .erp-form .v-filterselect.v-widget.v-filterselect-error {
-	border-color: #ed473b;
+.steward .erp-form .v-filterselect-error {
+	border: none;
+}
+
+.steward .erp-form .v-filterselect-error .v-filterselect-input {
+	border: 1px solid #ed473b;
+}
+
+.steward .erp-form .v-select-optiongroup-error.erp-radio .v-radiobutton > input ~ label:before {
+	border: 1px solid #ed473b !important;
 }
 
 .steward .erp-form-view {
@@ -11227,7 +11244,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .erp-form-control .v-filterselect-input {
-	border: none !important;
+	border: none;
 	-moz-box-shadow: none !important;
 	-webkit-box-shadow: none !important;
 	-o-box-shadow: none !important;

@@ -81,7 +81,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 	public  VerticalLayout buildPanel(){
 		//放置一个垂直布局，代替Panel，使具有滚动条的效果
 		VerticalLayout replacePanel = new VerticalLayout();
-		replacePanel.setWidth("300px");
+		replacePanel.setWidth("400px");
 		replacePanel.addStyleName("vertical-layout-scroll-hight");
 		
 		//用于放置GridLayout的布局

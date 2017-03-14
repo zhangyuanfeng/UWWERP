@@ -82,8 +82,7 @@ public class CreateUserCompanyWindowImpl extends Window implements CreateUserCom
 
 		// 保存按钮
 		submit = new Button(StringConstants.SAVE);
-		submit.setWidth("300px");
-		submit.addStyleName("crm-btn crm-primary");
+		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 	}
@@ -111,6 +110,7 @@ public class CreateUserCompanyWindowImpl extends Window implements CreateUserCom
 		mainLayout.setComponentAlignment(btnLayout, Alignment.TOP_RIGHT);
 
 		Button selectTeam = new Button("Select Company");
+		selectTeam.addStyleName("erp-btn erp-primary");
 		selectTeam.setIcon(FontAwesome.PLUS);
 		btnLayout.addComponent(selectTeam);
 		selectTeam.addClickListener(e -> {
