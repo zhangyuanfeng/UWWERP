@@ -24,6 +24,7 @@ import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
@@ -50,6 +51,7 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 	private TextField email;
 	
 	private Button submit;
+	private CheckBox isActived;
 	
 	private GridLayout grid;
 	
@@ -149,6 +151,7 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 			user.setLastname(StringUtils.formatSpaces(lastname.getValue()));
 			user.setMobile(StringUtils.trimSpaces(mobile.getValue()));
 			user.setEmail(StringUtils.trimSpaces(email.getValue()));
+			user.setIsActived(isActived.getValue());
 
 			if (StringUtils.isTrimEmpty(userid.getValue())) {
 				showInfo(StringConstants.USER_ACCOUNT_CANNOT_BE_NULL);
@@ -262,7 +265,7 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 	// 放置客户信息的GridLayout
 	public GridLayout buildUserGrid() {
 		
-		grid = new GridLayout(2, 6);
+		grid = new GridLayout(2, 7);
 		grid.setWidth("100%");
 		grid.setColumnExpandRatio(0, 4 * 1.0f);
 		grid.setColumnExpandRatio(1, 1.0f);
@@ -290,12 +293,21 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 		email.addValidator(new RegexpValidator("\\w+([-+.]\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*","The E-Mail is not in the correct format."));
 		email.setWidth("250px");
 		
+		//用户是否处于活动状态 isActive
+		HorizontalLayout isactivelayout=new HorizontalLayout();
+		isactivelayout.setSpacing(true);
+		isactivelayout.addComponent(new Label("isActived"));
+		isActived=new CheckBox();
+		isActived.setValue(true);
+		isactivelayout.addComponent(isActived);
+		
 		grid.addComponent(userid, 0, 0); 
 		grid.addComponent(password, 0, 1); 
 		grid.addComponent(firstname, 0, 2);
 		grid.addComponent(lastname, 0, 3);
 		grid.addComponent(mobile, 0, 4);
 		grid.addComponent(email, 0, 5);
+		grid.addComponent(isactivelayout, 0, 6);
 		
 		return grid;
 	}
@@ -439,6 +451,9 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 		
 		if (user.getEmail()!=null)
 			email.setValue(user.getEmail());
+		
+		if (user.getIsActived()!=null)
+		isActived.setValue(user.getIsActived());
 	}
 	
 	@Override

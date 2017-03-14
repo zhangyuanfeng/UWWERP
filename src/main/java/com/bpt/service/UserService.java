@@ -35,9 +35,9 @@ public class UserService {
 	}
 
 	public List<User> findAll() {
-		return userRepository.findAll();
+		return userRepository.findByIsActived(true);
 	}
-	
+		
 	public Page<User> findAll(Pageable pageable) {
 		return userRepository.findAll(null,pageable);
 	}
@@ -112,5 +112,10 @@ public class UserService {
 	
 	public int countByUserid(String userid) {
 		return userRepository.countByUserid(userid);
+	}
+	
+	public List<User> findByIsActived(Boolean isActive){
+		return userRepository.findByIsActived(isActive);
+		
 	}
 }

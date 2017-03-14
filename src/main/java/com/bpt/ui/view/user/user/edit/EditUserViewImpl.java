@@ -14,6 +14,7 @@ import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.TextField;
@@ -33,6 +34,7 @@ public class EditUserViewImpl extends Window implements EditUserView {
 	private TextField lastname;
 	private TextField mobile;
 	private TextField email;
+	private CheckBox isActive;
 	
 	private Button submit;
 	
@@ -95,7 +97,7 @@ public class EditUserViewImpl extends Window implements EditUserView {
 	// 放置客户信息的GridLayout
 	public GridLayout buildCompanyGrid() {
 		
-		grid = new GridLayout(2, 6);
+		grid = new GridLayout(2, 7);
 		grid.setWidth("100%");
 		grid.setColumnExpandRatio(0, 4 * 1.0f);
 		grid.setColumnExpandRatio(1, 1.0f);
@@ -123,12 +125,15 @@ public class EditUserViewImpl extends Window implements EditUserView {
 		email.addValidator(new RegexpValidator("\\w+([-+.]\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*","The E-Mail is not in the correct format."));
 		email.setWidth("250px");
 		
+		isActive=new CheckBox();		
+		
 		grid.addComponent(userid, 0, 0); 
 		grid.addComponent(password, 0, 1); 
 		grid.addComponent(firstname, 0, 2);
 		grid.addComponent(lastname, 0, 3);
 		grid.addComponent(mobile, 0, 4);
 		grid.addComponent(email, 0, 5);
+		grid.addComponent(isActive, 0, 6);
 		
 		return grid;
 	}
@@ -210,6 +215,7 @@ public class EditUserViewImpl extends Window implements EditUserView {
 			user.setLastname(StringUtils.formatSpaces(lastname.getValue()));
 			user.setMobile(StringUtils.trimSpaces(mobile.getValue()));
 			user.setEmail(StringUtils.trimSpaces(email.getValue()));
+			user.setIsActived(isActive.getValue());
 
 			if (StringUtils.isTrimEmpty(userid.getValue())) {
 				showInfo(StringConstants.USER_ACCOUNT_CANNOT_BE_NULL);
@@ -262,6 +268,13 @@ public class EditUserViewImpl extends Window implements EditUserView {
 			email.clear();
 		else
 			email.setValue(user.getEmail());
+		
+		if (user.getIsActived()==null)
+			isActive.clear();
+		else
+			isActive.setValue(user.getIsActived());
+
+		
 	}
 
 	public void submitAfter() {

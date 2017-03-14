@@ -13,6 +13,7 @@ import com.bpt.ui.event.LoginEvent;
 import com.bpt.ui.event.LogoutEvent;
 import com.bpt.ui.page.MainPage;
 import com.bpt.ui.page.login.LoginPage;
+import com.bpt.util.NotificationUtil;
 import com.constant.DisplayConstants;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
@@ -152,6 +153,10 @@ public class MainUI extends UI {
 	public void userLoginEvent(final LoginEvent event) {
 		User user = userservice.findByNameAndPassword(event.getAccount(), event.getPassword());
 		if (user != null) {
+			   if(!user.getIsActived()){
+				  NotificationUtil.error("This user is not actived");
+				  return;
+			   }			
 			VaadinSession.getCurrent().setAttribute(User.class.getName(), user);
 
 			if (event.getKeep().equals("Y")) {

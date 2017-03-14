@@ -48,7 +48,8 @@ public class UserInfoView extends CustomComponent implements BaseView {
 	private Label lastname;
 	private Label mobile;
 	private Label email;
-
+	private Label isActived;
+	
 	private Button editUser;
 
 	private GridLayout parytInfo;
@@ -97,9 +98,11 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		editUser = new Button(StringConstants.EDIT_USER);
 		editUser.addStyleName("erp-btn erp-dark");
 		panel.addHeaderBtns(editUser);
+		
+		
 
 		// 客户基本信息
-		parytInfo = new GridLayout(2, 6);
+		parytInfo = new GridLayout(2, 7);
 		parytInfo.addStyleName("erp-form-view");
 		parytInfo.setSizeUndefined();
 		panel.addBodyContent(parytInfo);
@@ -146,6 +149,13 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		parytInfo.addComponent(emailLabel, 0, 5);
 		parytInfo.addComponent(email, 1, 5);
 
+		Label isActivedLabel=new Label("isActived");
+		isActivedLabel.addStyleName("erp-control-label");
+		isActived=new Label();
+		isActived.addStyleName("erp-form-control");
+		parytInfo.addComponent(isActivedLabel, 0, 6);
+		parytInfo.addComponent(isActived, 1, 6);
+		
 		return panel;
 	}
 
@@ -300,6 +310,9 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		if (user.getEmail() != null)
 			email.setValue(user.getEmail());
 
+		if(user.getIsActived()!=null)
+	       isActived.setValue(user.getIsActived()==true?"Active":"DeActive");
+		
 		teamsContainer.removeAllItems();
 		teamsContainer.addAll(userMemebers);
 
