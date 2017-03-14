@@ -83,6 +83,7 @@ public class EditLCWindow extends Window {
 	private TextField LCReferenceValue;
 	private TextField LCDescValue;
 	
+	private Button save;
 	private Button submit;
 	private Button resubmit;
 	private Button cancel;
@@ -462,6 +463,9 @@ public class EditLCWindow extends Window {
 		mainLayout.addComponent(ActionLayout);
 		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 		
+		save = new Button("Save Draft");
+		save.addStyleName("erp-btn erp-primary erp-mr-5");
+		
 		submit = new Button("Submit LC");
 		submit.addStyleName("erp-btn erp-dark erp-mr-5");
 		
@@ -471,16 +475,16 @@ public class EditLCWindow extends Window {
 		cancel = new Button("Delete LC");
 		cancel.addStyleName("erp-btn erp-secondary");
 
-		ActionLayout.addComponent(submit);
-		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+		ActionLayout.addComponent(save);
+		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 		
 		initEvent();
 	}
 
 	private void initEvent() {
-		submit.addClickListener(e -> {
+		save.addClickListener(e -> {
 			
-			submit.setEnabled(false);
+			save.setEnabled(false);
 			
 			lc.setUpdateBy(getCurrentUser());
 			lc.setUpdateTime(new Date());
@@ -492,34 +496,6 @@ public class EditLCWindow extends Window {
 			lc.setLcShortDesc(LCDescValue.getValue());
 			
 			lc = lcService.save(lc);
-			
-			Contract contract = null;
-			LcResourceMappingList = lcResourceService.findByLetterofcredit(lc);
-			
-			if (!ObjectUtils.isEmpty(LcResourceMappingList)) {
-				for(LcResourceMapping lcresource:LcResourceMappingList){
-					if (contract == null 
-							&& lcresource.getResource() != null 
-							&& lcresource.getResource().getContract() != null)
-						contract = lcresource.getResource().getContract();
-					else
-						break;
-				}
-			}
-			
-			if (contract != null) {
-				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("LCConfirm").latestVersion().singleResult();
-
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-				variables.put("eventType", "LC");
-				variables.put("eventAction", "Submit");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(lc.getId()).toString());
-
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
-			}
 			
 		    commitAfter();						
 		});
@@ -692,20 +668,23 @@ public class EditLCWindow extends Window {
 			
 			table.setPageLength(table.getItemIds().size());
 			
-			if(lc.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT){
+/*			if(lc.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT){
+				save.setVisible(true);
 				submit.setVisible(true);
 				resubmit.setVisible(false);
 				cancel.setVisible(true);
 			}else if(lc.getStatus().getId() == ItemConstants.ITEM_LC_Rejected){
+				save.setVisible(false);
 				submit.setVisible(false);
 				resubmit.setVisible(true);
 				cancel.setVisible(true);
 			}else{
+				save.setVisible(false);
 				submit.setVisible(false);
 				resubmit.setVisible(false);
 				cancel.setVisible(false);
 			}
-	}
+*/	}
 	
 
     //提交后关闭
