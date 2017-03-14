@@ -137,7 +137,7 @@ public class HomeView extends CustomComponent implements BaseView {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Task elementData = (Task) itemId;
-		    	return new Label((String) taskService.getVariable(elementData.getId(), "costId"));
+		    	return new Label((String) taskService.getVariable(elementData.getId(), "eventId"));
 		    	
 		    }
 		});
