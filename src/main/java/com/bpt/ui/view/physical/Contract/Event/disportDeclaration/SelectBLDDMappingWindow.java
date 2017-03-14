@@ -180,7 +180,7 @@ public class SelectBLDDMappingWindow extends Window {
 			
 			String BillQty = tmp.getWeight() == null ? "0" : tmp.getWeight().toString();
 			Label weight = new Label(BillQty);
-			if (tmp.getWeight() == null) {
+			if (tmp.getWeight() == null || tmp.getWeight() == 0) {
 				select.setEnabled(false);
 			}
 			
