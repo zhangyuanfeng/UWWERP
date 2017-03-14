@@ -60,7 +60,7 @@
         </activiti:executionListener>
       </extensionElements>
     </endEvent>
-    <userTask id="usertask1" name="Finance Dept Mgr Confirm">
+    <userTask id="Approve3" name="Finance Dept Mgr Confirm">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -72,7 +72,7 @@
         </activiti:taskListener>
       </extensionElements>
     </userTask>
-    <userTask id="usertask2" name="Company Manager Confirm">
+    <userTask id="Approve4" name="Company Manager Confirm">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -102,20 +102,20 @@
     <sequenceFlow id="flow29" name="Reject" sourceRef="Approve2" targetRef="Rejected">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <sequenceFlow id="flow30" name="Reject" sourceRef="usertask1" targetRef="Rejected">
+    <sequenceFlow id="flow30" name="Reject" sourceRef="Approve3" targetRef="Rejected">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <sequenceFlow id="flow31" name="Reject" sourceRef="usertask2" targetRef="Rejected">
+    <sequenceFlow id="flow31" name="Reject" sourceRef="Approve4" targetRef="Rejected">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <sequenceFlow id="flow32" name="Approve" sourceRef="usertask2" targetRef="endevent1">
+    <sequenceFlow id="flow32" name="Approve" sourceRef="Approve4" targetRef="endevent1">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <sequenceFlow id="flow36" name="Approve" sourceRef="Approve2" targetRef="usertask1">
+    <sequenceFlow id="flow36" name="Approve" sourceRef="Approve2" targetRef="Approve3">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <sequenceFlow id="flow37" name="Approve" sourceRef="usertask1" targetRef="usertask2"></sequenceFlow>
-    <userTask id="usertask4" name="Bussiness Dept Mgr Confirm">
+    <sequenceFlow id="flow37" name="Approve" sourceRef="Approve3" targetRef="Approve4"></sequenceFlow>
+    <userTask id="Approve1" name="Bussiness Dept Mgr Confirm">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -127,13 +127,13 @@
         </activiti:taskListener>
       </extensionElements>
     </userTask>
-    <sequenceFlow id="flow39" name="Approve" sourceRef="Approve" targetRef="usertask4">
+    <sequenceFlow id="flow39" name="Approve" sourceRef="Approve" targetRef="Approve1">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <sequenceFlow id="flow40" name="Approve" sourceRef="usertask4" targetRef="Approve2">
+    <sequenceFlow id="flow40" name="Approve" sourceRef="Approve1" targetRef="Approve2">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <sequenceFlow id="flow41" name="Reject" sourceRef="usertask4" targetRef="Rejected">
+    <sequenceFlow id="flow41" name="Reject" sourceRef="Approve1" targetRef="Rejected">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
     </sequenceFlow>
     <textAnnotation id="textannotation1">
@@ -160,13 +160,13 @@
       <bpmndi:BPMNShape bpmnElement="endevent2" id="BPMNShape_endevent2">
         <omgdc:Bounds height="35.0" width="35.0" x="306.0" y="1.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape bpmnElement="usertask1" id="BPMNShape_usertask1">
+      <bpmndi:BPMNShape bpmnElement="Approve3" id="BPMNShape_Approve3">
         <omgdc:Bounds height="61.0" width="105.0" x="120.0" y="347.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape bpmnElement="usertask2" id="BPMNShape_usertask2">
+      <bpmndi:BPMNShape bpmnElement="Approve4" id="BPMNShape_Approve4">
         <omgdc:Bounds height="61.0" width="105.0" x="119.0" y="453.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape bpmnElement="usertask4" id="BPMNShape_usertask4">
+      <bpmndi:BPMNShape bpmnElement="Approve1" id="BPMNShape_Approve1">
         <omgdc:Bounds height="61.0" width="105.0" x="119.0" y="167.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="textannotation1" id="BPMNShape_textannotation1">

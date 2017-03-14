@@ -126,7 +126,7 @@ public class ItemConstants {
 	// 付款Reject
 	public static final int ITEM_PAYMENT_REJECT = 40;
 	// 采购费
-	public static final int ITEM_PURCHASE = 29;
+	public static final int ITEM_Provisional_Price_Cost = 29;
 
 	public static final int ITEM_COST_REQUEST = 128;
 
