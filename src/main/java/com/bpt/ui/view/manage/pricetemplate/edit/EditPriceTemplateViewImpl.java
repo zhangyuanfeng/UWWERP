@@ -14,11 +14,11 @@ import com.bpt.service.PriceComponentDetailService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.pricetemplate.PriceTemplateManageView;
 import com.bpt.ui.view.manage.pricetemplate.create.CreatePriceFormulaWindowImpl;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -30,7 +30,6 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
@@ -164,7 +163,7 @@ public class EditPriceTemplateViewImpl extends CustomComponent implements BaseVi
 			  if(isNumeric(precision.getValue()))
 			    priceTemplate.setAccuracy(new Integer(precision.getValue()));
 			  else{
-			    showError("please input a integer in precision");
+			    NotificationUtil.error("please input a integer in precision");
 			    return;
 			    }			  
 			}
@@ -233,7 +232,8 @@ public class EditPriceTemplateViewImpl extends CustomComponent implements BaseVi
 		if(priceTemplate.getPriceType()!=null)
 		priceTypeBox.setValue(priceTemplate.getPriceType());
 		if(priceTemplate.getComponentName()!=null){
-		  componentNameBox.setValue(priceComponentDetailService.findByComponentName(priceTemplate.getComponentName()));
+		  componentNameBox.setValue(priceComponentDetailService.
+				  findByComponentNameAndType(priceTemplate.getComponentName(),priceTemplate.getPriceType()));
 		}
 		if(priceTemplate.getComponentDetail()!=null)
 		componentDetail.setValue(priceTemplate.getComponentDetail());
@@ -245,7 +245,7 @@ public class EditPriceTemplateViewImpl extends CustomComponent implements BaseVi
 	
 	@Override
 	public void showError(String info){
-		Notification.show(info);
+		 NotificationUtil.error(info);
 	}
 	
 	public boolean isNumeric(String str){ 

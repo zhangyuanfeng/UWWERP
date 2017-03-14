@@ -13,6 +13,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.PriceComponentDetail;
 import com.bpt.entity.PriceTemplate;
 import com.bpt.ui.view.manage.pricetemplate.PriceTemplateManageView;
+import com.bpt.util.NotificationUtil;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.BeanItemContainer;
@@ -20,7 +21,6 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
@@ -205,7 +205,7 @@ public class CreatePriceTemplateWindowImpl extends Window implements CreatePrice
 	
 	@Override
 	public void showError(String info){
-		Notification.show(info);
+		 NotificationUtil.error(info);
 	}
 	
 	public boolean isNumeric(String str){ 

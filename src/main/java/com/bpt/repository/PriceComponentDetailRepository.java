@@ -30,4 +30,7 @@ public interface PriceComponentDetailRepository
 
 	@Query("select p from PriceComponentDetail p where lower(p.componentName)= lower(:name)")
 	public PriceComponentDetail findBycomponentName(@Param("name") String name);
+	
+	@Query("select p from PriceComponentDetail p where lower(p.componentName)= lower(:name) and p.componentType=:item)")
+	public PriceComponentDetail findByComponentNameAndComponentType(@Param("name") String name,@Param("item") Item item);
 }

@@ -60,18 +60,24 @@ public class CreatePriceTemplatePresenterImpl implements CreatePriceTemplatePres
 		}
 		
 		if(priceTemplateService.findBytemplateName(priceTemplate.getTemplateName())==null){
-			priceTemplateService.submit(priceTemplate);
+			priceTemplateService.submit(priceTemplate);  //模版名不存在保存
 			window.submitAfter();
 		}else{ 
           if(!priceTemplateService.findBytemplateName(priceTemplate.getTemplateName()).getPriceType()
         		  .getName().equals(priceTemplate.getPriceType().getName())){
-        	window.showError("PriceType is not right");
-        	return;
-          }else{
+        	//window.showError("PriceType is not right");  //模版名存在但price Type 不同 可以保存
+        	//return;
+  			priceTemplateService.submit(priceTemplate);       	         	  
+  			window.submitAfter();   
+          }else {                              // 模版名存在,price Type相同  不可以保存        
+        	  window.showError("Template Name has exists"); 
+        	  return;
+           }          
+ /*           else{
         	  priceTemplateService.submit(priceTemplate);
-        	  window.submitAfter();
+        	  window.submitAfter();           
           }         
-		}			
+*/		}			
 				
 	}
 	

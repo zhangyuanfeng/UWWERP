@@ -36,6 +36,10 @@ public class PriceComponentDetailService {
 		return priceComponentDetailRepository.findByComponentName(name);
 	}
 	
+	public PriceComponentDetail findByComponentNameAndType(String name,Item item) {
+		return priceComponentDetailRepository.findByComponentNameAndComponentType(name,item);
+	}
+	
 	public List<PriceComponentDetail> findAll() {
 		return priceComponentDetailRepository.findAll();
 	}

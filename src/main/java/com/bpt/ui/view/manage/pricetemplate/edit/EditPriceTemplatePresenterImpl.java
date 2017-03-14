@@ -71,37 +71,55 @@ public class EditPriceTemplatePresenterImpl implements EditPriceTemplatePresente
 		if (priceTemplateService.findByTtemplateName(priceTemplate.getTemplateName()).size() == 0) {
 			priceTemplateService.submit(priceTemplate);
 		} else { // 有该模版名且只有一条记录，保存时分两种情况
-					// 1.模版名没变，price type改变，直接保存
-					// 2.模版名改变，改变后的模版名只有一条记录，需判断price type是否一致
+					// 1.模版名没变，price type改变，
+					// 2.模版名改变，改变后的模版名只有一条记录，需判断price type是否一致 
 			if (priceTemplateService.findByTtemplateName(priceTemplate.getTemplateName()).size() == 1) {
 				List<PriceTemplate> list = priceTemplateService.findByTtemplateName(priceTemplate.getTemplateName());
 				PriceTemplate temp = null;
 				for (PriceTemplate temppriceTemplate : list) {
 					temp = temppriceTemplate;
-				}
+				} //03-14该，模版名没变，price type改变，如果是当前记录，保存，不是当前记录，price type不一样，保存，一样的就报错								
 				if (!temp.getId().equals(priceTemplate.getId())) {
-					if (!temp.getPriceType().getName().equals(priceTemplate.getPriceType().getName())) {
-						view.showError("PriceType is not right");
-						return;
-					} else
-						priceTemplateService.submit(priceTemplate);
+					if(temp.getTemplateName().equals(priceTemplate.getTemplateName())){
+						if (!temp.getPriceType().getName().equals(priceTemplate.getPriceType().getName()))
+							priceTemplateService.submit(priceTemplate);
+							else{
+							view.showError("Template name has exists");
+							return;
+						} 
+					}										
 				} else {
-					priceTemplateService.submit(priceTemplate);
+					if(temp.getTemplateName().equals(priceTemplate.getTemplateName())){
+						if (!temp.getPriceType().getName().equals(priceTemplate.getPriceType().getName()))
+							priceTemplateService.submit(priceTemplate);
+							else{
+							view.showError("Template name has exists");
+							return;
+						} 
+					}
 				}
-			} else {//
-				List<PriceTemplate> list = priceTemplateService.findByTtemplateName(priceTemplate.getTemplateName());
-				PriceTemplate temp = null;
+			} else {//03-14该,通过模版名和price Type查询有无记录，无则保存，有则报错
+				List<PriceTemplate> list = priceTemplateService.findByTtemplateNameAndPriceType(priceTemplate.getTemplateName(),priceTemplate.getPriceType());
+				if(list.size()>=1){
+					view.showError("Template name has exists");
+					return;
+				}else{
+					priceTemplateService.submit(priceTemplate);	
+				}
+					
+				
+				/*PriceTemplate temp = null;
 				for (PriceTemplate temppriceTemplate : list) { 
 					if (!temppriceTemplate.getId().equals(priceTemplate.getId())) {
 						temp = temppriceTemplate;
 					}
 				}
 				if (!temp.getPriceType().getName().equals(priceTemplate.getPriceType().getName())) {
-					view.showError("PriceType is not right");
-					return;
+					priceTemplateService.submit(priceTemplate);					
 				} else {
-					priceTemplateService.submit(priceTemplate);
-				}
+					view.showError("Template name has exists");
+					return;
+				}*/
 			}
 		}
 	}
