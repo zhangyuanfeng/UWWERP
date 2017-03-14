@@ -58,6 +58,11 @@ public class PriceTemplateService {
 	public List<PriceTemplate> findByTtemplateNameAndPriceType(String name, Item priceType) {
 		return priceTemplateRepository.findByTemplateNameAndPriceType(name, priceType);
 	}
+	
+	public List<PriceTemplate> findByTemplateNameAndPriceTypeAndComponentName(String name, Item priceType,String componentName){
+		return priceTemplateRepository.findByTemplateNameAndPriceTypeAndComponentName(name,priceType,componentName);
+		
+	}
 
 	public void delete(PriceTemplate priceTemplate) {
 		priceTemplateRepository.delete(priceTemplate);
