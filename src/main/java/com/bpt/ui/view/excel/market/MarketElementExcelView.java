@@ -98,7 +98,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		table.addContainerProperty("date", Label.class, null);
 		table.addContainerProperty("element", Label.class, null);
 		table.addContainerProperty("value", Label.class, null);
-		table.addContainerProperty("prompt", Label.class, null);
+		table.addContainerProperty("prompt", VerticalLayout.class, null);
 		
 		table.setVisibleColumns("date", "element", "value", "prompt");
 		
@@ -144,25 +144,29 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 							Label date = new Label();
 							Label element = new Label();
 							Label value = new Label();
-							Label prompt = new Label();
+							VerticalLayout prompt = new VerticalLayout();
 							
 							if (tmp.getDate() != null)
-								date = new Label(sdf.format(tmp.getDate()));
+								date.setValue(sdf.format(tmp.getDate()));
 							
 							if (tmp.getElement() != null)
-								element = new Label(tmp.getElement().getComponentCode());
+								element.setValue(tmp.getElement().getComponentCode());
 							
 							if (tmp.getValue() != null)
-								value = new Label(tmp.getValue().toString());
+								value.setValue(tmp.getValue().toString());
 							
-							String msg = promptList.get(j);
-							if (StringUtils.isTrimEmpty(msg)) {
-								prompt.setCaption("");
+							String msgArr = promptList.get(j);
+							if (StringUtils.isTrimEmpty(msgArr)) {
+								prompt.addComponent(new Label("√"));
 								
 								marketElementList.add(tmp);
 							}
-							else 
-								prompt.setCaption(msg);
+							else {
+								for (String msg : msgArr.split("##")) {
+									if (!StringUtils.isTrimEmpty(msg))
+										prompt.addComponent(new Label(msg));
+								}
+							}
 
 							Object[] linesTypical = new Object[4] ;
 							linesTypical[0] = date;

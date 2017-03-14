@@ -247,8 +247,8 @@ public class MarketElementExcelHandler {
 			}
 			
 			if (!StringUtils.isTrimEmpty(tmp)) {
-//				if (j > firstDataNum)
-//					prompt.append((char) 10).append((char) 13);
+				if (j > firstDataNum)
+					prompt.append("##");
 				
 				prompt.append(tmp);
 			}
