@@ -22,10 +22,8 @@ import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.constant.ItemConstants;
-import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -83,7 +81,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private Button cancelBtn = new Button();
 
 	// 自定义容器
-	private ERPPanel infoPanel;
+	//private ERPPanel infoPanel;
 
 	public IntentionDetailAddView(@Autowired ApplicationContext context) {
 

@@ -112,6 +112,7 @@ public class AddIntentionCommodityWindow extends Window {
 		// 资源号
 		ResourceOrBatch = "Resource Ref:";
 		ResourceRef = new Label();
+		ResourceRef.addStyleName("erp-control-label");
 		ResourceRef.setValue(ResourceOrBatch);
 		mainLayout.addComponent(ResourceRef);
 
@@ -125,9 +126,11 @@ public class AddIntentionCommodityWindow extends Window {
 		// ******************** Line 1 ****************
 		// 商品大类
 		Label Commodity = new Label("Commodity");
+		Commodity.addStyleName("erp-control-label");
 		gridLayout.addComponent(Commodity, 0, 0);
 		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
 		CommodityValue = new ComboBox();
+		CommodityValue.addStyleName("erp-form-control");
 		CommodityValue.setRequired(true);
 		CommodityValue.setRequiredError("Commodity can not be null.");
 		ItemGroup CommodityValueGroup = new ItemGroup();
@@ -143,9 +146,11 @@ public class AddIntentionCommodityWindow extends Window {
 
 		// 商品
 		Label Brand = new Label("Brand");
+		Brand.addStyleName("erp-control-label");
 		gridLayout.addComponent(Brand, 2, 0);
 		gridLayout.setComponentAlignment(Brand, Alignment.MIDDLE_CENTER);
 		BrandValue = new ComboBox();
+		BrandValue.addStyleName("erp-form-control");
 		BrandValue.setRequired(true);
 		BrandValue.setRequiredError("Brand can not be null.");
 		BrandValue.setNullSelectionAllowed(false);
@@ -154,6 +159,7 @@ public class AddIntentionCommodityWindow extends Window {
 		// ******************** Line 2 ****************
 		// 关联资源号
 		CounterParty = new Label("Resource:");
+		CounterParty.addStyleName("erp-control-label");
 		gridLayout.addComponent(CounterParty, 0, 1);
 		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
 
@@ -162,17 +168,21 @@ public class AddIntentionCommodityWindow extends Window {
 		gridLayout.addComponent(resouceLayout, 1, 1);
 
 		CounterpartyResourceValue = new TextField();
+		CounterpartyResourceValue.addStyleName("erp-form-control");
 		CounterpartyResourceValue.setEnabled(false);
 		resouceLayout.addComponent(CounterpartyResourceValue);
 
 		EdidCounterparty = new Button("Allocate");
+		EdidCounterparty.addStyleName("erp-btn erp-primary");
 		resouceLayout.addComponent(EdidCounterparty);
 
 		// 设置选择资源的分配量
 		AllcateAmount = new Label("Allocate Amount");
+		AllcateAmount.addStyleName("erp-control-label");
 		gridLayout.addComponent(AllcateAmount, 2, 1);
 
 		AllcateAmountValue = new TextField();
+		AllcateAmountValue.addStyleName("erp-form-control");
 		AllcateAmountValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(AllcateAmountValue, 3, 1);
@@ -180,9 +190,11 @@ public class AddIntentionCommodityWindow extends Window {
 		// ******************** Line 3 ****************
 		// 数量
 		Label Quantity = new Label("Quantity");
+		Quantity.addStyleName("erp-control-label");
 		gridLayout.addComponent(Quantity, 0, 2);
 		gridLayout.setComponentAlignment(Quantity, Alignment.MIDDLE_CENTER);
 		QuantityValue = new TextField();
+		QuantityValue.addStyleName("erp-form-control");
 		QuantityValue.setRequired(true);
 		QuantityValue.setRequiredError("Quantity can not be null.");
 		QuantityValue.addValidator(
@@ -227,9 +239,11 @@ public class AddIntentionCommodityWindow extends Window {
 		// ******************** Line 4 ****************
 		// 重量单位
 		Label unitForm = new Label("Unit");
+		unitForm.addStyleName("erp-control-label");
 		gridLayout.addComponent(unitForm, 0, 3);
 		gridLayout.setComponentAlignment(unitForm, Alignment.MIDDLE_CENTER);
 		unitValue = new ComboBox();
+		unitValue.addStyleName("erp-form-control");
 		unitValue.setRequired(true);
 		unitValue.setRequiredError("Unit can not be null.");
 		ItemGroup unitValueGroup = new ItemGroup();
@@ -249,9 +263,11 @@ public class AddIntentionCommodityWindow extends Window {
 
 		// Currency
 		Label Currency = new Label("Currency");
+		Currency.addStyleName("erp-control-label");
 		gridLayout.addComponent(Currency, 2, 3);
 		gridLayout.setComponentAlignment(Currency, Alignment.MIDDLE_CENTER);
 		currencyValue = new ComboBox();
+		currencyValue.addStyleName("erp-form-control");
 		currencyValue.setRequired(true);
 		currencyValue.setRequiredError("Currency can not be null.");
 		ItemGroup currencyValueGroup = new ItemGroup();
@@ -268,9 +284,11 @@ public class AddIntentionCommodityWindow extends Window {
 		// ******************** Line 5 ****************
 		// Price Short
 		Label PriceShortForm = new Label("Price Short Form:");
+		PriceShortForm.addStyleName("erp-control-label");
 		gridLayout.addComponent(PriceShortForm, 0, 4);
 		gridLayout.setComponentAlignment(PriceShortForm, Alignment.MIDDLE_CENTER);
 		PriceShortFormValue = new TextField();
+		PriceShortFormValue.addStyleName("erp-form-control");
 		PriceShortFormValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
 		gridLayout.addComponent(PriceShortFormValue, 1, 4, 3, 4);
@@ -278,6 +296,7 @@ public class AddIntentionCommodityWindow extends Window {
 		// ******************** Line 6 ****************
 		// Price Details
 		Label priceFormulaLabel = new Label("Price Details");
+		priceFormulaLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(priceFormulaLabel, 0, 5);
 		gridLayout.setComponentAlignment(priceFormulaLabel, Alignment.MIDDLE_CENTER);
 		priceFormulaValue = new TextArea();
@@ -289,9 +308,11 @@ public class AddIntentionCommodityWindow extends Window {
 
 		// Load Port
 		Label loadPortLabel = new Label("Load Port");
+		loadPortLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(loadPortLabel, 0, 6);
 		gridLayout.setComponentAlignment(loadPortLabel, Alignment.MIDDLE_CENTER);
 		loadPortValue = new ComboBox();
+		loadPortValue.addStyleName("erp-form-control");
 		loadPortValue.setRequired(true);
 		loadPortValue.setRequiredError("Load Port can not be null.");
 		BeanItemContainer<Port> loadPortContainer = new BeanItemContainer<Port>(Port.class);
@@ -305,9 +326,11 @@ public class AddIntentionCommodityWindow extends Window {
 
 		// Discharging Port
 		Label dischargingPortLabel = new Label("Discharging Port");
+		dischargingPortLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(dischargingPortLabel, 2, 6);
 		gridLayout.setComponentAlignment(dischargingPortLabel, Alignment.MIDDLE_CENTER);
 		dischargingPortValue = new ComboBox();
+		dischargingPortValue.addStyleName("erp-form-control");
 		dischargingPortValue.setRequired(true);
 		dischargingPortValue.setRequiredError("Discharging Port can not be null.");
 		BeanItemContainer<Port> dischargingPortContainer = new BeanItemContainer<Port>(Port.class);
@@ -321,37 +344,51 @@ public class AddIntentionCommodityWindow extends Window {
 
 		// Load port Laycan Start
 		Label laycanStartDateLabel = new Label("Laycan Start Date");
+		laycanStartDateLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(laycanStartDateLabel, 0, 7);
 		gridLayout.setComponentAlignment(laycanStartDateLabel, Alignment.MIDDLE_CENTER);
 		laycanStartDateValue = new DateField();
+		laycanStartDateValue.addStyleName("erp-form-control");
+		laycanStartDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(laycanStartDateValue, 1, 7);
 
 		// Load port Laycan End
 		Label laycanEndDateLabel = new Label("Laycan End Date");
+		laycanEndDateLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(laycanEndDateLabel, 2, 7);
 		gridLayout.setComponentAlignment(laycanEndDateLabel, Alignment.MIDDLE_CENTER);
 		laycanEndDateValue = new DateField();
+		laycanEndDateValue.addStyleName("erp-form-control");
+		laycanEndDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(laycanEndDateValue, 3, 7);
 
 		// Latest shipment Date
 		Label latestShipmentDateLabel = new Label("Latest Shipment Date");
+		latestShipmentDateLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(latestShipmentDateLabel, 0, 8);
 		gridLayout.setComponentAlignment(latestShipmentDateLabel, Alignment.MIDDLE_CENTER);
 		latestShipmentDateValue = new DateField();
+		latestShipmentDateValue.addStyleName("erp-form-control");
+		latestShipmentDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(latestShipmentDateValue, 1, 8);
 
 		// Latest Arrival Period
 		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period Date");
+		latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(latestArrivalPeriodDateLabel, 2, 8);
 		gridLayout.setComponentAlignment(latestArrivalPeriodDateLabel, Alignment.MIDDLE_CENTER);
 		latestArrivalPeriodDateValue = new DateField();
+		latestArrivalPeriodDateValue.addStyleName("erp-form-control");
+		latestArrivalPeriodDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 8);
 
 		// Incoterms
 		Label incotermsLabel = new Label("Incoterms");
+		incotermsLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(incotermsLabel, 0, 9);
 		gridLayout.setComponentAlignment(incotermsLabel, Alignment.MIDDLE_CENTER);
 		incotermsValue = new ComboBox();
+		incotermsValue.addStyleName("erp-form-control");
 		ItemGroup incotermsValueGroup = new ItemGroup();
 		incotermsValueGroup.setId(ItemConstants.GROUP_INCORTERM_TYPE);
 		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsValueGroup);
@@ -361,10 +398,11 @@ public class AddIntentionCommodityWindow extends Window {
 		incotermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		incotermsValue.setItemCaptionPropertyId("name");
 		incotermsValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(incotermsValue, 1, 9);
+		gridLayout.addComponent(incotermsValue, 1, 9); 
 
 		// Notes
 		Label memoLabel = new Label("Notes");
+		memoLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(memoLabel, 0, 10);
 		gridLayout.setComponentAlignment(memoLabel, Alignment.MIDDLE_CENTER);
 		memoValue = new TextArea();
@@ -374,7 +412,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 		// 提交
 		submit = new Button("Submit");
-		submit.addStyleName("erp-btn erp-dark");
+		submit.addStyleName("erp-btn erp-primary");
 		// submit.setWidth("100px");
 
 		mainLayout.addComponents(submit);
