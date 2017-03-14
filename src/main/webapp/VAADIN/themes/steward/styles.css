@@ -11078,7 +11078,6 @@ div.v-layout.v-horizontal.v-widget {
 .steward .erp-form-group {
 	margin-bottom: 13px;
 	margin-right: 10px;
-	display: block;
 	position: relative;
 }
 
@@ -11091,9 +11090,10 @@ div.v-layout.v-horizontal.v-widget {
 	word-break: break-all;
 }
 
-.steward .erp-form-control {
+.steward .erp-form-control, .steward .erp-form .v-textarea, .steward .erp-form .v-textfield {
 	display: block;
 	border: 1px solid rgba(0, 0, 0, 0.15);
+	border: 1px solid #b7b9bd;
 	background: #fff;
 	color: #55595c;
 	border-radius: 0;
@@ -11104,6 +11104,19 @@ div.v-layout.v-horizontal.v-widget {
 	-o-box-shadow: none;
 	-ms-box-shadow: none;
 	box-shadow: none;
+}
+
+.steward .erp-form .v-filterselect {
+	border: none;
+}
+
+.steward .erp-form .v-filterselect .v-filterselect-input {
+	border: 1px solid rgba(0, 0, 0, 0.15);
+	background: #fff;
+	color: #55595c;
+	border-radius: 0;
+	height: 34px;
+	line-height: 1.25;
 }
 
 .steward .erp-form-control:focus {
@@ -11137,6 +11150,18 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-form-control-required .v-slot-erp-form-control {
 	margin-bottom: -13px;
+}
+
+.steward .erp-form .v-filterselect-error {
+	border: none;
+}
+
+.steward .erp-form .v-filterselect-error .v-filterselect-input {
+	border: 1px solid #ed473b;
+}
+
+.steward .erp-form .v-select-optiongroup-error.erp-radio .v-radiobutton > input ~ label:before {
+	border: 1px solid #ed473b !important;
 }
 
 .steward .erp-form-view {
@@ -11219,7 +11244,7 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .erp-form-control .v-filterselect-input {
-	border: none !important;
+	border: none;
 	-moz-box-shadow: none !important;
 	-webkit-box-shadow: none !important;
 	-o-box-shadow: none !important;
@@ -11907,6 +11932,89 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-scrollable-y > .v-expand > .v-slot {
 	width: auto !important;
+}
+
+.steward .erp-messageBox {
+	border-radius: 0px;
+}
+
+.steward .erp-messageBox-wrap {
+	padding: 0px;
+}
+
+.steward .erp-messageBox .v-slot-erp-messageBox-content {
+	display: table;
+	width: 100%;
+	min-height: 150px;
+}
+
+.steward .erp-messageBox-content {
+	padding: 10px;
+	text-align: center;
+	width: 100%;
+	height: 100%;
+	display: table-cell;
+	vertical-align: middle;
+}
+
+.steward .erp-messageBox-content .erp-messageBox-icon {
+	text-align: center;
+	width: 40px !important;
+	height: 40px;
+	display: inline-block;
+	margin-top: -10px;
+	margin-right: 20px;
+}
+
+.steward .erp-messageBox-content .erp-messageBox-icon-default {
+	background: url(img/messagebox-check.png) no-repeat;
+}
+
+.steward .erp-messageBox-content .erp-messageBox-icon-delete {
+	background: url(img/messagebox-trash.png) no-repeat;
+}
+
+.steward .erp-messageBox-content .erp-messageBox-icon-confirm {
+	background: url(img/messagebox-question.png) no-repeat;
+}
+
+.steward .erp-messageBox-content .erp-messageBox-icon-warning {
+	background: url(img/messagebox-warning.png) no-repeat;
+}
+
+.steward .erp-messageBox-content .erp-messageBox-msg {
+	text-align: center;
+	display: inline-block;
+	width: auto !important;
+	font-size: 18px;
+}
+
+.steward .erp-messageBox-btnbar {
+	height: 50px;
+	text-align: center;
+}
+
+.steward .erp-messageBox-btnbar .erp-btn {
+	width: 50%;
+	height: 50px;
+	border-radius: 0px;
+}
+
+.steward .erp-messageBox-btnbar .erp-btn.erp-width-auto {
+	width: 100%;
+}
+
+.steward .erp-messageBox-btnbar .erp-btn.erp-secondary {
+	background: #dcdcdc;
+}
+
+.steward .erp-clearfix:before, .steward .erp-clearfix:after {
+	display: table;
+	content: "";
+}
+
+.steward .erp-clearfix:after {
+	clear: both;
 }
 
 .steward .erp-noborder {

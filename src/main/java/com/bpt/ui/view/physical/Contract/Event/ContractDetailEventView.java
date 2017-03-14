@@ -1,5 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Event;
 
+import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -7,12 +9,14 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractTabRefresh;
 import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityWindow;
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.BrowseVesselMovementView;
 import com.bpt.ui.view.physical.Contract.Event.VesselNomination.BrowseVesselNominationView;
 import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.BrowseDisportDeclarationEventView;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
@@ -30,19 +34,41 @@ import com.vaadin.ui.VerticalLayout;
 @UIScope
 public class ContractDetailEventView extends CustomComponent implements ContractTabRefresh {
 
-	private ApplicationContext context;
 	private Contract contract;
 	private Table table;
-	private ContractShipmentEventService contractShipmentEventService;
-	private BeanItemContainer<ContractShipmentEvent> container;
 	private ERPPanel panel;
+	private Button addContract;
+	private BeanItemContainer<ContractShipmentEvent> container;
+	@Autowired
+	private ApplicationContext context;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
 
-	public ContractDetailEventView(@Autowired ApplicationContext context) {
-		this.context = context;
+	@PostConstruct
+	private void init() {
+		initUI();
+		initEvent();
+	}
+
+	private void initEvent() {
+		addContract.addClickListener(e -> {
+			// 如果当前合同没有资源的话，则不允许添加任何事件
+			if (contractresourceService.findByContract(contract).size() == 0) {
+				NotificationUtil.error("Current contract have not add any one resource!");
+				return;
+			}
+			AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);
+			addContractEventWindow.setCaption("New Event");
+			addContractEventWindow.initNewEvent(contract);
+			UI.getCurrent().addWindow(addContractEventWindow);
+		});
+	}
+
+	public void initUI() {
 		contract = new Contract();
 		setCaption("Contract Event");
-
-		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 
 		setSizeFull();
 
@@ -58,15 +84,10 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		mainLayout.addComponent(panel);
 
 		// 按钮
-		Button addContract = new Button("New Event");
+		addContract = new Button("New Event");
 		addContract.addStyleName("erp-btn erp-primary");
 		// addContract.addStyleName(ValoTheme.BUTTON_PRIMARY);
-		addContract.addClickListener(e -> {
-			AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);
-			addContractEventWindow.setCaption("New Event");
-			addContractEventWindow.initNewEvent(contract);
-			UI.getCurrent().addWindow(addContractEventWindow);
-		});
+
 		panel.addHeaderComponents(addContract);
 
 		// 表格
@@ -155,15 +176,18 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				Button editButton = new Button("Edit");
 
+				Button editButton = new Button("Edit");
+				editButton.setStyleName("link");
 				editButton.addClickListener(e -> {
 					AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);
 					addContractEventWindow.setCaption("Edit Event");
 					addContractEventWindow.initEditData(elementData);
 					UI.getCurrent().addWindow(addContractEventWindow);
 				});
-				editButton.setStyleName("link");
+				// 如果是合同新增事件则不允许编辑
+				if (elementData.getEventId().getId().equals(ItemConstants.CONTRACT_CREATE))
+					editButton.setEnabled(false);
 
 				Button BrowseBtn = new Button("Browse");
 				BrowseBtn.addStyleName("link");
@@ -187,21 +211,16 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		switch ((int) elementData.getEventId().getId()) {
 		case ItemConstants.ITEM_Vessel_Movement:
 			BrowseVesselMovementView browseVesselMovementWindow = new BrowseVesselMovementView(context);
-			browseVesselMovementWindow.setWidth("800px");
-			browseVesselMovementWindow.setCaption("Browse");
 			browseVesselMovementWindow.initData(elementData);
 			UI.getCurrent().addWindow(browseVesselMovementWindow);
 			break;
 		case ItemConstants.ITEM_VESSEL_NOMINATION:
 			BrowseVesselNominationView browseVesselNominationWindow = new BrowseVesselNominationView(context);
-			browseVesselNominationWindow.setWidth("800px");
-			browseVesselNominationWindow.setCaption("Browse");
 			browseVesselNominationWindow.initData(elementData);
 			UI.getCurrent().addWindow(browseVesselNominationWindow);
 			break;
 		case ItemConstants.ITEM_LOADING_QUANTITY:
 			LoadingQuantityWindow window = context.getBean(LoadingQuantityWindow.class);
-			window.setCaption("Browse");
 			window.init(elementData);
 			UI.getCurrent().addWindow(window);
 			break;
@@ -213,13 +232,15 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			UI.getCurrent().addWindow(browseDisportDeclarationEventView);
 			break;
 		default:
+			BrowseContractEventWindow browseWindow = context.getBean(BrowseContractEventWindow.class);
+			browseWindow.initBrowseData(elementData);
+			UI.getCurrent().addWindow(browseWindow);
 			break;
 		}
 	}
 
 	public void initDate(Contract contract) {
 		this.contract = contract;
-
 		panel.setHeader("Contract Reference: " + contract.getContractId());
 		container.removeAllItems();
 		container.addAll(contractShipmentEventService.findByContract(contract));

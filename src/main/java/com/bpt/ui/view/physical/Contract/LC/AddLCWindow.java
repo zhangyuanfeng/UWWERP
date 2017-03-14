@@ -1066,6 +1066,11 @@ public class AddLCWindow extends Window {
 			for(LcResourceMapping lcresource:LcResourceMappingList){
 					lcresource.setLetterofcredit(lc);
 					lcResourceService.save(lcresource);
+					
+					if (contract == null 
+							&& lcresource.getResource() != null 
+							&& lcresource.getResource().getContract() != null)
+						contract = lcresource.getResource().getContract();
 			}
 			
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()

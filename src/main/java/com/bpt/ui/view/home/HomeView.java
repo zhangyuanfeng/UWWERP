@@ -205,7 +205,7 @@ public class HomeView extends CustomComponent implements BaseView {
 			        }
 		    	}
 		    	
-		    	return new Label((String) taskService.getVariable(elementData.getId(), "eventId"));
+		    	return new Label(refNo);
 		    	
 		    }
 		});

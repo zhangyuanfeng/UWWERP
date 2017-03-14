@@ -21,7 +21,14 @@
   $erp-form-control-blue: #3e70c9;
 
   /*------------------------------------------------------------------------------------*/
-
+  .erp-clearfix:before,
+  .erp-clearfix:after{
+    display: table;
+    content:"";
+  }
+  .erp-clearfix:after{
+    clear: both;
+  }
   /*无边框*/
   .erp-noborder {
     border: none !important;

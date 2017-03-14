@@ -147,6 +147,13 @@ public class AddContractEventWindow extends Window {
 		eventTypeValue.setItemCaptionPropertyId("name");
 		eventTypeValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(eventTypeValue, 1, 0);
+		eventTypeValue.addValueChangeListener(e -> {
+			// 当选择值之后，如果Event Name为空，将Event Name的值设置为Event Type的名称
+			if (eventTypeValue.getValue() != null && eventNameValue.getValue().equals("")) {
+				Item eventType = (Item) eventTypeValue.getValue();
+				eventNameValue.setValue(eventType.getName());
+			}
+		});
 
 		// Event Name
 		Label EventName = new Label("Event Name");
@@ -361,16 +368,24 @@ public class AddContractEventWindow extends Window {
 
 		// save
 		submit.addClickListener(e -> {
-			submit.setEnabled(false);
+
 			// 验证
 			if (eventTypeValue.getValue() == null) {
 				NotificationUtil.error("Event Type can not be null!");
+				submit.setEnabled(true);
 				return;
 			}
+			if (eventNameValue.getValue() == null) {
+				NotificationUtil.error("Event Name can not be null!");
+				submit.setEnabled(true);
+				return;
+			}
+
 			// 禁用
 			submit.setEnabled(false);
 
 			contractShipmentEvents.clear();
+
 			// 如果为空，表示新增
 			if (contractShipmentEvent == null) {
 
@@ -382,22 +397,34 @@ public class AddContractEventWindow extends Window {
 					// 只添加选择的资源
 					contractresources.add((Contractresource) resourceValue.getValue());
 				}
-				// 特殊Event type同资源下允许存在一条
-				for (Contractresource contractresource : contractresources) {
-					Item eventType = (Item) eventTypeValue.getValue();
-					switch ((int) eventType.getId()) {
-					case ItemConstants.LOADING_QUANTITY: // Loading Quantity
-					case ItemConstants.ITEM_VESSEL_NOMINATION: // Vessel
-																// Nomination
-					case ItemConstants.ITEM_DISPORT_DECLARATION: // Disport
-																	// Declaration
 
+				// 特殊Event type同资源下允许存在一条
+				Item eventType = (Item) eventTypeValue.getValue();
+				String eventName = eventNameValue.getValue();
+				for (Contractresource contractresource : contractresources) {
+					// Loading Quantity、Vessel、Nomination、Disport 、Declaration
+					switch ((int) eventType.getId()) {
+					case ItemConstants.LOADING_QUANTITY:
+					case ItemConstants.ITEM_VESSEL_NOMINATION:
+					case ItemConstants.ITEM_DISPORT_DECLARATION:
 						List<ContractShipmentEvent> list = contractShipmentEventService
 								.findByContractresourceAndEventId(contractresource, eventType);
 						if (list.size() > 0) {
-							submit.setEnabled(true);
 							NotificationUtil.error(StringConstants.THIS_EVENT_TYPE_HAS_EXIST);
+							submit.setEnabled(true);
 							return;
+						}
+						break;
+					case ItemConstants.ITEM_ACTUAL_RESULTS:
+						List<ContractShipmentEvent> actualList = contractShipmentEventService
+								.findByContractresourceAndEventId(contractresource, eventType);
+						for (ContractShipmentEvent actualEvent : actualList) {
+							if (actualEvent.getEventName().equals(eventName)) {
+								NotificationUtil.error("Resource:" + actualEvent.getContractresource().getResourceRef()
+										+ " has an event-type event named " + eventName);
+								submit.setEnabled(true);
+								return;
+							}
 						}
 						break;
 					default:
@@ -414,11 +441,41 @@ public class AddContractEventWindow extends Window {
 					contractShipmentEvent.setContractresource(contractresource);
 					if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
 						contractShipmentEvent.setEventName(eventNameValue.getValue());
-					contractShipmentEventService.save(contractShipmentEvent,contractEventFileList);
+					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 					contractShipmentEvents.add(contractShipmentEvent);
 				}
 
 			} else {// 修改
+				// 修改时，资源不允许为空
+				if (resourceValue.getValue() == null) {
+					NotificationUtil.error("Resource can not be null");
+					submit.setEnabled(true);
+					return;
+				}
+
+				// 同一资源项下不能有相同Event Name的 Actual Results Event
+
+				// 类型
+				Item eventType = (Item) eventTypeValue.getValue();
+				if (eventType.getId().equals(ItemConstants.ITEM_ACTUAL_RESULTS)) {
+					// 选择的资源
+					Contractresource selectRes = (Contractresource) resourceValue.getValue();
+					// 事件的名称
+					String eventName = eventNameValue.getValue();
+					List<ContractShipmentEvent> events = contractShipmentEventService
+							.findByContractresourceAndEventId(selectRes, eventType);
+
+					for (ContractShipmentEvent event : events) {
+						if (event.getId().equals(contractShipmentEvent.getId()))
+							continue;
+						if (event.getEventName().equals(eventName)) {
+							NotificationUtil.error("Current Resource has an event-type event named " + eventName);
+							submit.setEnabled(true);
+							return;
+						}
+					}
+				}
+
 				contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
 				contractShipmentEvent.setEventTime(EventDateValue.getValue());
 				if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))

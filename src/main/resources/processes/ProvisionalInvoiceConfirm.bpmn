@@ -66,7 +66,7 @@
     <sequenceFlow id="flow13" name="Resubmit" sourceRef="Rejected" targetRef="Approve">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${RejectedAction == 'ReSubmit'}]]></conditionExpression>
     </sequenceFlow>
-    <userTask id="usertask1" name="General Dept Mgr Confirm">
+    <userTask id="Approve1" name="General Dept Mgr Confirm">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -78,13 +78,13 @@
         </activiti:taskListener>
       </extensionElements>
     </userTask>
-    <sequenceFlow id="flow14" name="Approve" sourceRef="Approve" targetRef="usertask1">
+    <sequenceFlow id="flow14" name="Approve" sourceRef="Approve" targetRef="Approve1">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <sequenceFlow id="flow15" name="Approve" sourceRef="usertask1" targetRef="endevent2">
+    <sequenceFlow id="flow15" name="Approve" sourceRef="Approve1" targetRef="endevent2">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <sequenceFlow id="flow16" name="Reject" sourceRef="usertask1" targetRef="Rejected">
+    <sequenceFlow id="flow16" name="Reject" sourceRef="Approve1" targetRef="Rejected">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
     </sequenceFlow>
     <textAnnotation id="textannotation1">
@@ -108,7 +108,7 @@
       <bpmndi:BPMNShape bpmnElement="endevent3" id="BPMNShape_endevent3">
         <omgdc:Bounds height="35.0" width="35.0" x="413.0" y="29.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape bpmnElement="usertask1" id="BPMNShape_usertask1">
+      <bpmndi:BPMNShape bpmnElement="Approve1" id="BPMNShape_Approve1">
         <omgdc:Bounds height="70.0" width="105.0" x="158.0" y="261.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="textannotation1" id="BPMNShape_textannotation1">

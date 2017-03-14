@@ -147,6 +147,7 @@ public class SelectPriceTempleWindow extends Window {
 				PriceTemplate priceTemplate = (PriceTemplate) itemId;
 
 				CheckBox checkBox = new CheckBox();
+				checkBox.addStyleName("erp-checkbox");
 				checkBox.addValueChangeListener(new ValueChangeListener() {
 
 					@Override

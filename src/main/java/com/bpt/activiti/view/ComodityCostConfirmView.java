@@ -289,7 +289,15 @@ public class ComodityCostConfirmView  extends CustomComponent{
 		
 		String QuantityPeriod = contractCost.getQuantityPeriodName();
 		
-		Item PriceType = contractCost.getCostType();
+		Item CostType = contractCost.getCostType();
+		
+		Item PriceType;
+		
+		if(CostType.getId() == ItemConstants.ITEM_Provisional_Price_Cost){
+			PriceType = itemService.findById(ItemConstants.ITEM_PROVISIONAL_PRICE);
+		}else{
+			PriceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
+		}
 		
 		List<ContractResourcePrice> provisionaltypicalValueList = contractresourcePriceService.findByContractResourceAndPriceType(contractResource, PriceType);
 			

@@ -59,6 +59,7 @@ public class OperationFilterGenerator implements FilterGenerator, Serializable {
         // removed custom filter component for id
         if ("checked".equals(propertyId)) {
             CheckBox box = new CheckBox();
+            box.addStyleName("erp-checkbox");
             return box;
         }
         return null;

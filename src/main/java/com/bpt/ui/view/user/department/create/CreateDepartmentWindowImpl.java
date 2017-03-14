@@ -17,8 +17,10 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
@@ -47,19 +49,24 @@ public class CreateDepartmentWindowImpl extends Window implements CreateDepartme
 	}
 
 	private void initUI() {
-		addStyleName("default-textfield");
+		//addStyleName("default-textfield");
 
-		Panel panel = new Panel();
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-form");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
+		setContent(mainLayout);
 
-		VerticalLayout companyLayout = new VerticalLayout();
+		HorizontalLayout companyLayout = new HorizontalLayout();
+		companyLayout.addStyleName("erp-form-group erp-form-control-required");
 		mainLayout.addComponent(companyLayout);
 		
 		Label companyLabel = new Label(StringConstants.DEPARTMENT_COMPANY);
+		companyLabel.setWidth("130px");
+		companyLabel.addStyleName("erp-form-label");
 		companyLayout.addComponent(companyLabel);
 		companyComboBox = new ComboBox();
+		companyComboBox.addStyleName("erp-form-control");
 		companyComboBox.setRequired(true);
 		companyComboBox.setRequiredError(StringConstants.DEPARTMENT_COMPANY_CANNOT_BE_NULL);
 		companyComboBox.setImmediate(true);
@@ -69,12 +76,16 @@ public class CreateDepartmentWindowImpl extends Window implements CreateDepartme
 		companyComboBox.setItemCaptionPropertyId("companyName");
 		companyLayout.addComponent(companyComboBox);
 
-		VerticalLayout nameLayout = new VerticalLayout();
+		HorizontalLayout nameLayout = new HorizontalLayout();
+		nameLayout.addStyleName("erp-form-group erp-form-control-required");
 		mainLayout.addComponent(nameLayout);
 		
 		Label nameLabel = new Label(StringConstants.DEPARTMENT_NAME);
+		nameLabel.setWidth("130px");
+		nameLabel.addStyleName("erp-form-label");
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.addStyleName("erp-form-control");
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.DEPARTMENT_NAME_CANNOT_BE_NULL);
 		name.addValidator(new StringLengthValidator("The Department Name must be 1-50 characters.", 1, 50, false));
@@ -82,17 +93,17 @@ public class CreateDepartmentWindowImpl extends Window implements CreateDepartme
 		nameLayout.addComponent(name);
 		
 		// 留白
-		nameLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
+	//	nameLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 		
 		// 保存按钮
 		submit = new Button(StringConstants.SAVE);
-		submit.setWidth("100%");
-		nameLayout.addComponent(submit);
+		submit.addStyleName("erp-btn erp-dark");
+		mainLayout.addComponent(submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-		panel.setContent(mainLayout);
-		setContent(panel);
+	
 
-		setCaption("Add Ship");
+		setCaption("Add Department");
 		center();
 		setModal(true);
 	}

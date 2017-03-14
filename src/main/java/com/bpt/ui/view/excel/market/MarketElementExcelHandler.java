@@ -8,8 +8,11 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.regex.Pattern;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
@@ -24,12 +27,14 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.BPTSettings;
+import com.bpt.entity.DerivativeTransaction;
 import com.bpt.entity.MarketElement;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.PriceIndex;
 import com.bpt.service.PriceComponentService;
 import com.bpt.util.FileUtil;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.StringUtils;
 
 @Component
 @Scope("prototype")
@@ -55,7 +60,9 @@ public class MarketElementExcelHandler {
 	 * @return
 	 * @throws Exception
 	 */
-	public List<MarketElement> decodeExcelFile(File file) throws Exception {
+	public Map<String, List<?>> decodeExcelFile(File file) throws Exception {
+		Map<String, List<?>> map = new HashMap<String, List<?>>();
+		
 		// 创建文档对象
 		Workbook book = buildWorkbook(file);
 		// 获取文档的第一个工作表
@@ -64,12 +71,25 @@ public class MarketElementExcelHandler {
 		// 所有的列信息,以列编号——列信息的形式保存
 		Map<Integer, HashMap<String, String>> columnMap = buildColumnMap(sheet);
 
+		if (columnMap == null) {
+			map.put("marketElementList", null);
+			return map;
+		} 
+		
+		if (columnMap.size() == 0) {
+			map.put("marketElementList", new ArrayList<MarketElement>());
+			return map;
+		}
+		
 		// 创建要返回的集合
 		List<MarketElement> marketElementList = new ArrayList<MarketElement>();
-		MarketElement marketElement = null;
+		
+		// 创建要返回的解析提示
+		List<String> promptList = new ArrayList<String>();
 
 		// 可用的最后一行
 		int lastRowNum = sheet.getLastRowNum();
+		int count = 0;
 		// 遍历每一行数据
 		for (int i = DATA_ROW_NUM; i <= lastRowNum; i++) {
 			// 获取指定数据行
@@ -78,14 +98,27 @@ public class MarketElementExcelHandler {
 			if (null == row)
 				continue;
 
-			marketElement = buildMarketElement(columnMap, row);
+			MarketElement marketElement = new MarketElement();
+			String prompt = buildMarketElement(marketElement, columnMap, row);
+			
 			// 将生成的对象添加到集合中
 			marketElementList.add(marketElement);
+			promptList.add(prompt);
+			
+			count ++;
 		}
 		// 关闭文档资源
 		book.close();
 		
-		return marketElementList;
+		if (count == 0) {
+			map.put("marketElementList", null);
+			return map;
+		}
+		
+		map.put("marketElementList", marketElementList);
+		map.put("promptList", promptList);
+		
+		return map;
 	}
 	
 	private Workbook buildWorkbook(File file) throws Exception {
@@ -140,15 +173,16 @@ public class MarketElementExcelHandler {
 		Cell cell = null;
 		String name = null;
 		HashMap<String, String> tmp = null;
+		HashSet<String> has = new HashSet<String>();
 		
 		// 遍历列
 		for (int i = firstColumnNum; i < lastColumnNum; i++) {
 			// 获取每一个列头
 			cell = row.getCell(i);
-			name = cell.getStringCellValue();
+			name = cell.getStringCellValue().toLowerCase();
 			
 			if (!title.containsKey(name)) {
-				errorInfo(cell, "非法字段[" + name + "]");
+				continue;
 			}
 				
 			// 将每一列的字段存起来
@@ -157,14 +191,29 @@ public class MarketElementExcelHandler {
 			tmp.putAll(property.get(title.get(name)));
 			
 			map.put(i, tmp);
+			
+			// 记录获得列
+			has.add(title.get(name));
+		}
+		
+		// 判断数据是否齐全
+		Iterator<Entry<String, HashMap<String, String>>> iterator = property.entrySet().iterator();
+		while (iterator.hasNext()) {
+			Entry<String, HashMap<String, String>> entry = iterator.next();
+			
+			tmp = entry.getValue();
+			
+			if (tmp.get("isNeed").equals("Y") && !has.contains(entry.getKey())) {
+				return new HashMap<Integer, HashMap<String, String>>();
+			}
 		}
 		
 		return map;
 	}
 	
-	private MarketElement buildMarketElement(Map<Integer, HashMap<String, String>> columnMap, Row row) {
-		// 创建一个新的Transaction对象
-		MarketElement marketElement = new MarketElement();
+	private String buildMarketElement(MarketElement marketElement, Map<Integer, HashMap<String, String>> columnMap, Row row) {
+		// 解析提示
+		StringBuffer prompt = new StringBuffer();
 
 		// 可用的第一个单元格的序号
 		int firstDataNum = row.getFirstCellNum();
@@ -172,165 +221,187 @@ public class MarketElementExcelHandler {
 		int lastDataNum = row.getLastCellNum();
 		// 遍历当前行中的每一个（可用）的单元格
 		for (int j = firstDataNum; j < lastDataNum; j++) {
+			// 非解析列
+			if (!columnMap.containsKey(j))
+				continue;
+			
 			// 获取单元各以及所在列的信息
 			Cell cell = row.getCell(j);
 			HashMap<String, String> excelColumn = columnMap.get(j);
-			// 非空验证
-			checkCell(excelColumn, cell);
+			
+			String tmp = "";
+			
 			// 根据数据类型分别处理
 			switch (excelColumn.get("type")) {
 			case "BasicColumn":
-				setBasicColumn(marketElement, excelColumn, cell);
+				tmp = setBasicColumn(marketElement, excelColumn, cell);
 				break;
 			case "ForeignColumn":
-				setForeignColumn(marketElement, excelColumn, cell);
+				tmp = setForeignColumn(marketElement, excelColumn, cell);
 				break;
 			case "DateColumn":
-				setDateColumn(marketElement, excelColumn, cell);
+				tmp = setDateColumn(marketElement, excelColumn, cell);
 				break;
 			default:
 				break;
 			}
-		}
-		return marketElement;
-	}
-
-	/**
-	 * 非空验证
-	 * 
-	 * @param transaction
-	 * @param excelColumn
-	 * @param dataCell
-	 */
-	@SuppressWarnings("deprecation")
-	private void checkCell(HashMap<String, String> excelColumn, Cell cell) {
-		boolean isEmpty = true;
-		
-		if (excelColumn.get("type").equals("DateColumn")) {
-			String value = "";
 			
-			switch (cell.getCellType()) {
-			case Cell.CELL_TYPE_NUMERIC:
-                if (cell.getDateCellValue() != null) {
-                	isEmpty = false;
-                }
-                break;
-			case Cell.CELL_TYPE_STRING:
-				value = cell.getStringCellValue();
-				break;
-			}
-			
-			if (!value.equals("")) {
-				value = value.replaceAll("(\\-\\s*)|(\\/\\s*)|(\\.\\s*)|(年\\s*)|(月\\s*)", "\\-");
-				value = value.replaceAll("(日|秒)", " ");
-				value = value.replaceAll("(点\\s*)|(时\\s*)|(分\\s*)", ":");
-				value = value.replaceAll("\\s+", " ").trim();
+			if (!StringUtils.isTrimEmpty(tmp)) {
+				if (j > firstDataNum)
+					prompt.append("##");
 				
-				if (value.endsWith(":")) {
-					value += "00";
-				}
-				
-				String ragex = "^(2\\d)?\\d{2}\\-(1[0-2]|0?[1-9])\\-([1-2][0-9]|3[0-1]|0?[1-9])"
-						+ "(\\s(1[0-9]|2[0-3]|0?[0-9])(:([1-5][0-9]|0?[0-9])(:([1-5][0-9]|0?[0-9]))?)?)?$";
-				
-				if (Pattern.matches(ragex, value)) {
-					String ragex_ = "^(2\\d)?\\d{2}\\-(1[0-2]|0?[1-9])\\-([1-2][0-9]|3[0-1]|0?[1-9])$"; 
-					String ragex_hh24 = "^(2\\d)?\\d{2}\\-(1[0-2]|0?[1-9])\\-([1-2][0-9]|3[0-1]|0?[1-9])"
-							+ "\\s(1[0-9]|2[0-3]|0?[0-9])$";
-					String ragex_mi = "^(2\\d)?\\d{2}\\-(1[0-2]|0?[1-9])\\-([1-2][0-9]|3[0-1]|0?[1-9])"
-							+ "\\s(1[0-9]|2[0-3]|0?[0-9]):([1-5][0-9]|0?[0-9])$";
-					
-					if (Pattern.matches(ragex_, value)) {
-						value = value + " 00:00:00";
-					} else if (Pattern.matches(ragex_hh24, value)) {
-						value = value + ":00:00";
-					} else if (Pattern.matches(ragex_mi, value)) {
-						value = value + ":00";
-					}
-					
-					cell.setCellValue(value);
-					
-					isEmpty = false;
-				}
-			}
-		} else {
-			switch (cell.getCellType()) {
-			case Cell.CELL_TYPE_NUMERIC: // 数字
-				if (cell.getNumericCellValue() != 0)
-					isEmpty = false;
-				break;
-			case Cell.CELL_TYPE_STRING: // 字符串
-				if (cell.getStringCellValue() != null)
-					isEmpty = false;
-				break;
+				prompt.append(tmp);
 			}
 		}
 		
-		if (excelColumn.get("isNeed").equals("Y") && isEmpty) {
-			errorInfo(cell, "不能为空");
+		return prompt.toString();
+	}
+
+	private String setBasicColumn(MarketElement marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
+		String prompt = "";
+		
+		String criteria = "";
+		
+		switch (dataCell.getCellType()) {
+		case Cell.CELL_TYPE_NUMERIC: // 数字
+			criteria = dataCell.getNumericCellValue() + "";
+			break;
+		case Cell.CELL_TYPE_STRING: // 字符串
+			criteria = StringUtils.formatSpaces(dataCell.getStringCellValue());
+			break;
+		default:
+			dataCell.setCellType(Cell.CELL_TYPE_STRING);
+			criteria = StringUtils.formatSpaces(dataCell.toString());
+			break;
 		}
-	}
-
-	private void errorInfo(Cell dataCell, String info) {
-		int rowIndex = dataCell.getRowIndex() + 1;
-		int columnIndex = dataCell.getColumnIndex() + 1;
-		StringBuffer buffer = new StringBuffer();
-		buffer.append("[");
-		buffer.append(rowIndex);
-		buffer.append(",");
-		buffer.append(columnIndex);
-		buffer.append("]：");
-		buffer.append(info);
-		throw new RuntimeException(buffer.toString());
-	}
-
-	private void setBasicColumn(MarketElement marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
+		
 		switch (excelColumn.get("name")) {
 		case "value":
-			marketElement.setValue(dataCell.getNumericCellValue());
+			Double value = null;
+			
+			if (criteria.matches("^\\d+(.\\d*)?$")) {
+				value = new Double(criteria);
+				 
+				marketElement.setValue(value);
+			}
+			
+			if (excelColumn.get("isNeed").equals("Y") && (value == null || value == 0)) {
+				prompt = "The Index Value can not be empty.";
+				if (!StringUtils.isTrimEmpty(criteria) && !criteria.matches("^\\d+(.\\d*)?$")) 
+					prompt = "The Index Value ["+criteria+"] format is not supported.";
+			}
 			break;
 		default:
 			break;
 		}
+		
+		return prompt;
 	}
 	
 	@SuppressWarnings("deprecation")
-	private void setDateColumn(MarketElement marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
-		String value = "";
+	private String setDateColumn(MarketElement marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
+		String prompt = "";
+		
+		String criteria = "";
+		boolean supported = true;
 		Date date = null;
 		switch (dataCell.getCellType()) {
 		case Cell.CELL_TYPE_NUMERIC:
 			date = dataCell.getDateCellValue();
 			break;
 		case Cell.CELL_TYPE_STRING:
-			value = dataCell.getStringCellValue();
-			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-			ParsePosition pos = new ParsePosition(0);
-			date = format.parse(value, pos);
+			criteria = dataCell.getStringCellValue();
+			
+			if (StringUtils.isTrimEmpty(criteria)) {
+				break;
+			}
+			
+			String value = formatDate(criteria);
+			if (StringUtils.isTrimEmpty(value)) {
+				supported = false; 
+				date = null;
+			}
+			else {
+				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+				ParsePosition pos = new ParsePosition(0);
+				date = format.parse(value, pos);
+			}
 			break;
 		}
 		
 		switch (excelColumn.get("name")) {
 		case "date":
-			marketElement.setDate(date);;
+			marketElement.setDate(date);
+			if (excelColumn.get("isNeed").equals("Y") && date == null) {
+//				NotificationUtil.error("Index Code [" + criteria + "] does not exist.");
+				
+				prompt = "The Date can not be empty.";
+				if (!supported)
+					prompt = "The Date ["+criteria+"] format is not supported.";
+			}
 			break;
 		default:
 			break;
 		}
+		
+		return prompt;
+	}
+	
+	private String formatDate(String value) {
+		value = value.replaceAll("(\\-\\s*)|(\\/\\s*)|(\\.\\s*)|(年\\s*)|(月\\s*)", "\\-");
+		value = value.replaceAll("(日|秒)", " ");
+		value = value.replaceAll("(点\\s*)|(时\\s*)|(分\\s*)", ":");
+		value = value.replaceAll("\\s+", " ").trim();
+		
+		if (value.endsWith(":")) {
+			value += "00";
+		}
+		
+		String ragex = "^(2\\d)?\\d{2}\\-(1[0-2]|0?[1-9])\\-([1-2][0-9]|3[0-1]|0?[1-9])"
+				+ "(\\s(1[0-9]|2[0-3]|0?[0-9])(:([1-5][0-9]|0?[0-9])(:([1-5][0-9]|0?[0-9]))?)?)?$";
+		
+		if (Pattern.matches(ragex, value)) {
+			String ragex_ = "^(2\\d)?\\d{2}\\-(1[0-2]|0?[1-9])\\-([1-2][0-9]|3[0-1]|0?[1-9])$"; 
+			String ragex_hh24 = "^(2\\d)?\\d{2}\\-(1[0-2]|0?[1-9])\\-([1-2][0-9]|3[0-1]|0?[1-9])"
+					+ "\\s(1[0-9]|2[0-3]|0?[0-9])$";
+			String ragex_mi = "^(2\\d)?\\d{2}\\-(1[0-2]|0?[1-9])\\-([1-2][0-9]|3[0-1]|0?[1-9])"
+					+ "\\s(1[0-9]|2[0-3]|0?[0-9]):([1-5][0-9]|0?[0-9])$";
+			
+			if (Pattern.matches(ragex_, value)) {
+				value = value + " 00:00:00";
+			} else if (Pattern.matches(ragex_hh24, value)) {
+				value = value + ":00:00";
+			} else if (Pattern.matches(ragex_mi, value)) {
+				value = value + ":00";
+			}
+		}
+		
+		if (Pattern.matches(ragex, value)) {
+			return value;
+		}
+		
+		return "";
 	}
 
-	private void setForeignColumn(MarketElement marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
+	
+	private String setForeignColumn(MarketElement marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
+		String prompt = "";
+		
 		switch (excelColumn.get("name")) {
 		case "element":
 			String criteria = dataCell.getStringCellValue();
 			PriceIndex element = priceComponentService.findByCode(criteria);
-			if (element == null) {
-				NotificationUtil.error("元素名称[" + criteria + "]不存在");
+			if (excelColumn.get("isNeed").equals("Y") && element == null) {
+//				NotificationUtil.error("Index Code [" + criteria + "] does not exist.");
+				
+				prompt = "The Index Code [" + criteria + "] does not exist.";
 			}
 			marketElement.setElement(element);
 			break;
 		default:
 			break;
 		}
+		
+		return prompt;
 	}
 }

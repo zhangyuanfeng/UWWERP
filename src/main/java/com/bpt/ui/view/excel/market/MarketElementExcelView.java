@@ -2,7 +2,9 @@ package com.bpt.ui.view.excel.market;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -14,6 +16,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.util.FileReceiver;
 import com.bpt.util.ObjectUtils;
+import com.bpt.util.StringUtils;
 import com.bpt.util.TemplateDownload;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
@@ -87,15 +90,17 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		table.addStyleName("erp-table erp-table-striped erp-table-hover");
 
 		// 加入基础字段的列标题
-		table.setColumnHeader("date", "日期");
-		table.setColumnHeader("element", "元素名称");
-		table.setColumnHeader("value", "元素值");
+		table.setColumnHeader("date", "Date");
+		table.setColumnHeader("element", "Index Code");
+		table.setColumnHeader("value", "Index Value");
+		table.setColumnHeader("prompt", "Analysis Prompt");
 		
 		table.addContainerProperty("date", Label.class, null);
 		table.addContainerProperty("element", Label.class, null);
 		table.addContainerProperty("value", Label.class, null);
+		table.addContainerProperty("prompt", VerticalLayout.class, null);
 		
-		table.setVisibleColumns("date", "element","value");
+		table.setVisibleColumns("date", "element", "value", "prompt");
 		
 		return table;
 	}
@@ -115,6 +120,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		
 		upload.addSucceededListener(new SucceededListener() {
 
+			@SuppressWarnings("unchecked")
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
 				System.out.println("SucceededEvent");
@@ -122,25 +128,60 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 				MarketElementExcelHandler handler = context.getBean(MarketElementExcelHandler.class);
 				try {
 					table.removeAllItems();
-					marketElementList = handler.decodeExcelFile(file);
+					Map<String, List<?>> map = handler.decodeExcelFile(file);
 					
-					if (!ObjectUtils.isEmpty(marketElementList)) {
+					List<MarketElement> datdList = (List<MarketElement>) map.get("marketElementList"); 
+					
+					List<String> promptList = (List<String>) map.get("promptList"); 
+					
+					if (!ObjectUtils.isEmpty(datdList) && !ObjectUtils.isEmpty(promptList) && datdList.size() == promptList.size()) {
 						SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"); 
 						
+						marketElementList = new ArrayList<MarketElement>();
+						
 						int j = 0;
-						for(MarketElement tmp : marketElementList){
-							Label date = new Label(sdf.format(tmp.getDate()));
-							Label element = new Label(tmp.getElement().getComponentCode());
-							Label value = new Label(tmp.getValue().toString());
+						for(MarketElement tmp : datdList){
+							Label date = new Label();
+							Label element = new Label();
+							Label value = new Label();
+							VerticalLayout prompt = new VerticalLayout();
+							
+							if (tmp.getDate() != null)
+								date.setValue(sdf.format(tmp.getDate()));
+							
+							if (tmp.getElement() != null)
+								element.setValue(tmp.getElement().getComponentCode());
+							
+							if (tmp.getValue() != null)
+								value.setValue(tmp.getValue().toString());
+							
+							String msgArr = promptList.get(j);
+							if (StringUtils.isTrimEmpty(msgArr)) {
+								prompt.addComponent(new Label("√"));
+								
+								marketElementList.add(tmp);
+							}
+							else {
+								for (String msg : msgArr.split("##")) {
+									if (!StringUtils.isTrimEmpty(msg))
+										prompt.addComponent(new Label(msg));
+								}
+							}
 
-							Object[] linesTypical = new Object[3] ;
+							Object[] linesTypical = new Object[4] ;
 							linesTypical[0] = date;
 							linesTypical[1] = element;
 							linesTypical[2] = value;
+							linesTypical[3] = prompt;
 							
 				    		table.addItem(linesTypical , new Integer(j));
 				    		
 				    		j++;
+						}
+					}
+					else {
+						if (!ObjectUtils.isEmpty(datdList)) {
+							marketElementList = new ArrayList<MarketElement>();
 						}
 					}
 				} catch (Exception e) {
@@ -170,10 +211,13 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		mainLayout.addComponent(save);
 		
 		save.addClickListener(e -> {
-//			List<MarketElement> marketElementList = container.getItemIds();
-
-			if (marketElementList.isEmpty()) {
+			if (ObjectUtils.isEmpty(marketElementList)) {
 				Notification success = new Notification("列表为空,数据导入失败！");
+
+				if (marketElementList != null && marketElementList.size() == 0) {
+					success = new Notification("列表数据不全,数据导入失败！");
+				}
+				
 				success.setDelayMsec(1000);
 				success.setStyleName("bar error small");
 				success.setPosition(Position.BOTTOM_CENTER);

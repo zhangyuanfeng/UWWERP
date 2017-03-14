@@ -152,7 +152,7 @@ public class ContractDetailParameterView extends CustomComponent {
 
 			List<ContractShipmentEvent> resourceeventList = null;
 
-			Item actualResult = itemService.findById(ItemConstants.ITEM_Actual_Results);
+			Item actualResult = itemService.findById(ItemConstants.ITEM_ACTUAL_RESULTS);
 
 			List<ContractShipmentEvent> resulteventList = contractShipmentEventService
 					.findByContractresourceAndEventId(resourceItem, actualResult);

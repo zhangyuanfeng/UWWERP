@@ -60,7 +60,7 @@ public class LoadingQuantityWindow extends Window {
 		setModal(true);
 		center();
 		setWidth("800px");
-
+		setCaption("Browse");
 		Panel panel = new Panel();
 		setContent(panel);
 

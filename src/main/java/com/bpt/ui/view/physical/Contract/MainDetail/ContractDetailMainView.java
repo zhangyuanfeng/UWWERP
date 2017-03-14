@@ -1583,7 +1583,7 @@ public class ContractDetailMainView extends CustomComponent {
 				isFloorPriceLabel.addStyleName("erp-control-label");
 				CheckBox isFloorPriceValue = new CheckBox();
 				isFloorPriceValue.setEnabled(false);
-				isFloorPriceValue.addStyleName("erp-form-control");
+				isFloorPriceValue.addStyleName("erp-checkbox");
 				isFloorPriceValue.setWidth("100%");
 				isFloorPriceValue
 						.setValue(resourceItem.getIsFloorPrice() == null ? false : resourceItem.getIsFloorPrice());
@@ -2034,7 +2034,7 @@ public class ContractDetailMainView extends CustomComponent {
 				isFloorPriceLabel.addStyleName("erp-control-label");
 				CheckBox isFloorPriceValue = new CheckBox();
 				isFloorPriceValue.setEnabled(false);
-				isFloorPriceValue.addStyleName("erp-form-control");
+				isFloorPriceValue.addStyleName("erp-checkbox");
 				isFloorPriceValue.setWidth("100%");
 				isFloorPriceValue
 						.setValue(resourceItem.getIsFloorPrice() == null ? false : resourceItem.getIsFloorPrice());

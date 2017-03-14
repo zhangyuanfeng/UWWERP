@@ -44,6 +44,9 @@ public class User implements Serializable {
 	private List<UserMemeber> UserMemebers;
 
 	private String picture;
+	
+	@Column(name = "is_actived")
+	private Boolean isActived;
 
 	public User() {
 	}
@@ -132,6 +135,14 @@ public class User implements Serializable {
 
 	public void setPicture(String picture) {
 		this.picture = picture;
+	}
+	
+	public Boolean getIsActived() {
+		return isActived;
+	}
+
+	public void setIsActived(Boolean isActived) {
+		this.isActived = isActived;
 	}
 
 	@Override

@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.intention;
 
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Contract;
