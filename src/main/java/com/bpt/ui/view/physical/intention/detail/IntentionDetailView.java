@@ -171,18 +171,10 @@ public class IntentionDetailView extends CustomComponent {
 	@PostConstruct
 	private void init() {
 		initUI();
-		editInfo();
-		buildInfo();
 		initEvent();
 	}
 
 	private void initEvent() {
-		traderBox.addValueChangeListener(e -> {
-			if (operationUserBox.getValue() == null && traderBox.getValue() != null) {
-				operationUserBox.setValue((User) traderBox.getValue());
-			}
-		});
-		
 		// 修改意向主项信息
 		editBtn.addClickListener(e -> {
 			editInfo();
@@ -323,7 +315,7 @@ public class IntentionDetailView extends CustomComponent {
 		// actionLayout.removeAllComponents();
 		// infoPanel.removeAllHeaderComponents();
 		// 提交
-		submitBtn = new Button("Save");
+		submitBtn = new Button("Submit");
 		submitBtn.addStyleName("erp-btn erp-dark");
 
 		// 取消
@@ -373,7 +365,7 @@ public class IntentionDetailView extends CustomComponent {
 		infoGrid.addComponent(status, 4, 0);
 		statusValue = new TextField();
 		statusValue.setEnabled(false);
-		infoGrid.addComponent(statusValue, 5, 0);
+		infoGrid.addComponent(statusValueLabel, 5, 0);
 
 		// Counterparty
 		Label counterpartyLabel = new Label("Counterparty");
@@ -489,6 +481,12 @@ public class IntentionDetailView extends CustomComponent {
 		brokerBox.setContainerDataSource(BrokerValueContainer);
 		brokerBox.setItemCaptionPropertyId("companyCode");
 		infoGrid.addComponent(brokerBox, 3, 3);
+		
+		traderBox.addValueChangeListener(e -> {
+			if (operationUserBox.getValue() == null && traderBox.getValue() != null) {
+				operationUserBox.setValue((User) traderBox.getValue());
+			}
+		});
 
 	}
 
@@ -541,7 +539,7 @@ public class IntentionDetailView extends CustomComponent {
 		infoGrid.addComponent(intentionRefLabel, 1, 0);
 
 		// 合同角色
-		Label roleLabel = new Label("Buy/Sell");
+		Label roleLabel = new Label("Role");
 		roleLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(roleLabel, 2, 0);
 		roleLLabel = new Label();
