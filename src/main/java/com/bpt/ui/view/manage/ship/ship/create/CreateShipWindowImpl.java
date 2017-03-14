@@ -698,6 +698,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		Label strengthenedLabel = new Label(StringConstants.STRENGTHENED);
 		strengthenedLayout.addComponent(strengthenedLabel);
 		strengthenedCheck = new CheckBox();
+		strengthenedCheck.addStyleName("erp-checkbox");
 		strengthenedLayout.addComponent(strengthenedCheck);
 
 		// equippedWithCentrelineCompass布局
@@ -707,6 +708,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		Label equippedWithCentrelineCompassLabel = new Label(StringConstants.EQUIPPED_WITH_CENTREL_LINR_COMPASS);
 		equippedWithCentrelineCompassLayout.addComponent(equippedWithCentrelineCompassLabel);
 		equippedWithCentrelineCompassCheck = new CheckBox();
+		equippedWithCentrelineCompassCheck.addStyleName("erp-checkbox");
 		equippedWithCentrelineCompassLayout.addComponent(equippedWithCentrelineCompassCheck);
 
 		// lastDrydockDate布局

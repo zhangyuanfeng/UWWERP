@@ -540,6 +540,7 @@ public class AddCommodityWindow extends Window {
 		Label isFloorPriceLabel = new Label("Floor Price Applicable:");
 		isFloorPriceLabel.addStyleName("erp-form-label");
 		isFloorPriceValue = new CheckBox();
+		isFloorPriceValue.addStyleName("erp-checkbox");
 
 		// Floor Price Details
 		Label floorPriceDetailsLabel = new Label("Floor Price Details");

@@ -268,7 +268,7 @@
   .erp-form-group {
     margin-bottom: 13px;
     margin-right:10px;
-    display: block;
+    //display: block;
     position: relative;
   }
   .erp-form-group .v-captiontext,
@@ -280,9 +280,13 @@
     white-space: normal;
     word-break: break-all;
   }
-  .erp-form-control {
+  .erp-form-control,
+  .erp-form .v-filterselect,
+  .erp-form .v-textfield,
+  .erp-form .v-textarea{
     display: block;
     border: 1px solid rgba(0, 0, 0, 0.15);
+    border:1px solid #b7b9bd;
     background: #fff;
     color: $erp-form-control-color;
     border-radius: 0;
@@ -296,7 +300,13 @@
     -ms-box-shadow: none;
     box-shadow: none;
   }
-  .erp-form-control:focus {
+  .erp-form .v-filterselect-input{
+    border:none;
+  }
+  .erp-form-control:focus,
+  .erp-form .v-filterselect:focus,
+  .erp-form .v-textfield:focus,
+  .erp-form .v-textarea:focus{
     border: 1px solid rgba(0, 0, 0, 0.15);
     outline: none;
     -webkit-transition: all 0.2s ease-in-out;
@@ -325,6 +335,10 @@
   }
   .erp-form-control-required .v-slot-erp-form-control{
     margin-bottom:-13px;
+  }
+  /*错误*/
+  .erp-form .v-filterselect.v-widget.v-filterselect-error{
+    border-color: #ed473b;
   }
 
 
@@ -1107,5 +1121,75 @@
   }
   .erp-scrollable-y > .v-expand > .v-slot{
     width:auto !important;
+  }
+
+
+  /*------------------------------------------------------------------------------------*/
+  /*自定义提示框 MessageBox*/
+  .erp-messageBox{
+    border-radius:0px;
+  }
+  .erp-messageBox .v-window-header{
+
+  }
+  .erp-messageBox .v-window-closebox{
+
+  }
+  .erp-messageBox-wrap{
+    padding:0px;
+  }
+  .erp-messageBox .v-slot-erp-messageBox-content{
+    display:table;
+    width:100%;
+    min-height:150px;
+  }
+  .erp-messageBox-content{
+    padding:10px;
+    text-align: center;
+    width: 100%;
+    height: 100%;
+    display: table-cell;
+    vertical-align: middle;
+  }
+  .erp-messageBox-content .erp-messageBox-icon{
+    text-align: center;
+    width:40px !important;
+    height:40px;
+    display: inline-block;
+    margin-top: -10px;
+    margin-right: 20px;
+  }
+  .erp-messageBox-content .erp-messageBox-icon-default{
+    background:url(../img/messagebox-check.png) no-repeat;
+  }
+  .erp-messageBox-content .erp-messageBox-icon-delete{
+    background:url(../img/messagebox-trash.png) no-repeat;
+  }
+  .erp-messageBox-content .erp-messageBox-icon-confirm{
+    background:url(../img/messagebox-question.png) no-repeat;
+  }
+  .erp-messageBox-content .erp-messageBox-icon-warning{
+    background:url(../img/messagebox-warning.png) no-repeat;
+  }
+  .erp-messageBox-content .erp-messageBox-msg{
+    text-align: center;
+    display: inline-block;
+    width:auto !important;
+    font-size:18px;
+  }
+  .erp-messageBox-btnbar{
+    height:50px;
+    text-align: center;
+  }
+  .erp-messageBox-btnbar .erp-btn{
+    width:50%;
+    height:50px;
+    border-radius:0px;
+  }
+  .erp-messageBox-btnbar .erp-btn.erp-width-auto{
+    width:100%;
+  }
+  .erp-messageBox-btnbar .erp-btn.erp-secondary{
+    background:#dcdcdc;
   }
 }
