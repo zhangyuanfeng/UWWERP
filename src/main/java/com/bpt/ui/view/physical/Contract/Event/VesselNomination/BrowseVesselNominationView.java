@@ -27,8 +27,8 @@ import com.vaadin.ui.Window;
 import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
-public class BrowseVesselNominationView extends Window{
-	
+public class BrowseVesselNominationView extends Window {
+
 	private ApplicationContext context;
 	private ShipInfoCard shipInfoCard;
 	private ResourceInfoCard resourceInfoCard;
@@ -42,78 +42,80 @@ public class BrowseVesselNominationView extends Window{
 	private Label insuranceCoverLabel;
 	private Label uponOBLLabel;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
-	
+
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 
-	public BrowseVesselNominationView(@Autowired ApplicationContext context){
-		this.context=context;
+	public BrowseVesselNominationView(@Autowired ApplicationContext context) {
+		this.context = context;
 		initUI();
 
 	}
-	
-	public void initUI(){
-		//主布局panel
+
+	public void initUI() {
+		// 主布局panel
 		Panel panel = new Panel();
 		setContent(panel);
 		setModal(true);
-		
-		//垂直布局放在Panel中		
+		setWidth("800px");
+		setCaption("Browse");
+
+		// 垂直布局放在Panel中
 		VerticalLayout main = new VerticalLayout();
 		main.setSpacing(true);
 		main.setMargin(true);
 		panel.setContent(main);
-		
-		//资源信息
-		resourceInfoCard=new ResourceInfoCard();		
+
+		// 资源信息
+		resourceInfoCard = new ResourceInfoCard();
 		main.addComponent(resourceInfoCard);
-		
-		//船信息
-		shipInfoCard=new ShipInfoCard();
+
+		// 船信息
+		shipInfoCard = new ShipInfoCard();
 		main.addComponent(shipInfoCard);
-		
-		//Event信息
-		HorizontalLayout horLayout=new HorizontalLayout();	
+
+		// Event信息
+		HorizontalLayout horLayout = new HorizontalLayout();
 		horLayout.setWidth("100%");
 		main.addComponent(horLayout);
-		GridLayout grid=buildGrid();
+		GridLayout grid = buildGrid();
 		horLayout.addComponent(grid);
-		
-		//附件信息
-		Table table =buildTable(); 
+
+		// 附件信息
+		Table table = buildTable();
 		horLayout.addComponent(table);
-		
-		//关闭按钮
+
+		// 关闭按钮
 		Button btnClose = new Button("Close");
 		btnClose.setWidth("100px");
 		main.addComponent(btnClose);
 		main.setComponentAlignment(btnClose, Alignment.MIDDLE_CENTER);
 		btnClose.addStyleName("erp-btn crm-dark");
-		btnClose.addClickListener(e ->{
+		btnClose.addClickListener(e -> {
 			close();
 		});
 	}
-	
-	public GridLayout buildGrid(){
+
+	public GridLayout buildGrid() {
 		GridLayout gridLayout = new GridLayout(2, 9);
 		gridLayout.setWidth("100%");
 		gridLayout.addStyleName("erp-form-view");
-		
+
 		Label eventType = new Label("Event Type:");
 		eventType.addStyleName("erp-control-label");
 		gridLayout.addComponent(eventType, 0, 0);
-		gridLayout.setComponentAlignment(eventType, Alignment.MIDDLE_CENTER); 
-		eventTypeLabel=new Label();
+		gridLayout.setComponentAlignment(eventType, Alignment.MIDDLE_CENTER);
+		eventTypeLabel = new Label();
 		eventTypeLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(eventTypeLabel, 1, 0);
-		
+
 		Label EventName = new Label("Event Name:");
 		EventName.addStyleName("erp-control-label");
 		gridLayout.addComponent(EventName, 0, 1);
-		gridLayout.setComponentAlignment(EventName, Alignment.MIDDLE_CENTER); 
-		EventNameLabel=new Label();
+		gridLayout.setComponentAlignment(EventName, Alignment.MIDDLE_CENTER);
+		EventNameLabel = new Label();
 		EventNameLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(EventNameLabel, 1, 1);
-		
+
 		Label EventTime = new Label("Event Time:");
 		EventTime.addStyleName("erp-control-label");
 		gridLayout.addComponent(EventTime, 0, 2);
@@ -121,7 +123,7 @@ public class BrowseVesselNominationView extends Window{
 		EventTimeLabel = new Label();
 		EventTimeLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(EventTimeLabel, 1, 2);
-		
+
 		Label resource = new Label("Resource:");
 		resource.addStyleName("erp-control-label");
 		gridLayout.addComponent(resource, 0, 3);
@@ -129,108 +131,110 @@ public class BrowseVesselNominationView extends Window{
 		resourceLabel = new Label();
 		resourceLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(resourceLabel, 1, 3);
-		
-		Label ship =new Label("Ship:");
+
+		Label ship = new Label("Ship:");
 		ship.addStyleName("erp-control-label");
 		gridLayout.addComponent(ship, 0, 4);
 		gridLayout.setComponentAlignment(ship, Alignment.MIDDLE_CENTER);
-		shipLabel=new Label();
+		shipLabel = new Label();
 		shipLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(shipLabel, 1, 4);
-		
-		Label demurrageRate=new Label("DemurrageRate:");
+
+		Label demurrageRate = new Label("DemurrageRate:");
 		demurrageRate.addStyleName("erp-control-label");
 		gridLayout.addComponent(demurrageRate, 0, 5);
 		gridLayout.setComponentAlignment(demurrageRate, Alignment.MIDDLE_CENTER);
-		demurrageRateLabel=new Label();
+		demurrageRateLabel = new Label();
 		demurrageRateLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(demurrageRateLabel, 1, 5);
-		
-		Label insuredAmoun=new Label("DemurrageRate:");
+
+		Label insuredAmoun = new Label("DemurrageRate:");
 		insuredAmoun.addStyleName("erp-control-label");
 		gridLayout.addComponent(insuredAmoun, 0, 6);
 		gridLayout.setComponentAlignment(insuredAmoun, Alignment.MIDDLE_CENTER);
-		insuredAmountLabel=new Label();
+		insuredAmountLabel = new Label();
 		insuredAmountLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(insuredAmountLabel, 1, 6);
 
-		Label insuredAmount=new Label("DemurrageRate:");
+		Label insuredAmount = new Label("DemurrageRate:");
 		insuredAmount.addStyleName("erp-control-label");
 		gridLayout.addComponent(insuredAmount, 0, 7);
 		gridLayout.setComponentAlignment(insuredAmount, Alignment.MIDDLE_CENTER);
-		insuranceCoverLabel=new Label();
+		insuranceCoverLabel = new Label();
 		insuranceCoverLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(insuranceCoverLabel, 1, 7);
 
-		Label uponOBL=new Label("DemurrageRate:");
+		Label uponOBL = new Label("DemurrageRate:");
 		uponOBL.addStyleName("erp-control-label");
 		gridLayout.addComponent(uponOBL, 0, 8);
 		gridLayout.setComponentAlignment(uponOBL, Alignment.MIDDLE_CENTER);
-		uponOBLLabel=new Label();
+		uponOBLLabel = new Label();
 		uponOBLLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(uponOBLLabel, 1, 8);
-		
+
 		return gridLayout;
-		
+
 	}
-	
-	//初始化信息
-	public void initData(ContractShipmentEvent contractShipmentEvent){
-		//event事件
-		if(contractShipmentEvent.getEventId()!=null)
+
+	// 初始化信息
+	public void initData(ContractShipmentEvent contractShipmentEvent) {
+		// event事件
+		if (contractShipmentEvent.getEventId() != null)
 			eventTypeLabel.setValue(contractShipmentEvent.getEventId().getName());
-		if(contractShipmentEvent.getEventName()!=null)
-		EventNameLabel.setValue(contractShipmentEvent.getEventName());
-		if(contractShipmentEvent.getEventTime()!=null)
-		EventTimeLabel.setValue(contractShipmentEvent.getEventTime().toString());
-		if(contractShipmentEvent.getContractresource()!=null){
+		if (contractShipmentEvent.getEventName() != null)
+			EventNameLabel.setValue(contractShipmentEvent.getEventName());
+		if (contractShipmentEvent.getEventTime() != null)
+			EventTimeLabel.setValue(contractShipmentEvent.getEventTime().toString());
+		if (contractShipmentEvent.getContractresource() != null) {
 			resourceLabel.setValue(contractShipmentEvent.getContractresource().getResourceRef());
 		}
-		if(contractShipmentEvent.getVessel()!=null)
+		if (contractShipmentEvent.getVessel() != null)
 			shipLabel.setValue(contractShipmentEvent.getVessel().getName());
-		if(contractShipmentEvent.getDemurrageRate()!=null&& !contractShipmentEvent.getDemurrageRate().equals(""))
-		demurrageRateLabel.setValue(contractShipmentEvent.getDemurrageRate().toString());
-		if(contractShipmentEvent.getInsuredAmount()!=null&& !contractShipmentEvent.getInsuredAmount().equals(""))
+		if (contractShipmentEvent.getDemurrageRate() != null && !contractShipmentEvent.getDemurrageRate().equals(""))
+			demurrageRateLabel.setValue(contractShipmentEvent.getDemurrageRate().toString());
+		if (contractShipmentEvent.getInsuredAmount() != null && !contractShipmentEvent.getInsuredAmount().equals(""))
 			insuredAmountLabel.setValue(contractShipmentEvent.getInsuredAmount().toString());
-		if(contractShipmentEvent.getInsuranceCover()!=null&& !contractShipmentEvent.getInsuranceCover().equals(""))
+		if (contractShipmentEvent.getInsuranceCover() != null && !contractShipmentEvent.getInsuranceCover().equals(""))
 			insuranceCoverLabel.setValue(contractShipmentEvent.getInsuranceCover().getName());
-		if(contractShipmentEvent.getUponObl()!=null&& !contractShipmentEvent.getUponObl().equals(""))
+		if (contractShipmentEvent.getUponObl() != null && !contractShipmentEvent.getUponObl().equals(""))
 			uponOBLLabel.setValue(contractShipmentEvent.getUponObl());
-		
-		
+
 		// 设置船信息
 		shipInfoCard.init(contractShipmentEvent.getVessel());
-		
-		//资源信息
-		Contractresource resource=contractShipmentEvent.getContractresource();
+
+		// 资源信息
+		Contractresource resource = contractShipmentEvent.getContractresource();
 		resourceInfoCard.init(resource);
-		
-		//附件信息
-		if(contractShipmentEvent.getContractEventFileList()!=null){
+
+		// 附件信息
+		if (contractShipmentEvent.getContractEventFileList() != null) {
 			for (ContractEventFile contractEventFile : contractShipmentEvent.getContractEventFileList()) {
 				contractEventFileList.add(contractEventFile);
 				contractEventFileContainer.removeAllItems();
 				contractEventFileContainer.addAll(contractEventFileList);
 			}
-		
+
 		}
 	}
-	
-	public Table buildTable(){
-		Table table=new Table();
+
+	public Table buildTable() {
+		Table table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(4);
 		table.setWidth("100%");
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
-		table.setColumnHeader("fileName","File Name");
-		table.setColumnHeader("fileDescription","File Description");
-		table.setColumnHeader("action","Action");
-		
+		table.setColumnHeader("fileName", "File Name");
+		table.setColumnHeader("fileDescription", "File Description");
+		table.setColumnHeader("action", "Action");
+
 		table.setWidth("100%");
-		table.addGeneratedColumn("action", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
+		table.addGeneratedColumn("action", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
@@ -240,16 +244,17 @@ public class BrowseVesselNominationView extends Window{
 				downloadButton.addClickListener(e -> {
 					String oldname = contractEventFile.getFileName();
 					String newName = contractEventFile.getFileLocation();
-					FileDownloader fileDownloader = new FileDownloader(new StreamResource(context.getBean(FtpSource.class,newName),oldname));
+					FileDownloader fileDownloader = new FileDownloader(
+							new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 					fileDownloader.extend(downloadButton);
-				});				
+				});
 				operationLayout.addComponents(downloadButton);
 				return operationLayout;
 			}
 		});
-		table.setVisibleColumns("fileName","fileDescription", "action");
+		table.setVisibleColumns("fileName", "fileDescription", "action");
 		return table;
-		
+
 	}
-	
+
 }

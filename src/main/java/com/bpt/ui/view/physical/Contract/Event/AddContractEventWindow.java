@@ -360,12 +360,13 @@ public class AddContractEventWindow extends Window {
 
 		// save
 		submit.addClickListener(e -> {
-			submit.setEnabled(false);
+
 			// 验证
 			if (eventTypeValue.getValue() == null) {
 				NotificationUtil.error("Event Type can not be null!");
 				return;
 			}
+
 			// 禁用
 			submit.setEnabled(false);
 
@@ -413,7 +414,7 @@ public class AddContractEventWindow extends Window {
 					contractShipmentEvent.setContractresource(contractresource);
 					if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
 						contractShipmentEvent.setEventName(eventNameValue.getValue());
-					contractShipmentEventService.save(contractShipmentEvent,contractEventFileList);
+					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 					contractShipmentEvents.add(contractShipmentEvent);
 				}
 
