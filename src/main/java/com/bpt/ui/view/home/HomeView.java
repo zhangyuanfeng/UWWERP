@@ -12,9 +12,25 @@ import org.activiti.engine.task.Task;
 import org.activiti.engine.task.TaskQuery;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+
+import com.bpt.activiti.view.ComodityCostConfirmView;
+import com.bpt.activiti.view.ContractApproveView;
+import com.bpt.activiti.view.LCApproveView;
+import com.bpt.activiti.view.PaymentApproveView;
+import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractPayment;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
+import com.bpt.service.ContractCostService;
+import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ContractService;
+import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.ApprovalView;
+import com.bpt.ui.view.physical.intention.detail.IntentionDetailView;
+import com.bpt.util.NumberUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -48,6 +64,17 @@ public class HomeView extends CustomComponent implements BaseView {
     @Autowired
     RepositoryService repositoryService ;
 
+    @Autowired
+	public ContractService contractService;
+    @Autowired
+	public ContractCostService contractCostService;
+    @Autowired
+    public LCService lcService;
+    @Autowired
+    public ContractInvoiceService contractInvoiceService;
+    @Autowired
+    public ContractPaymentService contractPaymentService;
+    
     private BeanItemContainer container;
     
     private Table table;
@@ -59,6 +86,11 @@ public class HomeView extends CustomComponent implements BaseView {
 		identityService = context.getBean(IdentityService.class);
 		formService = context.getBean(FormService.class);
 		repositoryService = context.getBean(RepositoryService.class);
+		contractService =  context.getBean(ContractService.class);
+		contractCostService =  context.getBean(ContractCostService.class);
+		lcService =  context.getBean(LCService.class);
+		contractInvoiceService = context.getBean(ContractInvoiceService.class);
+		contractPaymentService = context.getBean(ContractPaymentService.class);
 		init();
 	}
     
@@ -137,6 +169,42 @@ public class HomeView extends CustomComponent implements BaseView {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Task elementData = (Task) itemId;
+		    	
+		    	String costId = (String) taskService.getVariable(elementData.getId(), "eventId"); 	
+		    	String costType = (String) taskService.getVariable(elementData.getId(), "eventType");  	    	
+		    	String refNo = "";
+		    	
+		    	if(costType.equals("Contract")){  		
+		    		Contract contract = contractService.findById(NumberUtils.parseInt(costId));
+			        if(contract !=null){
+			        	refNo = contract.getContractId();
+			        }
+		    	}
+		    	
+		    	if(costType.equals("ComodityCost")){
+		    		
+		    		ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
+			        if(contractCost !=null){
+			        	refNo = contractCost.getContract().getContractId();
+			        }
+		    	}
+		    	
+		    	if(costType.equals("LC")){
+		    		
+		    		Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
+			        if(contractCost !=null){
+			        	refNo = contractCost.getLcReference();
+			        }
+		    	}
+
+		    	if(costType.equals("Payment")){
+		    		ContractPayment payment = contractPaymentService
+							.findById(NumberUtils.parseInt(costId));
+			        if(payment !=null){
+			        	refNo = payment.getPaymentRef();
+			        }
+		    	}
+		    	
 		    	return new Label((String) taskService.getVariable(elementData.getId(), "eventId"));
 		    	
 		    }

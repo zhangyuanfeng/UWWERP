@@ -503,7 +503,7 @@ public class AddContractEventWindow extends Window {
 			break;
 		case ItemConstants.ITEM_LOADING_QUALITY:
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-			view.getContractDetailEventView().initDate(contract);
+			view.setSelectedTab(view.getParameterSheet());
 			break;
 		case ItemConstants.ITEM_DISPORT_RESULTS:
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();

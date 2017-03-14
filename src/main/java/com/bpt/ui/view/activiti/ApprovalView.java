@@ -215,7 +215,7 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
     		
     		Contract contract = contractService.findById(NumberUtils.parseInt(costId));
 	        if(contract !=null){
-	        	if(contract.getStatusId().getStatusName().startsWith("Intention")){
+	        	if(contract.getStatusId().getStatusName().startsWith("Offer")){
 					IntentionDetailView mainView =context.getBean(IntentionDetailView.class);
 					mainView.initDate(contract);
 					mainLayout.addComponent(mainView);

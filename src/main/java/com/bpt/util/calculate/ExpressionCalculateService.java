@@ -210,6 +210,7 @@ public class ExpressionCalculateService {
     		Date endDay = new Date();
     		ResourcePriceQp resourcePriceQp = resourcePriceQPRepository.findByContractResourcePriceAndPriceIndexName(contractResourcePrice, indexName);
     		
+    		if(resourcePriceQp !=null){
     		if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month){
     			Date eventDate = getEventDate(resourcePriceQp);
     	        GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
@@ -266,6 +267,7 @@ public class ExpressionCalculateService {
     	        if(value1!=null&&value2!=null)
     	        	value = (value1 + value2)/2;
     		}
+    		}
     		if(value == null)
     			value = 0.0;
     		BigDecimal b = new BigDecimal(value);
@@ -290,13 +292,14 @@ public class ExpressionCalculateService {
 			LabelValue = contractShipmentEvent.getEventTime();
 		}
 		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Discharge_Port_Nor_date){
+			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
+					elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
+			LabelValue = contractShipmentEvent.getEventTime();
+		}
+		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date){
 			List<Ladingbill> bl = billLadingService.findByResource(elementData.getContractResourcePrice().getContractResource());
 			if(bl.size() > 0)
 				LabelValue = bl.get(0).getIssueDate();
-		}
-		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date){
-			
-			LabelValue = contractShipmentEvent.getEventTime();
 		}
 		return LabelValue;
 	}

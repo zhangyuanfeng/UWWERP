@@ -219,6 +219,8 @@ public class ItemConstants {
 
 	public static final int ITEM_BL_date = 200;
 
+	public static final int ITEM_Discharge_Port_Nor = 211;
+	
 	public static final int ITEM_Load_Port_Nor = 206;
 
 	public static final int ITEM_Actual_Results = 136;

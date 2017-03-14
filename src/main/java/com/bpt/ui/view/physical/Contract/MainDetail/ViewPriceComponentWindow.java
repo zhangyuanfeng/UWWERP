@@ -278,7 +278,7 @@ public class ViewPriceComponentWindow extends Window  {
 		    				daysAfter.setValue(elementData.getDayAfter().toString());
 		    			if(elementData.getDayBefore()!=null)
 		    				daysBefore.setValue(elementData.getDayBefore().toString());
-		    			referenceEventValue.setEnabled(true);
+		    			referenceEventValue.setEnabled(false);
 		    		}else if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month || elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
 		    			daysBefore.setValue("");
 		    			daysAfter.setValue("");	
@@ -288,7 +288,7 @@ public class ViewPriceComponentWindow extends Window  {
 		    			EndDay.setEnabled(false);
 		    			startDate.setValue(null);
 		    			EndDay.setValue(null);
-		    			referenceEventValue.setEnabled(true);
+		    			referenceEventValue.setEnabled(false);
 		    		}else if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Date_Range ){
 		    			startDate.setEnabled(false);
 		    			EndDay.setEnabled(false);
