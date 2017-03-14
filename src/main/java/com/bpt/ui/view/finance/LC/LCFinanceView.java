@@ -1,0 +1,299 @@
+package com.bpt.ui.view.finance.LC;
+
+import java.text.DecimalFormat;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.entity.Item;
+import com.bpt.entity.Letterofcredit;
+import com.bpt.service.ItemService;
+import com.bpt.service.LCService;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.finance.FinanceView;
+import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
+import com.constant.ItemConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.MenuBar;
+import com.vaadin.ui.MenuBar.Command;
+import com.vaadin.ui.MenuBar.MenuItem;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+
+@SuppressWarnings("serial")
+@UIScope
+@SpringView(name = LCFinanceView.FINANCE_LC_VIEW)
+public class LCFinanceView extends CustomComponent implements BaseView, LCFinanceRefresh {
+	public final static String FINANCE_LC_VIEW = "finance_LCView";
+
+	private BeanItemContainer<Letterofcredit> container;
+	
+	private ApplicationContext context;
+
+	private MenuBar status;
+	private Table table ;
+	private EditLCWindow editLCWindow;
+	
+	private ItemService itemService;
+	private LCService lcService;
+	
+	public LCFinanceView(@Autowired ApplicationContext context) {
+		this.context = context;
+		
+		itemService = context.getBean(ItemService.class);
+		lcService = context.getBean(LCService.class);
+		
+		setSizeFull();
+
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block");
+		setCompositionRoot(mainLayout);
+		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
+		
+		//工具条布局
+		CssLayout barlayout = new CssLayout();
+		barlayout.setWidth("100%");
+		mainLayout.addComponent(barlayout);
+		
+		// 选项
+		MenuBar menuBar = buildMenuBar();
+		barlayout.addComponent(menuBar);
+		
+		// 表格数据布局
+		VerticalLayout contentLayout = new VerticalLayout();
+		contentLayout.setSpacing(true);
+		contentLayout.setSizeFull();
+		mainLayout.addComponent(contentLayout);
+		mainLayout.setExpandRatio(contentLayout, 1f);
+
+		// 数据表
+		Table table = buildTable();
+		table.setSizeFull();
+		contentLayout.addComponent(table);
+		contentLayout.setExpandRatio(table, 1.0f);
+		
+		initDate();
+	}
+	
+	private MenuBar buildMenuBar() {
+
+		status = new MenuBar();
+		status.addStyleName("erp-menubar");
+		
+		List<Item> statusList = itemService.findByGroup(ItemConstants.GROUP_LC_STATUS);
+		for (Item item : statusList) {
+			status.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
+
+		}
+		return status;
+
+	}
+
+	class SearchCommand implements Command {
+
+		private Item item;
+
+		public SearchCommand(Item item) {
+			this.item = item;
+		}
+
+		@Override
+		public void menuSelected(MenuItem selectedItem) {
+
+			for (MenuItem item : status.getItems()) {
+				item.setChecked(false);
+			}
+			
+			selectedItem.setChecked(true);
+			
+			container.removeAllItems();
+			container.addAll(lcService.findByStatus(item));
+		}
+
+	}
+	
+	private Table buildTable() {
+		Table table = new Table();
+		
+		//表格样式
+		table.setSizeFull();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setWidth("100%");
+		
+		//
+		container = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
+		table.setContainerDataSource(container);
+		
+		table.setColumnHeader("lcReference","L/C Reference");
+		table.setColumnHeader("lcShortDesc","L/C Short Desc.");
+		table.setColumnHeader("lcDate","L/C Date");
+		table.setColumnHeader("imported","Import/Export");
+		table.setColumnHeader("status","Status");
+		table.setColumnHeader("issuingBank","Issuing Bank");
+		table.setColumnHeader("lcAmount","L/C Amount");
+		table.setColumnHeader("currency","L/C Currency");
+		table.setColumnHeader("type","L/C Type");
+		table.setColumnHeader("expiryDate","Expiry Date");
+		table.setColumnHeader("action","Action");
+		
+		table.addGeneratedColumn("status", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Letterofcredit elementData = (Letterofcredit) itemId;
+	    		return new Label(elementData.getStatus().getName());
+		    	
+		    }
+		});
+
+		table.addGeneratedColumn("lcAmount", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Letterofcredit elementData = (Letterofcredit) itemId;
+				DecimalFormat format = new DecimalFormat("#.00");
+				String sMoney = format.format(elementData.getLcAmount());
+	    		return new Label(sMoney);
+		    	
+		    }
+		});
+		
+		table.addGeneratedColumn("issuingBank", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Letterofcredit elementData = (Letterofcredit) itemId;
+		    	if(elementData.getIssueBank()!= null){
+		    		return new Label(elementData.getIssueBank().getCompanyCode());
+		    	}else{
+		    		return new Label();
+		    	}
+		    	
+		    }
+		});
+		
+		table.addGeneratedColumn("currency", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Letterofcredit elementData = (Letterofcredit) itemId;
+		    	if(elementData.getLcCurrency()!= null){
+		    		return new Label(elementData.getLcCurrency().getName());
+		    	}else{
+		    		return new Label();
+		    	}
+
+		    	
+		    }
+		});
+		
+		table.addGeneratedColumn("type", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Letterofcredit elementData = (Letterofcredit) itemId;
+		    	if(elementData.getLcType()!= null){
+		    		return new Label(elementData.getLcType().getName());
+		    	}else{
+		    		return new Label();
+		    	}
+		    	
+		    }
+		});
+		
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Letterofcredit elementData = (Letterofcredit) itemId;
+				
+				HorizontalLayout horLayout=new HorizontalLayout();	
+				
+				Button BrowseBtn=new Button("Browse");
+				horLayout.addComponents(BrowseBtn);
+				BrowseBtn.addStyleName("link");
+				BrowseBtn.addClickListener(e->{
+					BrowseLCWindow browseLCWindow =new BrowseLCWindow(context);	
+					browseLCWindow.initBrowseData(elementData);
+					browseLCWindow.setWidth("1200px");
+					UI.getCurrent().addWindow(browseLCWindow);
+				});
+				
+				Button EditBtn=new Button("Edit");
+				horLayout.addComponents(EditBtn);
+				EditBtn.addStyleName("link");
+				EditBtn.addClickListener(e->{
+					editLCWindow = new EditLCWindow(context, LCFinanceView.this);
+					editLCWindow.initEditLCData(elementData);
+					editLCWindow.setWidth("1200");
+					UI.getCurrent().addWindow(editLCWindow);
+				});
+				
+				return horLayout;
+			}
+		});
+		
+		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","currency","type","expiryDate","action");
+		table.setSizeFull();
+		
+		return table;
+	}
+
+	public void initDate() {
+		container.removeAllItems();
+		container.addAll(lcService.findAll());	
+	}
+	
+	public EditLCWindow getEditLCWindow() {
+		return editLCWindow;
+	}
+
+	public void setEditLCWindow(EditLCWindow editLCWindow) {
+		this.editLCWindow = editLCWindow;
+	}
+
+	@Override
+	public void enter(ViewChangeEvent event) {
+		
+	}
+
+	@Override
+	public String getPathName() {
+		return "LC Book";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return null;
+	}
+
+	@Override
+	public String getViewName() {
+		return FINANCE_LC_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return FinanceView.FINANCE_VIEW;
+	}
+
+	@Override
+	public void refresh() {
+		initDate();
+	}
+
+}
