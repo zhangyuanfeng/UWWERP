@@ -144,7 +144,7 @@ public class SelectCompanyWindow extends Window {
 		table.setColumnHeader("companyType", "Type");
 		table.setColumnHeader("companyNameCn", "Name Cn");
 		table.setPageLength(3);
-		
+
 		table.addContainerProperty("select", CheckBox.class, null);
 		table.addContainerProperty("id", Label.class, null);
 		table.addContainerProperty("companyName", Label.class, null);

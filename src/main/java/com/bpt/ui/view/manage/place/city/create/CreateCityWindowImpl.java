@@ -19,8 +19,10 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
@@ -54,19 +56,28 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 	}
 
 	public void initUI() {
-		addStyleName("default-textfield");
+		setCaption("Add City");
+		center();
+		
+		setModal(true);
+		
 		// 主布局
-		Panel panel = new Panel();
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-form");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-
+		setContent(mainLayout);
+		
 		// 国家名称Lab及下拉框
-		VerticalLayout countryLayout = new VerticalLayout();
+		HorizontalLayout countryLayout = new HorizontalLayout();
+		countryLayout.addStyleName("erp-form-group");
 		mainLayout.addComponent(countryLayout);
 		Label countryLabel = new Label(StringConstants.PROVINCE_COUNTRY);
+		countryLabel.setWidth("120px");
+		countryLabel.addStyleName("erp-form-label");
 		countryLayout.addComponent(countryLabel);
 		countryComboBox = new ComboBox();
+		countryComboBox.addStyleName("erp-form-control");
 		countryContainer = new BeanItemContainer<Country>(Country.class);
 		countryComboBox.setContainerDataSource(countryContainer);
 		countryComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -74,11 +85,15 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 		countryLayout.addComponent(countryComboBox);
 
 		// 省份名称Lab及下拉框
-		VerticalLayout provinceLayout = new VerticalLayout();
+		HorizontalLayout provinceLayout = new HorizontalLayout();
+		provinceLayout.addStyleName("erp-form-group erp-form-control-required");
 		mainLayout.addComponent(provinceLayout);
 		Label provinceLabel = new Label(StringConstants.CITY_PROVINCE);
+		provinceLabel.setWidth("120px");
+		provinceLabel.addStyleName("erp-form-label");
 		provinceLayout.addComponent(provinceLabel);
 		provinceComboBox = new ComboBox();
+		provinceComboBox.addStyleName("erp-form-control");
 		provinceComboBox.setRequired(true);
 		provinceComboBox.setRequiredError(StringConstants.PROVINCE_CANNOT_BE_NULL);
 		provinceContainer = new BeanItemContainer<Province>(Province.class);
@@ -88,11 +103,15 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 		provinceLayout.addComponent(provinceComboBox);
 
 		// 城市名称Lab
-		VerticalLayout nameLayout = new VerticalLayout();
+		HorizontalLayout nameLayout = new HorizontalLayout();
+		nameLayout.addStyleName("erp-form-group  erp-form-control-required");
 		mainLayout.addComponent(nameLayout);
 		Label nameLabel = new Label(StringConstants.CITY_NAME);
+		nameLabel.addStyleName("erp-form-label");
+		nameLabel.setWidth("120px");
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.addStyleName("erp-form-control");
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.CITY_NAME_CANNOT_BE_NULL);
 		name.addValidator(new StringLengthValidator("The City Name must be 1-255 characters.", 1, 255, false));
@@ -100,35 +119,37 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 		nameLayout.addComponent(name);
 
 		// 城市及编号输入框
-		VerticalLayout codeLayout = new VerticalLayout();
+		HorizontalLayout codeLayout = new HorizontalLayout();
+		codeLayout.addStyleName("erp-form-group");
 		mainLayout.addComponent(codeLayout);
 		Label descriptionLabel = new Label(StringConstants.CITY_CODE);
+		descriptionLabel.addStyleName("erp-form-label");
+		descriptionLabel.setWidth("120px");
 		codeLayout.addComponent(descriptionLabel);
 		code = new TextField();
+		code.addStyleName("erp-form-control");
 		code.addValidator(new StringLengthValidator("The City Code must be 0-255 characters.", 0, 255, true));
 		codeLayout.addComponent(code);
 		
-		VerticalLayout descLayout = new VerticalLayout();
+		HorizontalLayout descLayout = new HorizontalLayout();
+		descLayout.addStyleName("erp-form-group");
 		mainLayout.addComponent(descLayout);
 		Label descLabel = new Label(StringConstants.CITY_DESC);
+		descLabel.addStyleName("erp-form-label");
+		descLabel.setWidth("120px");
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
+		desc.addStyleName("erp-form-control");
 		desc.addValidator(new StringLengthValidator("The City Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
-		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
-
 		// 保存按钮
 		submit = new Button(StringConstants.SUBMIT);
-		submit.setWidth("100%");
+		submit.addStyleName("erp-btn erp-dark");
+		mainLayout.addComponent(submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-		descLayout.addComponent(submit);
-		panel.setContent(mainLayout);
-
-		setCaption("Add City");
-		center();
-		setContent(panel);
-		setModal(true);
+	
 	}
 
 	public void initEvent() {

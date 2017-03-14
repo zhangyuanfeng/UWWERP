@@ -17,30 +17,30 @@ public class CityCard extends CustomComponent {
 
 	public CityCard(City city) {
 		this.id = city.getId();
-		Panel panel = new Panel();
-		panel.setWidth("95%");
-		panel.setHeight("150px");
-		panel.addStyleName("default-card");
-
-		VerticalLayout mainlay = new VerticalLayout();
+		this.addStyleName("erp-manage-card");
+		VerticalLayout mainlay=new VerticalLayout();
+        mainlay .addStyleName("erp-card erp-bg-white erp-p-10");
+		mainlay.setSpacing(true);
 		mainlay.setSizeFull();
+		
 		// 城市名称
 		Label name = new Label(city.getName());
-		name.addStyleName(ValoTheme.LABEL_HUGE);
+		name.addStyleName("erp-manage-card-name");
+		
 		// 编号
 		Label code = new Label(city.getCode());
-		code.addStyleName(ValoTheme.LABEL_LARGE);
+		code.addStyleName("erp-manage-card-desc");
+		
 		mainlay.addComponents(name, code);
 
-		panel.setContent(mainlay);
 
-		panel.addClickListener(e -> {
+		mainlay.addLayoutClickListener(e-> {
 			UI.getCurrent().getNavigator().navigateTo(EditCityViewImpl.EDITCITY_VIEW);
 			EditCityView view = (EditCityView) UI.getCurrent().getNavigator().getCurrentView();
 			view.init(id);
 		});
 
-		setCompositionRoot(panel);
+		setCompositionRoot(mainlay);
 	}
 
 }
