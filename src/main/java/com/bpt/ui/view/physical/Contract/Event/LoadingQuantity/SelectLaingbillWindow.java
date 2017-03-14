@@ -191,6 +191,7 @@ public class SelectLaingbillWindow extends Window {
 				Ladingbill ladingbill = (Ladingbill) itemId;
 
 				CheckBox checkBox = new CheckBox();
+				checkBox.addStyleName("erp-checkbox");
 				checkBox.setValue(tempMap.containsKey(ladingbill));
 				checkBox.addValueChangeListener(e -> {
 					if (checkBox.getValue()) {

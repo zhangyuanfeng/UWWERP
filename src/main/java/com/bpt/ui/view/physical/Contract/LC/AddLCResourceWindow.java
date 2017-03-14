@@ -207,6 +207,7 @@ public class AddLCResourceWindow extends Window {
 		tableIds = 1;
 		for(Contractresource resourceDetail:ResourceList){
 			CheckBox select = new CheckBox();
+			select.addStyleName("erp-checkbox");
 			if (!ObjectUtils.isEmpty(existSet) && existSet.contains(resourceDetail.getId())) {
 				select.setValue(true);
 				select.setEnabled(false);

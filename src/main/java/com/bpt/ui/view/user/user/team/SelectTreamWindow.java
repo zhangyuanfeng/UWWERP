@@ -235,6 +235,7 @@ public class SelectTreamWindow extends Window {
 			}
 			
 			CheckBox select = new CheckBox();
+            select.addStyleName("erp-checkbox");
 
 			Label id = new Label(tmp.getId().toString());
 			

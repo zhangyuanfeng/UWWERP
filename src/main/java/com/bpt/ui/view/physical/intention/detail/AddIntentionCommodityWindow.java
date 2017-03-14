@@ -30,6 +30,7 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
@@ -116,6 +117,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(4, 11);
+		gridLayout.addStyleName("erp-form");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 		mainLayout.addComponent(gridLayout);
@@ -188,10 +190,14 @@ public class AddIntentionCommodityWindow extends Window {
 		gridLayout.addComponent(QuantityValue, 1, 2);
 
 		// 浮动
-		HorizontalLayout ToleranceLayout = new HorizontalLayout();
+		CssLayout ToleranceLayout = new CssLayout();
+		ToleranceLayout.addStyleName("erp-form-group erp-form-control-required erp-clearfix");
 		gridLayout.addComponent(ToleranceLayout, 2, 2, 3, 2);
 		Label Tolerplus = new Label("+");
+		Tolerplus.setWidth("");
+		Tolerplus.addStyleName("erp-form-label erp-pull-left");
 		TolerPlusValue = new TextField();
+		TolerPlusValue.addStyleName("erp-form-control erp-pull-left");
 		TolerPlusValue.setRequired(true);
 		TolerPlusValue.setRequiredError("Plus can not be null.");
 		TolerPlusValue.addValidator(
@@ -199,14 +205,19 @@ public class AddIntentionCommodityWindow extends Window {
 		TolerPlusValue.setWidth("100");
 
 		Label TolerMinus = new Label("%/-");
+		TolerMinus.setWidth("");
+		TolerMinus.addStyleName("erp-form-label erp-pull-left");
 		TolerMinusValue = new TextField();
+		TolerMinusValue.addStyleName("erp-form-control erp-pull-left");
 		TolerMinusValue.setRequired(true);
 		TolerMinusValue.setRequiredError("Minus can not be null.");
 		TolerMinusValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Minus is a Double and has 1-3 decimal places."));
 		TolerMinusValue.setWidth("100");
 		Label TolerEnd = new Label("%");
-
+		TolerEnd.setWidth("");
+		TolerEnd.addStyleName("erp-form-label erp-pull-left");
+		
 		ToleranceLayout.addComponent(Tolerplus);
 		ToleranceLayout.addComponent(TolerPlusValue);
 		ToleranceLayout.addComponent(TolerMinus);

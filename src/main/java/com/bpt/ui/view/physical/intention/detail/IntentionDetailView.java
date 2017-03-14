@@ -332,9 +332,13 @@ public class IntentionDetailView extends CustomComponent {
 	public void editInfo() {
 		infoGrid.removeAllComponents();
 
+		infoGrid.setSpacing(true);
+		infoGrid.removeStyleName("erp-form-view");
+		infoGrid.addStyleName("erp-form");
+		
 		// 意向号
 		Label ContractReference = new Label("Intention Reference:");
-		ContractReference.addStyleName("erp-form-label");
+		ContractReference.addStyleName("erp-control-label");
 		infoGrid.addComponent(ContractReference, 0, 0);
 		intentionRef = new TextField();
 		intentionRef.setEnabled(false);
@@ -343,7 +347,7 @@ public class IntentionDetailView extends CustomComponent {
 
 		// 合同角色
 		Label roleLabel = new Label("Role:");
-		roleLabel.addStyleName("erp-form-label");
+		roleLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(roleLabel, 2, 0);
 		roleValueBox = new ComboBox();
 		// roleValueBox.addStyleName("erp-form-control");
@@ -361,7 +365,7 @@ public class IntentionDetailView extends CustomComponent {
 
 		// Status
 		Label status = new Label("Status:");
-		status.addStyleName("erp-form-label");
+		status.addStyleName("erp-control-label");
 		infoGrid.addComponent(status, 4, 0);
 		statusValue = new TextField();
 		statusValue.setEnabled(false);
@@ -385,7 +389,7 @@ public class IntentionDetailView extends CustomComponent {
 
 		// Cost Center
 		Label costCenter = new Label("Cost Center:");
-		costCenter.addStyleName("erp-form-label");
+		costCenter.addStyleName("erp-control-label");
 		infoGrid.addComponent(costCenter, 2, 1);
 		costCenterBox = new ComboBox();
 		costCenterBox.setRequired(true);
@@ -401,7 +405,7 @@ public class IntentionDetailView extends CustomComponent {
 
 		// Trader
 		Label traderLabel = new Label("Trader:");
-		traderLabel.addStyleName("erp-form-label");
+		traderLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(traderLabel, 4, 1);
 		// infoGrid.addStyleName("erp-form-control");
 		traderBox = new ComboBox();
@@ -417,7 +421,7 @@ public class IntentionDetailView extends CustomComponent {
 
 		// Offer Type
 		Label offerTypeLabel = new Label("Offer Type:");
-		offerTypeLabel.addStyleName("erp-form-label");
+		offerTypeLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(offerTypeLabel, 0, 2);
 		// infoGrid.addStyleName("erp-form-control");
 		offerTypeBox = new ComboBox();
@@ -433,7 +437,7 @@ public class IntentionDetailView extends CustomComponent {
 
 		// Offer Date
 		Label offerDateLabel = new Label("Offer Date:");
-		offerDateLabel.addStyleName("erp-form-label");
+		offerDateLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(offerDateLabel, 2, 2);
 		// infoGrid.addStyleName("erp-form-control");
 		offerDateDateField = new DateField();
@@ -443,7 +447,7 @@ public class IntentionDetailView extends CustomComponent {
 
 		// Operation User
 		Label operationUserLabel = new Label("Operation User:");
-		operationUserLabel.addStyleName("erp-form-label");
+		operationUserLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(operationUserLabel, 4, 2);
 		operationUserBox = new ComboBox();
 		// operationUserBox.addStyleName("erp-form-control");
@@ -459,6 +463,7 @@ public class IntentionDetailView extends CustomComponent {
 
 		// Payment Type
 		Label paymentTermLabel = new Label("Payment Type:");
+		paymentTermLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(paymentTermLabel, 0, 3);
 		paymentTermBox = new ComboBox();
 		List<Item> paymentTermList = itemService.findAll();
@@ -471,7 +476,7 @@ public class IntentionDetailView extends CustomComponent {
 
 		// Broker
 		Label brokerLabel = new Label("Broker:");
-		brokerLabel.addStyleName("erp-form-label");
+		brokerLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(brokerLabel, 2, 3);
 		brokerBox = new ComboBox();
 		// brokerBox.addStyleName("erp-form-control");
@@ -524,6 +529,10 @@ public class IntentionDetailView extends CustomComponent {
 	public void buildInfo() {
 		infoGrid.removeAllComponents();
 
+		infoGrid.setSpacing(false);
+		infoGrid.removeStyleName("erp-form");
+		infoGrid.addStyleName("erp-form-view");
+		
 		// 意向号
 		Label ContractReference = new Label("Intention Reference:");
 		ContractReference.addStyleName("erp-control-label");

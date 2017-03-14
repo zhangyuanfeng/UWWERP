@@ -242,6 +242,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 
 		for (ContractCost contractCost : contractCostList) {
 			CheckBox select = new CheckBox();
+			select.addStyleName("erp-checkbox");
 			for (ContractInvoiceDetail selectinvoice : selectInvoiceDetailList) {
 				if (selectinvoice.getContractCost().getId() == contractCost.getId()) {
 					select.setValue(true);

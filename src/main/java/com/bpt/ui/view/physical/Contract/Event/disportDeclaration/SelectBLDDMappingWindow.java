@@ -169,6 +169,7 @@ public class SelectBLDDMappingWindow extends Window {
 		
 		for (Ladingbill tmp : ladingbillList) {
 			CheckBox select = new CheckBox();
+			select.addStyleName("erp-checkbox");
 			if (existsMap.containsKey(tmp.getId())) {
 				select.setValue(true);
 			}

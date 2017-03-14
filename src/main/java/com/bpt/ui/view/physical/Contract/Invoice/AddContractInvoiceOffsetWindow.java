@@ -178,6 +178,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 				ContractInvoice contractInvoice = (ContractInvoice) itemId;
 
 				CheckBox checkBox = new CheckBox();
+				checkBox.addStyleName("erp-checkbox");
 				for (ContractInvoiceOffset contractInvoiceOffset : selectInvoiceOffsetList) {
 					// 如果已经选择了，则不能再选择了
 					if (contractInvoiceOffset.getLinkContractInvoice().getId().equals(contractInvoice.getId())) {
