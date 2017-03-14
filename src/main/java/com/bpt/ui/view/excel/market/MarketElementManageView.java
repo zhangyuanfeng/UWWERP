@@ -89,7 +89,7 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 
 		// 按照起止时间段搜索
 		dateLabel = new Label("Date:");
-		dateLabel.setStyleName("erp-form-label ");
+		dateLabel.setStyleName("erp-form-label");
 		barlayout.addComponent(dateLabel);
 		Label startDate = new Label("Start Date:");
 		startDate.addStyleName("erp-form-label");
