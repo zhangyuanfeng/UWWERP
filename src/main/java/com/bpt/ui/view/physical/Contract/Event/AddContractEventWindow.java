@@ -26,18 +26,19 @@ import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityView;
-import com.bpt.ui.view.physical.Contract.Event.VesselNomination.VesselNominationView;
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.VesselMovementView;
+import com.bpt.ui.view.physical.Contract.Event.VesselNomination.VesselNominationView;
 import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.DisportDeclarationEventView;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
-import com.vaadin.data.Validator.InvalidValueException;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FileDownloader;
@@ -579,11 +580,15 @@ public class AddContractEventWindow extends Window {
 			loadingQuantityView.init(contractShipmentEvents);
 			break;
 		case ItemConstants.ITEM_DISPORT_DECLARATION:
-			// 跳转到报盘处理界面
-			UI.getCurrent().getNavigator().navigateTo(DisportDeclarationEventView.DISPORT_DECLARATION_VIEW);
-			DisportDeclarationEventView DisportDeclarationview = (DisportDeclarationEventView) UI.getCurrent()
-					.getNavigator().getCurrentView();
-			DisportDeclarationview.init(contractShipmentEvents);
+	            if (ObjectUtils.isEmpty(resourceValueContainer.getItemIds())) {
+	                Notification.show("The Contract has no resources.");
+	            } else {
+	            	// 跳转到报盘处理界面
+	    			UI.getCurrent().getNavigator().navigateTo(DisportDeclarationEventView.DISPORT_DECLARATION_VIEW);
+	    			DisportDeclarationEventView DisportDeclarationview = (DisportDeclarationEventView) UI.getCurrent()
+	    					.getNavigator().getCurrentView();
+	    			DisportDeclarationview.init(contractShipmentEvents);
+	            }
 			break;
 		// 跳转
 		default:
