@@ -249,11 +249,8 @@ public class AddContractCostWindow extends Window {
                 Contractresource contractresource = contractresourceService.findByResourceRef(costCenterValue.getValue().toString());
                 contractCost.setContractresource(contractresource);
             }
-            
-            Item status = new Item();
-            contractCost.setStatus(status);
-            
-            contractCostService.save(contractCost);
+             
+            contractCost = contractCostService.save(contractCost);
             
 			ProcessDefinition processDefintition = 	repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey("CostConfirm").latestVersion().singleResult();
@@ -262,7 +259,6 @@ public class AddContractCostWindow extends Window {
 			variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
 			variables.put("eventType", "Cost");
 			variables.put("eventAction", "Submit");
-			variables.put("eventUser", getCurrentUser().getUserid());
 			variables.put("eventUser", getCurrentUser().getUserid());
 			variables.put("eventId", new Integer(contractCost.getId()).toString());
 

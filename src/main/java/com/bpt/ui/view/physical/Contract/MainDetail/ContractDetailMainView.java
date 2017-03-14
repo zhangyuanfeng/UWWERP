@@ -444,7 +444,7 @@ public class ContractDetailMainView extends CustomComponent {
 				UI.getCurrent().getNavigator().getCurrentView();
 			}
 			
-			if(contract.getStatusId().getId()==ItemConstants.CONTRACT_STATUS_IntentionRejected){
+			if(contract.getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractRejected){
 				List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
 						.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list(); 
 				for(Task task:taskList){
@@ -454,6 +454,7 @@ public class ContractDetailMainView extends CustomComponent {
 					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
 					taskService.complete(task.getId());
 				}
+				
 				UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 				UI.getCurrent().getNavigator().getCurrentView();
 			}
