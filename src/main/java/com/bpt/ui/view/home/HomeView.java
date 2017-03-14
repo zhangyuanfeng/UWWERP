@@ -181,7 +181,7 @@ public class HomeView extends CustomComponent implements BaseView {
 			        }
 		    	}
 		    	
-		    	if(costType.equals("ComodityCost")){
+		    	if(costType.equals("ComodityCost")||costType.equals("Cost")){
 		    		
 		    		ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
 			        if(contractCost !=null){

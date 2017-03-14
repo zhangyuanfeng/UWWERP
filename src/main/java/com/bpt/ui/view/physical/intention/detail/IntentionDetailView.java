@@ -791,6 +791,7 @@ public class IntentionDetailView extends CustomComponent {
 					resourcecomponent.setEvent(contractShipEvent);
 					resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
 					resourcecomponent.setValue(new Double(typicalValue.getStandardValue()));
+					resourcecomponent.setComponentName("Contract Value");
 					resourceComponentService.save(resourcecomponent);
 					if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
 						//water = true;
@@ -807,6 +808,7 @@ public class IntentionDetailView extends CustomComponent {
 					resourcecomponentDMT.setPriceComponent(DMT);
 					Double DMTValue = resourceItem.getQuantity();
 					resourcecomponentDMT.setValue(DMTValue);
+					resourcecomponentDMT.setComponentName("Contract Value");
 					resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
 					resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
 					resourceComponentService.save(resourcecomponentDMT);
@@ -817,6 +819,7 @@ public class IntentionDetailView extends CustomComponent {
 					resourcecomponentWMT.setEvent(contractShipEvent);
 					resourcecomponentWMT.setPriceComponent(WMT);
 					resourcecomponentWMT.setValue(WMTValue);
+					resourcecomponentWMT.setComponentName("Contract Value");
 					resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
 					resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
 					resourceComponentService.save(resourcecomponentWMT);
@@ -831,6 +834,7 @@ public class IntentionDetailView extends CustomComponent {
 					Double WMTValue = resourceItem.getQuantity();
 					Double DMTValue = WMTValue * (100 - waterValue) / 100;
 					resourcecomponentDMT.setValue(DMTValue);
+					resourcecomponentDMT.setComponentName("Contract Value");
 					resourcecomponentDMT.setMaxValue(DMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
 					resourcecomponentDMT.setMinValue(DMTValue * (100 - resourceItem.getToleranceMinus()) / 100);
 					resourceComponentService.save(resourcecomponentDMT);
@@ -839,6 +843,7 @@ public class IntentionDetailView extends CustomComponent {
 					resourcecomponentWMT.setContractresource(resourceItem);
 					resourcecomponentWMT.setEvent(contractShipEvent);
 					resourcecomponentWMT.setPriceComponent(WMT);
+					resourcecomponentWMT.setComponentName("Contract Value");
 					resourcecomponentWMT.setValue(WMTValue);
 					resourcecomponentWMT.setMaxValue(WMTValue * (100 + resourceItem.getTolerancePlus()) / 100);
 					resourcecomponentWMT.setMinValue(WMTValue * (100 - resourceItem.getToleranceMinus()) / 100);

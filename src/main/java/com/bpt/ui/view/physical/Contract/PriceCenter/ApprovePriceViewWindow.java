@@ -128,8 +128,6 @@ public class ApprovePriceViewWindow  extends Window{
 		
 		repositoryService = context.getBean(RepositoryService.class);
 		
-		repositoryService = context.getBean(RepositoryService.class);
-		
 		formService = context.getBean(FormService.class);
 		
 		itemService = context.getBean(ItemService.class);

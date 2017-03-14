@@ -1,8 +1,14 @@
 package com.bpt.ui.view.physical.Contract.Cost;
  
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import org.activiti.engine.FormService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -64,6 +70,12 @@ public class AddContractCostWindow extends Window {
     
     private CostRefresh costRefresh;
     
+	@Autowired
+	private RepositoryService repositoryService;
+
+	@Autowired
+	private FormService formService;
+    
     public AddContractCostWindow(@Autowired ApplicationContext context, CostRefresh costRefresh)  {  
         super(); // Set window caption            
         center();
@@ -75,6 +87,10 @@ public class AddContractCostWindow extends Window {
         contractresourceService = context.getBean(ContractresourceService.class);
         
         contractCostService = context.getBean(ContractCostService.class);
+        
+		repositoryService = context.getBean(RepositoryService.class);
+		
+		formService = context.getBean(FormService.class);
         
         this.costRefresh = costRefresh;
         
@@ -235,10 +251,22 @@ public class AddContractCostWindow extends Window {
             }
             
             Item status = new Item();
-            status.setId(ItemConstants.ITEM_COST_PENDING_APPROVAL);
             contractCost.setStatus(status);
             
             contractCostService.save(contractCost);
+            
+			ProcessDefinition processDefintition = 	repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("CostConfirm").latestVersion().singleResult();
+
+			Map<String,String> variables = new HashMap<String,String>();
+			variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
+			variables.put("eventType", "Cost");
+			variables.put("eventAction", "Submit");
+			variables.put("eventUser", getCurrentUser().getUserid());
+			variables.put("eventUser", getCurrentUser().getUserid());
+			variables.put("eventId", new Integer(contractCost.getId()).toString());
+
+			ProcessInstance processInstance =  formService.submitStartFormData(processDefintition.getId(), variables);
                 
             commitAfter();                        
         });

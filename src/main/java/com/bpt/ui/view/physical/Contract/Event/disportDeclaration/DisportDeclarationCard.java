@@ -300,14 +300,10 @@ public class DisportDeclarationCard extends CustomComponent {
 	}
 	
 	public void submit() {
-		
-		 HasComponents component = UI.getCurrent().getContent().getParent();
-		 UI c = component.getUI();
-		 
 		DisportDeclaration disportDeclaration = getDisportDeclaration();
 		
 		List<BLDDMapping> list = blDDMappingService.findByDisportDeclaration(disportDeclaration);
-		if (!ObjectUtils.isEmpty(list)) {
+		if (!ObjectUtils.isEmpty(blDDMappingList) && !ObjectUtils.isEmpty(list)) {
 			blDDMappingService.delete(list);
 		}
 		
