@@ -223,6 +223,4 @@ public class ItemConstants {
 	
 	public static final int ITEM_Load_Port_Nor = 206;
 
-	public static final int ITEM_Actual_Results = 136;
-
 }
