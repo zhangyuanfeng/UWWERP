@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyDepartment;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.user.department.query.QueryDepartmentView;
 import com.bpt.ui.view.user.department.query.QueryDepartmentViewImpl;
@@ -54,35 +55,48 @@ public class EditDepartmentViewImpl extends CustomComponent implements BaseView,
 	}
 
 	public void initUI() {
-		addStyleName("default-textfield");
-		
-		Panel panel = new Panel();
-		panel.setSizeFull();
+		setSizeFull();
 		
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block");
+		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		panel.setContent(mainLayout);
-
-		HorizontalLayout operation = new HorizontalLayout();
-		mainLayout.addComponent(operation);
-		operation.setWidth("400px");
+		setCompositionRoot(mainLayout);
+		
+		ERPPanel panel = new ERPPanel();
+		panel.setWidth("400px");
+		panel.setHeader("Detail");
+		mainLayout.addComponent(panel);
 
 		back = new Button(StringConstants.BACK);
-		operation.addComponent(back);
-		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
+		back.addStyleName("erp-btn erp-secondary");
+		panel.addHeaderComponents(back);
 		
 		delete = new Button(StringConstants.DELETE);
 //		operation.addComponent(delete);
 //		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
 		
-		VerticalLayout companyLayout = new VerticalLayout();
-		mainLayout.addComponent(companyLayout);
+		submit = new Button(StringConstants.SUBMIT);
+		submit.addStyleName("erp-btn erp-dark");
+		panel.addHeaderComponents(submit);
+
+		
+		VerticalLayout formLayout = new VerticalLayout();
+		formLayout.addStyleName("erp-form");
+		panel.addBodyContent(formLayout);
+		
+		HorizontalLayout companyLayout = new HorizontalLayout();
+		companyLayout.addStyleName("erp-form-group erp-form-control-required");
+		formLayout.addComponent(companyLayout);
 		
 		Label companyLabel = new Label(StringConstants.DEPARTMENT_COMPANY);
+		companyLabel.setWidth("130px");
+		companyLabel.addStyleName("erp-form-label");
 		companyLayout.addComponent(companyLabel);
 		companyComboBox = new ComboBox();
+		companyComboBox.addStyleName("erp-form-control");
 		companyComboBox.setRequired(true);
 		companyComboBox.setRequiredError(StringConstants.DEPARTMENT_COMPANY_CANNOT_BE_NULL);
 		companyComboBox.setImmediate(true);
@@ -92,27 +106,26 @@ public class EditDepartmentViewImpl extends CustomComponent implements BaseView,
 		companyComboBox.setItemCaptionPropertyId("companyName");
 		companyLayout.addComponent(companyComboBox);
 
-		VerticalLayout nameLayout = new VerticalLayout();
-		mainLayout.addComponent(nameLayout);
+		HorizontalLayout nameLayout = new HorizontalLayout();
+		nameLayout.addStyleName("erp-form-group erp-form-control-required");
+		formLayout.addComponent(nameLayout);
 		
 		Label nameLabel = new Label(StringConstants.DEPARTMENT_NAME);
+		nameLabel.setWidth("130px");
+		nameLabel.addStyleName("erp-form-label");
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.addStyleName("erp-form-control");
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.DEPARTMENT_NAME_CANNOT_BE_NULL);
 		name.addValidator(new StringLengthValidator("The Department Name must be 1-50 characters.", 1, 50, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 
-		nameLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
+		//nameLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 
-		submit = new Button(StringConstants.SUBMIT);
-		submit.setWidth("400px");
-		nameLayout.addComponent(submit);
-
-		setSizeFull();
-		setCompositionRoot(panel);
-
+	
+	
 	}
 
 	public void initEvent() {

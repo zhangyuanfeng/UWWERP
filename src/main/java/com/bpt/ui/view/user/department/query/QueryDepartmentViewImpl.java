@@ -180,6 +180,7 @@ public class QueryDepartmentViewImpl extends CustomComponent implements BaseView
 		// 添加
 		add.addClickListener(e -> {
 			Window window = (Window) context.getBean(CreateDepartmentWindow.class);
+			window.setWidth("400px");
 			UI.getCurrent().addWindow(window);
 		});
 

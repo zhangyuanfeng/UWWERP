@@ -80,6 +80,7 @@ public class SelectCompanyWindow extends Window {
 		submit = new Button("Submit");
 		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
 		setCaption("Select Company");
 		center();
@@ -165,16 +166,20 @@ public class SelectCompanyWindow extends Window {
 
 	private HorizontalLayout buildSearch() {
 		HorizontalLayout searchLayout = new HorizontalLayout();
+		searchLayout.addStyleName("epr-form");
 		searchLayout.setSpacing(true);
 
 		Label title = new Label("Name/Code:");
+		title.addStyleName("erp-form-label");
 		searchLayout.addComponent(title);
 		searchLayout.setComponentAlignment(title, Alignment.MIDDLE_LEFT);
 
 		searchTextField = new TextField();
+		searchTextField.addStyleName("erp-form-control");
 		searchLayout.addComponent(searchTextField);
 
 		searchBtn = new Button("Search");
+		searchBtn.addStyleName("erp-btn erp-primary");
 		searchLayout.addComponent(searchBtn);
 		return searchLayout;
 	}

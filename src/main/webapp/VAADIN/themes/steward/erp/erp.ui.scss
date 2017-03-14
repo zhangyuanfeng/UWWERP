@@ -280,7 +280,9 @@
     white-space: normal;
     word-break: break-all;
   }
-  .erp-form-control {
+  .erp-form-control,
+  .erp-form .v-textarea,
+  .erp-form .v-textfield{
     display: block;
     border: 1px solid rgba(0, 0, 0, 0.15);
     background: #fff;
@@ -295,6 +297,15 @@
     -o-box-shadow: none;
     -ms-box-shadow: none;
     box-shadow: none;
+  }
+  .erp-form .v-filterselect{border:none;}
+  .erp-form .v-filterselect .v-filterselect-input{
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    background: #fff;
+    color: $erp-form-control-color;
+    border-radius: 0;
+    height: 34px;
+    line-height: 1.25;
   }
   .erp-form-control:focus {
     border: 1px solid rgba(0, 0, 0, 0.15);
@@ -326,7 +337,14 @@
   .erp-form-control-required .v-slot-erp-form-control{
     margin-bottom:-13px;
   }
-
+  /*错误*/
+  .erp-form .v-filterselect-error{border:none;}
+  .erp-form .v-filterselect-error  .v-filterselect-input{
+    border:1px solid #ed473b;
+  }
+  .erp-form .v-select-optiongroup-error.erp-radio .v-radiobutton > input ~ label:before{
+    border:1px solid #ed473b !important;
+  }
 
   /*展示用表单*/
   .erp-form-view {
@@ -409,7 +427,7 @@
    // width: auto !important;
   }
   .erp-form-control .v-filterselect-input {
-    border: none !important;
+    border: none ;
     -moz-box-shadow: none !important;
     -webkit-box-shadow: none !important;
     -o-box-shadow: none !important;
