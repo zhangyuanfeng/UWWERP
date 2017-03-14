@@ -390,7 +390,7 @@ public class AddIntentionCommodityWindow extends Window {
 		incotermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		incotermsValue.setItemCaptionPropertyId("name");
 		incotermsValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(incotermsValue, 1, 9);
+		gridLayout.addComponent(incotermsValue, 1, 9); 
 
 		// Notes
 		Label memoLabel = new Label("Notes");

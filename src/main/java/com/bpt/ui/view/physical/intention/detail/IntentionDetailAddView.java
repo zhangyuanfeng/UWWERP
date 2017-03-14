@@ -81,7 +81,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private Button cancelBtn = new Button();
 
 	// 自定义容器
-	private ERPPanel infoPanel;
+	//private ERPPanel infoPanel;
 
 	public IntentionDetailAddView(@Autowired ApplicationContext context) {
 

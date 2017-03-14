@@ -157,7 +157,8 @@ public class IntentionDetailView extends CustomComponent {
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 		
 		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
-		
+	
+		setCaption("Offer");
 	}
 	
 	
@@ -330,7 +331,7 @@ public class IntentionDetailView extends CustomComponent {
 		Label ContractReference = new Label("Offer Reference");
 		ContractReference.addStyleName("erp-control-label");
 		infoGrid.addComponent(ContractReference, 0, 0);
-		intentionRef = new TextField();
+		intentionRef = new TextField(); 
 		intentionRef.setEnabled(false);
 		intentionRef.addStyleName("erp-form-control");
 		infoGrid.addComponent(intentionRef, 1, 0);

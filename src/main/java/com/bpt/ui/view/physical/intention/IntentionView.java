@@ -2,7 +2,6 @@ package com.bpt.ui.view.physical.intention;
 
 import java.util.List;
 
-import org.hibernate.cfg.NotYetImplementedException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Contract;
@@ -13,7 +12,6 @@ import com.bpt.service.ContractStatusService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailAddView;
-import com.bpt.util.NotificationUtil;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
