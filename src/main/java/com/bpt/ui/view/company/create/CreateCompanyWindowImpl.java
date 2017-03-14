@@ -74,7 +74,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		// 保存按钮
 		submit = new Button(StringConstants.SAVE);
 		submit.setWidth("200px");
-		submit.addStyleName("crm-btn crm-primary");
+		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 	}
@@ -335,17 +335,11 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			companyTypeComboBox.removeStyleName("crm-form-group error");
 		}
 */		if (StringUtils.isTrimEmpty(companyName.getValue())) {
-//			companyName.setValue(StringConstants.COMPANY_NAME_CANNOT_BE_NULL);
 			companyName.addStyleName("crm-form-group error");
 			flag= false;
 		}else{
-			if (presenter.countByCompanyName(companyName.getValue()) > 0) {
-				showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
-//				companyName.setValue(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
-				flag= false;
-			}else{			
 				companyName.removeStyleName("crm-form-group error");
-			}
+		
 		}		
 		
 		return flag;
