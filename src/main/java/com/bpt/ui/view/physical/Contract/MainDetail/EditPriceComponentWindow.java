@@ -239,7 +239,8 @@ public class EditPriceComponentWindow extends Window  {
 			contractResourcePrice.setComponentName(priceComponentDetail.getComponentName());
 			contractResourcePrice.setComponentDetail(PriceFormulaValue.getValue());
 			contractResourcePrice.setUomType((Item) uomTypeValue.getValue());
-			contractResourcePrice.setPrecision(new Integer(PrecisionValue.getValue()));
+			if (PrecisionValue.getValue() != null)
+				contractResourcePrice.setPrecision(new Integer(PrecisionValue.getValue()));
 					
 			if(contractResourcePrice.getContractResource().getId()==null){
 				contractResourcePrice.setContractResource(null);
