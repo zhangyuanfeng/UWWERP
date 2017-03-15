@@ -76,11 +76,19 @@ public class LoadingQuantityView extends AbstractEventView implements BaseView {
 
 	private void initEvent() {
 		submtit.addClickListener(e -> {
+			// 必须添加提单
+			for (LoadingQuantityCard card : cards) {
+				if (!card.check()) {
+					NotificationUtil.error("Please Add BillLading!");
+					return;
+				}
+			}
+
 			// 保存
 			for (LoadingQuantityCard card : cards) {
 				card.submit();
 			}
-			
+
 			submitAfter();
 			NotificationUtil.success("Sumbit success!");
 		});

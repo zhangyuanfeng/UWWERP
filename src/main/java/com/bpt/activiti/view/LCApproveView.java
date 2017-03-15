@@ -439,7 +439,7 @@ public class LCApproveView extends CustomComponent {
 		PartialShipmentAllowedLabel.setValue(letterofcredit.getPartialShipmentAllowed());;
 		TranshipmentAllowedLabel.setValue(letterofcredit.getTranshipmentAllowed());;
 		LCAmountCalculationLabel.setValue(letterofcredit.getLcAmountCalculation());
-		AnnualInterestRateLabel.setValue(letterofcredit.getAnnualInterestRate());
+		AnnualInterestRateLabel.setValue(letterofcredit.getAnnualInterestRate().toString());
 		LCReferenceLabel.setValue(letterofcredit.getLcReference());
 		LCDescLabel.setValue(letterofcredit.getLcShortDesc());
 		if (letterofcredit.getLatestShipmentDate() != null)

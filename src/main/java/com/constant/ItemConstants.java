@@ -178,6 +178,8 @@ public class ItemConstants {
 	public static final int ITEM_COST_PENDING_APPROVAL = 128;
 	// 信用证已寄出
 	public static final int ITEM_LC_SENT = 149;
+	
+	public static final int ITEM_LC_Pending_Approval = 44;
 
 	// 合同事件-报船
 	public static final int ITEM_VESSEL_NOMINATION = 170;

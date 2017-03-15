@@ -784,6 +784,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		}
 		
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
+			CurrencyValue.setValue(paymentDetail.getCurrency().getName());
+			CounterpartyValue.setValue(paymentDetail.getContractInvoice().getCounterpartyId());
+			
 			if (!existSet.contains(paymentDetail.getId())) {
 				Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
 				Label invoiceType = new Label();

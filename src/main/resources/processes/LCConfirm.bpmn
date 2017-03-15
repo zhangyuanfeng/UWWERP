@@ -116,7 +116,7 @@
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
     <sequenceFlow id="flow35" sourceRef="parallelgateway1" targetRef="Approve4"></sequenceFlow>
-    <userTask id="Update1" name="Update Bank Info">
+    <userTask id="UpdateByFinance" name="Update Bank Info">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="role">
@@ -126,10 +126,18 @@
             <activiti:string><![CDATA[Finance Department]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
+        <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
+          <activiti:field name="department">
+            <activiti:string><![CDATA[Finance Department]]></activiti:string>
+          </activiti:field>
+          <activiti:field name="role">
+            <activiti:string><![CDATA[02]]></activiti:string>
+          </activiti:field>
+        </activiti:taskListener>
       </extensionElements>
     </userTask>
-    <sequenceFlow id="flow36" name="Approve" sourceRef="Approve3" targetRef="Update1"></sequenceFlow>
-    <sequenceFlow id="flow37" sourceRef="Update1" targetRef="parallelgateway1"></sequenceFlow>
+    <sequenceFlow id="flow36" name="Approve" sourceRef="Approve3" targetRef="UpdateByFinance"></sequenceFlow>
+    <sequenceFlow id="flow37" sourceRef="UpdateByFinance" targetRef="parallelgateway1"></sequenceFlow>
     <userTask id="Approve5" name="Business Dept Mgr Confirm">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
@@ -184,7 +192,7 @@
       <bpmndi:BPMNShape bpmnElement="parallelgateway1" id="BPMNShape_parallelgateway1">
         <omgdc:Bounds height="40.0" width="40.0" x="155.0" y="364.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape bpmnElement="Update1" id="BPMNShape_Update1">
+      <bpmndi:BPMNShape bpmnElement="UpdateByFinance" id="BPMNShape_UpdateByFinance">
         <omgdc:Bounds height="55.0" width="105.0" x="208.0" y="364.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Approve5" id="BPMNShape_Approve5">

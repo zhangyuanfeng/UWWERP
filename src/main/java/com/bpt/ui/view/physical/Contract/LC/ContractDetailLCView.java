@@ -277,7 +277,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		this.contract = contract;
 		container.removeAllItems();
 		// 有误，暂且屏蔽，后续修复
-		// container.addAll(lcResourceService.findLCByContract(contract));
+		container.addAll(lcResourceService.findLCByContract(contract));
 	}
 
 	public Contract getContract() {

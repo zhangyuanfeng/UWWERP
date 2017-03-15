@@ -69,26 +69,28 @@ public class SelectLaingbillWindow extends Window {
 	// 初始化数据
 	public void init(Contractresource resource, List<BLMapping> bLMappings) {
 		this.resource = resource;
-		// 设置资源的总量
+		// 设置买盘资源的总量
 		totalWeigth.setValue(resource.getQuantity().toString());
 
+		// 取出买盘资源的所有提单-剩余量
 		ladingMap = getLadingbills(resource);
-		// 取出提单
+		// 取出买盘资源的提单
 		Ladingbills = ladingMap.keySet();
+
 		// 替换对象，因为重新查询导致内存地址变更
 		for (BLMapping bLMapping : bLMappings) {
 			Ladingbill parentBL = bLMapping.getParentBL();
 			tempMap.put(parentBL, bLMapping.getChildBL().getWeight());
 
-			Set<Entry<Ladingbill, Double>> entrys = ladingMap.entrySet();
-			for (Entry<Ladingbill, Double> entry : entrys) {
-				Ladingbill key = entry.getKey();
-				Double value = entry.getValue();
-				if (key.getId().equals(parentBL.getId())) {
-					ladingMap.remove(key);
-					ladingMap.put(parentBL, value);
-				}
-			}
+			// Set<Entry<Ladingbill, Double>> entrys = ladingMap.entrySet();
+			// for (Entry<Ladingbill, Double> entry : entrys) {
+			// Ladingbill key = entry.getKey();
+			// Double value = entry.getValue();
+			// if (key.getId().equals(parentBL.getId())) {
+			// ladingMap.remove(key);
+			// ladingMap.put(parentBL, value);
+			// }
+			// }
 		}
 
 		ladingbillContainer.removeAllItems();
@@ -281,9 +283,9 @@ public class SelectLaingbillWindow extends Window {
 		List<Ladingbill> parentLadingbills = bLResourceMappingService.findBLByResource(resource);
 
 		for (Ladingbill parentLadingbill : parentLadingbills) {
+			double weight = parentLadingbill.getWeight();
 			// 根据提单查询出相关的销售提单
 			List<Ladingbill> childLadingbills = bLMappingService.findByParentBL(parentLadingbill);
-			double weight = parentLadingbill.getWeight();
 			for (Ladingbill childLadingbill : childLadingbills) {
 				weight -= childLadingbill.getWeight() == null ? 0 : childLadingbill.getWeight();
 			}

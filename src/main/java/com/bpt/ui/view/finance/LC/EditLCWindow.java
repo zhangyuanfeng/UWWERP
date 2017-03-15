@@ -10,8 +10,10 @@ import java.util.Vector;
 
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
+import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.runtime.ProcessInstance;
+import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -26,6 +28,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
+import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -44,6 +47,7 @@ import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -84,9 +88,6 @@ public class EditLCWindow extends Window {
 	private TextField LCDescValue;
 	
 	private Button save;
-	private Button submit;
-	private Button resubmit;
-	private Button cancel;
 	
 	private ItemService itemService;
 	
@@ -112,6 +113,8 @@ public class EditLCWindow extends Window {
 	@Autowired
 	private FormService formService;
 	
+	private TaskService taskService;
+	
 	public EditLCWindow(@Autowired ApplicationContext context, LCFinanceRefresh lcRefresh)  {  
 		super(); // Set window caption			
 		center();
@@ -131,6 +134,8 @@ public class EditLCWindow extends Window {
 		repositoryService = context.getBean(RepositoryService.class);
 		
 		formService = context.getBean(FormService.class);
+		
+		taskService = context.getBean(TaskService.class);
 		
 		//Panel panel = new Panel();
 		//panel.setContent(mainLayout);
@@ -391,11 +396,11 @@ public class EditLCWindow extends Window {
 		LCReferenceValue.addValueChangeListener(e -> {
 			try {
 				LCReferenceValue.validate();
-				submit.setEnabled(true);
+				save.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				LCReferenceValue.setValidationVisible(true);
-				submit.setEnabled(false);
+				save.setEnabled(false);
 			}
 		});
 		
@@ -408,11 +413,11 @@ public class EditLCWindow extends Window {
 		LCDescValue.addValueChangeListener(e -> {
 			try {
 				LCDescValue.validate();
-				submit.setEnabled(true);
+				save.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				LCDescValue.setValidationVisible(true);
-				submit.setEnabled(false);
+				save.setEnabled(false);
 			}
 		});
 		
@@ -463,17 +468,8 @@ public class EditLCWindow extends Window {
 		mainLayout.addComponent(ActionLayout);
 		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 		
-		save = new Button("Save Draft");
+		save = new Button("Update");
 		save.addStyleName("erp-btn erp-primary erp-mr-5");
-		
-		submit = new Button("Submit LC");
-		submit.addStyleName("erp-btn erp-dark erp-mr-5");
-		
-		resubmit = new Button("Resubmit LC");
-		resubmit.addStyleName("erp-btn erp-dark erp-mr-5");
-		
-		cancel = new Button("Delete LC");
-		cancel.addStyleName("erp-btn erp-secondary");
 
 		ActionLayout.addComponent(save);
 		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
@@ -496,6 +492,16 @@ public class EditLCWindow extends Window {
 			lc.setLcShortDesc(LCDescValue.getValue());
 			
 			lc = lcService.save(lc);
+			
+			if(lc.getStatus().getId()==ItemConstants.ITEM_LC_Pending_Approval){
+				List<Task> taskList = taskService.createTaskQuery().taskDefinitionKeyLike("Update").processVariableValueEquals("eventType", "lc")
+						.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list(); 
+				for(Task task:taskList){
+					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+					taskService.complete(task.getId());
+				}
+				
+			}
 			
 		    commitAfter();						
 		});
@@ -651,7 +657,7 @@ public class EditLCWindow extends Window {
 			PartialShipmentAllowedLabel.setValue(lc.getPartialShipmentAllowed());;
 			TranshipmentAllowedLabel.setValue(lc.getTranshipmentAllowed());;
 			LCAmountCalculationLabel.setValue(lc.getLcAmountCalculation());
-			AnnualInterestRateLabel.setValue(lc.getAnnualInterestRate());
+			AnnualInterestRateLabel.setValue(lc.getAnnualInterestRate().toString());
 			if (lc.getLatestShipmentDate() != null)
 				LatestShipmentDateLabel.setValue(sdf.format(lc.getLatestShipmentDate()));
 			

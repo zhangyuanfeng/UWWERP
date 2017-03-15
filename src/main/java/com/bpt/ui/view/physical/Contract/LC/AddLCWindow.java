@@ -31,6 +31,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.PlaceService;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -971,7 +972,8 @@ public class AddLCWindow extends Window {
 			lc.setPartialShipmentAllowed((String) PartialShipmentAllowedValue.getValue());
 			lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());
 			lc.setLcAmountCalculation(LCAmountCalculationValue.getValue());
-			lc.setAnnualInterestRate(AnnualInterestRateValue.getValue());
+			if(AnnualInterestRateValue.getValue()!=null)
+				lc.setAnnualInterestRate(NumberUtils.parseDouble(AnnualInterestRateValue.getValue()));
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
 			lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
@@ -1047,7 +1049,8 @@ public class AddLCWindow extends Window {
 			lc.setPartialShipmentAllowed((String) PartialShipmentAllowedValue.getValue());
 			lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());
 			lc.setLcAmountCalculation(LCAmountCalculationValue.getValue());
-			lc.setAnnualInterestRate(AnnualInterestRateValue.getValue());
+			if(AnnualInterestRateValue.getValue()!=null)
+				lc.setAnnualInterestRate(NumberUtils.parseDouble(AnnualInterestRateValue.getValue()));
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
 			lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
@@ -1252,7 +1255,7 @@ public class AddLCWindow extends Window {
 			PartialShipmentAllowedValue.setValue(lc.getPartialShipmentAllowed());;
 			TranshipmentAllowedValue.setValue(lc.getTranshipmentAllowed());;
 			LCAmountCalculationValue.setValue(lc.getLcAmountCalculation());
-			AnnualInterestRateValue.setValue(lc.getAnnualInterestRate());
+			AnnualInterestRateValue.setValue(lc.getAnnualInterestRate().toString());
 			LCReferenceValue.setValue(lc.getLcReference());
 			LCDescValue.setValue(lc.getLcShortDesc());
 			LatestShipmentDateValue.setValue(lc.getLatestShipmentDate());

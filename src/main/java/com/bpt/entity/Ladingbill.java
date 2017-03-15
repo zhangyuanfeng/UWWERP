@@ -4,14 +4,13 @@ import java.io.Serializable;
 import javax.persistence.*;
 import java.util.Date;
 
-
 /**
  * The persistent class for the ladingbill database table.
  * 
  */
 @Entity
-@Table(name="ladingbill")
-@NamedQuery(name="Ladingbill.findAll", query="SELECT l FROM Ladingbill l")
+@Table(name = "ladingbill")
+@NamedQuery(name = "Ladingbill.findAll", query = "SELECT l FROM Ladingbill l")
 public class Ladingbill implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -22,34 +21,34 @@ public class Ladingbill implements Serializable {
 	private Double weight;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="resource_id")
+	@JoinColumn(name = "resource_id")
 	private Contractresource resource;
 
-	@Column(name="bl_ref")
+	@Column(name = "bl_ref")
 	private String blRef;
-	
+
 	@Temporal(TemporalType.DATE)
-	@Column(name="issue_date")
+	@Column(name = "issue_date")
 	private Date issueDate;
-		
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="vessel")
+	@JoinColumn(name = "vessel")
 	private Ship vessel;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="loading_port")
+	@JoinColumn(name = "loading_port")
 	private Port loadingPort;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="discharge_port")
+	@JoinColumn(name = "discharge_port")
 	private Port dischargePort;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="event_id")
+	@JoinColumn(name = "event_id")
 	private ContractShipmentEvent event;
-	
+
 	private String detail;
-	
+
 	public Ladingbill() {
 	}
 
@@ -133,6 +132,29 @@ public class Ladingbill implements Serializable {
 		this.detail = detail;
 	}
 
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + ((id == null) ? 0 : id.hashCode());
+		return result;
+	}
 
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		Ladingbill other = (Ladingbill) obj;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		return true;
+	}
 
 }

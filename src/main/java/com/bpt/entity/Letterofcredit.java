@@ -184,7 +184,7 @@ public class Letterofcredit implements Serializable {
 	private String lcAmountCalculation;
 	
 	@Column(name="annual_interest_rate")
-	private String annualInterestRate;
+	private Double annualInterestRate;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="place_of_expiry_id")
@@ -602,12 +602,12 @@ public class Letterofcredit implements Serializable {
 	}
 
 
-	public String getAnnualInterestRate() {
+	public Double getAnnualInterestRate() {
 		return annualInterestRate;
 	}
 
 
-	public void setAnnualInterestRate(String annualInterestRate) {
+	public void setAnnualInterestRate(Double annualInterestRate) {
 		this.annualInterestRate = annualInterestRate;
 	}
 
