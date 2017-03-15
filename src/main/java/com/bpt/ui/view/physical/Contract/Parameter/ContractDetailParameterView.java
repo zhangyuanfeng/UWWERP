@@ -253,10 +253,101 @@ public class ContractDetailParameterView extends CustomComponent {
 				visableList.add(resultevent.getEventName());
 				table.addContainerProperty(resultevent.getEventName(), TextField.class, null);
 			}
-
-
+			
 			int j = 1;
+			
+			if(blList.size()>0){
+				PriceIndex BLsize = priceComponentService.findById(ItemConstants.PRICE_COMPONENT_BL);
+				
+				ComboBox ParameterNameTypical = new ComboBox();
+				ParameterNameTypical.setContainerDataSource(elementName);
+				ParameterNameTypical.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+				ParameterNameTypical.setItemCaptionPropertyId("componentCode");
+				ParameterNameTypical.setValue(BLsize);
+				ParameterNameTypical.setEnabled(false);
+				
+				TextField TypicalValueTypical = new TextField();
+				TypicalValueTypical.setEnabled(false);
+				
+				TextField MaxValueTypical = new TextField();
+				MaxValueTypical.setEnabled(false);
+				
+				TextField MinValueTypical = new TextField();
+				MinValueTypical.setEnabled(false);
+				
+				List<Object> titleListTypical = new Vector();
+				titleListTypical.add(ParameterNameTypical);
+				titleListTypical.add(TypicalValueTypical);
+				titleListTypical.add(MaxValueTypical);
+				titleListTypical.add(MinValueTypical);
+				
+				for (Ladingbill bl : blList) {
+					ResourceComponent resourcecomponentEvent = resourceComponentService
+							.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, bl, null ,
+									BLsize);
+					TextField oneTextField = new TextField();
+					if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
+						oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+					else
+						oneTextField.setValue(df.format(bl.getWeight()));
+					titleListTypical.add(oneTextField);
+				}
+				
+				if (!isSell) {
+					List<Contractresource> sellResourcelist = contractresourceService.findByCounterpartyResource(resourceItem);
+					
+					for(Contractresource sellResource:sellResourcelist){
+						List<Ladingbill> sellblList = blResourceMappingService.findBLByResource(sellResource);
+						for(Ladingbill sellbl:sellblList){
+							List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
+							for(BLDDMapping blDDMap:blDDMapList){
+								ResourceComponent resourcecomponentEvent = resourceComponentService
+										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, sellbl, blDDMap.getDisportDeclaration() ,
+												BLsize);
+								TextField oneTextField = new TextField();
+								if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
+									oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+								else
+									oneTextField.setValue(df.format(blDDMap.getDisportDeclaration().getQuantity()));
+								titleListTypical.add(oneTextField);}
+						}
+					}
+				} else {
+					List<Ladingbill> sellblList = blResourceMappingService.findBLByResource(resourceItem);
+					for(Ladingbill sellbl:sellblList){
+						List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
+						for(BLDDMapping blDDMap:blDDMapList){
+							ResourceComponent resourcecomponentEvent = resourceComponentService
+									.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, sellbl, blDDMap.getDisportDeclaration() ,
+											BLsize);
+							TextField oneTextField = new TextField();
+							if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
+								oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+							else
+								oneTextField.setValue(df.format(blDDMap.getDisportDeclaration().getQuantity()));
+							titleListTypical.add(oneTextField);}
+					}
+				}
+				
+				for(ContractShipmentEvent resultevent : resulteventList){
+					TextField oneTextField = new TextField();
+					oneTextField.setEnabled(false);
+					titleListTypical.add(oneTextField);
+				}
+				
+				
+				Object[] linesTypical = new Object[titleListTypical.size()];
+
+				for (int k = 0; k < titleListTypical.size(); k++) {
+					linesTypical[k] = titleListTypical.get(k);
+				}
+				table.addItem(linesTypical, new Integer(j));
+				j++;
+				
+			}
+			
 			for (ResourceComponent typicalValue : typicalComponent) {
+				if(typicalValue.getPriceComponent().getId() != ItemConstants.PRICE_COMPONENT_BL){
 				ComboBox ParameterNameTypical = new ComboBox();
 				ParameterNameTypical.setContainerDataSource(elementName);
 				ParameterNameTypical.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -382,8 +473,11 @@ public class ContractDetailParameterView extends CustomComponent {
 				}
 				table.addItem(linesTypical, new Integer(j));
 				j++;
+				}
 			}
 
+			
+			
 			List<PriceIndex> addtionItemList;
 
 			Object[] title = new Object[visableList.size()];

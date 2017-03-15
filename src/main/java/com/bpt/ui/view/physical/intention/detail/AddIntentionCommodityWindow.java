@@ -63,6 +63,8 @@ public class AddIntentionCommodityWindow extends Window {
 
 	private Contractresource resourceItem;
 	private Contractresource counterpartyResource;
+	
+	private String resourceId;
 
 	private ComboBox CommodityValue;
 	private ComboBox BrandValue;
@@ -424,6 +426,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 	public void initData(Contractresource resourceItem) {
 		this.resourceItem = resourceItem;
+		resourceId = resourceItem.getResourceRef();
 		if (resourceItem.getContract().getRoleId().getId() == 1) {
 			EdidCounterparty.setEnabled(false);
 			CounterParty.setVisible(false);
@@ -476,6 +479,14 @@ public class AddIntentionCommodityWindow extends Window {
 			memoValue.clear();
 		else
 			memoValue.setValue(resourceItem.getMemo());
+		
+		BrandValue.addValueChangeListener(e -> {
+			if (BrandValue.getValue() != null) {
+				resourceId = contractresourceService
+						.findResourceRef(resourceItem.getContract(), (Commodity) BrandValue.getValue());
+				ResourceRef.setValue(ResourceOrBatch + resourceId);
+			}
+		});
 	}
 
 	private void initEvent() {
@@ -645,8 +656,7 @@ public class AddIntentionCommodityWindow extends Window {
 		resourceItem
 				.setToleranceMinus(new Double(TolerMinusValue.getValue() == null ? "0" : TolerMinusValue.getValue()));
 
-		resourceItem.setResourceRef(
-				contractresourceService.findResourceRef(resourceItem.getContract(), (Commodity) BrandValue.getValue()));
+		resourceItem.setResourceRef(resourceId);
 		resourceItem.setCurrency((Item) currencyValue.getValue());
 		resourceItem.setUint((Item) unitValue.getValue());
 		resourceItem.setCounterpartyResource(
@@ -716,6 +726,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 	public void initNewData(Contractresource resourceItem) {
 		this.resourceItem = resourceItem;
+		resourceId = resourceItem.getContract().getContractId();
 		if (resourceItem.getContract().getRoleId().getId() == 1) {
 			EdidCounterparty.setEnabled(false);
 			CounterParty.setVisible(false);
@@ -732,8 +743,9 @@ public class AddIntentionCommodityWindow extends Window {
 
 		BrandValue.addValueChangeListener(e -> {
 			if (BrandValue.getValue() != null) {
-				ResourceRef.setValue(ResourceOrBatch + contractresourceService
-						.findResourceRef(resourceItem.getContract(), (Commodity) BrandValue.getValue()));
+				resourceId = contractresourceService
+						.findResourceRef(resourceItem.getContract(), (Commodity) BrandValue.getValue());
+				ResourceRef.setValue(ResourceOrBatch + resourceId);
 			}
 		});
 	}

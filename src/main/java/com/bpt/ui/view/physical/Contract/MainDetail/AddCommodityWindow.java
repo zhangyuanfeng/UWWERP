@@ -90,6 +90,8 @@ public class AddCommodityWindow extends Window {
 	private TextField demurrageRateValue;
 	private Button EdidCounterparty;
 	private Button submit;
+	
+	private String resourceId;
 
 	private ItemService itemService;
 
@@ -1013,8 +1015,7 @@ public class AddCommodityWindow extends Window {
 		resourceItem.setTolerancePlus(new Double(TolerPlusValue.getValue() == null ? "0" : TolerPlusValue.getValue()));
 		resourceItem
 				.setToleranceMinus(new Double(TolerMinusValue.getValue() == null ? "0" : TolerMinusValue.getValue()));
-		resourceItem.setResourceRef(
-				contractresourceService.findResourceRef(resourceItem.getContract(), (Commodity) BrandValue.getValue()));
+		resourceItem.setResourceRef(resourceId);
 		resourceItem.setCurrency((Item) currencyValue.getValue());
 		resourceItem.setUint((Item) unitValue.getValue());
 		resourceItem.setCounterpartyResource(
@@ -1278,6 +1279,7 @@ public class AddCommodityWindow extends Window {
 
 	public void initData(Contractresource resourceItem) {
 		this.resourceItem = resourceItem;
+		resourceId = resourceItem.getResourceRef();
 		if (resourceItem.getContract().getRoleId().getId() == 1) {
 			EdidCounterparty.setEnabled(false);
 			CounterParty.setVisible(false);
@@ -1339,8 +1341,9 @@ public class AddCommodityWindow extends Window {
 
 		BrandValue.addValueChangeListener(e -> {
 			if (BrandValue.getValue() != null) {
-				ResourceRef.setValue(ResourceOrBatch + contractresourceService
-						.findResourceRef(resourceItem.getContract(), (Commodity) BrandValue.getValue()));
+				resourceId = contractresourceService
+						.findResourceRef(resourceItem.getContract(), (Commodity) BrandValue.getValue());
+				ResourceRef.setValue(ResourceOrBatch + resourceId);
 			}
 		});
 
@@ -1371,6 +1374,7 @@ public class AddCommodityWindow extends Window {
 
 	public void initNewData(Contractresource resourceItem) {
 		this.resourceItem = resourceItem;
+		resourceId = resourceItem.getContract().getContractId();
 		if (resourceItem.getContract().getRoleId().getId() == 1) {
 			EdidCounterparty.setEnabled(false);
 			CounterParty.setVisible(false);
@@ -1389,8 +1393,9 @@ public class AddCommodityWindow extends Window {
 
 		BrandValue.addValueChangeListener(e -> {
 			if (BrandValue.getValue() != null) {
-				ResourceRef.setValue(ResourceOrBatch + contractresourceService
-						.findResourceRef(resourceItem.getContract(), (Commodity) BrandValue.getValue()));
+				resourceId = contractresourceService
+						.findResourceRef(resourceItem.getContract(), (Commodity) BrandValue.getValue());
+				ResourceRef.setValue(ResourceOrBatch + resourceId);
 			}
 		});
 	}
