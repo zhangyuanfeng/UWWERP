@@ -302,9 +302,12 @@ public class DisportDeclarationCard extends CustomComponent {
 	public void submit() {
 		DisportDeclaration disportDeclaration = getDisportDeclaration();
 		
-		List<BLDDMapping> list = blDDMappingService.findByDisportDeclaration(disportDeclaration);
-		if (!ObjectUtils.isEmpty(blDDMappingList) && !ObjectUtils.isEmpty(list)) {
-			blDDMappingService.delete(list);
+		if (disportDeclaration != null && disportDeclaration.getId() != null) {
+			List<BLDDMapping> list = blDDMappingService.findByDisportDeclaration(disportDeclaration);
+			
+			if (!ObjectUtils.isEmpty(blDDMappingList) && !ObjectUtils.isEmpty(list)) {
+				blDDMappingService.delete(list);
+			}
 		}
 		
 		disportDeclarationService.save(disportDeclaration, blDDMappingList);
