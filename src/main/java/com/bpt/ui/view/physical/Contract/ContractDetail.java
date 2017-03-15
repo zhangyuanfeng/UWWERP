@@ -16,6 +16,7 @@ import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
 import com.bpt.ui.view.physical.Contract.Payment.ContractPaymentView;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ContractPriceCenterView;
 import com.bpt.ui.view.physical.Contract.loi.LoiView;
+import com.constant.ItemConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -82,11 +83,31 @@ public class ContractDetail extends TabSheet implements BaseView {
 		loiView = context.getBean(LoiView.class);
 		addTab(loiView);
 	}
+	
+	private void setTabVisible(boolean isVisible){	
+		getTab(contractDetailEventView).setVisible(isVisible);
+		getTab(contractPriceCenterView).setVisible(isVisible);
+		getTab(contractCostView).setVisible(isVisible);	
+		getTab(contractPaymentView).setVisible(isVisible);
+		getTab(contractInvoiceView).setVisible(isVisible);	
+		getTab(lcSheet).setVisible(isVisible);
+		getTab(browseCenterView).setVisible(isVisible);	
+		getTab(insuranceView).setVisible(isVisible);
+		getTab(loiView).setVisible(isVisible);
+	
+	}
 
 	public void initData(Contract contract) {
 		contractItem = contract;
 		mainSheet.initDate(contractItem);
 		this.setSelectedTab(mainSheet);
+		
+		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
+			setTabVisible(false);
+		} else{
+			setTabVisible(true);
+		}
+		
 		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {
 				TabSheet tabsheet = event.getTabSheet();
@@ -94,11 +115,11 @@ public class ContractDetail extends TabSheet implements BaseView {
 				if (caption.equals("Main")) {
 					mainSheet.initDate(contractItem);
 				}
-				if (caption.equals("LC")) {
-					lcSheet.initDate(contractItem);
-				}
 				if (caption.equals("Parameter")) {
 					parameterSheet.initDate(contractItem);
+				}
+				if (caption.equals("LC")) {
+					lcSheet.initDate(contractItem);
 				}
 				if (caption.equals("Contract Cost")) {
 					contractCostView.initDate(contractItem);

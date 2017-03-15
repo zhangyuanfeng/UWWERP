@@ -7,6 +7,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.ui.component.ERPPanel;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -63,6 +64,10 @@ public class ContractDetailEventView extends CustomComponent {
 		});
 		panel.addHeaderComponents(addContract);
 
+		
+		
+		
+		
 		// 表格
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
@@ -149,8 +154,8 @@ public class ContractDetailEventView extends CustomComponent {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				Button editButton = new Button("Edit");
-
+			    Button editButton = new Button("Edit");
+				
 				editButton.addClickListener(e -> {
 					AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);
 					addContractEventWindow.setCaption("Edit Event");
@@ -172,8 +177,7 @@ public class ContractDetailEventView extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "Resource", "Detail",
-				"Action");
+		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "Resource", "Detail","Action");
 		table.setWidth("100%");
 		panel.addBodyContent(table);
 
@@ -182,7 +186,6 @@ public class ContractDetailEventView extends CustomComponent {
 
 	public void initDate(Contract contract) {
 		this.contract = contract;
-
 		panel.setHeader("Contract Reference: " + contract.getContractId());
 		container.removeAllItems();
 		container.addAll(contractShipmentEventService.findByContract(contract));
