@@ -30,6 +30,9 @@ import com.bpt.service.ContractService;
 import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.ApprovalView;
+import com.bpt.ui.view.finance.LC.EditLCWindow;
+import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
+import com.bpt.ui.view.finance.LC.LCFinanceView;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailView;
 import com.bpt.util.NumberUtils;
 import com.vaadin.data.util.BeanItemContainer;
@@ -49,7 +52,7 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = HomeView.HOME_VIEW)
-public class HomeView extends CustomComponent implements BaseView {
+public class HomeView extends CustomComponent implements BaseView,LCFinanceRefresh {
 
 	public final static String HOME_VIEW = "homeView";
 	
@@ -82,7 +85,10 @@ public class HomeView extends CustomComponent implements BaseView {
     
     private User user;
     
+    private ApplicationContext context;
+    
 	public HomeView(@Autowired ApplicationContext context) {
+		this.context = context;
 		taskService = context.getBean(TaskService.class);
 		identityService = context.getBean(IdentityService.class);
 		formService = context.getBean(FormService.class);
@@ -246,9 +252,20 @@ public class HomeView extends CustomComponent implements BaseView {
 		    	Task elementData = (Task) itemId;	    	
 		    	Button Approve = new Button("Action"); 
 		    	Approve.addClickListener(e->{
-		    		UI.getCurrent().getNavigator().navigateTo(ApprovalView.APPROVAL_VIEW);
-		    		ApprovalView view = (ApprovalView) UI.getCurrent().getNavigator().getCurrentView();
-		    		view.initData(elementData);
+					if(elementData.getTaskDefinitionKey().startsWith("Approve")){
+			    		UI.getCurrent().getNavigator().navigateTo(ApprovalView.APPROVAL_VIEW);
+			    		ApprovalView view = (ApprovalView) UI.getCurrent().getNavigator().getCurrentView();
+			    		view.initData(elementData);
+					}
+					if(elementData.getTaskDefinitionKey().startsWith("Update")){
+						EditLCWindow editLCWindow = new EditLCWindow(context,HomeView.this);
+						String costId = (String) taskService.getVariable(elementData.getId(), "eventId"); 	
+						editLCWindow.initEditLCData(lcService.findById(NumberUtils.parseInt(costId)));
+						editLCWindow.setWidth("1200");
+						UI.getCurrent().addWindow(editLCWindow);
+					}
+		    		
+
 		    	});
 		    	
 		    	return Approve;
@@ -279,10 +296,16 @@ public class HomeView extends CustomComponent implements BaseView {
 			if(task.getTaskDefinitionKey().startsWith("Approve")){
 				listApproveTask.add(task);
 			}
+			if(task.getTaskDefinitionKey().startsWith("Update")){
+				listApproveTask.add(task);
+			}
 		}
 		TaskQuery userAssiggntask = taskService.createTaskQuery().taskAssignee((String) user.getUserid());
 		for(Task task:userAssiggntask.list()){
 			if(task.getTaskDefinitionKey().startsWith("Approve")){
+				listApproveTask.add(task);
+			}
+			if(task.getTaskDefinitionKey().startsWith("Update")){
 				listApproveTask.add(task);
 			}
 		}
@@ -313,5 +336,11 @@ public class HomeView extends CustomComponent implements BaseView {
 	@Override
 	public String getParentViewName() {
 		return null;
+	}
+
+	@Override
+	public void refresh() {
+		// TODO Auto-generated method stub
+		refreshPendingList();
 	}
 }

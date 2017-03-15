@@ -103,6 +103,14 @@ public class ItemConstants {
 	public static final int ITEM_LC_REQUEST = 44;
 	// 信用证申请中
 	public static final int ITEM_LC_Rejected = 46;
+	// 信用证申请中
+	public static final int ITEM_LC_Approved = 45;
+	// 信用证申请中
+	public static final int ITEM_LC_Submited = 148;
+	// 信用证银行拒绝
+	public static final int ITEM_Bank_Rejected = 151;
+	// 信用证银行批准
+	public static final int ITEM_Bank_Issued = 121;
 	// 美元
 	public static final int ITEM_USD = 27;
 	// 首款

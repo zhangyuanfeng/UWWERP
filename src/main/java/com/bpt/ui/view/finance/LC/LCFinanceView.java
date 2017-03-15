@@ -3,6 +3,8 @@ package com.bpt.ui.view.finance.LC;
 import java.text.DecimalFormat;
 import java.util.List;
 
+import org.activiti.engine.TaskService;
+import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -49,11 +51,14 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 	private ItemService itemService;
 	private LCService lcService;
 	
+	private TaskService taskService;
+	
 	public LCFinanceView(@Autowired ApplicationContext context) {
 		this.context = context;
 		
 		itemService = context.getBean(ItemService.class);
 		lcService = context.getBean(LCService.class);
+		taskService = context.getBean(TaskService.class);
 		
 		setSizeFull();
 
@@ -255,7 +260,25 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 
 	public void initDate() {
 		container.removeAllItems();
-		container.addAll(lcService.findAll());	
+		Item lcstatusPendApprove = new Item();
+		lcstatusPendApprove.setId(ItemConstants.ITEM_LC_Pending_Approval);
+		List<Letterofcredit> lclist = lcService.findByStatus(lcstatusPendApprove);
+		for(Letterofcredit pendingLc:lclist){
+			List<Task> taskList = taskService.createTaskQuery().taskDefinitionKeyLike("Update%").processVariableValueEquals("eventType", "LC")
+					.processVariableValueEquals("eventId", new Integer(pendingLc.getId()).toString()).list(); 
+			if(taskList.size() > 0){
+				container.addBean(pendingLc);
+			}
+		}
+		
+		Item lcstatusApprove = new Item();
+		lcstatusApprove.setId(ItemConstants.ITEM_LC_Approved);
+		container.addAll(lcService.findByStatus(lcstatusApprove));	
+		Item lcstatusSubmit = new Item();
+		lcstatusSubmit.setId(ItemConstants.ITEM_LC_Submited);
+		container.addAll(lcService.findByStatus(lcstatusSubmit));	
+		
+		
 	}
 	
 	public EditLCWindow getEditLCWindow() {

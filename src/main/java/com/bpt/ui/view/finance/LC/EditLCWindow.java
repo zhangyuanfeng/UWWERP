@@ -89,6 +89,8 @@ public class EditLCWindow extends Window {
 	
 	private Button save;
 	
+	private Button rejected;
+	
 	private ItemService itemService;
 	
 	private CompanyService companyService;
@@ -474,6 +476,12 @@ public class EditLCWindow extends Window {
 		ActionLayout.addComponent(save);
 		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
 		
+		rejected = new Button("Bank Rejected");
+		rejected.addStyleName("erp-btn erp-primary erp-mr-5");
+		
+		ActionLayout.addComponent(rejected);
+		ActionLayout.setComponentAlignment(rejected, Alignment.MIDDLE_CENTER);
+		
 		initEvent();
 	}
 
@@ -494,16 +502,33 @@ public class EditLCWindow extends Window {
 			lc = lcService.save(lc);
 			
 			if(lc.getStatus().getId()==ItemConstants.ITEM_LC_Pending_Approval){
-				List<Task> taskList = taskService.createTaskQuery().taskDefinitionKeyLike("Update").processVariableValueEquals("eventType", "lc")
+				List<Task> taskList = taskService.createTaskQuery().taskDefinitionKeyLike("Update%").processVariableValueEquals("eventType", "LC")
 						.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list(); 
 				for(Task task:taskList){
 					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
 					taskService.complete(task.getId());
 				}
 				
+			}else if(lc.getStatus().getId() == ItemConstants.ITEM_LC_Approved){
+				Item lcBankReject = new Item();
+				lcBankReject.setId(ItemConstants.ITEM_LC_Submited);
+				lc.setStatus(lcBankReject);
+				lc = lcService.save(lc);
+			}else if(lc.getStatus().getId() == ItemConstants.ITEM_LC_Submited){
+				Item lcBankReject = new Item();
+				lcBankReject.setId(ItemConstants.ITEM_Bank_Issued);
+				lc.setStatus(lcBankReject);
+				lc = lcService.save(lc);
 			}
 			
 		    commitAfter();						
+		});
+		
+		rejected.addClickListener(e->{
+			Item lcBankReject = new Item();
+			lcBankReject.setId(ItemConstants.ITEM_Bank_Rejected);
+			lc.setStatus(lcBankReject);
+			lc = lcService.save(lc);
 		});
 	}
 	
@@ -674,23 +699,18 @@ public class EditLCWindow extends Window {
 			
 			table.setPageLength(table.getItemIds().size());
 			
-/*			if(lc.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT){
-				save.setVisible(true);
-				submit.setVisible(true);
-				resubmit.setVisible(false);
-				cancel.setVisible(true);
-			}else if(lc.getStatus().getId() == ItemConstants.ITEM_LC_Rejected){
-				save.setVisible(false);
-				submit.setVisible(false);
-				resubmit.setVisible(true);
-				cancel.setVisible(true);
-			}else{
-				save.setVisible(false);
-				submit.setVisible(false);
-				resubmit.setVisible(false);
-				cancel.setVisible(false);
+			if(lc.getStatus().getId() == ItemConstants.ITEM_LC_Pending_Approval){
+				save.setCaption("Update Bank Info");
+				rejected.setVisible(false);
+			}else if(lc.getStatus().getId() == ItemConstants.ITEM_LC_Approved){
+				save.setCaption("Submited to Bank");
+				rejected.setVisible(false);
+			}else if(lc.getStatus().getId() == ItemConstants.ITEM_LC_Submited){
+				save.setCaption("LC Issued");
+				rejected.setVisible(true);
 			}
-*/	}
+			
+}
 	
 
     //提交后关闭
