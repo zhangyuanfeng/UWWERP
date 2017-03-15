@@ -355,13 +355,14 @@ public class ViewPriceComponentQPWindow extends Window {
 			LabelValue = contractShipmentEvent.getEventTime();
 		}
 		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Discharge_Port_Nor_date){
+			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
+					elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
+			LabelValue = contractShipmentEvent.getEventTime();
+		}
+		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date){
 			List<Ladingbill> bl = billLadingService.findByResource(elementData.getContractResourcePrice().getContractResource());
 			if(bl.size() > 0)
 				LabelValue = bl.get(0).getIssueDate();
-		}
-		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date){
-			
-			LabelValue = contractShipmentEvent.getEventTime();
 		}
 		return LabelValue;
 	}

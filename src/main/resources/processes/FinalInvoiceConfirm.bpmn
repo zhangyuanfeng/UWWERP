@@ -4,7 +4,7 @@
     <startEvent id="startevent1" name="Start Cost Confirm ">
       <extensionElements>
         <activiti:formProperty id="eventType" name="type" type="string" required="true"></activiti:formProperty>
-        <activiti:formProperty id="eventValue" name="value" type="string" required="true"></activiti:formProperty>
+        <activiti:formProperty id="eventId" name="value" type="string" required="true"></activiti:formProperty>
         <activiti:formProperty id="costCenter" name="costCenter" type="string" required="true"></activiti:formProperty>
       </extensionElements>
     </startEvent>

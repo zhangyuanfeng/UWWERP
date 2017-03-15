@@ -6,7 +6,7 @@ import com.bpt.ui.view.finance.tr.TrustReceiptView;
 
 public enum FinanceType {
 	TRUST_RECEIPT("Trust Receipt", TrustReceiptView.TRUST_RECEIPT_VIEW, "Trust Receipt..."),
-	PAYMENT_VIEW("PayMent",PayMentView.PAYMENT_VIEW,"PayMent");
+	PAYMENT_VIEW("PayMent",PayMentView.PAYMENT_VIEW,"PayMent"),
 	FINANCE_LC_VIEW("LC", LCFinanceView.FINANCE_LC_VIEW, "L/C Book");
 
 	/**

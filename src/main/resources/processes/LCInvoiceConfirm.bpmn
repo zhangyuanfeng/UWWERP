@@ -4,7 +4,7 @@
     <startEvent id="startevent1" name="Start Cost Confirm ">
       <extensionElements>
         <activiti:formProperty id="eventType" name="type" type="string" required="true"></activiti:formProperty>
-        <activiti:formProperty id="eventValue" name="value" type="string" required="true"></activiti:formProperty>
+        <activiti:formProperty id="eventId" name="value" type="string" required="true"></activiti:formProperty>
         <activiti:formProperty id="costCenter" name="costCenter" type="string" required="true"></activiti:formProperty>
       </extensionElements>
     </startEvent>
@@ -17,6 +17,7 @@
         </activiti:executionListener>
       </extensionElements>
     </endEvent>
+    <sequenceFlow id="flow1" sourceRef="startevent1" targetRef="endevent2"></sequenceFlow>
     <textAnnotation id="textannotation1">
       <text>LC Invoice Approve Loop</text>
     </textAnnotation>
@@ -32,6 +33,10 @@
       <bpmndi:BPMNShape bpmnElement="textannotation1" id="BPMNShape_textannotation1">
         <omgdc:Bounds height="50.0" width="100.0" x="270.0" y="51.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge bpmnElement="flow1" id="BPMNEdge_flow1">
+        <omgdi:waypoint x="210.0" y="64.0"></omgdi:waypoint>
+        <omgdi:waypoint x="210.0" y="130.0"></omgdi:waypoint>
+      </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </definitions>
