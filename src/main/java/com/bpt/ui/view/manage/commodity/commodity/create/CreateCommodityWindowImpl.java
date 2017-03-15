@@ -184,8 +184,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 
 		//保存按钮
 		submit = new Button(StringConstants.SAVE);
-		submit.setWidth("200px");		
-		submit.addStyleName("crm-btn crm-primary");
+		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 	}
@@ -216,6 +215,8 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 	public GridLayout buildGrid() {	
 		// 表格布局
 		grid = new GridLayout(2, 6);
+		grid.addStyleName("erp-form");
+		grid.setSpacing(true);
 		grid.setWidth("100%");
 
 		name = new TextField(StringConstants.COMMODITY_NAME);

@@ -61,6 +61,7 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		mainLayout.addStyleName("erp-box-block");
+		setCompositionRoot(mainLayout);
 		
 		//自定义容器
 		ERPPanel panel = new ERPPanel();
@@ -133,9 +134,6 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
        
 		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 
-	
-
-		setCompositionRoot(mainLayout);
 
 	}
 

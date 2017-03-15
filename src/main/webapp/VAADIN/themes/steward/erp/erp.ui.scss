@@ -302,9 +302,11 @@
   .erp-form-group.erp-form-control{
     border:none;
   }
-  .erp-form .v-filterselect{border:none;}
+  .erp-form .v-datefield{height:34px;}
+  .erp-form .v-filterselect{border:none;height:34px;}
   .erp-form .v-filterselect .v-filterselect-input{
     border: 1px solid rgba(0, 0, 0, 0.15);
+    border:1px solid #b7b9bd;
     background: #fff;
     color: $erp-form-control-color;
     border-radius: 0;
@@ -455,6 +457,7 @@
   }
   .erp-form-control.v-datefield-erp-form-control [class*="textfield"]{
     border-color:rgba(0,0,0,0.15);
+    border-color:#b7b9bd;
   }
 
   /*水平布局*/
@@ -523,6 +526,7 @@
   .erp-checkbox > input ~ label:before,
   .erp-radio .v-radiobutton > input ~ label:before {
     border: 1px solid rgba(0, 0, 0, 0.15) !important;
+    border:1px solid #b7b9bd !important;
     background: transparent !important;
     box-shadow: none !important;
     text-shadow: none !important;
@@ -549,6 +553,7 @@
   }
   .erp-radio .v-radiobutton > input ~ label:before {
     border: 2px solid rgba(0, 0, 0, 0.45) !important;
+    border:2px solid #b7b9bd !important;
   }
   .erp-radio .v-radiobutton > input:checked ~ label:before {
     border: 2px solid $erp-form-control-blue !important;
