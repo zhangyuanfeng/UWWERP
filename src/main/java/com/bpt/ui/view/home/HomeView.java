@@ -19,6 +19,7 @@ import com.bpt.activiti.view.LCApproveView;
 import com.bpt.activiti.view.PaymentApproveView;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
@@ -202,6 +203,14 @@ public class HomeView extends CustomComponent implements BaseView {
 							.findById(NumberUtils.parseInt(costId));
 			        if(payment !=null){
 			        	refNo = payment.getPaymentRef();
+			        }
+		    	}
+		    	
+		    	if(costType.equals("Invoice")){
+		    		ContractInvoice invoice = contractInvoiceService
+							.findById(NumberUtils.parseInt(costId));
+			        if(invoice !=null){
+			        	refNo = invoice.getInvoiceRef();
 			        }
 		    	}
 		    	

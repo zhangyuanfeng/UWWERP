@@ -934,7 +934,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(ConSubmit);
 			
 			mainInfoPanel.addHeaderComponents(ConCancel);
-
+			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
 
 		Cancel.addClickListener(e -> {
@@ -949,7 +949,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(ConSubmit);
 			
 			mainInfoPanel.addHeaderComponents(ConCancel);
-
+			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
 
 		offerCounterpartyValue.addValueChangeListener(e -> {

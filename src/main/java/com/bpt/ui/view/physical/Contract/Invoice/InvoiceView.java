@@ -160,16 +160,30 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				Button editButton = new Button("Edit");
+				if(elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_DRAFT){
+					Button editButton = new Button("Edit");
+					editButton.addClickListener(e -> {
+						addContractInvoiceWindow = new AddContractInvoiceWindow(context, InvoiceView.this);
+						addContractInvoiceWindow.initEditData(elementData);
+						addContractInvoiceWindow.setContract(null);
+						addContractInvoiceWindow.setWidth("1500");
+						UI.getCurrent().addWindow(addContractInvoiceWindow);
+					});
+					editButton.setStyleName("link");
+					operationLayout.addComponents(editButton);
+				}
+				
+				Button editButton = new Button("View");
 				editButton.addClickListener(e -> {
-					addContractInvoiceWindow = new AddContractInvoiceWindow(context, InvoiceView.this);
-					addContractInvoiceWindow.initEditData(elementData);
-					addContractInvoiceWindow.setContract(null);
-					addContractInvoiceWindow.setWidth("1500");
-					UI.getCurrent().addWindow(addContractInvoiceWindow);
+					ViewContractInvoiceWindow viewContractInvoiceWindow = new ViewContractInvoiceWindow(context, InvoiceView.this);
+					viewContractInvoiceWindow.initEditData(elementData);
+					viewContractInvoiceWindow.setContract(null);
+					viewContractInvoiceWindow.setWidth("1500");
+					UI.getCurrent().addWindow(viewContractInvoiceWindow);
 				});
 				editButton.setStyleName("link");
 				operationLayout.addComponents(editButton);
+
 				return operationLayout;
 			}
 		});

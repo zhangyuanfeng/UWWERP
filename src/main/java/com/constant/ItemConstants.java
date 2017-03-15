@@ -227,4 +227,8 @@ public class ItemConstants {
 	
 	public static final int PRICE_COMPONENT_BL = 16;
 
+	public static final int ITEM_PAYMENT_TT = 11;
+	
+	public static final int ITEM_PAYMENT_LC = 12;
+	
 }

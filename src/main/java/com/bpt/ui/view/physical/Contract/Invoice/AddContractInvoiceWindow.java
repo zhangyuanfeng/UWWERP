@@ -3,12 +3,18 @@ package com.bpt.ui.view.physical.Contract.Invoice;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.Vector;
 
+import org.activiti.engine.FormService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.runtime.ProcessInstance;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.formula.functions.Count;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -105,6 +111,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private int j;
 
 	private InvoiceRefresh invoiceRefresh;
+	
+	@Autowired
+	private RepositoryService repositoryService;
+
+	@Autowired
+	private FormService formService;
 
 	public AddContractInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super(); // Set window caption
@@ -120,6 +132,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
 
 		contractCostService = context.getBean(ContractCostService.class);
+		
+        
+		repositoryService = context.getBean(RepositoryService.class);
+		
+		formService = context.getBean(FormService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
@@ -315,7 +332,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		mainLayout.addComponent(ActionLayout);
 		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 		
-		Button save = new Button("Save");
+		Button save = new Button("Save Draft");
 		save.addStyleName("erp-btn erp-primary erp-mr-5");
 		save.addClickListener(e -> {
 			save.setEnabled(false);
@@ -365,7 +382,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			commitAfter();
 		});
 
-		submit = new Button("Submit");
+		submit = new Button("Submit to Approve");
 		submit.addStyleName("erp-btn erp-dark");
 		//submit.setWidth("100px");
 
@@ -397,10 +414,36 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
 			contractInvoice.setDetail(detailValue.getValue());
 
-			Item invoiceStatus = new Item();
-			invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
-			contractInvoice.setInvoiceStatusId(invoiceStatus);
 
+
+			if(contractInvoiceDetails.size() > 0){
+				ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
+				ContractCost contractCost = contractInvoiceDetail.getContractCost();
+				ProcessDefinition processDefintition;
+				if(contractCost.getContract().getRoleId().getId() == ItemConstants.ITEM_BUYER){
+					if(contractCost.getPaymentTerm().getId() == ItemConstants.ITEM_PAYMENT_LC){
+						processDefintition = 	repositoryService.createProcessDefinitionQuery()
+								.processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
+					}else{
+						processDefintition = 	repositoryService.createProcessDefinitionQuery()
+								.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+					}
+				}else{
+					processDefintition = 	repositoryService.createProcessDefinitionQuery()
+							.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+				}
+				
+				Map<String,String> variables = new HashMap<String,String>();
+				variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
+				variables.put("eventType", "Invoice");
+				variables.put("eventAction", "Submit");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(contractInvoice.getId()).toString());
+
+				ProcessInstance processInstance =  formService.submitStartFormData(processDefintition.getId(), variables);
+				
+			}
+			
 			contractInvoice = contractInvoiceService.save(contractInvoice);
 
 			// Detail集赋予contractInvoice

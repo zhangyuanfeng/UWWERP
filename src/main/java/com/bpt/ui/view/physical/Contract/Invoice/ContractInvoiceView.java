@@ -8,6 +8,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.ui.component.ERPPanel;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -150,13 +151,26 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	ContractInvoice elementData = (ContractInvoice) itemId;
 		    	HorizontalLayout operationLayout = new HorizontalLayout();
-				Button editButton = new Button("Edit");
+				if(elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_DRAFT){
+					Button editButton = new Button("Edit");
+					editButton.addClickListener(e -> {
+						addContractInvoiceWindow = new AddContractInvoiceWindow(context, ContractInvoiceView.this);
+						addContractInvoiceWindow.initEditData(elementData);
+						addContractInvoiceWindow.setContract(null);
+						addContractInvoiceWindow.setWidth("1500");
+						UI.getCurrent().addWindow(addContractInvoiceWindow);
+					});
+					editButton.setStyleName("link");
+					operationLayout.addComponents(editButton);
+				}
+				
+				Button editButton = new Button("View");
 				editButton.addClickListener(e -> {
-					addContractInvoiceWindow = new AddContractInvoiceWindow(context,ContractInvoiceView.this);
-					addContractInvoiceWindow.initEditData(elementData);
-					addContractInvoiceWindow.setContract(contract);
-					addContractInvoiceWindow.setWidth("1500");
-					UI.getCurrent().addWindow(addContractInvoiceWindow);
+					ViewContractInvoiceWindow viewContractInvoiceWindow = new ViewContractInvoiceWindow(context, ContractInvoiceView.this);
+					viewContractInvoiceWindow.initEditData(elementData);
+					viewContractInvoiceWindow.setContract(null);
+					viewContractInvoiceWindow.setWidth("1500");
+					UI.getCurrent().addWindow(viewContractInvoiceWindow);
 				});
 				editButton.setStyleName("link");
 				operationLayout.addComponents(editButton);
