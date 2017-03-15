@@ -17,8 +17,10 @@ import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.shared.ui.combobox.FilteringMode;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
@@ -97,19 +99,26 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 	}
 
 	private void initUI() {
-		addStyleName("default-textfield");
-
-		Panel panel = new Panel();
+		
+		setCaption("Add Port");
+		center();
+		setModal(true);
+		
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-form");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
+		setContent(mainLayout);
 
-		VerticalLayout dataTypeLayout = new VerticalLayout();
+		HorizontalLayout dataTypeLayout = new HorizontalLayout();
+		dataTypeLayout.addStyleName("erp-form-group");
 		mainLayout.addComponent(dataTypeLayout);
-		
 		Label placeNameLabel = new Label(StringConstants.PORT_PLACE);
+		placeNameLabel.setWidth("130px");
+		placeNameLabel.addStyleName("erp-form-label");
 		dataTypeLayout.addComponent(placeNameLabel);
 		placeComboBox = new ComboBox();
+		placeComboBox.addStyleName("erp-form-control");
 		placeContainer = new BeanItemContainer<Place>(Place.class);
 		placeComboBox.setContainerDataSource(placeContainer);
 		placeComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -118,39 +127,39 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 		placeComboBox.setNullSelectionItemId("");
 		dataTypeLayout.addComponent(placeComboBox);
 		
-		VerticalLayout nameLayout = new VerticalLayout();
+		HorizontalLayout nameLayout = new HorizontalLayout();
+		nameLayout.addStyleName("erp-form-group erp-form-control-required");
 		mainLayout.addComponent(nameLayout);
 		Label nameLabel = new Label(StringConstants.PORT_NAME);
+		nameLabel.setWidth("130px");
+		nameLabel.addStyleName("erp-form-label");
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.addStyleName("erp-form-control");
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.PORT_NAME_CANNOT_BE_NULL);
 		name.addValidator(new StringLengthValidator("The Port Name must be 1-255 characters.", 1, 255, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
-		VerticalLayout descLayout = new VerticalLayout();
+		HorizontalLayout descLayout = new HorizontalLayout();
 		mainLayout.addComponent(descLayout);
 		Label descriptionLabel = new Label(StringConstants.PORT_DESC);
+		descriptionLabel.setWidth("130px");
+		descriptionLabel.addStyleName("erp-form-label");
 		descLayout.addComponent(descriptionLabel);
 		desc = new TextField();
+		desc.addStyleName("erp-form-control");
 		desc.addValidator(new StringLengthValidator("The Port Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
-		// 留白
-		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
-		
 		// 保存按钮
 		submit = new Button(StringConstants.SAVE);
-		submit.setWidth("100%");
-		descLayout.addComponent(submit);
+		submit.addStyleName("erp-btn erp-dark");
+		mainLayout.addComponent(submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-		panel.setContent(mainLayout);
-		setContent(panel);
-
-		setCaption("Add Port");
-		center();
-		setModal(true);
+	
 	}
 
 	@Override

@@ -11110,12 +11110,18 @@ div.v-layout.v-horizontal.v-widget {
 	border: none;
 }
 
+.steward .erp-form .v-datefield {
+	height: 34px;
+}
+
 .steward .erp-form .v-filterselect {
 	border: none;
+	height: 34px;
 }
 
 .steward .erp-form .v-filterselect .v-filterselect-input {
 	border: 1px solid rgba(0, 0, 0, 0.15);
+	border: 1px solid #b7b9bd;
 	background: #fff;
 	color: #55595c;
 	border-radius: 0;
@@ -11272,6 +11278,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-form-control.v-datefield-erp-form-control [class*="textfield"] {
 	border-color: rgba(0, 0, 0, 0.15);
+	border-color: #b7b9bd;
 }
 
 .steward .erp-form.erp-form-vertical .erp-form-group .v-slot-erp-form-label {
@@ -11334,6 +11341,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .v-table-cell-content .v-checkbox > input ~ label:before, .steward .erp-checkbox > input ~ label:before, .steward .erp-radio .v-radiobutton > input ~ label:before {
 	border: 1px solid rgba(0, 0, 0, 0.15) !important;
+	border: 1px solid #b7b9bd !important;
 	background: transparent !important;
 	box-shadow: none !important;
 	text-shadow: none !important;
@@ -11361,6 +11369,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-radio .v-radiobutton > input ~ label:before {
 	border: 2px solid rgba(0, 0, 0, 0.45) !important;
+	border: 2px solid #b7b9bd !important;
 }
 
 .steward .erp-radio .v-radiobutton > input:checked ~ label:before {

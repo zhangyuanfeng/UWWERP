@@ -18,8 +18,10 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
@@ -116,21 +118,26 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 	}
 
 	private void initUI() {
-		addStyleName("default-textfield");
-
-		Panel panel = new Panel();
-
+		setCaption(StringConstants.ADD_TYPICALVALUE);
+		setModal(true);
+		center();
+		
+		
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("220px");
+		mainLayout.addStyleName("erp-form");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		panel.setContent(mainLayout);
+		setContent(mainLayout);
 		
-		VerticalLayout commodityLayout = new VerticalLayout();
+		HorizontalLayout commodityLayout = new HorizontalLayout();
+		commodityLayout.addStyleName("erp-form-group erp-form-control-requried");
 		mainLayout.addComponent(commodityLayout);
 		Label commodityLabel = new Label(StringConstants.TYPICALVALUE_COMMODITY);
+		commodityLabel.setWidth("130px");
+		commodityLayout.addStyleName("erp-form-label");
 		commodityLayout.addComponent(commodityLabel);
 		commodityComboBox = new ComboBox();
+		commodityComboBox.addStyleName("erp-form-control");
 		commodityComboBox.setRequired(true);
 		commodityComboBox.setRequiredError(StringConstants.TYPICALVALUE_COMMODITY_CANNOT_BE_NULL);
 		commodityContainer = new BeanItemContainer<Commodity>(Commodity.class);
@@ -139,11 +146,15 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 		commodityComboBox.setItemCaptionPropertyId("name");
 		commodityLayout.addComponent(commodityComboBox);
 		
-		VerticalLayout priceComponentLayout = new VerticalLayout();
+		HorizontalLayout priceComponentLayout = new HorizontalLayout();
+		priceComponentLayout.addStyleName("erp-form-group erp-form-control-requried");
 		mainLayout.addComponent(priceComponentLayout);
 		Label priceComponentLabel = new Label(StringConstants.TYPICALVALUE_PARAMETERCODE);
+		priceComponentLabel.setWidth("130px");
+		priceComponentLabel.addStyleName("erp-form-label");
 		priceComponentLayout.addComponent(priceComponentLabel);
 		priceComponentComboBox = new ComboBox();
+		priceComponentComboBox.addStyleName("erp-form-control");
 		priceComponentComboBox.setRequired(true);
 		priceComponentComboBox.setRequiredError(StringConstants.TYPICALVALUE_PARAMETERCODE_CANNOT_BE_NULL);
 		priceComponentContainer = new BeanItemContainer<PriceIndex>(PriceIndex.class);
@@ -152,28 +163,27 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 		priceComponentComboBox.setItemCaptionPropertyId("componentCode");
 		priceComponentLayout.addComponent(priceComponentComboBox);
 
-		VerticalLayout standardValueLayout = new VerticalLayout();
+		HorizontalLayout standardValueLayout = new HorizontalLayout();
+		standardValueLayout.addStyleName("erp-form-group erp-form-control-requried");
 		mainLayout.addComponent(standardValueLayout);
 		Label descriptionLabel = new Label(StringConstants.TYPICALVALUE_STANDARDVALUE);
+		descriptionLabel.setWidth("130px");
+		descriptionLabel.addStyleName("erp-form-label");
 		standardValueLayout.addComponent(descriptionLabel);
-		standardValue = new TextField(StringConstants.TYPICALVALUE_STANDARDVALUE);
+		standardValue = new TextField();
+		standardValue.addStyleName("erp-form-control");
 		standardValue.setRequired(true);
 		standardValue.setRequiredError(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
 		standardValue.addValidator(new RegexpValidator("^\\d{1,2}(.\\d{0,3})?$","The Standard Value is a Double and has 1-3 decimal places."));
 		standardValue.setImmediate(true);
 		standardValueLayout.addComponent(standardValue);
 
-		// 留白
-		standardValueLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
-
 		submit = new Button(StringConstants.SUBMIT);
-		submit.setWidth("100%");
-		standardValueLayout.addComponent(submit);
+		submit.addStyleName("erp-btn erp-dark");
+		mainLayout.addComponent(submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-		setCaption(StringConstants.ADD_TYPICALVALUE);
-		setModal(true);
-		center();
-		setContent(panel);
+		
 	}
 
 	@Override

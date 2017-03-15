@@ -8,6 +8,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.PriceIndex;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
 import com.bpt.util.NumberUtils;
@@ -132,32 +133,46 @@ public class EditTypicalValueViewImpl extends CustomComponent implements BaseVie
 	}
 
 	private void initUI() {
-		addStyleName("default-textfield");
 
-		Panel panel = new Panel();
-		panel.setSizeFull();
-
+		setSizeFull();
+		
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		panel.setContent(mainLayout);
-
-		HorizontalLayout operation = new HorizontalLayout();
-		mainLayout.addComponent(operation);
-		operation.setWidth("400px");
-
+		mainLayout.setSizeFull();
+		mainLayout.addStyleName("erp-box-block");
+		setCompositionRoot(mainLayout);
+		
+		ERPPanel panel = new ERPPanel();
+		panel.setWidth("500");
+		panel.setHeader("Detail");
+		mainLayout.addComponent(panel);
+		
+		
 		back = new Button(StringConstants.BACK);
-		operation.addComponent(back);
-		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
+		back.addStyleName("erp-btn erp-secondary");
+		panel.addHeaderComponents(back);
+		
 		delete = new Button(StringConstants.DELETE);
-		operation.addComponent(delete);
-		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
+		delete.addStyleName("erp-btn erp-danger");
+		panel.addHeaderComponents(delete);
+		
+		submit = new Button(StringConstants.SUBMIT);
+		delete.addStyleName("erp-btn erp-dark");
+		panel.addHeaderComponents(submit);
+
+
+		VerticalLayout formLayout = new VerticalLayout();
+		formLayout.addStyleName("epr-form");
+		panel.addBodyContent(mainLayout);
 
 		VerticalLayout commodityLayout = new VerticalLayout();
+		commodityLayout.addStyleName("erp-form-group erp-form-control-required");
 		mainLayout.addComponent(commodityLayout);
 		Label commodityLabel = new Label(StringConstants.TYPICALVALUE_COMMODITY);
+		commodityLabel.setWidth("130px");
+		commodityLabel.addStyleName("erp-form-label");
 		commodityLayout.addComponent(commodityLabel);
 		commodityComboBox = new ComboBox();
+		commodityComboBox.addStyleName("erp-form-control");
 		commodityComboBox.setRequired(true);
 		commodityComboBox.setRequiredError(StringConstants.TYPICALVALUE_COMMODITY_CANNOT_BE_NULL);
 		commodityContainer = new BeanItemContainer<Commodity>(Commodity.class);
@@ -167,10 +182,14 @@ public class EditTypicalValueViewImpl extends CustomComponent implements BaseVie
 		commodityLayout.addComponent(commodityComboBox);
 		
 		VerticalLayout priceComponentLayout = new VerticalLayout();
+		priceComponentLayout.addStyleName("erp-form-group erp-form-control-required");
 		mainLayout.addComponent(priceComponentLayout);
 		Label priceComponentLabel = new Label(StringConstants.TYPICALVALUE_PARAMETERCODE);
+		priceComponentLabel.setWidth("130px");
+		priceComponentLabel.addStyleName("erp-form-label");
 		priceComponentLayout.addComponent(priceComponentLabel);
 		priceComponentComboBox = new ComboBox();
+		priceComponentComboBox.addStyleName("erp-form-control");
 		priceComponentComboBox.setRequired(true);
 		priceComponentComboBox.setRequiredError(StringConstants.TYPICALVALUE_PARAMETERCODE_CANNOT_BE_NULL);
 		priceComponentContainer = new BeanItemContainer<PriceIndex>(PriceIndex.class);
@@ -180,25 +199,20 @@ public class EditTypicalValueViewImpl extends CustomComponent implements BaseVie
 		priceComponentLayout.addComponent(priceComponentComboBox);
 
 		VerticalLayout standardValueLayout = new VerticalLayout();
+		standardValueLayout.addStyleName("erp-form-group erp-form-control-required");
 		mainLayout.addComponent(standardValueLayout);
 		Label descriptionLabel = new Label(StringConstants.TYPICALVALUE_STANDARDVALUE);
+		descriptionLabel.setWidth("130px");
+		descriptionLabel.addStyleName("erp-form-label");
 		standardValueLayout.addComponent(descriptionLabel);
 		standardValue = new TextField(StringConstants.TYPICALVALUE_STANDARDVALUE);
+		standardValue.addStyleName("erp-form-control");
 		standardValue.setRequired(true);
 		standardValue.setRequiredError(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
 		standardValue.addValidator(new RegexpValidator("^\\d{1,2}(.\\d{0,3})?$","The Standard Value is a Double and has 1-3 decimal places."));
 		standardValue.setImmediate(true);
 		standardValueLayout.addComponent(standardValue);
 		
-		// 留白
-		standardValueLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
-
-		submit = new Button(StringConstants.SUBMIT);
-		submit.setWidth("400px");
-		standardValueLayout.addComponent(submit);
-
-		setSizeFull();
-		setCompositionRoot(panel);
 	}
 
 	@Override

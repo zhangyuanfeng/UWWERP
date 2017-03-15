@@ -10,12 +10,14 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Image;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")
 public class TypicalValueCard extends CustomComponent {
 	private HorizontalLayout panel;
 	private Integer id;
+	private VerticalLayout mainlay;
 
 	public TypicalValueCard(CommodityTypicalValue typicalValue) {
 		this.id = typicalValue.getId();
@@ -24,43 +26,28 @@ public class TypicalValueCard extends CustomComponent {
 	}
 
 	private void initUI(CommodityTypicalValue typicalValue) {
-		setWidth("100%");
-		setHeight("150px");
-
-		panel = new HorizontalLayout();
-		panel.setSizeFull();
-		panel.addStyleName("crm-card crm-card-block");
-
-		// 左布局
-		CssLayout lftLayout = new CssLayout();
-		lftLayout.addStyleName("crm-pull-left");
-		panel.addComponent(lftLayout);
-		panel.setExpandRatio(lftLayout, 0.8f);
-
+		this.addStyleName("erp-manage-card");
+		mainlay=new VerticalLayout();
+        mainlay .addStyleName("erp-card erp-bg-white erp-p-10");
+		mainlay.setSpacing(true);
+		mainlay.setSizeFull();
+		
 		// 模块
 		Label modluleLabel = new Label(typicalValue.getPriceComponent().getComponentCode() + " : " + typicalValue.getStandardValue().toString());
-		modluleLabel.addStyleName(ValoTheme.LABEL_HUGE);
-		lftLayout.addComponent(modluleLabel);
+		modluleLabel.addStyleName("erp-manage-card-name");
+		mainlay.addComponent(modluleLabel);
 		
 		// 描述
 		Label descriptionLabel = new Label(typicalValue.getCommodity().getName());
-		lftLayout.addComponent(descriptionLabel);
+		descriptionLabel.addStyleName("erp-manage-card-desc");
+		mainlay.addComponent(descriptionLabel);
 		
-		//图片
-		// 左布局
-		CssLayout rgtLayout = new CssLayout();
-		rgtLayout.setWidth("");
-		rgtLayout.addStyleName("crm-pull-right crm-manage-card-imgbox");
-		panel.addComponent(rgtLayout);
-		Image img = new Image(null,new ThemeResource("img/product-t.png"));
-		img.addStyleName("crm-manage-card-img");
-		rgtLayout.addComponent(img);
-
-		setCompositionRoot(panel);
+	
+		setCompositionRoot(mainlay);
 	}
 
 	private void initEvent() {
-		panel.addLayoutClickListener(e -> {
+		mainlay.addLayoutClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(EditTypicalValueViewImpl.EDIT_TYPICALVALUE_VIEW);
 			EditTypicalValueView view = (EditTypicalValueView) UI.getCurrent().getNavigator().getCurrentView();
 			view.init(id);

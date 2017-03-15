@@ -20,6 +20,7 @@ import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
@@ -429,16 +430,21 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 	}
 
 	private void initUI() {
-		addStyleName("default-textfield");
+		
+		setCaption("Add Ship");
+		center();
+		setModal(true);
 		setWidth("1050px");
+		
 		// panel上放垂直布局
-		Panel panel = new Panel();
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
+		setContent(mainLayout);
 
 		// 信息表格放在垂直布局中
 		GridLayout grid = new GridLayout(4, 8);
+		grid.addStyleName("erp-form");
 		grid.setSpacing(true);
 		grid.setWidth("100%");
 		mainLayout.addComponent(grid);
@@ -752,21 +758,13 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				.addValidator(new StringLengthValidator("The Insurers Detail must be 0-50 characters.", 0, 50, true));
 		insurersDetailLayout.addComponent(insurersDetail);
 
-		// 留白
-		insurersDetailLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
-
 		// 保存按钮
 		submit = new Button(StringConstants.SAVE);
-		submit.addStyleName("erp-btn erp-primary");
-		submit.setWidth("100%");
-		grid.addComponent(submit, 1, 7, 2, 7);
+		submit.addStyleName("erp-btn erp-dark");
+		mainLayout.addComponent(submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-		panel.setContent(mainLayout);
-		setContent(panel);
-
-		setCaption("Add Ship");
-		center();
-		setModal(true);
+		
 	}
 
 	@Override

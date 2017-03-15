@@ -14,6 +14,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
@@ -45,34 +46,57 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 	}
 	
 	private void initUI(){
-		addStyleName("default-textfield");
+		setCaption("Add Price Component Detail");
+		center();
+		setModal(true);
+		
 		// 主布局
-		Panel panel = new Panel();
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-form");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		panel.setContent(mainLayout);
+		setContent(mainLayout);
 		
+		//
+		HorizontalLayout componentTypeLayout = new HorizontalLayout();
+		componentTypeLayout.addStyleName("erp-form-group");
+		mainLayout.addComponent(componentTypeLayout);
 		Label componentType=new Label("Component Type");
+		componentType.setWidth("130px");
+		componentType.addStyleName("erp-form-label");
 		mainLayout.addComponent(componentType);
 		componentTypeBox=new ComboBox();
+		componentTypeBox.addStyleName("erp-form-control");
 		componentTypeContainer=new BeanItemContainer<Item>(Item.class);
 		componentTypeBox.setContainerDataSource(componentTypeContainer);
 		componentTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		componentTypeBox.setItemCaptionPropertyId("name");
 		mainLayout.addComponent(componentTypeBox);
 		
+		//
+		HorizontalLayout componentNameLayout = new HorizontalLayout();
+		componentNameLayout.addStyleName("erp-form-group");
+		mainLayout.addComponent(componentNameLayout);
 		Label componentNameLabel=new Label("Component Name");
-		componentName =new TextField();
+		componentNameLabel.setWidth("130px");
+		componentNameLabel.addStyleName("erp-form-label");
 		mainLayout.addComponent(componentNameLabel);
+		componentName =new TextField();
+		componentName.addStyleName("erp-form-control");
 		mainLayout.addComponent(componentName);
 		
+		//
+		HorizontalLayout componentDetailLayout = new HorizontalLayout();
+		componentDetailLayout.addStyleName("erp-form-group");
+		mainLayout.addComponent(componentDetailLayout);
 		Label componentDetailLabel=new Label("Component Detail");
+		componentDetailLabel.setWidth("130px");
+		componentDetailLabel.addStyleName("erp-form-label");
 		mainLayout.addComponent(componentDetailLabel);
 		componentDetail =new TextField();
+		componentDetail.addStyleName("erp-form-control");
 		mainLayout.addComponent(componentDetail);
 		
-		mainLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 		
 		submit=new Button("submit");
 		submit.addStyleName("erp-btn erp-dark");
@@ -80,11 +104,6 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 		
 		
-		setCaption("Add Price Component Detail");
-		center();
-		setContent(panel);
-		setModal(true);
-
 	}
 	
 	private void initEvent(){
