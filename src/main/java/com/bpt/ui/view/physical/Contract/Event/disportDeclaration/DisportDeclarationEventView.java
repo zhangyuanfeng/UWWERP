@@ -8,6 +8,7 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
@@ -44,10 +45,28 @@ public class DisportDeclarationEventView extends AbstractEventView implements Ba
 
 	private void initEvent() {
 		submtit.addClickListener(e -> {
+			if (ObjectUtils.isEmpty(cards)) {
+				NotificationUtil.error("Then Event have at least one Resource.");
+				return ;
+			}
+			
+			for (DisportDeclarationEventCard card_p : cards) {
+				if (!card_p.checkSubmit())
+					return ;
+				
+				List<DisportDeclarationCard> card_cs = card_p.getCards();
+				
+				for (DisportDeclarationCard card_c : card_cs) {
+					if (!card_c.checkSubmit())
+						return ;
+				}
+			}
+			
 			// 保存
 			for (DisportDeclarationEventCard card : cards) {
 				card.submit();
 			}
+			
 			submitAfter();
 			NotificationUtil.success("Sumbit success!");
 		});

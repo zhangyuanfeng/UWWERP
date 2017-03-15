@@ -19,6 +19,9 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.Ladingbill;
+import com.bpt.service.BLDDMappingService;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
@@ -81,6 +84,7 @@ public class AddContractEventWindow extends Window {
 	private ContractShipmentEventService contractShipmentEventService;
 	private ContractEventFileService contractEventFileService;
 	private ContractresourceService contractresourceService;
+	private BLResourceMappingService blResourceMappingService;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
 	@SuppressWarnings("unused")
@@ -110,6 +114,7 @@ public class AddContractEventWindow extends Window {
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		fileTemplateService = context.getBean(FileTemplateService.class);
 		contractresourceService = context.getBean(ContractresourceService.class);
+		blResourceMappingService = context.getBean(BLResourceMappingService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
@@ -441,6 +446,11 @@ public class AddContractEventWindow extends Window {
 					contractShipmentEvent.setContractresource(contractresource);
 					if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
 						contractShipmentEvent.setEventName(eventNameValue.getValue());
+					
+					if (!checkSubmit((Item) eventTypeValue.getValue(), contractresource)) {
+						return ;
+					}
+					
 					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 					contractShipmentEvents.add(contractShipmentEvent);
 				}
@@ -482,9 +492,16 @@ public class AddContractEventWindow extends Window {
 					contractShipmentEvent.setEventName(eventNameValue.getValue());
 				if (resourceValue.getValue() != null)
 					contractShipmentEvent.setContractresource((Contractresource) resourceValue.getValue());
+				
+				if (!checkSubmit((Item) eventTypeValue.getValue(), (Contractresource) resourceValue.getValue())) {
+					return ;
+				}
+				
 				contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 				contractShipmentEvents.add(contractShipmentEvent);
+
 			}
+			
 			commitAfter();
 		});
 
@@ -496,8 +513,37 @@ public class AddContractEventWindow extends Window {
 		setContent(panel);
 		setModal(true);
 	}
+	
+	private boolean checkSubmit(Item eventType, Contractresource contractresource) {
+		if (eventType == null || eventType.getId() == null || eventType.getId() == 0) {
+			NotificationUtil.error("Event Type can not be null.");
+			return false;
+		}
+		
+		if (contractresource == null || contractresource.getId() == null) {
+			return false;
+		}
+		
+		switch (eventType.getId().intValue()) {
+			case ItemConstants.ITEM_DISPORT_DECLARATION:
+				List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(contractresource);
+				Double loadTotalQty = blResourceMappingService.getLoadTotalQty(contractresource);
+				
+				if (ObjectUtils.isEmpty(ladingbillList) || loadTotalQty == null || loadTotalQty == 0) {
+					NotificationUtil.error(contractresource.getResourceRef() + " resource bill of lading can not be empty, and the total Qty of Bill is greater than 0.");
+					return false;
+				}
+				
+				break;
+			default:
+				break;
+		}
+		
+		return true;
+	}
 
 	// 查询出该合同关联的资源
+
 	public void initNewEvent(Contract contract) {
 		this.contract = contract;
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
@@ -580,15 +626,11 @@ public class AddContractEventWindow extends Window {
 			loadingQuantityView.init(contractShipmentEvents);
 			break;
 		case ItemConstants.ITEM_DISPORT_DECLARATION:
-	            if (ObjectUtils.isEmpty(resourceValueContainer.getItemIds())) {
-	                Notification.show("The Contract has no resources.");
-	            } else {
-	            	// 跳转到报盘处理界面
-	    			UI.getCurrent().getNavigator().navigateTo(DisportDeclarationEventView.DISPORT_DECLARATION_VIEW);
-	    			DisportDeclarationEventView DisportDeclarationview = (DisportDeclarationEventView) UI.getCurrent()
-	    					.getNavigator().getCurrentView();
-	    			DisportDeclarationview.init(contractShipmentEvents);
-	            }
+			// Disport Declaration Event
+			UI.getCurrent().getNavigator().navigateTo(DisportDeclarationEventView.DISPORT_DECLARATION_VIEW);
+			DisportDeclarationEventView DisportDeclarationview = (DisportDeclarationEventView) UI.getCurrent()
+					.getNavigator().getCurrentView();
+			DisportDeclarationview.init(contractShipmentEvents);
 			break;
 		// 跳转
 		default:

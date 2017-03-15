@@ -27,6 +27,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.PortService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -58,6 +59,8 @@ public class DisportDeclarationCard extends CustomComponent {
 	private TextField QtyDeclaredValue;
 	private BeanItemContainer<BLDDMapping> blDDMappingContainer;
 	private ERPPanel panel;
+	
+	private Button RemoveButton;
 
 	private DisportDeclaration disportDeclaration;
 	private Set<BLDDMapping> blDDMappingList = new HashSet<BLDDMapping>();
@@ -135,6 +138,10 @@ public class DisportDeclarationCard extends CustomComponent {
 			
 			blDDMappingContainer.addAll(blDDMappingService.findByDisportDeclaration(disportDeclaration));
 		}
+		
+		if (disportDeclaration != null && disportDeclaration.getId() != null) {
+			RemoveButton.setEnabled(false);
+		}
 	}
 
 	private void initUI() {
@@ -144,10 +151,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		setCompositionRoot(panel);
 		
 		// 按钮
-		Button RemoveButton = new Button("Remove");
-		if (disportDeclaration != null && disportDeclaration.getId() != null) {
-			RemoveButton.setEnabled(false);
-		}
+		RemoveButton = new Button("Remove");
 		panel.addHeaderComponents(RemoveButton);
 		RemoveButton.addStyleName("erp-btn erp-primary");
 		RemoveButton.addClickListener(e -> {
@@ -299,12 +303,31 @@ public class DisportDeclarationCard extends CustomComponent {
 		table.setVisibleColumns("blId", "blRef", "weight", "amount");
 	}
 	
+	public boolean checkSubmit() {
+		if (disportDeclaration == null || disportDeclaration.getId() == null) {
+			if (ObjectUtils.isEmpty(blDDMappingList)) {
+				NotificationUtil.error("The Disport Declaration select at least one Bill.");
+				return false;
+			}
+		}
+		
+		return true;
+	}
+	
 	public void submit() {
 		DisportDeclaration disportDeclaration = getDisportDeclaration();
 		
-		List<BLDDMapping> list = blDDMappingService.findByDisportDeclaration(disportDeclaration);
-		if (!ObjectUtils.isEmpty(blDDMappingList) && !ObjectUtils.isEmpty(list)) {
-			blDDMappingService.delete(list);
+		if (disportDeclaration != null && disportDeclaration.getId() != null) {
+			List<BLDDMapping> list = blDDMappingService.findByDisportDeclaration(disportDeclaration);
+			
+			if (!ObjectUtils.isEmpty(blDDMappingList) && !ObjectUtils.isEmpty(list)) {
+				blDDMappingService.delete(list);
+			}
+		} else {
+			if (ObjectUtils.isEmpty(blDDMappingList)) {
+				NotificationUtil.error("The Disport Declaration select at least one Bill.");
+				return ;
+			}
 		}
 		
 		disportDeclarationService.save(disportDeclaration, blDDMappingList);

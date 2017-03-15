@@ -104,7 +104,7 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		this.contractShipmentEvent = contractShipmentEvent;
 		
 		// 设置资源信息
-		 resource = contractShipmentEvent.getContractresource();
+		 this.resource = contractShipmentEvent.getContractresource();
 				
 		// 设置船信息
 		Item eventType = new Item();
@@ -139,18 +139,18 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
 
-		DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-		
 		List<DisportDeclaration> disportDeclarationList = disportDeclarationService.findByResource(resource);
 		if (ObjectUtils.isEmpty(disportDeclarationList)) {
 			DisportDeclaration disportDeclaration = new DisportDeclaration();
 			disportDeclaration.setResource(resource);
+			
+			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
 			card.init(disportDeclaration, DisportDeclarationEventCard.this);
 			cardLayout.addComponent(card);
 			cards.add(card);
 		} else {
 			for (DisportDeclaration disportDeclaration : disportDeclarationList) {
-				disportDeclaration.setResource(resource);
+				DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
 				card.init(disportDeclaration, DisportDeclarationEventCard.this);
 				cardLayout.addComponent(card);
 				cards.add(card);
@@ -422,8 +422,22 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 
 		return mainLayout;
 	}
+	
+	public boolean checkSubmit() {
+		if (ObjectUtils.isEmpty(cards)) {
+			NotificationUtil.error(resource.getResourceRef() + " Resource have at least one Disport Declaration.");
+			return false;
+		}
+		
+		return true;
+	}
 
 	public void submit() {
+		if (ObjectUtils.isEmpty(cards)) {
+			NotificationUtil.error(resource.getResourceRef() + " Resource have at least one Disport Declaration.");
+			return ;
+		}
+		
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 		
 		// 保存
@@ -438,5 +452,13 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 	public void refresh(DisportDeclarationCard card) {
 		cards.remove(card);
 		cardLayout.removeComponent(card);
+	}
+
+	public List<DisportDeclarationCard> getCards() {
+		return cards;
+	}
+
+	public void setCards(List<DisportDeclarationCard> cards) {
+		this.cards = cards;
 	}
 }
