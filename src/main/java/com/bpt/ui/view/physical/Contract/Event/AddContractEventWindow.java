@@ -447,10 +447,12 @@ public class AddContractEventWindow extends Window {
 					if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
 						contractShipmentEvent.setEventName(eventNameValue.getValue());
 					
-					if (checkSubmit((Item) eventTypeValue.getValue(), contractresource)) {
-						contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-						contractShipmentEvents.add(contractShipmentEvent);
+					if (!checkSubmit((Item) eventTypeValue.getValue(), contractresource)) {
+						return ;
 					}
+					
+					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+					contractShipmentEvents.add(contractShipmentEvent);
 				}
 
 			} else {// 修改
@@ -491,10 +493,13 @@ public class AddContractEventWindow extends Window {
 				if (resourceValue.getValue() != null)
 					contractShipmentEvent.setContractresource((Contractresource) resourceValue.getValue());
 				
-				if (checkSubmit((Item) eventTypeValue.getValue(), (Contractresource) resourceValue.getValue())) {
-					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-					contractShipmentEvents.add(contractShipmentEvent);
+				if (!checkSubmit((Item) eventTypeValue.getValue(), (Contractresource) resourceValue.getValue())) {
+					return ;
 				}
+				
+				contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+				contractShipmentEvents.add(contractShipmentEvent);
+
 			}
 			
 			commitAfter();

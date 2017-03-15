@@ -27,6 +27,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.PortService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -299,6 +300,17 @@ public class DisportDeclarationCard extends CustomComponent {
 		table.setVisibleColumns("blId", "blRef", "weight", "amount");
 	}
 	
+	public boolean checkSubmit() {
+		if (disportDeclaration == null || disportDeclaration.getId() == null) {
+			if (ObjectUtils.isEmpty(blDDMappingList)) {
+				NotificationUtil.error("The Disport Declaration select at least one Bill.");
+				return false;
+			}
+		}
+		
+		return true;
+	}
+	
 	public void submit() {
 		DisportDeclaration disportDeclaration = getDisportDeclaration();
 		
@@ -307,6 +319,11 @@ public class DisportDeclarationCard extends CustomComponent {
 			
 			if (!ObjectUtils.isEmpty(blDDMappingList) && !ObjectUtils.isEmpty(list)) {
 				blDDMappingService.delete(list);
+			}
+		} else {
+			if (ObjectUtils.isEmpty(blDDMappingList)) {
+				NotificationUtil.error("The Disport Declaration select at least one Bill.");
+				return ;
 			}
 		}
 		
