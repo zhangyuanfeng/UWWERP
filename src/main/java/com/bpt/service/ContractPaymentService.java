@@ -41,8 +41,8 @@ public class ContractPaymentService {
 		return contractPaymentRepository.findTotalAmountByLC(lc);
 	}
 
-	public ContractPayment save(ContractPayment contract) {
-		return contractPaymentRepository.save(contract);
+	public ContractPayment save(ContractPayment contractPayment) {
+		return contractPaymentRepository.save(contractPayment);
 	}
 	
 	public void delete(ContractPayment contract) {

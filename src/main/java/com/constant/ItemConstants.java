@@ -122,7 +122,9 @@ public class ItemConstants {
 	// 商品组成
 	public static final int ITEM_PAYMENT_DRAFT = 35;
 	// 申请付款
-	public static final int ITEM_PAYMENT_REQUEST = 36;
+	public static final int ITEM_PAYMENT_REQUEST = 36;	
+	// 待付款
+	public static final int ITEM_APPROVED=37;
 	// 付款Reject
 	public static final int ITEM_PAYMENT_REJECT = 40;
 	// 采购费

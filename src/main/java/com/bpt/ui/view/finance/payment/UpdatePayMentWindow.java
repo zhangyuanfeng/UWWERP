@@ -1,0 +1,524 @@
+package com.bpt.ui.view.finance.payment;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.BankAccount;
+import com.bpt.entity.Company;
+import com.bpt.entity.ContractPayment;
+import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
+import com.bpt.entity.TrustReceipt;
+import com.bpt.entity.User;
+import com.bpt.service.BankAccountService;
+import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ItemService;
+import com.bpt.service.TrustReceiptService;
+import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentTemplate;
+import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentWordTemplate;
+import com.bpt.util.NotificationUtil;
+import com.constant.ItemConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.DateField;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class UpdatePayMentWindow extends Window {
+
+
+	@Autowired
+	private ContractPaymentDetailService contractPaymentDetailService;
+	@Autowired
+	private ApplicationContext context;
+	private Label PaymentRefValue;
+	private Label CounterpartyValue;
+	private Label OperationUserValue;
+	private Label AmountValue;
+	private Label CurrencyValue;
+	private Label PaymentTermsValue;
+	private Label BankValue;
+	private Label AccountValue;
+	private Label LCValue;
+	private Label StatusValue;
+	private Label estimatePaymentDateValue;
+	private Label PaymentDateValue;
+	private Label requestDateValue;
+	private Label detailValue;
+	private Table table;
+	private Button downloadFile;
+	private ComboBox paymentTermsBox;
+	private ComboBox BankBox;
+	private ComboBox accountBox;
+	private DateField paymentDateField;
+	private Label trExpriedDateLabel;
+	private DateField trExpriedDate;
+	private Button submitBtn;
+	private ContractPayment contractPayment;
+
+	private ItemService itemService;
+	private BankAccountService bankAccountService;
+	private BeanItemContainer<Company> bankValueContainer;
+	private BeanItemContainer<BankAccount> accountValueContainer;
+	private ContractPaymentService contractPaymentService;
+	private TrustReceiptService trustReceiptService;
+	private BeanItemContainer<Item> PaymentTermsValueContainer ;
+
+	public UpdatePayMentWindow(@Autowired ApplicationContext context) {
+		super();
+		center();
+		setCaption("Update PayMent");
+		itemService = context.getBean(ItemService.class);
+		bankAccountService = context.getBean(BankAccountService.class);
+		contractPaymentService=context.getBean(ContractPaymentService.class);
+		trustReceiptService=context.getBean(TrustReceiptService.class);
+		initUI();
+		initEvent();
+
+	}
+
+	public void initUI() {
+
+		Panel panel = new Panel();
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);	
+		mainLayout.setMargin(true);
+		panel.setContent(mainLayout);
+		
+		//上方信息布局
+		VerticalLayout infoLayout=new VerticalLayout();
+		infoLayout.setWidth("100%");
+		infoLayout.setSpacing(true);
+
+		mainLayout.addComponent(infoLayout);
+		
+		// 表单布局
+		GridLayout infoGrid = buildGrid();
+		infoLayout.addComponents(infoGrid);
+
+		table = buildTable();
+		infoLayout.addComponent(table);
+		downloadFile=new Button("downloadFile");
+		downloadFile.addStyleName("erp-btn erp-primary");
+		infoLayout.addComponent(downloadFile);
+		
+		//下方编辑信息布局
+		VerticalLayout editLayout=new VerticalLayout();
+		GridLayout editGrid=buildEdit();
+		editLayout.addComponent(editGrid);		
+		mainLayout.addComponent(editLayout);
+		
+		//按钮
+		submitBtn = new Button("Submit");
+		submitBtn.addStyleName("erp-btn erp-primary");
+		mainLayout.addComponent(submitBtn);		
+		mainLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_CENTER);
+		setContent(panel);
+	}
+
+	public GridLayout buildGrid() {
+		GridLayout gridLayout = new GridLayout(6, 6);
+		gridLayout.setWidth("100%");
+		gridLayout.addStyleName("erp-form-view");
+
+		//Payment Ref
+		Label PaymentRef = new Label("Payment Ref:");
+		PaymentRef.addStyleName("erp-control-label"); 
+		gridLayout.addComponent(PaymentRef, 0, 0);
+		PaymentRefValue = new Label();
+		PaymentRefValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(PaymentRefValue, 1, 0);
+
+		//Counter Party
+		Label CounterParty = new Label("Counter Party:");
+		CounterParty.addStyleName("erp-control-label");
+		gridLayout.addComponent(CounterParty, 2, 0);
+		CounterpartyValue = new Label();
+		CounterpartyValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(CounterpartyValue, 3, 0);
+
+		//Requestor
+		Label Requestor = new Label("Requestor:");
+		Requestor.addStyleName("erp-control-label");
+		gridLayout.addComponent(Requestor, 4, 0);
+		OperationUserValue = new Label();
+		OperationUserValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(OperationUserValue, 5, 0);
+
+		//Amount
+		Label Amount = new Label("Amount");
+		Amount.addStyleName("erp-control-label");
+		gridLayout.addComponent(Amount, 0, 1);
+		AmountValue = new Label();
+		AmountValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(AmountValue, 1, 1);
+
+		//Currency
+		Label Currency = new Label("Currency:");
+		Currency.addStyleName("erp-control-label");
+		gridLayout.addComponent(Currency, 2, 1);
+		CurrencyValue = new Label();
+		CurrencyValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(CurrencyValue, 3, 1);
+
+		//Payment Terms
+		Label PaymentTerms = new Label("Payment Terms:");
+		PaymentTerms.addStyleName("erp-control-label");
+		PaymentTermsValue = new Label();
+		PaymentTermsValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(PaymentTerms, 4, 1);
+		gridLayout.addComponent(PaymentTermsValue, 5, 1);
+
+		//Bank
+		Label Bank = new Label("Bank:");
+		Bank.addStyleName("erp-control-label");
+		gridLayout.addComponent(Bank, 0, 2);
+		BankValue = new Label();
+		BankValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(BankValue, 1, 2);
+
+		//Account
+		Label Account = new Label("Account:");
+		Account.addStyleName("erp-control-label");
+		gridLayout.addComponent(Account, 2, 2);
+		AccountValue = new Label();
+		AccountValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(AccountValue, 3, 2);
+
+		//Status
+		Label Status = new Label("Status:");
+		Status.addStyleName("erp-control-label");
+		gridLayout.addComponent(Status, 4, 2);
+		StatusValue = new Label();
+		StatusValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(StatusValue, 5, 2);
+
+		//Est Payment Date
+		Label estimatePaymentDate = new Label("Est Payment Date:");
+		estimatePaymentDate.addStyleName("erp-control-label");
+		estimatePaymentDateValue = new Label();
+		estimatePaymentDateValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(estimatePaymentDate, 0, 3);
+		gridLayout.addComponent(estimatePaymentDateValue, 1, 3);
+
+		//Payment Date
+		Label PaymentDate = new Label("Payment Date:");
+		PaymentDate.addStyleName("erp-control-label");
+		PaymentDateValue = new Label();
+		PaymentDateValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(PaymentDate, 2, 3);
+		gridLayout.addComponent(PaymentDateValue, 3, 3);
+
+		//Request Date
+		Label RequestDate = new Label("Request Date:");
+		RequestDate.addStyleName("erp-control-label");
+		gridLayout.addComponent(RequestDate, 4, 3);
+		requestDateValue = new Label();
+		requestDateValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(requestDateValue, 5, 3);
+
+		//L/C No
+		Label LCNo = new Label("L/C No:");
+		LCNo.addStyleName("erp-control-label");
+		gridLayout.addComponent(LCNo, 0, 4);
+		LCValue = new Label();
+		LCValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(LCValue, 1, 4);
+
+		//Detail
+		Label detail = new Label("Detail:");
+		detail.addStyleName("erp-control-label");
+		detailValue = new Label();
+		detailValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(detail, 2, 4);		
+		gridLayout.addComponent(detailValue, 3, 4, 5, 4);			
+		
+		return gridLayout;
+
+	}
+
+	public Table buildTable(){
+		table = new Table();
+		table.setWidth("100%");
+		table.addStyleName("erp-table erp-table-striped");
+		table.setColumnHeader("invoiceId", "Invoice ID");
+		table.setColumnHeader("invoiceRef", "Invoice Ref");
+		table.setColumnHeader("invoiceType", "Invoice Type");
+		table.setColumnHeader("counterParty", "Counter Party");
+		table.setColumnHeader("invoiceDetail", "Invoice Detail");
+		table.setColumnHeader("amount", "Total Amount");
+		table.setColumnHeader("balAmount", "Bal. Amount");
+		table.setColumnHeader("payAmount", "Pay Amount");
+		table.setColumnHeader("currency", "Currency");
+
+		table.setPageLength(3);
+
+		table.addContainerProperty("invoiceId", Label.class, null);
+		table.addContainerProperty("invoiceRef", Label.class, null);
+		table.addContainerProperty("invoiceType", Label.class, null);
+		table.addContainerProperty("counterParty", Label.class, null);
+		table.addContainerProperty("invoiceDetail", Label.class, null);
+		table.addContainerProperty("amount", Label.class, null);
+		table.addContainerProperty("payAmount", Label.class, null);
+		table.addContainerProperty("currency", Label.class, null);
+		table.addContainerProperty("invoiceId", Label.class, null);
+		table.setWidth("90%");
+		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount",
+				"payAmount", "currency");
+		return table;
+	}
+	
+	public GridLayout buildEdit() {
+		GridLayout grid = new GridLayout(6, 2);
+		grid.setWidth("100%");
+		grid.addStyleName("erp-form");
+		grid.setSpacing(true);
+		
+		Label paymentTermsLabel = new Label("Payment Terms:");
+		paymentTermsLabel.addStyleName("erp-form-label");
+		grid.addComponent(paymentTermsLabel, 0, 0);
+		paymentTermsBox = new ComboBox();
+		paymentTermsBox.addStyleName("erp-form-control");
+		ItemGroup PaymentTermsValueGroup = new ItemGroup();
+		PaymentTermsValueGroup.setId(ItemConstants.GROUP_REAL_PAYMENT_TERM);
+		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
+		PaymentTermsValueContainer= new BeanItemContainer<Item>(Item.class);
+		PaymentTermsValueContainer.addAll(PaymentTermsValueList);
+		paymentTermsBox.setContainerDataSource(PaymentTermsValueContainer);
+		paymentTermsBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		paymentTermsBox.setItemCaptionPropertyId("name");
+		grid.addComponent(paymentTermsBox, 1, 0);
+
+		Label bankLabel = new Label("Bank:");
+		bankLabel.addStyleName("erp-form-label");
+		grid.addComponent(bankLabel, 2, 0);
+		BankBox = new ComboBox();
+		BankBox.addStyleName("erp-form-control");
+		BankBox.setContainerDataSource(bankValueContainer);
+		BankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		BankBox.setItemCaptionPropertyId("companyCode");
+		grid.addComponent(BankBox, 3, 0);
+
+		Label Amount = new Label("Account:");
+		Amount.addStyleName("erp-form-label");
+		grid.addComponent(Amount, 4, 0);
+		accountBox = new ComboBox();
+		accountBox.addStyleName("erp-form-control");
+		grid.addComponent(accountBox, 5, 0);
+
+		Label PaymentDate = new Label("Payment Date:");
+		PaymentDate.addStyleName("erp-form-label");
+		paymentDateField = new DateField();		
+		paymentDateField.addStyleName("erp-form-control");
+		grid.addComponent(PaymentDate, 0, 1);
+		grid.addComponent(paymentDateField, 1, 1);
+
+		trExpriedDateLabel = new Label("TR Expried Date:");
+		trExpriedDateLabel.addStyleName("erp-form-label");
+		trExpriedDateLabel.setVisible(false);
+		grid.addComponent(trExpriedDateLabel, 2, 1);
+		trExpriedDate = new DateField();
+		trExpriedDate.addStyleName("erp-form-control");
+		trExpriedDate.setVisible(false);
+		grid.addComponent(trExpriedDate, 3, 1);
+
+		return grid;
+
+	}
+
+	public void initEvent() {
+		
+		paymentTermsBox.addValueChangeListener(e -> {
+			if (e.getProperty().getValue() != null) {
+				Item item = (Item) e.getProperty().getValue();
+				if (item.getId().equals(169)) {
+					trExpriedDateLabel.setVisible(true);
+					trExpriedDate.setVisible(true);
+				} else {
+					trExpriedDateLabel.setVisible(false);
+					trExpriedDate.setVisible(false);
+				}
+			}
+		});
+ 
+		 submitBtn.addClickListener(e -> {
+			 
+			 if(paymentTermsBox.getValue().equals("")||paymentTermsBox.getValue()==null){
+				 NotificationUtil.error("PaymentTerms can not be null");
+				 return;
+			 }
+			 
+			contractPayment = getContractPayment();
+			contractPayment.setBankAccount((BankAccount) accountBox.getValue());
+			contractPayment.setPaymentTerm((Item) paymentTermsBox.getValue());
+			contractPayment.setPaymentDate(paymentDateField.getValue());
+			Item status = itemService.findById(38);
+			contractPayment.setPaymentStatus(status);
+			contractPaymentService.save(contractPayment);
+
+			if (contractPayment.getPaymentTerm().getId().equals(169)) {
+				TrustReceipt trustReceipt = new TrustReceipt();
+				trustReceipt.setBankAccount(contractPayment.getBankAccount());
+				trustReceipt.setExpireDate(trExpriedDate.getValue());
+				trustReceipt.setCreateUser(getCurrentUser());
+				trustReceipt.setCreateDate(new Date());
+				trustReceipt.setStatus(status);				
+				trustReceiptService.save(trustReceipt);
+			}
+            submitAfter();
+		});
+
+		BankBox.addValueChangeListener(e -> {
+			List<BankAccount> accountValueList = bankAccountService
+					.findByCompanyAndBank(contractPayment.getCounterparty(), (Company) BankBox.getValue());
+			accountValueContainer = new BeanItemContainer<BankAccount>(BankAccount.class);
+			accountValueContainer.addAll(accountValueList);
+			accountBox.setContainerDataSource(accountValueContainer);
+			accountBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+			accountBox.setItemCaptionPropertyId("accountNo");
+		});
+
+	}
+
+	private void download(ContractPayment contractPayment) {
+		// 模版名称
+		String templateName = "PaymentWordTest.docx";
+		// 模版
+		ContractPaymentTemplate template = (ContractPaymentTemplate) context.getBean(ContractPaymentWordTemplate.class);
+		template.initData(contractPayment, templateName);
+		// 下载源
+		StreamResource contractPaymentResource = new StreamResource(template, templateName);
+		FileDownloader downloader = new FileDownloader(contractPaymentResource);
+		downloader.extend(downloadFile);
+	}
+
+	// 初始化信(上方显示基本信息，下面显示要修改的信息)
+	public void initData(ContractPayment contractPayment) {
+		this.contractPayment = contractPaymentService.findById(contractPayment.getId());
+		download(contractPayment);
+
+		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
+		table.removeAllItems();
+
+		AmountValue.setValue(contractPayment.getAmount().toString());
+
+		if (contractPayment.getCurrency() != null) {
+			CurrencyValue.setValue(contractPayment.getCurrency().getName());
+		}
+
+		PaymentRefValue.setValue(contractPayment.getPaymentRef());
+		CounterpartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
+		OperationUserValue.setValue(contractPayment.getRequester().getUserid());
+		PaymentTermsValue.setValue(contractPayment.getPaymentTerm().getName());
+		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
+		if (contractPayment.getBankAccount() != null) {
+			AccountValue.setValue(contractPayment.getBankAccount().getAccountNo());
+			BankValue.setValue(contractPayment.getBankAccount().getBank().getCompanyName());
+		}
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		if (contractPayment.getEstPaymentDate() != null)
+			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getEstPaymentDate()));
+		if (contractPayment.getPaymentDate() != null)
+			PaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDate()));
+		if (contractPayment.getRequestPaymentDate() != null)
+			requestDateValue.setValue(sdf.format(contractPayment.getRequestPaymentDate()));
+		else
+			requestDateValue.setValue("");
+		if (contractPayment.getDetail() != null) {
+			detailValue.setValue(contractPayment.getDetail());
+		}
+		if (contractPayment.getLc() != null)
+			LCValue.setValue(contractPayment.getLc().getLcReference());
+
+		int j = 1;
+		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
+			Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
+			Label invoiceType = new Label();
+			if (paymentDetail.getContractInvoice().getInvoiceType() != null) {
+				invoiceType.setValue(paymentDetail.getContractInvoice().getInvoiceType().getName());
+			}
+			Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
+			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
+			Label amount = new Label(paymentDetail.getContractInvoice().getAmount().toString());
+
+			Double payment = contractPaymentDetailService
+					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());
+			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
+			Label payAmount = new Label(paymentDetail.getAmount().toString());
+			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
+
+			Object[] linesTypical = new Object[8];
+			linesTypical[0] = invoiceId;
+			linesTypical[1] = invoiceRef;
+			linesTypical[2] = invoiceType;
+			linesTypical[3] = counterParty;
+			linesTypical[4] = invoiceDetail;
+			linesTypical[5] = amount;
+			linesTypical[6] = payAmount;
+			linesTypical[7] = currency;
+			table.addItem(linesTypical, new Integer(j));
+			j++;
+		}
+		table.setPageLength(table.getItemIds().size());
+
+		//下面需要修改信息的带入
+		//bank的下拉值由Counterparty决定
+		List<Company> BankValueList = bankAccountService.findCompanyBank(contractPayment.getCounterparty());
+		bankValueContainer = new BeanItemContainer<Company>(Company.class);
+		bankValueContainer.addAll(BankValueList);
+		paymentTermsBox.setValue(contractPayment.getPaymentTerm());
+		if (contractPayment.getBankAccount() != null) {
+			accountBox.setValue(contractPayment.getBankAccount().getAccountNo());
+			BankBox.setValue(contractPayment.getBankAccount().getBank());
+		}	
+		//account的下拉值由bank决定
+		accountBox.setValue(contractPayment.getBankAccount());
+		paymentDateField.setValue(contractPayment.getPaymentDate());
+		if (contractPayment.getPaymentTerm().getId().equals(169)) {
+			trExpriedDateLabel.setVisible(true);
+			trExpriedDate.setVisible(true);
+		}
+
+	}
+
+	public ContractPayment getContractPayment() {
+		return this.contractPayment;
+
+	}
+
+	// 获取当前用户
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+	
+    public void submitAfter(){   	
+    	close();
+    	PayMentView view=(PayMentView) UI.getCurrent().getNavigator().getCurrentView();
+    	view.refresh();
+    }
+
+}

@@ -1,9 +1,11 @@
 package com.bpt.ui.view.finance;
 
+import com.bpt.ui.view.finance.payment.PayMentView;
 import com.bpt.ui.view.finance.tr.TrustReceiptView;
 
 public enum FinanceType {
-	TRUST_RECEIPT("Trust Receipt", TrustReceiptView.TRUST_RECEIPT_VIEW, "Trust Receipt...");
+	TRUST_RECEIPT("Trust Receipt", TrustReceiptView.TRUST_RECEIPT_VIEW, "Trust Receipt..."),
+	PAYMENT_VIEW("PayMent Receipt",PayMentView.PAYMENT_VIEW,"PayMnet Receipt...");
 
 	/**
 	 * 模块

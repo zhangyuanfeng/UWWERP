@@ -21,4 +21,8 @@ public class TrustReceiptService {
 	public List<TrustReceipt> findByStatus(Item status) {
 		return trustReceiptRepository.findByStatus(status);
 	}
+	
+	public void save(TrustReceipt trustReceipt){
+		trustReceiptRepository.save(trustReceipt);
+	}
 }
