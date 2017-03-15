@@ -582,7 +582,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			int iid = (Integer) ids.next();
 			com.vaadin.data.Item item = table.getItem(iid);
 			
-			Label label = (Label) (item.getItemProperty("counterParty").getValue());
+/*			Label label = (Label) (item.getItemProperty("counterParty").getValue());
 			
 			if (count == 0) {
 				companyName = label.getValue();
@@ -595,7 +595,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					return new ArrayList<ContractPaymentDetail>();
 				}
 			}
-			
+*/			
 			TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
 			Label invoiceid = (Label) (item.getItemProperty("invoiceId").getValue());
 			
