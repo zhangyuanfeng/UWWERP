@@ -59,6 +59,8 @@ public class DisportDeclarationCard extends CustomComponent {
 	private TextField QtyDeclaredValue;
 	private BeanItemContainer<BLDDMapping> blDDMappingContainer;
 	private ERPPanel panel;
+	
+	private Button RemoveButton;
 
 	private DisportDeclaration disportDeclaration;
 	private Set<BLDDMapping> blDDMappingList = new HashSet<BLDDMapping>();
@@ -136,6 +138,10 @@ public class DisportDeclarationCard extends CustomComponent {
 			
 			blDDMappingContainer.addAll(blDDMappingService.findByDisportDeclaration(disportDeclaration));
 		}
+		
+		if (disportDeclaration != null && disportDeclaration.getId() != null) {
+			RemoveButton.setEnabled(false);
+		}
 	}
 
 	private void initUI() {
@@ -145,10 +151,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		setCompositionRoot(panel);
 		
 		// 按钮
-		Button RemoveButton = new Button("Remove");
-		if (disportDeclaration != null && disportDeclaration.getId() != null) {
-			RemoveButton.setEnabled(false);
-		}
+		RemoveButton = new Button("Remove");
 		panel.addHeaderComponents(RemoveButton);
 		RemoveButton.addStyleName("erp-btn erp-primary");
 		RemoveButton.addClickListener(e -> {
