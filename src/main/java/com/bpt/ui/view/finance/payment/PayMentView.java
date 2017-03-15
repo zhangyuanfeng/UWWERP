@@ -1,0 +1,223 @@
+package com.bpt.ui.view.finance.payment;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.entity.ContractPayment;
+import com.bpt.entity.Item;
+import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ItemService;
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.finance.FinanceView;
+import com.constant.ItemConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+
+@SuppressWarnings("serial")
+@UIScope
+@SpringView(name = PayMentView.PAYMENT_VIEW)
+public class PayMentView extends CustomComponent implements BaseView {
+
+	public final static String PAYMENT_VIEW = "payMentView";
+	private BeanItemContainer<ContractPayment> container;
+	private Table table;
+	
+	@Autowired
+	private ItemService itemService;
+	@Autowired
+	private ContractPaymentService contractPaymentService;
+	private ApplicationContext context;
+
+	public PayMentView(@Autowired ApplicationContext context) {
+		this.context=context;
+		itemService=context.getBean(ItemService.class);
+		contractPaymentService=context.getBean(ContractPaymentService.class);
+		initUI();
+		initData();
+	}
+
+	public void initUI() {
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block");
+		mainLayout.setSizeFull();
+		
+		// 表格数据布局
+		VerticalLayout contentLayout = new VerticalLayout();
+		contentLayout.setSpacing(true);
+		contentLayout.setSizeFull();
+		mainLayout.addComponent(contentLayout);
+		mainLayout.setExpandRatio(contentLayout, 1f);
+
+		// 数据表
+		Table table = buildTable();
+		table.setSizeFull();
+		contentLayout.addComponent(table);
+		contentLayout.setExpandRatio(table, 1.0f);
+       	
+		setCompositionRoot(mainLayout);
+		setSizeFull();
+	}
+	
+	public void initData(){
+     	Item status = itemService.findById(ItemConstants.ITEM_APPROVED);
+		container.removeAllItems();
+		container.addAll(contractPaymentService.findByPaymentStatus(status));
+	}
+
+	public Table buildTable(){
+		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+    	container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
+		table.setContainerDataSource(container);
+
+		table.setColumnHeader("paymentRef", "Payment Ref");
+		table.setColumnHeader("counterParty", "Counterparty");
+		table.setColumnHeader("paymentTerm", "Payment Term");
+		table.setColumnHeader("amount", "Amount");
+		table.setColumnHeader("currency", "Currency");
+		table.setColumnHeader("status", "Status");
+		table.setColumnHeader("payRole", "Payment Role");
+		table.setColumnHeader("estPaymentDate", "Est. Payment Date");
+		table.setColumnHeader("paymentDate", "Payment Date");
+		table.setColumnHeader("requestPaymentDate", "Request Date");
+		table.setColumnHeader("requestBy", "Request By");
+		table.setColumnHeader("detail", "Detail");
+		table.setColumnHeader("action", "Action");
+
+		table.addGeneratedColumn("paymentRef", new ColumnGenerator() { 
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				return new Label(elementData.getPaymentRef());
+			}
+		});
+				
+		table.addGeneratedColumn("counterParty", new ColumnGenerator() { 
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				return new Label(elementData.getCounterparty().getCompanyName());
+
+			}
+		});
+
+		table.addGeneratedColumn("paymentTerm", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				return new Label(elementData.getPaymentTerm().getName());
+
+			}
+		});
+
+		table.addGeneratedColumn("status", new ColumnGenerator() { 
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				return new Label(elementData.getPaymentStatus().getName());
+
+			}
+		});
+
+		table.addGeneratedColumn("payRole", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				return new Label(elementData.getPayRole() == null ? "" : elementData.getPayRole().getName());
+
+			}
+		});
+
+		table.addGeneratedColumn("currency", new ColumnGenerator() { 
+
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				if (elementData.getCurrency() == null)
+					return new Label("");
+				return new Label(elementData.getCurrency().getName());
+
+			}
+		});
+
+		table.addGeneratedColumn("requestBy", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				return new Label(elementData.getRequester().getFirstname() + elementData.getRequester().getLastname());
+
+			}
+		});
+		
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				HorizontalLayout horLayout=new HorizontalLayout();
+				Button editBtn=new Button("UpDate");		
+				editBtn.addStyleName("link");
+				horLayout.addComponent(editBtn);		
+				editBtn.addClickListener(e->{
+					UpdatePayMentWindow window = context.getBean(UpdatePayMentWindow.class);
+					window.initData(elementData);
+					window.setWidth("1200px");
+					UI.getCurrent().addWindow(window);
+				
+				});				
+				return horLayout; 
+
+			}
+		});
+
+
+		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "status", "payRole",
+				"estPaymentDate", "paymentDate", "requestPaymentDate", "requestBy", "detail","action");
+		
+		return table;
+	}
+	
+	@Override
+	public void enter(ViewChangeEvent event) {
+
+	}
+
+	@Override
+	public String getPathName() {
+		return "Payment Receipt";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_WORD_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return PAYMENT_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return FinanceView.FINANCE_VIEW;
+	}
+
+	public void refresh(){
+		Item status = itemService.findById(ItemConstants.ITEM_APPROVED);
+		container.removeAllItems();
+		container.addAll(contractPaymentService.findByPaymentStatus(status));
+	}
+	
+}

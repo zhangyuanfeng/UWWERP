@@ -29,4 +29,5 @@ public class BankAccountService {
 	public List<Company> findCompanyBank(Company company) {
 		return bankAccountRepository.findCompanyBank(company);
 	}
+	
 }
