@@ -386,7 +386,8 @@ public class UpdatePayMentWindow extends Window {
 				trustReceipt.setExpireDate(trExpriedDate.getValue());
 				trustReceipt.setCreateUser(getCurrentUser());
 				trustReceipt.setCreateDate(new Date());
-				trustReceipt.setStatus(status);				
+				Item trStatus = itemService.findById(165);
+				trustReceipt.setStatus(trStatus);				
 				trustReceiptService.save(trustReceipt);
 			}
             submitAfter();
