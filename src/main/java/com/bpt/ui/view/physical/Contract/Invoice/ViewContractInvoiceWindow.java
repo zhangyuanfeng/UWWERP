@@ -1,67 +1,28 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.Vector;
 
-import org.activiti.engine.FormService;
-import org.activiti.engine.RepositoryService;
-import org.activiti.engine.repository.ProcessDefinition;
-import org.activiti.engine.runtime.ProcessInstance;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.poi.ss.formula.functions.Count;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Company;
-import com.bpt.entity.Contract;
-import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.Contractresource;
-import com.bpt.entity.Item;
-import com.bpt.entity.ItemGroup;
-import com.bpt.entity.PriceTemplate;
-import com.bpt.entity.User;
-import com.bpt.service.CompanyService;
-import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
-import com.bpt.service.ContractInvoiceService;
-import com.bpt.service.ItemService;
 import com.bpt.util.NumberUtils;
-import com.constant.ItemConstants;
-import com.vaadin.data.Property.ValueChangeEvent;
-import com.vaadin.data.Property.ValueChangeListener;
-import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.validator.RegexpValidator;
-import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.server.VaadinSession;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
-import com.vaadin.ui.CheckBox;
-import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -72,7 +33,6 @@ public class ViewContractInvoiceWindow extends Window {
 	private Label CounterpartyValue;
 	private Label InvoiceTypeValue;
 	private Label AmountValue;
-	private Label currencyItem;
 	private Label CurrencyValue;
 	private Label StatusValue;
 	private Label InvoiceDateValue;
@@ -80,18 +40,6 @@ public class ViewContractInvoiceWindow extends Window {
 
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
-
-	private ContractCostService contractCostService;
-
-	private ApplicationContext context;
-
-	private Label ResourceRef;
-
-	private Contract contract;
-
-	private ContractInvoice contractInvoice;
-
-	private BeanItemContainer<ContractInvoiceDetail> contractInvoiceContainer;
 	private BeanItemContainer<ContractInvoiceOffset> linkInvoiceContainer;
 
 	private List<ContractInvoiceDetail> InvoiceDetailList;
@@ -102,48 +50,46 @@ public class ViewContractInvoiceWindow extends Window {
 
 	private int j;
 
-	private InvoiceRefresh invoiceRefresh;
-	
 	public ViewContractInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super(); // Set window caption
 		center();
-		this.invoiceRefresh = invoiceRefresh;
 
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
-		contractCostService = context.getBean(ContractCostService.class);
 
-		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
-		mainLayout.setSpacing(true);
-		//mainLayout.setMargin(true);
+		//主布局panel
+		Panel panel = new Panel();
+		setContent(panel);
+		setModal(true);
 		
-		// 表单布局
-		// 表单布局
+		//垂直布局放在Panel中
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		panel.setContent(mainLayout);
+		
+		// 表单布局放在垂直布局中
 		GridLayout gridLayout = new GridLayout(6, 4);
-		gridLayout.addStyleName("erp-form");
+		mainLayout.addComponents(gridLayout);
+//		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
 		Label InvoiceRef = new Label("Invoice Ref");
 		InvoiceRef.addStyleName("erp-control-label");
 		InvoiceRefValue = new Label();
-		InvoiceRefValue.addStyleName("erp-form-control");
 
 		Label CounterParty = new Label("Counter Party");
 		CounterParty.addStyleName("erp-control-label");
 		CounterpartyValue = new Label();
-		CounterpartyValue.addStyleName("erp-form-control");
 
 		Label InvoiceType = new Label("Invoice Type");
 		InvoiceType.addStyleName("erp-control-label");
 		InvoiceTypeValue = new Label();
-		InvoiceTypeValue.addStyleName("erp-form-control");
 
 		Label Amount = new Label("Amount");
 		Amount.addStyleName("erp-control-label");
 		AmountValue = new Label();
-		AmountValue.addStyleName("erp-form-control");
 
 		Label Currency = new Label("Currency");
 		Currency.addStyleName("erp-control-label");
@@ -152,17 +98,14 @@ public class ViewContractInvoiceWindow extends Window {
 		Label Status = new Label("Status");
 		Status.addStyleName("erp-control-label");
 		StatusValue = new Label();
-		StatusValue.addStyleName("erp-form-control");
 
 		Label InvoiceDate = new Label("Invoice Date");
 		InvoiceDate.addStyleName("erp-control-label");
 		InvoiceDateValue = new Label();
-		InvoiceDateValue.addStyleName("erp-form-control");
 
 		Label detail = new Label("Detail");
 		detail.addStyleName("erp-control-label");
 		detailValue = new Label();
-		detailValue.addStyleName("erp-form-control");
 		
 		gridLayout.addComponent(InvoiceRef, 0, 0);
 		gridLayout.addComponent(InvoiceRefValue, 1, 0);
@@ -183,8 +126,6 @@ public class ViewContractInvoiceWindow extends Window {
 
 		Label costDetail = new Label("Cost Detail:");
 		gridLayout.addComponent(costDetail, 0, 3);
-
-		mainLayout.addComponents(gridLayout);
 
 		table = new Table();
         table.addStyleName("erp-table erp-table-striped");
@@ -324,8 +265,6 @@ public class ViewContractInvoiceWindow extends Window {
 	}
 
 	public void initEditData(ContractInvoice contractInvoice) {
-		this.contractInvoice = contractInvoice;
-
 		InvoiceDetailList = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
 		InvoiceOffsetList = contractInvoiceOffsetService.findByContractInvoice(contractInvoice);
 
@@ -389,14 +328,6 @@ public class ViewContractInvoiceWindow extends Window {
 		}
 		
 		calculateAmount();
-	}
-
-	public Contract getContract() {
-		return contract;
-	}
-
-	public void setContract(Contract contract) {
-		this.contract = contract;
 	}
 
 	// 控制当前发票的交易单位

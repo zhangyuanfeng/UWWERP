@@ -49,4 +49,7 @@ public interface ContractInvoiceDetailRepository extends CrudRepository<Contract
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t where t.contractInvoice.counterpartyId.id= :counterpartyId and lower(t.contractCost.contract.contractId) like %:contractId%")
 	public List<ContractInvoice> findByCounterpartyAndContract(@Param("counterpartyId") int counterpartyId,
 			@Param("contractId") String contractId);
+	
+	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t where lower(t.contractCost.contract.contractId) like %:contractId%")
+	public List<ContractInvoice> findByContract(@Param("contractId") String contractId);
 }

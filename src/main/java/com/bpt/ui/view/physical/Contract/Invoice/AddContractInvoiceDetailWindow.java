@@ -122,11 +122,11 @@ public class AddContractInvoiceDetailWindow extends Window {
 				return;
 			}
 
-/*			if (companyComboBox.getValue() == null) {
+			if (companyComboBox.getValue() == null) {
 				Notification.show("Please select a Company.");
 				return;
 			}
-*/
+
 			contractCostList.clear();
 
 			Company tmp = counterparty;
