@@ -98,28 +98,20 @@ public class EditPriceTemplatePresenterImpl implements EditPriceTemplatePresente
 						} 
 					}
 				}
-			} else {//03-14该,通过模版名和price Type查询有无记录，无则保存，有则报错
+			} else {//03-15该,通过模版名和price Type查询记录，有并且是本身则保存，不是报错
 				List<PriceTemplate> list = priceTemplateService.findByTtemplateNameAndPriceType(priceTemplate.getTemplateName(),priceTemplate.getPriceType());
-				if(list.size()>=1){
-					view.showError("Template name has exists");
-					return;
-				}else{
-					priceTemplateService.submit(priceTemplate);	
-				}
-					
-				
-				/*PriceTemplate temp = null;
+				PriceTemplate temp = null;
 				for (PriceTemplate temppriceTemplate : list) { 
 					if (!temppriceTemplate.getId().equals(priceTemplate.getId())) {
 						temp = temppriceTemplate;
 					}
-				}
-				if (!temp.getPriceType().getName().equals(priceTemplate.getPriceType().getName())) {
-					priceTemplateService.submit(priceTemplate);					
-				} else {
+				}				
+				if(temp==null){
+					priceTemplateService.submit(priceTemplate);	
+				}else{
 					view.showError("Template name has exists");
 					return;
-				}*/
+				}					
 			}
 		}
 	}
