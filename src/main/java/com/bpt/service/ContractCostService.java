@@ -13,6 +13,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.repository.ContractCostRepository;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 
 @Service
 public class ContractCostService {
@@ -103,4 +104,29 @@ public class ContractCostService {
 	public List<ContractCost> findAll() {
 		return contractCostRepository.findAll();
 	}
+	
+	public List<ContractCost> findByCompanyAndContractAndConfirm(Integer companyId, String contractId) {
+		if (companyId == null && StringUtils.isTrimEmpty(contractId)) {
+			return new ArrayList<ContractCost>();
+		}
+		
+		int statusId = ItemConstants.ITEM_COST_CONFIRM;
+		
+		if (companyId == null) {
+			contractId = StringUtils.trimSpaces(contractId).toLowerCase();
+
+			return contractCostRepository.findByContractIdAndStatus(contractId, statusId);
+		}
+
+		if (StringUtils.isTrimEmpty(contractId)) {
+			Item status = new Item();
+			status.setId(statusId);
+			return contractCostRepository.findByCompanyIdAndStatus(companyId, status);
+		}
+
+		contractId = StringUtils.trimSpaces(contractId).toLowerCase();
+
+		return contractCostRepository.findByCompanyAndContractAndStatus(companyId, contractId, statusId);
+	}
+
 }
