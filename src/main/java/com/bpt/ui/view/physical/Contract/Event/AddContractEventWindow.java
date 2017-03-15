@@ -71,6 +71,7 @@ import com.vaadin.ui.Window;
 public class AddContractEventWindow extends Window {
 
 	private ComboBox eventTypeValue;
+	private BeanItemContainer<Item> CommodityValueContainer;
 	private TextField eventNameValue;
 	private DateField EventDateValue;
 	private ComboBox resourceValue;
@@ -145,7 +146,8 @@ public class AddContractEventWindow extends Window {
 				break;
 			}
 		}
-		BeanItemContainer<Item> CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
+		
+		CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
 		CommodityValueContainer.addAll(CommodityValueList);
 		eventTypeValue.setContainerDataSource(CommodityValueContainer);
 		eventTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -549,6 +551,13 @@ public class AddContractEventWindow extends Window {
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		resourceValueContainer.removeAllItems();
 		resourceValueContainer.addAll(resourceList);
+		
+		// 进口合同不可以新增Disport Declaration Event
+		if (contract != null 
+				&& contract.getRoleId() != null && contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_BUYER)) {
+			Item item  = itemService.findById(ItemConstants.ITEM_DISPORT_DECLARATION);
+			CommodityValueContainer.removeItem(item);
+		}
 	}
 
 	public void initEditData(ContractShipmentEvent contractShipmentEvent) {
@@ -568,7 +577,13 @@ public class AddContractEventWindow extends Window {
 			contractEventFileList.addAll(contractShipmentEvent.getContractEventFileList());
 			contractEventFileContainer.removeAllItems();
 		}
-
+		
+		// 进口合同不可以新增Disport Declaration Event
+		if (contract != null 
+				&& contract.getRoleId() != null && contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_BUYER)) {
+			Item item  = itemService.findById(ItemConstants.ITEM_DISPORT_DECLARATION);
+			CommodityValueContainer.removeItem(item);
+		}
 	}
 
 	// 提交后关闭
