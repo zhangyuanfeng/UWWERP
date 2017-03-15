@@ -15,8 +15,6 @@ import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.runtime.ProcessInstance;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.poi.ss.formula.functions.Count;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -29,7 +27,6 @@ import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
-import com.bpt.entity.PriceTemplate;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
@@ -38,9 +35,8 @@ import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ItemService;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
-import com.vaadin.data.Property.ValueChangeEvent;
-import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -49,17 +45,15 @@ import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -338,7 +332,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			save.setEnabled(false);
 
 			// 验证是否选择同一Company
-			List<ContractInvoiceDetail> contractInvoiceDetails = checkDetailTable();
+			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
+					
+			String msg = checkDetailTable(contractInvoiceDetails);
+			if (!StringUtils.isTrimEmpty(msg)) {
+				Notification.show(msg);
+				return ;
+			}
 
 			if (contractInvoice == null) {
 				contractInvoice = new ContractInvoice();
@@ -391,7 +391,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			submit.setEnabled(false);
 
 			// 验证是否选择同一Company
-			List<ContractInvoiceDetail> contractInvoiceDetails = checkDetailTable();
+			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
+			
+			String msg = checkDetailTable(contractInvoiceDetails);
+			if (!StringUtils.isTrimEmpty(msg)) {
+				Notification.show(msg);
+				return ;
+			}
 
 			if (contractInvoice == null) {
 				contractInvoice = new ContractInvoice();
@@ -580,9 +586,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		return linkInvoiceTable;
 	}
 
-	private List<ContractInvoiceDetail> checkDetailTable() {
-		List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
-
+	private String checkDetailTable(List<ContractInvoiceDetail> contractInvoiceDetails) {
 		int count = 0;
 		String companyName = "";
 
@@ -599,8 +603,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 				if (!StringUtils.equals(companyName, tmp)) {
 					count += 1;
-					Notification.show("Please select the same Company, error in line " + count + ".");
-					return new ArrayList<ContractInvoiceDetail>();
+//					Notification.show("Please select the same Company, error in line " + count + ".");
+//					return new ArrayList<ContractInvoiceDetail>();
+					return "Please select the same Company, error in line " + count + ".";
 				}
 			}
 
@@ -624,7 +629,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			count++;
 		}
 
-		return contractInvoiceDetails;
+		return "";
 	}
 
 	public void initNewEvent(Contract contract) {
