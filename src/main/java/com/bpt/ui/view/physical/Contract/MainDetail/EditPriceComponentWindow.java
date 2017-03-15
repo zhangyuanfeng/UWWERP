@@ -25,6 +25,7 @@ import com.bpt.service.PriceComponentDetailService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -239,7 +240,7 @@ public class EditPriceComponentWindow extends Window  {
 			contractResourcePrice.setComponentName(priceComponentDetail.getComponentName());
 			contractResourcePrice.setComponentDetail(PriceFormulaValue.getValue());
 			contractResourcePrice.setUomType((Item) uomTypeValue.getValue());
-			if (PrecisionValue.getValue() != null)
+			if (!StringUtils.isTrimEmpty(PrecisionValue.getValue()))
 				contractResourcePrice.setPrecision(new Integer(PrecisionValue.getValue()));
 					
 			if(contractResourcePrice.getContractResource().getId()==null){
