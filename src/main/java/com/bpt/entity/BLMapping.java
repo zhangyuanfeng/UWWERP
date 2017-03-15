@@ -15,14 +15,13 @@ import javax.persistence.NamedQuery;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
-
 /**
  * The persistent class for the item_group database table.
  * 
  */
 @Entity
-@Table(name="bl_mapping")
-@NamedQuery(name="BLMapping.findAll", query="SELECT i FROM BLMapping i")
+@Table(name = "bl_mapping")
+@NamedQuery(name = "BLMapping.findAll", query = "SELECT i FROM BLMapping i")
 public class BLMapping implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -31,11 +30,11 @@ public class BLMapping implements Serializable {
 	private Integer id;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="c_bl_id")
+	@JoinColumn(name = "c_bl_id")
 	private Ladingbill childBL;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="p_bl_id")
+	@JoinColumn(name = "p_bl_id")
 	private Ladingbill parentBL;
 
 	public Integer getId() {
@@ -60,6 +59,43 @@ public class BLMapping implements Serializable {
 
 	public void setParentBL(Ladingbill parentBL) {
 		this.parentBL = parentBL;
+	}
+
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + ((childBL == null) ? 0 : childBL.hashCode());
+		result = prime * result + ((id == null) ? 0 : id.hashCode());
+		result = prime * result + ((parentBL == null) ? 0 : parentBL.hashCode());
+		return result;
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		BLMapping other = (BLMapping) obj;
+		if (childBL == null) {
+			if (other.childBL != null)
+				return false;
+		} else if (!childBL.equals(other.childBL))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (parentBL == null) {
+			if (other.parentBL != null)
+				return false;
+		} else if (!parentBL.equals(other.parentBL))
+			return false;
+		return true;
 	}
 
 }

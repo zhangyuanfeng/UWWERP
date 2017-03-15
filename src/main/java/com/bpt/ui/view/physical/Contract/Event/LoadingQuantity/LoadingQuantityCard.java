@@ -126,6 +126,10 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 	private void initEvent() {
 		// 新增提单
 		addLadingbill.addClickListener(e -> {
+			if (portOfLoadingValue.getValue() == null) {
+				NotificationUtil.error("Port Of Loading can not be null");
+				return;
+			}
 
 			// 卖盘
 			if (contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER)) {
@@ -136,6 +140,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				// 买盘
 				BLResourceMapping mapping = new BLResourceMapping();
 				Ladingbill ladingbill = new Ladingbill();
+				ladingbill.setLoadingPort((Port) portOfLoadingValue.getValue());
 				mapping.setBl(ladingbill);
 				mapping.setContractResource(resource);
 
@@ -393,6 +398,18 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 	}
 
 	private void deleteLadingbill(BLResourceMapping mapping) {
+
+		// 移除缓存
+		BLMapping deleteBLMapping = null;
+		for (BLMapping bLMapping : bLMappings) {
+			if (bLMapping.getChildBL() == mapping.getBl()) {
+				deleteBLMapping = bLMapping;
+				break;
+			}
+		}
+		if (deleteBLMapping != null)
+			bLMappings.remove(deleteBLMapping);
+
 		mappings.remove(mapping);
 		// 直接从容器中删除，是否也行？能同步吗？
 		mappingContainer.removeAllItems();
@@ -414,6 +431,8 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 		portContainer = new BeanItemContainer<Port>(Port.class);
 		portOfLoadingValue = new ComboBox();
+		portOfLoadingValue.setRequired(true);
+		portOfLoadingValue.setRequiredError("Port Of Loading can not be null.");
 		portOfLoadingValue.addStyleName("erp-form-control");
 		portOfLoadingValue.setContainerDataSource(portContainer);
 		portOfLoadingValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -576,6 +595,12 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		contractEventFileContainer.addAll(contractEventFileList);
 	}
 
+	public boolean check() {
+		if (mappings.size() == 0)
+			return false;
+		return true;
+	}
+
 	public void submit() {
 		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
@@ -598,8 +623,6 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 	}
 
 	private ContractShipmentEvent getContractShipmentEvent() {
-
-		// portOfLoading
 		if (portOfLoadingValue.getValue() == null)
 			contractShipmentEvent.setLoadingPort(null);
 		else
@@ -610,11 +633,12 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 	@Override
 	public void setLading(List<BLMapping> bLMappings) {
-		this.bLMappings = bLMappings;
+		this.bLMappings.clear();
+		this.bLMappings.addAll(bLMappings);
 		mappings.clear();
 		for (BLMapping BLMapping : bLMappings) {
-
 			Ladingbill ladingbill = BLMapping.getChildBL();
+			ladingbill.setLoadingPort((Port) portOfLoadingValue.getValue());
 			BLResourceMapping mapping = new BLResourceMapping();
 			mapping.setContractResource(resource);
 			mapping.setBl(ladingbill);

@@ -19,6 +19,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
@@ -81,6 +82,8 @@ public class AddContractEventWindow extends Window {
 	private ContractShipmentEventService contractShipmentEventService;
 	private ContractEventFileService contractEventFileService;
 	private ContractresourceService contractresourceService;
+
+	private BLResourceMappingService bLResourceMappingService;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
 	@SuppressWarnings("unused")
@@ -110,6 +113,7 @@ public class AddContractEventWindow extends Window {
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		fileTemplateService = context.getBean(FileTemplateService.class);
 		contractresourceService = context.getBean(ContractresourceService.class);
+		bLResourceMappingService = context.getBean(BLResourceMappingService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setWidth("100%");
@@ -430,6 +434,29 @@ public class AddContractEventWindow extends Window {
 					default:
 						break;
 					}
+
+					switch ((int) eventType.getId()) {
+					case ItemConstants.LOADING_QUANTITY:
+						// 装港事件，如果是出口（卖盘），必须确保相应的买盘资源存在，并且买盘资源存在提单
+						if (contractresource.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER)) {
+							Contractresource buyRes = contractresource.getCounterpartyResource();
+							if (buyRes == null) {
+								NotificationUtil.error("Resource：" + contractresource.getResourceRef()
+										+ " has not the Counterparty Resouce!");
+								submit.setEnabled(true);
+								return;
+							}
+							if (bLResourceMappingService.findBLByResource(buyRes).size() == 0) {
+								NotificationUtil.error("Resource：" + contractresource.getResourceRef()
+										+ " it`s Counterparty Resouce has not any one BillLaing!");
+								submit.setEnabled(true);
+								return;
+							}
+						}
+						break;
+					default:
+						break;
+					}
 				}
 
 				for (Contractresource contractresource : contractresources) {
@@ -454,12 +481,12 @@ public class AddContractEventWindow extends Window {
 				}
 
 				// 同一资源项下不能有相同Event Name的 Actual Results Event
-
+				// 选择的资源
+				Contractresource selectRes = (Contractresource) resourceValue.getValue();
 				// 类型
 				Item eventType = (Item) eventTypeValue.getValue();
 				if (eventType.getId().equals(ItemConstants.ITEM_ACTUAL_RESULTS)) {
-					// 选择的资源
-					Contractresource selectRes = (Contractresource) resourceValue.getValue();
+
 					// 事件的名称
 					String eventName = eventNameValue.getValue();
 					List<ContractShipmentEvent> events = contractShipmentEventService
@@ -470,6 +497,21 @@ public class AddContractEventWindow extends Window {
 							continue;
 						if (event.getEventName().equals(eventName)) {
 							NotificationUtil.error("Current Resource has an event-type event named " + eventName);
+							submit.setEnabled(true);
+							return;
+						}
+					}
+				} else if (eventType.getId().equals(ItemConstants.ITEM_LOADING_QUANTITY)) {
+					// 装港事件，如果是出口（卖盘），必须确保相应的买盘资源存在，并且存在提单
+					if (selectRes.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER)) {
+						Contractresource buyRes = selectRes.getCounterpartyResource();
+						if (buyRes == null) {
+							NotificationUtil.error("Current Resource has not the Counterparty Resouce!");
+							submit.setEnabled(true);
+							return;
+						}
+						if (bLResourceMappingService.findBLByResource(buyRes).size() == 0) {
+							NotificationUtil.error("Counterparty Resouce has not any one BillLaing!");
 							submit.setEnabled(true);
 							return;
 						}
@@ -580,15 +622,15 @@ public class AddContractEventWindow extends Window {
 			loadingQuantityView.init(contractShipmentEvents);
 			break;
 		case ItemConstants.ITEM_DISPORT_DECLARATION:
-	            if (ObjectUtils.isEmpty(resourceValueContainer.getItemIds())) {
-	                Notification.show("The Contract has no resources.");
-	            } else {
-	            	// 跳转到报盘处理界面
-	    			UI.getCurrent().getNavigator().navigateTo(DisportDeclarationEventView.DISPORT_DECLARATION_VIEW);
-	    			DisportDeclarationEventView DisportDeclarationview = (DisportDeclarationEventView) UI.getCurrent()
-	    					.getNavigator().getCurrentView();
-	    			DisportDeclarationview.init(contractShipmentEvents);
-	            }
+			if (ObjectUtils.isEmpty(resourceValueContainer.getItemIds())) {
+				Notification.show("The Contract has no resources.");
+			} else {
+				// 跳转到报盘处理界面
+				UI.getCurrent().getNavigator().navigateTo(DisportDeclarationEventView.DISPORT_DECLARATION_VIEW);
+				DisportDeclarationEventView DisportDeclarationview = (DisportDeclarationEventView) UI.getCurrent()
+						.getNavigator().getCurrentView();
+				DisportDeclarationview.init(contractShipmentEvents);
+			}
 			break;
 		// 跳转
 		default:
