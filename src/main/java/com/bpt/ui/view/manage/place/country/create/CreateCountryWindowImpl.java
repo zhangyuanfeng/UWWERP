@@ -11,7 +11,9 @@ import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.shared.ui.label.ContentMode;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
@@ -91,52 +93,61 @@ public class CreateCountryWindowImpl extends Window implements CreateCountryWind
 	}
 
 	private void initUI() {
-		addStyleName("default-textfield");
-		// 主布局
-		Panel panel = new Panel();
-		VerticalLayout mainlayout = new VerticalLayout();
-		mainlayout.setSpacing(true);
-		mainlayout.setMargin(true);
+		center();
+		setCaption("Add Country");
+		setModal(true);
 
-		VerticalLayout nameLayout = new VerticalLayout();
-		mainlayout.addComponent(nameLayout);
+		
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-form");
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		setContent(mainLayout);
+
+		HorizontalLayout nameLayout = new HorizontalLayout();
+		nameLayout.addStyleName("erp-form-group erp-form-control-required");
+		mainLayout.addComponent(nameLayout);
 		Label nameLabel = new Label(StringConstants.COUNTRY_NAME);
+		nameLabel.setWidth("130px");
+		nameLabel.addStyleName("erp-form-label");
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.addStyleName("erp-form-control");
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.COUNTRY_NAME_CANNOT_BE_NULL);
 		name.addValidator(new StringLengthValidator("The Country Name must be 1-255 characters.", 1, 255, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 
-		VerticalLayout codeLayout = new VerticalLayout();
-		mainlayout.addComponent(codeLayout);
+		HorizontalLayout codeLayout = new HorizontalLayout();
+		codeLayout.addStyleName("erp-form-group");
+		mainLayout.addComponent(codeLayout);
 		Label codeLabel = new Label(StringConstants.COUNTRY_CODE);
+		codeLabel.setWidth("130px");
+		codeLabel.addStyleName("erp-form-label");
 		codeLayout.addComponent(codeLabel);
 		code = new TextField();
+		code.addStyleName("erp-form-control");
 		code.addValidator(new StringLengthValidator("The Country Code must be 0-255 characters.", 0, 255, true));
 		codeLayout.addComponent(code);
 		
-		VerticalLayout descLayout = new VerticalLayout();
-		mainlayout.addComponent(descLayout);
+		HorizontalLayout descLayout = new HorizontalLayout();
+		mainLayout.addComponent(descLayout);
 		Label descLabel = new Label(StringConstants.COUNTRY_DESC);
+		descLabel.setWidth("130px");
+		descLabel.addStyleName("erp-form-label");
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
+		desc.addStyleName("erp-form-control");
 		desc.addValidator(new StringLengthValidator("The Country Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
-		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 
 		// 保存按钮
 		submit = new Button(StringConstants.SAVE);
-		submit.setWidth("100%");
-		descLayout.addComponent(submit);
-		panel.setContent(mainlayout);
-
-		setContent(panel);
-		center();
-		setCaption("Add Country");
-		setModal(true);
+		submit.addStyleName("erp-btn erp-dark");
+		mainLayout.addComponent(submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
 	}
 

@@ -47,49 +47,25 @@ public class QueryCountrySheetImpl extends CustomComponent implements QueryCount
 
 	private void init() {
 		setCaption(DisplayConstants.country);
+		setSizeFull();
 
 		// 主布局
 		VerticalLayout mainlayout = new VerticalLayout();
+		mainlayout.addStyleName("erp-box-block");
 		mainlayout.setSizeFull();
-
-		GridLayout operationLayout = new GridLayout(2, 1);
-		operationLayout.setWidth("100%");
-		operationLayout.setHeight("80px");
-		mainlayout.addComponent(operationLayout);
-		// 搜索框
-		searchText = new TextField();
-		searchText.setInputPrompt("country/code/description");
-		searchText.setWidth("100%");
-		searchText.addStyleName("crm-form-control");
-
-		searchBtn = new Button(FontAwesome.SEARCH);
-		searchBtn.addStyleName("crm-input-addon");
-
-		CssLayout grouplayout = new CssLayout(searchText, searchBtn);
-		grouplayout.setWidth("500px");
-		grouplayout.setStyleName(ValoTheme.LAYOUT_COMPONENT_GROUP);
-		grouplayout.addStyleName("crm-input-group");
-		operationLayout.addComponent(grouplayout, 0, 0);
-		operationLayout.setComponentAlignment(grouplayout, Alignment.MIDDLE_LEFT);
-		// 添加
-		HorizontalLayout btnLayout = new HorizontalLayout();
-		operationLayout.setWidth("100%");
-		operationLayout.addComponent(btnLayout,1, 0);
-		operationLayout.setComponentAlignment(btnLayout, Alignment.MIDDLE_RIGHT);
-
-		add = new Button("Add Country");
-		add.setIcon(FontAwesome.PLUS);
-		add.addStyleName("crm-btn crm-dark");
-		btnLayout.addComponent(add);
-		btnLayout.setComponentAlignment(add, Alignment.MIDDLE_RIGHT);
-
+		
+		// 查询布局
+		CssLayout headerLayout = buildOptionLayout();
+		mainlayout.addComponent(headerLayout);
+		
 		Panel panel = new Panel();
 		panel.setSizeFull();
-		panel.addStyleName("crm-box-block crm-noborder crm-p-0");
+		panel.addStyleName("erp-box-block erp-noborder erp-p-0");
 
 		grid = new GridLayout(3, 1);
+		grid.setSpacing(true);
 		grid.setWidth("100%");
-		grid.setPrimaryStyleName("crm-gridLayout");
+		grid.setPrimaryStyleName("erp-gridLayout");
 
 		panel.setContent(grid);
 
@@ -100,6 +76,35 @@ public class QueryCountrySheetImpl extends CustomComponent implements QueryCount
 		setSizeFull();
 		setCompositionRoot(mainlayout);
 		initEvent();
+	}
+	
+	private CssLayout buildOptionLayout(){
+		CssLayout headerLayout = new CssLayout();
+		headerLayout.addStyleName("erp-pb-10 erp-clearfix");
+		headerLayout.setWidth("100%");
+		
+		// 搜索框
+		searchText = new TextField();
+		searchText.setInputPrompt("country/code/description");
+		searchText.setWidth("100%");
+		searchText.addStyleName("erp-form-control");
+
+		searchBtn = new Button(FontAwesome.SEARCH);
+		searchBtn.addStyleName("erp-input-addon");
+
+		CssLayout grouplayout = new CssLayout(searchText, searchBtn);
+		grouplayout.setWidth("500px");
+		grouplayout.setStyleName(ValoTheme.LAYOUT_COMPONENT_GROUP);
+		grouplayout.addStyleName("erp-input-group");
+		headerLayout.addComponent(grouplayout);
+		
+		// 添加
+		add = new Button("Add Country");
+		add.setIcon(FontAwesome.PLUS);
+		add.addStyleName("erp-btn erp-primary erp-pull-right");
+		headerLayout.addComponent(add);
+		
+		return headerLayout;
 	}
 
 	public void initEvent() {
