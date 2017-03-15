@@ -15,6 +15,7 @@ import com.bpt.ui.view.physical.Contract.ContractTabRefresh;
 import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityWindow;
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.BrowseVesselMovementView;
 import com.bpt.ui.view.physical.Contract.Event.VesselNomination.BrowseVesselNominationView;
+import com.bpt.ui.view.physical.Contract.Event.VesselNomination.EditVesselNominationWindow;
 import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.BrowseDisportDeclarationEventView;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
@@ -184,10 +185,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 				Button editButton = new Button("Edit");
 				editButton.setStyleName("link");
 				editButton.addClickListener(e -> {
-					AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);
-					addContractEventWindow.setCaption("Edit Event");
-					addContractEventWindow.initEditData(elementData);
-					UI.getCurrent().addWindow(addContractEventWindow);
+					editWindow(elementData);
 				});
 				// 如果是合同新增事件则不允许编辑
 				if (elementData.getEventId().getId().equals(ItemConstants.CONTRACT_CREATE))
@@ -240,6 +238,25 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			UI.getCurrent().addWindow(browseWindow);
 			break;
 		}
+	}
+	
+	public void editWindow(ContractShipmentEvent elementData){
+		switch ((int) elementData.getEventId().getId()) {
+		case ItemConstants.ITEM_VESSEL_NOMINATION:
+			EditVesselNominationWindow editVesselNominationWindow = new EditVesselNominationWindow(context);
+			editVesselNominationWindow.setWidth("900px");
+			editVesselNominationWindow.setCaption("Edit VesselNominaiton Event");
+			editVesselNominationWindow.initEditData(elementData);
+			UI.getCurrent().addWindow(editVesselNominationWindow);
+			break;
+		default:
+			AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);
+			addContractEventWindow.setCaption("Edit Event");
+			addContractEventWindow.initEditData(elementData);
+			UI.getCurrent().addWindow(addContractEventWindow);
+			break;
+		}
+		
 	}
 
 	public void initDate(Contract contract) {
