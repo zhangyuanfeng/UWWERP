@@ -173,7 +173,7 @@ public class AddLCDetailWindow extends Window {
 				
 				TextField ppCalculation = (TextField) (item.getItemProperty("ppCalculation").getValue());
 				
-//				DateField latestShipmentDate = (DateField) (item.getItemProperty("latestShipmentDate").getValue());
+		    	//DateField latestShipmentDate = (DateField) (item.getItemProperty("latestShipmentDate").getValue());
 					        
 				LcResourceMapping LCDetail = new LcResourceMapping();
 				LCDetail.setAmount(new Double(price.getValue()));
@@ -182,8 +182,9 @@ public class AddLCDetailWindow extends Window {
 				LCDetail.setNegativeTolerance(negative);
 				LCDetail.setResource(contractResourceService.findByResourceRef(resourceRef.getValue()));
 				LCDetail.setProvisionalPriceCalculation(ppCalculation.getValue());
-//				LCDetail.setLatestShipmentDate(latestShipmentDate.getValue());
+				//LCDetail.setLatestShipmentDate(latestShipmentDate.getValue());
 				
+				//LCDetail.setLatestShipmentDate(LCDetail.getResource().getLatestShipmentDate());
 				LCDetailList.add(LCDetail);
 				count ++;
 			}

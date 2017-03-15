@@ -71,12 +71,12 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		
-		//工具条布局
+		// 工具条布局
 		CssLayout barlayout = new CssLayout();
 		barlayout.setWidth("100%");
 		mainLayout.addComponent(barlayout);
 		
-		//按钮
+		// 按钮
 		Button newLC = new Button("New L/C");
 		barlayout.addComponent(newLC);
 		newLC.setIcon(FontAwesome.PLUS);
@@ -88,10 +88,10 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 			UI.getCurrent().addWindow(addLCWindow);
 		});
 
-		//数据表
+		// 数据表
 		table = new Table();
 		mainLayout.addComponent(table);
-		//表格样式
+		// 表格样式
 		table.setSizeFull();
 		table.addStyleName("erp-table erp-table-striped");
 		table.setWidth("100%");
@@ -121,7 +121,6 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		    	
 		    }
 		});
-		
 
 		table.addGeneratedColumn("lcAmount", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
@@ -159,7 +158,6 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		    	}else{
 		    		return new Label();
 		    	}
-
 		    	
 		    }
 		});
