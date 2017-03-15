@@ -17,32 +17,31 @@ public class ProvinceCard extends CustomComponent{
 	
 	public ProvinceCard(Province province){
 		this.provinceId=province.getId();
-        Panel panel=new Panel();
-        panel.setHeight("150px");
-        panel.setWidth("95%");
-        panel.addStyleName("default-card");
-        
+		
+		this.addStyleName("erp-manage-card");
 		VerticalLayout mainlay=new VerticalLayout();
+        mainlay .addStyleName("erp-card erp-bg-white erp-p-10");
 		mainlay.setSpacing(true);
 		mainlay.setSizeFull();
 		
 		//国家名称
 		Label name=new Label(province.getName());
-		name.addStyleName(ValoTheme.LABEL_HUGE);
+		name.addStyleName("erp-manage-card-name");
+		
 		//编号
 		Label code=new Label(province.getCode());
-		code.addStyleName(ValoTheme.LABEL_LARGE);
-		mainlay.addComponents(name,code);
+		code.addStyleName("erp-manage-card-desc");
+		
+		mainlay.addComponents(name, code);
 				
-		panel.setContent(mainlay);
-		panel.addClickListener(e-> {
+		mainlay.addLayoutClickListener(e-> {
 				UI.getCurrent().getNavigator().navigateTo(EditProvinceViewImpl.EDITPROVINCE_VIEW);
 				EditProvinceView editProvince = (EditProvinceView) UI.getCurrent().getNavigator()
 						.getCurrentView();
 				editProvince.init(provinceId);				
 			});
 		
-		setCompositionRoot(panel);
+		setCompositionRoot(mainlay);
 	}
 
 }

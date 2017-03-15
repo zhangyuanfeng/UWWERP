@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Country;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
@@ -48,33 +49,47 @@ public class EditCountryViewImpl extends CustomComponent implements BaseView, Ed
 	}
 
 	public void initUI() {
-		addStyleName("default-textfield");
-
-		Panel panel = new Panel();
-		panel.setSizeFull();
-
-		// 主布局
+		setSizeFull();
+		
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		panel.setContent(mainLayout);
+		mainLayout.setSizeFull();
+		mainLayout.addStyleName("erp-box-block");
+		setCompositionRoot(mainLayout);
+		
+		//自定义容器
+		ERPPanel panel = new ERPPanel();
+		panel.setWidth("500");
+		panel.setHeader("Detail");
+		mainLayout.addComponent(panel);
 
-		HorizontalLayout operation = new HorizontalLayout();
-		mainLayout.addComponent(operation);
-		operation.setWidth("400px");
-
+		//返回
 		back = new Button(StringConstants.BACK);
-		operation.addComponent(back);
-		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
+		back.addStyleName("erp-btn erp-secondary");
+		panel.addHeaderComponents(back);
+		//删除
 		delete = new Button(StringConstants.DELETE);
-		operation.addComponent(delete);
-		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
+		delete.addStyleName("erp-btn erp-danger");
+		panel.addHeaderComponents(delete);
+		//保存
+		commit = new Button(StringConstants.SUBMIT);
+		commit.addStyleName("erp-btn erp-dark");
+		panel.addHeaderComponents(commit);
 
-		VerticalLayout nameLayout = new VerticalLayout();
-		mainLayout.addComponent(nameLayout);
+		//form
+		VerticalLayout formLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-form");
+		formLayout.setSpacing(true);
+		panel.addBodyContent(formLayout);
+				
+		HorizontalLayout nameLayout = new HorizontalLayout();
+		nameLayout.addStyleName("erp-form-group erp-form-control-requried");
+		formLayout.addComponent(nameLayout);
 		Label nameLabel = new Label(StringConstants.COUNTRY_NAME);
+		nameLabel.setWidth("130px");
+		nameLabel.addStyleName("erp-form-label");
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.addStyleName("erp-form-control");
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.COUNTRY_NAME_CANNOT_BE_NULL);
 		name.addValidator(new StringLengthValidator("The Country Name must be 1-255 characters.", 1, 255, false));
@@ -82,30 +97,30 @@ public class EditCountryViewImpl extends CustomComponent implements BaseView, Ed
 		nameLayout.addComponent(name);
 
 		// 国家编号
-		VerticalLayout codeLayout = new VerticalLayout();
-		mainLayout.addComponent(codeLayout);
+		HorizontalLayout codeLayout = new HorizontalLayout();
+		codeLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(codeLayout);
 		Label codeLabel = new Label(StringConstants.COUNTRY_CODE);
+		codeLabel.setWidth("130px");
+		codeLabel.addStyleName("erp-form-label");
 		codeLayout.addComponent(codeLabel);
 		code = new TextField();
+		code.addStyleName("erp-form-control");
 		code.addValidator(new StringLengthValidator("The Country Code must be 0-255 characters.", 0, 255, true));
 		codeLayout.addComponent(code);
 		
-		VerticalLayout descLayout = new VerticalLayout();
-		mainLayout.addComponent(descLayout);
+		HorizontalLayout descLayout = new HorizontalLayout();
+		descLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(descLayout);
 		Label descLabel = new Label(StringConstants.COUNTRY_DESC);
+		descLabel.setWidth("130px");
+		descLabel.addStyleName("erp-form-label");
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
+		desc.addStyleName("erp-form-control");
 		desc.addValidator(new StringLengthValidator("The Country Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 
-		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
-
-		commit = new Button(StringConstants.SUBMIT);
-		commit.setWidth("400px");
-		descLayout.addComponent(commit);
-
-		setSizeFull();
-		setCompositionRoot(panel);
 	}
 
 	public void initEvent() {

@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Country;
 import com.bpt.entity.Province;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
@@ -55,34 +56,48 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 	}
 
 	public void initUI() {
-		addStyleName("default-textfield");
+		setSizeFull();
 		
-		Panel panel = new Panel();
-		panel.setSizeFull();
-		
-		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		panel.setContent(mainLayout);
-
-		HorizontalLayout operation = new HorizontalLayout();
-		mainLayout.addComponent(operation);
-		operation.setWidth("220px");
-
+		mainLayout.setSizeFull();
+		mainLayout.addStyleName("erp-box-block");
+		setCompositionRoot(mainLayout);
+		
+		//自定义容器
+		ERPPanel panel = new ERPPanel();
+		panel.setWidth("500");
+		panel.setHeader("Detail");
+		mainLayout.addComponent(panel);
+		
+		//返回
 		back = new Button(StringConstants.BACK);
-		operation.addComponent(back);
-		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
+		back.addStyleName("erp-btn erp-secondary");
+		panel.addHeaderComponents(back);
+		//删除
 		delete = new Button(StringConstants.DELETE);
-		operation.addComponent(delete);
-		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
-
+		delete.addStyleName("erp-btn erp-danger");
+		panel.addHeaderComponents(delete);
+		//保存
+		commit = new Button(StringConstants.SUBMIT);
+		commit.addStyleName("erp-btn erp-dark");
+		panel.addHeaderComponents(commit);
+		
+		//form
+		VerticalLayout formLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-form");
+		formLayout.setSpacing(true);
+		panel.addBodyContent(formLayout);
+		
 		// 国家名称Lab及下拉框
-		VerticalLayout countryLayout = new VerticalLayout();
-		mainLayout.addComponent(countryLayout);
+		HorizontalLayout countryLayout = new HorizontalLayout();
+		countryLayout.addStyleName("erp-form-group erp-form-control-required");
+		formLayout.addComponent(countryLayout);
 		Label countryLabel = new Label(StringConstants.PROVINCE_COUNTRY);
+		countryLabel.setWidth("130px");
+		countryLabel.addStyleName("erp-form-label");
 		countryLayout.addComponent(countryLabel);
 		countryComboBox = new ComboBox();
+		countryComboBox.addStyleName("erp-form-control");
 		countryComboBox.setRequired(true);
 		countryComboBox.setRequiredError(StringConstants.COUNTRY_CANNOT_BE_NULL);
 		countryContainer = new BeanItemContainer<Country>(Country.class);
@@ -92,11 +107,15 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 		countryLayout.addComponent(countryComboBox);
 
 		// 省份名称Lab及输入框
-		VerticalLayout nameLayout = new VerticalLayout();
-		mainLayout.addComponent(nameLayout);
+		HorizontalLayout nameLayout = new HorizontalLayout();
+		nameLayout.addStyleName("erp-form-group erp-form-control-required");
+		formLayout.addComponent(nameLayout);
 		Label nameLabel = new Label(StringConstants.PROVINCE_NAME);
+		nameLabel.setWidth("130px");
+		nameLabel.addStyleName("erp-form-label");
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.addStyleName("erp-form-control");
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.PROVINCE_NAME_CANNOT_BE_NULL);
 		name.addValidator(new StringLengthValidator("The Province Name must be 1-255 characters.", 1, 255, false));
@@ -104,31 +123,31 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 		nameLayout.addComponent(name);
 
 		// 省份编号Lab及输入框
-		VerticalLayout codeLayout = new VerticalLayout();
-		mainLayout.addComponent(codeLayout);
+		HorizontalLayout codeLayout = new HorizontalLayout();
+		codeLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(codeLayout);
 		Label descriptionLabel = new Label(StringConstants.PROVINCE_CODE);
+		descriptionLabel.setWidth("130px");
+		descriptionLabel.addStyleName("erp-form-label");
 		codeLayout.addComponent(descriptionLabel);
 		code = new TextField();
+		code.addStyleName("erp-form-control");
 		code.addValidator(new StringLengthValidator("The Province Code must be 0-255 characters.", 0, 255, true));
 		codeLayout.addComponent(code);
 		
-		VerticalLayout descLayout = new VerticalLayout();
-		mainLayout.addComponent(descLayout);
+		HorizontalLayout descLayout = new HorizontalLayout();
+		descLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(descLayout);
 		Label descLabel = new Label(StringConstants.PROVINCE_DESC);
+		descLabel.setWidth("130px");
+		descLabel.addStyleName("erp-form-label");
 		descLayout.addComponent(descLabel);
 		desc = new TextField();
+		desc.addStyleName("erp-form-control");
 		desc.addValidator(new StringLengthValidator("The Province Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
-       
-		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 
-		commit = new Button(StringConstants.SUBMIT);
-		commit.setWidth("220px");
-		descLayout.addComponent(commit);
-
-		setSizeFull();
-		setCompositionRoot(panel);
-
+	
 	}
 
 	public void initEvent() {
