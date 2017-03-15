@@ -1,42 +1,26 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
 import java.text.DecimalFormat;
-import java.util.List;
-
-import org.apache.poi.ss.formula.functions.Column;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
 import com.bpt.entity.Contract;
-import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
-import com.bpt.util.StringUtils;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.CssLayout;
-import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")
 @Component
@@ -122,11 +106,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		table.setColumnHeader("allocatedCurrValue", "Allocation to Curr Contract");
 		table.setColumnHeader("action", "Action");
 
-		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead of "Action" you can add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
@@ -135,14 +115,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 			}
 		});
 
-		table.addGeneratedColumn("lcAmount", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+		table.addGeneratedColumn("lcAmount", new ColumnGenerator() { // or instead of "Action" you can add  ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
@@ -153,14 +126,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 			}
 		});
 
-		table.addGeneratedColumn("issuingBank", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+		table.addGeneratedColumn("issuingBank", new ColumnGenerator() { // or instead of "Action" you can add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
@@ -173,14 +139,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 			}
 		});
 
-		table.addGeneratedColumn("currency", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+		table.addGeneratedColumn("currency", new ColumnGenerator() { // or instead of "Action" you can add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
@@ -193,11 +152,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 			}
 		});
 
-		table.addGeneratedColumn("type", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("type", new ColumnGenerator() { // or instead of "Action" you can add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
@@ -210,14 +165,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 			}
 		});
 
-		table.addGeneratedColumn("allocatedCurrValue", new ColumnGenerator() { // or
-																				// instead
-																				// of
-																				// "Action"
-																				// you
-																				// can
-																				// add
-																				// ""
+		table.addGeneratedColumn("allocatedCurrValue", new ColumnGenerator() { // or instead  of "Action" you can add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
