@@ -888,6 +888,18 @@ public class AddCommodityWindow extends Window {
 		});
 		
 		submit.addClickListener(e -> {
+			submit.setEnabled(false);
+			
+			try {
+				demurrageRateValue.validate();
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				demurrageRateValue.setValidationVisible(true);
+				submit.setEnabled(false);
+				
+				return;
+			}
+			
 			if (resourceItem.getContract().getRoleId().getId() != 1) {
 				if (contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()) != null) {
 					Double allocateValue = new Double(

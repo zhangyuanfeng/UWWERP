@@ -530,7 +530,7 @@ public class AddContractEventWindow extends Window {
 				Double loadTotalQty = blResourceMappingService.getLoadTotalQty(contractresource);
 				
 				if (ObjectUtils.isEmpty(ladingbillList) || loadTotalQty == null || loadTotalQty == 0) {
-					NotificationUtil.error(contractresource.getResourceRef() + " resource bill of lading can not be empty, and the Qty is greater than 0.");
+					NotificationUtil.error(contractresource.getResourceRef() + " resource bill of lading can not be empty, and the total Qty of Bill is greater than 0.");
 					return false;
 				}
 				
