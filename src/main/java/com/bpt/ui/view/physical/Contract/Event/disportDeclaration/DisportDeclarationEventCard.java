@@ -139,18 +139,18 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
 
-		DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-		
 		List<DisportDeclaration> disportDeclarationList = disportDeclarationService.findByResource(resource);
 		if (ObjectUtils.isEmpty(disportDeclarationList)) {
 			DisportDeclaration disportDeclaration = new DisportDeclaration();
 			disportDeclaration.setResource(resource);
+			
+			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
 			card.init(disportDeclaration, DisportDeclarationEventCard.this);
 			cardLayout.addComponent(card);
 			cards.add(card);
 		} else {
 			for (DisportDeclaration disportDeclaration : disportDeclarationList) {
-				disportDeclaration.setResource(resource);
+				DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
 				card.init(disportDeclaration, DisportDeclarationEventCard.this);
 				cardLayout.addComponent(card);
 				cards.add(card);
