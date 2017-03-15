@@ -326,7 +326,8 @@ public class EditPriceComponentWindow extends Window  {
 		
 		ComponentNameValue.setValue(priceComponentDetailService.findByComponentName(contractResourcePrice.getComponentName()));
 		uomTypeValue.setValue(contractResourcePrice.getUomType());
-		PrecisionValue.setValue(contractResourcePrice.getPrecision().toString());
+		if (contractResourcePrice.getPrecision() != null)
+			PrecisionValue.setValue(contractResourcePrice.getPrecision().toString());
 		PriceFormulaValue.setValue(contractResourcePrice.getComponentDetail());
 		container = resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
 		if(container!=null&&container.size()>0){
