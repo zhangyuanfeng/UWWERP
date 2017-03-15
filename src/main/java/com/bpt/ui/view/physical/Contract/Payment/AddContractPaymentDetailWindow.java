@@ -158,11 +158,11 @@ public class AddContractPaymentDetailWindow extends Window {
 				return ;
 			}
 			
-			if(CounterpartyValue.getValue() == null) {
+/*			if(CounterpartyValue.getValue() == null) {
 				Notification.show("Please select a Counterparty.");
 				return ;
 			}
-			
+*/			
 			contractInvoiceList.clear();
 			
 			Company tmp = new Company();

@@ -86,8 +86,14 @@ public class ContractInvoiceDetailService {
 	}
 
 	public List<ContractInvoice> findByCompanyAndContract(Integer companyId, String contractId) {
-		if (companyId == null) {
+		if (companyId == null && StringUtils.isTrimEmpty(contractId)) {
 			return new ArrayList<ContractInvoice>();
+		}
+		
+		if (companyId == null) {
+			contractId = StringUtils.trimSpaces(contractId).toLowerCase();
+
+			return contractInvoiceDetailRepository.findByContract(contractId);
 		}
 
 		if (StringUtils.isTrimEmpty(contractId)) {

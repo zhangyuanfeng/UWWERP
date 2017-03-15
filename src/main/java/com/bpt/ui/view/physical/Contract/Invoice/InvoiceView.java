@@ -173,11 +173,10 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 					operationLayout.addComponents(editButton);
 				}
 				
-				Button editButton = new Button("View");
+				Button editButton = new Button("Browse");
 				editButton.addClickListener(e -> {
 					ViewContractInvoiceWindow viewContractInvoiceWindow = new ViewContractInvoiceWindow(context, InvoiceView.this);
 					viewContractInvoiceWindow.initEditData(elementData);
-					viewContractInvoiceWindow.setContract(null);
 					viewContractInvoiceWindow.setWidth("1500");
 					UI.getCurrent().addWindow(viewContractInvoiceWindow);
 				});

@@ -227,7 +227,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			break;
 		case ItemConstants.ITEM_DISPORT_DECLARATION:
 			BrowseDisportDeclarationEventView browseDisportDeclarationEventView = new BrowseDisportDeclarationEventView(context);
-			browseDisportDeclarationEventView.setWidth("800px");
+			browseDisportDeclarationEventView.setWidth("1000px");
 			browseDisportDeclarationEventView.setCaption("Browse");
 			browseDisportDeclarationEventView.init(elementData);
 			UI.getCurrent().addWindow(browseDisportDeclarationEventView);

@@ -58,15 +58,20 @@ public class ContractCostService {
 	}
 
 	public List<ContractCost> findByCompanyAndContract(Integer companyId, String contractId) {
-		if (companyId == null && StringUtils.isTrimEmpty(contractId)) {
+/*		if (companyId == null && StringUtils.isTrimEmpty(contractId)) {
 			return new ArrayList<ContractCost>();
 		}
+		
 		if (companyId == null) {
 			contractId = StringUtils.trimSpaces(contractId).toLowerCase();
 
 			return contractCostRepository.findByContractId(contractId);
 		}
-
+*/
+		if (companyId == null) {
+			return new ArrayList<ContractCost>();
+		}
+		
 		if (StringUtils.isTrimEmpty(contractId)) {
 			return contractCostRepository.findByCompanyId(companyId);
 		}
