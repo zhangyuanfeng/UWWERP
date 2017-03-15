@@ -525,7 +525,6 @@ private ERPPanel buildEditMainInfo() {
 	}
 	
 	
-	
 
 	// Broker
 	Label Broker = new Label("Broker:");

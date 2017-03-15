@@ -119,6 +119,13 @@ public class ContractDetailParameterView extends CustomComponent {
 
 	@SuppressWarnings("unused")
 	public void initDate(Contract contract) {
+		
+		if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted){
+			this.setEnabled(false);
+		}else{
+			this.setEnabled(true);
+		}
+		
 
 		DecimalFormat df = new DecimalFormat("##.###");
 
@@ -180,11 +187,18 @@ public class ContractDetailParameterView extends CustomComponent {
 			Button save = new Button("Save");
 			save.addStyleName("erp-btn erp-dark erp-mr-5");
 			panel.addHeaderComponents(save);
+			
 			// add按钮
 			Button addOneRow = new Button("Add Component");
 			addOneRow.addStyleName("erp-btn erp-primary");
 			panel.addBottomComponents(addOneRow, null);
 
+			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
+				save.setVisible(false);
+				addOneRow.setVisible(false);
+			}
+			
+			
 			// 表格
 			Table table = new Table();
 			table.addStyleName("erp-table erp-table-striped erp-mb-10");
@@ -206,11 +220,13 @@ public class ContractDetailParameterView extends CustomComponent {
 			table.addContainerProperty("MaxValue", TextField.class, null);
 			table.addContainerProperty("MinValue", TextField.class, null);
 
+			
 			List<Object> visableList = new Vector();
 			visableList.add("ParameterName");
 			visableList.add("TypicalValue");
 			visableList.add("MaxValue");
 			visableList.add("MinValue");
+			
 
 			List<ResourceComponent> typicalComponent = resourceComponentService
 					.findByContractresourceAndEvent(resourceItem, contractShipEvent);

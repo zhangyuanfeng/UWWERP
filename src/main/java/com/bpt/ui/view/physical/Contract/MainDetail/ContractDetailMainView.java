@@ -158,6 +158,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Button ConCancel;
 	private Button Submit;
 	private Button commAdd;
+	private Upload upload;
 	private OptionGroup roleValue;
 	private DateField contractDateValue;
 	private ComboBox contractTypeValue;
@@ -258,8 +259,10 @@ public class ContractDetailMainView extends CustomComponent {
 
 		FtpFileReceiver receiver = new FtpFileReceiver();
 
-		Upload upload = new Upload(null, receiver);
+		upload = new Upload(null, receiver);
 		upload.addStyleName("erp-primary");
+		
+		upload.setEnabled(false);
 
 		/**
 		 * 文件表格展示
@@ -1381,11 +1384,13 @@ public class ContractDetailMainView extends CustomComponent {
 			Edit.setVisible(true);
 			ConSubmit.setVisible(true);
 			commAdd.setVisible(true);
+			upload.setEnabled(true);
 			ConCancel.setVisible(true);
 		} else {
 			Edit.setVisible(false);
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
+			upload.setEnabled(false);
 			ConCancel.setVisible(false);
 		}
 

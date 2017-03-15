@@ -90,6 +90,10 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 
 		panel.addHeaderComponents(addContract);
 
+		
+		
+		
+		
 		// 表格
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
@@ -199,8 +203,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			}
 		});
 
-		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "Resource", "Detail",
-				"Action");
+		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "Resource", "Detail","Action");
 		table.setWidth("100%");
 		panel.addBodyContent(table);
 
