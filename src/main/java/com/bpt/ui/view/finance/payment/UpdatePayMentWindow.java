@@ -369,7 +369,7 @@ public class UpdatePayMentWindow extends Window {
 			 
 			 if(paymentTermsBox.getValue().equals("")||paymentTermsBox.getValue()==null){
 				 NotificationUtil.error("PaymentTerms can not be null");
-				 return;
+				 return; 
 			 }
 			 
 			contractPayment = getContractPayment();
