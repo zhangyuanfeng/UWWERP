@@ -86,6 +86,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		table.setColumnHeader("currency", "Currency");
 		table.setColumnHeader("detail", "Detail");
 		table.setColumnHeader("paymentTerm", "Payment Term");
+		table.setColumnHeader("status", "Status");
 		table.setColumnHeader("Action", "Action");
 
 		table.addStyleName("components-inside");
@@ -140,6 +141,14 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			}
 		});
 
+		table.addGeneratedColumn("status", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				return new Label(elementData.getStatus()==null?"":elementData.getStatus().getName());
+
+			}
+		});
 
 		table.addGeneratedColumn("Action", new ColumnGenerator() {
 			@Override
@@ -162,7 +171,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			}
 		});
 
-		table.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail","paymentTerm",
+		table.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail","paymentTerm","status",
 				"Action");
 
 		// 2017-02-24 BE-67
@@ -205,6 +214,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherTable.setColumnHeader("currency", "Currency");
 		otherTable.setColumnHeader("detail", "Detail");
 		otherTable.setColumnHeader("paymentTerm", "Payment Term");
+		table.setColumnHeader("status", "Status");
 		otherTable.setColumnHeader("Action", "Action");
 
 		otherTable.addStyleName("components-inside");
@@ -259,6 +269,15 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			}
 		});
 
+		otherTable.addGeneratedColumn("status", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				return new Label(elementData.getStatus()==null?"":elementData.getStatus().getName());
+
+			}
+		});
+
 		
 		otherTable.addGeneratedColumn("Action", new ColumnGenerator() { 
 			@Override
@@ -288,7 +307,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			}
 		});
 
-		otherTable.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail", "paymentTerm",
+		otherTable.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail", "paymentTerm","status",
 				"Action");
 	}
 

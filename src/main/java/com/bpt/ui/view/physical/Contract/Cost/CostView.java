@@ -114,6 +114,7 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 		table.setColumnHeader("currency", "Currency");
 		table.setColumnHeader("detail", "Detail");
 		table.setColumnHeader("paymentTerm", "Payment Term");
+		table.setColumnHeader("status", "Status");
 		table.setColumnHeader("Action", "Action");
 
 		table.addStyleName("components-inside");
@@ -168,6 +169,15 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 			}
 		});
 
+		table.addGeneratedColumn("status", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				return new Label(elementData.getStatus()==null?"":elementData.getStatus().getName());
+
+			}
+		});
+		
 
 		table.addGeneratedColumn("Action", new ColumnGenerator() { 
 			@Override
@@ -201,7 +211,7 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 			}
 		});
 
-		table.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail", "paymentTerm",
+		table.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail", "paymentTerm","status",
 				"Action");
 		
 		return table;
