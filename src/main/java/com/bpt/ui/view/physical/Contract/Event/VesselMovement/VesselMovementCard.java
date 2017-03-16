@@ -135,8 +135,18 @@ public class VesselMovementCard extends CustomComponent {
 		// Movement Type
 		if (movementTypeValue.getValue() == null || movementTypeValue.getValue().equals(""))
 			contractShipmentEvent.setSubeventType(null);
-		else
-			contractShipmentEvent.setSubeventType((Item) movementTypeValue.getValue());
+		else{
+			Item item =(Item) movementTypeValue.getValue();
+			contractShipmentEvent.setSubeventType(item);
+			contractShipmentEvent.setDetail("test");
+			if(contractShipmentEvent.getDetail()==null){
+		       contractShipmentEvent.setDetail(item.getName());
+			}else{
+				StringBuffer buf=new StringBuffer(contractShipmentEvent.getDetail());
+				buf.append("/"+item.getName());
+		 		contractShipmentEvent.setDetail(buf.toString());
+			}				
+		}
 
 		// port
 		if (portValue.getValue() == null || portValue.getValue().equals(""))
