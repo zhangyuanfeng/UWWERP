@@ -39,6 +39,10 @@ public class BLMappingService {
 		return blMappingRepository.findBLByParent(contractresource);
 	}
 
+	public BLMapping findByChildBL(Ladingbill ladingbill) {
+		return blMappingRepository.findByChildBL(ladingbill);
+	}
+
 	public Double findParentUsedAmount(Contractresource contractresource) {
 		return blMappingRepository.findParentUsedAmount(contractresource);
 	}

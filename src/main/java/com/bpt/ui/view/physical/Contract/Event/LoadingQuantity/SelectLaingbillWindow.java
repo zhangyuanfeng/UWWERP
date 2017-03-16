@@ -1,11 +1,9 @@
 package com.bpt.ui.view.physical.Contract.Event.LoadingQuantity;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Set;
 
 import javax.annotation.PostConstruct;
@@ -51,8 +49,6 @@ public class SelectLaingbillWindow extends Window {
 	private Map<Ladingbill, Double> tempMap = new HashMap<>();
 	// 查询到的提单
 	private Set<Ladingbill> Ladingbills;
-	// 资源
-	private Contractresource resource;
 
 	private LadingbillSelect select;
 
@@ -68,7 +64,6 @@ public class SelectLaingbillWindow extends Window {
 
 	// 初始化数据
 	public void init(Contractresource resource, List<BLMapping> bLMappings) {
-		this.resource = resource;
 		// 设置资源的总量
 		totalWeigth.setValue(resource.getQuantity().toString());
 
@@ -79,16 +74,6 @@ public class SelectLaingbillWindow extends Window {
 		for (BLMapping bLMapping : bLMappings) {
 			Ladingbill parentBL = bLMapping.getParentBL();
 			tempMap.put(parentBL, bLMapping.getChildBL().getWeight());
-
-			Set<Entry<Ladingbill, Double>> entrys = ladingMap.entrySet();
-			for (Entry<Ladingbill, Double> entry : entrys) {
-				Ladingbill key = entry.getKey();
-				Double value = entry.getValue();
-				if (key.getId().equals(parentBL.getId())) {
-					ladingMap.remove(key);
-					ladingMap.put(parentBL, value);
-				}
-			}
 		}
 
 		ladingbillContainer.removeAllItems();
@@ -104,28 +89,8 @@ public class SelectLaingbillWindow extends Window {
 	private void initEvent() {
 
 		submit.addClickListener(e -> {
-			List<BLMapping> bLMappings = new ArrayList<>();
 
-			Set<Entry<Ladingbill, Double>> entrys = tempMap.entrySet();
-			for (Entry<Ladingbill, Double> entry : entrys) {
-
-				Ladingbill ladingbill = entry.getKey();
-				Ladingbill childLadingbill = null;
-				Double value = entry.getValue();
-
-				// 如果重量等于原始重量和剩余重量，不再新建
-				if (value.equals(resource.getQuantity()) && value.equals(ladingMap.get(ladingbill))) {
-					childLadingbill = ladingbill;
-				} else {
-					childLadingbill = new Ladingbill();
-					childLadingbill.setWeight(value);
-				}
-				BLMapping bLMapping = new BLMapping();
-				bLMapping.setParentBL(ladingbill);
-				bLMapping.setChildBL(childLadingbill);
-				bLMappings.add(bLMapping);
-			}
-			select.setLading(bLMappings);
+			select.setLading(tempMap);
 
 			close();
 
@@ -216,7 +181,6 @@ public class SelectLaingbillWindow extends Window {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				Ladingbill ladingbill = (Ladingbill) itemId;
-
 				if (ladingbill.getIssueDate() == null)
 					return null;
 				return new Label(format.format(ladingbill.getIssueDate()));

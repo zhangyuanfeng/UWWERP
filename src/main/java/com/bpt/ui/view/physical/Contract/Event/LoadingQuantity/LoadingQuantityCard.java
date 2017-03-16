@@ -5,6 +5,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -609,19 +610,25 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 	}
 
 	@Override
-	public void setLading(List<BLMapping> bLMappings) {
-		this.bLMappings = bLMappings;
-		mappings.clear();
-		for (BLMapping BLMapping : bLMappings) {
-
-			Ladingbill ladingbill = BLMapping.getChildBL();
-			BLResourceMapping mapping = new BLResourceMapping();
-			mapping.setContractResource(resource);
-			mapping.setBl(ladingbill);
-			mappings.add(mapping);
-		}
-		mappingContainer.removeAllItems();
-		mappingContainer.addAll(mappings);
+	public void setLading(Map<Ladingbill, Double> tempMap) {
+		// TODO Auto-generated method stub
+		
 	}
+
+//	@Override
+//	public void setLading(List<BLMapping> bLMappings) {
+//		this.bLMappings = bLMappings;
+//		mappings.clear();
+//		for (BLMapping BLMapping : bLMappings) {
+//
+//			Ladingbill ladingbill = BLMapping.getChildBL();
+//			BLResourceMapping mapping = new BLResourceMapping();
+//			mapping.setContractResource(resource);
+//			mapping.setBl(ladingbill);
+//			mappings.add(mapping);
+//		}
+//		mappingContainer.removeAllItems();
+//		mappingContainer.addAll(mappings);
+//	}
 
 }
