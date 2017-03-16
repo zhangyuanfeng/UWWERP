@@ -14,6 +14,7 @@ import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractTabRefresh;
 import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityWindow;
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.BrowseVesselMovementView;
+import com.bpt.ui.view.physical.Contract.Event.VesselMovement.EditVesselMoveMentWindow;
 import com.bpt.ui.view.physical.Contract.Event.VesselNomination.BrowseVesselNominationView;
 import com.bpt.ui.view.physical.Contract.Event.VesselNomination.EditVesselNominationWindow;
 import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.BrowseDisportDeclarationEventView;
@@ -211,7 +212,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 
 	public void browseWindow(ContractShipmentEvent elementData) {
 		switch ((int) elementData.getEventId().getId()) {
-		case ItemConstants.ITEM_Vessel_Movement:
+		case ItemConstants.ITEM_VESSEL_MOVEMENT:
 			BrowseVesselMovementView browseVesselMovementWindow = new BrowseVesselMovementView(context);
 			browseVesselMovementWindow.initData(elementData);
 			UI.getCurrent().addWindow(browseVesselMovementWindow);
@@ -246,10 +247,18 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		case ItemConstants.ITEM_VESSEL_NOMINATION:
 			EditVesselNominationWindow editVesselNominationWindow = new EditVesselNominationWindow(context);
 			editVesselNominationWindow.setWidth("900px");
-			editVesselNominationWindow.setCaption("Edit VesselNominaiton Event");
+			editVesselNominationWindow.setCaption("Edit VesselNomination Event");
 			editVesselNominationWindow.initEditData(elementData);
 			UI.getCurrent().addWindow(editVesselNominationWindow);
 			break;
+		case ItemConstants.ITEM_VESSEL_MOVEMENT:
+			EditVesselMoveMentWindow editVesselMoveMentWindow = context.getBean(EditVesselMoveMentWindow.class);
+			editVesselMoveMentWindow.setWidth("900px");
+			editVesselMoveMentWindow.setCaption("Edit VesselMoveMent Event");
+			editVesselMoveMentWindow.initEditData(elementData);
+			UI.getCurrent().addWindow(editVesselMoveMentWindow);
+			break;
+
 		case ItemConstants.ITEM_DISPORT_DECLARATION:
 			EditDisportDeclarationEvent editWindow = new EditDisportDeclarationEvent(context);
 			editWindow.setWidth("1000px");

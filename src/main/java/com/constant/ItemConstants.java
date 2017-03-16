@@ -214,7 +214,7 @@ public class ItemConstants {
 	public static final int CONTRACT_CREATE=26;
 	
 	// 合同事件-报船
-	public static final int ITEM_Vessel_Movement = 224;
+	public static final int ITEM_VESSEL_MOVEMENT = 224;
 
 	// 装船
 	public static final int ITEM_LOADING_QUANTITY = 18;
