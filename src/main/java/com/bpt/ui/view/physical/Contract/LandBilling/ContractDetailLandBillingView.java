@@ -54,7 +54,6 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		setCompositionRoot(mainLayout);
 		mainLayout.addStyleName("erp-box-block erp-p-15");
 		mainLayout.setSizeFull();
-		mainLayout.setSpacing(true);
 
 		// 2017-02-24 BE-67
 		// 自定义容器
@@ -66,7 +65,7 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		table = new Table();
 		panel.addBodyContent(table);
 		table.setWidth("100%");
-		table.addStyleName("erp-table erp-table-striped erp-mb-10");
+		table.addStyleName("erp-table erp-table-striped");
 
 		container = new BeanItemContainer<Ladingbill>(Ladingbill.class);
 		table.setContainerDataSource(container);
@@ -77,9 +76,6 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		table.setColumnHeader("loadingPort", "Loading Port");
 		table.setColumnHeader("dischargePort", "Discharge Port");
 		table.setColumnHeader("Action", "Action");
-
-		table.addStyleName("components-inside");
-		table.setPageLength(3);
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		DecimalFormat df = new DecimalFormat("##,###,###.00");

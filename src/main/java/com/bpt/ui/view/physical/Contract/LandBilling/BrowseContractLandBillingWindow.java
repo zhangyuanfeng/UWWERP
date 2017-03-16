@@ -6,7 +6,6 @@ import java.text.SimpleDateFormat;
 import com.bpt.entity.Ladingbill;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -26,32 +25,30 @@ public class BrowseContractLandBillingWindow extends Window {
        
 	}
 	
-  private void initUI(){
-	    //主布局panel
-		Panel panel = new Panel();
-		setContent(panel);
+	private void initUI() {
 		setModal(true);
+		setCaption("Browse");
 		
-        //垂直布局放在Panel中
+		// 垂直布局放在Panel中
 		VerticalLayout mainLayout = new VerticalLayout();
+		setContent(mainLayout);
+		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		panel.setContent(mainLayout);
-		
+
 		// 表单布局放在垂直布局中
 		GridLayout gridLayout = new GridLayout(2, 6);
-		gridLayout.addStyleName("erp-form-view");
-		gridLayout.setSpacing(true);
 		mainLayout.addComponent(gridLayout);
-		
+		gridLayout.addStyleName("erp-form-view");
+		gridLayout.setWidth("100%");
+
 		Label blRef = new Label("LandBilling Ref.");
 		blRef.addStyleName("erp-form-label");
-		blRefLabel=new Label();
+		blRefLabel = new Label();
 		blRefLabel.addStyleName("erp-form-control");
-		
+
 		Label weight = new Label("Weight");
 		weight.addStyleName("erp-form-label");
-		weightLabel=new Label();
+		weightLabel = new Label();
 		weightLabel.addStyleName("erp-form-control");
 
 		Label issueDate = new Label("Issue Date");
@@ -64,11 +61,11 @@ public class BrowseContractLandBillingWindow extends Window {
 		loadingPort.addStyleName("erp-form-label");
 		loadingPortLabel.addStyleName("erp-form-control");
 
-		Label dischargePort = new Label("Discharge Port"); 
-		dischargePortLabel = new Label(); 
+		Label dischargePort = new Label("Discharge Port");
+		dischargePortLabel = new Label();
 		dischargePort.addStyleName("erp-form-label");
 		dischargePortLabel.addStyleName("erp-form-control");
-		
+
 		gridLayout.addComponent(blRef, 0, 0);
 		gridLayout.addComponent(blRefLabel, 1, 0);
 		gridLayout.addComponent(weight, 0, 1);
@@ -79,7 +76,7 @@ public class BrowseContractLandBillingWindow extends Window {
 		gridLayout.addComponent(loadingPortLabel, 1, 3);
 		gridLayout.addComponent(dischargePort, 0, 4);
 		gridLayout.addComponent(dischargePortLabel, 1, 4);
-  	}
+	}
   
       public void initBrowseData(Ladingbill ladingbill){
     	  SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
