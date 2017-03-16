@@ -1,0 +1,518 @@
+package com.bpt.ui.view.physical.Contract.Event.disportDeclaration;
+
+import java.io.ByteArrayInputStream;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
+
+import com.bpt.configure.FtpHelper;
+import com.bpt.configure.FtpSource;
+import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.DisportDeclaration;
+import com.bpt.entity.FileTemplate;
+import com.bpt.entity.Item;
+import com.bpt.entity.Ship;
+import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.DisportDeclarationService;
+import com.bpt.service.FileTemplateService;
+import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
+import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
+import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
+import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
+import com.bpt.util.FileUtil;
+import com.bpt.util.FtpFileReceiver;
+import com.bpt.util.NotificationUtil;
+import com.constant.ItemConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.Upload;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class EditDisportDeclarationEvent extends Window implements DisportDeclarationEventRefresh {
+
+	private EventInfoCard eventInfoCard;
+	private ResourceInfoCard resoruceInfoCard;
+	private VerticalLayout cardLayout;
+	private Button submit;
+	
+	private List<DisportDeclarationCard> cards = new ArrayList<>();
+
+	private DisportDeclaration disportDeclaration;
+	private ContractShipmentEvent contractShipmentEvent;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private BLResourceMappingService blResourceMappingService;
+	@Autowired
+	private DisportDeclarationService disportDeclarationService;
+	@Autowired
+	private FileTemplateService fileTemplateService;
+	@Autowired
+	private ApplicationContext context;
+	@Autowired
+	private ContractEventFileService contractEventFileService;
+	// 上传
+	private Upload upload;
+	// 接收器
+	private FtpFileReceiver receiver;
+	//
+	private FtpHelper ftpHelper;
+	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+	private BeanItemContainer<FileTemplate> fileTemplateContainer;
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+	private Button createFileBtn;
+	private ComboBox fileTemplateComboBox;
+	
+	private Contractresource resource;
+
+	public EditDisportDeclarationEvent(@Autowired ApplicationContext context){
+		this.context=context;
+		
+		contractShipmentEventService=context.getBean(ContractShipmentEventService.class);
+		blResourceMappingService=context.getBean(BLResourceMappingService.class);
+		disportDeclarationService=context.getBean(DisportDeclarationService.class);
+		fileTemplateService=context.getBean(FileTemplateService.class);
+		contractEventFileService=context.getBean(ContractEventFileService.class);
+		
+		initUI();
+		initEvent();
+		initData();
+		
+		cardLayout.removeAllComponents();
+	}
+
+	// 初始化数据
+	public void init(ContractShipmentEvent contractShipmentEvent) {
+		this.contractShipmentEvent = contractShipmentEvent;
+		
+		// 设置资源信息
+		 this.resource = contractShipmentEvent.getContractresource();
+				
+		// 设置船信息
+		Item eventType = new Item();
+		eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
+		List<ContractShipmentEvent> events = contractShipmentEventService.findByContractresourceAndEventId(resource,
+				eventType);
+		Ship ship = null;
+		for (ContractShipmentEvent event : events) {
+			if (event.getVessel() != null) {
+				ship = event.getVessel();
+				break;
+			}
+		}
+		
+		disportDeclaration = new DisportDeclaration();
+		disportDeclaration.setResource(resource);
+
+		// 提单总量
+		Double loadTotalQty = blResourceMappingService.getLoadTotalQty(resource);
+
+		// 设置事件信息
+		eventInfoCard.init(contractShipmentEvent);
+		// 设置资源信息
+		resoruceInfoCard.init(resource, loadTotalQty, ship);
+		
+		// 设置附件信息
+		// 初始化附件
+		contractEventFileList.clear();
+		if (contractShipmentEvent.getContractEventFileList() != null)
+			contractEventFileList.addAll(contractShipmentEvent.getContractEventFileList());
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
+
+		List<DisportDeclaration> disportDeclarationList = disportDeclarationService.findByResource(resource);
+		if (ObjectUtils.isEmpty(disportDeclarationList)) {
+			DisportDeclaration disportDeclaration = new DisportDeclaration();
+			disportDeclaration.setResource(resource);
+			
+			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
+			card.init(disportDeclaration, EditDisportDeclarationEvent.this);
+			cardLayout.addComponent(card);
+			cards.add(card);
+		} else {
+			for (DisportDeclaration disportDeclaration : disportDeclarationList) {
+				DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
+				card.init(disportDeclaration, EditDisportDeclarationEvent.this);
+				cardLayout.addComponent(card);
+				cards.add(card);
+			}
+		}
+	}
+
+	private void initData() {
+		// 初始化合同模版
+		fileTemplateContainer.addAll(fileTemplateService.findAll());
+
+		// FTP文件处理器
+		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
+	}
+
+/*	@PostConstruct
+	private void init() {
+		initUI();
+		initEvent();
+		initData();
+		
+		cardLayout.removeAllComponents();
+	}
+*/
+	private void initUI() {
+
+		// 自定义容器
+		Panel panel = new Panel();
+		setContent(panel);
+		setModal(true);
+		
+		VerticalLayout mainLayout = new VerticalLayout();
+		panel.setContent(mainLayout);
+		mainLayout.setWidth("100%");
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+
+		// 输入信息
+		HorizontalLayout infoLayout = buildMainLayout();
+		mainLayout.addComponent(infoLayout);
+		
+		// 按钮
+		VerticalLayout operateLayout = new VerticalLayout();
+		mainLayout.addComponent(operateLayout);
+		operateLayout.setWidth("100%");
+		
+		Button addDisportDeclaration = new Button("New Disport Declaration");
+		operateLayout.addComponent(addDisportDeclaration);
+		operateLayout.setComponentAlignment(addDisportDeclaration, Alignment.BOTTOM_RIGHT);
+		addDisportDeclaration.addStyleName("erp-btn erp-primary");
+		addDisportDeclaration.addClickListener(e -> {
+			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
+			DisportDeclaration disportDeclaration = new DisportDeclaration();
+			disportDeclaration.setResource(resource);
+			card.init(disportDeclaration, EditDisportDeclarationEvent.this);
+			cardLayout.addComponent(card);
+			cards.add(card);
+		});
+		
+		VerticalLayout layoutLayout = new VerticalLayout();
+		mainLayout.addComponent(layoutLayout);
+		layoutLayout.setWidth("100%");
+		// 填方卡片的布局
+		cardLayout = new VerticalLayout();
+		layoutLayout.addComponent(cardLayout);
+		layoutLayout.setExpandRatio(cardLayout, 1f);
+		
+		submit = new Button("Submit");
+		submit.addStyleName("erp-btn erp-primary");
+		mainLayout.addComponent(submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+	}
+
+	private void initEvent() {
+		upload.addSucceededListener(new SucceededListener() {
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
+				// create object
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
+
+					ftpHelper.storeFile(receiver.getNewName(),
+							new ByteArrayInputStream(receiver.getFos().toByteArray()));
+					contractEventFileList.add(contractEventFile);
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
+					System.out.println(
+							contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
+				} else {
+					NotificationUtil.error("Please select the correct file upload ");
+				}
+
+			}
+		});
+
+		createFileBtn.addClickListener(e -> {
+			FileTemplate template = (FileTemplate) fileTemplateComboBox.getValue();
+			if (template == null) {
+				NotificationUtil.error("Plase select a file template to create a file");
+				return;
+			}
+			// 生成模版文件
+
+			// 获取模版文件名称
+			String filename = template.getPath();
+
+			// 合同模版
+			ContractTemplate contractTemplate = null;
+			if (filename.equals("Contract.docx")) {
+				contractTemplate = context.getBean(ContractWordTemplate.class);
+			} else if (filename.equals("Contract.xlsx")) {
+				contractTemplate = context.getBean(ContractExcelTemplate.class);
+			} else {
+				NotificationUtil.error("Template not found!");
+				return;
+			}
+
+			// 根据合同数据以及模板文件，进行初始化
+			contractTemplate.initData(contractShipmentEvent.getContract(), filename);
+			// 生成处理后的数据
+			ByteArrayInputStream inputStream = (ByteArrayInputStream) contractTemplate.getStream();
+			// 生成新文件名，保存到FTP中的文件名
+			String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
+
+			ftpHelper.storeFile(newFilename, inputStream);
+
+			ContractEventFile contractEventFile = new ContractEventFile();
+			contractEventFile.setFileLocation(newFilename);
+			contractEventFile.setFileDescription("模版生成文件");
+			contractEventFile.setFileName(newFilename);
+			contractEventFileList.add(contractEventFile);
+
+			contractEventFileContainer.removeAllItems();
+			contractEventFileContainer.addAll(contractEventFileList);
+
+		});
+
+		submit.addClickListener(e -> {
+			    if (!checkSubmit()) {
+			    	return ;
+			    }
+			    
+			    for (DisportDeclarationCard card_c : cards) {
+			    	if (!card_c.checkSubmit())
+						return ;
+				}
+			    
+			    submit();
+			    submitAfter();
+		});
+	}
+
+	private VerticalLayout buildFileLayout() {
+
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+
+		// 标题
+		Label caption = new Label("Attachment upload");
+		mainLayout.addComponent(caption);
+
+		// 上传附件
+		// 接收器
+		receiver = new FtpFileReceiver();
+		// 上传器
+		upload = new Upload(null, receiver);
+		upload.addStyleName("erp-primary");
+		mainLayout.addComponent(upload);
+
+		// 生成模版功能
+		HorizontalLayout createTemplateLayout = buildCreateTemplate();
+		mainLayout.addComponent(createTemplateLayout);
+
+		// 附件表格功能
+		Table table = buildTable();
+		mainLayout.addComponent(table);
+
+		return mainLayout;
+	}
+
+	private HorizontalLayout buildCreateTemplate() {
+
+		// 自动生成模版文件到附件中
+		HorizontalLayout fileTemplateLayout = new HorizontalLayout();
+		fileTemplateLayout.setWidth("100%");
+
+		// 选择文件模版
+		fileTemplateComboBox = new ComboBox();
+		fileTemplateComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		fileTemplateComboBox.setItemCaptionPropertyId("name");
+		fileTemplateContainer = new BeanItemContainer<>(FileTemplate.class);
+		fileTemplateComboBox.setContainerDataSource(fileTemplateContainer);
+		fileTemplateLayout.addComponent(fileTemplateComboBox);
+
+		// 生成模版文件
+		createFileBtn = new Button("Create Template File");
+		createFileBtn.addStyleName("erp-btn erp-primary");
+		fileTemplateLayout.addComponent(createFileBtn);
+
+		return fileTemplateLayout;
+	}
+
+	// 显示附件表格
+	private Table buildTable() {
+
+		Table table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setPageLength(3);
+		table.setWidth("100%");
+		table.setColumnHeader("fileName", "File Name");
+		table.setColumnHeader("fileDescription", "File Description");
+		table.setColumnHeader("action", "Action");
+
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		table.setContainerDataSource(contractEventFileContainer);
+
+		// 附件 描述
+		table.addGeneratedColumn("fileDescription", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				TextField descriptiontxt = new TextField();
+				descriptiontxt.setValue(contractEventFile.getFileDescription());
+				descriptiontxt.addValueChangeListener(e -> {
+					contractEventFile.setFileDescription(descriptiontxt.getValue());
+
+				});
+				return descriptiontxt;
+			}
+		});
+
+		// 操作
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+
+				// 为组件绑定下载事件
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
+				// Delete Button
+				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				deleteBtn.addClickListener(e -> {
+					// 删除
+					if (contractEventFile.getId() != null) {
+						contractEventFileService.delete(contractEventFile);
+					}
+
+					// Delete this file from FTP
+					ftpHelper.deleteFile(contractEventFile.getFileLocation());
+
+					contractEventFileList.remove(contractEventFile);
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
+				});
+				operationLayout.addComponents(downloadButton, deleteBtn);
+				return operationLayout;
+			}
+		});
+
+		table.setVisibleColumns("fileName", "fileDescription", "action");
+		return table;
+	}
+
+	// 输入信息，包括基本字段以及附件
+	private HorizontalLayout buildMainLayout() {
+
+		// 水平布局
+		HorizontalLayout mainLayout = new HorizontalLayout();
+		mainLayout.setWidth("100%");
+
+		// 左侧录入信息
+		VerticalLayout leftLayout = new VerticalLayout();
+		mainLayout.addComponent(leftLayout);
+		leftLayout.setSpacing(true);
+		leftLayout.setWidth("90%");
+		
+		eventInfoCard = new EventInfoCard();
+		leftLayout.addComponent(eventInfoCard);
+		eventInfoCard.setCaption("Event Info");
+		
+		resoruceInfoCard = new ResourceInfoCard();
+		leftLayout.addComponent(resoruceInfoCard);
+		resoruceInfoCard.setCaption("ResourceLayout Info");
+
+		// 右侧附件信息
+		VerticalLayout fileLayout = buildFileLayout();
+		mainLayout.addComponent(fileLayout);
+
+		return mainLayout;
+	}
+	
+	public boolean checkSubmit() {
+		if (ObjectUtils.isEmpty(cards)) {
+			NotificationUtil.error(resource.getResourceRef() + " Resource have at least one Disport Declaration.");
+			return false;
+		}
+		
+		return true;
+	}
+
+	public void submit() {
+		if (ObjectUtils.isEmpty(cards)) {
+			NotificationUtil.error(resource.getResourceRef() + " Resource have at least one Disport Declaration.");
+			return ;
+		}
+		
+		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+		
+		// 保存
+		for (DisportDeclarationCard card : cards) {
+			card.submit();
+		}
+		
+		NotificationUtil.success("Sumbit success!");
+	}
+
+	@Override
+	public void refresh(DisportDeclarationCard card) {
+		cards.remove(card);
+		cardLayout.removeComponent(card);
+	}
+
+	public List<DisportDeclarationCard> getCards() {
+		return cards;
+	}
+
+	public void setCards(List<DisportDeclarationCard> cards) {
+		this.cards = cards;
+	}
+	
+	public void submitAfter() {
+	    close();
+	  	UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+		ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+		ContractDetailEventView eventView = view.getContractDetailEventView();
+		view.setSelectedTab(eventView);
+		view.refresh();
+
+	}
+}

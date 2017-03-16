@@ -17,6 +17,7 @@ import com.bpt.ui.view.physical.Contract.Event.VesselMovement.BrowseVesselMoveme
 import com.bpt.ui.view.physical.Contract.Event.VesselNomination.BrowseVesselNominationView;
 import com.bpt.ui.view.physical.Contract.Event.VesselNomination.EditVesselNominationWindow;
 import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.BrowseDisportDeclarationEventView;
+import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.EditDisportDeclarationEvent;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -248,6 +249,13 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			editVesselNominationWindow.setCaption("Edit VesselNominaiton Event");
 			editVesselNominationWindow.initEditData(elementData);
 			UI.getCurrent().addWindow(editVesselNominationWindow);
+			break;
+		case ItemConstants.ITEM_DISPORT_DECLARATION:
+			EditDisportDeclarationEvent editWindow = new EditDisportDeclarationEvent(context);
+			editWindow.setWidth("1000px");
+			editWindow.setCaption("Edit Disport Declaration Event");
+			editWindow.init(elementData);
+			UI.getCurrent().addWindow(editWindow);
 			break;
 		default:
 			AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);
