@@ -370,7 +370,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 			Company company = presenter.getCompany();
 			Company tempCompany= presenter.findByCompanyCode(companyCode.getValue());
 			if (tempCompany!= null && tempCompany.getId().longValue() != company.getId().longValue()) {
-				showInfo(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
+				showInfo(StringConstants.COMPANY_CODE_ALREADY_EXISTS);
 				flag= false;
 			}else{			
 				companyCode.removeStyleName("erp-form-group error");
