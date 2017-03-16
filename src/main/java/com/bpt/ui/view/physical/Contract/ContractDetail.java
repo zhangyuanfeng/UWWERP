@@ -11,6 +11,7 @@ import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
 import com.bpt.ui.view.physical.Contract.Insurance.InsuranceView;
 import com.bpt.ui.view.physical.Contract.Invoice.ContractInvoiceView;
 import com.bpt.ui.view.physical.Contract.LC.ContractDetailLCView;
+import com.bpt.ui.view.physical.Contract.LandBilling.ContractDetailLandBillingView;
 import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailMainView;
 import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
 import com.bpt.ui.view.physical.Contract.Payment.ContractPaymentView;
@@ -54,6 +55,8 @@ public class ContractDetail extends TabSheet implements BaseView {
 	private InsuranceView insuranceView;
 
 	private LoiView loiView;
+	
+	private ContractDetailLandBillingView contractDetailLandBillingView;
 
 	public ContractDetail(@Autowired ApplicationContext context) {
 		setSizeFull();
@@ -82,6 +85,8 @@ public class ContractDetail extends TabSheet implements BaseView {
 		addTab(insuranceView);
 		loiView = context.getBean(LoiView.class);
 		addTab(loiView);
+		contractDetailLandBillingView = context.getBean(ContractDetailLandBillingView.class);
+		addTab(contractDetailLandBillingView);
 	}
 	
 	private void setTabVisible(boolean isVisible){	
@@ -94,7 +99,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 		getTab(browseCenterView).setVisible(isVisible);	
 		getTab(insuranceView).setVisible(isVisible);
 		getTab(loiView).setVisible(isVisible);
-	
+		getTab(contractDetailLandBillingView).setVisible(isVisible);
 	}
 
 	public void initData(Contract contract) {
@@ -144,6 +149,9 @@ public class ContractDetail extends TabSheet implements BaseView {
 				}
 				if (caption.equals("LOI")) {
 					loiView.initData(contractItem);
+				}
+				if (caption.equals("LandBilling")) {
+					contractDetailLandBillingView.initDate(contractItem);
 				}
 			}
 		});
@@ -257,6 +265,14 @@ public class ContractDetail extends TabSheet implements BaseView {
 
 	public void setParameterSheet(ContractDetailParameterView parameterSheet) {
 		this.parameterSheet = parameterSheet;
+	}
+
+	public ContractDetailLandBillingView getContractDetailLandBillingView() {
+		return contractDetailLandBillingView;
+	}
+
+	public void setContractDetailLandBillingView(ContractDetailLandBillingView contractDetailLandBillingView) {
+		this.contractDetailLandBillingView = contractDetailLandBillingView;
 	}
 
 }
