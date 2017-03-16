@@ -179,7 +179,8 @@ public class EditPriceFormulaWindow extends Window  {
 		
 
 		addElement.addClickListener(e -> {
-			expressionAdd(((PriceIndex)elementNameBox.getValue()).getComponentCode());	
+			if (elementNameBox.getValue() != null)
+				expressionAdd(((PriceIndex)elementNameBox.getValue()).getComponentCode());	
 		});
 				
 		// 提交
