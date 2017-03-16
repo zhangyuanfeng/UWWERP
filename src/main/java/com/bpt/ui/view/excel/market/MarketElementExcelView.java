@@ -198,13 +198,13 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 			}
 		});
 
-		Button uploadBtn = new Button("开始上传");
+		/*Button uploadBtn = new Button("开始上传");
 		uploadBtn.addStyleName("erp-btn erp-warning erp-btn-xs");
 		mainLayout.addComponent(uploadBtn);
 		
 		uploadBtn.addClickListener(e -> {
 			upload.submitUpload();
-		});
+		});*/
 
 		Button save = new Button("提交");
 		save.addStyleName("erp-btn erp-danger erp-btn-xs");
