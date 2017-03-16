@@ -19,6 +19,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.formula.functions.Count;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -47,6 +48,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -68,7 +70,9 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
-public class ContractInvoiceView extends CustomComponent implements LinkInvoiceSelect {
+@Component
+@UIScope
+public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSelect {
 
 	private TextField InvoiceRefValue;
 	private ComboBox CounterpartyValue;
@@ -116,7 +120,7 @@ public class ContractInvoiceView extends CustomComponent implements LinkInvoiceS
 	@Autowired
 	private FormService formService;
 
-	public ContractInvoiceView(@Autowired ApplicationContext context) {
+	public InvoiceApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 		itemService = context.getBean(ItemService.class);
 

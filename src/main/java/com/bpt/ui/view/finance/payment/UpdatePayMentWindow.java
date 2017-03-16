@@ -318,6 +318,11 @@ public class UpdatePayMentWindow extends Window {
 		grid.addComponent(bankLabel, 2, 0);
 		BankBox = new ComboBox();
 		BankBox.addStyleName("erp-form-control");
+		Company PSU = new Company();
+		PSU.setId(ItemConstants.COMPANY_PSU);
+		List<Company> BankValueList = bankAccountService.findCompanyBank(PSU);
+		bankValueContainer = new BeanItemContainer<Company>(Company.class);
+		bankValueContainer.addAll(BankValueList);
 		BankBox.setContainerDataSource(bankValueContainer);
 		BankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		BankBox.setItemCaptionPropertyId("companyCode");
@@ -396,8 +401,10 @@ public class UpdatePayMentWindow extends Window {
 		});
 
 		BankBox.addValueChangeListener(e -> {
+			Company PSU = new Company();
+			PSU.setId(ItemConstants.COMPANY_PSU);
 			List<BankAccount> accountValueList = bankAccountService
-					.findByCompanyAndBank(contractPayment.getCounterparty(), (Company) BankBox.getValue());
+					.findByCompanyAndBank(PSU, (Company) BankBox.getValue());
 			accountValueContainer = new BeanItemContainer<BankAccount>(BankAccount.class);
 			accountValueContainer.addAll(accountValueList);
 			accountBox.setContainerDataSource(accountValueContainer);
@@ -435,8 +442,10 @@ public class UpdatePayMentWindow extends Window {
 
 		PaymentRefValue.setValue(contractPayment.getPaymentRef());
 		CounterpartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
-		OperationUserValue.setValue(contractPayment.getRequester().getUserid());
-		PaymentTermsValue.setValue(contractPayment.getPaymentTerm().getName());
+		if(contractPayment.getRequester()!=null)
+			OperationUserValue.setValue(contractPayment.getRequester().getUserid());
+		if(contractPayment.getPaymentTerm()!=null)
+			PaymentTermsValue.setValue(contractPayment.getPaymentTerm().getName());
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
 		if (contractPayment.getBankAccount() != null) {
 			AccountValue.setValue(contractPayment.getBankAccount().getAccountNo());
@@ -488,11 +497,7 @@ public class UpdatePayMentWindow extends Window {
 		}
 		table.setPageLength(table.getItemIds().size());
 
-		//下面需要修改信息的带入
-		//bank的下拉值由Counterparty决定
-		List<Company> BankValueList = bankAccountService.findCompanyBank(contractPayment.getCounterparty());
-		bankValueContainer = new BeanItemContainer<Company>(Company.class);
-		bankValueContainer.addAll(BankValueList);
+
 		paymentTermsBox.setValue(contractPayment.getPaymentTerm());
 		if (contractPayment.getBankAccount() != null) {
 			accountBox.setValue(contractPayment.getBankAccount().getAccountNo());
@@ -501,7 +506,7 @@ public class UpdatePayMentWindow extends Window {
 		//account的下拉值由bank决定
 		accountBox.setValue(contractPayment.getBankAccount());
 		paymentDateField.setValue(contractPayment.getPaymentDate());
-		if (contractPayment.getPaymentTerm().getId().equals(169)) {
+		if (contractPayment.getPaymentTerm()!=null&&contractPayment.getPaymentTerm().getId().equals(169)) {
 			trExpriedDateLabel.setVisible(true);
 			trExpriedDate.setVisible(true);
 		}

@@ -243,4 +243,5 @@ public class ItemConstants {
 	
 	public static final int ITEM_PAYMENT_LC = 12;
 	
+	public static final int COMPANY_PSU = 1;
 }

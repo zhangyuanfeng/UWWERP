@@ -223,8 +223,10 @@ public class BrowsePaymentWindow extends Window {
 
 		PaymentRefValue.setValue(contractPayment.getPaymentRef());
 		CounterpartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
-		OperationUserValue.setValue(contractPayment.getRequester().getUserid());
-		PaymentTermsValue.setValue(contractPayment.getPaymentTerm().getName());
+		if(contractPayment.getRequester()!=null)
+			OperationUserValue.setValue(contractPayment.getRequester().getUserid());
+		if(contractPayment.getPaymentTerm()!=null)
+			PaymentTermsValue.setValue(contractPayment.getPaymentTerm().getName());
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
 		if (contractPayment.getBankAccount() != null) {
 			AccountValue.setValue(contractPayment.getBankAccount().getAccountNo());

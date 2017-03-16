@@ -136,7 +136,9 @@ public class ViewPriceComponentQPWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ResourcePriceQp elementData = (ResourcePriceQp) itemId;
-				return new Label(elementData.getReferenceEventId().getName());
+				if(elementData.getReferenceEventId()!=null)
+					return new Label(elementData.getReferenceEventId().getName());
+				else return new Label();
 			}
 		});
 		

@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -192,7 +193,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		AmountValue = new TextField();
 		AmountValue.setEnabled(false);
 		AmountValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$", "The Amount is a Double and has 1-2 decimal places."));
 		gridLayout.addComponent(AmountValue, 1, 1);
 
 		AmountValue.addValueChangeListener(e -> {
@@ -420,7 +421,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
 			contractInvoice.setDetail(detailValue.getValue());
 
-
+			contractInvoice = contractInvoiceService.save(contractInvoice);
 
 			if(contractInvoiceDetails.size() > 0){
 				ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
@@ -450,7 +451,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				
 			}
 			
-			contractInvoice = contractInvoiceService.save(contractInvoice);
 
 			// Detail集赋予contractInvoice
 			for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
@@ -684,7 +684,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
 						totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());
 					}
-					AmountValue.setValue(totalAmount.toString());
+					
+					DecimalFormat df = new DecimalFormat("###.00"); 
+					AmountValue.setValue(df.format(totalAmount));
 					submit.setEnabled(true);
 
 				} catch (InvalidValueException e2) {
@@ -723,6 +725,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		StatusValue.setValue(contractInvoice.getInvoiceStatusId().getName());
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate());
 		CurrencyValue.setValue(contractInvoice.getCurrency());
+		InvoiceTypeValue.setValue(contractInvoice.getInvoiceType());
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
 		}
@@ -929,7 +932,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				amount = amount - invoice.getAmount();
 			}
 		}
-		AmountValue.setValue(amount.toString());
+		DecimalFormat df = new DecimalFormat("###.00"); 
+		AmountValue.setValue(df.format(amount));
 	}
 
 }

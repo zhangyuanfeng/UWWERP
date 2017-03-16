@@ -191,6 +191,9 @@ public class IntentionDetailView extends CustomComponent {
 
 		// 审批
 		postBtn.addClickListener(e -> {
+			contract.setOfferConfirmationDate(new Date());
+			contractService.save(contract);
+			
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey("IntentionConfirm").latestVersion().singleResult();
 

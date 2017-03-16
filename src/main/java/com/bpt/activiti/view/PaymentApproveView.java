@@ -200,7 +200,8 @@ public class PaymentApproveView extends CustomComponent {
 		PaymentRefValue.setValue(contractPayment.getPaymentRef());
 		CounterpartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
 		OperationUserValue.setValue(contractPayment.getRequester().getUserid());
-		PaymentTermsValue.setValue(contractPayment.getPaymentTerm().getName());
+		if(contractPayment.getPaymentTerm()!=null)
+			PaymentTermsValue.setValue(contractPayment.getPaymentTerm().getName());
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
 		if (contractPayment.getBankAccount() != null) {
 			AccountValue.setValue(contractPayment.getBankAccount().getAccountNo());

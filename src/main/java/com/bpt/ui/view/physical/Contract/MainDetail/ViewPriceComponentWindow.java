@@ -323,8 +323,8 @@ public class ViewPriceComponentWindow extends Window  {
                         if(component.getComponentType().getId()==14){
                             if(!elements.contains(element)){
                                 elements.addElement(element);
+                                PriceComponentList.add(component);
                             }
-                               PriceComponentList.add(component);
                         }
                     }
                 }

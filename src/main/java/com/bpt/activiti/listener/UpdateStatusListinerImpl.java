@@ -202,8 +202,10 @@ public class UpdateStatusListinerImpl implements TaskListener, ExecutionListener
 
 		if (costType.equals("Invoice")) {
 
+			System.out.println(costId);
 			ContractInvoice contractInvoice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
 
+			
 			if (contractInvoice != null) {
 				ItemGroup statusGroup = new ItemGroup();
 				statusGroup.setId(ItemConstants.GROUP_INVOICE_STATUS);

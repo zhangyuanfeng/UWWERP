@@ -15,8 +15,8 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.activiti.view.ComodityCostConfirmView;
 import com.bpt.activiti.view.ContractApproveView;
-import com.bpt.activiti.view.ContractInvoiceView;
 import com.bpt.activiti.view.CostConfirmView;
+import com.bpt.activiti.view.InvoiceApproveView;
 import com.bpt.activiti.view.LCApproveView;
 import com.bpt.activiti.view.PaymentApproveView;
 import com.bpt.entity.Contract;
@@ -243,7 +243,7 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
     		
     		ContractInvoice contractInvoice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
 	        if(contractInvoice !=null){
-	        	ContractInvoiceView mainView =context.getBean(ContractInvoiceView.class);
+	        	InvoiceApproveView mainView =context.getBean(InvoiceApproveView.class);
 				mainView.initEditData(contractInvoice);
 				mainLayout.addComponent(mainView);
 	        }

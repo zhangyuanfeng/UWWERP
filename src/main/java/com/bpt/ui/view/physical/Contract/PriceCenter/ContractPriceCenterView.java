@@ -389,7 +389,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			finalapprove.addClickListener(e->{
 				
 				ApprovePriceViewWindow approvePriceViewWindow =new ApprovePriceViewWindow(context);
-				approvePriceViewWindow.initData(resourceItem,provisionalparameterPeriod.getValue().toString(),provisionalQuantityPeriod.getValue().toString(),ItemConstants.ITEM_FINAL_PRICE);
+				approvePriceViewWindow.initData(resourceItem,finalparameterPeriod.getValue().toString(),finalQuantityPeriod.getValue().toString(),ItemConstants.ITEM_FINAL_PRICE);
 				approvePriceViewWindow.setWidth("800px");
 				UI.getCurrent().addWindow(approvePriceViewWindow);
 				
