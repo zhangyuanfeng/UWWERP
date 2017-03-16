@@ -1,17 +1,13 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
-import java.io.ByteArrayInputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
-
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
@@ -22,7 +18,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
-import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
@@ -31,10 +26,8 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
-import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
-import com.bpt.entity.Port;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
 import com.bpt.service.CompanyService;
@@ -51,17 +44,11 @@ import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractView;
-import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
-import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
-import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
-import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
-import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.validator.DateRangeValidator;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -72,7 +59,6 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
@@ -111,7 +97,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private UserService userService;
 
 	private PortService portService;
-	
+
 	private TaskService taskService;
 
 	private ContractresourceService contractresourceService;
@@ -121,13 +107,13 @@ public class ContractDetailMainView extends CustomComponent {
 	private ContractresourcePriceService contractresourcePriceService;
 
 	private ResourceComponentService resourceComponentService;
-	
+
 	private ContractShipmentEventService contractShipmentEventService;
 
 	private VerticalLayout commodityLayout;
 
 	private HorizontalLayout operation;
-	
+
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 
 	private Label refName;
@@ -197,15 +183,15 @@ public class ContractDetailMainView extends CustomComponent {
 
 	// 主信息容器
 	private ERPPanel mainInfoPanel;
-	
+
 	private FtpSource ftpSource;
 
 	private ContractEventFileService contractEventFileService;
-	
+
 	private BeanItemContainer contractEventFileContainer;
-	
+
 	private Table table;
-	
+
 	public ContractDetailMainView(@Autowired ApplicationContext context) {
 
 		this.context = context;
@@ -243,14 +229,13 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoLayout.setWidth("100%");
 		mainInfoLayout.setSpacing(true);
 		mainLayout.addComponent(mainInfoLayout);
-	
 
 		operation = new HorizontalLayout();
 
 		mainLayout.addComponent(operation);
 
 		operation.setWidth("100%");
-		
+
 		// 右边的上传文件文件布局
 		VerticalLayout rightlayout = new VerticalLayout();
 		rightlayout.setSpacing(true);
@@ -261,7 +246,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		upload = new Upload(null, receiver);
 		upload.addStyleName("erp-primary");
-		
+
 		upload.setEnabled(false);
 
 		/**
@@ -315,34 +300,34 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 		table.setVisibleColumns("fileName", "action");
 		rightlayout.addComponents(filename, upload, table);
-	
+
 		// 点击上传
 		ftpSource = context.getBean(FtpSource.class, receiver);
 		upload.addSucceededListener(new SucceededListener() {
-					@Override
-					public void uploadSucceeded(SucceededEvent event) {
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
 
-						// create object
-						ContractEventFile contractEventFile = new ContractEventFile();
-						contractEventFile.setFileName(receiver.getOldName());
-						contractEventFile.setFileLocation(receiver.getNewName());
-						if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
-							ftpSource.uploadFileFtp();
-							contractEventFileList.add(contractEventFile);
-							contractEventFileContainer.removeAllItems();
-							contractEventFileContainer.addAll(contractEventFileList);
-							
-							Item contractEvent = new Item();
-							contractEvent.setId(ItemConstants.ITEM_CONTRACT);
+				// create object
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
+					ftpSource.uploadFileFtp();
+					contractEventFileList.add(contractEventFile);
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
 
-							ContractShipmentEvent contractShipEvent = contractShipmentEventService.findByContractAndEventId(contract,
-									contractEvent);		
-							contractShipmentEventService.save(contractShipEvent, contractEventFileList);
-						} else {
-							NotificationUtil.error("Please select the correct file upload ");
-						}
+					Item contractEvent = new Item();
+					contractEvent.setId(ItemConstants.ITEM_CONTRACT);
 
-					}
+					ContractShipmentEvent contractShipEvent = contractShipmentEventService
+							.findByContractAndEventId(contract, contractEvent);
+					contractShipmentEventService.save(contractShipEvent, contractEventFileList);
+				} else {
+					NotificationUtil.error("Please select the correct file upload ");
+				}
+
+			}
 		});
 
 		mainLayout.addComponent(rightlayout);
@@ -380,7 +365,7 @@ public class ContractDetailMainView extends CustomComponent {
 		// operation.addComponent(ConSubmit);
 		// operation.setComponentAlignment(ConSubmit, Alignment.MIDDLE_CENTER);
 		mainInfoPanel.addHeaderComponents(ConSubmit);
-		
+
 		ConCancel = new Button("Contract Cancel");
 		ConCancel.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(ConCancel);
@@ -391,73 +376,79 @@ public class ContractDetailMainView extends CustomComponent {
 
 		ConCancel.addClickListener(e -> {
 			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
-					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list(); 
-			for(Task task:taskList){
+					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+			for (Task task : taskList) {
 				Map<String, String> processInsteanceVariables = new HashMap<>();
 				processInsteanceVariables.put("RejectedAction", "Delete");
 				taskService.setVariables(task.getId(), processInsteanceVariables);
 				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
 				taskService.complete(task.getId());
 			}
-			
+
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
-			if(taskList.size() == 0){
+			if (taskList.size() == 0) {
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
 				variables.put("eventType", "Contract");
 				variables.put("eventAction", "Delete");
 				variables.put("eventUser", getCurrentUser().getUserid());
 				variables.put("eventId", new Integer(contract.getId()).toString());
-	
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
+
+				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+						variables);
 			}
-			
+
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 			UI.getCurrent().getNavigator().getCurrentView();
-			
+
 		});
-		
+
 		ConSubmit.addClickListener(e -> {
-			
-			if(contractType.getValue()==null){
+
+			if (contractType.getValue() == null) {
 				NotificationUtil.error("Contract Type can not be null.");
 				return;
 			}
-			
-			if(paymentTerm.getValue()==null){
+
+			if (paymentTerm.getValue() == null) {
 				NotificationUtil.error("Payment Terms can not be null.");
 				return;
 			}
-			
-			if(contract.getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractDraft){
+
+			//判断资源是否有必填项未填
+			if (!checkResource(contract)) {
+				return;
+			}
+
+			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
-	
+
 				Map<String, String> variables = new HashMap<String, String>();
 				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
 				variables.put("eventType", "Contract");
 				variables.put("eventAction", "Submit");
 				variables.put("eventUser", getCurrentUser().getUserid());
 				variables.put("eventId", new Integer(contract.getId()).toString());
-	
+
 				formService.submitStartFormData(processDefintition.getId(), variables);
-	
+
 				UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 				UI.getCurrent().getNavigator().getCurrentView();
 			}
-			
-			if(contract.getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractRejected){
+
+			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
 				List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
-						.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list(); 
-				for(Task task:taskList){
+						.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+				for (Task task : taskList) {
 					Map<String, String> processInsteanceVariables = new HashMap<>();
 					processInsteanceVariables.put("RejectedAction", "ReSubmit");
 					taskService.setVariables(task.getId(), processInsteanceVariables);
 					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
 					taskService.complete(task.getId());
 				}
-				
+
 				UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
 				UI.getCurrent().getNavigator().getCurrentView();
 			}
@@ -480,7 +471,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addBottomComponents(commAdd, "left");
 
 		// mainLayout.addComponent(commAdd);
-		//mainInfoPanel.addBottomComponents(commAdd, "left");
+		// mainInfoPanel.addBottomComponents(commAdd, "left");
 
 		mainLayout.addComponent(footLayout);
 		mainLayout.setSizeFull();
@@ -932,7 +923,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(Edit);
 
 			mainInfoPanel.addHeaderComponents(ConSubmit);
-			
+
 			mainInfoPanel.addHeaderComponents(ConCancel);
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
@@ -947,7 +938,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(Edit);
 
 			mainInfoPanel.addHeaderComponents(ConSubmit);
-			
+
 			mainInfoPanel.addHeaderComponents(ConCancel);
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
@@ -1087,7 +1078,7 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		contractService.save(contract);
-		
+
 	}
 
 	// 主项Label显示的页面
@@ -1399,21 +1390,21 @@ public class ContractDetailMainView extends CustomComponent {
 
 		ContractShipmentEvent contractShipmentEvent = contractShipmentEventService.findByContractAndEventId(contract,
 				contractEvent);
-		
+
 		contractEventFileList.clear();
-		
-		if(contractShipmentEvent!=null && contractShipmentEvent.getContractEventFileList()!=null){
+
+		if (contractShipmentEvent != null && contractShipmentEvent.getContractEventFileList() != null) {
 			for (ContractEventFile contractEventFile : contractShipmentEvent.getContractEventFileList()) {
 				contractEventFileList.add(contractEventFile);
 			}
 			contractEventFileContainer.removeAllItems();
 			contractEventFileContainer.addAll(contractEventFileList);
-		}else{
+		} else {
 			contractEventFileContainer.removeAllItems();
 		}
-		
+
 		table.setPageLength(table.getItemIds().size());
-		
+
 		// 初始化子项资源
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		commodityLayout.removeAllComponents();
@@ -1427,10 +1418,12 @@ public class ContractDetailMainView extends CustomComponent {
 				if (contract.getRoleId() != null && contract.getRoleId().getName().equals("Seller")) {
 					StringBuffer sb = new StringBuffer();
 					sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef())
-					.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? "" : resourceItem.getCounterpartyResource().getResourceRef()).append(">");
-				
+							.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
+									: resourceItem.getCounterpartyResource().getResourceRef())
+							.append(">");
+
 					commodityInfoPanel.setHeader(sb.toString());
-				} else 
+				} else
 					commodityInfoPanel.setHeader("Resource" + i + ": " + resourceItem.getResourceRef());
 				commodityLayout.addComponent(commodityInfoPanel);
 
@@ -1496,7 +1489,7 @@ public class ContractDetailMainView extends CustomComponent {
 				else
 					laycanStartDateValue = new Label();
 				laycanStartDateValue.addStyleName("erp-form-control");
-				
+
 				// Laycan End Date
 				Label laycanEndDateLabel = new Label("Laycan End Date:");
 				laycanEndDateLabel.addStyleName("erp-control-label");
@@ -1506,7 +1499,7 @@ public class ContractDetailMainView extends CustomComponent {
 				else
 					laycanEndDateValue = new Label();
 				laycanEndDateValue.addStyleName("erp-form-control");
-				
+
 				// ************* Line 7 *****************
 				// Load Port
 				Label loadPortLabel = new Label("Load Port:");
@@ -1514,26 +1507,29 @@ public class ContractDetailMainView extends CustomComponent {
 				Label loadPortValue = new Label(
 						resourceItem.getLoadPort() == null ? "" : resourceItem.getLoadPort().getName());
 				loadPortValue.addStyleName("erp-form-control");
-				
+
 				// Load Start Date
-//				Label loadStartDateValueLabel = new Label("Load Start Date:");
-//				loadStartDateValueLabel.addStyleName("erp-control-label");
-//				Label loadStartDateValue;
-//				if (resourceItem.getLoadDateStart() != null)
-//					loadStartDateValue = new Label(sdfhms.format(resourceItem.getLoadDateStart()));
-//				else
-//					loadStartDateValue = new Label();
-//				loadStartDateValue.addStyleName("erp-form-control");
-				
+				// Label loadStartDateValueLabel = new Label("Load Start
+				// Date:");
+				// loadStartDateValueLabel.addStyleName("erp-control-label");
+				// Label loadStartDateValue;
+				// if (resourceItem.getLoadDateStart() != null)
+				// loadStartDateValue = new
+				// Label(sdfhms.format(resourceItem.getLoadDateStart()));
+				// else
+				// loadStartDateValue = new Label();
+				// loadStartDateValue.addStyleName("erp-form-control");
+
 				// Load End Date
-//				Label loadEndDateValueLabel = new Label("Load End Date:");
-//				loadEndDateValueLabel.addStyleName("erp-control-label");
-//				Label loadEndDateValue;
-//				if (resourceItem.getLoadDateEnd() != null)
-//					loadEndDateValue = new Label(sdfhms.format(resourceItem.getLoadDateEnd()));
-//				else
-//					loadEndDateValue = new Label();
-//				loadEndDateValue.addStyleName("erp-form-control");
+				// Label loadEndDateValueLabel = new Label("Load End Date:");
+				// loadEndDateValueLabel.addStyleName("erp-control-label");
+				// Label loadEndDateValue;
+				// if (resourceItem.getLoadDateEnd() != null)
+				// loadEndDateValue = new
+				// Label(sdfhms.format(resourceItem.getLoadDateEnd()));
+				// else
+				// loadEndDateValue = new Label();
+				// loadEndDateValue.addStyleName("erp-form-control");
 
 				// Discharging Port
 				Label dischargingPortLabel = new Label("Discharging Port:");
@@ -1541,17 +1537,19 @@ public class ContractDetailMainView extends CustomComponent {
 				Label dischargingPortValue = new Label(
 						resourceItem.getDischargingPort() == null ? "" : resourceItem.getDischargingPort().getName());
 				dischargingPortValue.addStyleName("erp-form-control");
-				
+
 				// Discharge End Date
-//				Label dischargeEndDateValueLabel = new Label("Discharge End Date:");
-//				dischargeEndDateValueLabel.addStyleName("erp-control-label");
-//				Label dischargeEndDateValue;
-//				if (resourceItem.getUnloadDateEnd() != null)
-//					dischargeEndDateValue = new Label(sdfhms.format(resourceItem.getUnloadDateEnd()));
-//				else
-//					dischargeEndDateValue = new Label();
-//				dischargeEndDateValue.addStyleName("erp-form-control");
-				
+				// Label dischargeEndDateValueLabel = new Label("Discharge End
+				// Date:");
+				// dischargeEndDateValueLabel.addStyleName("erp-control-label");
+				// Label dischargeEndDateValue;
+				// if (resourceItem.getUnloadDateEnd() != null)
+				// dischargeEndDateValue = new
+				// Label(sdfhms.format(resourceItem.getUnloadDateEnd()));
+				// else
+				// dischargeEndDateValue = new Label();
+				// dischargeEndDateValue.addStyleName("erp-form-control");
+
 				// ************* Line 8 *****************
 				// Incoterms
 				Label incotermsLabel = new Label("Incoterms:");
@@ -1568,18 +1566,18 @@ public class ContractDetailMainView extends CustomComponent {
 						resourceItem.getSettlement() == null ? "" : resourceItem.getSettlement().getName());
 				settlementValue.addStyleName("erp-form-control");
 				settlementValue.setWidth("100%");
-				
+
 				Label feSettlementLabel = new Label("Fe Settlement:");
 				feSettlementLabel.addStyleName("erp-control-label");
 				Label feSettlementValue = new Label(
 						resourceItem.getFeSettlement() == null ? "" : resourceItem.getFeSettlement().getName());
 				feSettlementValue.addStyleName("erp-form-control");
 				feSettlementValue.setWidth("100%");
-				
+
 				Label chemicalSettlementLabel = new Label("Chemical Settlement:");
 				chemicalSettlementLabel.addStyleName("erp-control-label");
-				Label chemicalSettlementValue = new Label(
-						resourceItem.getChemicalSettlement() == null ? "" : resourceItem.getChemicalSettlement().getName());
+				Label chemicalSettlementValue = new Label(resourceItem.getChemicalSettlement() == null ? ""
+						: resourceItem.getChemicalSettlement().getName());
 				chemicalSettlementValue.addStyleName("erp-form-control");
 				chemicalSettlementValue.setWidth("100%");
 
@@ -1610,19 +1608,20 @@ public class ContractDetailMainView extends CustomComponent {
 				Label memoValue = new Label(resourceItem.getMemo() == null ? "" : resourceItem.getMemo());
 				memoValue.addStyleName("erp-form-control");
 				memoValue.setWidth("100%");
-				
+
 				// Turntime
 				Label turntimeLabel = new Label("Turntime:");
 				turntimeLabel.addStyleName("erp-control-label");
 				Label turntimeValue = new Label(resourceItem.getTurntime() == null ? "" : resourceItem.getTurntime());
 				turntimeLabel.addStyleName("erp-form-control");
-				
+
 				// Demurrage Rate
 				Label demurrageRateLabel = new Label("Demurrage Rate:");
 				demurrageRateLabel.addStyleName("erp-control-label");
-				Label demurrageRateValue = new Label(resourceItem.getDemurrageRate() == null ? "" : resourceItem.getDemurrageRate().toString());
+				Label demurrageRateValue = new Label(
+						resourceItem.getDemurrageRate() == null ? "" : resourceItem.getDemurrageRate().toString());
 				demurrageRateLabel.addStyleName("erp-form-control");
-				
+
 				// Latest shipment Date
 				Label latestShipmentDateLabel = new Label("Latest shipment Date:");
 				latestShipmentDateLabel.addStyleName("erp-control-label");
@@ -1666,14 +1665,15 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(loadPortValue, 1, 6);
 				commodityInfo.addComponent(latestShipmentDateLabel, 2, 6);
 				commodityInfo.addComponent(latestShipmentDateValue, 3, 6);
-//				commodityInfo.addComponent(loadStartDateValueLabel, 0, 9);
-//				commodityInfo.addComponent(loadStartDateValue, 1, 9);
-//				commodityInfo.addComponent(loadEndDateValueLabel, 2, 9);
-//				commodityInfo.addComponent(loadEndDateValue, 3, 9);
+				// commodityInfo.addComponent(loadStartDateValueLabel, 0, 9);
+				// commodityInfo.addComponent(loadStartDateValue, 1, 9);
+				// commodityInfo.addComponent(loadEndDateValueLabel, 2, 9);
+				// commodityInfo.addComponent(loadEndDateValue, 3, 9);
 				commodityInfo.addComponent(dischargingPortLabel, 0, 7);
 				commodityInfo.addComponent(dischargingPortValue, 1, 7);
-//				commodityInfo.addComponent(dischargeEndDateValueLabel, 2, 10);
-//				commodityInfo.addComponent(dischargeEndDateValue, 3, 10);
+				// commodityInfo.addComponent(dischargeEndDateValueLabel, 2,
+				// 10);
+				// commodityInfo.addComponent(dischargeEndDateValue, 3, 10);
 				commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 7);
 				commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 7);
 				commodityInfo.addComponent(incotermsLabel, 0, 8);
@@ -1704,16 +1704,16 @@ public class ContractDetailMainView extends CustomComponent {
 				provisionalPriceTable.addStyleName("erp-table erp-table-striped");
 				provisionalPriceTable.setCaption("Provisional Price");
 				provisionalPriceTable.setWidth("90%");
-				BeanItemContainer provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
+				BeanItemContainer provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
+						ContractResourcePrice.class);
 				provisionalPriceTable.setContainerDataSource(provisionalPriceContainer);
-				
+
 				Item provisionalPriceType = new Item();
 				provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
-				provisionalPriceContainer.addAll(
-						contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
+				provisionalPriceContainer.addAll(contractresourcePriceService
+						.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
 				provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
 
-				
 				provisionalPriceTable.setColumnHeader("componentName", "Component Name");
 				provisionalPriceTable.setColumnHeader("componentDetail", "Detail");
 				provisionalPriceTable.setColumnHeader("uom", "UOM");
@@ -1747,7 +1747,8 @@ public class ContractDetailMainView extends CustomComponent {
 						return operationLayout;
 					}
 				});
-				provisionalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
+				provisionalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
+						"action");
 
 				commodityLayout.addComponents(provisionalPriceTable);
 
@@ -1755,20 +1756,20 @@ public class ContractDetailMainView extends CustomComponent {
 				finalPriceTable.addStyleName("erp-table erp-table-striped");
 				finalPriceTable.setCaption("Final Price");
 				finalPriceTable.setWidth("90%");
-				BeanItemContainer finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
+				BeanItemContainer finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
+						ContractResourcePrice.class);
 				finalPriceTable.setContainerDataSource(finalPriceContainer);
 				finalPriceTable.setColumnHeader("componentName", "Component Name");
 				finalPriceTable.setColumnHeader("componentDetail", "Detail");
 				finalPriceTable.setColumnHeader("uom", "UOM");
 				finalPriceTable.setColumnHeader("precision", "Precision");
 				finalPriceTable.setColumnHeader("action", "Action");
-				
+
 				Item finalPriceType = new Item();
 				finalPriceType.setId(ItemConstants.ITEM_FINAL_PRICE);
-				finalPriceContainer
-						.addAll(contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
+				finalPriceContainer.addAll(
+						contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
 				finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
-
 
 				finalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
 					@Override
@@ -1800,7 +1801,7 @@ public class ContractDetailMainView extends CustomComponent {
 				finalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
 
 				commodityLayout.addComponents(finalPriceTable);
-				
+
 				Button commEdit = new Button("Edit");
 				commEdit.addStyleName("erp-btn erp-primary");
 				// commoperation.addComponent(commEdit);
@@ -1871,17 +1872,19 @@ public class ContractDetailMainView extends CustomComponent {
 			int i = 1;
 			for (Contractresource resourceItem : resourceList) {
 				SimpleDateFormat sdfhms = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
-				
+
 				// 自定义容器
 				ERPPanel commodityInfoPanel = new ERPPanel();
 				// commodityInfoPanel.addStyleName("erp-mr-10");
 				if (contract.getRoleId() != null && contract.getRoleId().getName().equals("Seller")) {
 					StringBuffer sb = new StringBuffer();
 					sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef())
-					.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? "" : resourceItem.getCounterpartyResource().getResourceRef()).append(">");
-				
+							.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
+									: resourceItem.getCounterpartyResource().getResourceRef())
+							.append(">");
+
 					commodityInfoPanel.setHeader(sb.toString());
-				} else 
+				} else
 					commodityInfoPanel.setHeader("Resource" + i + ": " + resourceItem.getResourceRef());
 				commodityLayout.addComponent(commodityInfoPanel);
 
@@ -1947,7 +1950,7 @@ public class ContractDetailMainView extends CustomComponent {
 				else
 					laycanStartDateValue = new Label();
 				laycanStartDateValue.addStyleName("erp-form-control");
-				
+
 				// Laycan End Date
 				Label laycanEndDateLabel = new Label("Laycan End Date:");
 				laycanEndDateLabel.addStyleName("erp-control-label");
@@ -1957,7 +1960,7 @@ public class ContractDetailMainView extends CustomComponent {
 				else
 					laycanEndDateValue = new Label();
 				laycanEndDateValue.addStyleName("erp-form-control");
-				
+
 				// ************* Line 7 *****************
 				// Load Port
 				Label loadPortLabel = new Label("Load Port:");
@@ -1965,26 +1968,29 @@ public class ContractDetailMainView extends CustomComponent {
 				Label loadPortValue = new Label(
 						resourceItem.getLoadPort() == null ? "" : resourceItem.getLoadPort().getName());
 				loadPortValue.addStyleName("erp-form-control");
-				
+
 				// Load Start Date
-//				Label loadStartDateValueLabel = new Label("Load Start Date:");
-//				loadStartDateValueLabel.addStyleName("erp-control-label");
-//				Label loadStartDateValue;
-//				if (resourceItem.getLoadDateStart() != null)
-//					loadStartDateValue = new Label(sdfhms.format(resourceItem.getLoadDateStart()));
-//				else
-//					loadStartDateValue = new Label();
-//				loadStartDateValue.addStyleName("erp-form-control");
-				
+				// Label loadStartDateValueLabel = new Label("Load Start
+				// Date:");
+				// loadStartDateValueLabel.addStyleName("erp-control-label");
+				// Label loadStartDateValue;
+				// if (resourceItem.getLoadDateStart() != null)
+				// loadStartDateValue = new
+				// Label(sdfhms.format(resourceItem.getLoadDateStart()));
+				// else
+				// loadStartDateValue = new Label();
+				// loadStartDateValue.addStyleName("erp-form-control");
+
 				// Load End Date
-//				Label loadEndDateValueLabel = new Label("Load End Date:");
-//				loadEndDateValueLabel.addStyleName("erp-control-label");
-//				Label loadEndDateValue;
-//				if (resourceItem.getLoadDateEnd() != null)
-//					loadEndDateValue = new Label(sdfhms.format(resourceItem.getLoadDateEnd()));
-//				else
-//					loadEndDateValue = new Label();
-//				loadEndDateValue.addStyleName("erp-form-control");
+				// Label loadEndDateValueLabel = new Label("Load End Date:");
+				// loadEndDateValueLabel.addStyleName("erp-control-label");
+				// Label loadEndDateValue;
+				// if (resourceItem.getLoadDateEnd() != null)
+				// loadEndDateValue = new
+				// Label(sdfhms.format(resourceItem.getLoadDateEnd()));
+				// else
+				// loadEndDateValue = new Label();
+				// loadEndDateValue.addStyleName("erp-form-control");
 
 				// Discharging Port
 				Label dischargingPortLabel = new Label("Discharging Port:");
@@ -1992,17 +1998,19 @@ public class ContractDetailMainView extends CustomComponent {
 				Label dischargingPortValue = new Label(
 						resourceItem.getDischargingPort() == null ? "" : resourceItem.getDischargingPort().getName());
 				dischargingPortValue.addStyleName("erp-form-control");
-				
+
 				// Discharge End Date
-//				Label dischargeEndDateValueLabel = new Label("Discharge End Date:");
-//				dischargeEndDateValueLabel.addStyleName("erp-control-label");
-//				Label dischargeEndDateValue;
-//				if (resourceItem.getUnloadDateEnd() != null)
-//					dischargeEndDateValue = new Label(sdfhms.format(resourceItem.getUnloadDateEnd()));
-//				else
-//					dischargeEndDateValue = new Label();
-//				dischargeEndDateValue.addStyleName("erp-form-control");
-				
+				// Label dischargeEndDateValueLabel = new Label("Discharge End
+				// Date:");
+				// dischargeEndDateValueLabel.addStyleName("erp-control-label");
+				// Label dischargeEndDateValue;
+				// if (resourceItem.getUnloadDateEnd() != null)
+				// dischargeEndDateValue = new
+				// Label(sdfhms.format(resourceItem.getUnloadDateEnd()));
+				// else
+				// dischargeEndDateValue = new Label();
+				// dischargeEndDateValue.addStyleName("erp-form-control");
+
 				// ************* Line 8 *****************
 				// Incoterms
 				Label incotermsLabel = new Label("Incoterms:");
@@ -2019,18 +2027,18 @@ public class ContractDetailMainView extends CustomComponent {
 						resourceItem.getSettlement() == null ? "" : resourceItem.getSettlement().getName());
 				settlementValue.addStyleName("erp-form-control");
 				settlementValue.setWidth("100%");
-				
+
 				Label feSettlementLabel = new Label("Fe Settlement:");
 				feSettlementLabel.addStyleName("erp-control-label");
 				Label feSettlementValue = new Label(
 						resourceItem.getFeSettlement() == null ? "" : resourceItem.getFeSettlement().getName());
 				feSettlementValue.addStyleName("erp-form-control");
 				feSettlementValue.setWidth("100%");
-				
+
 				Label chemicalSettlementLabel = new Label("Chemical Settlement:");
 				chemicalSettlementLabel.addStyleName("erp-control-label");
-				Label chemicalSettlementValue = new Label(
-						resourceItem.getChemicalSettlement() == null ? "" : resourceItem.getChemicalSettlement().getName());
+				Label chemicalSettlementValue = new Label(resourceItem.getChemicalSettlement() == null ? ""
+						: resourceItem.getChemicalSettlement().getName());
 				chemicalSettlementValue.addStyleName("erp-form-control");
 				chemicalSettlementValue.setWidth("100%");
 
@@ -2061,19 +2069,20 @@ public class ContractDetailMainView extends CustomComponent {
 				Label memoValue = new Label(resourceItem.getMemo() == null ? "" : resourceItem.getMemo());
 				memoValue.addStyleName("erp-form-control");
 				memoValue.setWidth("100%");
-				
+
 				// Turntime
 				Label turntimeLabel = new Label("Turntime:");
 				turntimeLabel.addStyleName("erp-control-label");
 				Label turntimeValue = new Label(resourceItem.getTurntime() == null ? "" : resourceItem.getTurntime());
 				turntimeLabel.addStyleName("erp-form-control");
-				
+
 				// Demurrage Rate
 				Label demurrageRateLabel = new Label("Demurrage Rate:");
 				demurrageRateLabel.addStyleName("erp-control-label");
-				Label demurrageRateValue = new Label(resourceItem.getDemurrageRate() == null ? "" : resourceItem.getDemurrageRate().toString());
+				Label demurrageRateValue = new Label(
+						resourceItem.getDemurrageRate() == null ? "" : resourceItem.getDemurrageRate().toString());
 				demurrageRateLabel.addStyleName("erp-form-control");
-				
+
 				// Latest shipment Date
 				Label latestShipmentDateLabel = new Label("Latest shipment Date:");
 				latestShipmentDateLabel.addStyleName("erp-control-label");
@@ -2117,14 +2126,15 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(loadPortValue, 1, 6);
 				commodityInfo.addComponent(latestShipmentDateLabel, 2, 6);
 				commodityInfo.addComponent(latestShipmentDateValue, 3, 6);
-//				commodityInfo.addComponent(loadStartDateValueLabel, 0, 9);
-//				commodityInfo.addComponent(loadStartDateValue, 1, 9);
-//				commodityInfo.addComponent(loadEndDateValueLabel, 2, 9);
-//				commodityInfo.addComponent(loadEndDateValue, 3, 9);
+				// commodityInfo.addComponent(loadStartDateValueLabel, 0, 9);
+				// commodityInfo.addComponent(loadStartDateValue, 1, 9);
+				// commodityInfo.addComponent(loadEndDateValueLabel, 2, 9);
+				// commodityInfo.addComponent(loadEndDateValue, 3, 9);
 				commodityInfo.addComponent(dischargingPortLabel, 0, 7);
 				commodityInfo.addComponent(dischargingPortValue, 1, 7);
-//				commodityInfo.addComponent(dischargeEndDateValueLabel, 2, 10);
-//				commodityInfo.addComponent(dischargeEndDateValue, 3, 10);
+				// commodityInfo.addComponent(dischargeEndDateValueLabel, 2,
+				// 10);
+				// commodityInfo.addComponent(dischargeEndDateValue, 3, 10);
 				commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 7);
 				commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 7);
 				commodityInfo.addComponent(incotermsLabel, 0, 8);
@@ -2145,21 +2155,21 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(turntimeValue, 1, 13);
 				commodityInfo.addComponent(demurrageRateLabel, 2, 13);
 				commodityInfo.addComponent(demurrageRateValue, 3, 13);
-				
+
 				Table provisionalPriceTable = new Table();
 				provisionalPriceTable.addStyleName("erp-table erp-table-striped");
 				provisionalPriceTable.setCaption("Provisional Price");
 				provisionalPriceTable.setWidth("90%");
-				BeanItemContainer provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
+				BeanItemContainer provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
+						ContractResourcePrice.class);
 				provisionalPriceTable.setContainerDataSource(provisionalPriceContainer);
-				
+
 				Item provisionalPriceType = new Item();
 				provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
-				provisionalPriceContainer.addAll(
-						contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
+				provisionalPriceContainer.addAll(contractresourcePriceService
+						.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
 				provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
 
-				
 				provisionalPriceTable.setColumnHeader("componentName", "Component Name");
 				provisionalPriceTable.setColumnHeader("componentDetail", "Detail");
 				provisionalPriceTable.setColumnHeader("uom", "UOM");
@@ -2193,7 +2203,8 @@ public class ContractDetailMainView extends CustomComponent {
 						return operationLayout;
 					}
 				});
-				provisionalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
+				provisionalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
+						"action");
 
 				commodityLayout.addComponents(provisionalPriceTable);
 
@@ -2201,20 +2212,20 @@ public class ContractDetailMainView extends CustomComponent {
 				finalPriceTable.addStyleName("erp-table erp-table-striped");
 				finalPriceTable.setCaption("Final Price");
 				finalPriceTable.setWidth("90%");
-				BeanItemContainer finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
+				BeanItemContainer finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
+						ContractResourcePrice.class);
 				finalPriceTable.setContainerDataSource(finalPriceContainer);
 				finalPriceTable.setColumnHeader("componentName", "Component Name");
 				finalPriceTable.setColumnHeader("componentDetail", "Detail");
 				finalPriceTable.setColumnHeader("uom", "UOM");
 				finalPriceTable.setColumnHeader("precision", "Precision");
 				finalPriceTable.setColumnHeader("action", "Action");
-				
+
 				Item finalPriceType = new Item();
 				finalPriceType.setId(ItemConstants.ITEM_FINAL_PRICE);
-				finalPriceContainer
-						.addAll(contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
+				finalPriceContainer.addAll(
+						contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
 				finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
-
 
 				finalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
 					@Override
@@ -2247,7 +2258,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				commodityLayout.addComponents(finalPriceTable);
 
-				Button commEdit = new Button("Edit");				
+				Button commEdit = new Button("Edit");
 				commodityInfoPanel.addHeaderComponents(commEdit);
 				commEdit.addStyleName("erp-btn erp-primary");
 				commEdit.addClickListener(e -> {
@@ -2312,4 +2323,60 @@ public class ContractDetailMainView extends CustomComponent {
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
+
+	public Boolean checkResource(Contract contract) {
+		Boolean cheResource = true;
+		List<Contractresource> contractresourceList = contractresourceService.findByContract(contract);
+		if (contractresourceList.size() < 1) {
+			return cheResource = true;
+		} else {
+
+			for (Contractresource contractresource : contractresourceList) {
+				if (contractresource.getCommodity() == null) {
+					NotificationUtil.error("Commodity of the resource  number " + contractresource.getResourceRef()
+							+ " can not be null");
+					return cheResource = false;
+				}
+				if (contractresource.getQuantity() == null || contractresource.getQuantity().equals("")) {
+					NotificationUtil.error("Quantity of the resource  number " + contractresource.getResourceRef()
+							+ " can not be null");
+					return cheResource = false;
+				}
+				if (contractresource.getUint() == null) {
+					NotificationUtil.error(
+							"Unit of the resource  number " + contractresource.getResourceRef() + " can not be null");
+					return cheResource = false;
+				}
+				if (contractresource.getCurrency() == null) {
+					NotificationUtil.error("Currency of the resource  number " + contractresource.getResourceRef()
+							+ " can not be null");
+					return cheResource = false;
+				}
+				if (contractresource.getLoadPort() == null) {
+					NotificationUtil.error("Load Port of the resource  number " + contractresource.getResourceRef()
+							+ "  can not be null");
+					return cheResource = false;
+				}
+				if (contractresource.getDischargingPort() == null) {
+					NotificationUtil.error("Discharging Port  of the resource  number "
+							+ contractresource.getResourceRef() + " can not be null");
+					return cheResource = false;
+				}
+				if (contractresource.getSettlement() == null) {
+					
+					NotificationUtil.error("Settlement of the resource  number " + contractresource.getResourceRef()
+							+ " can not be null");
+					return cheResource = false;
+				}
+				if (contractresource.getDemurrageRate().equals("")) {
+					NotificationUtil.error("DemurrageRate of the resource  number " + contractresource.getResourceRef()
+							+ " can not be null");
+					return cheResource = false;
+				}
+			}
+		}
+		return cheResource;
+
+	}
+
 }
