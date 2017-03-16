@@ -529,6 +529,7 @@ public class EditLCWindow extends Window {
 			lcBankReject.setId(ItemConstants.ITEM_Bank_Rejected);
 			lc.setStatus(lcBankReject);
 			lc = lcService.save(lc);
+			commitAfter();	
 		});
 	}
 	
@@ -710,7 +711,7 @@ public class EditLCWindow extends Window {
 				rejected.setVisible(true);
 			}
 			
-}
+	}
 	
 
     //提交后关闭

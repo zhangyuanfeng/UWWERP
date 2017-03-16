@@ -69,15 +69,6 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		
-		//工具条布局
-		CssLayout barlayout = new CssLayout();
-		barlayout.setWidth("100%");
-		mainLayout.addComponent(barlayout);
-		
-		// 选项
-		MenuBar menuBar = buildMenuBar();
-		barlayout.addComponent(menuBar);
-		
 		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
 		contentLayout.setSpacing(true);

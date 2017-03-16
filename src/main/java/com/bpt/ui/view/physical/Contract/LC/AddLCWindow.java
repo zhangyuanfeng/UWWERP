@@ -1272,7 +1272,7 @@ public class AddLCWindow extends Window {
 		PartialShipmentAllowedValue.setValue(lc.getPartialShipmentAllowed());
 		TranshipmentAllowedValue.setValue(lc.getTranshipmentAllowed());
 		LCAmountCalculationValue.setValue(lc.getLcAmountCalculation());
-		AnnualInterestRateValue.setValue(lc.getAnnualInterestRate());
+		AnnualInterestRateValue.setValue(lc.getAnnualInterestRate().toString());
 		LCReferenceValue.setValue(lc.getLcReference());
 		LCDescValue.setValue(lc.getLcShortDesc());
 		LatestShipmentDateValue.setValue(lc.getLatestShipmentDate());
