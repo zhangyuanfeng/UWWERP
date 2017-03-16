@@ -170,7 +170,7 @@ public class AddContractPaymentDetailWindow extends Window {
 				tmp = (Company) CounterpartyValue.getValue();
 			}
 			
-			contractInvoiceList = contractInvoiceDetailService.findByCompanyAndContract(tmp.getId(), contractRefValue.getValue());
+			contractInvoiceList = contractInvoiceDetailService.findByCompanyAndContractAndNotStatus(tmp.getId(), contractRefValue.getValue());
 
 			initData();
 		});

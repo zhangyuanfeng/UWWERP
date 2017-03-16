@@ -93,6 +93,10 @@ public class ItemConstants {
 	public static final int ITEM_INVOICE_APPROVED = 63;
 	// 开票完成
 	public static final int ITEM_INVOICE_COMPLETED = 64;
+	// 开票完成
+	public static final int ITEM_INVOICE_REJECTED = 65;
+	// 开票完成
+	public static final int ITEM_INVOICE_CANCEL = 67;
 	// 发票草稿
 	public static final int ITEM_INVOICE_DRAFT = 61;
 	// 银行

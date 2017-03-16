@@ -174,25 +174,25 @@ public class BrowseLCWindow extends Window {
 		LCAmountLabel.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(LCAmountLabel);
 		
-		Label PositiveTolerance = new Label("Amount Positive Tolerance %");
-		PositiveTolerance.addStyleName("erp-control-label");
-		PositiveToleranceLabel = new Label();
-		PositiveToleranceLabel.addStyleName("erp-form-control");
-		LCAmountLayout.addComponent(PositiveToleranceLabel);
-		
-		Label NegativeTolerance = new Label("Amount Negative Tolerance %");
-		NegativeTolerance.addStyleName("erp-control-label");
-		NegativeToleranceLabel = new Label();
-		NegativeToleranceLabel.addStyleName("erp-form-control");
-		LCAmountLayout.addComponent(NegativeToleranceLabel);
-		
 		Label plus = new Label(" +");
 		plus.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(plus);
 		
+//		Label PositiveTolerance = new Label("Amount Positive Tolerance %");
+//		PositiveTolerance.addStyleName("erp-control-label");
+		PositiveToleranceLabel = new Label();
+		PositiveToleranceLabel.addStyleName("erp-form-control");
+		LCAmountLayout.addComponent(PositiveToleranceLabel);
+		
 		Label symbol = new Label("%/-");
 		symbol.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(symbol);
+		
+//		Label NegativeTolerance = new Label("Amount Negative Tolerance %");
+//		NegativeTolerance.addStyleName("erp-control-label");
+		NegativeToleranceLabel = new Label();
+		NegativeToleranceLabel.addStyleName("erp-form-control");
+		LCAmountLayout.addComponent(NegativeToleranceLabel);
 		
 		Label percent = new Label("%");
 		percent.addStyleName("erp-form-control");
