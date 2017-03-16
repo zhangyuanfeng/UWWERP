@@ -16,6 +16,8 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
@@ -113,9 +115,13 @@ public class EditUserViewImpl extends Window implements EditUserView {
 		password.addValidator(new StringLengthValidator("The Password must be 1-20 characters.", 3, 20, false));
 		
 		firstname = new TextField(StringConstants.USER_FIRSTNAME);
+		firstname.setRequired(true);
+		firstname.setRequiredError(StringConstants.USER_FIRST_NAME_CAN_NOT_BE_NULL);
 		firstname.addValidator(new StringLengthValidator("The First Name must be 0-50 characters.", 0, 50, true));
 		
 		lastname = new TextField(StringConstants.USER_LASTNAME);
+		lastname.setRequired(true);
+		lastname.setRequiredError(StringConstants.USER_LAST_NAME_CAN_NOT_BE_NULL);
 		lastname.addValidator(new StringLengthValidator("The Last Name must be 0-50 characters.", 0, 50, true));
 		
 		mobile = new TextField(StringConstants.USER_MOBILE); 
@@ -125,7 +131,12 @@ public class EditUserViewImpl extends Window implements EditUserView {
 		email.addValidator(new RegexpValidator("\\w+([-+.]\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*","The E-Mail is not in the correct format."));
 		email.setWidth("250px");
 		
-		isActive=new CheckBox();		
+		//用户是否处于活动状态 isActive
+		HorizontalLayout isactivelayout=new HorizontalLayout();
+		isactivelayout.setSpacing(true);
+		isactivelayout.addComponent(new Label("isActived"));
+		isActive=new CheckBox();	
+		isactivelayout.addComponent(isActive);
 		
 		grid.addComponent(userid, 0, 0); 
 		grid.addComponent(password, 0, 1); 
@@ -133,7 +144,7 @@ public class EditUserViewImpl extends Window implements EditUserView {
 		grid.addComponent(lastname, 0, 3);
 		grid.addComponent(mobile, 0, 4);
 		grid.addComponent(email, 0, 5);
-		grid.addComponent(isActive, 0, 6);
+		grid.addComponent(isactivelayout, 0, 6);
 		
 		return grid;
 	}
@@ -229,6 +240,20 @@ public class EditUserViewImpl extends Window implements EditUserView {
 				return;
 			}
 
+			if (firstname.getValue().isEmpty()) {
+				showInfo(StringConstants.USER_FIRST_NAME_CAN_NOT_BE_NULL);
+				submitEnable();
+				return;
+			}
+
+			if (lastname.getValue().isEmpty()) {
+				showInfo(StringConstants.USER_LAST_NAME_CAN_NOT_BE_NULL);
+				submitEnable();
+				return;
+			}
+
+			
+			
 			presenter.save();
 		});
 	}
