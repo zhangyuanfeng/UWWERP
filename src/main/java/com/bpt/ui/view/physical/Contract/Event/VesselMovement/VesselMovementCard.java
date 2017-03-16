@@ -138,7 +138,7 @@ public class VesselMovementCard extends CustomComponent {
 		else{
 			Item item =(Item) movementTypeValue.getValue();
 			contractShipmentEvent.setSubeventType(item);
-			if(contractShipmentEvent.getDetail()==null){
+			if(contractShipmentEvent.getDetail()==null){ 
 		       contractShipmentEvent.setDetail(item.getName());
 			}else{
 				StringBuffer buf=new StringBuffer(contractShipmentEvent.getDetail());
