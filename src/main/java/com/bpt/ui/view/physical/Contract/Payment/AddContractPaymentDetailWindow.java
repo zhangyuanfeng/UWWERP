@@ -112,7 +112,6 @@ public class AddContractPaymentDetailWindow extends Window {
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
 		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
-		CounterpartyValue.setNullSelectionItemId("");
 		
 		Label space1 = new Label("");
 		space1.setWidth("20px");

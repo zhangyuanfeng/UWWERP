@@ -93,7 +93,6 @@ public class AddContractInvoiceDetailWindow extends Window {
 		companyComboBox.setContainerDataSource(companyContainer);
 		companyComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		companyComboBox.setItemCaptionPropertyId("companyCode");
-		companyComboBox.setValue(counterparty);
 
 		Label space1 = new Label("");
 		space1.setWidth("20px");
@@ -129,13 +128,18 @@ public class AddContractInvoiceDetailWindow extends Window {
 */
 			contractCostList.clear();
 
-			Company tmp = counterparty;
+/*			Company tmp = counterparty;
 			if (counterparty.getId() == null) {
 				if (companyComboBox.getValue() != null) {
 					tmp = (Company) companyComboBox.getValue();
 				}
 			}
-
+*/
+			Company tmp = new Company();
+			if (companyComboBox.getValue() != null) {
+				tmp = (Company) companyComboBox.getValue();
+			}
+			
 			contractCostList = contractCostService.findByCompanyAndContractAndConfirm(tmp.getId(), contractRefValue.getValue());
 
 			initData();
