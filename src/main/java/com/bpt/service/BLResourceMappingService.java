@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.BLResourceMapping;
+import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ladingbill;
 import com.bpt.repository.BLResourceMappingRepository;
@@ -35,4 +36,8 @@ public class BLResourceMappingService {
 	public Double getLoadTotalQty(Contractresource contractresource) {
         return blResourceMappingRepository.getLoadTotalQty(contractresource);
     }
+	
+	public List<Ladingbill> findBLByContract(Contract contract) {
+		return blResourceMappingRepository.findBLByContract(contract);
+	}
 }
