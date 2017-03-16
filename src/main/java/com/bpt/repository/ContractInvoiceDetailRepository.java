@@ -1,6 +1,7 @@
 package com.bpt.repository;
 
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -52,4 +53,13 @@ public interface ContractInvoiceDetailRepository extends CrudRepository<Contract
 	
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t where lower(t.contractCost.contract.contractId) like %:contractId%")
 	public List<ContractInvoice> findByContract(@Param("contractId") String contractId);
+	
+	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t where lower(t.contractCost.contract.contractId) like %?1% and t.contractInvoice.invoiceStatusId.id not in (?2)")
+	public List<ContractInvoice> findByContractNotStatus(String contractId, Set<Integer> statusIds);
+	
+	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t where t.contractInvoice.counterpartyId.id= ?1 and t.contractInvoice.invoiceStatusId.id not in (?2)")
+	public List<ContractInvoice> findByCounterpartyIdNotStatus(int counterpartyId, Set<Integer> statusIds);
+	
+	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t where t.contractInvoice.counterpartyId.id= ?1 and lower(t.contractCost.contract.contractId) like %?2% and t.contractInvoice.invoiceStatusId.id not in (?3)")
+	public List<ContractInvoice> findByCounterpartyAndContractNotStatus(int counterpartyId, String contractId, Set<Integer> statusIds);
 }

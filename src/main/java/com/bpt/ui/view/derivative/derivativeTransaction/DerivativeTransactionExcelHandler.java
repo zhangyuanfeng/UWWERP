@@ -347,21 +347,38 @@ public class DerivativeTransactionExcelHandler {
 	}
 
 	private void setNumberColumn(DerivativeTransaction derivativeTransaction, HashMap<String, String> excelColumn, Cell dataCell) {
-		switch (excelColumn.get("name")) {
-		case "lot":
-			derivativeTransaction.setLot((int) dataCell.getNumericCellValue());
+		String criteria = "";
+		
+		switch (dataCell.getCellType()) {
+		case Cell.CELL_TYPE_NUMERIC: // 数字
+			criteria = dataCell.getNumericCellValue() + "";
 			break;
-		case "price":
-			derivativeTransaction.setPrice((double) dataCell.getNumericCellValue());
-			break;
-		case "commission":
-			derivativeTransaction.setCommission((double) dataCell.getNumericCellValue());;
-			break;
-		case "clearingFee":
-			derivativeTransaction.setClearingFee((double) dataCell.getNumericCellValue());
+		case Cell.CELL_TYPE_STRING: // 字符串
+			criteria = StringUtils.formatSpaces(dataCell.getStringCellValue());
 			break;
 		default:
+			dataCell.setCellType(Cell.CELL_TYPE_STRING);
+			criteria = StringUtils.formatSpaces(dataCell.toString());
 			break;
+		}
+		
+		if (criteria.matches("^\\d+(.\\d*)?$")) {
+			switch (excelColumn.get("name")) {
+			case "lot":
+				derivativeTransaction.setLot(new Integer(criteria));
+				break;
+			case "price":
+				derivativeTransaction.setPrice(new Double(criteria));
+				break;
+			case "commission":
+				derivativeTransaction.setCommission(new Double(criteria));;
+				break;
+			case "clearingFee":
+				derivativeTransaction.setClearingFee(new Double(criteria));
+				break;
+			default:
+				break;
+			}
 		}
 	}
 	
@@ -370,9 +387,9 @@ public class DerivativeTransactionExcelHandler {
 		String criteria = "";
 		
 		switch (dataCell.getCellType()) {
-//		case Cell.CELL_TYPE_NUMERIC: // 数字
-//			criteria = dataCell.getNumericCellValue() + "";
-//			break;
+		case Cell.CELL_TYPE_NUMERIC: // 数字
+			criteria = dataCell.getNumericCellValue() + "";
+			break;
 		case Cell.CELL_TYPE_STRING: // 字符串
 			criteria = StringUtils.formatSpaces(dataCell.getStringCellValue());
 			break;
@@ -421,9 +438,9 @@ public class DerivativeTransactionExcelHandler {
 		String criteria = "";
 		
 		switch (dataCell.getCellType()) {
-//		case Cell.CELL_TYPE_NUMERIC: // 数字
-//			criteria = dataCell.getNumericCellValue() + "";
-//			break;
+		case Cell.CELL_TYPE_NUMERIC: // 数字
+			criteria = dataCell.getNumericCellValue() + "";
+			break;
 		case Cell.CELL_TYPE_STRING: // 字符串
 			criteria = StringUtils.formatSpaces(dataCell.getStringCellValue());
 			break;

@@ -58,54 +58,65 @@ public class ViewContractInvoiceWindow extends Window {
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
 
 		//主布局panel
-		Panel panel = new Panel();
-		setContent(panel);
+//		Panel panel = new Panel();
+//		setContent(panel);
 		setModal(true);
+		setCaption("Browse");
 		
 		//垂直布局放在Panel中
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		panel.setContent(mainLayout);
+//		mainLayout.setMargin(true);
+//		panel.setContent(mainLayout);
+		setContent(mainLayout);
 		
 		// 表单布局放在垂直布局中
 		GridLayout gridLayout = new GridLayout(6, 4);
 		mainLayout.addComponents(gridLayout);
-//		gridLayout.addStyleName("erp-form-view");
-		gridLayout.setSpacing(true);
+		gridLayout.addStyleName("erp-form-view");
+//		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
 		Label InvoiceRef = new Label("Invoice Ref");
 		InvoiceRef.addStyleName("erp-control-label");
 		InvoiceRefValue = new Label();
+		InvoiceRefValue.addStyleName("erp-form-control");
 
 		Label CounterParty = new Label("Counter Party");
 		CounterParty.addStyleName("erp-control-label");
 		CounterpartyValue = new Label();
+		CounterpartyValue.addStyleName("erp-form-control");
 
 		Label InvoiceType = new Label("Invoice Type");
 		InvoiceType.addStyleName("erp-control-label");
 		InvoiceTypeValue = new Label();
+		InvoiceTypeValue.addStyleName("erp-form-control");
 
 		Label Amount = new Label("Amount");
 		Amount.addStyleName("erp-control-label");
 		AmountValue = new Label();
+		AmountValue.addStyleName("erp-form-control");
 
 		Label Currency = new Label("Currency");
 		Currency.addStyleName("erp-control-label");
 		CurrencyValue = new Label();
+		CurrencyValue.addStyleName("erp-form-control");
 
 		Label Status = new Label("Status");
 		Status.addStyleName("erp-control-label");
 		StatusValue = new Label();
+		StatusValue.addStyleName("erp-form-control");
 
 		Label InvoiceDate = new Label("Invoice Date");
 		InvoiceDate.addStyleName("erp-control-label");
 		InvoiceDateValue = new Label();
+		InvoiceDateValue.addStyleName("erp-form-control");
 
 		Label detail = new Label("Detail");
 		detail.addStyleName("erp-control-label");
 		detailValue = new Label();
+		detailValue.addStyleName("erp-form-control");
 		
 		gridLayout.addComponent(InvoiceRef, 0, 0);
 		gridLayout.addComponent(InvoiceRefValue, 1, 0);
@@ -124,8 +135,14 @@ public class ViewContractInvoiceWindow extends Window {
 		gridLayout.addComponent(detail, 2, 2);
 		gridLayout.addComponent(detailValue, 3, 2, 5, 2);
 
+		// 关联发票
+		GridLayout costGridLayout = new GridLayout(6, 1);
+		mainLayout.addComponents(costGridLayout);
+		costGridLayout.setSpacing(true);
+		costGridLayout.setWidth("100%");
+
 		Label costDetail = new Label("Cost Detail:");
-		gridLayout.addComponent(costDetail, 0, 3);
+		costGridLayout.addComponent(costDetail, 0, 0);
 
 		table = new Table();
         table.addStyleName("erp-table erp-table-striped");
@@ -173,13 +190,6 @@ public class ViewContractInvoiceWindow extends Window {
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		mainLayout.addComponent(ActionLayout);
 		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
-
-		mainLayout.setEnabled(false);
-		//Panel panel = new Panel();
-		//panel.setContent(mainLayout);
-		setContent(mainLayout);
-		setModal(true);
-		setCaption("Browse");
 	}
 
 	private Table buildLinkInvoiceTable() {
@@ -332,9 +342,6 @@ public class ViewContractInvoiceWindow extends Window {
 
 	// 控制当前发票的交易单位
 	private void setCounterParty() {
-		boolean enabled = InvoiceDetailList.size() > 0 || InvoiceOffsetList.size() > 0;
-		CounterpartyValue.setEnabled(!enabled);
-
 		Company company = null;
 		if (InvoiceDetailList.size() != 0) {
 			ContractInvoiceDetail detail = InvoiceDetailList.get(0);

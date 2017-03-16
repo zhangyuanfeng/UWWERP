@@ -1,7 +1,9 @@
 package com.bpt.service;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -107,5 +109,31 @@ public class ContractInvoiceDetailService {
 
 	public List<ContractInvoiceDetail> save(List<ContractInvoiceDetail> contractInvoiceDetails) {
 		return (List<ContractInvoiceDetail>) contractInvoiceDetailRepository.save(contractInvoiceDetails);
+	}
+	
+	public List<ContractInvoice> findByCompanyAndContractAndNotStatus(Integer companyId, String contractId) {
+		if (companyId == null && StringUtils.isTrimEmpty(contractId)) {
+			return new ArrayList<ContractInvoice>();
+		}
+		
+		Set<Integer> statusIds = new HashSet<>();
+		statusIds.add(ItemConstants.ITEM_INVOICE_DRAFT);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REQUEST);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REJECTED);
+		statusIds.add(ItemConstants.ITEM_INVOICE_CANCEL);
+		
+		if (companyId == null) {
+			contractId = StringUtils.trimSpaces(contractId).toLowerCase();
+
+			return contractInvoiceDetailRepository.findByContractNotStatus(contractId, statusIds);
+		}
+
+		if (StringUtils.isTrimEmpty(contractId)) {
+			return contractInvoiceDetailRepository.findByCounterpartyIdNotStatus(companyId, statusIds);
+		}
+
+		contractId = StringUtils.trimSpaces(contractId).toLowerCase();
+
+		return contractInvoiceDetailRepository.findByCounterpartyAndContractNotStatus(companyId, contractId, statusIds);
 	}
 }

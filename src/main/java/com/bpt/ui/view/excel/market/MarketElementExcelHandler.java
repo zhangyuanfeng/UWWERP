@@ -386,10 +386,23 @@ public class MarketElementExcelHandler {
 	
 	private String setForeignColumn(MarketElement marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
 		String prompt = "";
+		String criteria = "";
+		
+		switch (dataCell.getCellType()) {
+		case Cell.CELL_TYPE_NUMERIC: // 数字
+			criteria = dataCell.getNumericCellValue() + "";
+			break;
+		case Cell.CELL_TYPE_STRING: // 字符串
+			criteria = StringUtils.formatSpaces(dataCell.getStringCellValue());
+			break;
+		default:
+			dataCell.setCellType(Cell.CELL_TYPE_STRING);
+			criteria = StringUtils.formatSpaces(dataCell.toString());
+			break;
+		}
 		
 		switch (excelColumn.get("name")) {
 		case "element":
-			String criteria = dataCell.getStringCellValue();
 			PriceIndex element = priceComponentService.findByCode(criteria);
 			if (excelColumn.get("isNeed").equals("Y") && element == null) {
 //				NotificationUtil.error("Index Code [" + criteria + "] does not exist.");

@@ -679,15 +679,10 @@ public class AddContractEventWindow extends Window {
 			loadingQuantityView.init(contractShipmentEvents);
 			break;
 		case ItemConstants.ITEM_DISPORT_DECLARATION:
-			if (ObjectUtils.isEmpty(resourceValueContainer.getItemIds())) {
-				Notification.show("The Contract has no resources.");
-			} else {
-				// 跳转到报盘处理界面
-				UI.getCurrent().getNavigator().navigateTo(DisportDeclarationEventView.DISPORT_DECLARATION_VIEW);
-				DisportDeclarationEventView DisportDeclarationview = (DisportDeclarationEventView) UI.getCurrent()
-						.getNavigator().getCurrentView();
-				DisportDeclarationview.init(contractShipmentEvents);
-			}
+			UI.getCurrent().getNavigator().navigateTo(DisportDeclarationEventView.DISPORT_DECLARATION_VIEW);
+			DisportDeclarationEventView DisportDeclarationview = (DisportDeclarationEventView) UI.getCurrent()
+					.getNavigator().getCurrentView();
+			DisportDeclarationview.init(contractShipmentEvents);
 			break;
 		// 跳转
 		default:
