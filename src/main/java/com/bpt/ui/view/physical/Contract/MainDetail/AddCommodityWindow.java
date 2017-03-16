@@ -704,7 +704,10 @@ public class AddCommodityWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-				return new Label(elementData.getUomType().getName());
+				if (elementData.getUomType() != null)
+					return new Label(elementData.getUomType().getName());
+				else 
+					return new Label();
 			}
 		});
 
@@ -791,7 +794,10 @@ public class AddCommodityWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-				return new Label(elementData.getUomType().getName());
+				if (elementData.getUomType() != null)
+					return new Label(elementData.getUomType().getName());
+				else
+					return new Label();
 			}
 		});
 
@@ -1464,16 +1470,24 @@ public class AddCommodityWindow extends Window {
 	public void refreshFinalPriceTable() {
 		finalPriceContainer.removeAllItems();
 		Item finalPriceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
-		finalPriceContainer.addAll(contractresourcePriceService
-				.findByContractResourceAndPriceType(resourceItem, finalPriceType));
+		/*if (resourceItem != null && resourceItem.getId() == null)
+			finalPriceContainer.addAll(contractresourcePriceService
+				.findByContractResourceAndPriceType(null, finalPriceType));
+		else */
+			finalPriceContainer.addAll(contractresourcePriceService
+					.findByContractResourceAndPriceType(resourceItem, finalPriceType));
 		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
 	}
 	
 	public void refreshProvisionalPriceTable() {
 		provisionalPriceContainer.removeAllItems();
 		Item provisionalPriceType = itemService.findById(ItemConstants.ITEM_PROVISIONAL_PRICE);
-		provisionalPriceContainer.addAll(contractresourcePriceService
-				.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
+		/*if (resourceItem != null && resourceItem.getId() == null)
+			provisionalPriceContainer.addAll(contractresourcePriceService
+				.findByContractResourceAndPriceType(null, provisionalPriceType));
+		else*/
+			provisionalPriceContainer.addAll(contractresourcePriceService
+					.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
 		provisionalPriceTable.setPageLength(provisionalPriceContainer.getItemIds().size());
 	}
 

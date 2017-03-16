@@ -237,7 +237,8 @@ public class EditPriceComponentWindow extends Window  {
 			submitButton.setEnabled(false);
 			
 			PriceComponentDetail priceComponentDetail = (PriceComponentDetail)ComponentNameValue.getValue();
-			contractResourcePrice.setComponentName(priceComponentDetail.getComponentName());
+			if (priceComponentDetail != null)
+				contractResourcePrice.setComponentName(priceComponentDetail.getComponentName());
 			contractResourcePrice.setComponentDetail(PriceFormulaValue.getValue());
 			contractResourcePrice.setUomType((Item) uomTypeValue.getValue());
 			if (!StringUtils.isTrimEmpty(PrecisionValue.getValue()))
@@ -278,9 +279,12 @@ public class EditPriceComponentWindow extends Window  {
 			    
 			    PriceIndex priceIndex = priceComponentService.findByComponentCode(indexName.getValue());
 			    ResourcePriceQp resourcePriceQp = container.get(iid);
-			    resourcePriceQp.setPeriodTypeId((Item) periodTypeValue.getValue());
+			    if (periodTypeValue != null)
+			    	resourcePriceQp.setPeriodTypeId((Item) periodTypeValue.getValue());
+			    if (referenceEventValue != null)
 			    resourcePriceQp.setReferenceEventId((Item) referenceEventValue.getValue());
-			    resourcePriceQp.setPriceIndexName(priceIndex.getComponentCode());
+			    if (priceIndex != null)
+			    	resourcePriceQp.setPriceIndexName(priceIndex.getComponentCode());
 			    resourcePriceQp.setPriceIndexNameId(priceIndex);
 			    if(precisionValue.getValue()!=null){
 			    	resourcePriceQp.setPrecisionValue(NumberUtils.toInt(precisionValue.getValue()));
