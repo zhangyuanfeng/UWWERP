@@ -130,11 +130,11 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 		setContent(mainLayout);
 		
 		HorizontalLayout commodityLayout = new HorizontalLayout();
-		commodityLayout.addStyleName("erp-form-group erp-form-control-requried");
+		commodityLayout.addStyleName("erp-form-group erp-form-control-required");
 		mainLayout.addComponent(commodityLayout);
 		Label commodityLabel = new Label(StringConstants.TYPICALVALUE_COMMODITY);
 		commodityLabel.setWidth("130px");
-		commodityLayout.addStyleName("erp-form-label");
+		commodityLabel.addStyleName("erp-form-label");
 		commodityLayout.addComponent(commodityLabel);
 		commodityComboBox = new ComboBox();
 		commodityComboBox.addStyleName("erp-form-control");
@@ -147,7 +147,7 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 		commodityLayout.addComponent(commodityComboBox);
 		
 		HorizontalLayout priceComponentLayout = new HorizontalLayout();
-		priceComponentLayout.addStyleName("erp-form-group erp-form-control-requried");
+		priceComponentLayout.addStyleName("erp-form-group erp-form-control-required");
 		mainLayout.addComponent(priceComponentLayout);
 		Label priceComponentLabel = new Label(StringConstants.TYPICALVALUE_PARAMETERCODE);
 		priceComponentLabel.setWidth("130px");
@@ -164,7 +164,7 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 		priceComponentLayout.addComponent(priceComponentComboBox);
 
 		HorizontalLayout standardValueLayout = new HorizontalLayout();
-		standardValueLayout.addStyleName("erp-form-group erp-form-control-requried");
+		standardValueLayout.addStyleName("erp-form-group erp-form-control-required");
 		mainLayout.addComponent(standardValueLayout);
 		Label descriptionLabel = new Label(StringConstants.TYPICALVALUE_STANDARDVALUE);
 		descriptionLabel.setWidth("130px");

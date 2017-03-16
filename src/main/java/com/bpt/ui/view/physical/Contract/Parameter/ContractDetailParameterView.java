@@ -22,6 +22,7 @@ import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.service.BLDDMappingService;
+import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.CommodityTypicalValueService;
@@ -76,6 +77,8 @@ public class ContractDetailParameterView extends CustomComponent {
 	
 	private DisportDeclarationService disportDeclarationService;
 	
+	private BLMappingService blMappingService;
+	
 	private ItemService itemService;
 
 	private Boolean isSell;
@@ -99,6 +102,8 @@ public class ContractDetailParameterView extends CustomComponent {
 		blResourceMappingService = context.getBean(BLResourceMappingService.class);
 
 		blDDMappingService = context.getBean(BLDDMappingService.class);
+		
+		blMappingService = context.getBean(BLMappingService.class); 
 
 		itemService = context.getBean(ItemService.class);
 		
@@ -433,8 +438,25 @@ public class ContractDetailParameterView extends CustomComponent {
 							.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, bl, null ,
 									typicalValue.getPriceComponent());
 					TextField oneTextField = new TextField();
-					if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
+					if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null){
 						oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+					}else if(isSell){
+							ResourceComponent resourcecomponentBuyEvent = resourceComponentService
+									.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem.getCounterpartyResource(), bl, null ,
+											typicalValue.getPriceComponent());
+							if (resourcecomponentBuyEvent != null && resourcecomponentBuyEvent.getValue() != null){
+								oneTextField.setValue(df.format(resourcecomponentBuyEvent.getValue()));
+							}else{
+								Ladingbill pBLlist = blMappingService.findByChildBL(bl);
+								if(pBLlist !=null){
+									ResourceComponent resourcecomponentPBuyEvent = resourceComponentService
+											.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem.getCounterpartyResource(), pBLlist, null ,
+													typicalValue.getPriceComponent());
+									if (resourcecomponentPBuyEvent != null && resourcecomponentPBuyEvent.getValue() != null)
+										oneTextField.setValue(df.format(resourcecomponentPBuyEvent.getValue()));
+								}
+							}
+					}
 					titleListTypical.add(oneTextField);
 				}
 
@@ -451,9 +473,18 @@ public class ContractDetailParameterView extends CustomComponent {
 										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, sellbl, blDDMap.getDisportDeclaration() ,
 												typicalValue.getPriceComponent());
 								TextField oneTextField = new TextField();
-								if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
+								if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null){
 									oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
-								titleListTypical.add(oneTextField);}
+								}else{
+									ResourceComponent resourcecomponentSellEvent = resourceComponentService
+											.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(sellResource, sellbl, blDDMap.getDisportDeclaration() ,
+													typicalValue.getPriceComponent());
+									if (resourcecomponentSellEvent != null && resourcecomponentSellEvent.getValue() != null){
+										oneTextField.setValue(df.format(resourcecomponentSellEvent.getValue()));
+									}
+								}
+								titleListTypical.add(oneTextField);
+							}
 						}
 					}
 				} else {

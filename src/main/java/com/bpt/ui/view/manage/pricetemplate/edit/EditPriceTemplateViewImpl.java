@@ -14,6 +14,7 @@ import com.bpt.service.PriceComponentDetailService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.pricetemplate.PriceTemplateManageView;
 import com.bpt.ui.view.manage.pricetemplate.create.CreatePriceFormulaWindowImpl;
+import com.bpt.util.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.vaadin.data.Property.ValueChangeEvent;
@@ -72,79 +73,127 @@ public class EditPriceTemplateViewImpl extends CustomComponent implements BaseVi
 	}
 	
 	public void initUI(){
-		addStyleName("default-textfield");
+		setSizeFull();
 		
-		Panel panel = new Panel();
-		panel.setSizeFull();
-
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-		panel.setContent(mainLayout);
-
-		HorizontalLayout operation = new HorizontalLayout();
-		mainLayout.addComponent(operation);
-		operation.setWidth("220px");
-
-		back = new Button(StringConstants.BACK);
-		operation.addComponent(back);
-		operation.setComponentAlignment(back, Alignment.MIDDLE_LEFT);
-		delete = new Button(StringConstants.DELETE);
-		operation.addComponent(delete);
-		operation.setComponentAlignment(delete, Alignment.MIDDLE_RIGHT);
-
-		Label templateNameLabel=new Label("Template Name");
-		mainLayout.addComponent(templateNameLabel);
+		mainLayout.setSizeFull();
+		mainLayout.addStyleName("erp-box-block");
+		setCompositionRoot(mainLayout);
 		
-		templateName=new TextField();
-		mainLayout.addComponent(templateName);
+		ERPPanel panel = new ERPPanel();
+		panel.setWidth("500");
+		panel.setHeader("Detail");
+		mainLayout.addComponent(panel);
 
+		//
+		back = new Button(StringConstants.BACK);
+		back.addStyleName("erp-btn erp-secondary");
+		panel.addHeaderBtns(back);
+		//
+		delete = new Button(StringConstants.DELETE);
+		delete.addStyleName("erp-btn erp-danger");
+		panel.addHeaderBtns(delete);
+		//
+		commit=new Button("commit");
+		commit.addStyleName("erp-btn erp-dark");
+		panel.addHeaderBtns(commit);
+		
+		//form
+		VerticalLayout formLayout = new VerticalLayout();
+		formLayout.addStyleName("erp-form");
+		panel.addBodyContent(formLayout);
+		
+		//
+		HorizontalLayout templateNameLayout = new HorizontalLayout();
+		templateNameLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(templateNameLayout);
+		Label templateNameLabel=new Label("Template Name");
+		templateNameLabel.setWidth("130px");
+		templateNameLabel.addStyleName("erp-form-label");
+		templateNameLayout.addComponent(templateNameLabel);
+		templateName=new TextField();
+		templateName.addStyleName("erp-form-label");
+		templateNameLayout.addComponent(templateName);
+
+		//
+		HorizontalLayout priceTypeLayout = new HorizontalLayout();
+		priceTypeLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(priceTypeLayout);
 		Label priceTypeLabel=new Label("Price Type");
-		mainLayout.addComponent(priceTypeLabel);
+		priceTypeLabel.setWidth("130px");
+		priceTypeLabel.addStyleName("erp-form-label");
+		priceTypeLayout.addComponent(priceTypeLabel);
 		priceTypeBox=new ComboBox();
+		priceTypeBox.addStyleName("erp-form-control");
 		itemPriceTypeContainer=new BeanItemContainer<Item>(Item.class);
 		priceTypeBox.setContainerDataSource(itemPriceTypeContainer);
 		priceTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		priceTypeBox.setItemCaptionPropertyId("name");
-		mainLayout.addComponent(priceTypeBox);
+		priceTypeLayout.addComponent(priceTypeBox);
 		
+		//
+		HorizontalLayout componentNameLayout = new HorizontalLayout();
+		componentNameLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(componentNameLayout);
 		Label componentNameLabel=new Label("Component Name");
-		mainLayout.addComponent(componentNameLabel);
+		componentNameLabel.setWidth("130px");
+		componentNameLabel.addStyleName("erp-form-label");
+		componentNameLayout.addComponent(componentNameLabel);
 		componentNameBox=new ComboBox();
+		componentNameBox.addStyleName("erp-form-control");
 		priceComponentDetailContainer=new BeanItemContainer<PriceComponentDetail>(PriceComponentDetail.class);
 		componentNameBox.setContainerDataSource(priceComponentDetailContainer);
 		componentNameBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		componentNameBox.setItemCaptionPropertyId("componentName");
-		mainLayout.addComponent(componentNameBox);
+		componentNameLayout.addComponent(componentNameBox);
 		
+		//
+		HorizontalLayout componentDetailLayout = new HorizontalLayout();
+		componentDetailLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(componentDetailLayout);
 		Label componentDetailLabel=new Label("Component Detail");
-		mainLayout.addComponent(componentDetailLabel);
+		componentDetailLabel.setWidth("130px");
+		componentDetailLabel.addStyleName("erp-form-label");
+		componentDetailLayout.addComponent(componentDetailLabel);
 		componentDetail=new TextField();
+		componentDetail.addStyleName("erp-form-control");
 		componentDetail.setEnabled(false);
 		add = new Button(FontAwesome.PLUS);
+		add.addStyleName("erp-input-addon");
 		CssLayout grouplayout = new CssLayout(componentDetail, add);
-		grouplayout.setStyleName(ValoTheme.LAYOUT_COMPONENT_GROUP);
-		mainLayout.addComponent(grouplayout);
+		grouplayout.setWidth("240px");
+		grouplayout.addStyleName("erp-input-group");
+		componentDetailLayout.addComponent(grouplayout);
 		
+		//
+		HorizontalLayout uomTypeLayout = new HorizontalLayout();
+		uomTypeLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(uomTypeLayout);
 		Label uomTypeLabel=new Label("Uom Type");
-		mainLayout.addComponent(uomTypeLabel);
+		uomTypeLabel.setWidth("130px");
+		uomTypeLabel.addStyleName("erp-form-label");
+		uomTypeLayout.addComponent(uomTypeLabel);
 		uomTypeBox=new ComboBox();
+		uomTypeBox.addStyleName("erp-form-control");
 		itemUomTypeContainer=new BeanItemContainer<Item>(Item.class);
 		uomTypeBox.setContainerDataSource(itemUomTypeContainer);
 		uomTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		uomTypeBox.setItemCaptionPropertyId("name");
-		mainLayout.addComponent(uomTypeBox);
+		uomTypeLayout.addComponent(uomTypeBox);
 		
+		//
+		HorizontalLayout precisionLayout = new HorizontalLayout();
+		precisionLayout.addStyleName("erp-form-group");
+		formLayout.addComponent(precisionLayout);
 		Label precisionLabel=new Label("Precision");
-		mainLayout.addComponent(precisionLabel);
+		precisionLabel.setWidth("130px");
+		precisionLabel.addStyleName("erp-form-label");
+		precisionLayout.addComponent(precisionLabel);
 		precision=new TextField();
-		mainLayout.addComponent(precision);
+		precision.addStyleName("erp-form-control");
+		precisionLayout.addComponent(precision);
 
-		commit=new Button("commit");
-		mainLayout.addComponent(commit);
 		
-		setSizeFull();
-		setCompositionRoot(panel);
 
 	}
 	

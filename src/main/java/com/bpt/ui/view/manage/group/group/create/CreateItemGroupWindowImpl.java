@@ -12,7 +12,9 @@ import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.shared.ui.label.ContentMode;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
@@ -80,44 +82,51 @@ public class CreateItemGroupWindowImpl extends Window implements CreateItemGroup
 	}
 
 	private void initUI() {
-		addStyleName("default-textfield");
+
+		
+		center();
+		setCaption("Add Item Group");
+		setModal(true);
+		
 		// 主布局
-		Panel panel = new Panel();
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-form");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-
-		VerticalLayout nameLayout = new VerticalLayout();
+		setContent(mainLayout);
+		
+		HorizontalLayout nameLayout = new HorizontalLayout();
+		nameLayout.addStyleName("erp-form-group erp-form-control-required");
 		mainLayout.addComponent(nameLayout);
 		Label nameLabel = new Label(StringConstants.GROUP_NAME);
+		nameLabel.setWidth("130px");
+		nameLabel.addStyleName("erp-form-label");
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.addStyleName("erp-form-control");
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.GROUP_NAME_CANNOT_BE_NULL);
 		name.addValidator(new StringLengthValidator("The Group Name must be 1-50 characters.", 1, 50, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
-		VerticalLayout descLayout = new VerticalLayout();
+		HorizontalLayout descLayout = new HorizontalLayout();
+		nameLayout.addStyleName("erp-form-group erp-form-control-required");
 		mainLayout.addComponent(descLayout);
 		Label descriptionLabel = new Label(StringConstants.GROUP_DESC);
+		descriptionLabel.setWidth("130px");
+		descriptionLabel.addStyleName("erp-form-label");
 		descLayout.addComponent(descriptionLabel);
 		desc = new TextField();
+		desc.addStyleName("erp-form-control");
 		desc.addValidator(new StringLengthValidator("The Group Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
-		
-		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 
 		// 保存按钮
 		submit = new Button(StringConstants.SAVE);
 		submit.addStyleName("erp-btn erp-dark");
-		descLayout.addComponent(submit);
-		panel.setContent(mainLayout);
-
-		setContent(panel);
-		center();
-		setCaption("Add Item Group");
-		setModal(true);
+		mainLayout.addComponent(submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
 	}
 

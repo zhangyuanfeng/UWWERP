@@ -31,4 +31,7 @@ public interface BLMappingRepository extends CrudRepository<BLMapping, Integer> 
 
 	@Query("select m.childBL from BLMapping m where m.parentBL = ?1")
 	public List<Ladingbill> findByParentBL(Ladingbill ladingbill);
+	
+	@Query("select m.parentBL from BLMapping m where m.childBL = ?1")
+	public Ladingbill findByChildBL(Ladingbill ladingbill);
 }

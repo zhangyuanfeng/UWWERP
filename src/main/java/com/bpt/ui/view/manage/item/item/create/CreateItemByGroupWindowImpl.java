@@ -14,7 +14,9 @@ import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.shared.ui.label.ContentMode;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
@@ -93,19 +95,28 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 	}
 
 	private void initUI() {
-		addStyleName("default-textfield");
-
-		Panel panel = new Panel();
+		
+		setCaption("Add Item");
+		center();
+		setModal(true);
+		
+		//form
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-form");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-
-		VerticalLayout itemGroupLayout = new VerticalLayout();
-		mainLayout.addComponent(itemGroupLayout);
+		setContent(mainLayout);
 		
+		//
+		HorizontalLayout itemGroupLayout = new HorizontalLayout();
+		itemGroupLayout.addStyleName("erp-form-group");
+		mainLayout.addComponent(itemGroupLayout);
 		Label itemGroupNameLabel = new Label(StringConstants.ITEM_GROUP);
+		itemGroupNameLabel.setWidth("130px");
+		itemGroupNameLabel.addStyleName("erp-form-label");
 		itemGroupLayout.addComponent(itemGroupNameLabel);
 		itemGroup = new Label();
+		itemGroup.addStyleName("erp-form-label");
 		itemGroupLayout.addComponent(itemGroup);
 /*		itemGroupComboBox = new ComboBox();
 		itemGroupContainer = new BeanItemContainer<ItemGroup>(ItemGroup.class);
@@ -114,39 +125,42 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 		itemGroupComboBox.setItemCaptionPropertyId("groupName");
 		itemGroupLayout.addComponent(itemGroupComboBox);
 */		
-		VerticalLayout nameLayout = new VerticalLayout();
+		HorizontalLayout nameLayout = new HorizontalLayout();
+		nameLayout.addStyleName("erp-form-group erp-form-control-required");
 		mainLayout.addComponent(nameLayout);
 		Label nameLabel = new Label(StringConstants.ITEM_NAME);
+		nameLabel.setWidth("130px");
+		nameLabel.addStyleName("erp-form-label");
 		nameLayout.addComponent(nameLabel);
 		name = new TextField();
+		name.addStyleName("erp-form-control");
 		name.setRequired(true);
 		name.setRequiredError(StringConstants.GROUP_NAME_CANNOT_BE_NULL);
 		name.addValidator(new StringLengthValidator("The Item Name must be 1-50 characters.", 1, 50, false));
 		name.setImmediate(true);
 		nameLayout.addComponent(name);
 		
-		VerticalLayout descLayout = new VerticalLayout();
+		HorizontalLayout descLayout = new HorizontalLayout();
+		nameLayout.addStyleName("erp-form-group erp-form-control-required");
 		mainLayout.addComponent(descLayout);
 		Label descriptionLabel = new Label(StringConstants.ITEM_DESC);
+		descriptionLabel.setWidth("130px");
+		descriptionLabel.addStyleName("erp-form-label");
 		descLayout.addComponent(descriptionLabel);
 		desc = new TextField();
+		desc.addStyleName("erp-form-control");
 		desc.addValidator(new StringLengthValidator("The Item Description must be 0-255 characters.", 0, 255, true));
 		descLayout.addComponent(desc);
 		
-		// 留白
-		descLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
 		
 		// 保存按钮
 		submit = new Button(StringConstants.SAVE);
 		submit.addStyleName("erp-btn erp-dark");
-		descLayout.addComponent(submit);
+		mainLayout.addComponent(submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+		
 
-		panel.setContent(mainLayout);
-		setContent(panel);
-
-		setCaption("Add Item");
-		center();
-		setModal(true);
+	
 	}
 
 	@Override

@@ -54,4 +54,8 @@ public class BLMappingService {
 	public List<Ladingbill> findByParentBL(Ladingbill ladingbill) {
 		return blMappingRepository.findByParentBL(ladingbill);
 	}
+	
+	public Ladingbill findByChildBL(Ladingbill ladingbill){
+		return blMappingRepository.findByChildBL(ladingbill);
+	}
 }

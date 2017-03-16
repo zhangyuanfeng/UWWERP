@@ -123,7 +123,7 @@ public class AddLoiWindow extends Window {
 			contractShipmentEvent.setContract(loi.getContract());
 			
 			Item event = new Item();
-			event.setId(ItemConstants.ITEM_LC_SENT);
+			event.setId(ItemConstants.ITEM_LOI);
 			contractShipmentEvent.setEventId(event);
 			
 			contractShipmentEvent.setEventTime(new Date());
