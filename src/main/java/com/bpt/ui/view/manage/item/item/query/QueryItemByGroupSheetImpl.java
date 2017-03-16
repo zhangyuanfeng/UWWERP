@@ -67,7 +67,7 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 
 		//表格
 		Table table = buildTable();
-		table.setWidth("100%");
+		table.setSizeFull();
 		mainLayout.addComponent(table);
 		mainLayout.setExpandRatio(table, 1.0f);
 		

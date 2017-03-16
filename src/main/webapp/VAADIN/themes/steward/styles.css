@@ -11312,6 +11312,7 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-input-group .erp-input-addon {
 	border: 1px solid rgba(0, 0, 0, 0.15);
+	border: 1px solid #b7b9bd;
 	height: auto;
 	line-height: 1.25;
 	background: none;
@@ -11328,6 +11329,12 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-input-group .erp-form-control {
 	border-right: none;
+	width: 100%;
+}
+
+.steward .erp-input-group .v-textfield.v-disabled {
+	opacity: 1;
+	filter: alpha(opacity=100);
 }
 
 .steward .v-table-cell-content .v-checkbox > input ~ label:before, .steward .v-table-cell-content .v-checkbox > input ~ label:after, .steward .erp-checkbox > input ~ label:before, .steward .erp-checkbox > input ~ label:after {

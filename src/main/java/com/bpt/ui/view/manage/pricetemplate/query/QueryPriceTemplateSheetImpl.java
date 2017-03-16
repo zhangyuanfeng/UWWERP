@@ -183,7 +183,6 @@ public class QueryPriceTemplateSheetImpl extends CustomComponent implements Quer
 				
 		CssLayout grouplayout = new CssLayout(searchText, searchBtn);
 		grouplayout.setWidth("500px");
-		grouplayout.setStyleName(ValoTheme.LAYOUT_COMPONENT_GROUP);
 		grouplayout.addStyleName("erp-input-group");
 		headerLayout.addComponent(grouplayout);
 		

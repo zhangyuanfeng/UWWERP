@@ -20,6 +20,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CssLayout;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
@@ -28,6 +29,7 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.themes.ValoTheme;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 
 @Component
@@ -59,71 +61,115 @@ public class CreatePriceTemplateWindowImpl extends Window implements CreatePrice
 	}
 	
 	public void initUI(){
-		addStyleName("default-textfield");
-
-		Panel panel = new Panel();
-		VerticalLayout mainLayout = new VerticalLayout();
-		panel.setContent(mainLayout);
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
-        setContent(panel);
+		
 		setCaption("Add Price Template");
 		center();
 		setModal(true);
-		
-		VerticalLayout dataTypeLayout = new VerticalLayout();
-		mainLayout.addComponent(dataTypeLayout);
 
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-form");
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		setContent(mainLayout);
+		
+		//
+		HorizontalLayout templateNameLayout = new HorizontalLayout();
+		templateNameLayout.addStyleName("erp-form-group");
+		mainLayout.addComponent(templateNameLayout);
 		Label templateNameLabel=new Label("Template Name");
-		dataTypeLayout.addComponent(templateNameLabel);
-		
+		templateNameLabel.setWidth("130px");
+		templateNameLabel.addStyleName("erp-form-label");
+		templateNameLayout.addComponent(templateNameLabel);
 		templateName=new TextField();
-		dataTypeLayout.addComponent(templateName);
+		templateName.addStyleName("erp-form-control");
+		templateNameLayout.addComponent(templateName);
 		
+		//
+		HorizontalLayout priceTypeLayout = new HorizontalLayout();
+		templateNameLayout.addStyleName("erp-form-group");
+		mainLayout.addComponent(priceTypeLayout);
 		Label priceTypeLabel=new Label("Price Type");
-		dataTypeLayout.addComponent(priceTypeLabel);
+		priceTypeLabel.setWidth("130px");
+		priceTypeLabel.addStyleName("erp-form-label");
+		priceTypeLayout.addComponent(priceTypeLabel);
 		priceTypeBox=new ComboBox();
+		priceTypeBox.addStyleName("erp-form-control");
 		itemPriceTypeContainer=new BeanItemContainer<Item>(Item.class);
 		priceTypeBox.setContainerDataSource(itemPriceTypeContainer);
 		priceTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		priceTypeBox.setItemCaptionPropertyId("name");
-		dataTypeLayout.addComponent(priceTypeBox);
+		priceTypeLayout.addComponent(priceTypeBox);
 		
+		//
+		HorizontalLayout componentNameLayout = new HorizontalLayout();
+		componentNameLayout.addStyleName("erp-form-group");
+		mainLayout.addComponent(componentNameLayout);
 		Label componentNameLabel=new Label("Component Name");
-		dataTypeLayout.addComponent(componentNameLabel);
+		componentNameLabel.setWidth("130px");
+		componentNameLabel.addStyleName("erp-form-label");
+		componentNameLayout.addComponent(componentNameLabel);
 		componentNameBox=new ComboBox();
+		componentNameBox.addStyleName("erp-form-control");
 		priceComponentDetailContainer=new BeanItemContainer<PriceComponentDetail>(PriceComponentDetail.class);
 		componentNameBox.setContainerDataSource(priceComponentDetailContainer);
 		componentNameBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		componentNameBox.setItemCaptionPropertyId("componentName");
-		dataTypeLayout.addComponent(componentNameBox);
+		componentNameLayout.addComponent(componentNameBox);
 		
+		//
+		HorizontalLayout componentDetailLayout = new HorizontalLayout();
+		componentDetailLayout.addStyleName("erp-form-group");
+		mainLayout.addComponent(componentDetailLayout);
 		Label componentDetailLabel=new Label("Component Detail");
-		dataTypeLayout.addComponent(componentDetailLabel);
+		componentDetailLabel.setWidth("130px");
+		componentDetailLabel.addStyleName("erp-form-label");
+		componentDetailLayout.addComponent(componentDetailLabel);
+		
 		componentDetail=new TextField();
+		componentDetail.addStyleName("erp-form-control");
+		componentDetail.setWidth("160px");
 		componentDetail.setEnabled(false);
 		add = new Button(FontAwesome.PLUS);
+		add.addStyleName("erp-input-addon");
+		//input-group
 		CssLayout grouplayout = new CssLayout(componentDetail, add);
-		grouplayout.setStyleName(ValoTheme.LAYOUT_COMPONENT_GROUP);
-		dataTypeLayout.addComponent(grouplayout);
+		grouplayout.setWidth("190px");
+		grouplayout.addStyleName("erp-input-group");
+		componentDetailLayout.addComponent(grouplayout);
 		
+		//
+		HorizontalLayout uomTypeLayout = new HorizontalLayout();
+		uomTypeLayout.addStyleName("erp-form-group");
+		mainLayout.addComponent(uomTypeLayout);
 		Label uomTypeLabel=new Label("Uom Type");
-		dataTypeLayout.addComponent(uomTypeLabel);
+		uomTypeLabel.setWidth("130px");
+		uomTypeLabel.addStyleName("erp-form-label");
+		uomTypeLayout.addComponent(uomTypeLabel);
 		uomTypeBox=new ComboBox();
+		uomTypeBox.addStyleName("erp-form-control");
 		itemUomTypeContainer=new BeanItemContainer<Item>(Item.class);
 		uomTypeBox.setContainerDataSource(itemUomTypeContainer);
 		uomTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		uomTypeBox.setItemCaptionPropertyId("name");
-		dataTypeLayout.addComponent(uomTypeBox);
+		uomTypeLayout.addComponent(uomTypeBox);
 		
+		//
+		HorizontalLayout precisionLayout = new HorizontalLayout();
+		precisionLayout.addStyleName("erp-form-group");
+		mainLayout.addComponent(precisionLayout);
 		Label precisionLabel=new Label("Precision");
-		dataTypeLayout.addComponent(precisionLabel);
+		precisionLabel.setWidth("130px");
+		precisionLabel.addStyleName("erp-form-label");
+		precisionLayout.addComponent(precisionLabel);
 		precision=new TextField();
-		dataTypeLayout.addComponent(precision);
+		precision.addStyleName("erp-form-control");
+		precisionLayout.addComponent(precision);
 		
+		//
 		submit=new Button("submit");
 		submit.addStyleName("erp-btn erp-dark");
-		dataTypeLayout.addComponent(submit);
+		mainLayout.addComponent(submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 	}
 	
 	public void initEvent(){

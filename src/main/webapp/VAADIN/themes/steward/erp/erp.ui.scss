@@ -493,6 +493,7 @@
   }
   .erp-input-group .erp-input-addon {
     border: 1px solid rgba(0, 0, 0, 0.15);
+    border: 1px solid #b7b9bd;
     height: auto;
     line-height: 1.25;
     background: none;
@@ -508,6 +509,11 @@
   }
   .erp-input-group .erp-form-control {
     border-right: none;
+    width: 100%;
+  }
+  .erp-input-group .v-textfield.v-disabled{
+    opacity: 1;
+    filter: alpha(opacity=100);
   }
 
   /*checkbox,radio*/

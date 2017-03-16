@@ -64,14 +64,14 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 		Label componentType=new Label("Component Type");
 		componentType.setWidth("130px");
 		componentType.addStyleName("erp-form-label");
-		mainLayout.addComponent(componentType);
+		componentTypeLayout.addComponent(componentType);
 		componentTypeBox=new ComboBox();
 		componentTypeBox.addStyleName("erp-form-control");
 		componentTypeContainer=new BeanItemContainer<Item>(Item.class);
 		componentTypeBox.setContainerDataSource(componentTypeContainer);
 		componentTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		componentTypeBox.setItemCaptionPropertyId("name");
-		mainLayout.addComponent(componentTypeBox);
+		componentTypeLayout.addComponent(componentTypeBox);
 		
 		//
 		HorizontalLayout componentNameLayout = new HorizontalLayout();
@@ -80,10 +80,10 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 		Label componentNameLabel=new Label("Component Name");
 		componentNameLabel.setWidth("130px");
 		componentNameLabel.addStyleName("erp-form-label");
-		mainLayout.addComponent(componentNameLabel);
+		componentNameLayout.addComponent(componentNameLabel);
 		componentName =new TextField();
 		componentName.addStyleName("erp-form-control");
-		mainLayout.addComponent(componentName);
+		componentNameLayout.addComponent(componentName);
 		
 		//
 		HorizontalLayout componentDetailLayout = new HorizontalLayout();
@@ -92,10 +92,10 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 		Label componentDetailLabel=new Label("Component Detail");
 		componentDetailLabel.setWidth("130px");
 		componentDetailLabel.addStyleName("erp-form-label");
-		mainLayout.addComponent(componentDetailLabel);
+		componentDetailLayout.addComponent(componentDetailLabel);
 		componentDetail =new TextField();
 		componentDetail.addStyleName("erp-form-control");
-		mainLayout.addComponent(componentDetail);
+		componentDetailLayout.addComponent(componentDetail);
 		
 		
 		submit=new Button("submit");

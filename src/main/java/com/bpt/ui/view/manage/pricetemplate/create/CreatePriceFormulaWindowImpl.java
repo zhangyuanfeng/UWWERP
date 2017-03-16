@@ -46,8 +46,8 @@ public class CreatePriceFormulaWindowImpl extends Window {
 	
 	public void initUI(){
 
-		Panel panel = new Panel();
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-form");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		
@@ -154,6 +154,7 @@ public class CreatePriceFormulaWindowImpl extends Window {
 	
 		
 		Button addElement = new Button("Add");
+		addElement.addStyleName("erp-txt-blue");
 		elementLayout.addComponent(addElement);
 		addElement.addClickListener(e -> {
 			expressionAdd(((PriceIndex)elementNameBox.getValue()).getComponentCode());	
@@ -168,8 +169,7 @@ public class CreatePriceFormulaWindowImpl extends Window {
 		mainLayout.addComponents(submitButton);
 		mainLayout.setComponentAlignment(submitButton, Alignment.MIDDLE_CENTER);
 		
-		panel.setContent(mainLayout);
-		setContent(panel);
+		setContent(mainLayout);
 		setModal(true);
 
 
