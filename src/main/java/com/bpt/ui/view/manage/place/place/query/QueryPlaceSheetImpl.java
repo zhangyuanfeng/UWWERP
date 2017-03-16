@@ -14,18 +14,15 @@ import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")
 @Component
@@ -107,11 +104,6 @@ public class QueryPlaceSheetImpl extends CustomComponent implements QueryPlaceSh
 		add = new Button("Add Place");
 		add.setIcon(FontAwesome.PLUS);
 		add.addStyleName("erp-btn erp-primary erp-pull-right");
-		headerLayout.addComponent(add);
-		add.addClickListener(e -> {
-			Window window = (Window) context.getBean(CreatePlaceWindow.class);
-			UI.getCurrent().addWindow(window);
-		});
 		headerLayout.addComponent(add);
 		
 		return headerLayout;

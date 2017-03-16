@@ -5,10 +5,8 @@ import com.bpt.ui.view.manage.place.country.edit.EditCountryView;
 import com.bpt.ui.view.manage.place.country.edit.EditCountryViewImpl;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.themes.ValoTheme;
 
 @SuppressWarnings("serial")
 public class CountryCard extends CustomComponent{
