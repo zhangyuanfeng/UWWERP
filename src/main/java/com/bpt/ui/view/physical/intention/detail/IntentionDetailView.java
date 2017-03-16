@@ -382,7 +382,7 @@ public class IntentionDetailView extends CustomComponent {
 		costCenterBox = new ComboBox();
 		costCenterBox.addStyleName("erp-form-control");
 		costCenterBox.setRequired(true);
-		costCenterBox.setRequiredError("Cost Center can not be null.");
+		costCenterBox.setRequiredError("int. BU can not be null.");
 		List<CompanyTeam> costCenterList = userMemberService
 				.findTeamByUser((User) VaadinSession.getCurrent().getAttribute(User.class.getName()));
 		BeanItemContainer<CompanyTeam> costCenterContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
