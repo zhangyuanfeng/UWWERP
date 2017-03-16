@@ -7,7 +7,6 @@ import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import com.bpt.entity.Company;
-import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
@@ -36,7 +35,6 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
-import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -53,7 +51,7 @@ import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
-@UIScope
+//@UIScope
 @SpringView(name = ContractDetailAddView.CONTRACT_ADD)
 public class ContractDetailAddView extends CustomComponent implements BaseView {
 
@@ -138,6 +136,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		// operation.setWidth("100%");
 		// 保存按钮
 		Edit = new Button("Save Contract");
+		Edit.setEnabled(true);
 		Edit.setIcon(FontAwesome.SAVE);
 		Edit.addStyleName("erp-btn erp-primary");
 		// operation.addComponent(Edit);
@@ -401,7 +400,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		CounterpartyRefValue.clear();
 		if (contract.getCounterpartyRef() != null)
 			CounterpartyRefValue.setValue(contract.getCounterpartyRef());
-
+		//Edit.setEnabled(true);
 	}
 
 	private ERPPanel buildEditMainInfo() {
