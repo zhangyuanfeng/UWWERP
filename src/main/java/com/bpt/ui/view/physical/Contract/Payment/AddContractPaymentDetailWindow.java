@@ -112,7 +112,6 @@ public class AddContractPaymentDetailWindow extends Window {
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
 		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
-		CounterpartyValue.setNullSelectionItemId("");
 		
 		Label space1 = new Label("");
 		space1.setWidth("20px");
@@ -298,10 +297,10 @@ public class AddContractPaymentDetailWindow extends Window {
 		if (contract != null)
 			contractRefValue.setValue(contract.getContractId());
 		CounterpartyValue.setValue(company);
-		if(company!=null){
+/*		if(company!=null){
 			CounterpartyValue.setEnabled(false);
 		}
-		initData();
+*/		initData();
 	}
 
 	public void initData(List<ContractPaymentDetail> selectPaymentDetailList) {

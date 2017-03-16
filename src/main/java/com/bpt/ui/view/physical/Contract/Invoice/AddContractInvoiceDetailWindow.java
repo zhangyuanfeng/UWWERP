@@ -93,7 +93,6 @@ public class AddContractInvoiceDetailWindow extends Window {
 		companyComboBox.setContainerDataSource(companyContainer);
 		companyComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		companyComboBox.setItemCaptionPropertyId("companyCode");
-		companyComboBox.setValue(counterparty);
 
 		Label space1 = new Label("");
 		space1.setWidth("20px");
@@ -122,20 +121,25 @@ public class AddContractInvoiceDetailWindow extends Window {
 				return;
 			}
 
-			if (companyComboBox.getValue() == null) {
+/*			if (companyComboBox.getValue() == null) {
 				Notification.show("Please select a Company.");
 				return;
 			}
-
+*/
 			contractCostList.clear();
 
-			Company tmp = counterparty;
+/*			Company tmp = counterparty;
 			if (counterparty.getId() == null) {
 				if (companyComboBox.getValue() != null) {
 					tmp = (Company) companyComboBox.getValue();
 				}
 			}
-
+*/
+			Company tmp = new Company();
+			if (companyComboBox.getValue() != null) {
+				tmp = (Company) companyComboBox.getValue();
+			}
+			
 			contractCostList = contractCostService.findByCompanyAndContractAndConfirm(tmp.getId(), contractRefValue.getValue());
 
 			initData();
@@ -188,7 +192,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 				Label counterParty = (Label) (item.getItemProperty("counterParty").getValue());
 				
 				if (select.getValue()) {
-					if (count == 0) {
+/*					if (count == 0) {
 						companyName = counterParty.getValue();
 					} else {
 						String tmp = counterParty.getValue();
@@ -200,7 +204,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 							return ;
 						}
 					}
-					
+*/					
 					count ++;
 					
 					if (select.isEnabled()) {
@@ -294,7 +298,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		if (counterparty != null) {
 			this.counterparty = counterparty;
 			companyComboBox.setValue(counterparty);
-			companyComboBox.setEnabled(false);
+//			companyComboBox.setEnabled(false);
 		}
 		initData();
 	}
