@@ -70,7 +70,7 @@ public class EditPriceTemplatePresenterImpl implements EditPriceTemplatePresente
 		// 是否有该模版名的记录，无则直接保存
 		if (priceTemplateService.findByTtemplateName(priceTemplate.getTemplateName()).size() == 0) {
 			priceTemplateService.submit(priceTemplate);
-		} else { // 有该模版名且只有一条记录，保存时分两种情况
+		} else { // 有该模版名且只有一条记录(是否本身)，保存时分两种情况
 					// 1.模版名没变，price type改变，
 					// 2.模版名改变，改变后的模版名只有一条记录，需判断price type是否一致 
 			if (priceTemplateService.findByTtemplateName(priceTemplate.getTemplateName()).size() == 1) {
@@ -89,14 +89,7 @@ public class EditPriceTemplatePresenterImpl implements EditPriceTemplatePresente
 						} 
 					}										
 				} else {
-					if(temp.getTemplateName().equals(priceTemplate.getTemplateName())){
-						if (!temp.getPriceType().getName().equals(priceTemplate.getPriceType().getName()))
-							priceTemplateService.submit(priceTemplate);
-							else{
-							view.showError("Template name has exists");
-							return;
-						} 
-					}
+					priceTemplateService.submit(priceTemplate);	
 				}
 			} else {//03-15该,通过模版名和price Type查询记录，有并且是本身则保存，不是报错
 				List<PriceTemplate> list = priceTemplateService.findByTtemplateNameAndPriceType(priceTemplate.getTemplateName(),priceTemplate.getPriceType());
