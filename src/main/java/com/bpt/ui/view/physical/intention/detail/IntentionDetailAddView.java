@@ -252,7 +252,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		costCenter.addStyleName("erp-form-label");
 		costCenterBox = new ComboBox();
 		costCenterBox.setRequired(true);
-		costCenterBox.setRequiredError("Cost Center can not be null.");
+		costCenterBox.setRequiredError("int. BU can not be null.");
 		costCenterBox.addStyleName("erp-form-control");
 		List<CompanyTeam> costCenterList = userMemberService
 				.findTeamByUser((User) VaadinSession.getCurrent().getAttribute(User.class.getName()));
@@ -396,7 +396,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			}
 
 			if (costCenterBox.getValue() == null) {
-				Notification.show("Cost Center can not be null");
+				Notification.show("int. BU can not be null");
 				return;
 			}
 
