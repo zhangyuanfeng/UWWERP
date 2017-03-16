@@ -142,7 +142,7 @@ public class BrowContractDetailWindow extends Window {
 		mainLayout.addComponent(mainInfoPanel);
 		
 		// gridview
-				GridLayout mainInfo = new GridLayout(5, 10);
+				GridLayout mainInfo = new GridLayout(6, 10);
 				mainInfo.addStyleName("erp-form-view");
 				mainInfo.setWidth("100%");
 				// mainInfo.setSpacing(true);

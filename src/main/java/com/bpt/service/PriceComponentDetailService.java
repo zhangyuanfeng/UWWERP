@@ -31,10 +31,7 @@ public class PriceComponentDetailService {
 	public PriceComponentDetail findById(Integer id) {
 		return priceComponentDetailRepository.findById(id);
 	}
-	
-	public PriceComponentDetail findByComponentName(String name) {
-		return priceComponentDetailRepository.findByComponentName(name);
-	}
+
 	
 	public PriceComponentDetail findByComponentNameAndType(String name,Item item) {
 		return priceComponentDetailRepository.findByComponentNameAndComponentType(name,item);

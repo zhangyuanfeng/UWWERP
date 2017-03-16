@@ -45,7 +45,7 @@ public class CreatePricePresenterImpl implements CreatePricePresenter{
 	}
 
 	public boolean isExist() {
-		PriceComponentDetail temp = priceComponentDetialService.findByComponentName(priceComponentDetail.getComponentName());
+		PriceComponentDetail temp = priceComponentDetialService.findByComponentNameAndType(priceComponentDetail.getComponentName(),priceComponentDetail.getComponentType());
 		if (temp != null && temp.getId() != priceComponentDetail.getId())
 			return false;
 		return true;

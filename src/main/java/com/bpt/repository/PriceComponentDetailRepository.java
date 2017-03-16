@@ -22,8 +22,6 @@ public interface PriceComponentDetailRepository
 
 	public PriceComponentDetail findById(Integer id);
 
-	public PriceComponentDetail findByComponentName(String componentName);
-
 	public List<PriceComponentDetail> findByComponentType(Item priceType);
 
 	public List<PriceComponentDetail> findAll();
