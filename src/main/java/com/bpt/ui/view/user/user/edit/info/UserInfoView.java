@@ -98,13 +98,12 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		editUser = new Button(StringConstants.EDIT_USER);
 		editUser.addStyleName("erp-btn erp-dark");
 		panel.addHeaderBtns(editUser);
-		
-		
-
+				
 		// 客户基本信息
 		parytInfo = new GridLayout(2, 7);
+		parytInfo.setWidth("400px");
 		parytInfo.addStyleName("erp-form-view");
-		parytInfo.setSizeUndefined();
+		//parytInfo.setSizeUndefined();
 		panel.addBodyContent(parytInfo);
 
 		Label useridLabel = new Label(StringConstants.USER_ACCOUNT + ":");

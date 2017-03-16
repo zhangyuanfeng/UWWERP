@@ -165,6 +165,18 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 				return;
 			}
 			
+			if (StringUtils.isTrimEmpty(firstname.getValue())) {
+				showInfo(StringConstants.USER_FIRST_NAME_CAN_NOT_BE_NULL);
+				submitEnable();
+				return;
+			}
+
+			if (StringUtils.isTrimEmpty(lastname.getValue())) {
+				showInfo(StringConstants.USER_LAST_NAME_CAN_NOT_BE_NULL);
+				submitEnable();
+				return;
+			}
+			
 			List<UserMemeber> userMemebers = teamsContainer.getItemIds();
 			if (ObjectUtils.isEmpty(userMemebers)) {
 				if (StringUtils.isTrimEmpty(password.getValue())) {
@@ -281,9 +293,13 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 		password.addValidator(new StringLengthValidator("The Password must be 3-20 characters.", 3, 20, false));
 		
 		firstname = new TextField(StringConstants.USER_FIRSTNAME);
+		firstname.setRequired(true);
+		firstname.setRequiredError(StringConstants.USER_FIRST_NAME_CAN_NOT_BE_NULL);
 		firstname.addValidator(new StringLengthValidator("The First Name must be 0-50 characters.", 0, 50, true));
 		
 		lastname = new TextField(StringConstants.USER_LASTNAME);
+		lastname.setRequired(true);
+		lastname.setRequiredError(StringConstants.USER_LAST_NAME_CAN_NOT_BE_NULL);
 		lastname.addValidator(new StringLengthValidator("The Last Name must be 0-50 characters.", 0, 50, true));
 		
 		mobile = new TextField(StringConstants.USER_MOBILE); 
