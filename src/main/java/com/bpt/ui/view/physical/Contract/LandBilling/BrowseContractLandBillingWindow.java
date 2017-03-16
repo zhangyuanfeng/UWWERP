@@ -42,28 +42,28 @@ public class BrowseContractLandBillingWindow extends Window {
 		gridLayout.setWidth("100%");
 
 		Label blRef = new Label("LandBilling Ref.");
-		blRef.addStyleName("erp-form-label");
+		blRef.addStyleName("erp-control-label");
 		blRefLabel = new Label();
 		blRefLabel.addStyleName("erp-form-control");
 
 		Label weight = new Label("Weight");
-		weight.addStyleName("erp-form-label");
+		weight.addStyleName("erp-control-label");
 		weightLabel = new Label();
 		weightLabel.addStyleName("erp-form-control");
 
 		Label issueDate = new Label("Issue Date");
-		issueDate.addStyleName("erp-form-label");
+		issueDate.addStyleName("erp-control-label");
 		issueDateLabel = new Label();
 		issueDateLabel.addStyleName("erp-form-control");
 
 		Label loadingPort = new Label("Loading Port");
 		loadingPortLabel = new Label();
-		loadingPort.addStyleName("erp-form-label");
+		loadingPort.addStyleName("erp-control-label");
 		loadingPortLabel.addStyleName("erp-form-control");
 
 		Label dischargePort = new Label("Discharge Port");
 		dischargePortLabel = new Label();
-		dischargePort.addStyleName("erp-form-label");
+		dischargePort.addStyleName("erp-control-label");
 		dischargePortLabel.addStyleName("erp-form-control");
 
 		gridLayout.addComponent(blRef, 0, 0);
