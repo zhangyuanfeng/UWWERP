@@ -298,10 +298,10 @@ public class AddContractPaymentDetailWindow extends Window {
 		if (contract != null)
 			contractRefValue.setValue(contract.getContractId());
 		CounterpartyValue.setValue(company);
-		if(company!=null){
+/*		if(company!=null){
 			CounterpartyValue.setEnabled(false);
 		}
-		initData();
+*/		initData();
 	}
 
 	public void initData(List<ContractPaymentDetail> selectPaymentDetailList) {

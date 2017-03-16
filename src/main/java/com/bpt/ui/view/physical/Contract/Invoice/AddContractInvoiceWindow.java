@@ -594,7 +594,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			int iid = (Integer) ids.next();
 			com.vaadin.data.Item item = table.getItem(iid);
 
-			Label label = (Label) (item.getItemProperty("counterParty").getValue());
+/*			Label label = (Label) (item.getItemProperty("counterParty").getValue());
 
 			if (count == 0) {
 				companyName = label.getValue();
@@ -608,7 +608,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					return "Please select the same Company, error in line " + count + ".";
 				}
 			}
-
+*/
 			TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
 			Label contractCostid = (Label) (item.getItemProperty("costId").getValue());
 			ContractCost contractCost = contractCostService.findById(new Integer(contractCostid.getValue()).intValue());
