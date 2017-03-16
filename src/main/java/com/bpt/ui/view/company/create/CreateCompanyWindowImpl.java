@@ -315,12 +315,12 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		if (StringUtils.isTrimEmpty(companyCode.getValue())) {
 //			companyCode.setValue(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
 			companyCode.addStyleName("crm-form-group error");
-			flag= false;
-		}else{
+			return flag= false;
+		}else{		
 			if (presenter.countByCompanyCode(companyCode.getValue()) > 0) {
 				showInfo(StringConstants.COMPANY_CODE_ALREADY_EXISTS);
 //				companyName.setValue(StringConstants.COMPANY_NAME_ALREADY_EXISTS);
-				flag= false;
+				return flag= false;
 			}else{			
 				companyCode.removeStyleName("crm-form-group error");
 			}
@@ -335,7 +335,7 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		}
 */		if (StringUtils.isTrimEmpty(companyName.getValue())) {
 			companyName.addStyleName("crm-form-group error");
-			flag= false;
+			return flag= false;
 		}else{
 				companyName.removeStyleName("crm-form-group error");
 		
