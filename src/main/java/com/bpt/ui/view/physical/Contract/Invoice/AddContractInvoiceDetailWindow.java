@@ -136,7 +136,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 				}
 			}
 
-			contractCostList = contractCostService.findByCompanyAndContract(tmp.getId(), contractRefValue.getValue());
+			contractCostList = contractCostService.findByCompanyAndContractAndConfirm(tmp.getId(), contractRefValue.getValue());
 
 			initData();
 		});
