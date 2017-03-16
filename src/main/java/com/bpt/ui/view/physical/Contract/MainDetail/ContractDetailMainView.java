@@ -718,14 +718,14 @@ public class ContractDetailMainView extends CustomComponent {
 		TraderValue.setValue(contract.getTraderId());
 
 		// Cost Center
-		Label CostCenter = new Label("Bussiness Team:");
+		Label CostCenter = new Label("int. BU:");
 		CostCenter.addStyleName("erp-form-label");
 		mainInfo.addComponent(CostCenter, 2, 5);
 		TeamValue = new ComboBox();
 		TeamValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(TeamValue, 3, 5);
 		TeamValue.setRequired(true);
-		TeamValue.setRequiredError("Bussiness Team can not be null.");
+		TeamValue.setRequiredError("int. BU can not be null.");
 		List<CompanyTeam> costCenterList = userMemberService
 				.findTeamByUser((User) VaadinSession.getCurrent().getAttribute(User.class.getName()));
 		BeanItemContainer<CompanyTeam> costCenterContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
@@ -983,7 +983,7 @@ public class ContractDetailMainView extends CustomComponent {
 			return false;
 		}
 		if (TeamValue.getValue() == null || TeamValue.getValue().equals("")) {
-			NotificationUtil.error("Bussiness Team can not be null");
+			NotificationUtil.error("int. BU can not be null");
 			return false;
 		}
 
@@ -1225,7 +1225,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(trader, 1, 5);
 
 		// Cost Center
-		Label CostCenter = new Label("Bussiness Team:");
+		Label CostCenter = new Label("int. BU:");
 		CostCenter.addStyleName("erp-control-label");
 		costCenter = new Label();
 		costCenter.addStyleName("erp-form-control");
@@ -1775,7 +1775,10 @@ public class ContractDetailMainView extends CustomComponent {
 					@Override
 					public Object generateCell(final Table source, final Object itemId, Object columnId) {
 						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-						return new Label(elementData.getUomType().getName());
+						if(elementData.getUomType()!=null)
+							return new Label(elementData.getUomType().getName());
+						else
+							return new Label();
 					}
 				});
 
