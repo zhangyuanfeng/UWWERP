@@ -192,7 +192,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 				Label counterParty = (Label) (item.getItemProperty("counterParty").getValue());
 				
 				if (select.getValue()) {
-					if (count == 0) {
+/*					if (count == 0) {
 						companyName = counterParty.getValue();
 					} else {
 						String tmp = counterParty.getValue();
@@ -204,7 +204,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 							return ;
 						}
 					}
-					
+*/					
 					count ++;
 					
 					if (select.isEnabled()) {
