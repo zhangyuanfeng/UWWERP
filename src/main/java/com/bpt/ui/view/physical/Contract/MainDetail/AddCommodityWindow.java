@@ -756,6 +756,10 @@ public class AddCommodityWindow extends Window {
 		addProvisional.addClickListener(e -> {
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
 			Item priceType = itemService.findById(ItemConstants.ITEM_PROVISIONAL_PRICE);
+			if(resourceItem.getId() == null){
+				resourceItem = contractresourceService.save(resourceItem);
+			}
+			
 			editPriceComponentWindow.initNewValue(priceType, resourceItem);
 			editPriceComponentWindow.setWidth("1500");
 			UI.getCurrent().addWindow(editPriceComponentWindow);
@@ -846,7 +850,10 @@ public class AddCommodityWindow extends Window {
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
 			editPriceComponentWindow.setWidth("1500");
 			Item priceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
-			;
+			if(resourceItem.getId() == null){
+				resourceItem = contractresourceService.save(resourceItem);
+			}
+			
 			editPriceComponentWindow.initNewValue(priceType, resourceItem);
 			UI.getCurrent().addWindow(editPriceComponentWindow);
 		});

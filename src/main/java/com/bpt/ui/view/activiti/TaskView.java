@@ -82,7 +82,6 @@ public class TaskView extends CustomComponent implements BaseView,View {
 
 	private VerticalLayout documentInfoLayout;
 	private VerticalLayout approvalInfoLayout;
-	private VerticalLayout operationInfoLayout;
 	private TabSheet tabSheet;
 	// 当前的任务
 	private Task task;
@@ -172,10 +171,7 @@ public class TaskView extends CustomComponent implements BaseView,View {
 		approvalInfoLayout.addComponent(approvalInfo);
 
 		tabSheet.setSelectedTab(documentInfoLayout);
-		// 操作
-		CustomComponent operation = buildOperationLayout();
-		operationInfoLayout.removeAllComponents();
-		operationInfoLayout.addComponent(operation);
+
 	}
 
 	private CustomComponent buildOperationLayout() {
