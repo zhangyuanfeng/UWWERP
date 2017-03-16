@@ -354,19 +354,21 @@
 
   /*展示用表单*/
   .erp-form-view {
-    border: 1px solid #e9e9e9;
+    border: 1px solid #ddd;
     border-top: none;
   }
   .erp-form-view .erp-control-label {
     background: #f6f5f5;
+    background: #f0f0f0;
     padding: 6px 12px;
     height: 100%;
-    border-top: 1px solid #e9e9e9;
+    border-top: 1px solid #ddd;
     color: $erp-font;
     line-height: normal;
     position: relative !important;
     top: 0 !important;
     width: 100%;
+    min-height:34px;
   }
   .erp-form-view .erp-form-control {
     word-break: break-all;
@@ -378,7 +380,7 @@
     height: auto;
     line-height: normal;
     border: none;
-    border-top: 1px solid #e9e9e9;
+    border-top: 1px solid #ddd;
     padding: 6px 12px;
     //height: 29px;
     color: $erp-form-control-color;
@@ -713,6 +715,7 @@
   .erp-card .erp-card-body {
     font-size: $erp-font-size;
     padding: 16px;
+    padding:10px;
     display: block;
     overflow: auto;
   }
@@ -842,17 +845,17 @@
 /*------------------------------------------------------------------------------------*/
 /*表格*/
 .erp-table {
-  border-left: 1px solid #eceeee;
-  border-right: 1px solid #eceeee;
-  border-bottom: 1px solid #eceeee;
+  border-left: 1px solid #ddd;
+  border-right: 1px solid #ddd;
+  border-bottom: 1px solid #ddd;
   background: #fff;
   color: $erp-font;
 }
 .erp-table .v-table-header table,
 .erp-table .v-table-footer table,
 .erp-table .v-table-table {
-  -webkit-box-shadow: 0 0 0 1px #eceeee;
-  box-shadow: 0 0 0 1px #eceeee;
+  -webkit-box-shadow: 0 0 0 1px #dddddd;
+  box-shadow: 0 0 0 1px #ddd;
 }
 .erp-table .v-table-body,
 .erp-table .v-table-header-wrap,
@@ -870,8 +873,8 @@
   background: #fff;
 }
 .erp-table .v-table-header-wrap {
-  border-top: 1px solid #eceeee;
-  border-bottom: 1px solid #eceeee;
+  border-top: 1px solid #ddd;
+  border-bottom: 1px solid #ddd;
 
 }
 
@@ -880,11 +883,11 @@
 }
 .erp-table .v-table-caption-container,
 .erp-table .v-table-header-drag {
-  border-left: 1px solid #eceeee;
+  border-left: 1px solid #ddd;
 }
 
 .erp-table td.v-table-cell-content {
-  border-left: 1px solid #eceeee;
+  border-left: 1px solid #ddd;
 }
 .erp-table .v-table-cell-content:first-child {
   border-left: none;

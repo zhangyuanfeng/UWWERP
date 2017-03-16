@@ -148,7 +148,7 @@ public class ContractView extends CustomComponent implements BaseView {
 					view.initData(elementData);
 				});
 
-				editButton.setStyleName("link");
+				editButton.addStyleName("link erp-txt-blue");
 				operationLayout.addComponents(editButton);
 				return operationLayout;
 			}
@@ -205,7 +205,7 @@ public class ContractView extends CustomComponent implements BaseView {
 				
 				Button BrowseBtn=new Button("Browse");
 				horLayout.addComponent(BrowseBtn);
-				BrowseBtn.addStyleName("link");
+				BrowseBtn.addStyleName("link erp-txt-blue");
 				BrowseBtn.addClickListener(e->{
 					BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
 					window.initBrowseData(elementData);

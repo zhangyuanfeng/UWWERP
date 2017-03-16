@@ -186,7 +186,7 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 				
 				Button BrowseBtn=new Button("Browse");
 				horLayout.addComponents(BrowseBtn);
-				BrowseBtn.addStyleName("link");
+				BrowseBtn.addStyleName("link erp-txt-blue");
 				BrowseBtn.addClickListener(e->{
 					BrowseLCWindow browseLCWindow =new BrowseLCWindow(context);	
 					browseLCWindow.initBrowseData(elementData);
@@ -196,7 +196,7 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 				
 				Button EditBtn=new Button("Edit");
 				horLayout.addComponents(EditBtn);
-				EditBtn.addStyleName("link");
+				EditBtn.addStyleName("link erp-txt-blue");
 				EditBtn.addClickListener(e->{
 					addLCWindow = new AddLCWindow(context, LCView.this);
 					addLCWindow.initEditLCData(elementData, null);

@@ -169,7 +169,7 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 						addContractInvoiceWindow.setWidth("1500");
 						UI.getCurrent().addWindow(addContractInvoiceWindow);
 					});
-					editButton.setStyleName("link");
+					editButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(editButton);
 				}
 				
@@ -180,7 +180,7 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 					viewContractInvoiceWindow.setWidth("1500");
 					UI.getCurrent().addWindow(viewContractInvoiceWindow);
 				});
-				editButton.setStyleName("link");
+				editButton.addStyleName("link erp-txt-blue");
 				operationLayout.addComponents(editButton);
 
 				return operationLayout;

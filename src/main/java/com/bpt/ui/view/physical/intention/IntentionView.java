@@ -115,14 +115,12 @@ public class IntentionView extends CustomComponent implements BaseView {
 				Contract contract = (Contract) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editButton = new Button(contract.getContractId());
-
+				editButton.addStyleName("link erp-txt-blue");
 				editButton.addClickListener(e -> {
 					UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
 					IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
 					view.initData(contract);
 				});
-
-				editButton.setStyleName("link");
 				operationLayout.addComponents(editButton);
 				return operationLayout;
 			}

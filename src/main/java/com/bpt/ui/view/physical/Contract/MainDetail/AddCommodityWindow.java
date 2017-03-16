@@ -159,6 +159,7 @@ public class AddCommodityWindow extends Window {
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-scrollable-y");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		ResourceRef = new Label();
@@ -167,6 +168,7 @@ public class AddCommodityWindow extends Window {
 		ResourceRef.setValue(ResourceOrBatch);
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(4, 19);
+		gridLayout.addStyleName("erp-form");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
@@ -871,9 +873,10 @@ public class AddCommodityWindow extends Window {
 		mainLayout.addComponents(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-		Panel panel = new Panel();
-		panel.setContent(mainLayout);
-		setContent(panel);
+		//Panel panel = new Panel();
+		//panel.setContent(mainLayout);
+		//setContent(panel);
+		setContent(mainLayout);
 		setModal(true);
 
 		initEvent();
