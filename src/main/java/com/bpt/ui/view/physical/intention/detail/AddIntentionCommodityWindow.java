@@ -338,7 +338,7 @@ public class AddIntentionCommodityWindow extends Window {
 		BeanItemContainer<Port> dischargingPortContainer = new BeanItemContainer<Port>(Port.class);
 		List<Port> dischargingPortValueList = portService.findAll();
 		dischargingPortContainer.addAll(dischargingPortValueList);
-		dischargingPortValue.setContainerDataSource(loadPortContainer);
+		dischargingPortValue.setContainerDataSource(dischargingPortContainer);
 		dischargingPortValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		dischargingPortValue.setItemCaptionPropertyId("name");
 		dischargingPortValue.setNullSelectionAllowed(false);
