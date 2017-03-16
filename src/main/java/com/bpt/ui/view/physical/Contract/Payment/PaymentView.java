@@ -196,7 +196,7 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 					browsePaymentWindow.setWidth("1500");
 					UI.getCurrent().addWindow(browsePaymentWindow);
 				});
-				browseButton.setStyleName("link");
+				browseButton.addStyleName("link erp-txt-blue");
 
 				operationLayout.addComponents(browseButton);
 

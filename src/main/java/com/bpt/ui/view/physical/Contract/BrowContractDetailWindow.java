@@ -142,7 +142,7 @@ public class BrowContractDetailWindow extends Window {
 		mainLayout.addComponent(mainInfoPanel);
 		
 		// gridview
-				GridLayout mainInfo = new GridLayout(6, 10);
+				GridLayout mainInfo = new GridLayout(5, 10);
 				mainInfo.addStyleName("erp-form-view");
 				mainInfo.setWidth("100%");
 				// mainInfo.setSpacing(true);
@@ -263,7 +263,7 @@ public class BrowContractDetailWindow extends Window {
 				mainInfo.addComponent(CiqDueDateLabel, 2, 4);
 				ciqDueDateLabel = new Label();
 				ciqDueDateLabel.addStyleName("erp-form-control");
-				mainInfo.addComponent(ciqDueDateLabel, 3, 4);
+				mainInfo.addComponent(ciqDueDateLabel, 3, 4,5,4);
 
 				// *********************** Line 6 **************************************
 				// Trader
@@ -305,7 +305,7 @@ public class BrowContractDetailWindow extends Window {
 				paymentTerm = new Label();
 				paymentTerm.addStyleName("erp-form-control");
 				mainInfo.addComponent(PaymentTerms, 2, 6);
-				mainInfo.addComponent(paymentTerm, 3, 6);
+				mainInfo.addComponent(paymentTerm, 3, 6,5,6);
 
 				// *********************** Line 8 **************************************
 				// Payment Terms Remarks
@@ -638,14 +638,14 @@ public class BrowContractDetailWindow extends Window {
 						Label feSettlementLabel = new Label("Fe Settlement:");
 						feSettlementLabel.addStyleName("erp-control-label");
 						Label feSettlementValue = new Label(
-								resourceItem.getFeSettlement() == null ? "" : resourceItem.getFeSettlement().getName());
+								resourceItem.getFeSettlement() == null ? " " : resourceItem.getFeSettlement().getName());
 						feSettlementValue.addStyleName("erp-form-control");
 						feSettlementValue.setWidth("100%");
 						
 						Label chemicalSettlementLabel = new Label("Chemical Settlement:");
 						chemicalSettlementLabel.addStyleName("erp-control-label");
 						Label chemicalSettlementValue = new Label(
-								resourceItem.getChemicalSettlement() == null ? "" : resourceItem.getChemicalSettlement().getName());
+								resourceItem.getChemicalSettlement() == null ? " " : resourceItem.getChemicalSettlement().getName());
 						chemicalSettlementValue.addStyleName("erp-form-control");
 						chemicalSettlementValue.setWidth("100%");
 

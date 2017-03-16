@@ -369,17 +369,19 @@ public class BrowseLCWindow extends Window {
 		financeGrid.addComponent(LCDateLabel, 5, 1);
 
 		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
 		mainLayout.addComponent(ActionLayout);
 		
 		lcApplicationDownload = new Button("Download : LC Application");
 		ActionLayout.addComponent(lcApplicationDownload);
-		ActionLayout.setComponentAlignment(lcApplicationDownload, Alignment.MIDDLE_CENTER);
-		lcApplicationDownload.addStyleName("erp-btn erp-primary");
+		ActionLayout.setComponentAlignment(lcApplicationDownload, Alignment.MIDDLE_RIGHT);
+		lcApplicationDownload.addStyleName("erp-btn erp-primary erp-mr-5");
 		
 		importApprovalDownload = new Button("Download : Import Approval");
 		ActionLayout.addComponent(importApprovalDownload);
-		ActionLayout.setComponentAlignment(importApprovalDownload, Alignment.MIDDLE_CENTER);
-		importApprovalDownload.addStyleName("erp-btn erp-primary");
+		ActionLayout.setComponentAlignment(importApprovalDownload, Alignment.MIDDLE_LEFT);
+		importApprovalDownload.addStyleName("erp-btn erp-primary erp-ml-5");
 	}
 	
 	private Table buildTable() {

@@ -11175,20 +11175,22 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .erp-form-view {
-	border: 1px solid #e9e9e9;
+	border: 1px solid #ddd;
 	border-top: none;
 }
 
 .steward .erp-form-view .erp-control-label {
 	background: #f6f5f5;
+	background: #f0f0f0;
 	padding: 6px 12px;
 	height: 100%;
-	border-top: 1px solid #e9e9e9;
+	border-top: 1px solid #ddd;
 	color: #2a2f41;
 	line-height: normal;
 	position: relative !important;
 	top: 0 !important;
 	width: 100%;
+	min-height: 34px;
 }
 
 .steward .erp-form-view .erp-form-control {
@@ -11201,7 +11203,7 @@ div.v-layout.v-horizontal.v-widget {
 	height: auto;
 	line-height: normal;
 	border: none;
-	border-top: 1px solid #e9e9e9;
+	border-top: 1px solid #ddd;
 	padding: 6px 12px;
 	color: #55595c;
 	-webkit-box-shadow: 0px 1px 0px 0px #fff inset;
@@ -11531,6 +11533,7 @@ div.v-layout.v-horizontal.v-widget {
 .steward .erp-card .erp-card-body {
 	font-size: 13px;
 	padding: 16px;
+	padding: 10px;
 	display: block;
 	overflow: auto;
 }
@@ -11660,16 +11663,16 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .erp-table {
-	border-left: 1px solid #eceeee;
-	border-right: 1px solid #eceeee;
-	border-bottom: 1px solid #eceeee;
+	border-left: 1px solid #ddd;
+	border-right: 1px solid #ddd;
+	border-bottom: 1px solid #ddd;
 	background: #fff;
 	color: #2a2f41;
 }
 
 .steward .erp-table .v-table-header table, .steward .erp-table .v-table-footer table, .steward .erp-table .v-table-table {
-	-webkit-box-shadow: 0 0 0 1px #eceeee;
-	box-shadow: 0 0 0 1px #eceeee;
+	-webkit-box-shadow: 0 0 0 1px #dddddd;
+	box-shadow: 0 0 0 1px #ddd;
 }
 
 .steward .erp-table .v-table-body, .steward .erp-table .v-table-header-wrap, .steward .erp-table .v-table-footer-wrap {
@@ -11685,8 +11688,8 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .erp-table .v-table-header-wrap {
-	border-top: 1px solid #eceeee;
-	border-bottom: 1px solid #eceeee;
+	border-top: 1px solid #ddd;
+	border-bottom: 1px solid #ddd;
 }
 
 .steward .erp-table .v-table-header td {
@@ -11694,11 +11697,11 @@ div.v-layout.v-horizontal.v-widget {
 }
 
 .steward .erp-table .v-table-caption-container, .steward .erp-table .v-table-header-drag {
-	border-left: 1px solid #eceeee;
+	border-left: 1px solid #ddd;
 }
 
 .steward .erp-table td.v-table-cell-content {
-	border-left: 1px solid #eceeee;
+	border-left: 1px solid #ddd;
 }
 
 .steward .erp-table .v-table-cell-content:first-child {

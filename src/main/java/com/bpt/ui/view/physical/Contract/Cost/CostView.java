@@ -195,11 +195,11 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 						addCostWindow.setWidth("500");
 						UI.getCurrent().addWindow(addCostWindow);
 					});
-					editButton.setStyleName("link");
+					editButton.addStyleName("link erp-txt-blue");
 				}
 
 				Button BrowseBtn = new Button("Browse");
-				BrowseBtn.setStyleName("link");
+				BrowseBtn.addStyleName("link erp-txt-blue");
 				BrowseBtn.addClickListener(e -> {
 					BrowseContractCostWindow browseContractCostWindow = new BrowseContractCostWindow();
 					browseContractCostWindow.initBrowseData(elementData);
