@@ -647,7 +647,7 @@ public class AddContractEventWindow extends Window {
 			NominationView.init(contractShipmentEvents);
 			break;
 		// 跳转
-		case ItemConstants.ITEM_Vessel_Movement:
+		case ItemConstants.ITEM_VESSEL_MOVEMENT:
 			// 跳转到Vessel Movement处理界面
 			UI.getCurrent().getNavigator().navigateTo(VesselMovementView.VESSEL_MOVEMENT_VIEW);
 			VesselMovementView Movementview = (VesselMovementView) UI.getCurrent().getNavigator().getCurrentView();
