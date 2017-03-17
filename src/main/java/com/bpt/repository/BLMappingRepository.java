@@ -25,12 +25,12 @@ public interface BLMappingRepository extends CrudRepository<BLMapping, Integer> 
 
 	@Query("select childBL from BLMapping where contractResource = ?1")
 	public List<Ladingbill> findBLByParent(Contractresource contractresource);
-	
+
 	@Query("select sum(childBL.weight) from BLMapping where contractResource = ?1")
 	public Double findParentUsedAmount(Contractresource contractresource);
 
 	@Query("select m.childBL from BLMapping m where m.parentBL = ?1")
 	public List<Ladingbill> findByParentBL(Ladingbill ladingbill);
-	
+
 	public BLMapping findByChildBL(Ladingbill ladingbill);
 }

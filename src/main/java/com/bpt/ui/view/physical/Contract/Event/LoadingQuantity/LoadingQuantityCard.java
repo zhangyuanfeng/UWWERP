@@ -3,11 +3,14 @@ package com.bpt.ui.view.physical.Contract.Event.LoadingQuantity;
 import java.io.ByteArrayInputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.Map.Entry;
 
 import javax.annotation.PostConstruct;
 
@@ -89,7 +92,6 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 	private BLResourceMappingService bLResourceMappingService;
 	@Autowired
 	private BLMappingService bLMappingService;
-
 	// 上传
 	private Upload upload;
 	// 接收器
@@ -100,22 +102,24 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Button createFileBtn;
 	private ComboBox fileTemplateComboBox;
-
 	private ResourceInfoCard resoruceInfoCard;
 	private ShipInfoCard shipInfoCard;
 	private BeanItemContainer<Port> portContainer;
 	private ComboBox portOfLoadingValue;
 	private BeanItemContainer<BLResourceMapping> mappingContainer;
-
-	// 资源-提单映射
-	private List<BLResourceMapping> mappings = new ArrayList<>();
-	// 提单-提单映射
-	private List<BLMapping> bLMappings = new ArrayList<>();
 	private Button addLadingbill;
 	SimpleDateFormat format = new SimpleDateFormat("yyy-MM-dd hh:mm:ss");
 
 	private Contract contract;
 	private Contractresource resource;
+
+	// 资源-提单映射
+	private List<BLResourceMapping> bLResourceMappings = new ArrayList<>();
+	// 提单
+	private List<BLMapping> allBLMappings = new ArrayList<>();
+
+	// 记录父级资源-占用量
+	private Map<Ladingbill, Double> sourceMap = new HashMap<>();
 
 	@PostConstruct
 	private void init() {
@@ -124,6 +128,8 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		initData();
 	}
 
+	private Set<Ladingbill> currentLadingbill = new HashSet<>();
+
 	private void initEvent() {
 		// 新增提单
 		addLadingbill.addClickListener(e -> {
@@ -131,18 +137,19 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			// 卖盘
 			if (contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER)) {
 				SelectLaingbillWindow window = context.getBean(SelectLaingbillWindow.class, this);
-				window.init(resource.getCounterpartyResource(), bLMappings);
+				window.initData(resource.getCounterpartyResource(), sourceMap, currentLadingbill);
 				UI.getCurrent().addWindow(window);
 			} else {
 				// 买盘
 				BLResourceMapping mapping = new BLResourceMapping();
 				Ladingbill ladingbill = new Ladingbill();
+				ladingbill.setIssueDate(new Date());
 				mapping.setBl(ladingbill);
 				mapping.setContractResource(resource);
 
-				mappings.add(mapping);
+				bLResourceMappings.add(mapping);
 				mappingContainer.removeAllItems();
-				mappingContainer.addAll(mappings);
+				mappingContainer.addAll(bLResourceMappings);
 			}
 		});
 
@@ -303,7 +310,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLResourceMapping mapping = (BLResourceMapping) itemId;
-				int index = mappings.indexOf(mapping) + 1;
+				int index = bLResourceMappings.indexOf(mapping) + 1;
 				return new Label("" + index);
 			}
 		});
@@ -316,9 +323,9 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				BLResourceMapping mapping = (BLResourceMapping) itemId;
 				Ladingbill ladingbill = mapping.getBl();
 				TextField blRefValue = new TextField();
+				blRefValue.setWidth("150px");
 				if (ladingbill.getBlRef() != null) {
 					blRefValue.setValue(ladingbill.getBlRef());
-					blRefValue.setEnabled(false);
 				}
 				blRefValue.addValueChangeListener(e -> {
 					if (!blRefValue.getValue().equals(""))
@@ -338,9 +345,9 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				BLResourceMapping mapping = (BLResourceMapping) itemId;
 				Ladingbill ladingbill = mapping.getBl();
 				DateField issueDateValue = new DateField();
+				issueDateValue.setWidth("150px");
 				if (ladingbill.getIssueDate() != null) {
 					issueDateValue.setValue(ladingbill.getIssueDate());
-					issueDateValue.setEnabled(false);
 				}
 				issueDateValue.addValueChangeListener(e -> {
 					if (issueDateValue.getValue() != null)
@@ -360,15 +367,16 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				BLResourceMapping mapping = (BLResourceMapping) itemId;
 				Ladingbill ladingbill = mapping.getBl();
 				TextField weightValue = new TextField();
+				weightValue.setWidth("150px");
 				if (ladingbill.getWeight() != null) {
 					weightValue.setValue(ladingbill.getWeight().toString());
-					weightValue.setEnabled(false);
 				}
 				weightValue.addValueChangeListener(e -> {
+					Double value = (double) 0;
 					if (!weightValue.getValue().equals(""))
-						ladingbill.setWeight(Double.valueOf(weightValue.getValue()));
-					else
-						ladingbill.setWeight(null);
+						value = Double.valueOf(weightValue.getValue());
+					actionValue(mapping, value);
+					weightValue.setValue(value.toString());
 				});
 
 				return weightValue;
@@ -393,11 +401,47 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		return table;
 	}
 
+	private void actionValue(BLResourceMapping mapping, Double value) {
+		Ladingbill child = mapping.getBl();
+		BLMapping actionBLMapping = null;
+		for (BLMapping bLMapping : allBLMappings) {
+			if (bLMapping.getChildBL() == child) {
+				actionBLMapping = bLMapping;
+				break;
+			}
+		}
+		if (actionBLMapping != null) {
+			Ladingbill parent = actionBLMapping.getParentBL();
+			Double tempValue = sourceMap.get(parent);
+			sourceMap.put(parent, tempValue + (value - child.getWeight()));
+		}
+		child.setWeight(value);
+	}
+
 	private void deleteLadingbill(BLResourceMapping mapping) {
-		mappings.remove(mapping);
+		// 删除提单资源
+		bLResourceMappings.remove(mapping);
+		// 删除提单提单-----针对与卖盘
+		Ladingbill child = mapping.getBl();
+		BLMapping deleteBLMapping = null;
+		for (BLMapping bLMapping : allBLMappings) {
+			if (bLMapping.getChildBL() == child) {
+				// System.out.println("==");
+				deleteBLMapping = bLMapping;
+				break;
+			}
+			System.out.println("!=");
+		}
+		if (deleteBLMapping != null) {
+			Ladingbill parent = deleteBLMapping.getParentBL();
+			Double tempValue = sourceMap.get(parent);
+			sourceMap.put(parent, tempValue - child.getWeight());
+			allBLMappings.remove(deleteBLMapping);
+		}
+
 		// 直接从容器中删除，是否也行？能同步吗？
 		mappingContainer.removeAllItems();
-		mappingContainer.addAll(mappings);
+		mappingContainer.addAll(bLResourceMappings);
 	}
 
 	private GridLayout buildFormLayout() {
@@ -547,13 +591,10 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 	// 初始化数据
 	public void init(ContractShipmentEvent contractShipmentEvent, int index) {
 		this.contractShipmentEvent = contractShipmentEvent;
-		this.resource = contractShipmentEvent.getContractresource();
-		this.contract = this.resource.getContract();
-		// 设置标题
-		panel.setHeader("Resource:" + index);
+		resource = contractShipmentEvent.getContractresource();
+		contract = this.resource.getContract();
 
-		// 设置资源信息
-		Contractresource resource = contractShipmentEvent.getContractresource();
+		// 显示卖盘资源信息
 		resoruceInfoCard.init(resource);
 
 		// 设置船信息
@@ -570,6 +611,31 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		}
 		shipInfoCard.init(ship);
 
+		// 装港
+		portOfLoadingValue.setValue(contractShipmentEvent.getLoadingPort());
+
+		// 资源-提单
+		bLResourceMappings = bLResourceMappingService.findByContractResource(resource);
+		mappingContainer.removeAllItems();
+		mappingContainer.addAll(bLResourceMappings);
+
+		// 计算父级提单的占用量
+		for (BLResourceMapping bLResourceMapping : bLResourceMappings) {
+			BLMapping blMapping = bLMappingService.findByChildBL(bLResourceMapping.getBl());
+			if (blMapping != null) {
+				// 为了确保bLResourceMapping中child与allBLmappings指针一致
+				blMapping.setChildBL(bLResourceMapping.getBl());
+				allBLMappings.add(blMapping);
+				Ladingbill parentLadingbill = blMapping.getParentBL();
+				Ladingbill childLadingbill = blMapping.getChildBL();
+				Double tempVlaue = (double) 0;
+				if (sourceMap.containsKey(parentLadingbill))
+					tempVlaue = sourceMap.get(parentLadingbill);
+				sourceMap.put(parentLadingbill, tempVlaue + childLadingbill.getWeight());
+			}
+
+		}
+
 		contractEventFileList.clear();
 		if (contractShipmentEvent.getContractEventFileList() != null)
 			contractEventFileList.addAll(contractShipmentEvent.getContractEventFileList());
@@ -581,7 +647,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 
-		for (BLResourceMapping mapping : mappings) {
+		for (BLResourceMapping mapping : bLResourceMappings) {
 			Ladingbill bill = mapping.getBl();
 			bill.setLoadingPort((Port) portOfLoadingValue.getValue());
 			billLadingService.save(bill);
@@ -589,11 +655,9 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		}
 		// 卖盘
 		if (contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER)) {
-
-			for (BLMapping blMapping : bLMappings) {
+			for (BLMapping blMapping : allBLMappings) {
 				bLMappingService.save(blMapping);
 			}
-
 		}
 
 	}
@@ -611,24 +675,32 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 	@Override
 	public void setLading(Map<Ladingbill, Double> tempMap) {
-		// TODO Auto-generated method stub
-		
+		Set<Entry<Ladingbill, Double>> entrys = tempMap.entrySet();
+		for (Entry<Ladingbill, Double> entry : entrys) {
+			Ladingbill parent = entry.getKey();
+			Double value = entry.getValue();
+
+			// 新建
+			Ladingbill newChild = new Ladingbill();
+			newChild.setWeight(value);
+			newChild.setIssueDate(new Date());
+
+			BLMapping newBLMapping = new BLMapping();
+			newBLMapping.setChildBL(newChild);
+			newBLMapping.setParentBL(parent);
+			allBLMappings.add(newBLMapping);
+
+			BLResourceMapping newBLResourceMapping = new BLResourceMapping();
+			newBLResourceMapping.setBl(newChild);
+			newBLResourceMapping.setContractResource(resource);
+			bLResourceMappings.add(newBLResourceMapping);
+
+			Double tempValue = (double) 0;
+			if (sourceMap.containsKey(parent))
+				tempValue = sourceMap.get(parent);
+			sourceMap.put(parent, tempValue + value);
+		}
+		mappingContainer.removeAllItems();
+		mappingContainer.addAll(bLResourceMappings);
 	}
-
-//	@Override
-//	public void setLading(List<BLMapping> bLMappings) {
-//		this.bLMappings = bLMappings;
-//		mappings.clear();
-//		for (BLMapping BLMapping : bLMappings) {
-//
-//			Ladingbill ladingbill = BLMapping.getChildBL();
-//			BLResourceMapping mapping = new BLResourceMapping();
-//			mapping.setContractResource(resource);
-//			mapping.setBl(ladingbill);
-//			mappings.add(mapping);
-//		}
-//		mappingContainer.removeAllItems();
-//		mappingContainer.addAll(mappings);
-//	}
-
 }

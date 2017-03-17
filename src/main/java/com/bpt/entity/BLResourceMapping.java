@@ -57,41 +57,4 @@ public class BLResourceMapping implements Serializable {
 		this.bl = bl;
 	}
 
-	@Override
-	public int hashCode() {
-		final int prime = 31;
-		int result = 1;
-		result = prime * result + ((bl == null) ? 0 : bl.hashCode());
-		result = prime * result + ((contractResource == null) ? 0 : contractResource.hashCode());
-		result = prime * result + ((id == null) ? 0 : id.hashCode());
-		return result;
-	}
-
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
-		BLResourceMapping other = (BLResourceMapping) obj;
-		if (bl == null) {
-			if (other.bl != null)
-				return false;
-		} else if (!bl.equals(other.bl))
-			return false;
-		if (contractResource == null) {
-			if (other.contractResource != null)
-				return false;
-		} else if (!contractResource.equals(other.contractResource))
-			return false;
-		if (id == null) {
-			if (other.id != null)
-				return false;
-		} else if (!id.equals(other.id))
-			return false;
-		return true;
-	}
-
 }
