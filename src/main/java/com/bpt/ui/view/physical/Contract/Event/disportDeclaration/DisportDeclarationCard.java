@@ -274,6 +274,8 @@ public class DisportDeclarationCard extends CustomComponent {
 				}
 			};
 			
+			Map<Integer, BigDecimal> alertQtyBill = new HashMap<Integer, BigDecimal>();
+			
 			List<BLDDMapping> blDDMappingList = blDDMappingContainer.getItemIds();
 			if (!ObjectUtils.isEmpty(blDDMappingList)) {
 				// 计算select弹框中已分配Qty
@@ -284,16 +286,16 @@ public class DisportDeclarationCard extends CustomComponent {
 						qty = qty.subtract(new BigDecimal(bl.getAmount()));
 						
 						if (qty.compareTo(new BigDecimal(0)) > 0)
-							countQtyBill.put(bl.getBl().getId(), qty);
+							alertQtyBill.put(bl.getBl().getId(), qty);
 						else 
-							countQtyBill.put(bl.getBl().getId(), new BigDecimal(0));
+							alertQtyBill.put(bl.getBl().getId(), new BigDecimal(0));
 					}
 				}
 			}
 			
 			
 			SelectBLDDMappingWindow window = context.getBean(SelectBLDDMappingWindow.class, 
-					disportDeclaration.getResource(), blDDMappingList, countQtyBill, prvAfter);
+					disportDeclaration.getResource(), blDDMappingList, alertQtyBill, prvAfter);
 			UI.getCurrent().addWindow(window);
 		});
 		
