@@ -244,7 +244,7 @@ public class DisportDeclarationCard extends CustomComponent {
 						Qty = Qty.add(new BigDecimal(tmp.getAmount()));
 					}
 					
-					countQtyBill.clear();
+//					countQtyBill.clear();
 					countQtyBill.putAll(countQtyMap);
 					
 					if (Qty.compareTo(new BigDecimal(0)) > 0) {
@@ -253,7 +253,7 @@ public class DisportDeclarationCard extends CustomComponent {
 						QtyDeclaredValue.setValue("0.00");
 					}
 					
-					DDRefresh.refreshCountQtyBil(countQtyMap);
+					DDRefresh.refreshCountQtyBill(countQtyMap);
 				}
 			};
 			
@@ -262,8 +262,8 @@ public class DisportDeclarationCard extends CustomComponent {
 				// 计算select弹框中已分配Qty
 				for (BLDDMapping bl : blDDMappingList) {
 					if (bl.getAmount() != null && bl.getAmount().doubleValue() > 0 
-							&& countQtyBill.containsKey(bl.getId())) {
-						BigDecimal qty = countQtyBill.get(bl.getId());
+							&& bl.getBl() != null && countQtyBill.containsKey(bl.getBl().getId())) {
+						BigDecimal qty = countQtyBill.get(bl.getBl().getId());
 						qty = qty.subtract(new BigDecimal(bl.getAmount()));
 						
 						if (qty.compareTo(new BigDecimal(0)) > 0)

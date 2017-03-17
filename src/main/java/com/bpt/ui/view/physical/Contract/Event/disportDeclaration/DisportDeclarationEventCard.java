@@ -65,6 +65,7 @@ import com.vaadin.ui.VerticalLayout;
 @Scope("prototype")
 public class DisportDeclarationEventCard extends CustomComponent implements DisportDeclarationEventRefresh {
 
+	private EventInfoCard eventInfoCard;
 	private ResourceInfoCard resoruceInfoCard;
 	private ERPPanel panel;
 	private VerticalLayout cardLayout;
@@ -133,6 +134,8 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		// 提单总量
 		Double loadTotalQty = blResourceMappingService.getLoadTotalQty(resource);
 
+		// 设置事件信息
+		eventInfoCard.init(contractShipmentEvent);
 		// 设置资源信息
 		resoruceInfoCard.init(resource, loadTotalQty, ship);
 		
@@ -167,8 +170,12 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 			for (Ladingbill lb : ladingbillList) {
 				if (disportDeclaration == null || disportDeclaration.getId() == null)
 				countQtyBill.put(lb.getId(), new BigDecimal(0));
-				else
-				countQtyBill.put(lb.getId(), new BigDecimal(lb.getWeight() == null ? 0 : lb.getWeight()));
+				else {
+					if (ObjectUtils.isEmpty(disportDeclarationList)) 
+						countQtyBill.put(lb.getId(), new BigDecimal(0));
+					else
+						countQtyBill.put(lb.getId(), new BigDecimal(lb.getWeight() == null ? 0 : lb.getWeight()));
+				}
 			}
 		}
 	}
@@ -428,8 +435,13 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		leftLayout.setSpacing(true);
 		leftLayout.setWidth("90%");
 		
+		eventInfoCard = new EventInfoCard();
+		leftLayout.addComponent(eventInfoCard);
+		eventInfoCard.setCaption("Event Info");
+		
 		resoruceInfoCard = new ResourceInfoCard();
 		leftLayout.addComponent(resoruceInfoCard);
+		resoruceInfoCard.setCaption("ResourceLayout Info");
 
 		// 右侧附件信息
 		VerticalLayout fileLayout = buildFileLayout();
@@ -491,8 +503,8 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 	}
 	
 	@Override
-	public void refreshCountQtyBil(Map<Integer, BigDecimal> alterQtyBill) {
-		countQtyBill.clear();
+	public void refreshCountQtyBill(Map<Integer, BigDecimal> alterQtyBill) {
+//		countQtyBill.clear();
 		countQtyBill.putAll(alterQtyBill);
 	}
 	

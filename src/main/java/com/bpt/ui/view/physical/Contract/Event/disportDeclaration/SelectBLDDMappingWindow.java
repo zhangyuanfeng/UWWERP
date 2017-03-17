@@ -130,7 +130,7 @@ public class SelectBLDDMappingWindow extends Window {
 						blDDMappings.add(tmp);
 						
 						// 统计分配Qty
-						BigDecimal qty = assignedQtyBill.get(tmp.getId());
+						BigDecimal qty = assignedQtyBill.get(id);
 						if (qty != null) {
 							qty = qty.add(new BigDecimal(amount.getValue()));
 						}
@@ -195,8 +195,8 @@ public class SelectBLDDMappingWindow extends Window {
 			
 			Label blRef = new Label(tmp.getBlRef());
 			
-			String BillQty = tmp.getWeight() == null ? "0" : df.format(tmp.getWeight());
-			Label weight = new Label(BillQty);
+			double BillQty = tmp.getWeight() == null ? 0D : tmp.getWeight().doubleValue();
+			Label weight = new Label(df.format(BillQty));
 			if (tmp.getWeight() == null || tmp.getWeight() == 0) {
 				select.setEnabled(false);
 			}
@@ -205,7 +205,10 @@ public class SelectBLDDMappingWindow extends Window {
 			if (assignedQtyBill.containsKey(tmp.getId())) {
 				AssignedQty = assignedQtyBill.get(tmp.getId());
 			}
-			double BalanceQty = new BigDecimal(BillQty).subtract(AssignedQty).doubleValue();
+			double BalanceQty = new BigDecimal(BillQty).doubleValue();
+			if (AssignedQty.compareTo(new BigDecimal(0)) > 0) {
+				BalanceQty = new BigDecimal(BillQty).subtract(AssignedQty).doubleValue();
+			}
 			Label balance = new Label(df.format(BalanceQty));
 			if (BalanceQty == 0) {
 				select.setEnabled(false);
@@ -236,8 +239,8 @@ public class SelectBLDDMappingWindow extends Window {
 						submit.setEnabled(false);
 						return;
 					} else {
-						if (new BigDecimal(Qty).compareTo(new BigDecimal(BalanceQty)) > 0) {
-							Notification.show("Qty can not be greater than Bill Qty.");
+						if (new BigDecimal(Qty).compareTo(new BigDecimal(balance.getValue().replaceAll(",", ""))) > 0) {
+							Notification.show("Qty can not be greater than Balance Qty.");
 							 amount.setValidationVisible(true);
 							submit.setEnabled(false);
 							return;

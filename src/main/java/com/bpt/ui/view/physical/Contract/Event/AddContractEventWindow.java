@@ -159,6 +159,11 @@ public class AddContractEventWindow extends Window {
 			if (eventTypeValue.getValue() != null && eventNameValue.getValue().equals("")) {
 				Item eventType = (Item) eventTypeValue.getValue();
 				eventNameValue.setValue(eventType.getName());
+				
+				if (eventType.getId().intValue() == ItemConstants.ITEM_DISPORT_DECLARATION)
+					submit.setCaption("Next");
+				else
+					submit.setCaption("Submit");
 			}
 		});
 
@@ -476,7 +481,8 @@ public class AddContractEventWindow extends Window {
 						return ;
 					}
 					
-					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+					if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
+						contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 					contractShipmentEvents.add(contractShipmentEvent);
 				}
 
@@ -537,7 +543,8 @@ public class AddContractEventWindow extends Window {
 					return ;
 				}
 				
-				contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+				if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION) 
+					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 				contractShipmentEvents.add(contractShipmentEvent);
 
 			}
