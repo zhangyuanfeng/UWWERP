@@ -3,21 +3,26 @@ package com.bpt.ui.menu;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.lang.reflect.Array;
-import java.util.HashMap;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
+import org.springframework.util.ObjectUtils;
 
 import com.bpt.configure.FtpHelper;
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.User;
+import com.bpt.entity.UserMemeber;
+import com.bpt.service.UserMemeberService;
 import com.bpt.ui.MainUI;
 import com.bpt.ui.event.LogoutEvent;
 import com.bpt.ui.event.UpdateUserEvent;
 import com.bpt.ui.menu.user.UpdateUserWindow;
 import com.bpt.ui.view.ViewType;
+import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.physical.PhysicalType;
+import com.bpt.util.StringUtils;
 import com.google.common.eventbus.Subscribe;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -30,13 +35,11 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Image;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.MenuBar;
-import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
-import com.vaadin.ui.Window.CloseEvent;
-import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window.CloseEvent;
+import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.ui.themes.ValoTheme;
 
 /**
@@ -59,9 +62,14 @@ public final class MainMenu extends CustomComponent {
 	private MenuItemButton selectedButton;
 	// 当前选中二级菜单
 	private ChildMenuItemButton selectedChildMenuItem;
+	
+	private UserMemeberService userMemeberService;
 
 	public MainMenu(@Autowired ApplicationContext context) {
 		this.context = context;
+		
+		userMemeberService = context.getBean(UserMemeberService.class);
+		
 		// 设置菜单样式
 		setPrimaryStyleName("valo-menu");
 		// 添加样式
@@ -197,9 +205,30 @@ public final class MainMenu extends CustomComponent {
 		menuItems.setSizeFull();
 		menuItems.addStyleName("valo-menuitems");
 		menuItems.addStyleName("erp-menu");
+		
+		boolean displayFinance = false;
+		// 左侧Finance栏只有在 PSU财务部 Team的人登陆以后才可以看到
+		List<UserMemeber> list = userMemeberService.findByUser(getCurrentUser());
+		if (!ObjectUtils.isEmpty(list)) {
+			for (UserMemeber tmp : list) {
+				if (tmp.getTeam() != null) {
+					CompanyTeam team = tmp.getTeam();
+					
+					if (!StringUtils.isTrimEmpty(team.getName()) && team.getName().indexOf("PSU财务部") != -1) {
+						displayFinance = true;
+						break;
+					}
+				}
+			}
+		}
 
 		for (final ViewType view : ViewType.values()) {
 			if (!view.getViewName().equals("signout")) {
+				// 左侧Finance栏只有在 PSU财务部 Team的人登陆以后才可以看到
+				if (view.getViewName().equals(FinanceView.FINANCE_VIEW) && !displayFinance) {
+					continue ;
+				}
+				
 				MenuItemButton menuItemComponent = new MenuItemButton(view);
 				menuItems.addComponent(menuItemComponent);
 
