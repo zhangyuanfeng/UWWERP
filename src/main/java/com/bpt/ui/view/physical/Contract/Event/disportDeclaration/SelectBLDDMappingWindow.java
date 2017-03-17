@@ -105,6 +105,7 @@ public class SelectBLDDMappingWindow extends Window {
 				    CheckBox select = (CheckBox) (item.getItemProperty("select").getValue());
 				    Label blId = (Label) (item.getItemProperty("blId").getValue());
 				    Label balance = (Label) (item.getItemProperty("balance").getValue());
+				    Label blRef = (Label) (item.getItemProperty("blRef").getValue());
 				    TextField amount = (TextField) (item.getItemProperty("amount").getValue());
 				    
 				    if (select.getValue() && !StringUtils.isTrimEmpty(amount.getValue())
@@ -119,7 +120,7 @@ public class SelectBLDDMappingWindow extends Window {
 						tmp.setAmount(new Double(amount.getValue()));
 						
 						// 验证分配Qty
-						if (!check(amount, balance.getValue().replaceAll(",", "")))
+						if (!check(amount, blRef.getValue(), balance.getValue().replaceAll(",", "")))
 							return ;
 						
 						blDDMappings.add(tmp);
@@ -227,7 +228,7 @@ public class SelectBLDDMappingWindow extends Window {
 			});
 			
 			amount.addValueChangeListener(e -> {
-				check(amount, balance.getValue().replaceAll(",", ""));
+				check(amount, tmp.getBlRef(), balance.getValue().replaceAll(",", ""));
 			});
 			
 			Object[] linesTypical = new Object[6];
@@ -253,7 +254,7 @@ public class SelectBLDDMappingWindow extends Window {
 		return table;
 	}
 	
-	private boolean check(TextField amount, String balance) {
+	private boolean check(TextField amount, String blRef, String balance) {
 		try {
         	amount.validate();
         	
@@ -267,7 +268,7 @@ public class SelectBLDDMappingWindow extends Window {
 					return false;
 				} else {
 					if (new BigDecimal(Qty).compareTo(new BigDecimal(balance)) > 0) {
-						Notification.show("Qty can not be greater than Balance Qty.");
+						Notification.show(blRef + " Bill excess allocation. Qty can not be greater than Balance Qty.");
 						 amount.setValidationVisible(true);
 						submit.setEnabled(false);
 						return false;
