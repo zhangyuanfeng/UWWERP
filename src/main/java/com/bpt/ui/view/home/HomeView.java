@@ -49,6 +49,7 @@ import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.TabSheet.SelectedTabChangeEvent;
 import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
@@ -75,12 +76,21 @@ public class HomeView extends TabSheet implements BaseView {
 		
 		mySubmitTaskView = context.getBean(MySubmitTaskView.class);
 		addTab(mySubmitTaskView);
+		
+		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
+			public void selectedTabChange(SelectedTabChangeEvent event) {
+				TabSheet tabsheet = event.getTabSheet();
+				PendingApproveSheet.refresh();
+				mySubmitTaskView.refresh();
+			}
+		});
 	}
     
 	public void init() {
-		setSizeFull();
-		setSizeFull();		
+		setSizeFull();	
 		addStyleName("erp-tabs2");
+		
+
 	}
 	
 
@@ -107,7 +117,7 @@ public class HomeView extends TabSheet implements BaseView {
 	@Override
 	public void enter(ViewChangeEvent event) {
 		// TODO Auto-generated method stub
-		
+		PendingApproveSheet.refresh();
 	}
 
 	public PendingApproveView getPendingApproveSheet() {

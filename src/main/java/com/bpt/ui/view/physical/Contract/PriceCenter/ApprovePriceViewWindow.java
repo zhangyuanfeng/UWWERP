@@ -265,7 +265,7 @@ public class ApprovePriceViewWindow  extends Window{
     		
 		}
 		
-		UpdatePirce(QuantityPeriod, pricetable, contractResource , ParameterPeriod, TotalPrice);
+		UpdatePirce(QuantityPeriod, pricetable, contractResource , ParameterPeriod, TotalPrice,PriceType);
 			
 		pricetable.setPageLength(pricetable.getItemIds().size());
 		
@@ -312,7 +312,7 @@ public class ApprovePriceViewWindow  extends Window{
 		
 	}
 	
-	private void UpdatePirce(String provisionalQuantityPeriod, Table provisionalPriceTable, Contractresource resourceItem,String provisionalparameterPeriod, Label provisionaltotalValueLabel){
+	private void UpdatePirce(String provisionalQuantityPeriod, Table provisionalPriceTable, Contractresource resourceItem,String provisionalparameterPeriod, Label provisionaltotalValueLabel,Item priceType){
 
 		Double totalValue = 0.0;
 		
@@ -334,7 +334,7 @@ public class ApprovePriceViewWindow  extends Window{
 			    componentDetail.setEnabled(true);
 			    
 			    ContractResourcePrice contractResourcePrice = 
-			    		contractresourcePriceService.findByContractResourceAndComponentNameAndComponentDetail(resourceItem, ComponentName.getValue(), ComponentDetail.getValue());
+			    		contractresourcePriceService.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(resourceItem, ComponentName.getValue(), ComponentDetail.getValue(),priceType);
 			    
 			    Double unitvalue =  
 			    		expressionCalculateService.getPrice(contractResourcePrice, provisionalparameterPeriod);

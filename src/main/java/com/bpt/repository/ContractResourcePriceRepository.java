@@ -22,7 +22,7 @@ public interface ContractResourcePriceRepository extends CrudRepository<Contract
 
 	public ContractResourcePrice findById(Integer id);
 	
-	public ContractResourcePrice findByContractResourceAndComponentNameAndComponentDetail(Contractresource resource, String componentName,String componentDetail);
+	public ContractResourcePrice findByContractResourceAndComponentNameAndComponentDetailAndPriceType(Contractresource resource, String componentName,String componentDetail, Item priceType);
 	
 	public List<ContractResourcePrice> findByContractResourceAndPriceType(Contractresource resource, Item priceType);
 	

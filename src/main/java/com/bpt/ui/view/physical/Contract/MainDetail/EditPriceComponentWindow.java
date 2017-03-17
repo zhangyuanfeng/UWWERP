@@ -443,7 +443,8 @@ public class EditPriceComponentWindow extends Window  {
 		    	
 		    periodTypeValue.addValueChangeListener(e -> {
 		    	Item item = (Item) periodTypeValue.getValue();
-		    	if(item.getId() == ItemConstants.ITEM_QP_Continue_Period || item.getId() == ItemConstants.ITEM_QP_UnContinue_Period ){
+		    	if(item.getId() == ItemConstants.ITEM_QP_Continue_Period || item.getId() == ItemConstants.ITEM_QP_UnContinue_Period ||
+		    			item.getId() == ItemConstants.ITEM_QP_Continue_Index || item.getId() == ItemConstants.ITEM_QP_UnContinue_Index){
 		    		daysBefore.setEnabled(true);
 		    		daysAfter.setEnabled(true);
 		    		startDate.setEnabled(false);
@@ -455,7 +456,9 @@ public class EditPriceComponentWindow extends Window  {
 		    		if(elementData.getDayBefore()!=null)
 		    			daysBefore.setValue(elementData.getDayBefore().toString());
 		    		referenceEventValue.setEnabled(true);
-		    	}else if(item.getId() == ItemConstants.ITEM_QP_Event_Month || item.getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
+		    	}else if(item.getId() == ItemConstants.ITEM_QP_Event_Month || item.getId() == ItemConstants.ITEM_QP_Event_MonthPlus1
+	    				|| item.getId() == ItemConstants.ITEM_QP_Event_MonthPlus2|| item.getId() == ItemConstants.ITEM_QP_Event_MonthPlus3	
+	    				|| item.getId() == ItemConstants.ITEM_QP_Event_MonthPlus4){
 		    		daysBefore.setValue("");
 		    		daysAfter.setValue("");	
 		    		daysBefore.setEnabled(false);
@@ -478,7 +481,8 @@ public class EditPriceComponentWindow extends Window  {
 		    	});
 		    	
 		    	if(elementData.getPeriodTypeId()!=null){	
-		    		if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period || elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period ){
+		    		if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period || elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period ||
+		    				elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Index || elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Index	){
 		    			daysBefore.setEnabled(true);
 		    			daysAfter.setEnabled(true);
 		    			startDate.setEnabled(false);
@@ -490,7 +494,9 @@ public class EditPriceComponentWindow extends Window  {
 		    			if(elementData.getDayBefore()!=null)
 		    				daysBefore.setValue(elementData.getDayBefore().toString());
 		    			referenceEventValue.setEnabled(true);
-		    		}else if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month || elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
+		    		}else if(elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month || elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1
+		    				|| elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus2|| elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus3	
+		    				|| elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus4){
 		    			daysBefore.setValue("");
 		    			daysAfter.setValue("");	
 		    			daysBefore.setEnabled(false);

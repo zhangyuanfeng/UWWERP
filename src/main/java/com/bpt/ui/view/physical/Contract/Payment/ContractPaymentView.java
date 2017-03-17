@@ -125,7 +125,10 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(elementData.getPaymentTerm().getName());
+				if(elementData.getPaymentTerm()!=null)
+					return new Label(elementData.getPaymentTerm().getName());
+				else
+					return new Label();
 
 			}
 		});
@@ -182,7 +185,10 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(elementData.getRequester().getFirstname() + elementData.getRequester().getLastname());
+				if(elementData.getRequester()!=null)
+					return new Label(elementData.getRequester().getFirstname() + elementData.getRequester().getLastname());
+				else
+					return new Label();
 
 			}
 		});

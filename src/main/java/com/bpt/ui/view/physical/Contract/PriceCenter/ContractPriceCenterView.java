@@ -258,7 +258,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			provisionalparameterPeriod.addValueChangeListener(e -> {
 				if(provisionalQuantityPeriod.getValue() == null || provisionalparameterPeriod.getValue() == null){
 				}else{
-					UpdatePirce(provisionalQuantityPeriod, provisionalPriceTable, resourceItem, provisionalparameterPeriod, provisionaltotalValueLabel);
+					UpdatePirce(provisionalQuantityPeriod, provisionalPriceTable, resourceItem, provisionalparameterPeriod, provisionaltotalValueLabel,provisionalPriceType);
 				}
 			});
 			
@@ -267,7 +267,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				if(provisionalQuantityPeriod.getValue() == null || provisionalparameterPeriod.getValue() == null){
 					
 				}else{
-					UpdatePirce(provisionalQuantityPeriod, provisionalPriceTable, resourceItem, provisionalparameterPeriod, provisionaltotalValueLabel);
+					UpdatePirce(provisionalQuantityPeriod, provisionalPriceTable, resourceItem, provisionalparameterPeriod, provisionaltotalValueLabel,provisionalPriceType);
 				}
 			});
 
@@ -399,7 +399,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				if(finalQuantityPeriod.getValue() == null || finalparameterPeriod.getValue() == null){
 					
 				}else{
-					UpdatePirce(finalQuantityPeriod, finalPriceTable, resourceItem, finalparameterPeriod, finaltotalValueLabel);
+					UpdatePirce(finalQuantityPeriod, finalPriceTable, resourceItem, finalparameterPeriod, finaltotalValueLabel,finalPriceType);
 				}
 			});
 
@@ -407,7 +407,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				if(finalQuantityPeriod.getValue() == null || finalparameterPeriod.getValue() == null){
 					
 				}else{
-					UpdatePirce(finalQuantityPeriod, finalPriceTable, resourceItem, finalparameterPeriod, finaltotalValueLabel);
+					UpdatePirce(finalQuantityPeriod, finalPriceTable, resourceItem, finalparameterPeriod, finaltotalValueLabel,finalPriceType);
 				}
 			});
 
@@ -427,7 +427,7 @@ public class ContractPriceCenterView extends CustomComponent {
         return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
     }
 	
-	private void UpdatePirce(ComboBox provisionalQuantityPeriod, Table provisionalPriceTable, Contractresource resourceItem,ComboBox provisionalparameterPeriod, Label provisionaltotalValueLabel){
+	private void UpdatePirce(ComboBox provisionalQuantityPeriod, Table provisionalPriceTable, Contractresource resourceItem,ComboBox provisionalparameterPeriod, Label provisionaltotalValueLabel,Item priceType){
 
 		Double totalValue = 0.0;
 		
@@ -449,7 +449,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			    componentDetail.setEnabled(true);
 			    
 			    ContractResourcePrice contractResourcePrice = 
-			    		contractresourcePriceService.findByContractResourceAndComponentNameAndComponentDetail(resourceItem, ComponentName.getValue(), ComponentDetail.getValue());
+			    		contractresourcePriceService.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(resourceItem, ComponentName.getValue(), ComponentDetail.getValue(),priceType);
 			    
 			    Double unitvalue =  
 			    		expressionCalculateService.getPrice(contractResourcePrice, provisionalparameterPeriod.getValue().toString());

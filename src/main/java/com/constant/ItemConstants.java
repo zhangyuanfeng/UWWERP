@@ -225,8 +225,18 @@ public class ItemConstants {
 
 	public static final int ITEM_QP_Event_MonthPlus1 = 17;
 
-	public static final int ITEM_QP_Continue_Period = 21;
+	public static final int ITEM_QP_Event_MonthPlus2 = 240;
 
+	public static final int ITEM_QP_Event_MonthPlus3 = 241;
+	
+	public static final int ITEM_QP_Event_MonthPlus4 = 242;
+	
+	public static final int ITEM_QP_UnContinue_Index = 244;
+	
+	public static final int ITEM_QP_Continue_Index = 243;
+	
+	public static final int ITEM_QP_Continue_Period = 21;
+	
 	public static final int ITEM_QP_UnContinue_Period = 22;
 
 	public static final int ITEM_QP_Date_Range = 198;
