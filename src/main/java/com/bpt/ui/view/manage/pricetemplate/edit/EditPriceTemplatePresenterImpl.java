@@ -10,6 +10,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.PriceTemplate;
 import com.bpt.service.PriceComponentDetailService;
 import com.bpt.service.PriceTemplateService;
+import com.constant.StringConstants;
 
 @Component
 @Scope("prototype")
@@ -48,22 +49,22 @@ public class EditPriceTemplatePresenterImpl implements EditPriceTemplatePresente
 	@Override
 	public void commit() {
 		if(priceTemplate.getTemplateName()==null||priceTemplate.getTemplateName().equals("")){
-			view.showError("Template Name can not be null");
+			view.showError(StringConstants.TEMPLATE_NAME_CAN_NOT_BE_NULL);
 			return;
 		}
 
 		if(priceTemplate.getPriceType()==null){
-			view.showError("Price Type can not be null");
+			view.showError(StringConstants.PRICE_TYPE_CAN_NOT_BE_NULL);
 			return;			
 		}
 
 		if(priceTemplate.getComponentName()==null||priceTemplate.getComponentName().equals("")){
-			view.showError("Component Name can not be null");
+			view.showError(StringConstants.COMPONENT_NAME_CAN_NOT_BE_NULL);
 			return;				
 		}
 
 		if(priceTemplate.getComponentDetail()==null||priceTemplate.getComponentDetail().equals("")){
-			view.showError("Component Detail can not be null");
+			view.showError(StringConstants.COMPONENT_DETAIL_CAN_NOT_BE_NULL);
 			return;				
 		}
 		
@@ -84,7 +85,7 @@ public class EditPriceTemplatePresenterImpl implements EditPriceTemplatePresente
 						if (!temp.getPriceType().getName().equals(priceTemplate.getPriceType().getName()))
 							priceTemplateService.submit(priceTemplate);
 							else{
-							view.showError("Template name has exists");
+							view.showError(StringConstants.TEMPLATE_NAME_ALREADY_EXISTS);
 							return;
 						} 
 					}										
@@ -102,11 +103,12 @@ public class EditPriceTemplatePresenterImpl implements EditPriceTemplatePresente
 				if(temp==null){
 					priceTemplateService.submit(priceTemplate);	
 				}else{
-					view.showError("Template name has exists");
+					view.showError(StringConstants.TEMPLATE_NAME_ALREADY_EXISTS);
 					return;
 				}					
 			}
 		}
+		view.back();
 	}
 
 	@Override

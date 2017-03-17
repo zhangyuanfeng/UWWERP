@@ -450,6 +450,22 @@ public class StringConstants {
     public static final String COMPANY_NAME_ALREADY_EXISTS = "Company Name already exists.";
     public static final String COMPANY_TYPE_CANNOT_BE_NULL = "Company Type can not be null.";
     
+    //价格模版PriceTemplate提示信息
+    public static final String ADD_PRICE_TEMPLATE="Add Price Template";
+    public static final String TEMPLATE_NAME="Template Name";
+    public static final String PRICE_TYPE="Price Type";
+    public static final String COMPONENT_NAME="Component Name";
+    public static final String COMPONENT_DETAIL="Component Detail";
+    public static final String UOM_TYPE="Uom Type";
+    public static final String PRECISION="Precision";
+    public static final String TEMPLATE_NAME_ALREADY_EXISTS="Template name already exists";
+    public static final String TEMPLATE_NAME_CAN_NOT_BE_NULL="Template Name can not be null";
+    public static final String PRICE_TYPE_CAN_NOT_BE_NULL="Price Type can not be null";
+    public static final String COMPONENT_NAME_CAN_NOT_BE_NULL="Component Name can not be null";
+    public static final String COMPONENT_DETAIL_CAN_NOT_BE_NULL="Component Detail can not be null";
+    
+    
+    
     // 客户详情
     public static final String COMPANY_INFO = "Information";
     public static final String COMPANY_CODE = "Code";
