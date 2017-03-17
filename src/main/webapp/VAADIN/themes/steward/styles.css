@@ -11931,7 +11931,7 @@ div.v-layout.v-horizontal.v-widget {
 	color: #fff;
 }
 
-.steward .erp-componentAutoHeight > .v-expand > .v-slot {
+.steward .erp-componentAutoHeight > .v-expand > .v-slot, .steward .erp-componentAutoHeight .v-slot {
 	height: auto !important;
 }
 

@@ -172,6 +172,7 @@ public class AddLCWindow extends Window {
 
 
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setHeight("600px");
 		mainLayout.addStyleName("erp-p-15  erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
 		//mainLayout.setMargin(true);
@@ -825,6 +826,7 @@ public class AddLCWindow extends Window {
 
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
 		mainLayout.addComponent(ActionLayout);
 		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 
