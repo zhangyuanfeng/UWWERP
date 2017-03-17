@@ -17,6 +17,7 @@ import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentTemplat
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentWordTemplate;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.StreamResource;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
@@ -56,107 +57,125 @@ public class BrowsePaymentWindow extends Window {
 	private void initUI() {
 
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setHeight("600px");
+		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 6);
-		gridLayout.setSpacing(true);
+		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 
 		Label PaymentRef = new Label("Payment Ref");
-		PaymentRef.addStyleName("erp-form-label");
+		PaymentRef.addStyleName("erp-control-label");
 		gridLayout.addComponent(PaymentRef, 0, 0);
 
 		PaymentRefValue = new Label();
+		PaymentRefValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(PaymentRefValue, 1, 0);
 
 		Label CounterParty = new Label("Counter Party");
-		CounterParty.addStyleName("erp-form-label");
+		CounterParty.addStyleName("erp-control-label");
 		gridLayout.addComponent(CounterParty, 2, 0);
 
 		CounterpartyValue = new Label();
+		CounterpartyValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(CounterpartyValue, 3, 0);
 
 		Label Requestor = new Label("Requestor");
-		Requestor.addStyleName("erp-form-label");
+		Requestor.addStyleName("erp-control-label");
 		gridLayout.addComponent(Requestor, 4, 0);
 		OperationUserValue = new Label();
+		OperationUserValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(OperationUserValue, 5, 0);
 
 		Label Amount = new Label("Amount");
-		Amount.addStyleName("erp-form-label");
+		Amount.addStyleName("erp-control-label");
 		gridLayout.addComponent(Amount, 0, 1);
 		AmountValue = new Label();
+		AmountValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(AmountValue, 1, 1);
 
 		Label Currency = new Label("Currency");
 		gridLayout.addComponent(Currency, 2, 1);
-		Currency.addStyleName("erp-form-label");
+		Currency.addStyleName("erp-control-label");
 		CurrencyValue = new Label();
+		CurrencyValue.addStyleName("erp-form-control");
 		CurrencyValue.setEnabled(false);
 		gridLayout.addComponent(CurrencyValue, 3, 1);
 
 		Label PaymentTerms = new Label("Payment Terms");
-		PaymentTerms.addStyleName("erp-form-label");
+		PaymentTerms.addStyleName("erp-control-label");
 		PaymentTermsValue = new Label();
+		PaymentTermsValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(PaymentTerms, 4, 1);
 		gridLayout.addComponent(PaymentTermsValue, 5, 1);
 
 		Label Bank = new Label("Bank:");
 		gridLayout.addComponent(Bank, 0, 2);
-		Bank.addStyleName("erp-form-label");
+		Bank.addStyleName("erp-control-label");
 		BankValue = new Label();
+		BankValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(BankValue, 1, 2);
 
 		Label Account = new Label("Account:");
-		Account.addStyleName("erp-form-label");
+		Account.addStyleName("erp-control-label");
 		gridLayout.addComponent(Account, 2, 2);
 		AccountValue = new Label();
+		AccountValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(AccountValue, 3, 2);
 
 		Label Status = new Label("Status:");
-		Status.addStyleName("erp-form-label");
+		Status.addStyleName("erp-control-label");
 		gridLayout.addComponent(Status, 4, 2);
 		StatusValue = new Label();
+		StatusValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(StatusValue, 5, 2);
 
 		Label estimatePaymentDate = new Label("Est Payment Date:");
-		estimatePaymentDate.addStyleName("erp-form-label");
+		estimatePaymentDate.addStyleName("erp-control-label");
 		estimatePaymentDateValue = new Label();
+		estimatePaymentDateValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(estimatePaymentDate, 0, 3);
 		gridLayout.addComponent(estimatePaymentDateValue, 1, 3);
 
 		Label PaymentDate = new Label("Payment Date:");
-		PaymentDate.addStyleName("erp-form-label");
+		PaymentDate.addStyleName("erp-control-label");
 		PaymentDateValue = new Label();
+		PaymentDateValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(PaymentDate, 2, 3);
 		gridLayout.addComponent(PaymentDateValue, 3, 3);
 
 		Label RequestDate = new Label("Request Date:");
-		RequestDate.addStyleName("erp-form-label");
+		RequestDate.addStyleName("erp-control-label");
 		requestDateValue = new Label();
+		requestDateValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(RequestDate, 4, 3);
 		gridLayout.addComponent(requestDateValue, 5, 3);
 
 		Label LCNo = new Label("L/C No:");
-		LCNo.addStyleName("erp-form-label");
+		LCNo.addStyleName("erp-control-label");
 		LCValue = new Label();
+		LCValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(LCNo, 0, 4);
 		gridLayout.addComponent(LCValue, 1, 4);
 
 		Label detail = new Label("Detail");
-		detail.addStyleName("erp-form-label");
+		detail.addStyleName("erp-control-label");
 		gridLayout.addComponent(detail, 2, 4);
 		detailValue = new Label();
+		detailValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(detailValue, 3, 4, 5, 4);
 
 		Label invoiceDetail = new Label("Invoice Detail:");
+		invoiceDetail.addStyleName("erp-control-label");
 		gridLayout.addComponent(invoiceDetail, 0, 5);
 
 		mainLayout.addComponents(gridLayout);
 
 		table = new Table();
+		table.setWidth("100%");
 		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("invoiceId", "Invoice ID");
 		table.setColumnHeader("invoiceRef", "Invoice Ref");
@@ -188,11 +207,13 @@ public class BrowsePaymentWindow extends Window {
 		downloadFile = new Button("Download");
 		downloadFile.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(downloadFile);
+		mainLayout.setComponentAlignment(downloadFile, Alignment.MIDDLE_CENTER);
 
-		Panel panel = new Panel();
-		panel.setContent(mainLayout);
+		//Panel panel = new Panel();
+		//panel.setContent(mainLayout);
 
-		setContent(panel);
+		setContent(mainLayout);
+		setCaption("Browse");
 		center();
 		setModal(true);
 	}

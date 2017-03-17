@@ -134,6 +134,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		formService = context.getBean(FormService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setHeight("600px");
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
 		//mainLayout.setMargin(true);
@@ -141,6 +142,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		// 表单布局
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 4);
+		gridLayout.addStyleName("erp-form");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
@@ -296,7 +298,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "costDetail",
 				"amount", "balAmount", "payAmount", "currency", "action");
-		table.setWidth("90%");
+		table.setWidth("100%");
 		mainLayout.addComponent(table);
 
 		// 关联发票
@@ -483,7 +485,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private Table buildLinkInvoiceTable() {
 		linkInvoiceTable = new Table();
 		linkInvoiceTable.addStyleName("erp-table erp-table-striped");
-		linkInvoiceTable.setWidth("90%");
+		linkInvoiceTable.setWidth("100%");
 
 		linkInvoiceContainer = new BeanItemContainer<ContractInvoiceOffset>(ContractInvoiceOffset.class);
 		linkInvoiceTable.setContainerDataSource(linkInvoiceContainer);

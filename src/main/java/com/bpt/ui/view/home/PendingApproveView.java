@@ -254,6 +254,7 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Task elementData = (Task) itemId;	    	
 		    	Button Approve = new Button("Action"); 
+		    	Approve.addStyleName("link erp-txt-blue");
 		    	Approve.addClickListener(e->{
 					if(elementData.getTaskDefinitionKey().startsWith("Approve")){
 			    		UI.getCurrent().getNavigator().navigateTo(ApprovalView.APPROVAL_VIEW);

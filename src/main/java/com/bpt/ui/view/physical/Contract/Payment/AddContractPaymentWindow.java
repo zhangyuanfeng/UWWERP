@@ -169,6 +169,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		// 表单布局
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 6);
+		gridLayout.addStyleName("erp-form");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%"); 
 
