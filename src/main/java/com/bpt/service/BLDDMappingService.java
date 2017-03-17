@@ -40,4 +40,8 @@ public class BLDDMappingService {
 	public void delete(List<BLDDMapping> blmList){
 		blDDMappingRepository.delete(blmList);
 	}
+	
+	public Double getAssignedQty(Ladingbill bl) {
+		return blDDMappingRepository.getAssignedQty(bl);
+	}
 }

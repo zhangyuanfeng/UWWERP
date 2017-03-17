@@ -26,6 +26,7 @@ import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Ship;
+import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
@@ -81,6 +82,8 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 	@Autowired
 	private BLResourceMappingService blResourceMappingService;
 	@Autowired
+	private BLDDMappingService blDDMappingService;
+	@Autowired
 	private DisportDeclarationService disportDeclarationService;
 	@Autowired
 	private FileTemplateService fileTemplateService;
@@ -107,6 +110,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		
 		contractShipmentEventService=context.getBean(ContractShipmentEventService.class);
 		blResourceMappingService=context.getBean(BLResourceMappingService.class);
+		blDDMappingService = context.getBean(BLDDMappingService.class);
 		disportDeclarationService=context.getBean(DisportDeclarationService.class);
 		fileTemplateService=context.getBean(FileTemplateService.class);
 		contractEventFileService=context.getBean(ContractEventFileService.class);
@@ -178,10 +182,8 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
 		if (!ObjectUtils.isEmpty(ladingbillList)) {
 			for (Ladingbill lb : ladingbillList) {
-				if (ObjectUtils.isEmpty(disportDeclarationList)) 
-					countQtyBill.put(lb.getId(), new BigDecimal(0));
-				else
-					countQtyBill.put(lb.getId(), new BigDecimal(lb.getWeight() == null ? 0 : lb.getWeight()));
+				Double AssignedQty = blDDMappingService.getAssignedQty(lb);
+				countQtyBill.put(lb.getId(), new BigDecimal(AssignedQty == null ? 0 : AssignedQty));
 			}
 		}
 	}

@@ -29,4 +29,6 @@ public interface BLDDMappingRepository extends CrudRepository<BLDDMapping, Integ
 	
 	public List<BLDDMapping> findByDisportDeclaration(DisportDeclaration disportDeclaration);
 	
+	@Query("select SUM(l.amount) from BLDDMapping l where l.bl = ?1")
+	public Double getAssignedQty(Ladingbill bl);
 }

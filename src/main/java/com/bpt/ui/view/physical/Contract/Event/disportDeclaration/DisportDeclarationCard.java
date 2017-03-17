@@ -158,6 +158,23 @@ public class DisportDeclarationCard extends CustomComponent {
 		panel.addHeaderComponents(RemoveButton);
 		RemoveButton.addStyleName("erp-btn erp-primary");
 		RemoveButton.addClickListener(e -> {
+			// 移除card中已分配Qty
+			List<BLDDMapping> blDDMappingList = blDDMappingContainer.getItemIds();
+			if (!ObjectUtils.isEmpty(blDDMappingList)) {
+				for (BLDDMapping bl : blDDMappingList) {
+					if (bl.getAmount() != null && bl.getAmount().doubleValue() > 0 
+							&& bl.getBl() != null && countQtyBill.containsKey(bl.getBl().getId())) {
+						BigDecimal qty = countQtyBill.get(bl.getBl().getId());
+						qty = qty.subtract(new BigDecimal(bl.getAmount()));
+						
+						if (qty.compareTo(new BigDecimal(0)) > 0)
+							countQtyBill.put(bl.getBl().getId(), qty);
+						else 
+							countQtyBill.put(bl.getBl().getId(), new BigDecimal(0));
+					}
+				}
+			}
+			
 			DDRefresh.refreshCards(this);
 		});
 
@@ -267,9 +284,9 @@ public class DisportDeclarationCard extends CustomComponent {
 						qty = qty.subtract(new BigDecimal(bl.getAmount()));
 						
 						if (qty.compareTo(new BigDecimal(0)) > 0)
-							countQtyBill.put(bl.getId(), qty);
+							countQtyBill.put(bl.getBl().getId(), qty);
 						else 
-							countQtyBill.put(bl.getId(), new BigDecimal(0));
+							countQtyBill.put(bl.getBl().getId(), new BigDecimal(0));
 					}
 				}
 			}

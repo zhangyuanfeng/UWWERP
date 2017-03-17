@@ -28,6 +28,7 @@ import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Ship;
+import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
@@ -79,6 +80,8 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private BLResourceMappingService blResourceMappingService;
+	@Autowired
+	private BLDDMappingService blDDMappingService;
 	@Autowired
 	private DisportDeclarationService disportDeclarationService;
 	@Autowired
@@ -171,10 +174,8 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 				if (disportDeclaration == null || disportDeclaration.getId() == null)
 				countQtyBill.put(lb.getId(), new BigDecimal(0));
 				else {
-					if (ObjectUtils.isEmpty(disportDeclarationList)) 
-						countQtyBill.put(lb.getId(), new BigDecimal(0));
-					else
-						countQtyBill.put(lb.getId(), new BigDecimal(lb.getWeight() == null ? 0 : lb.getWeight()));
+					Double AssignedQty = blDDMappingService.getAssignedQty(lb);
+					countQtyBill.put(lb.getId(), new BigDecimal(AssignedQty == null ? 0 : AssignedQty));
 				}
 			}
 		}
@@ -484,10 +485,10 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 					if (countQtyBill.containsKey(lb.getId())) {
 						BigDecimal qty = countQtyBill.get(lb.getId());
 						if (new BigDecimal(lb.getWeight()).compareTo(qty) < 0) {
-							NotificationUtil.error(lb.getBlRef() + " Bill is not fully allocated.");
+							NotificationUtil.error(lb.getBlRef() + " Bill excess allocation.");
 							return false;
 						} else if (new BigDecimal(lb.getWeight()).compareTo(qty) > 0) {
-							NotificationUtil.error(lb.getBlRef() + " Bill excess allocation.");
+							NotificationUtil.error(lb.getBlRef() + " Bill is not fully allocated.");
 							return false;
 						}
 					} else {
