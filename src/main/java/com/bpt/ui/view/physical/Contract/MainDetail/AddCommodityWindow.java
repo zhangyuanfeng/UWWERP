@@ -159,7 +159,8 @@ public class AddCommodityWindow extends Window {
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-scrollable-y");
+		mainLayout.addStyleName("erp-scrollable-y erp-componentAutoHeight");
+		mainLayout.setHeight("600px");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		ResourceRef = new Label();
@@ -891,6 +892,7 @@ public class AddCommodityWindow extends Window {
 		//setContent(panel);
 		setContent(mainLayout);
 		setModal(true);
+		
 
 		initEvent();
 	}
