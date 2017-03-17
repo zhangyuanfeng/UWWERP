@@ -291,6 +291,8 @@ public class DisportDeclarationCard extends CustomComponent {
 		table.setColumnHeader("amount", "Qty");
 
 		table.setContainerDataSource(blDDMappingContainer);
+		
+		DecimalFormat df = new DecimalFormat("###,###,##0.00"); 
 
 		table.addGeneratedColumn("blId", new ColumnGenerator() {
 
@@ -318,7 +320,23 @@ public class DisportDeclarationCard extends CustomComponent {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLDDMapping elementData = (BLDDMapping) itemId;
 				
-				return new Label(elementData.getBl().getWeight().toString());
+				if (elementData.getBl() == null || elementData.getBl().getWeight() == null)
+					return new Label("0.00");
+				else
+					return new Label(df.format(elementData.getBl().getWeight()));
+			}
+		});
+		
+		table.addGeneratedColumn("amount", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLDDMapping elementData = (BLDDMapping) itemId;
+				
+				if (elementData.getAmount() == null)
+					return new Label("0.00");
+				else
+					return new Label(df.format(elementData.getAmount()));
 			}
 		});
 
