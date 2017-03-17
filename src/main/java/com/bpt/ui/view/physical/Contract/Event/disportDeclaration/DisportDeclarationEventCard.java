@@ -70,7 +70,7 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 	private VerticalLayout cardLayout;
 	
 	private List<DisportDeclarationCard> cards = new ArrayList<>();
-	private Map<Integer, BigDecimal[]> countQtyBill = new HashMap<Integer, BigDecimal[]>();
+	private Map<Integer, BigDecimal> countQtyBill = new HashMap<Integer, BigDecimal>();
 
 	private DisportDeclaration disportDeclaration;
 	private ContractShipmentEvent contractShipmentEvent;
@@ -165,14 +165,10 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
 		if (!ObjectUtils.isEmpty(ladingbillList)) {
 			for (Ladingbill lb : ladingbillList) {
-				BigDecimal[] qtys = new BigDecimal[2];
-				qtys[0] = new BigDecimal(lb.getWeight() == null ? 0 : lb.getWeight());
 				if (disportDeclaration == null || disportDeclaration.getId() == null)
-					qtys[1] = new BigDecimal(0);
+				countQtyBill.put(lb.getId(), new BigDecimal(0));
 				else
-					qtys[1] = new BigDecimal(lb.getWeight() == null ? 0 : lb.getWeight());
-				
-				countQtyBill.put(lb.getId(), qtys);
+				countQtyBill.put(lb.getId(), new BigDecimal(lb.getWeight() == null ? 0 : lb.getWeight()));
 			}
 		}
 	}
@@ -448,6 +444,27 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 			return false;
 		}
 		
+		List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
+		if (!ObjectUtils.isEmpty(ladingbillList)) {
+			for (Ladingbill lb : ladingbillList) {
+				if (lb.getWeight() != null) {
+					if (countQtyBill.containsKey(lb.getId())) {
+						BigDecimal qty = countQtyBill.get(lb.getId());
+						if (new BigDecimal(lb.getWeight()).compareTo(qty) < 0) {
+							NotificationUtil.error(lb.getBlRef() + " Bill is not fully allocated.");
+							return false;
+						} else if (new BigDecimal(lb.getWeight()).compareTo(qty) > 0) {
+							NotificationUtil.error(lb.getBlRef() + " Bill excess allocation.");
+							return false;
+						}
+					} else {
+						NotificationUtil.error(lb.getBlRef() + " Bill is not fully allocated.");
+						return false;
+					}
+				}
+			}
+		}
+
 		return true;
 	}
 
@@ -474,7 +491,7 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 	}
 	
 	@Override
-	public void refreshCountQtyBil(Map<Integer, BigDecimal[]> alterQtyBill) {
+	public void refreshCountQtyBil(Map<Integer, BigDecimal> alterQtyBill) {
 		countQtyBill.clear();
 		countQtyBill.putAll(alterQtyBill);
 	}
@@ -487,11 +504,11 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		this.cards = cards;
 	}
 
-	public Map<Integer, BigDecimal[]> getCountQtyBill() {
+	public Map<Integer, BigDecimal> getCountQtyBill() {
 		return countQtyBill;
 	}
 
-	public void setCountQtyBill(Map<Integer, BigDecimal[]> countQtyBill) {
+	public void setCountQtyBill(Map<Integer, BigDecimal> countQtyBill) {
 		this.countQtyBill = countQtyBill;
 	}
 }

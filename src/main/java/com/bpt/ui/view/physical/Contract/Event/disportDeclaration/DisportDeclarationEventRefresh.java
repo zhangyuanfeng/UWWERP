@@ -7,5 +7,5 @@ public interface DisportDeclarationEventRefresh {
 
 	public void refreshCards(DisportDeclarationCard card);
 	
-	public void refreshCountQtyBil(Map<Integer, BigDecimal[]> alterQtyBill);
+	public void refreshCountQtyBil(Map<Integer, BigDecimal> alterQtyBill);
 }

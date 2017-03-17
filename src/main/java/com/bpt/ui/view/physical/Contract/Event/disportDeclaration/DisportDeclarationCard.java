@@ -65,7 +65,7 @@ public class DisportDeclarationCard extends CustomComponent {
 
 	private DisportDeclaration disportDeclaration;
 	private Set<BLDDMapping> blDDMappingList = new HashSet<BLDDMapping>();
-	private Map<Integer, BigDecimal[]> countQtyBill = new HashMap<Integer, BigDecimal[]>();
+	private Map<Integer, BigDecimal> countQtyBill = new HashMap<Integer, BigDecimal>();
 	private DisportDeclarationEventRefresh DDRefresh;
 	
 	@Autowired
@@ -91,7 +91,7 @@ public class DisportDeclarationCard extends CustomComponent {
 	}
 
 	// 初始化数据
-	public void init(DisportDeclaration disportDeclaration, Map<Integer, BigDecimal[]> countQtyBil, DisportDeclarationEventRefresh DDRefresh) {
+	public void init(DisportDeclaration disportDeclaration, Map<Integer, BigDecimal> countQtyBil, DisportDeclarationEventRefresh DDRefresh) {
 		this.disportDeclaration = disportDeclaration;
 		this.countQtyBill = countQtyBil;
 		this.DDRefresh = DDRefresh;
@@ -226,7 +226,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		SelectBill.addClickListener(e -> {
 			AfterBLDDMappingSelect prvAfter = new AfterBLDDMappingSelect() {
 				@Override
-				public void afterSelected(List<BLDDMapping> blDDMappings, Map<Integer, BigDecimal[]> countQtyMap) {
+				public void afterSelected(List<BLDDMapping> blDDMappings, Map<Integer, BigDecimal> countQtyMap) {
 					blDDMappingContainer.removeAllItems();
 					blDDMappingContainer.addAll(blDDMappings);
 					table.setPageLength(blDDMappingContainer.size());
@@ -261,11 +261,15 @@ public class DisportDeclarationCard extends CustomComponent {
 			if (!ObjectUtils.isEmpty(blDDMappingList)) {
 				// 计算select弹框中已分配Qty
 				for (BLDDMapping bl : blDDMappingList) {
-					BigDecimal[] qtys = countQtyBill.get(bl.getId());
-					if (qtys != null && qtys.length >= 2) {
-						if (qtys[1].compareTo(new BigDecimal(0)) > 0) {
-							qtys[1] = qtys[1].subtract(new BigDecimal(bl.getAmount()));
-						}
+					if (bl.getAmount() != null && bl.getAmount().doubleValue() > 0 
+							&& countQtyBill.containsKey(bl.getId())) {
+						BigDecimal qty = countQtyBill.get(bl.getId());
+						qty = qty.subtract(new BigDecimal(bl.getAmount()));
+						
+						if (qty.compareTo(new BigDecimal(0)) > 0)
+							countQtyBill.put(bl.getId(), qty);
+						else 
+							countQtyBill.put(bl.getId(), new BigDecimal(0));
 					}
 				}
 			}

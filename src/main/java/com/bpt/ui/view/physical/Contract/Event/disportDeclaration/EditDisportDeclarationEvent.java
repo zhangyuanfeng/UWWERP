@@ -72,7 +72,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 	private Button submit;
 	
 	private List<DisportDeclarationCard> cards = new ArrayList<>();
-	private Map<Integer, BigDecimal[]> countQtyBill = new HashMap<Integer, BigDecimal[]>();
+	private Map<Integer, BigDecimal> countQtyBill = new HashMap<Integer, BigDecimal>();
 
 	private DisportDeclaration disportDeclaration;
 	private ContractShipmentEvent contractShipmentEvent;
@@ -178,11 +178,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
 		if (!ObjectUtils.isEmpty(ladingbillList)) {
 			for (Ladingbill lb : ladingbillList) {
-				BigDecimal[] qtys = new BigDecimal[2];
-				qtys[0] = new BigDecimal(lb.getWeight() == null ? 0 : lb.getWeight());
-				qtys[1] = new BigDecimal(lb.getWeight() == null ? 0 : lb.getWeight());
-				
-				countQtyBill.put(lb.getId(), qtys);
+				countQtyBill.put(lb.getId(), new BigDecimal(lb.getWeight() == null ? 0 : lb.getWeight()));
 			}
 		}
 	}
@@ -488,6 +484,27 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 			return false;
 		}
 		
+		List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
+		if (!ObjectUtils.isEmpty(ladingbillList)) {
+			for (Ladingbill lb : ladingbillList) {
+				if (lb.getWeight() != null) {
+					if (countQtyBill.containsKey(lb.getId())) {
+						BigDecimal qty = countQtyBill.get(lb.getId());
+						if (new BigDecimal(lb.getWeight()).compareTo(qty) < 0) {
+							NotificationUtil.error(lb.getBlRef() + " Bill is not fully allocated.");
+							return false;
+						} else if (new BigDecimal(lb.getWeight()).compareTo(qty) > 0) {
+							NotificationUtil.error(lb.getBlRef() + " Bill excess allocation.");
+							return false;
+						}
+					} else {
+						NotificationUtil.error(lb.getBlRef() + " Bill is not fully allocated.");
+						return false;
+					}
+				}
+			}
+		}
+		
 		return true;
 	}
 
@@ -514,7 +531,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 	}
 	
 	@Override
-	public void refreshCountQtyBil(Map<Integer, BigDecimal[]> alterQtyBill) {
+	public void refreshCountQtyBil(Map<Integer, BigDecimal> alterQtyBill) {
 		countQtyBill.clear();
 		countQtyBill.putAll(alterQtyBill);
 	}
@@ -527,11 +544,11 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		this.cards = cards;
 	}
 
-	public Map<Integer, BigDecimal[]> getCountQtyBill() {
+	public Map<Integer, BigDecimal> getCountQtyBill() {
 		return countQtyBill;
 	}
 
-	public void setCountQtyBill(Map<Integer, BigDecimal[]> countQtyBill) {
+	public void setCountQtyBill(Map<Integer, BigDecimal> countQtyBill) {
 		this.countQtyBill = countQtyBill;
 	}
 	

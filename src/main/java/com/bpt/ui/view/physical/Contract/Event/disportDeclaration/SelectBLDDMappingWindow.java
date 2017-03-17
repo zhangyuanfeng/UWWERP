@@ -41,7 +41,7 @@ public class SelectBLDDMappingWindow extends Window {
 	private Map<Integer, Ladingbill> ladingbillMap;
 	private Map<Integer, Double> existsMap;
 	
-	private Map<Integer, BigDecimal[]> assignedQtyBill = new HashMap<Integer, BigDecimal[]>();
+	private Map<Integer, BigDecimal> assignedQtyBill = new HashMap<Integer, BigDecimal>();
 	
 	private Contractresource resource;
 	private AfterBLDDMappingSelect after;
@@ -49,7 +49,7 @@ public class SelectBLDDMappingWindow extends Window {
 	@Autowired
 	private BLResourceMappingService blResourceMappingService;
 	
-	public SelectBLDDMappingWindow(Contractresource resource, List<BLDDMapping> blDDMappingList, Map<Integer, BigDecimal[]> assignedQtyBill, AfterBLDDMappingSelect after) {
+	public SelectBLDDMappingWindow(Contractresource resource, List<BLDDMapping> blDDMappingList, Map<Integer, BigDecimal> assignedQtyBill, AfterBLDDMappingSelect after) {
 		this.resource = resource;
 		this.assignedQtyBill = assignedQtyBill;
 		this.after = after;
@@ -120,20 +120,22 @@ public class SelectBLDDMappingWindow extends Window {
 				    		&& new BigDecimal(amount.getValue()).compareTo(new BigDecimal(0)) > 0) {
 				    	
 				    	BLDDMapping tmp = new BLDDMapping();
+				    	
+				    	Integer id = new Integer(blId.getValue());
 						
-				    	Ladingbill ladingbill = ladingbillMap.get(new Integer(blId.getValue()).intValue());
+				    	Ladingbill ladingbill = ladingbillMap.get(id.intValue());
 						tmp.setBl(ladingbill);
 						tmp.setAmount(new Double(amount.getValue()));
 						
 						blDDMappings.add(tmp);
 						
 						// 统计分配Qty
-						BigDecimal[] qtys = assignedQtyBill.get(tmp.getId());
-						if (qtys != null && qtys.length >= 2) {
-							if (qtys[1].compareTo(new BigDecimal(0)) > 0) {
-								qtys[1] = qtys[1].add(new BigDecimal(amount.getValue()));
-							}
+						BigDecimal qty = assignedQtyBill.get(tmp.getId());
+						if (qty != null) {
+							qty = qty.add(new BigDecimal(amount.getValue()));
 						}
+						
+						assignedQtyBill.put(id, qty);
 				    }
 				}
 				
@@ -180,7 +182,7 @@ public class SelectBLDDMappingWindow extends Window {
 		
 		table.removeAllItems();
 		ladingbillMap = new HashMap<>();
-		DecimalFormat df = new DecimalFormat("###,###,###.00"); 
+		DecimalFormat df = new DecimalFormat("###,###,##0.00"); 
 		
 		for (Ladingbill tmp : ladingbillList) {
 			CheckBox select = new CheckBox();
@@ -200,9 +202,8 @@ public class SelectBLDDMappingWindow extends Window {
 			}
 			
 			BigDecimal AssignedQty = new BigDecimal(0);
-			BigDecimal[] qtys = assignedQtyBill.get(tmp.getId());
-			if (qtys != null && qtys.length >=2) {
-				AssignedQty = qtys[1];
+			if (assignedQtyBill.containsKey(tmp.getId())) {
+				AssignedQty = assignedQtyBill.get(tmp.getId());
 			}
 			double BalanceQty = new BigDecimal(BillQty).subtract(AssignedQty).doubleValue();
 			Label balance = new Label(df.format(BalanceQty));

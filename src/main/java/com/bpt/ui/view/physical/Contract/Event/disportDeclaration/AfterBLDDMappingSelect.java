@@ -8,5 +8,5 @@ import com.bpt.entity.BLDDMapping;
 
 public interface AfterBLDDMappingSelect {
 
-	public void afterSelected(List<BLDDMapping> BLDDMappings, Map<Integer, BigDecimal[]> countQtyBill);
+	public void afterSelected(List<BLDDMapping> BLDDMappings, Map<Integer, BigDecimal> countQtyBill);
 }
