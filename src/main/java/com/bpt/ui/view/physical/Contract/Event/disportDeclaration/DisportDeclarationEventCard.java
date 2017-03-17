@@ -1,9 +1,12 @@
 package com.bpt.ui.view.physical.Contract.Event.disportDeclaration;
 
 import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -23,6 +26,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Ship;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
@@ -66,6 +70,7 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 	private VerticalLayout cardLayout;
 	
 	private List<DisportDeclarationCard> cards = new ArrayList<>();
+	private Map<Integer, BigDecimal[]> countQtyBill = new HashMap<Integer, BigDecimal[]>();
 
 	private DisportDeclaration disportDeclaration;
 	private ContractShipmentEvent contractShipmentEvent;
@@ -145,15 +150,29 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 			disportDeclaration.setResource(resource);
 			
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-			card.init(disportDeclaration, DisportDeclarationEventCard.this);
+			card.init(disportDeclaration, countQtyBill, DisportDeclarationEventCard.this);
 			cardLayout.addComponent(card);
 			cards.add(card);
 		} else {
 			for (DisportDeclaration disportDeclaration : disportDeclarationList) {
 				DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-				card.init(disportDeclaration, DisportDeclarationEventCard.this);
+				card.init(disportDeclaration, countQtyBill, DisportDeclarationEventCard.this);
 				cardLayout.addComponent(card);
 				cards.add(card);
+			}
+		}
+		
+		List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
+		if (!ObjectUtils.isEmpty(ladingbillList)) {
+			for (Ladingbill lb : ladingbillList) {
+				BigDecimal[] qtys = new BigDecimal[2];
+				qtys[0] = new BigDecimal(lb.getWeight() == null ? 0 : lb.getWeight());
+				if (disportDeclaration == null || disportDeclaration.getId() == null)
+					qtys[1] = new BigDecimal(0);
+				else
+					qtys[1] = new BigDecimal(lb.getWeight() == null ? 0 : lb.getWeight());
+				
+				countQtyBill.put(lb.getId(), qtys);
 			}
 		}
 	}
@@ -198,7 +217,7 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
 			DisportDeclaration disportDeclaration = new DisportDeclaration();
 			disportDeclaration.setResource(resource);
-			card.init(disportDeclaration, DisportDeclarationEventCard.this);
+			card.init(disportDeclaration, countQtyBill, DisportDeclarationEventCard.this);
 			cardLayout.addComponent(card);
 			cards.add(card);
 		});
@@ -449,16 +468,30 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 	}
 
 	@Override
-	public void refresh(DisportDeclarationCard card) {
+	public void refreshCards(DisportDeclarationCard card) {
 		cards.remove(card);
 		cardLayout.removeComponent(card);
 	}
-
+	
+	@Override
+	public void refreshCountQtyBil(Map<Integer, BigDecimal[]> alterQtyBill) {
+		countQtyBill.clear();
+		countQtyBill.putAll(alterQtyBill);
+	}
+	
 	public List<DisportDeclarationCard> getCards() {
 		return cards;
 	}
 
 	public void setCards(List<DisportDeclarationCard> cards) {
 		this.cards = cards;
+	}
+
+	public Map<Integer, BigDecimal[]> getCountQtyBill() {
+		return countQtyBill;
+	}
+
+	public void setCountQtyBill(Map<Integer, BigDecimal[]> countQtyBill) {
+		this.countQtyBill = countQtyBill;
 	}
 }

@@ -1,9 +1,12 @@
 package com.bpt.ui.view.physical.Contract.Event.disportDeclaration;
 
 import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -21,13 +24,13 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Ship;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.FileTemplateService;
-import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
@@ -69,6 +72,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 	private Button submit;
 	
 	private List<DisportDeclarationCard> cards = new ArrayList<>();
+	private Map<Integer, BigDecimal[]> countQtyBill = new HashMap<Integer, BigDecimal[]>();
 
 	private DisportDeclaration disportDeclaration;
 	private ContractShipmentEvent contractShipmentEvent;
@@ -159,15 +163,26 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 			disportDeclaration.setResource(resource);
 			
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-			card.init(disportDeclaration, EditDisportDeclarationEvent.this);
+			card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
 			cardLayout.addComponent(card);
 			cards.add(card);
 		} else {
 			for (DisportDeclaration disportDeclaration : disportDeclarationList) {
 				DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-				card.init(disportDeclaration, EditDisportDeclarationEvent.this);
+				card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
 				cardLayout.addComponent(card);
 				cards.add(card);
+			}
+		}
+		
+		List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
+		if (!ObjectUtils.isEmpty(ladingbillList)) {
+			for (Ladingbill lb : ladingbillList) {
+				BigDecimal[] qtys = new BigDecimal[2];
+				qtys[0] = new BigDecimal(lb.getWeight() == null ? 0 : lb.getWeight());
+				qtys[1] = new BigDecimal(lb.getWeight() == null ? 0 : lb.getWeight());
+				
+				countQtyBill.put(lb.getId(), qtys);
 			}
 		}
 	}
@@ -219,7 +234,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
 			DisportDeclaration disportDeclaration = new DisportDeclaration();
 			disportDeclaration.setResource(resource);
-			card.init(disportDeclaration, EditDisportDeclarationEvent.this);
+			card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
 			cardLayout.addComponent(card);
 			cards.add(card);
 		});
@@ -493,17 +508,31 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 	}
 
 	@Override
-	public void refresh(DisportDeclarationCard card) {
+	public void refreshCards(DisportDeclarationCard card) {
 		cards.remove(card);
 		cardLayout.removeComponent(card);
 	}
-
+	
+	@Override
+	public void refreshCountQtyBil(Map<Integer, BigDecimal[]> alterQtyBill) {
+		countQtyBill.clear();
+		countQtyBill.putAll(alterQtyBill);
+	}
+	
 	public List<DisportDeclarationCard> getCards() {
 		return cards;
 	}
 
 	public void setCards(List<DisportDeclarationCard> cards) {
 		this.cards = cards;
+	}
+
+	public Map<Integer, BigDecimal[]> getCountQtyBill() {
+		return countQtyBill;
+	}
+
+	public void setCountQtyBill(Map<Integer, BigDecimal[]> countQtyBill) {
+		this.countQtyBill = countQtyBill;
 	}
 	
 	public void submitAfter() {

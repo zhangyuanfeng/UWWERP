@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Event.disportDeclaration;
 
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -40,14 +41,17 @@ public class SelectBLDDMappingWindow extends Window {
 	private Map<Integer, Ladingbill> ladingbillMap;
 	private Map<Integer, Double> existsMap;
 	
+	private Map<Integer, BigDecimal[]> assignedQtyBill = new HashMap<Integer, BigDecimal[]>();
+	
 	private Contractresource resource;
 	private AfterBLDDMappingSelect after;
 	
 	@Autowired
 	private BLResourceMappingService blResourceMappingService;
 	
-	public SelectBLDDMappingWindow(Contractresource resource, List<BLDDMapping> blDDMappingList, AfterBLDDMappingSelect after) {
+	public SelectBLDDMappingWindow(Contractresource resource, List<BLDDMapping> blDDMappingList, Map<Integer, BigDecimal[]> assignedQtyBill, AfterBLDDMappingSelect after) {
 		this.resource = resource;
+		this.assignedQtyBill = assignedQtyBill;
 		this.after = after;
 		
 		existsMap = new HashMap<>();
@@ -122,10 +126,18 @@ public class SelectBLDDMappingWindow extends Window {
 						tmp.setAmount(new Double(amount.getValue()));
 						
 						blDDMappings.add(tmp);
+						
+						// 统计分配Qty
+						BigDecimal[] qtys = assignedQtyBill.get(tmp.getId());
+						if (qtys != null && qtys.length >= 2) {
+							if (qtys[1].compareTo(new BigDecimal(0)) > 0) {
+								qtys[1] = qtys[1].add(new BigDecimal(amount.getValue()));
+							}
+						}
 				    }
 				}
 				
-				after.afterSelected(blDDMappings);
+				after.afterSelected(blDDMappings, assignedQtyBill);
 			} catch (Exception se) {
 				Notification.show("Something is wrong!");
 				submit.setEnabled(true);
@@ -145,6 +157,7 @@ public class SelectBLDDMappingWindow extends Window {
 		table.setColumnHeader("blId", "Bill ID");
 		table.setColumnHeader("blRef", "Bill Ref.");
 		table.setColumnHeader("weight", "Bill Qty");
+		table.setColumnHeader("balance", "Balance Qty");
 		table.setColumnHeader("amount", "Qty");
 		table.setPageLength(3);
 		
@@ -152,9 +165,10 @@ public class SelectBLDDMappingWindow extends Window {
 		table.addContainerProperty("blId", Label.class, null);
 		table.addContainerProperty("blRef", Label.class, null);
 		table.addContainerProperty("weight", Label.class, null);
+		table.addContainerProperty("balance", Label.class, null);
 		table.addContainerProperty("amount", TextField.class, null);
 		
-		table.setVisibleColumns("select", "blId", "blRef", "weight", "amount");
+		table.setVisibleColumns("select", "blId", "blRef", "weight", "balance", "amount");
 		
 		List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
 		
@@ -166,6 +180,7 @@ public class SelectBLDDMappingWindow extends Window {
 		
 		table.removeAllItems();
 		ladingbillMap = new HashMap<>();
+		DecimalFormat df = new DecimalFormat("###,###,###.00"); 
 		
 		for (Ladingbill tmp : ladingbillList) {
 			CheckBox select = new CheckBox();
@@ -178,9 +193,20 @@ public class SelectBLDDMappingWindow extends Window {
 			
 			Label blRef = new Label(tmp.getBlRef());
 			
-			String BillQty = tmp.getWeight() == null ? "0" : tmp.getWeight().toString();
+			String BillQty = tmp.getWeight() == null ? "0" : df.format(tmp.getWeight());
 			Label weight = new Label(BillQty);
 			if (tmp.getWeight() == null || tmp.getWeight() == 0) {
+				select.setEnabled(false);
+			}
+			
+			BigDecimal AssignedQty = new BigDecimal(0);
+			BigDecimal[] qtys = assignedQtyBill.get(tmp.getId());
+			if (qtys != null && qtys.length >=2) {
+				AssignedQty = qtys[1];
+			}
+			double BalanceQty = new BigDecimal(BillQty).subtract(AssignedQty).doubleValue();
+			Label balance = new Label(df.format(BalanceQty));
+			if (BalanceQty == 0) {
 				select.setEnabled(false);
 			}
 			
@@ -209,7 +235,7 @@ public class SelectBLDDMappingWindow extends Window {
 						submit.setEnabled(false);
 						return;
 					} else {
-						if (new BigDecimal(Qty).compareTo(new BigDecimal(BillQty)) > 0) {
+						if (new BigDecimal(Qty).compareTo(new BigDecimal(BalanceQty)) > 0) {
 							Notification.show("Qty can not be greater than Bill Qty.");
 							 amount.setValidationVisible(true);
 							submit.setEnabled(false);
@@ -229,12 +255,13 @@ public class SelectBLDDMappingWindow extends Window {
 		        }
 			});
 			
-			Object[] linesTypical = new Object[5];
+			Object[] linesTypical = new Object[6];
 			linesTypical[0] = select;
 			linesTypical[1] = blId;
 			linesTypical[2] = blRef;
 			linesTypical[3] = weight;
-			linesTypical[4] = amount;
+			linesTypical[4] = balance;
+			linesTypical[5] = amount;
 			
 			table.addItem(linesTypical, new Integer(j));
 			j++;

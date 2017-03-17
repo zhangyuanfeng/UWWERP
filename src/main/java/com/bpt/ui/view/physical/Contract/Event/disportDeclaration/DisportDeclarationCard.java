@@ -4,8 +4,10 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import javax.annotation.PostConstruct;
@@ -38,7 +40,6 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.HasComponents;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
@@ -64,6 +65,7 @@ public class DisportDeclarationCard extends CustomComponent {
 
 	private DisportDeclaration disportDeclaration;
 	private Set<BLDDMapping> blDDMappingList = new HashSet<BLDDMapping>();
+	private Map<Integer, BigDecimal[]> countQtyBill = new HashMap<Integer, BigDecimal[]>();
 	private DisportDeclarationEventRefresh DDRefresh;
 	
 	@Autowired
@@ -89,8 +91,9 @@ public class DisportDeclarationCard extends CustomComponent {
 	}
 
 	// 初始化数据
-	public void init(DisportDeclaration disportDeclaration, DisportDeclarationEventRefresh DDRefresh) {
+	public void init(DisportDeclaration disportDeclaration, Map<Integer, BigDecimal[]> countQtyBil, DisportDeclarationEventRefresh DDRefresh) {
 		this.disportDeclaration = disportDeclaration;
+		this.countQtyBill = countQtyBil;
 		this.DDRefresh = DDRefresh;
 		
 		// 港口
@@ -155,7 +158,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		panel.addHeaderComponents(RemoveButton);
 		RemoveButton.addStyleName("erp-btn erp-primary");
 		RemoveButton.addClickListener(e -> {
-			DDRefresh.refresh(this);
+			DDRefresh.refreshCards(this);
 		});
 
 
@@ -223,7 +226,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		SelectBill.addClickListener(e -> {
 			AfterBLDDMappingSelect prvAfter = new AfterBLDDMappingSelect() {
 				@Override
-				public void afterSelected(List<BLDDMapping> blDDMappings) {
+				public void afterSelected(List<BLDDMapping> blDDMappings, Map<Integer, BigDecimal[]> countQtyMap) {
 					blDDMappingContainer.removeAllItems();
 					blDDMappingContainer.addAll(blDDMappings);
 					table.setPageLength(blDDMappingContainer.size());
@@ -241,20 +244,35 @@ public class DisportDeclarationCard extends CustomComponent {
 						Qty = Qty.add(new BigDecimal(tmp.getAmount()));
 					}
 					
+					countQtyBill.clear();
+					countQtyBill.putAll(countQtyMap);
+					
 					if (Qty.compareTo(new BigDecimal(0)) > 0) {
 						QtyDeclaredValue.setValue(df.format(Qty));
 					} else {
 						QtyDeclaredValue.setValue("0.00");
 					}
+					
+					DDRefresh.refreshCountQtyBil(countQtyMap);
 				}
 			};
 			
-			List<BLDDMapping> blDDMappingList = new ArrayList<BLDDMapping>();
+			List<BLDDMapping> blDDMappingList = blDDMappingContainer.getItemIds();
+			if (!ObjectUtils.isEmpty(blDDMappingList)) {
+				// 计算select弹框中已分配Qty
+				for (BLDDMapping bl : blDDMappingList) {
+					BigDecimal[] qtys = countQtyBill.get(bl.getId());
+					if (qtys != null && qtys.length >= 2) {
+						if (qtys[1].compareTo(new BigDecimal(0)) > 0) {
+							qtys[1] = qtys[1].subtract(new BigDecimal(bl.getAmount()));
+						}
+					}
+				}
+			}
 			
-			blDDMappingList.addAll(blDDMappingContainer.getItemIds());
 			
 			SelectBLDDMappingWindow window = context.getBean(SelectBLDDMappingWindow.class, 
-					disportDeclaration.getResource(), blDDMappingList, prvAfter);
+					disportDeclaration.getResource(), blDDMappingList, countQtyBill, prvAfter);
 			UI.getCurrent().addWindow(window);
 		});
 		
