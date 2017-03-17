@@ -18,7 +18,6 @@ import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.runtime.ProcessInstance;
 import org.activiti.engine.task.Task;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -26,7 +25,6 @@ import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
-import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
@@ -42,6 +40,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.UserService;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -58,7 +57,6 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
@@ -423,15 +421,37 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setUpdateTime(new Date());
 
 			contractPayment.setPaymentRef(PaymentRefValue.getValue());
-			contractPayment.setCounterparty((Company) CounterpartyValue.getValue());
-			contractPayment.setRequester((User) OperationUserValue.getValue());
-			contractPayment.setAmount(new Double(AmountValue.getValue()));
+			
+			if (CounterpartyValue.getValue() == null)
+				contractPayment.setCounterparty(null);
+			else
+				contractPayment.setCounterparty((Company) CounterpartyValue.getValue());
+			
+			if (OperationUserValue.getValue() == null)
+				contractPayment.setRequester(null);
+			else
+				contractPayment.setRequester((User) OperationUserValue.getValue());
+			
+			contractPayment.setAmount(new Double(StringUtils.isTrimEmpty(AmountValue.getValue()) ? "0" : AmountValue.getValue()));
 			contractPayment.setCurrency(currencyItem);
-			contractPayment.setPaymentTerm((Item) PaymentTermsValue.getValue());
-			contractPayment.setBankAccount((BankAccount) AccountValue.getValue());
+			
+			if (PaymentTermsValue.getValue() == null)
+				contractPayment.setPaymentTerm(null);
+			else
+				contractPayment.setPaymentTerm((Item) PaymentTermsValue.getValue());
+			
+			if (AccountValue.getValue() == null)
+				contractPayment.setBankAccount(null);
+			else
+				contractPayment.setBankAccount((BankAccount) AccountValue.getValue());
+			
 			contractPayment.setEstPaymentDate(estimatePaymentDateValue.getValue());
 			contractPayment.setPaymentDate(PaymentDateValue.getValue());
-			contractPayment.setPayRole((Item) payRoleBox.getValue());
+			
+			if (payRoleBox.getValue() == null)
+				contractPayment.setPayRole(null);
+			else
+				contractPayment.setPayRole((Item) payRoleBox.getValue());
 
 			Item paymentStatus = new Item();
 			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_DRAFT);
@@ -474,15 +494,37 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setUpdateTime(new Date());
 
 			contractPayment.setPaymentRef(PaymentRefValue.getValue());
-			contractPayment.setCounterparty((Company) CounterpartyValue.getValue());
-			contractPayment.setRequester((User) OperationUserValue.getValue());
-			contractPayment.setAmount(new Double(AmountValue.getValue() == null ? "0" : AmountValue.getValue()));
+			
+			if (CounterpartyValue.getValue() == null)
+				contractPayment.setCounterparty(null);
+			else
+				contractPayment.setCounterparty((Company) CounterpartyValue.getValue());
+			
+			if (OperationUserValue.getValue() == null)
+				contractPayment.setRequester(null);
+			else
+				contractPayment.setRequester((User) OperationUserValue.getValue());
+			
+			contractPayment.setAmount(new Double(StringUtils.isTrimEmpty(AmountValue.getValue()) ? "0" : AmountValue.getValue()));
 			contractPayment.setCurrency(currencyItem);
-			contractPayment.setPaymentTerm((Item) PaymentTermsValue.getValue());
-			contractPayment.setBankAccount((BankAccount) AccountValue.getValue());
+			
+			if (PaymentTermsValue.getValue() == null)
+				contractPayment.setPaymentTerm(null);
+			else
+				contractPayment.setPaymentTerm((Item) PaymentTermsValue.getValue());
+			
+			if (AccountValue.getValue() == null)
+				contractPayment.setBankAccount(null);
+			else
+				contractPayment.setBankAccount((BankAccount) AccountValue.getValue());
+			
 			contractPayment.setEstPaymentDate(estimatePaymentDateValue.getValue());
 			contractPayment.setPaymentDate(PaymentDateValue.getValue());
-			contractPayment.setPayRole((Item) payRoleBox.getValue());
+			
+			if (payRoleBox.getValue() == null)
+				contractPayment.setPayRole(null);
+			else
+				contractPayment.setPayRole((Item) payRoleBox.getValue());
 
 			Item paymentStatus = new Item();
 			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_REQUEST);
@@ -502,7 +544,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					.processDefinitionKey("PaymentConfirm").latestVersion().singleResult();
 
 			Map<String, String> variables = new HashMap<String, String>();
-			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+			if (contract == null || contract.getCostCenter() == null)
+				variables.put("costCenter", "");
+			else
+				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
 			variables.put("eventType", "Payment");
 			variables.put("eventAction", "Submit");
 			variables.put("eventUser", getCurrentUser().getUserid());
@@ -542,7 +587,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					.processDefinitionKey("PaymentConfirm").latestVersion().singleResult();
 			if(taskList.size() == 0){
 				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+				if (contract == null || contract.getCostCenter() == null)
+					variables.put("costCenter", "");
+				else
+					variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
 				variables.put("eventType", "Payment");
 				variables.put("eventAction", "Delete");
 				variables.put("eventUser", getCurrentUser().getUserid());

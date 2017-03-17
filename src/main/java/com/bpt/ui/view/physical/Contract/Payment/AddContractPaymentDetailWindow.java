@@ -296,8 +296,8 @@ public class AddContractPaymentDetailWindow extends Window {
 		// 给TextField赋值
 		if (contract != null)
 			contractRefValue.setValue(contract.getContractId());
-		CounterpartyValue.setValue(company);
-/*		if(company!=null){
+/*		CounterpartyValue.setValue(company);
+		if(company!=null){
 			CounterpartyValue.setEnabled(false);
 		}
 */		initData();
