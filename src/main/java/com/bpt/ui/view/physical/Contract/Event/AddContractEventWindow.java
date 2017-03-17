@@ -473,6 +473,7 @@ public class AddContractEventWindow extends Window {
 						contractShipmentEvent.setEventName(eventNameValue.getValue());
 					
 					if (!checkSubmit((Item) eventTypeValue.getValue(), contractresource)) {
+						submit.setEnabled(true);
 						return ;
 					}
 					
@@ -534,6 +535,7 @@ public class AddContractEventWindow extends Window {
 					contractShipmentEvent.setContractresource((Contractresource) resourceValue.getValue());
 				
 				if (!checkSubmit((Item) eventTypeValue.getValue(), (Contractresource) resourceValue.getValue())) {
+					submit.setEnabled(true);
 					return ;
 				}
 				
