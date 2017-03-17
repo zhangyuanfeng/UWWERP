@@ -217,6 +217,27 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		operateLayout.setComponentAlignment(addDisportDeclaration, Alignment.BOTTOM_RIGHT);
 		addDisportDeclaration.addStyleName("erp-btn erp-primary");
 		addDisportDeclaration.addClickListener(e -> {
+			boolean Balance = false;
+			// 判断是否未分配完Bill
+			List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
+			if (!ObjectUtils.isEmpty(ladingbillList)) {
+				for (Ladingbill lb : ladingbillList) {
+					if (lb.getWeight() != null && countQtyBill.containsKey(lb.getId())) {
+						BigDecimal qty = countQtyBill.get(lb.getId());
+						if (new BigDecimal(lb.getWeight()).compareTo(qty) != 0) {
+							Balance = true;
+							break ;
+						}
+					}
+				}
+			}
+			
+			if (!Balance) {
+				NotificationUtil.error("All Bill has been allocated.");
+				return ;
+			}
+			
+			// 未分配完可以继续分配
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
 			DisportDeclaration disportDeclaration = new DisportDeclaration();
 			disportDeclaration.setResource(resource);
