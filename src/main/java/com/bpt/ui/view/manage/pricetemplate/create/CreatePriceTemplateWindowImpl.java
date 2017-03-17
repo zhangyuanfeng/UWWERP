@@ -14,6 +14,7 @@ import com.bpt.entity.PriceComponentDetail;
 import com.bpt.entity.PriceTemplate;
 import com.bpt.ui.view.manage.pricetemplate.PriceTemplateManageView;
 import com.bpt.util.NotificationUtil;
+import com.constant.StringConstants;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.BeanItemContainer;
@@ -22,13 +23,11 @@ import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.themes.ValoTheme;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 
@@ -76,7 +75,7 @@ public class CreatePriceTemplateWindowImpl extends Window implements CreatePrice
 		HorizontalLayout templateNameLayout = new HorizontalLayout();
 		templateNameLayout.addStyleName("erp-form-group");
 		mainLayout.addComponent(templateNameLayout);
-		Label templateNameLabel=new Label("Template Name");
+		Label templateNameLabel=new Label(StringConstants.TEMPLATE_NAME);
 		templateNameLabel.setWidth("130px");
 		templateNameLabel.addStyleName("erp-form-label");
 		templateNameLayout.addComponent(templateNameLabel);
@@ -88,7 +87,7 @@ public class CreatePriceTemplateWindowImpl extends Window implements CreatePrice
 		HorizontalLayout priceTypeLayout = new HorizontalLayout();
 		templateNameLayout.addStyleName("erp-form-group");
 		mainLayout.addComponent(priceTypeLayout);
-		Label priceTypeLabel=new Label("Price Type");
+		Label priceTypeLabel=new Label(StringConstants.PRICE_TYPE);
 		priceTypeLabel.setWidth("130px");
 		priceTypeLabel.addStyleName("erp-form-label");
 		priceTypeLayout.addComponent(priceTypeLabel);
@@ -104,7 +103,7 @@ public class CreatePriceTemplateWindowImpl extends Window implements CreatePrice
 		HorizontalLayout componentNameLayout = new HorizontalLayout();
 		componentNameLayout.addStyleName("erp-form-group");
 		mainLayout.addComponent(componentNameLayout);
-		Label componentNameLabel=new Label("Component Name");
+		Label componentNameLabel=new Label(StringConstants.COMPONENT_NAME);
 		componentNameLabel.setWidth("130px");
 		componentNameLabel.addStyleName("erp-form-label");
 		componentNameLayout.addComponent(componentNameLabel);
@@ -120,7 +119,7 @@ public class CreatePriceTemplateWindowImpl extends Window implements CreatePrice
 		HorizontalLayout componentDetailLayout = new HorizontalLayout();
 		componentDetailLayout.addStyleName("erp-form-group");
 		mainLayout.addComponent(componentDetailLayout);
-		Label componentDetailLabel=new Label("Component Detail");
+		Label componentDetailLabel=new Label(StringConstants.COMPONENT_DETAIL);
 		componentDetailLabel.setWidth("130px");
 		componentDetailLabel.addStyleName("erp-form-label");
 		componentDetailLayout.addComponent(componentDetailLabel);
@@ -141,7 +140,7 @@ public class CreatePriceTemplateWindowImpl extends Window implements CreatePrice
 		HorizontalLayout uomTypeLayout = new HorizontalLayout();
 		uomTypeLayout.addStyleName("erp-form-group");
 		mainLayout.addComponent(uomTypeLayout);
-		Label uomTypeLabel=new Label("Uom Type");
+		Label uomTypeLabel=new Label(StringConstants.UOM_TYPE);
 		uomTypeLabel.setWidth("130px");
 		uomTypeLabel.addStyleName("erp-form-label");
 		uomTypeLayout.addComponent(uomTypeLabel);
@@ -157,7 +156,7 @@ public class CreatePriceTemplateWindowImpl extends Window implements CreatePrice
 		HorizontalLayout precisionLayout = new HorizontalLayout();
 		precisionLayout.addStyleName("erp-form-group");
 		mainLayout.addComponent(precisionLayout);
-		Label precisionLabel=new Label("Precision");
+		Label precisionLabel=new Label(StringConstants.PRECISION);
 		precisionLabel.setWidth("130px");
 		precisionLabel.addStyleName("erp-form-label");
 		precisionLayout.addComponent(precisionLabel);

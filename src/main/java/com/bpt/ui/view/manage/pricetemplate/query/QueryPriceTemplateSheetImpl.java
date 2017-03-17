@@ -10,6 +10,7 @@ import com.bpt.entity.PriceTemplate;
 import com.bpt.ui.view.manage.pricetemplate.PriceTemplateRefresh;
 import com.bpt.ui.view.manage.pricetemplate.create.CreatePriceTemplateWindowImpl;
 import com.bpt.ui.view.manage.pricetemplate.edit.EditPriceTemplateViewImpl;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
@@ -22,7 +23,6 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.themes.ValoTheme;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -187,7 +187,7 @@ public class QueryPriceTemplateSheetImpl extends CustomComponent implements Quer
 		headerLayout.addComponent(grouplayout);
 		
 		// 添加
-		add = new Button("Add Price Template");
+		add = new Button(StringConstants.ADD_PRICE_TEMPLATE);
 		add.setIcon(FontAwesome.PLUS);
 		add.addStyleName("erp-btn erp-primary erp-pull-right");
 		headerLayout.addComponent(add);

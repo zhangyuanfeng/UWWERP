@@ -8,6 +8,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.PriceTemplate;
 import com.bpt.service.PriceComponentDetailService;
 import com.bpt.service.PriceTemplateService;
+import com.constant.StringConstants;
 
 @Component
 @Scope("prototype")
@@ -40,22 +41,22 @@ public class CreatePriceTemplatePresenterImpl implements CreatePriceTemplatePres
 	@Override
 	public void submit(){
 		if(priceTemplate.getTemplateName()==null||priceTemplate.getTemplateName().equals("")){
-			window.showError("Template Name can not be null");
+			window.showError(StringConstants.TEMPLATE_NAME_CAN_NOT_BE_NULL);
 			return;
 		}
 		
 		if(priceTemplate.getPriceType()==null){
-			window.showError("Price Type can not be null");
+			window.showError(StringConstants.PRICE_TYPE_CAN_NOT_BE_NULL);
 			return;			
 		}
 		
 		if(priceTemplate.getComponentName()==null||priceTemplate.getComponentName().equals("")){
-			window.showError("Component Name can not be null");
+			window.showError(StringConstants.COMPONENT_NAME_CAN_NOT_BE_NULL);
 			return;				
 		}
 		
 		if(priceTemplate.getComponentDetail()==null||priceTemplate.getComponentDetail().equals("")){
-			window.showError("Component Detail can not be null");
+			window.showError(StringConstants.COMPONENT_DETAIL_CAN_NOT_BE_NULL);
 			return;				
 		}
 		
@@ -70,7 +71,7 @@ public class CreatePriceTemplatePresenterImpl implements CreatePriceTemplatePres
   			priceTemplateService.submit(priceTemplate);       	         	  
   			window.submitAfter();   
           }else {                              // 模版名存在,price Type相同  不可以保存        
-        	  window.showError("Template Name has exists"); 
+        	  window.showError(StringConstants.TEMPLATE_NAME_ALREADY_EXISTS); 
         	  return;
            }          
  /*           else{

@@ -24,19 +24,16 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.themes.ValoTheme;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = EditPriceTemplateViewImpl.EDITPRICETEMPLATE_VIEW)
@@ -94,7 +91,7 @@ public class EditPriceTemplateViewImpl extends CustomComponent implements BaseVi
 		delete.addStyleName("erp-btn erp-danger");
 		panel.addHeaderBtns(delete);
 		//
-		commit=new Button("commit");
+		commit=new Button(StringConstants.SUBMIT);
 		commit.addStyleName("erp-btn erp-dark");
 		panel.addHeaderBtns(commit);
 		
@@ -107,7 +104,7 @@ public class EditPriceTemplateViewImpl extends CustomComponent implements BaseVi
 		HorizontalLayout templateNameLayout = new HorizontalLayout();
 		templateNameLayout.addStyleName("erp-form-group");
 		formLayout.addComponent(templateNameLayout);
-		Label templateNameLabel=new Label("Template Name");
+		Label templateNameLabel=new Label(StringConstants.TEMPLATE_NAME);
 		templateNameLabel.setWidth("130px");
 		templateNameLabel.addStyleName("erp-form-label");
 		templateNameLayout.addComponent(templateNameLabel);
@@ -119,7 +116,7 @@ public class EditPriceTemplateViewImpl extends CustomComponent implements BaseVi
 		HorizontalLayout priceTypeLayout = new HorizontalLayout();
 		priceTypeLayout.addStyleName("erp-form-group");
 		formLayout.addComponent(priceTypeLayout);
-		Label priceTypeLabel=new Label("Price Type");
+		Label priceTypeLabel=new Label(StringConstants.PRICE_TYPE);
 		priceTypeLabel.setWidth("130px");
 		priceTypeLabel.addStyleName("erp-form-label");
 		priceTypeLayout.addComponent(priceTypeLabel);
@@ -135,7 +132,7 @@ public class EditPriceTemplateViewImpl extends CustomComponent implements BaseVi
 		HorizontalLayout componentNameLayout = new HorizontalLayout();
 		componentNameLayout.addStyleName("erp-form-group");
 		formLayout.addComponent(componentNameLayout);
-		Label componentNameLabel=new Label("Component Name");
+		Label componentNameLabel=new Label(StringConstants.COMPONENT_NAME);
 		componentNameLabel.setWidth("130px");
 		componentNameLabel.addStyleName("erp-form-label");
 		componentNameLayout.addComponent(componentNameLabel);
@@ -151,7 +148,7 @@ public class EditPriceTemplateViewImpl extends CustomComponent implements BaseVi
 		HorizontalLayout componentDetailLayout = new HorizontalLayout();
 		componentDetailLayout.addStyleName("erp-form-group");
 		formLayout.addComponent(componentDetailLayout);
-		Label componentDetailLabel=new Label("Component Detail");
+		Label componentDetailLabel=new Label(StringConstants.COMPONENT_DETAIL);
 		componentDetailLabel.setWidth("130px");
 		componentDetailLabel.addStyleName("erp-form-label");
 		componentDetailLayout.addComponent(componentDetailLabel);
@@ -169,7 +166,7 @@ public class EditPriceTemplateViewImpl extends CustomComponent implements BaseVi
 		HorizontalLayout uomTypeLayout = new HorizontalLayout();
 		uomTypeLayout.addStyleName("erp-form-group");
 		formLayout.addComponent(uomTypeLayout);
-		Label uomTypeLabel=new Label("Uom Type");
+		Label uomTypeLabel=new Label(StringConstants.UOM_TYPE);
 		uomTypeLabel.setWidth("130px");
 		uomTypeLabel.addStyleName("erp-form-label");
 		uomTypeLayout.addComponent(uomTypeLabel);
@@ -185,7 +182,7 @@ public class EditPriceTemplateViewImpl extends CustomComponent implements BaseVi
 		HorizontalLayout precisionLayout = new HorizontalLayout();
 		precisionLayout.addStyleName("erp-form-group");
 		formLayout.addComponent(precisionLayout);
-		Label precisionLabel=new Label("Precision");
+		Label precisionLabel=new Label(StringConstants.PRECISION);
 		precisionLabel.setWidth("130px");
 		precisionLabel.addStyleName("erp-form-label");
 		precisionLayout.addComponent(precisionLabel);
@@ -308,6 +305,7 @@ public class EditPriceTemplateViewImpl extends CustomComponent implements BaseVi
 	
 	@Override
     public void back(){
+		NotificationUtil.success("Success!");
     	UI.getCurrent().getNavigator().navigateTo(PriceTemplateManageView.PRICETEMPLATE_MANAGE_VIEW);
     	PriceTemplateManageView view=(PriceTemplateManageView) UI.getCurrent().getNavigator().getCurrentView();
     	view.refresh();    	
