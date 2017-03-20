@@ -65,6 +65,7 @@ public class ViewContractInvoiceWindow extends Window {
 		
 		//垂直布局放在Panel中
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setHeight("600px");
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
 //		mainLayout.setMargin(true);
@@ -145,6 +146,7 @@ public class ViewContractInvoiceWindow extends Window {
 		costGridLayout.addComponent(costDetail, 0, 0);
 
 		table = new Table();
+		table.setWidth("100%");
         table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("contractRef", "Contract Id");
 		table.setColumnHeader("resrouceRef", "Resource Ref");
@@ -170,7 +172,6 @@ public class ViewContractInvoiceWindow extends Window {
 
 		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "costDetail",
 				"amount", "balAmount", "payAmount", "currency");
-		table.setWidth("90%");
 		mainLayout.addComponent(table);
 
 		// 关联发票
@@ -195,7 +196,7 @@ public class ViewContractInvoiceWindow extends Window {
 	private Table buildLinkInvoiceTable() {
 		linkInvoiceTable = new Table();
 		linkInvoiceTable.addStyleName("erp-table erp-table-striped");
-		linkInvoiceTable.setWidth("90%");
+		linkInvoiceTable.setWidth("100%");
 
 		linkInvoiceContainer = new BeanItemContainer<ContractInvoiceOffset>(ContractInvoiceOffset.class);
 		linkInvoiceTable.setContainerDataSource(linkInvoiceContainer);

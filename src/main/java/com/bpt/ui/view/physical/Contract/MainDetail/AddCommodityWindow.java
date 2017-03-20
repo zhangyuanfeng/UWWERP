@@ -159,7 +159,8 @@ public class AddCommodityWindow extends Window {
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-scrollable-y");
+		mainLayout.addStyleName("erp-p-15  erp-componentAutoHeight erp-scrollable-y");
+		mainLayout.setHeight("600px");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		ResourceRef = new Label();
@@ -880,7 +881,7 @@ public class AddCommodityWindow extends Window {
 
 		// 提交
 		submit = new Button("Submit");
-		submit.addStyleName("erp-btn erp-dark");
+		submit.addStyleName("erp-btn erp-dark erp-mb-15");
 		// submit.setWidth("100px");
 
 		mainLayout.addComponents(submit);
@@ -889,8 +890,10 @@ public class AddCommodityWindow extends Window {
 		//Panel panel = new Panel();
 		//panel.setContent(mainLayout);
 		//setContent(panel);
+		setCaption("Browse view");
 		setContent(mainLayout);
 		setModal(true);
+		
 
 		initEvent();
 	}

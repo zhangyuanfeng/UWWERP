@@ -84,13 +84,16 @@ public class AddCostWindow extends Window {
 		this.costRefresh = costRefresh;
 		
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-p-15 erp-componentAutoWidth erp-scrollable-y");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
+		setContent(mainLayout);
 
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(2, 9);
+		gridLayout.addStyleName("erp-form");
 		gridLayout.setSpacing(true);
-		gridLayout.setWidth("80%");
+		gridLayout.setWidth("100%");
 		
 		Label Contract = new Label("Contract");
 		contractValue = new ComboBox();
@@ -284,9 +287,9 @@ public class AddCostWindow extends Window {
 		mainLayout.addComponents(gridLayout,submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-		Panel panel = new Panel();
-		panel.setContent(mainLayout);
-		setContent(panel);
+		//Panel panel = new Panel();
+		//panel.setContent(mainLayout);
+		//setContent(panel);
 		setModal(true);
 	}
 

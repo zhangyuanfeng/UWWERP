@@ -1121,7 +1121,8 @@
 
   /*------------------------------------------------------------------------------------*/
   /*子组件高度为自动设置*/
-  .erp-componentAutoHeight > .v-expand > .v-slot{
+  .erp-componentAutoHeight > .v-expand > .v-slot,
+  .erp-componentAutoHeight .v-slot{
     height:auto !important;
   }
   /*子组件宽度为自动设置*/
