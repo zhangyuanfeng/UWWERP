@@ -1,5 +1,7 @@
 package com.bpt.ui.event;
 
+import com.bpt.util.RSAUtils;
+
 /**
  * 登录事件，封装用户用于登录的请求信息
  * 
@@ -28,16 +30,34 @@ public final class LoginEvent {
 		this.password = password;
 	}
 
-	public String getAccount() {
-		return account;
+	public String getDecodeAccount() {
+		if (this.account != null) {
+			String plaintext = RSAUtils.decrypt(account);
+			if (plaintext != null)
+				return plaintext.substring(0, plaintext.lastIndexOf("&"));
+		}
+		return null;
+	}
+	
+	public String getAccount(){
+		return this.account;
 	}
 
 	public void setAccount(String account) {
 		this.account = account;
 	}
 
-	public String getPassword() {
-		return password;
+	public String getDecodePassword() {
+		if (this.password != null) {
+			String plaintext = RSAUtils.decrypt(password);
+			if (plaintext != null)
+				return plaintext.substring(0, plaintext.lastIndexOf("&"));
+		}
+		return null;
+	}
+	
+	public String getPassword(){
+		return this.password;
 	}
 
 	public void setPassword(String password) {
