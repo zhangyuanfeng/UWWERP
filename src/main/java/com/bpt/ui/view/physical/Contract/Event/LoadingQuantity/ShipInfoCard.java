@@ -32,6 +32,8 @@ public class ShipInfoCard extends CustomComponent {
 		// ************* Line 1 *****************
 		Label shipNameLabel = new Label("Vessel:");
 		shipNameLabel.addStyleName("erp-control-label");
+		commodityInfo.addComponent(shipNameLabel, 0, 0);
+
 		shipNameValue = new Label();
 		shipNameValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(shipNameValue, 1, 0, 3, 0);

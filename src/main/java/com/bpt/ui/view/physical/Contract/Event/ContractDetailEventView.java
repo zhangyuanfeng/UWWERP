@@ -12,7 +12,8 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractTabRefresh;
-import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityWindow;
+import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.BrowseLoadingQuantityWindow;
+import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.EditLoadingQuantityWindow;
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.BrowseVesselMovementView;
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.EditVesselMoveMentWindow;
 import com.bpt.ui.view.physical.Contract.Event.VesselNomination.BrowseVesselNominationView;
@@ -93,10 +94,6 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 
 		panel.addHeaderComponents(addContract);
 
-		
-		
-		
-		
 		// 表格
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
@@ -203,16 +200,34 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			}
 		});
 
-		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "Resource", "Detail","Action");
+		table.setVisibleColumns("eventType", "eventName", "eventTime", "locationName", "Vessel", "Resource", "Detail",
+				"Action");
 		table.setWidth("100%");
 		panel.addBodyContent(table);
 
 		setCompositionRoot(mainLayout);
 	}
 
-	public void browseWindow(ContractShipmentEvent elementData) {
+	private void editWindow(ContractShipmentEvent elementData) {
 		switch ((int) elementData.getEventId().getId()) {
-		case ItemConstants.ITEM_VESSEL_MOVEMENT:
+		case ItemConstants.ITEM_LOADING_QUANTITY:
+			EditLoadingQuantityWindow editLoadingQuantityWindow = context.getBean(EditLoadingQuantityWindow.class);
+			editLoadingQuantityWindow.init(elementData);
+			UI.getCurrent().addWindow(editLoadingQuantityWindow);
+			break;
+		default:
+			AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);
+			addContractEventWindow.setCaption("Edit Event");
+			addContractEventWindow.initEditData(elementData);
+			UI.getCurrent().addWindow(addContractEventWindow);
+			break;
+		}
+
+	}
+
+	private void browseWindow(ContractShipmentEvent elementData) {
+		switch ((int) elementData.getEventId().getId()) {
+		case ItemConstants.ITEM_Vessel_Movement:
 			BrowseVesselMovementView browseVesselMovementWindow = new BrowseVesselMovementView(context);
 			browseVesselMovementWindow.initData(elementData);
 			UI.getCurrent().addWindow(browseVesselMovementWindow);
@@ -223,12 +238,13 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			UI.getCurrent().addWindow(browseVesselNominationWindow);
 			break;
 		case ItemConstants.ITEM_LOADING_QUANTITY:
-			LoadingQuantityWindow window = context.getBean(LoadingQuantityWindow.class);
+			BrowseLoadingQuantityWindow window = context.getBean(BrowseLoadingQuantityWindow.class);
 			window.init(elementData);
 			UI.getCurrent().addWindow(window);
 			break;
 		case ItemConstants.ITEM_DISPORT_DECLARATION:
-			BrowseDisportDeclarationEventView browseDisportDeclarationEventView = new BrowseDisportDeclarationEventView(context);
+			BrowseDisportDeclarationEventView browseDisportDeclarationEventView = new BrowseDisportDeclarationEventView(
+					context);
 			browseDisportDeclarationEventView.setWidth("1000px");
 			browseDisportDeclarationEventView.setCaption("Browse");
 			browseDisportDeclarationEventView.init(elementData);

@@ -36,7 +36,7 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class LoadingQuantityWindow extends Window {
+public class BrowseLoadingQuantityWindow extends Window {
 
 	private ResourceInfoCard resourceInfoCard;
 	private Label shipNameValue;
@@ -45,7 +45,7 @@ public class LoadingQuantityWindow extends Window {
 	private BeanItemContainer<Ladingbill> mappingContainer;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
-	public LoadingQuantityWindow() {
+	public BrowseLoadingQuantityWindow() {
 		initUI();
 	}
 
