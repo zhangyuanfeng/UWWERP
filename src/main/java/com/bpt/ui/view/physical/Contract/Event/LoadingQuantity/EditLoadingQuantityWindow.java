@@ -47,7 +47,6 @@ import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
-import com.fasterxml.jackson.annotation.JsonFormat.Value;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -106,13 +105,15 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	private ComboBox fileTemplateComboBox;
 	private ResourceInfoCard resoruceInfoCard;
 	private ShipInfoCard shipInfoCard;
-	private BeanItemContainer<Port> portContainer;
+	private BeanItemContainer<Port> portOfLoadingContainer;
+	private BeanItemContainer<Port> portOfDischargeContainer;
 	private ComboBox portOfLoadingValue;
+	private ComboBox portOfDischargeValue;
 	private BeanItemContainer<BLResourceMapping> mappingContainer;
 	private Button addLadingbill;
 	SimpleDateFormat format = new SimpleDateFormat("yyy-MM-dd hh:mm:ss");
 	private Button sumbit;
-
+	private Table ladingBillTable;
 	private Contract contract;
 	private Contractresource resource;
 
@@ -140,6 +141,10 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		});
 		// 新增提单
 		addLadingbill.addClickListener(e -> {
+			if (portOfLoadingValue.getValue() == null) {
+				NotificationUtil.error("Port Of Loading can not be null");
+				return;
+			}
 
 			if (contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER)) {
 				// 卖盘
@@ -151,6 +156,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				BLResourceMapping mapping = new BLResourceMapping();
 				Ladingbill ladingbill = new Ladingbill();
 				ladingbill.setIssueDate(new Date());
+				ladingbill.setLoadingPort((Port) portOfLoadingValue.getValue());
 				mapping.setBl(ladingbill);
 				mapping.setContractResource(resource);
 
@@ -174,8 +180,9 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
-					System.out.println(
-							contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
+					// System.out.println(
+					// contractEventFile.getFileName() + "上传成功！更名为:->" +
+					// contractEventFile.getFileLocation());
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}
@@ -230,7 +237,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 
 		// 初始化船只
 		List<Port> ports = portService.findAll();
-		portContainer.addAll(ports);
+		portOfLoadingContainer.addAll(ports);
+		portOfDischargeContainer.addAll(ports);
 
 		// 初始化合同模版
 		fileTemplateContainer.addAll(fileTemplateService.findAll());
@@ -304,7 +312,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		addLadingbill.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(addLadingbill);
 
-		Table ladingBillTable = buildLadingBillTable();
+		ladingBillTable = buildLadingBillTable();
 		mainLayout.addComponent(ladingBillTable);
 
 		return mainLayout;
@@ -317,6 +325,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		table.setPageLength(3);
 		table.setWidth("100%");
 		table.setColumnHeader("lotNo", "Lot No");
+		table.setColumnHeader("sourceBLRef", "Source BL NO");
 		table.setColumnHeader("blRef", "BL NO");
 		table.setColumnHeader("issueDate", "BL Date");
 		table.setColumnHeader("weight", "Load Qty");
@@ -335,6 +344,18 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			}
 		});
 
+		// 买盘提单号
+		table.addGeneratedColumn("sourceBLRef", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLResourceMapping mapping = (BLResourceMapping) itemId;
+				Ladingbill ladingbill = mapping.getBl();
+				Label blRefValue = new Label(getParentLadingbill(ladingbill));
+				blRefValue.setWidth("120px");
+				return blRefValue;
+			}
+		});
 		// 提单号
 		table.addGeneratedColumn("blRef", new ColumnGenerator() {
 
@@ -418,9 +439,17 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				return deleteLadingbill;
 			}
 		});
-		table.setVisibleColumns("lotNo", "blRef", "issueDate", "weight", "action");
+		table.setVisibleColumns("lotNo", "sourceBLRef", "blRef", "issueDate", "weight", "action");
 
 		return table;
+	}
+
+	private String getParentLadingbill(Ladingbill childLadingbill) {
+		for (BLMapping mapping : allBLMappings) {
+			if (mapping.getChildBL() == childLadingbill)
+				return mapping.getParentBL().getBlRef();
+		}
+		return "";
 	}
 
 	private void actionValue(BLResourceMapping mapping, Double value) {
@@ -463,7 +492,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				break;
 			}
 		}
-		System.out.println("deleteBLMapping>edit>" + deleteBLMapping);
+		// System.out.println("deleteBLMapping>edit>" + deleteBLMapping);
 		if (deleteBLMapping != null) {
 			allBLMappings.remove(deleteBLMapping);
 			Ladingbill parent = deleteBLMapping.getParentBL();
@@ -478,7 +507,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 
 	private GridLayout buildFormLayout() {
 		// 录入信息
-		GridLayout mainInfo = new GridLayout(2, 5);
+		GridLayout mainInfo = new GridLayout(2, 2);
 		mainInfo.addStyleName("erp-form");
 		mainInfo.setWidth("100%");
 		mainInfo.setSpacing(true);
@@ -489,13 +518,27 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		portOfLoadingLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(portOfLoadingLabel, 0, 0);
 
-		portContainer = new BeanItemContainer<Port>(Port.class);
+		portOfLoadingContainer = new BeanItemContainer<Port>(Port.class);
 		portOfLoadingValue = new ComboBox();
 		portOfLoadingValue.addStyleName("erp-form-control");
-		portOfLoadingValue.setContainerDataSource(portContainer);
+		portOfLoadingValue.setContainerDataSource(portOfLoadingContainer);
 		portOfLoadingValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		portOfLoadingValue.setItemCaptionPropertyId("name");
 		mainInfo.addComponent(portOfLoadingValue, 1, 0);
+
+		// ****************************** Line 2 *****************************
+		// Port of Discharge
+		Label portOfDischargeLabel = new Label("Port of Discharge:");
+		portOfDischargeLabel.addStyleName("erp-form-label");
+		mainInfo.addComponent(portOfDischargeLabel, 0, 1);
+
+		portOfDischargeContainer = new BeanItemContainer<Port>(Port.class);
+		portOfDischargeValue = new ComboBox();
+		portOfDischargeValue.addStyleName("erp-form-control");
+		portOfDischargeValue.setContainerDataSource(portOfDischargeContainer);
+		portOfDischargeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		portOfDischargeValue.setItemCaptionPropertyId("name");
+		mainInfo.addComponent(portOfDischargeValue, 1, 1);
 
 		return mainInfo;
 	}
@@ -626,6 +669,9 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		resource = contractShipmentEvent.getContractresource();
 		contract = this.resource.getContract();
 
+		if (!contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER))
+			ladingBillTable.removeGeneratedColumn("sourceBLRef");
+
 		// 显示卖盘资源信息
 		resoruceInfoCard.init(resource);
 
@@ -650,6 +696,18 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		bLResourceMappings = bLResourceMappingService.findByContractResource(resource);
 		mappingContainer.removeAllItems();
 		mappingContainer.addAll(bLResourceMappings);
+
+		// 初始化装港
+		if (!bLResourceMappings.isEmpty()) {
+			Ladingbill ladingbill = bLResourceMappings.get(0).getBl();
+			Port portOfLoading = null;
+			Port portOfDischarge = null;
+			if (ladingbill.getLoadingPort() != null)
+				portOfLoading = ladingbill.getLoadingPort();
+			if (ladingbill.getDischargePort() != null)
+				portOfDischarge = ladingbill.getDischargePort();
+			initPort(portOfLoading, portOfDischarge);
+		}
 
 		// 计算父级提单的占用量
 		for (BLResourceMapping bLResourceMapping : bLResourceMappings) {
@@ -678,9 +736,21 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		contractEventFileContainer.addAll(contractEventFileList);
 	}
 
+	private void initPort(Port portOfLoading, Port portOfDischarge) {
+		if (portOfLoading != null)
+			portOfLoadingValue.setValue(portOfLoading);
+		if (portOfDischarge != null)
+			portOfDischargeValue.setValue(portOfDischarge);
+	}
+
 	private Set<Ladingbill> currentLadingbill = new HashSet<>();
 
 	private void submit() {
+		if (portOfLoadingValue.getValue() == null) {
+			NotificationUtil.error("Port Of Loading can not be null");
+			return;
+		}
+
 		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 
@@ -698,6 +768,12 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		for (BLResourceMapping mapping : bLResourceMappings) {
 			Ladingbill bill = mapping.getBl();
 			bill.setLoadingPort((Port) portOfLoadingValue.getValue());
+			// 非必选
+			if (portOfDischargeValue.getValue() == null)
+				bill.setDischargePort(null);
+			else
+				bill.setDischargePort((Port) portOfDischargeValue.getValue());
+
 			billLadingService.save(bill);
 			bLResourceMappingService.save(mapping);
 		}
@@ -711,6 +787,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 
 		}
 
+		this.close();
 	}
 
 	private ContractShipmentEvent getContractShipmentEvent() {
@@ -734,6 +811,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			// 新建
 			Ladingbill child = new Ladingbill();
 			child.setWeight(value);
+			child.setIssueDate(new Date());
 
 			BLMapping newBLMapping = new BLMapping();
 			newBLMapping.setChildBL(child);

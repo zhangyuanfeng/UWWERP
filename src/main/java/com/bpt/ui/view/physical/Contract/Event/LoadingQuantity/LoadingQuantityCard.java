@@ -104,10 +104,14 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 	private ComboBox fileTemplateComboBox;
 	private ResourceInfoCard resoruceInfoCard;
 	private ShipInfoCard shipInfoCard;
-	private BeanItemContainer<Port> portContainer;
+	private BeanItemContainer<Port> portOfLoadingContainer;
+	private BeanItemContainer<Port> portOfDischargeContainer;
+
 	private ComboBox portOfLoadingValue;
+	private ComboBox portOfDischargeValue;
 	private BeanItemContainer<BLResourceMapping> mappingContainer;
 	private Button addLadingbill;
+	private Table ladingBillTable;
 	SimpleDateFormat format = new SimpleDateFormat("yyy-MM-dd hh:mm:ss");
 
 	private Contract contract;
@@ -172,8 +176,9 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
-					System.out.println(
-							contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
+					// System.out.println(
+					// contractEventFile.getFileName() + "上传成功！更名为:->" +
+					// contractEventFile.getFileLocation());
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}
@@ -228,7 +233,8 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 		// 初始化船只
 		List<Port> ports = portService.findAll();
-		portContainer.addAll(ports);
+		portOfLoadingContainer.addAll(ports);
+		portOfDischargeContainer.addAll(ports);
 
 		// 初始化合同模版
 		fileTemplateContainer.addAll(fileTemplateService.findAll());
@@ -288,7 +294,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		addLadingbill.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(addLadingbill);
 
-		Table ladingBillTable = buildLadingBillTable();
+		ladingBillTable = buildLadingBillTable();
 		mainLayout.addComponent(ladingBillTable);
 
 		return mainLayout;
@@ -301,6 +307,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		table.setPageLength(3);
 		table.setWidth("100%");
 		table.setColumnHeader("lotNo", "Lot No");
+		table.setColumnHeader("sourceBLRef", "Source BL NO");
 		table.setColumnHeader("blRef", "BL NO");
 		table.setColumnHeader("issueDate", "BL Date");
 		table.setColumnHeader("weight", "Load Qty");
@@ -317,6 +324,19 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				BLResourceMapping mapping = (BLResourceMapping) itemId;
 				int index = bLResourceMappings.indexOf(mapping) + 1;
 				return new Label("" + index);
+			}
+		});
+
+		// 买盘提单号
+		table.addGeneratedColumn("sourceBLRef", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLResourceMapping mapping = (BLResourceMapping) itemId;
+				Ladingbill ladingbill = mapping.getBl();
+				Label blRefValue = new Label(getParentLadingbill(ladingbill));
+				blRefValue.setWidth("120px");
+				return blRefValue;
 			}
 		});
 
@@ -401,9 +421,17 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				return deleteLadingbill;
 			}
 		});
-		table.setVisibleColumns("lotNo", "blRef", "issueDate", "weight", "action");
+		table.setVisibleColumns("lotNo", "sourceBLRef", "blRef", "issueDate", "weight", "action");
 
 		return table;
+	}
+
+	private String getParentLadingbill(Ladingbill childLadingbill) {
+		for (BLMapping mapping : allBLMappings) {
+			if (mapping.getChildBL() == childLadingbill)
+				return mapping.getParentBL().getBlRef();
+		}
+		return "";
 	}
 
 	private void actionValue(BLResourceMapping mapping, Double value) {
@@ -435,7 +463,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				deleteBLMapping = bLMapping;
 				break;
 			}
-			System.out.println("!=");
+			// System.out.println("!=");
 		}
 		if (deleteBLMapping != null) {
 			Ladingbill parent = deleteBLMapping.getParentBL();
@@ -443,7 +471,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			sourceMap.put(parent, tempValue - child.getWeight());
 			allBLMappings.remove(deleteBLMapping);
 		}
-		
+
 		// 直接从容器中删除，是否也行？能同步吗？
 		mappingContainer.removeAllItems();
 		mappingContainer.addAll(bLResourceMappings);
@@ -451,7 +479,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 	private GridLayout buildFormLayout() {
 		// 录入信息
-		GridLayout mainInfo = new GridLayout(2, 5);
+		GridLayout mainInfo = new GridLayout(2, 2);
 		mainInfo.addStyleName("erp-form");
 		mainInfo.setWidth("100%");
 		mainInfo.setSpacing(true);
@@ -462,15 +490,29 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		portOfLoadingLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(portOfLoadingLabel, 0, 0);
 
-		portContainer = new BeanItemContainer<Port>(Port.class);
+		portOfLoadingContainer = new BeanItemContainer<Port>(Port.class);
 		portOfLoadingValue = new ComboBox();
 		portOfLoadingValue.setRequired(true);
 		portOfLoadingValue.setRequiredError("Port Of Loading can not be null.");
 		portOfLoadingValue.addStyleName("erp-form-control");
-		portOfLoadingValue.setContainerDataSource(portContainer);
+		portOfLoadingValue.setContainerDataSource(portOfLoadingContainer);
 		portOfLoadingValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		portOfLoadingValue.setItemCaptionPropertyId("name");
 		mainInfo.addComponent(portOfLoadingValue, 1, 0);
+
+		// ****************************** Line 2 *****************************
+		// Port of Discharge
+		Label portOfDischargeLabel = new Label("Port of Discharge:");
+		portOfDischargeLabel.addStyleName("erp-form-label");
+		mainInfo.addComponent(portOfDischargeLabel, 0, 1);
+
+		portOfDischargeContainer = new BeanItemContainer<Port>(Port.class);
+		portOfDischargeValue = new ComboBox();
+		portOfDischargeValue.addStyleName("erp-form-control");
+		portOfDischargeValue.setContainerDataSource(portOfDischargeContainer);
+		portOfDischargeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		portOfDischargeValue.setItemCaptionPropertyId("name");
+		mainInfo.addComponent(portOfDischargeValue, 1, 1);
 
 		return mainInfo;
 	}
@@ -601,6 +643,9 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		resource = contractShipmentEvent.getContractresource();
 		contract = this.resource.getContract();
 
+		if (!contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER))
+			ladingBillTable.removeGeneratedColumn("sourceBLRef");
+
 		// 显示卖盘资源信息
 		resoruceInfoCard.init(resource);
 
@@ -650,14 +695,20 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		contractEventFileContainer.addAll(contractEventFileList);
 	}
 
-
 	public void submit() {
+
 		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 
 		for (BLResourceMapping mapping : bLResourceMappings) {
 			Ladingbill bill = mapping.getBl();
 			bill.setLoadingPort((Port) portOfLoadingValue.getValue());
+			// 非必选
+			if (portOfDischargeValue.getValue() == null)
+				bill.setDischargePort(null);
+			else
+				bill.setDischargePort((Port) portOfDischargeValue.getValue());
+
 			billLadingService.save(bill);
 			bLResourceMappingService.save(mapping);
 		}
@@ -709,9 +760,14 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		mappingContainer.addAll(bLResourceMappings);
 	}
 
-	public boolean check() {
-		// TODO Auto-generated method stub
-		if(bLResourceMappings==null||bLResourceMappings.size()==0)
+	public boolean checkPortOfLoading() {
+		if (portOfLoadingValue.getValue() == null)
+			return false;
+		return true;
+	}
+
+	public boolean checkLadingbill() {
+		if (bLResourceMappings == null || bLResourceMappings.size() == 0)
 			return false;
 		else
 			return true;
