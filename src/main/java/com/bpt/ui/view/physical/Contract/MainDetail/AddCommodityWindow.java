@@ -57,7 +57,7 @@ import com.vaadin.ui.Window;
 @SuppressWarnings("serial")
 public class AddCommodityWindow extends Window {
 
-	private ComboBox CommodityValue;
+	private ComboBox CommodityValue; 
 	private ComboBox BrandValue;
 	private ComboBox unitValue;
 	private TextField QuantityValue;
