@@ -25,6 +25,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
@@ -144,6 +145,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private Button ConCancel;
 	private Button Submit;
 	private Button commAdd;
+	private Button StatusSigned;
+	private Button StatusFulfilled;
 	private Upload upload;
 	private OptionGroup roleValue;
 	private DateField contractDateValue;
@@ -370,10 +373,32 @@ public class ContractDetailMainView extends CustomComponent {
 		ConCancel.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(ConCancel);
 
+		StatusSigned = new Button("Contract Sign");
+		StatusSigned.addStyleName("erp-btn erp-primary");
+		mainInfoPanel.addHeaderComponents(StatusSigned);
+		
+		StatusFulfilled = new Button("Contract Fullfill");
+		StatusFulfilled.setStyleName("erp-btn erp-primary");
+		mainInfoPanel.addHeaderComponents(StatusFulfilled);
+		
 		Edit.addClickListener(e -> {
 			buildEditMainInfo();
 		});
 
+		StatusSigned.addClickListener(e ->{
+			ContractStatus cs = new ContractStatus();
+			cs.setId(ItemConstants.CONTRACT_STATUS_ContractSigned);
+			contract.setStatusId(cs);			
+			contractService.save(contract);
+		});
+		
+		StatusFulfilled.addClickListener(e ->{
+			ContractStatus cs = new ContractStatus();
+			cs.setId(ItemConstants.CONTRACT_STATUS_ContractSigned);
+			contract.setStatusId(cs);			
+			contractService.save(contract);
+		});
+		
 		ConCancel.addClickListener(e -> {
 			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
 					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
@@ -885,6 +910,52 @@ public class ContractDetailMainView extends CustomComponent {
 		// additionalRemarksValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(additionalRemarksValue, 1, 9, 5, 9);
 
+		if(contract.getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractConfirmed){
+			roleValue.setEnabled(false);
+			contractDateValue.setEnabled(true);	
+			offerCounterpartyValue.setEnabled(false);
+			CounterpartyValue.setEnabled(false);
+			SCounterpartyValue.setEnabled(false);
+			ICounterpartyValue.setEnabled(false);
+			regardCounterpartyValue.setEnabled(false);
+			BrokerValue.setEnabled(false);
+			offerConfirmationDateValue.setEnabled(false);
+			contractTypeValue.setEnabled(false);
+			CounterpartyRefValue.setEnabled(false);
+			ciqDueDateValue.setEnabled(false);
+			TraderValue.setEnabled(false);
+			TeamValue.setEnabled(false);
+			OperationUserValue.setEnabled(false);
+			paymentDueDateLayout.setEnabled(false);
+			paymentTermsRemarksValue.setEnabled(false);
+			PaymentTermsValue.setEnabled(false);
+			strategyValue.setEnabled(false);
+			additionalRemarksValue.setEnabled(false);
+		}else{
+			roleValue.setEnabled(true);
+			contractDateValue.setEnabled(true);	
+			CounterpartyValue.setEnabled(true);
+			offerCounterpartyValue.setEnabled(true);
+			SCounterpartyValue.setEnabled(true);
+			ICounterpartyValue.setEnabled(true);
+			regardCounterpartyValue.setEnabled(true);
+			BrokerValue.setEnabled(true);
+			offerConfirmationDateValue.setEnabled(true);
+			contractTypeValue.setEnabled(true);
+			CounterpartyRefValue.setEnabled(true);
+			ciqDueDateValue.setEnabled(true);
+			TraderValue.setEnabled(true);
+			TeamValue.setEnabled(true);
+			OperationUserValue.setEnabled(true);
+			paymentDueDateLayout.setEnabled(true);
+			PaymentTermsValue.setEnabled(true);
+			strategyValue.setEnabled(true);
+			additionalRemarksValue.setEnabled(true);
+			paymentTermsRemarksValue.setEnabled(true);
+		}
+		
+		
+		
 		// 删除所有自定义容器头部组件
 		// operation.removeAllComponents();
 		mainInfoPanel.removeAllHeaderComponents();
@@ -907,7 +978,6 @@ public class ContractDetailMainView extends CustomComponent {
 		initEvent();
 
 	}
-
 	private void initEvent() {
 		Submit.addClickListener(e -> {
 			if (!check())
@@ -925,6 +995,11 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(ConSubmit);
 
 			mainInfoPanel.addHeaderComponents(ConCancel);
+			
+			mainInfoPanel.addHeaderComponents(StatusSigned);
+			
+			mainInfoPanel.addHeaderComponents(StatusFulfilled);
+			
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
 
@@ -1377,12 +1452,32 @@ public class ContractDetailMainView extends CustomComponent {
 			commAdd.setVisible(true);
 			upload.setEnabled(true);
 			ConCancel.setVisible(true);
-		} else {
+			StatusSigned.setVisible(false);
+			StatusFulfilled.setVisible(false);
+		} else if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed){
+			Edit.setVisible(true);
+			upload.setEnabled(true);
+			StatusSigned.setVisible(true);
+			StatusFulfilled.setVisible(false);
+			ConCancel.setVisible(false);
+			ConSubmit.setVisible(false);
+			commAdd.setVisible(false);
+		} else if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractSigned){
+			Edit.setVisible(false);
+			upload.setEnabled(true);
+			StatusSigned.setVisible(false);
+			ConCancel.setVisible(false);
+			ConSubmit.setVisible(false);
+			commAdd.setVisible(false);
+			StatusFulfilled.setVisible(true);
+		}else {
 			Edit.setVisible(false);
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
 			upload.setEnabled(false);
 			ConCancel.setVisible(false);
+			StatusSigned.setVisible(false);
+			StatusFulfilled.setVisible(false);
 		}
 
 		Item contractEvent = new Item();
