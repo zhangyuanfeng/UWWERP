@@ -443,20 +443,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			sourceMap.put(parent, tempValue - child.getWeight());
 			allBLMappings.remove(deleteBLMapping);
 		}
-
-
-		// 移除缓存
-		BLMapping deleteBLMapping = null;
-		for (BLMapping bLMapping : bLMappings) {
-			if (bLMapping.getChildBL() == mapping.getBl()) {
-				deleteBLMapping = bLMapping;
-				break;
-			}
-		}
-		if (deleteBLMapping != null)
-			bLMappings.remove(deleteBLMapping);
-
-		mappings.remove(mapping);
+		
 		// 直接从容器中删除，是否也行？能同步吗？
 		mappingContainer.removeAllItems();
 		mappingContainer.addAll(bLResourceMappings);
@@ -663,11 +650,6 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		contractEventFileContainer.addAll(contractEventFileList);
 	}
 
-	public boolean check() {
-		if (mappings.size() == 0)
-			return false;
-		return true;
-	}
 
 	public void submit() {
 		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();

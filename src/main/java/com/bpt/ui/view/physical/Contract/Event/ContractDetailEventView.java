@@ -208,26 +208,10 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		setCompositionRoot(mainLayout);
 	}
 
-	private void editWindow(ContractShipmentEvent elementData) {
-		switch ((int) elementData.getEventId().getId()) {
-		case ItemConstants.ITEM_LOADING_QUANTITY:
-			EditLoadingQuantityWindow editLoadingQuantityWindow = context.getBean(EditLoadingQuantityWindow.class);
-			editLoadingQuantityWindow.init(elementData);
-			UI.getCurrent().addWindow(editLoadingQuantityWindow);
-			break;
-		default:
-			AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);
-			addContractEventWindow.setCaption("Edit Event");
-			addContractEventWindow.initEditData(elementData);
-			UI.getCurrent().addWindow(addContractEventWindow);
-			break;
-		}
-
-	}
 
 	private void browseWindow(ContractShipmentEvent elementData) {
 		switch ((int) elementData.getEventId().getId()) {
-		case ItemConstants.ITEM_Vessel_Movement:
+		case ItemConstants.ITEM_VESSEL_MOVEMENT:
 			BrowseVesselMovementView browseVesselMovementWindow = new BrowseVesselMovementView(context);
 			browseVesselMovementWindow.initData(elementData);
 			UI.getCurrent().addWindow(browseVesselMovementWindow);
@@ -281,6 +265,11 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			editWindow.setCaption("Edit Disport Declaration Event");
 			editWindow.init(elementData);
 			UI.getCurrent().addWindow(editWindow);
+			break;
+		case ItemConstants.ITEM_LOADING_QUANTITY:
+			EditLoadingQuantityWindow editLoadingQuantityWindow = context.getBean(EditLoadingQuantityWindow.class);
+			editLoadingQuantityWindow.init(elementData);
+			UI.getCurrent().addWindow(editLoadingQuantityWindow);
 			break;
 		default:
 			AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);

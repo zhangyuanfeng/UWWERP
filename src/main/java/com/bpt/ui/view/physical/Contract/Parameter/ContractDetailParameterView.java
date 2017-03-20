@@ -447,7 +447,7 @@ public class ContractDetailParameterView extends CustomComponent {
 							if (resourcecomponentBuyEvent != null && resourcecomponentBuyEvent.getValue() != null){
 								oneTextField.setValue(df.format(resourcecomponentBuyEvent.getValue()));
 							}else{
-								Ladingbill pBLlist = blMappingService.findByChildBL(bl);
+								Ladingbill pBLlist = blMappingService.findParentByChildBL(bl);
 								if(pBLlist !=null){
 									ResourceComponent resourcecomponentPBuyEvent = resourceComponentService
 											.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem.getCounterpartyResource(), pBLlist, null ,
