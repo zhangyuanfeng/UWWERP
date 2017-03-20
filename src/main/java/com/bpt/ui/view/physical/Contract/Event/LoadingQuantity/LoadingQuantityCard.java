@@ -708,4 +708,12 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		mappingContainer.removeAllItems();
 		mappingContainer.addAll(bLResourceMappings);
 	}
+
+	public boolean check() {
+		// TODO Auto-generated method stub
+		if(bLResourceMappings==null||bLResourceMappings.size()==0)
+			return false;
+		else
+			return true;
+	}
 }
