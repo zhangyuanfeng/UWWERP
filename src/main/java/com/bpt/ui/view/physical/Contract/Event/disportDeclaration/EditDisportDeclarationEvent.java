@@ -1,9 +1,12 @@
 package com.bpt.ui.view.physical.Contract.Event.disportDeclaration;
 
 import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -21,13 +24,14 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Ship;
+import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.FileTemplateService;
-import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
@@ -69,6 +73,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 	private Button submit;
 	
 	private List<DisportDeclarationCard> cards = new ArrayList<>();
+	private Map<Integer, BigDecimal> countQtyBill = new HashMap<Integer, BigDecimal>();
 
 	private DisportDeclaration disportDeclaration;
 	private ContractShipmentEvent contractShipmentEvent;
@@ -76,6 +81,8 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private BLResourceMappingService blResourceMappingService;
+	@Autowired
+	private BLDDMappingService blDDMappingService;
 	@Autowired
 	private DisportDeclarationService disportDeclarationService;
 	@Autowired
@@ -103,6 +110,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		
 		contractShipmentEventService=context.getBean(ContractShipmentEventService.class);
 		blResourceMappingService=context.getBean(BLResourceMappingService.class);
+		blDDMappingService = context.getBean(BLDDMappingService.class);
 		disportDeclarationService=context.getBean(DisportDeclarationService.class);
 		fileTemplateService=context.getBean(FileTemplateService.class);
 		contractEventFileService=context.getBean(ContractEventFileService.class);
@@ -159,15 +167,23 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 			disportDeclaration.setResource(resource);
 			
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-			card.init(disportDeclaration, EditDisportDeclarationEvent.this);
+			card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
 			cardLayout.addComponent(card);
 			cards.add(card);
 		} else {
 			for (DisportDeclaration disportDeclaration : disportDeclarationList) {
 				DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
-				card.init(disportDeclaration, EditDisportDeclarationEvent.this);
+				card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
 				cardLayout.addComponent(card);
 				cards.add(card);
+			}
+		}
+		
+		List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
+		if (!ObjectUtils.isEmpty(ladingbillList)) {
+			for (Ladingbill lb : ladingbillList) {
+				Double AssignedQty = blDDMappingService.getAssignedQty(lb);
+				countQtyBill.put(lb.getId(), new BigDecimal(AssignedQty == null ? 0 : AssignedQty));
 			}
 		}
 	}
@@ -216,10 +232,31 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		operateLayout.setComponentAlignment(addDisportDeclaration, Alignment.BOTTOM_RIGHT);
 		addDisportDeclaration.addStyleName("erp-btn erp-primary");
 		addDisportDeclaration.addClickListener(e -> {
+			boolean Balance = false;
+			// 判断是否未分配完Bill
+			List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
+			if (!ObjectUtils.isEmpty(ladingbillList)) {
+				for (Ladingbill lb : ladingbillList) {
+					if (lb.getWeight() != null && countQtyBill.containsKey(lb.getId())) {
+						BigDecimal qty = countQtyBill.get(lb.getId());
+						if (new BigDecimal(lb.getWeight()).compareTo(qty) != 0) {
+							Balance = true;
+							break ;
+						}
+					}
+				}
+			}
+			
+			if (!Balance) {
+				NotificationUtil.error("All Bill has been allocated.");
+				return ;
+			}
+			
+			// 未分配完可以继续分配
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
 			DisportDeclaration disportDeclaration = new DisportDeclaration();
 			disportDeclaration.setResource(resource);
-			card.init(disportDeclaration, EditDisportDeclarationEvent.this);
+			card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
 			cardLayout.addComponent(card);
 			cards.add(card);
 		});
@@ -473,6 +510,27 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 			return false;
 		}
 		
+		List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
+		if (!ObjectUtils.isEmpty(ladingbillList)) {
+			for (Ladingbill lb : ladingbillList) {
+				if (lb.getWeight() != null) {
+					if (countQtyBill.containsKey(lb.getId())) {
+						BigDecimal qty = countQtyBill.get(lb.getId());
+						if (new BigDecimal(lb.getWeight()).compareTo(qty) < 0) {
+							NotificationUtil.error(lb.getBlRef() + " Bill excess allocation.");
+							return false;
+						} else if (new BigDecimal(lb.getWeight()).compareTo(qty) > 0) {
+							NotificationUtil.error(lb.getBlRef() + " Bill is not fully allocated.");
+							return false;
+						}
+					} else {
+						NotificationUtil.error(lb.getBlRef() + " Bill is not fully allocated.");
+						return false;
+					}
+				}
+			}
+		}
+		
 		return true;
 	}
 
@@ -493,17 +551,31 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 	}
 
 	@Override
-	public void refresh(DisportDeclarationCard card) {
+	public void refreshCards(DisportDeclarationCard card) {
 		cards.remove(card);
 		cardLayout.removeComponent(card);
 	}
-
+	
+	@Override
+	public void refreshCountQtyBill(Map<Integer, BigDecimal> alterQtyBill) {
+//		countQtyBill.clear();
+		countQtyBill.putAll(alterQtyBill);
+	}
+	
 	public List<DisportDeclarationCard> getCards() {
 		return cards;
 	}
 
 	public void setCards(List<DisportDeclarationCard> cards) {
 		this.cards = cards;
+	}
+
+	public Map<Integer, BigDecimal> getCountQtyBill() {
+		return countQtyBill;
+	}
+
+	public void setCountQtyBill(Map<Integer, BigDecimal> countQtyBill) {
+		this.countQtyBill = countQtyBill;
 	}
 	
 	public void submitAfter() {
