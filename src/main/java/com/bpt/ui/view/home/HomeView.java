@@ -70,6 +70,7 @@ public class HomeView extends TabSheet implements BaseView {
 		this.context = context;
 		setSizeFull();
 		
+		
 		addStyleName("erp-tabs2");
 		PendingApproveSheet = context.getBean(PendingApproveView.class);
 		addTab(PendingApproveSheet);
@@ -77,6 +78,7 @@ public class HomeView extends TabSheet implements BaseView {
 		mySubmitTaskView = context.getBean(MySubmitTaskView.class);
 		addTab(mySubmitTaskView);
 		
+		/*
 		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {
 				TabSheet tabsheet = event.getTabSheet();
@@ -84,6 +86,8 @@ public class HomeView extends TabSheet implements BaseView {
 				mySubmitTaskView.refresh();
 			}
 		});
+		*/
+		
 	}
     
 	public void init() {
@@ -117,7 +121,7 @@ public class HomeView extends TabSheet implements BaseView {
 	@Override
 	public void enter(ViewChangeEvent event) {
 		// TODO Auto-generated method stub
-		PendingApproveSheet.refresh();
+		//PendingApproveSheet.refresh();
 	}
 
 	public PendingApproveView getPendingApproveSheet() {

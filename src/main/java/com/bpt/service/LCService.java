@@ -18,6 +18,10 @@ public class LCService {
 	public Letterofcredit findById(Integer id) {
 		return lcRepository.findById(id);
 	}
+	
+	public String findLcReferenceById(Integer id){
+		return lcRepository.findLcReferenceById(id);
+	}
 
 	public List<Letterofcredit> findByStatus(Item status) {
 		return lcRepository.findByStatus(status);

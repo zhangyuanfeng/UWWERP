@@ -24,6 +24,10 @@ public class ContractPaymentService {
 	public ContractPayment findById(Integer id) {
 		return contractPaymentRepository.findById(id);
 	}
+	
+	public String findPaymentRefById(Integer id){
+		return contractPaymentRepository.findPaymentRefById(id);
+	}
 
 	public List<ContractPayment> findByContract(Contract contract){
 		return contractPaymentDetailRepository.findContractPaymentByContract(contract);

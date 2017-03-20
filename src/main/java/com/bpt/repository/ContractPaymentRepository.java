@@ -19,6 +19,8 @@ import com.bpt.entity.Letterofcredit;
 public interface ContractPaymentRepository extends CrudRepository<ContractPayment, Integer> {
 
 	public ContractPayment findById(Integer id);
+	
+	public String findPaymentRefById(Integer id);
 
 	public List<ContractPayment> findByPaymentStatus(Item status);
 
