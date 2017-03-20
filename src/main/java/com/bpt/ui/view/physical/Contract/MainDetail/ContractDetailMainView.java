@@ -14,6 +14,7 @@ import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.runtime.ProcessInstance;
 import org.activiti.engine.task.Task;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -278,6 +279,10 @@ public class ContractDetailMainView extends CustomComponent {
 				FileDownloader fileDownloader = new FileDownloader(
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
+				
+				if (contract.getStatusId() != null || contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
+					downloadButton.setEnabled(false);
+				}
 
 				// Delete Button
 				Button deleteBtn = new Button(FontAwesome.TRASH_O);
@@ -430,6 +435,11 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		ConSubmit.addClickListener(e -> {
+			
+			if (commodityLayout == null || commodityLayout.getComponentCount() == 0) {
+				NotificationUtil.error("The Contract has no resources.");
+				return;
+			}
 
 			if (contractType.getValue() == null) {
 				NotificationUtil.error("Contract Type can not be null.");
