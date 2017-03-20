@@ -245,11 +245,16 @@ public class AddContractCostWindow extends Window {
             contractCost.setDetail(detailValue.getValue()); 
             contractCost.setPaymentTerm((Item) paymentTermValue.getValue());
             
-            if(!costCenterValue.getValue().toString().equals(contract.getContractId())){
-                Contractresource contractresource = contractresourceService.findByResourceRef(costCenterValue.getValue().toString());
-                contractCost.setContractresource(contractresource);
+            //因不确定哪些必输,暂时这么处理，否则会报空指针错误
+            if(costCenterValue.getValue()==null)
+            	;
+            else{
+               if(!costCenterValue.getValue().toString().equals(contract.getContractId())){
+                  Contractresource contractresource = contractresourceService.findByResourceRef(costCenterValue.getValue().toString());
+                  contractCost.setContractresource(contractresource);
+              }
             }
-             
+            
             contractCost = contractCostService.save(contractCost);
             
 			ProcessDefinition processDefintition = 	repositoryService.createProcessDefinitionQuery()

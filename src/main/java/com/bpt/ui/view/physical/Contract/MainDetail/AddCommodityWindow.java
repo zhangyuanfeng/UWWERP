@@ -57,7 +57,7 @@ import com.vaadin.ui.Window;
 @SuppressWarnings("serial")
 public class AddCommodityWindow extends Window {
 
-	private ComboBox CommodityValue;
+	private ComboBox CommodityValue; 
 	private ComboBox BrandValue;
 	private ComboBox unitValue;
 	private TextField QuantityValue;
@@ -218,6 +218,10 @@ public class AddCommodityWindow extends Window {
 		resouceLayout.addComponent(EdidCounterparty);
 
 		EdidCounterparty.addClickListener(e -> {
+			if(BrandValue.getValue()==null){
+				NotificationUtil.errorrYellowCenter("Please select a commodity and a brand!");
+			    return;
+			}
 			EditCounterpartyResourceWindow editCounterpartyResourceWindow = new EditCounterpartyResourceWindow(context);
 			editCounterpartyResourceWindow.setWidth("1000");
 			UI.getCurrent().addWindow(editCounterpartyResourceWindow);

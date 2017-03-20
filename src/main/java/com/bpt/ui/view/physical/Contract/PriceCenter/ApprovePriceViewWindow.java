@@ -36,6 +36,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -270,7 +271,12 @@ public class ApprovePriceViewWindow  extends Window{
 		pricetable.setPageLength(pricetable.getItemIds().size());
 		
 		apply.addClickListener(e->{
-
+			
+			if(costTypeValue.getValue()==null){
+				NotificationUtil.errorrYellowCenter("Please select a cost");
+				return;
+			}
+				
 			ContractCost contractCost = new ContractCost();
 			contractCost.setContract(contractResource.getContract());
 			contractCost.setCostType((Item) costTypeValue.getValue());
