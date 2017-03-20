@@ -49,6 +49,9 @@ public class ContractService {
 		return contractRepository.findByStatusIdName(name);
 	}
 
+	public List<Contract> findByNotStatusId(Integer statusId) {
+		return contractRepository.findByNotStatusId(statusId);
+	}
 	
 	public void delete(Contract contract) {
 		contractRepository.delete(contract);

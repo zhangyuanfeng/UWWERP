@@ -99,7 +99,8 @@ public class AddCostWindow extends Window {
 		contractValue = new ComboBox();
 		contractValue.setRequired(true);
 		contractValue.setRequiredError("Contract can not be null.");
-		List<Contract> contractValueList = contractService.findAll();
+//		List<Contract> contractValueList = contractService.findAll();
+		List<Contract> contractValueList = contractService.findByNotStatusId(ItemConstants.CONTRACT_STATUS_ContractPosted);
 		BeanItemContainer<Contract> contractValueContainer = new BeanItemContainer<Contract>(Contract.class);
 		contractValueContainer.addAll(contractValueList);
 		contractValue.setContainerDataSource(contractValueContainer);
