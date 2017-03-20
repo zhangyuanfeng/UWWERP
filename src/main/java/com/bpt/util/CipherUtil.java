@@ -114,16 +114,5 @@ public class CipherUtil {
 		return ciphertext;
 	}
 
-	public static void main(String[] args) {
-
-		CipherUtil cu = new CipherUtil();
-		String str = cu.encode("张修志");
-		System.out.println(str);
-		String plaintext = cu.decode(str);
-		System.out.println("-------------------");
-		System.out.println(plaintext);
-		System.out.println("-------------------");
-
-	}
 
 }

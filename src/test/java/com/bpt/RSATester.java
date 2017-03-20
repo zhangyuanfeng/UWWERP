@@ -4,13 +4,6 @@ import com.bpt.util.RSAUtils;
 
 public class RSATester {
 
-
-	
-
-	public static void main(String[] args) throws Exception {
-		test();
-	}
-
 	static void test() throws Exception {
 		
 		System.err.println("公钥加密——私钥解密");
