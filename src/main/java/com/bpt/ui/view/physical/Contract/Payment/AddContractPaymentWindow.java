@@ -446,6 +446,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			else
 				contractPayment.setBankAccount((BankAccount) AccountValue.getValue());
 			
+			if (LCValue.getValue() == null)
+				contractPayment.setLc(null);
+			else
+				contractPayment.setLc((Letterofcredit) LCValue.getValue());
+			
 			contractPayment.setEstPaymentDate(estimatePaymentDateValue.getValue());
 			contractPayment.setPaymentDate(PaymentDateValue.getValue());
 			
@@ -518,6 +523,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractPayment.setBankAccount(null);
 			else
 				contractPayment.setBankAccount((BankAccount) AccountValue.getValue());
+			
+			if (LCValue.getValue() == null)
+				contractPayment.setLc(null);
+			else
+				contractPayment.setLc((Letterofcredit) LCValue.getValue());
 			
 			contractPayment.setEstPaymentDate(estimatePaymentDateValue.getValue());
 			contractPayment.setPaymentDate(PaymentDateValue.getValue());
