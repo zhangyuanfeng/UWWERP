@@ -37,6 +37,9 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 			ContractShipmentEvent event, PriceIndex priceComponent);
 
 	public List<ResourceComponent> findAll();
+	
+	public ResourceComponent findByContractresourceAndBlAndEventAndPriceComponent(Contractresource contractresource,
+			Ladingbill bl, ContractShipmentEvent event, PriceIndex priceComponent);
 
 	@Transactional
 	public void deleteByContractresource(Contractresource contractid);

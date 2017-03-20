@@ -72,10 +72,10 @@ public class MainUI extends UI {
 		Cookie[] cookies = VaadinService.getCurrentRequest().getCookies();
 		for (Cookie cookie : cookies) {
 			switch (cookie.getName()) {
-			case "account":
+			case "erp_info_1":
 				event.setAccount(cookie.getValue());
 				break;
-			case "password":
+			case "erp_info_2":
 				event.setPassword(cookie.getValue());
 				break;
 			case "picture":
@@ -151,7 +151,7 @@ public class MainUI extends UI {
 	 */
 	@Subscribe
 	public void userLoginEvent(final LoginEvent event) {
-		User user = userservice.findByNameAndPassword(event.getAccount(), event.getPassword());
+		User user = userservice.findByNameAndPassword(event.getDecodeAccount(), event.getDecodePassword());
 		if (user != null) {
 			   if(!user.getIsActived()){
 				  NotificationUtil.error("This user is not actived");
@@ -161,12 +161,12 @@ public class MainUI extends UI {
 
 			if (event.getKeep().equals("Y")) {
 				int time = 60 * 60 * 24;
-				Cookie account = new Cookie("account", user.getUserid());
+				Cookie account = new Cookie("erp_info_1", event.getAccount());
 				account.setMaxAge(time);
 				account.setPath("/");
 				VaadinService.getCurrentResponse().addCookie(account);
 
-				Cookie password = new Cookie("password", user.getPassword());
+				Cookie password = new Cookie("erp_info_2", event.getPassword());
 				password.setMaxAge(time);
 				password.setPath("/");
 				VaadinService.getCurrentResponse().addCookie(password);
@@ -180,6 +180,8 @@ public class MainUI extends UI {
 				keep.setMaxAge(time);
 				keep.setPath("/");
 				VaadinService.getCurrentResponse().addCookie(keep);
+				
+				
 			}
 		}
 		updateContent();

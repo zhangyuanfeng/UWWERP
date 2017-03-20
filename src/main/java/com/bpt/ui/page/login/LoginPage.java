@@ -1,15 +1,22 @@
 package com.bpt.ui.page.login;
 
+import java.util.Date;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 
 import com.bpt.ui.MainUI;
 import com.bpt.ui.event.LoginEvent;
+import com.bpt.util.RSAUtils;
+import com.vaadin.data.Property;
+import com.vaadin.data.util.ObjectProperty;
 import com.vaadin.event.ShortcutAction.KeyCode;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
@@ -18,8 +25,6 @@ import com.vaadin.ui.Image;
 import com.vaadin.ui.PasswordField;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.Button.ClickListener;
 
 /**
  * 登录界面
@@ -131,7 +136,13 @@ public class LoginPage extends CustomComponent {
 				String keepValue = "N";
 				if (keep.getValue())
 					keepValue = "Y";
-				MainUI.getEventBus().post(new LoginEvent(email.getValue(), password.getValue(), keepValue));
+				
+				//加密数据
+				
+				String crytedAccount = RSAUtils.encrypt(email.getValue()+"&"+new Date().getTime());
+				String crytedPassword = RSAUtils.encrypt(password.getValue()+"&"+new Date().getTime());
+
+				MainUI.getEventBus().post(new LoginEvent(crytedAccount,crytedPassword,keepValue));
 			}
 		});
 
@@ -143,8 +154,10 @@ public class LoginPage extends CustomComponent {
 		fieldsName.addStyleName("erp-login-username");
 		fieldsName.setWidth("100%");
 		// fieldsName.addStyleName("fields");
+		
 		email = new TextField();
 		email.setInputPrompt("Email");
+		
 		// email.setWidth("100%");
 		// email.setIcon(FontAwesome.ENVELOPE);
 		// email.addStyleName(ValoTheme.TEXTFIELD_INLINE_ICON);
@@ -172,10 +185,14 @@ public class LoginPage extends CustomComponent {
 	}
 
 	public void init(LoginEvent event) {
-		if (event.getAccount() != null)
-			email.setValue(event.getAccount());
-		if (event.getPassword() != null)
-			password.setValue(event.getPassword());
+		
+		if (event.getDecodeAccount() != null){
+			email.setValue(event.getDecodeAccount());
+		}
+			
+		if (event.getDecodePassword() != null){
+				password.setValue(event.getDecodePassword());
+		}
 		/*
 		 * if (event.getPictureURL() != null) { ByteArrayOutputStream
 		 * outputStream = new ByteArrayOutputStream();

@@ -39,6 +39,11 @@ public class ResourceComponentService {
 		return resourceComponentRepository.findByContractresourceAndComponentNameAndPriceComponent(contractresource, componentName, priceComponent);
 	}
 	
+	public ResourceComponent findByContractresourceAndBlAndEventAndPriceComponent(Contractresource contractresource,
+			Ladingbill bl, ContractShipmentEvent event, PriceIndex priceComponent){
+		return resourceComponentRepository.findByContractresourceAndBlAndEventAndPriceComponent(contractresource, bl, event, priceComponent);
+	}
+	
 	public ResourceComponent findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(Contractresource contractresource,
 			Ladingbill bl, DisportDeclaration disportDeclaration, PriceIndex priceComponent){
 		return resourceComponentRepository.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(contractresource, bl, disportDeclaration, priceComponent);

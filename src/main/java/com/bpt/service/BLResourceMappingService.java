@@ -20,6 +20,10 @@ public class BLResourceMappingService {
 	public BLResourceMapping findById(Integer id) {
 		return blResourceMappingRepository.findById(id);
 	}
+	
+	public BLResourceMapping findByLadingbill(Ladingbill bl) {
+		return blResourceMappingRepository.findByBl(bl);
+	}
 
 	public List<Ladingbill> findBLByResource(Contractresource contractresource) {
 		return blResourceMappingRepository.findBLByContractResource(contractresource);
