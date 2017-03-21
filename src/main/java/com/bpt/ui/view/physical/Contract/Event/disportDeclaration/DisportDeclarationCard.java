@@ -54,7 +54,7 @@ public class DisportDeclarationCard extends CustomComponent {
 	private ComboBox DisportDeclarationValue;
 	private BeanItemContainer<Port> DisportDeclarationContainer;
 	private ComboBox DisportAgentValue;
-	private BeanItemContainer<Company> DisportAgentContainer;
+//	private BeanItemContainer<Company> DisportAgentContainer;
 	private ComboBox AgentNominatorValue;
 	private BeanItemContainer<Company> AgentNominatorContainer;
 	private TextField QtyDeclaredValue;
@@ -103,8 +103,14 @@ public class DisportDeclarationCard extends CustomComponent {
 
 		// 代理AgentNominator
 		List<Company> agencys = companyService.findByCompanyTypeId(ItemConstants.ITEM_AGENCY);
-		DisportAgentContainer.removeAllItems();
-		DisportAgentContainer.addAll(agencys);
+//		DisportAgentContainer.removeAllItems();
+//		DisportAgentContainer.addAll(agencys);
+		
+		if (!ObjectUtils.isEmpty(agencys))
+		for (Company company : agencys) {
+			DisportAgentValue.addItem(company);
+			DisportAgentValue.setItemCaption(company, company.getCompanyNameCn());
+		}
 
 		// 提名
 		List<Company> nominators = new ArrayList<Company>();
@@ -200,11 +206,11 @@ public class DisportDeclarationCard extends CustomComponent {
 		DisportAgent.addStyleName("erp-control-label");
 		DisportAgentValue = new ComboBox();
 		DisportAgentValue.addStyleName("erp-form-control");
-		DisportAgentContainer = new BeanItemContainer<Company>(Company.class); 
-		DisportAgentValue.setContainerDataSource(DisportAgentContainer);
-		DisportAgentValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+//		DisportAgentContainer = new BeanItemContainer<Company>(Company.class); 
+//		DisportAgentValue.setContainerDataSource(DisportAgentContainer);
+		DisportAgentValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 		DisportAgentValue.setNewItemsAllowed(true);
-		DisportAgentValue.setItemCaptionPropertyId("companyNameCn");
+//		DisportAgentValue.setItemCaptionPropertyId("companyNameCn");
 		
 		Label AgentNominator = new Label("Agent Nominator");
 		AgentNominator.addStyleName("erp-control-label");
