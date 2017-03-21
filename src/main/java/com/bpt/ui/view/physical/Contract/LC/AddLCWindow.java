@@ -358,19 +358,27 @@ public class AddLCWindow extends Window {
 		Label ExpiryDate = new Label("Date of Expiry");
 		ExpiryDate.addStyleName("erp-form-label");
 		HorizontalLayout ExpiryDateLayout = new HorizontalLayout();
-		ExpiryDateLayout.addStyleName("erp-form-control");
+		ExpiryDateLayout.setWidth("200px");
 		ExpiryDatePre = new ComboBox();
 		ExpiryDatePre.setWidth("80px");
+		ExpiryDatePre.setNullSelectionItemId("");
 		ExpiryDatePre.addItems("DD", "BLD", "LCD");
+		ExpiryDatePre.select("DD");
+		VerticalLayout varyLayout = new VerticalLayout();
+		ExpiryDateLayout.addComponents(ExpiryDatePre, varyLayout);
+		
 		ExpiryDateTxt = new TextField();
-		ExpiryDateTxt.setWidth("100px");
+		ExpiryDateTxt.setVisible(false);
+		ExpiryDateTxt.setWidth("120px");
 		ExpiryDateTxt.setRequiredError("Days can not be null.");
 		ExpiryDateTxt.addValidator(new RegexpValidator("^\\d{1,10}$", "The Days is a positive Integer."));
 		ExpiryDateDte = new DateField();
-		ExpiryDateTxt.setWidth("160px");
+		ExpiryDateDte.setVisible(true);
+		ExpiryDateDte.setRequired(true);
+		ExpiryDateDte.setWidth("120px");
 		ExpiryDateDte.setDateFormat("yyyy-MM-dd");
 		ExpiryDateDte.setRequiredError("Date can not be null.");
-		ExpiryDateLayout.addComponents(ExpiryDatePre, ExpiryDateTxt, ExpiryDateDte);
+		varyLayout.addComponents(ExpiryDateTxt, ExpiryDateDte);
 
 		ExpiryDatePre.addValueChangeListener(e -> {
 			if (ExpiryDatePre.getValue() != null) {
@@ -1308,11 +1316,6 @@ public class AddLCWindow extends Window {
 		}else if(contract.getRoleId().getName().equals("Seller")){
 			ImportedValue.setValue("Export");
 		}
-		
-		ExpiryDatePre.setValue("DD");
-		ExpiryDateTxt.setVisible(false);
-		ExpiryDateDte.setVisible(true);
-		ExpiryDateDte.setRequired(true);
 	}
 
 	public void initEditLCData(Letterofcredit lc, Contract contract){
@@ -1357,7 +1360,7 @@ public class AddLCWindow extends Window {
 				
 			} else {
 				if (expiryDateDesc.startsWith("BLD")) {
-					ExpiryDatePre.select("DD");
+					ExpiryDatePre.select("BLD");
 				} else if (expiryDateDesc.startsWith("LCD")) {
 					ExpiryDatePre.select("LCD");
 				}
