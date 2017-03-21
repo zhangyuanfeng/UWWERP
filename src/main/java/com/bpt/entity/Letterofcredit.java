@@ -196,6 +196,9 @@ public class Letterofcredit implements Serializable {
 	@Column(name="latest_open_date")
 	private Date latestOpenDate;
 	
+	@Column(name = "expiry_date_desc")
+	private String expiryDateDesc;
+	
 	public Letterofcredit() {
 	}
 
@@ -625,5 +628,13 @@ public class Letterofcredit implements Serializable {
 
 	public void setLatestOpenDate(Date latestOpenDate) {
 		this.latestOpenDate = latestOpenDate;
+	}
+
+	public String getExpiryDateDesc() {
+		return expiryDateDesc;
+	}
+
+	public void setExpiryDateDesc(String expiryDateDesc) {
+		this.expiryDateDesc = expiryDateDesc;
 	}
 }
