@@ -368,11 +368,14 @@ public class AddLCWindow extends Window {
 		ExpiryDateLayout.addComponents(ExpiryDatePre, varyLayout);
 		
 		ExpiryDateTxt = new TextField();
+		varyLayout.addComponent(ExpiryDateTxt);
+		varyLayout.setComponentAlignment(ExpiryDateTxt, Alignment.MIDDLE_LEFT);
 		ExpiryDateTxt.setVisible(false);
-		ExpiryDateTxt.setWidth("120px");
+		ExpiryDateTxt.setWidth("100px");
 		ExpiryDateTxt.setRequiredError("Days can not be null.");
 		ExpiryDateTxt.addValidator(new RegexpValidator("^\\d{1,10}$", "The Days is a positive Integer."));
 		ExpiryDateDte = new DateField();
+		varyLayout.addComponent(ExpiryDateDte);
 		ExpiryDateDte.setVisible(true);
 		ExpiryDateDte.setRequired(true);
 		ExpiryDateDte.setWidth("120px");
