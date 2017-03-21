@@ -427,21 +427,28 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		ContractRefValue.addStyleName("erp-form-control");
 
 		// Role
-		Label Role = new Label("Role:");
+		Label Role = new Label("Buy/Sell");
 		Role.addStyleName("erp-form-label");
 		roleValue = new OptionGroup();
 		roleValue.addStyleName("erp-radio");
 		roleValue.addStyleName("horizontal");
 		roleValue.setRequired(true);
-		roleValue.setRequiredError("Role can not be null.");
+		roleValue.setRequiredError("Buy/Sell can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
 		roleValueGroup.setId(ItemConstants.GROUP_CONTRACT_ROLE);
 		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
 		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
 		roleValueContainer.addAll(roleValueList);
 		roleValue.setContainerDataSource(roleValueContainer);
-		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		roleValue.setItemCaptionPropertyId("name");
+		// 设置模式
+		roleValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		// 设置标题
+		for (Item it : roleValueList) {
+			String caption = it.getName().equals("Buyer")? "Buy" : "Sell";
+			roleValue.setItemCaption(it, caption);
+		}
+		
+		
 
 		// Status
 		Label statusLabel = new Label("Status:");

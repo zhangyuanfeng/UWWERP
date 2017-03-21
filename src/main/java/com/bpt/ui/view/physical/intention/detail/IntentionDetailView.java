@@ -342,15 +342,20 @@ public class IntentionDetailView extends CustomComponent {
 		roleValueBox = new OptionGroup();
 		roleValueBox.addStyleName("erp-radio");
 		roleValueBox.setRequired(true);
-		roleValueBox.setRequiredError("Role can not be null.");
+		roleValueBox.setRequiredError("Buy/Sell can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
 		roleValueGroup.setId(ItemConstants.GROUP_CONTRACT_ROLE);
 		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
 		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
 		roleValueContainer.addAll(roleValueList);
 		roleValueBox.setContainerDataSource(roleValueContainer);
-		roleValueBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		roleValueBox.setItemCaptionPropertyId("name");
+		// 设置模式
+		roleValueBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		// 设置标题
+		for (Item it : roleValueList) {
+			String caption = it.getName().equals("Buyer")? "Buy" : "Sell";
+			roleValueBox.setItemCaption(it, caption);
+		}
 		infoGrid.addComponent(roleValueBox, 3, 0);
 
 		// Status
@@ -537,7 +542,7 @@ public class IntentionDetailView extends CustomComponent {
 		infoGrid.addComponent(intentionRefLabel, 1, 0);
 
 		// 合同角色
-		Label roleLabel = new Label("Role");
+		Label roleLabel = new Label("Buy/Sell");
 		roleLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(roleLabel, 2, 0);
 		roleLLabel = new Label();
@@ -619,8 +624,17 @@ public class IntentionDetailView extends CustomComponent {
 
 	public void refreshDate() {
 		intentionRefLabel.setValue(contract.getContractId());
-		if (contract.getRoleId() != null)
-			roleLLabel.setValue(contract.getRoleId().getName());
+		if (contract.getRoleId() != null){
+			if(contract.getRoleId().getName().equals("Buyer")){
+				roleLLabel.setValue("Buy");
+			}else if(contract.getRoleId().getName().equals("Seller")){
+				roleLLabel.setValue("Sell");
+			}else{
+				roleLLabel.setValue("");
+			}
+			
+		}
+		
 		if (contract.getStatusId() != null)
 			statusValueLabel.setValue(contract.getStatusId().getStatusName());
 
@@ -658,8 +672,17 @@ public class IntentionDetailView extends CustomComponent {
 
 		// Label初始化数据
 		intentionRefLabel.setValue(contract.getContractId());
-		if (contract.getRoleId() != null)
-			roleLLabel.setValue(contract.getRoleId().getName());
+		if (contract.getRoleId() != null){
+			if(contract.getRoleId().getName().equals("Buyer")){
+				roleLLabel.setValue("Buy");
+			}else if(contract.getRoleId().getName().equals("Seller")){
+				roleLLabel.setValue("Sell");
+			}
+		}else{
+			roleLLabel.setValue("");
+		}
+		
+		
 		if (contract.getStatusId() != null)
 			statusValueLabel.setValue(contract.getStatusId().getStatusName());
 
