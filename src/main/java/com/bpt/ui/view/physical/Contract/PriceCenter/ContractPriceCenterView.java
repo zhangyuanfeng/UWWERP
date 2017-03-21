@@ -395,11 +395,11 @@ public class ContractPriceCenterView extends CustomComponent {
 			fptsLayout.addComponent(finaltotalLabel);
 			
 			finalapprove.addClickListener(e->{				
-				if(provisionalparameterPeriod.getValue()==null){
+				if(finalparameterPeriod.getValue()==null){
 					NotificationUtil.errorrYellowCenter("Please select a parameter period");
 					return;
 				}
-				if(provisionalQuantityPeriod.getValue()==null){
+				if(finalQuantityPeriod.getValue()==null){
 					NotificationUtil.errorrYellowCenter("Please select a  quantity period");
 					return;
 				}				

@@ -557,7 +557,7 @@ public class ContractDetailParameterView extends CustomComponent {
 										typicalValue.getPriceComponent());
 						TextField oneResultTextField = new TextField();
 						if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
-							oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+							oneResultTextField.setValue(df.format(resourcecomponentEvent.getValue()));
 						titleListTypical.add(oneResultTextField);
 						
 						if (Moisture || WMT) {
@@ -806,7 +806,7 @@ public class ContractDetailParameterView extends CustomComponent {
 									}
 								}
 							}if(elements.size() == 2){
-								ContractShipmentEvent resultEvent = contractShipmentEventService.findByContractresourceAndEventName(resourceItem, name);
+								ContractShipmentEvent resultEvent = contractShipmentEventService.findByContractresourceAndEventName(resourceItem, (String) elements.get(1));
 								Ladingbill bl = billLadingService.findByResourceAndBlRef(resourceItem, (String) elements.get(0));
 								ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndBlAndEventAndPriceComponent(resourceItem, bl, resultEvent, priceComponent);
 								if(resourcecomponentEvent!=null){
@@ -823,30 +823,6 @@ public class ContractDetailParameterView extends CustomComponent {
 									newresourcecomponentEvent.setPriceComponent(priceComponent);
 									newresourcecomponentEvent.setEvent(resultEvent);
 									newresourcecomponentEvent.setBl(bl);
-									newresourcecomponentEvent.setComponentName((String) visableName);
-									
-									if (ComponentValue.getValue() != null && !ComponentValue.getValue().isEmpty()){
-										newresourcecomponentEvent.setValue(new Double(ComponentValue.getValue()));
-										resourceComponentService.save(newresourcecomponentEvent);
-									}
-								}
-							}
-							else{
-								ContractShipmentEvent resultEvent = contractShipmentEventService.findByContractresourceAndEventName(resourceItem, name);
-								ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem, resultEvent, priceComponent);
-								if(resourcecomponentEvent!=null){
-									if (ComponentValue.getValue() != null && !ComponentValue.getValue().isEmpty()){
-										resourcecomponentEvent.setValue(new Double(ComponentValue.getValue()));
-									}else{
-										resourcecomponentEvent.setValue(null);
-									}
-									resourcecomponentEvent.setComponentName((String) visableName);
-									resourceComponentService.save(resourcecomponentEvent);
-								}else {
-									ResourceComponent newresourcecomponentEvent = new ResourceComponent();
-									newresourcecomponentEvent.setContractresource(resourceItem);
-									newresourcecomponentEvent.setPriceComponent(priceComponent);
-									newresourcecomponentEvent.setEvent(resultEvent);
 									newresourcecomponentEvent.setComponentName((String) visableName);
 									
 									if (ComponentValue.getValue() != null && !ComponentValue.getValue().isEmpty()){
@@ -922,9 +898,9 @@ public class ContractDetailParameterView extends CustomComponent {
 				MoistureValue = new BigDecimal(MoistureTmp.getValue().replaceAll(",", ""));
 			
 			DMTValue = new BigDecimal(100).subtract(MoistureValue);
-			DMTValue = WMTValue.multiply(DMTValue).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+			DMTValue = WMTValue.multiply(DMTValue).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 			
-			DecimalFormat df = new DecimalFormat("###,###.###");
+			DecimalFormat df = new DecimalFormat("######.###");
 			DMTTmp.setValue(df.format(DMTValue.doubleValue()));
 		}
 	}
