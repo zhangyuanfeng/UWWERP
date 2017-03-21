@@ -927,62 +927,70 @@ public class AddCommodityWindow extends Window {
 			
 			if (resourceItem.getContract().getRoleId().getId() != 1) {
 				if (contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()) != null) {
-					Double allocateValue = new Double(
-							AllcateAmountValue.getValue() == null ? "0" : AllcateAmountValue.getValue());
-					Double amount = new Double(QuantityValue.getValue() == null ? "0" : QuantityValue.getValue());
-					if (allocateValue > amount) {
-						Notification.show("Allocate Amount Cannot Greater Than Batch Amount");
-					} else if (allocateValue < amount) {
-						Notification
-								.show("Allocate Amount Less Than Batch Amount, Balance Amount will create a new Batch");
-						QuantityValue.setValue(AllcateAmountValue.getValue());
-						save();
-						
-						/*
-						Contractresource newbatch = new Contractresource();
-						newbatch.setCommodity(resourceItem.getCommodity());
-						newbatch.setQuantity(amount - allocateValue);
-						newbatch.setTolerancePlus(resourceItem.getTolerancePlus());
-						newbatch.setToleranceMinus(resourceItem.getToleranceMinus());
-						newbatch.setPriceDetail(resourceItem.getPriceDetail());
-						newbatch.setPriceFormula(resourceItem.getPriceFormula());
-						newbatch.setCurrency(resourceItem.getCurrency());
-						newbatch.setContract(resourceItem.getContract());
-						
-						newbatch.setChemicalSettlement(resourceItem.getChemicalSettlement());
-						newbatch.setDemurrageRate(resourceItem.getDemurrageRate());
-						newbatch.setDischargingPort(resourceItem.getDischargingPort());
-						newbatch.setFeSettlement(resourceItem.getFeSettlement());
-						newbatch.setFloorPriceDetails(resourceItem.getFloorPriceDetails());
-						newbatch.setIncoterms(resourceItem.getIncoterms());
-						newbatch.setIsFloorPrice(resourceItem.getIsFloorPrice());
-						newbatch.setLatestArrivalPeriodDate(resourceItem.getLatestArrivalPeriodDate());
-						newbatch.setLatestShipmentDate(resourceItem.getLatestShipmentDate());
-						newbatch.setLaycanEndDate(resourceItem.getLaycanEndDate());
-						newbatch.setLaycanStartDate(resourceItem.getLaycanStartDate());
-						newbatch.setLoadPort(resourceItem.getLoadPort());
-						newbatch.setMemo(resourceItem.getMemo());
-						newbatch.setSettlement(resourceItem.getSettlement());
-						newbatch.setProvisionalQPRemarks(resourceItem.getProvisionalQPRemarks());
-						newbatch.setToleranceMinus(resourceItem.getTolerancePlus());
-						newbatch.setTolerancePlus(resourceItem.getToleranceMinus());
-						newbatch.setTurntime(resourceItem.getTurntime());
-						newbatch.setUint(resourceItem.getUint());
-						
-						newbatch.setResourceRef(
-								contractresourceService.findResourceRef(newbatch.getContract(), newbatch.getCommodity()));
-						
-						// 2017-02-12 BE-63
-						newbatch.setProvisionalQPRemarks(resourceItem.getProvisionalQPRemarks());
-						newbatch.setFinalQPRemarks(resourceItem.getFinalQPRemarks());
+					if(AllcateAmountValue.getValue().equals("")){
+						Notification.show("Allocate Amount can not be null.");
+					}else{
+						Double allocateValue = new Double(AllcateAmountValue.getValue());
+						if(allocateValue<0){
+							Notification.show("Allocate Amount Cannot Less Than 0");
+							return;
+						}else{
+							Double amount = new Double(QuantityValue.getValue() == null ? "0" : QuantityValue.getValue());
+							if (allocateValue > amount) {
+								Notification.show("Allocate Amount Cannot Greater Than Batch Amount");
+								return;
+							} else if (allocateValue < amount) {
+								Notification.show("Allocate Amount Less Than Batch Amount, Balance Amount will create a new Batch");
+								QuantityValue.setValue(AllcateAmountValue.getValue());
+								save();
+								/*
+								Contractresource newbatch = new Contractresource();
+								newbatch.setCommodity(resourceItem.getCommodity());
+								newbatch.setQuantity(amount - allocateValue);
+								newbatch.setTolerancePlus(resourceItem.getTolerancePlus());
+								newbatch.setToleranceMinus(resourceItem.getToleranceMinus());
+								newbatch.setPriceDetail(resourceItem.getPriceDetail());
+								newbatch.setPriceFormula(resourceItem.getPriceFormula());
+								newbatch.setCurrency(resourceItem.getCurrency());
+								newbatch.setContract(resourceItem.getContract());
+								
+								newbatch.setChemicalSettlement(resourceItem.getChemicalSettlement());
+								newbatch.setDemurrageRate(resourceItem.getDemurrageRate());
+								newbatch.setDischargingPort(resourceItem.getDischargingPort());
+								newbatch.setFeSettlement(resourceItem.getFeSettlement());
+								newbatch.setFloorPriceDetails(resourceItem.getFloorPriceDetails());
+								newbatch.setIncoterms(resourceItem.getIncoterms());
+								newbatch.setIsFloorPrice(resourceItem.getIsFloorPrice());
+								newbatch.setLatestArrivalPeriodDate(resourceItem.getLatestArrivalPeriodDate());
+								newbatch.setLatestShipmentDate(resourceItem.getLatestShipmentDate());
+								newbatch.setLaycanEndDate(resourceItem.getLaycanEndDate());
+								newbatch.setLaycanStartDate(resourceItem.getLaycanStartDate());
+								newbatch.setLoadPort(resourceItem.getLoadPort());
+								newbatch.setMemo(resourceItem.getMemo());
+								newbatch.setSettlement(resourceItem.getSettlement());
+								newbatch.setProvisionalQPRemarks(resourceItem.getProvisionalQPRemarks());
+								newbatch.setToleranceMinus(resourceItem.getTolerancePlus());
+								newbatch.setTolerancePlus(resourceItem.getToleranceMinus());
+								newbatch.setTurntime(resourceItem.getTurntime());
+								newbatch.setUint(resourceItem.getUint());
+								
+								newbatch.setResourceRef(
+										contractresourceService.findResourceRef(newbatch.getContract(), newbatch.getCommodity()));
+								
+								// 2017-02-12 BE-63
+								newbatch.setProvisionalQPRemarks(resourceItem.getProvisionalQPRemarks());
+								newbatch.setFinalQPRemarks(resourceItem.getFinalQPRemarks());
 
-						newbatch = contractresourceService.save(newbatch);
+								newbatch = contractresourceService.save(newbatch);
 
-						contractresourcePriceService.copyPrice(resourceItem, newbatch);
-						*/
-					} else {
-						save();
+								contractresourcePriceService.copyPrice(resourceItem, newbatch);
+								*/
+							}else {
+								save();
+							}
+						}
 					}
+					 
 				} else {
 					save();
 				}
