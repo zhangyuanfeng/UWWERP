@@ -83,7 +83,7 @@ public class LoadingQuantityView extends AbstractEventView implements BaseView {
 					return;
 				}
 				if (!card.checkLadingbill()) {
-					NotificationUtil.error("Please Add LadingBill!");
+					NotificationUtil.error("Please Add BillLading!");
 					return;
 				}
 			}

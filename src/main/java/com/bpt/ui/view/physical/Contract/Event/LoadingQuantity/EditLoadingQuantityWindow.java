@@ -308,7 +308,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		GridLayout formLayout = buildFormLayout();
 		mainLayout.addComponent(formLayout);
 
-		addLadingbill = new Button("Add Ladingbill");
+		addLadingbill = new Button("Add BillLading");
 		addLadingbill.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(addLadingbill);
 

@@ -41,7 +41,7 @@ public class BrowseContractLandBillingWindow extends Window {
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 
-		Label blRef = new Label("LandBilling Ref.");
+		Label blRef = new Label("BL Ref.");
 		blRef.addStyleName("erp-control-label");
 		blRefLabel = new Label();
 		blRefLabel.addStyleName("erp-form-control");
