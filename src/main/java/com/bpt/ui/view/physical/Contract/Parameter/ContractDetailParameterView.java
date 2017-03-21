@@ -461,6 +461,7 @@ public class ContractDetailParameterView extends CustomComponent {
 				titleListTypical.add(MaxValueTypical);
 				titleListTypical.add(MinValueTypical);
 				
+				int col = 4;
 				for (Ladingbill bl : blList) {
 					ResourceComponent resourcecomponentEvent = resourceComponentService
 							.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, bl, null ,
@@ -487,6 +488,15 @@ public class ContractDetailParameterView extends CustomComponent {
 					}
 					titleListTypical.add(oneTextField);
 					
+					if (Moisture || WMT) {
+						String itemProperty = (String) visableList.get(col);
+						oneTextField.addValueChangeListener(e1 -> {
+				    		CountDWT(table, itemProperty);
+				    	});
+				    }
+					
+					col ++;
+					
 					if (!isSell) {
 							List<Ladingbill> sellblList = blMappingService.findByParentBL(bl);
 							for(Ladingbill sellbl:sellblList){
@@ -508,22 +518,38 @@ public class ContractDetailParameterView extends CustomComponent {
 										}
 									}
 									titleListTypical.add(oneblTextField);
+									
+									if (Moisture || WMT) {
+										String itemProperty = (String) visableList.get(col);
+										oneblTextField.addValueChangeListener(e1 -> {
+								    		CountDWT(table, itemProperty);
+								    	});
+								    }
+									
+									col ++;
 								}
 							}
-					} else {
-	
+						} else {
 							List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(bl);
-							for(BLDDMapping blDDMap:blDDMapList){
+							for (BLDDMapping blDDMap : blDDMapList) {
 								resourcecomponentEvent = resourceComponentService
-										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, bl, blDDMap.getDisportDeclaration() ,
-												typicalValue.getPriceComponent());
+										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem,
+												bl, blDDMap.getDisportDeclaration(), typicalValue.getPriceComponent());
 								TextField oneblTextField = new TextField();
 								if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
 									oneblTextField.setValue(df.format(resourcecomponentEvent.getValue()));
 								titleListTypical.add(oneblTextField);
+
+								if (Moisture || WMT) {
+									String itemProperty = (String) visableList.get(col);
+									oneblTextField.addValueChangeListener(e1 -> {
+										CountDWT(table, itemProperty);
+									});
 								}
-						
-					}
+								
+								col ++;
+							}
+						}
 					
 					for(ContractShipmentEvent resultevent : resulteventList){
 						 resourcecomponentEvent = resourceComponentService
@@ -533,9 +559,16 @@ public class ContractDetailParameterView extends CustomComponent {
 						if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
 							oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
 						titleListTypical.add(oneResultTextField);
+						
+						if (Moisture || WMT) {
+							String itemProperty = (String) visableList.get(col);
+							oneResultTextField.addValueChangeListener(e1 -> {
+					    		CountDWT(table, itemProperty);
+					    	});
+					    }
+						
+						col ++;
 					}
-					
-					
 				}
 
 				
@@ -880,12 +913,12 @@ public class ContractDetailParameterView extends CustomComponent {
 			
 			com.vaadin.data.Item TypicalItemTmp = table.getItem(WMTCol);
 			TextField TypicalTmp = (TextField) (TypicalItemTmp.getItemProperty(itemProperty).getValue());
-			if (!StringUtils.isTrimEmpty(TypicalTmp.getValue()))
+			if (!StringUtils.isTrimEmpty(TypicalTmp.getValue()) && TypicalTmp.getValue().matches("^\\d+(.\\d*)?$"))
 				WMTValue = new BigDecimal(TypicalTmp.getValue().replaceAll(",", ""));
 			
 			com.vaadin.data.Item MoistureItemTmp = table.getItem(MoistureCol);
 			TextField MoistureTmp = (TextField) (MoistureItemTmp.getItemProperty(itemProperty).getValue());
-			if (!StringUtils.isTrimEmpty(MoistureTmp.getValue()))
+			if (!StringUtils.isTrimEmpty(MoistureTmp.getValue()) && MoistureTmp.getValue().matches("^\\d+(.\\d*)?$"))
 				MoistureValue = new BigDecimal(MoistureTmp.getValue().replaceAll(",", ""));
 			
 			DMTValue = new BigDecimal(100).subtract(MoistureValue);
