@@ -5,13 +5,18 @@ import java.util.List;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+
+import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
 import com.bpt.entity.MarketElement;
 import com.bpt.entity.PriceIndex;
+import com.bpt.service.ItemService;
 import com.bpt.service.MarketElementService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.util.NotificationUtil;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -52,6 +57,8 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 	private MarketElementService marketElementService;
 	@Autowired
 	private PriceComponentService priceComponentService;
+	@Autowired
+	private ItemService itemService;
 
 	@PostConstruct
 	private void init() {
@@ -75,7 +82,10 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 		elementLabel = new Label("Element:");
 		elementLabel.setStyleName("erp-form-label ");
 		barlayout.addComponent(elementLabel);
-		List<PriceIndex> priceIndexList = priceComponentService.findAll();
+		
+        Item it = new Item();
+        it.setId(ItemConstants.ITEM_Market_Index);
+		List<PriceIndex> priceIndexList = priceComponentService.findByComponentType(it);
 		priceIndexContainer = new BeanItemContainer<PriceIndex>(PriceIndex.class);
 		priceIndexContainer.addAll(priceIndexList);
 		priceIndexValue = new ComboBox();
@@ -86,6 +96,8 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 		priceIndexValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		priceIndexValue.setItemCaptionPropertyId("componentName");
 		barlayout.addComponent(priceIndexValue);
+	
+		
 
 		// 按照起止时间段搜索
 		dateLabel = new Label("Date:");
