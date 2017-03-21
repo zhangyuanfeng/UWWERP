@@ -7,6 +7,7 @@ import javax.sql.DataSource;
 import org.activiti.spring.SpringAsyncExecutor;
 import org.activiti.spring.SpringProcessEngineConfiguration;
 import org.activiti.spring.boot.AbstractProcessEngineAutoConfiguration;
+import org.apache.commons.dbcp2.BasicDataSource;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceBuilder;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -19,7 +20,7 @@ public class ActivitiDatasourceConfig extends AbstractProcessEngineAutoConfigura
 	@Bean
 	@ConfigurationProperties(prefix = "spring.datasource.secondary")
 	public DataSource activitiDataSource() {
-		return DataSourceBuilder.create().build();
+		return DataSourceBuilder.create().type(BasicDataSource.class).build();
 	}
 
 	@Bean

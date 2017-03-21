@@ -2,6 +2,7 @@ package com.bpt;
 
 import javax.sql.DataSource;
 
+import org.apache.commons.dbcp2.BasicDataSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceBuilder;
 import org.springframework.boot.autoconfigure.orm.jpa.JpaProperties;
@@ -20,7 +21,7 @@ public class GlobalDataConfiguration {
 	@ConfigurationProperties(prefix = "spring.datasource.primary")
 	public DataSource primaryDataSource() {
 		System.out.println("-------------------- primaryDataSource init ---------------------");
-		return DataSourceBuilder.create().build();
+		return DataSourceBuilder.create().type(BasicDataSource.class).build();
 	}
 
 }
