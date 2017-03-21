@@ -1,17 +1,17 @@
 package com.bpt.ui.view.physical.Contract.Parameter;
  
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.StringTokenizer;
 import java.util.Vector;
-import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
- 
+
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Contract;
@@ -34,10 +34,10 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Property;
 import com.vaadin.data.Property.ValueChangeEvent;
-import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -46,9 +46,7 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
-import com.vaadin.ui.Select;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
@@ -359,6 +357,10 @@ public class ContractDetailParameterView extends CustomComponent {
 				
 			}
 			
+			boolean Moisture = false;
+			boolean WMT = false;
+			boolean DMT = false;
+			
 			for (ResourceComponent typicalValue : typicalComponent) {
 				if(typicalValue.getPriceComponent().getId() != ItemConstants.PRICE_COMPONENT_BL){
 				ComboBox ParameterNameTypical = new ComboBox();
@@ -367,12 +369,31 @@ public class ContractDetailParameterView extends CustomComponent {
 				ParameterNameTypical.setItemCaptionPropertyId("componentCode");
 				ParameterNameTypical.setValue(typicalValue.getPriceComponent());
 				ParameterNameTypical.setEnabled(false);
+				
+				if (typicalValue.getPriceComponent() != null && !StringUtils.isTrimEmpty(typicalValue.getPriceComponent().getComponentCode()))
+					if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("moisture")) {
+						Moisture = true;
+					} else if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("wmt")) {
+						WMT = true;
+					} else if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("dmt")) {
+						DMT = true;
+					} else {
+						Moisture = false;
+						WMT = false;
+						DMT = false;
+					}
+				
 				TextField TypicalValueTypical = new TextField();
 				TypicalValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
 						"The Max Value is a Double and has 1-3 decimal places."));
 				if (typicalValue.getValue() != null)
 					TypicalValueTypical.setValue(df.format(typicalValue.getValue()));
 				TypicalValueTypical.addValueChangeListener(e1 -> {
+					if (typicalValue.getValue() != null) {
+						BigDecimal MoistureValue = new BigDecimal(0);
+						BigDecimal WMTValue = new BigDecimal(0);
+						BigDecimal DMTValue = new BigDecimal(0);
+					}
 					try {
 						TypicalValueTypical.validate();
 						save.setEnabled(true);
@@ -418,6 +439,21 @@ public class ContractDetailParameterView extends CustomComponent {
 
 				if (typicalValue != null && typicalValue.getMinValue() != null)
 					MinValueTypical.setValue(df.format(typicalValue.getMinValue()));
+				
+				if (Moisture || WMT) {
+					TypicalValueTypical.addValueChangeListener(e1 -> {
+			    		CountDWT(table, "TypicalValue");
+			    	});
+			    	
+			    	
+			    	MaxValueTypical.addValueChangeListener(e1 -> {
+			    		CountDWT(table, "MaxValue");
+					});
+			    	
+			    	MinValueTypical.addValueChangeListener(e1 -> {
+			    		CountDWT(table, "MinValue");
+					});
+			    }
 
 				List<Object> titleListTypical = new Vector();
 				titleListTypical.add(ParameterNameTypical);
@@ -425,6 +461,7 @@ public class ContractDetailParameterView extends CustomComponent {
 				titleListTypical.add(MaxValueTypical);
 				titleListTypical.add(MinValueTypical);
 				
+				int col = 4;
 				for (Ladingbill bl : blList) {
 					ResourceComponent resourcecomponentEvent = resourceComponentService
 							.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, bl, null ,
@@ -451,6 +488,15 @@ public class ContractDetailParameterView extends CustomComponent {
 					}
 					titleListTypical.add(oneTextField);
 					
+					if (Moisture || WMT) {
+						String itemProperty = (String) visableList.get(col);
+						oneTextField.addValueChangeListener(e1 -> {
+				    		CountDWT(table, itemProperty);
+				    	});
+				    }
+					
+					col ++;
+					
 					if (!isSell) {
 							List<Ladingbill> sellblList = blMappingService.findByParentBL(bl);
 							for(Ladingbill sellbl:sellblList){
@@ -472,22 +518,38 @@ public class ContractDetailParameterView extends CustomComponent {
 										}
 									}
 									titleListTypical.add(oneblTextField);
+									
+									if (Moisture || WMT) {
+										String itemProperty = (String) visableList.get(col);
+										oneblTextField.addValueChangeListener(e1 -> {
+								    		CountDWT(table, itemProperty);
+								    	});
+								    }
+									
+									col ++;
 								}
 							}
-					} else {
-	
+						} else {
 							List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(bl);
-							for(BLDDMapping blDDMap:blDDMapList){
+							for (BLDDMapping blDDMap : blDDMapList) {
 								resourcecomponentEvent = resourceComponentService
-										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, bl, blDDMap.getDisportDeclaration() ,
-												typicalValue.getPriceComponent());
+										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem,
+												bl, blDDMap.getDisportDeclaration(), typicalValue.getPriceComponent());
 								TextField oneblTextField = new TextField();
 								if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
 									oneblTextField.setValue(df.format(resourcecomponentEvent.getValue()));
 								titleListTypical.add(oneblTextField);
+
+								if (Moisture || WMT) {
+									String itemProperty = (String) visableList.get(col);
+									oneblTextField.addValueChangeListener(e1 -> {
+										CountDWT(table, itemProperty);
+									});
 								}
-						
-					}
+								
+								col ++;
+							}
+						}
 					
 					for(ContractShipmentEvent resultevent : resulteventList){
 						 resourcecomponentEvent = resourceComponentService
@@ -497,9 +559,16 @@ public class ContractDetailParameterView extends CustomComponent {
 						if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
 							oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
 						titleListTypical.add(oneResultTextField);
+						
+						if (Moisture || WMT) {
+							String itemProperty = (String) visableList.get(col);
+							oneResultTextField.addValueChangeListener(e1 -> {
+					    		CountDWT(table, itemProperty);
+					    	});
+					    }
+						
+						col ++;
 					}
-					
-					
 				}
 
 				
@@ -513,8 +582,6 @@ public class ContractDetailParameterView extends CustomComponent {
 				}
 			}
 
-			
-			
 			List<PriceIndex> addtionItemList;
 
 			Object[] title = new Object[visableList.size()];
@@ -615,7 +682,7 @@ public class ContractDetailParameterView extends CustomComponent {
 				table.addItem(linesTypical, new Integer(table.getItemIds().size()) + 1);
 				table.setPageLength(table.getItemIds().size());
 			});
-
+			
 			save.addClickListener(e -> {
 
 				for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
@@ -810,4 +877,55 @@ public class ContractDetailParameterView extends CustomComponent {
 		this.contract = contract;
 	}
 
+	@SuppressWarnings("rawtypes")
+	private void CountDWT(Table table, String itemProperty) {
+		int MoistureCol = 0;
+		int WMTCol = 0;
+		int DMTCol = 0;
+		
+		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+			int iid = (Integer) ids.next();
+			
+		    com.vaadin.data.Item item = table.getItem(iid);
+		    
+		    ComboBox ParameterName = (ComboBox) (item.getItemProperty("ParameterName").getValue());
+		    
+		    if (ParameterName.getValue() != null) {
+		    	PriceIndex priceIndex = (PriceIndex) ParameterName.getValue();
+		    	
+		    	if (priceIndex.getComponentCode().toLowerCase().equals("moisture")) {
+		    		MoistureCol = iid;
+				} else if (priceIndex.getComponentCode().toLowerCase().equals("wmt")) {
+					WMTCol = iid;
+				} else if (priceIndex.getComponentCode().toLowerCase().equals("dmt")) {
+					DMTCol = iid;
+				}
+		    }
+		}
+
+		if (MoistureCol > 0 && WMTCol > 0 && DMTCol > 0) {
+			BigDecimal MoistureValue = new BigDecimal(0);
+			BigDecimal WMTValue = new BigDecimal(0);
+			BigDecimal DMTValue = new BigDecimal(0);
+			
+			com.vaadin.data.Item DMTItemTmp = table.getItem(DMTCol);
+			TextField DMTTmp = (TextField) (DMTItemTmp.getItemProperty(itemProperty).getValue());
+			
+			com.vaadin.data.Item TypicalItemTmp = table.getItem(WMTCol);
+			TextField TypicalTmp = (TextField) (TypicalItemTmp.getItemProperty(itemProperty).getValue());
+			if (!StringUtils.isTrimEmpty(TypicalTmp.getValue()) && TypicalTmp.getValue().matches("^\\d+(.\\d*)?$"))
+				WMTValue = new BigDecimal(TypicalTmp.getValue().replaceAll(",", ""));
+			
+			com.vaadin.data.Item MoistureItemTmp = table.getItem(MoistureCol);
+			TextField MoistureTmp = (TextField) (MoistureItemTmp.getItemProperty(itemProperty).getValue());
+			if (!StringUtils.isTrimEmpty(MoistureTmp.getValue()) && MoistureTmp.getValue().matches("^\\d+(.\\d*)?$"))
+				MoistureValue = new BigDecimal(MoistureTmp.getValue().replaceAll(",", ""));
+			
+			DMTValue = new BigDecimal(100).subtract(MoistureValue);
+			DMTValue = WMTValue.multiply(DMTValue).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+			
+			DecimalFormat df = new DecimalFormat("###,###.###");
+			DMTTmp.setValue(df.format(DMTValue.doubleValue()));
+		}
+	}
 }

@@ -54,7 +54,7 @@ public class DisportDeclarationCard extends CustomComponent {
 	private ComboBox DisportDeclarationValue;
 	private BeanItemContainer<Port> DisportDeclarationContainer;
 	private ComboBox DisportAgentValue;
-	private BeanItemContainer<Company> DisportAgentContainer;
+//	private BeanItemContainer<Company> DisportAgentContainer;
 	private ComboBox AgentNominatorValue;
 	private BeanItemContainer<Company> AgentNominatorContainer;
 	private TextField QtyDeclaredValue;
@@ -103,8 +103,14 @@ public class DisportDeclarationCard extends CustomComponent {
 
 		// 代理AgentNominator
 		List<Company> agencys = companyService.findByCompanyTypeId(ItemConstants.ITEM_AGENCY);
-		DisportAgentContainer.removeAllItems();
-		DisportAgentContainer.addAll(agencys);
+//		DisportAgentContainer.removeAllItems();
+//		DisportAgentContainer.addAll(agencys);
+		
+		if (!ObjectUtils.isEmpty(agencys))
+		for (Company company : agencys) {
+			DisportAgentValue.addItem(company);
+			DisportAgentValue.setItemCaption(company, company.getCompanyNameCn());
+		}
 
 		// 提名
 		List<Company> nominators = new ArrayList<Company>();
@@ -200,11 +206,11 @@ public class DisportDeclarationCard extends CustomComponent {
 		DisportAgent.addStyleName("erp-control-label");
 		DisportAgentValue = new ComboBox();
 		DisportAgentValue.addStyleName("erp-form-control");
-		DisportAgentContainer = new BeanItemContainer<Company>(Company.class); 
-		DisportAgentValue.setContainerDataSource(DisportAgentContainer);
-		DisportAgentValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+//		DisportAgentContainer = new BeanItemContainer<Company>(Company.class); 
+//		DisportAgentValue.setContainerDataSource(DisportAgentContainer);
+		DisportAgentValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 		DisportAgentValue.setNewItemsAllowed(true);
-		DisportAgentValue.setItemCaptionPropertyId("companyCode");
+//		DisportAgentValue.setItemCaptionPropertyId("companyNameCn");
 		
 		Label AgentNominator = new Label("Agent Nominator");
 		AgentNominator.addStyleName("erp-control-label");
@@ -275,22 +281,29 @@ public class DisportDeclarationCard extends CustomComponent {
 			};
 			
 			Map<Integer, BigDecimal> alertQtyBill = new HashMap<Integer, BigDecimal>();
+			Map<Integer, BigDecimal> amountQtyBill = new HashMap<Integer, BigDecimal>();
 			
 			List<BLDDMapping> blDDMappingList = blDDMappingContainer.getItemIds();
 			if (!ObjectUtils.isEmpty(blDDMappingList)) {
-				// 计算select弹框中已分配Qty
 				for (BLDDMapping bl : blDDMappingList) {
-					if (bl.getAmount() != null && bl.getAmount().doubleValue() > 0 
-							&& bl.getBl() != null && countQtyBill.containsKey(bl.getBl().getId())) {
-						BigDecimal qty = countQtyBill.get(bl.getBl().getId());
-						qty = qty.subtract(new BigDecimal(bl.getAmount()));
+					if (bl.getAmount() != null && bl.getAmount().doubleValue() > 0 ) {
+						amountQtyBill.put(bl.getBl().getId(), new BigDecimal(bl.getAmount()));
 						
-						if (qty.compareTo(new BigDecimal(0)) > 0)
-							alertQtyBill.put(bl.getBl().getId(), qty);
-						else 
-							alertQtyBill.put(bl.getBl().getId(), new BigDecimal(0));
 					}
 				}
+			}
+			
+			// 计算select弹框中已分配Qty
+			for (Integer id : countQtyBill.keySet()) {
+				BigDecimal qty = countQtyBill.get(id);
+				if (amountQtyBill.containsKey(id)) {
+					qty = qty.subtract(amountQtyBill.get(id));
+				}
+				
+				if (qty.compareTo(new BigDecimal(0)) > 0)
+					alertQtyBill.put(id, qty);
+				else 
+					alertQtyBill.put(id, new BigDecimal(0));
 			}
 			
 			
