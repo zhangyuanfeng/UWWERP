@@ -1,5 +1,5 @@
 package com.bpt.ui.view.physical.Contract.Cost;
- 
+
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -8,7 +8,6 @@ import java.util.Map;
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.repository.ProcessDefinition;
-import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -41,290 +40,285 @@ import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
- 
+
 @SuppressWarnings("serial")
 public class AddContractCostWindow extends Window {
- 
-    private ComboBox costTypeValue;
-    private ComboBox counterpartyValue;
-    private DateField costDateValue;
-    private TextField amountValue;
-    private ComboBox currencyValue ;
-    private TextField detailValue;
-    private ComboBox paymentTermValue;
-    private Button submit;
-    private ComboBox costCenterValue;
-    private BeanItemContainer<Item>  paymentTermContainer;
-    
-    private ItemService itemService;
-    
-    private CompanyService companyService;
-    
-    private ContractresourceService contractresourceService;
-    
-    private ContractCostService contractCostService;
-    
-    private Contract contract;
-    
-    private ContractCost contractCost;
-    
-    private CostRefresh costRefresh;
-    
+
+	private ComboBox costTypeValue;
+	private ComboBox counterpartyValue;
+	private DateField costDateValue;
+	private TextField amountValue;
+	private ComboBox currencyValue;
+	private TextField detailValue;
+	private ComboBox paymentTermValue;
+	private Button submit;
+	private ComboBox costCenterValue;
+	private BeanItemContainer<Item> paymentTermContainer;
+
+	private ItemService itemService;
+
+	private CompanyService companyService;
+
+	private ContractresourceService contractresourceService;
+
+	private ContractCostService contractCostService;
+
+	private Contract contract;
+
+	private ContractCost contractCost;
+
+	private CostRefresh costRefresh;
+
 	@Autowired
 	private RepositoryService repositoryService;
 
 	@Autowired
 	private FormService formService;
-    
-    public AddContractCostWindow(@Autowired ApplicationContext context, CostRefresh costRefresh)  {  
-        super(); // Set window caption            
-        center();
-        
-        itemService = context.getBean(ItemService.class);
-        
-        companyService = context.getBean(CompanyService.class);
-        
-        contractresourceService = context.getBean(ContractresourceService.class);
-        
-        contractCostService = context.getBean(ContractCostService.class);
-        
-		repositoryService = context.getBean(RepositoryService.class);
-		
-		formService = context.getBean(FormService.class);
-        
-        this.costRefresh = costRefresh;
-        
-        VerticalLayout mainLayout = new VerticalLayout();
-        mainLayout.setSpacing(true);
-        mainLayout.setMargin(true);
-        // 表单布局
-        // 表单布局
-        GridLayout gridLayout = new GridLayout(2, 8);
-        gridLayout.setSpacing(true);
-        gridLayout.setWidth("80%");
- 
-        Label CostCenter = new Label("Cost Center");
-        gridLayout.addComponent(CostCenter, 0, 0);
-        
-        costCenterValue = new ComboBox();
-        costCenterValue.setNullSelectionAllowed(false);
-        gridLayout.addComponent(costCenterValue, 1, 0);
-        
-        Label Commodity = new Label("Cost Type");
-        gridLayout.addComponent(Commodity, 0, 1);
- 
-        costTypeValue = new ComboBox();
-        ItemGroup CommodityValueGroup = new ItemGroup();
-        CommodityValueGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
-        List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
-        BeanItemContainer<Item> CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
-        CommodityValueContainer.addAll(CommodityValueList);
-        costTypeValue.setContainerDataSource(CommodityValueContainer);
-        costTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-        costTypeValue.setItemCaptionPropertyId("name");
-        costTypeValue.setNullSelectionAllowed(false);
-        gridLayout.addComponent(costTypeValue, 1, 1);
-        
- 
-        Label Counterparty = new Label("Counterparty");
-        gridLayout.addComponent(Counterparty, 0, 2);
-        counterpartyValue = new ComboBox();
-        List<Company> counterpartyValueList = companyService.findAll();
-        BeanItemContainer<Company> counterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
-        counterpartyValueContainer.addAll(counterpartyValueList);
-        counterpartyValue.setContainerDataSource(counterpartyValueContainer);
-        counterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-        counterpartyValue.setItemCaptionPropertyId("companyCode");
-        counterpartyValue.setNullSelectionAllowed(false);
-        gridLayout.addComponent(counterpartyValue, 1, 2);
-        
- 
-        Label ChargeTime = new Label("Charge Time");
-        gridLayout.addComponent(ChargeTime, 0, 3);
-        gridLayout.setComponentAlignment(ChargeTime, Alignment.MIDDLE_CENTER);
-        costDateValue = new DateField();
-        gridLayout.addComponent(costDateValue, 1, 3);    
-        
-        
-        Label Amount = new Label("Amount"); 
-        gridLayout.addComponent(Amount, 0, 4);
-        amountValue = new TextField();
-        amountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Amount is a Double and has 1-3 decimal places."));
-        gridLayout.addComponent(amountValue, 1, 4);
-        
-        amountValue.addValueChangeListener(e -> {
-            try {
-                amountValue.validate();
-                submit.setEnabled(true);
-            } catch (InvalidValueException invalidValueException) {
-                Notification.show(invalidValueException.getMessage());
-                amountValue.setValidationVisible(true);
-                submit.setEnabled(false);
-            }
-        });
- 
-        Label Currency = new Label("Currency"); 
-        gridLayout.addComponent(Currency, 0, 5);
-        currencyValue = new ComboBox();
-        ItemGroup currencyValueGroup = new ItemGroup();
-        currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
-        List<Item> currencyValueList = itemService.findByItemGroup(currencyValueGroup);
-        BeanItemContainer<Item> currencyValueContainer = new BeanItemContainer<Item>(Item.class);
-        currencyValueContainer.addAll(currencyValueList);
-        currencyValue.setContainerDataSource(currencyValueContainer);
-        currencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-        currencyValue.setItemCaptionPropertyId("name");
-        currencyValue.setNullSelectionAllowed(false);
-        gridLayout.addComponent(currencyValue, 1, 5);
-        
-    
-        Label detail = new Label("Detail");
-        gridLayout.addComponent(detail, 0, 6);
-        gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
-        detailValue = new TextField();
-        detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 characters.", 0, 255, true));
-        gridLayout.addComponent(detailValue, 1, 6);
-        
-        Label paymentTerm=new Label("Payment Term");
-        gridLayout.addComponent(paymentTerm, 0, 7);
-        gridLayout.setComponentAlignment(paymentTerm, Alignment.MIDDLE_CENTER);
-        paymentTermValue=new ComboBox();
-        List<Item>  paymentTermList=itemService.findByGroup(ItemConstants.GROUP_PAYMENT_TERM);
-        paymentTermContainer=new BeanItemContainer<Item>(Item.class);
-        paymentTermContainer.addAll(paymentTermList);
-        paymentTermValue.setContainerDataSource(paymentTermContainer);
-        paymentTermValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-        paymentTermValue.setItemCaptionPropertyId("name");
-        paymentTermValue.setNullSelectionAllowed(false);
 
-        gridLayout.addComponent(paymentTermValue, 1, 7);
-        
-        detailValue.addValueChangeListener(e -> {
-            try {
-                detailValue.validate();
-                submit.setEnabled(true);
-            } catch (InvalidValueException invalidValueException) {
-                Notification.show(invalidValueException.getMessage());
-                detailValue.setValidationVisible(true);
-                submit.setEnabled(false);
-            }
-        });
-        
-        // 提交
-        submit = new Button("Submit");
-        submit.addStyleName("erp-btn erp-dark");
-        //submit.setWidth("100px");
-        
-        submit.addClickListener(e -> {
-            submit.setEnabled(false);
-            
-            if(contractCost == null){
-                contractCost = new ContractCost();
-                contractCost.setContract(contract);
-                contractCost.setPayedAmount(0.0);
-                contractCost.setRequestedAmount(0.0);
-            }
-            
-            // 2017-02-14 BE-32
-            if (contractCost.getId() == null) {
-                contractCost.setCreateBy(getCurrentUser());
-                contractCost.setCreateTime(new Date());
-            }
-            
-            contractCost.setUpdateBy(getCurrentUser());
-            contractCost.setUpdateTime(new Date());
-            
-            contractCost.setCostType((Item) costTypeValue.getValue());
-            contractCost.setCompany((Company)counterpartyValue.getValue());
-            contractCost.setDate(costDateValue.getValue());
-            
-            if(amountValue.getValue()!=null&&(!amountValue.getValue().equals("")))
-            contractCost.setAmount(new Double(amountValue.getValue()));
-            
-            contractCost.setCurrency((Item) currencyValue.getValue());
-            contractCost.setDetail(detailValue.getValue()); 
-            contractCost.setPaymentTerm((Item) paymentTermValue.getValue());
-            
-            //因不确定哪些必输,暂时这么处理，否则会报空指针错误
-            if(costCenterValue.getValue()==null)
-            	;
-            else{
-               if(!costCenterValue.getValue().toString().equals(contract.getContractId())){
-                  Contractresource contractresource = contractresourceService.findByResourceRef(costCenterValue.getValue().toString());
-                  contractCost.setContractresource(contractresource);
-              }
-            }
-            
-            contractCost = contractCostService.save(contractCost);
-            
-			ProcessDefinition processDefintition = 	repositoryService.createProcessDefinitionQuery()
+	public AddContractCostWindow(@Autowired ApplicationContext context, CostRefresh costRefresh) {
+		super(); // Set window caption
+		center();
+
+		itemService = context.getBean(ItemService.class);
+
+		companyService = context.getBean(CompanyService.class);
+
+		contractresourceService = context.getBean(ContractresourceService.class);
+
+		contractCostService = context.getBean(ContractCostService.class);
+
+		repositoryService = context.getBean(RepositoryService.class);
+
+		formService = context.getBean(FormService.class);
+
+		this.costRefresh = costRefresh;
+
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		// 表单布局
+		// 表单布局
+		GridLayout gridLayout = new GridLayout(2, 8);
+		gridLayout.setSpacing(true);
+		gridLayout.setWidth("80%");
+
+		Label CostCenter = new Label("Cost Center");
+		gridLayout.addComponent(CostCenter, 0, 0);
+
+		costCenterValue = new ComboBox();
+		costCenterValue.setNullSelectionAllowed(false);
+		gridLayout.addComponent(costCenterValue, 1, 0);
+
+		Label Commodity = new Label("Cost Type");
+		gridLayout.addComponent(Commodity, 0, 1);
+
+		costTypeValue = new ComboBox();
+		ItemGroup CommodityValueGroup = new ItemGroup();
+		CommodityValueGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
+		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
+		BeanItemContainer<Item> CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
+		CommodityValueContainer.addAll(CommodityValueList);
+		costTypeValue.setContainerDataSource(CommodityValueContainer);
+		costTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		costTypeValue.setItemCaptionPropertyId("name");
+		costTypeValue.setNullSelectionAllowed(false);
+		gridLayout.addComponent(costTypeValue, 1, 1);
+
+		Label Counterparty = new Label("Counterparty");
+		gridLayout.addComponent(Counterparty, 0, 2);
+		counterpartyValue = new ComboBox();
+		List<Company> counterpartyValueList = companyService.findAll();
+		BeanItemContainer<Company> counterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		counterpartyValueContainer.addAll(counterpartyValueList);
+		counterpartyValue.setContainerDataSource(counterpartyValueContainer);
+		counterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		counterpartyValue.setItemCaptionPropertyId("companyCode");
+		counterpartyValue.setNullSelectionAllowed(false);
+		gridLayout.addComponent(counterpartyValue, 1, 2);
+
+		Label ChargeTime = new Label("Charge Time");
+		gridLayout.addComponent(ChargeTime, 0, 3);
+		gridLayout.setComponentAlignment(ChargeTime, Alignment.MIDDLE_CENTER);
+		costDateValue = new DateField();
+		gridLayout.addComponent(costDateValue, 1, 3);
+
+		Label Amount = new Label("Amount");
+		gridLayout.addComponent(Amount, 0, 4);
+		amountValue = new TextField();
+		amountValue.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+		gridLayout.addComponent(amountValue, 1, 4);
+
+		amountValue.addValueChangeListener(e -> {
+			try {
+				amountValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				amountValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+
+		Label Currency = new Label("Currency");
+		gridLayout.addComponent(Currency, 0, 5);
+		currencyValue = new ComboBox();
+		ItemGroup currencyValueGroup = new ItemGroup();
+		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
+		List<Item> currencyValueList = itemService.findByItemGroup(currencyValueGroup);
+		BeanItemContainer<Item> currencyValueContainer = new BeanItemContainer<Item>(Item.class);
+		currencyValueContainer.addAll(currencyValueList);
+		currencyValue.setContainerDataSource(currencyValueContainer);
+		currencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		currencyValue.setItemCaptionPropertyId("name");
+		currencyValue.setNullSelectionAllowed(false);
+		gridLayout.addComponent(currencyValue, 1, 5);
+
+		Label detail = new Label("Detail");
+		gridLayout.addComponent(detail, 0, 6);
+		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
+		detailValue = new TextField();
+		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 characters.", 0, 255, true));
+		gridLayout.addComponent(detailValue, 1, 6);
+
+		Label paymentTerm = new Label("Payment Term");
+		gridLayout.addComponent(paymentTerm, 0, 7);
+		gridLayout.setComponentAlignment(paymentTerm, Alignment.MIDDLE_CENTER);
+		paymentTermValue = new ComboBox();
+		List<Item> paymentTermList = itemService.findByGroup(ItemConstants.GROUP_PAYMENT_TERM);
+		paymentTermContainer = new BeanItemContainer<Item>(Item.class);
+		paymentTermContainer.addAll(paymentTermList);
+		paymentTermValue.setContainerDataSource(paymentTermContainer);
+		paymentTermValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		paymentTermValue.setItemCaptionPropertyId("name");
+		paymentTermValue.setNullSelectionAllowed(false);
+
+		gridLayout.addComponent(paymentTermValue, 1, 7);
+
+		detailValue.addValueChangeListener(e -> {
+			try {
+				detailValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				detailValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+
+		// 提交
+		submit = new Button("Submit");
+		submit.addStyleName("erp-btn erp-dark");
+		// submit.setWidth("100px");
+
+		submit.addClickListener(e -> {
+			submit.setEnabled(false);
+
+			if (contractCost == null) {
+				contractCost = new ContractCost();
+				contractCost.setContract(contract);
+				contractCost.setPayedAmount(0.0);
+				contractCost.setRequestedAmount(0.0);
+			}
+
+			// 2017-02-14 BE-32
+			if (contractCost.getId() == null) {
+				contractCost.setCreateBy(getCurrentUser());
+				contractCost.setCreateTime(new Date());
+			}
+
+			contractCost.setUpdateBy(getCurrentUser());
+			contractCost.setUpdateTime(new Date());
+
+			contractCost.setCostType((Item) costTypeValue.getValue());
+			contractCost.setCompany((Company) counterpartyValue.getValue());
+			contractCost.setDate(costDateValue.getValue());
+
+			if (amountValue.getValue() != null && (!amountValue.getValue().equals("")))
+				contractCost.setAmount(new Double(amountValue.getValue()));
+
+			contractCost.setCurrency((Item) currencyValue.getValue());
+			contractCost.setDetail(detailValue.getValue());
+			contractCost.setPaymentTerm((Item) paymentTermValue.getValue());
+
+			// 因不确定哪些必输,暂时这么处理，否则会报空指针错误
+			if (costCenterValue.getValue() != null) {
+				if (!costCenterValue.getValue().toString().equals(contract.getContractId())) {
+					Contractresource contractresource = contractresourceService
+							.findByResourceRef(costCenterValue.getValue().toString());
+					contractCost.setContractresource(contractresource);
+				}
+			}
+
+			contractCost = contractCostService.save(contractCost);
+
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey("CostConfirm").latestVersion().singleResult();
 
-			Map<String,String> variables = new HashMap<String,String>();
+			Map<String, String> variables = new HashMap<String, String>();
 			variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
 			variables.put("eventType", "Cost");
 			variables.put("eventAction", "Submit");
 			variables.put("eventUser", getCurrentUser().getUserid());
 			variables.put("eventId", new Integer(contractCost.getId()).toString());
 
-			ProcessInstance processInstance =  formService.submitStartFormData(processDefintition.getId(), variables);
-                
-            commitAfter();                        
-        });
-        
-        mainLayout.addComponents(gridLayout,submit);
-        mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
- 
-        Panel panel = new Panel();
-        panel.setContent(mainLayout);
-        setContent(panel);
-        setModal(true);
-    }
- 
- 
-    public void initNewCost(Contract contract) {
-            this.contract = contract;
-            List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
-            costCenterValue.removeAllItems();
-            costCenterValue.addItem(contract.getContractId());
-            for(Contractresource contractresource:ContractresourceList){
-                costCenterValue.addItem(contractresource.getResourceRef());
-            }
-    }
-    
-    public void initEditData(ContractCost contractCost){
-        this.contractCost = contractCost;
-        this.contract = contractCost.getContract();
-        List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
-        costCenterValue.removeAllItems();
-        costCenterValue.addItem(contract.getContractId());
-        for(Contractresource contractresource:ContractresourceList){
-            costCenterValue.addItem(contractresource.getResourceRef());
-        }
-        if(contractCost.getContractresource()!=null){
-            costCenterValue.setValue(contractCost.getContractresource().getResourceRef());
-        }else{
-            costCenterValue.setValue(contract.getContractId());
-        }
-        costTypeValue.setValue(contractCost.getCostType());
-        counterpartyValue.setValue(contractCost.getCompany());
-        costDateValue.setValue(contractCost.getDate());
-        detailValue.setValue(contractCost.getDetail());
-        if(contractCost.getAmount()!=null)
-        amountValue.setValue(contractCost.getAmount().toString());
-        currencyValue.setValue(contractCost.getCurrency());
-        paymentTermValue.setValue(contractCost.getPaymentTerm());
-    }
-    
- 
-    //提交后关闭
-    public void commitAfter() {
-        close();    
-        
-        costRefresh.refresh(contract);
-    }
-        
-    private User getCurrentUser() {
-        return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
-    }
+			formService.submitStartFormData(processDefintition.getId(), variables);
+
+			commitAfter();
+		});
+
+		mainLayout.addComponents(gridLayout, submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+
+		Panel panel = new Panel();
+		panel.setContent(mainLayout);
+
+		setContent(panel);
+		setModal(true);
+	}
+
+	public void initNewCost(Contract contract) {
+		this.contract = contract;
+		List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
+		costCenterValue.removeAllItems();
+		costCenterValue.addItem(contract.getContractId());
+		for (Contractresource contractresource : ContractresourceList) {
+			costCenterValue.addItem(contractresource.getResourceRef());
+		}
+	}
+
+	public void initEditData(ContractCost contractCost) {
+		this.contractCost = contractCost;
+		this.contract = contractCost.getContract();
+		List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
+		costCenterValue.removeAllItems();
+		costCenterValue.addItem(contract.getContractId());
+		for (Contractresource contractresource : ContractresourceList) {
+			costCenterValue.addItem(contractresource.getResourceRef());
+		}
+		if (contractCost.getContractresource() != null) {
+			costCenterValue.setValue(contractCost.getContractresource().getResourceRef());
+		} else {
+			costCenterValue.setValue(contract.getContractId());
+		}
+		costTypeValue.setValue(contractCost.getCostType());
+		counterpartyValue.setValue(contractCost.getCompany());
+		costDateValue.setValue(contractCost.getDate());
+		detailValue.setValue(contractCost.getDetail());
+		if (contractCost.getAmount() != null)
+			amountValue.setValue(contractCost.getAmount().toString());
+		currencyValue.setValue(contractCost.getCurrency());
+		paymentTermValue.setValue(contractCost.getPaymentTerm());
+	}
+
+	// 提交后关闭
+	public void commitAfter() {
+		close();
+
+		costRefresh.refresh(contract);
+	}
+
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 }

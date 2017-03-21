@@ -455,7 +455,7 @@ public class AddContractEventWindow extends Window {
 							}
 							if (blResourceMappingService.findBLByResource(buyRes).size() == 0) {
 								NotificationUtil.error("Resource：" + contractresource.getResourceRef()
-										+ " it`s Counterparty Resouce has not any one LadingBill!");
+										+ " it`s Counterparty Resouce has not any one BillLading!");
 								submit.setEnabled(true);
 								return;
 							}
@@ -525,7 +525,7 @@ public class AddContractEventWindow extends Window {
 							return;
 						}
 						if (blResourceMappingService.findBLByResource(buyRes).size() == 0) {
-							NotificationUtil.error("Counterparty Resouce has not any one LadingBill!");
+							NotificationUtil.error("Counterparty Resouce has not any one BillLading!");
 							submit.setEnabled(true);
 							return;
 						}

@@ -20,35 +20,36 @@ public class ContractPaymentService {
 
 	@Autowired
 	private ContractPaymentDetailRepository contractPaymentDetailRepository;
-	
+
 	public ContractPayment findById(Integer id) {
 		return contractPaymentRepository.findById(id);
 	}
-	
-	public String findPaymentRefById(Integer id){
-		return contractPaymentRepository.findPaymentRefById(id);
+
+	public String findPaymentRefById(Integer id) {
+		// return contractPaymentRepository.findPaymentRefById(id);
+		return contractPaymentRepository.findById(id).getPaymentRef();
 	}
 
-	public List<ContractPayment> findByContract(Contract contract){
+	public List<ContractPayment> findByContract(Contract contract) {
 		return contractPaymentDetailRepository.findContractPaymentByContract(contract);
 	}
-	
-	public List<ContractPayment> findByPaymentStatus(Item status){
+
+	public List<ContractPayment> findByPaymentStatus(Item status) {
 		return contractPaymentRepository.findByPaymentStatus(status);
 	}
-	
-	public List<ContractPayment> findAll(){
+
+	public List<ContractPayment> findAll() {
 		return (List<ContractPayment>) contractPaymentRepository.findAll();
 	}
-	
-	public Double findTotalAmountByLC(Letterofcredit lc){
+
+	public Double findTotalAmountByLC(Letterofcredit lc) {
 		return contractPaymentRepository.findTotalAmountByLC(lc);
 	}
 
 	public ContractPayment save(ContractPayment contractPayment) {
 		return contractPaymentRepository.save(contractPayment);
 	}
-	
+
 	public void delete(ContractPayment contract) {
 		contractPaymentRepository.delete(contract);
 	}

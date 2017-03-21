@@ -19,6 +19,7 @@ public interface ContractInvoiceRepository extends CrudRepository<ContractInvoic
 
 	public ContractInvoice findById(Integer id);
 	
+	
 	public String findInvoiceRefById(Integer id);
 
 	public List<ContractInvoice> findByInvoiceStatusId(Item status);

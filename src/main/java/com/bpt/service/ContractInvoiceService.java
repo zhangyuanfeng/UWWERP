@@ -23,9 +23,10 @@ public class ContractInvoiceService {
 	public ContractInvoice findById(Integer id) {
 		return contractInvoiceRepository.findById(id);
 	}
-	
-	public String findInvoiceRefById(Integer id){
-		return contractInvoiceRepository.findInvoiceRefById(id);
+
+	public String findInvoiceRefById(Integer id) {
+		// return contractInvoiceRepository.findInvoiceRefById(id);
+		return contractInvoiceRepository.findById(id).getInvoiceRef();
 	}
 
 	public List<ContractInvoice> findByContract(Contract contract) {
