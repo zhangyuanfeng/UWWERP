@@ -161,8 +161,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				operationLayout.addComponent(BrowseBtn);
 				BrowseBtn.setStyleName("link");
 				BrowseBtn.addClickListener(e -> {
-					BrowseContractCostWindow browseContractCostWindow = new BrowseContractCostWindow();
-					browseContractCostWindow.initBrowseData(elementData);
+					ComodityCostWindows browseContractCostWindow = new ComodityCostWindows(context);
+					browseContractCostWindow.initData(elementData);
 					browseContractCostWindow.setWidth("500px");
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});

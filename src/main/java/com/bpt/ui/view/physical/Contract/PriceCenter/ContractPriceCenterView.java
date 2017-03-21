@@ -487,7 +487,8 @@ public class ContractPriceCenterView extends CustomComponent {
 				    	}else{
 				    		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
 				    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),  (String) provisionalparameterPeriod.getValue(),unitIndex);
-				    		amount = resourceComponent.getValue() * (100 - unitComponent.getValue())/100;
+				    		amount =(new BigDecimal(resourceComponent.getValue() * ((100 - unitComponent.getValue())/100))).setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue(); 
+
 				    	}
 				    }
 				    

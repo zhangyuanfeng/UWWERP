@@ -364,7 +364,7 @@ public class ApprovePriceViewWindow  extends Window{
 				    	}else{
 				    		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
 				    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),  (String) provisionalparameterPeriod,unitIndex);
-				    		amount = resourceComponent.getValue() * (100 - unitComponent.getValue())/100;
+				    		amount =(new BigDecimal(resourceComponent.getValue() * ((100 - unitComponent.getValue())/100))).setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue(); 
 				    	}
 				    }
 				    
@@ -379,11 +379,12 @@ public class ApprovePriceViewWindow  extends Window{
 				}
 			    
 				totalamount = (new BigDecimal(unitvalue*amount*unit)).setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
+				totalvalue.setValue(decimalFormat.format(totalamount));
 				totalValue = totalValue + totalamount;			
 			}
 			totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();	
 			amount = totalValue;
-			provisionaltotalValueLabel.setValue(decimalFormat.format(totalValue));  
+			provisionaltotalValueLabel.setValue("Total Cost: "+decimalFormat.format(totalValue));  
 	}
 	
 	private User getCurrentUser() {

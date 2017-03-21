@@ -725,6 +725,9 @@ public class AddCommodityWindow extends Window {
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editButton = new Button("Edit");
 				editButton.addClickListener(e -> {
+					if(resourceItem.getId() == null){
+						resourceItem = contractresourceService.save(resourceItem);
+					}
 					editPriceComponentWindow = new EditPriceComponentWindow(context);
 					editPriceComponentWindow.initValue(elementData);
 					editPriceComponentWindow.setWidth("1500");
@@ -819,6 +822,9 @@ public class AddCommodityWindow extends Window {
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editButton = new Button("Edit");
 				editButton.addClickListener(e -> {
+					if(resourceItem.getId() == null){
+						resourceItem = contractresourceService.save(resourceItem);
+					}
 					editPriceComponentWindow = new EditPriceComponentWindow(context);
 					editPriceComponentWindow.initValue(elementData);
 					editPriceComponentWindow.setWidth("1500");
@@ -1236,6 +1242,26 @@ public class AddCommodityWindow extends Window {
 			ContractShipmentEvent contractShipEvent = contractShipmentEventService
 					.findByContractAndEventId(resourceItem.getContract(), contractEvent);
 
+			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
+					.findByCommodity(resourceItem.getCommodity());
+
+			for (CommodityTypicalValue typicalValue : typicalValueList) {
+				ResourceComponent resourcecomponent = new ResourceComponent();
+				resourcecomponent.setContractresource(resourceItem);
+				resourcecomponent.setEvent(contractShipEvent);
+				resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
+				resourcecomponent.setValue(new Double(typicalValue.getStandardValue()));
+				resourcecomponent.setComponentName("Contract Value");
+	
+				ResourceComponent resourcecomponentTypical = resourceComponentService
+						.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent, typicalValue.getPriceComponent());
+				if(resourcecomponentTypical == null){
+					resourceComponentService.save(resourcecomponent);
+				}else{
+					break;
+				}
+			}
+			
 			PriceIndex WATER = priceComponentService.findById(ItemConstants.PRICE_INDEX_Moisture);
 
 			ResourceComponent resourcecomponentWater = resourceComponentService
