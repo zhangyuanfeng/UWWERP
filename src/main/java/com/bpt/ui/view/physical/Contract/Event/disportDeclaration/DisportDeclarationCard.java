@@ -204,7 +204,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		DisportAgentValue.setContainerDataSource(DisportAgentContainer);
 		DisportAgentValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		DisportAgentValue.setNewItemsAllowed(true);
-		DisportAgentValue.setItemCaptionPropertyId("companyCode");
+		DisportAgentValue.setItemCaptionPropertyId("companyNameCn");
 		
 		Label AgentNominator = new Label("Agent Nominator");
 		AgentNominator.addStyleName("erp-control-label");

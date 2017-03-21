@@ -159,11 +159,13 @@ public class AddContractEventWindow extends Window {
 				Item eventType = (Item) eventTypeValue.getValue();
 				eventNameValue.setValue(eventType.getName());
 
-				if (eventType.getId().intValue() == ItemConstants.ITEM_DISPORT_DECLARATION)
+				if (eventType.getId().intValue() == ItemConstants.ITEM_DISPORT_DECLARATION) {
 					submit.setCaption("Next");
-				else
-					submit.setCaption("Submit");
+					return ;
+				}
 			}
+			
+			submit.setCaption("Submit");
 		});
 
 		// Event Name
