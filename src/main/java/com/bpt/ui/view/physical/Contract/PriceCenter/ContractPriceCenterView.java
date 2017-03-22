@@ -483,7 +483,12 @@ public class ContractPriceCenterView extends CustomComponent {
 				    ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(), (String) provisionalQuantityPeriod.getValue(),priceIndex);
 				    if(resourceComponent!=null){
 				    	if(uom.getValue().toString().startsWith("WMT")){
-				    		amount = resourceComponent.getValue();
+				    		//Freight 重量始终取装港或合同值
+				    		if(ComponentName.getValue().contains("Freight")||!provisionalQuantityPeriod.getValue().equals("Contract Value")){
+				    			amount = resourceComponent.getBl().getWeight();
+				    		}else{
+				    			amount = resourceComponent.getValue();
+				    		}
 				    	}else{
 				    		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
 				    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),  (String) provisionalparameterPeriod.getValue(),unitIndex);

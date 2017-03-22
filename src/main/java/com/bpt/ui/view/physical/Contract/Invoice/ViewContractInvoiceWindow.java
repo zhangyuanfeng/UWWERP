@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Iterator;
 import java.util.List;
@@ -244,9 +245,10 @@ public class ViewContractInvoiceWindow extends Window {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractInvoice contractInvoice = ((ContractInvoiceOffset) itemId).getLinkContractInvoice();
+				DecimalFormat    df   = new DecimalFormat("######0.00");
 				if (contractInvoice.getCurrency() == null)
 					return null;
-				return new Label(contractInvoice.getAmount().toString());
+				return new Label(df.format(contractInvoice.getAmount()));
 			}
 		});
 		linkInvoiceTable.addGeneratedColumn("currency", new ColumnGenerator() {
@@ -373,6 +375,7 @@ public class ViewContractInvoiceWindow extends Window {
 			}
 		}
 		
-		AmountValue.setValue(amount.toString());
+		DecimalFormat    df   = new DecimalFormat("######0.00");
+		AmountValue.setValue(df.format(amount));
 	}
 }
