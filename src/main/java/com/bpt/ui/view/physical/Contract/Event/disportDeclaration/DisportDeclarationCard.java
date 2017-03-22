@@ -20,6 +20,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Port;
 import com.bpt.entity.User;
@@ -119,6 +120,7 @@ public class DisportDeclarationCard extends CustomComponent {
 			Contract contract = contractService.findById(disportDeclaration.getResource().getContract().getId());
 			
 			if (contract != null) {
+				// 根据当前资源所属的合同得到
 				nominators.add(contract.getBroker());
 				nominators.add(contract.getCounterpartyId());
 				nominators.add(contract.getInvoiceCounterpartyId());
@@ -126,7 +128,25 @@ public class DisportDeclarationCard extends CustomComponent {
 				nominators.add(contract.getRegardCounterpartyId());
 				nominators.add(contract.getShipCounterpartyId());
 			}
+			
+			// 根据当前资源的Conterparty_resource所有的合同中得到
+			Contractresource counterpartyResource = disportDeclaration.getResource().getCounterpartyResource();
+			if (counterpartyResource.getContract() != null) {
+				Contract counterpartyContract = contractService.findById(counterpartyResource.getContract().getId());
+				if (counterpartyContract != null) {
+					nominators.add(counterpartyContract.getBroker());
+					nominators.add(counterpartyContract.getCounterpartyId());
+					nominators.add(counterpartyContract.getInvoiceCounterpartyId());
+					nominators.add(counterpartyContract.getOfferCounterparty());
+					nominators.add(counterpartyContract.getRegardCounterpartyId());
+					nominators.add(counterpartyContract.getShipCounterpartyId());
+				}
+			}
 		}
+		
+		// PSU
+		Company PSU = companyService.findByCode("PSU");
+		nominators.add(PSU);
 		
 		AgentNominatorContainer.removeAllItems();
 		AgentNominatorContainer.addAll(nominators);
