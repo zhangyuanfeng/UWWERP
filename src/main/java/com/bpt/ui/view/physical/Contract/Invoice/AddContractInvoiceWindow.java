@@ -659,13 +659,18 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			count ++;
 		}
 		
-		String Counterparty = "";
-		if (CounterpartyValue.getValue() != null)
-			Counterparty = ((Company) CounterpartyValue.getValue()).getCompanyCode();
-		if (!StringUtils.equals(Counterparty, companyName_cd) || !StringUtils.equals(Counterparty, companyName_oi)) {
+		if (!StringUtils.isTrimEmpty(companyName_cd) || !StringUtils.isTrimEmpty(companyName_oi)) {
+			String Counterparty = "";
+			if (CounterpartyValue.getValue() != null)
+				Counterparty = ((Company) CounterpartyValue.getValue()).getCompanyCode();
+			if (!StringUtils.isTrimEmpty(companyName_cd) && !StringUtils.equals(Counterparty, companyName_cd)) {
+				return "The invoice Counterparty and Cost Detail selected Company are inconsistent.";
+			}
 			
+			if (!StringUtils.isTrimEmpty(companyName_oi) && !StringUtils.equals(Counterparty, companyName_oi)) {
+				return "The invoice Counterparty and Offset Invoice selected Company are inconsistent.";
+			}
 		}
-		
 
 		return "";
 	}
