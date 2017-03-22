@@ -123,7 +123,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		table.setColumnHeader("contractRef", "Ref #");
 		table.setColumnHeader("contractDate", "Ctr Date");
 		table.setColumnHeader("status", "Status");
-		table.setColumnHeader("role", "Role");
+		table.setColumnHeader("role", "Buy/Sell");
 		table.setColumnHeader("counterparty", "CounterParty");
 		table.setColumnHeader("trader", "Trader");
 		table.setColumnHeader("action", "Action");
@@ -135,8 +135,8 @@ public class ContractView extends CustomComponent implements BaseView {
 																		// you
 																		// can
 																		// add
-																		// ""
 			@Override
+			// ""
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Contract elementData = (Contract) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
@@ -169,7 +169,13 @@ public class ContractView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Contract elementData = (Contract) itemId;
-				return new Label(elementData.getRoleId().getName());
+				String roleName = "";
+				if(elementData.getRoleId().getName().equals("Buyer")){
+					roleName="Buy";
+				}else if(elementData.getRoleId().getName().equals("Seller")){
+					roleName="Sell";
+				}
+				return new Label(roleName);
 			}
 		});
 

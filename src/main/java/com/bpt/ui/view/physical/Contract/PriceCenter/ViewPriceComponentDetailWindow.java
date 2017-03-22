@@ -125,6 +125,12 @@ public class ViewPriceComponentDetailWindow extends Window {
 	   
 	    Double WMT = resourceComponent.getValue();
 	    
+		if(contractResourcePrice.getComponentName().contains("Freight")&&resourceComponent.getBl()!=null){
+			WMT = resourceComponent.getBl().getWeight();
+		}else{
+			WMT = resourceComponent.getValue();
+		}
+		
 		Object[] linesTypicalWMT = new Object[4] ;
 		linesTypicalWMT[0] = new Label("WMT");
 		linesTypicalWMT[1] = new Label("Commodity Component");

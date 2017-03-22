@@ -157,9 +157,9 @@ public class AddContractInvoiceOffsetWindow extends Window {
 					contractInvoiceOffsets.add(contractInvoiceOffset);
 				}
 				
-				
 				linkInvoiceSelect.initLinkInvoiceData(contractInvoiceOffsets);
 			} catch (Exception se) {
+				se.printStackTrace();
 				Notification.show("Something is wrong!");
 			} finally {
 				submit.setEnabled(true);

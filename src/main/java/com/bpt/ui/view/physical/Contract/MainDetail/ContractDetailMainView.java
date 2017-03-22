@@ -544,22 +544,29 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(refName, 1, 0);
 
 		// Role
-		Label Role = new Label("Role:");
+		Label Role = new Label("Buy/Sell:");
 		Role.addStyleName("erp-form-label");
 		mainInfo.addComponent(Role, 2, 0);
 
 		roleValue = new OptionGroup();
 		roleValue.addStyleName("erp-radio");
 		roleValue.setRequired(true);
-		roleValue.setRequiredError("Role can not be null.");
+		roleValue.setRequiredError("Buy/Sell can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
 		roleValueGroup.setId(ItemConstants.GROUP_CONTRACT_ROLE);
 		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
 		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
 		roleValueContainer.addAll(roleValueList);
 		roleValue.setContainerDataSource(roleValueContainer);
-		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		roleValue.setItemCaptionPropertyId("name");
+		/*roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		roleValue.setItemCaptionPropertyId("name");*/
+		// 设置模式
+		roleValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		// 设置标题
+		for (Item it : roleValueList) {
+			String caption = it.getName().equals("Buyer")? "Buy" : "Sell";
+			roleValue.setItemCaption(it, caption);
+		}
 		roleValue.setValue(contract.getRoleId());
 		roleValue.addStyleName("horizontal");
 		mainInfo.addComponent(roleValue, 3, 0);
@@ -1192,7 +1199,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(refName, 1, 0);
 
 		// Role
-		Label Role = new Label("Role:");
+		Label Role = new Label("Buy/Sell:");
 		Role.addStyleName("erp-control-label");
 		role = new Label();
 		role.addStyleName("erp-form-control");
@@ -1378,7 +1385,15 @@ public class ContractDetailMainView extends CustomComponent {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 		refName.setValue(contract.getContractId());
-		role.setValue(contract.getRoleId().getName());
+		
+		if(contract.getRoleId().getName().equals("Buyer")){
+			role.setValue("Buy");
+		}else if(contract.getRoleId().getName().equals("Seller")){
+			role.setValue("Sell");
+		}else{
+			role.setValue("");
+		}
+		
 		status.setValue(contract.getStatusId().getStatusName());
 		counterpartyRef.setValue(contract.getCounterpartyRef());
 
