@@ -36,6 +36,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
@@ -45,6 +46,7 @@ import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
@@ -184,6 +186,10 @@ public class ContractDetailMainView extends CustomComponent {
 
 	@Autowired
 	private UserMemeberService userMemberService;
+	
+	@Autowired
+	private ContractStatusService contractStatusService;
+	
 
 	// 主信息容器
 	private ERPPanel mainInfoPanel;
@@ -391,17 +397,24 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		StatusSigned.addClickListener(e ->{
-			ContractStatus cs = new ContractStatus();
-			cs.setId(ItemConstants.CONTRACT_STATUS_ContractSigned);
-			contract.setStatusId(cs);			
+			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractSigned);
+			contract.setStatusId(status);			
 			contractService.save(contract);
+			
+			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+			view.updateData(status);
+					
 		});
 		
 		StatusFulfilled.addClickListener(e ->{
-			ContractStatus cs = new ContractStatus();
-			cs.setId(ItemConstants.CONTRACT_STATUS_ContractSigned);
+			ContractStatus cs = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractFulfill);
 			contract.setStatusId(cs);			
 			contractService.save(contract);
+			
+			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+			view.updateData(cs);
 		});
 		
 		ConCancel.addClickListener(e -> {
