@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -7,18 +8,26 @@ import java.util.List;
 import java.util.Set;
 import java.util.Vector;
 
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourceComponent;
+import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
+import com.bpt.service.PriceComponentService;
+import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.util.StringUtils;
+import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.RegexpValidator;
@@ -48,6 +57,11 @@ public class AddLCDetailWindow extends Window {
 	
 	private LCResourceService lcResourceService;
 	
+	private ContractresourcePriceService contractresourcePriceService;
+	private ExpressionCalculateService expressionCalculateService;
+	private PriceComponentService priceComponentService;
+	private ResourceComponentService resourceComponentService;
+	
 	private ApplicationContext context;
 
 	private Label ResourceRef;
@@ -68,8 +82,12 @@ public class AddLCDetailWindow extends Window {
 		center();
 		
 		contractResourceService = context.getBean(ContractresourceService.class);
-		
 		lcResourceService = context.getBean(LCResourceService.class);
+		
+		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
+		expressionCalculateService = context.getBean(ExpressionCalculateService.class);
+		priceComponentService = context.getBean(PriceComponentService.class);
+		resourceComponentService = context.getBean(ResourceComponentService.class);
 		
 		LCDetailList = new Vector();
 		
@@ -500,6 +518,7 @@ public class AddLCDetailWindow extends Window {
 		price.setRequired(true);
 		price.setRequiredError("Unit Price can not be null.");
 		price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Unit Price must be a decimal up to two places precision"));
+		price.setValue(countPrice(contractResource));
 		
 		Label totalamount = new Label();
 		
@@ -678,6 +697,88 @@ public class AddLCDetailWindow extends Window {
 		this.contract = contract;
 	}
 	
-	
+	private String countPrice(Contractresource resourceItem) {
+		DecimalFormat decimalFormat = new DecimalFormat("#########0.00");
+		
+		BigDecimal totalValue = new BigDecimal(0);
+		BigDecimal priceValue = new BigDecimal(0);
+		
+		Item provisionalPriceType = new Item();
+		provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
+		List<ContractResourcePrice> provisionaltypicalValueList = contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, provisionalPriceType);
+		
+		if (ObjectUtils.isEmpty(provisionaltypicalValueList))
+		return "";
+		
+		for (ContractResourcePrice crPrice : provisionaltypicalValueList) {
+			String componentDetail = StringUtils.ObjectToString(crPrice.getComponentDetail());
+			String componentName = StringUtils.ObjectToString(crPrice.getComponentName());
+			String uomType = crPrice.getUomType() == null ? "" : crPrice.getUomType().getName();
+			Integer precision = crPrice.getPrecision() == null ? 0 : crPrice.getPrecision();
+			
+			ContractResourcePrice contractResourcePrice = 
+		    		contractresourcePriceService.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(resourceItem, componentName, componentDetail, provisionalPriceType);
+		    Double unitValue =  
+		    		expressionCalculateService.getPrice(contractResourcePrice, "Contract Value");
+		    
+		    BigDecimal price = new BigDecimal(0);
+		    if (unitValue != null)
+		    	price = new BigDecimal(unitValue).setScale(precision, BigDecimal.ROUND_HALF_UP);
+			 
+		    BigDecimal amount = new BigDecimal(0);
+		    BigDecimal totalamount = new BigDecimal(0);
+		    BigDecimal unit = new BigDecimal(1);
+			
+			if(StringUtils.equals(uomType, "Total")){
+				amount = new BigDecimal(1);
+			}else{
+				PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
+			    ResourceComponent resourceComponent = 
+			    		resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(), "Contract Value", priceIndex);
+			    if(resourceComponent != null){
+			    	if(uomType.startsWith("WMT")){
+			    		//Freight 重量始终取装港或合同值
+			    		if(componentName.contains("Freight")){
+			    			if (resourceComponent.getBl() != null && resourceComponent.getBl().getWeight() != null)
+			    				amount = new BigDecimal(resourceComponent.getBl().getWeight());
+			    		}else{
+			    			if (resourceComponent.getValue() != null)
+			    				amount = new BigDecimal(resourceComponent.getValue());
+			    		}
+			    	}else{
+			    		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+			    		ResourceComponent unitComponent = 
+			    				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(), "Contract Value", unitIndex);
+			    		
+			    		BigDecimal v = new BigDecimal(0);
+			    		if (resourceComponent.getValue() != null)
+			    			v = new BigDecimal(resourceComponent.getValue());
+			    		
+			    		amount = new BigDecimal(100).subtract(v);
+			    		amount = v.multiply(amount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+			    	}
+			    }
+			    
+			    //DMTU or WMTU
+			    if(uomType.length() == 4){
+			    	PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
+		    		ResourceComponent unitComponent = 
+		    				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(), "Contract Value", unitIndex);
+		    		
+		    		if(unitComponent != null && unitComponent.getValue() != null){
+		    			unit = new BigDecimal(unitComponent.getValue());
+		    		}
+			    }
+			}
+		    
+			totalamount = price.multiply(amount).multiply(unit).setScale(precision, BigDecimal.ROUND_HALF_UP);
+			totalValue = totalValue.add(totalamount);
+		}
+		
+		if (resourceItem.getQuantity() != null)
+			priceValue = totalValue.divide(new BigDecimal(resourceItem.getQuantity()), 2, BigDecimal.ROUND_HALF_UP);
+		
+		return decimalFormat.format(priceValue.doubleValue());
+	}
 }
 
