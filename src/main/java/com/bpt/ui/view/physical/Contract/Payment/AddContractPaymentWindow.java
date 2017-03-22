@@ -304,7 +304,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		StatusValue = new Label();
 		gridLayout.addComponent(StatusValue, 5, 2);
 
-		Label estimatePaymentDate = new Label("Est Payment Date:");
+		Label estimatePaymentDate = new Label("Payment Due Date:");
 		estimatePaymentDateValue = new DateField();
 		estimatePaymentDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(estimatePaymentDate, 0, 3);
@@ -451,7 +451,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			else
 				contractPayment.setLc((Letterofcredit) LCValue.getValue());
 			
-			contractPayment.setEstPaymentDate(estimatePaymentDateValue.getValue());
+			contractPayment.setPaymentDueDate(estimatePaymentDateValue.getValue());
 			contractPayment.setPaymentDate(PaymentDateValue.getValue());
 			
 			if (payRoleBox.getValue() == null)
@@ -529,7 +529,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			else
 				contractPayment.setLc((Letterofcredit) LCValue.getValue());
 			
-			contractPayment.setEstPaymentDate(estimatePaymentDateValue.getValue());
+			contractPayment.setPaymentDueDate(estimatePaymentDateValue.getValue());
 			contractPayment.setPaymentDate(PaymentDateValue.getValue());
 			
 			if (payRoleBox.getValue() == null)
@@ -725,7 +725,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			AccountValue.setValue(contractPayment.getBankAccount());
 			BankValue.setValue(contractPayment.getBankAccount().getBank());
 		}
-		estimatePaymentDateValue.setValue(contractPayment.getEstPaymentDate());
+		estimatePaymentDateValue.setValue(contractPayment.getPaymentDueDate());
 		PaymentDateValue.setValue(contractPayment.getPaymentDate());
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		if(contractPayment.getRequestPaymentDate()!=null)

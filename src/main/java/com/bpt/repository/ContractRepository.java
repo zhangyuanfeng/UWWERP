@@ -1,6 +1,7 @@
 package com.bpt.repository;
 
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -37,4 +38,5 @@ public interface ContractRepository extends CrudRepository<Contract, Integer> {
 
 	@Query("select c from Contract c where c.statusId.id != :statusId")	 
 	public List<Contract> findByNotStatusId(@Param("statusId") Integer statusId);
+		
 }

@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.MarketElement;
@@ -64,5 +65,17 @@ public class MarketElementService {
 	
 	public List<MarketElement> findListByElementAndPeriod(PriceIndex element,Date Start, Date End){
 		return marketElementRepository.findListByElementAndPeriodOrderByDate(element, Start, End);
+	}
+	
+	public List<MarketElement> findByElementAndBeforeIndex(Integer element_id,String Day, Integer number){
+		return marketElementRepository.findByElementAndBeforeIndex(element_id, Day, number);
+	}
+
+	public List<MarketElement> findByElementAndAfterIndex(Integer element_id,String Day, Integer number){
+		return marketElementRepository.findByElementAndAfterIndex(element_id, Day, number);
+	}
+	
+	public MarketElement findByDateAndAlement(String date, PriceIndex element){
+		return marketElementRepository.findByDateAndAlement(date, element);
 	}
 }
