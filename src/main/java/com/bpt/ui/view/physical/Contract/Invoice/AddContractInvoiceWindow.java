@@ -639,16 +639,16 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		count = 0;
 		String companyName_oi = "";
 		
-		for (Iterator ids = linkInvoiceTable.getItemIds().iterator(); ids.hasNext();) {
-			int iid = (Integer) ids.next();
-			com.vaadin.data.Item item = table.getItem(iid);
-
-			Label label = (Label) (item.getItemProperty("counterParty").getValue());
+		for (ContractInvoiceOffset offset : linkInvoiceContainer.getItemIds()) {
+			Company counterParty = offset.getContractInvoice() == null ? null : offset.getContractInvoice().getCounterpartyId();
 
 			if (count == 0) {
-				companyName_oi = label.getValue();
+				if (counterParty != null)
+					companyName_oi = counterParty.getCompanyCode();
 			} else {
-				String tmp = label.getValue();
+				String tmp = "";
+				if (counterParty != null)
+					tmp = counterParty.getCompanyCode();
 
 				if (!StringUtils.equals(companyName_oi, tmp)) {
 					count += 1;

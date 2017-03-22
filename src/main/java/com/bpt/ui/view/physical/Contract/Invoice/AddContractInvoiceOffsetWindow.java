@@ -116,16 +116,17 @@ public class AddContractInvoiceOffsetWindow extends Window {
 				int count = 0;
 				String companyName = "";
 				int line = 1;
-				for (Iterator ids = invoiceTable.getItemIds().iterator(); ids.hasNext();) {
-					int iid = (Integer) ids.next();
-					com.vaadin.data.Item item = invoiceTable.getItem(iid);
-					CheckBox select = (CheckBox) (item.getItemProperty("select").getValue());
-					Label counterParty = (Label) (item.getItemProperty("counterParty").getValue());
-					if (select.getValue()) {
+				for (ContractInvoice invoice : invoiceContainer.getItemIds()) {
+					Company counterParty = invoice.getCounterpartyId();
+					
+					if (tempMap.containsKey(invoice.getId())) {
 						if (count == 0) {
-							companyName = counterParty.getValue();
+							if (counterParty != null)
+								companyName = counterParty.getCompanyCode();
 						} else {
-							String tmp = counterParty.getValue();
+							String tmp = "";
+							if (counterParty != null)
+								tmp = counterParty.getCompanyCode();
 
 							if (!StringUtils.equals(companyName, tmp)) {
 								submit.setEnabled(true);
@@ -140,7 +141,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 					line ++;
 				}
 				
-				if (!StringUtils.isTrimEmpty(companyName) && counterparty != null
+				if (!StringUtils.isTrimEmpty(companyName) && counterparty != null && counterparty.getId() != null
 						&& !StringUtils.equals(companyName, counterparty.getCompanyCode())) {
 					submit.setEnabled(true);
 					Notification.show("The selected company is not the same as the invoice Counterparty.");
@@ -294,7 +295,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 		companyContainer = new BeanItemContainer<Company>(Company.class);
 		companyComboBox.setContainerDataSource(companyContainer);
 		companyComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		companyComboBox.setItemCaptionPropertyId("companyName");
+		companyComboBox.setItemCaptionPropertyId("companyCode");
 
 		Label space1 = new Label("");
 		space1.setWidth("20px");

@@ -223,7 +223,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 				line ++;
 			}
 			
-			if (!StringUtils.isTrimEmpty(companyName) && counterparty != null
+			if (!StringUtils.isTrimEmpty(companyName) && counterparty != null && counterparty.getId() != null
 					&& !StringUtils.equals(companyName, counterparty.getCompanyCode())) {
 				submit.setEnabled(true);
 				Notification.show("The selected company is not the same as the invoice Counterparty.");
