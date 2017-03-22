@@ -150,7 +150,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		table.setColumnHeader("select", " ");
 		table.setColumnHeader("id", "id");
 		table.setColumnHeader("costType", "Cost Type");
-		table.setColumnHeader("counterParty", "Counter Party");
+		table.setColumnHeader("counterParty", "Counterparty");
 		table.setColumnHeader("costDetail", "Cost Detail");
 		table.setColumnHeader("amount", "Total Amount");
 		table.setColumnHeader("balAmount", "Bal. Amount");
@@ -192,19 +192,18 @@ public class AddContractInvoiceDetailWindow extends Window {
 				Label counterParty = (Label) (item.getItemProperty("counterParty").getValue());
 				
 				if (select.getValue()) {
-/*					if (count == 0) {
+					if (count == 0) {
 						companyName = counterParty.getValue();
 					} else {
 						String tmp = counterParty.getValue();
 
 						if (!StringUtils.equals(companyName, tmp)) {
-							count += 1;
 							submit.setEnabled(true);
 							Notification.show("Please select the same Company, error in line " + line + ".");
 							return ;
 						}
 					}
-*/					
+				
 					count ++;
 					
 					if (select.isEnabled()) {
@@ -222,6 +221,13 @@ public class AddContractInvoiceDetailWindow extends Window {
 				}
 				
 				line ++;
+			}
+			
+			if (!StringUtils.isTrimEmpty(companyName) && counterparty != null && counterparty.getId() != null
+					&& !StringUtils.equals(companyName, counterparty.getCompanyCode())) {
+				submit.setEnabled(true);
+				Notification.show("The selected company is not the same as the invoice Counterparty.");
+				return ;
 			}
 
 			invoiceSelect.initEditInvoiceData(InvoiceDetailList);
@@ -257,9 +263,11 @@ public class AddContractInvoiceDetailWindow extends Window {
 			Label costType = new Label(contractCost.getCostType().getName());
 			Label costDetail = new Label(contractCost.getDetail());
 			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
-			Label amount = new Label(contractCost.getAmount().toString());
+			
+			Double amountValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
+			Label amount = new Label(amountValue.toString());
 
-			Double bal = contractCost.getAmount()
+			Double bal = amountValue
 					- contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost);
 			Label balAmount = new Label(bal.toString());
 			Label currency = new Label(contractCost.getCurrency().getName());
@@ -277,7 +285,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
-		table.setPageLength(table.getItemIds().size());
+//		table.setPageLength(table.getItemIds().size());
 	}
 
 	public void initData(Company counterparty, Contract contract, List<ContractInvoiceDetail> selectInvoiceDetailList) {

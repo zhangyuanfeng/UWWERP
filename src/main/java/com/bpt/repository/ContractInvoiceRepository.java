@@ -7,6 +7,7 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.Item;
 
@@ -31,5 +32,9 @@ public interface ContractInvoiceRepository extends CrudRepository<ContractInvoic
 	public List<ContractInvoice> findByInvoiceByCompanyAndContract(@Param("companyCode") String companyCode,
 			@Param("contractId") String contractId);
 	
+	@Query(value = "select distinct d.contractInvoice from ContractInvoiceDetail d, Contract c where d.contractCost.contract=c and lower(c.contractId) like %:contractId%")
+	public List<ContractInvoice> findByInvoiceByContract(@Param("contractId") String contractId);
 
+	@Query(value = "from ContractInvoice i where i.counterpartyId.companyCode= :companyCode")
+	public List<ContractInvoice> findByInvoiceByCompany(@Param("companyCode") String companyCode);
 }
