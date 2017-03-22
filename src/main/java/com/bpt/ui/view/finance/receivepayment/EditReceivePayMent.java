@@ -18,8 +18,11 @@ import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -27,6 +30,7 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
@@ -121,6 +125,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		counterPartyLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(counterPartyLabel, 2, 0);
 		counterPartyBox = new ComboBox();
+		counterPartyBox.setRequired(true);
 		List<Company> counterpartyValueList = companyService.findAll();
 		BeanItemContainer<Company> counterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		counterpartyValueContainer.addAll(counterpartyValueList);
@@ -134,6 +139,8 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		amountLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(amountLabel, 4, 0);
 		amount = new TextField();
+		amount.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
 		amount.addStyleName("erp-form-control");
 		editGrid.addComponent(amount, 5, 0);
 
@@ -141,6 +148,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		currencyLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(currencyLabel, 0, 1);
 		currencyBox = new ComboBox();
+		currencyBox.setRequired(true);
 		List<Item> currencyList = itemService.findByGroup(ItemConstants.GROUP_CURRENCY_TYPE);
 		BeanItemContainer<Item> currencyContainer = new BeanItemContainer<Item>(Item.class);
 		currencyContainer.addAll(currencyList);
@@ -203,6 +211,18 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 	}
 
 	public void initEvent() {
+		
+		amount.addValueChangeListener(e1 -> {
+			try {
+				amount.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException e2) {
+				Notification.show(e2.getMessage());
+				amount.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+		});
+
 		counterPartyBox.addValueChangeListener(e -> {
 			bankValueContainer.removeAllItems();				
 			List<Company> bankValueList = bankAccountService.findCompanyBank((Company) counterPartyBox.getValue());
@@ -223,6 +243,19 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		});
 
 		submitBtn.addClickListener(e -> {
+			if(counterPartyBox.getValue()==null){
+				NotificationUtil.error("Counter Party can not be null！");
+				return;
+			}
+			
+			if(amount.getValue().equals("")){
+				NotificationUtil.error("Amount can not be null");
+				return;
+			}
+			if(currencyBox.getValue()==null){
+				NotificationUtil.error("Currency can not be bull");
+				return;
+			}
 
 			contractPayment.setPaymentRef(paymentRef.getValue());
 
