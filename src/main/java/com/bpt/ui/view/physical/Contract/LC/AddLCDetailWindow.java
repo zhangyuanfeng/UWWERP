@@ -753,12 +753,15 @@ public class AddLCDetailWindow extends Window {
 			    		ResourceComponent unitComponent = 
 			    				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(), "Contract Value", unitIndex);
 			    		
-			    		BigDecimal v = new BigDecimal(0);
 			    		if (resourceComponent.getValue() != null)
-			    			v = new BigDecimal(resourceComponent.getValue());
+		    				amount = new BigDecimal(resourceComponent.getValue());
 			    		
-			    		amount = new BigDecimal(100).subtract(v);
-			    		amount = v.multiply(amount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+			    		BigDecimal moisture = new BigDecimal(0);
+			    		if (unitComponent.getValue() != null)
+			    			moisture = new BigDecimal(unitComponent.getValue());
+			    		
+			    		moisture = new BigDecimal(100).subtract(moisture);
+			    		amount = moisture.multiply(amount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 			    	}
 			    }
 			    
