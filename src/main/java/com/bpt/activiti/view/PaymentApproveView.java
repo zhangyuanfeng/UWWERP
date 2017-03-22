@@ -208,8 +208,8 @@ public class PaymentApproveView extends CustomComponent {
 			BankValue.setValue(contractPayment.getBankAccount().getBank().getCompanyName());
 		}
 		SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM-dd");  
-		if(contractPayment.getEstPaymentDate()!=null)
-			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getEstPaymentDate()));
+		if(contractPayment.getPaymentDueDate()!=null)
+			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDueDate()));
 		if(contractPayment.getPaymentDate()!=null)
 			PaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDate()));
 		if(contractPayment.getRequestPaymentDate()!=null)

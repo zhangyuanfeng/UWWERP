@@ -96,6 +96,7 @@ public class UpdatePayMentWindow extends Window {
 		trustReceiptService=context.getBean(TrustReceiptService.class);
 		initUI();
 		initEvent();
+		setModal(true);
 
 	}
 
@@ -218,7 +219,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(StatusValue, 5, 2);
 
 		//Est Payment Date
-		Label estimatePaymentDate = new Label("Est Payment Date:");
+		Label estimatePaymentDate = new Label("Payment Due Date:");
 		estimatePaymentDate.addStyleName("erp-control-label");
 		estimatePaymentDateValue = new Label();
 		estimatePaymentDateValue.addStyleName("erp-form-control");
@@ -452,8 +453,8 @@ public class UpdatePayMentWindow extends Window {
 			BankValue.setValue(contractPayment.getBankAccount().getBank().getCompanyName());
 		}
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		if (contractPayment.getEstPaymentDate() != null)
-			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getEstPaymentDate()));
+		if (contractPayment.getPaymentDueDate() != null)
+			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDueDate()));
 		if (contractPayment.getPaymentDate() != null)
 			PaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDate()));
 		if (contractPayment.getRequestPaymentDate() != null)

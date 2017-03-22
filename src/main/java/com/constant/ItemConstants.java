@@ -131,7 +131,7 @@ public class ItemConstants {
 	public static final int ITEM_CONTRACT = 26;
 	// 商品组成
 	public static final int ITEM_COMMODITY_COMPONENT = 15;
-	// 商品组成
+	// 付款草稿
 	public static final int ITEM_PAYMENT_DRAFT = 35;
 	// 申请付款
 	public static final int ITEM_PAYMENT_REQUEST = 36;	
@@ -139,6 +139,13 @@ public class ItemConstants {
 	public static final int ITEM_APPROVED=37;
 	// 付款Reject
 	public static final int ITEM_PAYMENT_REJECT = 40;
+	// 收到付款
+	public static final int ITEM_PAYMENT_RECEIEVED=246;	
+	//收款
+	public static final int ITEM_PAYMENT_ROLE_DEBET=192;
+	//付款
+	public static final int ITEM_PAYMENT_ROLE_CREDIT=191;
+	
 	// 采购费
 	public static final int ITEM_Provisional_Price_Cost = 29;
 

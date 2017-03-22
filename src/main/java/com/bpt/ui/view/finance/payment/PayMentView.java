@@ -89,7 +89,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 		table.setColumnHeader("currency", "Currency");
 		table.setColumnHeader("status", "Status");
 		table.setColumnHeader("payRole", "Payment Role");
-		table.setColumnHeader("estPaymentDate", "Est. Payment Date");
+		table.setColumnHeader("paymentDueDate", "Payment Due Date");
 		table.setColumnHeader("paymentDate", "Payment Date");
 		table.setColumnHeader("requestPaymentDate", "Request Date");
 		table.setColumnHeader("requestBy", "Request By");
@@ -187,7 +187,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 
 
 		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "status", "payRole",
-				"estPaymentDate", "paymentDate", "requestPaymentDate", "requestBy", "detail","action");
+				"paymentDueDate", "paymentDate", "requestPaymentDate", "requestBy", "detail","action");
 		
 		return table;
 	}
