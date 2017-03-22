@@ -1156,18 +1156,26 @@ public class AddLCWindow extends Window {
 							&& lcresource.getResource().getContract() != null)
 						contract = lcresource.getResource().getContract();
 			}
+			
+			if(lc.getImported().equals("Import")){
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("LCConfirm").latestVersion().singleResult();
 
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("LCConfirm").latestVersion().singleResult();
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+				variables.put("eventType", "LC");
+				variables.put("eventAction", "Submit");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(lc.getId()).toString());
 
-			Map<String, String> variables = new HashMap<String, String>();
-			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-			variables.put("eventType", "LC");
-			variables.put("eventAction", "Submit");
-			variables.put("eventUser", getCurrentUser().getUserid());
-			variables.put("eventId", new Integer(lc.getId()).toString());
+				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
 
-			ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
+			}else{
+				//出口LC不需要审批，直接由财务通知
+				Item approved = new Item();
+				approved.setId(ItemConstants.ITEM_LC_Approved);
+				lc = lcService.save(lc);
+			}
 
 			commitAfter();						
 		});
