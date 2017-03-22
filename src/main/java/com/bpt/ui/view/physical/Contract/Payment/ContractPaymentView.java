@@ -15,7 +15,6 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -35,8 +34,6 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 	private ContractPaymentService contractPaymentService;
 
 	private BeanItemContainer<ContractPayment> container;
-
-	private Label ContractReference;
 
 	private ERPPanel panel;
 
@@ -91,7 +88,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 		table.setColumnHeader("currency", "Currency");
 		table.setColumnHeader("status", "Status");
 		table.setColumnHeader("payRole", "Payment Role");
-		table.setColumnHeader("estPaymentDate", "Est. Payment Date");
+		table.setColumnHeader("estPaymentDate", "Payment Due Date");
 		table.setColumnHeader("paymentDate", "Payment Date");
 		table.setColumnHeader("requestPaymentDate", "Request Date");
 		table.setColumnHeader("requestBy", "Request By");
@@ -229,7 +226,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 		});
 
 		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "status", "payRole",
-				"estPaymentDate", "paymentDate", "requestPaymentDate", "requestBy", "detail", "Action");
+				"paymentDueDate", "paymentDate", "requestPaymentDate", "requestBy", "detail", "Action");
 		table.setWidth("100%");
 
 	}

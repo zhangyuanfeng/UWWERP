@@ -199,8 +199,8 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				linesTypical[0] = new Label(typicalValue.getComponentName());
 				linesTypical[1] = new Label(typicalValue.getComponentDetail());
-				linesTypical[2] = new Label(typicalValue.getUomType().getName());
-				linesTypical[3] = new Label(typicalValue.getPrecision().toString());
+				linesTypical[2] = new Label(typicalValue.getUomType()!=null?typicalValue.getUomType().getName():null);
+				linesTypical[3] = new Label(typicalValue.getPrecision()!=null?typicalValue.getPrecision().toString():null);
 				linesTypical[4] = new Label();
 				linesTypical[5] = new Label();
 				Button componentDetail = new Button("Detail");
@@ -363,8 +363,8 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				linesTypical[0] = new Label(typicalValue.getComponentName());
 				linesTypical[1] = new Label(typicalValue.getComponentDetail());
-				linesTypical[2] = new Label(typicalValue.getUomType().getName());
-				linesTypical[3] = new Label(typicalValue.getPrecision().toString());
+				linesTypical[2] = new Label(typicalValue.getUomType()!=null?typicalValue.getUomType().getName():null);
+				linesTypical[3] = new Label(typicalValue.getPrecision()!=null?typicalValue.getPrecision().toString():null);
 				linesTypical[4] = new Label();
 				linesTypical[5] = new Label();
 				Button componentDetail = new Button("Detail");
@@ -484,7 +484,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				    if(resourceComponent!=null){
 				    	if(uom.getValue().toString().startsWith("WMT")){
 				    		//Freight 重量始终取装港或合同值
-				    		if(ComponentName.getValue().contains("Freight")||!provisionalQuantityPeriod.getValue().equals("Contract Value")){
+				    		if(ComponentName.getValue().contains("Freight")&&!provisionalQuantityPeriod.getValue().equals("Contract Value")){
 				    			amount = resourceComponent.getBl().getWeight();
 				    		}else{
 				    			amount = resourceComponent.getValue();

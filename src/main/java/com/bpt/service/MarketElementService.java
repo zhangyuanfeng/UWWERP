@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.MarketElement;
@@ -30,12 +31,12 @@ public class MarketElementService {
 		if (ObjectUtils.isEmpty(marketElementList))
 			return marketElementList;
 		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		
 		for (MarketElement element : marketElementList) {
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-			
 			if (element.getDate() == null && element.getElement() == null)
 				continue;
-			
+
 			MarketElement tmp = marketElementRepository.findByDateAndAlement(sdf.format(element.getDate()), element.getElement());
 			
 			if (tmp != null) {
@@ -64,5 +65,17 @@ public class MarketElementService {
 	
 	public List<MarketElement> findListByElementAndPeriod(PriceIndex element,Date Start, Date End){
 		return marketElementRepository.findListByElementAndPeriodOrderByDate(element, Start, End);
+	}
+	
+	public List<MarketElement> findByElementAndBeforeIndex(Integer element_id,String Day, Integer number){
+		return marketElementRepository.findByElementAndBeforeIndex(element_id, Day, number);
+	}
+
+	public List<MarketElement> findByElementAndAfterIndex(Integer element_id,String Day, Integer number){
+		return marketElementRepository.findByElementAndAfterIndex(element_id, Day, number);
+	}
+	
+	public MarketElement findByDateAndAlement(String date, PriceIndex element){
+		return marketElementRepository.findByDateAndAlement(date, element);
 	}
 }

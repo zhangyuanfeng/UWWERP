@@ -1,6 +1,8 @@
 package com.bpt.service;
 
 import java.util.List;
+import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -59,5 +61,10 @@ public class LCResourceService {
 
 	public Double findTotalAmountByLCAndResourceAndLC(Item lcstatus, Contractresource resource, Letterofcredit lc) {
 		return lcResourceRepository.findTotalAmountByLCAndResourceAndLC(lcstatus, resource, lc);
+	}
+	
+	public Set<LcResourceMapping> findByLc(String lcRef){
+		return lcResourceRepository.findByLc(lcRef);
+		
 	}
 }

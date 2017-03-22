@@ -73,6 +73,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private DateField InvoiceDateValue;
 	private TextField detailValue;
 
+	private Button save;
 	private Button submit;
 
 	private ItemService itemService;
@@ -157,15 +158,17 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		InvoiceRefValue.addValueChangeListener(e -> {
 			try {
 				InvoiceRefValue.validate();
+				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				InvoiceRefValue.setValidationVisible(true);
+				save.setEnabled(false);
 				submit.setEnabled(false);
 			}
 		});
 
-		Label CounterParty = new Label("Counter Party");
+		Label CounterParty = new Label("Counterparty");
 		gridLayout.addComponent(CounterParty, 2, 0);
 
 		CounterpartyValue = new ComboBox();
@@ -201,10 +204,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		AmountValue.addValueChangeListener(e -> {
 			try {
 				AmountValue.validate();
+				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				AmountValue.setValidationVisible(true);
+				save.setEnabled(false);
 				submit.setEnabled(false);
 			}
 		});
@@ -245,10 +250,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		detailValue.addValueChangeListener(e -> {
 			try {
 				detailValue.validate();
+				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				detailValue.setValidationVisible(true);
+				save.setEnabled(false);
 				submit.setEnabled(false);
 			}
 		});
@@ -276,7 +283,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		table.setColumnHeader("resrouceRef", "Resource Ref");
 		table.setColumnHeader("costId", "Cost Id");
 		table.setColumnHeader("costType", "Cost Type");
-		table.setColumnHeader("counterParty", "Counter Party");
+		table.setColumnHeader("counterParty", "Counterparty");
 		table.setColumnHeader("costDetail", "Cost Detail");
 		table.setColumnHeader("amount", "Total Amount");
 		table.setColumnHeader("balAmount", "Bal. Amount");
@@ -307,10 +314,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		linkInvoiceGridLayout.setSpacing(true);
 		linkInvoiceGridLayout.setWidth("100%");
 
-		Label linkVoice = new Label("Link Invoice:");
+		Label linkVoice = new Label("Offset Invoice:");
 		linkInvoiceGridLayout.addComponent(linkVoice, 0, 0);
 
-		Button addLinkVoice = new Button("Add LinkInvoice");
+		Button addLinkVoice = new Button("Add Offset Invoice");
 		linkInvoiceGridLayout.addComponent(addLinkVoice, 3, 0);
 
 		addLinkVoice.addClickListener(e -> {
@@ -329,7 +336,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		mainLayout.addComponent(ActionLayout);
 		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 		
-		Button save = new Button("Save Draft");
+		save = new Button("Save Draft");
 		save.addStyleName("erp-btn erp-primary erp-mr-5");
 		save.addClickListener(e -> {
 			save.setEnabled(false);
@@ -492,7 +499,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		linkInvoiceTable.setPageLength(linkInvoiceTable.size());
 
 		linkInvoiceTable.setColumnHeader("invoiceRef", "Invoice Ref");
-		linkInvoiceTable.setColumnHeader("counterParty", "Counter Party");
+		linkInvoiceTable.setColumnHeader("counterParty", "Counterparty");
 		linkInvoiceTable.setColumnHeader("status", "Status");
 		linkInvoiceTable.setColumnHeader("amount", "Amount");
 		linkInvoiceTable.setColumnHeader("currency", "Currency");
@@ -590,27 +597,25 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 	private String checkDetailTable(List<ContractInvoiceDetail> contractInvoiceDetails) {
 		int count = 0;
-		String companyName = "";
+		String companyName_cd = "";
 
 		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
 			com.vaadin.data.Item item = table.getItem(iid);
 
-/*			Label label = (Label) (item.getItemProperty("counterParty").getValue());
+			Label label = (Label) (item.getItemProperty("counterParty").getValue());
 
 			if (count == 0) {
-				companyName = label.getValue();
+				companyName_cd = label.getValue();
 			} else {
 				String tmp = label.getValue();
 
-				if (!StringUtils.equals(companyName, tmp)) {
+				if (!StringUtils.equals(companyName_cd, tmp)) {
 					count += 1;
-//					Notification.show("Please select the same Company, error in line " + count + ".");
-//					return new ArrayList<ContractInvoiceDetail>();
-					return "Please select the same Company, error in line " + count + ".";
+					return "Cost Detail: Please select the same Company, error in line " + count + ".";
 				}
 			}
-*/
+
 			TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
 			Label contractCostid = (Label) (item.getItemProperty("costId").getValue());
 			ContractCost contractCost = contractCostService.findById(new Integer(contractCostid.getValue()).intValue());
@@ -629,6 +634,42 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoiceDetails.add(InvoiceDetail);
 			count++;
+		}
+		
+		count = 0;
+		String companyName_oi = "";
+		
+		for (ContractInvoiceOffset offset : linkInvoiceContainer.getItemIds()) {
+			Company counterParty = offset.getContractInvoice() == null ? null : offset.getContractInvoice().getCounterpartyId();
+
+			if (count == 0) {
+				if (counterParty != null)
+					companyName_oi = counterParty.getCompanyCode();
+			} else {
+				String tmp = "";
+				if (counterParty != null)
+					tmp = counterParty.getCompanyCode();
+
+				if (!StringUtils.equals(companyName_oi, tmp)) {
+					count += 1;
+					return "Offset Invoice: Please select the same Company, error in line " + count + ".";
+				}
+			}
+			
+			count ++;
+		}
+		
+		if (!StringUtils.isTrimEmpty(companyName_cd) || !StringUtils.isTrimEmpty(companyName_oi)) {
+			String Counterparty = "";
+			if (CounterpartyValue.getValue() != null)
+				Counterparty = ((Company) CounterpartyValue.getValue()).getCompanyCode();
+			if (!StringUtils.isTrimEmpty(companyName_cd) && !StringUtils.equals(Counterparty, companyName_cd)) {
+				return "The invoice Counterparty and Cost Detail selected Company are inconsistent.";
+			}
+			
+			if (!StringUtils.isTrimEmpty(companyName_oi) && !StringUtils.equals(Counterparty, companyName_oi)) {
+				return "The invoice Counterparty and Offset Invoice selected Company are inconsistent.";
+			}
 		}
 
 		return "";
@@ -666,7 +707,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Label costType = new Label(invoiceDetail.getContractCost().getCostType().getName());
 			Label costDetail = new Label(invoiceDetail.getContractCost().getDetail());
 			Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
-			Label amount = new Label(invoiceDetail.getContractCost().getAmount().toString());
+			Double amountValue = invoiceDetail.getContractCost().getAmount();
+			Label amount = new Label(amountValue == null ? "0.00" : amountValue.toString());
 
 			Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService
 					.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
@@ -677,23 +719,28 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
 					"The Pay Amount Value is a Double and has 1-3 decimal places."));
 			payAmount.addValueChangeListener(e -> {
+				Double payAmountValue = 0D;
+				if (!StringUtils.isTrimEmpty(payAmount.getValue())) {
+					payAmountValue = new Double(payAmount.getValue());
+				}
 				try {
 					payAmount.validate();
-					Double totalAmount = 0.0;
-					for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
-						int iid = (Integer) ids.next();
-						com.vaadin.data.Item item = table.getItem(iid);
-						TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
-						totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());
+					
+					if (payAmountValue.doubleValue() > bal.doubleValue()) {
+						Notification.show("Pay Amount can not exceed Bal. Amount.");
+						submit.setEnabled(false);
+						return ;
 					}
 					
-					DecimalFormat df = new DecimalFormat("###.00"); 
-					AmountValue.setValue(df.format(totalAmount));
+					calculateAmount();
+					
+					save.setEnabled(true);
 					submit.setEnabled(true);
 
 				} catch (InvalidValueException e2) {
 					Notification.show(e2.getMessage());
 					payAmount.setValidationVisible(true);
+					save.setEnabled(false);
 					submit.setEnabled(false);
 				}
 			});
@@ -821,7 +868,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				Label costType = new Label(invoiceDetail.getContractCost().getCostType().getName());
 				Label costDetail = new Label(invoiceDetail.getContractCost().getDetail());
 				Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
-				Label amount = new Label(invoiceDetail.getContractCost().getAmount().toString());
+				
+				Double amountValue = invoiceDetail.getContractCost().getAmount();
+				Label amount = new Label(amountValue == null ? "0.00" : amountValue.toString());
 
 				Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService
 						.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
@@ -833,25 +882,29 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
 						"The Pay Amount Value is a Double and has 1-3 decimal places."));
 				payAmount.addValueChangeListener(e -> {
+					Double payAmountValue = 0D;
+					if (!StringUtils.isTrimEmpty(payAmount.getValue())) {
+						payAmountValue = new Double(payAmount.getValue());
+					}
 					try {
 						payAmount.validate();
-						/*
-						 * Double totalAmount = 0.0; for (Iterator ids =
-						 * table.getItemIds().iterator(); ids.hasNext();) { int
-						 * iid = (Integer) ids.next(); com.vaadin.data.Item item
-						 * = table.getItem(iid); TextField payAmountSelect =
-						 * (TextField)
-						 * (item.getItemProperty("payAmount").getValue());
-						 * totalAmount +=
-						 * NumberUtils.parseDouble(payAmountSelect.getValue());
-						 * } AmountValue.setValue(totalAmount.toString());
-						 */
+						
+						if (payAmountValue.doubleValue() > bal.doubleValue()) {
+							Notification.show("Pay Amount can not exceed Bal. Amount.");
+							save.setEnabled(false);
+							submit.setEnabled(false);
+							return ;
+						}
+						
 						calculateAmount();
+						
+						save.setEnabled(true);
 						submit.setEnabled(true);
 
 					} catch (InvalidValueException e2) {
 						Notification.show(e2.getMessage());
 						payAmount.setValidationVisible(true);
+						save.setEnabled(false);
 						submit.setEnabled(false);
 					}
 				});
@@ -934,7 +987,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				amount = amount - invoice.getAmount();
 			}
 		}
-		DecimalFormat df = new DecimalFormat("###.00"); 
+		DecimalFormat df = new DecimalFormat("###,###,##0.00"); 
 		AmountValue.setValue(df.format(amount));
 	}
 

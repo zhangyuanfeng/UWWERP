@@ -1,6 +1,7 @@
 package com.bpt.util.calculate;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
@@ -16,6 +17,7 @@ import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Ladingbill;
+import com.bpt.entity.MarketElement;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
@@ -125,6 +127,10 @@ public class ExpressionCalculateService {
 					customOperatorExpressionModel);
 
 			String userexpression = contractResourcePrice.getComponentDetail();
+			
+			if(userexpression!=null&&userexpression.startsWith("-")){
+				userexpression = "0"+userexpression;
+			}
 
 			StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
 
@@ -223,7 +229,75 @@ public class ExpressionCalculateService {
 					gcLast.add(Calendar.MONTH, 1);
 					endDay = gcLast.getTime();
 					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
-				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period) {
+				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus2) {
+					Date eventDate = getEventDate(resourcePriceQp);
+					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+					gcLast.setTime(eventDate);
+					gcLast.add(Calendar.MONTH, 2);
+					gcLast.set(Calendar.DAY_OF_MONTH, 1);
+					startDay = gcLast.getTime();
+					gcLast.add(Calendar.MONTH, 1);
+					endDay = gcLast.getTime();
+					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus3) {
+					Date eventDate = getEventDate(resourcePriceQp);
+					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+					gcLast.setTime(eventDate);
+					gcLast.add(Calendar.MONTH, 3);
+					gcLast.set(Calendar.DAY_OF_MONTH, 1);
+					startDay = gcLast.getTime();
+					gcLast.add(Calendar.MONTH, 1);
+					endDay = gcLast.getTime();
+					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus4) {
+					Date eventDate = getEventDate(resourcePriceQp);
+					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+					gcLast.setTime(eventDate);
+					gcLast.add(Calendar.MONTH, 4);
+					gcLast.set(Calendar.DAY_OF_MONTH, 1);
+					startDay = gcLast.getTime();
+					gcLast.add(Calendar.MONTH, 1);
+					endDay = gcLast.getTime();
+					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Index) {
+					Date eventDate = getEventDate(resourcePriceQp);
+					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+					gcLast.setTime(eventDate);
+					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() + 1);
+					
+					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+					List<MarketElement> elementLists = new Vector();
+					elementLists.addAll(marketElementRepository.findByElementAndBeforeIndex(priceIndex.getId(), sdf.format(eventDate), resourcePriceQp.getDayBefore()));
+					elementLists.add(marketElementRepository.findByDateAndAlement(sdf.format(eventDate), priceIndex));
+					elementLists.addAll(marketElementRepository.findByElementAndAfterIndex(priceIndex.getId(), sdf.format(gcLast.getTime()), resourcePriceQp.getDayAfter()));
+					
+					Double totalValue = 0.0;
+					for(MarketElement element :elementLists){
+						totalValue = totalValue + element.getValue();
+					}
+					if(elementLists.size() > 0){
+						value = totalValue/elementLists.size();
+					}
+				}else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Index) {
+					Date eventDate = getEventDate(resourcePriceQp);
+					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+					gcLast.setTime(eventDate);
+					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() + 1);
+					
+					List<MarketElement> elementLists = new Vector();
+					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+					elementLists.addAll(marketElementRepository.findByElementAndBeforeIndex(priceIndex.getId(), sdf.format(eventDate), resourcePriceQp.getDayBefore()));
+					elementLists.addAll(marketElementRepository.findByElementAndAfterIndex(priceIndex.getId(), sdf.format(gcLast.getTime()), resourcePriceQp.getDayAfter()));
+					
+					Double totalValue = 0.0;
+					for(MarketElement element :elementLists){
+						totalValue = totalValue + element.getValue();
+					}
+					if(elementLists.size() > 0){
+						value = totalValue/elementLists.size();
+					}
+				}
+				else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period) {
 					Date eventDate = getEventDate(resourcePriceQp);
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
@@ -238,7 +312,7 @@ public class ExpressionCalculateService {
 						startDay = resourcePriceQp.getStartDay();
 					if (resourcePriceQp.getEndDay() != null)
 						endDay = resourcePriceQp.getEndDay();
-					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
+					value = marketElementRepository.findByElementAndLEPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period) {
 					Date eventDate = getEventDate(resourcePriceQp);
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
@@ -246,18 +320,16 @@ public class ExpressionCalculateService {
 					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());
 					startDay = gcLast.getTime();
 					endDay = eventDate;
-					Double value1 = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 					gcLast.setTime(eventDate);
 					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());
 					gcLast.setTime(eventDate);
 					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + 1);
-					startDay = gcLast.getTime();
+					Date startDay2 = gcLast.getTime();
 					gcLast.setTime(eventDate);
 					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() + 1);
 					endDay = gcLast.getTime();
-					Double value2 = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
-					if (value1 != null && value2 != null)
-						value = (value1 + value2) / 2;
+
+					value = marketElementRepository.findByElementAndUnContinuePeriod(priceIndex,startDay,endDay,eventDate,startDay2);
 				}				
 				precisionValue=	resourcePriceQp.getPrecisionValue();				
 			}

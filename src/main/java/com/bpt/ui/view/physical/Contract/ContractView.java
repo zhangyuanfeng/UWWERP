@@ -262,13 +262,7 @@ public class ContractView extends CustomComponent implements BaseView {
 
 		@Override
 		public void menuSelected(MenuItem selectedItem) {
-			
-			for (MenuItem item : status.getItems()) {
-                item.setChecked(false);
-            }
-			selectedItem.setChecked(true);
-			container.removeAllItems();
-			container.addAll(contractService.findByStatusId(contractStatus));
+			updateData( contractStatus);
 		}
 
 	}
@@ -296,4 +290,23 @@ public class ContractView extends CustomComponent implements BaseView {
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
+	
+	
+	public void updateData(ContractStatus contractStatus){
+		//将被选中的菜单
+		MenuItem selectedItem = null;
+		List<MenuItem> items = status.getItems();
+		//遍历菜单，设置默认状态，找出要被选择的菜单
+		for(MenuItem item:items){
+			if(item.getText().equals(contractStatus.getStatusName())){
+				selectedItem = item;
+			}			
+			item.setChecked(false);
+		}
+		selectedItem.setChecked(true);
+		
+		container.removeAllItems();
+		container.addAll(contractService.findByStatusId(contractStatus));
+	}
+
 }

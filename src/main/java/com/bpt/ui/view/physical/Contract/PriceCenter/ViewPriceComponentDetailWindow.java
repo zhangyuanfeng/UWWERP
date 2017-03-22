@@ -209,7 +209,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 			
 			detail.addClickListener(e->{
 				ViewPriceComponentQPWindow viewPriceComponentQPWindow = new ViewPriceComponentQPWindow(context);
-				viewPriceComponentQPWindow.setWidth("700");
+				viewPriceComponentQPWindow.setWidth("1200");
 				viewPriceComponentQPWindow.initData(contractResourcePrice,priceIndex.getComponentCode(),new Double(value.getRealValue()).toString());
 				UI.getCurrent().addWindow(viewPriceComponentQPWindow);
 			});
