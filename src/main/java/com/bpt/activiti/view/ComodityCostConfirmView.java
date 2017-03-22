@@ -80,7 +80,7 @@ public class ComodityCostConfirmView  extends CustomComponent{
 	
 	private Label QuantityPeriodLabel;
 	
-	private Label ParameterPeriodLabel ;
+	private Label ParameterPeriodLabel;
 	
 	private Label TotalPrice;
 	

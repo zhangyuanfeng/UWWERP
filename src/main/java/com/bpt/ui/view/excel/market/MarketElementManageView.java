@@ -25,6 +25,7 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
@@ -116,6 +117,7 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 		searchBtn.setWidth("120px");
 		searchBtn.addStyleName("erp-form-control");
 		barlayout.addComponent(searchBtn);
+		
 		
 		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
