@@ -30,12 +30,12 @@ public class MarketElementService {
 		if (ObjectUtils.isEmpty(marketElementList))
 			return marketElementList;
 		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		
 		for (MarketElement element : marketElementList) {
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-			
 			if (element.getDate() == null && element.getElement() == null)
 				continue;
-			
+
 			MarketElement tmp = marketElementRepository.findByDateAndAlement(sdf.format(element.getDate()), element.getElement());
 			
 			if (tmp != null) {

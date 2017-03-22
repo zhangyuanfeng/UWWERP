@@ -25,6 +25,6 @@ public interface MarketElementRepository extends CrudRepository<MarketElement, I
 	
 	public List<MarketElement> findAll();
 	
-	@Query("SELECT p FROM MarketElement p where TIME_FORMAT(date, '%Y-%m-%d') = ?1 AND element = ?2")
+	@Query("SELECT p FROM MarketElement p where DATE_FORMAT(p.date, '%Y-%m-%d') = ?1 AND p.element = ?2")
 	public MarketElement findByDateAndAlement(String date, PriceIndex element);
 }
