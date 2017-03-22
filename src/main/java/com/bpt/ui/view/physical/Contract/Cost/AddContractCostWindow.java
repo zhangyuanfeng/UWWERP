@@ -47,6 +47,8 @@ public class AddContractCostWindow extends Window {
 	private ComboBox costTypeValue;
 	private ComboBox counterpartyValue;
 	private DateField costDateValue;
+	private TextField unitPriceValue;
+	private TextField quantityValue;
 	private TextField amountValue;
 	private ComboBox currencyValue;
 	private TextField detailValue;
@@ -98,7 +100,7 @@ public class AddContractCostWindow extends Window {
 		mainLayout.setMargin(true);
 		// 表单布局
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(2, 8);
+		GridLayout gridLayout = new GridLayout(2, 10);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("80%");
 
@@ -142,16 +144,52 @@ public class AddContractCostWindow extends Window {
 		costDateValue = new DateField();
 		gridLayout.addComponent(costDateValue, 1, 3);
 
+		Label UnitPrice = new Label("Unit Price");
+		gridLayout.addComponent(UnitPrice, 0, 4);
+		unitPriceValue = new TextField();
+		unitPriceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+				"The Unit Price is a Double and has 1-3 decimal places."));
+		gridLayout.addComponent(unitPriceValue, 1, 4);
+		unitPriceValue.addValueChangeListener(e -> {
+			try {
+				unitPriceValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				unitPriceValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+
+		Label Quantity = new Label("Quantity");
+		gridLayout.addComponent(Quantity, 0, 5);
+		quantityValue = new TextField();
+		quantityValue.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quality is a Double and has 1-3 decimal places."));
+		gridLayout.addComponent(quantityValue, 1, 5);
+		quantityValue.addValueChangeListener(e -> {
+			try {
+				quantityValue.validate();
+				updateAmount();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				quantityValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+
 		Label Amount = new Label("Amount");
-		gridLayout.addComponent(Amount, 0, 4);
+		gridLayout.addComponent(Amount, 0, 6);
 		amountValue = new TextField();
 		amountValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
-		gridLayout.addComponent(amountValue, 1, 4);
+		gridLayout.addComponent(amountValue, 1, 6);
 
 		amountValue.addValueChangeListener(e -> {
 			try {
 				amountValue.validate();
+				updateAmount();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
@@ -161,7 +199,7 @@ public class AddContractCostWindow extends Window {
 		});
 
 		Label Currency = new Label("Currency");
-		gridLayout.addComponent(Currency, 0, 5);
+		gridLayout.addComponent(Currency, 0, 7);
 		currencyValue = new ComboBox();
 		ItemGroup currencyValueGroup = new ItemGroup();
 		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
@@ -172,17 +210,17 @@ public class AddContractCostWindow extends Window {
 		currencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		currencyValue.setItemCaptionPropertyId("name");
 		currencyValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(currencyValue, 1, 5);
+		gridLayout.addComponent(currencyValue, 1, 7);
 
 		Label detail = new Label("Detail");
-		gridLayout.addComponent(detail, 0, 6);
+		gridLayout.addComponent(detail, 0, 8);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 characters.", 0, 255, true));
-		gridLayout.addComponent(detailValue, 1, 6);
+		gridLayout.addComponent(detailValue, 1, 8);
 
 		Label paymentTerm = new Label("Payment Term");
-		gridLayout.addComponent(paymentTerm, 0, 7);
+		gridLayout.addComponent(paymentTerm, 0, 9);
 		gridLayout.setComponentAlignment(paymentTerm, Alignment.MIDDLE_CENTER);
 		paymentTermValue = new ComboBox();
 		List<Item> paymentTermList = itemService.findByGroup(ItemConstants.GROUP_PAYMENT_TERM);
@@ -193,7 +231,7 @@ public class AddContractCostWindow extends Window {
 		paymentTermValue.setItemCaptionPropertyId("name");
 		paymentTermValue.setNullSelectionAllowed(false);
 
-		gridLayout.addComponent(paymentTermValue, 1, 7);
+		gridLayout.addComponent(paymentTermValue, 1, 9);
 
 		detailValue.addValueChangeListener(e -> {
 			try {
@@ -230,16 +268,31 @@ public class AddContractCostWindow extends Window {
 			contractCost.setUpdateBy(getCurrentUser());
 			contractCost.setUpdateTime(new Date());
 
-			contractCost.setCostType((Item) costTypeValue.getValue());
-			contractCost.setCompany((Company) counterpartyValue.getValue());
+			if (costTypeValue.getValue() != null)
+				contractCost.setCostType((Item) costTypeValue.getValue());
+
+			if (counterpartyValue.getValue() != null)
+				contractCost.setCompany((Company) counterpartyValue.getValue());
+
 			contractCost.setDate(costDateValue.getValue());
+
+			if (unitPriceValue.getValue() != null && (!unitPriceValue.getValue().equals("")))
+				contractCost.setUnit_price(new Double(unitPriceValue.getValue()));
+
+			if (quantityValue.getValue() != null && (!quantityValue.getValue().equals("")))
+				contractCost.setQuantity(new Double(quantityValue.getValue()));
 
 			if (amountValue.getValue() != null && (!amountValue.getValue().equals("")))
 				contractCost.setAmount(new Double(amountValue.getValue()));
 
-			contractCost.setCurrency((Item) currencyValue.getValue());
-			contractCost.setDetail(detailValue.getValue());
-			contractCost.setPaymentTerm((Item) paymentTermValue.getValue());
+			if (currencyValue.getValue() != null)
+				contractCost.setCurrency((Item) currencyValue.getValue());
+
+			if (!detailValue.getValue().trim().equals(""))
+				contractCost.setDetail(detailValue.getValue());
+
+			if (paymentTermValue.getValue() != null)
+				contractCost.setPaymentTerm((Item) paymentTermValue.getValue());
 
 			// 因不确定哪些必输,暂时这么处理，否则会报空指针错误
 			if (costCenterValue.getValue() != null) {
@@ -305,10 +358,29 @@ public class AddContractCostWindow extends Window {
 		counterpartyValue.setValue(contractCost.getCompany());
 		costDateValue.setValue(contractCost.getDate());
 		detailValue.setValue(contractCost.getDetail());
+		if (contractCost.getUnit_price() != null)
+			unitPriceValue.setValue(contractCost.getUnit_price().toString());
+		if (contractCost.getQuantity() != null)
+			quantityValue.setValue(contractCost.getQuantity().toString());
 		if (contractCost.getAmount() != null)
 			amountValue.setValue(contractCost.getAmount().toString());
 		currencyValue.setValue(contractCost.getCurrency());
 		paymentTermValue.setValue(contractCost.getPaymentTerm());
+	}
+
+	private void updateAmount() {
+		Double unitPrice = (double) 0;
+		if (!unitPriceValue.getValue().equals("")) {
+			unitPrice = Double.parseDouble(unitPriceValue.getValue().trim());
+		}
+
+		Double quantity = (double) 0;
+		if (!quantityValue.getValue().equals("")) {
+			quantity = Double.parseDouble(quantityValue.getValue().trim());
+		}
+
+		Double amount = unitPrice * quantity;
+		amountValue.setValue(amount.toString());
 	}
 
 	// 提交后关闭

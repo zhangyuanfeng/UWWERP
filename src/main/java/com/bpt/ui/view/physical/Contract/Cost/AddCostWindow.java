@@ -49,6 +49,8 @@ public class AddCostWindow extends Window {
 	private ComboBox costTypeValue;
 	private ComboBox counterpartyValue;
 	private DateField costDateValue;
+	private TextField unitPriceValue;
+	private TextField quantityValue;
 	private TextField amountValue;
 	private ComboBox currencyValue;
 	private TextField detailValue;
@@ -102,7 +104,7 @@ public class AddCostWindow extends Window {
 		setContent(mainLayout);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(2, 9);
+		GridLayout gridLayout = new GridLayout(2, 11);
 		gridLayout.addStyleName("erp-form");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
@@ -173,6 +175,42 @@ public class AddCostWindow extends Window {
 		Label ChargeTime = new Label("Charge Time");
 		costDateValue = new DateField();
 
+		Label UnitPrice = new Label("Unit Price");
+		unitPriceValue = new TextField();
+		unitPriceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+				"The Unit Price is a Double and has 1-3 decimal places."));
+
+		unitPriceValue.addValueChangeListener(e -> {
+			try {
+				unitPriceValue.validate();
+				updateAmount();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				unitPriceValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+
+		});
+
+		Label Quantity = new Label("Quantity");
+		quantityValue = new TextField();
+		quantityValue.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quality is a Double and has 1-3 decimal places."));
+
+		quantityValue.addValueChangeListener(e -> {
+			try {
+				quantityValue.validate();
+				updateAmount();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				quantityValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+
+		});
+
 		Label Amount = new Label("Amount");
 		amountValue = new TextField();
 		amountValue.addValidator(
@@ -235,14 +273,18 @@ public class AddCostWindow extends Window {
 		gridLayout.addComponent(counterpartyValue, 1, 3);
 		gridLayout.addComponent(ChargeTime, 0, 4);
 		gridLayout.addComponent(costDateValue, 1, 4);
-		gridLayout.addComponent(Amount, 0, 5);
-		gridLayout.addComponent(amountValue, 1, 5);
-		gridLayout.addComponent(Currency, 0, 6);
-		gridLayout.addComponent(currencyValue, 1, 6);
-		gridLayout.addComponent(detail, 0, 7);
-		gridLayout.addComponent(detailValue, 1, 7);
-		gridLayout.addComponent(paymentTerm, 0, 8);
-		gridLayout.addComponent(paymentTermValue, 1, 8);
+		gridLayout.addComponent(UnitPrice, 0, 5);
+		gridLayout.addComponent(unitPriceValue, 1, 5);
+		gridLayout.addComponent(Quantity, 0, 6);
+		gridLayout.addComponent(quantityValue, 1, 6);
+		gridLayout.addComponent(Amount, 0, 7);
+		gridLayout.addComponent(amountValue, 1, 7);
+		gridLayout.addComponent(Currency, 0, 8);
+		gridLayout.addComponent(currencyValue, 1, 8);
+		gridLayout.addComponent(detail, 0, 9);
+		gridLayout.addComponent(detailValue, 1, 9);
+		gridLayout.addComponent(paymentTerm, 0, 10);
+		gridLayout.addComponent(paymentTermValue, 1, 10);
 
 		// 提交
 		submit = new Button("Submit");
@@ -280,15 +322,31 @@ public class AddCostWindow extends Window {
 
 			contractCost.setUpdateBy(getCurrentUser());
 			contractCost.setUpdateTime(new Date());
-
-			contractCost.setCostType((Item) costTypeValue.getValue());
-			contractCost.setCompany((Company) counterpartyValue.getValue());
 			contractCost.setDate(costDateValue.getValue());
+
+			if (costTypeValue.getValue() != null)
+				contractCost.setCostType((Item) costTypeValue.getValue());
+
+			if (counterpartyValue.getValue() != null)
+				contractCost.setCompany((Company) counterpartyValue.getValue());
+
+			if (currencyValue.getValue() != null)
+				contractCost.setCurrency((Item) currencyValue.getValue());
+
+			if (paymentTermValue.getValue() != null)
+				contractCost.setPaymentTerm((Item) paymentTermValue.getValue());
+
+			if (!detailValue.getValue().trim().equals(""))
+				contractCost.setDetail(detailValue.getValue());
+
+			if (!unitPriceValue.getValue().equals(""))
+				contractCost.setUnit_price(new Double(unitPriceValue.getValue()));
+
+			if (quantityValue.getValue() != null && (!quantityValue.getValue().equals("")))
+				contractCost.setQuantity(new Double(quantityValue.getValue()));
+
 			if (amountValue.getValue() != null && (!amountValue.getValue().equals("")))
 				contractCost.setAmount(new Double(amountValue.getValue()));
-			contractCost.setCurrency((Item) currencyValue.getValue());
-			contractCost.setDetail(detailValue.getValue());
-			contractCost.setPaymentTerm((Item) paymentTermValue.getValue());
 
 			if (!costCenter.equals(contract.getContractId())) {
 				contractCost.setContractresource(contractresource);
@@ -324,6 +382,21 @@ public class AddCostWindow extends Window {
 		setModal(true);
 	}
 
+	private void updateAmount() {
+		Double unitPrice = (double) 0;
+		if (!unitPriceValue.getValue().equals("")) {
+			unitPrice = Double.parseDouble(unitPriceValue.getValue().trim());
+		}
+
+		Double quantity = (double) 0;
+		if (!quantityValue.getValue().equals("")) {
+			quantity = Double.parseDouble(quantityValue.getValue().trim());
+		}
+
+		Double amount = unitPrice * quantity;
+		amountValue.setValue(amount.toString());
+	}
+
 	public void initNewCost(Contract contract) {
 	}
 
@@ -347,6 +420,10 @@ public class AddCostWindow extends Window {
 		counterpartyValue.setValue(contractCost.getCompany());
 		costDateValue.setValue(contractCost.getDate());
 		detailValue.setValue(contractCost.getDetail());
+		if (contractCost.getUnit_price() != null)
+			unitPriceValue.setValue(contractCost.getUnit_price().toString());
+		if (contractCost.getQuantity() != null)
+			quantityValue.setValue(contractCost.getQuantity().toString());
 		if (contractCost.getAmount() != null)
 			amountValue.setValue(contractCost.getAmount().toString());
 		currencyValue.setValue(contractCost.getCurrency());

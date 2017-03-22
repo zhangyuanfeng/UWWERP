@@ -27,19 +27,19 @@ import com.vaadin.ui.Table.ColumnGenerator;
 public class ContractDetailCostView extends CustomComponent implements CostRefresh {
 
 	private ApplicationContext context;
-	
+
 	private Contract contract;
-	
+
 	private ContractCostService contractCostService;
-		
+
 	// 2017-02-24 BE-67
 	private ERPPanel panel;
 	private BeanItemContainer<ContractCost> container;
 	private Table table;
-	
+
 	private ERPPanel otherPanel;
 	private BeanItemContainer<ContractCost> otherContainer;
-	private Table otherTable ;
+	private Table otherTable;
 
 	public ContractDetailCostView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -64,7 +64,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		panel.setHeight("");
 		panel.setPanelHeight("250px");
 		panel.setHeader("Contract Reference");
-		
+
 		// Commodity Cost
 		Label commodityCost = new Label("Commodity Cost");
 		panel.addBodyContent(commodityCost);
@@ -82,6 +82,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		table.setColumnHeader("costType", "Cost Type");
 		table.setColumnHeader("counterparty", "Counterparty");
 		table.setColumnHeader("date", "Charge Time");
+		table.setColumnHeader("unit_price", "Unit Price");
+		table.setColumnHeader("quantity", "Quantity");
 		table.setColumnHeader("amount", "Amount");
 		table.setColumnHeader("currency", "Currency");
 		table.setColumnHeader("detail", "Detail");
@@ -131,12 +133,12 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 			}
 		});
-		
+
 		table.addGeneratedColumn("paymentTerm", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				return new Label(elementData.getPaymentTerm()==null?"":elementData.getPaymentTerm().getName());
+				return new Label(elementData.getPaymentTerm() == null ? "" : elementData.getPaymentTerm().getName());
 
 			}
 		});
@@ -145,7 +147,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				return new Label(elementData.getStatus()==null?"":elementData.getStatus().getName());
+				return new Label(elementData.getStatus() == null ? "" : elementData.getStatus().getName());
 
 			}
 		});
@@ -171,8 +173,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			}
 		});
 
-		table.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail","paymentTerm","status",
-				"Action");
+		table.setVisibleColumns("contractResource", "costType", "counterparty", "date", "unit_price", "quantity",
+				"amount", "currency", "detail", "paymentTerm", "status", "Action");
 
 		// 2017-02-24 BE-67
 		// 自定义容器
@@ -187,12 +189,13 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherPanel.addHeaderBtns(addContract);
 		addContract.addStyleName("erp-btn erp-primary");
 		addContract.addClickListener(e -> {
-			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context, ContractDetailCostView.this);
+			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context,
+					ContractDetailCostView.this);
 			addContractEventWindow.initNewCost(contract);
 			addContractEventWindow.setWidth("500px");
 			UI.getCurrent().addWindow(addContractEventWindow);
 		});
-		
+
 		// Other Cost
 		Label otherCost = new Label("Other Cost");
 		otherPanel.addBodyContent(otherCost);
@@ -210,6 +213,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherTable.setColumnHeader("costType", "Cost Type");
 		otherTable.setColumnHeader("counterparty", "Counterparty");
 		otherTable.setColumnHeader("date", "Charge Time");
+		otherTable.setColumnHeader("unit_price", "Unit Price");
+		otherTable.setColumnHeader("quantity", "Quantity");
 		otherTable.setColumnHeader("amount", "Amount");
 		otherTable.setColumnHeader("currency", "Currency");
 		otherTable.setColumnHeader("detail", "Detail");
@@ -246,6 +251,9 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
+				if (elementData.getCompany().getCompanyCode() == null)
+					return null;
+
 				return new Label(elementData.getCompany().getCompanyCode());
 
 			}
@@ -264,7 +272,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				return new Label(elementData.getPaymentTerm()==null?"":elementData.getPaymentTerm().getName());
+				return new Label(elementData.getPaymentTerm() == null ? "" : elementData.getPaymentTerm().getName());
 
 			}
 		});
@@ -273,13 +281,12 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				return new Label(elementData.getStatus()==null?"":elementData.getStatus().getName());
+				return new Label(elementData.getStatus() == null ? "" : elementData.getStatus().getName());
 
 			}
 		});
 
-		
-		otherTable.addGeneratedColumn("Action", new ColumnGenerator() { 
+		otherTable.addGeneratedColumn("Action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
@@ -287,7 +294,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				Button editButton = new Button("Edit");
 
 				editButton.addClickListener(e -> {
-					AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context, ContractDetailCostView.this);
+					AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context,
+							ContractDetailCostView.this);
 					addContractEventWindow.initEditData(elementData);
 					addContractEventWindow.setWidth("500");
 					UI.getCurrent().addWindow(addContractEventWindow);
@@ -307,28 +315,27 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			}
 		});
 
-		otherTable.setVisibleColumns("contractResource", "costType", "counterparty", "date", "amount", "currency", "detail", "paymentTerm","status",
-				"Action");
+		otherTable.setVisibleColumns("contractResource", "costType", "counterparty", "date", "unit_price", "quantity",
+				"amount", "currency", "detail", "paymentTerm", "status", "Action");
 	}
 
-
-	public void initDate(Contract contract){
+	public void initDate(Contract contract) {
 		this.contract = contract;
-		
+
 		ItemGroup group = new ItemGroup();
 		group.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
-		
-		panel.setHeader("Contract Reference: "+contract.getContractId());
+
+		panel.setHeader("Contract Reference: " + contract.getContractId());
 		container.removeAllItems();
 		container.addAll(contractCostService.findByContractAndCostTypeItemGroup(contract, group));
-		
+
 		group.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
-		
-		otherPanel.setHeader("Contract Reference: "+contract.getContractId());
+
+		otherPanel.setHeader("Contract Reference: " + contract.getContractId());
 		otherContainer.removeAllItems();
 		otherContainer.addAll(contractCostService.findByContractAndCostTypeItemGroup(contract, group));
 	}
-	
+
 	public Contract getContract() {
 		return contract;
 	}
@@ -336,7 +343,6 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	public void setContract(Contract contract) {
 		this.contract = contract;
 	}
-
 
 	@Override
 	public void refresh(Contract contract) {
