@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.Invoice;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -19,6 +20,7 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.util.StringUtils;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.BeanItemContainer;
@@ -78,7 +80,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 		if (contract != null)
 			contractRefValue.setValue(contract.getContractId());
 		if (counterparty != null) {
-			companyComboBox.setEnabled(false);
+//			companyComboBox.setEnabled(false);
 			companyComboBox.setValue(counterparty);
 		}
 
@@ -111,13 +113,51 @@ public class AddContractInvoiceOffsetWindow extends Window {
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
 			try {
+				int count = 0;
+				String companyName = "";
+				int line = 1;
+				for (Iterator ids = invoiceTable.getItemIds().iterator(); ids.hasNext();) {
+					int iid = (Integer) ids.next();
+					com.vaadin.data.Item item = invoiceTable.getItem(iid);
+					CheckBox select = (CheckBox) (item.getItemProperty("select").getValue());
+					Label counterParty = (Label) (item.getItemProperty("counterParty").getValue());
+					if (select.getValue()) {
+						if (count == 0) {
+							companyName = counterParty.getValue();
+						} else {
+							String tmp = counterParty.getValue();
+
+							if (!StringUtils.equals(companyName, tmp)) {
+								submit.setEnabled(true);
+								Notification.show("Please select the same Company, error in line " + line + ".");
+								return ;
+							}
+						}
+						
+						count ++;
+					}
+					
+					line ++;
+				}
+				
+				if (!StringUtils.isTrimEmpty(companyName) && counterparty != null
+						&& !StringUtils.equals(companyName, counterparty.getCompanyCode())) {
+					submit.setEnabled(true);
+					Notification.show("The selected company is not the same as the invoice Counterparty.");
+					return ;
+				}
+				
 				List<ContractInvoiceOffset> contractInvoiceOffsets = new ArrayList<>();
+				
 				Set<Entry<Integer, ContractInvoice>> entrys = tempMap.entrySet();
 				for (Entry<Integer, ContractInvoice> entry : entrys) {
+					count ++;
 					ContractInvoiceOffset contractInvoiceOffset = new ContractInvoiceOffset();
 					contractInvoiceOffset.setLinkContractInvoice(entry.getValue());
 					contractInvoiceOffsets.add(contractInvoiceOffset);
 				}
+				
+				
 				linkInvoiceSelect.initLinkInvoiceData(contractInvoiceOffsets);
 			} catch (Exception se) {
 				Notification.show("Something is wrong!");
@@ -148,7 +188,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-		setCaption("Add LinkInvoice");
+		setCaption("Add Offset Invoice");
 		center();
 		setModal(true);
 		setContent(mainLayout);
@@ -165,7 +205,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 
 		invoiceTable.setColumnHeader("select", "");
 		invoiceTable.setColumnHeader("invoiceRef", "Invoice Ref");
-		invoiceTable.setColumnHeader("counterParty", "Counter Party");
+		invoiceTable.setColumnHeader("counterParty", "Counterparty");
 		invoiceTable.setColumnHeader("status", "Status");
 		invoiceTable.setColumnHeader("amount", "Amount");
 		invoiceTable.setColumnHeader("currency", "Currency");

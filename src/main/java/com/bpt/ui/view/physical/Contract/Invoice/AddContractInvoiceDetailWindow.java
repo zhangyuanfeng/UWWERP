@@ -150,7 +150,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		table.setColumnHeader("select", " ");
 		table.setColumnHeader("id", "id");
 		table.setColumnHeader("costType", "Cost Type");
-		table.setColumnHeader("counterParty", "Counter Party");
+		table.setColumnHeader("counterParty", "Counterparty");
 		table.setColumnHeader("costDetail", "Cost Detail");
 		table.setColumnHeader("amount", "Total Amount");
 		table.setColumnHeader("balAmount", "Bal. Amount");
@@ -192,19 +192,18 @@ public class AddContractInvoiceDetailWindow extends Window {
 				Label counterParty = (Label) (item.getItemProperty("counterParty").getValue());
 				
 				if (select.getValue()) {
-/*					if (count == 0) {
+					if (count == 0) {
 						companyName = counterParty.getValue();
 					} else {
 						String tmp = counterParty.getValue();
 
 						if (!StringUtils.equals(companyName, tmp)) {
-							count += 1;
 							submit.setEnabled(true);
 							Notification.show("Please select the same Company, error in line " + line + ".");
 							return ;
 						}
 					}
-*/					
+				
 					count ++;
 					
 					if (select.isEnabled()) {
@@ -222,6 +221,13 @@ public class AddContractInvoiceDetailWindow extends Window {
 				}
 				
 				line ++;
+			}
+			
+			if (!StringUtils.isTrimEmpty(companyName) && counterparty != null
+					&& !StringUtils.equals(companyName, counterparty.getCompanyCode())) {
+				submit.setEnabled(true);
+				Notification.show("The selected company is not the same as the invoice Counterparty.");
+				return ;
 			}
 
 			invoiceSelect.initEditInvoiceData(InvoiceDetailList);
