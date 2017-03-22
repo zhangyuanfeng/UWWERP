@@ -987,7 +987,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				amount = amount - invoice.getAmount();
 			}
 		}
-		DecimalFormat df = new DecimalFormat("###,###,##0.00"); 
+		DecimalFormat df = new DecimalFormat("###0.00"); 
 		AmountValue.setValue(df.format(amount));
 	}
 

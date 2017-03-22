@@ -139,7 +139,10 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	ContractInvoice elementData = (ContractInvoice) itemId;
-	    		return new Label(elementData.getInvoiceStatusId().getName());
+		    	if(elementData.getInvoiceStatusId()!=null)
+		    		return new Label(elementData.getInvoiceStatusId().getName());
+		    	else 
+		    		return new Label();
 		    	
 		    }
 		});
