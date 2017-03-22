@@ -708,7 +708,7 @@ public class AddLCDetailWindow extends Window {
 		List<ContractResourcePrice> provisionaltypicalValueList = contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, provisionalPriceType);
 		
 		if (ObjectUtils.isEmpty(provisionaltypicalValueList))
-		return "";
+		return "0.00";
 		
 		for (ContractResourcePrice crPrice : provisionaltypicalValueList) {
 			String componentDetail = StringUtils.ObjectToString(crPrice.getComponentDetail());
@@ -718,7 +718,10 @@ public class AddLCDetailWindow extends Window {
 			
 			ContractResourcePrice contractResourcePrice = 
 		    		contractresourcePriceService.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(resourceItem, componentName, componentDetail, provisionalPriceType);
-		    Double unitValue =  
+		    if (contractResourcePrice == null)
+		    	continue;
+			
+			Double unitValue =  
 		    		expressionCalculateService.getPrice(contractResourcePrice, "Contract Value");
 		    
 		    BigDecimal price = new BigDecimal(0);

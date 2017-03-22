@@ -27,6 +27,7 @@ public class MarketElement implements Serializable {
 	@Column(name="element_value")
 	private Double value;
 
+	@Column(name="element_date")
 	private Date date;
 
 	public MarketElement() {
