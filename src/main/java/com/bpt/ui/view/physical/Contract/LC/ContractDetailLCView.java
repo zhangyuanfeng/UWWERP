@@ -110,7 +110,10 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
-				return new Label(elementData.getStatus().getName());
+				if(elementData.getStatus()!=null)
+					return new Label(elementData.getStatus().getName());
+				else
+					return new Label();
 
 			}
 		});
