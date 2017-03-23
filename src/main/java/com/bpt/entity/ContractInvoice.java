@@ -59,6 +59,9 @@ public class ContractInvoice implements Serializable {
 
 	@Column(name = "update_time")
 	private Date updateTime;
+	
+	@Column(name = "counterparty_ref")
+	private String counterpartyRef;
 
 	public ContractInvoice() {
 	}
@@ -87,13 +90,13 @@ public class ContractInvoice implements Serializable {
 		this.invoiceRef = invoiceRef;
 	}
 
-	/*
-	 * public Company getCounterpartyId() { return counterpartyId; }
-	 * 
-	 * 
-	 * public void setCounterpartyId(Company counterpartyId) {
-	 * this.counterpartyId = counterpartyId; }
-	 */
+	public Company getCounterpartyId() {
+		return counterpartyId;
+	}
+
+	public void setCounterpartyId(Company counterpartyId) {
+		this.counterpartyId = counterpartyId;
+	}
 
 	public Date getCreateDate() {
 		return createDate;
@@ -119,14 +122,6 @@ public class ContractInvoice implements Serializable {
 		this.invoiceStatusId = invoiceStatusId;
 	}
 
-	public Item getInvoiceType() {
-		return invoiceType;
-	}
-
-	public void setInvoiceType(Item invoiceType) {
-		this.invoiceType = invoiceType;
-	}
-
 	public Item getCurrency() {
 		return currency;
 	}
@@ -135,12 +130,12 @@ public class ContractInvoice implements Serializable {
 		this.currency = currency;
 	}
 
-	public Company getCounterpartyId() {
-		return counterpartyId;
+	public Item getInvoiceType() {
+		return invoiceType;
 	}
 
-	public void setCounterpartyId(Company counterpartyId) {
-		this.counterpartyId = counterpartyId;
+	public void setInvoiceType(Item invoiceType) {
+		this.invoiceType = invoiceType;
 	}
 
 	public User getCreateBy() {
@@ -173,6 +168,14 @@ public class ContractInvoice implements Serializable {
 
 	public void setUpdateTime(Date updateTime) {
 		this.updateTime = updateTime;
+	}
+
+	public String getCounterpartyRef() {
+		return counterpartyRef;
+	}
+
+	public void setCounterpartyRef(String counterpartyRef) {
+		this.counterpartyRef = counterpartyRef;
 	}
 
 	@Override

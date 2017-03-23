@@ -13,64 +13,55 @@ import javax.persistence.*;
 @NamedQuery(name="Company.findAll", query="SELECT c FROM Company c")
 public class Company implements Serializable {
 	private static final long serialVersionUID = 1L;
+	
+	@Id
+	@GeneratedValue(strategy=GenerationType.AUTO)
 	private Integer id;
+	
+	@Column(name="company_code")
 	private String companyCode;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="company_type_id")
 	private Item companyType;
 	
+	@Column(name="company_name")
 	private String companyName;
 	
+	@Column(name="company_name_cn")
 	private String companyNameCn;
+	
+	@Column(name="company_address")
 	private String companyAddress;
+	
+	@Column(name="company_phone")
 	private String companyPhone;
+	
+	@Column(name="company_fax")
 	private String companyFax;
+	
+	@Column(name="company_email")
 	private String companyEmail;
 
 	public Company() {
 	}
 
-	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	@Column(unique=true, nullable=false)
 	public Integer getId() {
-		return this.id;
+		return id;
 	}
 
 	public void setId(Integer id) {
 		this.id = id;
 	}
 
-
-	@Column(name="company_code", nullable=false, length=20)
 	public String getCompanyCode() {
-		return this.companyCode;
+		return companyCode;
 	}
 
 	public void setCompanyCode(String companyCode) {
 		this.companyCode = companyCode;
 	}
 
-
-	@Column(name="company_name", nullable=false, length=255)
-	public String getCompanyName() {
-		return this.companyName;
-	}
-
-	public void setCompanyName(String companyName) {
-		this.companyName = companyName;
-	}
-
-
-	@Column(name="company_name_cn", length=255)
-	public String getCompanyNameCn() {
-		return this.companyNameCn;
-	}
-
-	public void setCompanyNameCn(String companyNameCn) {
-		this.companyNameCn = companyNameCn;
-	}
-
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="company_type_id", nullable=false)
 	public Item getCompanyType() {
 		return companyType;
 	}
@@ -78,8 +69,23 @@ public class Company implements Serializable {
 	public void setCompanyType(Item companyType) {
 		this.companyType = companyType;
 	}
-	
-	@Column(name="company_address", length=255)
+
+	public String getCompanyName() {
+		return companyName;
+	}
+
+	public void setCompanyName(String companyName) {
+		this.companyName = companyName;
+	}
+
+	public String getCompanyNameCn() {
+		return companyNameCn;
+	}
+
+	public void setCompanyNameCn(String companyNameCn) {
+		this.companyNameCn = companyNameCn;
+	}
+
 	public String getCompanyAddress() {
 		return companyAddress;
 	}
@@ -88,7 +94,6 @@ public class Company implements Serializable {
 		this.companyAddress = companyAddress;
 	}
 
-	@Column(name="company_phone", length=255)
 	public String getCompanyPhone() {
 		return companyPhone;
 	}
@@ -97,7 +102,6 @@ public class Company implements Serializable {
 		this.companyPhone = companyPhone;
 	}
 
-	@Column(name="company_fax", length=255)
 	public String getCompanyFax() {
 		return companyFax;
 	}
@@ -106,7 +110,6 @@ public class Company implements Serializable {
 		this.companyFax = companyFax;
 	}
 
-	@Column(name="company_email", length=255)
 	public String getCompanyEmail() {
 		return companyEmail;
 	}
