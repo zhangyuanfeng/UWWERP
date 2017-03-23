@@ -77,10 +77,13 @@ public class AddLCDetailWindow extends Window {
 	// 2017-02-21 BE-49
 	private Contract contract;
 	
-	public AddLCDetailWindow(@Autowired ApplicationContext context)  {  
+	private AddLCWindow window ;
+	
+	public AddLCDetailWindow(@Autowired ApplicationContext context,AddLCWindow window )  {  
 		super(); // Set window caption			
 		center();
 		
+		this.window = window;
 		contractResourceService = context.getBean(ContractresourceService.class);
 		lcResourceService = context.getBean(LCResourceService.class);
 		
@@ -115,7 +118,7 @@ public class AddLCDetailWindow extends Window {
 				count ++;
 			}
 			
-			AddLCResourceWindow addLCResourceWindow = new AddLCResourceWindow(context, contract);
+			AddLCResourceWindow addLCResourceWindow = new AddLCResourceWindow(context, contract,this);
 			addLCResourceWindow.setData(lc, existSet);
 			addLCResourceWindow.setWidth("1000");
 			UI.getCurrent().addWindow(addLCResourceWindow);
@@ -206,20 +209,7 @@ public class AddLCDetailWindow extends Window {
 				LCDetailList.add(LCDetail);
 				count ++;
 			}
-			
-			AddLCWindow window = null;
-			
-			View currentView = UI.getCurrent().getNavigator().getCurrentView();
-			if (currentView instanceof LCView) {
-				LCView view = (LCView) currentView;
-				
-				window = view.getAddLCWindow();
-			} else if (currentView instanceof ContractDetail) {
-				ContractDetail view = (ContractDetail) currentView;
-				
-				window = view.getLcSheet().getAddLCWindow();
-			}
-			
+					
 			if (window != null) {
 				window.setLcResourceMappingList(LCDetailList);
 				window.refreshEditData();

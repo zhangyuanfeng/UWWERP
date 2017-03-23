@@ -771,7 +771,7 @@ public class AddLCWindow extends Window {
 		detailsLayout.setComponentAlignment(editButton, Alignment.MIDDLE_CENTER);
 
 		editButton.addClickListener(e -> {
-			addLCDetailWindow = new AddLCDetailWindow(context);
+			addLCDetailWindow = new AddLCDetailWindow(context,this);
 			addLCDetailWindow.setLc(lc, contract);
 			addLCDetailWindow.initData(LcResourceMappingList);
 			//addContractPaymentDetailWindow.initData(contract,PaymentDetailList);
