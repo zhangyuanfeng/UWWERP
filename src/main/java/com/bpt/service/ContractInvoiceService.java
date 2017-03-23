@@ -139,16 +139,17 @@ public class ContractInvoiceService {
 		}
 		
 		DecimalFormat df = new DecimalFormat("00"); 
-		int number = 1;
+		int number = 0;
 		
 		if (resource != null && resource.getId() != null)
 			number = contractInvoiceRepository.findforInvoiceRef(resource);
-		else if (resource.getContract() != null && resource.getContract().getId() != null)
+		else if (resource != null && resource.getContract() != null && resource.getContract().getId() != null)
 			number = contractInvoiceRepository.findforInvoiceRef(resource.getContract());
 		else {
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
 			
 			number = contractInvoiceRepository.findforInvoiceRef();
+			number += 1;
 			
 			return sdf.format(new Date()) + df.format(number);
 		}
