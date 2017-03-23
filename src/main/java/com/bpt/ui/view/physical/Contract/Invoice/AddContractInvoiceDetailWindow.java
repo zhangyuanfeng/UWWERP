@@ -148,7 +148,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		table = new Table();
         table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("select", " ");
-		table.setColumnHeader("id", "id");
+		table.setColumnHeader("id", "Cost ID");
 		table.setColumnHeader("contractresource", "Resource Ref.");
 		table.setColumnHeader("costType", "Cost Type");
 		table.setColumnHeader("counterParty", "Counterparty");
@@ -309,8 +309,8 @@ public class AddContractInvoiceDetailWindow extends Window {
 
 			Object[] linesTypical = new Object[9];
 			linesTypical[0] = select;
-			linesTypical[1] = resourceRef;
-			linesTypical[2] = id;
+			linesTypical[1] = id;
+			linesTypical[2] = resourceRef;
 			linesTypical[3] = costType;
 			linesTypical[4] = counterParty;
 			linesTypical[5] = costDetail;

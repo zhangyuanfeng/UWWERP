@@ -36,7 +36,7 @@ public interface ContractInvoiceRepository extends CrudRepository<ContractInvoic
 	@Query(value = "select distinct d.contractInvoice from ContractInvoiceDetail d, Contract c where d.contractCost.contract=c and lower(c.contractId) like %:contractId%")
 	public List<ContractInvoice> findByInvoiceByContract(@Param("contractId") String contractId);
 
-	@Query(value = "from ContractInvoice i where i.counterpartyId.companyCode= :companyCode")
+	@Query(value = "select i from ContractInvoice i where lower(i.counterpartyId.companyCode)= :companyCode")
 	public List<ContractInvoice> findByInvoiceByCompany(@Param("companyCode") String companyCode);
 	
 	@Query("select count(distinct d.contractInvoice.id) from ContractInvoiceDetail d where d.contractCost.contractresource= ?1 ")
