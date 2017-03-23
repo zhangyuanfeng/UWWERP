@@ -139,8 +139,10 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				return new Label(elementData.getCostType().getName());
-
+				if (elementData.getCostType() == null)
+					return new Label();
+				else
+					return new Label(elementData.getCostType().getName());
 			}
 		});
 
@@ -148,8 +150,10 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				return new Label(elementData.getCompany().getCompanyCode());
-
+				if (elementData.getCompany() == null)
+					return new Label();
+				else
+					return new Label(elementData.getCompany().getCompanyCode());
 			}
 		});
 
@@ -157,8 +161,10 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				return new Label(elementData.getCurrency().getName());
-
+				if (elementData.getCurrency() == null)
+					return new Label();
+				else
+					return new Label(elementData.getCurrency().getName());
 			}
 		});
 
@@ -166,8 +172,10 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				return new Label(elementData.getPaymentTerm() == null ? "" : elementData.getPaymentTerm().getName());
-
+				if (elementData.getPaymentTerm() == null)
+					return new Label();
+				else
+					return new Label(elementData.getPaymentTerm().getName());
 			}
 		});
 
@@ -175,8 +183,10 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				return new Label(elementData.getStatus() == null ? "" : elementData.getStatus().getName());
-
+				if (elementData.getStatus() == null)
+					return new Label();
+				else
+					return new Label(elementData.getStatus().getName());
 			}
 		});
 

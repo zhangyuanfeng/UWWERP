@@ -59,6 +59,9 @@ public class ContractInvoice implements Serializable {
 
 	@Column(name = "update_time")
 	private Date updateTime;
+	
+	@Column(name = "counterparty_ref")
+	private String counterpartyRef;
 
 	public ContractInvoice() {
 	}
@@ -173,6 +176,14 @@ public class ContractInvoice implements Serializable {
 
 	public void setUpdateTime(Date updateTime) {
 		this.updateTime = updateTime;
+	}
+
+	public String getCounterpartyRef() {
+		return counterpartyRef;
+	}
+
+	public void setCounterpartyRef(String counterpartyRef) {
+		this.counterpartyRef = counterpartyRef;
 	}
 
 	@Override

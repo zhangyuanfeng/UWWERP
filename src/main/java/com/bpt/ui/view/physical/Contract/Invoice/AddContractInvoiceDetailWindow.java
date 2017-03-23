@@ -149,6 +149,7 @@ public class AddContractInvoiceDetailWindow extends Window {
         table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("select", " ");
 		table.setColumnHeader("id", "id");
+		table.setColumnHeader("contractresource", "Resource Ref.");
 		table.setColumnHeader("costType", "Cost Type");
 		table.setColumnHeader("counterParty", "Counterparty");
 		table.setColumnHeader("costDetail", "Cost Detail");
@@ -159,6 +160,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		table.setPageLength(3);
 
 		table.addContainerProperty("select", CheckBox.class, null);
+		table.addContainerProperty("contractresource", Label.class, null);
 		table.addContainerProperty("costType", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
 		table.addContainerProperty("costDetail", Label.class, null);
@@ -167,7 +169,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("id", Label.class, null);
 
-		table.setVisibleColumns("select", "id", "costType", "counterParty", "costDetail", "amount", "balAmount",
+		table.setVisibleColumns("select", "id", "contractresource", "costType", "counterParty", "costDetail", "amount", "balAmount",
 				"currency");
 		mainLayout.addComponent(table);
 		// 提交
@@ -179,8 +181,10 @@ public class AddContractInvoiceDetailWindow extends Window {
 			submit.setEnabled(false);
 			InvoiceDetailList.clear();
 			
-			int count = 0;
+			int count_c = 0;
 			String companyName = "";
+			int count_r = 0;
+			String resourceRef = "";
 			int line = 1;
 			
 			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
@@ -189,10 +193,11 @@ public class AddContractInvoiceDetailWindow extends Window {
 				CheckBox select = (CheckBox) (item.getItemProperty("select").getValue());
 				Label contractCostid = (Label) (item.getItemProperty("id").getValue());
 				
+				Label contractresource = (Label) (item.getItemProperty("contractresource").getValue());
 				Label counterParty = (Label) (item.getItemProperty("counterParty").getValue());
 				
 				if (select.getValue()) {
-					if (count == 0) {
+					if (count_c == 0) {
 						companyName = counterParty.getValue();
 					} else {
 						String tmp = counterParty.getValue();
@@ -204,7 +209,21 @@ public class AddContractInvoiceDetailWindow extends Window {
 						}
 					}
 				
-					count ++;
+					count_c ++;
+					
+					if (count_r == 0) {
+						resourceRef = contractresource.getValue();
+					} else {
+						String tmp = contractresource.getValue();
+
+						if (!StringUtils.equals(resourceRef, tmp)) {
+							submit.setEnabled(true);
+							Notification.show("Please select the same Resource, error in line " + line + ".");
+							return ;
+						}
+					}
+				
+					count_r ++;
 					
 					if (select.isEnabled()) {
 						ContractCost contractCost = contractCostService
@@ -259,10 +278,21 @@ public class AddContractInvoiceDetailWindow extends Window {
 					select.setEnabled(false);
 				}
 			}
-
-			Label costType = new Label(contractCost.getCostType().getName());
+			
+			Label resourceRef = new Label();
+			if (contractCost.getContractresource() != null)
+				resourceRef.setValue(contractCost.getContractresource().getResourceRef());
+			else if (contractCost.getContract() != null)
+				resourceRef.setValue(contractCost.getContract().getContractId());
+			
+			Label costType = new Label();
+			if (contractCost.getCostType() != null)
+				costType.setValue(contractCost.getCostType().getName());
+			
 			Label costDetail = new Label(contractCost.getDetail());
-			Label counterParty = new Label(contractCost.getCompany().getCompanyCode());
+			Label counterParty = new Label();
+			if (contractCost.getCompany() != null)
+				counterParty.setValue(contractCost.getCompany().getCompanyCode());
 			
 			Double amountValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
 			Label amount = new Label(amountValue.toString());
@@ -270,18 +300,23 @@ public class AddContractInvoiceDetailWindow extends Window {
 			Double bal = amountValue
 					- contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost);
 			Label balAmount = new Label(bal.toString());
-			Label currency = new Label(contractCost.getCurrency().getName());
+			
+			Label currency = new Label();
+			if (contractCost.getCurrency() != null)
+				currency.setValue(contractCost.getCurrency().getName());
+			
 			Label id = new Label(contractCost.getId().toString());
 
-			Object[] linesTypical = new Object[8];
+			Object[] linesTypical = new Object[9];
 			linesTypical[0] = select;
-			linesTypical[1] = id;
-			linesTypical[2] = costType;
-			linesTypical[4] = costDetail;
-			linesTypical[3] = counterParty;
-			linesTypical[5] = amount;
-			linesTypical[6] = balAmount;
-			linesTypical[7] = currency;
+			linesTypical[1] = resourceRef;
+			linesTypical[2] = id;
+			linesTypical[3] = costType;
+			linesTypical[4] = counterParty;
+			linesTypical[5] = costDetail;
+			linesTypical[6] = amount;
+			linesTypical[7] = balAmount;
+			linesTypical[8] = currency;
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}

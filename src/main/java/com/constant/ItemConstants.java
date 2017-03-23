@@ -274,4 +274,16 @@ public class ItemConstants {
 	
 	public static final int ITEM_Market_Index = 14;
 	
+	// 预付款发票
+	public static final int ITEM_INVOICE_ADVANCE = 140;
+	// 首款发票
+	public static final int ITEM_INVOICE_PROVISION = 141;
+	// 二次发票
+	public static final int ITEM_INVOICE_ADJUSTMENT = 155;
+	// 尾款发票
+	public static final int ITEM_INVOICE_FINAL = 156;
+	// 收款发票
+	public static final int ITEM_INVOICE_DEBIT_NOTE = 157;
+	// 付款发票
+	public static final int ITEM_INVOICE_CREDIT_NOTE = 158;
 }
