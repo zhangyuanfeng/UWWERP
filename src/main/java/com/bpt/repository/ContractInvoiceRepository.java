@@ -7,7 +7,6 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.Contractresource;

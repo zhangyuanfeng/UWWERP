@@ -90,13 +90,13 @@ public class ContractInvoice implements Serializable {
 		this.invoiceRef = invoiceRef;
 	}
 
-	/*
-	 * public Company getCounterpartyId() { return counterpartyId; }
-	 * 
-	 * 
-	 * public void setCounterpartyId(Company counterpartyId) {
-	 * this.counterpartyId = counterpartyId; }
-	 */
+	public Company getCounterpartyId() {
+		return counterpartyId;
+	}
+
+	public void setCounterpartyId(Company counterpartyId) {
+		this.counterpartyId = counterpartyId;
+	}
 
 	public Date getCreateDate() {
 		return createDate;
@@ -122,14 +122,6 @@ public class ContractInvoice implements Serializable {
 		this.invoiceStatusId = invoiceStatusId;
 	}
 
-	public Item getInvoiceType() {
-		return invoiceType;
-	}
-
-	public void setInvoiceType(Item invoiceType) {
-		this.invoiceType = invoiceType;
-	}
-
 	public Item getCurrency() {
 		return currency;
 	}
@@ -138,12 +130,12 @@ public class ContractInvoice implements Serializable {
 		this.currency = currency;
 	}
 
-	public Company getCounterpartyId() {
-		return counterpartyId;
+	public Item getInvoiceType() {
+		return invoiceType;
 	}
 
-	public void setCounterpartyId(Company counterpartyId) {
-		this.counterpartyId = counterpartyId;
+	public void setInvoiceType(Item invoiceType) {
+		this.invoiceType = invoiceType;
 	}
 
 	public User getCreateBy() {
