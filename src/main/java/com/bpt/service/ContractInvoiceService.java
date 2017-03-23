@@ -151,7 +151,7 @@ public class ContractInvoiceService {
 			number = contractInvoiceRepository.findforInvoiceRef();
 			number += 1;
 			
-			return sdf.format(new Date()) + df.format(number);
+			return sdf.format(new Date()) + (invoiceType.equals("") ? "" : "-") + invoiceType + df.format(number);
 		}
 		
 		number += 1;
