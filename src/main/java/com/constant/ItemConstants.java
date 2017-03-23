@@ -272,6 +272,13 @@ public class ItemConstants {
 	
 	public static final int COMPANY_PSU = 1;
 	
+	//审批组中对应的manager
+	public static final int ITEM_MANAGER=126;
+	//审批组中对应的Number
+	public static final int ITEM_MEMBER=51;
+	//审批组中对应的Admin
+	public static final int ITEM_ADMIN=52;
+	
 	public static final int ITEM_Market_Index = 14;
 	
 }

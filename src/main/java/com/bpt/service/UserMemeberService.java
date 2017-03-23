@@ -8,6 +8,7 @@ import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
 
+import org.activiti.engine.IdentityService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -18,12 +19,17 @@ import com.bpt.entity.UserMemeber;
 import com.bpt.repository.UserMemeberRepository;
 import com.bpt.util.Condition;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 
 @Service
 public class UserMemeberService {
 
 	@Autowired
 	private UserMemeberRepository userMemeberRepository;
+	
+	//activiti的用户系统
+	@Autowired
+	private IdentityService identityService;
 	
 	public UserMemeber findById(Integer id) {
 		return userMemeberRepository.findById(id);
@@ -46,14 +52,37 @@ public class UserMemeberService {
 	}
 	
 	public UserMemeber save(UserMemeber userMemeber) {
+		
+		addActivitiIDMemeberShip(userMemeber);
+		
 		return userMemeberRepository.save(userMemeber);
 	}
 	
 	public List<UserMemeber> save(List<UserMemeber> userMemebers) {
+		
+		for (UserMemeber userMemeber:userMemebers){
+			this.addActivitiIDMemeberShip(userMemeber);
+		}
+		
 		return (List<UserMemeber>) userMemeberRepository.save(userMemebers);
 	}
 
 	public void delete(UserMemeber userMemeber) {
+		//删除activiti中的对应关系
+		String userId = userMemeber.getUser().getUserid();
+		String groupId = userMemeber.getTeam().getCostCenterCode();
+		int id = userMemeber.getRole().getId();
+		if (id==ItemConstants.ITEM_ADMIN){
+			groupId=groupId+"01";
+		}
+		if (id==ItemConstants.ITEM_MEMBER){
+			groupId=groupId+"02";
+		}
+		if (id==ItemConstants.ITEM_MANAGER){
+			groupId=groupId+"03";
+		}
+		
+		this.identityService.deleteMembership(userId, groupId);
 		userMemeberRepository.delete(userMemeber);
 	}
 	
@@ -121,5 +150,27 @@ public class UserMemeberService {
 			}
 			 
 		 });
+	}
+	
+	/**
+	 * 增加对应的activiti中的用户与组的对应关系
+	 * @param userMemeber
+	 */
+	private void addActivitiIDMemeberShip(UserMemeber userMemeber){
+		//同步增加activiti中的数据
+		String userId = userMemeber.getUser().getUserid();
+		String groupId = userMemeber.getTeam().getCostCenterCode();
+		int id = userMemeber.getRole().getId();
+		if (id==ItemConstants.ITEM_ADMIN){
+			groupId=groupId+"01";
+		}
+		if (id==ItemConstants.ITEM_MEMBER){
+			groupId=groupId+"02";
+		}
+		if (id==ItemConstants.ITEM_MANAGER){
+			groupId=groupId+"03";
+		}
+		
+		identityService.createMembership(userId, groupId);
 	}
 }

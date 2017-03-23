@@ -8,6 +8,9 @@ import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
 
+import org.activiti.engine.IdentityService;
+import org.activiti.engine.identity.Group;
+import org.activiti.engine.impl.persistence.entity.GroupEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -24,6 +27,10 @@ public class CompanyTeamService {
 	@Autowired
 	private CompanyTeamRepository teamRepository;
 	
+	//增加activiti的用户组
+	@Autowired
+	private IdentityService identityService;
+	
 	public List<CompanyTeam> findAll() {
 		return teamRepository.findAll();
 	};
@@ -33,7 +40,45 @@ public class CompanyTeamService {
 	};
     
 	public void save(CompanyTeam team){
-		teamRepository.save(team);
+		
+		team = teamRepository.save(team);
+		
+		//增加对应的技能组的信息
+		
+//		identityService.deleteGroup();
+		String costId = team.getCostCenterCode();
+		
+
+		Group group01 = identityService.createGroupQuery().groupId(costId+"01").singleResult();
+		if (group01==null){
+			group01 = new GroupEntity();
+			group01.setId(costId+"01");
+		}
+		group01.setName(team.getName()+"01");
+		group01.setType("assignment");
+		
+		identityService.saveGroup(group01);
+		
+		Group group02 = identityService.createGroupQuery().groupId(costId+"02").singleResult();
+		if (group02==null){
+			group02 = new GroupEntity();
+			group02.setId(costId+"02");
+		}
+		group02.setName(team.getName()+"02");
+		group02.setType("assignment");
+		
+		identityService.saveGroup(group02);
+		
+		Group group03 = identityService.createGroupQuery().groupId(costId+"03").singleResult();
+		if (group03==null){
+			group03 = new GroupEntity();
+			group03.setId(costId+"03");
+		}
+		group03.setName(team.getName()+"03");
+		group03.setType("assignment");
+		
+		identityService.saveGroup(group03);
+		
 	}
 
     public CompanyTeam findByName(String name, int companyId){
