@@ -62,4 +62,9 @@ public interface ContractInvoiceDetailRepository extends CrudRepository<Contract
 	
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t where t.contractInvoice.counterpartyId.id= ?1 and lower(t.contractCost.contract.contractId) like %?2% and t.contractInvoice.invoiceStatusId.id not in (?3)")
 	public List<ContractInvoice> findByCounterpartyAndContractNotStatus(int counterpartyId, String contractId, Set<Integer> statusIds);
+
+	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t where t.contractInvoice.counterpartyId.id= ?1 and t.contractInvoice.invoiceStatusId.id not in (?2)")
+    public List<ContractInvoice>  findByCounterpartyAndNotStatus(int counterpartyId,Set<Integer> statusIds);
+
+
 }

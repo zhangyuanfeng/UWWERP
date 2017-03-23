@@ -1,0 +1,239 @@
+package com.bpt.ui.view.physical.Contract.confirmpayment;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Vector;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.Company;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.service.CompanyService;
+import com.bpt.service.ContractInvoiceDetailService;
+import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.util.ObjectUtils;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CheckBox;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class SelectInvoiceWindow extends Window{
+	
+	private ComboBox CounterpartyValue;
+	private Button search ;
+	private Table table;
+	private Button submit;
+	
+	private List<ContractInvoice> contractInvoiceList;
+	private List<ContractPaymentDetail> selectPaymentDetailList;
+	private List<ContractPaymentDetail> paymentDetailList;
+	
+	@Autowired
+	private CompanyService companyService;
+	@Autowired
+	private ContractInvoiceDetailService contractInvoiceDetailService;
+	@Autowired
+	private ContractPaymentDetailService contractPaymentDetailService;
+	@Autowired
+	private ContractInvoiceService contractInvoiceService;
+	
+	private InvoiceSelect invoiceSelect;
+
+	public SelectInvoiceWindow(InvoiceSelect invoiceSelect){
+		this.invoiceSelect=invoiceSelect;
+		
+	}
+	@PostConstruct
+	public void init(){
+		paymentDetailList = new Vector();
+		initUI();
+		initEvent();
+	}
+	public void initUI(){
+		setWidth("800px");
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+
+		HorizontalLayout serachLayout = new HorizontalLayout();
+		mainLayout.addComponent(serachLayout);
+
+		Label Counterparty = new Label("Counterparty　");
+		CounterpartyValue = new ComboBox();
+		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
+		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		CounterpartyValueContainer.addAll(CounterpartyValueList);
+		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
+		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		CounterpartyValue.setItemCaptionPropertyId("companyCode");
+		
+		search = new Button("Search");
+		search.addStyleName("erp-btn erp-primary");
+		serachLayout.addComponent(Counterparty);
+		serachLayout.setComponentAlignment(Counterparty, Alignment.MIDDLE_RIGHT);
+		serachLayout.addComponent(CounterpartyValue);
+		serachLayout.addComponent(search);
+		
+		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setColumnHeader("select", " ");
+		table.setColumnHeader("id", "id");
+		table.setColumnHeader("invoiceType", "Invoice Type");
+		table.setColumnHeader("counterParty", "Counterparty");
+		table.setColumnHeader("invoiceDetail", "Invoice Detail");
+		table.setColumnHeader("amount", "Total Amount");
+		table.setColumnHeader("balAmount", "Bal. Amount");
+		table.setColumnHeader("currency", "Currency");
+		
+		table.setPageLength(3);
+
+		table.addContainerProperty("select", CheckBox.class, null);
+		table.addContainerProperty("invoiceType", Label.class, null);
+		table.addContainerProperty("counterParty", Label.class, null);
+		table.addContainerProperty("invoiceDetail", Label.class, null);
+		table.addContainerProperty("balAmount", Label.class, null);
+		table.addContainerProperty("amount", Label.class, null);
+		table.addContainerProperty("currency", Label.class, null);
+		table.addContainerProperty("id", Label.class, null);
+
+		table.setVisibleColumns("select", "id", "invoiceType", "counterParty", "invoiceDetail", "amount", "balAmount",
+				"currency");
+
+		mainLayout.addComponent(table);
+
+		// 提交
+		submit = new Button("Submit");
+		submit.addStyleName("erp-btn erp-dark");
+
+		mainLayout.addComponent(submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+		Panel panel = new Panel();
+		panel.setContent(mainLayout);
+		setContent(panel);
+		setModal(true);
+
+	}
+	public void initEvent(){
+		//搜索按钮
+		search.addClickListener(e -> {
+			if(CounterpartyValue.getValue() == null) {
+				Notification.show("Please enter a query condition.");
+				return ;
+			}			
+            contractInvoiceList.clear();			
+			Company tmp = new Company();
+			if (CounterpartyValue.getValue() != null) {
+				tmp = (Company) CounterpartyValue.getValue();
+			}		
+			//根据公司找到该公司下有效的发票(不包括Draft,Request,Rejected,Cancel这四种状态的发票)
+			contractInvoiceList = contractInvoiceDetailService.findByCounterpartyAndNotStatus(tmp.getId());
+			//向Tableh中添加发票数据
+			initData();
+		});
+			
+		//提交按钮
+		submit.addClickListener(e -> {
+			submit.setEnabled(false);
+			paymentDetailList.clear();
+			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+				int iid = (Integer) ids.next();
+				com.vaadin.data.Item item = table.getItem(iid);
+				CheckBox select = (CheckBox) (item.getItemProperty("select").getValue());
+				//判断combox是否选中,且处于可用状态，是则新建发票详细，用来存放发票信息(即屏蔽掉已选过的发票)
+				if (select.getValue() == true && select.isEnabled()) {
+					ContractPaymentDetail PaymentDetail = new ContractPaymentDetail();
+					
+					Label id = (Label) (item.getItemProperty("id").getValue());
+					//由Table中显示的发票Id找到发票
+					ContractInvoice contractInvoice = contractInvoiceService.findById(new Integer(id.getValue()).intValue());					
+					// 暂时记录balAmount
+					Label balAmount = (Label) (item.getItemProperty("balAmount").getValue());
+					contractInvoice.setAmount(new Double(balAmount.getValue()));
+					
+					PaymentDetail.setContractInvoice(contractInvoice);
+					PaymentDetail.setCurrency(contractInvoice.getCurrency());
+					paymentDetailList.add(PaymentDetail);
+				}
+			}
+            //将得到的发票详细的集合返回上一界面，添加到table中
+			invoiceSelect.initEditPaymentData(paymentDetailList);
+			close();
+		});
+	}
+	
+	public void initData() {
+		int j = 1;
+		table.removeAllItems();
+		
+		if (ObjectUtils.isEmpty(contractInvoiceList)) {
+			return;
+		}
+         //遍历由公司查询出的发票
+		for (ContractInvoice contractInvoice : contractInvoiceList) {
+			CheckBox select = new CheckBox();
+			select.addStyleName("erp-checkbox");
+			//遍历由上一界面传过来的付款详细
+			for (ContractPaymentDetail selectinvoice : selectPaymentDetailList) {
+				//如果查询出的发票Id与"由上一界面传过来的付款详细"的发票Id相等,combox不可用,处于选中状态(即判断该发票是否已添加过)
+				if (selectinvoice.getContractInvoice().getId().equals(contractInvoice.getId())) {
+					// 勾选CheckBox
+					select.setValue(true);
+					// CheckBox不可用
+					select.setEnabled(false);
+				}
+			}
+
+			Label invoiceType = new Label(contractInvoice.getInvoiceType() == null ? null : contractInvoice.getInvoiceType().getName());
+			Label invoiceDetail = new Label(contractInvoice.getDetail());
+			Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyName());
+			Label amount = new Label(contractInvoice.getAmount().toString());
+			Double payment = contractPaymentDetailService.findTotalAmountByContractInvoice(contractInvoice);
+			Double bal = contractInvoice.getAmount();
+			if (payment != null) {
+				bal = new BigDecimal(bal).subtract(new BigDecimal(payment)).doubleValue();
+			}
+			Label balAmount = new Label(bal.toString());
+			Label currency = new Label(contractInvoice.getCurrency().getName());
+			Label id = new Label(contractInvoice.getId().toString());
+
+			Object[] linesTypical = new Object[8];
+			linesTypical[0] = select;
+			linesTypical[1] = id;
+			linesTypical[2] = invoiceType;
+			linesTypical[4] = invoiceDetail;
+			linesTypical[3] = counterParty;
+			linesTypical[5] = amount;
+			linesTypical[6] = balAmount;
+			linesTypical[7] = currency;
+			table.addItem(linesTypical, new Integer(j));
+			j++;
+		}
+		table.setPageLength(table.getItemIds().size());
+	}
+	
+	public void initData(List<ContractPaymentDetail> selectPaymentDetailList, Company company) {
+		contractInvoiceList = new ArrayList<ContractInvoice>();
+		this.selectPaymentDetailList = selectPaymentDetailList;
+	}
+
+}
