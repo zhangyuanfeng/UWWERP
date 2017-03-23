@@ -8,11 +8,14 @@ import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
 
+import org.activiti.engine.IdentityService;
+import org.activiti.engine.impl.persistence.entity.UserEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.User;
 import com.bpt.repository.UserRepository;
@@ -20,10 +23,15 @@ import com.bpt.util.Condition;
 import com.bpt.util.StringUtils;
 
 @Service
+@Transactional
 public class UserService {
 
 	@Autowired
 	private UserRepository userRepository;
+	
+	//增加activiti的用户
+	@Autowired
+	private IdentityService identityService;
 
 
 	public User findById(Integer id) {
@@ -43,7 +51,22 @@ public class UserService {
 	}
 
 	public User save(User user) {
+		
+		//同步处理activiti的数据 
+		
+		org.activiti.engine.identity.User auser = identityService.createUserQuery().userId(user.getUserid()).singleResult();
+		if (auser==null){
+			auser = new UserEntity() ;
+			auser.setId(user.getUserid());
+		}
+
+		auser.setFirstName(user.getFirstname());
+		auser.setLastName(user.getLastname());
+		auser.setPassword(user.getPassword());
+		identityService.saveUser(auser);
+		
 		return userRepository.save(user);
+		
 	}
 	
 	public void delete(Integer companyId) {
@@ -51,6 +74,11 @@ public class UserService {
 	}
 	
 	public void delete(User user) {
+		//删除activiti中的数据
+		org.activiti.engine.identity.User auser = identityService.createUserQuery().userId(user.getUserid()).singleResult();
+		if (auser!=null){
+			identityService.deleteUser(user.getUserid());
+		}
 		userRepository.delete(user);
 	}
 	
