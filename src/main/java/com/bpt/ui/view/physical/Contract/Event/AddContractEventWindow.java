@@ -625,6 +625,7 @@ public class AddContractEventWindow extends Window {
 		if (contractShipmentEvent.getContractEventFileList() != null) {
 			contractEventFileList.addAll(contractShipmentEvent.getContractEventFileList());
 			contractEventFileContainer.removeAllItems();
+			contractEventFileContainer.addAll(contractEventFileList);
 		}
 
 		// 进口合同不可以新增Disport Declaration Event
