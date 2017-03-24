@@ -9,13 +9,15 @@ import java.util.Map;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ladingbill;
+import com.bpt.entity.Ship;
 
 @Component
 @Scope("prototype")
 public class CertOfWeight {
 
-	public Map<String, Object> getConfig(Ladingbill lb) {
+	public Map<String, Object> getConfig(Ladingbill lb, Contractresource contractresource, Ship ship) {
 
 		// 将信息转换称Map
 		Map<String, Object> map = new HashMap<>();
@@ -30,11 +32,11 @@ public class CertOfWeight {
 		if (lb == null) 
 			return map;
 		
-		if (lb.getResource() != null && lb.getResource().getCommodity() != null)
-			main.put("${commodityName}", lb.getResource().getCommodity().getName());
+		if (contractresource.getCommodity() != null)
+			main.put("${commodityName}", contractresource.getCommodity().getName());
 		
-		if (lb.getVessel() != null)
-			main.put("${vesselName}", lb.getVessel().getName());
+		if (ship != null)
+			main.put("${vesselName}", ship.getName());
 		
 		main.put("${blRef}", lb.getBlRef());
 		
