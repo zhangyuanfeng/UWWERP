@@ -14,7 +14,7 @@ import com.vaadin.ui.Upload.Receiver;
 public class FtpFileReceiver implements Receiver {
 
 	// 创建输出流，用于写入数据
-	ByteArrayOutputStream fos = new ByteArrayOutputStream();
+	ByteArrayOutputStream fos;
 
 	private String oldName;
 
@@ -40,6 +40,7 @@ public class FtpFileReceiver implements Receiver {
 	public OutputStream receiveUpload(String filename, String mimeType) {
 		this.oldName = filename;
 		this.newName = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
+		fos = new ByteArrayOutputStream();
 		return fos;
 	}
 

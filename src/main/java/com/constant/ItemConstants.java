@@ -231,6 +231,9 @@ public class ItemConstants {
 
 	// 装船
 	public static final int ITEM_LOADING_QUANTITY = 18;
+	
+	//信用证到单Notice of Arrival
+	public static final int  ITEM_NOTICE_OF_ARRIVAL=253;
 
 	// ***************************************************************
 

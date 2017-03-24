@@ -701,18 +701,12 @@ public class AddLCDetailWindow extends Window {
 		return "0.00";
 		
 		for (ContractResourcePrice crPrice : provisionaltypicalValueList) {
-			String componentDetail = StringUtils.ObjectToString(crPrice.getComponentDetail());
 			String componentName = StringUtils.ObjectToString(crPrice.getComponentName());
 			String uomType = crPrice.getUomType() == null ? "" : crPrice.getUomType().getName();
 			Integer precision = crPrice.getPrecision() == null ? 0 : crPrice.getPrecision();
 			
-			ContractResourcePrice contractResourcePrice = 
-		    		contractresourcePriceService.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(resourceItem, componentName, componentDetail, provisionalPriceType);
-		    if (contractResourcePrice == null)
-		    	continue;
-			
 			Double unitValue =  
-		    		expressionCalculateService.getPrice(contractResourcePrice, "Contract Value");
+		    		expressionCalculateService.getPrice(crPrice, "Contract Value");
 		    
 		    BigDecimal price = new BigDecimal(0);
 		    if (unitValue != null)
@@ -727,13 +721,15 @@ public class AddLCDetailWindow extends Window {
 			}else{
 				PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
 			    ResourceComponent resourceComponent = 
-			    		resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(), "Contract Value", priceIndex);
+			    		resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(crPrice.getContractResource(), "Contract Value", priceIndex);
 			    if(resourceComponent != null){
 			    	if(uomType.startsWith("WMT")){
 			    		//Freight 重量始终取装港或合同值
 			    		if(componentName.contains("Freight")){
 			    			if (resourceComponent.getBl() != null && resourceComponent.getBl().getWeight() != null)
 			    				amount = new BigDecimal(resourceComponent.getBl().getWeight());
+			    			else if (resourceComponent.getValue() != null)
+			    				amount = new BigDecimal(resourceComponent.getValue());		
 			    		}else{
 			    			if (resourceComponent.getValue() != null)
 			    				amount = new BigDecimal(resourceComponent.getValue());
@@ -741,7 +737,7 @@ public class AddLCDetailWindow extends Window {
 			    	}else{
 			    		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
 			    		ResourceComponent unitComponent = 
-			    				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(), "Contract Value", unitIndex);
+			    				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(crPrice.getContractResource(), "Contract Value", unitIndex);
 			    		
 			    		if (resourceComponent.getValue() != null)
 		    				amount = new BigDecimal(resourceComponent.getValue());
@@ -759,18 +755,16 @@ public class AddLCDetailWindow extends Window {
 			    if(uomType.length() == 4){
 			    	PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
 		    		ResourceComponent unitComponent = 
-		    				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(), "Contract Value", unitIndex);
+		    				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(crPrice.getContractResource(), "Contract Value", unitIndex);
 		    		
 		    		if(unitComponent != null && unitComponent.getValue() != null){
 		    			unit = new BigDecimal(unitComponent.getValue());
 		    		}
 			    }
 			}
-		    
 			totalamount = price.multiply(amount).multiply(unit).setScale(precision, BigDecimal.ROUND_HALF_UP);
 			totalValue = totalValue.add(totalamount);
 		}
-		
 		if (resourceItem.getQuantity() != null)
 			priceValue = totalValue.divide(new BigDecimal(resourceItem.getQuantity()), 2, BigDecimal.ROUND_HALF_UP);
 		

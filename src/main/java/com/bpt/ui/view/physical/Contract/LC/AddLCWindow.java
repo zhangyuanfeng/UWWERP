@@ -1308,6 +1308,10 @@ public class AddLCWindow extends Window {
 			if(LatestShipmentDateValue.getValue()==null){
 				LatestShipmentDateValue.setValue(first);
 			}
+		}else{
+			for(LcResourceMapping lcresource:LcResourceMappingList){
+				totalAmount = totalAmount + lcresource.getAmount()*lcresource.getQunatity();
+			}
 		}
 
 		DecimalFormat format = new DecimalFormat("#.00");

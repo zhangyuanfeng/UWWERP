@@ -34,6 +34,9 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	public ResourceComponent findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent(Contractresource contractresource,
 			ContractShipmentEvent event,Ladingbill bl, DisportDeclaration disportDeclaration, PriceIndex priceComponent);
 	
+	public List<ResourceComponent> findByContractresourceAndEventAndBlAndDisportDeclaration(Contractresource contractresource,
+			ContractShipmentEvent event,Ladingbill bl, DisportDeclaration disportDeclaration);
+	
 	public ResourceComponent findByContractresourceAndComponentNameAndPriceComponent(Contractresource contractresource,String componentName, PriceIndex priceComponent);
 	
 	public ResourceComponent findByContractresourceAndEventAndPriceComponent(Contractresource contractresource,

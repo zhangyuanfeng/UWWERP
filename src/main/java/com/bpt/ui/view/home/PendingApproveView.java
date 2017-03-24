@@ -180,7 +180,6 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Task elementData = (Task) itemId;
-		    	System.out.println("Item Start :"+new Date());
 		    	String refNo = "";
 
 		    	String costId = (String) taskService.getVariable(elementData.getId(), "eventId"); 	
@@ -277,7 +276,6 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 	}
 	
 	public void refreshPendingList(){
-		System.out.println("LookPending"+new Date());
 		TaskQuery usertask = taskService.createTaskQuery().taskCandidateUser((String) user.getUserid());
 		List<Task> listApproveTask = new Vector();
 		for(Task task:usertask.list()){
@@ -298,7 +296,6 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 			}
 		}
 		container.removeAllItems();
-		System.out.println("LookLookPending"+new Date());
 		container.addAll(listApproveTask);
 		table.setPageLength(table.getItemIds().size());
 	}

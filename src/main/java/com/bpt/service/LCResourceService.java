@@ -12,6 +12,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.repository.LCResourceRepository;
+import com.constant.ItemConstants;
 
 @Service
 public class LCResourceService {
@@ -33,6 +34,12 @@ public class LCResourceService {
 
 	public List<Letterofcredit> findLCByContract(Contract contract) {
 		return lcResourceRepository.findLCByContract(contract);
+	}
+	
+	public List<Letterofcredit> findIssuedLCByContract(Contract contract) {
+		Item issued = new Item();
+		issued.setId(ItemConstants.ITEM_Bank_Issued);
+		return lcResourceRepository.findIssuedLCByContract(contract,issued);
 	}
 
 	public Double findTotalAmountByLC(Letterofcredit lc) {

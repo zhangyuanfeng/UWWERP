@@ -28,6 +28,13 @@ public class ResourceComponentService {
 		return resourceComponentRepository.findByContractresourceAndEvent(contractresource, event);
 	}
 
+	
+	public List<ResourceComponent> findByContractresourceAndEventAndBlAndDisportDeclaration(Contractresource contractresource,
+			ContractShipmentEvent event,Ladingbill bl, DisportDeclaration disportDeclaration){
+		return resourceComponentRepository.findByContractresourceAndEventAndBlAndDisportDeclaration(contractresource, event, bl, disportDeclaration);
+	}
+	
+	
 	public ResourceComponent findByContractresourceAndEventAndPriceComponent(Contractresource contractresource,
 			ContractShipmentEvent event, PriceIndex priceComponent) {
 		return resourceComponentRepository.findByContractresourceAndEventAndPriceComponent(contractresource, event,
