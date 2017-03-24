@@ -78,7 +78,7 @@ public class SettlementView extends CustomComponent implements View{
 	@PostConstruct
 	public void OperationView() {
 		// 查询处理数据
-		ProcessingData(StringConstants.Settlement_Report_Query);
+		ProcessingData(StringConstants.Resource_Report_Query);
 
 		setLocale(new Locale("ENGLISH"));
 		VerticalLayout mainLayout = new VerticalLayout();

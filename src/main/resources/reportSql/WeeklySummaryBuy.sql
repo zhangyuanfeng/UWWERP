@@ -9,7 +9,7 @@ END AS RESOURCE_REF,
 WHEN contractperson.contractperson_counterparty_resource = csource.id THEN
 	contractperson.username
 END AS SELLER,*/
-selluser.userid AS SELLER,
+selluser.company_name AS SELLER,
  item.`name` AS CONTRACT_TYPE,
  contract.offer_confirmation_date AS CONTRACT_DATE,
  shipcse.`name` AS VESSEL_NAME,
@@ -21,7 +21,7 @@ FROM
 	contract
 INNER JOIN contractresource csource ON csource.contract_id = contract.id
 LEFT JOIN item ON item.id = contract.contract_type_id
-LEFT JOIN `user` selluser ON selluser.id = contract.counterparty_id
+LEFT JOIN company selluser ON selluser.id = contract.counterparty_id
 LEFT JOIN `user` contractman ON contractman.id=contract.operation_user_id
 LEFT JOIN (
 	SELECT

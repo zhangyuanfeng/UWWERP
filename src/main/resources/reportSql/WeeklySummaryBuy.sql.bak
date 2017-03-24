@@ -11,7 +11,7 @@ WHEN contractperson.contractperson_counterparty_resource = csource.id THEN
 END AS SELLER,*/
 selluser.userid AS SELLER,
  item.`name` AS CONTRACT_TYPE,
- contract.contract_date AS CONTRACT_DATE,
+ contract.offer_confirmation_date AS CONTRACT_DATE,
  shipcse.`name` AS VESSEL_NAME,
  grades.cn_name AS GRADE,
  csource.price_short_form AS PRICE_SHORT_FORM,
@@ -100,4 +100,5 @@ LEFT JOIN (
 		)
 ) AS contractperson ON contractperson.contract_id = contract.id
 WHERE
-	contract.role_id = 1
+	contract.role_id = 1 
+AND contract.offer_confirmation_date BETWEEN subdate(subdate(curdate(),date_format(curdate(),'%w')-5),7)  and CURDATE() 

@@ -555,7 +555,7 @@ public class StringConstants {
 	public static final String Resource_Report_Query="reportSql"+File.separator+"Resource.sql";
 	public static final String WEEKLY_SUMMARY_BUY_Query="reportSql"+File.separator+"WeeklySummaryBuy.sql";
 	public static final String WEEKLY_SUMMARY_SELL_Query="reportSql"+File.separator+"WeeklySummarySell.sql";
-	public static final String PNL_Allocation_Report_Query="reportSql"+File.separator+"PNL Allocation Report Query.sql";
-	public static final String PNL_Vessel_Report_Query="reportSql"+File.separator+"PNL Vessel Report Query.sql";
-	public static final String Settlement_Report_Query="reportSql"+File.separator+"Settlement Report Query.sql";
+	public static final String BALANCE_PAYMENT_Query="reportSql"+File.separator+"BALANCE_PAYMENT.sql";
+	public static final String BALANCE_PAYMENT_SUMMARY_Query="reportSql"+File.separator+"BALANCE_PAYMENT_SUMMARY.sql";
+	public static final String WEEKLY_PAYMENT_Query="reportSql"+File.separator+"WEEKLY_PAYMENT.sql";
 }
