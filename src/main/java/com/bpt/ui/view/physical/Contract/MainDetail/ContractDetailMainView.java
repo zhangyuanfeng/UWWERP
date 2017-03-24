@@ -1570,12 +1570,16 @@ public class ContractDetailMainView extends CustomComponent {
 				// ************* Line 1 *****************
 				Label Commodity = new Label("Commodity:");
 				Commodity.addStyleName("erp-control-label");
-				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
+				Label CommodityValue = new Label();
+				if (resourceItem.getCommodity() != null && resourceItem.getCommodity().getGroup() != null)
+					CommodityValue.setValue(resourceItem.getCommodity().getGroup().getName());
 				CommodityValue.addStyleName("erp-form-control");
 
 				Label Brand = new Label("Brand:");
 				Brand.addStyleName("erp-control-label");
-				Label BrandValue = new Label(resourceItem.getCommodity().getName());
+				Label BrandValue = new Label();
+				if (resourceItem.getCommodity() != null)
+					BrandValue.setValue(resourceItem.getCommodity().getName());
 				BrandValue.addStyleName("erp-form-control");
 
 				// ************* Line 2 *****************

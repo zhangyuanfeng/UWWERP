@@ -31,9 +31,11 @@ import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityVi
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.VesselMovementView;
 import com.bpt.ui.view.physical.Contract.Event.VesselNomination.VesselNominationView;
 import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.DisportDeclarationEventView;
+import com.bpt.ui.view.physical.Contract.Event.template.CertOfAnalysis;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
+import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
@@ -225,7 +227,20 @@ public class AddContractEventWindow extends Window {
 		fileTemplateLayout.setWidth("100%");
 		// 选择文件模版
 		fileTemplateContainer = new BeanItemContainer<>(FileTemplate.class);
-		fileTemplateContainer.addAll(fileTemplateService.findAll());
+		 
+		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
+		int count = blResourceMappingService.countBLByContract(contract).intValue();
+		if (!org.springframework.util.ObjectUtils.isEmpty(fileTemplateList) && count == 0) {
+			for (FileTemplate tmp : fileTemplateList) {
+				if (tmp.getPath().equals("Cert_Of_Analysis.xlsx")
+						|| tmp.getPath().equals("Cert_Of_Origin.xlsx")
+						|| tmp.getPath().equals("Cert_Of_Weight.xlsx")) {
+					fileTemplateList.remove(tmp);
+				}
+			}
+		}
+		
+		fileTemplateContainer.addAll(fileTemplateList);
 		ComboBox fileTemplateComboBox = new ComboBox();
 		fileTemplateComboBox.setContainerDataSource(fileTemplateContainer);
 		fileTemplateComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -253,6 +268,43 @@ public class AddContractEventWindow extends Window {
 				contractTemplate = context.getBean(ContractWordTemplate.class);
 			} else if (filename.equals("Contract.xlsx")) {
 				contractTemplate = context.getBean(ContractExcelTemplate.class);
+			} else if (filename.equals("Cert_Of_Analysis.xlsx")
+					|| filename.equals("Cert_Of_Origin.xlsx")
+					|| filename.equals("Cert_Of_Weight.xlsx")) {
+				
+				List<Ladingbill> ladingbillList = blResourceMappingService.findBLByContract(contract);
+				if (ObjectUtils.isEmpty(ladingbillList)) {
+					NotificationUtil.error("The Contract has not any one bill of lading.");
+					return;
+				}
+
+				// 模版
+				CertOfAnalysis cert = context.getBean(CertOfAnalysis.class);
+				
+				ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
+				
+				for (Ladingbill lb : ladingbillList) {
+					// 根据合同数据以及模板文件，进行初始化
+					excelTemplate.initData(cert.getConfig(lb), filename);
+					// 生成处理后的数据
+					ByteArrayInputStream inputStream = (ByteArrayInputStream) excelTemplate.getStream();
+					// 生成新文件名，保存到FTP中的文件名
+					String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(filename);
+					// FTP文件处理器
+					FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
+					ftpHelper.storeFile(newFilename, inputStream);
+
+					ContractEventFile contractEventFile = new ContractEventFile();
+					contractEventFile.setFileLocation(newFilename);
+					contractEventFile.setFileDescription("模版生成文件");
+					contractEventFile.setFileName(newFilename);
+					contractEventFileList.add(contractEventFile);
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
+				}
+				
+				return;
+			
 			} else {
 				NotificationUtil.error("Template not found!");
 				return;
