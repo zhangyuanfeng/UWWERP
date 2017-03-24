@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
@@ -90,6 +91,7 @@ public class EditPriceComponentWindow extends Window  {
 	
 	private Contractresource contractResource;
 	
+	private Set<String> priceSet = new HashSet<String>();
 	
 	public EditPriceComponentWindow(@Autowired ApplicationContext context) {
 		super(); // Set window caption			
@@ -238,8 +240,15 @@ public class EditPriceComponentWindow extends Window  {
 			submitButton.setEnabled(false);
 			
 			PriceComponentDetail priceComponentDetail = (PriceComponentDetail)ComponentNameValue.getValue();
-			if (priceComponentDetail != null)
+			if (priceComponentDetail != null) {
 				contractResourcePrice.setComponentName(priceComponentDetail.getComponentName());
+				
+				if (priceSet.contains(priceComponentDetail.getComponentName())) {
+					Notification.show(priceComponentDetail.getComponentName() + " already exists.");
+					return ;
+				}
+			}
+			
 			contractResourcePrice.setComponentDetail(PriceFormulaValue.getValue());
 			contractResourcePrice.setUomType((Item) uomTypeValue.getValue());
 			if (!StringUtils.isTrimEmpty(PrecisionValue.getValue()))
@@ -328,6 +337,7 @@ public class EditPriceComponentWindow extends Window  {
 	public void initValue(ContractResourcePrice contractResourcePrice, Set<String> priceSet){
 		this.contractResourcePrice = contractResourcePrice; 
 		this.contractResource = contractResourcePrice.getContractResource();
+		this.priceSet = priceSet;
 		List<PriceComponentDetail> ComponentNameList = priceComponentDetailService.findByComponentType(contractResourcePrice.getPriceType());
 		BeanItemContainer<PriceComponentDetail> ComponentNameContainer = new BeanItemContainer<PriceComponentDetail>(PriceComponentDetail.class);
 		ComponentNameContainer.addAll(ComponentNameList);
@@ -367,6 +377,7 @@ public class EditPriceComponentWindow extends Window  {
 		this.contractResource = resourceItem;
 		contractResourcePrice.setContractResource(resourceItem);
 		this.PriceType = PriceType;
+		this.priceSet = priceSet;
 		List<PriceComponentDetail> ComponentNameList = priceComponentDetailService.findByComponentType(PriceType);
 		BeanItemContainer<PriceComponentDetail> ComponentNameContainer = new BeanItemContainer<PriceComponentDetail>(PriceComponentDetail.class);
 		ComponentNameContainer.addAll(ComponentNameList);
