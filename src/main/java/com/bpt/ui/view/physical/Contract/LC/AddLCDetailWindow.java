@@ -10,6 +10,7 @@ import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Contract;
@@ -25,14 +26,12 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.navigator.View;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
@@ -99,7 +98,7 @@ public class AddLCDetailWindow extends Window {
 		mainLayout.setMargin(true);
 		
 		Button add = new Button("Add New Resource");
-		
+		add.addStyleName("erp-btn erp-primary");
 		add.addClickListener(e ->{
 			Set<Integer> existSet = new HashSet<Integer>();
 		
@@ -127,11 +126,13 @@ public class AddLCDetailWindow extends Window {
 		mainLayout.addComponent(add);
 		
 		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		mainLayout.addComponent(table);	
 		table.setWidth("100%");
 		
 		// 提交
 		submit = new Button("Submit");
+		submit.addStyleName("erp-btn erp-primary");
 		submit.setWidth("100px");
 		
 		submit.addClickListener(e -> {

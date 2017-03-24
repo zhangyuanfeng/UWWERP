@@ -15,12 +15,9 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.navigator.Navigator;
-import com.vaadin.navigator.View;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -32,7 +29,6 @@ import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -48,8 +44,6 @@ public class AddLCResourceWindow extends Window {
 	private LCResourceService lcResourceService;
 	
 	private ApplicationContext context;
-
-	private Label ResourceRef;
 	
 	private Table table;
 	
@@ -104,7 +98,7 @@ public class AddLCResourceWindow extends Window {
 		Label resourceRef = new Label("Resource Ref　");
 		TextField resourceRefValue = new TextField();
 		Button search = new Button("Search");
-		
+		search.addStyleName("erp-btn erp-primary");
 		Label space2 = new Label("");
 		space2.setWidth("20px");
 		
@@ -142,7 +136,7 @@ public class AddLCResourceWindow extends Window {
 		});
 		
 		table = new Table();
-		
+		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("select","Select");	
 		table.setColumnHeader("contractRef","Contract Ref");
 		table.setColumnHeader("resourceRef","Resource Ref");
@@ -164,6 +158,7 @@ public class AddLCResourceWindow extends Window {
 		mainLayout.addComponent(table);	
 		// 提交
 		submit = new Button("Add");
+		submit.addStyleName("erp-btn erp-primary");
 		submit.setWidth("100px");
 		
 		submit.addClickListener(e -> {

@@ -2,35 +2,25 @@ package com.bpt.ui.view.physical.Contract.LC;
 
 import java.text.DecimalFormat;
 
-import javax.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.Letterofcredit;
-import com.bpt.service.ContractPaymentService;
-import com.bpt.service.ContractService;
-import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
-import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
-import com.bpt.util.StringUtils;
+import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -45,9 +35,7 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 	private ApplicationContext context;
 
 	private LCService lcService;
-	
-	private LCResourceService lcResourceService;
-	
+		
 	private Table table ;
 	
 	private BeanItemContainer<Letterofcredit> container;
@@ -56,12 +44,9 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 	
 	public LCView(@Autowired ApplicationContext context) {
 		this.context = context;
-		
-		
+				
 		lcService = context.getBean(LCService.class);
-		
-		lcResourceService = context.getBean(LCResourceService.class);
-		
+				
 		setSizeFull();
 
 		// 主布局
@@ -117,7 +102,7 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Letterofcredit elementData = (Letterofcredit) itemId;
-	    		return new Label(elementData.getStatus().getName());
+	    		return new Label(elementData.getStatus()==null?null:elementData.getStatus().getName());
 		    	
 		    }
 		});
@@ -204,6 +189,21 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 					UI.getCurrent().addWindow(addLCWindow);
 				});
 				
+				Button amendBtn=new Button("Amend");				
+				amendBtn.addStyleName("link erp-txt-blue");
+				horLayout.addComponents(amendBtn);
+				if(elementData.getStatus()!=null){
+				   if(elementData.getStatus().getName().startsWith("Issued"))
+					  amendBtn.setVisible(true);
+				  else
+					  amendBtn.setVisible(false);
+				}else
+					amendBtn.setVisible(false);
+				amendBtn.addClickListener(e->{
+					LCAmendWindow window=context.getBean(LCAmendWindow.class);
+					window.initEditLCData(elementData, null);
+					UI.getCurrent().addWindow(window);
+				});								
 				return horLayout;
 			}
 		});

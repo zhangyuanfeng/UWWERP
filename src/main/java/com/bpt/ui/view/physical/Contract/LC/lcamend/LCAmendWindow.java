@@ -1,0 +1,1200 @@
+package com.bpt.ui.view.physical.Contract.LC.lcamend;
+
+import java.text.DateFormat;
+import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Vector;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.Company;
+import com.bpt.entity.Contract;
+import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
+import com.bpt.entity.LcResourceMapping;
+import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.Place;
+import com.bpt.entity.User;
+import com.bpt.service.CompanyService;
+import com.bpt.service.ItemService;
+import com.bpt.service.LCResourceService;
+import com.bpt.service.LCService;
+import com.bpt.service.PlaceService;
+import com.bpt.ui.view.physical.Contract.LC.LCView;
+import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
+import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
+import com.vaadin.data.Validator.InvalidValueException;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
+import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.DateField;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
+import com.vaadin.ui.OptionGroup;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Table.ColumnGenerator;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class LCAmendWindow extends Window{
+	
+	private OptionGroup ImportedValue;
+	private DateField RequestDateValue;
+	private TextField StatusValue;
+	private OptionGroup SightUsanceValue;
+	private ComboBox LCTypeValue;
+	private ComboBox ApplicationRuleValue;
+	private ComboBox ApplicantValue;
+	private BeanItemContainer<Company> ApplicantValueContainer;
+	private ComboBox BeneficiaryValue;
+	private BeanItemContainer<Company> BeneficiaryValueContainer;
+	private OptionGroup ReImbursementValue;
+	private ComboBox IssuingBankValue;
+	private ComboBox AdvisingBankValue;
+	private ComboBox NegotiatingBankValue;
+	private DateField LCDateValue;
+	private ComboBox ExpiryDatePre; 
+	private TextField ExpiryDateTxt;
+	private DateField ExpiryDateDte;
+	private ComboBox PlaceOfExpiryValue;
+	private TextField LCAmountValue;
+	private TextField LCAmountCalculationValue;
+	private ComboBox LCCurrencyValue;
+	private TextField UsanceDaysValue;
+	private TextField AnnualInterestRateValue;
+	private TextField PositiveToleranceValue;
+	private TextField NegativeToleranceValue;
+	private TextField DocPresentationDaysValue;
+	private OptionGroup PresentationValue;
+	private ComboBox PresentationBasisValue;
+	private OptionGroup PartialShipmentAllowedValue;
+	private OptionGroup TranshipmentAllowedValue;
+	private TextField LCReferenceValue;
+	private TextField LCDescValue;
+	private DateField LatestShipmentDateValue;
+	private DateField LatestOpenDateValue;
+	
+	private  Table table;
+
+	private Button submit;
+	private Button editButton ;	
+	
+	private Contract contract;
+
+	private Letterofcredit lc;
+	private List<LcResourceMapping> LcResourceMappingList;
+
+	@Autowired
+	private ItemService itemService;
+	@Autowired
+	private CompanyService companyService;
+	@Autowired
+	private PlaceService placeService;
+	@Autowired
+	private LCResourceService lcResourceService;
+	@Autowired
+	private LCService lcService;
+	@Autowired
+	private ApplicationContext context;
+	
+	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
+	
+	public LCAmendWindow(){
+		
+	}
+	
+	@PostConstruct
+	public void init(){
+		LcResourceMappingList = new Vector(); 
+		initUI();
+		initEvent();
+	}
+	
+	public void initUI(){
+	    setWidth("1200px");
+		setCaption("Edit LC.");
+		setModal(true);
+		
+		//主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setHeight("600px");
+		mainLayout.addStyleName("erp-p-15  erp-componentAutoHeight erp-scrollable-y");
+		mainLayout.setSpacing(true);
+		setContent(mainLayout);
+		//信用证信息编辑布局
+		GridLayout grid=buildGrid();
+		mainLayout.addComponent(grid);
+		//信用证资源编辑按钮
+		HorizontalLayout horLayout=buildHor();
+		mainLayout.addComponent(horLayout);
+		//信用证资源显示table
+		Table tableLCRes=buildTable();
+		mainLayout.addComponent(tableLCRes);
+		//信用证银行信息编辑布局
+		HorizontalLayout financeLayout = buildFince();
+		mainLayout.addComponent(financeLayout);		
+		// 提交按钮
+		HorizontalLayout actionLayout = buildBtn();
+		mainLayout.addComponent(actionLayout);
+	}
+		
+	public void initEvent(){
+		ApplicantValue.addValueChangeListener(e -> {
+			try {
+				ApplicantValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				ApplicantValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+
+		BeneficiaryValue.addValueChangeListener(e -> {
+			try {
+				BeneficiaryValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				BeneficiaryValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		ExpiryDatePre.addValueChangeListener(e -> {
+			if (ExpiryDatePre.getValue() != null) {
+				if (ExpiryDatePre.getValue().equals("DD")) {
+					ExpiryDateDte.setVisible(true);
+					ExpiryDateDte.setRequired(true);
+					ExpiryDateTxt.setVisible(false);
+				} else {
+					ExpiryDateDte.setVisible(false);
+					ExpiryDateTxt.setVisible(true);
+					ExpiryDateTxt.setRequired(true);
+				}
+			}
+		});
+
+
+		AdvisingBankValue.addValueChangeListener(e -> {
+			if (NegotiatingBankValue.isEnabled()) {	
+				NegotiatingBankValue.setValue((Company) AdvisingBankValue.getValue());
+			}
+			try {
+				AdvisingBankValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				AdvisingBankValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		ExpiryDateDte.addValueChangeListener(e -> {
+			try {
+				ExpiryDateDte.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				ExpiryDateDte.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		ExpiryDateTxt.addValueChangeListener(e -> {
+			try {
+				ExpiryDateTxt.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				ExpiryDateTxt.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+
+		PlaceOfExpiryValue.addValueChangeListener(e -> {
+			try {
+				PlaceOfExpiryValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				PlaceOfExpiryValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		LCAmountValue.addValueChangeListener(e -> {
+			try {
+				LCAmountValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				LCAmountValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+
+		PositiveToleranceValue.addValueChangeListener(e -> {
+			try {
+				PositiveToleranceValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				PositiveToleranceValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+
+		NegativeToleranceValue.addValueChangeListener(e -> {
+			try {
+				NegativeToleranceValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				NegativeToleranceValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		LCAmountCalculationValue.addValueChangeListener(e -> {
+			try {
+				LCAmountCalculationValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				LCAmountCalculationValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+
+		LCCurrencyValue.addValueChangeListener(e -> {
+			try {
+				LCCurrencyValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				LCCurrencyValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		UsanceDaysValue.addValueChangeListener(e -> {
+			try {
+				UsanceDaysValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				UsanceDaysValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+
+		AnnualInterestRateValue.addValueChangeListener(e -> {
+			try {
+				AnnualInterestRateValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				AnnualInterestRateValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		DocPresentationDaysValue.addValueChangeListener(e -> {
+			try {
+				DocPresentationDaysValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				DocPresentationDaysValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+
+		LatestShipmentDateValue.addValueChangeListener(e -> {
+			try {
+				LatestShipmentDateValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				LatestShipmentDateValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		LCReferenceValue.addValueChangeListener(e -> {
+			try {
+				LCReferenceValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				LCReferenceValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		LCDescValue.addValueChangeListener(e -> {
+			try {
+				LCDescValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				LCDescValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		ImportedValue.addValueChangeListener(e -> {
+			if (ImportedValue.getValue() != null) {
+				Company PSU = companyService.findByCode("PSU");
+
+				List<Company> companyList = companyService.findByCompanyTypeId(ItemConstants.ITEM_COMMERCIAL_TRADER);
+				companyList.remove(PSU);
+
+				if (StringUtils.equals((String) ImportedValue.getValue(), "Import")) {
+					// 进口默认PSU/出口默认出口合同方，设下拉菜单可选出口合同相关开证公司
+					ApplicantValueContainer.removeAllItems();
+					ApplicantValueContainer.addItem(PSU);
+					ApplicantValue.setValue(PSU);
+
+					BeneficiaryValueContainer.removeAllItems();
+					BeneficiaryValueContainer.addAll(companyList);
+
+					if (contract != null && contract.getId() != null) {
+						BeneficiaryValue.setValue(contract.getCounterpartyId());
+					}
+
+					// 进口不填，出口默认为advising bank，允许修改
+					NegotiatingBankValue.setValue(null);
+					NegotiatingBankValue.setEnabled(false);
+
+				} else if (StringUtils.equals((String) ImportedValue.getValue(), "Export")) {
+					// 进口默认进口合同方，设下拉菜单可选出口合同相关开证公司/出口默认PSU
+					ApplicantValueContainer.removeAllItems();
+					ApplicantValueContainer.addAll(companyList);
+
+					if (contract != null && contract.getId() != null)
+						ApplicantValue.setValue(contract.getCounterpartyId());
+
+					BeneficiaryValueContainer.removeAllItems();
+					BeneficiaryValueContainer.addItem(PSU);
+					BeneficiaryValue.setValue(PSU);
+
+					// 进口不填，出口默认为advising bank，允许修改
+					NegotiatingBankValue.setEnabled(true);
+				}
+			}
+
+			try {
+				ImportedValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				ImportedValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+
+		SightUsanceValue.addValueChangeListener(e -> {
+			if (SightUsanceValue.getValue() != null 
+					&& StringUtils.equals((String) SightUsanceValue.getValue(), "Usance")) {
+
+				UsanceDaysValue.setRequired(true);
+				AnnualInterestRateValue.setRequired(true);
+			} else {
+				UsanceDaysValue.setRequired(false);
+				AnnualInterestRateValue.setRequired(false);
+			}
+		});
+
+	editButton.addClickListener(e->{
+		EditLCAmendResourceWindow addLCDetailWindow = new EditLCAmendResourceWindow(context,this);
+		addLCDetailWindow.setLc(lc, contract);
+		addLCDetailWindow.initData(LcResourceMappingList);
+		addLCDetailWindow.setWidth("1500px");
+		UI.getCurrent().addWindow(addLCDetailWindow);
+
+	});	
+		
+		
+
+    submit.addClickListener(e->{
+		submit.setEnabled(false);
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+
+		if(lc == null){
+			lc = new Letterofcredit();
+		}
+
+		// 2017-02-14 BE-31
+		if (lc.getId() == null) {
+			lc.setCreateBy(getCurrentUser());
+			lc.setCreateTime(new Date());
+		}
+
+		lc.setUpdateBy(getCurrentUser());
+		lc.setUpdateTime(new Date());
+
+		Item lcstatus = new Item();
+		lcstatus.setId(ItemConstants.ITEM_LC_AMEND);
+		lc.setStatus(lcstatus);
+
+		Item usdCurreny = new Item();
+		usdCurreny.setId(ItemConstants.ITEM_USD);
+
+		lc.setLcCurrency(usdCurreny);
+
+		lc.setImported((String) ImportedValue.getValue());
+		lc.setRequestDate(RequestDateValue.getValue());
+		lc.setSightUsance((String) SightUsanceValue.getValue());
+		lc.setLcType((Item) LCTypeValue.getValue());
+		lc.setApplicationRule((Item) ApplicationRuleValue.getValue());
+		lc.setApplicant((Company) ApplicantValue.getValue());
+		lc.setCounterparty((Company) BeneficiaryValue.getValue());
+		lc.setReImbursement((String) ReImbursementValue.getValue());
+		lc.setIssueBank((Company) IssuingBankValue.getValue());
+		lc.setAdvisingBank((Company) AdvisingBankValue.getValue());
+		lc.setNegotiatingBank((Company) NegotiatingBankValue.getValue());
+		//			lc.setAvailableBy((Item) AvailableByValue.getValue());
+		lc.setLcDate(LCDateValue.getValue());
+//		lc.setExpiryDate(ExpiryDateValue.getValue());
+		
+		if (ExpiryDatePre.getValue() == null && ExpiryDatePre.getValue().equals(""))
+			lc.setExpiryDateDesc(null);
+		else {
+			if (ExpiryDatePre.getValue().equals("DD")) {
+				String d = "";
+				if (ExpiryDateDte.getValue() != null)
+					d = sdf.format(ExpiryDateDte.getValue());
+				lc.setExpiryDateDesc(ExpiryDatePre.getValue() + d);
+			} else {
+				lc.setExpiryDateDesc(ExpiryDatePre.getValue() + ExpiryDateTxt.getValue());
+			}
+		}
+		
+		lc.setPlaceOfExpiry((Place) PlaceOfExpiryValue.getValue());
+		if(LCAmountValue!=null&&!LCAmountValue.isEmpty())
+			lc.setLcAmount(new Double(LCAmountValue.getValue()));
+		if(UsanceDaysValue!=null&&!UsanceDaysValue.isEmpty())
+			lc.setUsanceDays(new Integer(UsanceDaysValue.getValue()));
+		if(PositiveToleranceValue!=null&&!PositiveToleranceValue.isEmpty())
+			lc.setPositiveTolerance(new Double(PositiveToleranceValue.getValue()));
+		if(NegativeToleranceValue!=null&&!NegativeToleranceValue.isEmpty())
+			lc.setNegativeTolerance(new Double(NegativeToleranceValue.getValue()));
+		if(DocPresentationDaysValue!=null&&!DocPresentationDaysValue.isEmpty())
+			lc.setDocPresentationDays(new Integer(DocPresentationDaysValue.getValue()));
+		lc.setPresentation((String) PresentationValue.getValue());
+		lc.setPresentationBasis((Item) PresentationBasisValue.getValue());
+		lc.setPartialShipmentAllowed((String) PartialShipmentAllowedValue.getValue());
+		lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());
+		lc.setLcAmountCalculation(LCAmountCalculationValue.getValue());
+		if(AnnualInterestRateValue.getValue()!=null)
+			lc.setAnnualInterestRate(NumberUtils.parseDouble(AnnualInterestRateValue.getValue()));
+		lc.setLcReference(LCReferenceValue.getValue());
+		lc.setLcShortDesc(LCDescValue.getValue());
+		lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
+		lc.setLatestOpenDate(LatestOpenDateValue.getValue());
+
+		lc = lcService.save(lc);
+
+		List<LcResourceMapping> LcOldResourceMappingList = lcResourceService.findByLetterofcredit(lc);
+
+		for(LcResourceMapping lcresource :LcOldResourceMappingList){
+			if(!LcResourceMappingList.contains(lcresource)){
+				lcResourceService.delete(lcresource);
+			}
+		}
+
+
+		for(LcResourceMapping lcresource:LcResourceMappingList){
+			lcresource.setLetterofcredit(lc);
+			lcResourceService.save(lcresource);
+		}
+		submitAfter();
+	});
+
+	}
+	
+	public void setLcResourceMappingList(List<LcResourceMapping> lcResourceMappingList) {
+		LcResourceMappingList = lcResourceMappingList;
+	}
+	
+	public void refreshEditData(){
+		LcResourceMappingContainer.removeAllItems();
+		LcResourceMappingContainer.addAll(LcResourceMappingList);
+		
+		table.setPageLength(table.getItemIds().size());
+		Double totalAmount = 0.0;
+		// 创建Calendar对象
+		Calendar calendar = Calendar.getInstance();
+		Date first = LcResourceMappingList.get(0).getResource().getLatestShipmentDate();
+		if(first!=null){
+			calendar.setTime(first);
+
+			for(LcResourceMapping lcresource:LcResourceMappingList){
+				totalAmount = totalAmount + lcresource.getAmount()*lcresource.getQunatity();
+				// 将最早的日期赋值给LatestShipmentDateValue
+				if(calendar.getTime().compareTo(lcresource.getResource().getLatestShipmentDate())>0){
+					first=lcresource.getResource().getLatestShipmentDate();
+				}
+			}
+			if(LatestShipmentDateValue.getValue()==null){
+				LatestShipmentDateValue.setValue(first);
+			}
+		}
+
+		DecimalFormat format = new DecimalFormat("#.00");
+		String sMoney = format.format(totalAmount);
+		LCAmountValue.setValue(sMoney);
+	}
+
+	
+	//初始化信息
+	public void initEditLCData(Letterofcredit lc, Contract contract){
+		this.lc = lc ;
+		this.contract = contract;
+
+		ImportedValue.setValue(lc.getImported());
+		RequestDateValue.setValue(lc.getRequestDate());
+		StatusValue.setValue(lc.getStatus().getName());
+		SightUsanceValue.setValue(lc.getSightUsance());;
+		LCTypeValue.setValue(lc.getLcType());
+		ApplicationRuleValue.setValue(lc.getApplicationRule());
+		ApplicantValue.setValue(lc.getApplicant());
+		BeneficiaryValue.setValue(lc.getCounterparty());
+		ReImbursementValue.setValue(lc.getReImbursement());
+		IssuingBankValue.setValue(lc.getIssueBank());
+		AdvisingBankValue.setValue(lc.getAdvisingBank());
+		NegotiatingBankValue.setValue(lc.getNegotiatingBank());
+		LCDateValue.setValue(lc.getLcDate());
+		String expiryDateDesc = lc.getExpiryDateDesc();
+		if (!StringUtils.isTrimEmpty(expiryDateDesc)) {
+			if (expiryDateDesc.startsWith("DD")) {
+				ExpiryDatePre.select("DD");
+				
+				ExpiryDateTxt.setVisible(false);
+				
+				String str = expiryDateDesc.substring(2, expiryDateDesc.length());
+				Date date = null;
+				DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
+				try {
+					if (!StringUtils.isTrimEmpty(str))
+						date = df.parse(str);
+				} catch (java.text.ParseException e) {
+					e.printStackTrace();
+				} 
+				
+				ExpiryDateDte.setValue(date);
+				ExpiryDateDte.setVisible(true);
+				ExpiryDateDte.setRequired(true);
+				
+			} else {
+				if (expiryDateDesc.startsWith("BLD")) {
+					ExpiryDatePre.select("BLD");
+				} else if (expiryDateDesc.startsWith("LCD")) {
+					ExpiryDatePre.select("LCD");
+				}
+				
+				ExpiryDateTxt.setValue(expiryDateDesc.substring(3, expiryDateDesc.length()));
+				ExpiryDateTxt.setVisible(true);
+				ExpiryDateTxt.setRequired(true);
+				
+				ExpiryDateDte.setVisible(false);
+			}
+		}
+		
+		PlaceOfExpiryValue.setValue(lc.getPlaceOfExpiry());
+		if(lc.getLcAmount()!=null){
+			DecimalFormat format = new DecimalFormat("#.00");
+			LCAmountValue.setValue(format.format(lc.getLcAmount()));
+		}
+		if(lc.getUsanceDays()!=null)
+			UsanceDaysValue.setValue(lc.getUsanceDays().toString());
+		if(lc.getPositiveTolerance()!=null)	
+			PositiveToleranceValue.setValue(lc.getPositiveTolerance().toString());
+		if(lc.getNegativeTolerance()!=null)	
+			NegativeToleranceValue.setValue(lc.getNegativeTolerance().toString());
+		if(lc.getDocPresentationDays()!=null)		
+			DocPresentationDaysValue.setValue(lc.getDocPresentationDays().toString());
+		PresentationValue.setValue(lc.getPresentation());
+		PresentationBasisValue.setValue(lc.getPresentationBasis());
+		PartialShipmentAllowedValue.setValue(lc.getPartialShipmentAllowed());
+		TranshipmentAllowedValue.setValue(lc.getTranshipmentAllowed());
+		LCAmountCalculationValue.setValue(lc.getLcAmountCalculation());
+		AnnualInterestRateValue.setValue(lc.getAnnualInterestRate().toString());
+		LCReferenceValue.setValue(lc.getLcReference());
+		LCDescValue.setValue(lc.getLcShortDesc());
+		LatestShipmentDateValue.setValue(lc.getLatestShipmentDate());
+		LatestOpenDateValue.setValue(lc.getLatestOpenDate());
+
+		LcResourceMappingList = lcResourceService.findByLetterofcredit(lc);
+
+		LcResourceMappingContainer.removeAllItems();
+		LcResourceMappingContainer.addAll(LcResourceMappingList);
+
+		table.setPageLength(table.getItemIds().size());
+	}
+	
+	public GridLayout buildGrid(){
+		GridLayout gridLayout=new GridLayout(6,11);
+		gridLayout.setWidth("100%");
+		gridLayout.setSpacing(true);
+		gridLayout.addStyleName("erp-form");
+		
+		Label Imported = new Label("Import/Export");
+		Imported.addStyleName("erp-form-label");
+		ImportedValue = new OptionGroup();
+		ImportedValue.addStyleName("erp-radio");
+		ImportedValue.setRequired(true);
+		ImportedValue.setRequiredError("Import/Export can not be null.");
+		ImportedValue.addItem("Import");
+		ImportedValue.addItem("Export");
+		ImportedValue.addStyleName("horizontal");
+
+		Label RequestDate = new Label("Request Date");
+		RequestDate.addStyleName("erp-form-label");
+		RequestDateValue = new DateField();
+		RequestDateValue.addStyleName("erp-form-control");
+		RequestDateValue.setDateFormat("yyyy-MM-dd");
+		RequestDateValue.setValue(new Date());
+
+		Label Status = new Label("L/C Status");
+		Status.addStyleName("erp-form-label");
+		StatusValue = new TextField();
+		StatusValue.addStyleName("erp-form-control");
+		StatusValue.setEnabled(false);
+
+		Label SightUsance = new Label("Sight/Usance");
+		SightUsance.addStyleName("erp-form-label");
+		SightUsanceValue = new OptionGroup();
+		SightUsanceValue.addStyleName("erp-radio");
+		SightUsanceValue.addItem("Sight");
+		SightUsanceValue.addItem("Usance");
+		SightUsanceValue.setValue("Sight");
+		SightUsanceValue.addStyleName("horizontal");
+
+		Label ApplicationRule = new Label("Applicable Rule");
+		ApplicationRule.addStyleName("erp-form-label");
+		ApplicationRuleValue = new ComboBox();
+		ApplicationRuleValue.addStyleName("erp-form-control");
+		ItemGroup ApplicationRuleValueGroup = new ItemGroup();
+		ApplicationRuleValueGroup.setId(ItemConstants.GROUP_LC_APPLICABLE_RULE);
+		List<Item> ApplicationRuleValueList = itemService.findByItemGroup(ApplicationRuleValueGroup);
+		BeanItemContainer<Item> ApplicationRuleValueContainer = new BeanItemContainer<Item>(Item.class);
+		ApplicationRuleValueContainer.addAll(ApplicationRuleValueList);
+		ApplicationRuleValue.setContainerDataSource(ApplicationRuleValueContainer);
+		ApplicationRuleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		ApplicationRuleValue.setItemCaptionPropertyId("name");	
+		ApplicationRuleValue.setValue(itemService.findById(ItemConstants.ITEM_UCP));
+
+		Label Applicant = new Label("Applicant");
+		Applicant.addStyleName("erp-form-label");
+		ApplicantValue = new ComboBox();
+		ApplicantValue.addStyleName("erp-form-control");
+		ApplicantValue.setRequired(true);
+		ApplicantValue.setRequiredError("Applicant can not be null.");
+		ApplicantValueContainer = new BeanItemContainer<Company>(Company.class);
+		ApplicantValue.setContainerDataSource(ApplicantValueContainer);
+		ApplicantValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		ApplicantValue.setItemCaptionPropertyId("companyCode");	
+
+		Label Beneficiary = new Label("Beneficiary");
+		Beneficiary.addStyleName("erp-form-label");
+		BeneficiaryValue = new ComboBox();
+		BeneficiaryValue.addStyleName("erp-form-control");
+		BeneficiaryValue.setRequired(true);
+		BeneficiaryValue.setRequiredError("Beneficiary can not be null.");
+		BeneficiaryValueContainer = new BeanItemContainer<Company>(Company.class);
+		BeneficiaryValue.setContainerDataSource(BeneficiaryValueContainer);
+		BeneficiaryValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		BeneficiaryValue.setItemCaptionPropertyId("companyCode");	
+
+
+		Label ReImbursement = new Label("TT Reimbursement Allowed");
+		ReImbursement.addStyleName("erp-form-label");
+		ReImbursementValue = new OptionGroup();
+		ReImbursementValue.addStyleName("erp-radio");
+		ReImbursementValue.addItem("Yes");
+		ReImbursementValue.addItem("No");
+		ReImbursementValue.setValue("No");
+		ReImbursementValue.addStyleName("horizontal");
+		
+		Label AdvisingBank = new Label("Advising Bank");
+		AdvisingBank.addStyleName("erp-form-label");
+		AdvisingBankValue = new ComboBox();
+		AdvisingBankValue.addStyleName("erp-form-control");
+		AdvisingBankValue.setRequired(true);
+		AdvisingBankValue.setRequiredError("Advising Bank can not be null.");
+		List<Company> AdvisingBankValueList = companyService.findByCompanyTypeId(ItemConstants.ITEM_BANK);
+		BeanItemContainer<Company> AdvisingBankValueContainer = new BeanItemContainer<Company>(Company.class);
+		AdvisingBankValueContainer.addAll(AdvisingBankValueList);
+		AdvisingBankValue.setContainerDataSource(AdvisingBankValueContainer);
+		AdvisingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		AdvisingBankValue.setItemCaptionPropertyId("companyCode");	
+
+		Label NegotiatingBank = new Label("Negotiating Bank");
+		NegotiatingBank.addStyleName("erp-form-label");
+		NegotiatingBankValue = new ComboBox();
+		NegotiatingBankValue.addStyleName("erp-form-control");
+		List<Company> NegotiatingBankValueList = companyService.findByCompanyTypeId(ItemConstants.ITEM_BANK);
+		BeanItemContainer<Company> NegotiatingBankValueContainer = new BeanItemContainer<Company>(Company.class);
+		NegotiatingBankValueContainer.addAll(NegotiatingBankValueList);
+		NegotiatingBankValue.setContainerDataSource(NegotiatingBankValueContainer);
+		NegotiatingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		NegotiatingBankValue.setItemCaptionPropertyId("companyCode");	
+
+		Label AvailableBy = new Label("Available By");
+		AvailableBy.addStyleName("erp-form-label");
+		LatestOpenDateValue = new DateField();
+		LatestOpenDateValue.addStyleName("erp-form-control");
+		LatestOpenDateValue.setDateFormat("yyyy-MM-dd");
+
+		Label ExpiryDate = new Label("Date of Expiry");
+		ExpiryDate.addStyleName("erp-form-label");
+		HorizontalLayout ExpiryDateLayout = new HorizontalLayout();
+		ExpiryDateLayout.setWidth("200px");
+		ExpiryDatePre = new ComboBox();
+		ExpiryDatePre.setWidth("80px");
+		ExpiryDatePre.setNullSelectionItemId("");
+		ExpiryDatePre.addItems("DD", "BLD", "LCD");
+		ExpiryDatePre.select("DD");
+		VerticalLayout varyLayout = new VerticalLayout();
+		ExpiryDateLayout.addComponents(ExpiryDatePre, varyLayout);
+		
+		ExpiryDateTxt = new TextField();
+		varyLayout.addComponent(ExpiryDateTxt);
+		varyLayout.setComponentAlignment(ExpiryDateTxt, Alignment.MIDDLE_LEFT);
+		ExpiryDateTxt.setVisible(false);
+		ExpiryDateTxt.setWidth("100px");
+		ExpiryDateTxt.setRequiredError("Days can not be null.");
+		ExpiryDateTxt.addValidator(new RegexpValidator("^\\d{1,10}$", "The Days is a positive Integer."));
+		ExpiryDateDte = new DateField();
+		varyLayout.addComponent(ExpiryDateDte);
+		ExpiryDateDte.setVisible(true);
+		ExpiryDateDte.setRequired(true);
+		ExpiryDateDte.setWidth("120px");
+		ExpiryDateDte.setDateFormat("yyyy-MM-dd");
+		ExpiryDateDte.setRequiredError("Date can not be null.");
+		varyLayout.addComponents(ExpiryDateTxt, ExpiryDateDte);
+
+		
+		Label PlaceOfExpiry = new Label("Place of Expiry");
+		PlaceOfExpiry.addStyleName("erp-form-label");
+		PlaceOfExpiryValue = new ComboBox();
+		PlaceOfExpiryValue.addStyleName("erp-form-control");
+		PlaceOfExpiryValue.setRequired(true);
+		PlaceOfExpiryValue.setRequiredError("Place of Expiry can not be null.");
+		List<Place> PlaceValueList = placeService.findAll();
+		BeanItemContainer<Place> PlaceOfExpiryValueContainer = new BeanItemContainer<Place>(Place.class);
+		PlaceOfExpiryValueContainer.addAll(PlaceValueList);
+		PlaceOfExpiryValue.setContainerDataSource(PlaceOfExpiryValueContainer);
+		PlaceOfExpiryValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		PlaceOfExpiryValue.setItemCaptionPropertyId("name");
+		PlaceOfExpiryValue.setValue(placeService.findByName("Negotiations Bank's counter")); 
+
+
+		HorizontalLayout LCAmountLayout = new HorizontalLayout();
+
+		Label LCAmount = new Label("L/C Amount");
+		LCAmount.addStyleName("erp-form-label");
+		LCAmountValue = new TextField();
+		LCAmountValue.addStyleName("erp-form-control");
+		LCAmountValue.setRequired(true);
+		LCAmountValue.setRequiredError("L/C Amount can not be null.");
+		LCAmountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The L/C Amount is a Double and has 1-3 decimal places."));
+		LCAmountValue.setEnabled(false);
+		LCAmountValue.setValue("0");
+
+		LCAmountLayout.addComponent(LCAmountValue);
+
+		Label PositiveTolerance = new Label("Amount Positive Tolerance %");
+		PositiveTolerance.addStyleName("erp-form-label");
+		PositiveToleranceValue = new TextField();
+		PositiveToleranceValue.addStyleName("erp-form-control");
+		PositiveToleranceValue.setRequired(true);
+		PositiveToleranceValue.setRequiredError("Amount Positive Tolerance can not be null.");
+		PositiveToleranceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Positive Tolerance is a Double and has 1-3 decimal places."));
+		PositiveToleranceValue.setWidth("50px");
+
+
+		Label NegativeTolerance = new Label("Amount Negative Tolerance %");
+		NegativeTolerance.addStyleName("erp-form-label");
+		NegativeToleranceValue = new TextField();
+		NegativeToleranceValue.addStyleName("erp-form-control");
+		NegativeToleranceValue.setRequired(true);
+		NegativeToleranceValue.setRequiredError("Amount Negative Tolerance can not be null.");
+		NegativeToleranceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Negative Tolerance is a Double and has 1-3 decimal places."));
+		NegativeToleranceValue.setWidth("50px");
+
+
+
+		Label plus = new Label("+");
+		plus.addStyleName("erp-form-label");
+		LCAmountLayout.addComponent(plus);
+		LCAmountLayout.setComponentAlignment(plus, Alignment.MIDDLE_RIGHT);
+		LCAmountLayout.addComponent(PositiveToleranceValue);
+		Label symbol = new Label("% / -");
+		symbol.addStyleName("erp-form-label");
+		LCAmountLayout.addComponent(symbol);
+		LCAmountLayout.setComponentAlignment(symbol, Alignment.MIDDLE_CENTER);
+		LCAmountLayout.addComponent(NegativeToleranceValue);
+		Label percent = new Label("%");
+		percent.addStyleName("erp-form-label");
+		LCAmountLayout.addComponent(percent);
+		LCAmountLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
+
+		Label LCAmountCalculation = new Label("L/C Amount Calculation");
+		LCAmountCalculation.addStyleName("erp-form-label");
+		LCAmountCalculationValue = new TextField();
+		LCAmountCalculationValue.addStyleName("erp-form-control");
+		LCAmountCalculationValue.setRequired(true);
+		LCAmountCalculationValue.setRequiredError("L/C Amount Calculation can not be null.");
+		LCAmountCalculationValue.addValidator(new StringLengthValidator("The L/C Amount Calculation must be 1-255 characters.", 1, 255, false));
+
+
+		Label LCCurrency = new Label("L/C Currency");
+		LCCurrency.addStyleName("erp-form-label");
+		LCCurrencyValue = new ComboBox();
+		LCCurrencyValue.addStyleName("erp-form-control");
+		LCCurrencyValue.setRequired(true);
+		LCCurrencyValue.setRequiredError("Place of Expiry can not be null.");
+		List<Item> LCCurrencyList = itemService.findByGroup(ItemConstants.GROUP_CURRENCY_TYPE);
+		BeanItemContainer<Item> LCCurrencyValueValueContainer = new BeanItemContainer<Item>(Item.class);
+		LCCurrencyValueValueContainer.addAll(LCCurrencyList);
+		LCCurrencyValue.setContainerDataSource(LCCurrencyValueValueContainer);
+		LCCurrencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		LCCurrencyValue.setItemCaptionPropertyId("name");
+		ItemGroup group = new ItemGroup();
+		group.setId(ItemConstants.GROUP_CURRENCY_TYPE);
+		LCCurrencyValue.setValue(itemService.findByItemGroupAndName(group, "USD")); 
+
+
+		Label UsanceDays = new Label("Usance Days");
+		UsanceDays.addStyleName("erp-form-label");
+		UsanceDaysValue = new TextField();
+		UsanceDaysValue.addStyleName("erp-form-control");
+		UsanceDaysValue.setRequiredError("Usance Days can not be null.");
+		UsanceDaysValue.addValidator(new RegexpValidator("^\\d{1,10}$","The Usance Days is a positive Integer."));
+
+
+		Label AnnualInterestRate = new Label("Usance interest rate per annum");
+		AnnualInterestRate.addStyleName("erp-form-label");
+		AnnualInterestRateValue = new TextField();
+		AnnualInterestRateValue.addStyleName("erp-form-control");
+		AnnualInterestRateValue.setRequiredError("Usance interest rate per annum can not be null.");
+		AnnualInterestRateValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Usance interest rate per annum is a Double and has 1-3 decimal places."));
+
+		Label DocPresentationDays = new Label("Presentation");
+		DocPresentationDays.addStyleName("erp-form-label");
+		DocPresentationDaysValue = new TextField();
+		DocPresentationDaysValue.addStyleName("erp-form-control");
+		DocPresentationDaysValue.addValidator(new RegexpValidator("^\\d{1,10}$","The Presentation Days is a positive integer."));
+
+
+		Label Presentation = new Label("Presentation Days");
+		Presentation.addStyleName("erp-form-label");
+		PresentationValue = new OptionGroup();
+		PresentationValue.addStyleName("erp-radio");
+		PresentationValue.addItem("Before");
+		PresentationValue.addItem("After");
+		PresentationValue.addStyleName("horizontal");
+
+		Label PresentationBasis = new Label("Presentation Basis");
+		PresentationBasis.addStyleName("erp-form-label");
+		PresentationBasisValue = new ComboBox();
+		PresentationBasisValue.addStyleName("erp-form-control");
+		ItemGroup PresentationBasisValueGroup = new ItemGroup();
+		PresentationBasisValueGroup.setId(ItemConstants.GROUP_LC_PRESENTATION_BASIS);
+		List<Item> PresentationBasisValueList = itemService.findByItemGroup(PresentationBasisValueGroup);
+		BeanItemContainer<Item> PresentationBasisContainer = new BeanItemContainer<Item>(Item.class);
+		PresentationBasisContainer.addAll(PresentationBasisValueList);
+		PresentationBasisValue.setContainerDataSource(PresentationBasisContainer);
+		PresentationBasisValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		PresentationBasisValue.setItemCaptionPropertyId("name");	
+
+		Label PartialShipmentAllowed = new Label("Partial Shipment Allowed");
+		PartialShipmentAllowed.addStyleName("erp-form-label");
+		PartialShipmentAllowedValue = new OptionGroup();
+		PartialShipmentAllowedValue.addStyleName("erp-radio");
+		PartialShipmentAllowedValue.addItem("Yes");
+		PartialShipmentAllowedValue.addItem("No");
+		PartialShipmentAllowedValue.setValue("No");
+		PartialShipmentAllowedValue.addStyleName("horizontal");
+
+		Label TranshipmentAllowed = new Label("Transhipment Allowed");
+		TranshipmentAllowed.addStyleName("erp-form-label");
+		TranshipmentAllowedValue = new OptionGroup();
+		TranshipmentAllowedValue.addStyleName("erp-radio");
+		TranshipmentAllowedValue.addItem("Yes");
+		TranshipmentAllowedValue.addItem("No");
+		TranshipmentAllowedValue.setValue("No");
+		TranshipmentAllowedValue.addStyleName("horizontal");
+
+		Label LatestShipmentDate = new Label("Latest Shipment Date");
+		LatestShipmentDate.addStyleName("erp-form-label");
+		LatestShipmentDateValue = new DateField();
+		LatestShipmentDateValue.addStyleName("erp-form-control");
+		LatestShipmentDateValue.setRequired(true);
+		LatestShipmentDateValue.setRequiredError("Latest Shipment Date can not be null.");
+		LatestShipmentDateValue.setDateFormat("yyyy-MM-dd");
+
+		gridLayout.addComponent(Imported, 0, 0);
+		gridLayout.addComponent(ImportedValue, 1, 0);
+		gridLayout.addComponent(RequestDate, 2, 0);
+		gridLayout.addComponent(RequestDateValue, 3,0);
+		gridLayout.addComponent(Status, 4, 0);
+		gridLayout.addComponent(StatusValue, 5,0);
+
+		gridLayout.addComponent(SightUsance, 0, 1);
+		gridLayout.addComponent(SightUsanceValue, 1, 1);
+		gridLayout.addComponent(ApplicationRule, 2, 1);
+		gridLayout.addComponent(ApplicationRuleValue, 3, 1);
+
+		gridLayout.addComponent(Applicant, 0, 2);
+		gridLayout.addComponent(ApplicantValue, 1,2);
+		gridLayout.addComponent(Beneficiary, 2, 2);
+		gridLayout.addComponent(BeneficiaryValue, 3,2);
+		gridLayout.addComponent(ReImbursement, 4, 2);
+		gridLayout.addComponent(ReImbursementValue, 5, 2);
+
+		gridLayout.addComponent(AdvisingBank, 0, 3);
+		gridLayout.addComponent(AdvisingBankValue, 1,3);
+		gridLayout.addComponent(NegotiatingBank, 2, 3);
+		gridLayout.addComponent(NegotiatingBankValue, 3,3);
+		gridLayout.addComponent(AvailableBy, 4, 3);
+		gridLayout.addComponent(LatestOpenDateValue, 5, 3);
+
+		gridLayout.addComponent(ExpiryDate, 0, 4);
+		gridLayout.addComponent(ExpiryDateLayout, 1, 4);	
+		gridLayout.addComponent(PlaceOfExpiry, 2, 4);
+		gridLayout.addComponent(PlaceOfExpiryValue, 3, 4);
+
+		gridLayout.addComponent(LCAmount, 0, 5);
+		gridLayout.addComponent(LCAmountLayout, 1, 5, 3, 5);
+
+		gridLayout.addComponent(LCAmountCalculation, 0, 6);
+		gridLayout.addComponent(LCAmountCalculationValue, 1, 6);
+		gridLayout.addComponent(LCCurrency, 2, 6);
+		gridLayout.addComponent(LCCurrencyValue, 3, 6);
+
+		gridLayout.addComponent(UsanceDays, 0, 7);
+		gridLayout.addComponent(UsanceDaysValue, 1, 7);
+		gridLayout.addComponent(AnnualInterestRate, 2, 7);
+		gridLayout.addComponent(AnnualInterestRateValue, 3, 7);
+
+		gridLayout.addComponent(DocPresentationDays, 0, 8);
+		gridLayout.addComponent(DocPresentationDaysValue, 1, 8);
+		gridLayout.addComponent(Presentation, 2, 8);
+		gridLayout.addComponent(PresentationValue, 3, 8);
+		gridLayout.addComponent(PresentationBasis, 4, 8);
+		gridLayout.addComponent(PresentationBasisValue, 5, 8);
+
+		gridLayout.addComponent(PartialShipmentAllowed, 0, 9);
+		gridLayout.addComponent(PartialShipmentAllowedValue, 1, 9);	
+		gridLayout.addComponent(TranshipmentAllowed, 2, 9);
+		gridLayout.addComponent(TranshipmentAllowedValue, 3, 9);
+		gridLayout.addComponent(LatestShipmentDate, 4, 9);
+		gridLayout.addComponent(LatestShipmentDateValue, 5, 9);
+		
+		return gridLayout;
+		
+	}
+	
+	public HorizontalLayout buildHor(){
+		HorizontalLayout horLayout=new HorizontalLayout();
+		horLayout.setWidth("100%");
+		Label detailLabel = new Label("L/C Resource Detail:");
+		horLayout.addComponent(detailLabel);
+		horLayout.setExpandRatio(detailLabel, 1.0f);
+		horLayout.setComponentAlignment(detailLabel, Alignment.MIDDLE_LEFT);
+
+		editButton = new Button("Edit Details");
+		editButton.addStyleName("erp-btn erp-primary");
+		horLayout.addComponent(editButton);
+		horLayout.setExpandRatio(editButton, 3.0f);
+		horLayout.setComponentAlignment(editButton, Alignment.MIDDLE_CENTER);	
+		return horLayout;		
+	}
+	
+   public Table buildTable(){
+	   table =new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setWidth("100%");
+		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
+		table.setContainerDataSource(LcResourceMappingContainer);
+
+		table.setColumnHeader("contractRef","Contract Ref");
+		table.setColumnHeader("quantity","Total Quantity");
+		table.setColumnHeader("allquantity","Quantity");
+		table.setColumnHeader("price","Provisional Price");
+		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
+		table.addGeneratedColumn("contractRef", new ColumnGenerator(){
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getResource().getContract().getContractId());
+			}
+		});
+
+		table.addGeneratedColumn("quantity", new ColumnGenerator(){
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getResource().getQuantity().toString());
+
+			}
+		});
+
+		table.addGeneratedColumn("allquantity", new ColumnGenerator(){
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+
+				StringBuffer sb = new StringBuffer();
+				sb.append(elementData.getQunatity().toString());
+				if (elementData.getPositiveTolerance() != null)
+					sb.append(" ")
+					.append("+").append(elementData.getPositiveTolerance().toString()).append("%");
+				if (elementData.getNegativeTolerance() != null)
+					sb.append(elementData.getPositiveTolerance() == null ? " " : "/")
+					.append("-").append(elementData.getNegativeTolerance().toString()).append("%");
+
+				return new Label(sb.toString());
+
+			}
+		});
+
+		table.addGeneratedColumn("price", new ColumnGenerator(){ 
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getAmount().toString());
+
+			}
+		});
+
+		table.addGeneratedColumn("ppCalculation", new ColumnGenerator(){ 
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getProvisionalPriceCalculation());
+
+			}
+		});
+		table.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation");
+		table.setPageLength(table.getItemIds().size());
+
+	return table;
+		   
+   }
+	
+   public HorizontalLayout buildFince(){
+	   HorizontalLayout finceLayout=new HorizontalLayout();
+		Label financeLabel = new Label("Finance:");
+		finceLayout.addComponent(financeLabel);
+		finceLayout.setExpandRatio(financeLabel, 1.0f);
+		finceLayout.setComponentAlignment(financeLabel, Alignment.MIDDLE_LEFT);
+
+		// 表单布局
+		GridLayout financeGrid = new GridLayout(6, 3);
+		financeGrid.addStyleName("erp-form");
+		finceLayout.addComponents(financeGrid);
+		financeGrid.setSpacing(true);
+		financeGrid.setWidth("100%");
+
+		Label LCReference = new Label("L/C Ref.");
+		LCReference.addStyleName("erp-form-label");
+		LCReferenceValue = new TextField();
+		LCReferenceValue.addStyleName("erp-form-control");
+		LCReferenceValue.addValidator(new StringLengthValidator("L/C Ref. must be 0-50 characters.", 0, 50, true));
+	   
+		Label LCDesc = new Label("L/C Short Desc.");
+		LCDesc.addStyleName("erp-form-label");
+		LCDescValue = new TextField();
+		LCDescValue.addStyleName("erp-form-control");
+		LCDescValue.addValidator(new StringLengthValidator("L/C Short Desc. must be 0-255 characters.", 0, 255, true));
+
+		Label LCType = new Label("L/C Type");
+		LCType.addStyleName("erp-form-label");
+		LCTypeValue = new ComboBox();
+		LCTypeValue.addStyleName("erp-form-control");
+		ItemGroup LCTypeValueGroup = new ItemGroup();
+		LCTypeValueGroup.setId(ItemConstants.GROUP_LC_TYPE);
+		List<Item> LCTypeValueList = itemService.findByItemGroup(LCTypeValueGroup);
+		BeanItemContainer<Item> LCTypeValueContainer = new BeanItemContainer<Item>(Item.class);
+		LCTypeValueContainer.addAll(LCTypeValueList);
+		LCTypeValue.setContainerDataSource(LCTypeValueContainer);
+		LCTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		LCTypeValue.setItemCaptionPropertyId("name");	
+
+		Label IssuingBank = new Label("Issuing Bank");
+		IssuingBank.addStyleName("erp-form-label");
+		IssuingBankValue = new ComboBox();
+		IssuingBankValue.addStyleName("erp-form-control");
+		List<Company> IssuingBankValueList = companyService.findByCompanyTypeId(34);
+		BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
+		IssuingBankValueContainer.addAll(IssuingBankValueList);
+		IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);
+		IssuingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		IssuingBankValue.setItemCaptionPropertyId("companyCode");	
+
+		Label LCDate = new Label("Date of Issue");
+		LCDate.addStyleName("erp-form-label");
+		LCDateValue = new DateField();
+		LCDateValue.addStyleName("erp-form-control");
+		LCDateValue.setDateFormat("yyyy-MM-dd");
+
+		financeGrid.addComponent(LCReference, 0, 0);
+		financeGrid.addComponent(LCReferenceValue, 1, 0);	
+		financeGrid.addComponent(LCDesc, 2, 0);
+		financeGrid.addComponent(LCDescValue, 3, 0);
+
+		financeGrid.addComponent(LCType, 0, 1);
+		financeGrid.addComponent(LCTypeValue, 1, 1);	
+		financeGrid.addComponent(IssuingBank, 2, 1);
+		financeGrid.addComponent(IssuingBankValue, 3,1);
+		financeGrid.addComponent(LCDate, 4, 1);
+		financeGrid.addComponent(LCDateValue, 5, 1);		
+	    return finceLayout;	   
+   }
+   
+   public HorizontalLayout buildBtn(){
+	    HorizontalLayout  btnlayout=new HorizontalLayout();
+	    btnlayout.setWidth("100%");
+		submit = new Button("Submit");
+		submit.addStyleName("erp-btn erp-primary");
+		btnlayout.addComponent(submit);
+		btnlayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+	  return btnlayout;	   
+   }  
+   
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+  
+	public void submitAfter(){
+		close();
+		NotificationUtil.success("Success");
+		LCView view= (LCView) UI.getCurrent().getNavigator().getCurrentView();
+		view.refresh(contract);
+	}
+}
