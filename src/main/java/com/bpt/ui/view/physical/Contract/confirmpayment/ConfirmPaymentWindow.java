@@ -42,7 +42,6 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.Button.ClickEvent;
 
-//有非法字符
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
@@ -89,7 +88,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		center();
 		setCaption("Borwse  receive payment");
 		setModal(true);
-		//主布局
+		//涓诲竷灞�
 		Panel panel = new Panel();
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
@@ -97,10 +96,10 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		mainLayout.setMargin(true);
 		panel.setContent(mainLayout);
 		
-		// 信息布局
+		// 淇℃伅甯冨眬
 		GridLayout grid = buidGrid();
 		mainLayout.addComponent(grid);
-        //添加发票的按钮
+        //娣诲姞鍙戠エ鐨勬寜閽�
 		HorizontalLayout btnLayout = new HorizontalLayout();
 		btnLayout.setWidth("100%");
 		addinvoiceBtn = new Button("Add Invoice");
@@ -108,10 +107,10 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		btnLayout.addComponent(addinvoiceBtn);
 		btnLayout.setComponentAlignment(addinvoiceBtn, Alignment.MIDDLE_CENTER);
 		mainLayout.addComponent(btnLayout);
-        //显示发票详细的table
+        //鏄剧ず鍙戠エ璇︾粏鐨則able
 		Table table = buildTable();
 		mainLayout.addComponent(table);
-        //提交按钮
+        //鎻愪氦鎸夐挳
 		submitBtn=new Button("Submit");
 		submitBtn.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(submitBtn);
@@ -119,7 +118,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		setContent(panel);
 	}
 
-	//上方信息显示grid创建
+	//涓婃柟淇℃伅鏄剧ずgrid鍒涘缓
 	public GridLayout buidGrid() {
 		GridLayout editGrid = new GridLayout(6, 3);
 		editGrid.addStyleName("erp-form-view");
@@ -183,7 +182,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		return editGrid;
 	}
 
-	 //显示发票详细的table
+	 //鏄剧ず鍙戠エ璇︾粏鐨則able
 	public Table buildTable() {
 		infoTable = new Table();
 		infoTable.setWidth("100%");
@@ -221,15 +220,15 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 	}
 
 	public void initEvent() {		
-		//添加发票的按钮
+		//娣诲姞鍙戠エ鐨勬寜閽�
 		addinvoiceBtn.addClickListener(e->{
 			SelectInvoiceWindow window=context.getBean(SelectInvoiceWindow.class,this);
 			window.initData(paymentDetailList, contractPayment.getCounterparty());
 			UI.getCurrent().addWindow(window);			
 		});				
-		//提交按钮
+		//鎻愪氦鎸夐挳
 		submitBtn.addClickListener(e->{
-			//检查公司以否一样，金额是否相等,不想等返回null
+			//妫�鏌ュ叕鍙镐互鍚︿竴鏍凤紝閲戦鏄惁鐩哥瓑,涓嶆兂绛夎繑鍥瀗ull
 			List<ContractPaymentDetail> contractPaymentDetails = checkDetailTable();
 			if(contractPaymentDetails==null){
 			    return;
@@ -268,15 +267,15 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 	       paymentDetailList= new Vector();
 	}  
 
-	//在选择发票弹出窗，选择了发票提交后，进行table中数据的添加
+	//鍦ㄩ�夋嫨鍙戠エ寮瑰嚭绐楋紝閫夋嫨浜嗗彂绁ㄦ彁浜ゅ悗锛岃繘琛宼able涓暟鎹殑娣诲姞
 	public void initEditPaymentData(List<ContractPaymentDetail> PaymentDetailList) {		
 		Set<Integer> existSet = new HashSet<Integer>();
-		 //"当前发票详细"保存到集合中
+		 //"褰撳墠鍙戠エ璇︾粏"淇濆瓨鍒伴泦鍚堜腑
 		for (ContractPaymentDetail paymentOldDetail : this.paymentDetailList) {
 			existSet.add(paymentOldDetail.getId());
 		}
 		
-		//遍历由"发票弹出窗选出的发票"
+		//閬嶅巻鐢�"鍙戠エ寮瑰嚭绐楅�夊嚭鐨勫彂绁�"
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {		
 				Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
 				Label invoiceType = new Label();
@@ -338,13 +337,13 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		}
 
 		public void buttonClick(ClickEvent event) {
-			//得到移除行的顺序号
+			//寰楀埌绉婚櫎琛岀殑椤哄簭鍙�
 			com.vaadin.data.Item item = infoTable.getItem(rowId);
-			//取到表格中显示的发票Id
+			//鍙栧埌琛ㄦ牸涓樉绀虹殑鍙戠エId
 			Label contractInvoiceid = (Label) (item.getItemProperty("invoiceId").getValue());
-			//根据Id找到发票
+			//鏍规嵁Id鎵惧埌鍙戠エ
 			ContractInvoice contractInvoice = contractInvoiceService.findById(new Integer(contractInvoiceid.getValue()).intValue());
-			//根据发票和公司找到付款详细
+			//鏍规嵁鍙戠エ鍜屽叕鍙告壘鍒颁粯娆捐缁�
 			ContractPaymentDetail PaymentDetail = contractPaymentDetailService
 					.findByContractInvoiceAndPayment(contractInvoice, contractPayment);
 			
@@ -358,7 +357,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 				contractPaymentDetailService.delete(PaymentDetail);
 			}
 			infoTable.removeItem(rowId);
-			//去掉remove了的ContractPaymentDetail
+			//鍘绘帀remove浜嗙殑ContractPaymentDetail
 			Iterator<ContractPaymentDetail> stuIter = paymentDetailList.iterator();   			  
 			while(stuIter.hasNext()){
 				 ContractPaymentDetail paymentDetailOld=stuIter.next();
@@ -377,7 +376,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		List<ContractPaymentDetail> contractPaymentDetails = new ArrayList<ContractPaymentDetail>();
 		
 		String companyName = "";   
-		 Double totalAmount = 0.0;  //用来存放总的付款金额
+		 Double totalAmount = 0.0;  //鐢ㄦ潵瀛樻斁鎬荤殑浠樻閲戦
 		for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
 			com.vaadin.data.Item item = infoTable.getItem(iid);
@@ -385,12 +384,12 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 			Label  counterParty=    (Label) item.getItemProperty("counterParty").getValue();
 			
 			companyName = counterParty.getValue();
-			//判断付款上的公司是否与发票的公司一致
+			//鍒ゆ柇浠樻涓婄殑鍏徃鏄惁涓庡彂绁ㄧ殑鍏徃涓�鑷�
 			if(!contractPayment.getCounterparty().getCompanyCode().equals(companyName)){
 				NotificationUtil.error("Counter Party is not same");
 				return null;
 			}			
-			//取出表格中输入的付款金额,进行相加
+			//鍙栧嚭琛ㄦ牸涓緭鍏ョ殑浠樻閲戦,杩涜鐩稿姞
 			TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
 			
 	       if(payAmountSelect.getValue().equals("")){
@@ -402,13 +401,13 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 			TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
 			Label invoiceid = (Label) (item.getItemProperty("invoiceId").getValue());
 			
-			//根据发票Id得到发票
+			//鏍规嵁鍙戠エId寰楀埌鍙戠エ
 			ContractInvoice invoice = contractInvoiceService
 					.findById(new Integer(invoiceid.getValue()).intValue());			
-			//根据发票和公司得到付款详细
+			//鏍规嵁鍙戠エ鍜屽叕鍙稿緱鍒颁粯娆捐缁�
 			ContractPaymentDetail paymentDetail = contractPaymentDetailService
 					.findByContractInvoiceAndPayment(invoice, contractPayment);
-			//如果已有付款详细，则金额更新，没有则新建
+			//濡傛灉宸叉湁浠樻璇︾粏锛屽垯閲戦鏇存柊锛屾病鏈夊垯鏂板缓
 			if (paymentDetail != null) {
 				paymentDetail.setAmount(new Double(payAmount.getValue()));
 				paymentDetail.setCurrency(invoice.getCurrency());
@@ -422,7 +421,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 			contractPaymentDetails.add(paymentDetail);
 		}
 		
-		//判断付款上的金额与表格中的总金额是否一致
+		//鍒ゆ柇浠樻涓婄殑閲戦涓庤〃鏍间腑鐨勬�婚噾棰濇槸鍚︿竴鑷�
 		if(totalAmount.doubleValue()!=contractPayment.getAmount().doubleValue()){
 			NotificationUtil.error("Sum of pay amount not equal to amount:"+contractPayment.getAmount().doubleValue());
 			return null;
