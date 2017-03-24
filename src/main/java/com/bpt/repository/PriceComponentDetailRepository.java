@@ -31,4 +31,6 @@ public interface PriceComponentDetailRepository
 	
 	@Query("select p from PriceComponentDetail p where lower(p.componentName)= lower(:name) and p.componentType=:item)")
 	public PriceComponentDetail findByComponentNameAndComponentType(@Param("name") String name,@Param("item") Item item);
+
+	public Integer countByComponentType(Item priceType);
 }

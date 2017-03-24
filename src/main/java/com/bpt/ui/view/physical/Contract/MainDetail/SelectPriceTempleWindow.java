@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.MainDetail;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -9,7 +10,6 @@ import java.util.Set;
 
 import javax.annotation.PostConstruct;
 
-import org.aspectj.lang.annotation.After;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -48,13 +48,16 @@ public class SelectPriceTempleWindow extends Window {
 	@Autowired
 	private ContractresourcePriceService contractresourcePriceService;
 	private Map<Integer, PriceTemplate> tempMap = new HashMap<>();
+	private Set<String> priceSet = new HashSet<String>();
+	private Set<String> selectedSet = new HashSet<String>();
 	private Contractresource contractResource;
 	private AfterSelectPriceTemplate after;
 	private Item priceType;
 
-	public SelectPriceTempleWindow(Item priceType, Contractresource contractResource, AfterSelectPriceTemplate after) {
+	public SelectPriceTempleWindow(Item priceType, Contractresource contractResource, Set<String> priceSet, AfterSelectPriceTemplate after) {
 		this.priceType = priceType;
 		this.contractResource = contractResource;
+		this.priceSet = priceSet;
 		this.after = after;
 	}
 
@@ -147,18 +150,35 @@ public class SelectPriceTempleWindow extends Window {
 				PriceTemplate priceTemplate = (PriceTemplate) itemId;
 
 				CheckBox checkBox = new CheckBox();
+				if (priceSet.contains(priceTemplate.getComponentName()))
+					checkBox.setEnabled(false);
+				else
+					checkBox.setEnabled(true);
 				checkBox.addStyleName("erp-checkbox");
 				checkBox.addValueChangeListener(new ValueChangeListener() {
 
 					@Override
 					public void valueChange(ValueChangeEvent event) {
 						if (checkBox.getValue()) {
+							if (priceSet.contains(priceTemplate.getComponentName())) {
+								Notification.show(priceTemplate.getComponentName() + " already exists.");
+								return ;
+							}
+							
+							if (selectedSet.contains(priceTemplate.getComponentName())) {
+								Notification.show(priceTemplate.getComponentName() + " can only choose one.");
+								checkBox.setValue(false);
+								return ;
+							}
+							
 							tempMap.put(priceTemplate.getId(), priceTemplate);
+							selectedSet.add(priceTemplate.getComponentName());
 						} else {
 							tempMap.remove(priceTemplate.getId());
 						}
 					}
 				});
+				
 				return checkBox;
 			}
 		});
