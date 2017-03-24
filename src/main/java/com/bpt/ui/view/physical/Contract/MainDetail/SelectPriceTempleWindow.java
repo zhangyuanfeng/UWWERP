@@ -49,6 +49,7 @@ public class SelectPriceTempleWindow extends Window {
 	private ContractresourcePriceService contractresourcePriceService;
 	private Map<Integer, PriceTemplate> tempMap = new HashMap<>();
 	private Set<String> priceSet = new HashSet<String>();
+	private Set<String> selectedSet = new HashSet<String>();
 	private Contractresource contractResource;
 	private AfterSelectPriceTemplate after;
 	private Item priceType;
@@ -163,7 +164,14 @@ public class SelectPriceTempleWindow extends Window {
 								Notification.show(priceTemplate.getComponentName() + " already exists.");
 								return ;
 							}
+							
+							if (selectedSet.contains(priceTemplate.getComponentName())) {
+								Notification.show(priceTemplate.getComponentName() + " can only choose one.");
+								return ;
+							}
+							
 							tempMap.put(priceTemplate.getId(), priceTemplate);
+							selectedSet.add(priceTemplate.getComponentName());
 						} else {
 							tempMap.remove(priceTemplate.getId());
 						}

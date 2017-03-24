@@ -27,6 +27,7 @@ import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
+import com.bpt.service.PriceComponentDetailService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
@@ -139,6 +140,8 @@ public class AddCommodityWindow extends Window {
 
 	private Label CounterParty;
 	private EditPriceComponentWindow editPriceComponentWindow;
+	
+	private PriceComponentDetailService priceComponentDetailService;
 
 	public AddCommodityWindow(@Autowired ApplicationContext context) {
 		super(); // Set window caption
@@ -161,6 +164,8 @@ public class AddCommodityWindow extends Window {
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 
 		resourceComponentService = context.getBean(ResourceComponentService.class);
+		
+		priceComponentDetailService = context.getBean(PriceComponentDetailService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15  erp-componentAutoHeight erp-scrollable-y");
@@ -767,8 +772,16 @@ public class AddCommodityWindow extends Window {
 		Button addProvisional = new Button("Add New Component");
 		proBtnLayout.addComponent(addProvisional);
 		addProvisional.addClickListener(e -> {
-			editPriceComponentWindow = new EditPriceComponentWindow(context);
 			Item priceType = itemService.findById(ItemConstants.ITEM_PROVISIONAL_PRICE);
+			int count = priceComponentDetailService.countByComponentType(priceType);
+			
+			if (provisionalPriceSet.size() == count) {
+				Notification.show("Price have all choices, no Price can choose.");
+				return ;
+			}
+			
+			editPriceComponentWindow = new EditPriceComponentWindow(context);
+			
 			if(resourceItem.getId() == null){
 				resourceItem = contractresourceService.save(resourceItem);
 			}
@@ -871,9 +884,17 @@ public class AddCommodityWindow extends Window {
 		Button addFinal = new Button("Add New Component");
 		finalBtnLayout.addComponent(addFinal);
 		addFinal.addClickListener(e -> {
+			Item priceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
+			int count = priceComponentDetailService.countByComponentType(priceType);
+			
+			if (provisionalPriceSet.size() == count) {
+				Notification.show("Price have all choices, no Price can choose.");
+				return ;
+			}
+			
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
 			editPriceComponentWindow.setWidth("1500");
-			Item priceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
+			
 			if(resourceItem.getId() == null){
 				resourceItem = contractresourceService.save(resourceItem);
 			}

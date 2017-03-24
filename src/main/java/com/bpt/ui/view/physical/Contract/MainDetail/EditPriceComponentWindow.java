@@ -330,6 +330,7 @@ public class EditPriceComponentWindow extends Window  {
 		this.contractResource = contractResourcePrice.getContractResource();
 		List<PriceComponentDetail> ComponentNameList = priceComponentDetailService.findByComponentType(contractResourcePrice.getPriceType());
 		BeanItemContainer<PriceComponentDetail> ComponentNameContainer = new BeanItemContainer<PriceComponentDetail>(PriceComponentDetail.class);
+		ComponentNameContainer.addAll(ComponentNameList);
 		if (!ObjectUtils.isEmpty(ComponentNameList)) {
 			for (PriceComponentDetail detail : ComponentNameList) {
 				if (!StringUtils.equals(contractResourcePrice.getComponentName(), detail.getComponentName()) 
@@ -337,7 +338,6 @@ public class EditPriceComponentWindow extends Window  {
 					ComponentNameContainer.removeItem(detail);
 			}
 		}
-		ComponentNameContainer.addAll(ComponentNameList);
 		ComponentNameValue.setContainerDataSource(ComponentNameContainer);
 		ComponentNameValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		ComponentNameValue.setItemCaptionPropertyId("componentName");
@@ -369,13 +369,13 @@ public class EditPriceComponentWindow extends Window  {
 		this.PriceType = PriceType;
 		List<PriceComponentDetail> ComponentNameList = priceComponentDetailService.findByComponentType(PriceType);
 		BeanItemContainer<PriceComponentDetail> ComponentNameContainer = new BeanItemContainer<PriceComponentDetail>(PriceComponentDetail.class);
+		ComponentNameContainer.addAll(ComponentNameList);
 		if (!ObjectUtils.isEmpty(ComponentNameList)) {
 			for (PriceComponentDetail detail : ComponentNameList) {
 				if (priceSet.contains(detail.getComponentName()))
 					ComponentNameContainer.removeItem(detail);
 			}
 		}
-		ComponentNameContainer.addAll(ComponentNameList);
 		ComponentNameValue.setContainerDataSource(ComponentNameContainer);
 		ComponentNameValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		ComponentNameValue.setItemCaptionPropertyId("componentName");

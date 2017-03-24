@@ -99,11 +99,15 @@ public class PriceComponentDetailService {
         });
    }
        
-        public PriceComponentDetail findOne(Integer id){
-            return priceComponentDetailRepository.findOne(id);
-        }
-        
-        public List<Item> find(Integer gourpid){
-            return  itemRepository.findByGroup(gourpid);
-        }	
+    public PriceComponentDetail findOne(Integer id){
+        return priceComponentDetailRepository.findOne(id);
+    }
+    
+    public List<Item> find(Integer gourpid){
+        return  itemRepository.findByGroup(gourpid);
+    }	
+    
+    public Integer countByComponentType(Item priceType){
+		return priceComponentDetailRepository.countByComponentType(priceType);
+	}
 }
