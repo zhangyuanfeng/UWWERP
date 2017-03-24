@@ -1,4 +1,4 @@
-package com.bpt.ui.view.report.PNLVessel;
+package com.bpt.ui.view.report.BalancePayment;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
@@ -18,8 +18,10 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.OperationFilterDecorator;
 import com.bpt.ui.view.report.OperationFilterGenerator;
+import com.bpt.ui.view.report.ReportView;
 import com.constant.StringConstants;
 import com.vaadin.data.Container;
 import com.vaadin.data.Property;
@@ -28,6 +30,7 @@ import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -46,10 +49,9 @@ import com.vaadin.ui.themes.Reindeer;
 
 @SuppressWarnings("serial")
 @UIScope
-@SpringView(name = PNLVesselView.PNL_VESSEL_VIEW)
-public class PNLVesselView extends CustomComponent implements View{
-	public final static String PNL_VESSEL_VIEW = "PNLVesselView";
-
+@SpringView(name = BalancePaymentView.BALANCEPAYMENT_VIEW)
+public class BalancePaymentView extends CustomComponent implements BaseView {
+	public final static String BALANCEPAYMENT_VIEW = "BalancePaymentView";
 	@Autowired
 	private ReportService reportService;
 
@@ -67,10 +69,11 @@ public class PNLVesselView extends CustomComponent implements View{
 	 */
 	private List<Map<String, Object>> datas = null;
 
+
 	@PostConstruct
 	public void OperationView() {
 		// 查询处理数据
-		ProcessingData(StringConstants.PNL_Vessel_Report_Query);
+		ProcessingData(StringConstants.BALANCE_PAYMENT_Query);
 
 		setLocale(new Locale("ENGLISH"));
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -83,7 +86,7 @@ public class PNLVesselView extends CustomComponent implements View{
 		mainLayout.addComponent(ts);
 		mainLayout.setExpandRatio(ts, 1);
 
-		ts.addTab(buildPagedTableTab(), "PNL Vessel Report");
+		ts.addTab(buildPagedTableTab(), "BalancePayment Report");
 
 		// setContent(mainLayout);
 		setSizeFull();
@@ -388,7 +391,7 @@ public class PNLVesselView extends CustomComponent implements View{
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal) {
+							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal|| dMap.get(cp) instanceof Double) {
 								if (cont.getContainerProperty(0, cp) == null) {
 									cont.addContainerProperty(cp, Double.class, null);
 									cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
@@ -450,5 +453,25 @@ public class PNLVesselView extends CustomComponent implements View{
 	@Override
 	public void enter(ViewChangeEvent event) {
 
+	}
+
+	@Override
+	public String getPathName() {
+		return "BalancePayment Report";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_WORD_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return BALANCEPAYMENT_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return ReportView.REPORT_VIEW;
 	}
 }

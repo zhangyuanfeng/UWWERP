@@ -1,7 +1,7 @@
 SELECT
 	CASE contract.role_id
 WHEN 2 THEN
-	selluser.userid
+	selluser.company_name
 ELSE
 	contractperson.username
 END AS BUYER,
@@ -14,7 +14,7 @@ END AS BUYER,
  contractperson.buyPSF AS BUY_PRICE_SHORT_FORM,
  CASE contract.role_id
 WHEN 1 THEN
-	selluser.userid
+	selluser.company_name
 ELSE
 	contractperson.username
 END AS SELLER,
@@ -33,7 +33,7 @@ END AS SELL_PRICE_SHORT_FORM,
  H2O_DISCHARGE.`value` AS H2O
 FROM
 	contract
-LEFT JOIN `user` selluser ON selluser.id = contract.counterparty_id
+LEFT JOIN company selluser ON selluser.id = contract.counterparty_id
 LEFT JOIN `port` disport ON disport.id = contract.unload_location_id
 LEFT JOIN (
 	SELECT
@@ -426,12 +426,12 @@ LEFT JOIN (
 				contractresource.id AS ci,
 				contractresource.counterparty_resource,
 				contract.counterparty_id,
-				`user`.userid AS username,
+				company.company_name AS username,
 				contractresource.price_short_form AS buyPSF
 			FROM
 				contract
 			INNER JOIN contractresource ON contractresource.contract_id = contract.id
-			LEFT JOIN `user` ON `user`.id = contract.counterparty_id
+			LEFT JOIN company ON company.id = contract.counterparty_id
 		) t1
 	WHERE
 		EXISTS (
@@ -444,12 +444,12 @@ LEFT JOIN (
 						contractresource.id AS ci,
 						contractresource.counterparty_resource,
 						contract.counterparty_id,
-						`user`.userid AS username,
+						company.company_name AS username,
 						contractresource.price_short_form AS buyPSF
 					FROM
 						contract
 					INNER JOIN contractresource ON contractresource.contract_id = contract.id
-					LEFT JOIN `user` ON `user`.id = contract.counterparty_id
+					LEFT JOIN company ON company.id = contract.counterparty_id
 				) t2
 			WHERE
 				t1.counterparty_resource = t2.ci

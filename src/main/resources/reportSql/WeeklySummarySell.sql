@@ -5,7 +5,7 @@ WHEN csource.resource_ref IS NULL THEN
 ELSE
 	csource.resource_ref
 END AS RESOURCE_REF,
-buyuser.userid AS BUYER,
+buyuser.company_name AS BUYER,
  contract.offer_confirmation_date AS CONTRACT_DATE,
  shipcse.`name` AS VESSEL_NAME,
  grades.cn_name AS GRADE,
@@ -15,7 +15,7 @@ buyuser.userid AS BUYER,
 FROM
 	contract
 INNER JOIN contractresource csource ON csource.contract_id = contract.id
-LEFT JOIN `user` buyuser ON buyuser.id = contract.counterparty_id
+LEFT JOIN company buyuser ON buyuser.id = contract.counterparty_id
 LEFT JOIN `user` contractman ON contractman.id=contract.operation_user_id
 LEFT JOIN (
 	SELECT

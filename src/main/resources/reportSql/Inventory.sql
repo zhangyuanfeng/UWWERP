@@ -26,7 +26,7 @@ END AS QUALITY,
  S_DISCHARGE.`value` AS S,
  H2O_DISCHARGE.`value` AS H2O,
  csource.quantity AS IMPORT_QTY,
-csource.balance_qty AS BALANCE_QTY,
+ csource.balance_qty AS BALANCE_QTY,
  disport.`name` AS DISPORT,
  grades.cn_name AS GRADE,
  CASE contract.role_id

@@ -1,4 +1,4 @@
-package com.bpt.ui.view.report.PNLAllocation;
+package com.bpt.ui.view.report.WeeklyPayment;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
@@ -18,8 +18,10 @@ import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.ReportService;
+import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.OperationFilterDecorator;
 import com.bpt.ui.view.report.OperationFilterGenerator;
+import com.bpt.ui.view.report.ReportView;
 import com.constant.StringConstants;
 import com.vaadin.data.Container;
 import com.vaadin.data.Property;
@@ -28,6 +30,7 @@ import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -46,10 +49,9 @@ import com.vaadin.ui.themes.Reindeer;
 
 @SuppressWarnings("serial")
 @UIScope
-@SpringView(name = PNLAllocationView.PNL_ALLOCATION_VIEW)
-public class PNLAllocationView extends CustomComponent implements View{
-	public final static String PNL_ALLOCATION_VIEW = "PNLAllocationView";
-
+@SpringView(name = WeeklyPaymentView.WEEKLY_PAYMENT_VIEW)
+public class WeeklyPaymentView extends CustomComponent implements BaseView {
+	public final static String WEEKLY_PAYMENT_VIEW = "WeeklyPaymentView";
 	@Autowired
 	private ReportService reportService;
 
@@ -67,10 +69,11 @@ public class PNLAllocationView extends CustomComponent implements View{
 	 */
 	private List<Map<String, Object>> datas = null;
 
+
 	@PostConstruct
 	public void OperationView() {
 		// 查询处理数据
-		ProcessingData(StringConstants.PNL_Allocation_Report_Query);
+		ProcessingData(StringConstants.WEEKLY_PAYMENT_Query);
 
 		setLocale(new Locale("ENGLISH"));
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -83,7 +86,7 @@ public class PNLAllocationView extends CustomComponent implements View{
 		mainLayout.addComponent(ts);
 		mainLayout.setExpandRatio(ts, 1);
 
-		ts.addTab(buildPagedTableTab(), "PNL Allocation Report");
+		ts.addTab(buildPagedTableTab(), "WeeklyPayment Report");
 
 		// setContent(mainLayout);
 		setSizeFull();
@@ -157,7 +160,12 @@ public class PNLAllocationView extends CustomComponent implements View{
 		// filterTable.setColumnCollapsed("temp", true);
 
 		filterTable.setColumnReorderingAllowed(true);
-		filterTable.setContainerDataSource(buildContainer());
+		try {
+			filterTable.setContainerDataSource(buildContainer());
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 //		filterTable.setVisibleColumns(stringTabs);
 
 		return filterTable;
@@ -388,7 +396,7 @@ public class PNLAllocationView extends CustomComponent implements View{
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal) {
+							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal|| dMap.get(cp) instanceof Double) {
 								if (cont.getContainerProperty(0, cp) == null) {
 									cont.addContainerProperty(cp, Double.class, null);
 									cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
@@ -450,5 +458,25 @@ public class PNLAllocationView extends CustomComponent implements View{
 	@Override
 	public void enter(ViewChangeEvent event) {
 
+	}
+
+	@Override
+	public String getPathName() {
+		return "WeeklyPayment Report";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return FontAwesome.FILE_WORD_O;
+	}
+
+	@Override
+	public String getViewName() {
+		return WEEKLY_PAYMENT_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return ReportView.REPORT_VIEW;
 	}
 }
