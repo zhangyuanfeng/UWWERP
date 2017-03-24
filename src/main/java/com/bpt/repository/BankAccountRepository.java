@@ -26,4 +26,6 @@ public interface BankAccountRepository extends CrudRepository<BankAccount, Integ
 	@Query("select distinct bank from BankAccount where company = ?1")
 	public List<Company> findCompanyBank(Company company);
 
+	public List<BankAccount> findByBank(Company bank);
+
 }

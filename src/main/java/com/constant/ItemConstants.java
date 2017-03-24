@@ -78,6 +78,9 @@ public class ItemConstants {
 
 	public static final int GROUP_QP_EVENT_TYPE = 54;
 	
+	//银行信用
+	public static final int GROUP_Bank_Credit_Type = 60;
+	
 	//Movement Type 
 	public static final int Movement_Type = 55;
 
