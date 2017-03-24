@@ -7,10 +7,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
+import com.bpt.activiti.view.template.PaymentContactTTTemplate;
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.service.ContractPaymentDetailService;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
@@ -24,7 +29,7 @@ import com.vaadin.ui.VerticalLayout;
 @Component
 @UIScope
 public class PaymentApproveView extends CustomComponent {
-	
+
 	private Label PaymentRefValue;
 	private Label CounterpartyValue;
 	private Label OperationUserValue;
@@ -40,14 +45,17 @@ public class PaymentApproveView extends CustomComponent {
 	private Label requestDateValue;
 	private Label detailValue;
 	private Table table;
-	
+	private Button downloadFile;
+
 	private ContractPaymentDetailService contractPaymentDetailService;
-	
+	@Autowired
+	private ApplicationContext context;
+
 	public PaymentApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
-		
+
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
-		
+
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
@@ -56,7 +64,7 @@ public class PaymentApproveView extends CustomComponent {
 		GridLayout gridLayout = new GridLayout(6, 6);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
-		
+
 		Label PaymentRef = new Label("Payment Ref");
 		PaymentRef.addStyleName("erp-form-label");
 		gridLayout.addComponent(PaymentRef, 0, 0);
@@ -67,93 +75,90 @@ public class PaymentApproveView extends CustomComponent {
 		Label CounterParty = new Label("Counter Party");
 		CounterParty.addStyleName("erp-form-label");
 		gridLayout.addComponent(CounterParty, 2, 0);
-	
+
 		CounterpartyValue = new Label();
 		gridLayout.addComponent(CounterpartyValue, 3, 0);
-	
+
 		Label Requestor = new Label("Requestor");
 		Requestor.addStyleName("erp-form-label");
 		gridLayout.addComponent(Requestor, 4, 0);
 		OperationUserValue = new Label();
 		gridLayout.addComponent(OperationUserValue, 5, 0);
-	
+
 		Label Amount = new Label("Amount");
 		Amount.addStyleName("erp-form-label");
 		gridLayout.addComponent(Amount, 0, 1);
 		AmountValue = new Label();
 		gridLayout.addComponent(AmountValue, 1, 1);
-	
 
-	
 		Label Currency = new Label("Currency");
 		gridLayout.addComponent(Currency, 2, 1);
 		Currency.addStyleName("erp-form-label");
 		CurrencyValue = new Label();
 		CurrencyValue.setEnabled(false);
 		gridLayout.addComponent(CurrencyValue, 3, 1);
-	
+
 		Label PaymentTerms = new Label("Payment Terms");
 		PaymentTerms.addStyleName("erp-form-label");
 		PaymentTermsValue = new Label();
 		gridLayout.addComponent(PaymentTerms, 4, 1);
 		gridLayout.addComponent(PaymentTermsValue, 5, 1);
-	
+
 		Label Bank = new Label("Bank:");
 		gridLayout.addComponent(Bank, 0, 2);
 		Bank.addStyleName("erp-form-label");
 		BankValue = new Label();
 		gridLayout.addComponent(BankValue, 1, 2);
-	
+
 		Label Account = new Label("Account:");
 		Account.addStyleName("erp-form-label");
 		gridLayout.addComponent(Account, 2, 2);
 		AccountValue = new Label();
 		gridLayout.addComponent(AccountValue, 3, 2);
 
-	
 		Label Status = new Label("Status:");
 		Status.addStyleName("erp-form-label");
 		gridLayout.addComponent(Status, 4, 2);
 		StatusValue = new Label();
 		gridLayout.addComponent(StatusValue, 5, 2);
-	
+
 		Label estimatePaymentDate = new Label("Est Payment Date:");
 		estimatePaymentDate.addStyleName("erp-form-label");
 		estimatePaymentDateValue = new Label();
 		gridLayout.addComponent(estimatePaymentDate, 0, 3);
 		gridLayout.addComponent(estimatePaymentDateValue, 1, 3);
-	
+
 		Label PaymentDate = new Label("Payment Date:");
 		PaymentDate.addStyleName("erp-form-label");
 		PaymentDateValue = new Label();
 		gridLayout.addComponent(PaymentDate, 2, 3);
 		gridLayout.addComponent(PaymentDateValue, 3, 3);
-	
+
 		Label RequestDate = new Label("Request Date:");
 		RequestDate.addStyleName("erp-form-label");
 		requestDateValue = new Label();
 		gridLayout.addComponent(RequestDate, 4, 3);
 		gridLayout.addComponent(requestDateValue, 5, 3);
-	
+
 		Label LCNo = new Label("L/C No:");
 		LCNo.addStyleName("erp-form-label");
 		LCValue = new Label();
 		gridLayout.addComponent(LCNo, 0, 4);
 		gridLayout.addComponent(LCValue, 1, 4);
-	
+
 		Label detail = new Label("Detail");
 		detail.addStyleName("erp-form-label");
 		gridLayout.addComponent(detail, 2, 4);
 		detailValue = new Label();
 		gridLayout.addComponent(detailValue, 3, 4, 5, 4);
-	
+
 		Label invoiceDetail = new Label("Invoice Detail:");
 		gridLayout.addComponent(invoiceDetail, 0, 5);
-		
+
 		mainLayout.addComponents(gridLayout);
-		
+
 		table = new Table();
-        table.addStyleName("erp-table erp-table-striped");
+		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("invoiceId", "Invoice ID");
 		table.setColumnHeader("invoiceRef", "Invoice Ref");
 		table.setColumnHeader("invoiceType", "Invoice Type");
@@ -163,7 +168,7 @@ public class PaymentApproveView extends CustomComponent {
 		table.setColumnHeader("balAmount", "Bal. Amount");
 		table.setColumnHeader("payAmount", "Pay Amount");
 		table.setColumnHeader("currency", "Currency");
-		
+
 		table.setPageLength(3);
 
 		table.addContainerProperty("invoiceId", Label.class, null);
@@ -176,16 +181,22 @@ public class PaymentApproveView extends CustomComponent {
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("invoiceId", Label.class, null);
 		table.setWidth("90%");
-		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail",
-				"amount", "payAmount", "currency");
+		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount",
+				"payAmount", "currency");
 		mainLayout.addComponent(table);
-		
+
+		// Download File
+		downloadFile = new Button("Dowmnload File");
+		downloadFile.addStyleName("erp-btn erp-primary");
+		mainLayout.addComponent(downloadFile);
+		mainLayout.setComponentAlignment(downloadFile, Alignment.MIDDLE_CENTER);
+
 		Panel panel = new Panel();
 		panel.setContent(mainLayout);
 		setCompositionRoot(panel);
-		
+
 	}
-	
+
 	public void initData(ContractPayment contractPayment) {
 
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
@@ -200,24 +211,24 @@ public class PaymentApproveView extends CustomComponent {
 		PaymentRefValue.setValue(contractPayment.getPaymentRef());
 		CounterpartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
 		OperationUserValue.setValue(contractPayment.getRequester().getUserid());
-		if(contractPayment.getPaymentTerm()!=null)
+		if (contractPayment.getPaymentTerm() != null)
 			PaymentTermsValue.setValue(contractPayment.getPaymentTerm().getName());
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
 		if (contractPayment.getBankAccount() != null) {
 			AccountValue.setValue(contractPayment.getBankAccount().getAccountNo());
 			BankValue.setValue(contractPayment.getBankAccount().getBank().getCompanyName());
 		}
-		SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM-dd");  
-		if(contractPayment.getPaymentDueDate()!=null)
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		if (contractPayment.getPaymentDueDate() != null)
 			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDueDate()));
-		if(contractPayment.getPaymentDate()!=null)
+		if (contractPayment.getPaymentDate() != null)
 			PaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDate()));
-		if(contractPayment.getRequestPaymentDate()!=null)
-		requestDateValue.setValue(sdf.format(contractPayment.getRequestPaymentDate()));
+		if (contractPayment.getRequestPaymentDate() != null)
+			requestDateValue.setValue(sdf.format(contractPayment.getRequestPaymentDate()));
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
 		}
-		if(contractPayment.getLc() !=null)
+		if (contractPayment.getLc() != null)
 			LCValue.setValue(contractPayment.getLc().getLcReference());
 
 		int j = 1;
@@ -230,12 +241,12 @@ public class PaymentApproveView extends CustomComponent {
 			Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
 			Label amount = new Label(paymentDetail.getContractInvoice().getAmount().toString());
-			
-			Double payment = contractPaymentDetailService.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());
+
+			Double payment = contractPaymentDetailService
+					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 			Label payAmount = new Label(paymentDetail.getAmount().toString());
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
-
 
 			Object[] linesTypical = new Object[8];
 			linesTypical[0] = invoiceId;
@@ -250,6 +261,17 @@ public class PaymentApproveView extends CustomComponent {
 			j++;
 		}
 		table.setPageLength(table.getItemIds().size());
+
+		// 初始化模版下载
+		PaymentContactTTTemplate template = context.getBean(PaymentContactTTTemplate.class);
+		template.initData(contractPayment, "PaymentContactTT.docx");
+
+		String counterPartyCode = "";
+		if (contractPayment.getCounterparty() != null)
+			counterPartyCode = contractPayment.getCounterparty().getCompanyCode();
+		FileDownloader fileDownloader = new FileDownloader(
+				new StreamResource(template, counterPartyCode + "付款联系单TT.docx"));
+		fileDownloader.extend(downloadFile);
 
 	}
 }
