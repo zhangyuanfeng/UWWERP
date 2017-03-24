@@ -77,4 +77,8 @@ public class ResourceComponentService {
 			Commodity commodity) {
 		return resourceComponentRepository.QueryDistinctCompontByContractresource(contractresource, commodity);
 	}
+	
+	public List<ResourceComponent> findByBlAndNullDd(Ladingbill bl) {
+		return resourceComponentRepository.findByBlAndNullDd(bl);
+	}
 }

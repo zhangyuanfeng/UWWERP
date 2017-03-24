@@ -56,4 +56,7 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	
 	@Query("select distinct r.componentName FROM ResourceComponent r WHERE r.contractresource=?1 ")
 	public List<String> QueryDistinctComponetNameByContractresource(Contractresource contractresource);
+	
+	@Query("select r FROM ResourceComponent r WHERE r.bl=?1 and r.disportDeclaration is null")
+	public List<ResourceComponent> findByBlAndNullDd(Ladingbill bl);
 }

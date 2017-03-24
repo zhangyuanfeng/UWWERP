@@ -36,4 +36,6 @@ public interface BLResourceMappingRepository extends CrudRepository<BLResourceMa
 
 	public BLResourceMapping findByBl(Ladingbill bl);
 
+	@Query("select count(i.bl.id) from BLResourceMapping i where i.contractResource.contract = ?1")
+	public Integer countBLByContract(Contract contract);
 }
