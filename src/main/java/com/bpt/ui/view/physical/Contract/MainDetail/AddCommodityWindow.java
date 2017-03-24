@@ -4,6 +4,9 @@ import java.util.Calendar;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.StringTokenizer;
+import java.util.Vector;
+import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -1074,25 +1077,62 @@ public class AddCommodityWindow extends Window {
 	
 	private String checkPrice() {
 		List<ContractResourcePrice> priceList = provisionalPriceContainer.getItemIds();
-		priceList.addAll(finalPriceContainer.getItemIds());
-		
 		if (!ObjectUtils.isEmpty(priceList)) {
 			for (ContractResourcePrice price : priceList) {
 				List<ResourcePriceQp> priceQpList = resourcePriceQPService.findByContractResourcePrice(price);
-				if (ObjectUtils.isEmpty(priceQpList)) 
-					continue ;
+				// 判断是否含有PriceIndex
+				boolean hasNo = hasNoPriceIndex(price.getComponentDetail());
+				if (ObjectUtils.isEmpty(priceQpList) && !hasNo) 
+					return "Provisional Price : The " + price.getComponentName() + " of QP's Precision is greater than 0, and Type can not be null.";
 				
 				for (ResourcePriceQp qp : priceQpList) {
 					if (qp.getPrecisionValue().intValue() <= 0)
-						return "Provisional Price : The " + price.getComponentName() + " of QP's Precision greater than 0.";
+						return "Provisional Price : The " + price.getComponentName() + " of "+ qp.getPriceIndexName() +"'s is Precision greater than 0.";
 					
 					if (qp.getPeriodTypeId() == null)
-						return "Provisional Price : The " + price.getComponentName() + " of QP's Type can not be null.";
+						return "Provisional Price : The " + price.getComponentName() + " of "+ qp.getPriceIndexName() +"'s Type can not be null.";
+				}
+			}
+		}
+		
+		priceList = finalPriceContainer.getItemIds();
+		if (!ObjectUtils.isEmpty(priceList)) {
+			for (ContractResourcePrice price : priceList) {
+				List<ResourcePriceQp> priceQpList = resourcePriceQPService.findByContractResourcePrice(price);
+				// 判断是否含有PriceIndex
+				boolean hasNo = hasNoPriceIndex(price.getComponentDetail());
+				if (ObjectUtils.isEmpty(priceQpList) && !hasNo) 
+					return "Final Price : The " + price.getComponentName() + " of QP's Precision is greater than 0, and Type can not be null.";
+				
+				for (ResourcePriceQp qp : priceQpList) {
+					if (qp.getPrecisionValue().intValue() <= 0)
+						return "Final Price : The " + price.getComponentName() + " of "+ qp.getPriceIndexName() +"'s Precision is greater than 0.";
+					
+					if (qp.getPeriodTypeId() == null)
+						return "Final Price : The " + price.getComponentName() + " of "+ qp.getPriceIndexName() +"'s Type can not be null.";
 				}
 			}
 		}
 		
 		return "";
+	}
+	
+	private boolean hasNoPriceIndex(String componentDetail) {
+		StringTokenizer st = new StringTokenizer(componentDetail, "(,)+-*/"); 
+        while(st.hasMoreElements()) {
+            String element = st.nextToken().trim();
+            if(!element.equals("Round")&&!element.equals("Max")) {
+                Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");                 
+                if(!pattern.matcher(element).matches()) {
+                    PriceIndex component = priceComponentService.findByComponentCode(element);
+                    if(component != null) {
+                    	return false;
+                    }
+                }
+            }
+        }
+        
+        return true;
 	}
 
 	private void save() {
