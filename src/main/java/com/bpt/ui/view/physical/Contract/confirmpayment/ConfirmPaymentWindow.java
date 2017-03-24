@@ -42,6 +42,7 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.Button.ClickEvent;
 
+//有非法字符
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
