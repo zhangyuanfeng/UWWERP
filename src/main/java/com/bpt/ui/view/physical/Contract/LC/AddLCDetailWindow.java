@@ -26,6 +26,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
@@ -142,11 +143,18 @@ public class AddLCDetailWindow extends Window {
 			int count = 0;
 			String contract = "";
 			
+			if(table.getItemIds().size()<1){
+				NotificationUtil.error("Please select a resource at least");
+				submit.setEnabled(true);
+				return;
+			}
+						
 			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 				int iid = (Integer) ids.next();
 				com.vaadin.data.Item item = table.getItem(iid);
 				
 				Label contractRef = (Label) (item.getItemProperty("contractRef").getValue());
+				
 				if (count == 0) {
 					contract = contractRef.getValue();
 				} else {
@@ -172,17 +180,29 @@ public class AddLCDetailWindow extends Window {
 					Component component = iterator.next();
 					if (component instanceof TextField) {
 						TextField tmp = (TextField) component;
-						
+											
 						Double d = StringUtils.isEmpty(tmp.getValue()) ? 0D : new Double(tmp.getValue());
 						
 						switch (component.getId()) {
 						case "quantity":
+							      if(tmp.getValue().equals("")){
+							    	 NotificationUtil.error("quantity can  not be null!"); 
+							    	 return;
+							        }
 							quantity = d;
 							break;
 						case "negative":
+							if(tmp.getValue().equals("")){
+								NotificationUtil.error("Negative of quantity can  not be null!"); 
+						    	 return;
+							}
 							negative = d;
 							break;
 						case "positive":
+							 if(tmp.getValue().equals("")){
+						    	 NotificationUtil.error("Positive of quantity can  not be null!"); 
+						    	 return;
+						        }
 							positive = d;
 							break;
 						default:
@@ -195,6 +215,11 @@ public class AddLCDetailWindow extends Window {
 				
 				TextField ppCalculation = (TextField) (item.getItemProperty("ppCalculation").getValue());
 				
+				if(ppCalculation.getValue().equals("")){
+					NotificationUtil.error("Provisional Price Calculation  not be null");
+					return;
+				}
+
 		    	//DateField latestShipmentDate = (DateField) (item.getItemProperty("latestShipmentDate").getValue());
 					        
 				LcResourceMapping LCDetail = new LcResourceMapping();
@@ -507,8 +532,8 @@ public class AddLCDetailWindow extends Window {
 		
 		TextField price = new TextField();
 		price.setRequired(true);
-		price.setRequiredError("Unit Price can not be null.");
-		price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Unit Price must be a decimal up to two places precision"));
+		price.setRequiredError("Personal Price can not be null.");
+		price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Personal Price must be a decimal up to two places precision"));
 		price.setValue(countPrice(contractResource));
 		
 		Label totalamount = new Label();
@@ -524,9 +549,25 @@ public class AddLCDetailWindow extends Window {
 		latestShipmentDate.setDateFormat("yyyy-MM-dd");
 		
 		Button remove = new Button("Remove");
-		
+		//先判断输入是否合法，再运算
 		price.addValueChangeListener(e -> {
+	        try {
+	        	price.validate();
+	        	submit.setEnabled(true);
+	        	
+	        } catch (InvalidValueException e2) {
+	        	NotificationUtil.error(e2.getMessage());
+	            allquantity.setValidationVisible(true);
+	            submit.setEnabled(false);
+	            return;
+	        }
 			if(price!=null && allquantity !=null ){
+				//确保另一个值为合法的，再进行运算
+				if((!allquantity.getValue().matches("[\\d]+\\.[\\d]+"))&&(!allquantity.getValue().matches("[\\d]+"))){
+					NotificationUtil.error("Quantity must be a decimal up to two places precision");
+					return;
+				}
+
 				if(!price.getValue().isEmpty()&&!allquantity.getValue().isEmpty()){
 					Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
 		    		String sMoney = format.format(newtotalAmount);
@@ -534,34 +575,34 @@ public class AddLCDetailWindow extends Window {
 				}
 			}
 			
-	        try {
-	        	price.validate();
+		});
+					
+		//先判断输入是否合法，再运算
+		allquantity.addValueChangeListener(e -> {
+			try {
+				allquantity.validate();
 	        	submit.setEnabled(true);
 	        	
 	        } catch (InvalidValueException e2) {
-	            Notification.show(e2.getMessage());
+	        	NotificationUtil.error(e2.getMessage());
 	            allquantity.setValidationVisible(true);
 	            submit.setEnabled(false);
+	            return;
 	        }
-		});
-					
-		allquantity.addValueChangeListener(e -> {
 			if(price!=null && allquantity !=null ){
+				//确保另一个值为合法的，再进行运算
+				if((!price.getValue().matches("[\\d]+\\.[\\d]+"))&&(!price.getValue().matches("[\\d]+"))){
+					NotificationUtil.error("Personal Price must be a decimal up to two places precision");
+					return;
+				}
+					
 				if(!price.getValue().isEmpty()&&!allquantity.getValue().isEmpty()){
 					Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
 		    		String sMoney = format.format(newtotalAmount);
 					totalamount.setValue(sMoney);
 				}
 			}
-			try {
-				allquantity.validate();
-	        	submit.setEnabled(true);
-	        	
-	        } catch (InvalidValueException e2) {
-	            Notification.show(e2.getMessage());
-	            allquantity.setValidationVisible(true);
-	            submit.setEnabled(false);
-	        }
+
 		});
 		
 		positive.addValueChangeListener(e -> {
