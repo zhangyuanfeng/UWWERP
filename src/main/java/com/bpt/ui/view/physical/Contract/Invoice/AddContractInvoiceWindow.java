@@ -36,6 +36,7 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ItemService;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -297,8 +298,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		addCost.addClickListener(e -> {
 			AddContractInvoiceDetailWindow addContractInvoiceDetailWindow = new AddContractInvoiceDetailWindow(context,
 					this, companyService.findAll());
-			addContractInvoiceDetailWindow.initData((Company) CounterpartyValue.getValue(), contract,
-					InvoiceDetailList);
+			addContractInvoiceDetailWindow.initData((Company) CounterpartyValue.getValue(), contract,InvoiceDetailList);
 			// addContractInvoiceDetailWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addContractInvoiceDetailWindow);
 		});
@@ -347,6 +347,18 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				save.setEnabled(true);
 				return ;
 			}
+			
+			if(InvoiceDetailList.size()==0){
+				NotificationUtil.error("Cost Detail can not be null.");
+				return ;
+			}
+			for(ContractInvoiceDetail contractInvoice: InvoiceDetailList){
+				if(contractInvoice.getContractCost().getPayedAmount().equals("")){
+					NotificationUtil.error("Pay Amount can not be null.");
+					return; 
+				}
+			}
+						
 
 			// 验证是否选择同一Company
 			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
@@ -402,7 +414,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			
 			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
 			contractInvoice.setCounterpartyRef(CounterpartyRefValue.getValue());
-			contractInvoice.setAmount(new Double(AmountValue.getValue() == null ? "0" : AmountValue.getValue()));
+			contractInvoice.setAmount(new Double(AmountValue.getValue().equals("") ? "0" : AmountValue.getValue()));
 			contractInvoice.setCurrency((Item) CurrencyValue.getValue());
 			contractInvoice.setCreateDate(InvoiceDateValue.getValue());
 			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
@@ -744,7 +756,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					.findByContractCostAndContractInvoice(contractCost, contractInvoice);
 			if (InvoiceDetail != null) {
 				InvoiceDetail.setCurrency(contractCost.getCurrency());
-				InvoiceDetail.setAmount(new Double(payAmount.getValue()));
+				if(!payAmount.getValue().equals("")){
+					InvoiceDetail.setAmount(new Double(payAmount.getValue()));
+				}
+				
 			} else {
 				InvoiceDetail = new ContractInvoiceDetail();
 				InvoiceDetail.setAmount(new Double(payAmount.getValue()));
@@ -931,14 +946,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		close();
 		invoiceRefresh.refresh();
 	}
-
-	/*
-	 * public List<ContractInvoiceDetail> getInvoiceDetailList() { return
-	 * InvoiceDetailList; }
-	 * 
-	 * public void setInvoiceDetailList(List<ContractInvoiceDetail>
-	 * invoiceDetailList) { InvoiceDetailList = invoiceDetailList; }
-	 */
+	
 	public Contract getContract() {
 		return contract;
 	}
