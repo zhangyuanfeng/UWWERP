@@ -51,8 +51,8 @@ public class ContractPayment implements Serializable {
 	private Letterofcredit lc;
 	
 	@Temporal(TemporalType.DATE)
-	@Column(name="estimate_payment_date")
-	private Date estPaymentDate;
+	@Column(name="payment_due_date")
+	private Date paymentDueDate;
 	
 	@Temporal(TemporalType.DATE)
 	@Column(name="request_payment_date")
@@ -85,6 +85,10 @@ public class ContractPayment implements Serializable {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="payment_role_id")
 	private  Item payRole; 
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="contract_id")
+	private Contract contractId;
 
 	public ContractPayment() {
 	}
@@ -184,13 +188,12 @@ public class ContractPayment implements Serializable {
 	public void setCounterparty(Company counterparty) {
 		Counterparty = counterparty;
 	}
-
-	public Date getEstPaymentDate() {
-		return estPaymentDate;
+	public Date getPaymentDueDate() {
+		return paymentDueDate;
 	}
 
-	public void setEstPaymentDate(Date estPaymentDate) {
-		this.estPaymentDate = estPaymentDate;
+	public void setPaymentDueDate(Date paymentDueDate) {
+		this.paymentDueDate = paymentDueDate;
 	}
 
 	public String getDetail() {
@@ -239,6 +242,14 @@ public class ContractPayment implements Serializable {
 
 	public void setPayRole(Item payRole) {
 		this.payRole = payRole;
+	}
+
+	public Contract getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Contract contractId) {
+		this.contractId = contractId;
 	}
 	
 	

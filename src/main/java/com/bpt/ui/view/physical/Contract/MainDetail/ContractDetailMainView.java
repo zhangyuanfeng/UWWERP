@@ -14,6 +14,7 @@ import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.runtime.ProcessInstance;
 import org.activiti.engine.task.Task;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -35,6 +36,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
@@ -44,6 +46,7 @@ import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
@@ -183,6 +186,10 @@ public class ContractDetailMainView extends CustomComponent {
 
 	@Autowired
 	private UserMemeberService userMemberService;
+	
+	@Autowired
+	private ContractStatusService contractStatusService;
+	
 
 	// 主信息容器
 	private ERPPanel mainInfoPanel;
@@ -278,6 +285,10 @@ public class ContractDetailMainView extends CustomComponent {
 				FileDownloader fileDownloader = new FileDownloader(
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
+				
+				if (contract.getStatusId() != null || contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
+					downloadButton.setEnabled(false);
+				}
 
 				// Delete Button
 				Button deleteBtn = new Button(FontAwesome.TRASH_O);
@@ -386,17 +397,24 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		StatusSigned.addClickListener(e ->{
-			ContractStatus cs = new ContractStatus();
-			cs.setId(ItemConstants.CONTRACT_STATUS_ContractSigned);
-			contract.setStatusId(cs);			
+			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractSigned);
+			contract.setStatusId(status);			
 			contractService.save(contract);
+			
+			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+			view.updateData(status);
+					
 		});
 		
 		StatusFulfilled.addClickListener(e ->{
-			ContractStatus cs = new ContractStatus();
-			cs.setId(ItemConstants.CONTRACT_STATUS_ContractSigned);
+			ContractStatus cs = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractFulfill);
 			contract.setStatusId(cs);			
 			contractService.save(contract);
+			
+			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+			view.updateData(cs);
 		});
 		
 		ConCancel.addClickListener(e -> {
@@ -430,6 +448,11 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		ConSubmit.addClickListener(e -> {
+			
+			if (commodityLayout == null || commodityLayout.getComponentCount() == 0) {
+				NotificationUtil.error("The Contract has no resources.");
+				return;
+			}
 
 			if (contractType.getValue() == null) {
 				NotificationUtil.error("Contract Type can not be null.");
@@ -534,22 +557,29 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(refName, 1, 0);
 
 		// Role
-		Label Role = new Label("Role:");
+		Label Role = new Label("Buy/Sell:");
 		Role.addStyleName("erp-form-label");
 		mainInfo.addComponent(Role, 2, 0);
 
 		roleValue = new OptionGroup();
 		roleValue.addStyleName("erp-radio");
 		roleValue.setRequired(true);
-		roleValue.setRequiredError("Role can not be null.");
+		roleValue.setRequiredError("Buy/Sell can not be null.");
 		ItemGroup roleValueGroup = new ItemGroup();
 		roleValueGroup.setId(ItemConstants.GROUP_CONTRACT_ROLE);
 		List<Item> roleValueList = itemService.findByItemGroup(roleValueGroup);
 		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
 		roleValueContainer.addAll(roleValueList);
 		roleValue.setContainerDataSource(roleValueContainer);
-		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		roleValue.setItemCaptionPropertyId("name");
+		/*roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		roleValue.setItemCaptionPropertyId("name");*/
+		// 设置模式
+		roleValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		// 设置标题
+		for (Item it : roleValueList) {
+			String caption = it.getName().equals("Buyer")? "Buy" : "Sell";
+			roleValue.setItemCaption(it, caption);
+		}
 		roleValue.setValue(contract.getRoleId());
 		roleValue.addStyleName("horizontal");
 		mainInfo.addComponent(roleValue, 3, 0);
@@ -1182,7 +1212,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(refName, 1, 0);
 
 		// Role
-		Label Role = new Label("Role:");
+		Label Role = new Label("Buy/Sell:");
 		Role.addStyleName("erp-control-label");
 		role = new Label();
 		role.addStyleName("erp-form-control");
@@ -1368,7 +1398,15 @@ public class ContractDetailMainView extends CustomComponent {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 		refName.setValue(contract.getContractId());
-		role.setValue(contract.getRoleId().getName());
+		
+		if(contract.getRoleId().getName().equals("Buyer")){
+			role.setValue("Buy");
+		}else if(contract.getRoleId().getName().equals("Seller")){
+			role.setValue("Sell");
+		}else{
+			role.setValue("");
+		}
+		
 		status.setValue(contract.getStatusId().getStatusName());
 		counterpartyRef.setValue(contract.getCounterpartyRef());
 

@@ -1,6 +1,7 @@
 package com.bpt.repository;
 
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -20,6 +21,9 @@ import com.bpt.entity.Item;
 public interface ContractRepository extends CrudRepository<Contract, Integer> {
 
 	public Contract findById(Integer id);
+	
+	@Query("select c.contractId from Contract c where c.id = ?1 ")	 
+	public String findContractIdById(Integer id);
 
 	public Contract findByContractId(String contractid);
 	
@@ -32,4 +36,7 @@ public interface ContractRepository extends CrudRepository<Contract, Integer> {
 	@Query("select c from Contract c where c.statusId.statusName like :condition%")	 
 	public List<Contract> findByStatusIdName(@Param("condition")  String condition);
 
+	@Query("select c from Contract c where c.statusId.id != :statusId")	 
+	public List<Contract> findByNotStatusId(@Param("statusId") Integer statusId);
+		
 }

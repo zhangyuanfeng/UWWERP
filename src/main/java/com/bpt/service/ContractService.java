@@ -22,13 +22,18 @@ public class ContractService {
 	private ContractRepository contractRepository;
 
 	@Autowired
-    private JdbcTemplate jdbcTemplate;
+	private JdbcTemplate jdbcTemplate;
 
 	public Contract findById(Integer id) {
 		return contractRepository.findById(id);
 	}
 
-	public Contract findByContractId(String contractid){
+	public String findContractIdById(Integer id) {
+		// return contractRepository.findContractIdById(id);
+		return contractRepository.findById(id).getContractId();
+	}
+
+	public Contract findByContractId(String contractid) {
 		return contractRepository.findByContractId(contractid);
 	}
 
@@ -39,42 +44,45 @@ public class ContractService {
 	public Contract save(Contract contract) {
 		return contractRepository.save(contract);
 	}
-	
-	public List<Contract> findByPaymentTermIdAndStatusId(Item paymentTerm,ContractStatus statusId){
+
+	public List<Contract> findByPaymentTermIdAndStatusId(Item paymentTerm, ContractStatus statusId) {
 		return contractRepository.findByPaymentTermIdAndStatusId(paymentTerm, statusId);
 	}
-	
-	public List<Contract> findByStatusId(ContractStatus statusId){
+
+	public List<Contract> findByStatusId(ContractStatus statusId) {
 		return contractRepository.findByStatusId(statusId);
 	}
 
-	public List<Contract> findByStatusId(String name){
+	public List<Contract> findByStatusId(String name) {
 		return contractRepository.findByStatusIdName(name);
 	}
 
-	
+	public List<Contract> findByNotStatusId(Integer statusId) {
+		return contractRepository.findByNotStatusId(statusId);
+	}
+
 	public void delete(Contract contract) {
 		contractRepository.delete(contract);
 	}
-	
-	public String findContractSequeue(){
-		
+
+	public String findContractSequeue() {
+
 		String contract_ref = new String("P");
 		Date current = new Date();
-		SimpleDateFormat sdf=new SimpleDateFormat("yyMM"); 
+		SimpleDateFormat sdf = new SimpleDateFormat("yyMM");
 		contract_ref = contract_ref + sdf.format(current);
-		
-        
-		
+
 		String number = jdbcTemplate.queryForObject("select nextval2('C')", String.class);
-		if(number.length() == 1){
-			number = "00"+number;
-		}else if(number.length() == 2){
-			number = "0"+number;
+		if (number.length() == 1) {
+			number = "00" + number;
+		} else if (number.length() == 2) {
+			number = "0" + number;
 		}
-		
+
 		contract_ref = contract_ref + number;
-		
+
 		return contract_ref;
 	}
+	
+	
 }

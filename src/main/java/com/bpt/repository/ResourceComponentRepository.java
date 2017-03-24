@@ -31,12 +31,18 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	public ResourceComponent findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(Contractresource contractresource,
 			Ladingbill bl, DisportDeclaration disportDeclaration, PriceIndex priceComponent);
 	
+	public ResourceComponent findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent(Contractresource contractresource,
+			ContractShipmentEvent event,Ladingbill bl, DisportDeclaration disportDeclaration, PriceIndex priceComponent);
+	
 	public ResourceComponent findByContractresourceAndComponentNameAndPriceComponent(Contractresource contractresource,String componentName, PriceIndex priceComponent);
 	
 	public ResourceComponent findByContractresourceAndEventAndPriceComponent(Contractresource contractresource,
 			ContractShipmentEvent event, PriceIndex priceComponent);
 
 	public List<ResourceComponent> findAll();
+	
+	public ResourceComponent findByContractresourceAndBlAndEventAndPriceComponent(Contractresource contractresource,
+			Ladingbill bl, ContractShipmentEvent event, PriceIndex priceComponent);
 
 	@Transactional
 	public void deleteByContractresource(Contractresource contractid);

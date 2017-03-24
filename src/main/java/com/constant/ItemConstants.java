@@ -131,7 +131,7 @@ public class ItemConstants {
 	public static final int ITEM_CONTRACT = 26;
 	// 商品组成
 	public static final int ITEM_COMMODITY_COMPONENT = 15;
-	// 商品组成
+	// 付款草稿
 	public static final int ITEM_PAYMENT_DRAFT = 35;
 	// 申请付款
 	public static final int ITEM_PAYMENT_REQUEST = 36;	
@@ -139,6 +139,13 @@ public class ItemConstants {
 	public static final int ITEM_APPROVED=37;
 	// 付款Reject
 	public static final int ITEM_PAYMENT_REJECT = 40;
+	// 收到付款
+	public static final int ITEM_PAYMENT_RECEIEVED=246;	
+	//收款
+	public static final int ITEM_PAYMENT_ROLE_DEBET=192;
+	//付款
+	public static final int ITEM_PAYMENT_ROLE_CREDIT=191;
+	
 	// 采购费
 	public static final int ITEM_Provisional_Price_Cost = 29;
 
@@ -264,4 +271,26 @@ public class ItemConstants {
 	public static final int ITEM_PAYMENT_LC = 12;
 	
 	public static final int COMPANY_PSU = 1;
+	
+	//审批组中对应的manager
+	public static final int ITEM_MANAGER=126;
+	//审批组中对应的Number
+	public static final int ITEM_MEMBER=51;
+	//审批组中对应的Admin
+	public static final int ITEM_ADMIN=52;
+	
+	public static final int ITEM_Market_Index = 14;
+	
+	// 预付款发票
+	public static final int ITEM_INVOICE_ADVANCE = 140;
+	// 首款发票
+	public static final int ITEM_INVOICE_PROVISION = 141;
+	// 二次发票
+	public static final int ITEM_INVOICE_ADJUSTMENT = 155;
+	// 尾款发票
+	public static final int ITEM_INVOICE_FINAL = 156;
+	// 收款发票
+	public static final int ITEM_INVOICE_DEBIT_NOTE = 157;
+	// 付款发票
+	public static final int ITEM_INVOICE_CREDIT_NOTE = 158;
 }

@@ -1,12 +1,15 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
+import java.text.DateFormat;
 import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Vector;
+
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
@@ -14,6 +17,7 @@ import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Item;
@@ -73,7 +77,10 @@ public class AddLCWindow extends Window {
 	private ComboBox NegotiatingBankValue;
 	//	private ComboBox AvailableByValue;
 	private DateField LCDateValue;
-	private DateField ExpiryDateValue;
+//	private DateField ExpiryDateValue;
+	private ComboBox ExpiryDatePre; 
+	private TextField ExpiryDateTxt;
+	private DateField ExpiryDateDte;
 	private ComboBox PlaceOfExpiryValue;
 	private TextField LCAmountValue;
 	private TextField LCAmountCalculationValue;
@@ -350,25 +357,70 @@ public class AddLCWindow extends Window {
 
 		Label ExpiryDate = new Label("Date of Expiry");
 		ExpiryDate.addStyleName("erp-form-label");
-		ExpiryDateValue = new DateField();
-		ExpiryDateValue.addStyleName("erp-form-control");
-		ExpiryDateValue.setDateFormat("yyyy-MM-dd");
-		ExpiryDateValue.setRequired(true);
-		ExpiryDateValue.setRequiredError("Date of Expiry can not be null.");
+		HorizontalLayout ExpiryDateLayout = new HorizontalLayout();
+		ExpiryDateLayout.setWidth("200px");
+		ExpiryDatePre = new ComboBox();
+		ExpiryDatePre.setWidth("80px");
+		ExpiryDatePre.setNullSelectionItemId("");
+		ExpiryDatePre.addItems("DD", "BLD", "LCD");
+		ExpiryDatePre.select("DD");
+		VerticalLayout varyLayout = new VerticalLayout();
+		ExpiryDateLayout.addComponents(ExpiryDatePre, varyLayout);
+		
+		ExpiryDateTxt = new TextField();
+		varyLayout.addComponent(ExpiryDateTxt);
+		varyLayout.setComponentAlignment(ExpiryDateTxt, Alignment.MIDDLE_LEFT);
+		ExpiryDateTxt.setVisible(false);
+		ExpiryDateTxt.setWidth("100px");
+		ExpiryDateTxt.setRequiredError("Days can not be null.");
+		ExpiryDateTxt.addValidator(new RegexpValidator("^\\d{1,10}$", "The Days is a positive Integer."));
+		ExpiryDateDte = new DateField();
+		varyLayout.addComponent(ExpiryDateDte);
+		ExpiryDateDte.setVisible(true);
+		ExpiryDateDte.setRequired(true);
+		ExpiryDateDte.setWidth("120px");
+		ExpiryDateDte.setDateFormat("yyyy-MM-dd");
+		ExpiryDateDte.setRequiredError("Date can not be null.");
+		varyLayout.addComponents(ExpiryDateTxt, ExpiryDateDte);
 
-		ExpiryDateValue.addValueChangeListener(e -> {
+		ExpiryDatePre.addValueChangeListener(e -> {
+			if (ExpiryDatePre.getValue() != null) {
+				if (ExpiryDatePre.getValue().equals("DD")) {
+					ExpiryDateDte.setVisible(true);
+					ExpiryDateDte.setRequired(true);
+					ExpiryDateTxt.setVisible(false);
+				} else {
+					ExpiryDateDte.setVisible(false);
+					ExpiryDateTxt.setVisible(true);
+					ExpiryDateTxt.setRequired(true);
+				}
+			}
+		});
+		ExpiryDateDte.addValueChangeListener(e -> {
 			try {
-				ExpiryDateValue.validate();
+				ExpiryDateDte.validate();
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
-				ExpiryDateValue.setValidationVisible(true);
+				ExpiryDateDte.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
 			}
 		});
-
+		ExpiryDateTxt.addValueChangeListener(e -> {
+			try {
+				ExpiryDateTxt.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				ExpiryDateTxt.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
+		
 		Label PlaceOfExpiry = new Label("Place of Expiry");
 		PlaceOfExpiry.addStyleName("erp-form-label");
 		PlaceOfExpiryValue = new ComboBox();
@@ -672,7 +724,7 @@ public class AddLCWindow extends Window {
 		gridLayout.addComponent(LatestOpenDateValue, 5, 3);
 
 		gridLayout.addComponent(ExpiryDate, 0, 4);
-		gridLayout.addComponent(ExpiryDateValue, 1, 4);	
+		gridLayout.addComponent(ExpiryDateLayout, 1, 4);	
 		gridLayout.addComponent(PlaceOfExpiry, 2, 4);
 		gridLayout.addComponent(PlaceOfExpiryValue, 3, 4);
 
@@ -719,7 +771,7 @@ public class AddLCWindow extends Window {
 		detailsLayout.setComponentAlignment(editButton, Alignment.MIDDLE_CENTER);
 
 		editButton.addClickListener(e -> {
-			addLCDetailWindow = new AddLCDetailWindow(context);
+			addLCDetailWindow = new AddLCDetailWindow(context,this);
 			addLCDetailWindow.setLc(lc, contract);
 			addLCDetailWindow.initData(LcResourceMappingList);
 			//addContractPaymentDetailWindow.initData(contract,PaymentDetailList);
@@ -918,6 +970,8 @@ public class AddLCWindow extends Window {
 		// 保存
 		save.addClickListener(e -> {
 			save.setEnabled(false);
+			
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 			if(lc == null){
 				lc = new Letterofcredit();
@@ -954,7 +1008,21 @@ public class AddLCWindow extends Window {
 			lc.setNegotiatingBank((Company) NegotiatingBankValue.getValue());
 			//			lc.setAvailableBy((Item) AvailableByValue.getValue());
 			lc.setLcDate(LCDateValue.getValue());
-			lc.setExpiryDate(ExpiryDateValue.getValue());
+//			lc.setExpiryDate(ExpiryDateValue.getValue());
+			
+			if (ExpiryDatePre.getValue() == null && ExpiryDatePre.getValue().equals(""))
+				lc.setExpiryDateDesc(null);
+			else {
+				if (ExpiryDatePre.getValue().equals("DD")) {
+					String d = "";
+					if (ExpiryDateDte.getValue() != null)
+						d = sdf.format(ExpiryDateDte.getValue());
+					lc.setExpiryDateDesc(ExpiryDatePre.getValue() + d);
+				} else {
+					lc.setExpiryDateDesc(ExpiryDatePre.getValue() + ExpiryDateTxt.getValue());
+				}
+			}
+			
 			lc.setPlaceOfExpiry((Place) PlaceOfExpiryValue.getValue());
 			if(LCAmountValue!=null&&!LCAmountValue.isEmpty())
 				lc.setLcAmount(new Double(LCAmountValue.getValue()));
@@ -1001,6 +1069,8 @@ public class AddLCWindow extends Window {
 
 			submit.setEnabled(false);
 
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+			
 			if(lc == null){
 				lc = new Letterofcredit();
 			}
@@ -1031,7 +1101,19 @@ public class AddLCWindow extends Window {
 			lc.setNegotiatingBank((Company) NegotiatingBankValue.getValue());
 			//			lc.setAvailableBy((Item) AvailableByValue.getValue());
 			lc.setLcDate(LCDateValue.getValue());
-			lc.setExpiryDate(ExpiryDateValue.getValue());
+//			lc.setExpiryDate(ExpiryDateValue.getValue());
+			if (ExpiryDatePre.getValue() == null && ExpiryDatePre.getValue().equals(""))
+				lc.setExpiryDateDesc(null);
+			else {
+				if (ExpiryDatePre.getValue().equals("DD")) {
+					String d = "";
+					if (ExpiryDateDte.getValue() != null)
+						d = sdf.format(ExpiryDateDte.getValue());
+					lc.setExpiryDateDesc(ExpiryDatePre.getValue() + d);
+				} else {
+					lc.setExpiryDateDesc(ExpiryDatePre.getValue() + ExpiryDateTxt.getValue());
+				}
+			}
 			lc.setPlaceOfExpiry((Place) PlaceOfExpiryValue.getValue());
 			if(LCAmountValue!=null&&!LCAmountValue.isEmpty())
 				lc.setLcAmount(new Double(LCAmountValue.getValue()));
@@ -1074,18 +1156,26 @@ public class AddLCWindow extends Window {
 							&& lcresource.getResource().getContract() != null)
 						contract = lcresource.getResource().getContract();
 			}
+			
+			if(lc.getImported().equals("Import")){
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("LCConfirm").latestVersion().singleResult();
 
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("LCConfirm").latestVersion().singleResult();
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+				variables.put("eventType", "LC");
+				variables.put("eventAction", "Submit");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(lc.getId()).toString());
 
-			Map<String, String> variables = new HashMap<String, String>();
-			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-			variables.put("eventType", "LC");
-			variables.put("eventAction", "Submit");
-			variables.put("eventUser", getCurrentUser().getUserid());
-			variables.put("eventId", new Integer(lc.getId()).toString());
+				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
 
-			ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
+			}else{
+				//出口LC不需要审批，直接由财务通知
+				Item approved = new Item();
+				approved.setId(ItemConstants.ITEM_LC_Approved);
+				lc = lcService.save(lc);
+			}
 
 			commitAfter();						
 		});
@@ -1257,7 +1347,43 @@ public class AddLCWindow extends Window {
 		NegotiatingBankValue.setValue(lc.getNegotiatingBank());
 		//AvailableByValue.setValue(lc.getAvailableBy());
 		LCDateValue.setValue(lc.getLcDate());
-		ExpiryDateValue.setValue(lc.getExpiryDate());
+//		ExpiryDateValue.setValue(lc.getExpiryDate());
+		String expiryDateDesc = lc.getExpiryDateDesc();
+		if (!StringUtils.isTrimEmpty(expiryDateDesc)) {
+			if (expiryDateDesc.startsWith("DD")) {
+				ExpiryDatePre.select("DD");
+				
+				ExpiryDateTxt.setVisible(false);
+				
+				String str = expiryDateDesc.substring(2, expiryDateDesc.length());
+				Date date = null;
+				DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
+				try {
+					if (!StringUtils.isTrimEmpty(str))
+						date = df.parse(str);
+				} catch (java.text.ParseException e) {
+					e.printStackTrace();
+				} 
+				
+				ExpiryDateDte.setValue(date);
+				ExpiryDateDte.setVisible(true);
+				ExpiryDateDte.setRequired(true);
+				
+			} else {
+				if (expiryDateDesc.startsWith("BLD")) {
+					ExpiryDatePre.select("BLD");
+				} else if (expiryDateDesc.startsWith("LCD")) {
+					ExpiryDatePre.select("LCD");
+				}
+				
+				ExpiryDateTxt.setValue(expiryDateDesc.substring(3, expiryDateDesc.length()));
+				ExpiryDateTxt.setVisible(true);
+				ExpiryDateTxt.setRequired(true);
+				
+				ExpiryDateDte.setVisible(false);
+			}
+		}
+		
 		PlaceOfExpiryValue.setValue(lc.getPlaceOfExpiry());
 		if(lc.getLcAmount()!=null){
 			DecimalFormat format = new DecimalFormat("#.00");

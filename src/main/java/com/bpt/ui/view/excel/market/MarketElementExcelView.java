@@ -1,6 +1,7 @@
 package com.bpt.ui.view.excel.market;
 
 import java.io.File;
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -9,15 +10,16 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.MarketElement;
+import com.bpt.entity.PriceIndex;
 import com.bpt.service.MarketElementService;
-import com.bpt.ui.component.ExcelBuilder;
+import com.bpt.service.PriceComponentService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.util.FileReceiver;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
-import com.bpt.util.TemplateDownload;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -46,6 +48,8 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 	public final static String MARKET_ELEMENT_EXCEL_VIEW = "marketElementExcelView";
 	@Autowired
 	private MarketElementService marketElementService;
+	@Autowired
+	private PriceComponentService priceComponentService;
 
 	private ApplicationContext context;
 	
@@ -160,6 +164,21 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 								prompt.addComponent(new Label("√"));
 								
 								marketElementList.add(tmp);
+								
+								if (tmp.getElement() != null && tmp.getValue()!=null && tmp.getElement().getComponentCode().toUpperCase().equals("NB_AU")) {
+									BigDecimal priceValue = new BigDecimal(tmp.getValue());
+									PriceIndex priceIndex = priceComponentService.findByCode("FOB_NB_DMTU");
+									if (priceIndex != null
+											&& priceValue.compareTo(new BigDecimal(0)) > 0) {
+										MarketElement fob = new MarketElement();
+										
+										fob.setDate(tmp.getDate());
+										fob.setElement(priceIndex);
+										fob.setValue(priceValue.divide(new BigDecimal(62), 4, BigDecimal.ROUND_HALF_UP).doubleValue());
+										
+										marketElementList.add(fob);
+									}
+								}
 							}
 							else {
 								for (String msg : msgArr.split("##")) {
@@ -255,7 +274,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		titleLayout.addComponent(titleLabel);
 		
 		// Excel下载模板
-		TemplateDownload templateDownload = new TemplateDownload();
+/*		TemplateDownload templateDownload = new TemplateDownload();
 		templateDownload.addStyleName("erp-ph-controls");
 		titleLayout.addComponent(templateDownload);
 		
@@ -268,7 +287,18 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		//2003版本下载
 		FileDownloader xlsDownloader = new FileDownloader(new StreamResource(builder, name + ".xls"));
 		xlsDownloader.extend(templateDownload.getXlsButton());
-
+*/
+		CssLayout templateDownload =new CssLayout();
+		templateDownload.addStyleName("erp-ph-controls");
+		titleLayout.addComponent(templateDownload);
+		
+		Button downloadButton = new Button("模板下载",FontAwesome.DOWNLOAD);
+		templateDownload.addComponent(downloadButton);
+		downloadButton.addStyleName("crm-btn crm-primary");
+		downloadButton.setDescription("模板下载");
+		FileDownloader fileDownloader = new FileDownloader(
+				new StreamResource(context.getBean(FtpSource.class, "/ERP/Template/Market_Value.xlsx"), "Market_Value.xlsx"));
+		fileDownloader.extend(downloadButton);
 		return mainLayout;
 	}
 

@@ -46,7 +46,7 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 
 		blResourceMappingService = context.getBean(BLResourceMappingService.class);
 
-		setCaption("LandBilling");
+		setCaption("BillLading");
 		setSizeFull();
 
 		// 主布局
@@ -70,7 +70,7 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		container = new BeanItemContainer<Ladingbill>(Ladingbill.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("blRef", "LandBilling Ref.");
+		table.setColumnHeader("blRef", "BL Ref.");
 		table.setColumnHeader("weight", "Weight");
 		table.setColumnHeader("issueDate", "Issue Date");
 		table.setColumnHeader("loadingPort", "Loading Port");

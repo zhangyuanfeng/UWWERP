@@ -63,10 +63,12 @@ public class AddLCResourceWindow extends Window {
 	private ComboBox contractComboBox;
 	private Set<Integer> existSet;
 	
-	public AddLCResourceWindow(@Autowired ApplicationContext context, Contract contract)  {  
+	private AddLCDetailWindow addLCDetailWindow;
+	
+	public AddLCResourceWindow(@Autowired ApplicationContext context, Contract contract,AddLCDetailWindow addLCDetailWindow)  {  
 		super(); // Set window caption			
 		center();
-		
+		this.addLCDetailWindow = addLCDetailWindow;
 		contractService = context.getBean(ContractService.class);
 		
 		contractResourceService = context.getBean(ContractresourceService.class);
@@ -165,18 +167,7 @@ public class AddLCResourceWindow extends Window {
 		submit.setWidth("100px");
 		
 		submit.addClickListener(e -> {
-			AddLCDetailWindow window = null;
-			
-			View currentView = UI.getCurrent().getNavigator().getCurrentView();
-			if (currentView instanceof LCView) {
-				LCView view = (LCView) currentView;
-				
-				window = view.getAddLCWindow().getAddLCDetailWindow();
-			} else if (currentView instanceof ContractDetail) {
-				ContractDetail view = (ContractDetail) currentView;
-				
-				window = view.getLcSheet().getAddLCWindow().getAddLCDetailWindow();
-			}
+			AddLCDetailWindow window = addLCDetailWindow;
 			
 			if (window != null) {
 				for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {

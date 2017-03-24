@@ -1,0 +1,148 @@
+package com.bpt.ui.view.finance.receivepayment;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.ContractPayment;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class BrowseReceivePayMent extends Window{
+	
+	private Label paymentRefValue;
+	private Label counterPartyValue;
+	private Label amountValue;
+	private Label currencyValue;
+	private Label bankValue;
+	private Label accountValue;
+	private Label paymentDateValue;
+	private Label contractIdValue;
+
+
+	public BrowseReceivePayMent(){
+		
+	}
+	@PostConstruct
+	public void init(){
+		initUI();
+	}
+	
+	public void initUI(){
+		setWidth("760px");
+		center();
+		setCaption("Borwse  receive payment");
+		setModal(true);
+		Panel panel = new Panel();
+
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSizeFull();
+		mainLayout.setMargin(true);
+		panel.setContent(mainLayout);
+
+		// 信息布局
+		GridLayout grid = buidGrid();
+		mainLayout.addComponent(grid);
+
+		setContent(panel);
+				
+	}
+	
+	public GridLayout buidGrid() {
+		GridLayout editGrid = new GridLayout(6, 3);
+		editGrid.addStyleName("erp-form-view");
+		editGrid.setWidth("100%");
+		
+		Label paymentRefLabel = new Label("Payment Ref:");
+		paymentRefLabel.addStyleName("erp-control-label");
+		editGrid.addComponent(paymentRefLabel, 0, 0);
+		paymentRefValue = new Label();
+		paymentRefValue.addStyleName("erp-form-control");
+		editGrid.addComponent(paymentRefValue, 1, 0);
+
+		Label counterPartyLabel = new Label("Counter Party:");
+		counterPartyLabel.addStyleName("erp-control-label");
+		editGrid.addComponent(counterPartyLabel, 2, 0);
+		counterPartyValue = new Label();
+		counterPartyValue.addStyleName("erp-form-control");
+		editGrid.addComponent(counterPartyValue, 3, 0);
+
+		Label amountLabel = new Label("Amount:");
+		amountLabel.addStyleName("erp-control-label");
+		editGrid.addComponent(amountLabel, 4, 0);
+		amountValue = new Label();
+		amountValue.addStyleName("erp-form-control");
+		editGrid.addComponent(amountValue, 5, 0);
+
+		Label currencyLabel = new Label("Currency:");
+		currencyLabel.addStyleName("erp-control-label");
+		editGrid.addComponent(currencyLabel, 0, 1);
+		currencyValue = new Label();
+		currencyValue.addStyleName("erp-form-control");
+		editGrid.addComponent(currencyValue, 1, 1);
+
+		Label bankLabel = new Label("Bank:");
+		bankLabel.addStyleName("erp-control-label");
+		editGrid.addComponent(bankLabel, 2, 1);
+		bankValue= new Label();
+		bankValue.addStyleName("erp-form-control");
+		editGrid.addComponent(bankValue, 3, 1);
+
+		Label accountLabel = new Label("Account:");
+		accountLabel.addStyleName("erp-control-label");
+		editGrid.addComponent(accountLabel, 4, 1);
+		accountValue = new Label();
+		accountValue.addStyleName("erp-form-control");
+		editGrid.addComponent(accountValue, 5, 1);
+
+		Label paymentDateLabel = new Label("Payment Date:");
+		paymentDateLabel.addStyleName("erp-control-label");
+		editGrid.addComponent(paymentDateLabel, 0, 2);
+		paymentDateValue = new Label();
+		paymentDateValue.addStyleName("erp-form-control");
+		editGrid.addComponent(paymentDateValue, 1, 2);
+
+		Label contractIdLabel = new Label("Contract Ref:");
+		contractIdLabel.addStyleName("erp-control-label");
+		editGrid.addComponent(contractIdLabel, 2, 2);
+		contractIdValue = new Label();
+		contractIdValue.addStyleName("erp-form-control");
+		editGrid.addComponent(contractIdValue, 3, 2);
+		return editGrid;
+
+	}
+			
+	public void initData(ContractPayment contractPayment) {
+		if (!contractPayment.getPaymentRef().equals(""))
+			paymentRefValue.setValue(contractPayment.getPaymentRef());
+
+		if (contractPayment.getCounterparty() != null)
+			counterPartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
+
+		if (contractPayment.getAmount()!=null)
+			amountValue.setValue(contractPayment.getAmount().toString());
+
+		if (contractPayment.getCurrency() != null)
+			currencyValue.setValue(contractPayment.getCurrency().getName());
+
+		if (contractPayment.getBankAccount() != null) {
+			bankValue.setValue(contractPayment.getBankAccount().getBank().getCompanyName());
+			accountValue.setValue(contractPayment.getBankAccount().getAccountNo());
+		}
+
+		if (contractPayment.getPaymentDate() != null)
+			paymentDateValue.setValue(contractPayment.getPaymentDate().toString());
+
+		if (contractPayment.getContractId() != null){
+			contractIdValue.setValue(contractPayment.getContractId().getContractId());
+		}
+
+	}
+}

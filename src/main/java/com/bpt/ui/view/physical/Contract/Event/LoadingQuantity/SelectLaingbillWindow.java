@@ -61,7 +61,6 @@ public class SelectLaingbillWindow extends Window {
 		initEvent();
 	}
 
-	// 根据买盘资源查询出其所有提单，提单分为两张。1.一次全部销售bl_resource_mapping。2.多次销售bl_mapping
 	public Map<Ladingbill, Double> getLadingbills(List<Ladingbill> parentLadingbills,
 			Set<Ladingbill> currentLadingbill) {
 

@@ -8,7 +8,6 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.repository.LCRepository;
 
-
 @Service
 public class LCService {
 
@@ -17,6 +16,11 @@ public class LCService {
 
 	public Letterofcredit findById(Integer id) {
 		return lcRepository.findById(id);
+	}
+
+	public String findLcReferenceById(Integer id) {
+		// return lcRepository.findLcReferenceById(id);
+		return lcRepository.findById(id).getLcReference();
 	}
 
 	public List<Letterofcredit> findByStatus(Item status) {
@@ -30,8 +34,8 @@ public class LCService {
 	public void delete(Letterofcredit lc) {
 		lcRepository.delete(lc);
 	}
-	
-	public List<Letterofcredit> findAll(){
+
+	public List<Letterofcredit> findAll() {
 		return lcRepository.findAll();
 	}
 }

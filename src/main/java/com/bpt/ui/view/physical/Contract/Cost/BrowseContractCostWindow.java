@@ -12,10 +12,12 @@ import com.vaadin.ui.Window;
 @SuppressWarnings("serial")
 public class BrowseContractCostWindow extends Window {
 	
-	 private Label CostCenterLabel;
+	private Label CostCenterLabel;
     private Label CommodityLabel;
     private Label CounterpartyLabel;
     private Label ChargeTimeLabel ;
+    private Label UnitPriceLabel;
+    private Label QuantityLabel;
     private Label AmountLabel;
     private Label CurrencyLabel;
     private Label detailLabel;
@@ -42,7 +44,7 @@ public class BrowseContractCostWindow extends Window {
 		setContent(mainLayout);
 		
 		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(2, 8);
+		GridLayout gridLayout = new GridLayout(2, 10);
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("600px");
 		gridLayout.setSpacing(false);
@@ -77,33 +79,48 @@ public class BrowseContractCostWindow extends Window {
 		ChargeTimeLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(ChargeTimeLabel, 1, 3);
 
+		Label UnitPrice = new Label("Unit Price"); 
+		gridLayout.addComponent(UnitPrice, 0, 4);
+		UnitPriceLabel = new Label(); 
+		UnitPrice.addStyleName("erp-control-label");
+		UnitPriceLabel.addStyleName("erp-form-control");
+		gridLayout.addComponent(UnitPriceLabel, 1, 4);
+		
+		
+		Label Quantity = new Label("Quantity"); 
+		gridLayout.addComponent(Quantity, 0, 5);
+		QuantityLabel = new Label(); 
+		Quantity.addStyleName("erp-control-label");
+		QuantityLabel.addStyleName("erp-form-control");
+		gridLayout.addComponent(QuantityLabel, 1, 5);
+		
 		Label Amount = new Label("Amount"); 
-		gridLayout.addComponent(Amount, 0, 4);
+		gridLayout.addComponent(Amount, 0, 6);
 		AmountLabel = new Label(); 
 		Amount.addStyleName("erp-control-label");
 		AmountLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(AmountLabel, 1, 4);
+		gridLayout.addComponent(AmountLabel, 1, 6);
 		
 		Label Currency = new Label("Currency"); 
-		gridLayout.addComponent(Currency, 0, 5);
+		gridLayout.addComponent(Currency, 0, 7);
 		CurrencyLabel = new Label(); 
 		Currency.addStyleName("erp-control-label");
 		CurrencyLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(CurrencyLabel, 1, 5);
+		gridLayout.addComponent(CurrencyLabel, 1, 7);
 
 		Label detail = new Label("Detail");
-		gridLayout.addComponent(detail, 0, 6);
+		gridLayout.addComponent(detail, 0, 8);
 		detailLabel = new Label();
 		detail.addStyleName("erp-control-label");
 		detailLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(detailLabel, 1, 6);	
+		gridLayout.addComponent(detailLabel, 1, 8);	
 		
 		Label paymentTerm=new Label("Payment Term");
-		gridLayout.addComponent(paymentTerm, 0, 7);
+		gridLayout.addComponent(paymentTerm, 0, 9);
 		paymentTermLabel=new Label();
 		paymentTerm.addStyleName("erp-control-label");
 		paymentTermLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(paymentTermLabel, 1, 7);	
+		gridLayout.addComponent(paymentTermLabel, 1, 9);	
 		
   }
   
@@ -119,6 +136,10 @@ public class BrowseContractCostWindow extends Window {
     	  CounterpartyLabel.setValue(contractCost.getCompany().getCompanyName());
     	  if(contractCost.getDate()!=null)
     	  ChargeTimeLabel.setValue(contractCost.getDate().toString());
+    	  if(contractCost.getUnit_price()!=null)
+    		  UnitPriceLabel.setValue(df.format(contractCost.getUnit_price()));
+    	  if(contractCost.getQuantity()!=null)
+        	  QuantityLabel.setValue(df.format(contractCost.getQuantity()));
     	  if(contractCost.getAmount()!=null)
     	  AmountLabel.setValue(df.format(contractCost.getAmount()));
     	  if(contractCost.getCurrency()!=null)

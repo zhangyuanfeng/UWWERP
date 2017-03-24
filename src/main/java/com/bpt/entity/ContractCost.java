@@ -21,6 +21,10 @@ public class ContractCost implements Serializable {
 
 	private Double amount;
 	
+	private Double quantity;
+	
+	private Double unit_price;
+	
 	@Column(name="payed_amount")
 	private Double payedAmount;
 	
@@ -259,7 +263,22 @@ public class ContractCost implements Serializable {
 
 	public void setParameterPeriodName(String parameterPeriodName) {
 		this.parameterPeriodName = parameterPeriodName;
+	}
+
+	public Double getQuantity() {
+		return quantity;
+	}
+
+	public void setQuantity(Double quantity) {
+		this.quantity = quantity;
+	}
+
+	public Double getUnit_price() {
+		return unit_price;
+	}
+
+	public void setUnit_price(Double unit_price) {
+		this.unit_price = unit_price;
 	}	
-	
 	
 }

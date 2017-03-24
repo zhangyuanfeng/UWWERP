@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.PriceCenter;
 
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.Iterator;
 import java.util.List;
@@ -124,6 +125,12 @@ public class ViewPriceComponentDetailWindow extends Window {
 	   
 	    Double WMT = resourceComponent.getValue();
 	    
+		if(contractResourcePrice.getComponentName().contains("Freight")&&resourceComponent.getBl()!=null){
+			WMT = resourceComponent.getBl().getWeight();
+		}else{
+			WMT = resourceComponent.getValue();
+		}
+		
 		Object[] linesTypicalWMT = new Object[4] ;
 		linesTypicalWMT[0] = new Label("WMT");
 		linesTypicalWMT[1] = new Label("Commodity Component");
@@ -136,7 +143,8 @@ public class ViewPriceComponentDetailWindow extends Window {
 		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
 		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(
 	    		contractResourcePrice.getContractResource(),ParameterPeriod,unitIndex);
-		Double DMT = resourceComponent.getValue() * (100 - unitComponent.getValue())/100;
+		Double DMT  =(new BigDecimal(resourceComponent.getValue() * ((100 - unitComponent.getValue())/100))).setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue(); 
+;
 		
 	    
 		Object[] linesTypicalDMT = new Object[4] ;
@@ -201,7 +209,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 			
 			detail.addClickListener(e->{
 				ViewPriceComponentQPWindow viewPriceComponentQPWindow = new ViewPriceComponentQPWindow(context);
-				viewPriceComponentQPWindow.setWidth("700");
+				viewPriceComponentQPWindow.setWidth("1200");
 				viewPriceComponentQPWindow.initData(contractResourcePrice,priceIndex.getComponentCode(),new Double(value.getRealValue()).toString());
 				UI.getCurrent().addWindow(viewPriceComponentQPWindow);
 			});

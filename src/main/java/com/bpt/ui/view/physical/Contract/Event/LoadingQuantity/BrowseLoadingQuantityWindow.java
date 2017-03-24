@@ -15,6 +15,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Ship;
+import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
@@ -41,6 +42,8 @@ public class BrowseLoadingQuantityWindow extends Window {
 	private ResourceInfoCard resourceInfoCard;
 	private Label shipNameValue;
 	private Label portOfLoadingValue;
+	private Label portOfDischargeValue;
+	private Table mappingTable;
 	private SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
 	private BeanItemContainer<Ladingbill> mappingContainer;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
@@ -55,11 +58,13 @@ public class BrowseLoadingQuantityWindow extends Window {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private BLResourceMappingService bLResourceMappingService;
+	@Autowired
+	private BLMappingService bLMappingService;
 
 	private void initUI() {
 		setModal(true);
 		center();
-		setWidth("800px");
+		setWidth("1200px");
 		setCaption("Browse");
 		Panel panel = new Panel();
 		setContent(panel);
@@ -88,7 +93,7 @@ public class BrowseLoadingQuantityWindow extends Window {
 		mainLayout.setSpacing(true);
 		mainLayout.setWidth("100%");
 
-		Table mappingTable = buildBLResourceMappingTable();
+		mappingTable = buildBLResourceMappingTable();
 		mainLayout.addComponent(mappingTable);
 
 		Table fileTable = buildFileTable();
@@ -143,12 +148,28 @@ public class BrowseLoadingQuantityWindow extends Window {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(5);
 		table.setWidth("100%");
+		table.setColumnHeader("sourceBLRef", "Source BL NO");
 		table.setColumnHeader("blRef", "BL NO");
 		table.setColumnHeader("issueDate", "BL Date");
 		table.setColumnHeader("weight", "Load Qty");
 
 		mappingContainer = new BeanItemContainer<Ladingbill>(Ladingbill.class);
 		table.setContainerDataSource(mappingContainer);
+
+		// 买盘提单号
+		table.addGeneratedColumn("sourceBLRef", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Ladingbill ladingbill = (Ladingbill) itemId;
+				if (ladingbill == null)
+					return null;
+				Ladingbill parentLadingbill = bLMappingService.findParentByChildBL(ladingbill);
+				if (parentLadingbill == null)
+					return null;
+				return new Label(parentLadingbill.getBlRef());
+			}
+		});
 
 		// 提单号
 		table.addGeneratedColumn("blRef", new ColumnGenerator() {
@@ -184,14 +205,15 @@ public class BrowseLoadingQuantityWindow extends Window {
 				return new Label(ladingbill.getWeight().toString());
 			}
 		});
-		table.setVisibleColumns("blRef", "issueDate", "weight");
+		table.setVisibleColumns("sourceBLRef", "blRef", "issueDate", "weight");
+
 		return table;
 
 	}
 
 	private GridLayout buildInfo() {
 		// gridview
-		GridLayout mainLayout = new GridLayout(4, 1);
+		GridLayout mainLayout = new GridLayout(4, 2);
 		mainLayout.addStyleName("erp-form-view");
 		mainLayout.setWidth("100%");
 
@@ -211,27 +233,52 @@ public class BrowseLoadingQuantityWindow extends Window {
 		portOfLoadingValue.addStyleName("erp-form-control");
 		mainLayout.addComponent(portOfLoadingValue, 3, 0);
 
+		// ************* Line 2 *****************
+		// Port of Discharge
+		Label portOfDischargeLabel = new Label("Port of Discharge:");
+		portOfDischargeLabel.addStyleName("erp-control-label");
+		mainLayout.addComponent(portOfDischargeLabel, 0, 1);
+		portOfDischargeValue = new Label();
+		portOfDischargeValue.addStyleName("erp-form-control");
+		mainLayout.addComponent(portOfDischargeValue, 1, 1, 3, 1);
+
 		return mainLayout;
 	}
 
 	public void init(ContractShipmentEvent contractShipmentEvent) {
 		Contractresource resource = contractShipmentEvent.getContractresource();
+		if (!contractShipmentEvent.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER))
+			mappingTable.removeGeneratedColumn("sourceBLRef");
 		// 设置资源信息
 		resourceInfoCard.init(resource);
 		// 初始化船只
 		initShip(resource);
-		// 初始化装港
-		initPort(contractShipmentEvent);
+
 		// 初始化附件信息
 		contractEventFileContainer.addAll(contractShipmentEvent.getContractEventFileList());
 		// 初始化提单信息
-		mappingContainer.addAll(bLResourceMappingService.findBLByResource(resource));
+		List<Ladingbill> ladings = bLResourceMappingService.findBLByResource(resource);
+		mappingContainer.addAll(ladings);
+
+		// 初始化装港
+		if (!ladings.isEmpty()) {
+			Ladingbill ladingbill = ladings.get(0);
+			String portOfLoading = null;
+			String portOfDischarge = null;
+			if (ladingbill.getLoadingPort() != null)
+				portOfLoading = ladingbill.getLoadingPort().getName();
+			if (ladingbill.getDischargePort() != null)
+				portOfDischarge = ladingbill.getDischargePort().getName();
+			initPort(portOfLoading, portOfDischarge);
+		}
 
 	}
 
-	private void initPort(ContractShipmentEvent contractShipmentEvent) {
-		if (contractShipmentEvent.getLoadingPort() != null)
-			portOfLoadingValue.setValue(contractShipmentEvent.getLoadingPort().getName());
+	private void initPort(String portOfLoading, String portOfDischarge) {
+		if (portOfLoading != null)
+			portOfLoadingValue.setValue(portOfLoading);
+		if (portOfDischarge != null)
+			portOfDischargeValue.setValue(portOfDischarge);
 	}
 
 	private void initShip(Contractresource resource) {

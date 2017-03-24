@@ -20,7 +20,6 @@ import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
-import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
@@ -146,7 +145,7 @@ public class AddContractEventWindow extends Window {
 				break;
 			}
 		}
-		
+
 		CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
 		CommodityValueContainer.addAll(CommodityValueList);
 		eventTypeValue.setContainerDataSource(CommodityValueContainer);
@@ -159,12 +158,14 @@ public class AddContractEventWindow extends Window {
 			if (eventTypeValue.getValue() != null && eventNameValue.getValue().equals("")) {
 				Item eventType = (Item) eventTypeValue.getValue();
 				eventNameValue.setValue(eventType.getName());
-				
-				if (eventType.getId().intValue() == ItemConstants.ITEM_DISPORT_DECLARATION)
+
+				if (eventType.getId().intValue() == ItemConstants.ITEM_DISPORT_DECLARATION) {
 					submit.setCaption("Next");
-				else
-					submit.setCaption("Submit");
+					return ;
+				}
 			}
+			
+			submit.setCaption("Submit");
 		});
 
 		// Event Name
@@ -456,7 +457,7 @@ public class AddContractEventWindow extends Window {
 							}
 							if (blResourceMappingService.findBLByResource(buyRes).size() == 0) {
 								NotificationUtil.error("Resource：" + contractresource.getResourceRef()
-										+ " it`s Counterparty Resouce has not any one BillLaing!");
+										+ " it`s Counterparty Resouce has not any one BillLading!");
 								submit.setEnabled(true);
 								return;
 							}
@@ -476,12 +477,12 @@ public class AddContractEventWindow extends Window {
 					contractShipmentEvent.setContractresource(contractresource);
 					if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
 						contractShipmentEvent.setEventName(eventNameValue.getValue());
-					
+
 					if (!checkSubmit((Item) eventTypeValue.getValue(), contractresource)) {
 						submit.setEnabled(true);
-						return ;
+						return;
 					}
-					
+
 					if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
 						contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 					contractShipmentEvents.add(contractShipmentEvent);
@@ -526,7 +527,7 @@ public class AddContractEventWindow extends Window {
 							return;
 						}
 						if (blResourceMappingService.findBLByResource(buyRes).size() == 0) {
-							NotificationUtil.error("Counterparty Resouce has not any one BillLaing!");
+							NotificationUtil.error("Counterparty Resouce has not any one BillLading!");
 							submit.setEnabled(true);
 							return;
 						}
@@ -539,18 +540,18 @@ public class AddContractEventWindow extends Window {
 					contractShipmentEvent.setEventName(eventNameValue.getValue());
 				if (resourceValue.getValue() != null)
 					contractShipmentEvent.setContractresource((Contractresource) resourceValue.getValue());
-				
+
 				if (!checkSubmit((Item) eventTypeValue.getValue(), (Contractresource) resourceValue.getValue())) {
 					submit.setEnabled(true);
-					return ;
+					return;
 				}
-				
-				if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION) 
+
+				if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
 					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 				contractShipmentEvents.add(contractShipmentEvent);
 
 			}
-			
+
 			commitAfter();
 		});
 
@@ -562,32 +563,33 @@ public class AddContractEventWindow extends Window {
 		setContent(panel);
 		setModal(true);
 	}
-	
+
 	private boolean checkSubmit(Item eventType, Contractresource contractresource) {
 		if (eventType == null || eventType.getId() == null || eventType.getId() == 0) {
 			NotificationUtil.error("Event Type can not be null.");
 			return false;
 		}
-		
+
 		if (contractresource == null || contractresource.getId() == null) {
 			return false;
 		}
-		
+
 		switch (eventType.getId().intValue()) {
-			case ItemConstants.ITEM_DISPORT_DECLARATION:
-				List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(contractresource);
-				Double loadTotalQty = blResourceMappingService.getLoadTotalQty(contractresource);
-				
-				if (ObjectUtils.isEmpty(ladingbillList) || loadTotalQty == null || loadTotalQty == 0) {
-					NotificationUtil.error(contractresource.getResourceRef() + " resource bill of lading can not be empty, and the total Qty of Bill is greater than 0.");
-					return false;
-				}
-				
-				break;
-			default:
-				break;
+		case ItemConstants.ITEM_DISPORT_DECLARATION:
+			List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(contractresource);
+			Double loadTotalQty = blResourceMappingService.getLoadTotalQty(contractresource);
+
+			if (ObjectUtils.isEmpty(ladingbillList) || loadTotalQty == null || loadTotalQty == 0) {
+				NotificationUtil.error(contractresource.getResourceRef()
+						+ " resource bill of lading can not be empty, and the total Qty of Bill is greater than 0.");
+				return false;
+			}
+
+			break;
+		default:
+			break;
 		}
-		
+
 		return true;
 	}
 
@@ -598,11 +600,11 @@ public class AddContractEventWindow extends Window {
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
 		resourceValueContainer.removeAllItems();
 		resourceValueContainer.addAll(resourceList);
-		
+
 		// 进口合同不可以新增Disport Declaration Event
-		if (contract != null 
-				&& contract.getRoleId() != null && contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_BUYER)) {
-			Item item  = itemService.findById(ItemConstants.ITEM_DISPORT_DECLARATION);
+		if (contract != null && contract.getRoleId() != null
+				&& contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_BUYER)) {
+			Item item = itemService.findById(ItemConstants.ITEM_DISPORT_DECLARATION);
 			CommodityValueContainer.removeItem(item);
 		}
 	}
@@ -624,11 +626,11 @@ public class AddContractEventWindow extends Window {
 			contractEventFileList.addAll(contractShipmentEvent.getContractEventFileList());
 			contractEventFileContainer.removeAllItems();
 		}
-		
+
 		// 进口合同不可以新增Disport Declaration Event
-		if (contract != null 
-				&& contract.getRoleId() != null && contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_BUYER)) {
-			Item item  = itemService.findById(ItemConstants.ITEM_DISPORT_DECLARATION);
+		if (contract != null && contract.getRoleId() != null
+				&& contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_BUYER)) {
+			Item item = itemService.findById(ItemConstants.ITEM_DISPORT_DECLARATION);
 			CommodityValueContainer.removeItem(item);
 		}
 	}

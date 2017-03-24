@@ -21,7 +21,6 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -133,7 +132,7 @@ public class BrowsePaymentWindow extends Window {
 		StatusValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(StatusValue, 5, 2);
 
-		Label estimatePaymentDate = new Label("Est Payment Date:");
+		Label estimatePaymentDate = new Label("Payment Due Date:");
 		estimatePaymentDate.addStyleName("erp-control-label");
 		estimatePaymentDateValue = new Label();
 		estimatePaymentDateValue.addStyleName("erp-form-control");
@@ -254,8 +253,8 @@ public class BrowsePaymentWindow extends Window {
 			BankValue.setValue(contractPayment.getBankAccount().getBank().getCompanyName());
 		}
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		if(contractPayment.getEstPaymentDate()!=null)
-			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getEstPaymentDate()));
+		if(contractPayment.getPaymentDueDate()!=null)
+			estimatePaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDueDate()));
 		if(contractPayment.getPaymentDate()!=null)
 			PaymentDateValue.setValue(sdf.format(contractPayment.getPaymentDate()));
 		if (contractPayment.getRequestPaymentDate() != null)

@@ -30,6 +30,10 @@ public class ContractCostService {
 	public ContractCost findById(int id) {
 		return contractCostRepository.findById(id);
 	}
+	
+	public String findContractContractIdById(Integer id){
+		return contractCostRepository.findContractContractIdById(id);
+	}
 
 	public List<ContractCost> findByContract(Contract contract) {
 		if (contract == null) {

@@ -6,6 +6,7 @@ import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
+import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
 
 /**
  * Excel类型
@@ -21,7 +22,8 @@ public enum PhysicalType {
 	COST_VIEW("Cost", CostView.CONTRACTCOST_VIEW, "Cost Book"),
 	LC_VIEW("LC", LCView.LC_VIEW, "L/C Book"),
 	INVOICE_VIEW("Invoice", InvoiceView.INVOICE_VIEW, "Invoice Book"),
-	PAYMENT_VIEW("Payment", PaymentView.PAYMENT_VIEW, "Payment Book");
+	PAYMENT_VIEW("Payment", PaymentView.PAYMENT_VIEW, "Payment Book"),
+	CONFIRMPAYMENT_VIEW("Confirm Payment", ConfirmPaymentView.CONFIRMPAYMENT_VIEW, "Confirm Payment Book");
 	/**
 	 * 模块
 	 */

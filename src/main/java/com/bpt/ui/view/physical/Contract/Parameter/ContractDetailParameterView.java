@@ -1,18 +1,19 @@
 package com.bpt.ui.view.physical.Contract.Parameter;
  
+import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.StringTokenizer;
 import java.util.Vector;
-import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
- 
+
 import com.bpt.entity.BLDDMapping;
+import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -33,10 +34,10 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Property;
 import com.vaadin.data.Property.ValueChangeEvent;
-import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -45,9 +46,7 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
-import com.vaadin.ui.Select;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
@@ -243,14 +242,9 @@ public class ContractDetailParameterView extends CustomComponent {
 			for (Ladingbill bl : blList) {
 				visableList.add(bl.getBlRef()+"|Load|"+bl.getLoadingPort().getName());
 				table.addContainerProperty(bl.getBlRef()+"|Load|"+bl.getLoadingPort().getName(), TextField.class, null);
-			}
-
-			if (!isSell) {
-				List<Contractresource> sellResourcelist = contractresourceService
-						.findByCounterpartyResource(resourceItem);
-
-				for (Contractresource sellResource : sellResourcelist) {
-					List<Ladingbill> sellblList = blResourceMappingService.findBLByResource(sellResource);
+				
+				if (!isSell) {
+					List<Ladingbill> sellblList = blMappingService.findByParentBL(bl);
 					for (Ladingbill sellbl : sellblList) {
 						List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
 						for(BLDDMapping blDDMap:blDDMapList){
@@ -258,22 +252,21 @@ public class ContractDetailParameterView extends CustomComponent {
 							table.addContainerProperty(sellbl.getBlRef()+"|Disport|"+blDDMap.getDisportDeclaration().getPort().getName(), TextField.class, null);
 						}
 					}
+				} else {
+						List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(bl);
+						for(BLDDMapping blDDMap:blDDMapList){
+							visableList.add(bl.getBlRef()+"|Disport|"+blDDMap.getDisportDeclaration().getPort().getName());
+							table.addContainerProperty(bl.getBlRef()+"|Disport|"+blDDMap.getDisportDeclaration().getPort().getName(), TextField.class, null);
+						}
 				}
-			} else {
-				List<Ladingbill> sellblList = blResourceMappingService.findBLByResource(resourceItem);
-				for (Ladingbill sellbl : sellblList) {
-					List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
-					for(BLDDMapping blDDMap:blDDMapList){
-						visableList.add(sellbl.getBlRef()+"|Disport|"+blDDMap.getDisportDeclaration().getPort().getName());
-						table.addContainerProperty(sellbl.getBlRef()+"|Disport|"+blDDMap.getDisportDeclaration().getPort().getName(), TextField.class, null);
-					}
+				
+				for (ContractShipmentEvent resultevent : resulteventList) {
+					visableList.add(bl.getBlRef()+"|"+resultevent.getEventName());
+					table.addContainerProperty(bl.getBlRef()+"|"+resultevent.getEventName(), TextField.class, null);
 				}
+				
 			}
 
-			for (ContractShipmentEvent resultevent : resulteventList) {
-				visableList.add(resultevent.getEventName());
-				table.addContainerProperty(resultevent.getEventName(), TextField.class, null);
-			}
 			
 			int j = 1;
 			
@@ -312,48 +305,45 @@ public class ContractDetailParameterView extends CustomComponent {
 					else
 						oneTextField.setValue(df.format(bl.getWeight()));
 					titleListTypical.add(oneTextField);
-				}
-				
-				if (!isSell) {
-					List<Contractresource> sellResourcelist = contractresourceService.findByCounterpartyResource(resourceItem);
 					
-					for(Contractresource sellResource:sellResourcelist){
-						List<Ladingbill> sellblList = blResourceMappingService.findBLByResource(sellResource);
-						for(Ladingbill sellbl:sellblList){
-							List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
+					if (!isSell) {
+							List<Ladingbill> sellblList = blMappingService.findByParentBL(bl);
+							for(Ladingbill sellbl:sellblList){
+								List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
+								for(BLDDMapping blDDMap:blDDMapList){
+									resourcecomponentEvent = resourceComponentService
+											.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, sellbl, blDDMap.getDisportDeclaration() ,
+													BLsize);
+									TextField oneblTextField = new TextField();
+									if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
+										oneblTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+									else
+										oneblTextField.setValue(df.format(blDDMap.getDisportDeclaration().getQuantity()));
+									titleListTypical.add(oneblTextField);}
+							}
+						
+					} else {
+							List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(bl);
 							for(BLDDMapping blDDMap:blDDMapList){
-								ResourceComponent resourcecomponentEvent = resourceComponentService
-										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, sellbl, blDDMap.getDisportDeclaration() ,
+								resourcecomponentEvent = resourceComponentService
+										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, bl, blDDMap.getDisportDeclaration() ,
 												BLsize);
-								TextField oneTextField = new TextField();
+								TextField oneblTextField = new TextField();
 								if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
-									oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+									oneblTextField.setValue(df.format(resourcecomponentEvent.getValue()));
 								else
-									oneTextField.setValue(df.format(blDDMap.getDisportDeclaration().getQuantity()));
-								titleListTypical.add(oneTextField);}
-						}
+									oneblTextField.setValue(df.format(blDDMap.getDisportDeclaration().getQuantity()));
+								titleListTypical.add(oneblTextField);}
+						
 					}
-				} else {
-					List<Ladingbill> sellblList = blResourceMappingService.findBLByResource(resourceItem);
-					for(Ladingbill sellbl:sellblList){
-						List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
-						for(BLDDMapping blDDMap:blDDMapList){
-							ResourceComponent resourcecomponentEvent = resourceComponentService
-									.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, sellbl, blDDMap.getDisportDeclaration() ,
-											BLsize);
-							TextField oneTextField = new TextField();
-							if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
-								oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
-							else
-								oneTextField.setValue(df.format(blDDMap.getDisportDeclaration().getQuantity()));
-							titleListTypical.add(oneTextField);}
+					
+					for(ContractShipmentEvent resultevent : resulteventList){
+						TextField oneResultTextField = new TextField();
+						oneResultTextField.setEnabled(false);
+						titleListTypical.add(oneResultTextField);
 					}
-				}
-				
-				for(ContractShipmentEvent resultevent : resulteventList){
-					TextField oneTextField = new TextField();
-					oneTextField.setEnabled(false);
-					titleListTypical.add(oneTextField);
+					
+					
 				}
 				
 				
@@ -367,6 +357,10 @@ public class ContractDetailParameterView extends CustomComponent {
 				
 			}
 			
+			boolean Moisture = false;
+			boolean WMT = false;
+			boolean DMT = false;
+			
 			for (ResourceComponent typicalValue : typicalComponent) {
 				if(typicalValue.getPriceComponent().getId() != ItemConstants.PRICE_COMPONENT_BL){
 				ComboBox ParameterNameTypical = new ComboBox();
@@ -375,12 +369,31 @@ public class ContractDetailParameterView extends CustomComponent {
 				ParameterNameTypical.setItemCaptionPropertyId("componentCode");
 				ParameterNameTypical.setValue(typicalValue.getPriceComponent());
 				ParameterNameTypical.setEnabled(false);
+				
+				if (typicalValue.getPriceComponent() != null && !StringUtils.isTrimEmpty(typicalValue.getPriceComponent().getComponentCode()))
+					if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("moisture")) {
+						Moisture = true;
+					} else if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("wmt")) {
+						WMT = true;
+					} else if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("dmt")) {
+						DMT = true;
+					} else {
+						Moisture = false;
+						WMT = false;
+						DMT = false;
+					}
+				
 				TextField TypicalValueTypical = new TextField();
 				TypicalValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
 						"The Max Value is a Double and has 1-3 decimal places."));
 				if (typicalValue.getValue() != null)
 					TypicalValueTypical.setValue(df.format(typicalValue.getValue()));
 				TypicalValueTypical.addValueChangeListener(e1 -> {
+					if (typicalValue.getValue() != null) {
+						BigDecimal MoistureValue = new BigDecimal(0);
+						BigDecimal WMTValue = new BigDecimal(0);
+						BigDecimal DMTValue = new BigDecimal(0);
+					}
 					try {
 						TypicalValueTypical.validate();
 						save.setEnabled(true);
@@ -426,6 +439,21 @@ public class ContractDetailParameterView extends CustomComponent {
 
 				if (typicalValue != null && typicalValue.getMinValue() != null)
 					MinValueTypical.setValue(df.format(typicalValue.getMinValue()));
+				
+				if (Moisture || WMT) {
+					TypicalValueTypical.addValueChangeListener(e1 -> {
+			    		CountDWT(table, "TypicalValue");
+			    	});
+			    	
+			    	
+			    	MaxValueTypical.addValueChangeListener(e1 -> {
+			    		CountDWT(table, "MaxValue");
+					});
+			    	
+			    	MinValueTypical.addValueChangeListener(e1 -> {
+			    		CountDWT(table, "MinValue");
+					});
+			    }
 
 				List<Object> titleListTypical = new Vector();
 				titleListTypical.add(ParameterNameTypical);
@@ -433,6 +461,7 @@ public class ContractDetailParameterView extends CustomComponent {
 				titleListTypical.add(MaxValueTypical);
 				titleListTypical.add(MinValueTypical);
 				
+				int col = 4;
 				for (Ladingbill bl : blList) {
 					ResourceComponent resourcecomponentEvent = resourceComponentService
 							.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, bl, null ,
@@ -458,60 +487,90 @@ public class ContractDetailParameterView extends CustomComponent {
 							}
 					}
 					titleListTypical.add(oneTextField);
-				}
-
-				
-				if (!isSell) {
-					List<Contractresource> sellResourcelist = contractresourceService.findByCounterpartyResource(resourceItem);
 					
-					for(Contractresource sellResource:sellResourcelist){
-						List<Ladingbill> sellblList = blResourceMappingService.findBLByResource(sellResource);
-						for(Ladingbill sellbl:sellblList){
-							List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
-							for(BLDDMapping blDDMap:blDDMapList){
-								ResourceComponent resourcecomponentEvent = resourceComponentService
-										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, sellbl, blDDMap.getDisportDeclaration() ,
-												typicalValue.getPriceComponent());
-								TextField oneTextField = new TextField();
-								if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null){
-									oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
-								}else{
-									ResourceComponent resourcecomponentSellEvent = resourceComponentService
-											.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(sellResource, sellbl, blDDMap.getDisportDeclaration() ,
+					if (Moisture || WMT) {
+						String itemProperty = (String) visableList.get(col);
+						oneTextField.addValueChangeListener(e1 -> {
+				    		CountDWT(table, itemProperty);
+				    	});
+				    }
+					
+					col ++;
+					
+					if (!isSell) {
+							List<Ladingbill> sellblList = blMappingService.findByParentBL(bl);
+							for(Ladingbill sellbl:sellblList){
+								List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
+								for(BLDDMapping blDDMap:blDDMapList){
+									 resourcecomponentEvent = resourceComponentService
+											.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, sellbl, blDDMap.getDisportDeclaration() ,
 													typicalValue.getPriceComponent());
-									if (resourcecomponentSellEvent != null && resourcecomponentSellEvent.getValue() != null){
-										oneTextField.setValue(df.format(resourcecomponentSellEvent.getValue()));
+									TextField oneblTextField = new TextField();
+									if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null){
+										oneblTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+									}else{
+										BLResourceMapping sellresourceMapping = blResourceMappingService.findByLadingbill(sellbl);
+										ResourceComponent resourcecomponentSellEvent = resourceComponentService
+												.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(sellresourceMapping.getContractResource(), sellbl, blDDMap.getDisportDeclaration() ,
+														typicalValue.getPriceComponent());
+										if (resourcecomponentSellEvent != null && resourcecomponentSellEvent.getValue() != null){
+											oneblTextField.setValue(df.format(resourcecomponentSellEvent.getValue()));
+										}
 									}
+									titleListTypical.add(oneblTextField);
+									
+									if (Moisture || WMT) {
+										String itemProperty = (String) visableList.get(col);
+										oneblTextField.addValueChangeListener(e1 -> {
+								    		CountDWT(table, itemProperty);
+								    	});
+								    }
+									
+									col ++;
 								}
-								titleListTypical.add(oneTextField);
+							}
+						} else {
+							List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(bl);
+							for (BLDDMapping blDDMap : blDDMapList) {
+								resourcecomponentEvent = resourceComponentService
+										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem,
+												bl, blDDMap.getDisportDeclaration(), typicalValue.getPriceComponent());
+								TextField oneblTextField = new TextField();
+								if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
+									oneblTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+								titleListTypical.add(oneblTextField);
+
+								if (Moisture || WMT) {
+									String itemProperty = (String) visableList.get(col);
+									oneblTextField.addValueChangeListener(e1 -> {
+										CountDWT(table, itemProperty);
+									});
+								}
+								
+								col ++;
 							}
 						}
-					}
-				} else {
-					List<Ladingbill> sellblList = blResourceMappingService.findBLByResource(resourceItem);
-					for(Ladingbill sellbl:sellblList){
-						List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
-						for(BLDDMapping blDDMap:blDDMapList){
-							ResourceComponent resourcecomponentEvent = resourceComponentService
-									.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, sellbl, blDDMap.getDisportDeclaration() ,
-											typicalValue.getPriceComponent());
-							TextField oneTextField = new TextField();
-							if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
-								oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
-							titleListTypical.add(oneTextField);}
+					
+					for(ContractShipmentEvent resultevent : resulteventList){
+						 resourcecomponentEvent = resourceComponentService
+								.findByContractresourceAndBlAndEventAndPriceComponent(resourceItem,bl,resultevent,
+										typicalValue.getPriceComponent());
+						TextField oneResultTextField = new TextField();
+						if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
+							oneResultTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+						titleListTypical.add(oneResultTextField);
+						
+						if (Moisture || WMT) {
+							String itemProperty = (String) visableList.get(col);
+							oneResultTextField.addValueChangeListener(e1 -> {
+					    		CountDWT(table, itemProperty);
+					    	});
+					    }
+						
+						col ++;
 					}
 				}
-				
-				for(ContractShipmentEvent resultevent : resulteventList){
-					ResourceComponent resourcecomponentEvent = resourceComponentService
-							.findByContractresourceAndEventAndPriceComponent(resourceItem, resultevent,
-									typicalValue.getPriceComponent());
-					TextField oneTextField = new TextField();
-					if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
-						oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
-					titleListTypical.add(oneTextField);
-				}
-				
+
 				
 				Object[] linesTypical = new Object[titleListTypical.size()];
 
@@ -523,8 +582,6 @@ public class ContractDetailParameterView extends CustomComponent {
 				}
 			}
 
-			
-			
 			List<PriceIndex> addtionItemList;
 
 			Object[] title = new Object[visableList.size()];
@@ -539,6 +596,7 @@ public class ContractDetailParameterView extends CustomComponent {
 			if (isSell) {
 				addOneRow.setVisible(false);
 			}
+			
 			addOneRow.addClickListener(e -> {
 				ComboBox ParameterNameTypical = new ComboBox();
 				ParameterNameTypical.setContainerDataSource(elementName);
@@ -589,34 +647,31 @@ public class ContractDetailParameterView extends CustomComponent {
 				for (Ladingbill bl : blList) {
 					TextField oneTextField = new TextField();
 					titleListTypical.add(oneTextField);
-				}
-
-				
-				if (!isSell) {
-					List<Contractresource> sellResourcelist = contractresourceService.findByCounterpartyResource(resourceItem);
 					
-					for(Contractresource sellResource:sellResourcelist){
-						List<Ladingbill> sellblList = blResourceMappingService.findBLByResource(sellResource);
-						for(Ladingbill sellbl:sellblList){
-							List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
+					if (!isSell) {
+							List<Ladingbill> sellblList = blMappingService.findByParentBL(bl);
+							for(Ladingbill sellbl:sellblList){
+								List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
+								for(BLDDMapping blDDMap:blDDMapList){
+									TextField oneblTextField = new TextField();
+									titleListTypical.add(oneblTextField);
+								}
+							}
+					} else {
+							List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(bl);
 							for(BLDDMapping blDDMap:blDDMapList){
-								TextField oneTextField = new TextField();
-								titleListTypical.add(oneTextField);}
-						}
+								TextField oneblTextField = new TextField();
+								titleListTypical.add(oneblTextField);
+								}
+						
 					}
-				} else {
-					List<Ladingbill> sellblList = blResourceMappingService.findBLByResource(resourceItem);
-					for(Ladingbill sellbl:sellblList){
-						List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
-						for(BLDDMapping blDDMap:blDDMapList){
-							TextField oneTextField = new TextField();
-							titleListTypical.add(oneTextField);}
+					
+					for(ContractShipmentEvent resultevent : resulteventList){
+						TextField oneResultTextField = new TextField();
+						titleListTypical.add(oneResultTextField);
 					}
-				}
-				
-				for(ContractShipmentEvent resultevent : resulteventList){
-					TextField oneTextField = new TextField();
-					titleListTypical.add(oneTextField);
+					
+					
 				}
 
 				Object[] linesTypical = new Object[titleListTypical.size()];
@@ -627,7 +682,7 @@ public class ContractDetailParameterView extends CustomComponent {
 				table.addItem(linesTypical, new Integer(table.getItemIds().size()) + 1);
 				table.setPageLength(table.getItemIds().size());
 			});
-
+			
 			save.addClickListener(e -> {
 
 				for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
@@ -750,9 +805,10 @@ public class ContractDetailParameterView extends CustomComponent {
 										}
 									}
 								}
-							}else{
-								ContractShipmentEvent resultEvent = contractShipmentEventService.findByContractresourceAndEventName(resourceItem, name);
-								ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndEventAndPriceComponent(resourceItem, resultEvent, priceComponent);
+							}if(elements.size() == 2){
+								ContractShipmentEvent resultEvent = contractShipmentEventService.findByContractresourceAndEventName(resourceItem, (String) elements.get(1));
+								Ladingbill bl = billLadingService.findByResourceAndBlRef(resourceItem, (String) elements.get(0));
+								ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndBlAndEventAndPriceComponent(resourceItem, bl, resultEvent, priceComponent);
 								if(resourcecomponentEvent!=null){
 									if (ComponentValue.getValue() != null && !ComponentValue.getValue().isEmpty()){
 										resourcecomponentEvent.setValue(new Double(ComponentValue.getValue()));
@@ -766,6 +822,7 @@ public class ContractDetailParameterView extends CustomComponent {
 									newresourcecomponentEvent.setContractresource(resourceItem);
 									newresourcecomponentEvent.setPriceComponent(priceComponent);
 									newresourcecomponentEvent.setEvent(resultEvent);
+									newresourcecomponentEvent.setBl(bl);
 									newresourcecomponentEvent.setComponentName((String) visableName);
 									
 									if (ComponentValue.getValue() != null && !ComponentValue.getValue().isEmpty()){
@@ -796,4 +853,55 @@ public class ContractDetailParameterView extends CustomComponent {
 		this.contract = contract;
 	}
 
+	@SuppressWarnings("rawtypes")
+	private void CountDWT(Table table, String itemProperty) {
+		int MoistureCol = 0;
+		int WMTCol = 0;
+		int DMTCol = 0;
+		
+		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+			int iid = (Integer) ids.next();
+			
+		    com.vaadin.data.Item item = table.getItem(iid);
+		    
+		    ComboBox ParameterName = (ComboBox) (item.getItemProperty("ParameterName").getValue());
+		    
+		    if (ParameterName.getValue() != null) {
+		    	PriceIndex priceIndex = (PriceIndex) ParameterName.getValue();
+		    	
+		    	if (priceIndex.getComponentCode().toLowerCase().equals("moisture")) {
+		    		MoistureCol = iid;
+				} else if (priceIndex.getComponentCode().toLowerCase().equals("wmt")) {
+					WMTCol = iid;
+				} else if (priceIndex.getComponentCode().toLowerCase().equals("dmt")) {
+					DMTCol = iid;
+				}
+		    }
+		}
+
+		if (MoistureCol > 0 && WMTCol > 0 && DMTCol > 0) {
+			BigDecimal MoistureValue = new BigDecimal(0);
+			BigDecimal WMTValue = new BigDecimal(0);
+			BigDecimal DMTValue = new BigDecimal(0);
+			
+			com.vaadin.data.Item DMTItemTmp = table.getItem(DMTCol);
+			TextField DMTTmp = (TextField) (DMTItemTmp.getItemProperty(itemProperty).getValue());
+			
+			com.vaadin.data.Item TypicalItemTmp = table.getItem(WMTCol);
+			TextField TypicalTmp = (TextField) (TypicalItemTmp.getItemProperty(itemProperty).getValue());
+			if (!StringUtils.isTrimEmpty(TypicalTmp.getValue()) && TypicalTmp.getValue().matches("^\\d+(.\\d*)?$"))
+				WMTValue = new BigDecimal(TypicalTmp.getValue().replaceAll(",", ""));
+			
+			com.vaadin.data.Item MoistureItemTmp = table.getItem(MoistureCol);
+			TextField MoistureTmp = (TextField) (MoistureItemTmp.getItemProperty(itemProperty).getValue());
+			if (!StringUtils.isTrimEmpty(MoistureTmp.getValue()) && MoistureTmp.getValue().matches("^\\d+(.\\d*)?$"))
+				MoistureValue = new BigDecimal(MoistureTmp.getValue().replaceAll(",", ""));
+			
+			DMTValue = new BigDecimal(100).subtract(MoistureValue);
+			DMTValue = WMTValue.multiply(DMTValue).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+			
+			DecimalFormat df = new DecimalFormat("######.###");
+			DMTTmp.setValue(df.format(DMTValue.doubleValue()));
+		}
+	}
 }

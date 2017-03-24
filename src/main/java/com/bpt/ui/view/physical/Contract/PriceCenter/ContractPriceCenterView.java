@@ -21,6 +21,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
+import com.bpt.util.NotificationUtil;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractShipmentEventService;
@@ -120,7 +121,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		mainLayout.removeAllComponents();
 		
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
-		
+    
 
 		Item contractEvent = new Item();
 		contractEvent.setId(ItemConstants.ITEM_CONTRACT); 
@@ -130,7 +131,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		int i = 1;
 		
 		for(Contractresource resourceItem:resourceList){
-			
+
 			
 			/*--------------------------------------------------------------------------------*/
 			//自定义容器
@@ -152,6 +153,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				provisionalQuantityPeriod.addItem(name);
 				provisionalparameterPeriod.addItem(name);
 			}
+			
 			pppLayout.addComponent(provisionalparameterPeriod);
 			panel.addHeaderComponents(pppLayout);
 			
@@ -197,8 +199,8 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				linesTypical[0] = new Label(typicalValue.getComponentName());
 				linesTypical[1] = new Label(typicalValue.getComponentDetail());
-				linesTypical[2] = new Label(typicalValue.getUomType().getName());
-				linesTypical[3] = new Label(typicalValue.getPrecision().toString());
+				linesTypical[2] = new Label(typicalValue.getUomType()!=null?typicalValue.getUomType().getName():null);
+				linesTypical[3] = new Label(typicalValue.getPrecision()!=null?typicalValue.getPrecision().toString():null);
 				linesTypical[4] = new Label();
 				linesTypical[5] = new Label();
 				Button componentDetail = new Button("Detail");
@@ -246,7 +248,15 @@ public class ContractPriceCenterView extends CustomComponent {
 			paLayout.setComponentAlignment(provisionalapprove, Alignment.MIDDLE_RIGHT);
 			
 			provisionalapprove.addClickListener(e->{
-				
+				if(provisionalparameterPeriod.getValue()==null){
+					NotificationUtil.errorrYellowCenter("Please select a parameter period");
+					return;
+				}
+				if(provisionalQuantityPeriod.getValue()==null){
+					NotificationUtil.errorrYellowCenter("Please select a  quantity period");
+					return;
+				}
+					
 				ApprovePriceViewWindow approvePriceViewWindow =new ApprovePriceViewWindow(context);
 				approvePriceViewWindow.initData(resourceItem,provisionalparameterPeriod.getValue().toString(),provisionalQuantityPeriod.getValue().toString(),ItemConstants.ITEM_PROVISIONAL_PRICE);
 				approvePriceViewWindow.setWidth("800px");
@@ -282,8 +292,6 @@ public class ContractPriceCenterView extends CustomComponent {
 			//最终价格
 			Label finalPrice = new Label("Final Price");
 			Fppanel.addBodyContent(finalPrice);
-			
-			
 			
 			//选择
 			CssLayout fppLayout = new CssLayout();
@@ -355,8 +363,8 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				linesTypical[0] = new Label(typicalValue.getComponentName());
 				linesTypical[1] = new Label(typicalValue.getComponentDetail());
-				linesTypical[2] = new Label(typicalValue.getUomType().getName());
-				linesTypical[3] = new Label(typicalValue.getPrecision().toString());
+				linesTypical[2] = new Label(typicalValue.getUomType()!=null?typicalValue.getUomType().getName():null);
+				linesTypical[3] = new Label(typicalValue.getPrecision()!=null?typicalValue.getPrecision().toString():null);
 				linesTypical[4] = new Label();
 				linesTypical[5] = new Label();
 				Button componentDetail = new Button("Detail");
@@ -386,8 +394,15 @@ public class ContractPriceCenterView extends CustomComponent {
 			finaltotalLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 			fptsLayout.addComponent(finaltotalLabel);
 			
-			finalapprove.addClickListener(e->{
-				
+			finalapprove.addClickListener(e->{				
+				if(finalparameterPeriod.getValue()==null){
+					NotificationUtil.errorrYellowCenter("Please select a parameter period");
+					return;
+				}
+				if(finalQuantityPeriod.getValue()==null){
+					NotificationUtil.errorrYellowCenter("Please select a  quantity period");
+					return;
+				}				
 				ApprovePriceViewWindow approvePriceViewWindow =new ApprovePriceViewWindow(context);
 				approvePriceViewWindow.initData(resourceItem,finalparameterPeriod.getValue().toString(),finalQuantityPeriod.getValue().toString(),ItemConstants.ITEM_FINAL_PRICE);
 				approvePriceViewWindow.setWidth("800px");
@@ -450,7 +465,6 @@ public class ContractPriceCenterView extends CustomComponent {
 			    
 			    ContractResourcePrice contractResourcePrice = 
 			    		contractresourcePriceService.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(resourceItem, ComponentName.getValue(), ComponentDetail.getValue(),priceType);
-			    
 			    Double unitvalue =  
 			    		expressionCalculateService.getPrice(contractResourcePrice, provisionalparameterPeriod.getValue().toString());
 			    
@@ -469,11 +483,17 @@ public class ContractPriceCenterView extends CustomComponent {
 				    ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(), (String) provisionalQuantityPeriod.getValue(),priceIndex);
 				    if(resourceComponent!=null){
 				    	if(uom.getValue().toString().startsWith("WMT")){
-				    		amount = resourceComponent.getValue();
+				    		//Freight 重量始终取装港或合同值
+				    		if(ComponentName.getValue().contains("Freight")&&!provisionalQuantityPeriod.getValue().equals("Contract Value")){
+				    			amount = resourceComponent.getBl().getWeight();
+				    		}else{
+				    			amount = resourceComponent.getValue();
+				    		}
 				    	}else{
 				    		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
 				    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),  (String) provisionalparameterPeriod.getValue(),unitIndex);
-				    		amount = resourceComponent.getValue() * (100 - unitComponent.getValue())/100;
+				    		amount =(new BigDecimal(resourceComponent.getValue() * ((100 - unitComponent.getValue())/100))).setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue(); 
+
 				    	}
 				    }
 				    

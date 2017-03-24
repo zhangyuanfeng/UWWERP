@@ -1,6 +1,7 @@
 package com.bpt.ui.view.home;
 
 
+import java.util.Date;
 import java.util.List;
 import java.util.Vector;
 import org.activiti.engine.FormService;
@@ -179,48 +180,32 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Task elementData = (Task) itemId;
-		    	
+		    	System.out.println("Item Start :"+new Date());
+		    	String refNo = "";
+
 		    	String costId = (String) taskService.getVariable(elementData.getId(), "eventId"); 	
 		    	String costType = (String) taskService.getVariable(elementData.getId(), "eventType");  	    	
-		    	String refNo = "";
-		    	
-		    	if(costType.equals("Contract")){  		
-		    		Contract contract = contractService.findById(NumberUtils.parseInt(costId));
-			        if(contract !=null){
-			        	refNo = contract.getContractId();
-			        }
-		    	}
-		    	
-		    	if(costType.equals("ComodityCost")||costType.equals("Cost")){
+
+		    	if(costType.equals("Contract")){  	
+		    		
+			        refNo = contractService.findContractIdById(NumberUtils.parseInt(costId));
+			        
+		    	}else if(costType.equals("ComodityCost")||costType.equals("Cost")){
 		    		
 		    		ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
 			        if(contractCost !=null){
 			        	refNo = contractCost.getContract().getContractId();
 			        }
-		    	}
-		    	
-		    	if(costType.equals("LC")){
 		    		
-		    		Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
-			        if(contractCost !=null){
-			        	refNo = contractCost.getLcReference();
-			        }
-		    	}
-
-		    	if(costType.equals("Payment")){
-		    		ContractPayment payment = contractPaymentService
-							.findById(NumberUtils.parseInt(costId));
-			        if(payment !=null){
-			        	refNo = payment.getPaymentRef();
-			        }
-		    	}
-		    	
-		    	if(costType.equals("Invoice")){
-		    		ContractInvoice invoice = contractInvoiceService
-							.findById(NumberUtils.parseInt(costId));
-			        if(invoice !=null){
-			        	refNo = invoice.getInvoiceRef();
-			        }
+		    	}else if(costType.equals("LC")){
+		    		refNo = lcService.findLcReferenceById(NumberUtils.parseInt(costId));
+	
+		    	}else if(costType.equals("Payment")){
+		    		refNo = contractPaymentService
+							.findPaymentRefById(NumberUtils.parseInt(costId));
+		    	}else if(costType.equals("Invoice")){
+		    		refNo= contractInvoiceService
+							.findInvoiceRefById(NumberUtils.parseInt(costId));
 		    	}
 		    	
 		    	return new Label(refNo);
@@ -243,7 +228,8 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Task elementData = (Task) itemId;
-		    	return new Label((String) taskService.getVariable(elementData.getId(), "eventUser"));
+		    	String user = (String) taskService.getVariable(elementData.getId(), "eventUser");
+		    	return new Label(user);
 		    	
 		    }
 		});
@@ -268,10 +254,7 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 						editLCWindow.setWidth("1200");
 						UI.getCurrent().addWindow(editLCWindow);
 					}
-		    		
-
 		    	});
-		    	
 		    	return Approve;
 		    	
 		    }
@@ -294,6 +277,7 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 	}
 	
 	public void refreshPendingList(){
+		System.out.println("LookPending"+new Date());
 		TaskQuery usertask = taskService.createTaskQuery().taskCandidateUser((String) user.getUserid());
 		List<Task> listApproveTask = new Vector();
 		for(Task task:usertask.list()){
@@ -314,6 +298,7 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 			}
 		}
 		container.removeAllItems();
+		System.out.println("LookLookPending"+new Date());
 		container.addAll(listApproveTask);
 		table.setPageLength(table.getItemIds().size());
 	}

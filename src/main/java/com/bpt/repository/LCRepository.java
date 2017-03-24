@@ -17,6 +17,8 @@ import com.bpt.entity.Letterofcredit;
 public interface LCRepository extends CrudRepository<Letterofcredit, Integer> {
 
 	public Letterofcredit findById(Integer id);
+	
+	public String findLcReferenceById(Integer id);
 
 	public List<Letterofcredit> findAll();
 

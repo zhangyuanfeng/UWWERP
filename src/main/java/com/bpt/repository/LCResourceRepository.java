@@ -1,6 +1,7 @@
 package com.bpt.repository;
 
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -45,4 +46,7 @@ public interface LCResourceRepository extends CrudRepository<LcResourceMapping, 
 	@Query("select SUM(qunatity) from LcResourceMapping o where o.letterofcredit.status != ?1 AND o.resource = ?2 AND o.letterofcredit != ?3")
 	public Double findTotalAmountByLCAndResourceAndLC(Item lcstatus, Contractresource resource, Letterofcredit lc);
 
+	@Query("select o from LcResourceMapping o where o.letterofcredit.lcReference = ?1 ")
+	public Set<LcResourceMapping> findByLc(String lcRef);
+	
 }
