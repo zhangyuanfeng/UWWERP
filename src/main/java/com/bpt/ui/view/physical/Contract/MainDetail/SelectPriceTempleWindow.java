@@ -167,6 +167,7 @@ public class SelectPriceTempleWindow extends Window {
 							
 							if (selectedSet.contains(priceTemplate.getComponentName())) {
 								Notification.show(priceTemplate.getComponentName() + " can only choose one.");
+								checkBox.setValue(false);
 								return ;
 							}
 							
