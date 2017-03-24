@@ -104,7 +104,7 @@ public class AddLCResourceWindow extends Window {
 		Label resourceRef = new Label("Resource Ref　");
 		TextField resourceRefValue = new TextField();
 		Button search = new Button("Search");
-		
+		search.addStyleName("erp-btn erp-primary");
 		Label space2 = new Label("");
 		space2.setWidth("20px");
 		
@@ -142,7 +142,7 @@ public class AddLCResourceWindow extends Window {
 		});
 		
 		table = new Table();
-		
+		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("select","Select");	
 		table.setColumnHeader("contractRef","Contract Ref");
 		table.setColumnHeader("resourceRef","Resource Ref");
@@ -164,6 +164,7 @@ public class AddLCResourceWindow extends Window {
 		mainLayout.addComponent(table);	
 		// 提交
 		submit = new Button("Add");
+		submit.addStyleName("erp-btn erp-primary");
 		submit.setWidth("100px");
 		
 		submit.addClickListener(e -> {

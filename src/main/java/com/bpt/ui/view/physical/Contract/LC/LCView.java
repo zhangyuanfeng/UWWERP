@@ -117,7 +117,7 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Letterofcredit elementData = (Letterofcredit) itemId;
-	    		return new Label(elementData.getStatus().getName());
+	    		return new Label(elementData.getStatus()==null?null:elementData.getStatus().getName());
 		    	
 		    }
 		});

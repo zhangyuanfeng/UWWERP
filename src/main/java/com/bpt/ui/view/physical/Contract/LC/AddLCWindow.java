@@ -33,6 +33,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.PlaceService;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -766,6 +767,7 @@ public class AddLCWindow extends Window {
 		detailsLayout.setComponentAlignment(detailLabel, Alignment.MIDDLE_LEFT);
 
 		Button editButton = new Button("Edit Details");
+		editButton.addStyleName("erp-btn erp-primary");
 		detailsLayout.addComponent(editButton);
 		detailsLayout.setExpandRatio(editButton, 3.0f);
 		detailsLayout.setComponentAlignment(editButton, Alignment.MIDDLE_CENTER);
@@ -899,8 +901,6 @@ public class AddLCWindow extends Window {
 		ActionLayout.addComponent(submit);
 		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-
-
 		initEvent();
 	}
 
@@ -970,7 +970,11 @@ public class AddLCWindow extends Window {
 		// 保存
 		save.addClickListener(e -> {
 			save.setEnabled(false);
-			
+			//判断必输项
+			if(!judgment()){
+				save.setEnabled(true);
+				return;
+			}
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 			if(lc == null){
@@ -1056,7 +1060,6 @@ public class AddLCWindow extends Window {
 				}
 			}
 
-
 			for(LcResourceMapping lcresource:LcResourceMappingList){
 				lcresource.setLetterofcredit(lc);
 				lcResourceService.save(lcresource);
@@ -1068,6 +1071,11 @@ public class AddLCWindow extends Window {
 		submit.addClickListener(e -> {
 
 			submit.setEnabled(false);
+			//判断必输项
+			if(!judgment()){
+				save.setEnabled(true);
+				return;
+			}
 
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 			
@@ -1466,5 +1474,59 @@ public class AddLCWindow extends Window {
 
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+	
+	//判断必输项
+	public boolean judgment(){
+		if(ImportedValue.getValue()== null || ImportedValue.getValue().equals("")){
+			NotificationUtil.error("Import/Export can not be null!");
+			return false;
+		}
+		if(ApplicantValue.getValue()==null|| ApplicantValue.getValue().equals("")){
+			NotificationUtil.error("Applicant can not be null!");
+			return false;			
+		}
+		if(BeneficiaryValue.getValue()==null|| BeneficiaryValue.getValue().equals("")){
+			NotificationUtil.error("Beneficiary can not be null!");
+			return false;
+		}
+		if(AdvisingBankValue.getValue()==null|| AdvisingBankValue.getValue().equals("")){
+			NotificationUtil.error("Advising Bank can not be null!");
+			return false;
+		}
+		if(ExpiryDateDte.getValue()==null){
+			NotificationUtil.error("Expiry Date can not be null!");
+			return false;
+		}
+		if(PlaceOfExpiryValue.getValue()==null|| PlaceOfExpiryValue.getValue().equals("")){
+			NotificationUtil.error("Place of expiry can not be null!");
+			return false;
+		}
+		if(PositiveToleranceValue.getValue().equals("")){
+			NotificationUtil.error("PositiveTolerance of LCAmount can not be null!");
+			return false;
+		}
+		if(NegativeToleranceValue.getValue().equals("")){
+			NotificationUtil.error("NegativeToleranceValue of LCAmount can not be null!");
+			return false;
+		}
+		if(LCAmountCalculationValue.getValue().equals("")){
+			NotificationUtil.error("LCAmount Calculation can not be null!");
+			return false;
+		}
+		if(LCCurrencyValue.getValue()==null|| LCCurrencyValue.getValue().equals("")){
+			NotificationUtil.error("L/C Currency can not be null!");
+			return false;
+		}
+		if(LatestShipmentDateValue.getValue()==null){
+			NotificationUtil.error("Latest Shipment Date can not be null!");
+			return false;
+		}
+		if(LcResourceMappingList.size()<1){
+			NotificationUtil.error("Please select a resource at least");
+			return false;
+		}
+		return true;
+		
 	}
 }
