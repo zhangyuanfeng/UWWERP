@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
@@ -16,11 +20,13 @@ import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 
 @Service
+@CacheConfig(cacheNames="contract")
 public class ContractCostService {
 
 	@Autowired
 	private ContractCostRepository contractCostRepository;
 
+	@Cacheable(key="#p0")
 	public ContractCost findById(int id) {
 		return contractCostRepository.findById(id);
 	}
@@ -33,10 +39,12 @@ public class ContractCostService {
 		return contractCostRepository.findByContract(contract);
 	}
 
+	@CachePut(key="#result.id")
 	public ContractCost save(ContractCost contract) {
 		return contractCostRepository.save(contract);
 	}
 
+	@CacheEvict(key="#p0.id")
 	public void delete(ContractCost contract) {
 		contractCostRepository.delete(contract);
 	}

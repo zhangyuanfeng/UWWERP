@@ -6,11 +6,14 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.ServletComponentScan;
+import org.springframework.cache.annotation.EnableCaching;
+
 import com.bpt.configuration.FtpConfiguration;
 
 
 @SpringBootApplication
 @EnableAutoConfiguration
+@EnableCaching
 @EnableConfigurationProperties({FtpConfiguration.class,BPTSettings.class}) 
 @ServletComponentScan
 public class ErpApplication extends org.springframework.boot.context.web.SpringBootServletInitializer {
