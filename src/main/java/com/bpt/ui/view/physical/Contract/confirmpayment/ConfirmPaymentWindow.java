@@ -1,4 +1,4 @@
-ï»¿package com.bpt.ui.view.physical.Contract.confirmpayment;
+package com.bpt.ui.view.physical.Contract.confirmpayment;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -42,6 +42,7 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.Button.ClickEvent;
 
+//ÓĞ·Ç·¨×Ö·û
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
@@ -88,7 +89,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		center();
 		setCaption("Borwse  receive payment");
 		setModal(true);
-		//æ¶“è¯²ç«·çï¿½
+		//Ö÷²¼¾Ö
 		Panel panel = new Panel();
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
@@ -96,10 +97,10 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		mainLayout.setMargin(true);
 		panel.setContent(mainLayout);
 		
-		// æ·‡â„ƒä¼…ç”¯å†¨çœ¬
+		// ĞÅÏ¢²¼¾Ö
 		GridLayout grid = buidGrid();
 		mainLayout.addComponent(grid);
-        //å¨£è¯²å§é™æˆ ã‚¨é¨å‹¬å¯œé–½ï¿½
+        //Ìí¼Ó·¢Æ±µÄ°´Å¥
 		HorizontalLayout btnLayout = new HorizontalLayout();
 		btnLayout.setWidth("100%");
 		addinvoiceBtn = new Button("Add Invoice");
@@ -107,10 +108,10 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		btnLayout.addComponent(addinvoiceBtn);
 		btnLayout.setComponentAlignment(addinvoiceBtn, Alignment.MIDDLE_CENTER);
 		mainLayout.addComponent(btnLayout);
-        //é„å‰§ãšé™æˆ ã‚¨ç’‡ï¸¾ç²é¨å‰‡able
+        //ÏÔÊ¾·¢Æ±ÏêÏ¸µÄtable
 		Table table = buildTable();
 		mainLayout.addComponent(table);
-        //é»æ„ªæ°¦é¸å¤æŒ³
+        //Ìá½»°´Å¥
 		submitBtn=new Button("Submit");
 		submitBtn.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(submitBtn);
@@ -118,7 +119,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		setContent(panel);
 	}
 
-	//æ¶“å©ƒæŸŸæ·‡â„ƒä¼…é„å‰§ãšgridé’æ¶˜ç¼“
+	//ÉÏ·½ĞÅÏ¢ÏÔÊ¾grid´´½¨
 	public GridLayout buidGrid() {
 		GridLayout editGrid = new GridLayout(6, 3);
 		editGrid.addStyleName("erp-form-view");
@@ -182,7 +183,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		return editGrid;
 	}
 
-	 //é„å‰§ãšé™æˆ ã‚¨ç’‡ï¸¾ç²é¨å‰‡able
+	 //ÏÔÊ¾·¢Æ±ÏêÏ¸µÄtable
 	public Table buildTable() {
 		infoTable = new Table();
 		infoTable.setWidth("100%");
@@ -220,15 +221,15 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 	}
 
 	public void initEvent() {		
-		//å¨£è¯²å§é™æˆ ã‚¨é¨å‹¬å¯œé–½ï¿½
+		//Ìí¼Ó·¢Æ±µÄ°´Å¥
 		addinvoiceBtn.addClickListener(e->{
 			SelectInvoiceWindow window=context.getBean(SelectInvoiceWindow.class,this);
 			window.initData(paymentDetailList, contractPayment.getCounterparty());
 			UI.getCurrent().addWindow(window);			
 		});				
-		//é»æ„ªæ°¦é¸å¤æŒ³
+		//Ìá½»°´Å¥
 		submitBtn.addClickListener(e->{
-			//å¦«ï¿½éŒãƒ¥å•é™é•äº’éšï¸¿ç«´éå‡¤ç´é–²æˆ¦î–‚é„îˆšæƒé©å“¥ç“‘,æ¶“å¶†å…‚ç»›å¤ç¹‘é¥ç€—ull
+			//¼ì²é¹«Ë¾ÒÔ·ñÒ»Ñù£¬½ğ¶îÊÇ·ñÏàµÈ,²»ÏëµÈ·µ»Ønull
 			List<ContractPaymentDetail> contractPaymentDetails = checkDetailTable();
 			if(contractPaymentDetails==null){
 			    return;
@@ -267,15 +268,15 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 	       paymentDetailList= new Vector();
 	}  
 
-	//é¦ã„©ï¿½å¤‹å«¨é™æˆ ã‚¨å¯®ç‘°åš­ç»æ¥‹ç´é–«å¤‹å«¨æµœå——å½‚ç»ã„¦å½æµœã‚…æ‚—é”›å²ƒç¹˜ç›å®¼ableæ¶“î…ŸæšŸé¹î†¾æ®‘å¨£è¯²å§
+	//ÔÚÑ¡Ôñ·¢Æ±µ¯³ö´°£¬Ñ¡ÔñÁË·¢Æ±Ìá½»ºó£¬½øĞĞtableÖĞÊı¾İµÄÌí¼Ó
 	public void initEditPaymentData(List<ContractPaymentDetail> PaymentDetailList) {		
 		Set<Integer> existSet = new HashSet<Integer>();
-		 //"è¤°æ’³å¢ é™æˆ ã‚¨ç’‡ï¸¾ç²"æ·‡æ¿†ç“¨é’ä¼´æ³¦éšå œè…‘
+		 //"µ±Ç°·¢Æ±ÏêÏ¸"±£´æµ½¼¯ºÏÖĞ
 		for (ContractPaymentDetail paymentOldDetail : this.paymentDetailList) {
 			existSet.add(paymentOldDetail.getId());
 		}
 		
-		//é–¬å¶…å·»é¢ï¿½"é™æˆ ã‚¨å¯®ç‘°åš­ç»æ¥…ï¿½å¤Šåš­é¨å‹«å½‚ç»ï¿½"
+		//±éÀúÓÉ"·¢Æ±µ¯³ö´°Ñ¡³öµÄ·¢Æ±"
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {		
 				Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
 				Label invoiceType = new Label();
@@ -337,13 +338,13 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		}
 
 		public void buttonClick(ClickEvent event) {
-			//å¯°æ¥€åŸŒç»‰å©šæ«ç›å²€æ®‘æ¤¤å“„ç°­é™ï¿½
+			//µÃµ½ÒÆ³ıĞĞµÄË³ĞòºÅ
 			com.vaadin.data.Item item = infoTable.getItem(rowId);
-			//é™æ §åŸŒç›ã„¦ç‰¸æ¶“î…Ÿæ¨‰ç»€è™¹æ®‘é™æˆ ã‚¨Id
+			//È¡µ½±í¸ñÖĞÏÔÊ¾µÄ·¢Æ±Id
 			Label contractInvoiceid = (Label) (item.getItemProperty("invoiceId").getValue());
-			//éè§„åµIdéµæƒ§åŸŒé™æˆ ã‚¨
+			//¸ù¾İIdÕÒµ½·¢Æ±
 			ContractInvoice contractInvoice = contractInvoiceService.findById(new Integer(contractInvoiceid.getValue()).intValue());
-			//éè§„åµé™æˆ ã‚¨éœå±½å•é™å‘Šå£˜é’é¢ç²¯å¨†æî‡›ç¼ï¿½
+			//¸ù¾İ·¢Æ±ºÍ¹«Ë¾ÕÒµ½¸¶¿îÏêÏ¸
 			ContractPaymentDetail PaymentDetail = contractPaymentDetailService
 					.findByContractInvoiceAndPayment(contractInvoice, contractPayment);
 			
@@ -357,7 +358,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 				contractPaymentDetailService.delete(PaymentDetail);
 			}
 			infoTable.removeItem(rowId);
-			//é˜ç»˜å¸€removeæµœå—™æ®‘ContractPaymentDetail
+			//È¥µôremoveÁËµÄContractPaymentDetail
 			Iterator<ContractPaymentDetail> stuIter = paymentDetailList.iterator();   			  
 			while(stuIter.hasNext()){
 				 ContractPaymentDetail paymentDetailOld=stuIter.next();
@@ -376,7 +377,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		List<ContractPaymentDetail> contractPaymentDetails = new ArrayList<ContractPaymentDetail>();
 		
 		String companyName = "";   
-		 Double totalAmount = 0.0;  //é¢ã„¦æ½µç€›æ¨»æ–é¬è¤æ®‘æµ æ¨»îƒ™é–²æˆ¦î–‚
+		 Double totalAmount = 0.0;  //ÓÃÀ´´æ·Å×ÜµÄ¸¶¿î½ğ¶î
 		for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
 			com.vaadin.data.Item item = infoTable.getItem(iid);
@@ -384,12 +385,12 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 			Label  counterParty=    (Label) item.getItemProperty("counterParty").getValue();
 			
 			companyName = counterParty.getValue();
-			//é’ã‚†æŸ‡æµ æ¨»îƒ™æ¶“å©„æ®‘éî„€å¾ƒé„îˆšæƒæ¶“åº¡å½‚ç»ã„§æ®‘éî„€å¾ƒæ¶“ï¿½é‘·ï¿½
+			//ÅĞ¶Ï¸¶¿îÉÏµÄ¹«Ë¾ÊÇ·ñÓë·¢Æ±µÄ¹«Ë¾Ò»ÖÂ
 			if(!contractPayment.getCounterparty().getCompanyCode().equals(companyName)){
 				NotificationUtil.error("Counter Party is not same");
 				return null;
 			}			
-			//é™æ §åš­ç›ã„¦ç‰¸æ¶“î…¡ç·­éãƒ§æ®‘æµ æ¨»îƒ™é–²æˆ¦î–‚,æ©æ¶œî”‘é©ç¨¿å§
+			//È¡³ö±í¸ñÖĞÊäÈëµÄ¸¶¿î½ğ¶î,½øĞĞÏà¼Ó
 			TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
 			
 	       if(payAmountSelect.getValue().equals("")){
@@ -401,13 +402,13 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 			TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
 			Label invoiceid = (Label) (item.getItemProperty("invoiceId").getValue());
 			
-			//éè§„åµé™æˆ ã‚¨Idå¯°æ¥€åŸŒé™æˆ ã‚¨
+			//¸ù¾İ·¢Æ±IdµÃµ½·¢Æ±
 			ContractInvoice invoice = contractInvoiceService
 					.findById(new Integer(invoiceid.getValue()).intValue());			
-			//éè§„åµé™æˆ ã‚¨éœå±½å•é™ç¨¿ç·±é’é¢ç²¯å¨†æî‡›ç¼ï¿½
+			//¸ù¾İ·¢Æ±ºÍ¹«Ë¾µÃµ½¸¶¿îÏêÏ¸
 			ContractPaymentDetail paymentDetail = contractPaymentDetailService
 					.findByContractInvoiceAndPayment(invoice, contractPayment);
-			//æ¿¡å‚›ç‰å®¸å‰æ¹æµ æ¨»îƒ™ç’‡ï¸¾ç²é”›å±½å¯é–²æˆ¦î–‚é‡å­˜æŸŠé”›å±¾ç—…éˆå¤Šå¯é‚æ¿ç¼“
+			//Èç¹ûÒÑÓĞ¸¶¿îÏêÏ¸£¬Ôò½ğ¶î¸üĞÂ£¬Ã»ÓĞÔòĞÂ½¨
 			if (paymentDetail != null) {
 				paymentDetail.setAmount(new Double(payAmount.getValue()));
 				paymentDetail.setCurrency(invoice.getCurrency());
@@ -421,7 +422,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 			contractPaymentDetails.add(paymentDetail);
 		}
 		
-		//é’ã‚†æŸ‡æµ æ¨»îƒ™æ¶“å©„æ®‘é–²æˆ¦î–‚æ¶“åº¤ã€ƒéé—´è…‘é¨å‹¬ï¿½å©šå™¾æ£°æ¿‡æ§¸éšï¸¿ç«´é‘·ï¿½
+		//ÅĞ¶Ï¸¶¿îÉÏµÄ½ğ¶îÓë±í¸ñÖĞµÄ×Ü½ğ¶îÊÇ·ñÒ»ÖÂ
 		if(totalAmount.doubleValue()!=contractPayment.getAmount().doubleValue()){
 			NotificationUtil.error("Sum of pay amount not equal to amount:"+contractPayment.getAmount().doubleValue());
 			return null;
