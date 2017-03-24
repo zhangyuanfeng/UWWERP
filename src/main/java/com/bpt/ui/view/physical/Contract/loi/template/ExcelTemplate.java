@@ -208,6 +208,10 @@ public class ExcelTemplate implements Template {
 			value = m.replaceAll(replace);
 		}
 		
+		// 替换未知变量
+		Matcher matcher = Pattern.compile("\\$\\{[a-zA-Z0-9_]+\\}").matcher(value);
+		value = matcher.replaceAll("");
+		
 		return value;
 	}
 
