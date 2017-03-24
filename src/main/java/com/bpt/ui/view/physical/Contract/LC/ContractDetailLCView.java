@@ -6,11 +6,9 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Letterofcredit;
-import com.bpt.service.ContractPaymentService;
-import com.bpt.service.ContractService;
 import com.bpt.service.LCResourceService;
-import com.bpt.service.LCService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -27,19 +25,9 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @UIScope
 public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 
-	private ApplicationContext context;
-
 	private Contract contract;
 
-	private ContractService contractService;
-
-	private LCService lcService;
-
-	private ContractPaymentService contractPaymentService;
-
 	private LCResourceService lcResourceService;
-
-	private Label ContractReference;
 
 	private Table table;
 
@@ -50,18 +38,11 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 	private ERPPanel panel;
 
 	public ContractDetailLCView(@Autowired ApplicationContext context) {
-		this.context = context;
 		contract = new Contract();
 		setSizeFull();
 		setCaption("LC");
 
-		contractService = context.getBean(ContractService.class);
-
-		lcService = context.getBean(LCService.class);
-
 		lcResourceService = context.getBean(LCResourceService.class);
-
-		contractPaymentService = context.getBean(ContractPaymentService.class);
 
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -195,7 +176,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 
 				Button BrowseBtn = new Button("Browse");
 				horLayout.addComponents(BrowseBtn);
-				BrowseBtn.addStyleName("link");
+				BrowseBtn.addStyleName("link erp-txt-blue");
 				BrowseBtn.addClickListener(e -> {
 					BrowseLCWindow browseLCWindow = new BrowseLCWindow(context);
 					browseLCWindow.initBrowseData(elementData);
@@ -205,14 +186,28 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 
 				Button EditBtn = new Button("Edit");
 				horLayout.addComponents(EditBtn);
-				EditBtn.addStyleName("link");
+				EditBtn.addStyleName("link erp-txt-blue");
 				EditBtn.addClickListener(e -> {
 					addLCWindow = new AddLCWindow(context, ContractDetailLCView.this);
 					addLCWindow.initEditLCData(elementData, contract);
 					addLCWindow.setWidth("1200");
 					UI.getCurrent().addWindow(addLCWindow);
 				});
-
+				Button amendBtn=new Button("Amend");				
+				amendBtn.addStyleName("link erp-txt-blue");
+				horLayout.addComponents(amendBtn);
+				if(elementData.getStatus()!=null){
+				   if(elementData.getStatus().getName().startsWith("Issued"))
+					  amendBtn.setVisible(true);
+				  else
+					  amendBtn.setVisible(false);
+				}else
+					amendBtn.setVisible(false);
+				amendBtn.addClickListener(e->{
+					LCAmendWindow window=context.getBean(LCAmendWindow.class);
+					window.initEditLCData(elementData, contract);
+					UI.getCurrent().addWindow(window);
+				});								
 				return horLayout;
 			}
 		});

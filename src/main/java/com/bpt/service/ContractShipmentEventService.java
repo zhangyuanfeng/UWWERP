@@ -62,6 +62,7 @@ public class ContractShipmentEventService {
 	public ContractShipmentEvent save(ContractShipmentEvent contractShipmentEvent, Set<ContractEventFile> contractEventFileLis) {
 		if (!ObjectUtils.isEmpty(contractEventFileLis)) {
 			for (ContractEventFile textInfoField : contractEventFileLis) {
+				
 				textInfoField.setContractShipmentEvent(contractShipmentEvent);
 			}
 
@@ -69,12 +70,14 @@ public class ContractShipmentEventService {
 		}
 
 		contractShipmentEventRepository.save(contractShipmentEvent);
-
+		
 		contractEventFileRepository.save(contractEventFileLis);
 
 		return contractShipmentEvent;
+		
 	}
-
+	
+	
 	public void delete(ContractShipmentEvent contract) {
 		contractShipmentEventRepository.delete(contract);
 	}

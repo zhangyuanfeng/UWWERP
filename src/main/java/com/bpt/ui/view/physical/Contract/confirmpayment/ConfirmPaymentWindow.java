@@ -1,4 +1,4 @@
-﻿package com.bpt.ui.view.physical.Contract.confirmpayment;
+package com.bpt.ui.view.physical.Contract.confirmpayment;
 
 import java.util.ArrayList;
 import java.util.Date;

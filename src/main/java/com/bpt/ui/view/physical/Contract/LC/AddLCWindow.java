@@ -14,7 +14,6 @@ import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
-import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -26,9 +25,7 @@ import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Place;
 import com.bpt.entity.User;
-import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
-import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
@@ -114,12 +111,6 @@ public class AddLCWindow extends Window {
 
 	private LCResourceService lcResourceService;
 
-	private BankAccountService bankAccountService;
-
-	private ContractPaymentDetailService contractPaymentDetailService;
-
-	private ApplicationContext context;
-
 	private Table table;
 
 	private Contract contract;
@@ -158,10 +149,6 @@ public class AddLCWindow extends Window {
 		lcService = context.getBean(LCService.class);
 
 		lcResourceService = context.getBean(LCResourceService.class);
-
-		bankAccountService = context.getBean(BankAccountService.class);
-
-		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
 
 		LcResourceMappingList = new Vector(); 
 
@@ -766,6 +753,7 @@ public class AddLCWindow extends Window {
 		detailsLayout.setComponentAlignment(detailLabel, Alignment.MIDDLE_LEFT);
 
 		Button editButton = new Button("Edit Details");
+		editButton.addStyleName("erp-btn erp-primary");
 		detailsLayout.addComponent(editButton);
 		detailsLayout.setExpandRatio(editButton, 3.0f);
 		detailsLayout.setComponentAlignment(editButton, Alignment.MIDDLE_CENTER);
@@ -1168,7 +1156,7 @@ public class AddLCWindow extends Window {
 				variables.put("eventUser", getCurrentUser().getUserid());
 				variables.put("eventId", new Integer(lc.getId()).toString());
 
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
+				formService.submitStartFormData(processDefintition.getId(), variables);
 
 			}else{
 				//出口LC不需要审批，直接由财务通知
