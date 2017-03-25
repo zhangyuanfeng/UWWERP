@@ -75,7 +75,7 @@
         <omgdc:Bounds height="66.0" width="105.0" x="158.0" y="137.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="endevent2" id="BPMNShape_endevent2">
-        <omgdc:Bounds height="35.0" width="35.0" x="190.0" y="262.0"></omgdc:Bounds>
+        <omgdc:Bounds height="35.0" width="35.0" x="193.0" y="260.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Rejected" id="BPMNShape_Rejected">
         <omgdc:Bounds height="55.0" width="105.0" x="378.0" y="141.0"></omgdc:Bounds>
@@ -95,7 +95,7 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow10" id="BPMNEdge_flow10">
         <omgdi:waypoint x="210.0" y="203.0"></omgdi:waypoint>
-        <omgdi:waypoint x="207.0" y="262.0"></omgdi:waypoint>
+        <omgdi:waypoint x="210.0" y="260.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
           <omgdc:Bounds height="14.0" width="42.0" x="212.0" y="236.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>

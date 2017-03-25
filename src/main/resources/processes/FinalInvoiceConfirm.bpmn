@@ -8,7 +8,7 @@
         <activiti:formProperty id="costCenter" name="costCenter" type="string" required="true"></activiti:formProperty>
       </extensionElements>
     </startEvent>
-    <userTask id="Approve" name="General Dept Member Confirm" activiti:async="true">
+    <userTask id="Approve" name="Risk Dept Member Approve" activiti:async="true">
       <extensionElements>
         <activiti:formProperty id="ApproveAction" name="ApproveAction" type="string" required="true"></activiti:formProperty>
         <activiti:formProperty id="ApproveCmnt" name="ApproveCmnt" type="string" required="true"></activiti:formProperty>
@@ -66,7 +66,7 @@
     <sequenceFlow id="flow13" name="Resubmit" sourceRef="Rejected" targetRef="Approve">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${RejectedAction == 'ReSubmit'}]]></conditionExpression>
     </sequenceFlow>
-    <userTask id="Approve1" name="General Dept Mgr Confirm">
+    <userTask id="Approve1" name="Risk Dept Mgr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">

@@ -8,7 +8,7 @@
         <activiti:formProperty id="costCenter" name="costCenter" type="string" required="true"></activiti:formProperty>
       </extensionElements>
     </startEvent>
-    <userTask id="Approve" name="Team Leader Confirm" activiti:async="true">
+    <userTask id="Approve" name="Team Leader Approve" activiti:async="true">
       <extensionElements>
         <activiti:formProperty id="ApproveAction" name="ApproveAction" type="string" required="true"></activiti:formProperty>
         <activiti:formProperty id="ApproveCmnt" name="ApproveCmnt" type="string" required="true"></activiti:formProperty>
@@ -59,7 +59,7 @@
     <sequenceFlow id="flow13" name="Resubmit" sourceRef="Rejected" targetRef="Approve">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${RejectedAction == 'ReSubmit'}]]></conditionExpression>
     </sequenceFlow>
-    <userTask id="Approve1" name="General Dept Mgr Confirm">
+    <userTask id="Approve1" name="Risk Dept Mgr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -77,7 +77,7 @@
     <sequenceFlow id="flow16" name="Reject" sourceRef="Approve1" targetRef="Rejected">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <userTask id="Approve2" name="Finance Dept Mgr Confirm">
+    <userTask id="Approve2" name="Fin Dept Mgr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -132,7 +132,7 @@
         <omgdi:waypoint x="210.0" y="64.0"></omgdi:waypoint>
         <omgdi:waypoint x="210.0" y="137.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="100.0" x="128.0" y="85.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="84.0" x="128.0" y="85.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow11" id="BPMNEdge_flow11">

@@ -10,7 +10,7 @@
         <activiti:formProperty id="eventUser" name="eventUser" type="string" required="true"></activiti:formProperty>
       </extensionElements>
     </startEvent>
-    <userTask id="Approve" name="Team Manager Confirm">
+    <userTask id="Approve" name="Team Leader Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
@@ -20,7 +20,7 @@
         <activiti:taskListener event="create" class="com.bpt.activiti.listener.GetManagerByCostCenterListinerImpl"></activiti:taskListener>
       </extensionElements>
     </userTask>
-    <userTask id="Approve2" name="General Department Confirm">
+    <userTask id="Approve2" name="Risk Dept Mgr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -60,7 +60,7 @@
         </activiti:executionListener>
       </extensionElements>
     </endEvent>
-    <userTask id="Approve3" name="Finance Department Confirm">
+    <userTask id="Approve3" name="Fin Dept Mgr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -72,7 +72,7 @@
         </activiti:taskListener>
       </extensionElements>
     </userTask>
-    <userTask id="Approve4" name="Company Manager Confirm">
+    <userTask id="Approve4" name="Exec Offr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -119,7 +119,7 @@
     <sequenceFlow id="flow38" name="Reject" sourceRef="Approve3" targetRef="Rejected">
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction != 'Approve'}]]></conditionExpression>
     </sequenceFlow>
-    <userTask id="Approve5" name="Business Dept Mgr Confirm">
+    <userTask id="Approve5" name="Biz Dept Mgr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">

@@ -10,7 +10,7 @@
         <activiti:formProperty id="eventUser" name="eventUser" type="string" required="true"></activiti:formProperty>
       </extensionElements>
     </startEvent>
-    <userTask id="Approve" name="Team Leader Confirm">
+    <userTask id="Approve" name="Team Leader Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
@@ -20,7 +20,7 @@
         <activiti:taskListener event="create" class="com.bpt.activiti.listener.GetManagerByCostCenterListinerImpl"></activiti:taskListener>
       </extensionElements>
     </userTask>
-    <userTask id="Approve2" name="General Dept Mgr Confirm">
+    <userTask id="Approve2" name="Risk Dept Mgr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -60,7 +60,7 @@
         </activiti:executionListener>
       </extensionElements>
     </endEvent>
-    <userTask id="Approve3" name="Finance Dept Mgr Confirm">
+    <userTask id="Approve3" name="Fin Dept Mgr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -72,7 +72,7 @@
         </activiti:taskListener>
       </extensionElements>
     </userTask>
-    <userTask id="Approve4" name="Company Manager Confirm">
+    <userTask id="Approve4" name="Exec Offr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -115,7 +115,7 @@
       <conditionExpression xsi:type="tFormalExpression"><![CDATA[${ApproveAction == 'Approve'}]]></conditionExpression>
     </sequenceFlow>
     <sequenceFlow id="flow37" name="Approve" sourceRef="Approve3" targetRef="Approve4"></sequenceFlow>
-    <userTask id="Approve1" name="Bussiness Dept Mgr Confirm">
+    <userTask id="Approve1" name="Biz Dept Mgr Approve">
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
@@ -164,7 +164,7 @@
         <omgdc:Bounds height="61.0" width="105.0" x="120.0" y="347.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Approve4" id="BPMNShape_Approve4">
-        <omgdc:Bounds height="61.0" width="105.0" x="119.0" y="453.0"></omgdc:Bounds>
+        <omgdc:Bounds height="61.0" width="105.0" x="120.0" y="453.0"></omgdc:Bounds>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape bpmnElement="Approve1" id="BPMNShape_Approve1">
         <omgdc:Bounds height="61.0" width="105.0" x="119.0" y="167.0"></omgdc:Bounds>
@@ -228,18 +228,18 @@
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow31" id="BPMNEdge_flow31">
-        <omgdi:waypoint x="224.0" y="483.0"></omgdi:waypoint>
+        <omgdi:waypoint x="225.0" y="483.0"></omgdi:waypoint>
         <omgdi:waypoint x="323.0" y="483.0"></omgdi:waypoint>
         <omgdi:waypoint x="323.0" y="142.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="30.0" x="318.0" y="382.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="30.0" x="319.0" y="382.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow32" id="BPMNEdge_flow32">
-        <omgdi:waypoint x="224.0" y="483.0"></omgdi:waypoint>
+        <omgdi:waypoint x="225.0" y="483.0"></omgdi:waypoint>
         <omgdi:waypoint x="409.0" y="483.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
-          <omgdc:Bounds height="14.0" width="42.0" x="328.0" y="487.0"></omgdc:Bounds>
+          <omgdc:Bounds height="14.0" width="42.0" x="329.0" y="487.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow36" id="BPMNEdge_flow36">
@@ -251,7 +251,7 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge bpmnElement="flow37" id="BPMNEdge_flow37">
         <omgdi:waypoint x="172.0" y="408.0"></omgdi:waypoint>
-        <omgdi:waypoint x="171.0" y="453.0"></omgdi:waypoint>
+        <omgdi:waypoint x="172.0" y="453.0"></omgdi:waypoint>
         <bpmndi:BPMNLabel>
           <omgdc:Bounds height="14.0" width="42.0" x="172.0" y="427.0"></omgdc:Bounds>
         </bpmndi:BPMNLabel>
