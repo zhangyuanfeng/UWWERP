@@ -1,0 +1,159 @@
+package com.bpt.activiti.view;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.configure.FtpSource;
+import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractShipmentEvent;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+import com.vaadin.ui.Table.ColumnGenerator;
+
+@SuppressWarnings("serial")
+@Component
+@UIScope
+public class NoticeOfArrivalView extends CustomComponent {
+
+	private Label eventTypeLabel;
+	private Label EventNameLabel;
+	private Label EventTimeLabel;
+	private Label resourceLabel;
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+	@Autowired
+	private ApplicationContext context;
+
+	@PostConstruct
+	private void init() {
+		initUI();
+	}
+
+	private void initUI() {
+
+
+		// 垂直布局放在Panel中
+		VerticalLayout main = new VerticalLayout();
+		main.setWidth("800px");
+
+		HorizontalLayout mainLayout = new HorizontalLayout();
+		mainLayout.setWidth("100%");
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		// 表单布局放在垂直布局中
+		GridLayout gridLayout = new GridLayout(2, 4);
+		gridLayout.addStyleName("crm-form-view");
+		gridLayout.setSpacing(true);
+		gridLayout.setWidth("100%");
+		mainLayout.addComponent(gridLayout);
+
+		Label eventType = new Label("Event Type");
+		eventType.addStyleName("crm-control-label");
+		gridLayout.addComponent(eventType, 0, 0);
+		gridLayout.setComponentAlignment(eventType, Alignment.MIDDLE_CENTER);
+		eventTypeLabel = new Label();
+		eventTypeLabel.addStyleName("crm-form-control");
+		gridLayout.addComponent(eventTypeLabel, 1, 0);
+
+		Label EventName = new Label("Event Name");
+		EventName.addStyleName("crm-control-label");
+		gridLayout.addComponent(EventName, 0, 1);
+		gridLayout.setComponentAlignment(EventName, Alignment.MIDDLE_CENTER);
+		EventNameLabel = new Label();
+		EventNameLabel.addStyleName("crm-form-control");
+		gridLayout.addComponent(EventNameLabel, 1, 1);
+
+		Label EventTime = new Label("Event Time");
+		EventTime.addStyleName("crm-control-label");
+		gridLayout.addComponent(EventTime, 0, 2);
+		gridLayout.setComponentAlignment(EventTime, Alignment.MIDDLE_CENTER);
+		EventTimeLabel = new Label();
+		EventTimeLabel.addStyleName("crm-form-control");
+		gridLayout.addComponent(EventTimeLabel, 1, 2);
+
+		Label resource = new Label("Contract");
+		resource.addStyleName("crm-control-label");
+		gridLayout.addComponent(resource, 0, 3);
+		gridLayout.setComponentAlignment(resource, Alignment.MIDDLE_CENTER);
+		resourceLabel = new Label();
+		resourceLabel.addStyleName("crm-form-control");
+		gridLayout.addComponent(resourceLabel, 1, 3);
+
+		Table table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setPageLength(5);
+		table.setWidth("100%");
+		// Right
+		mainLayout.addComponent(table);
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		table.setContainerDataSource(contractEventFileContainer);
+		table.setColumnHeader("fileName", "File Name");
+		table.setColumnHeader("fileDescription", "File Description");
+		table.setColumnHeader("action", "Action");
+
+		table.setWidth("100%");
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				downloadButton.addClickListener(e -> {
+					String oldname = contractEventFile.getFileName();
+					String newName = contractEventFile.getFileLocation();
+					FileDownloader fileDownloader = new FileDownloader(
+							new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+					fileDownloader.extend(downloadButton);
+				});
+				operationLayout.addComponents(downloadButton);
+				return operationLayout;
+			}
+		});
+		table.setVisibleColumns("fileName", "fileDescription", "action");
+		
+		Panel panel = new Panel();
+		panel.setContent(mainLayout);
+		setCompositionRoot(panel);
+	}
+
+	public void initBrowseData(ContractShipmentEvent contractShipmentEvent) {
+
+		if (contractShipmentEvent.getEventId() != null)
+			eventTypeLabel.setValue(contractShipmentEvent.getEventId().getName());
+		if (contractShipmentEvent.getEventName() != null)
+			EventNameLabel.setValue(contractShipmentEvent.getEventName());
+		if (contractShipmentEvent.getEventTime() != null)
+			EventTimeLabel.setValue(contractShipmentEvent.getEventTime().toString());
+		if (contractShipmentEvent.getContract() != null)
+			resourceLabel.setValue(contractShipmentEvent.getContract().getContractId());
+		// 附件
+		if (contractShipmentEvent.getContractEventFileList() != null) {
+			for (ContractEventFile contractEventFile : contractShipmentEvent.getContractEventFileList()) {
+				contractEventFileList.add(contractEventFile);
+				contractEventFileContainer.removeAllItems();
+				contractEventFileContainer.addAll(contractEventFileList);
+			}
+		}
+	}
+}
