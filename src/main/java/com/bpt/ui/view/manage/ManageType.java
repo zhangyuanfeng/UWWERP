@@ -1,6 +1,8 @@
 package com.bpt.ui.view.manage;
 
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
+import com.bpt.ui.view.manage.credit.CreditManageView;
+import com.bpt.ui.view.manage.creditajust.CreditAjustManageView;
 import com.bpt.ui.view.manage.group.GroupManageView;
 import com.bpt.ui.view.manage.item.ItemManageView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
@@ -24,8 +26,11 @@ public enum ManageType {
 
 	PRICE_TEMPLATE("价格模板",PriceTemplateManageView.PRICETEMPLATE_MANAGE_VIEW,"管理价格模版..."),
 	MANAGE_GROUP("管理Group", GroupManageView.GROUP_MANAGE_VIEW, "管理参数类型..."),
-	MANAGE_ITEM("管理Item", ItemManageView.MANAGE_ITEM, "管理合同类型、货币类型...");
-
+	MANAGE_ITEM("管理Item", ItemManageView.MANAGE_ITEM, "管理合同类型、货币类型..."),
+	CREDITE_MANAGE("管理Bank Credit",CreditManageView.CREDIT_MANAGE_VIEW,"管理银行信用额度.."),
+	CREDITE_AJUST_MANAGE("管理Bank Credit Adjust",CreditAjustManageView.CREDIT_AJUST_MANAGE_VIEW,"管理银行临时信用额度..");
+	
+	
 
 	/**
 	 * 模块

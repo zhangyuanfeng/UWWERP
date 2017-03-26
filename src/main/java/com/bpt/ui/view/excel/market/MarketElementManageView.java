@@ -7,10 +7,8 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.bpt.entity.Item;
-import com.bpt.entity.ItemGroup;
 import com.bpt.entity.MarketElement;
 import com.bpt.entity.PriceIndex;
-import com.bpt.service.ItemService;
 import com.bpt.service.MarketElementService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.ui.view.BaseView;
@@ -30,7 +28,6 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
@@ -58,9 +55,8 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 	private MarketElementService marketElementService;
 	@Autowired
 	private PriceComponentService priceComponentService;
-	@Autowired
-	private ItemService itemService;
 
+	
 	@PostConstruct
 	private void init() {
 		initUI();
