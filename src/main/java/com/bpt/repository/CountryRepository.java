@@ -9,18 +9,19 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Country;
+
 @Repository
-public interface CountryRepository extends CrudRepository<Country, Integer>,JpaSpecificationExecutor<Country> {
+public interface CountryRepository extends CrudRepository<Country, Integer>, JpaSpecificationExecutor<Country> {
 
 	List<Country> findAll();
-	
+
 	List<Country> queryByName(String name);
-	
+
 	@Query("select t from Country t where lower(t.name)= lower(:name)")
 	public Country findByName(@Param("name") String name);
-	
+
 	@Query("select c from Country c where lower(c.name) like :condition% or lower(c.code) like :condition% or lower(c.desc) like :condition% ")
-    public List<Country>  queryByCondition(@Param("condition")  String condition);
+	public List<Country> queryByCondition(@Param("condition") String condition);
 
 	public int countByName(String name);
 }

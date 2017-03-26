@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @Scope("prototype")
-public class CertOfOrigin extends CertOfWeight {
+public class CertOfOrigin extends CertFile {
 	
 	public CertOfOrigin () {
 		super();

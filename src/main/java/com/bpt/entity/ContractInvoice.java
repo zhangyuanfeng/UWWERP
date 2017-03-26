@@ -57,6 +57,10 @@ public class ContractInvoice implements Serializable {
 	@JoinColumn(name = "update_by")
 	private User updateBy;
 
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "lc_id")
+	private Letterofcredit lc;
+	
 	@Column(name = "update_time")
 	private Date updateTime;
 	
@@ -177,6 +181,16 @@ public class ContractInvoice implements Serializable {
 	public void setCounterpartyRef(String counterpartyRef) {
 		this.counterpartyRef = counterpartyRef;
 	}
+	
+	
+
+	public Letterofcredit getLc() {
+		return lc;
+	}
+
+	public void setLc(Letterofcredit lc) {
+		this.lc = lc;
+	}
 
 	@Override
 	public int hashCode() {
@@ -202,5 +216,7 @@ public class ContractInvoice implements Serializable {
 			return false;
 		return true;
 	}
+	
+	
 
 }

@@ -19,7 +19,7 @@ public class ItemConstants {
 	// 发票种类
 	public static final int GROUP_INVOICE_TYPE = 32;
 	// 信用证类型
-	public static final int GROUP_LC_TYPE = 30;
+	public static final int GROUP_LC_TYPE = 60;
 	// 信用证类型
 	public static final int GROUP_LC_STATUS = 31;
 	// 信用证形式的信贷

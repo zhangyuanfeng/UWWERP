@@ -70,8 +70,8 @@ public class LCResourceService {
 		return lcResourceRepository.findTotalAmountByLCAndResourceAndLC(lcstatus, resource, lc);
 	}
 	
-	public Set<LcResourceMapping> findByLc(String lcRef){
-		return lcResourceRepository.findByLc(lcRef);
+	public List<LcResourceMapping> findByLc(String lcRef){
+		return lcResourceRepository.findByLc(lcRef+"%");
 		
 	}
 }

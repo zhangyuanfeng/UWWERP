@@ -11,6 +11,7 @@ import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -178,32 +179,45 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 					browseLCWindow.setWidth("1200px");
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
-				
-				Button EditBtn=new Button("Edit");
-				horLayout.addComponents(EditBtn);
-				EditBtn.addStyleName("link erp-txt-blue");
-				EditBtn.addClickListener(e->{
-					addLCWindow = new AddLCWindow(context, LCView.this);
-					addLCWindow.initEditLCData(elementData, null);
-					addLCWindow.setWidth("1200");
-					UI.getCurrent().addWindow(addLCWindow);
-				});
-				
-				Button amendBtn=new Button("Amend");				
-				amendBtn.addStyleName("link erp-txt-blue");
-				horLayout.addComponents(amendBtn);
-				if(elementData.getStatus()!=null){
-				   if(elementData.getStatus().getName().startsWith("Issued"))
-					  amendBtn.setVisible(true);
-				  else
-					  amendBtn.setVisible(false);
-				}else
-					amendBtn.setVisible(false);
-				amendBtn.addClickListener(e->{
-					LCAmendWindow window=context.getBean(LCAmendWindow.class);
-					window.initEditLCData(elementData, null);
-					UI.getCurrent().addWindow(window);
-				});								
+				if(elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT){				
+					Button EditBtn=new Button("Edit");
+					horLayout.addComponents(EditBtn);
+					EditBtn.addStyleName("link erp-txt-blue");
+					EditBtn.addClickListener(e->{
+						addLCWindow = new AddLCWindow(context, LCView.this);
+						addLCWindow.initEditLCData(elementData, null);
+						addLCWindow.setWidth("1200");
+						UI.getCurrent().addWindow(addLCWindow);
+					});
+				}
+				if(elementData.getStatus().getId() == ItemConstants.ITEM_Bank_Issued){
+					Button amendBtn=new Button("Amend");				
+					amendBtn.addStyleName("link erp-txt-blue");
+					horLayout.addComponents(amendBtn);
+					if(elementData.getStatus()!=null){
+					   if(elementData.getStatus().getName().startsWith("Issued"))
+						  amendBtn.setVisible(true);
+					  else
+						  amendBtn.setVisible(false);
+					}else
+						amendBtn.setVisible(false);
+					amendBtn.addClickListener(e->{
+						LCAmendWindow window=context.getBean(LCAmendWindow.class);
+						window.initEditLCData(elementData, null);
+						UI.getCurrent().addWindow(window);
+					});					
+				}
+				if(elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved){
+					Button EditBtn=new Button("Request Issue");
+					horLayout.addComponents(EditBtn);
+					EditBtn.addStyleName("link");
+					EditBtn.addClickListener(e->{
+						IssueLCWindow issueLCWindow = new IssueLCWindow(context, LCView.this);
+						issueLCWindow.initBrowseData(elementData);
+						issueLCWindow.setWidth("1200");
+						UI.getCurrent().addWindow(issueLCWindow);
+					});
+				}
 				return horLayout;
 			}
 		});

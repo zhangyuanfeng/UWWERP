@@ -5,12 +5,18 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.Vector;
 
 import javax.annotation.PostConstruct;
 
+import org.activiti.engine.FormService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -20,6 +26,7 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
+import com.bpt.entity.User;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.BaseView;
@@ -31,6 +38,7 @@ import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
@@ -65,9 +73,9 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 	private FtpFileReceiver receiver;
 	private FtpHelper ftpHelper;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
-	private BeanItemContainer<Contract> contractContainer;
+	private BeanItemContainer<LcResourceMapping> contractContainer;
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
-	private Set<Contract> contractList = new HashSet<Contract>();
+	private Set<LcResourceMapping> contractList = new HashSet<LcResourceMapping>();
 
 	@Autowired
 	private LCResourceService lcResourceService;
@@ -75,6 +83,11 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 	private ApplicationContext context;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private RepositoryService repositoryService;
+
+	@Autowired
+	private FormService formService;
 
 	public QueryContractByLCView() {
 
@@ -140,30 +153,29 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(6);
 
-		contractContainer = new BeanItemContainer<Contract>(Contract.class);
+		contractContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(contractContainer);
 
 		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("LCRef", "LC Ref");
 		table.setColumnHeader("contractId", "Contract Ref");
 		table.setColumnHeader("counterpartyId", "Counter Party");
 		table.setColumnHeader("roleId", "Role");
-		table.setColumnHeader("statusId", "Status");
-		table.setColumnHeader("contractTypeId", "Contract Type");
 		table.setColumnHeader("paymentTermId", "Payment Term");
 		table.setColumnHeader("operationUserId", "Operation User");
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
 				CheckBox chkbox = new CheckBox();
 				chkbox.addValueChangeListener(e -> {
 					if (chkbox.getValue()) {
 						contractList.add(elementData);
 					} else {
-						Iterator<Contract> stuIter = contractList.iterator();
+						Iterator<LcResourceMapping> stuIter = contractList.iterator();
 						while (stuIter.hasNext()) {
-							Contract contract = stuIter.next();
+							LcResourceMapping contract = stuIter.next();
 							if (contract.getId().intValue() == elementData.getId().intValue())
 								stuIter.remove();
 						}
@@ -172,66 +184,58 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				return chkbox;
 			}
 		});
+		
+		table.addGeneratedColumn("LCRef", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getLetterofcredit().getLcReference());
+			}
+		});
+
 
 		table.addGeneratedColumn("contractId", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				return new Label(elementData.getContractId());
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getResource().getContract().getContractId());
 			}
 		});
 
 		table.addGeneratedColumn("counterpartyId", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				return new Label(elementData.getCounterpartyId().getCompanyCode());
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getResource().getContract().getCounterpartyId().getCompanyCode());
 			}
 		});
 
 		table.addGeneratedColumn("roleId", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				return new Label(elementData.getRoleId().getName());
-			}
-		});
-
-		table.addGeneratedColumn("statusId", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				return new Label(elementData.getStatusId().getStatusName());
-			}
-		});
-
-		table.addGeneratedColumn("contractTypeId", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				return new Label(elementData.getContractTypeId().getName());
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getResource().getContract().getRoleId().getName());
 			}
 		});
 
 		table.addGeneratedColumn("paymentTermId", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				return new Label(elementData.getPaymentTermId().getName());
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getResource().getContract().getPaymentTermId().getName());
 			}
 		});
 
 		table.addGeneratedColumn("operationUserId", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				return new Label(elementData.getOperationUserId().getLastname()
-						+ elementData.getOperationUserId().getFirstname());
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getResource().getContract().getOperationUserId().getLastname()
+						+ elementData.getResource().getContract().getOperationUserId().getFirstname());
 			}
 		});
 
-		table.setVisibleColumns("action", "contractId", "counterpartyId", "roleId", "statusId", "contractTypeId",
-				"paymentTermId", "operationUserId");
+		table.setVisibleColumns("action","LCRef", "contractId", "counterpartyId", "roleId", "paymentTermId", "operationUserId");
 		return table;
 	}
 
@@ -334,11 +338,24 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				NotificationUtil.error("Please input a LC. Ref");
 				return;
 			}
-			Set<LcResourceMapping> lcResourceMappingList = lcResourceService.findByLc(searchText.getValue());
-			for (LcResourceMapping lcResourceMapping : lcResourceMappingList) {
-				contractContainer.addItem(lcResourceMapping.getResource().getContract());
+			contractContainer.removeAllItems();
+			List<LcResourceMapping> LcResourceMappingList = lcResourceService.findByLc(searchText.getValue());
+			List<LcResourceMapping> AddLcResourceMappingList = new Vector();
+			contractList.clear();
+			for(LcResourceMapping lcResourceMapping:LcResourceMappingList){
+				Boolean addFlag = false;
+				for(LcResourceMapping lcResource:AddLcResourceMappingList){
+					if(lcResource.getResource().getContract().getId() == lcResourceMapping.getResource().getContract().getId()){
+						addFlag = true;
+						break;
+					}
+				}
+				if(!addFlag){
+					AddLcResourceMappingList.add(lcResourceMapping);
+					contractContainer.addBean(lcResourceMapping);
+				}
 			}
-
+			contractContainer.addAll(lcResourceService.findByLc(searchText.getValue()));
 		});
 
 		// 上传按钮
@@ -401,18 +418,18 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				return;
 			}
 
-			for (Contract contract : contractList) {
+			for (LcResourceMapping lcResourceMapping : contractList) {
 				ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
 
 				Item eventId = new Item();
 				eventId.setId(ItemConstants.ITEM_NOTICE_OF_ARRIVAL);
 				contractShipmentEvent.setEventId(eventId);
 
-				contractShipmentEvent.setContract(contract);
+				contractShipmentEvent.setContract(lcResourceMapping.getResource().getContract());
 
 				contractShipmentEvent.setEventTime(new Date());
 
-				contractShipmentEvent.setEventName("Notice of arrival");
+				contractShipmentEvent.setEventName("Notice of Arrival B/L:"+lcResourceMapping.getLetterofcredit().getLcReference());
 
 				// 为每个合同都追加附件
 				for (ContractEventFile contractEventFile : contractEventFileList) {
@@ -425,7 +442,23 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 					ftpHelper.storeFile(newName, new ByteArrayInputStream(map.get(contractEventFile)));
 				}
 
-				contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+				contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+				
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("NoticeOfArrival").latestVersion().singleResult();
+
+				Map<String, String> variables = new HashMap<String, String>();
+				if (lcResourceMapping.getResource().getContract() == null || lcResourceMapping.getResource().getContract().getCostCenter() == null)
+					variables.put("costCenter", "");
+				else
+					variables.put("costCenter", lcResourceMapping.getResource().getContract().getCostCenter().getCostCenterCode());
+				variables.put("eventType", "Event");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("operaterUser", lcResourceMapping.getResource().getContract().getOperationUserId().getUserid());
+				variables.put("eventId", new Integer(contractShipmentEvent.getId()).toString());
+				variables.put("LCRef", lcResourceMapping.getLetterofcredit().getLcReference());
+
+				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
 			}
 			submitAfter();
 		});
@@ -468,4 +501,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		return FinanceView.FINANCE_VIEW;
 	}
 
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 }

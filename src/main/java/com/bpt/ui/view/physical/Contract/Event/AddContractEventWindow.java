@@ -240,7 +240,7 @@ public class AddContractEventWindow extends Window {
 		fileTemplateLayout.addComponent(fileTemplateComboBox);
 
 		// 生成模版文件
-		Button createFileBtn = new Button("Create Template File");
+		Button createFileBtn = new Button("Generate Template File");
 		createFileBtn.addStyleName("erp-btn erp-primary");
 		fileTemplateLayout.addComponent(createFileBtn);
 		createFileBtn.addClickListener(e -> {
@@ -328,8 +328,8 @@ public class AddContractEventWindow extends Window {
 
 						ContractEventFile contractEventFile = new ContractEventFile();
 						contractEventFile.setFileLocation(newFilename);
-						contractEventFile.setFileDescription("模版生成文件");
-						contractEventFile.setFileName(newFilename);
+						contractEventFile.setFileDescription("模版生成文件"+filename);
+						contractEventFile.setFileName("BL"+blResourceMapping.getBl().getBlRef()+filename);
 						contractEventFileList.add(contractEventFile);
 						contractEventFileContainer.removeAllItems();
 						contractEventFileContainer.addAll(contractEventFileList);

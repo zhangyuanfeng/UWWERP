@@ -29,9 +29,11 @@ import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.ApprovalView;
+import com.bpt.ui.view.activiti.NoticeView;
 import com.bpt.ui.view.finance.LC.EditLCWindow;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
 import com.bpt.ui.view.finance.LC.LCFinanceView;
@@ -80,6 +82,8 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
     public ContractInvoiceService contractInvoiceService;
     @Autowired
     public ContractPaymentService contractPaymentService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
     
     private BeanItemContainer container;
     
@@ -102,6 +106,7 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 		lcService =  context.getBean(LCService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		init();
 	}
     
@@ -205,6 +210,8 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 		    	}else if(costType.equals("Invoice")){
 		    		refNo= contractInvoiceService
 							.findInvoiceRefById(NumberUtils.parseInt(costId));
+		    	}else if(costType.equals("Event")){
+		    		refNo= contractShipmentEventService.findById(NumberUtils.parseInt(costId)).getContract().getContractId();
 		    	}
 		    	
 		    	return new Label(refNo);
@@ -253,6 +260,11 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 						editLCWindow.setWidth("1200");
 						UI.getCurrent().addWindow(editLCWindow);
 					}
+					if(elementData.getTaskDefinitionKey().startsWith("Notice")){
+			    		UI.getCurrent().getNavigator().navigateTo(NoticeView.NOTICE_VIEW);
+			    		NoticeView view = (NoticeView) UI.getCurrent().getNavigator().getCurrentView();
+			    		view.initData(elementData);
+					}
 		    	});
 		    	return Approve;
 		    	
@@ -285,6 +297,9 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 			if(task.getTaskDefinitionKey().startsWith("Update")){
 				listApproveTask.add(task);
 			}
+			if(task.getTaskDefinitionKey().startsWith("Notice")){
+				listApproveTask.add(task);
+			}
 		}
 		TaskQuery userAssiggntask = taskService.createTaskQuery().taskAssignee((String) user.getUserid());
 		for(Task task:userAssiggntask.list()){
@@ -292,6 +307,9 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 				listApproveTask.add(task);
 			}
 			if(task.getTaskDefinitionKey().startsWith("Update")){
+				listApproveTask.add(task);
+			}
+			if(task.getTaskDefinitionKey().startsWith("Notice")){
 				listApproveTask.add(task);
 			}
 		}

@@ -90,6 +90,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 	private ComboBox TraderValue;
 	private ComboBox BrokerValue;
 	private TextField CounterpartyRefValue;
+	private ComboBox OperationUserValue;
 	// private TextField demurrageRateValue;
 	private TextField ciqDueDateValue;
 	// private TextField turntimeValue;
@@ -618,6 +619,23 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		TeamValue.setContainerDataSource(TeamContainer);
 		TeamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		TeamValue.setItemCaptionPropertyId("desc");
+		
+		// Operation User
+		Label OperationUser = new Label("Operation User:");
+		OperationUser.addStyleName("erp-form-label");
+		OperationUserValue = new ComboBox();
+		OperationUserValue.addStyleName("erp-form-control");
+		OperationUserValue.setRequired(true);
+		OperationUserValue.setRequiredError("Operation User can not be null.");
+		List<User> OperationUserValueList = userService.findAll();
+		BeanItemContainer<User> OperationUserValueContainer = new BeanItemContainer<User>(User.class);
+		OperationUserValueContainer.addAll(OperationUserValueList);
+		OperationUserValue.setContainerDataSource(OperationUserValueContainer);
+		OperationUserValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		OperationUserValue.setItemCaptionPropertyId("userid");
+		OperationUserValue.setValue(contract.getOperationUserId());
+		mainInfo.addComponent(OperationUser, 4, 5);
+		mainInfo.addComponent(OperationUserValue, 5, 5);
 
 		// ****************************** Line 7 *****************************
 		// PaymentDueDate
@@ -759,7 +777,9 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			contract.setAdditionalRemarks(null);
 		else
 			contract.setAdditionalRemarks(additionalRemarksValue.getValue());
-
+		if (OperationUserValue.getValue() != null)
+			contract.setOperationUserId((User) OperationUserValue.getValue());
+		
 		if (CounterpartyRefValue.getValue() != null)
 			contract.setCounterpartyRef(CounterpartyRefValue.getValue());
 		else

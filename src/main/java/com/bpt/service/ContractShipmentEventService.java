@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -60,18 +61,24 @@ public class ContractShipmentEventService {
 	}
 	
 	public ContractShipmentEvent save(ContractShipmentEvent contractShipmentEvent, Set<ContractEventFile> contractEventFileLis) {
+		
+		Set<ContractEventFile> NewcontractEventFileLis = new HashSet();
 		if (!ObjectUtils.isEmpty(contractEventFileLis)) {
 			for (ContractEventFile textInfoField : contractEventFileLis) {
-				
-				textInfoField.setContractShipmentEvent(contractShipmentEvent);
+				ContractEventFile contractEventFile = new  ContractEventFile();
+				contractEventFile.setFileDescription(textInfoField.getFileDescription());
+				contractEventFile.setFileLocation(textInfoField.getFileLocation());
+				contractEventFile.setFileName(textInfoField.getFileName());
+				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
+				NewcontractEventFileLis.add(contractEventFile);
 			}
 
-			contractShipmentEvent.setContractEventFileList(contractEventFileLis);
+			contractShipmentEvent.setContractEventFileList(NewcontractEventFileLis);
 		}
 
 		contractShipmentEventRepository.save(contractShipmentEvent);
 		
-		contractEventFileRepository.save(contractEventFileLis);
+		contractEventFileRepository.save(NewcontractEventFileLis);
 
 		return contractShipmentEvent;
 		

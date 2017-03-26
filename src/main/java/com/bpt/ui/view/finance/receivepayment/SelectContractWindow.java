@@ -1,5 +1,6 @@
 package com.bpt.ui.view.finance.receivepayment;
 
+import java.util.List;
 import java.util.Set;
 
 import javax.annotation.PostConstruct;
@@ -155,7 +156,7 @@ public class SelectContractWindow extends Window {
 			}
 			
 			contractContainer.removeAllItems();
-			Set<LcResourceMapping> lcResourceMappingList = lcResourceService.findByLc(condictionText.getValue());
+			List<LcResourceMapping> lcResourceMappingList = lcResourceService.findByLc(condictionText.getValue());
 			for (LcResourceMapping lcResourceMapping : lcResourceMappingList) {
 				contractContainer.addItem(lcResourceMapping.getResource().getContract());
 			}

@@ -73,10 +73,10 @@ public class ContractDetail extends TabSheet implements BaseView {
 		addTab(contractPriceCenterView);
 		contractCostView = context.getBean(ContractDetailCostView.class);
 		addTab(contractCostView);
-		contractPaymentView = context.getBean(ContractPaymentView.class);
-		addTab(contractPaymentView);
 		contractInvoiceView = context.getBean(ContractInvoiceView.class);
 		addTab(contractInvoiceView);
+		contractPaymentView = context.getBean(ContractPaymentView.class);
+		addTab(contractPaymentView);
 		lcSheet = context.getBean(ContractDetailLCView.class);
 		addTab(lcSheet);
 		browseCenterView = context.getBean(BrowseCenterView.class);
@@ -107,7 +107,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 		mainSheet.initDate(contractItem);
 		this.setSelectedTab(mainSheet);
 		
-		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
+		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft || contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
 			setTabVisible(false);
 		} else{
 			setTabVisible(true);

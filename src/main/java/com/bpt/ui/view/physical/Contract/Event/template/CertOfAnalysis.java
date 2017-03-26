@@ -20,7 +20,7 @@ import com.bpt.service.ResourceComponentService;
 
 @Component
 @Scope("prototype")
-public class CertOfAnalysis extends CertOfWeight {
+public class CertOfAnalysis extends CertFile {
 	
 	public CertOfAnalysis () {
 		super();

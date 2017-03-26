@@ -8,6 +8,7 @@ import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ItemService;
@@ -262,9 +263,6 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 			}
 		}
 		
-		Item lcstatusApprove = new Item();
-		lcstatusApprove.setId(ItemConstants.ITEM_LC_Approved);
-		container.addAll(lcService.findByStatus(lcstatusApprove));	
 		Item lcstatusSubmit = new Item();
 		lcstatusSubmit.setId(ItemConstants.ITEM_LC_Submited);
 		container.addAll(lcService.findByStatus(lcstatusSubmit));	
