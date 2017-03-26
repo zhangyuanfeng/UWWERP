@@ -32,6 +32,11 @@ public class ContractEventFile implements Serializable {
 	@Column(name="file_location")
 	private String fileLocation;
 
+	@Column(name="event_link_type")
+	private String eventLinkType;
+	
+	@Column(name="event_link_id")
+	private Integer eventLinkId;
 	
 	public ContractEventFile() {
 	}
@@ -84,6 +89,26 @@ public class ContractEventFile implements Serializable {
 
 	public void setFileLocation(String fileLocation) {
 		this.fileLocation = fileLocation;
+	}
+
+
+	public String getEventLinkType() {
+		return eventLinkType;
+	}
+
+
+	public void setEventLinkType(String eventLinkType) {
+		this.eventLinkType = eventLinkType;
+	}
+
+
+	public Integer getEventLinkId() {
+		return eventLinkId;
+	}
+
+
+	public void setEventLinkId(Integer eventLinkId) {
+		this.eventLinkId = eventLinkId;
 	}
 
 

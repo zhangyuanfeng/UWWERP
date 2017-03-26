@@ -410,12 +410,7 @@ public class IssueLCWindow extends Window {
 		submitLayout.addStyleName("erp-mb-15");
 		mainLayout.addComponent(submitLayout);
 		mainLayout.setComponentAlignment(submitLayout, Alignment.MIDDLE_CENTER);
-		
-		submit = new Button("Submit LC");
-		submit.addStyleName("erp-btn erp-dark erp-mr-5");
-		
-
-		
+			
 		submit = new Button("Request Issue LC");
 		submit.addStyleName("erp-btn erp-dark erp-mr-5");
 		

@@ -174,6 +174,21 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 					viewContractInvoiceWindow.setWidth("1500");
 					UI.getCurrent().addWindow(viewContractInvoiceWindow);
 				});
+				
+				if(elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_APPROVED){
+					Button completeButton = new Button("Complete");
+					completeButton.addClickListener(e -> {
+						CompleteInvoiceWindow viewContractInvoiceWindow = new CompleteInvoiceWindow(context, ContractInvoiceView.this);
+						viewContractInvoiceWindow.initEditData(elementData);
+						viewContractInvoiceWindow.setWidth("1500");
+						UI.getCurrent().addWindow(viewContractInvoiceWindow);
+					});
+					
+					editButton.addStyleName("link erp-txt-blue");
+					operationLayout.addComponents(completeButton);
+				}
+				
+				
 				editButton.setStyleName("link");
 				operationLayout.addComponents(editButton);
 				return operationLayout;
