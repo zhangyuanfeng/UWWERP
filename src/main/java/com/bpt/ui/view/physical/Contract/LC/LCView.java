@@ -1,12 +1,16 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
 import java.text.DecimalFormat;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.ItemService;
 import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
@@ -22,9 +26,12 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.MenuBar.Command;
+import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
@@ -37,17 +44,23 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 
 	private LCService lcService;
 		
+	private ItemService itemService;
+	
 	private Table table ;
 	
 	private BeanItemContainer<Letterofcredit> container;
 	
 	private AddLCWindow addLCWindow;
 	
+	private MenuBar status;
+	
 	public LCView(@Autowired ApplicationContext context) {
 		this.context = context;
 				
 		lcService = context.getBean(LCService.class);
 				
+		itemService=context.getBean(ItemService.class);
+		
 		setSizeFull();
 
 		// 主布局
@@ -55,13 +68,16 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		mainLayout.addStyleName("erp-box-block");
 		setCompositionRoot(mainLayout);
 		mainLayout.setSizeFull();
-		mainLayout.setSpacing(true);
+		mainLayout.setSpacing(true);			
 		
 		// 工具条布局
 		CssLayout barlayout = new CssLayout();
 		barlayout.setWidth("100%");
 		mainLayout.addComponent(barlayout);
 		
+		//选项
+		MenuBar menuBar = buildMenuBar();
+		barlayout.addComponent(menuBar);
 		// 按钮
 		Button newLC = new Button("New L/C");
 		barlayout.addComponent(newLC);
@@ -228,6 +244,52 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		
 		initDate();
 	
+	}
+	
+	private MenuBar buildMenuBar() {
+
+		status = new MenuBar();
+		status.addStyleName("erp-menubar");
+		ItemGroup itemGroup =new ItemGroup();
+		itemGroup.setId(ItemConstants.GROUP_LC_STATUS);
+		List<Item> lcStatusList = itemService.findByItemGroup(itemGroup);
+		for (Item lcStatus : lcStatusList) {
+			status.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
+		}
+		return status;
+
+	}
+
+	class SearchCommand implements Command {
+
+		private Item lcStatus;
+
+		public SearchCommand(Item lcStatus) {
+			this.lcStatus = lcStatus;
+		}
+
+		@Override
+		public void menuSelected(MenuItem selectedItem) {
+			updateData(lcStatus);
+		}
+
+	}
+	
+	public void updateData(Item lcStatus){
+		//将被选中的菜单
+		MenuItem selectedItem = null;
+		List<MenuItem> items = status.getItems();
+		//遍历菜单，设置默认状态，找出要被选择的菜单
+		for(MenuItem item:items){
+			if(item.getText().equals(lcStatus.getName())){
+				selectedItem = item;
+			}			
+			item.setChecked(false);
+		}
+		selectedItem.setChecked(true);
+		
+		container.removeAllItems();
+		container.addAll(lcService.findByStatus(lcStatus));
 	}
 
 	public void initDate() {
