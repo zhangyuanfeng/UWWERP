@@ -14,7 +14,7 @@
         <activiti:formProperty id="ApproveCmnt" name="ApproveCmnt" type="string" required="true"></activiti:formProperty>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
-            <activiti:string><![CDATA[General Department]]></activiti:string>
+            <activiti:string><![CDATA[Risk Department]]></activiti:string>
           </activiti:field>
           <activiti:field name="role">
             <activiti:string><![CDATA[01]]></activiti:string>
@@ -70,7 +70,7 @@
       <extensionElements>
         <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
           <activiti:field name="department">
-            <activiti:string><![CDATA[General Department]]></activiti:string>
+            <activiti:string><![CDATA[Risk Department]]></activiti:string>
           </activiti:field>
           <activiti:field name="role">
             <activiti:string><![CDATA[02]]></activiti:string>
