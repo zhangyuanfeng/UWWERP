@@ -66,7 +66,12 @@ public class ContractInvoice implements Serializable {
 	
 	@Column(name = "counterparty_ref")
 	private String counterpartyRef;
-
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "doc_file_id")
+	private ContractEventFile invoiceFile;
+	
+	
 	public ContractInvoice() {
 	}
 
@@ -190,6 +195,16 @@ public class ContractInvoice implements Serializable {
 
 	public void setLc(Letterofcredit lc) {
 		this.lc = lc;
+	}
+	
+	
+
+	public ContractEventFile getInvoiceFile() {
+		return invoiceFile;
+	}
+
+	public void setInvoiceFile(ContractEventFile invoiceFile) {
+		this.invoiceFile = invoiceFile;
 	}
 
 	@Override

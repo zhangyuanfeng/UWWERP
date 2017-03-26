@@ -204,9 +204,6 @@
 			<artifactId>commons-dbcp2</artifactId>
 			<version>2.1.1</version>
 		</dependency>
-<<<<<<< HEAD
-=======
-
 		<dependency>
 			<groupId>org.hibernate</groupId>
 			<artifactId>hibernate-jpamodelgen</artifactId>
@@ -216,7 +213,6 @@
 			<artifactId>opensaml-saml-api</artifactId>
 			<version>3.1.1</version>
 		</dependency>
->>>>>>> 674c051be9d33a97a155fbd7d9b8587c87f2d3cc
 	</dependencies>
 
 	<dependencyManagement>

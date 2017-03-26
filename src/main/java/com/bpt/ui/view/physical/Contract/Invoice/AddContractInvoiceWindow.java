@@ -29,6 +29,7 @@ import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
@@ -36,6 +37,7 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ItemService;
+import com.bpt.service.LCResourceService;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -75,7 +77,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private Label StatusValue;
 	private DateField InvoiceDateValue;
 	private TextField detailValue;
-
+	private ComboBox LCValue;
 	private Button save;
 	private Button submit;
 
@@ -87,6 +89,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
+	
+	private LCResourceService lcResourceService;
 
 	private ContractCostService contractCostService;
 
@@ -132,6 +136,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		contractCostService = context.getBean(ContractCostService.class);
 		
+		lcResourceService = context.getBean(LCResourceService.class);
         
 		repositoryService = context.getBean(RepositoryService.class);
 		
@@ -280,9 +285,17 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		gridLayout.addComponent(StatusValue, 1, 2);
 		gridLayout.addComponent(InvoiceDate, 2, 2);
 		gridLayout.addComponent(InvoiceDateValue, 3, 2);
-		gridLayout.addComponent(detail, 4, 2);
-		gridLayout.addComponent(detailValue, 5, 2);
+		gridLayout.addComponent(detail, 0, 3);
+		detailValue.setWidth("300");
+		gridLayout.addComponent(detailValue, 1, 3,3,3);
 
+		Label LCNo = new Label("L/C No:");
+		LCValue = new ComboBox();
+		gridLayout.addComponent(LCNo, 4, 2);
+		gridLayout.addComponent(LCValue, 5, 2);
+		
+		
+		
 		// 关联费用
 		GridLayout costDetailGridLayout = new GridLayout(6, 1);
 		mainLayout.addComponents(costDetailGridLayout);
@@ -419,7 +432,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setCreateDate(InvoiceDateValue.getValue());
 			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
 			contractInvoice.setDetail(detailValue.getValue());
-
+			contractInvoice.setLc((Letterofcredit) LCValue.getValue());
 			Item invoiceStatus = new Item();
 			invoiceStatus.setId(ItemConstants.ITEM_INVOICE_DRAFT);
 			contractInvoice.setInvoiceStatusId(invoiceStatus);
@@ -478,7 +491,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setUpdateBy(getCurrentUser());
 			contractInvoice.setUpdateTime(new Date());
-
+			contractInvoice.setLc((Letterofcredit) LCValue.getValue());
 			if (contractInvoice.getId() == null) {
 				Contractresource resource = null;
 				Contract contractTmp = null;
@@ -1004,8 +1017,18 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		for (ContractInvoiceDetail invoiceOldDetail : this.InvoiceDetailList) {
 			existSet.add(invoiceOldDetail.getId());
 		}
+		
+		Boolean lcFlag = false;
+		Contract lccontract = new Contract();
 
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
+			if(invoiceDetail.getContractCost()!=null&&invoiceDetail.getContractCost().getPaymentTerm()!=null){
+				if(invoiceDetail.getContractCost().getPaymentTerm().getId() == ItemConstants.ITEM_PAYMENT_LC){
+					lcFlag = true;
+					lccontract = invoiceDetail.getContractCost().getContract();
+				}
+			}
+			
 			if (!existSet.contains(invoiceDetail.getId())) {
 				ContractCost contractCost = invoiceDetail.getContractCost();
 				if (contractCost == null)
@@ -1102,6 +1125,20 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		table.setPageLength(table.getItemIds().size());
 		this.InvoiceDetailList.addAll(InvoiceDetailList);
 		setCounterParty();
+		
+		if(lcFlag){
+			LCValue.setEnabled(true);
+			List<Letterofcredit> LCValueList = lcResourceService.findLCByContract(lccontract);
+			BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(
+					Letterofcredit.class);
+			LCValueContainer.addAll(LCValueList);
+			LCValue.setContainerDataSource(LCValueContainer);
+			LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+			LCValue.setItemCaptionPropertyId("lcReference");
+		}else{
+			LCValue.setValue(null);
+			LCValue.setEnabled(false);
+		}
 	}
 
 	@Override

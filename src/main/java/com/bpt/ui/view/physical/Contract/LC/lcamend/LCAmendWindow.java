@@ -5,11 +5,17 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Vector;
 
 import javax.annotation.PostConstruct;
 
+import org.activiti.engine.FormService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.TaskService;
+import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -19,14 +25,18 @@ import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.LcResourceHistMapping;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.entity.LetterofcreditHistory;
 import com.bpt.entity.Place;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
+import com.bpt.service.LCResourceHistService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
+import com.bpt.service.LetterofcreditHistoryService;
 import com.bpt.service.PlaceService;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.util.NotificationUtil;
@@ -117,12 +127,26 @@ public class LCAmendWindow extends Window{
 	@Autowired
 	private LCService lcService;
 	@Autowired
+	private LetterofcreditHistoryService lcHistoryService;
+	@Autowired
+	private LCResourceHistService lcResourceHistService; 
+	@Autowired
 	private ApplicationContext context;
+	
+
+	@Autowired
+	private RepositoryService repositoryService;
+
+	@Autowired
+	private FormService formService;
 	
 	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
 	
-	public LCAmendWindow(){
+	public LCAmendWindow(@Autowired ApplicationContext context){
 		
+		formService = context.getBean(FormService.class);
+		repositoryService = context.getBean(RepositoryService.class);
+
 	}
 	
 	@PostConstruct
@@ -439,18 +463,15 @@ public class LCAmendWindow extends Window{
     submit.addClickListener(e->{
 		submit.setEnabled(false);
 		
+		LetterofcreditHistory lchistory = new LetterofcreditHistory();
+		lchistory.paste(lc);
+		int version = lcHistoryService.countBySourceId(lc.getId());
+		lchistory.setVersion(version+1);
+		lchistory = lcHistoryService.save(lchistory);
+		
+		
+		
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-
-		if(lc == null){
-			lc = new Letterofcredit();
-		}
-
-		// 2017-02-14 BE-31
-		if (lc.getId() == null) {
-			lc.setCreateBy(getCurrentUser());
-			lc.setCreateTime(new Date());
-		}
-
 		lc.setUpdateBy(getCurrentUser());
 		lc.setUpdateTime(new Date());
 
@@ -519,6 +540,10 @@ public class LCAmendWindow extends Window{
 		List<LcResourceMapping> LcOldResourceMappingList = lcResourceService.findByLetterofcredit(lc);
 
 		for(LcResourceMapping lcresource :LcOldResourceMappingList){
+			LcResourceHistMapping lcMapHist = new LcResourceHistMapping();
+			lcMapHist.setLetterofcreditHist(lchistory);
+			lcResourceHistService.save(lcMapHist);
+			
 			if(!LcResourceMappingList.contains(lcresource)){
 				lcResourceService.delete(lcresource);
 			}
@@ -529,6 +554,20 @@ public class LCAmendWindow extends Window{
 			lcresource.setLetterofcredit(lc);
 			lcResourceService.save(lcresource);
 		}
+		
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("LCAmendConfirm").latestVersion().singleResult();
+
+			Map<String, String> variables = new HashMap<String, String>();
+			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+			variables.put("eventType", "LC");
+			variables.put("eventAction", "Submit");
+			variables.put("eventUser", getCurrentUser().getUserid());
+			variables.put("eventId", new Integer(lc.getId()).toString());
+
+			formService.submitStartFormData(processDefintition.getId(), variables);
+
+		
 		submitAfter();
 	});
 
