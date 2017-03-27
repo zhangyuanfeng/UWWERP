@@ -139,8 +139,10 @@ public class ItemConstants {
 	public static final int ITEM_QUANTITY_COMPONENT = 13;
 	// 商品组成
 	public static final int ITEM_COMMODITY_COMPONENT = 15;
-	// 物理指标组成
-	public static final int ITEM_PHYISCAL_COMPONENT = 256;
+	// 物理指标
+	public static final int ITEM_PHYSICAL_COMPONENT = 256;
+	// 重量指标
+	public static final int ITEM_QUANTITY_COMPONENT = 13;
 	// 付款草稿
 	public static final int ITEM_PAYMENT_DRAFT = 35;
 	// 申请付款
