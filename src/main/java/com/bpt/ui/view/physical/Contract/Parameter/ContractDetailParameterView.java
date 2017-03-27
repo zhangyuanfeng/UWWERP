@@ -219,7 +219,7 @@ public class ContractDetailParameterView extends CustomComponent {
 			elementNameList.addAll(priceComponentService.findByComponentType(componentGroup));
 			componentGroup.setId(ItemConstants.ITEM_COMMODITY_COMPONENT);
 			elementNameList.addAll(priceComponentService.findByComponentType(componentGroup));
-			componentGroup.setId(ItemConstants.ITEM_PHYISCAL_COMPONENT);
+			componentGroup.setId(ItemConstants.ITEM_PHYSICAL_COMPONENT);
 			elementNameList.addAll(priceComponentService.findByComponentType(componentGroup));
 			
 			table.addStyleName("components-inside");

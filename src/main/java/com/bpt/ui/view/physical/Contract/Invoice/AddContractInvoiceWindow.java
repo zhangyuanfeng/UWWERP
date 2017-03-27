@@ -365,13 +365,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				NotificationUtil.error("Cost Detail can not be null.");
 				return ;
 			}
-			for(ContractInvoiceDetail contractInvoice: InvoiceDetailList){
-				if(contractInvoice.getContractCost().getPayedAmount().equals("")){
-					NotificationUtil.error("Pay Amount can not be null.");
-					return; 
-				}
-			}
-						
+							
 
 			// 验证是否选择同一Company
 			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
@@ -757,9 +751,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private void checkOffsetDetailTable(List<ContractInvoiceOffset> contractInvoiceOffsets) {
 
 		for (Iterator ids = linkInvoiceTable.getItemIds().iterator(); ids.hasNext();) {
-			int iid = (int) ids.next();
-			com.vaadin.data.Item item = table.getItem(iid);
-
+			int iid = (Integer) ids.next();
+			com.vaadin.data.Item item = linkInvoiceTable.getItem(iid);
 			TextField offsetAmount = (TextField) (item.getItemProperty("offsetAmount").getValue());
 			Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
 			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRef(invoiceRef.getValue());
