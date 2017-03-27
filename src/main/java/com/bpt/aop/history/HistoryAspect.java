@@ -33,7 +33,7 @@ public class HistoryAspect {
 	/**
 	 * 定义更新历史切入点，因为更新与保存都是通过save方法，所以这里指定了方法save()
 	 */
-	@Pointcut("execution (* com.bpt.repository.*.save(..))")
+	@Pointcut("execution (* com.bpt.repository.CountryRepository.save(..))")
 	public void savePointcut() {
 
 	}

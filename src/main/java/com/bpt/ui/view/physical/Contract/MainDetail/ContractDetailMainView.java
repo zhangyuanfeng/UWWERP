@@ -1593,7 +1593,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				Label currency = new Label("Currency:");
 				currency.addStyleName("erp-control-label");
-				Label cuurencyValue = new Label(resourceItem.getCurrency().getName());
+				Label cuurencyValue = new Label(resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName());
 				cuurencyValue.addStyleName("erp-form-control");
 
 				// ************* Line 4 *****************

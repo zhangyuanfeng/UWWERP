@@ -255,10 +255,6 @@ public class EditPriceComponentWindow extends Window  {
 			if (!StringUtils.isTrimEmpty(PrecisionValue.getValue()))
 				contractResourcePrice.setPrecision(new Integer(PrecisionValue.getValue()));
 					
-			if(contractResourcePrice.getContractResource().getId()==null){
-				contractResourcePrice.setContractResource(null);
-			}
-			
 			contractResourcePrice = contractresourcePriceService.save(contractResourcePrice);
 			
 			contractResourcePrice.setContractResource(contractResource);

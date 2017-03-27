@@ -104,7 +104,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 
 	public void initData(Contract contract) {
 		contractItem = contract;
-		mainSheet.initDate(contractItem);
+		mainSheet.initDate(contract);
 		this.setSelectedTab(mainSheet);
 		
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft || contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
