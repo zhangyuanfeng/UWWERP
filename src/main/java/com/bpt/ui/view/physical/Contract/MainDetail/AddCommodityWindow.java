@@ -1273,6 +1273,7 @@ public class AddCommodityWindow extends Window {
 				contractresourcePriceService.save(finalPriceItem);
 			}
 
+			System.out.println(resourceItem);
 			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
 					.findByCommodity(resourceItem.getCommodity());
 

@@ -238,14 +238,15 @@ public class EditPriceComponentWindow extends Window  {
 		submitButton.addClickListener(e -> {
 			
 			submitButton.setEnabled(false);
-			
-			PriceComponentDetail priceComponentDetail = (PriceComponentDetail)ComponentNameValue.getValue();
-			if (priceComponentDetail != null) {
-				contractResourcePrice.setComponentName(priceComponentDetail.getComponentName());
-				
-				if (priceSet.contains(priceComponentDetail.getComponentName())) {
-					Notification.show(priceComponentDetail.getComponentName() + " already exists.");
-					return ;
+			if(contractResourcePrice.getId() == null){
+				PriceComponentDetail priceComponentDetail = (PriceComponentDetail)ComponentNameValue.getValue();
+				if (priceComponentDetail != null) {
+					contractResourcePrice.setComponentName(priceComponentDetail.getComponentName());
+					
+					if (priceSet.contains(priceComponentDetail.getComponentName())) {
+						Notification.show(priceComponentDetail.getComponentName() + " already exists.");
+						return ;
+					}
 				}
 			}
 			
@@ -254,10 +255,6 @@ public class EditPriceComponentWindow extends Window  {
 			if (!StringUtils.isTrimEmpty(PrecisionValue.getValue()))
 				contractResourcePrice.setPrecision(new Integer(PrecisionValue.getValue()));
 					
-			if(contractResourcePrice.getContractResource().getId()==null){
-				contractResourcePrice.setContractResource(null);
-			}
-			
 			contractResourcePrice = contractresourcePriceService.save(contractResourcePrice);
 			
 			contractResourcePrice.setContractResource(contractResource);
