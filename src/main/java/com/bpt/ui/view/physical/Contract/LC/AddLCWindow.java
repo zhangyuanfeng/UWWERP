@@ -1183,7 +1183,7 @@ public class AddLCWindow extends Window {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-		table.setColumnHeader("contractRef","Contract Ref");
+		table.setColumnHeader("resourceRef","Resource Ref");
 		//		table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("quantity","Total Quantity");
 		table.setColumnHeader("allquantity","Quantity");
@@ -1197,7 +1197,7 @@ public class AddLCWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getContract().getContractId());
+				return new Label(elementData.getResource().getResourceRef());
 
 			}
 		});

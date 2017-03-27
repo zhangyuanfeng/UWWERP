@@ -162,11 +162,12 @@ public class ExcelTemplate implements Template {
 						
 						blockEndCell = cell;
 					}
-					
+					// a-zA-Z0-9_\\.\\s\\+\\-\\>\\<≥≤
 					Map<String, String> tmp = new HashMap<String, String>();
-					Matcher matcher = Pattern.compile("\\$\\{[a-zA-Z0-9_\\.]+\\}").matcher(value);
+					Matcher matcher = Pattern.compile("\\$\\{[^\\$\\{]+\\}").matcher(value);
 					while (matcher.find()) {
-						tmp.put(matcher.group(), matcher.group().replaceAll("[^a-zA-Z0-9_\\.]", ""));
+						// ^a-zA-Z0-9_\\.
+						tmp.put(matcher.group(), matcher.group().replaceAll("[\\$\\{\\}]", ""));
 					}
 
 					if (ObjectUtils.isEmpty(tmp)) {
@@ -208,8 +209,8 @@ public class ExcelTemplate implements Template {
 			value = m.replaceAll(replace);
 		}
 		
-		// 替换未知变量
-		Matcher matcher = Pattern.compile("\\$\\{[a-zA-Z0-9_\\.]+\\}").matcher(value);
+		// 替换未知变量 a-zA-Z0-9_\\.\\s\\+\\-\\>\\<≥≤
+		Matcher matcher = Pattern.compile("\\$\\{[^\\$\\{]+\\}").matcher(value);
 		value = matcher.replaceAll("");
 		
 		return value;
@@ -281,9 +282,9 @@ public class ExcelTemplate implements Template {
 						newCell.setCellValue(value);
 						
 						Map<String, String> tmp = new HashMap<String, String>();
-						Matcher matcher = Pattern.compile("\\$\\{[a-zA-Z0-9_\\.]+\\}").matcher(value);
+						Matcher matcher = Pattern.compile("\\$\\{[^\\$\\{]+\\}").matcher(value);
 						while (matcher.find()) {
-							tmp.put(matcher.group(), matcher.group().replaceAll("[^a-zA-Z0-9_\\.]", ""));
+							tmp.put(matcher.group(), matcher.group().replaceAll("[\\$\\{\\}]", ""));
 						}
 
 						if (ObjectUtils.isEmpty(tmp)) {
@@ -334,9 +335,9 @@ public class ExcelTemplate implements Template {
 				sourceCell.setCellValue(value);
 				
 				Map<String, String> tmp = new HashMap<String, String>();
-				Matcher matcher = Pattern.compile("\\$\\{[a-zA-Z0-9_\\.]+\\}").matcher(value);
+				Matcher matcher = Pattern.compile("\\$\\{[^\\$\\{]+\\}").matcher(value);
 				while (matcher.find()) {
-					tmp.put(matcher.group(), matcher.group().replaceAll("[^a-zA-Z0-9_\\.]", ""));
+					tmp.put(matcher.group(), matcher.group().replaceAll("[\\$\\{\\}]", ""));
 				}
 
 				if (ObjectUtils.isEmpty(tmp)) {

@@ -11,6 +11,7 @@ import com.bpt.entity.Commodity;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
+import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
@@ -59,4 +60,7 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	
 	@Query("select r FROM ResourceComponent r WHERE r.bl=?1 and r.disportDeclaration is null")
 	public List<ResourceComponent> findByBlAndNullDd(Ladingbill bl);
+	
+	@Query("select r FROM ResourceComponent r WHERE r.bl=?1 and r.priceComponent.componentType=?2")
+	public List<ResourceComponent> findByBlAndAndComponentType(Ladingbill bl, Item componentType);
 }
