@@ -85,7 +85,7 @@ public class ApproveFile {
 		eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
 		List<ContractShipmentEvent> events = 
 				contractShipmentEventService.findByContractresourceAndEventId(contractresource, eventType);
-		Ship ship = null;
+		Ship ship = new Ship();
 		for (ContractShipmentEvent event : events) {
 			if (event.getVessel() != null) {
 				ship = event.getVessel();
