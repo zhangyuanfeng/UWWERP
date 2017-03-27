@@ -204,7 +204,7 @@ public class ViewContractInvoiceWindow extends Window {
 		mainLayout.addComponent(linkInvoiceTable);
 
 		// 提交
-		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
 		mainLayout.addComponent(ActionLayout);
