@@ -110,11 +110,6 @@ public class HistoryAspect {
 		}
 	}
 
-	public static void main(String[] args) {
-		String s = "3";
-		System.out.println(s instanceof String);
-	}
-
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
