@@ -1,7 +1,5 @@
 package com.bpt.aop.history;
 
-import static org.hamcrest.CoreMatchers.instanceOf;
-
 import java.util.Date;
 
 import org.aspectj.lang.JoinPoint;
