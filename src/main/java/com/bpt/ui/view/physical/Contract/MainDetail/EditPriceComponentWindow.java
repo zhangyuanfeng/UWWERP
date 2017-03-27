@@ -238,14 +238,15 @@ public class EditPriceComponentWindow extends Window  {
 		submitButton.addClickListener(e -> {
 			
 			submitButton.setEnabled(false);
-			
-			PriceComponentDetail priceComponentDetail = (PriceComponentDetail)ComponentNameValue.getValue();
-			if (priceComponentDetail != null) {
-				contractResourcePrice.setComponentName(priceComponentDetail.getComponentName());
-				
-				if (priceSet.contains(priceComponentDetail.getComponentName())) {
-					Notification.show(priceComponentDetail.getComponentName() + " already exists.");
-					return ;
+			if(contractResourcePrice.getId() == null){
+				PriceComponentDetail priceComponentDetail = (PriceComponentDetail)ComponentNameValue.getValue();
+				if (priceComponentDetail != null) {
+					contractResourcePrice.setComponentName(priceComponentDetail.getComponentName());
+					
+					if (priceSet.contains(priceComponentDetail.getComponentName())) {
+						Notification.show(priceComponentDetail.getComponentName() + " already exists.");
+						return ;
+					}
 				}
 			}
 			

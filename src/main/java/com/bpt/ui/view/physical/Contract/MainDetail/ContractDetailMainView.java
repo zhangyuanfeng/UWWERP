@@ -571,15 +571,9 @@ public class ContractDetailMainView extends CustomComponent {
 		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
 		roleValueContainer.addAll(roleValueList);
 		roleValue.setContainerDataSource(roleValueContainer);
-		/*roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		roleValue.setItemCaptionPropertyId("name");*/
-		// 设置模式
-		roleValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		// 设置标题
-		for (Item it : roleValueList) {
-			String caption = it.getName().equals("Buyer")? "Buy" : "Sell";
-			roleValue.setItemCaption(it, caption);
-		}
+		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		roleValue.setItemCaptionPropertyId("name");
+
 		roleValue.setValue(contract.getRoleId());
 		roleValue.addStyleName("horizontal");
 		mainInfo.addComponent(roleValue, 3, 0);

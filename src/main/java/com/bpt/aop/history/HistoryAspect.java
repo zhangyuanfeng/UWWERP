@@ -1,5 +1,7 @@
 package com.bpt.aop.history;
 
+import static org.hamcrest.CoreMatchers.instanceOf;
+
 import java.util.Date;
 
 import org.aspectj.lang.JoinPoint;
@@ -12,6 +14,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.Country;
 import com.bpt.entity.User;
 import com.vaadin.server.VaadinSession;
 
@@ -47,28 +50,36 @@ public class HistoryAspect {
 	 */
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	@Around("savePointcut()")
-	public void arount(JoinPoint joinPoint) throws Exception {
-		// 取出参数数组
-		Object[] args = joinPoint.getArgs();
-		// 地球人都知道只有一个参数，该参数就是将要保存的实体对象
-		BaseEntity currentEntity = (BaseEntity) args[0];
-
-		// 获取对象id，如果id为空则表示新增，不做任何处理
-		Integer id = currentEntity.getId();
-		if (id == null) {
-			return;
-		}
-
-		// 获取对象的前世
-		CrudRepository crudRepository = (CrudRepository) joinPoint.getTarget();
-		BaseEntity formerObject = (BaseEntity) crudRepository.findOne(id);
-
-		// 如果前世跟今生一样，则不做任何处理；否则添加历史记录
-		if (currentEntity.entityEqual(formerObject)) {
-			return;
-		}
+	public void arount(JoinPoint joinPoint) {
 
 		try {
+			// 取出参数数组
+			Object[] args = joinPoint.getArgs();
+			// 地球人都知道只有一个参数，该参数就是将要保存的实体对象
+			Object arg = args[0];
+
+			if (arg instanceof Country != true) {
+				((ProceedingJoinPoint) joinPoint).proceed();
+				return;
+			}
+
+			BaseEntity currentEntity = (BaseEntity) arg;
+
+			// 获取对象id，如果id为空则表示新增，不做任何处理
+			Integer id = currentEntity.getId();
+			if (id == null) {
+				return;
+			}
+
+			// 获取对象的前世
+			CrudRepository crudRepository = (CrudRepository) joinPoint.getTarget();
+			BaseEntity formerObject = (BaseEntity) crudRepository.findOne(id);
+
+			// 如果前世跟今生一样，则不做任何处理；否则添加历史记录
+			if (currentEntity.entityEqual(formerObject)) {
+				return;
+			}
+
 			// 执行save()方法
 			((ProceedingJoinPoint) joinPoint).proceed();
 
@@ -99,6 +110,11 @@ public class HistoryAspect {
 			// 出现异常，即保存失败，也没必要新增历史记录
 			e.printStackTrace();
 		}
+	}
+
+	public static void main(String[] args) {
+		String s = "3";
+		System.out.println(s instanceof String);
 	}
 
 	private User getCurrentUser() {

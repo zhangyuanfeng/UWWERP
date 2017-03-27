@@ -373,6 +373,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		CounterpartyValue.clear();
 		if (contract.getCounterpartyId() != null)
 			CounterpartyValue.setValue(contract.getCounterpartyId());
+		
+		OperationUserValue.setValue(contract.getOperationUserId());
 
 		additionalRemarksValue.clear();
 		if (contract.getAdditionalRemarks() != null)
@@ -441,13 +443,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
 		roleValueContainer.addAll(roleValueList);
 		roleValue.setContainerDataSource(roleValueContainer);
-		// 设置模式
-		roleValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		// 设置标题
-		for (Item it : roleValueList) {
-			String caption = it.getName().equals("Buyer")? "Buy" : "Sell";
-			roleValue.setItemCaption(it, caption);
-		}
+		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		roleValue.setItemCaptionPropertyId("name");
 		
 		
 
@@ -633,7 +630,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		OperationUserValue.setContainerDataSource(OperationUserValueContainer);
 		OperationUserValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		OperationUserValue.setItemCaptionPropertyId("userid");
-		OperationUserValue.setValue(contract.getOperationUserId());
 		mainInfo.addComponent(OperationUser, 4, 5);
 		mainInfo.addComponent(OperationUserValue, 5, 5);
 

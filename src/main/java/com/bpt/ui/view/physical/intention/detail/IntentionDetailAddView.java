@@ -215,13 +215,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		BeanItemContainer<Item> roleValueContainer = new BeanItemContainer<Item>(Item.class);
 		roleValueContainer.addAll(roleValueList);
 		roleValue.setContainerDataSource(roleValueContainer);
-		// 设置模式
-		roleValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		// 设置标题
-		for (Item it : roleValueList) {
-			String caption = it.getName().equals("Buyer")? "Buy" : "Sell";
-			roleValue.setItemCaption(it, caption);
-		}
+		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		roleValue.setItemCaptionPropertyId("name");
 		infoGrid.addComponent(roleValue, 3, 0);
 
 		// Status
