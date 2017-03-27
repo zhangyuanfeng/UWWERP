@@ -533,7 +533,7 @@ public class AddLCDetailWindow extends Window {
 		TextField price = new TextField();
 		price.setRequired(true);
 		price.setRequiredError("Personal Price can not be null.");
-		price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Personal Price must be a decimal up to two places precision"));
+		price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,5})?$", "Personal Price must be a decimal up to five places precision"));
 		price.setValue(countPrice(contractResource));
 		
 		Label totalamount = new Label();
@@ -808,7 +808,7 @@ public class AddLCDetailWindow extends Window {
 			totalValue = totalValue.add(totalamount);
 		}
 		if (resourceItem.getQuantity() != null)
-			priceValue = totalValue.divide(new BigDecimal(resourceItem.getQuantity()), 2, BigDecimal.ROUND_HALF_UP);
+			priceValue = totalValue.divide(new BigDecimal(resourceItem.getQuantity()), 4, BigDecimal.ROUND_HALF_UP);
 		
 		return decimalFormat.format(priceValue.doubleValue());
 	}

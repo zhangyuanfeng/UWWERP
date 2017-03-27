@@ -165,7 +165,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 								
 								marketElementList.add(tmp);
 								
-								if (tmp.getElement() != null && tmp.getValue()!=null && tmp.getElement().getComponentCode().toUpperCase().equals("NB_AU")) {
+								if (tmp.getElement() != null && tmp.getValue()!=null && tmp.getElement().getComponentCode().toUpperCase().equals("FOB_NB_62AU")) {
 									BigDecimal priceValue = new BigDecimal(tmp.getValue());
 									PriceIndex priceIndex = priceComponentService.findByCode("FOB_NB_DMTU");
 									if (priceIndex != null

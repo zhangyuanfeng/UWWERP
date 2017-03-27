@@ -1,8 +1,10 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -179,7 +181,8 @@ public class AddContractInvoiceDetailWindow extends Window {
 
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
-			InvoiceDetailList.clear();
+			
+			List<ContractInvoiceDetail> newInvoiceDetailList = new Vector();
 			
 			int count_c = 0;
 			String companyName = "";
@@ -225,17 +228,23 @@ public class AddContractInvoiceDetailWindow extends Window {
 				
 					count_r ++;
 					
+					Set<ContractCost> existSet = new HashSet<ContractCost>();
+					for (ContractInvoiceDetail invoiceOldDetail : this.InvoiceDetailList) {
+						existSet.add(invoiceOldDetail.getContractCost());
+					}
+					
 					if (select.isEnabled()) {
 						ContractCost contractCost = contractCostService
 								.findById(new Integer(contractCostid.getValue()).intValue());
 						
 						if (contractCost == null) {
 							continue;
+						}else if(!existSet.contains(contractCost)){
+							ContractInvoiceDetail InvoiceDetail = new ContractInvoiceDetail();
+							InvoiceDetail.setContractCost(contractCost);
+							InvoiceDetail.setCurrency(contractCost.getCurrency());
+							newInvoiceDetailList.add(InvoiceDetail);
 						}
-						ContractInvoiceDetail InvoiceDetail = new ContractInvoiceDetail();
-						InvoiceDetail.setContractCost(contractCost);
-						InvoiceDetail.setCurrency(contractCost.getCurrency());
-						InvoiceDetailList.add(InvoiceDetail);
 					}
 				}
 				
@@ -249,7 +258,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 				return ;
 			}
 
-			invoiceSelect.initEditInvoiceData(InvoiceDetailList);
+			invoiceSelect.initEditInvoiceData(newInvoiceDetailList);
 			close();
 		});
 

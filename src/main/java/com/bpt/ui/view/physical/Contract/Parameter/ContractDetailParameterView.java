@@ -3,6 +3,7 @@ package com.bpt.ui.view.physical.Contract.Parameter;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.StringTokenizer;
@@ -212,11 +213,15 @@ public class ContractDetailParameterView extends CustomComponent {
 			table.setColumnHeader("MinValue", "Min Value");
 
 			// 指标元素
-			BeanItemContainer<PriceIndex> elementName = new BeanItemContainer<PriceIndex>(PriceIndex.class);
+			List<PriceIndex> elementNameList = new Vector();
 			Item componentGroup = new Item();
+			componentGroup.setId(ItemConstants.ITEM_QUANTITY_COMPONENT);
+			elementNameList.addAll(priceComponentService.findByComponentType(componentGroup));
 			componentGroup.setId(ItemConstants.ITEM_COMMODITY_COMPONENT);
-			elementName.addAll(priceComponentService.findByComponentType(componentGroup));
-
+			elementNameList.addAll(priceComponentService.findByComponentType(componentGroup));
+			componentGroup.setId(ItemConstants.ITEM_PHYISCAL_COMPONENT);
+			elementNameList.addAll(priceComponentService.findByComponentType(componentGroup));
+			
 			table.addStyleName("components-inside");
 
 			table.addContainerProperty("ParameterName", ComboBox.class, null);
@@ -274,6 +279,8 @@ public class ContractDetailParameterView extends CustomComponent {
 				PriceIndex BLsize = priceComponentService.findById(ItemConstants.PRICE_COMPONENT_BL);
 				
 				ComboBox ParameterNameTypical = new ComboBox();
+				BeanItemContainer<PriceIndex> elementName = new BeanItemContainer<PriceIndex>(PriceIndex.class);
+				elementName.addAll(elementNameList);
 				ParameterNameTypical.setContainerDataSource(elementName);
 				ParameterNameTypical.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 				ParameterNameTypical.setItemCaptionPropertyId("componentCode");
@@ -360,9 +367,11 @@ public class ContractDetailParameterView extends CustomComponent {
 			boolean Moisture = false;
 			boolean WMT = false;
 			boolean DMT = false;
-			
+				
 			for (ResourceComponent typicalValue : typicalComponent) {
 				if(typicalValue.getPriceComponent().getId() != ItemConstants.PRICE_COMPONENT_BL){
+				BeanItemContainer<PriceIndex> elementName = new BeanItemContainer<PriceIndex>(PriceIndex.class);
+				elementName.addAll(elementNameList);
 				ComboBox ParameterNameTypical = new ComboBox();
 				ParameterNameTypical.setContainerDataSource(elementName);
 				ParameterNameTypical.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -469,7 +478,10 @@ public class ContractDetailParameterView extends CustomComponent {
 					TextField oneTextField = new TextField();
 					if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null){
 						oneTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+					}else if(typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_WMT){
+						oneTextField.setValue(df.format(bl.getWeight()));
 					}else if(isSell){
+					
 							ResourceComponent resourcecomponentBuyEvent = resourceComponentService
 									.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem.getCounterpartyResource(), bl, null ,
 											typicalValue.getPriceComponent());
@@ -536,8 +548,9 @@ public class ContractDetailParameterView extends CustomComponent {
 										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem,
 												bl, blDDMap.getDisportDeclaration(), typicalValue.getPriceComponent());
 								TextField oneblTextField = new TextField();
-								if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
+								if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null){
 									oneblTextField.setValue(df.format(resourcecomponentEvent.getValue()));
+								}
 								titleListTypical.add(oneblTextField);
 
 								if (Moisture || WMT) {
@@ -599,6 +612,8 @@ public class ContractDetailParameterView extends CustomComponent {
 			
 			addOneRow.addClickListener(e -> {
 				ComboBox ParameterNameTypical = new ComboBox();
+				BeanItemContainer<PriceIndex> elementName = new BeanItemContainer<PriceIndex>(PriceIndex.class);
+				elementName.addAll(elementNameList);
 				ParameterNameTypical.setContainerDataSource(elementName);
 				ParameterNameTypical.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 				ParameterNameTypical.setItemCaptionPropertyId("componentCode");

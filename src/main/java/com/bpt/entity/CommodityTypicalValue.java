@@ -22,6 +22,12 @@ public class CommodityTypicalValue implements Serializable {
 	@Column(name="standard_value")
 	private String standardValue;
 	
+	@Column(name="max_value")
+	private String maxValue;
+	
+	@Column(name="min_value")
+	private String minValue;
+	
 	@ManyToOne(fetch=FetchType.EAGER)
 	@JoinColumn(name="commodity_id")
 	private Commodity commodity;
@@ -67,4 +73,29 @@ public class CommodityTypicalValue implements Serializable {
 		this.priceComponent = priceComponent;
 	}
 
+
+
+	public String getMaxValue() {
+		return maxValue;
+	}
+
+
+
+	public void setMaxValue(String maxValue) {
+		this.maxValue = maxValue;
+	}
+
+
+
+	public String getMinValue() {
+		return minValue;
+	}
+
+
+
+	public void setMinValue(String minValue) {
+		this.minValue = minValue;
+	}
+
+	
 }

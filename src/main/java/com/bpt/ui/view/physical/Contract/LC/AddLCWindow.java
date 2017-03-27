@@ -1321,9 +1321,9 @@ public class AddLCWindow extends Window {
 		resubmit.setVisible(false);
 		cancel.setVisible(true);
 		// Buyer=>Import,Seller=>Export
-		if(contract.getRoleId().getName().equals("Buyer")){
+		if(contract.getRoleId().getId()==ItemConstants.ITEM_BUYER){
 			ImportedValue.setValue("Import");
-		}else if(contract.getRoleId().getName().equals("Seller")){
+		}else if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER){
 			ImportedValue.setValue("Export");
 		}
 	}

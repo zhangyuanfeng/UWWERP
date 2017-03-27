@@ -26,6 +26,8 @@ public class ContractInvoiceOffset implements Serializable {
 	@JoinColumn(name = "link_invoice_id")
 	private ContractInvoice linkContractInvoice;
 
+	private Double amount;
+	
 	public Integer getId() {
 		return id;
 	}
@@ -48,6 +50,16 @@ public class ContractInvoiceOffset implements Serializable {
 
 	public void setLinkContractInvoice(ContractInvoice linkContractInvoice) {
 		this.linkContractInvoice = linkContractInvoice;
+	}
+	
+	
+
+	public Double getAmount() {
+		return amount;
+	}
+
+	public void setAmount(Double amount) {
+		this.amount = amount;
 	}
 
 	@Override
