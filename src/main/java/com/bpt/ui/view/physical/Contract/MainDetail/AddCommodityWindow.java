@@ -803,7 +803,7 @@ public class AddCommodityWindow extends Window {
 					provisionalPriceContainer.addAll(contractResourcePrices);
 					provisionalPriceTable.setPageLength(provisionalPriceContainer.size());
 					
-					provisionalPriceSet.clear();
+//					provisionalPriceSet.clear();
 					if (!ObjectUtils.isEmpty(contractResourcePrices)) {
 						for (ContractResourcePrice price : contractResourcePrices) {
 							provisionalPriceSet.add(price.getComponentName());
@@ -916,7 +916,7 @@ public class AddCommodityWindow extends Window {
 					finalPriceContainer.addAll(contractResourcePrices);
 					finalPriceTable.setPageLength(finalPriceContainer.size());
 					
-					finalPriceSet.clear();
+//					finalPriceSet.clear();
 					if (!ObjectUtils.isEmpty(contractResourcePrices)) {
 						for (ContractResourcePrice price : contractResourcePrices) {
 							finalPriceSet.add(price.getComponentName());

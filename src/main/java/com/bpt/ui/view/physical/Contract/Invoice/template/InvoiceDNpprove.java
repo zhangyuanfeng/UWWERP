@@ -107,7 +107,7 @@ public class InvoiceDNpprove {
 		}
 		
 		Double amount = invoice.getAmount() == null ? 0D : invoice.getAmount();
-		map.put("${grossValue}", df.format(amount));
+		main.put("${grossValue}", df.format(amount));
 		
 		return map;
 	}
