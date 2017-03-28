@@ -2,6 +2,7 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,8 +18,16 @@ import com.bpt.entity.ContractInvoiceOffset;
 public interface ContractInvoiceOffsetRepository extends CrudRepository<ContractInvoiceOffset, Integer> {
 
 	public ContractInvoiceOffset findById(Integer id);
+	
+	public ContractInvoiceOffset findByContractInvoiceAndLinkContractInvoice(ContractInvoice contractInvoice,ContractInvoice contractOffsetInvoice);
 
 	public List<ContractInvoiceOffset> findByContractInvoice(ContractInvoice contractInvoice);
+	
+	@Query("select SUM(amount) from ContractInvoiceOffset t where t.linkContractInvoice = ?1")
+	public Double findTotalOffsetValueByOffsetInvoice(ContractInvoice contractInvoice);
+	
+	@Query("select SUM(amount) from ContractInvoiceOffset t where t.contractInvoice = ?1")
+	public Double findTotalOffsetValueByInvoice(ContractInvoice contractInvoice);
 
 	@Transactional
 	public void deleteByContractInvoice(ContractInvoice contractInvoice);

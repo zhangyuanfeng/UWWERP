@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.Invoice;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -16,9 +17,12 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.util.StringUtils;
 import com.vaadin.data.Property.ValueChangeEvent;
@@ -52,6 +56,8 @@ public class AddContractInvoiceOffsetWindow extends Window {
 	private CompanyService companyService;
 	@Autowired
 	private ContractInvoiceService contractInvoiceService;
+	@Autowired
+	private ContractInvoiceOffsetService contractInvoiceOffsetService;
 	private Contract contract;
 	private List<ContractInvoiceOffset> selectInvoiceOffsetList;
 	private Table invoiceTable;
@@ -150,12 +156,20 @@ public class AddContractInvoiceOffsetWindow extends Window {
 				
 				List<ContractInvoiceOffset> contractInvoiceOffsets = new ArrayList<>();
 				
+				Set<ContractInvoice> existSet = new HashSet<ContractInvoice>();
+				for (ContractInvoiceOffset selectInvoiceOffset : this.selectInvoiceOffsetList) {
+					existSet.add(selectInvoiceOffset.getLinkContractInvoice());
+				}
+				
 				Set<Entry<Integer, ContractInvoice>> entrys = tempMap.entrySet();
 				for (Entry<Integer, ContractInvoice> entry : entrys) {
 					count ++;
-					ContractInvoiceOffset contractInvoiceOffset = new ContractInvoiceOffset();
-					contractInvoiceOffset.setLinkContractInvoice(entry.getValue());
-					contractInvoiceOffsets.add(contractInvoiceOffset);
+					if(!existSet.contains(entry.getValue())){
+						ContractInvoiceOffset contractInvoiceOffset = new ContractInvoiceOffset();
+						contractInvoiceOffset.setLinkContractInvoice(entry.getValue());
+						contractInvoiceOffset.setAmount(entry.getValue().getAmount());
+						contractInvoiceOffsets.add(contractInvoiceOffset);
+					}
 				}
 				
 				linkInvoiceSelect.initLinkInvoiceData(contractInvoiceOffsets);
@@ -263,6 +277,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 				return new Label(contractInvoice.getInvoiceStatusId().getName());
 			}
 		});
+		
 		invoiceTable.addGeneratedColumn("currency", new ColumnGenerator() {
 
 			@Override
@@ -274,7 +289,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 			}
 		});
 
-		invoiceTable.setVisibleColumns("select", "invoiceRef", "counterParty", "status", "amount", "currency",
+		invoiceTable.setVisibleColumns("select", "invoiceRef", "counterParty", "status", "amount","currency",
 				"detail");
 		return invoiceTable;
 	}

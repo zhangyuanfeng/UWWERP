@@ -30,6 +30,10 @@ public class ContractInvoiceService {
 	public ContractInvoice findById(Integer id) {
 		return contractInvoiceRepository.findById(id);
 	}
+	
+	public ContractInvoice findByInvoiceRef(String id){
+		return contractInvoiceRepository.findByInvoiceRef(id);
+	}
 
 	public String findInvoiceRefById(Integer id) {
 		// return contractInvoiceRepository.findInvoiceRefById(id);

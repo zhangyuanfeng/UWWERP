@@ -2032,12 +2032,12 @@ public class ContractDetailMainView extends CustomComponent {
 				// ************* Line 1 *****************
 				Label Commodity = new Label("Commodity:");
 				Commodity.addStyleName("erp-control-label");
-				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
+				Label CommodityValue = new Label(resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getGroup().getName());
 				CommodityValue.addStyleName("erp-form-control");
 
 				Label Brand = new Label("Brand:");
 				Brand.addStyleName("erp-control-label");
-				Label BrandValue = new Label(resourceItem.getCommodity().getName());
+				Label BrandValue = new Label(resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getName());
 				BrandValue.addStyleName("erp-form-control");
 
 				// ************* Line 2 *****************
@@ -2045,8 +2045,8 @@ public class ContractDetailMainView extends CustomComponent {
 				Quantity.addStyleName("erp-control-label");
 				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
 				QuantityValue.addStyleName("erp-form-control");
-				Label Tolerance = new Label("+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
-						+ new Double(resourceItem.getToleranceMinus()).toString() + "%");
+				Label Tolerance = new Label("+" + resourceItem.getTolerancePlus() == null ? "0" : new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
+						+ resourceItem.getToleranceMinus() == null ? "0" : new Double(resourceItem.getToleranceMinus()).toString() + "%");
 				Tolerance.addStyleName("erp-form-control");
 
 				// ************* Line 3 *****************
