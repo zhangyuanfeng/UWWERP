@@ -151,13 +151,13 @@ public class ApproveFile {
 		if (contractresource.getIncoterms() != null) {
 			switch (contractresource.getIncoterms().getName()) {
 			case "FOB" :
-				map.put("${incoterms} ", contractresource.getIncoterms().getName());
+				map.put("${incoterms}", contractresource.getIncoterms().getName());
 				break;
 			case "CFR" :
-				map.put("${incoterms} ", contractresource.getIncoterms().getName() + " " + map.get("${dischargePort}"));
+				map.put("${incoterms}", contractresource.getIncoterms().getName() + " " + map.get("${dischargePort}"));
 				break;
 			case "CIF" :
-				map.put("${incoterms} ", contractresource.getIncoterms().getName() + " " + map.get("${dischargePort}"));
+				map.put("${incoterms}", contractresource.getIncoterms().getName() + " " + map.get("${dischargePort}"));
 				break;
 			default :
 				break ;
