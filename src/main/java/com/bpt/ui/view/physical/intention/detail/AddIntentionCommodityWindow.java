@@ -697,8 +697,10 @@ public class AddIntentionCommodityWindow extends Window {
 			resourceItem.setMemo(memoValue.getValue());
 
 		resourceItem = contractresourceService.save(resourceItem);
+       
 
 		refreshCounterPartyResourceBal(resourceItem);
+
 		if (resourceItem.getCounterpartyResource() != null) {
 			refreshCounterPartyResourceBal(resourceItem.getCounterpartyResource());
 		}

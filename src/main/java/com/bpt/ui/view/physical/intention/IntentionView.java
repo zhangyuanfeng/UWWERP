@@ -1,18 +1,27 @@
 package com.bpt.ui.view.physical.intention;
 
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.tepi.filtertable.paged.PagedFilterControlConfig;
+import org.tepi.filtertable.paged.PagedFilterTable;
+
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
-import com.bpt.entity.User;
+import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailAddView;
+import com.bpt.ui.view.physical.intention.queryrespond.OfferRequest;
+import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
+import com.bpt.ui.view.physical.intention.queryrespond.SearchOfferWindow;
+import com.bpt.ui.view.report.OperationFilterDecorator;
+import com.bpt.ui.view.report.OperationFilterGenerator;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -20,14 +29,14 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
+import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.MenuBar;
-import com.vaadin.ui.Table;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.CustomTable.ColumnGenerator;
+import com.vaadin.ui.CustomTable.RowHeaderMode;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
 
 @SuppressWarnings("serial")
@@ -37,17 +46,24 @@ public class IntentionView extends CustomComponent implements BaseView {
 
 	public final static String INTENTION_VIEW = "IntentionView";
 
-	private BeanItemContainer<Contract> container;
+	private BeanItemContainer<OfferRespond> container;
 	private ContractService contractService;
 	private Button addIntention;
 	private MenuBar status;
 	private ContractStatusService contractStatusService;
+	private ContractresourceService contractresourceService;
+	private OfferRequest requestOffer;
+	private Button searchBtn;
+	private ApplicationContext context;
+	private OfferRespond offerRespond;
 
 	public IntentionView(@Autowired ApplicationContext context) {
-
+		this.context = context;
 		contractService = context.getBean(ContractService.class);
 		contractStatusService = context.getBean(ContractStatusService.class);
-
+		contractresourceService=context.getBean(ContractresourceService.class);
+		requestOffer = context.getBean(OfferRequest.class);
+		offerRespond=new OfferRespond();
 		initUI();
 		initEvent();
 
@@ -70,6 +86,11 @@ public class IntentionView extends CustomComponent implements BaseView {
 		MenuBar menuBar = buildMenuBar();
 		barlayout.addComponent(menuBar);
 
+		// 搜索条件
+		searchBtn = new Button("Search By Condition");
+		searchBtn.addStyleName("erp-btn erp-primary");
+		mainLayout.addComponent(searchBtn);
+
 		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
 		contentLayout.setSpacing(true);
@@ -78,7 +99,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 		mainLayout.setExpandRatio(contentLayout, 1f);
 
 		// 数据表
-		Table table = buildTable();
+		VerticalLayout table = buildTable();
 		table.setSizeFull();
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1.0f);
@@ -91,105 +112,107 @@ public class IntentionView extends CustomComponent implements BaseView {
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
-
 	}
 
-	private Table buildTable() {
-		container = new BeanItemContainer<Contract>(Contract.class);
+	private VerticalLayout buildTable() {
+		VerticalLayout mainLayout = new VerticalLayout();
+		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
+		mainLayout.addComponent(pagedFilterTable);
+		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		return mainLayout;
+	}
 
-		Table table = new Table();
-		table.setSelectable(true);
-		table.setContainerDataSource(container);
-		table.addStyleName("erp-table erp-table-striped");
+	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+		filterTable.addStyleName("erp-table erp-table-striped");
+		filterTable.setPageLength(10);
+		filterTable.setWidth("100%");
 
-		table.setColumnHeader("contractRef", "Ref #");
-		table.setColumnHeader("status", "Status");
-		table.setColumnHeader("role", "Buy/Sell");
-		table.setColumnHeader("counterparty", "CounterParty");
-		table.setColumnHeader("trader", "Trader");
-		table.setColumnHeader("operatorUser", "OperatorUser");
+		filterTable.setFilterDecorator(new OperationFilterDecorator());
+		filterTable.setFilterGenerator(new OperationFilterGenerator());
 
-		table.addGeneratedColumn("contractRef", new ColumnGenerator() {
+		// 控制过滤框是否显示
+		filterTable.setFilterBarVisible(true);
+
+		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
+
+		filterTable.setColumnCollapsingAllowed(true);
+
+		filterTable.setColumnReorderingAllowed(true);
+		List<OfferRespond> respondOfferList = requestOffer.queryOffer(null);
+		container = new BeanItemContainer<OfferRespond>(OfferRespond.class);
+		container.addAll(respondOfferList);
+		filterTable.setContainerDataSource(container);
+
+		filterTable.setColumnHeader("contractRef", "Ref #");
+		filterTable.setColumnHeader("statusName", "Status");
+		filterTable.setColumnHeader("offerCounterparty", "Offer Counterparty");
+		filterTable.setColumnHeader("contractResourceRef", "Contract Resource Ref");
+		filterTable.setColumnHeader("commodity", "Commodity");
+		filterTable.setColumnHeader("quantity", "Quantity");
+		filterTable.setColumnHeader("price", "Price");
+		filterTable.setColumnHeader("offerDate", "OfferDate");
+		filterTable.setColumnHeader("operationUser", "OperatorUser");
+		filterTable.setColumnHeader("action", "Action");
+
+		filterTable.addGeneratedColumn("contractRef", new ColumnGenerator() {
+
 			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract contract = (Contract) itemId;
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				OfferRespond respondOffer = (OfferRespond) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				Button editButton = new Button(contract.getContractId());
+				Button editButton = new Button(respondOffer.getContractRef());
 				editButton.addStyleName("link erp-txt-blue");
+				operationLayout.addComponent(editButton);
 				editButton.addClickListener(e -> {
 					UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
 					IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
-					view.initData(contract);
+					view.initData(contractService.findByContractId(respondOffer.getContractRef()));
 				});
-				operationLayout.addComponents(editButton);
 				return operationLayout;
 			}
 		});
+		
+		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
 
-		table.addGeneratedColumn("status", new ColumnGenerator() {
 			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				if (elementData.getStatusId() != null)
-					return new Label(elementData.getStatusId().getStatusName());
-				return null;
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				OfferRespond respondOffer = (OfferRespond) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				Button removeButton = new Button("Remove");
+				removeButton.addStyleName("link erp-txt-blue");
+				operationLayout.addComponent(removeButton);
+				removeButton.addClickListener(e -> {
+					if(respondOffer.getContractResourceId()!=null){
+						Contractresource contractresource=	contractresourceService.findById(respondOffer.getContractResourceId());
+						contractresourceService.delete(contractresource);
+					}
+					if(respondOffer.getContractId()!=null){
+						Contract contract=contractService.findById(respondOffer.getContractId());
+						contractService.delete(contract);
+					}	
+					refresh();
+				});
+				return operationLayout;
 			}
 		});
+		
+		filterTable.setVisibleColumns("contractRef", "statusName", "offerCounterparty", "contractResourceRef",
+				"commodity", "quantity", "price", "operationUser", "offerDate","action");
 
-		table.addGeneratedColumn("role", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				String roleName = "";
-				if(elementData.getRoleId().getName().equals("Buyer")){
-					roleName="Buy";
-				}else if(elementData.getRoleId().getName().equals("Seller")){
-					roleName="Sell";
-				}
-				return new Label(roleName);
-			}
-		});
-
-		table.addGeneratedColumn("counterparty", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				if (elementData.getCounterpartyId() != null)
-					return new Label(elementData.getCounterpartyId().getCompanyCode());
-				return null;
-			}
-		});
-
-		table.addGeneratedColumn("trader", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				if (elementData.getTraderId() != null)
-					return new Label(elementData.getTraderId().getUserid());
-				return null;
-			}
-		});
-		table.addGeneratedColumn("operatorUser", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Contract elementData = (Contract) itemId;
-				User user = elementData.getOperationUserId();
-				if (user != null)
-					return new Label(user.getLastname() + user.getFirstname());
-				return null;
-			}
-		});
-		table.setVisibleColumns("contractRef", "status", "role", "counterparty", "trader", "operatorUser");
-
-		container.addAll(contractService.findByStatusId("Offer"));
-		return table;
+		return filterTable;
 	}
 
 	public void initEvent() {
 		addIntention.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(IntentionDetailAddView.INTENTION_ADD);
 		});
-
+		
+		searchBtn.addClickListener(e -> {
+			SearchOfferWindow window = context.getBean(SearchOfferWindow.class);
+			window.initData(offerRespond);
+			UI.getCurrent().addWindow(window);
+		});
 	}
 
 	@Override
@@ -199,17 +222,15 @@ public class IntentionView extends CustomComponent implements BaseView {
 
 	public void refresh() {
 		container.removeAllItems();
-		container.addAll(contractService.findByStatusId("Offer"));
+		container.addAll(requestOffer.queryOffer(null));
 	}
 
 	private MenuBar buildMenuBar() {
-
 		status = new MenuBar();
 		status.addStyleName("erp-menubar");
 		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Offer");
 		for (ContractStatus contractStatus : contractStatusList) {
 			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);
-
 		}
 		return status;
 
@@ -231,9 +252,15 @@ public class IntentionView extends CustomComponent implements BaseView {
 			}
 			selectedItem.setChecked(true);
 			container.removeAllItems();
-			container.addAll(contractService.findByStatusId(contractStatus));
+			offerRespond.setStatusName(contractStatus.getStatusName());
+			container.addAll(requestOffer.queryOffer(offerRespond));
 		}
 
+	}
+
+	public void search(OfferRespond offerRespond) {
+		container.removeAllItems();
+		container.addAll(requestOffer.queryOffer(offerRespond));
 	}
 
 	@Override
@@ -255,5 +282,4 @@ public class IntentionView extends CustomComponent implements BaseView {
 	public String getParentViewName() {
 		return PhysicalView.PHYSICAL_VIEW;
 	}
-
 }
