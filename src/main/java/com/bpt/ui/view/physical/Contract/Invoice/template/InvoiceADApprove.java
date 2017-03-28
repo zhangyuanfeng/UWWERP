@@ -16,7 +16,6 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
-import com.bpt.entity.Ladingbill;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractInvoiceDetailService;
@@ -39,10 +38,17 @@ public class InvoiceADApprove extends ApproveFile {
 	@Autowired
 	private ResourceComponentService resourceComponentService;
 	
+	@SuppressWarnings("unchecked")
 	public Map<String, Object> getConfig(ContractInvoice invoice) {
 
 		// 将信息转换称Map
 		Map<String, Object> map = super.getConfig(invoice);
+		if (ObjectUtils.isEmpty(map))
+			return map;
+		
+		Map<String, String> main = (Map<String, String>) map.get("main");
+		if (ObjectUtils.isEmpty(map))
+			return map;
 		
 		Contractresource contractresource = new Contractresource();
 		List<ContractInvoiceDetail> detailList = contractInvoiceDetailService.findByContractInvoice(invoice);
@@ -52,15 +58,15 @@ public class InvoiceADApprove extends ApproveFile {
 		}
 		
 		// Chemical Analysis
-		setListConfig(ItemConstants.ITEM_COMMODITY_COMPONENT, contractresource, map);
+		setListConfig(ItemConstants.ITEM_COMMODITY_COMPONENT, contractresource, map, main);
 		
 		// Physical Analysis
-		setListConfig(ItemConstants.ITEM_PHYSICAL_COMPONENT, contractresource, map);
+		setListConfig(ItemConstants.ITEM_PHYSICAL_COMPONENT, contractresource, map, main);
 		
 		return map;
 	}
 	
-	protected void setListConfig(int componentType, Contractresource contractresource, Map<String, Object> map) {
+	protected void setListConfig(int componentType, Contractresource contractresource, Map<String, Object> map, Map<String, String> main) {
 		if (ObjectUtils.isEmpty(map))
 			return ;
 		
@@ -141,11 +147,18 @@ public class InvoiceADApprove extends ApproveFile {
 			case ItemConstants.ITEM_COMMODITY_COMPONENT :
 				tmp.put("${chemicalParam}", code);
 				tmp.put("${chemicalValue}", value.toString());
+				if (code.toLowerCase().equals("moisture"))
+					main.put("${Moisture}", value.toString());
 				break;
 			case ItemConstants.ITEM_PHYSICAL_COMPONENT :
 				tmp.put("${physicalParam}", code);
 				tmp.put("${physicalValue}", value.toString());
 			case ItemConstants.ITEM_QUANTITY_COMPONENT :
+				if (code.toLowerCase().equals("wmt")) {
+					main.put("${quantity}", value.toString());
+				} else if (code.toLowerCase().equals("dmt")) {
+					main.put("${quantityDry}", value.toString());
+				} 
 				break;
 			default :
 				break ;

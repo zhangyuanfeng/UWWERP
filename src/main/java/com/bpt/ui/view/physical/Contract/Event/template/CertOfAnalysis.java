@@ -2,9 +2,7 @@ package com.bpt.ui.view.physical.Contract.Event.template;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +37,8 @@ public class CertOfAnalysis extends CertFile {
 
 		// 将信息转换称Map
 		Map<String, Object> map = super.getConfig(lb, contractresource, ship);
+		if (ObjectUtils.isEmpty(map))
+			return map;
 		
 		// Chemical Analysis
 		setListConfig(ItemConstants.ITEM_COMMODITY_COMPONENT, lb, map);
