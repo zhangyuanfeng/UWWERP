@@ -4,7 +4,7 @@ SELECT
 	(
 		SUM(contract_cost.amount) - cpamount.iamount
 	) AS 'Unpaid_Payment',
-	weekpayment.iamount AS 'Last Friday',
+	weekpayment.iamount AS 'Last_Friday',
 	(
 		SUM(contract_cost.amount) - cpamount.iamount - weekpayment.iamount
 	) AS 'BALANCE',

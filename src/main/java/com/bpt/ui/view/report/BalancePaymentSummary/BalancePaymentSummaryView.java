@@ -1,10 +1,12 @@
 package com.bpt.ui.view.report.BalancePaymentSummary;
 
 import java.math.BigDecimal;
+import java.sql.Date;
 import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.util.Date;
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -58,7 +60,8 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 	/**
 	 * 列名
 	 */
-	private List<String> tabs = null;
+	// private List<String> tabs = null;
+	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
 	/**
 	 * 需要传给filterTable.setVisibleColumns的数组
 	 */
@@ -68,7 +71,6 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 	 * 数据集合
 	 */
 	private List<Map<String, Object>> datas = null;
-
 
 	@PostConstruct
 	public void OperationView() {
@@ -101,23 +103,29 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
 		// 处理数据 获得所有列名
-		tabs = new ArrayList<String>();
-		if (datas != null) {
-			for (Map<String, Object> map : datas) {
-				Iterator<?> iter = map.entrySet().iterator();
-				while (iter.hasNext()) {
-					Map.Entry entry = (Map.Entry) iter.next();
-					Object key = entry.getKey();
-					Object val = entry.getValue();
-					tabs.add(key.toString());
-				}
-				break;
-			}
-		}
+		// tabs = new ArrayList<String>();
+		// if (datas != null) {
+		// for (Map<String, Object> map : datas) {
+		// Iterator<?> iter = map.entrySet().iterator();
+		// while (iter.hasNext()) {
+		// Map.Entry entry = (Map.Entry) iter.next();
+		// Object key = entry.getKey();
+		// Object val = entry.getValue();
+		// tabs.add(key.toString());
+		// }
+		// break;
+		// }
+		// }
 		// 需要传给filterTable.setVisibleColumns的数组
-		if (tabs != null && tabs.size() > 0) {
-			stringTabs = (String[]) tabs.toArray(new String[tabs.size()]);
-		}
+		// if (tabs != null && tabs.size() > 0) {
+		// stringTabs = (String[]) tabs.toArray(new String[tabs.size()]);
+		// }
+		tabsMap.put("CUSTOMER", String.class.getName());
+		tabsMap.put("COUNTE_RPARTY", String.class.getName());
+		tabsMap.put("Unpaid_Payment", String.class.getName());
+		tabsMap.put("Last_Friday", String.class.getName());
+		tabsMap.put("BALANCE", String.class.getName());
+		tabsMap.put("RESOURCE_REFS", String.class.getName());
 	}
 
 	/**
@@ -161,7 +169,7 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 
 		filterTable.setColumnReorderingAllowed(true);
 		filterTable.setContainerDataSource(buildContainer());
-//		filterTable.setVisibleColumns(stringTabs);
+		// filterTable.setVisibleColumns(stringTabs);
 
 		return filterTable;
 	}
@@ -383,7 +391,22 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 	@SuppressWarnings("unchecked")
 	private Container buildContainer() {
 		IndexedContainer cont = new IndexedContainer();
-
+		// 列名List
+		List<String> tabs = new ArrayList<String>();
+		// 处理列名Map
+		Iterator<?> iter = tabsMap.entrySet().iterator();
+		while (iter.hasNext()) {
+			Map.Entry entry = (Map.Entry) iter.next();
+			Object key = entry.getKey();
+			Object val = entry.getValue();
+			// 给列名赋值
+			try {
+				cont.addContainerProperty(key.toString(), Class.forName(val.toString()), null);
+			} catch (ClassNotFoundException e) {
+				e.printStackTrace();
+			}
+			tabs.add(key.toString());
+		}
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
 			for (Map dMap : datas) {
@@ -391,27 +414,16 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal|| dMap.get(cp) instanceof Double) {
-								if (cont.getContainerProperty(0, cp) == null) {
-									cont.addContainerProperty(cp, Double.class, null);
-									cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
-								} else {
-									cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
-								}
-							} else if (dMap.get(cp) instanceof Timestamp || dMap.get(cp) instanceof java.sql.Date) {
-								if (cont.getContainerProperty(0, cp) == null) {
-									cont.addContainerProperty(cp, Date.class, null);
-									cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-								} else {
-									cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-								}
+							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal
+									|| dMap.get(cp) instanceof Double) {
+								cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+							} else if (dMap.get(cp) instanceof Timestamp) {
+								Date d=new Date(((Timestamp) dMap.get(cp)).getTime());
+								cont.getContainerProperty(i, cp).setValue(d);
+							} else if (dMap.get(cp) instanceof Date) {
+								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
 							} else {
-								if (cont.getContainerProperty(0, cp) == null) {
-									cont.addContainerProperty(cp, String.class, null);
-									cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-								} else {
-									cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-								}
+								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
 							}
 						}
 					}
@@ -419,6 +431,46 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 				i++;
 			}
 		}
+
+		// if (datas != null && datas.size() > 0) {
+		// int i = 0;
+		// for (Map dMap : datas) {
+		// cont.addItem(i);
+		// if (tabs != null && tabs.size() > 0) {
+		// for (String cp : tabs) {
+		// if (dMap.get(cp) != null) {
+		// if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof
+		// BigDecimal|| dMap.get(cp) instanceof Double) {
+		// if (cont.getContainerProperty(0, cp) == null) {
+		// cont.addContainerProperty(cp, Double.class, null);
+		// cont.getContainerProperty(i,
+		// cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+		// } else {
+		// cont.getContainerProperty(i,
+		// cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+		// }
+		// } else if (dMap.get(cp) instanceof Timestamp || dMap.get(cp)
+		// instanceof java.sql.Date) {
+		// if (cont.getContainerProperty(0, cp) == null) {
+		// cont.addContainerProperty(cp, Date.class, null);
+		// cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
+		// } else {
+		// cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
+		// }
+		// } else {
+		// if (cont.getContainerProperty(0, cp) == null) {
+		// cont.addContainerProperty(cp, String.class, null);
+		// cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
+		// } else {
+		// cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
+		// }
+		// }
+		// }
+		// }
+		// }
+		// i++;
+		// }
+		// }
 		return cont;
 	}
 
