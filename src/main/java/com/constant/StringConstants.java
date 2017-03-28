@@ -15,180 +15,11 @@ public class StringConstants {
 	public static final String CONTRACT_REF = "Ctr No.";
 	// 资源号
 	public static final String RESOURCE_REF = "Resource reference";
-	// 业务员
-	public static final String OPERATION_USER = "Operation User";
 	// 录入人员
 	public static final String INPUT_USER = "Key-in Person";
 
 	public static final String LGOIN = "登录";
     public static final String LOGOUT = "注销";
- 
-    public static final String FORGET_PASSWORD = "忘记密码";
-    public static final String REMEBER_ME = "记住我";
- 
-    // 导航栏
-    public static final String HOME = "主&nbsp;&nbsp;&nbsp;&nbsp;页";
-    public static final String DEMAND = "需求";
-    public static final String PARTY = "客户";
-    public static final String RECORD = "记录";
-    public static final String IMPORT = "导入";
-    public static final String HISTORY = "历史";
-    public static final String MANAGE = "管理";
- 
-    //
-    public static final String BACK = "Back";
-    public static final String ADD = "Add";
-    public static final String EDIT = "Edit";
-    public static final String DELETE = "Delete";
-    public static final String SAVE = "Save";
-    public static final String SUBMIT = "Submit";
- 
-    public static final String LASTNAME = "姓";
-    public static final String FIRSTNAME = "名";
-    public static final String NAME = "姓名";
- 
-    public static final String MALE = "男";
-    public static final String FEMALE = "女";
-    public static final String GENDER = "性别";
- 
-    public static final String CHANGE_PICTURE = "更换头像";
-    public static final String BROWSE = "浏览";
-    public static final String CONTACT_WAY = "联系方式";
-    public static final String PHONE = "电话";
-    public static final String MEMO = "备注";
- 
-    public static final String SEND = "发送";
- 
-    // 新增需求
-    public static final String BUY_INFO = "买盘信息";
-    public static final String SELL_INFO = "卖盘信息";
- 
-    public static final String INTENTION = "意向";
-    public static final String TYPE = "类型";
-    public static final String PRODUCT_NAME = "品名";
-    public static final String VOLUME = "数量";
-    public static final String QUOTE = "报价";
-    public static final String UNIT = "单位";
-    public static final String CURRENCY = "币种";
-    public static final String STATE = "状态";
- 
-    public static final String TAG_SEARCH = "标签搜索";
-    public static final String SELECTED_TAG = "已选标签";
- 
-    // 对比栏
-    public static final String ACTION_BAR = "操作栏";
-    public static final String COMPARE = "对比";
-    public static final String UPLAOD = "上传";
-    public static final String CLEAR = "清空";
- 
-    // 需求详情
-    public static final String TRANSACTION_DEMAND = "业务需求";
-    public static final String CODE = "编号";
-    public static final String INPUT_DATE = "录入日期";
-    public static final String OPERATOR = "操作员";
-    public static final String TAG = "标签";
-    public static final String NOMINATION_INFO = "撮合信息";
-    public static final String NOMINATION_CODE = "撮合编号";
-    public static final String NOMINATION_STATE = "撮合状态";
-    public static final String REQUIREMENT_CODE = "需求编号";
-    public static final String FOLLOW_UP = "跟进";
-    public static final String OPERATION = "Operation";
-    public static final String NOMINATION = "撮合";
-    public static final String NO_TAG = "暂无标签";
- 
-    // 洽谈
-    public static final String DISSCUSS_HISSTORY = "洽谈历史";
-    public static final String ORDER_NUMBER = "序号";
-    public static final String DATE = "日期";
-    public static final String CONTACT_PERSON = "联系人";
- 
-    // 客户详情
-    public static final String PARTY_INFO = "客户详情";
-    public static final String PARTY_NAME = "名称";
-    public static final String PARTY_NATURE = "性质";
-    public static final String PARTY_TYPE="类型";
-    public static final String PARTY_KIND = "种类";
-    public static final String COUNTRY = "国家";
-    public static final String PROVINCE = "省份";
-    public static final String CITY = "城市";
-    public static final String ADDRESS = "地址";
-    public static final String POST_CODE = "邮编";
-    public static final String SALES_MAN = "业务员";
-    public static final String RELATED_PARTY = "关联客户";
-    public static final String RELATED_PARTY_CODE="关联客户编号";
-    public static final String EDIT_PARTY="编辑客户详情";
- 
-    public static final String RELATION_SHIP = "关系";
-    public static final String ROLE = "角色";
-    public static final String CONTACT_PERSON_TYPE = "联系人类型";
-    public static final String DEPARTMENT = "部门";
-    public static final String POSITION = "职位";
-    public static final String CELLPHONE = "手机";
-    public static final String WECHAT = "微信";
-    public static final String EMAIL = "邮箱";
-    public static final String PROVINCE_CITY = "省市";
-    public static final String CONTACTPERSON_CODE="联系人编号";
- 
-    // 新增联系人
-    public static final String PRIMARY_CONTACT_PERSON = "主要联系人";
-    public static final String SERCONDARY_CONTACT_PERSON = "次要联系人";
- 
-    // 记录;
-    public static final String PORT_INFO = "港口信息";
-    public static final String SHIP_INFO = "船舶信息";
-    public static final String ORE_INFO = "品种信息";
-    public static final String LOAD_PORT_DETAIL = "装港明细";
-    public static final String DISCHARGE_PORT_DETAIL = "卸港明细";
-    public static final String PORT_INVENTORY_DETAIL = "港存明细";
-    public static final String TRADE_DETAIL = "交易明细";
-    public static final String LOCATION = "位置";
-    public static final String DISTRICT = "区域";
-    public static final String YARD = "堆场";
-    public static final String MAX_BERTH = "最大泊位";
-    public static final String MAX_OUT_TURN = "最大卸货量";
-    public static final String MAX_CLEAR_HARBOUR = "最大疏港量";
-    public static final String ENGLISH_NAME = "英文名";
-    public static final String SHIP_RADIO = "船舶无线电";
-    public static final String CARRYING_WEIGHT = "载重";
-    //public static final String DRAUGHT = "吃水";
-    public static final String SIZE = "尺寸";
-    public static final String ORE_NAME = "品种名称";
-    public static final String DIGGINGS = "矿山";
-    public static final String GROUP_ID = "组号";
-    public static final String BERTHAGE = "泊位";
-    public static final String ESTIMATED_ARRIVAL_DATE = "预计到港日";
-    public static final String WEIGHT = "重量";
-    public static final String ESTIMATED_LOAD_DATE = "预计装港日";
-    public static final String ESTIMATED_LEAVE_DATE = "预计离港日";
-    public static final String ESTIMATED = "预计";
-    public static final String UPDATE_DATE = "更新日期";
-    public static final String UPDATE_OPERATOR = "更改者";
-    public static final String LOAD_PORT_ADDRESS = "装港地";
-    public static final String OWNER = "货主";
-    public static final String BUYER = "买家";
-    public static final String SELLER = "卖家";
-    public static final String PRICE = "价格";
-    public static final String TRADE_DATE = "交易日期";
-    public static final String DELIVERY_DATE = "交割日期";
-    public static final String PLATFORM_MATCH = "是否平台接口";
- 
-    // 导入
-    public static final String PORT = "港口";
-    public static final String LOAD_PORT = "装港";
-    public static final String DISCHARGE_PORT = "卸港";
-    public static final String PORT_INVENTORY = "港存";
-    public static final String SHIP = "船舶";
-    public static final String TRADE = "交易";
-    public static final String COMPANY = "公司";
-    public static final String PARTY_DATA_IMPORT = "客户数据导入";
-    public static final String PORT_DATE_IMPORT = "港口数据导入";
-    public static final String LOAD_DATE_IMPORT = "装港数据导入";
-    public static final String DISCHARGE_PORT_DATE_IMPORT = "卸港数据导入";
-    public static final String PORT_INVENTORY_DATA_IMPORT = "港存数据导入";
-    public static final String SHIP_DATA_IMPORT = "船舶数据导入";
-    public static final String ORE_DATA_IMPORT = "品种数据导入";
-    public static final String COMPANY_DATA_IMPORT = "公司导入";
-    public static final String TRADE_DATA_IMPORT = "交易数据导入";
  
     //意向
     public static final String OFFER_REF="Offer Ref";
@@ -198,41 +29,10 @@ public class StringConstants {
     public static final String OFFER_STATUS="Offer Status";
     public static final String COMMODITY="Commodity";
     public static final String OFFER_DATE="Offer Date";
-    
-    
-    // 需求
-    public static final String REQUIRE_DATA_IMPORT = "需求数据导入";
-    public static final String MODLE_DOWNLOAD = "模版下载";
-    public static final String START_UPLOAD = "开始上传";
+
  
     // 历史
     public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";
- 
-    // manager
-    // Item Group
-    public static final String GROUP_NAME = "Group Name";
-    public static final String GROUP_DESC = "Group Description";
-    public static final String GROUP_NAME_CANNOT_BE_NULL = "Group Name can not be null.";
-    public static final String GROUP_NAME_ALREADY_EXISTS = "Group Name already exists.";
-    public static final String GROUP_USED_CANNOT_DELETE = "The Item Group is used and can not be deleted.";
-    // Item
-    public static final String ITEM_GROUP = "Item Group";
-    public static final String ITEM_NAME = "Item Name";
-    public static final String ITEM_DESC = "Item Description";
-    public static final String ITEM_GROUP_CANNOT_BE_NULL = "Item Group can not be null.";
-    public static final String ITEM_NAME_CANNOT_BE_NULL = "Item Name can not be null.";
-    public static final String ITEM_NAME_ALREADY_EXISTS = "Item Name already exists.";
-    public static final String ITEM_USED_CANNOT_DELETE = "The Item is used and can not be deleted.";
-    // Place
-    public static final String PLACE_CITY = "Place City";
-    public static final String PLACE_PROVINCE = "Place Province";
-    public static final String PLACE_COUNTRY = "Place Country";
-    public static final String PLACE_NAME = "Place Name";
-    public static final String PLACE_DESC = "Place Description";
-    public static final String PLACE_NAME_CANNOT_BE_NULL = "Place Name can not be null.";
-    public static final String PLACE_NAME_ALREADY_EXISTS = "The Place Name already exists.";
-    public static final String PLACE_CANNOT_DELETE = "The Place is used and can not be deleted.";
-
 	public static final String FORGET_PASSWORD = "忘记密码";
 	public static final String REMEBER_ME = "记住我";
 
@@ -404,9 +204,6 @@ public class StringConstants {
 	public static final String REQUIRE_DATA_IMPORT = "需求数据导入";
 	public static final String MODLE_DOWNLOAD = "模版下载";
 	public static final String START_UPLOAD = "开始上传";
-
-	// 历史
-	public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";
 
 	// manager
 	// Item Group
