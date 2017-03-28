@@ -1290,6 +1290,10 @@ public class AddCommodityWindow extends Window {
 				resourcecomponent.setEvent(contractShipEvent);
 				resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
 				resourcecomponent.setValue(new Double(typicalValue.getStandardValue()));
+				if(typicalValue.getMinValue()!=null)
+					resourcecomponent.setMinValue(new Double(typicalValue.getMinValue()));
+				if(typicalValue.getMaxValue()!=null)
+					resourcecomponent.setMaxValue(new Double(typicalValue.getMaxValue()));
 				resourcecomponent.setComponentName("Contract Value");
 				resourceComponentService.save(resourcecomponent);
 				if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
@@ -1663,6 +1667,7 @@ public class AddCommodityWindow extends Window {
 		
 		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
 		
+		finalPriceSet.clear();
 		if (!ObjectUtils.isEmpty(finalList)) {
 			for (ContractResourcePrice finalP : finalList) {
 				finalPriceSet.add(finalP.getComponentName());
@@ -1680,6 +1685,7 @@ public class AddCommodityWindow extends Window {
 		
 		provisionalPriceTable.setPageLength(provisionalPriceContainer.getItemIds().size());
 		
+		provisionalPriceSet.clear();
 		if (!ObjectUtils.isEmpty(provisionalList)) {
 			for (ContractResourcePrice provisional : provisionalList) {
 				provisionalPriceSet.add(provisional.getComponentName());

@@ -1,6 +1,7 @@
 package com.bpt.service;
 
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -8,6 +9,7 @@ import com.bpt.entity.Commodity;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
+import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
@@ -25,7 +27,7 @@ public class ResourceComponentService {
 
 	public List<ResourceComponent> findByContractresourceAndEvent(Contractresource contractresource,
 			ContractShipmentEvent event) {
-		return resourceComponentRepository.findByContractresourceAndEvent(contractresource, event);
+		return resourceComponentRepository.findByContractresourceAndEventOrderByPriceComponent_ComponentType_Id(contractresource, event);
 	}
 
 	
@@ -80,5 +82,13 @@ public class ResourceComponentService {
 	
 	public List<ResourceComponent> findByBlAndNullDd(Ladingbill bl) {
 		return resourceComponentRepository.findByBlAndNullDd(bl);
+	}
+	
+	public List<ResourceComponent> findByBlAndComponentType(Ladingbill bl, Item componentType) {
+		return resourceComponentRepository.findByBlAndComponentType(bl, componentType);
+	}
+	
+	public List<ResourceComponent> findByContractresourceAndComponentType(Contractresource contractresource, Item componentType) {
+		return resourceComponentRepository.findByContractresourceAndComponentType(contractresource, componentType);
 	}
 }

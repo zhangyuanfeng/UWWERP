@@ -23,6 +23,9 @@ public class ContractStatus implements Serializable {
 
 	@Column(name="status_name")
 	private String statusName;
+	
+	@Column(name="active_resource_flag")
+	private String activeResourceFlag;
 
 	public ContractStatus() {
 	}
@@ -51,4 +54,13 @@ public class ContractStatus implements Serializable {
 		this.statusName = statusName;
 	}
 
+	public String getActiveResourceFlag() {
+		return activeResourceFlag;
+	}
+
+	public void setActiveResourceFlag(String activeResourceFlag) {
+		this.activeResourceFlag = activeResourceFlag;
+	}
+
+	
 }

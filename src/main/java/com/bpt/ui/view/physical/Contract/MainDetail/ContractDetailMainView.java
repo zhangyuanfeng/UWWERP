@@ -46,6 +46,7 @@ import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.FtpFileReceiver;
@@ -148,6 +149,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Button ConCancel;
 	private Button Submit;
 	private Button commAdd;
+	private Button restoreSubmit;
 	private Button StatusSigned;
 	private Button StatusFulfilled;
 	private Upload upload;
@@ -243,6 +245,11 @@ public class ContractDetailMainView extends CustomComponent {
 		operation = new HorizontalLayout();
 
 		mainLayout.addComponent(operation);
+		
+		// 恢复合同
+		restoreSubmit = new Button("Recover Contract");
+		restoreSubmit.addStyleName("erp-btn erp-primary");
+		mainInfoPanel.addHeaderComponents(restoreSubmit);
 
 		operation.setWidth("100%");
 
@@ -286,10 +293,6 @@ public class ContractDetailMainView extends CustomComponent {
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
 				
-				if (contract.getStatusId() != null || contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
-					downloadButton.setEnabled(false);
-				}
-
 				// Delete Button
 				Button deleteBtn = new Button(FontAwesome.TRASH_O);
 				deleteBtn.addClickListener(e -> {
@@ -309,6 +312,18 @@ public class ContractDetailMainView extends CustomComponent {
 					table.setPageLength(table.getItemIds().size());
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
+				
+/*				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
+					deleteBtn.setVisible(true);
+				} else {
+					deleteBtn.setVisible(false);
+				}
+*/				
+				
+				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted)
+					deleteBtn.setVisible(false);
+				
 				return operationLayout;
 			}
 		});
@@ -418,33 +433,7 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 		
 		ConCancel.addClickListener(e -> {
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
-					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
-			for (Task task : taskList) {
-				Map<String, String> processInsteanceVariables = new HashMap<>();
-				processInsteanceVariables.put("RejectedAction", "Delete");
-				taskService.setVariables(task.getId(), processInsteanceVariables);
-				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-				taskService.complete(task.getId());
-			}
-
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
-			if (taskList.size() == 0) {
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-				variables.put("eventType", "Contract");
-				variables.put("eventAction", "Delete");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(contract.getId()).toString());
-
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-						variables);
-			}
-
-			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-			UI.getCurrent().getNavigator().getCurrentView();
-
+			ContactCancelMessagBox();
 		});
 
 		ConSubmit.addClickListener(e -> {
@@ -529,6 +518,50 @@ public class ContractDetailMainView extends CustomComponent {
 		setCompositionRoot(panel);
 	}
 
+    public void ContactCancelMessagBox(){
+        // 消息提示框
+        MessageBox box = new MessageBox();
+        box.setBtnConfirmIcon();
+        box.setInfo("Do You Want to Cancel this Contract?");
+        box.setYesBtnEvent(e ->{
+            // 保存的提示确认框
+        	box.close();
+
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+			for (Task task : taskList) {
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "Delete");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
+
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
+			if (taskList.size() == 0) {
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+				variables.put("eventType", "Contract");
+				variables.put("eventAction", "Delete");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(contract.getId()).toString());
+
+				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+						variables);
+			}
+
+			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+			UI.getCurrent().getNavigator().getCurrentView();
+            
+        });
+        box.setNoBtnEvent(e ->{
+            box.close();
+        });
+        UI.getCurrent().addWindow(box);
+    }
+    
+    
 	// 编辑主信息
 	private void buildEditMainInfo() {
 
@@ -1401,6 +1434,23 @@ public class ContractDetailMainView extends CustomComponent {
 			role.setValue("");
 		}
 		
+		if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractCancel){
+			restoreSubmit.setVisible(true);
+			restoreSubmit.addClickListener(e->{
+				ContractStatus draftStatus = new ContractStatus();
+				draftStatus.setId(ItemConstants.CONTRACT_STATUS_ContractDraft);
+				contract.setStatusId(draftStatus);
+				contract.setUpdateBy(getCurrentUser());
+				contract.setUpdateTime(new Date());
+				contractService.save(contract);
+				
+				UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+				UI.getCurrent().getNavigator().getCurrentView();
+			});
+		}else{
+			restoreSubmit.setVisible(false);
+		}
+		
 		status.setValue(contract.getStatusId().getStatusName());
 		counterpartyRef.setValue(contract.getCounterpartyRef());
 
@@ -2032,12 +2082,12 @@ public class ContractDetailMainView extends CustomComponent {
 				// ************* Line 1 *****************
 				Label Commodity = new Label("Commodity:");
 				Commodity.addStyleName("erp-control-label");
-				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
+				Label CommodityValue = new Label(resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getGroup().getName());
 				CommodityValue.addStyleName("erp-form-control");
 
 				Label Brand = new Label("Brand:");
 				Brand.addStyleName("erp-control-label");
-				Label BrandValue = new Label(resourceItem.getCommodity().getName());
+				Label BrandValue = new Label(resourceItem.getCommodity() == null ? "" : resourceItem.getCommodity().getName());
 				BrandValue.addStyleName("erp-form-control");
 
 				// ************* Line 2 *****************
@@ -2045,8 +2095,8 @@ public class ContractDetailMainView extends CustomComponent {
 				Quantity.addStyleName("erp-control-label");
 				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
 				QuantityValue.addStyleName("erp-form-control");
-				Label Tolerance = new Label("+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
-						+ new Double(resourceItem.getToleranceMinus()).toString() + "%");
+				Label Tolerance = new Label("+" + resourceItem.getTolerancePlus() == null ? "0" : new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
+						+ resourceItem.getToleranceMinus() == null ? "0" : new Double(resourceItem.getToleranceMinus()).toString() + "%");
 				Tolerance.addStyleName("erp-form-control");
 
 				// ************* Line 3 *****************

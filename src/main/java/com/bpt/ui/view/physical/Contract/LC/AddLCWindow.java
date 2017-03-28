@@ -1169,6 +1169,7 @@ public class AddLCWindow extends Window {
 				//出口LC不需要审批，直接由财务通知
 				Item approved = new Item();
 				approved.setId(ItemConstants.ITEM_LC_Submited);
+				lc.setStatus(approved);
 				lc = lcService.save(lc);
 			}
 
@@ -1183,7 +1184,7 @@ public class AddLCWindow extends Window {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-		table.setColumnHeader("contractRef","Contract Ref");
+		table.setColumnHeader("resourceRef","Resource Ref");
 		//		table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("quantity","Total Quantity");
 		table.setColumnHeader("allquantity","Quantity");
@@ -1197,7 +1198,7 @@ public class AddLCWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getContract().getContractId());
+				return new Label(elementData.getResource().getResourceRef());
 
 			}
 		});
@@ -1321,9 +1322,9 @@ public class AddLCWindow extends Window {
 		resubmit.setVisible(false);
 		cancel.setVisible(true);
 		// Buyer=>Import,Seller=>Export
-		if(contract.getRoleId().getName().equals("Buyer")){
+		if(contract.getRoleId().getId()==ItemConstants.ITEM_BUYER){
 			ImportedValue.setValue("Import");
-		}else if(contract.getRoleId().getName().equals("Seller")){
+		}else if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER){
 			ImportedValue.setValue("Export");
 		}
 	}

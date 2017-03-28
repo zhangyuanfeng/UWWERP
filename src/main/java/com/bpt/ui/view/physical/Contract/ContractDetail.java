@@ -95,7 +95,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 		getTab(contractCostView).setVisible(isVisible);	
 		getTab(contractPaymentView).setVisible(isVisible);
 		getTab(contractInvoiceView).setVisible(isVisible);	
-		getTab(lcSheet).setVisible(isVisible);
+		//getTab(lcSheet).setVisible(isVisible);
 		getTab(browseCenterView).setVisible(isVisible);	
 		getTab(insuranceView).setVisible(isVisible);
 		getTab(loiView).setVisible(isVisible);

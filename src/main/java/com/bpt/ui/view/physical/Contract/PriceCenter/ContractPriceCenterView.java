@@ -210,7 +210,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
 		
 		Label LCAmountLabel = new Label("Total LC Amount: "+decimalFormat.format(lcAmount));
-		Label LCMaxAmountLabel = new Label("Total LC Max Amount: "+decimalFormat.format(lcAmount));
+		Label LCMaxAmountLabel = new Label("Total LC Max Amount: "+decimalFormat.format(lcMaxAmount));
 		
 		mainLayout.addComponent(LCAmountLabel);
 		mainLayout.addComponent(LCMaxAmountLabel);
@@ -254,7 +254,19 @@ public class ContractPriceCenterView extends CustomComponent {
 					if(resultlist.size() >= 3){
 						countPrice(resourceItem,resultlist.get(0).getComponentName(), finaltotalValue, finalpriceValue ,ItemConstants.ITEM_FINAL_PRICE );
 					}else{
-						countPrice(resourceItem,"Contract Value", totalValue, priceValue ,ItemConstants.ITEM_FINAL_PRICE);
+						List<ResourceComponent> bllist = resourceComponentService.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,null, bl, null);
+							if(bllist.size() >= 3){
+								countPrice(resourceItem,bllist.get(0).getComponentName(), finalpriceValue, finaltotalValue ,ItemConstants.ITEM_FINAL_PRICE);
+							}else{
+								countPrice(resourceItem,"Contract Value", finalpriceValue, finaltotalValue ,ItemConstants.ITEM_FINAL_PRICE);
+							}
+					}
+				}else{
+					List<ResourceComponent> bllist = resourceComponentService.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,null, bl, null);
+					if(bllist.size() >= 3){
+						countPrice(resourceItem,bllist.get(0).getComponentName(), finalpriceValue, finaltotalValue ,ItemConstants.ITEM_FINAL_PRICE);
+					}else{
+						countPrice(resourceItem,"Contract Value", finalpriceValue, finaltotalValue ,ItemConstants.ITEM_FINAL_PRICE);
 					}
 				}
 				

@@ -374,7 +374,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		if (contract.getCounterpartyId() != null)
 			CounterpartyValue.setValue(contract.getCounterpartyId());
 		
-		OperationUserValue.setValue(contract.getOperationUserId());
+		OperationUserValue.setValue(getCurrentUser());
 
 		additionalRemarksValue.clear();
 		if (contract.getAdditionalRemarks() != null)
@@ -395,6 +395,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		TraderValue.clear();
 		if (contract.getTraderId() != null)
 			TraderValue.setValue(contract.getTraderId());
+		else TraderValue.setValue(getCurrentUser());
 
 		ciqDueDateValue.clear();
 		if (contract.getCiqDueDate() != null)

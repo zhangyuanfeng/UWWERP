@@ -239,6 +239,10 @@ public class ContractView extends CustomComponent implements BaseView {
 	public void enter(ViewChangeEvent event) {
 		init();
 	}
+	
+	public void refresh(){
+		init();
+	}
 
 	private MenuBar buildMenuBar() {
 

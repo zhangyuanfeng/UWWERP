@@ -9,19 +9,30 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
+import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceADApprove;
+import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceDNpprove;
+import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceFApprove;
+import com.bpt.ui.view.physical.Contract.Invoice.template.InvoicePAApprove;
+import com.bpt.ui.view.physical.Contract.Invoice.template.InvoicePApprove;
+import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.ObjectUtils;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.StreamResource;
 import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
@@ -49,12 +60,18 @@ public class ViewContractInvoiceWindow extends Window {
 	private Table table;
 	private Table linkInvoiceTable;
 
+	private HorizontalLayout ActionLayout;
+	
 	private int j;
+	
+	private ApplicationContext context;
 
 	public ViewContractInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super(); // Set window caption
 		center();
 
+		this.context = context;
+		
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
 
@@ -189,9 +206,10 @@ public class ViewContractInvoiceWindow extends Window {
 		mainLayout.addComponent(linkInvoiceTable);
 
 		// 提交
-		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
 		mainLayout.addComponent(ActionLayout);
-		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 	}
 
 	private Table buildLinkInvoiceTable() {
@@ -207,6 +225,7 @@ public class ViewContractInvoiceWindow extends Window {
 		linkInvoiceTable.setColumnHeader("counterParty", "Counter Party");
 		linkInvoiceTable.setColumnHeader("status", "Status");
 		linkInvoiceTable.setColumnHeader("amount", "Amount");
+		linkInvoiceTable.setColumnHeader("offsetamount", "Offset Amount");
 		linkInvoiceTable.setColumnHeader("currency", "Currency");
 		linkInvoiceTable.setColumnHeader("detail", "Detail");
 
@@ -246,9 +265,21 @@ public class ViewContractInvoiceWindow extends Window {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractInvoice contractInvoice = ((ContractInvoiceOffset) itemId).getLinkContractInvoice();
 				DecimalFormat    df   = new DecimalFormat("######0.00");
-				if (contractInvoice.getCurrency() == null)
+				if (contractInvoice.getAmount() == null)
 					return null;
 				return new Label(df.format(contractInvoice.getAmount()));
+			}
+		});
+		
+		linkInvoiceTable.addGeneratedColumn("offsetamount", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractInvoiceOffset contractInvoiceOffset = ((ContractInvoiceOffset) itemId);
+				DecimalFormat    df   = new DecimalFormat("######0.00");
+				if (contractInvoiceOffset.getAmount() == null)
+					return null;
+				return new Label(df.format(contractInvoiceOffset.getAmount()));
 			}
 		});
 		linkInvoiceTable.addGeneratedColumn("currency", new ColumnGenerator() {
@@ -273,7 +304,7 @@ public class ViewContractInvoiceWindow extends Window {
 		});
 
 
-		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "status", "amount", "currency", "detail");
+		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "status", "amount","offsetamount", "currency", "detail");
 		return linkInvoiceTable;
 	}
 
@@ -341,6 +372,79 @@ public class ViewContractInvoiceWindow extends Window {
 		}
 		
 		calculateAmount();
+		
+		// 出口合同发票浏览界面提供出票功能
+		Contract contract  = new Contract();
+		List<ContractInvoiceDetail> detailList = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
+		if (!ObjectUtils.isEmpty(detailList)) {
+			if (detailList.get(0).getContractCost() != null) {
+				contract =  detailList.get(0).getContractCost().getContract();
+			}
+		}
+		
+		if (contract.getRoleId() != null 
+				&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER
+				&& contractInvoice.getInvoiceStatusId() != null
+				&& contractInvoice.getInvoiceStatusId().getId().intValue() == ItemConstants.ITEM_INVOICE_APPROVED
+				&& contractInvoice.getInvoiceType() != null) {
+			
+			Button InvoiceDownload = new Button("Download : Generate Invoice");
+			ActionLayout.addComponent(InvoiceDownload);
+			ActionLayout.setComponentAlignment(InvoiceDownload, Alignment.MIDDLE_RIGHT);
+			InvoiceDownload.addStyleName("erp-btn erp-primary erp-mr-5");
+			
+			ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
+			
+			switch (contractInvoice.getInvoiceType().getId().intValue()) {
+			case ItemConstants.ITEM_INVOICE_ADVANCE :
+				InvoiceADApprove ADpprove = context.getBean(InvoiceADApprove.class);
+				// 根据合同数据以及模板文件，进行初始化
+				excelTemplate.initData(ADpprove.getConfig(contractInvoice), "Invoice_AD_Approve.xlsx");
+				StreamResource ADpproveResource = new StreamResource(excelTemplate, "Invoice_AD_Approve.xlsx"); 
+				FileDownloader ADpproveDownloader = new FileDownloader(ADpproveResource); 
+				ADpproveDownloader.extend(InvoiceDownload);
+				break;
+			case ItemConstants.ITEM_INVOICE_PROVISION :
+				InvoicePApprove PApprove = context.getBean(InvoicePApprove.class);
+				// 根据合同数据以及模板文件，进行初始化
+				excelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx");
+				StreamResource PApproveResource = new StreamResource(excelTemplate, "Invoice_P_Approve.xlsx"); 
+				FileDownloader PApproveDownloader = new FileDownloader(PApproveResource); 
+				PApproveDownloader.extend(InvoiceDownload);
+				break;
+			case ItemConstants.ITEM_INVOICE_ADJUSTMENT :
+				InvoicePAApprove PAApprove = context.getBean(InvoicePAApprove.class);
+				// 根据合同数据以及模板文件，进行初始化
+				excelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx");
+				StreamResource PAApproveResource = new StreamResource(excelTemplate, "Invoice_PA_Approve.xlsx"); 
+				FileDownloader PAApproveDownloader = new FileDownloader(PAApproveResource); 
+				PAApproveDownloader.extend(InvoiceDownload);
+				break;
+			case ItemConstants.ITEM_INVOICE_FINAL :
+				InvoiceFApprove FApprove = context.getBean(InvoiceFApprove.class);
+				// 根据合同数据以及模板文件，进行初始化
+				excelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx");
+				StreamResource FApproveResource = new StreamResource(excelTemplate, "Invoice_F_Approve.xlsx"); 
+				FileDownloader FApproveDownloader = new FileDownloader(FApproveResource); 
+				FApproveDownloader.extend(InvoiceDownload);
+				break;
+			case ItemConstants.ITEM_INVOICE_DEBIT_NOTE :
+				InvoiceDNpprove DNpprove = context.getBean(InvoiceDNpprove.class);
+				// 根据合同数据以及模板文件，进行初始化
+				excelTemplate.initData(DNpprove.getConfig(contractInvoice), "Invoice_DN_Approve.xlsx");
+				StreamResource DNpproveResource = new StreamResource(excelTemplate, "Invoice_DN_Approve.xlsx"); 
+				FileDownloader DNpproveDownloader = new FileDownloader(DNpproveResource); 
+				DNpproveDownloader.extend(InvoiceDownload);
+				break;
+			case ItemConstants.ITEM_INVOICE_CREDIT_NOTE :
+				break;
+			default :
+				break;
+			}
+			
+		} 
+			
+		
 	}
 
 	// 控制当前发票的交易单位

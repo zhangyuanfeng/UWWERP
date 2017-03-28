@@ -150,6 +150,8 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractInvoice elementData = (ContractInvoice) itemId;
+				if(elementData.getInvoiceStatusId()==null)
+					return null;
 				return new Label(elementData.getInvoiceStatusId().getName());
 
 			}

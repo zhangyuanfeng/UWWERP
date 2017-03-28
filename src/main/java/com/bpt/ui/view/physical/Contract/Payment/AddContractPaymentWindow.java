@@ -407,20 +407,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			// 验证是否选择同一Company
 			List<ContractPaymentDetail> contractPaymentDetails = checkDetailTable();
-
-			if (contractPaymentDetails.size() == 0) {
-				NotificationUtil.error("Invoice Detail can not be null.");
-				return;
-			}
-			
-			for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
-				if (contractPaymentDetail.getAmount() == null) {
-					NotificationUtil.error("Amount can not be null.");
-					return;
-				}
-
-			}
-			
 			
 			if (contractPayment == null) {
 				contractPayment = new ContractPayment();
@@ -503,8 +489,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			submit.setEnabled(false);
 
-			
-
 			// 验证是否选择同一Company
 			List<ContractPaymentDetail> contractPaymentDetails = checkDetailTable();
 
@@ -514,11 +498,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			}
 			
 			for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
-				if (contractPaymentDetail.getAmount() == null) {
-					NotificationUtil.error("Amount can not be null.");
+				if (contractPaymentDetail.getAmount() == 0) {
+					NotificationUtil.error("Pay Amount can not be null.");
 					return;
 				}
-
 			}
 
 			if (contractPayment == null) {
@@ -678,20 +661,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
 			com.vaadin.data.Item item = table.getItem(iid);
-
-			/*
-			 * Label label = (Label)
-			 * (item.getItemProperty("counterParty").getValue());
-			 * 
-			 * if (count == 0) { companyName = label.getValue(); } else { String
-			 * tmp = label.getValue();
-			 * 
-			 * if (!StringUtils.equals(companyName, tmp)) { count += 1;
-			 * Notification.show(
-			 * "Please select the same Counterparty, error in line "+count+".");
-			 * return new ArrayList<ContractPaymentDetail>(); } }
-			 */
-			TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
+			TextField	payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
+						
 			Label invoiceid = (Label) (item.getItemProperty("invoiceId").getValue());
 
 			ContractInvoice invoice = contractInvoiceService.findById(new Integer(invoiceid.getValue()).intValue());
@@ -705,7 +676,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				PaymentDetail.setCurrency(invoice.getCurrency());
 			} else {
 				PaymentDetail = new ContractPaymentDetail();
-				PaymentDetail.setAmount(new Double(payAmount.getValue()));
+				PaymentDetail.setAmount(new Double(payAmount.getValue().equals("")?"0":payAmount.getValue()));
 				PaymentDetail.setContractInvoice(invoice);
 				PaymentDetail.setPayment(contractPayment);
 				PaymentDetail.setCurrency(invoice.getCurrency());

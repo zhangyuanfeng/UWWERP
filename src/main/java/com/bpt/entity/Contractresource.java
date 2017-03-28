@@ -23,6 +23,10 @@ public class Contractresource implements Serializable {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "unit")
 	private Item uint;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "price_unit")
+	private Item priceUint;
 
 	@Column(name = "balance_qty")
 	private Double balQty;
@@ -388,6 +392,15 @@ public class Contractresource implements Serializable {
 
 	public void setDemurrageRate(String demurrageRate) {
 		this.demurrageRate = demurrageRate;
+	}
+
+	
+	public Item getPriceUint() {
+		return priceUint;
+	}
+
+	public void setPriceUint(Item priceUint) {
+		this.priceUint = priceUint;
 	}
 
 	@Override

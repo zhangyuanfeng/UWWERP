@@ -3,6 +3,7 @@ package com.bpt.service;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ContractInvoice;
@@ -19,6 +20,9 @@ public class ContractInvoiceOffsetService {
 		return contractInvoiceOffsetRepository.findById(id);
 	}
 
+	public ContractInvoiceOffset findByContractInvoiceAndLinkContractInvoice(ContractInvoice contractInvoice,ContractInvoice contractOffsetInvoice){
+		return contractInvoiceOffsetRepository.findByContractInvoiceAndLinkContractInvoice(contractInvoice, contractOffsetInvoice);
+	}
 	public List<ContractInvoiceOffset> findByContractInvoice(ContractInvoice contractInvoice) {
 		return contractInvoiceOffsetRepository.findByContractInvoice(contractInvoice);
 	}
@@ -26,6 +30,16 @@ public class ContractInvoiceOffsetService {
 	public ContractInvoiceOffset save(ContractInvoiceOffset contractInvoiceOffset) {
 		return contractInvoiceOffsetRepository.save(contractInvoiceOffset);
 	}
+	
+	public Double findTotalOffsetValueByOffsetInvoice(ContractInvoice contractInvoice){
+		return contractInvoiceOffsetRepository.findTotalOffsetValueByOffsetInvoice(contractInvoice);
+	}
+	
+	
+	public Double findTotalOffsetValueByInvoice(ContractInvoice contractInvoice){
+		return contractInvoiceOffsetRepository.findTotalOffsetValueByInvoice(contractInvoice);
+	}
+	
 
 	public void save(List<ContractInvoiceOffset> contractInvoiceOffsets) {
 		contractInvoiceOffsetRepository.save(contractInvoiceOffsets);

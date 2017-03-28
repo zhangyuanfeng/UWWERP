@@ -142,7 +142,7 @@ public class EditIntentionCounterpartyResourceWindow extends Window{
 	public void inint(Commodity commodity){
 		Item Role = new Item();
 		Role.setId(ItemConstants.ITEM_BUYER);
-		container.addAll(contractresourceService.findCounterPartyResource(Role, commodity));
+		container.addAll(contractresourceService.findActiveCounterPartyResource(Role, commodity));
 		Commodity.setValue("Commodity: "+commodity.getGroup().getName());
 		Barnd.setValue("Brand: "+commodity.getName());
 	}

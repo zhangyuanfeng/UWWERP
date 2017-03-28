@@ -2,6 +2,8 @@ package com.bpt.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Vector;
+
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Predicate;
@@ -11,8 +13,10 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.repository.ContractStatusRepository;
 import com.bpt.repository.ContractresourceRepository;
 import com.bpt.util.Condition;
 import com.bpt.util.NumberUtils;
@@ -23,6 +27,9 @@ public class ContractresourceService {
 
 	@Autowired
 	private ContractresourceRepository contractresourceRepository;
+	
+	@Autowired
+	private ContractStatusRepository contractStatusRepository;
 
 	public Contractresource findById(Integer id) {
 		return contractresourceRepository.findById(id);
@@ -58,6 +65,13 @@ public class ContractresourceService {
 
 	public List<Contractresource> findCounterPartyResource(Item Role, Commodity commodity) {
 		return contractresourceRepository.findCounterPartyResource(Role, commodity);
+	}
+	
+	public List<Contractresource> findActiveCounterPartyResource(Item Role, Commodity commodity) {
+		List<ContractStatus> activeStatusList = new Vector();
+		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
+		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
+		return contractresourceRepository.findActiveCounterPartyResource(Role, commodity,activeStatusList);
 	}
 
 	public Double findCounterPartyAmnout(Contractresource contractresource) {

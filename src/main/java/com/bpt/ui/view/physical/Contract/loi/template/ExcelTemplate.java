@@ -99,6 +99,10 @@ public class ExcelTemplate implements Template {
 		for (int s = 0; s < book.getNumberOfSheets(); s++) {
 			Sheet sheet = book.getSheetAt(s);
 			
+			List<Cell> blockStartCellList = new ArrayList<Cell>();
+			List<Cell> blockEndCellList = new ArrayList<Cell>();
+			List<List<Map<String, String>>> list = new ArrayList<List<Map<String, String>>>();
+			
 			Cell blockStartCell = null;
 			Cell blockEndCell = null;
 			boolean isBlock = false;
@@ -132,41 +136,74 @@ public class ExcelTemplate implements Template {
 					// 替换单元格内容
 					String value = cell.getStringCellValue();
 					
-					if (value.matches("#iterator_start#[a-zA-Z0-9_]+#")) {
-						Matcher matcher = Pattern.compile("#iterator_start#[a-zA-Z0-9_]+#").matcher(value);
-						
-						int count = 0;
-						while (matcher.find()) {
-							if (count == 0)
-							listMapName = matcher.group().split("#")[2];
-							else 
-								break;
-							count ++;
+					boolean mark = false;
+					
+					Matcher matcherStrat = Pattern.compile("#iterator_start#[a-zA-Z0-9_]+#").matcher(value);
+					int count = 0;
+					while (matcherStrat.find()) {
+						if (count == 0) {
+							listMapName = matcherStrat.group().split("#")[2];
+							mark = true;
 						}
+						else 
+							break;
 						
+						count ++;
+					}
+					
+					if (!isBlock && mark) {
 						isBlock = true;
 						
-						value = matcher.replaceAll("");
+						value = matcherStrat.replaceAll("");
 						cell.setCellValue(value);
 						
 						listMap = (List<Map<String, String>>) map.get(listMapName);
 						blockStartCell = cell;
+						
+						mark = false;
 					}
 					
-					if (value.matches("#iterator_end#" + listMapName + "#")) {
+					Matcher matcherEnd = Pattern.compile("#iterator_end#" + listMapName + "#").matcher(value);
+					count = 0;
+					while (matcherEnd.find()) {
+						if (count == 0) {
+							mark = true;
+						}
+						else 
+							break;
+						
+						count ++;
+					}
+					
+					if (isBlock && mark) {
 						isBlock = false;
 						
-						Matcher matcher = Pattern.compile("#iterator_end#" + listMapName + "#").matcher(value);
+						Matcher matcher = Pattern.compile("#iterator_end#[a-zA-Z0-9_]+#").matcher(value);
 						value = matcher.replaceAll("");
 						cell.setCellValue(value);
 						
 						blockEndCell = cell;
+						
+						listMapName = "";
+						mark = false;
+						
+						if (blockStartCell != null && blockEndCell != null) {
+							blockStartCellList.add(blockStartCell);
+							blockEndCellList.add(blockEndCell);
+							list.add(listMap);
+							
+							blockStartCell = null;
+							blockEndCell = null;
+						}
+						
 					}
 					
+					// a-zA-Z0-9_\\.\\s\\+\\-\\>\\<≥≤
 					Map<String, String> tmp = new HashMap<String, String>();
-					Matcher matcher = Pattern.compile("\\$\\{[a-zA-Z0-9_\\.]+\\}").matcher(value);
+					Matcher matcher = Pattern.compile("\\$\\{[^\\$\\{]+\\}").matcher(value);
 					while (matcher.find()) {
-						tmp.put(matcher.group(), matcher.group().replaceAll("[^a-zA-Z0-9_\\.]", ""));
+						// ^a-zA-Z0-9_\\.
+						tmp.put(matcher.group(), matcher.group().replaceAll("[\\$\\{\\}]", ""));
 					}
 
 					if (ObjectUtils.isEmpty(tmp)) {
@@ -182,8 +219,12 @@ public class ExcelTemplate implements Template {
 				}
 			}
 			
-			if (blockStartCell != null && blockEndCell != null) {
-				sheet = replaceBlock(book, sheet, blockStartCell, blockEndCell, listMap);
+			if (!ObjectUtils.isEmpty(blockStartCellList) 
+					&& !ObjectUtils.isEmpty(blockEndCellList)
+					&& blockStartCellList.size() == blockEndCellList.size()) {
+				for (int i = 0; i < blockStartCellList.size(); i ++) {
+					sheet = replaceBlock(book, sheet, blockStartCellList.get(i), blockEndCellList.get(i), list.get(i));
+				}
 			}
 		}
 
@@ -208,8 +249,8 @@ public class ExcelTemplate implements Template {
 			value = m.replaceAll(replace);
 		}
 		
-		// 替换未知变量
-		Matcher matcher = Pattern.compile("\\$\\{[a-zA-Z0-9_\\.]+\\}").matcher(value);
+		// 替换未知变量 a-zA-Z0-9_\\.\\s\\+\\-\\>\\<≥≤
+		Matcher matcher = Pattern.compile("\\$\\{[^\\$\\{]+\\}").matcher(value);
 		value = matcher.replaceAll("");
 		
 		return value;
@@ -281,9 +322,9 @@ public class ExcelTemplate implements Template {
 						newCell.setCellValue(value);
 						
 						Map<String, String> tmp = new HashMap<String, String>();
-						Matcher matcher = Pattern.compile("\\$\\{[a-zA-Z0-9_\\.]+\\}").matcher(value);
+						Matcher matcher = Pattern.compile("\\$\\{[^\\$\\{]+\\}").matcher(value);
 						while (matcher.find()) {
-							tmp.put(matcher.group(), matcher.group().replaceAll("[^a-zA-Z0-9_\\.]", ""));
+							tmp.put(matcher.group(), matcher.group().replaceAll("[\\$\\{\\}]", ""));
 						}
 
 						if (ObjectUtils.isEmpty(tmp)) {
@@ -334,9 +375,9 @@ public class ExcelTemplate implements Template {
 				sourceCell.setCellValue(value);
 				
 				Map<String, String> tmp = new HashMap<String, String>();
-				Matcher matcher = Pattern.compile("\\$\\{[a-zA-Z0-9_\\.]+\\}").matcher(value);
+				Matcher matcher = Pattern.compile("\\$\\{[^\\$\\{]+\\}").matcher(value);
 				while (matcher.find()) {
-					tmp.put(matcher.group(), matcher.group().replaceAll("[^a-zA-Z0-9_\\.]", ""));
+					tmp.put(matcher.group(), matcher.group().replaceAll("[\\$\\{\\}]", ""));
 				}
 
 				if (ObjectUtils.isEmpty(tmp)) {

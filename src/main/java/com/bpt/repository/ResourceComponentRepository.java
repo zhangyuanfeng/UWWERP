@@ -11,6 +11,7 @@ import com.bpt.entity.Commodity;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
+import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
@@ -26,6 +27,10 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	public ResourceComponent findById(Integer id);
 
 	public List<ResourceComponent> findByContractresourceAndEvent(Contractresource contractresource,
+			ContractShipmentEvent event);
+	
+	@Query("select r FROM ResourceComponent r where r.contractresource = ?1 AND r.event = ?2 order by r.priceComponent.componentType ")
+	public List<ResourceComponent> findByContractresourceAndEventOrderByPriceComponent_ComponentType_Id(Contractresource contractresource,
 			ContractShipmentEvent event);
 
 	public ResourceComponent findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(Contractresource contractresource,
@@ -59,4 +64,10 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	
 	@Query("select r FROM ResourceComponent r WHERE r.bl=?1 and r.disportDeclaration is null")
 	public List<ResourceComponent> findByBlAndNullDd(Ladingbill bl);
+	
+	@Query("select r FROM ResourceComponent r WHERE r.bl=?1 and r.priceComponent.componentType=?2")
+	public List<ResourceComponent> findByBlAndComponentType(Ladingbill bl, Item componentType);
+	
+	@Query("select r FROM ResourceComponent r WHERE r.contractresource=?1 and r.priceComponent.componentType=?2")
+	public List<ResourceComponent> findByContractresourceAndComponentType(Contractresource contractresource, Item componentType);
 }
