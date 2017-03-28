@@ -84,8 +84,7 @@ public class CertOfAnalysis extends CertFile {
 		int index = 0;
 		
 		for (ResourceComponent component : resourceComponentList) {
-			if (component.getPriceComponent() == null 
-					|| component.getPriceComponent().getId() == null || component.getPriceComponent().getId().intValue() != componentType)
+			if (component.getPriceComponent() == null)
 				continue;
 			
 			String componentName = component.getComponentName();
@@ -115,6 +114,7 @@ public class CertOfAnalysis extends CertFile {
 				arr = arrList.get(count.get(code));
 			} else {
 				arr = new ArrayList<Double>();
+				arrList.add(arr);
 				
 				count.put(code, index);
 				key.put(index, code);
