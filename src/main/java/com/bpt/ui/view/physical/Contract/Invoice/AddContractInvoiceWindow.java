@@ -348,17 +348,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				return ;
 			}
 			
-			if(InvoiceDetailList.size()==0){
-				NotificationUtil.error("Cost Detail can not be null.");
-				return ;
-			}
-			for(ContractInvoiceDetail contractInvoice: InvoiceDetailList){
-				if(contractInvoice.getContractCost().getPayedAmount().equals("")){
-					NotificationUtil.error("Pay Amount can not be null.");
-					return; 
-				}
-			}
-						
 
 			// 验证是否选择同一Company
 			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
@@ -464,6 +453,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			if (!StringUtils.isTrimEmpty(msg)) {
 				Notification.show(msg);
 				return ;
+			}
+			
+			if(contractInvoiceDetails.size()==0){
+				NotificationUtil.error("Cost Detail can not be null.");
+				return;
 			}
 
 			if (contractInvoice == null) {
@@ -739,6 +733,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			TextField payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
 			try {
+				if(payAmount.getValue().equals("")){
+					return "Pay Amount can not be null.";
+				}
 				payAmount.validate();
 				save.setEnabled(true);
 				submit.setEnabled(true);
