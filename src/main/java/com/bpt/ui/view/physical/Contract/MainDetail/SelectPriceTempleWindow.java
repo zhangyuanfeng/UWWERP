@@ -174,10 +174,8 @@ public class SelectPriceTempleWindow extends Window {
 							tempMap.put(priceTemplate.getId(), priceTemplate);
 							selectedSet.add(priceTemplate.getComponentName());
 						} else {
-							if (tempMap.containsKey(priceTemplate.getId())) {
-								tempMap.remove(priceTemplate.getId());
-								selectedSet.remove(priceTemplate.getComponentName());
-							}
+							selectedSet.remove(priceTemplate.getComponentName());
+							tempMap.remove(priceTemplate.getId());
 						}
 					}
 				});
