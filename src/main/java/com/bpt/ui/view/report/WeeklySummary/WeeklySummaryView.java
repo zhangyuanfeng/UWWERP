@@ -1,10 +1,12 @@
 package com.bpt.ui.view.report.WeeklySummary;
 
 import java.math.BigDecimal;
+import java.sql.Date;
 import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.util.Date;
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -28,7 +30,6 @@ import com.vaadin.data.Property;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.IndexedContainer;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.MarginInfo;
@@ -59,15 +60,17 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 	/**
 	 * Buy列名
 	 */
-	private List<String> tabsBuy = null;
+//	private List<String> tabsBuy = null;
 	/**
 	 * Sell列名
 	 */
-	private List<String> tabsSell = null;
+//	private List<String> tabsSell = null;
 	/**
 	 * 需要传给filterTable.setVisibleColumns的数组
 	 */
 //	private String[] stringTabs = null;
+	private Map<String,Object> tabsBuy=new LinkedHashMap<String,Object>();
+	private Map<String,Object> tabsSell=new LinkedHashMap<String,Object>();
 
 	/**
 	 * Buy数据集合
@@ -110,19 +113,28 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		// 获取所需数据
 		datasBuy = reportService.findMapObj(fileName);
 		// 处理数据 获得所有列名
-		tabsBuy = new ArrayList<String>();
-		if (datasBuy != null) {
-			for (Map<String, Object> map : datasBuy) {
-				Iterator<?> iter = map.entrySet().iterator();
-				while (iter.hasNext()) {
-					Map.Entry entry = (Map.Entry) iter.next();
-					Object key = entry.getKey();
-					Object val = entry.getValue();
-					tabsBuy.add(key.toString());
-				}
-				break;
-			}
-		}
+//		tabsBuy = new ArrayList<String>();
+//		if (datasBuy != null) {
+//			for (Map<String, Object> map : datasBuy) {
+//				Iterator<?> iter = map.entrySet().iterator();
+//				while (iter.hasNext()) {
+//					Map.Entry entry = (Map.Entry) iter.next();
+//					Object key = entry.getKey();
+//					Object val = entry.getValue();
+//					tabsBuy.add(key.toString());
+//				}
+//				break;
+//			}
+//		}
+		tabsBuy.put("RESOURCE_REF", String.class.getName());
+		tabsBuy.put("SELLER", String.class.getName());
+		tabsBuy.put("CONTRACT_TYPE", String.class.getName());
+		tabsBuy.put("CONTRACT_DATE", Date.class.getName());
+		tabsBuy.put("VESSEL_NAME", String.class.getName());
+		tabsBuy.put("GRADE", String.class.getName());
+		tabsBuy.put("PRICE_SHORT_FORM", String.class.getName());
+		tabsBuy.put("IMPORT_QTY", Double.class.getName());
+		tabsBuy.put("CONTRACT_MAN", String.class.getName());
 	}
 	/**
 	 * 查询和处理Sell数据
@@ -132,19 +144,27 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		// 获取所需数据
 		datasSell = reportService.findMapObj(fileName);
 		// 处理数据 获得所有列名
-		tabsSell = new ArrayList<String>();
-		if (datasSell != null) {
-			for (Map<String, Object> map : datasSell) {
-				Iterator<?> iter = map.entrySet().iterator();
-				while (iter.hasNext()) {
-					Map.Entry entry = (Map.Entry) iter.next();
-					Object key = entry.getKey();
-					Object val = entry.getValue();
-					tabsSell.add(key.toString());
-				}
-				break;
-			}
-		}
+//		tabsSell = new ArrayList<String>();
+//		if (datasSell != null) {
+//			for (Map<String, Object> map : datasSell) {
+//				Iterator<?> iter = map.entrySet().iterator();
+//				while (iter.hasNext()) {
+//					Map.Entry entry = (Map.Entry) iter.next();
+//					Object key = entry.getKey();
+//					Object val = entry.getValue();
+//					tabsSell.add(key.toString());
+//				}
+//				break;
+//			}
+//		}
+		tabsSell.put("RESOURCE_REF", String.class.getName());
+		tabsSell.put("BUYER", String.class.getName());
+		tabsSell.put("CONTRACT_DATE", Date.class.getName());
+		tabsSell.put("VESSEL_NAME", String.class.getName());
+		tabsSell.put("GRADE", String.class.getName());
+		tabsSell.put("PRICE_SHORT_FORM", String.class.getName());
+		tabsSell.put("IMPORT_QTY", Double.class.getName());
+		tabsSell.put("CONTRACT_MAN", String.class.getName());
 	}
 
 	/**
@@ -152,7 +172,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 	 * 
 	 * @return
 	 */
-	private Component buildPagedTableTab(List<Map<String,Object>> datas,List<String> tabs) {
+	private Component buildPagedTableTab(List<Map<String,Object>> datas,Map<String,Object> tabs) {
 		/* Create FilterTable */
 		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable(datas,tabs);
 
@@ -166,7 +186,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		return mainLayout;
 	}
 
-	private PagedFilterTable<IndexedContainer> buildPagedFilterTable(List<Map<String,Object>> datas,List<String> tabs) {
+	private PagedFilterTable<IndexedContainer> buildPagedFilterTable(List<Map<String,Object>> datas,Map<String,Object> tabs) {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
 		filterTable.setPageLength(10);
 		filterTable.setWidth("100%");
@@ -408,9 +428,24 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 	 * @return
 	 */
 	@SuppressWarnings("unchecked")
-	private Container buildContainer(List<Map<String,Object>> datas,List<String> tabs) {
+	private Container buildContainer(List<Map<String,Object>> datas,Map<String,Object> tabsMap) {
 		IndexedContainer cont = new IndexedContainer();
-
+		//列名List
+		List<String> tabs=new ArrayList<String>();
+		//处理列名Map
+		Iterator<?> iter = tabsMap.entrySet().iterator();
+		while (iter.hasNext()) {
+			Map.Entry entry = (Map.Entry) iter.next();
+			Object key = entry.getKey();
+			Object val = entry.getValue();
+			//给列名赋值
+			try {
+				cont.addContainerProperty(key.toString(), Class.forName(val.toString()), null);
+			} catch (ClassNotFoundException e) {
+				e.printStackTrace();
+			}
+			tabs.add(key.toString());
+		}
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
 			for (Map dMap : datas) {
@@ -419,26 +454,14 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
 							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal|| dMap.get(cp) instanceof Double) {
-								if (cont.getContainerProperty(0, cp) == null) {
-									cont.addContainerProperty(cp, Double.class, null);
-									cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
-								} else {
-									cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
-								}
-							} else if (dMap.get(cp) instanceof Timestamp || dMap.get(cp) instanceof java.sql.Date) {
-								if (cont.getContainerProperty(0, cp) == null) {
-									cont.addContainerProperty(cp, Date.class, null);
-									cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-								} else {
-									cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-								}
+								cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+							} else if (dMap.get(cp) instanceof Timestamp) {
+								Date d=new Date(((Timestamp) dMap.get(cp)).getTime());
+								cont.getContainerProperty(i, cp).setValue(d);
+							} else if (dMap.get(cp) instanceof Date) {
+								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
 							} else {
-								if (cont.getContainerProperty(0, cp) == null) {
-									cont.addContainerProperty(cp, String.class, null);
-									cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-								} else {
-									cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-								}
+								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
 							}
 						}
 					}
@@ -446,6 +469,44 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 				i++;
 			}
 		}
+		
+		
+		
+//		if (datas != null && datas.size() > 0) {
+//			int i = 0;
+//			for (Map dMap : datas) {
+//				cont.addItem(i);
+//				if (tabs != null && tabs.size() > 0) {
+//					for (String cp : tabs) {
+//						if (dMap.get(cp) != null) {
+//							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal|| dMap.get(cp) instanceof Double) {
+//								if (cont.getContainerProperty(0, cp) == null) {
+//									cont.addContainerProperty(cp, Double.class, null);
+//									cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+//								} else {
+//									cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+//								}
+//							} else if (dMap.get(cp) instanceof Timestamp || dMap.get(cp) instanceof java.sql.Date) {
+//								if (cont.getContainerProperty(0, cp) == null) {
+//									cont.addContainerProperty(cp, Date.class, null);
+//									cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
+//								} else {
+//									cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
+//								}
+//							} else {
+//								if (cont.getContainerProperty(0, cp) == null) {
+//									cont.addContainerProperty(cp, String.class, null);
+//									cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
+//								} else {
+//									cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
+//								}
+//							}
+//						}
+//					}
+//				}
+//				i++;
+//			}
+//		}
 		return cont;
 	}
 

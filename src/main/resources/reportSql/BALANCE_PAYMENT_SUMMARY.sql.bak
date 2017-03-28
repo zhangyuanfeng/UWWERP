@@ -118,3 +118,4 @@ LEFT JOIN (
 ) AS refpayment ON refpayment.cost_id = contract_cost.id
 GROUP BY
 	contract_cost.counterparty_id
+ORDER BY company.company_name

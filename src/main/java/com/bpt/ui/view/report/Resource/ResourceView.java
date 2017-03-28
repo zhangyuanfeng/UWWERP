@@ -1,10 +1,12 @@
 package com.bpt.ui.view.report.Resource;
 
 import java.math.BigDecimal;
+import java.sql.Date;
 import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.util.Date;
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -58,7 +60,8 @@ public class ResourceView extends CustomComponent implements BaseView {
 	/**
 	 * 列名
 	 */
-	private List<String> tabs = null;
+	// private List<String> tabs = null;
+	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
 	/**
 	 * 需要传给filterTable.setVisibleColumns的数组
 	 */
@@ -68,7 +71,6 @@ public class ResourceView extends CustomComponent implements BaseView {
 	 * 数据集合
 	 */
 	private List<Map<String, Object>> datas = null;
-
 
 	@PostConstruct
 	public void OperationView() {
@@ -101,23 +103,42 @@ public class ResourceView extends CustomComponent implements BaseView {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
 		// 处理数据 获得所有列名
-		tabs = new ArrayList<String>();
-		if (datas != null) {
-			for (Map<String, Object> map : datas) {
-				Iterator<?> iter = map.entrySet().iterator();
-				while (iter.hasNext()) {
-					Map.Entry entry = (Map.Entry) iter.next();
-					Object key = entry.getKey();
-					Object val = entry.getValue();
-					tabs.add(key.toString());
-				}
-				break;
-			}
-		}
+		// tabs = new ArrayList<String>();
+		// if (datas != null) {
+		// for (Map<String, Object> map : datas) {
+		// Iterator<?> iter = map.entrySet().iterator();
+		// while (iter.hasNext()) {
+		// Map.Entry entry = (Map.Entry) iter.next();
+		// Object key = entry.getKey();
+		// Object val = entry.getValue();
+		// tabs.add(key.toString());
+		// }
+		// break;
+		// }
+		// }
 		// 需要传给filterTable.setVisibleColumns的数组
-		if (tabs != null && tabs.size() > 0) {
-			stringTabs = (String[]) tabs.toArray(new String[tabs.size()]);
-		}
+		// if (tabs != null && tabs.size() > 0) {
+		// stringTabs = (String[]) tabs.toArray(new String[tabs.size()]);
+		// }
+		tabsMap.put("BUYER", String.class.getName());
+		tabsMap.put("SCTRREF", String.class.getName());
+		tabsMap.put("GRADE", String.class.getName());
+		tabsMap.put("IMPORT_QTY", Double.class.getName());
+		tabsMap.put("VESSEL_NAME", String.class.getName());
+		tabsMap.put("DMT", Double.class.getName());
+		tabsMap.put("LOAD_DATE", Date.class.getName());
+		tabsMap.put("BUY_PRICE_SHORT_FORM", String.class.getName());
+		tabsMap.put("SELLER", String.class.getName());
+		tabsMap.put("EXPORT_QTY", Double.class.getName());
+		tabsMap.put("UNLOAD_DATE", Date.class.getName());
+		tabsMap.put("SELL_PRICE_SHORT_FORM", String.class.getName());
+		tabsMap.put("DISPORT", String.class.getName());
+		tabsMap.put("FE", Double.class.getName());
+		tabsMap.put("SI", Double.class.getName());
+		tabsMap.put("AL", Double.class.getName());
+		tabsMap.put("P", Double.class.getName());
+		tabsMap.put("S", Double.class.getName());
+		tabsMap.put("H2O", Double.class.getName());
 	}
 
 	/**
@@ -161,7 +182,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 
 		filterTable.setColumnReorderingAllowed(true);
 		filterTable.setContainerDataSource(buildContainer());
-//		filterTable.setVisibleColumns(stringTabs);
+		// filterTable.setVisibleColumns(stringTabs);
 
 		return filterTable;
 	}
@@ -383,7 +404,22 @@ public class ResourceView extends CustomComponent implements BaseView {
 	@SuppressWarnings("unchecked")
 	private Container buildContainer() {
 		IndexedContainer cont = new IndexedContainer();
-
+		// 列名List
+		List<String> tabs = new ArrayList<String>();
+		// 处理列名Map
+		Iterator<?> iter = tabsMap.entrySet().iterator();
+		while (iter.hasNext()) {
+			Map.Entry entry = (Map.Entry) iter.next();
+			Object key = entry.getKey();
+			Object val = entry.getValue();
+			// 给列名赋值
+			try {
+				cont.addContainerProperty(key.toString(), Class.forName(val.toString()), null);
+			} catch (ClassNotFoundException e) {
+				e.printStackTrace();
+			}
+			tabs.add(key.toString());
+		}
 		if (datas != null && datas.size() > 0) {
 			int i = 0;
 			for (Map dMap : datas) {
@@ -391,48 +427,16 @@ public class ResourceView extends CustomComponent implements BaseView {
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
-							if("FE".equals(cp)){
-								//元素指标数为空值时排序
-								if (cont.getContainerProperty(0, "FE") == null) {
-									cont.addContainerProperty("FE", Double.class, null);
-								}
-								if (cont.getContainerProperty(0, "SI") == null) {
-									cont.addContainerProperty("SI", Double.class, null);
-								}
-								if (cont.getContainerProperty(0, "AL") == null) {
-									cont.addContainerProperty("AL", Double.class, null);
-								}
-								if (cont.getContainerProperty(0, "P") == null) {
-									cont.addContainerProperty("P", Double.class, null);
-								}
-								if (cont.getContainerProperty(0, "S") == null) {
-									cont.addContainerProperty("S", Double.class, null);
-								}
-								if (cont.getContainerProperty(0, "H2O") == null) {
-									cont.addContainerProperty("H2O", Double.class, null);
-								}
-							}
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal|| dMap.get(cp) instanceof Double) {
-								if (cont.getContainerProperty(0, cp) == null) {
-									cont.addContainerProperty(cp, Double.class, null);
-									cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
-								} else {
-									cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
-								}
-							} else if (dMap.get(cp) instanceof Timestamp || dMap.get(cp) instanceof java.sql.Date) {
-								if (cont.getContainerProperty(0, cp) == null) {
-									cont.addContainerProperty(cp, Date.class, null);
-									cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-								} else {
-									cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-								}
+							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal
+									|| dMap.get(cp) instanceof Double) {
+								cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+							} else if (dMap.get(cp) instanceof Timestamp) {
+								Date d=new Date(((Timestamp) dMap.get(cp)).getTime());
+								cont.getContainerProperty(i, cp).setValue(d);
+							} else if (dMap.get(cp) instanceof Date) {
+								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
 							} else {
-								if (cont.getContainerProperty(0, cp) == null) {
-									cont.addContainerProperty(cp, String.class, null);
-									cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-								} else {
-									cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-								}
+								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
 							}
 						}
 					}
@@ -440,6 +444,67 @@ public class ResourceView extends CustomComponent implements BaseView {
 				i++;
 			}
 		}
+
+		// if (datas != null && datas.size() > 0) {
+		// int i = 0;
+		// for (Map dMap : datas) {
+		// cont.addItem(i);
+		// if (tabs != null && tabs.size() > 0) {
+		// for (String cp : tabs) {
+		// if (dMap.get(cp) != null) {
+		// if("FE".equals(cp)){
+		// //元素指标数为空值时排序
+		// if (cont.getContainerProperty(0, "FE") == null) {
+		// cont.addContainerProperty("FE", Double.class, null);
+		// }
+		// if (cont.getContainerProperty(0, "SI") == null) {
+		// cont.addContainerProperty("SI", Double.class, null);
+		// }
+		// if (cont.getContainerProperty(0, "AL") == null) {
+		// cont.addContainerProperty("AL", Double.class, null);
+		// }
+		// if (cont.getContainerProperty(0, "P") == null) {
+		// cont.addContainerProperty("P", Double.class, null);
+		// }
+		// if (cont.getContainerProperty(0, "S") == null) {
+		// cont.addContainerProperty("S", Double.class, null);
+		// }
+		// if (cont.getContainerProperty(0, "H2O") == null) {
+		// cont.addContainerProperty("H2O", Double.class, null);
+		// }
+		// }
+		// if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof
+		// BigDecimal|| dMap.get(cp) instanceof Double) {
+		// if (cont.getContainerProperty(0, cp) == null) {
+		// cont.addContainerProperty(cp, Double.class, null);
+		// cont.getContainerProperty(i,
+		// cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+		// } else {
+		// cont.getContainerProperty(i,
+		// cp).setValue(Double.valueOf(dMap.get(cp).toString()));
+		// }
+		// } else if (dMap.get(cp) instanceof Timestamp || dMap.get(cp)
+		// instanceof java.sql.Date) {
+		// if (cont.getContainerProperty(0, cp) == null) {
+		// cont.addContainerProperty(cp, Date.class, null);
+		// cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
+		// } else {
+		// cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
+		// }
+		// } else {
+		// if (cont.getContainerProperty(0, cp) == null) {
+		// cont.addContainerProperty(cp, String.class, null);
+		// cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
+		// } else {
+		// cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
+		// }
+		// }
+		// }
+		// }
+		// }
+		// i++;
+		// }
+		// }
 		return cont;
 	}
 
