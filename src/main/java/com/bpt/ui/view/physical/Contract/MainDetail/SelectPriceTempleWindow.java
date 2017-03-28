@@ -174,6 +174,7 @@ public class SelectPriceTempleWindow extends Window {
 							tempMap.put(priceTemplate.getId(), priceTemplate);
 							selectedSet.add(priceTemplate.getComponentName());
 						} else {
+							selectedSet.remove(priceTemplate.getComponentName());
 							tempMap.remove(priceTemplate.getId());
 						}
 					}
