@@ -18,6 +18,8 @@ public interface ContractStatusRepository
 
 	@Query("select c from ContractStatus c where c.statusName like :condition%")
 	public List<ContractStatus> findByStatusName(@Param("condition") String condition);
+	
+	public List<ContractStatus> findByActiveResourceFlag(String condition);
 
 	@Query("select t from ContractStatus t where lower(t.statusName)= lower(:name)")
 	public ContractStatus findByName(@Param("name") String name);

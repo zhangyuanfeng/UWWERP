@@ -1,5 +1,6 @@
 package com.bpt.activiti.view;
 
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -298,6 +299,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		linkInvoiceTable.setColumnHeader("counterParty", "Counter Party");
 		linkInvoiceTable.setColumnHeader("status", "Status");
 		linkInvoiceTable.setColumnHeader("amount", "Amount");
+		linkInvoiceTable.setColumnHeader("offsetamount", "Amount");
 		linkInvoiceTable.setColumnHeader("currency", "Currency");
 		linkInvoiceTable.setColumnHeader("detail", "Detail");
 
@@ -319,6 +321,17 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				if (contractInvoice.getCounterpartyId() == null)
 					return null;
 				return new Label(contractInvoice.getCounterpartyId().getCompanyCode());
+			}
+		});
+		linkInvoiceTable.addGeneratedColumn("offsetamount", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractInvoiceOffset contractInvoiceOffset = ((ContractInvoiceOffset) itemId);
+				DecimalFormat    df   = new DecimalFormat("######0.00");
+				if (contractInvoiceOffset.getAmount() == null)
+					return null;
+				return new Label(df.format(contractInvoiceOffset.getAmount()));
 			}
 		});
 		linkInvoiceTable.addGeneratedColumn("status", new ColumnGenerator() {
@@ -363,7 +376,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		});
 
 
-		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "status", "amount", "currency", "detail");
+		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "status", "amount","offsetamount", "currency", "detail");
 		return linkInvoiceTable;
 	}
 

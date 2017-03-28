@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 
@@ -35,6 +36,9 @@ public interface ContractresourceRepository extends CrudRepository<Contractresou
 	
 	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.balQty >0")
 	public List<Contractresource> findCounterPartyResource(Item Role,Commodity commodity);
+	
+	@Query("select c from Contractresource c where c.contract.roleId = ?1 AND c.commodity = ?2 AND c.balQty >0 AND c.contract.statusId in ?3 ")
+	public List<Contractresource> findActiveCounterPartyResource(Item Role,Commodity commodity,List<ContractStatus> statusList);
 
 	@Query("select SUM(quantity) from Contractresource c where c.counterpartyResource = ?1")
 	public Double findCounterPartyAmnout(Contractresource contractresource);

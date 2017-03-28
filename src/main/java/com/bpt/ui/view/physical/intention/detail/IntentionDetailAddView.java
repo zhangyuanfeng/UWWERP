@@ -116,11 +116,13 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		traderBox.clear();
 		if (contract.getTraderId() != null)
 			traderBox.setValue(contract.getTraderId());
-
+		else traderBox.setValue(getCurrentUser());
+		
 		operationUserBox.clear();
 		if (contract.getOperationUserId() != null)
 			operationUserBox.setValue(contract.getOperationUserId());
-
+		else operationUserBox.setValue(getCurrentUser());
+		
 		brokerBox.clear();
 		if (contract.getBroker() != null)
 			brokerBox.setValue(contract.getBroker());

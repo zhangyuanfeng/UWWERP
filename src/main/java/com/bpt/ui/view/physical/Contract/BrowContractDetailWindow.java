@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -20,11 +21,13 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
+import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
@@ -90,6 +93,8 @@ public class BrowContractDetailWindow extends Window {
 	private Label regardCounterparty;
 	private Label paymentDueDate;
 	
+	private Button restoreSubmit;
+	
 	private Contract contract;
 	
 	// 主信息容器
@@ -107,6 +112,8 @@ public class BrowContractDetailWindow extends Window {
 	
 	private ContractresourceService contractresourceService;
 	
+	private ContractService contractService;
+	
 	private ContractresourcePriceService contractresourcePriceService;
 	
 	private VerticalLayout commodityLayout;
@@ -121,6 +128,8 @@ public class BrowContractDetailWindow extends Window {
 		
 		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
 		
+		contractService = context.getBean(ContractService.class);
+				
 		this.context = context;
 	}
 
@@ -140,6 +149,11 @@ public class BrowContractDetailWindow extends Window {
 		mainInfoPanel = new ERPPanel();
 		mainInfoPanel.setHeader("Main Detail");
 		mainLayout.addComponent(mainInfoPanel);
+		
+		// 恢复合同
+		restoreSubmit = new Button("Recover Contract");
+		restoreSubmit.addStyleName("erp-btn erp-primary");
+		mainInfoPanel.addHeaderComponents(restoreSubmit);
 		
 		// gridview
 				GridLayout mainInfo = new GridLayout(6, 10);
@@ -389,6 +403,24 @@ public class BrowContractDetailWindow extends Window {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		
 		this.contract = contract;
+		
+		if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractCancel){
+			restoreSubmit.setVisible(true);
+			restoreSubmit.addClickListener(e->{
+				ContractStatus draftStatus = new ContractStatus();
+				draftStatus.setId(ItemConstants.CONTRACT_STATUS_ContractDraft);
+				contract.setStatusId(draftStatus);
+				contract.setUpdateBy(getCurrentUser());
+				contract.setUpdateTime(new Date());
+				contractService.save(contract);
+				
+				close();
+				ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+				view.refresh();
+			});
+		}else{
+			restoreSubmit.setVisible(false);
+		}
 
 		refName.setValue(contract.getContractId());
 		role.setValue(contract.getRoleId().getName());
@@ -867,5 +899,7 @@ public class BrowContractDetailWindow extends Window {
 				}
 	}
 	
-	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 }

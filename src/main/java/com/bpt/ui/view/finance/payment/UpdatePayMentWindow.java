@@ -379,7 +379,6 @@ public class UpdatePayMentWindow extends Window {
 			 }
 			 
 			contractPayment = getContractPayment();
-			contractPayment.setBankAccount((BankAccount) accountBox.getValue());
 			contractPayment.setPaymentTerm((Item) paymentTermsBox.getValue());
 			contractPayment.setPaymentDate(paymentDateField.getValue());
 			Item status = itemService.findById(38);
@@ -388,7 +387,7 @@ public class UpdatePayMentWindow extends Window {
 
 			if (contractPayment.getPaymentTerm().getId().equals(169)) {
 				TrustReceipt trustReceipt = new TrustReceipt();
-				trustReceipt.setBankAccount(contractPayment.getBankAccount());
+				trustReceipt.setBankAccount((BankAccount) accountBox.getValue());
 				trustReceipt.setExpireDate(trExpriedDate.getValue());
 				trustReceipt.setCreateUser(getCurrentUser());
 				trustReceipt.setCreateDate(new Date());
