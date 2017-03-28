@@ -36,4 +36,6 @@ public interface ItemRepository extends CrudRepository<Item, Integer> {
 	 
 	 public Item findByItemGroupAndName(ItemGroup gourpid, String name) ;
 
+	 @Query("select t from Item t where lower(t.name) =:name")
+	 public Item findByCommodityName(String name);
 }

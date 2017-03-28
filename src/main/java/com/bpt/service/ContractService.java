@@ -84,5 +84,10 @@ public class ContractService {
 		return contract_ref;
 	}
 	
+	public List<Contract> findByContractId(){
+		return contractRepository.findByContractId();
+		
+	}
+	
 	
 }

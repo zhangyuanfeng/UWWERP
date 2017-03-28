@@ -174,6 +174,16 @@ public class StringConstants {
     public static final String COMPANY_DATA_IMPORT = "公司导入";
     public static final String TRADE_DATA_IMPORT = "交易数据导入";
  
+    //意向
+    public static final String OFFER_REF="Offer Ref";
+    public static final String CONTRACT_RESOURCE_REF="Resource Ref";
+    public static final String OPERATION_USER="Operation User";
+    public static final String OFFER_COUNTERY_PARTY="Offer CounteryParty"; 
+    public static final String OFFER_STATUS="Offer Status";
+    public static final String COMMODITY="Commodity";
+    public static final String OFFER_DATE="Offer Date";
+    
+    
     // 需求
     public static final String REQUIRE_DATA_IMPORT = "需求数据导入";
     public static final String MODLE_DOWNLOAD = "模版下载";

@@ -363,13 +363,13 @@ public class IntentionDetailView extends CustomComponent {
 		infoGrid.addComponent(statusValueLabel, 5, 0);
 
 		// Counterparty
-		Label counterpartyLabel = new Label("Counterparty");
+		Label counterpartyLabel = new Label("Offer Counterparty");
 		counterpartyLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(counterpartyLabel, 0, 1);
 		counterpartyBox = new ComboBox();
 		counterpartyBox.addStyleName("erp-form-control");
 		counterpartyBox.setRequired(true);
-		counterpartyBox.setRequiredError("Counterparty can not be null.");
+		counterpartyBox.setRequiredError("Offer Counterparty can not be null.");
 		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
@@ -511,11 +511,8 @@ public class IntentionDetailView extends CustomComponent {
 
 	// 编辑界面对应的按钮的创建
 	public void buildEditBtn() {
-		// actionLayout.removeAllComponents();
 		infoPanel.removeAllHeaderComponents();
-		// actionLayout.addComponent(submitBtn);
 		infoPanel.addHeaderBtns(submitBtn);
-		// actionLayout.addComponent(cancelBtn);
 		infoPanel.addHeaderBtns(cancelBtn);
 	}
 
@@ -633,8 +630,8 @@ public class IntentionDetailView extends CustomComponent {
 		if (contract.getStatusId() != null)
 			statusValueLabel.setValue(contract.getStatusId().getStatusName());
 
-		if (contract.getCounterpartyId() != null)
-			counterpartyLLabel.setValue(contract.getCounterpartyId().getCompanyName());
+		if (contract.getOfferCounterparty() != null)
+			counterpartyLLabel.setValue(contract.getOfferCounterparty().getCompanyName());
 		if (contract.getCostCenter() != null)
 			costCenterLabel.setValue(contract.getCostCenter().getName());
 		if (contract.getTraderId() != null)
@@ -681,8 +678,8 @@ public class IntentionDetailView extends CustomComponent {
 		if (contract.getStatusId() != null)
 			statusValueLabel.setValue(contract.getStatusId().getStatusName());
 
-		if (contract.getCounterpartyId() != null)
-			counterpartyLLabel.setValue(contract.getCounterpartyId().getCompanyName());
+		if (contract.getOfferCounterparty() != null)
+			counterpartyLLabel.setValue(contract.getOfferCounterparty().getCompanyName());
 		if (contract.getCostCenter() != null)
 			costCenterLabel.setValue(contract.getCostCenter().getName());
 		if (contract.getTraderId() != null)
@@ -721,7 +718,7 @@ public class IntentionDetailView extends CustomComponent {
 		roleValueBox.setValue(contract.getRoleId());
 		statusValue.setValue(contract.getStatusId().getStatusName());
 
-		counterpartyBox.setValue(contract.getCounterpartyId());
+		counterpartyBox.setValue(contract.getOfferCounterparty());
 		costCenterBox.setValue(contract.getCostCenter());
 		traderBox.setValue(contract.getTraderId());
 
@@ -748,7 +745,7 @@ public class IntentionDetailView extends CustomComponent {
 		contract.setRoleId((Item) roleValueBox.getValue());
 		// 状态不修改
 
-		contract.setCounterpartyId((Company) counterpartyBox.getValue());
+		contract.setOfferCounterparty((Company) counterpartyBox.getValue());
 		contract.setCostCenter((CompanyTeam) costCenterBox.getValue());
 		contract.setTraderId((User) traderBox.getValue());
 
