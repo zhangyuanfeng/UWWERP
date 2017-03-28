@@ -96,8 +96,7 @@ public class InvoiceADApprove extends ApproveFile {
 		int index = 0;
 		
 		for (ResourceComponent component : resourceComponentList) {
-			if (component.getPriceComponent() == null 
-					|| component.getPriceComponent().getId() == null || component.getPriceComponent().getId().intValue() != componentType)
+			if (component.getPriceComponent() == null)
 				continue;
 			
 			String componentName = component.getComponentName();
@@ -113,6 +112,7 @@ public class InvoiceADApprove extends ApproveFile {
 				arr = arrList.get(count.get(code));
 			} else {
 				arr = new ArrayList<Double>();
+				arrList.add(arr);
 				
 				count.put(code, index);
 				key.put(index, code);
@@ -176,7 +176,7 @@ public class InvoiceADApprove extends ApproveFile {
 		}
 		
 		// 精确3位小数
-		ave  = sum .divide(new BigDecimal(count ), 3, BigDecimal.ROUND_HALF_UP);
+		ave  = sum .divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
 
 		return ave;
 	}
