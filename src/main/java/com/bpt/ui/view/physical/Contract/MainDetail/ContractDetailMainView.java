@@ -286,10 +286,6 @@ public class ContractDetailMainView extends CustomComponent {
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
 				
-				if (contract.getStatusId() != null || contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
-					downloadButton.setEnabled(false);
-				}
-
 				// Delete Button
 				Button deleteBtn = new Button(FontAwesome.TRASH_O);
 				deleteBtn.addClickListener(e -> {
@@ -309,6 +305,14 @@ public class ContractDetailMainView extends CustomComponent {
 					table.setPageLength(table.getItemIds().size());
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
+				
+				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
+					deleteBtn.setVisible(true);
+				} else {
+					deleteBtn.setVisible(false);
+				}
+				
 				return operationLayout;
 			}
 		});

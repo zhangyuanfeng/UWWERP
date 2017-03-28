@@ -1667,6 +1667,7 @@ public class AddCommodityWindow extends Window {
 		
 		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
 		
+		finalPriceSet.clear();
 		if (!ObjectUtils.isEmpty(finalList)) {
 			for (ContractResourcePrice finalP : finalList) {
 				finalPriceSet.add(finalP.getComponentName());
@@ -1684,6 +1685,7 @@ public class AddCommodityWindow extends Window {
 		
 		provisionalPriceTable.setPageLength(provisionalPriceContainer.getItemIds().size());
 		
+		provisionalPriceSet.clear();
 		if (!ObjectUtils.isEmpty(provisionalList)) {
 			for (ContractResourcePrice provisional : provisionalList) {
 				provisionalPriceSet.add(provisional.getComponentName());
