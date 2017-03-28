@@ -283,9 +283,8 @@ public class ExcelTemplate implements Template {
 					// 空行
 					sheet.shiftRows(iteratorRowNum, sheet.getLastRowNum(), 1);
 					sheet.createRow(iteratorRowNum);
+					iteratorRowNum ++;
 				}
-				
-				iteratorRowNum ++;
 				
 				for (int r = stratRowNum; r <= lastRowNum; r++) {
 					// 获取指定数据行

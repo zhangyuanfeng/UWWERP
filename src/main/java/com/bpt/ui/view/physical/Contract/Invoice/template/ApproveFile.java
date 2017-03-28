@@ -130,34 +130,34 @@ public class ApproveFile {
 			main.put("${origin}", StringUtils.ObjectToString(commodity.getCountry().getName()));
 		
 		// Chemical Analysis
-		setListConfig(ItemConstants.ITEM_COMMODITY_COMPONENT, BL, map);
+		setListConfig(ItemConstants.ITEM_COMMODITY_COMPONENT, BL, map, main);
 		
 		// Physical Analysis
-		setListConfig(ItemConstants.ITEM_PHYSICAL_COMPONENT, BL, map);
+		setListConfig(ItemConstants.ITEM_PHYSICAL_COMPONENT, BL, map, main);
 		
 		// Quantity Analysis
-		setListConfig(ItemConstants.ITEM_QUANTITY_COMPONENT, BL, map);
+		setListConfig(ItemConstants.ITEM_QUANTITY_COMPONENT, BL, map, main);
 
 		if (invoice.getCurrency() != null)
-			map.put("${currency}", invoice.getCurrency().getName());
+			main.put("${currency}", invoice.getCurrency().getName());
 		else if (contractresource.getCurrency() != null)
-			map.put("${currency}", contractresource.getCurrency().getName());
+			main.put("${currency}", contractresource.getCurrency().getName());
 		
-		map.put("${provisionalPrice}", "");
+		main.put("${provisionalPrice}", "");
 		
 		if (contractresource.getUint() != null)
-			map.put("${uint}", contractresource.getUint().getName());
+			main.put("${uint}", contractresource.getUint().getName());
 		
 		if (contractresource.getIncoterms() != null) {
 			switch (contractresource.getIncoterms().getName()) {
 			case "FOB" :
-				map.put("${incoterms}", contractresource.getIncoterms().getName());
+				main.put("${incoterms}", contractresource.getIncoterms().getName());
 				break;
 			case "CFR" :
-				map.put("${incoterms}", contractresource.getIncoterms().getName() + " " + map.get("${dischargePort}"));
+				main.put("${incoterms}", contractresource.getIncoterms().getName() + " " + map.get("${dischargePort}"));
 				break;
 			case "CIF" :
-				map.put("${incoterms}", contractresource.getIncoterms().getName() + " " + map.get("${dischargePort}"));
+				main.put("${incoterms}", contractresource.getIncoterms().getName() + " " + map.get("${dischargePort}"));
 				break;
 			default :
 				break ;
@@ -165,14 +165,14 @@ public class ApproveFile {
 		}
 		
 		Double amount = invoice.getAmount() == null ? 0D : invoice.getAmount();
-		map.put("${grossValue}", df.format(amount));
+		main.put("${grossValue}", df.format(amount));
 		
 		String quantity = StringUtils.ObjectToString(map.get("${quantity}"));
 		if (quantity.matches("^\\d+(.\\d*)?$")) {
 			BigDecimal price = new BigDecimal(quantity);
 			price = price.divide(new BigDecimal(amount), 2, BigDecimal.ROUND_HALF_UP);
 			
-			map.put("${provisionalPrice}", price.toString());
+			main.put("${provisionalPrice}", price.toString());
 		}
 		
 		// Offset Invoice
@@ -205,12 +205,12 @@ public class ApproveFile {
 			balanceAmount = balanceAmount.subtract(new BigDecimal(amountLess));
 		}
 		
-		map.put("${balanceAmount}", balanceAmount.toString());
+		main.put("${balanceAmount}", balanceAmount.toString());
 		
 		return map;
 	}
 	
-	protected void setListConfig(int componentType, Ladingbill BL, Map<String, Object> map) {
+	protected void setListConfig(int componentType, Ladingbill BL, Map<String, Object> map, Map<String, String> main) {
 		if (ObjectUtils.isEmpty(map))
 			return ;
 		
@@ -327,7 +327,7 @@ public class ApproveFile {
 				tmp.put("${chemicalValueCIQ}", value[1].toString());
 				tmp.put("${chemicalValueStt}", value[2].toString());
 				if (code.toLowerCase().equals("moisture"))
-					map.put("${Moisture}", value[0]);
+					main.put("${Moisture}", value[0].toString());
 				break;
 			case ItemConstants.ITEM_PHYSICAL_COMPONENT :
 				tmp.put("${physicalParam}", code);
@@ -336,11 +336,11 @@ public class ApproveFile {
 				tmp.put("${physicalValueStt}", value[2].toString());
 			case ItemConstants.ITEM_QUANTITY_COMPONENT :
 				if (code.toLowerCase().equals("wmt")) {
-					map.put("${quantity}", value[0]);
-					map.put("${quantityCIQ}", value[1]);
-					map.put("${quantityStt}", value[2]);
+					main.put("${quantity}", value[0].toString());
+					main.put("${quantityCIQ}", value[1].toString());
+					main.put("${quantityStt}", value[2].toString());
 				} else if (code.toLowerCase().equals("dmt")) {
-					map.put("${quantityDry}", value[0]);
+					main.put("${quantityDry}", value[0].toString());
 				} 
 				break;
 			default :
