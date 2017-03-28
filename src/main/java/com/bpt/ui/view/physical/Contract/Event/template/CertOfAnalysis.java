@@ -73,7 +73,7 @@ public class CertOfAnalysis extends CertFile {
 		
 		Item type = new Item();
 		type.setId(componentType);
-		List<ResourceComponent> resourceComponentList = resourceComponentService.findByBlAndAndComponentType(BL, type);
+		List<ResourceComponent> resourceComponentList = resourceComponentService.findByBlAndComponentType(BL, type);
 		
 		if (ObjectUtils.isEmpty(resourceComponentList))
 			return ;

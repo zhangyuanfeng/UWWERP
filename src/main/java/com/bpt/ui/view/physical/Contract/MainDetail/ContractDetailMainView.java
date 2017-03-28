@@ -306,12 +306,16 @@ public class ContractDetailMainView extends CustomComponent {
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 				
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
+/*				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
 						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
 					deleteBtn.setVisible(true);
 				} else {
 					deleteBtn.setVisible(false);
 				}
+*/				
+				
+				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted)
+					deleteBtn.setVisible(false);
 				
 				return operationLayout;
 			}

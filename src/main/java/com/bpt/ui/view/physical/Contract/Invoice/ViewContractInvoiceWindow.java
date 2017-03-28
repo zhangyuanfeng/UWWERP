@@ -16,6 +16,8 @@ import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
+import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceADApprove;
+import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceDNpprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceFApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoicePAApprove;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoicePApprove;
@@ -382,6 +384,12 @@ public class ViewContractInvoiceWindow extends Window {
 			
 			switch (contractInvoice.getInvoiceType().getId().intValue()) {
 			case ItemConstants.ITEM_INVOICE_ADVANCE :
+				InvoiceADApprove ADpprove = context.getBean(InvoiceADApprove.class);
+				// 根据合同数据以及模板文件，进行初始化
+				excelTemplate.initData(ADpprove.getConfig(contractInvoice), "Invoice_AD_Approve.xlsx");
+				StreamResource ADpproveResource = new StreamResource(excelTemplate, "Invoice_AD_Approve.xlsx"); 
+				FileDownloader ADpproveDownloader = new FileDownloader(ADpproveResource); 
+				ADpproveDownloader.extend(InvoiceDownload);
 				break;
 			case ItemConstants.ITEM_INVOICE_PROVISION :
 				InvoicePApprove PApprove = context.getBean(InvoicePApprove.class);
@@ -408,6 +416,12 @@ public class ViewContractInvoiceWindow extends Window {
 				FApproveDownloader.extend(InvoiceDownload);
 				break;
 			case ItemConstants.ITEM_INVOICE_DEBIT_NOTE :
+				InvoiceDNpprove DNpprove = context.getBean(InvoiceDNpprove.class);
+				// 根据合同数据以及模板文件，进行初始化
+				excelTemplate.initData(DNpprove.getConfig(contractInvoice), "Invoice_DN_Approve.xlsx");
+				StreamResource DNpproveResource = new StreamResource(excelTemplate, "Invoice_DN_Approve.xlsx"); 
+				FileDownloader DNpproveDownloader = new FileDownloader(DNpproveResource); 
+				DNpproveDownloader.extend(InvoiceDownload);
 				break;
 			case ItemConstants.ITEM_INVOICE_CREDIT_NOTE :
 				break;
