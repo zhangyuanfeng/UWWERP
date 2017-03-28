@@ -84,7 +84,11 @@ public class ResourceComponentService {
 		return resourceComponentRepository.findByBlAndNullDd(bl);
 	}
 	
-	public List<ResourceComponent> findByBlAndAndComponentType(Ladingbill bl, Item componentType) {
-		return resourceComponentRepository.findByBlAndAndComponentType(bl, componentType);
+	public List<ResourceComponent> findByBlAndComponentType(Ladingbill bl, Item componentType) {
+		return resourceComponentRepository.findByBlAndComponentType(bl, componentType);
+	}
+	
+	public List<ResourceComponent> findByContractresourceAndComponentType(Contractresource contractresource, Item componentType) {
+		return resourceComponentRepository.findByContractresourceAndComponentType(contractresource, componentType);
 	}
 }

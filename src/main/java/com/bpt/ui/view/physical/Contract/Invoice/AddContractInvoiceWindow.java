@@ -376,7 +376,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			if (!StringUtils.isTrimEmpty(msg)) {
 				Notification.show(msg);
 				return ;
-				return;
 			}
 
 			if (contractInvoice == null) {

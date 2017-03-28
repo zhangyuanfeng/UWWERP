@@ -66,5 +66,8 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	public List<ResourceComponent> findByBlAndNullDd(Ladingbill bl);
 	
 	@Query("select r FROM ResourceComponent r WHERE r.bl=?1 and r.priceComponent.componentType=?2")
-	public List<ResourceComponent> findByBlAndAndComponentType(Ladingbill bl, Item componentType);
+	public List<ResourceComponent> findByBlAndComponentType(Ladingbill bl, Item componentType);
+	
+	@Query("select r FROM ResourceComponent r WHERE r.contractresource=?1 and r.priceComponent.componentType=?2")
+	public List<ResourceComponent> findByContractresourceAndComponentType(Contractresource contractresource, Item componentType);
 }
