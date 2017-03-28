@@ -51,7 +51,7 @@ public class ContractPayment implements Serializable {
 	private Letterofcredit lc;
 	
 	@Temporal(TemporalType.DATE)
-	@Column(name="payment_due_date")
+	@Column(name="payment_due_date")
 	private Date paymentDueDate;
 	
 	@Temporal(TemporalType.DATE)
