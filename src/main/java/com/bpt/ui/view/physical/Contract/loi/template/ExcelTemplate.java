@@ -265,7 +265,7 @@ public class ExcelTemplate implements Template {
 		
 		Map<String, String> sourceMap = ObjectUtils.isEmpty(listMap) ? new HashMap<String, String>() : listMap.get(0);
 		
-		// 可用的最后一行
+		// 可用的第一行
 		int stratRowNum = blockStartCell.getRowIndex();
 		// 可用的最后一行
 		int lastRowNum = blockEndCell.getRowIndex();
@@ -277,10 +277,14 @@ public class ExcelTemplate implements Template {
 			int iteratorRowNum = blockEndCell.getRowIndex() + 1;
 						
 			for (Map<String, String> map : listMap) {
-				// 空行
-				sheet.shiftRows(iteratorRowNum, sheet.getLastRowNum(), 1);
-				sheet.createRow(iteratorRowNum);
-				iteratorRowNum ++;
+				
+				// 复制同行
+				if(stratRowNum < lastRowNum) {
+					// 空行
+					sheet.shiftRows(iteratorRowNum, sheet.getLastRowNum(), 1);
+					sheet.createRow(iteratorRowNum);
+					iteratorRowNum ++;
+				}
 				
 				for (int r = stratRowNum; r <= lastRowNum; r++) {
 					// 获取指定数据行
