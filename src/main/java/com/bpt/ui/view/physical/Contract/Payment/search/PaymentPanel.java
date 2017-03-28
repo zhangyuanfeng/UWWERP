@@ -1,0 +1,258 @@
+package com.bpt.ui.view.physical.Contract.Payment.search;
+
+import java.util.List;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterTable;
+
+import com.bpt.entity.ContractPayment;
+import com.bpt.entity.Item;
+import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ItemService;
+import com.bpt.service.PaymentSearchService;
+import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
+import com.bpt.ui.view.physical.Contract.Payment.BrowsePaymentWindow;
+import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
+import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
+import com.bpt.util.ERPPanel;
+import com.constant.ItemConstants;
+import com.constant.StringConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.CustomTable;
+import com.vaadin.ui.CustomTable.ColumnGenerator;
+import com.vaadin.ui.CustomTable.RowHeaderMode;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.MenuBar;
+import com.vaadin.ui.MenuBar.Command;
+import com.vaadin.ui.MenuBar.MenuItem;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class PaymentPanel extends CustomComponent {
+
+	@Autowired
+	private ApplicationContext context;
+	@Autowired
+	private PaymentSearchService tableSearchService;
+	@Autowired
+	private ContractPaymentService contractPaymentService;
+	@Autowired
+	private ItemService itemService;
+
+	private PaymentView paymentView;
+	private MenuBar statusMenuBar;
+	private BeanItemContainer<PaymentResponse> container;
+	private Button setPaymentRequest;
+
+	private PaymentRequest paymentRequest = new PaymentRequest();
+
+	public PaymentPanel(Item paymentRole) {
+		paymentRequest.setPaymentRole(paymentRole);
+	}
+
+	public PaymentRequest getPaymentRequest() {
+		return paymentRequest;
+	}
+
+	public void updateData() {
+		List<PaymentResponse> paymentResponses = tableSearchService.findPaymentBySql(paymentRequest);
+
+		container.removeAllItems();
+		container.addAll(paymentResponses);
+	}
+
+	@PostConstruct
+	private void init() {
+		initUI();
+		initEvent();
+	}
+
+	private void initEvent() {
+		setPaymentRequest.addClickListener(e -> {
+			Window window = context.getBean(PaymentRequestWindow.class, this);
+			UI.getCurrent().addWindow(window);
+		});
+	}
+
+	private void initUI() {
+		// 使用Panel来处理
+		ERPPanel panel = new ERPPanel();
+		if (paymentRequest.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+			panel.setHeader(StringConstants.RECEIVING_LIST);
+		} else {
+			panel.setHeader(StringConstants.PAYMENT_LIST);
+		}
+		setCompositionRoot(panel);
+
+		// 主要内容
+		VerticalLayout mainLayout = buildMainLayout();
+		panel.addBodyContent(mainLayout);
+	}
+
+	private VerticalLayout buildMainLayout() {
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+
+		// 选项
+		CssLayout menuBar = buildMenuBar();
+		mainLayout.addComponent(menuBar);
+
+		// 表格
+		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		mainLayout.addComponent(table);
+
+		return mainLayout;
+	}
+
+	// 可过滤表格
+	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
+
+		table.setPageLength(5);
+		table.setWidth("100%");
+		table.setFilterBarVisible(true);
+		table.addStyleName("erp-table erp-table-striped");
+
+		table.setSelectable(true);
+		table.setImmediate(true);
+		table.setMultiSelect(true);
+
+		table.setRowHeaderMode(RowHeaderMode.INDEX);
+		table.setColumnReorderingAllowed(true);
+		table.setColumnCollapsingAllowed(true);
+		table.setFilterDecorator(new PaymentDecorator());
+
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				PaymentResponse paymentResponse = (PaymentResponse) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+
+				Button browseButton = new Button("Browse");
+				browseButton.addStyleName("link erp-txt-blue");
+				operationLayout.addComponents(browseButton);
+				browseButton.addClickListener(e -> {
+					ContractPayment contractPayment = contractPaymentService.findById(paymentResponse.getPaymentId());
+					BrowsePaymentWindow browsePaymentWindow = context.getBean(BrowsePaymentWindow.class);
+					browsePaymentWindow.initData(contractPayment);
+					browsePaymentWindow.setWidth("1500");
+					UI.getCurrent().addWindow(browsePaymentWindow);
+				});
+
+				if (paymentResponse.getStatusId() != null
+						&& (paymentResponse.getStatusId() == ItemConstants.ITEM_PAYMENT_DRAFT
+								|| paymentResponse.getStatusId() == ItemConstants.ITEM_PAYMENT_REJECT)) {
+					Button editButton = new Button("Edit");
+					editButton.addClickListener(e -> {
+						ContractPayment contractPayment = contractPaymentService
+								.findById(paymentResponse.getPaymentId());
+						AddContractPaymentWindow addContractPaymentWindow = new AddContractPaymentWindow(context,
+								paymentView);
+						addContractPaymentWindow.initEditData(contractPayment);
+						addContractPaymentWindow.setContract(null);
+						addContractPaymentWindow.setWidth("1350px");
+						UI.getCurrent().addWindow(addContractPaymentWindow);
+					});
+					editButton.setStyleName("link");
+					operationLayout.addComponents(editButton);
+				}
+				return operationLayout;
+			}
+		});
+
+		container = new BeanItemContainer<>(PaymentResponse.class);
+		table.setContainerDataSource(container);
+
+		// 控制标题
+
+		table.setColumnHeader("dnRef", "DN No.");
+		table.setColumnHeader("statusName", "Status");
+		table.setColumnHeader("resourceRef", "Resource reference");
+		table.setColumnHeader("contractRef", "Cre No.");
+		table.setColumnHeader("roleName", "ROLE");
+		table.setColumnHeader("counterCompanyCode", "Cpunter party");
+		table.setColumnHeader("settlementCompanyCode", "Settlememt party");
+		table.setColumnHeader("amount", "Amount");
+		table.setColumnHeader("operationUserName", "Operation user");
+		table.setColumnHeader("paymentTermsName", "Payment terms");
+		table.setColumnHeader("inputDate", "Key-in date");
+		table.setColumnHeader("inputUserName", "Key-in person");
+		table.setColumnHeader("action", "Action");
+
+		// 控制排序，与字段
+		if (paymentRequest.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
+			table.setColumnHeader("paymentRef", "Receiving No.");
+			table.setColumnHeader("bankCompanyCode", "Receiving bank");
+			table.setColumnHeader("account", "Receiving account");
+			table.setColumnHeader("paymentDate", "Date of receive");
+
+			table.setVisibleColumns("paymentRef", "dnRef", "statusName", "resourceRef", "contractRef", "roleName",
+					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
+					"bankCompanyCode", "account", "paymentDate", "inputDate", "inputUserName", "action");
+		} else {
+			table.setColumnHeader("paymentRef", "Payment No.");
+			table.setColumnHeader("bankCompanyCode", "Payment bank");
+			table.setColumnHeader("account", "Payment account");
+			table.setColumnHeader("paymentDate", "Payment Date");
+
+			table.setVisibleColumns("paymentRef", "statusName", "resourceRef", "contractRef", "roleName",
+					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
+					"bankCompanyCode", "account", "paymentDate", "inputDate", "inputUserName", "action");
+		}
+		return table;
+	}
+
+	private CssLayout buildMenuBar() {
+		// 工具条布局
+		CssLayout mainLayout = new CssLayout();
+		mainLayout.setWidth("100%");
+
+		statusMenuBar = new MenuBar();
+		statusMenuBar.addStyleName("erp-menubar");
+		mainLayout.addComponent(statusMenuBar);
+		List<Item> paymentStatusList = itemService.findByGroup(ItemConstants.GROUP_PAYMENT_STATUS);
+		for (Item item : paymentStatusList) {
+			statusMenuBar.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
+		}
+
+		setPaymentRequest = new Button("Set Condition");
+		setPaymentRequest.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(setPaymentRequest);
+		return mainLayout;
+
+	}
+
+	// 根据状态搜索payment列表
+	class SearchCommand implements Command {
+		private Item status;
+
+		public SearchCommand(Item status) {
+			this.status = status;
+		}
+
+		@Override
+		public void menuSelected(MenuItem selectedItem) {
+			for (MenuItem it : statusMenuBar.getItems()) {
+				it.setChecked(false);
+			}
+			selectedItem.setChecked(true);
+			paymentRequest.setStatus(status);
+			updateData();
+		}
+
+	}
+}
