@@ -782,6 +782,23 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			payAmount.addValueChangeListener(e -> {
 				try {
 					payAmount.validate();
+					
+					Double payAmountTmp = 0D;
+					if (!StringUtils.isTrimEmpty(payAmount.getValue())) {
+						payAmountTmp = new Double(payAmount.getValue());
+					}
+					
+					Double balAmountTmp = 0D;
+					if (!StringUtils.isTrimEmpty(balAmount.getValue())) {
+						balAmountTmp = new Double(balAmount.getValue());
+					}
+					
+					if (payAmountTmp.doubleValue() > balAmountTmp.doubleValue()) {
+						Notification.show("Pay Amount can not exceed Bal. Amount.");
+						submit.setEnabled(false);
+						return;
+					}
+					
 					Double totalAmount = 0.0;
 					for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 						int iid = (Integer) ids.next();
@@ -880,6 +897,23 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				payAmount.addValueChangeListener(e -> {
 					try {
 						payAmount.validate();
+						
+						Double payAmountTmp = 0D;
+						if (!StringUtils.isTrimEmpty(payAmount.getValue())) {
+							payAmountTmp = new Double(payAmount.getValue());
+						}
+						
+						Double balAmountTmp = 0D;
+						if (!StringUtils.isTrimEmpty(balAmount.getValue())) {
+							balAmountTmp = new Double(balAmount.getValue());
+						}
+						
+						if (payAmountTmp.doubleValue() > balAmountTmp.doubleValue()) {
+							Notification.show("Pay Amount can not exceed Bal. Amount.");
+							submit.setEnabled(false);
+							return;
+						}
+						
 						Double totalAmount = 0.0;
 						for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 							int iid = (Integer) ids.next();

@@ -38,6 +38,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LetterofcreditHistoryService;
 import com.bpt.service.PlaceService;
+import com.bpt.ui.view.physical.Contract.LC.LCRefresh;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -133,6 +134,7 @@ public class LCAmendWindow extends Window{
 	@Autowired
 	private ApplicationContext context;
 	
+	private LCRefresh lcRefresh;
 
 	@Autowired
 	private RepositoryService repositoryService;
@@ -142,16 +144,23 @@ public class LCAmendWindow extends Window{
 	
 	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
 	
-	public LCAmendWindow(@Autowired ApplicationContext context){
+	public LCAmendWindow(@Autowired ApplicationContext context, LCRefresh lcRefresh){
+		super();
+		this.lcRefresh = lcRefresh;
 		
-		formService = context.getBean(FormService.class);
+		itemService = context.getBean(ItemService.class);
+		companyService = context.getBean(CompanyService.class);
+		placeService = context.getBean(PlaceService.class);
+		lcService = context.getBean(LCService.class);
+		lcResourceService = context.getBean(LCResourceService.class);
 		repositoryService = context.getBean(RepositoryService.class);
-
-	}
-	
-	@PostConstruct
-	public void init(){
-		LcResourceMappingList = new Vector(); 
+		formService = context.getBean(FormService.class);
+		lcHistoryService = context.getBean(LetterofcreditHistoryService.class);
+		lcResourceHistService = context.getBean(LCResourceHistService.class);
+		
+		LcResourceMappingList = new Vector<>(); 
+		LcResourceMappingList = new Vector<>();
+		
 		initUI();
 		initEvent();
 	}
@@ -457,10 +466,14 @@ public class LCAmendWindow extends Window{
 		UI.getCurrent().addWindow(addLCDetailWindow);
 
 	});	
-		
-		
 
     submit.addClickListener(e->{
+    	if (lc.getStatus().getId() == ItemConstants.ITEM_LC_AMEND) {
+    		NotificationUtil.error("L/C has been in Amend State, no operation.");
+			submit.setEnabled(false);
+			return ;
+		}
+    	
 		submit.setEnabled(false);
 		
 		LetterofcreditHistory lchistory = new LetterofcreditHistory();
@@ -468,8 +481,6 @@ public class LCAmendWindow extends Window{
 		int version = lcHistoryService.countBySourceId(lc.getId());
 		lchistory.setVersion(version+1);
 		lchistory = lcHistoryService.save(lchistory);
-		
-		
 		
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		lc.setUpdateBy(getCurrentUser());
@@ -548,7 +559,6 @@ public class LCAmendWindow extends Window{
 				lcResourceService.delete(lcresource);
 			}
 		}
-
 
 		for(LcResourceMapping lcresource:LcResourceMappingList){
 			lcresource.setLetterofcredit(lc);
@@ -691,6 +701,11 @@ public class LCAmendWindow extends Window{
 		LcResourceMappingContainer.addAll(LcResourceMappingList);
 
 		table.setPageLength(table.getItemIds().size());
+		
+		if (lc.getStatus().getId() == ItemConstants.ITEM_LC_AMEND) {
+			NotificationUtil.error("L/C has been in Amend State, no operation.");
+			submit.setEnabled(false);
+		}
 	}
 	
 	public GridLayout buildGrid(){
@@ -1232,8 +1247,6 @@ public class LCAmendWindow extends Window{
   
 	public void submitAfter(){
 		close();
-		NotificationUtil.success("Success");
-		LCView view= (LCView) UI.getCurrent().getNavigator().getCurrentView();
-		view.refresh(contract);
+		lcRefresh.refresh(contract);
 	}
 }

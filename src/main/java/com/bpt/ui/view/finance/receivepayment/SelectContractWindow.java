@@ -51,7 +51,7 @@ public class SelectContractWindow extends Window {
 		setWidth("760px");
 		center();
 		setModal(true);
-		setCaption("Select contarct");
+		setCaption("Select contract");
 		Panel panel = new Panel();
 
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -151,7 +151,7 @@ public class SelectContractWindow extends Window {
 	public void initEvent() {
 		searchBtn.addClickListener(e -> {
 			if(condictionText.getValue().equals("")){
-				NotificationUtil.error("Please inout a Lc. Ref");
+				NotificationUtil.error("Please input a Lc. Ref");
 				return;
 			}
 			

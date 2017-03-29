@@ -1486,11 +1486,11 @@ public class AddLCWindow extends Window {
 			NotificationUtil.error("Advising Bank can not be null!");
 			return false;
 		}
-		if(ExpiryDateDte.getValue()==null){
+/*		if(ExpiryDateDte.getValue()==null){
 			NotificationUtil.error("Expiry Date can not be null!");
 			return false;
 		}
-		if(PlaceOfExpiryValue.getValue()==null|| PlaceOfExpiryValue.getValue().equals("")){
+*/		if(PlaceOfExpiryValue.getValue()==null|| PlaceOfExpiryValue.getValue().equals("")){
 			NotificationUtil.error("Place of expiry can not be null!");
 			return false;
 		}

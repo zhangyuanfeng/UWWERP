@@ -286,7 +286,7 @@ public class AddContractPaymentDetailWindow extends Window {
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
-		table.setPageLength(table.getItemIds().size());
+//		table.setPageLength(table.getItemIds().size());
 	}
 
 	public void initData(Contract contract, List<ContractPaymentDetail> selectPaymentDetailList, Company company) {
