@@ -766,6 +766,7 @@ public class IntentionDetailView extends CustomComponent {
 	}
 
 	// 2017-02-15 BE-40
+	//转化为合同
 	private Contract UpdateMainInfo() {
 
 		ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractDraft);
@@ -787,9 +788,9 @@ public class IntentionDetailView extends CustomComponent {
 		createEvent.setEventTime(new Date());
 		createEvent.setParamenterUpdateNeed(1);
 		contractShipmentEventService.save(createEvent, null);
-
+		
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
-
+		//补充资源典型值
 		for (Contractresource resourceItem : resourceList) {
 				
 				List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
@@ -802,7 +803,7 @@ public class IntentionDetailView extends CustomComponent {
 				
 				//boolean water = false;
 				Double waterValue = 0.0;
-				
+				//典型值
 				for (CommodityTypicalValue typicalValue : typicalValueList) {
 					ResourceComponent resourcecomponent = new ResourceComponent();
 					resourcecomponent.setContractresource(resourceItem);
@@ -820,7 +821,7 @@ public class IntentionDetailView extends CustomComponent {
 						waterValue = new Double(typicalValue.getStandardValue());
 					}
 				}
-
+				//重量
 				if (resourceItem.getUint().getName().equals("DMT")) {
 					ResourceComponent resourcecomponentDMT = new ResourceComponent();
 					resourcecomponentDMT.setContractresource(resourceItem);

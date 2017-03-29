@@ -362,12 +362,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				return;
 			}
 			
-			if(InvoiceDetailList.size()==0){
-				NotificationUtil.error("Cost Detail can not be null.");
-				return ;
-			}
-							
-
+						
 			// 验证是否选择同一Company
 			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
 			List<ContractInvoiceOffset> contractInvoiceOffsetDetails = new ArrayList<ContractInvoiceOffset>();
