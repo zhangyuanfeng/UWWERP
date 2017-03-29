@@ -434,8 +434,7 @@ public class AddCostWindow extends Window {
 	// 提交后关闭
 	public void commitAfter() {
 		close();
-
-		costRefresh.refresh(null);
+		costRefresh.refresh(contractCost.getContract());
 	}
 
 	private User getCurrentUser() {

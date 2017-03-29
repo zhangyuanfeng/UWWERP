@@ -1,6 +1,8 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
+import java.util.Date;
+
 import javax.persistence.*;
 
 
@@ -37,6 +39,9 @@ public class ContractEventFile implements Serializable {
 	
 	@Column(name="event_link_id")
 	private Integer eventLinkId;
+	
+	@Column(name="upload_time")
+	private Date uploadTime;
 	
 	public ContractEventFile() {
 	}
@@ -109,6 +114,16 @@ public class ContractEventFile implements Serializable {
 
 	public void setEventLinkId(Integer eventLinkId) {
 		this.eventLinkId = eventLinkId;
+	}
+
+
+	public Date getUploadTime() {
+		return uploadTime;
+	}
+
+
+	public void setUploadTime(Date uploadTime) {
+		this.uploadTime = uploadTime;
 	}
 
 

@@ -16,16 +16,16 @@ import com.bpt.configuration.FtpConfiguration;
 @EnableCaching
 @EnableConfigurationProperties({FtpConfiguration.class,BPTSettings.class}) 
 @ServletComponentScan
-public class ErpApplication extends org.springframework.boot.context.web.SpringBootServletInitializer {
+public class ErpApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(ErpApplication.class, args);
 	}
 	
-	@Override
-	protected SpringApplicationBuilder configure(SpringApplicationBuilder builder) {
-		return builder.sources(ErpApplication.class);
-	}
+//	@Override
+//	protected SpringApplicationBuilder configure(SpringApplicationBuilder builder) {
+//		return builder.sources(ErpApplication.class);
+//	}
 	
 	
 }
