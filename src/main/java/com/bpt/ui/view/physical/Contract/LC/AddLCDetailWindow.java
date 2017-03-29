@@ -200,7 +200,7 @@ public class AddLCDetailWindow extends Window {
 							break;
 						case "positive":
 							 if(tmp.getValue().equals("")){
-						    	 NotificationUtil.error("Positive of quantity can  not be null!"); 
+						    	 NotificationUtil.error("Positive of quantity can not be null!"); 
 						    	 return;
 						        }
 							positive = d;
@@ -216,7 +216,7 @@ public class AddLCDetailWindow extends Window {
 				TextField ppCalculation = (TextField) (item.getItemProperty("ppCalculation").getValue());
 				
 				if(ppCalculation.getValue().equals("")){
-					NotificationUtil.error("Provisional Price Calculation  not be null");
+					NotificationUtil.error("Provisional Price Calculation can not be null");
 					return;
 				}
 
