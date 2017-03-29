@@ -29,7 +29,14 @@ public class StringConstants {
     public static final String OFFER_STATUS="Offer Status";
     public static final String COMMODITY="Commodity";
     public static final String OFFER_DATE="Offer Date";
+    
 
+   //合同
+    public static final String COUNTER_PARTY="CounterParty";
+    public static final String ORIGIN="Origin";
+    public static final String CREATE_DATE="Create Date";
+    public static final String TEAM="Team";
+    public static final String LAYCAN="Laycan";
  
     // 历史
     public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";
