@@ -116,9 +116,10 @@ public class IntentionView extends CustomComponent implements BaseView {
 
 	private VerticalLayout buildTable() {
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
 		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
-		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		//mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		return mainLayout;
 	}
 
@@ -183,12 +184,14 @@ public class IntentionView extends CustomComponent implements BaseView {
 				removeButton.addStyleName("link erp-txt-blue");
 				operationLayout.addComponent(removeButton);
 				removeButton.addClickListener(e -> {
-					if(respondOffer.getContractResourceId()!=null){
-						Contractresource contractresource=	contractresourceService.findById(respondOffer.getContractResourceId());
-						contractresourceService.delete(contractresource);
-					}
 					if(respondOffer.getContractId()!=null){
 						Contract contract=contractService.findById(respondOffer.getContractId());
+						List<Contractresource> contractresourceList=contractresourceService.findByContract(contract);
+						if(contractresourceList.size()>0){
+							for(Contractresource contractresource:contractresourceList){
+								contractresourceService.delete(contractresource);
+							}
+						}							
 						contractService.delete(contract);
 					}	
 					refresh();

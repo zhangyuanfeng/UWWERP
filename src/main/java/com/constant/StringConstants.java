@@ -28,8 +28,6 @@ public class StringConstants {
 	public static final String RECEIVING_LIST = "Receiving List";
 	// 付款目录
 	public static final String PAYMENT_LIST = "Payment List";
-	// 合同方
-	public static final String COUNTER_PARTY = "CounterParty";
 	// 结算方
 	public static final String SETTLEMENT_PARTY = "Settlement party";
 	// 收款日期
@@ -55,8 +53,15 @@ public class StringConstants {
 
 	public static final String LGOIN = "登录";
 	public static final String LOGOUT = "注销";
+    
 
-	// 意向
+   //合同
+    public static final String COUNTER_PARTY="CounterParty";
+    public static final String ORIGIN="Origin";
+    public static final String CREATE_DATE="Create Date";
+    public static final String TEAM="Team";
+    public static final String LAYCAN="Laycan";
+ 	// 意向
 	public static final String OFFER_REF = "Offer Ref";
 	public static final String CONTRACT_RESOURCE_REF = "Resource Ref";
 	public static final String OPERATION_USER = "Operation User";
