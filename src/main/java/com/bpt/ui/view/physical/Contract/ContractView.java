@@ -217,6 +217,32 @@ public class ContractView extends CustomComponent implements BaseView {
 			}
 		});
 		
+		filterTable.addGeneratedColumn("createDate", new ColumnGenerator() {
+			
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				ContractRespond contractRespond =(ContractRespond) itemId;
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+				if(contractRespond.getCreateDate()==null)
+					return   new Label();
+				else						
+				   return   new Label(sdf.format(contractRespond.getCreateDate()));
+			}
+		});
+		
+		filterTable.addGeneratedColumn("contractDate", new ColumnGenerator() {
+			
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				ContractRespond contractRespond =(ContractRespond) itemId;
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+				if(contractRespond.getContractDate()==null)
+					return   new Label();
+				else						
+				   return   new Label(sdf.format(contractRespond.getContractDate()));
+			}
+		});
+		
 		filterTable.addGeneratedColumn("laycan", new ColumnGenerator() {
 			
 			@Override

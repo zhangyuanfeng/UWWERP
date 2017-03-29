@@ -351,16 +351,17 @@ public class ContractDetailMainView extends CustomComponent {
 				contractEventFile.setEventLinkId(contract.getId());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 					ftpSource.uploadFileFtp();
-					contractEventFileList.add(contractEventFile);
-					contractEventFileContainer.removeAllItems();
-					contractEventFileContainer.addAll(contractEventFileList);
-
 					Item contractEvent = new Item();
 					contractEvent.setId(ItemConstants.ITEM_CONTRACT);
 
 					ContractShipmentEvent contractShipEvent = contractShipmentEventService
 							.findByContractAndEventId(contract, contractEvent);
+					contractEventFile.setContractShipmentEvent(contractShipEvent);
+					contractEventFileList.add(contractEventFile);
 					contractShipmentEventService.save(contractShipEvent, contractEventFileList);
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
+					table.setPageLength(table.getItemIds().size());
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}

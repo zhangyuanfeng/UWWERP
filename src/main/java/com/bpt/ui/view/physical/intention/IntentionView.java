@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.intention;
 
+import java.text.SimpleDateFormat;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -14,6 +15,7 @@ import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
+import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailAddView;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferRequest;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
@@ -35,6 +37,7 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
@@ -156,6 +159,19 @@ public class IntentionView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("operationUser", "OperatorUser");
 		filterTable.setColumnHeader("action", "Action");
 
+		filterTable.addGeneratedColumn("offerDate", new ColumnGenerator() {
+			
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				OfferRespond contractRespond =(OfferRespond) itemId;
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+				if(contractRespond.getOfferDate()==null)
+					return   new Label();
+				else						
+				   return   new Label(sdf.format(contractRespond.getOfferDate()));
+			}
+		});
+		
 		filterTable.addGeneratedColumn("contractRef", new ColumnGenerator() {
 
 			@Override
