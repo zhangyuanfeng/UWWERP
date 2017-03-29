@@ -619,7 +619,7 @@ public class LCAmendWindow extends Window{
 	
 	//初始化信息
 	public void initEditLCData(Letterofcredit lc, Contract contract){
-		this.lc = lc ;
+		this.lc = lcService.findById(lc == null ? 0 : lc.getId()) ;
 		this.contract = contract;
 
 		ImportedValue.setValue(lc.getImported());
