@@ -1,0 +1,237 @@
+package com.bpt.ui.view.physical.Contract.Cost.search;
+
+import java.util.List;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterTable;
+
+import com.bpt.entity.ContractCost;
+import com.bpt.entity.Item;
+import com.bpt.service.ContractCostService;
+import com.bpt.service.CostSearchService;
+import com.bpt.service.ItemService;
+import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
+import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
+import com.bpt.ui.view.physical.Contract.Cost.CostDecorator;
+import com.bpt.ui.view.physical.Contract.Cost.CostView;
+import com.constant.ItemConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.CustomTable;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.MenuBar;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+import com.vaadin.ui.CustomTable.ColumnGenerator;
+import com.vaadin.ui.CustomTable.RowHeaderMode;
+import com.vaadin.ui.MenuBar.Command;
+import com.vaadin.ui.MenuBar.MenuItem;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class CostSearch extends CustomComponent {
+
+	@Autowired
+	private ApplicationContext context;
+	@Autowired
+	private ItemService itemService;
+	@Autowired
+	private CostSearchService costSearchService;
+	@Autowired
+	private ContractCostService contractCostService;
+
+	private CostView costView;
+	private MenuBar statusMenuBar;
+	private BeanItemContainer<CostResponse> container;
+	private Button setCostRequest;
+	private Button addCost;
+
+	private CostRequest costRequest = new CostRequest();
+
+	public CostSearch(Item costRole) {
+		costRequest.setCostRole(costRole);
+	}
+
+	public CostRequest getCostRequest() {
+		return costRequest;
+	}
+
+	public void updateData() {
+		List<CostResponse> costResponses = costSearchService.findCostBySql(costRequest);
+
+		container.removeAllItems();
+		container.addAll(costResponses);
+	}
+
+	@PostConstruct
+	private void init() {
+		initUI();
+		initEvent();
+	}
+
+	private void initEvent() {
+		setCostRequest.addClickListener(e -> {
+			Window window = context.getBean(CostRequestWindow.class, this);
+			UI.getCurrent().addWindow(window);
+		});
+
+		addCost.addClickListener(e -> {
+			AddCostWindow addCostWindow = new AddCostWindow(context, costView);
+			addCostWindow.initNewCost(null);
+			addCostWindow.setWidth("500px");
+			UI.getCurrent().addWindow(addCostWindow);
+		});
+	}
+
+	private void initUI() {
+		setSizeFull();
+
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.addStyleName("erp-box-block");
+		setSizeFull();
+		setCompositionRoot(mainLayout);
+
+		// 选项
+		CssLayout menuBar = buildMenuBar();
+		mainLayout.addComponent(menuBar);
+
+		// 表格
+		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		mainLayout.addComponent(table);
+		mainLayout.setExpandRatio(table, 1.0f);
+
+	}
+
+	// 可过滤表格
+	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
+		table.setSizeFull();
+		table.setFilterBarVisible(true);
+		table.addStyleName("erp-table erp-table-striped");
+
+		table.setSelectable(true);
+		table.setImmediate(true);
+		table.setMultiSelect(true);
+
+		table.setRowHeaderMode(RowHeaderMode.INDEX);
+		table.setColumnReorderingAllowed(true);
+		table.setColumnCollapsingAllowed(true);
+		table.setFilterDecorator(new CostDecorator());
+
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				CostResponse costResponse = (CostResponse) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+
+				// 浏览
+				Button browseBtn = new Button("Browse");
+				browseBtn.addStyleName("link erp-txt-blue");
+				operationLayout.addComponent(browseBtn);
+				browseBtn.addClickListener(e -> {
+					ContractCost contractCost = contractCostService.findById(costResponse.getCostId());
+					BrowseContractCostWindow browseContractCostWindow = new BrowseContractCostWindow();
+					browseContractCostWindow.initBrowseData(contractCost);
+					UI.getCurrent().addWindow(browseContractCostWindow);
+				});
+
+				if (costResponse.getCostTypeGroupId() == ItemConstants.GROUP_OTHER_COST_TYPE) {
+					Button editButton = new Button("Edit");
+					operationLayout.addComponent(editButton);
+					editButton.addClickListener(e -> {
+						ContractCost contractCost = contractCostService.findById(costResponse.getCostId());
+						AddCostWindow addCostWindow = new AddCostWindow(context, costView);
+						addCostWindow.initEditData(contractCost);
+						addCostWindow.setWidth("500");
+						UI.getCurrent().addWindow(addCostWindow);
+					});
+					editButton.addStyleName("link erp-txt-blue");
+				}
+
+				return operationLayout;
+			}
+		});
+
+		container = new BeanItemContainer<>(CostResponse.class);
+		table.setContainerDataSource(container);
+
+		// 控制标题
+		table.setColumnHeader("statusName", "Cost status");
+		table.setColumnHeader("costTypeName", "Cost type");
+		table.setColumnHeader("settlementCompanyCode", "Settlement party");
+		table.setColumnHeader("price", "Price");
+		table.setColumnHeader("amount", "Amount");
+		table.setColumnHeader("resourceRef", "Contract reference");
+		table.setColumnHeader("vesselName", "Name of vessel");
+		table.setColumnHeader("dischargePort", "Discharge port");
+		table.setColumnHeader("contractRef", "Ctr No.");
+		table.setColumnHeader("counterCompanyCode", "Counterpart");
+		table.setColumnHeader("applyDate", "Apply date");
+		table.setColumnHeader("operationUserName", "Operation user");
+		table.setColumnHeader("action", "Action");
+
+		// 控制排序和字段
+		table.setVisibleColumns("statusName", "costTypeName", "settlementCompanyCode", "price", "amount", "resourceRef",
+				"vesselName", "dischargePort", "contractRef", "counterCompanyCode", "applyDate", "operationUserName",
+				"action");
+
+		return table;
+	}
+
+	private CssLayout buildMenuBar() {
+		// 工具条布局
+		CssLayout mainLayout = new CssLayout();
+		mainLayout.setWidth("100%");
+
+		statusMenuBar = new MenuBar();
+		statusMenuBar.addStyleName("erp-menubar");
+		mainLayout.addComponent(statusMenuBar);
+		List<Item> costStatusList = itemService.findByGroup(ItemConstants.GROUP_COST_STATUS);
+		for (Item item : costStatusList) {
+			statusMenuBar.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
+		}
+
+		addCost = new Button("New Cost");
+		addCost.setIcon(FontAwesome.PLUS);
+		addCost.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(addCost);
+
+		setCostRequest = new Button("Set Condition");
+		setCostRequest.setIcon(FontAwesome.SEARCH);
+		setCostRequest.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(setCostRequest);
+		return mainLayout;
+	}
+
+	// 根据状态搜索cost列表
+	class SearchCommand implements Command {
+		private Item status;
+
+		public SearchCommand(Item status) {
+			this.status = status;
+		}
+
+		@Override
+		public void menuSelected(MenuItem selectedItem) {
+			for (MenuItem it : statusMenuBar.getItems()) {
+				it.setChecked(false);
+			}
+			selectedItem.setChecked(true);
+			costRequest.setStatus(status);
+			updateData();
+		}
+	}
+
+}
