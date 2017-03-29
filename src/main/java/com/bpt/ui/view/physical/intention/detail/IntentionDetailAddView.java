@@ -21,6 +21,7 @@ import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.intention.IntentionView;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -70,6 +71,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private ComboBox brokerBox = new ComboBox();
 	private ComboBox paymentTermBox = new ComboBox();
 	private ComboBox costCenterBox = new ComboBox();
+	private BeanItemContainer<CompanyTeam> TeamContainer;
 	private DateField offerDateDateField = new DateField();
 	private TextField statusValue = new TextField();
 	private ComboBox offerTypeBox = new ComboBox();
@@ -220,26 +222,9 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		counterpartyBox.setItemCaptionPropertyId("companyCode");
 		infoGrid.addComponent(counterpartyBox, 1, 1);
 
-		// Cost Center
-		Label costCenter = new Label("Int. BU");
-		infoGrid.addComponent(costCenter, 2, 1);
-		costCenter.addStyleName("erp-form-label");
-		costCenterBox = new ComboBox();
-		costCenterBox.setRequired(true);
-		costCenterBox.setRequiredError("int. BU can not be null.");
-		costCenterBox.addStyleName("erp-form-control");
-		List<CompanyTeam> costCenterList = userMemberService
-				.findTeamByUser((User) VaadinSession.getCurrent().getAttribute(User.class.getName()));
-		BeanItemContainer<CompanyTeam> costCenterContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
-		costCenterContainer.addAll(costCenterList);
-		costCenterBox.setContainerDataSource(costCenterContainer);
-		costCenterBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		costCenterBox.setItemCaptionPropertyId("name");
-		infoGrid.addComponent(costCenterBox, 3, 1);
-
 		// Trader
 		Label traderLabel = new Label("Trader");
-		infoGrid.addComponent(traderLabel, 4, 1);
+		infoGrid.addComponent(traderLabel, 2, 1);
 		traderLabel.addStyleName("erp-form-label");
 		traderBox = new ComboBox();
 		traderBox.setRequired(true);
@@ -251,7 +236,47 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		traderBox.setContainerDataSource(TraderValueContainer);
 		traderBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		traderBox.setItemCaptionPropertyId("userid");
-		infoGrid.addComponent(traderBox, 5, 1);
+		infoGrid.addComponent(traderBox, 3, 1);
+		
+		// Cost Center
+		Label costCenter = new Label("Int. BU");
+		infoGrid.addComponent(costCenter, 4, 1);
+		costCenter.addStyleName("erp-form-label");
+		costCenterBox = new ComboBox();
+//		costCenterBox.setRequired(true);
+		costCenterBox.setRequiredError("Int. BU can not be null.");
+		costCenterBox.addStyleName("erp-form-control");
+		TeamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
+		costCenterBox.setContainerDataSource(TeamContainer);
+		costCenterBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		infoGrid.addComponent(costCenterBox, 5, 1);
+		
+		traderBox.addValueChangeListener(e -> {
+			TeamContainer.removeAllItems();
+
+			if (e.getProperty().getValue() == null) {
+				costCenterBox.setRequired(false);
+			} else {
+				User user = (User) e.getProperty().getValue();
+
+				List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(user, "Business Department");
+
+				TeamContainer.removeAllItems();
+				TeamContainer.addAll(teamList);
+				
+				// 设置标题
+				for (CompanyTeam team : teamList) {
+					String teamNmae = StringUtils.ObjectToString(team.getName());
+					String companyCode = "";
+					if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
+						companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
+					
+					costCenterBox.setItemCaption(team, teamNmae + "("+ companyCode +")");
+				}
+
+				// costCenterBox.setRequired(true);
+			}
+		});
 
 		// Offer Type
 		Label offerTypeLabel = new Label("Offer Type");

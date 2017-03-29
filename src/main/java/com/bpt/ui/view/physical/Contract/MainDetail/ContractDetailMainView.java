@@ -8,13 +8,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.activiti.engine.runtime.ProcessInstance;
 import org.activiti.engine.task.Task;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -47,11 +47,11 @@ import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.MessageBox;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
@@ -61,9 +61,6 @@ import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Upload.SucceededEvent;
-import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
@@ -76,10 +73,13 @@ import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextArea;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -178,7 +178,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private AddCommodityWindow addShipPartyWindow;
 	private UserMemeberService userMemeberService;
-	private BeanItemContainer<UserMemeberItem> TeamContainer;
+	private BeanItemContainer<CompanyTeam> TeamContainer;
 
 	@Autowired
 	private RepositoryService repositoryService;
@@ -800,40 +800,31 @@ public class ContractDetailMainView extends CustomComponent {
 		TraderValue.setValue(contract.getTraderId());
 
 		// Cost Center
-		Label CostCenter = new Label("int. BU:");
+		Label CostCenter = new Label("Int. BU:");
 		CostCenter.addStyleName("erp-form-label");
 		mainInfo.addComponent(CostCenter, 2, 5);
 		TeamValue = new ComboBox();
 		TeamValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(TeamValue, 3, 5);
-		TeamValue.setRequired(true);
+//		TeamValue.setRequired(true);
 		TeamValue.setRequiredError("int. BU can not be null.");
-		List<CompanyTeam> costCenterList = userMemberService
-				.findTeamByUser((User) VaadinSession.getCurrent().getAttribute(User.class.getName()));
-		BeanItemContainer<CompanyTeam> costCenterContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
-		costCenterContainer.addAll(costCenterList);
-		TeamValue.setContainerDataSource(costCenterContainer);
-		TeamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		TeamValue.setItemCaptionPropertyId("name");
-
-		List<UserMemeber> teams = userMemeberService.findByUser(contract.getTraderId());
-		List<UserMemeberItem> items = new ArrayList<UserMemeberItem>();
-
-		if (!ObjectUtils.isEmpty(teams)) {
-			for (UserMemeber tmp : teams) {
-				items.add(new UserMemeberItem(tmp));
-			}
+		List<CompanyTeam> teamList = 
+				userMemeberService.findTeamByUserAndDepartmentName(contract.getTraderId(), "Business Department");
+		TeamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
+		TeamContainer.addAll(teamList);
+		TeamValue.setContainerDataSource(TeamContainer);
+		TeamValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		// 设置标题
+		for (CompanyTeam team : teamList) {
+			String teamNmae = StringUtils.ObjectToString(team.getName());
+			String companyCode = "";
+			if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
+				companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
+			
+			TeamValue.setItemCaption(team, teamNmae + "("+ companyCode +")");
 		}
 
-		TeamContainer = new BeanItemContainer<UserMemeberItem>(UserMemeberItem.class);
-		TeamContainer.addAll(items);
-
-		TeamValue.setContainerDataSource(TeamContainer);
-		TeamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		TeamValue.setItemCaptionPropertyId("desc");
-
-		UserMemeber item = userMemeberService.findByUserAndTeam(contract.getTraderId(), contract.getCostCenter());
-		TeamValue.setValue(new UserMemeberItem(item));
+		TeamValue.setValue(contract.getCostCenter());
 
 		// TraderLayout.addComponents(TraderValue, TeamValue);
 		// mainInfo.addComponent(TraderLayout, 1, 3, 3, 3);
@@ -845,15 +836,21 @@ public class ContractDetailMainView extends CustomComponent {
 				TeamValue.setRequired(false);
 			} else {
 				User user = (User) e.getProperty().getValue();
-				List<UserMemeber> teamList = userMemeberService.findByUser(user);
-				List<UserMemeberItem> itemList = new ArrayList<UserMemeberItem>();
+				
+				List<CompanyTeam> teams = userMemeberService.findTeamByUserAndDepartmentName(user, "Business Department");
 
-				if (!ObjectUtils.isEmpty(teamList)) {
-					for (UserMemeber tmp : teamList) {
-						itemList.add(new UserMemeberItem(tmp));
-					}
+				TeamContainer.removeAllItems();
+				TeamContainer.addAll(teams);
+				
+				// 设置标题
+				for (CompanyTeam team : teams) {
+					String teamNmae = StringUtils.ObjectToString(team.getName());
+					String companyCode = "";
+					if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
+						companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
+					
+					TeamValue.setItemCaption(team, teamNmae + "("+ companyCode +")");
 				}
-				TeamContainer.addAll(itemList);
 			}
 		});
 
@@ -1115,7 +1112,7 @@ public class ContractDetailMainView extends CustomComponent {
 			return false;
 		}
 		if (TeamValue.getValue() == null || TeamValue.getValue().equals("")) {
-			NotificationUtil.error("int. BU can not be null");
+			NotificationUtil.error("Int. BU can not be null");
 			return false;
 		}
 
@@ -1205,8 +1202,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 		// 2017-02-14 BE-45
 		if (TeamValue.getValue() != null) {
-			UserMemeberItem item = (UserMemeberItem) TeamValue.getValue();
-			contract.setCostCenter(item.getTeam());
+			contract.setCostCenter((CompanyTeam) TeamValue.getValue());
 		}
 
 		contractService.save(contract);
@@ -1357,7 +1353,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(trader, 1, 5);
 
 		// Cost Center
-		Label CostCenter = new Label("int. BU:");
+		Label CostCenter = new Label("Int. BU:");
 		CostCenter.addStyleName("erp-control-label");
 		costCenter = new Label();
 		costCenter.addStyleName("erp-form-control");

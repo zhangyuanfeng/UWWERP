@@ -27,4 +27,7 @@ public interface UserMemeberRepository
 
 	@Query("select team from UserMemeber t where t.user = ?1")
 	public List<CompanyTeam> findTeamByUser(User user);
+	
+	@Query("select t.team from UserMemeber t, CompanyDepartment d where t.team.department = d and t.user = ?1 and lower(d.name) = lower(?2)")
+	public List<CompanyTeam> findTeamByUserAndDepartmentName(User user, String department);
 }
