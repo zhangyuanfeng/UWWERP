@@ -461,11 +461,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setPaymentDueDate(estimatePaymentDateValue.getValue());
 			contractPayment.setPaymentDate(PaymentDateValue.getValue());
 
-			if (payRoleBox.getValue() == null)
-				contractPayment.setPayRole(null);
-			else
+			if (payRoleBox.getValue() == null){
+				NotificationUtil.error("Payment Role can not be null.");
+				return;
+			}else{
 				contractPayment.setPayRole((Item) payRoleBox.getValue());
-
+			}
 			Item paymentStatus = new Item();
 			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_DRAFT);
 			contractPayment.setPaymentStatus(paymentStatus);
