@@ -56,7 +56,7 @@ public class InvoiceDNpprove {
 			main.put("${invoiceDate}", sdf.format(invoice.getCreateDate()));
 		
 		if (invoice.getCurrency() != null)
-			map.put("${currency}", invoice.getCurrency().getName());
+			main.put("${currency}", invoice.getCurrency().getName());
 		
 		// Offset Invoice
 		List<Map<String, String>> costList = new ArrayList<>();

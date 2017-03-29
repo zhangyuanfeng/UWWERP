@@ -167,10 +167,10 @@ public class ApproveFile {
 		Double amount = invoice.getAmount() == null ? 0D : invoice.getAmount();
 		main.put("${grossValue}", df.format(amount));
 		
-		String quantity = StringUtils.ObjectToString(map.get("${quantity}"));
+		String quantity = StringUtils.ObjectToString(main.get("${quantity}"));
 		if (quantity.matches("^\\d+(.\\d*)?$")) {
-			BigDecimal price = new BigDecimal(quantity);
-			price = price.divide(new BigDecimal(amount), 2, BigDecimal.ROUND_HALF_UP);
+			BigDecimal price = new BigDecimal(amount);
+			price = price.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
 			
 			main.put("${provisionalPrice}", price.toString());
 		}
