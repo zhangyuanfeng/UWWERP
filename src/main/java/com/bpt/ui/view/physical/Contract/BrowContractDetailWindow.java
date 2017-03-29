@@ -1,7 +1,6 @@
 package com.bpt.ui.view.physical.Contract;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -15,8 +14,6 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpSource;
-import com.bpt.entity.Company;
-import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractResourcePrice;
@@ -24,45 +21,29 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
-import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
-import com.bpt.entity.UserMemeber;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.view.physical.Contract.MainDetail.AddCommodityWindow;
-import com.bpt.ui.view.physical.Contract.MainDetail.AfterSelectPriceTemplate;
-import com.bpt.ui.view.physical.Contract.MainDetail.EditPriceComponentWindow;
-import com.bpt.ui.view.physical.Contract.MainDetail.SelectPriceTempleWindow;
-import com.bpt.ui.view.physical.Contract.MainDetail.UserMemeberItem;
 import com.bpt.ui.view.physical.Contract.MainDetail.ViewPriceComponentWindow;
-import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
-import com.vaadin.ui.ComboBox;
-import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.TextArea;
-import com.vaadin.ui.TextField;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
 
 
 @SuppressWarnings("serial")
