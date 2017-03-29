@@ -1273,13 +1273,12 @@ public class AddCommodityWindow extends Window {
 				contractresourcePriceService.save(finalPriceItem);
 			}
 
-			System.out.println(resourceItem);
 			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
 					.findByCommodity(resourceItem.getCommodity());
 
 			boolean water = false;
 			Double waterValue = 0.0;
-
+			//录入典型值
 			for (CommodityTypicalValue typicalValue : typicalValueList) {
 				ResourceComponent resourcecomponent = new ResourceComponent();
 				resourcecomponent.setContractresource(resourceItem);
@@ -1301,7 +1300,7 @@ public class AddCommodityWindow extends Window {
 					waterValue = new Double(typicalValue.getStandardValue());
 				}
 			}
-
+			//录入干吨湿吨重量
 			if (((Item) unitValue.getValue()).getName().equals("DMT")) {
 				ResourceComponent resourcecomponentDMT = new ResourceComponent();
 				resourcecomponentDMT.setContractresource(resourceItem);
@@ -1362,6 +1361,7 @@ public class AddCommodityWindow extends Window {
 			}
 
 		} else {
+			//保存修改数据
 			resourceItem = contractresourceService.save(resourceItem);
 			Item contractEvent = new Item();
 			contractEvent.setId(ItemConstants.ITEM_CONTRACT);
@@ -1371,6 +1371,7 @@ public class AddCommodityWindow extends Window {
 			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
 					.findByCommodity(resourceItem.getCommodity());
 
+			//录入典型值
 			for (CommodityTypicalValue typicalValue : typicalValueList) {
 				ResourceComponent resourcecomponent = new ResourceComponent();
 				resourcecomponent.setContractresource(resourceItem);
@@ -1387,7 +1388,7 @@ public class AddCommodityWindow extends Window {
 					break;
 				}
 			}
-			
+			//根据合同值录入干吨和湿吨重量
 			PriceIndex WATER = priceComponentService.findById(ItemConstants.PRICE_INDEX_Moisture);
 
 			ResourceComponent resourcecomponentWater = resourceComponentService
@@ -1399,7 +1400,7 @@ public class AddCommodityWindow extends Window {
 			if (resourcecomponentWater != null) {
 
 				Double waterValue = resourcecomponentWater.getValue();
-
+				//如果没有记录新建记录
 				ResourceComponent resourcecomponentDMT = resourceComponentService
 						.findByContractresourceAndEventAndPriceComponent(resourceItem, contractShipEvent, DMT);
 				if (resourcecomponentDMT == null) {
@@ -1407,6 +1408,7 @@ public class AddCommodityWindow extends Window {
 					resourcecomponentDMT.setContractresource(resourceItem);
 					resourcecomponentDMT.setEvent(contractShipEvent);
 					resourcecomponentDMT.setPriceComponent(DMT);
+					resourcecomponentDMT.setComponentName("Contract Value");
 				}
 
 				ResourceComponent resourcecomponentWMT = resourceComponentService
@@ -1416,8 +1418,9 @@ public class AddCommodityWindow extends Window {
 					resourcecomponentWMT.setContractresource(resourceItem);
 					resourcecomponentWMT.setEvent(contractShipEvent);
 					resourcecomponentWMT.setPriceComponent(WMT);
+					resourcecomponentWMT.setComponentName("Contract Value");
 				}
-
+				//如果有记录更新记录
 				if (((Item) unitValue.getValue()).getName().equals("DMT")) {
 
 					Double DMTValue = resourceItem.getQuantity();
