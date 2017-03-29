@@ -38,4 +38,8 @@ public class BankAccountService {
 		return (List<BankAccount>) bankAccountRepository.findAll();
 	}
 
+	public void save(BankAccount bankAccount) {
+		bankAccountRepository.save(bankAccount);
+	}
+
 }

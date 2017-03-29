@@ -34,8 +34,6 @@ public class InvoiceADApprove extends ApproveFile {
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	@Autowired
-	private BLResourceMappingService blResourceMappingService;
-	@Autowired
 	private ResourceComponentService resourceComponentService;
 	
 	@SuppressWarnings("unchecked")

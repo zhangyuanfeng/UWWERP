@@ -76,6 +76,7 @@ public class AddCommodityWindow extends Window {
 	private ComboBox dischargingPortValue;
 	private ComboBox incotermsValue;
 	private ComboBox settlementValue;
+	private ComboBox priceUintValue;
 	private ComboBox feSettlementValue;
 	private ComboBox chemicalSettlementValue;
 	private DateField laycanStartDateValue;
@@ -184,6 +185,12 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addStyleName("erp-form");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
+		
+		// 提交
+		submit = new Button("Submit");
+		submit.addStyleName("erp-btn erp-dark erp-mb-15");
+		// submit.setWidth("100px");
+
 
 		// ******************** Line 1 ****************
 		// Commodity
@@ -351,8 +358,7 @@ public class AddCommodityWindow extends Window {
 		});
 		
 		// 默认值
-		Item WMTItem = new Item();
-		WMTItem.setId(ItemConstants.ITEM_WMT);
+		Item WMTItem = itemService.findById(ItemConstants.ITEM_WMT);
 		unitValue.setValue(WMTItem);
 
 		// Currency
@@ -533,6 +539,35 @@ public class AddCommodityWindow extends Window {
 			}
 		});
 		
+		// Unit Settlement
+		Label priceUintLabel = new Label("Unit Settlement");
+		priceUintValue = new ComboBox();
+		priceUintValue.setRequired(true);
+		priceUintValue.setRequiredError("Unit Settlement can not be null.");
+		ItemGroup priceUintValueGroup = new ItemGroup();
+		priceUintValueGroup.setId(ItemConstants.GROUP_QUANTITY_TYPE);
+		List<Item> priceUintValueList = itemService.findByItemGroup(priceUintValueGroup);
+		BeanItemContainer<Item> priceUintValueContainer = new BeanItemContainer<Item>(Item.class);
+		priceUintValueContainer.addAll(priceUintValueList);
+		priceUintValue.setContainerDataSource(priceUintValueContainer);
+		priceUintValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		priceUintValue.setItemCaptionPropertyId("name");
+		priceUintValue.setNullSelectionAllowed(false);
+		
+		priceUintValue.addValueChangeListener(e -> {
+			try {
+				priceUintValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				priceUintValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
+		// 默认值
+		priceUintValue.setValue(WMTItem);
+				
 		Label feSettlementLabel = new Label("Fe Settlement");
 		feSettlementValue = new ComboBox();
 		ItemGroup feSettlementValueGroup = new ItemGroup();
@@ -686,26 +721,28 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 8);
 		gridLayout.addComponent(incotermsLabel, 0, 9);
 		gridLayout.addComponent(incotermsValue, 1, 9);
-		gridLayout.addComponent(settlementLabel, 2, 9);
-		gridLayout.addComponent(settlementValue, 3, 9);
-		gridLayout.addComponent(feSettlementLabel, 0, 10);
-		gridLayout.addComponent(feSettlementValue, 1, 10);
-		gridLayout.addComponent(chemicalSettlementLabel, 2, 10);
-		gridLayout.addComponent(chemicalSettlementValue, 3, 10);
-		gridLayout.addComponent(isFloorPriceLabel, 0, 11);
-		gridLayout.addComponent(isFloorPriceValue, 1, 11);
-		gridLayout.addComponent(floorPriceDetailsLabel, 0, 12);
-		gridLayout.addComponent(floorPriceDetailsValue, 1, 12, 3, 12);
-		gridLayout.addComponent(ProvisionalQPRemarks, 0, 13);
-		gridLayout.addComponent(ProvisionalQPRemarksValue, 1, 13);
-		gridLayout.addComponent(FinalQPRemarks, 2, 13);
-		gridLayout.addComponent(FinalQPRemarksValue, 3, 13);
-		gridLayout.addComponent(memoLabel, 0, 14);
-		gridLayout.addComponent(memoValue, 1, 14, 3, 14);
-		gridLayout.addComponent(turntimeLabel, 0, 15);
-		gridLayout.addComponent(turntimeValue, 1, 15);
-		gridLayout.addComponent(demurrageRateLabel, 2, 15);
-		gridLayout.addComponent(demurrageRateValue, 3, 15);
+		gridLayout.addComponent(settlementLabel, 0, 10);
+		gridLayout.addComponent(settlementValue, 1, 10);
+		gridLayout.addComponent(priceUintLabel, 2, 10);
+		gridLayout.addComponent(priceUintValue, 3, 10);
+		gridLayout.addComponent(feSettlementLabel, 0, 11);
+		gridLayout.addComponent(feSettlementValue, 1, 11);
+		gridLayout.addComponent(chemicalSettlementLabel, 2, 11);
+		gridLayout.addComponent(chemicalSettlementValue, 3, 11);
+		gridLayout.addComponent(isFloorPriceLabel, 0, 12);
+		gridLayout.addComponent(isFloorPriceValue, 1, 12);
+		gridLayout.addComponent(floorPriceDetailsLabel, 0, 13);
+		gridLayout.addComponent(floorPriceDetailsValue, 1, 13, 3, 13);
+		gridLayout.addComponent(ProvisionalQPRemarks, 0, 14);
+		gridLayout.addComponent(ProvisionalQPRemarksValue, 1, 14);
+		gridLayout.addComponent(FinalQPRemarks, 2, 14);
+		gridLayout.addComponent(FinalQPRemarksValue, 3, 14);
+		gridLayout.addComponent(memoLabel, 0, 15);
+		gridLayout.addComponent(memoValue, 1, 15, 3, 15);
+		gridLayout.addComponent(turntimeLabel, 0, 16);
+		gridLayout.addComponent(turntimeValue, 1, 16);
+		gridLayout.addComponent(demurrageRateLabel, 2, 16);
+		gridLayout.addComponent(demurrageRateValue, 3, 16);
 
 		provisionalPriceTable = new Table();
 		provisionalPriceTable.addStyleName("erp-table erp-table-striped");
@@ -932,11 +969,6 @@ public class AddCommodityWindow extends Window {
 
 		mainLayout.addComponents(finalPriceTable);
 		mainLayout.addComponent(finalBtnLayout);
-
-		// 提交
-		submit = new Button("Submit");
-		submit.addStyleName("erp-btn erp-dark erp-mb-15");
-		// submit.setWidth("100px");
 
 		mainLayout.addComponents(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
@@ -1169,7 +1201,10 @@ public class AddCommodityWindow extends Window {
 			return;
 		}
 		
-		
+		if (priceUintValue.getValue() == null) {
+			NotificationUtil.error("Uint Settlement cannot be null");
+			return;
+		}
 
 		resourceItem.setCommodity((Commodity) BrandValue.getValue());
 		resourceItem.setQuantity(new Double(QuantityValue.getValue() == null ? "0" : QuantityValue.getValue()));
@@ -1227,6 +1262,11 @@ public class AddCommodityWindow extends Window {
 			resourceItem.setSettlement(null);
 		else
 			resourceItem.setSettlement((Item) settlementValue.getValue());
+		
+		if (priceUintValue.getValue() == null)
+			resourceItem.setPriceUint(null);
+		else
+			resourceItem.setPriceUint((Item) priceUintValue.getValue());
 		
 		if (feSettlementValue.getValue() == null)
 			resourceItem.setFeSettlement(null);
@@ -1513,6 +1553,7 @@ public class AddCommodityWindow extends Window {
 		latestShipmentDateValue.setValue(resourceItem.getLatestShipmentDate());
 		latestArrivalPeriodDateValue.setValue(resourceItem.getLatestArrivalPeriodDate());
 		settlementValue.setValue(resourceItem.getSettlement());
+		priceUintValue.setValue(resourceItem.getPriceUint());
 		feSettlementValue.setValue(resourceItem.getFeSettlement());
 		chemicalSettlementValue.setValue(resourceItem.getChemicalSettlement());
 		isFloorPriceValue.setValue(resourceItem.getIsFloorPrice());

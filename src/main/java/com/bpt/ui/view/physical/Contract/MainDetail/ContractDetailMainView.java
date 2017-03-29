@@ -1737,12 +1737,19 @@ public class ContractDetailMainView extends CustomComponent {
 				incotermsValue.setWidth("100%");
 
 				// Settlement
-				Label settlementLabel = new Label("Settlement:");
+				Label settlementLabel = new Label("Weight Settlement:");
 				settlementLabel.addStyleName("erp-control-label");
 				Label settlementValue = new Label(
 						resourceItem.getSettlement() == null ? "" : resourceItem.getSettlement().getName());
 				settlementValue.addStyleName("erp-form-control");
 				settlementValue.setWidth("100%");
+				
+				Label priceUintLabel = new Label("Uint Settlement:");
+				priceUintLabel.addStyleName("erp-control-label");
+				Label priceUintValue = new Label(
+						resourceItem.getPriceUint() == null ? "" : resourceItem.getPriceUint().getName());
+				priceUintValue.addStyleName("erp-form-control");
+				priceUintValue.setWidth("100%");
 
 				Label feSettlementLabel = new Label("Fe Settlement:");
 				feSettlementLabel.addStyleName("erp-control-label");
@@ -1855,22 +1862,24 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 7);
 				commodityInfo.addComponent(incotermsLabel, 0, 8);
 				commodityInfo.addComponent(incotermsValue, 1, 8);
-				commodityInfo.addComponent(settlementLabel, 2, 8);
-				commodityInfo.addComponent(settlementValue, 3, 8);
-				commodityInfo.addComponent(feSettlementLabel, 0, 9);
-				commodityInfo.addComponent(feSettlementValue, 1, 9);
-				commodityInfo.addComponent(chemicalSettlementLabel, 2, 9);
-				commodityInfo.addComponent(chemicalSettlementValue, 3, 9);
-				commodityInfo.addComponent(isFloorPriceLabel, 0, 10);
-				commodityInfo.addComponent(isFloorPriceValue, 1, 10, 3, 10);
-				commodityInfo.addComponent(floorPriceDetailsLabel, 0, 11);
-				commodityInfo.addComponent(floorPriceDetailsValue, 1, 11, 3, 11);
-				commodityInfo.addComponent(memoLabel, 0, 12);
-				commodityInfo.addComponent(memoValue, 1, 12, 3, 12);
-				commodityInfo.addComponent(turntimeLabel, 0, 13);
-				commodityInfo.addComponent(turntimeValue, 1, 13);
-				commodityInfo.addComponent(demurrageRateLabel, 2, 13);
-				commodityInfo.addComponent(demurrageRateValue, 3, 13);
+				commodityInfo.addComponent(settlementLabel, 0, 9);
+				commodityInfo.addComponent(settlementValue, 1, 9);
+				commodityInfo.addComponent(priceUintLabel, 2, 9);
+				commodityInfo.addComponent(priceUintValue, 3, 9);
+				commodityInfo.addComponent(feSettlementLabel, 0, 10);
+				commodityInfo.addComponent(feSettlementValue, 1, 10);
+				commodityInfo.addComponent(chemicalSettlementLabel, 2, 10);
+				commodityInfo.addComponent(chemicalSettlementValue, 3, 10);
+				commodityInfo.addComponent(isFloorPriceLabel, 0, 11);
+				commodityInfo.addComponent(isFloorPriceValue, 1, 11, 3, 11);
+				commodityInfo.addComponent(floorPriceDetailsLabel, 0, 12);
+				commodityInfo.addComponent(floorPriceDetailsValue, 1, 12, 3, 12);
+				commodityInfo.addComponent(memoLabel, 0, 13);
+				commodityInfo.addComponent(memoValue, 1, 13, 3, 13);
+				commodityInfo.addComponent(turntimeLabel, 0, 14);
+				commodityInfo.addComponent(turntimeValue, 1, 14);
+				commodityInfo.addComponent(demurrageRateLabel, 2, 14);
+				commodityInfo.addComponent(demurrageRateValue, 3, 14);
 
 				// commodityLayout.addComponent(commodityInfo);
 				// HorizontalLayout commoperation = new HorizontalLayout();
@@ -2204,12 +2213,19 @@ public class ContractDetailMainView extends CustomComponent {
 				incotermsValue.setWidth("100%");
 
 				// Settlement
-				Label settlementLabel = new Label("Settlement:");
+				Label settlementLabel = new Label("Weight Settlement:");
 				settlementLabel.addStyleName("erp-control-label");
 				Label settlementValue = new Label(
 						resourceItem.getSettlement() == null ? "" : resourceItem.getSettlement().getName());
 				settlementValue.addStyleName("erp-form-control");
 				settlementValue.setWidth("100%");
+				
+				Label priceUintLabel = new Label("Uint Settlement:");
+				priceUintLabel.addStyleName("erp-control-label");
+				Label priceUintValue = new Label(
+						resourceItem.getPriceUint() == null ? "" : resourceItem.getPriceUint().getName());
+				priceUintValue.addStyleName("erp-form-control");
+				priceUintValue.setWidth("100%");
 
 				Label feSettlementLabel = new Label("Fe Settlement:");
 				feSettlementLabel.addStyleName("erp-control-label");
@@ -2322,22 +2338,24 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 7);
 				commodityInfo.addComponent(incotermsLabel, 0, 8);
 				commodityInfo.addComponent(incotermsValue, 1, 8);
-				commodityInfo.addComponent(settlementLabel, 2, 8);
-				commodityInfo.addComponent(settlementValue, 3, 8);
-				commodityInfo.addComponent(feSettlementLabel, 0, 9);
-				commodityInfo.addComponent(feSettlementValue, 1, 9);
-				commodityInfo.addComponent(chemicalSettlementLabel, 2, 9);
-				commodityInfo.addComponent(chemicalSettlementValue, 3, 9);
-				commodityInfo.addComponent(isFloorPriceLabel, 0, 10);
-				commodityInfo.addComponent(isFloorPriceValue, 1, 10, 3, 10);
-				commodityInfo.addComponent(floorPriceDetailsLabel, 0, 11);
-				commodityInfo.addComponent(floorPriceDetailsValue, 1, 11, 3, 11);
-				commodityInfo.addComponent(memoLabel, 0, 12);
-				commodityInfo.addComponent(memoValue, 1, 12, 3, 12);
-				commodityInfo.addComponent(turntimeLabel, 0, 13);
-				commodityInfo.addComponent(turntimeValue, 1, 13);
-				commodityInfo.addComponent(demurrageRateLabel, 2, 13);
-				commodityInfo.addComponent(demurrageRateValue, 3, 13);
+				commodityInfo.addComponent(settlementLabel, 0, 9);
+				commodityInfo.addComponent(settlementValue, 1, 9);
+				commodityInfo.addComponent(priceUintLabel, 2, 9);
+				commodityInfo.addComponent(priceUintValue, 3, 9);
+				commodityInfo.addComponent(feSettlementLabel, 0, 10);
+				commodityInfo.addComponent(feSettlementValue, 1, 10);
+				commodityInfo.addComponent(chemicalSettlementLabel, 2, 10);
+				commodityInfo.addComponent(chemicalSettlementValue, 3, 10);
+				commodityInfo.addComponent(isFloorPriceLabel, 0, 11);
+				commodityInfo.addComponent(isFloorPriceValue, 1, 11, 3, 11);
+				commodityInfo.addComponent(floorPriceDetailsLabel, 0, 12);
+				commodityInfo.addComponent(floorPriceDetailsValue, 1, 12, 3, 12);
+				commodityInfo.addComponent(memoLabel, 0, 13);
+				commodityInfo.addComponent(memoValue, 1, 13, 3, 13);
+				commodityInfo.addComponent(turntimeLabel, 0, 14);
+				commodityInfo.addComponent(turntimeValue, 1, 14);
+				commodityInfo.addComponent(demurrageRateLabel, 2, 14);
+				commodityInfo.addComponent(demurrageRateValue, 3, 14);
 
 				Table provisionalPriceTable = new Table();
 				provisionalPriceTable.addStyleName("erp-table erp-table-striped");
