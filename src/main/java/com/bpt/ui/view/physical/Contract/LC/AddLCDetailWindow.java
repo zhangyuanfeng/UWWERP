@@ -10,7 +10,6 @@ import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.Scope;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Contract;
@@ -289,7 +288,7 @@ public class AddLCDetailWindow extends Window {
 			Label quantity = new Label(format.format(LCDetail.getResource().getQuantity()));
 			Item staus = new Item();
 			staus.setId(ItemConstants.ITEM_BANK);
-			Double bal = LCDetail.getResource().getQuantity();
+			Double bal = LCDetail.getResource().getQuantity() == null ? 0D : LCDetail.getResource().getQuantity();
 			Double used ;
 			if(lc!=null){
 				used = lcResourceService.findTotalAmountByLCAndResourceAndLC(staus, LCDetail.getResource(), lc);
@@ -384,15 +383,24 @@ public class AddLCDetailWindow extends Window {
 			});
 						
 			allquantity.addValueChangeListener(e -> {
-				if(price!=null && allquantity !=null ){
-					if(!price.getValue().isEmpty()&&!allquantity.getValue().isEmpty()){
-						Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
-			    		String sMoney = format.format(newtotalAmount);
-						totalamount.setValue(sMoney);
-					}
-				}		       
 				try {
 					allquantity.validate();
+					
+					if (allquantity.getValue() != null 
+							&& new BigDecimal(allquantity.getValue()).compareTo(new BigDecimal(balquantity.getValue())) > 0) {
+						Notification.show("Quantity can not exceed Bal. Quantity.");
+						submit.setEnabled(false);
+						return;
+					}
+					
+					if(price!=null && allquantity !=null ){
+						if(!price.getValue().isEmpty()&&!allquantity.getValue().isEmpty()){
+							Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
+				    		String sMoney = format.format(newtotalAmount);
+							totalamount.setValue(sMoney);
+						}
+					}	
+					
 		        	submit.setEnabled(true);
 		        	
 		        } catch (InvalidValueException e2) {
@@ -589,6 +597,14 @@ public class AddLCDetailWindow extends Window {
 	            submit.setEnabled(false);
 	            return;
 	        }
+			
+			if (allquantity.getValue() != null 
+					&& new BigDecimal(allquantity.getValue()).compareTo(new BigDecimal(balquantity.getValue())) > 0) {
+				Notification.show("Quantity can not exceed Bal. Quantity.");
+				submit.setEnabled(false);
+				return;
+			}
+			
 			if(price!=null && allquantity !=null ){
 				//确保另一个值为合法的，再进行运算
 				if((!price.getValue().matches("[\\d]+\\.[\\d]+"))&&(!price.getValue().matches("[\\d]+"))){
