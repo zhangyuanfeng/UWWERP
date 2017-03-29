@@ -6,8 +6,6 @@ import java.util.List;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
-
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
@@ -29,7 +27,6 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
-import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -46,7 +43,6 @@ import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
-@UIScope
 @SpringView(name = IntentionDetailAddView.INTENTION_ADD)
 public class IntentionDetailAddView extends CustomComponent implements BaseView {
 
@@ -77,26 +73,14 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private DateField offerDateDateField = new DateField();
 	private TextField statusValue = new TextField();
 	private ComboBox offerTypeBox = new ComboBox();
-	private Button submitBtn = new Button();
+	private Button submitBtn ;
 	private Button cancelBtn = new Button();
 
 	// 自定义容器
 	//private ERPPanel infoPanel;
 
-	public IntentionDetailAddView(@Autowired ApplicationContext context) {
-
-		contractService = context.getBean(ContractService.class);
-
-		itemService = context.getBean(ItemService.class);
-
-		companyService = context.getBean(CompanyService.class);
-
-		userService = context.getBean(UserService.class);
-
-		contractStatusService = context.getBean(ContractStatusService.class);
-
-		userMemberService = context.getBean(UserMemeberService.class);
-
+	public IntentionDetailAddView() {
+/*
 		contract = new Contract();
 		contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
 
@@ -146,7 +130,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		statusValue.clear();
 		if (contract.getStatusId() != null)
 			statusValue.setValue(contract.getStatusId().getStatusName());
-	}
+*/	}
 
 	// 初始化
 	@PostConstruct
@@ -156,20 +140,13 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	}
 
 	public void initUI() {
-		//setCaption("New Offer");
 		setSizeFull();
 		
-		//Panel panel = new Panel();
-		//panel.setSizeFull();
-		//setCompositionRoot(panel);
-
 		//主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
-		//mainLayout.setMargin(true);
-		//panel.setContent(mainLayout);
 
 		//自定义容器
 		ERPPanel infoPanel = new ERPPanel();
@@ -177,16 +154,13 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		mainLayout.addComponent(infoPanel);
 				
 		GridLayout infoGrid = buildGridLayout();
-		//mainLayout.addComponent(infoGrid);
 		infoPanel.addBodyContent(infoGrid);
 
 		HorizontalLayout btnLayout = buildBtnLayout();
-		//mainLayout.addComponent(btnLayout);
 		infoPanel.addHeaderComponents(btnLayout);
 	}
 
 	public GridLayout buildGridLayout() {
-
 		// gridview
 		GridLayout infoGrid = new GridLayout(6, 8);
 		infoGrid.setSizeFull();
@@ -225,20 +199,18 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		Label status = new Label("Status");
 		status.addStyleName("erp-form-label");
 		infoGrid.addComponent(status, 4, 0);
-		// ContractStatus intentionStatus =
-		// contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft);
 		statusValue = new TextField();
 		statusValue.addStyleName("erp-form-control");
 		statusValue.setEnabled(false);
 		infoGrid.addComponent(statusValue, 5, 0);
 
 		// Counterparty
-		Label counterpartyLabel = new Label("Counterparty");
+		Label counterpartyLabel = new Label("Offer Counterparty");
 		counterpartyLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(counterpartyLabel, 0, 1);
 		counterpartyBox = new ComboBox();
 		counterpartyBox.setRequired(true);
-		counterpartyBox.setRequiredError("Counterparty can not be null.");
+		counterpartyBox.setRequiredError("Offer Counterparty can not be null.");
 		counterpartyBox.addStyleName("erp-form-control");
 		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
@@ -280,8 +252,6 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		traderBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		traderBox.setItemCaptionPropertyId("userid");
 		infoGrid.addComponent(traderBox, 5, 1);
-		
-		
 
 		// Offer Type
 		Label offerTypeLabel = new Label("Offer Type");
@@ -370,11 +340,6 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		cancelBtn.addStyleName("erp-btn erp-secondary");
 		btnLayout.addComponent(cancelBtn);
 		btnLayout.setComponentAlignment(cancelBtn, Alignment.MIDDLE_LEFT);
-
-		// infoPanel.addBottomComponents(btnLayout, "left");
-		// mainLayout.addComponent(btnLayout);
-
-		initEvent();
 		return btnLayout;
 	}
 
@@ -387,13 +352,12 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		
 		// 提交按钮的点击事件
 		submitBtn.addClickListener(e -> {
-
 			if (roleValue.getValue() == null || roleValue.getValue().equals("")) {
 				Notification.show("Role can not be null");
 				return;
 			}
 			if (counterpartyBox.getValue() == null) {
-				Notification.show("Counterparty can not be null");
+				Notification.show("Offer Counterparty can not be null");
 				return;
 			}
 
@@ -418,11 +382,14 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 				Notification.show("Operation User can not be null");
 				return;
 			}
+			contract = new Contract();
+			contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
 
 			contract.setContractId(contractService.findContractSequeue());
+
 			contract.setRoleId((Item) roleValue.getValue());
 			contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
-			contract.setCounterpartyId((Company) counterpartyBox.getValue());
+			contract.setOfferCounterparty((Company) counterpartyBox.getValue());
 			contract.setCostCenter((CompanyTeam) costCenterBox.getValue());
 			contract.setTraderId((User) traderBox.getValue());
 			contract.setOfferType((Item) offerTypeBox.getValue());

@@ -604,32 +604,39 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		});
 
 		cancel.addClickListener(e -> {
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Payment")
-					.processVariableValueEquals("eventId", new Integer(contractPayment.getId()).toString()).list();
-			for (Task task : taskList) {
-				Map<String, String> processInsteanceVariables = new HashMap<>();
-				processInsteanceVariables.put("RejectedAction", "Delete");
-				taskService.setVariables(task.getId(), processInsteanceVariables);
-				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-				taskService.complete(task.getId());
-			}
 
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("PaymentConfirm").latestVersion().singleResult();
-			if (taskList.size() == 0) {
-				Map<String, String> variables = new HashMap<String, String>();
-				if (contract == null || contract.getCostCenter() == null)
-					variables.put("costCenter", "");
-				else
-					variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-				variables.put("eventType", "Payment");
-				variables.put("eventAction", "Delete");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(contractPayment.getId()).toString());
+				if(contractPayment.getId()==null){
+					close();
+					return;
+				}
 
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-						variables);
-			}
+				List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Payment")
+						.processVariableValueEquals("eventId", new Integer(contractPayment.getId()).toString()).list();
+				
+				for(Task task:taskList){
+					Map<String, String> processInsteanceVariables = new HashMap<>();
+					processInsteanceVariables.put("RejectedAction", "Delete");
+					taskService.setVariables(task.getId(), processInsteanceVariables);
+					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+					taskService.complete(task.getId());
+				}
+				
+				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+						.processDefinitionKey("PaymentConfirm").latestVersion().singleResult();
+				if(taskList.size() == 0){
+					Map<String, String> variables = new HashMap<String, String>();
+					if (contract == null || contract.getCostCenter() == null)
+						variables.put("costCenter", "");
+					else
+						variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+					variables.put("eventType", "Payment");
+					variables.put("eventAction", "Delete");
+					variables.put("eventUser", getCurrentUser().getUserid());
+					variables.put("eventId", new Integer(contractPayment.getId()).toString());
+		
+					ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
+				}
+				
 		});
 
 		ActionLayout.addComponent(save);
