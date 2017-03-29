@@ -1,7 +1,5 @@
 package com.bpt.ui.view.physical.Contract.MainDetail.respondrequest;
 
-import static org.mockito.Mockito.RETURNS_DEFAULTS;
-
 import java.util.List;
 
 import javax.annotation.PostConstruct;
