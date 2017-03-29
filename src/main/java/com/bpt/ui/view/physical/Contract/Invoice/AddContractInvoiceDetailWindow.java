@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -277,6 +278,8 @@ public class AddContractInvoiceDetailWindow extends Window {
 		if (ObjectUtils.isEmpty(contractCostList)) {
 			return;
 		}
+		
+		DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
 
 		for (ContractCost contractCost : contractCostList) {
 			CheckBox select = new CheckBox();
@@ -304,11 +307,11 @@ public class AddContractInvoiceDetailWindow extends Window {
 				counterParty.setValue(contractCost.getCompany().getCompanyCode());
 			
 			Double amountValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
-			Label amount = new Label(amountValue.toString());
+			Label amount = new Label(df.format(amountValue));
 
 			Double bal = amountValue
 					- contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost);
-			Label balAmount = new Label(bal.toString());
+			Label balAmount = new Label(df.format(bal));
 			
 			Label currency = new Label();
 			if (contractCost.getCurrency() != null)
