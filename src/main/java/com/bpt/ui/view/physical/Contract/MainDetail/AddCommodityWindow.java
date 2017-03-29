@@ -185,6 +185,12 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addStyleName("erp-form");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
+		
+		// 提交
+		submit = new Button("Submit");
+		submit.addStyleName("erp-btn erp-dark erp-mb-15");
+		// submit.setWidth("100px");
+
 
 		// ******************** Line 1 ****************
 		// Commodity
@@ -963,11 +969,6 @@ public class AddCommodityWindow extends Window {
 
 		mainLayout.addComponents(finalPriceTable);
 		mainLayout.addComponent(finalBtnLayout);
-
-		// 提交
-		submit = new Button("Submit");
-		submit.addStyleName("erp-btn erp-dark erp-mb-15");
-		// submit.setWidth("100px");
 
 		mainLayout.addComponents(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
