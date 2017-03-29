@@ -1,0 +1,68 @@
+package com.bpt.service;
+
+import java.text.SimpleDateFormat;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Service;
+
+import com.bpt.ui.view.physical.Contract.Invoice.search.InvoiceRequest;
+import com.bpt.ui.view.physical.Contract.Invoice.search.InvoiceResponse;
+
+@Service
+public class InvoiceSearchService {
+
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+
+	public List<InvoiceResponse> findInvoiceBySql(InvoiceRequest request) {
+		SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd");
+		RowMapper<InvoiceResponse> rowMappernew = new BeanPropertyRowMapper<InvoiceResponse>(InvoiceResponse.class);
+
+		String sql = "SELECT si.id as statusId, si.`name` as statusName, c.role_id as roleId,"
+				+ " ci.invoice_ref as invoiceRef, ci.id as invoiceId, ic.company_code as invoicePartyCode,"
+				+ " ti.`name` as typeName, cp.company_code as counterPartyCode,"
+				+ " r.resource_ref as resourceRef, cm.`name` as commodityName,"
+				+ " cc.quantity, cc.unit_price as price, ci.amount, ci.create_date as createDate,"
+				+ " concat(cu.lastname,cu.firstname) as operationUserName, s.`name` as vesselName"
+				+ " FROM contract_invoice as ci" + " LEFT JOIN item as si on si.id = ci.invoice_status_id"
+				+ " LEFT JOIN item as ti on ti.id = ci.invoice_type_id"
+				+ " LEFT JOIN company as ic on ic.id = ci.counterparty_id"
+				+ " LEFT JOIN contract_invoice_detail as cid on cid.invoice_id = ci.id"
+				+ " LEFT JOIN contract_cost cc on cc.id =cid.cost_id"
+				+ " LEFT JOIN contractresource as r on r.id = cc.contractresource_id"
+				+ " LEFT JOIN contract as c on c.id = r.contract_id"
+				+ "	LEFT JOIN company as cp on cp.id = c.counterparty_id"
+				+ " LEFT JOIN commodity cm on cm.id = r.commodity_id"
+				+ "	LEFT JOIN `user` cu on cu.id = c.operation_user_id "
+				+ "	LEFT JOIN contract_shipment_event e on e.contractresource_id= r.id and e.event_id = 170"
+				+ "	LEFT JOIN ship s on s.id = e.vessel_id where 1= 1";
+
+		// 根据参数来添加查询条件
+		if (request.getRole() != null)
+			sql += " and c.role_id = " + request.getRole().getId();
+		if (request.getStatus() != null)
+			sql += " and ci.invoice_status_id = " + request.getStatus().getId();
+		if (request.getResourceRef() != null)
+			sql += " and r.resource_ref = '" + request.getResourceRef() + "'";
+		if (request.getContractRef() != null)
+			sql += " and r.contract_id = '" + request.getContractRef() + "'";
+		if (request.getInvoiceRef() != null)
+			sql += " and ci.invoice_ref = '" + request.getInvoiceRef() + "'";
+		if (request.getOperationUser() != null)
+			sql += " and c.operation_user_id = " + request.getOperationUser().getId();
+		if (request.getApplyDateFrom() != null)
+			sql += " and ci.create_time >= '" + formater.format(request.getApplyDateFrom()) + "'";
+		if (request.getApplyDateTo() != null)
+			sql += " and ci.create_time <= '" + formater.format(request.getApplyDateTo()) + "'";
+		if (request.getEffectiveDateFrom() != null)
+			sql += " and ci.create_date >= '" + formater.format(request.getEffectiveDateFrom()) + "'";
+		if (request.getEffectiveDateTo() != null)
+			sql += " and ci.create_date <= '" + formater.format(request.getEffectiveDateTo()) + "'";
+
+		return jdbcTemplate.query(sql, rowMappernew);
+	}
+}

@@ -19,11 +19,10 @@ import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.BrowsePaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
-import com.bpt.util.ERPPanel;
 import com.constant.ItemConstants;
-import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -41,7 +40,7 @@ import com.vaadin.ui.Window;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class PaymentPanel extends CustomComponent {
+public class PaymentSearch extends CustomComponent {
 
 	@Autowired
 	private ApplicationContext context;
@@ -54,12 +53,13 @@ public class PaymentPanel extends CustomComponent {
 
 	private PaymentView paymentView;
 	private MenuBar statusMenuBar;
+	private Button addPayment;
 	private BeanItemContainer<PaymentResponse> container;
 	private Button setPaymentRequest;
 
 	private PaymentRequest paymentRequest = new PaymentRequest();
 
-	public PaymentPanel(Item paymentRole) {
+	public PaymentSearch(Item paymentRole) {
 		paymentRequest.setPaymentRole(paymentRole);
 	}
 
@@ -85,26 +85,24 @@ public class PaymentPanel extends CustomComponent {
 			Window window = context.getBean(PaymentRequestWindow.class, this);
 			UI.getCurrent().addWindow(window);
 		});
+
+		addPayment.addClickListener(e -> {
+			AddContractPaymentWindow addContractPaymentWindow = new AddContractPaymentWindow(context, paymentView);
+			addContractPaymentWindow.initNewEvent(null);
+			addContractPaymentWindow.setContract(null);
+			addContractPaymentWindow.setWidth("1350px");
+			UI.getCurrent().addWindow(addContractPaymentWindow);
+		});
 	}
 
 	private void initUI() {
-		// 使用Panel来处理
-		ERPPanel panel = new ERPPanel();
-		if (paymentRequest.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
-			panel.setHeader(StringConstants.RECEIVING_LIST);
-		} else {
-			panel.setHeader(StringConstants.PAYMENT_LIST);
-		}
-		setCompositionRoot(panel);
+		setSizeFull();
 
-		// 主要内容
-		VerticalLayout mainLayout = buildMainLayout();
-		panel.addBodyContent(mainLayout);
-	}
-
-	private VerticalLayout buildMainLayout() {
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSpacing(true);
+		mainLayout.setSizeFull();
+		setCompositionRoot(mainLayout);
 
 		// 选项
 		CssLayout menuBar = buildMenuBar();
@@ -113,16 +111,13 @@ public class PaymentPanel extends CustomComponent {
 		// 表格
 		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
 		mainLayout.addComponent(table);
-
-		return mainLayout;
+		mainLayout.setExpandRatio(table, 1.0f);
 	}
 
 	// 可过滤表格
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
-
-		table.setPageLength(5);
-		table.setWidth("100%");
+		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
 
@@ -229,11 +224,18 @@ public class PaymentPanel extends CustomComponent {
 			statusMenuBar.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
 		}
 
+		// 按钮
+		addPayment = new Button("New Payment");
+		addPayment.setIcon(FontAwesome.PLUS);
+		addPayment.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(addPayment);
+
 		setPaymentRequest = new Button("Set Condition");
+		setPaymentRequest.setIcon(FontAwesome.SEARCH);
 		setPaymentRequest.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(setPaymentRequest);
-		return mainLayout;
 
+		return mainLayout;
 	}
 
 	// 根据状态搜索payment列表

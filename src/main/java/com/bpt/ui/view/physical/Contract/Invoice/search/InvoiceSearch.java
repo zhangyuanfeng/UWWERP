@@ -1,0 +1,256 @@
+package com.bpt.ui.view.physical.Contract.Invoice.search;
+
+import java.util.List;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterTable;
+
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.Item;
+import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.InvoiceSearchService;
+import com.bpt.service.ItemService;
+import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
+import com.bpt.ui.view.physical.Contract.Invoice.CompleteInvoiceWindow;
+import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
+import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
+import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
+import com.constant.ItemConstants;
+import com.constant.StringConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.CustomTable;
+import com.vaadin.ui.CustomTable.ColumnGenerator;
+import com.vaadin.ui.CustomTable.RowHeaderMode;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.MenuBar;
+import com.vaadin.ui.MenuBar.Command;
+import com.vaadin.ui.MenuBar.MenuItem;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class InvoiceSearch extends CustomComponent {
+
+	@Autowired
+	private ApplicationContext context;
+	@Autowired
+	private ItemService itemService;
+	@Autowired
+	private ContractInvoiceService contractInvoiceService;
+	@Autowired
+	private InvoiceSearchService invoiceSearchService;
+
+	private MenuBar statusMenuBar;
+	private Button setRequest;
+	private Button addInvoice;
+	private BeanItemContainer<InvoiceResponse> container;
+	private InvoiceRequest invoiceRequest = new InvoiceRequest();
+	private InvoiceView invoiceView;
+
+	public InvoiceSearch(Item role) {
+		invoiceRequest.setRole(role);
+	}
+
+	@PostConstruct
+	private void init() {
+		initUI();
+		initEvent();
+	}
+
+	private void initEvent() {
+		setRequest.addClickListener(e -> {
+			Window window = context.getBean(InvoiceRequestWindow.class, this);
+			UI.getCurrent().addWindow(window);
+		});
+
+		addInvoice.addClickListener(e -> {
+			AddContractInvoiceWindow addContractInvoiceWindow = new AddContractInvoiceWindow(context, invoiceView);
+			addContractInvoiceWindow.initNewEvent(null);
+			addContractInvoiceWindow.setContract(null);
+			addContractInvoiceWindow.setWidth("1500");
+			UI.getCurrent().addWindow(addContractInvoiceWindow);
+		});
+	}
+
+	public InvoiceRequest getInvoiceRequest() {
+		return invoiceRequest;
+	}
+
+	private void initUI() {
+		setSizeFull();
+
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block");
+		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
+		setCompositionRoot(mainLayout);
+
+		// 选项
+		CssLayout menuBar = buildMenuBar();
+		mainLayout.addComponent(menuBar);
+
+		// 表格
+		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		mainLayout.addComponent(table);
+		mainLayout.setExpandRatio(table, 1.0f);
+	}
+
+	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
+		table.setSizeFull();
+		table.setFilterBarVisible(true);
+		table.addStyleName("erp-table erp-table-striped");
+
+		table.setSelectable(true);
+		table.setImmediate(true);
+		table.setMultiSelect(true);
+
+		table.setRowHeaderMode(RowHeaderMode.INDEX);
+		table.setColumnReorderingAllowed(true);
+		table.setColumnCollapsingAllowed(true);
+		table.setFilterDecorator(new PaymentDecorator());
+
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				InvoiceResponse invoiceResponse = (InvoiceResponse) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// 浏览按钮
+				Button browseButton = new Button("Browse");
+				browseButton.addStyleName("link erp-txt-blue");
+				operationLayout.addComponents(browseButton);
+				browseButton.addClickListener(e -> {
+					ContractInvoice contractInvoice = contractInvoiceService.findById(invoiceResponse.getInvoiceId());
+					ViewContractInvoiceWindow viewContractInvoiceWindow = new ViewContractInvoiceWindow(context,
+							invoiceView);
+					viewContractInvoiceWindow.initEditData(contractInvoice);
+					UI.getCurrent().addWindow(viewContractInvoiceWindow);
+				});
+
+				// 编辑按钮
+				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_DRAFT) {
+					Button editButton = new Button("Edit");
+					editButton.addStyleName("link erp-txt-blue");
+					operationLayout.addComponents(editButton);
+					editButton.addClickListener(e -> {
+						ContractInvoice contractInvoice = contractInvoiceService
+								.findById(invoiceResponse.getInvoiceId());
+						AddContractInvoiceWindow addContractInvoiceWindow = new AddContractInvoiceWindow(context,
+								invoiceView);
+						addContractInvoiceWindow.initEditData(contractInvoice);
+						addContractInvoiceWindow.setContract(null);
+						UI.getCurrent().addWindow(addContractInvoiceWindow);
+					});
+				}
+
+				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_APPROVED) {
+					Button completeButton = new Button("Complete");
+					completeButton.addStyleName("link erp-txt-blue");
+					operationLayout.addComponents(completeButton);
+					completeButton.addClickListener(e -> {
+						ContractInvoice contractInvoice = contractInvoiceService
+								.findById(invoiceResponse.getInvoiceId());
+						CompleteInvoiceWindow viewContractInvoiceWindow = new CompleteInvoiceWindow(context,
+								invoiceView);
+						viewContractInvoiceWindow.initEditData(contractInvoice);
+						UI.getCurrent().addWindow(viewContractInvoiceWindow);
+					});
+				}
+
+				return operationLayout;
+			}
+		});
+
+		container = new BeanItemContainer<>(InvoiceResponse.class);
+		table.setContainerDataSource(container);
+
+		table.setColumnHeader("statusName", StringConstants.INVOICE_STATUS);
+		table.setColumnHeader("invoiceRef", StringConstants.INVOICE_REF);
+		table.setColumnHeader("invoicePartyCode", StringConstants.INVOICE_TO);
+		table.setColumnHeader("typeName", StringConstants.INVOICE_TYPE);
+		table.setColumnHeader("counterPartyCode", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("commodityName", StringConstants.COMMODITY);
+		table.setColumnHeader("vesselName", StringConstants.NAMEA_OF_VESSEL);
+		table.setColumnHeader("price", StringConstants.PRICE);
+		table.setColumnHeader("quantity", StringConstants.QUANTITY);
+		table.setColumnHeader("amount", StringConstants.AMOUNT);
+		table.setColumnHeader("createDate", StringConstants.INVOICE_DATE);
+		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
+		table.setColumnHeader("action", StringConstants.ACTION);
+
+		// 控制排序，与字段
+		table.setVisibleColumns("statusName", "invoiceRef", "invoicePartyCode", "typeName", "counterPartyCode",
+				"resourceRef", "commodityName", "vesselName", "price", "quantity", "amount", "createDate",
+				"operationUserName", "action");
+
+		return table;
+	}
+
+	private CssLayout buildMenuBar() {
+		// 工具条布局
+		CssLayout mainLayout = new CssLayout();
+		mainLayout.setWidth("100%");
+
+		statusMenuBar = new MenuBar();
+		statusMenuBar.addStyleName("erp-menubar");
+		mainLayout.addComponent(statusMenuBar);
+		List<Item> paymentStatusList = itemService.findByGroup(ItemConstants.GROUP_INVOICE_STATUS);
+		for (Item item : paymentStatusList) {
+			statusMenuBar.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
+		}
+
+		addInvoice = new Button("New Invoice");
+		addInvoice.setIcon(FontAwesome.PLUS);
+		addInvoice.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(addInvoice);
+
+		setRequest = new Button("Set Condition");
+		setRequest.setIcon(FontAwesome.SEARCH);
+		setRequest.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(setRequest);
+
+		return mainLayout;
+	}
+
+	// 根据状态搜索Invoice列表
+	class SearchCommand implements Command {
+		private Item status;
+
+		public SearchCommand(Item status) {
+			this.status = status;
+		}
+
+		@Override
+		public void menuSelected(MenuItem selectedItem) {
+			for (MenuItem it : statusMenuBar.getItems()) {
+				it.setChecked(false);
+			}
+			selectedItem.setChecked(true);
+			invoiceRequest.setStatus(status);
+			updateData();
+		}
+	}
+
+	public void updateData() {
+		List<InvoiceResponse> invoiceResponses = invoiceSearchService.findInvoiceBySql(invoiceRequest);
+
+		container.removeAllItems();
+		container.addAll(invoiceResponses);
+	}
+
+}

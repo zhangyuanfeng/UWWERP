@@ -92,14 +92,14 @@ public class CompleteInvoiceWindow extends Window {
 
 	private Table table;
 	private Table linkInvoiceTable;
-	
+
 	private Button submit;
 
 	private int j;
-	
-    private ContractInvoice contractInvoice;
-    
-    //Upload File
+
+	private ContractInvoice contractInvoice;
+
+	// Upload File
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Upload upload;
 	private FtpFileReceiver receiver;
@@ -107,40 +107,41 @@ public class CompleteInvoiceWindow extends Window {
 	private ContractShipmentEventService contractShipmentEventService;
 	private ContractEventFileService contractEventFileService;
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
-	
+
 	private InvoiceRefresh invoiceRefresh;
 
 	public CompleteInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super(); // Set window caption
 		center();
+		setWidth("1500px");
 
 		this.invoiceRefresh = invoiceRefresh;
-		
+
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
-		//主布局panel
-//		Panel panel = new Panel();
-//		setContent(panel);
+		// 主布局panel
+		// Panel panel = new Panel();
+		// setContent(panel);
 		setModal(true);
 		setCaption("Browse");
-		
-		//垂直布局放在Panel中
+
+		// 垂直布局放在Panel中
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setHeight("600px");
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
-//		mainLayout.setMargin(true);
-//		panel.setContent(mainLayout);
+		// mainLayout.setMargin(true);
+		// panel.setContent(mainLayout);
 		setContent(mainLayout);
-		
+
 		// 表单布局放在垂直布局中
 		GridLayout gridLayout = new GridLayout(6, 4);
 		mainLayout.addComponents(gridLayout);
 		gridLayout.addStyleName("erp-form-view");
-//		gridLayout.setSpacing(true);
+		// gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
 		Label InvoiceRef = new Label("Invoice Ref");
@@ -182,7 +183,7 @@ public class CompleteInvoiceWindow extends Window {
 		detail.addStyleName("erp-control-label");
 		detailValue = new Label();
 		detailValue.addStyleName("erp-form-control");
-		
+
 		gridLayout.addComponent(InvoiceRef, 0, 0);
 		gridLayout.addComponent(InvoiceRefValue, 1, 0);
 		gridLayout.addComponent(CounterParty, 2, 0);
@@ -211,7 +212,7 @@ public class CompleteInvoiceWindow extends Window {
 
 		table = new Table();
 		table.setWidth("100%");
-        table.addStyleName("erp-table erp-table-striped");
+		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("contractRef", "Contract Id");
 		table.setColumnHeader("resrouceRef", "Resource Ref");
 		table.setColumnHeader("costId", "Cost Id");
@@ -263,7 +264,7 @@ public class CompleteInvoiceWindow extends Window {
 		// 已经选择上传的文件
 		// tagLayout = new VerticalLayout();
 		// tagLayout.setSpacing(true);
-	
+
 		/**
 		 * 文件表格展示
 		 */
@@ -334,7 +335,7 @@ public class CompleteInvoiceWindow extends Window {
 			}
 		});
 		table.setVisibleColumns("fileName", "fileDescription", "action");
-		rightlayout.addComponents(name, upload,table);
+		rightlayout.addComponents(name, upload, table);
 		// 添加左、右布局
 		mainLayout.addComponents(rightlayout);
 		// 点击上传
@@ -363,18 +364,18 @@ public class CompleteInvoiceWindow extends Window {
 
 			}
 		});
-		
+
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		mainLayout.addComponent(ActionLayout);
 		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
-		
+
 		submit = new Button("Complete Issue Invoice");
 		submit.addStyleName("erp-btn erp-dark erp-mr-5");
-		
+
 		ActionLayout.addComponent(submit);
 		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
-		
+
 	}
 
 	private Table buildLinkInvoiceTable() {
@@ -428,7 +429,7 @@ public class CompleteInvoiceWindow extends Window {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractInvoice contractInvoice = ((ContractInvoiceOffset) itemId).getLinkContractInvoice();
-				DecimalFormat    df   = new DecimalFormat("######0.00");
+				DecimalFormat df = new DecimalFormat("######0.00");
 				if (contractInvoice.getCurrency() == null)
 					return null;
 				return new Label(df.format(contractInvoice.getAmount()));
@@ -454,7 +455,6 @@ public class CompleteInvoiceWindow extends Window {
 				return new Label(contractInvoice.getDetail());
 			}
 		});
-
 
 		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "status", "amount", "currency", "detail");
 		return linkInvoiceTable;
@@ -519,42 +519,41 @@ public class CompleteInvoiceWindow extends Window {
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
 		}
-		
+
 		if (contractInvoice.getCounterpartyId() != null) {
 			setCounterParty();
 		}
-		
+
 		calculateAmount();
-		
-		submit.addClickListener(e->{
-			
+
+		submit.addClickListener(e -> {
+
 			List<Contract> contractList = new Vector();
-			
+
 			for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
 				Contract costContract = invoiceDetail.getContractCost().getContract();
-				if(!contractList.contains(costContract)){
+				if (!contractList.contains(costContract)) {
 					contractList.add(costContract);
 				}
 			}
-			
-			for(Contract contract:contractList){
+
+			for (Contract contract : contractList) {
 				ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
 				contractShipmentEvent.setContract(contract);
 				Item docGenerate = new Item();
 				docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
 				contractShipmentEvent.setEventId(docGenerate);
-				contractShipmentEvent.setEventName("Invoice "+contractInvoice.getInvoiceRef()+" File Upload");
+				contractShipmentEvent.setEventName("Invoice " + contractInvoice.getInvoiceRef() + " File Upload");
 				contractShipmentEvent.setEventTime(new Date());
-				
+
 				contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 			}
-			
-			
+
 			Item completedStatus = new Item();
 			completedStatus.setId(ItemConstants.ITEM_INVOICE_COMPLETED);
 			contractInvoice.setInvoiceStatusId(completedStatus);
 			contractInvoiceService.save(contractInvoice);
-	
+
 			commitAfter();
 		});
 	}
@@ -564,7 +563,7 @@ public class CompleteInvoiceWindow extends Window {
 		close();
 		invoiceRefresh.refresh();
 	}
-	
+
 	// 控制当前发票的交易单位
 	private void setCounterParty() {
 		Company company = null;
@@ -577,9 +576,9 @@ public class CompleteInvoiceWindow extends Window {
 				company = offset.getLinkContractInvoice().getCounterpartyId();
 			}
 		}
-		
+
 		if (company != null)
-		CounterpartyValue.setValue(company.getCompanyCode());
+			CounterpartyValue.setValue(company.getCompanyCode());
 	}
 
 	private void calculateAmount() {
@@ -596,8 +595,8 @@ public class CompleteInvoiceWindow extends Window {
 				amount = amount - invoice.getAmount();
 			}
 		}
-		
-		DecimalFormat    df   = new DecimalFormat("######0.00");
+
+		DecimalFormat df = new DecimalFormat("######0.00");
 		AmountValue.setValue(df.format(amount));
 	}
 }

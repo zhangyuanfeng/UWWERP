@@ -61,40 +61,40 @@ public class ViewContractInvoiceWindow extends Window {
 	private Table linkInvoiceTable;
 
 	private HorizontalLayout ActionLayout;
-	
+
 	private int j;
-	
+
 	private ApplicationContext context;
 
 	public ViewContractInvoiceWindow(@Autowired ApplicationContext context, InvoiceRefresh invoiceRefresh) {
 		super(); // Set window caption
 		center();
-
+		setWidth("1500");
 		this.context = context;
-		
+
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
 
-		//主布局panel
-//		Panel panel = new Panel();
-//		setContent(panel);
+		// 主布局panel
+		// Panel panel = new Panel();
+		// setContent(panel);
 		setModal(true);
 		setCaption("Browse");
-		
-		//垂直布局放在Panel中
+
+		// 垂直布局放在Panel中
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setHeight("600px");
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
-//		mainLayout.setMargin(true);
-//		panel.setContent(mainLayout);
+		// mainLayout.setMargin(true);
+		// panel.setContent(mainLayout);
 		setContent(mainLayout);
-		
+
 		// 表单布局放在垂直布局中
 		GridLayout gridLayout = new GridLayout(6, 4);
 		mainLayout.addComponents(gridLayout);
 		gridLayout.addStyleName("erp-form-view");
-//		gridLayout.setSpacing(true);
+		// gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
 		Label InvoiceRef = new Label("Invoice Ref");
@@ -136,7 +136,7 @@ public class ViewContractInvoiceWindow extends Window {
 		detail.addStyleName("erp-control-label");
 		detailValue = new Label();
 		detailValue.addStyleName("erp-form-control");
-		
+
 		gridLayout.addComponent(InvoiceRef, 0, 0);
 		gridLayout.addComponent(InvoiceRefValue, 1, 0);
 		gridLayout.addComponent(CounterParty, 2, 0);
@@ -165,7 +165,7 @@ public class ViewContractInvoiceWindow extends Window {
 
 		table = new Table();
 		table.setWidth("100%");
-        table.addStyleName("erp-table erp-table-striped");
+		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("contractRef", "Contract Id");
 		table.setColumnHeader("resrouceRef", "Resource Ref");
 		table.setColumnHeader("costId", "Cost Id");
@@ -264,19 +264,19 @@ public class ViewContractInvoiceWindow extends Window {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractInvoice contractInvoice = ((ContractInvoiceOffset) itemId).getLinkContractInvoice();
-				DecimalFormat    df   = new DecimalFormat("######0.00");
+				DecimalFormat df = new DecimalFormat("######0.00");
 				if (contractInvoice.getAmount() == null)
 					return null;
 				return new Label(df.format(contractInvoice.getAmount()));
 			}
 		});
-		
+
 		linkInvoiceTable.addGeneratedColumn("offsetamount", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractInvoiceOffset contractInvoiceOffset = ((ContractInvoiceOffset) itemId);
-				DecimalFormat    df   = new DecimalFormat("######0.00");
+				DecimalFormat df = new DecimalFormat("######0.00");
 				if (contractInvoiceOffset.getAmount() == null)
 					return null;
 				return new Label(df.format(contractInvoiceOffset.getAmount()));
@@ -303,8 +303,8 @@ public class ViewContractInvoiceWindow extends Window {
 			}
 		});
 
-
-		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "status", "amount","offsetamount", "currency", "detail");
+		linkInvoiceTable.setVisibleColumns("invoiceRef", "counterParty", "status", "amount", "offsetamount", "currency",
+				"detail");
 		return linkInvoiceTable;
 	}
 
@@ -368,85 +368,83 @@ public class ViewContractInvoiceWindow extends Window {
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
 		}
-		
+
 		if (contractInvoice.getCounterpartyId() != null) {
 			setCounterParty();
 		}
-		
+
 		calculateAmount();
-		
+
 		// 出口合同发票浏览界面提供出票功能
-		Contract contract  = new Contract();
+		Contract contract = new Contract();
 		List<ContractInvoiceDetail> detailList = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
 		if (!ObjectUtils.isEmpty(detailList)) {
 			if (detailList.get(0).getContractCost() != null) {
-				contract =  detailList.get(0).getContractCost().getContract();
+				contract = detailList.get(0).getContractCost().getContract();
 			}
 		}
-		
-		if (contract.getRoleId() != null 
-				&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER
+
+		if (contract.getRoleId() != null && contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER
 				&& contractInvoice.getInvoiceStatusId() != null
 				&& contractInvoice.getInvoiceStatusId().getId().intValue() == ItemConstants.ITEM_INVOICE_APPROVED
 				&& contractInvoice.getInvoiceType() != null) {
-			
+
 			Button InvoiceDownload = new Button("Download : Generate Invoice");
 			ActionLayout.addComponent(InvoiceDownload);
 			ActionLayout.setComponentAlignment(InvoiceDownload, Alignment.MIDDLE_RIGHT);
 			InvoiceDownload.addStyleName("erp-btn erp-primary erp-mr-5");
-			
+
 			ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
-			
+
 			switch (contractInvoice.getInvoiceType().getId().intValue()) {
-			case ItemConstants.ITEM_INVOICE_ADVANCE :
+			case ItemConstants.ITEM_INVOICE_ADVANCE:
 				InvoiceADApprove ADpprove = context.getBean(InvoiceADApprove.class);
 				// 根据合同数据以及模板文件，进行初始化
 				excelTemplate.initData(ADpprove.getConfig(contractInvoice), "Invoice_AD_Approve.xlsx");
-				StreamResource ADpproveResource = new StreamResource(excelTemplate, "Invoice_AD_Approve.xlsx"); 
-				FileDownloader ADpproveDownloader = new FileDownloader(ADpproveResource); 
+				StreamResource ADpproveResource = new StreamResource(excelTemplate, "Invoice_AD_Approve.xlsx");
+				FileDownloader ADpproveDownloader = new FileDownloader(ADpproveResource);
 				ADpproveDownloader.extend(InvoiceDownload);
 				break;
-			case ItemConstants.ITEM_INVOICE_PROVISION :
+			case ItemConstants.ITEM_INVOICE_PROVISION:
 				InvoicePApprove PApprove = context.getBean(InvoicePApprove.class);
 				// 根据合同数据以及模板文件，进行初始化
 				excelTemplate.initData(PApprove.getConfig(contractInvoice), "Invoice_P_Approve.xlsx");
-				StreamResource PApproveResource = new StreamResource(excelTemplate, "Invoice_P_Approve.xlsx"); 
-				FileDownloader PApproveDownloader = new FileDownloader(PApproveResource); 
+				StreamResource PApproveResource = new StreamResource(excelTemplate, "Invoice_P_Approve.xlsx");
+				FileDownloader PApproveDownloader = new FileDownloader(PApproveResource);
 				PApproveDownloader.extend(InvoiceDownload);
 				break;
-			case ItemConstants.ITEM_INVOICE_ADJUSTMENT :
+			case ItemConstants.ITEM_INVOICE_ADJUSTMENT:
 				InvoicePAApprove PAApprove = context.getBean(InvoicePAApprove.class);
 				// 根据合同数据以及模板文件，进行初始化
 				excelTemplate.initData(PAApprove.getConfig(contractInvoice), "Invoice_PA_Approve.xlsx");
-				StreamResource PAApproveResource = new StreamResource(excelTemplate, "Invoice_PA_Approve.xlsx"); 
-				FileDownloader PAApproveDownloader = new FileDownloader(PAApproveResource); 
+				StreamResource PAApproveResource = new StreamResource(excelTemplate, "Invoice_PA_Approve.xlsx");
+				FileDownloader PAApproveDownloader = new FileDownloader(PAApproveResource);
 				PAApproveDownloader.extend(InvoiceDownload);
 				break;
-			case ItemConstants.ITEM_INVOICE_FINAL :
+			case ItemConstants.ITEM_INVOICE_FINAL:
 				InvoiceFApprove FApprove = context.getBean(InvoiceFApprove.class);
 				// 根据合同数据以及模板文件，进行初始化
 				excelTemplate.initData(FApprove.getConfig(contractInvoice), "Invoice_F_Approve.xlsx");
-				StreamResource FApproveResource = new StreamResource(excelTemplate, "Invoice_F_Approve.xlsx"); 
-				FileDownloader FApproveDownloader = new FileDownloader(FApproveResource); 
+				StreamResource FApproveResource = new StreamResource(excelTemplate, "Invoice_F_Approve.xlsx");
+				FileDownloader FApproveDownloader = new FileDownloader(FApproveResource);
 				FApproveDownloader.extend(InvoiceDownload);
 				break;
-			case ItemConstants.ITEM_INVOICE_DEBIT_NOTE :
+			case ItemConstants.ITEM_INVOICE_DEBIT_NOTE:
 				InvoiceDNpprove DNpprove = context.getBean(InvoiceDNpprove.class);
 				// 根据合同数据以及模板文件，进行初始化
 				excelTemplate.initData(DNpprove.getConfig(contractInvoice), "Invoice_DN_Approve.xlsx");
-				StreamResource DNpproveResource = new StreamResource(excelTemplate, "Invoice_DN_Approve.xlsx"); 
-				FileDownloader DNpproveDownloader = new FileDownloader(DNpproveResource); 
+				StreamResource DNpproveResource = new StreamResource(excelTemplate, "Invoice_DN_Approve.xlsx");
+				FileDownloader DNpproveDownloader = new FileDownloader(DNpproveResource);
 				DNpproveDownloader.extend(InvoiceDownload);
 				break;
-			case ItemConstants.ITEM_INVOICE_CREDIT_NOTE :
+			case ItemConstants.ITEM_INVOICE_CREDIT_NOTE:
 				break;
-			default :
+			default:
 				break;
 			}
-			
-		} 
-			
-		
+
+		}
+
 	}
 
 	// 控制当前发票的交易单位
@@ -461,9 +459,9 @@ public class ViewContractInvoiceWindow extends Window {
 				company = offset.getLinkContractInvoice().getCounterpartyId();
 			}
 		}
-		
+
 		if (company != null)
-		CounterpartyValue.setValue(company.getCompanyCode());
+			CounterpartyValue.setValue(company.getCompanyCode());
 	}
 
 	private void calculateAmount() {
@@ -480,8 +478,8 @@ public class ViewContractInvoiceWindow extends Window {
 				amount = amount - invoice.getAmount();
 			}
 		}
-		
-		DecimalFormat    df   = new DecimalFormat("######0.00");
+
+		DecimalFormat df = new DecimalFormat("######0.00");
 		AmountValue.setValue(df.format(amount));
 	}
 }
