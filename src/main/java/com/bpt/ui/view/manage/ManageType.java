@@ -1,5 +1,6 @@
 package com.bpt.ui.view.manage;
 
+import com.bpt.ui.view.manage.bankaccount.BankAccountManageView;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
 import com.bpt.ui.view.manage.credit.CreditManageView;
 import com.bpt.ui.view.manage.creditajust.CreditAjustManageView;
@@ -28,8 +29,8 @@ public enum ManageType {
 	MANAGE_GROUP("管理Group", GroupManageView.GROUP_MANAGE_VIEW, "管理参数类型..."),
 	MANAGE_ITEM("管理Item", ItemManageView.MANAGE_ITEM, "管理合同类型、货币类型..."),
 	CREDITE_MANAGE("管理Bank Credit",CreditManageView.CREDIT_MANAGE_VIEW,"管理银行信用额度.."),
-	CREDITE_AJUST_MANAGE("管理Bank Credit Adjust",CreditAjustManageView.CREDIT_AJUST_MANAGE_VIEW,"管理银行临时信用额度..");
-	
+	CREDITE_AJUST_MANAGE("管理Bank Credit Adjust",CreditAjustManageView.CREDIT_AJUST_MANAGE_VIEW,"管理银行临时信用额度.."),
+	BANK_ACCOUNT_MANAGE("管理Bank Account",BankAccountManageView.BANK_ACCOUNT_MANAGE_VIEW,"管理银行账户..");
 	
 
 	/**
