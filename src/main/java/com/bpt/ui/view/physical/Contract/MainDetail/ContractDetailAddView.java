@@ -3,10 +3,13 @@ package com.bpt.ui.view.physical.Contract.MainDetail;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+
 import com.bpt.entity.Company;
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
@@ -26,6 +29,7 @@ import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -100,7 +104,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 	private ComboBox PaymentTermsValue;
 	private AddCommodityWindow addShipPartyWindow;
 	private ComboBox TeamValue;
-	private BeanItemContainer<UserMemeberItem> TeamContainer;
+	private BeanItemContainer<CompanyTeam> TeamContainer;
 
 	@PostConstruct
 	private void init() {
@@ -246,17 +250,20 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			} else {
 				User user = (User) e.getProperty().getValue();
 
-				List<UserMemeber> teamList = userMemeberService.findByUser(user);
+				List<CompanyTeam> teamList = userMemeberService.findTeamByUserAndDepartmentName(user, "Business Department");
 
-				List<UserMemeberItem> itemList = new ArrayList<UserMemeberItem>();
-
-				if (!ObjectUtils.isEmpty(teamList)) {
-					for (UserMemeber tmp : teamList) {
-						itemList.add(new UserMemeberItem(tmp));
-					}
+				TeamContainer.removeAllItems();
+				TeamContainer.addAll(teamList);
+				
+				// 设置标题
+				for (CompanyTeam team : teamList) {
+					String teamNmae = StringUtils.ObjectToString(team.getName());
+					String companyCode = "";
+					if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
+						companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
+					
+					TeamValue.setItemCaption(team, teamNmae + "("+ companyCode +")");
 				}
-
-				TeamContainer.addAll(itemList);
 
 				// TeamValue.setRequired(true);
 			}
@@ -292,15 +299,21 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 				return;
 			}
 
-			List<UserMemeber> teams = userMemeberService.findByUser((User) TraderValue.getValue());
-			List<UserMemeberItem> items = new ArrayList<UserMemeberItem>();
-			if (!ObjectUtils.isEmpty(teams)) {
-				for (UserMemeber tmp : teams) {
-					items.add(new UserMemeberItem(tmp));
-				}
-			}
+			List<CompanyTeam> teamList = 
+					userMemeberService.findTeamByUserAndDepartmentName((User) TraderValue.getValue(), "Business Department");
+			
 			TeamContainer.removeAllItems();
-			TeamContainer.addAll(items);
+			TeamContainer.addAll(teamList);
+			
+			// 设置标题
+			for (CompanyTeam team : teamList) {
+				String teamNmae = StringUtils.ObjectToString(team.getName());
+				String companyCode = "";
+				if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
+					companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
+				
+				TeamValue.setItemCaption(team, teamNmae + "("+ companyCode +")");
+			}
 		});
 
 		offerCounterpartyValue.addValueChangeListener(e -> {
@@ -607,16 +620,15 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		TraderValue.setItemCaptionPropertyId("userid");
 
 		// Cost Center
-		Label CostCenter = new Label("int. BU:");
+		Label CostCenter = new Label("Int. BU:");
 		CostCenter.addStyleName("erp-form-label");
 		TeamValue = new ComboBox();
 		TeamValue.addStyleName("erp-form-control");
-		TeamValue.setRequired(true);
-		TeamValue.setRequiredError("int. BU can not be null.");
-		TeamContainer = new BeanItemContainer<UserMemeberItem>(UserMemeberItem.class);
+//		TeamValue.setRequired(true);
+		TeamValue.setRequiredError("Int. BU can not be null.");
+		TeamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
 		TeamValue.setContainerDataSource(TeamContainer);
-		TeamValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		TeamValue.setItemCaptionPropertyId("desc");
+		TeamValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 		
 		// Operation User
 		Label OperationUser = new Label("Operation User:");
@@ -818,8 +830,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 
 		// contract.setCostCenter((CompanyTeam) TeamValue.getValue());
 		if (TeamValue.getValue() != null) {
-			UserMemeberItem item = (UserMemeberItem) TeamValue.getValue();
-			contract.setCostCenter(item.getTeam());
+			contract.setCostCenter((CompanyTeam) TeamValue.getValue());
 		}
 		// 保存
 		contract = contractService.save(contract);
