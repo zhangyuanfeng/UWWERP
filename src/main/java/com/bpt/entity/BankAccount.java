@@ -30,6 +30,9 @@ public class BankAccount implements Serializable {
 	@Column(name="account_no")
 	private String accountNo;
 	
+	@Column(name="swiftcode")
+	private String swiftCode;
+	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="account_type")
 	private Item accountType;
@@ -75,6 +78,14 @@ public class BankAccount implements Serializable {
 		this.accountNo = accountNo;
 	}
 
+
+	public String getSwiftCode() {
+		return swiftCode;
+	}
+
+	public void setSwiftCode(String swiftCode) {
+		this.swiftCode = swiftCode;
+	}
 
 	public Item getAccountType() {
 		return accountType;
