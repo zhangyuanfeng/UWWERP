@@ -273,6 +273,7 @@ public class ContractDetailMainView extends CustomComponent {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setWidth("100%");
 
+		//配置文件列表
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
 		table.setColumnHeader("fileName", "File Name");
@@ -280,7 +281,59 @@ public class ContractDetailMainView extends CustomComponent {
 		table.setColumnHeader("action", "Action");
 
 		table.setWidth("100%");
+		//文件列表
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+				
+				// Delete Button
+				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				deleteBtn.addClickListener(e -> {
+					// 删除
+					if (contractEventFile.getId() == null) {
+						// Delete this file from FTP
+						ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+					} else {
+						// Delete this file from FTP
+						ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+						// Delete this file from FTP
+						contractEventFileService.delete(contractEventFile);
+					}
+					contractEventFileList.remove(contractEventFile);
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
+					table.setPageLength(table.getItemIds().size());
+				});
+				operationLayout.addComponents(downloadButton, deleteBtn);
+				
+				//只有草稿或者拒绝的合同状态能够删除附件，其他时候只能下载
+				if (contractEventFile.getContractShipmentEvent().getContract().getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
+						|| contractEventFile.getContractShipmentEvent().getContract().getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
+					deleteBtn.setVisible(true);
+				} else {
+					deleteBtn.setVisible(false);
+				}
+			
+				
+				if (contractEventFile.getContractShipmentEvent().getContract().getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted)
+					deleteBtn.setVisible(false);
+				
+				return operationLayout;
+			}
+		});
+		
 		table.setVisibleColumns("fileName", "uploadTime","action");
+		
+
 		rightlayout.addComponents(filename, upload, table);
 
 		// 点击上传
@@ -1386,56 +1439,6 @@ public class ContractDetailMainView extends CustomComponent {
 			role.setValue("");
 		}
 		
-		//文件列表
-		table.addGeneratedColumn("action", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				HorizontalLayout operationLayout = new HorizontalLayout();
-				// Download Button
-				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
-				String oldname = contractEventFile.getFileName();
-				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
-				fileDownloader.extend(downloadButton);
-				
-				// Delete Button
-				Button deleteBtn = new Button(FontAwesome.TRASH_O);
-				deleteBtn.addClickListener(e -> {
-					// 删除
-					if (contractEventFile.getId() == null) {
-						// Delete this file from FTP
-						ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-					} else {
-						// Delete this file from FTP
-						ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-						// Delete this file from FTP
-						contractEventFileService.delete(contractEventFile);
-					}
-					contractEventFileList.remove(contractEventFile);
-					contractEventFileContainer.removeAllItems();
-					contractEventFileContainer.addAll(contractEventFileList);
-					table.setPageLength(table.getItemIds().size());
-				});
-				operationLayout.addComponents(downloadButton, deleteBtn);
-				
-				//只有草稿或者拒绝的合同状态能够删除附件，其他时候只能下载
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
-					deleteBtn.setVisible(true);
-				} else {
-					deleteBtn.setVisible(false);
-				}
-			
-				
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted)
-					deleteBtn.setVisible(false);
-				
-				return operationLayout;
-			}
-		});
-		
 		if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractCancel){
 			restoreSubmit.setVisible(true);
 			restoreSubmit.addClickListener(e->{
@@ -2121,7 +2124,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				Label currency = new Label("Currency:");
 				currency.addStyleName("erp-control-label");
-				Label cuurencyValue = new Label(resourceItem.getCurrency().getName());
+				Label cuurencyValue = new Label(resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName());
 				cuurencyValue.addStyleName("erp-form-control");
 
 				// ************* Line 4 *****************

@@ -67,7 +67,7 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 		tabSheet.addTab(importInvoiceSearch, StringConstants.IMPORT_INVOICE_LIST);
 
 		Item selleRole = new Item();
-		buyRole.setId(ItemConstants.ITEM_ROLE_SELLER);
+		selleRole.setId(ItemConstants.ITEM_ROLE_SELLER);
 		exportInvoiceSearch = context.getBean(InvoiceSearch.class, selleRole);
 		tabSheet.addTab(exportInvoiceSearch, StringConstants.EXPORT_INVOICE_LIST);
 

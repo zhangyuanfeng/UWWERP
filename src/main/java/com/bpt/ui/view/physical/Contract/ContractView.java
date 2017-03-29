@@ -1,9 +1,10 @@
 package com.bpt.ui.view.physical.Contract;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
+import java.util.Vector;
 
 import org.activiti.engine.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -150,7 +151,13 @@ public class ContractView extends CustomComponent implements BaseView {
 		VerticalLayout mainLayout = new VerticalLayout();
 		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
-		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		List<Integer> pageLengths = new ArrayList<Integer>();
+        pageLengths.add(5);
+        pageLengths.add(10);
+        pageLengths.add(15);
+        PagedFilterControlConfig tableconfig= new PagedFilterControlConfig();
+        tableconfig.setPageLengthsAndCaptions(pageLengths);
+		mainLayout.addComponent(pagedFilterTable.createControls(tableconfig));
 		return mainLayout;
 	}
 
@@ -246,6 +253,8 @@ public class ContractView extends CustomComponent implements BaseView {
 		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "shipName",
 				"counterParty", "contractType", "commodity", "quantity", "laycan","price",
 				"createDate","contractDate","operationUser","teamName","action");
+		
+		filterTable.setPageLength(10);
 
 		return filterTable;
 	}

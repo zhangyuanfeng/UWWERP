@@ -21,7 +21,7 @@ public class ContractRequest {
 		String sql = " select c.id as contractId,  c.contract_id as contractRef, cs.status_name as statusName,"
 				+ "  u.userid as operationUser,rr.resourceRef as contractResourceRef, "
 				+ "  co.company_code as counterparty, cr.commodityName AS commodity,  cr.quantity,"
-				+ "	 cr.unit_price as price,  c.offer_date as offerDate, c.create_time, cr.name  as origin, "
+				+ "	 cr.price_short_form as price,  c.offer_date as offerDate, c.create_time, cr.name  as origin, "
 				+ "	 ct.team_name as teamName,  s.`name` as shipName, ie.`name` as contractType, c.contract_date"
 				 + " ,cr.laycan"
 				+ "	 from contract c left join contract_status cs on cs.id=c.status_id"
@@ -33,10 +33,10 @@ public class ContractRequest {
 				+ "	 left join item ie on ie.id=c.contract_type_id LEFT JOIN  ("
 				+ " select r.contract_id, group_concat(r.resource_ref separator '/')  as resourceRef from contractresource as r GROUP BY r.contract_id"
 				+ " )as rr on  rr.contract_id = c.id" + "  LEFT JOIN ("
-				+ " select r.contract_id, group_concat(i.`name` separator '/') as commodityName ,  SUM(quantity) as quantity,r.unit_price, cu.name"
-				+ " ,group_concat(CONCAT(r.laycan_start_date,'x',laycan_end_date ) separator '/') as laycan"
+				+ " select r.contract_id, group_concat(m.`name` separator '/') as commodityName ,  SUM(quantity) as quantity,r.price_short_form, cu.name"
+				+ " ,group_concat(CONCAT(DATE_FORMAT(r.laycan_start_date,'%m%d'),'-',DATE_FORMAT(laycan_end_date,'%m%d') ) separator '/') as laycan"
 				+ " from contractresource as r LEFT JOIN commodity m on m.id= r.commodity_id"
-				+ " LEFT JOIN item i on i.id=m.group_id  left join country cu on cu.id= m.country_id "
+				+ " left join country cu on cu.id= m.country_id "
 		        + " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id "
 		        + " where  cs.status_name like 'Contract%' ";
 

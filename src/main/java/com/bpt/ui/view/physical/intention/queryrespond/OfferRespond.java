@@ -25,7 +25,7 @@ public class OfferRespond {
 	//数量
     private Double quantity;
     //单价
-    private Double price;
+    private String price;
     //意向日期
     private Date offerDate;
     
@@ -90,11 +90,11 @@ public class OfferRespond {
 		this.quantity = quantity;
 	}
 
-	public Double getPrice() {
+	public String getPrice() {
 		return price;
 	}
 
-	public void setPrice(Double price) {
+	public void setPrice(String price) {
 		this.price = price;
 	}
      	

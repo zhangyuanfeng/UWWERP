@@ -531,6 +531,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
 			contractInvoice.setDetail(detailValue.getValue());
 
+			Item invoiceStatus = new Item();
+			invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
+			contractInvoice.setInvoiceStatusId(invoiceStatus);
+			
 			contractInvoice = contractInvoiceService.save(contractInvoice);
 
 			if (contractInvoiceDetails.size() > 0) {
