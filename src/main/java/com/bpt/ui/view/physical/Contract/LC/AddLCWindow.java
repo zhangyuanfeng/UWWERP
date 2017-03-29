@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
+import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
@@ -16,6 +17,7 @@ import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -1287,31 +1289,41 @@ public class AddLCWindow extends Window {
 		LcResourceMappingContainer.addAll(LcResourceMappingList);
 		
 		table.setPageLength(table.getItemIds().size());
-		Double totalAmount = 0.0;
+		BigDecimal totalAmount = new BigDecimal(0);
 		// 创建Calendar对象
 		Calendar calendar = Calendar.getInstance();
-		Date first = LcResourceMappingList.get(0).getResource().getLatestShipmentDate();
-		if(first!=null){
-			calendar.setTime(first);
-
+		Date first = null;
+		if (!ObjectUtils.isEmpty(LcResourceMappingList)) {
 			for(LcResourceMapping lcresource:LcResourceMappingList){
-				totalAmount = totalAmount + lcresource.getAmount()*lcresource.getQunatity();
+				BigDecimal amount = new BigDecimal(0);
+				if (lcresource.getAmount() != null && lcresource.getQunatity() != null)
+					amount = new BigDecimal(lcresource.getAmount()).multiply(new BigDecimal(lcresource.getQunatity()));
+				
+				totalAmount = totalAmount.add(amount);
+				
+				if (first == null) {
+					if (lcresource.getResource() != null)
+						first = lcresource.getResource().getLatestShipmentDate();
+					
+					if (first != null)
+						calendar.setTime(first);
+				}
+				
+				if (first != null 
+						&& lcresource.getResource() != null 
+						&& lcresource.getResource().getLatestShipmentDate() != null)
 				// 将最早的日期赋值给LatestShipmentDateValue
-				if(calendar.getTime().compareTo(lcresource.getResource().getLatestShipmentDate())>0){
-					first=lcresource.getResource().getLatestShipmentDate();
+				if(calendar.getTime().compareTo(lcresource.getResource().getLatestShipmentDate()) > 0){
+					first = lcresource.getResource().getLatestShipmentDate();
 				}
 			}
-			if(LatestShipmentDateValue.getValue()==null){
-				LatestShipmentDateValue.setValue(first);
-			}
-		}else{
-			for(LcResourceMapping lcresource:LcResourceMappingList){
-				totalAmount = totalAmount + lcresource.getAmount()*lcresource.getQunatity();
-			}
 		}
-
-		DecimalFormat format = new DecimalFormat("#.00");
-		String sMoney = format.format(totalAmount);
+		
+		if(LatestShipmentDateValue.getValue() == null)
+			LatestShipmentDateValue.setValue(first);
+		
+		DecimalFormat format = new DecimalFormat("0.00");
+		String sMoney = format.format(totalAmount.doubleValue());
 		LCAmountValue.setValue(sMoney);
 	}
 	// 初始化数据
@@ -1486,11 +1498,11 @@ public class AddLCWindow extends Window {
 			NotificationUtil.error("Advising Bank can not be null!");
 			return false;
 		}
-		if(ExpiryDateDte.getValue()==null){
+/*		if(ExpiryDateDte.getValue()==null){
 			NotificationUtil.error("Expiry Date can not be null!");
 			return false;
 		}
-		if(PlaceOfExpiryValue.getValue()==null|| PlaceOfExpiryValue.getValue().equals("")){
+*/		if(PlaceOfExpiryValue.getValue()==null|| PlaceOfExpiryValue.getValue().equals("")){
 			NotificationUtil.error("Place of expiry can not be null!");
 			return false;
 		}

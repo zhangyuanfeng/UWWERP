@@ -209,7 +209,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 					}else
 						amendBtn.setVisible(false);
 						amendBtn.addClickListener(e->{
-						LCAmendWindow window=context.getBean(LCAmendWindow.class);
+						LCAmendWindow window = new LCAmendWindow(context, ContractDetailLCView.this);
 						window.initEditLCData(elementData, contract);
 						UI.getCurrent().addWindow(window);
 					});				
@@ -234,8 +234,6 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		table.setPageLength(14);
 
 	}
-	
-	
 
 	public void initDate(Contract contract) {
 		this.contract = contract;

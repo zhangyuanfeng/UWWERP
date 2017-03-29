@@ -218,7 +218,7 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 					}else
 						amendBtn.setVisible(false);
 					amendBtn.addClickListener(e->{
-						LCAmendWindow window=context.getBean(LCAmendWindow.class);
+						LCAmendWindow window = new LCAmendWindow(context, LCView.this);
 						window.initEditLCData(elementData, null);
 						UI.getCurrent().addWindow(window);
 					});					

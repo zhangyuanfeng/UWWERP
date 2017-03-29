@@ -357,6 +357,8 @@ public class ViewContractInvoiceWindow extends Window {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		// AmountValue.setValue(amount.toString());
 		InvoiceRefValue.setValue(contractInvoice.getInvoiceRef());
+		if (contractInvoice.getInvoiceType() != null)
+			InvoiceTypeValue.setValue(contractInvoice.getInvoiceType().getName());
 		// CounterpartyValue.setValue(contractInvoice.getCounterpartyId());
 		StatusValue.setValue(contractInvoice.getInvoiceStatusId().getName());
 		if (contractInvoice.getCreateDate() != null)
