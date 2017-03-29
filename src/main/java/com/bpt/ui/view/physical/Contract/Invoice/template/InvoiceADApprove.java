@@ -63,6 +63,28 @@ public class InvoiceADApprove extends ApproveFile {
 		// Physical Analysis
 		setListConfig(ItemConstants.ITEM_PHYSICAL_COMPONENT, contractresource, map, main);
 		
+		// Quantity Analysis
+		setListConfig(ItemConstants.ITEM_QUANTITY_COMPONENT, contractresource, map, main);
+
+		Double amount = invoice.getAmount() == null ? 0D : invoice.getAmount();
+		
+		String quantity = StringUtils.ObjectToString(main.get("${quantity}"));
+		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDry}"));
+		String uint = StringUtils.ObjectToString(main.get("${uint}"));
+		if (uint.toLowerCase().equals("dmt") && quantityDry.matches("^\\d+(.\\d*)?$")) {
+			BigDecimal price = new BigDecimal(amount);
+			price = price.divide(new BigDecimal(quantityDry), 2, BigDecimal.ROUND_HALF_UP);
+			
+			main.put("${provisionalPrice}", price.toString());
+		} else {
+			if (quantity.matches("^\\d+(.\\d*)?$")) {
+				BigDecimal price = new BigDecimal(amount);
+				price = price.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
+				
+				main.put("${provisionalPrice}", price.toString());
+			}
+		}
+		
 		return map;
 	}
 	
@@ -182,14 +204,12 @@ public class InvoiceADApprove extends ApproveFile {
 			return ave;
 		
 		BigDecimal sum  = new BigDecimal(0);
-		int count = 0;
-		for (int i = 0; i < arr.size(); i ++) {
-			sum = sum.add(new BigDecimal(arr.get(i)));
-			count ++;			
+		for (Double d : arr) {
+			sum = sum.add(new BigDecimal(d));
 		}
 		
 		// 精确3位小数
-		ave  = sum .divide(new BigDecimal(count), 3, BigDecimal.ROUND_HALF_UP);
+		ave  = sum .divide(new BigDecimal(arr.size()), 3, BigDecimal.ROUND_HALF_UP);
 
 		return ave;
 	}

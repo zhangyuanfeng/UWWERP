@@ -52,4 +52,8 @@ public class BLResourceMappingService {
 	public Integer countBLByContract(Contract contract) {
 		return blResourceMappingRepository.countBLByContract(contract);
 	}
+	
+	public List<Ladingbill> findBLByContractResourceAndBLRef(Contractresource contractresource, String BLRef) {
+		return blResourceMappingRepository.findBLByContractResourceAndBLRef(contractresource, BLRef);
+	}
 }
