@@ -706,24 +706,8 @@ public class IntentionDetailView extends CustomComponent {
 		if (contract.getOfferCounterparty() != null)
 			counterpartyLLabel.setValue(contract.getOfferCounterparty().getCompanyName());
 		
-		if (contract.getTraderId() != null) {
+		if (contract.getTraderId() != null)
 			traderLLabel.setValue(contract.getTraderId().getLastname() + contract.getTraderId().getFirstname());
-			
-			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(contract.getTraderId(), "Business Department");
-
-			TeamContainer.removeAllItems();
-			TeamContainer.addAll(teamList);
-			
-			// 设置标题
-			for (CompanyTeam team : teamList) {
-				String teamNmae = StringUtils.ObjectToString(team.getName());
-				String companyCode = "";
-				if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
-					companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-				
-				costCenterBox.setItemCaption(team, teamNmae + "("+ companyCode +")");
-			}
-		}
 		
 		if (contract.getCostCenter() != null)
 			costCenterLabel.setValue(contract.getCostCenter().getName());
@@ -763,8 +747,27 @@ public class IntentionDetailView extends CustomComponent {
 		statusValue.setValue(contract.getStatusId().getStatusName());
 
 		counterpartyBox.setValue(contract.getOfferCounterparty());
-		costCenterBox.setValue(contract.getCostCenter());
+		
 		traderBox.setValue(contract.getTraderId());
+		
+		if (contract.getTraderId() != null) {
+			List<CompanyTeam> teamList = userMemberService.findTeamByUserAndDepartmentName(contract.getTraderId(), "Business Department");
+
+			TeamContainer.removeAllItems();
+			TeamContainer.addAll(teamList);
+			
+			// 设置标题
+			for (CompanyTeam team : teamList) {
+				String teamNmae = StringUtils.ObjectToString(team.getName());
+				String companyCode = "";
+				if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
+					companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
+				
+				costCenterBox.setItemCaption(team, teamNmae + "("+ companyCode +")");
+			}
+		}
+		
+		costCenterBox.setValue(contract.getCostCenter());
 
 		offerTypeBox.setValue(contract.getOfferType());
 		offerDateDateField.setValue(contract.getOfferDate());
