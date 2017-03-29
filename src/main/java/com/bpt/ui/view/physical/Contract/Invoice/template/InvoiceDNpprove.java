@@ -56,7 +56,7 @@ public class InvoiceDNpprove {
 			main.put("${invoiceDate}", sdf.format(invoice.getCreateDate()));
 		
 		if (invoice.getCurrency() != null)
-			map.put("${currency}", invoice.getCurrency().getName());
+			main.put("${currency}", invoice.getCurrency().getName());
 		
 		// Offset Invoice
 		List<Map<String, String>> costList = new ArrayList<>();
@@ -107,7 +107,7 @@ public class InvoiceDNpprove {
 		}
 		
 		Double amount = invoice.getAmount() == null ? 0D : invoice.getAmount();
-		map.put("${grossValue}", df.format(amount));
+		main.put("${grossValue}", df.format(amount));
 		
 		return map;
 	}

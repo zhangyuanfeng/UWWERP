@@ -34,8 +34,6 @@ public class InvoiceADApprove extends ApproveFile {
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	@Autowired
-	private BLResourceMappingService blResourceMappingService;
-	@Autowired
 	private ResourceComponentService resourceComponentService;
 	
 	@SuppressWarnings("unchecked")
@@ -62,6 +60,19 @@ public class InvoiceADApprove extends ApproveFile {
 		
 		// Physical Analysis
 		setListConfig(ItemConstants.ITEM_PHYSICAL_COMPONENT, contractresource, map, main);
+		
+		// Quantity Analysis
+		setListConfig(ItemConstants.ITEM_QUANTITY_COMPONENT, contractresource, map, main);
+		
+		String quantity = StringUtils.ObjectToString(main.get("${quantity}"));
+		if (quantity.matches("^\\d+(.\\d*)?$")) {
+			Double amount = invoice.getAmount() == null ? 0D : invoice.getAmount();
+			
+			BigDecimal price = new BigDecimal(amount);
+			price = price.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
+			
+			main.put("${provisionalPrice}", price.toString());
+		}
 		
 		return map;
 	}
