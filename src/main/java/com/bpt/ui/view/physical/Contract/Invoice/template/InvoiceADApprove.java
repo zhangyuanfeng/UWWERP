@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.StringTokenizer;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -51,8 +53,14 @@ public class InvoiceADApprove extends ApproveFile {
 		Contractresource contractresource = new Contractresource();
 		List<ContractInvoiceDetail> detailList = contractInvoiceDetailService.findByContractInvoice(invoice);
 		if (!ObjectUtils.isEmpty(detailList)) {
-			if (detailList.get(0).getContractCost() != null)
-				contractresource = detailList.get(0).getContractCost().getContractresource();
+			for (ContractInvoiceDetail detail : detailList) {
+				if (detail.getContractCost() == null)
+					continue ;
+				
+				if (contractresource.getId() == null
+						&& detail.getContractCost().getContractresource() != null)
+					contractresource = detail.getContractCost().getContractresource();
+			}
 		}
 		
 		// Chemical Analysis
