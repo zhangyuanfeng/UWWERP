@@ -201,7 +201,9 @@ public class AddLCResourceWindow extends Window {
 			
 			Label contractRef = new Label(resourceDetail.getContract().getContractId());
 			Label resourceRef = new Label(resourceDetail.getResourceRef());
-			Label brand = new Label(resourceDetail.getCommodity().getName());
+			Label brand = new Label();
+			if (resourceDetail.getCommodity() != null)
+				brand.setValue(resourceDetail.getCommodity().getName());
 			Label quantity = new Label(resourceDetail.getQuantity().toString());
 			Item staus = new Item();
 			staus.setId(ItemConstants.ITEM_BANK);
