@@ -285,7 +285,7 @@ public class AddLCDetailWindow extends Window {
 		for(LcResourceMapping LCDetail:LCDetailList){
 			Label contractRef = new Label(LCDetail.getResource().getContract().getContractId());
 			Label resourceRef = new Label(LCDetail.getResource().getResourceRef());
-			DecimalFormat format = new DecimalFormat("#.00");
+			DecimalFormat format = new DecimalFormat("0.00");
 			Label quantity = new Label(format.format(LCDetail.getResource().getQuantity()));
 			Item staus = new Item();
 			staus.setId(ItemConstants.ITEM_BANK);
