@@ -79,10 +79,20 @@ public class SelectPriceTempleWindow extends Window {
 			submit.setEnabled(false);
 			try {
 
+				Set<String> tmpset = new HashSet<String>();
+				
 				Set<Entry<Integer, PriceTemplate>> list = tempMap.entrySet();
 				List<ContractResourcePrice> contractResourcePrices = new ArrayList<>();
 				for (Entry<Integer, PriceTemplate> entry : list) {
 					PriceTemplate pt = entry.getValue();
+					
+					if (tmpset.contains(pt.getComponentName())) {
+						Notification.show(pt.getComponentName() + " can only choose one.");
+						submit.setEnabled(true);
+						return ;
+					} else
+						tmpset.add(pt.getComponentName());
+					
 					ContractResourcePrice contractResourcePrice = new ContractResourcePrice();
 					contractResourcePrice.setComponentDetail(pt.getComponentDetail());
 					contractResourcePrice.setComponentName(pt.getComponentName());
