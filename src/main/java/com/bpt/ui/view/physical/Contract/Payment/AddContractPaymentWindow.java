@@ -353,7 +353,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		edit.addClickListener(e -> {
 			AddContractPaymentDetailWindow addContractPaymentDetailWindow = 
 //					new AddContractPaymentDetailWindow(context, AddContractPaymentWindow.this);
-					context.getBean(AddContractPaymentDetailWindow.class, context, AddContractPaymentWindow.this);
+					context.getBean(AddContractPaymentDetailWindow.class, AddContractPaymentWindow.this);
 //					new AddContractPaymentDetailWindow(context, this);
 			Company company = null;
 			if (table.size() > 0) {

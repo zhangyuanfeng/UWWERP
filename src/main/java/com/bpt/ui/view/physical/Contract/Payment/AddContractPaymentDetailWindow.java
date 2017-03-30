@@ -56,10 +56,10 @@ public class AddContractPaymentDetailWindow extends Window {
 	private ContractInvoiceService contractInvoiceService;
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
-
+	@Autowired
 	private CompanyService companyService;
 
-	private ApplicationContext context;
+//	private ApplicationContext context;
 
 	private Label ResourceRef;
 
@@ -82,31 +82,13 @@ public class AddContractPaymentDetailWindow extends Window {
 	private List<ContractInvoice> contractInvoiceList;
 	private PaymentSelect parymentSelect;
 
-	public AddContractPaymentDetailWindow(@Autowired ApplicationContext context, PaymentSelect parymentSelect) {
-		super();
-		center();
+	public AddContractPaymentDetailWindow(PaymentSelect parymentSelect) {
 		this.parymentSelect = parymentSelect;
-		
-		this.context = context;
-
-		companyService = context.getBean(CompanyService.class);
-
-		contractPaymentService = context.getBean(ContractPaymentService.class);
-
-		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
-
-		contractInvoiceService = context.getBean(ContractInvoiceService.class);
-		
-		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
-
-		PaymentDetailList = new Vector();
-
-		initUI();
 	}
 	
 	@PostConstruct
 	private void init() {
-		PaymentDetailList = new Vector();
+		PaymentDetailList = new Vector<>();
 
 		initUI();
 	}
@@ -256,11 +238,10 @@ public class AddContractPaymentDetailWindow extends Window {
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 		
-		Panel panel = new Panel();
-		panel.setContent(mainLayout);
-		setContent(panel);
+		setCaption("Select Invoice");
+		center();
 		setModal(true);
-//		center();
+		setContent(mainLayout);
 	}
 
 	public void initData() {
