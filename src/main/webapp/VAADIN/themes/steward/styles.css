@@ -12956,6 +12956,30 @@ div.v-layout.v-horizontal.v-widget {
 	background: #fff;
 }
 
+.steward .erp-sidebar-toggle {
+	position: absolute;
+	right: 0;
+	top: 0;
+	height: 40px;
+	width: 40px;
+}
+
+.steward .erp-sidebar-hide {
+	margin-left: -160px;
+}
+
+.steward .erp-sidebar-show {
+	margin-left: 0px;
+}
+
+.steward .erp-sidebar-hide .erp-menu {
+	display: none;
+}
+
+.steward .erp-sidebar-show .erp-menu {
+	display: "";
+}
+
 .steward .erp-party-box {
 	border: 1px solid #fff;
 	height: 180px;
