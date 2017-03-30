@@ -101,30 +101,27 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		//
 		container = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
 		table.setContainerDataSource(container);
-
-		table.setColumnHeader("lcReference", "L/C Reference");
-		table.setColumnHeader("lcShortDesc", "L/C Short Desc.");
-		table.setColumnHeader("lcDate", "L/C Date");
-		table.setColumnHeader("imported", "Import/Export");
-		table.setColumnHeader("status", "Status");
-		table.setColumnHeader("issuingBank", "Issuing Bank");
-		table.setColumnHeader("lcAmount", "L/C Amount");
-		table.setColumnHeader("currency", "L/C Currency");
-		table.setColumnHeader("type", "L/C Type");
-		table.setColumnHeader("expiryDate", "Expiry Date");
-		table.setColumnHeader("action", "Action");
-
-		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				Letterofcredit elementData = (Letterofcredit) itemId;
-				return new Label(elementData.getStatus() == null ? null : elementData.getStatus().getName());
-
-			}
+		
+		table.setColumnHeader("lcReference","L/C Reference");
+		table.setColumnHeader("lcShortDesc","L/C Short Desc.");
+		table.setColumnHeader("lcDate","L/C Date");
+		table.setColumnHeader("imported","Import/Export");
+		table.setColumnHeader("status","Status");
+		table.setColumnHeader("issuingBank","Issuing Bank");
+		table.setColumnHeader("lcAmount","L/C Amount");
+		table.setColumnHeader("currency","L/C Currency");
+		table.setColumnHeader("type","L/C Type");
+		table.setColumnHeader("expiryDateDesc","Expiry Date");
+		table.setColumnHeader("action","Action");
+		
+		table.addGeneratedColumn("status", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Letterofcredit elementData = (Letterofcredit) itemId;
+	    		return new Label(elementData.getStatus()==null?null:elementData.getStatus().getName());
+		    	
+		    }
 		});
 
 		table.addGeneratedColumn("lcAmount", new ColumnGenerator() { // or
@@ -261,9 +258,8 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 				return horLayout;
 			}
 		});
-
-		table.setVisibleColumns("lcReference", "lcShortDesc", "lcDate", "imported", "status", "issuingBank", "lcAmount",
-				"currency", "type", "expiryDate", "action");
+		
+		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","currency","type","expiryDateDesc","action");
 		table.setSizeFull();
 		mainLayout.setExpandRatio(table, 1.0f);
 

@@ -1,7 +1,9 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
+import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +15,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
 import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
 import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
+import com.bpt.util.StringUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.StreamResource;
@@ -517,8 +520,10 @@ public class BrowseLCWindow extends Window {
 			LatestOpenDateLabel.setValue(sdf.format(letterofcredit.getLatestOpenDate()));
 		if (letterofcredit.getLcDate() != null)
 		LCDateLabel.setValue(sdf.format(letterofcredit.getLcDate()));
-		if (letterofcredit.getExpiryDate() != null)
-		ExpiryDateLabel.setValue(sdf.format(letterofcredit.getExpiryDate()));
+//		if (letterofcredit.getExpiryDate() != null) {
+//		ExpiryDateLabel.setValue(sdf.format(letterofcredit.getExpiryDate()));
+		if (!StringUtils.isTrimEmpty(letterofcredit.getExpiryDateDesc()))
+			ExpiryDateLabel.setValue(letterofcredit.getExpiryDateDesc());
 		if (letterofcredit.getPlaceOfExpiry() != null)
 		PlaceOfExpiryLabel.setValue(letterofcredit.getPlaceOfExpiry().getName());
 		if(letterofcredit.getLcAmount()!=null){

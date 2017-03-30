@@ -351,15 +351,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(edit, 3, 5);
 
 		edit.addClickListener(e -> {
-			AddContractPaymentDetailWindow addContractPaymentDetailWindow = new AddContractPaymentDetailWindow(context,
-					this);
+			AddContractPaymentDetailWindow addContractPaymentDetailWindow = 
+					context.getBean(AddContractPaymentDetailWindow.class, AddContractPaymentWindow.this);
 			Company company = null;
 			if (table.size() > 0) {
 				String companyCode = table.getItem(1).getItemProperty("counterParty").toString();
 				company = companyService.findByCode(companyCode);
 			}
 			addContractPaymentDetailWindow.initData(contract, PaymentDetailList, company);
-			addContractPaymentDetailWindow.setWidth("1200");
+//			addContractPaymentDetailWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addContractPaymentDetailWindow);
 		});
 
@@ -407,6 +407,33 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			// 验证是否选择同一Company
 			List<ContractPaymentDetail> contractPaymentDetails = checkDetailTable();
+
+			if (contractPaymentDetails.size() == 0) {
+				NotificationUtil.error("Invoice Detail can not be null.");
+				submit.setEnabled(true);
+				return;
+			}
+			
+			for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
+				if (contractPaymentDetail.getAmount() == 0) {
+					NotificationUtil.error("Pay Amount can not be null.");
+					submit.setEnabled(true);
+					return;
+				}
+				
+				Double payment = contractPaymentDetailService
+						.findTotalAmountByContractInvoice(contractPaymentDetail.getContractInvoice());
+				Double bal = contractPaymentDetail.getContractInvoice().getAmount();
+				if (payment != null) {
+					bal = new BigDecimal(bal).subtract(new BigDecimal(payment)).doubleValue();
+				}
+				
+				if (contractPaymentDetail.getAmount() > bal) {
+					Notification.show("Pay Amount can not exceed Bal. Amount.");
+					submit.setEnabled(true);
+					return;
+				}
+			}
 			
 			if (contractPayment == null) {
 				contractPayment = new ContractPayment();
@@ -495,12 +522,27 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			if (contractPaymentDetails.size() == 0) {
 				NotificationUtil.error("Invoice Detail can not be null.");
+				submit.setEnabled(true);
 				return;
 			}
 			
 			for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
 				if (contractPaymentDetail.getAmount() == 0) {
 					NotificationUtil.error("Pay Amount can not be null.");
+					submit.setEnabled(true);
+					return;
+				}
+				
+				Double payment = contractPaymentDetailService
+						.findTotalAmountByContractInvoice(contractPaymentDetail.getContractInvoice());
+				Double bal = contractPaymentDetail.getContractInvoice().getAmount();
+				if (payment != null) {
+					bal = new BigDecimal(bal).subtract(new BigDecimal(payment)).doubleValue();
+				}
+				
+				if (contractPaymentDetail.getAmount() > bal) {
+					Notification.show("Pay Amount can not exceed Bal. Amount.");
+					submit.setEnabled(true);
 					return;
 				}
 			}
@@ -796,6 +838,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					
 					if (payAmountTmp.doubleValue() > balAmountTmp.doubleValue()) {
 						Notification.show("Pay Amount can not exceed Bal. Amount.");
+						save.setEnabled(false);
 						submit.setEnabled(false);
 						return;
 					}
@@ -808,11 +851,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());
 					}
 					AmountValue.setValue(totalAmount.toString());
+					save.setEnabled(true);
 					submit.setEnabled(true);
 
 				} catch (InvalidValueException e2) {
 					Notification.show(e2.getMessage());
 					payAmount.setValidationVisible(true);
+					save.setEnabled(false);
 					submit.setEnabled(false);
 				}
 			});
@@ -911,6 +956,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						
 						if (payAmountTmp.doubleValue() > balAmountTmp.doubleValue()) {
 							Notification.show("Pay Amount can not exceed Bal. Amount.");
+							save.setEnabled(false);
 							submit.setEnabled(false);
 							return;
 						}
@@ -923,11 +969,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 							totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());
 						}
 						AmountValue.setValue(totalAmount.toString());
+						save.setEnabled(true);
 						submit.setEnabled(true);
 
 					} catch (InvalidValueException e2) {
 						Notification.show(e2.getMessage());
 						payAmount.setValidationVisible(true);
+						save.setEnabled(false);
 						submit.setEnabled(false);
 					}
 				});

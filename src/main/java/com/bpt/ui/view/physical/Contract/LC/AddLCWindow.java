@@ -378,9 +378,13 @@ public class AddLCWindow extends Window {
 				if (ExpiryDatePre.getValue().equals("DD")) {
 					ExpiryDateDte.setVisible(true);
 					ExpiryDateDte.setRequired(true);
+					
 					ExpiryDateTxt.setVisible(false);
+					ExpiryDateTxt.setRequired(false);
 				} else {
 					ExpiryDateDte.setVisible(false);
+					ExpiryDateDte.setRequired(false);
+					
 					ExpiryDateTxt.setVisible(true);
 					ExpiryDateTxt.setRequired(true);
 				}
@@ -1365,8 +1369,6 @@ public class AddLCWindow extends Window {
 			if (expiryDateDesc.startsWith("DD")) {
 				ExpiryDatePre.select("DD");
 				
-				ExpiryDateTxt.setVisible(false);
-				
 				String str = expiryDateDesc.substring(2, expiryDateDesc.length());
 				Date date = null;
 				DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
@@ -1381,6 +1383,9 @@ public class AddLCWindow extends Window {
 				ExpiryDateDte.setVisible(true);
 				ExpiryDateDte.setRequired(true);
 				
+				ExpiryDateTxt.setVisible(false);
+				ExpiryDateTxt.setRequired(false);
+				
 			} else {
 				if (expiryDateDesc.startsWith("BLD")) {
 					ExpiryDatePre.select("BLD");
@@ -1388,11 +1393,12 @@ public class AddLCWindow extends Window {
 					ExpiryDatePre.select("LCD");
 				}
 				
+				ExpiryDateDte.setVisible(false);
+				ExpiryDateDte.setRequired(false);
+				
 				ExpiryDateTxt.setValue(expiryDateDesc.substring(3, expiryDateDesc.length()));
 				ExpiryDateTxt.setVisible(true);
 				ExpiryDateTxt.setRequired(true);
-				
-				ExpiryDateDte.setVisible(false);
 			}
 		}
 		
@@ -1498,11 +1504,23 @@ public class AddLCWindow extends Window {
 			NotificationUtil.error("Advising Bank can not be null!");
 			return false;
 		}
-/*		if(ExpiryDateDte.getValue()==null){
-			NotificationUtil.error("Expiry Date can not be null!");
+		if (ExpiryDatePre.getValue() == null) {
+			NotificationUtil.error("Date of Expiry can not be null.");
 			return false;
+		} else {
+			if (ExpiryDatePre.getValue().equals("DD")) {
+				if(ExpiryDateDte.getValue() == null){
+					NotificationUtil.error("Date of Expiry : Date can not be null.");
+					return false;
+				}
+			} else {
+				if(StringUtils.isEmpty(ExpiryDateTxt.getValue())){
+					NotificationUtil.error("Date of Expiry : Days can not be null.");
+					return false;
+				}
+			}
 		}
-*/		if(PlaceOfExpiryValue.getValue()==null|| PlaceOfExpiryValue.getValue().equals("")){
+		if(PlaceOfExpiryValue.getValue()==null|| PlaceOfExpiryValue.getValue().equals("")){
 			NotificationUtil.error("Place of expiry can not be null!");
 			return false;
 		}
