@@ -117,6 +117,11 @@ public class ItemConstants {
 	public static final int ITEM_LC_Submited = 148;
 	//信用证改证申请
 	public static final int ITEM_LC_AMEND=254;
+	//信用证改证申请
+		public static final int ITEM_LC_IMPORT=272;
+		//信用证改证申请
+		public static final int ITEM_LC_EXPORT=273;
+	
 	// 信用证银行拒绝
 	public static final int ITEM_Bank_Rejected = 151;
 	// 信用证银行批准
