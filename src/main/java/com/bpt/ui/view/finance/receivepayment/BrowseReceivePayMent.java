@@ -38,7 +38,7 @@ public class BrowseReceivePayMent extends Window{
 	public void initUI(){
 		setWidth("760px");
 		center();
-		setCaption("Borwse  receive payment");
+		setCaption("Browse  receive payment");
 		setModal(true);
 		Panel panel = new Panel();
 
