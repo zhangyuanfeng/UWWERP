@@ -20,7 +20,7 @@ public class PaymentSearchService {
 
 	public List<PaymentResponse> findPaymentBySql(PaymentRequest request) {
 		RowMapper<PaymentResponse> rowMappernew = new BeanPropertyRowMapper<PaymentResponse>(PaymentResponse.class);
-		String sql = "SELECT p.id as paymentId, p.payment_ref as paymentRef, si.id as statusName, "
+		String sql = "SELECT p.id as paymentId, p.payment_ref as paymentRef, si.id as statusId, "
 				+ " si.`name` as statusName, r.resource_ref as resourceRef,c.contract_id as contractRef,"
 				+ " ri.`name` as roleName,cp.company_code as counterCompanyCode,"
 				+ " sp.company_code as settlementCompanyCode,	pi.`name` as paymentTermsName,"
