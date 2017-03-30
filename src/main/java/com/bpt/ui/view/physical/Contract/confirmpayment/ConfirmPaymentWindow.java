@@ -87,7 +87,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 
 		setWidth("1100px");
 		center();
-		setCaption("Borwse  receive payment");
+		setCaption("Browse  receive payment");
 		setModal(true);
 		//主布局
 		Panel panel = new Panel();
