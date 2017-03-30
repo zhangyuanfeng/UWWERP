@@ -20,7 +20,6 @@ import com.bpt.entity.PriceComponentDetail;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentDetailService;
 import com.bpt.service.PriceComponentService;
@@ -56,7 +55,7 @@ public class EditPriceComponentWindow extends Window  {
 	
 	private PriceComponentService priceComponentService;
 	
-	private ContractresourcePriceService contractresourcePriceService;
+	
 	
 	private ItemService itemService;
 	
@@ -99,11 +98,10 @@ public class EditPriceComponentWindow extends Window  {
 		
 		this.context = context;
 		priceComponentDetailService = context.getBean(PriceComponentDetailService.class);
-		priceComponentService = context.getBean(PriceComponentService.class);
-		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
 		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		itemService =  context.getBean(ItemService.class);
+		priceComponentService = context.getBean(PriceComponentService.class);
 
 		Panel panel = new Panel();
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -255,21 +253,19 @@ public class EditPriceComponentWindow extends Window  {
 			if (!StringUtils.isTrimEmpty(PrecisionValue.getValue()))
 				contractResourcePrice.setPrecision(new Integer(PrecisionValue.getValue()));
 					
-			contractResourcePrice = contractresourcePriceService.save(contractResourcePrice);
+//			if(contractResourcePrice.getContractResource().getId()==null){
+//				contractResourcePrice.setContractResource(null);
+//			}
+//			
+			//保存资源价格信息
+//			contractResourcePrice = contractresourcePriceService.save(contractResourcePrice);
+//			contractResourcePrice.setContractResource(contractResource);
 			
-			contractResourcePrice.setContractResource(contractResource);
+
+
 			
-			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-			
-			if(contractResourcePrice.getPriceType().getName().equals("Provisional Price")){
-				view.getMainSheet().getAddShipPartyWindow().refreshProvisionalPriceTable();;
-			}
-			
-			if(contractResourcePrice.getPriceType().getName().equals("Final Price")){
-				view.getMainSheet().getAddShipPartyWindow().refreshFinalPriceTable();;
-			}
-			
-			resourcePriceQPService.deleteByContractResourcePrice(contractResourcePrice);
+			//BE-252 不再直接单独存储QP价格信息
+			//resourcePriceQPService.deleteByContractResourcePrice(contractResourcePrice);
 			
 			for (Iterator i = table.getItemIds().iterator(); i.hasNext();) {
 			    int iid = (Integer) i.next();
@@ -320,9 +316,32 @@ public class EditPriceComponentWindow extends Window  {
 			    resourcePriceQp.setStartDay(startDate.getValue());
 			    resourcePriceQp.setEndDay(endDate.getValue());
 			    
-			    resourcePriceQPService.save(resourcePriceQp);
+			    //BE-252 数据不直接入库 存储在关联的price对象中
+			    contractResourcePrice.addResourcePriceQp(resourcePriceQp);
+			   // resourcePriceQPService.save(resourcePriceQp);
 			}
-					
+
+
+			//保存价格信息至当前的资源单对象中
+			if (contractResourcePrice.getId()!=null){
+				//更新操作时
+				this.contractResource.updateContractResourcePrice(contractResourcePrice);
+			}else{
+				//新增操作时
+				this.contractResource.addContractResourcePrice(contractResourcePrice);
+			}
+			
+			//刷新父页面
+			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+			
+			if(contractResourcePrice.getPriceType().getName().equals("Provisional Price")){
+				view.getMainSheet().getAddShipPartyWindow().refreshProvisionalPriceTable(contractResource.getContractResourcePrices());
+			}
+//			
+			if(contractResourcePrice.getPriceType().getName().equals("Final Price")){
+				view.getMainSheet().getAddShipPartyWindow().refreshFinalPriceTable(contractResource.getContractResourcePrices());
+			}
+			
 			close();
 		});
 		
@@ -331,9 +350,9 @@ public class EditPriceComponentWindow extends Window  {
 		setModal(true);
 	}
 	
-	public void initValue(ContractResourcePrice contractResourcePrice, Set<String> priceSet){
+	public void initValue(ContractResourcePrice contractResourcePrice,Contractresource resourceItem){
 		this.contractResourcePrice = contractResourcePrice; 
-		this.contractResource = contractResourcePrice.getContractResource();
+		this.contractResource = resourceItem;//contractResourcePrice.getContractResource();
 		this.priceSet = priceSet;
 		List<PriceComponentDetail> ComponentNameList = priceComponentDetailService.findByComponentType(contractResourcePrice.getPriceType());
 		BeanItemContainer<PriceComponentDetail> ComponentNameContainer = new BeanItemContainer<PriceComponentDetail>(PriceComponentDetail.class);

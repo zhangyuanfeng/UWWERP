@@ -29,7 +29,13 @@ public class ContractresourcePriceService {
 	}
 
 	public List<ContractResourcePrice> findByContractResourceAndPriceType(Contractresource resource, Item priceType){
-		return contractResourcePriceRepository.findByContractResourceAndPriceType(resource, priceType);
+		List<ContractResourcePrice> list = contractResourcePriceRepository.findByContractResourceAndPriceType(resource, priceType);
+		//取资源单价格数据时 直接把对应的qp信息也取出 方便显示
+		for (ContractResourcePrice price:list){
+			price.addResourcePriceQp(resourcePriceQPRepository.findByContractResourcePrice(price));
+		}
+		return list; 
+		
 	}
 
 	public List<ContractResourcePrice> findAll() {
