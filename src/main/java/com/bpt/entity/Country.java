@@ -9,12 +9,9 @@ import javax.persistence.Id;
 import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntity;
-import com.bpt.aop.history.EntityHistoryClass;
-import com.bpt.entity.history.CountryHistory;
 
 @Entity
 @Table(name = "country")
-@EntityHistoryClass(value = CountryHistory.class)
 public class Country implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 

@@ -13,14 +13,11 @@ import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntityHistory;
-import com.bpt.aop.history.HistoryServiceClass;
 import com.bpt.entity.Country;
 import com.bpt.entity.User;
-import com.bpt.service.history.CountryHistoryService;
 
 @Entity
 @Table(name = "country_history")
-@HistoryServiceClass(value = CountryHistoryService.class)
 public class CountryHistory implements BaseEntityHistory {
 
 	@Id
