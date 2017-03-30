@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.Event;
 
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -447,6 +448,7 @@ public class AddContractEventWindow extends Window {
 				ContractEventFile contractEventFile = new ContractEventFile();
 				contractEventFile.setFileName(receiver.getOldName());
 				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setUploadTime(new Date());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 					ftpSource.uploadFileFtp();
 					contractEventFileList.add(contractEventFile);

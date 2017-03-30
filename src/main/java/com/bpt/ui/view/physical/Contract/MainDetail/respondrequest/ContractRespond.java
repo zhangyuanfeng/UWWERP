@@ -1,0 +1,242 @@
+package com.bpt.ui.view.physical.Contract.MainDetail.respondrequest;
+
+import java.util.Date;
+
+/**
+ * 根据条件查询合同，返回的对象
+ * 
+ */
+public class ContractRespond {
+
+	// 合同Id
+	private Integer contractId;
+	// 合同号
+	private String contractRef;
+	// 资源号
+	private String contractResourceRef;
+	// 状态
+	private String statusName;
+	// 业务员
+	private String operationUser;
+	// 商品
+	private String commodity;
+	// 数量
+	private Double quantity;
+	// 价格简述
+	private String price;
+	// 意向日期
+	private Date offerDate;
+	// 船名
+	private String shipName;
+	// 合同方
+	private String counterParty;
+	// 合同类型
+	private String contractType;
+	// 装期时间
+	private String laycan;
+	// 合同录入日期
+	private Date createDate;
+	// 合同实际日期
+	private Date contractDate;
+	// 产地
+	private String origin;
+	// 部门
+	private String teamName;
+
+	// 查询意向时间时用到的一个时间段(from..to..)
+	private Date offerFromDate;
+	private Date offerToDate;
+
+	// 查询装期时间时用到的一个时间段(from..to..)
+	private Date laycanFromDate;
+	private Date laycanToDate;
+
+	// 查询制单时间时用到的一个时间段(from..to..)
+	private Date createFromDate;
+	private Date createToDate;
+
+	public Integer getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Integer contractId) {
+		this.contractId = contractId;
+	}
+
+	public String getContractRef() {
+		return contractRef;
+	}
+
+	public void setContractRef(String contractRef) {
+		this.contractRef = contractRef;
+	}
+
+	public String getContractResourceRef() {
+		return contractResourceRef;
+	}
+
+	public void setContractResourceRef(String contractResourceRef) {
+		this.contractResourceRef = contractResourceRef;
+	}
+
+	public String getStatusName() {
+		return statusName;
+	}
+
+	public void setStatusName(String statusName) {
+		this.statusName = statusName;
+	}
+
+	public String getOperationUser() {
+		return operationUser;
+	}
+
+	public void setOperationUser(String operationUser) {
+		this.operationUser = operationUser;
+	}
+
+	public String getCommodity() {
+		return commodity;
+	}
+
+	public void setCommodity(String commodity) {
+		this.commodity = commodity;
+	}
+
+	public Double getQuantity() {
+		return quantity;
+	}
+
+	public void setQuantity(Double quantity) {
+		this.quantity = quantity;
+	}
+
+	public String getPrice() {
+		return price;
+	}
+
+	public void setPrice(String price) {
+		this.price = price;
+	}
+
+	public Date getOfferDate() {
+		return offerDate;
+	}
+
+	public void setOfferDate(Date offerDate) {
+		this.offerDate = offerDate;
+	}
+
+	public String getShipName() {
+		return shipName;
+	}
+
+	public void setShipName(String shipName) {
+		this.shipName = shipName;
+	}
+
+	public String getCounterParty() {
+		return counterParty;
+	}
+
+	public void setCounterParty(String counterParty) {
+		this.counterParty = counterParty;
+	}
+
+	public String getContractType() {
+		return contractType;
+	}
+
+	public void setContractType(String contractType) {
+		this.contractType = contractType;
+	}
+
+	public Date getCreateDate() {
+		return createDate;
+	}
+
+	public void setCreateDate(Date createDate) {
+		this.createDate = createDate;
+	}
+
+	public Date getContractDate() {
+		return contractDate;
+	}
+
+	public void setContractDate(Date contractDate) {
+		this.contractDate = contractDate;
+	}
+
+	public String getOrigin() {
+		return origin;
+	}
+
+	public void setOrigin(String origin) {
+		this.origin = origin;
+	}
+
+	public Date getOfferFromDate() {
+		return offerFromDate;
+	}
+
+	public void setOfferFromDate(Date offerFromDate) {
+		this.offerFromDate = offerFromDate;
+	}
+
+	public Date getOfferToDate() {
+		return offerToDate;
+	}
+
+	public void setOfferToDate(Date offerToDate) {
+		this.offerToDate = offerToDate;
+	}
+
+	public Date getLaycanFromDate() {
+		return laycanFromDate;
+	}
+
+	public void setLaycanFromDate(Date laycanFromDate) {
+		this.laycanFromDate = laycanFromDate;
+	}
+
+	public Date getLaycanToDate() {
+		return laycanToDate;
+	}
+
+	public void setLaycanToDate(Date laycanToDate) {
+		this.laycanToDate = laycanToDate;
+	}
+
+	public String getLaycan() {
+		return laycan;
+	}
+
+	public void setLaycan(String laycan) {
+		this.laycan = laycan;
+	}
+
+	public String getTeamName() {
+		return teamName;
+	}
+
+	public void setTeamName(String teamName) {
+		this.teamName = teamName;
+	}
+
+	public Date getCreateFromDate() {
+		return createFromDate;
+	}
+
+	public void setCreateFromDate(Date createFromDate) {
+		this.createFromDate = createFromDate;
+	}
+
+	public Date getCreateToDate() {
+		return createToDate;
+	}
+
+	public void setCreateToDate(Date createToDate) {
+		this.createToDate = createToDate;
+	}
+
+}

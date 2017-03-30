@@ -40,7 +40,7 @@ public class PaymentRequestWindow extends Window {
 	private BeanItemContainer<User> inputUserContainer;
 	private BeanItemContainer<User> operationUserContainer;
 	private Button sumbit;
-	private PaymentPanel panel;
+	private PaymentSearch panel;
 
 	@Autowired
 	private UserService userService;
@@ -48,7 +48,7 @@ public class PaymentRequestWindow extends Window {
 	private CompanyService companyService;
 	private PaymentRequest paymentRequest;
 
-	public PaymentRequestWindow(PaymentPanel panel) {
+	public PaymentRequestWindow(PaymentSearch panel) {
 		this.panel = panel;
 	}
 

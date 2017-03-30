@@ -80,6 +80,11 @@ public class CompanyTeamService {
 		identityService.saveGroup(group03);
 		
 	}
+	
+	public CompanyTeam findByTeamName(String name){
+		return teamRepository.findByTeamName(name);
+		
+	}
 
     public CompanyTeam findByName(String name, int companyId){
     	if (StringUtils.isEmpty(name) || companyId == 0) {

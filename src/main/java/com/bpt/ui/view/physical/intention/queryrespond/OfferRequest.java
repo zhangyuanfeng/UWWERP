@@ -16,54 +16,60 @@ public class OfferRequest {
 	private JdbcTemplate query;
 
 	public List<OfferRespond> queryOffer(OfferRespond respondOffer) {
-		String sql = "select c.id as contractId, " + " cr.id as contractResourceId, "
-				+ " c.contract_id as contractRef, " + " cs.status_name as statusName,"
-				+ " u.userid as operationUser," + " cr.resource_ref as contractResourceRef,"
-				+ " co.company_code as offerCounterparty," + " i.name as commodity,  " + " cr.quantity,"
-				+ " cr.unit_price as price, " + " c.offer_date as offerDate" + " from contract c "
-				+ " left join contractresource cr on c.id=cr.contract_id"
-				+ " left join contract_status cs on cs.id=c.status_id"
-				+ " left join `user` u on u.id=c.operation_user_id"
-				+ " left join  company  co on co.id=c.offer_counterparty_id"
-				+ " left join commodity cm on cm.id=cr.commodity_id "
-				+ " left join item i on i.id=cm.group_id "
-			    + " where  cs.status_name like 'Offer%' ";
-		
-		if(respondOffer!=null){
+		String sql = "SELECT  c.id AS contractId, c.contract_id AS contractRef,"
+				+ "cs.status_name AS statusName," 
+				+ "co.company_code AS offerCounterparty, rr.contractResourceRef, "
+				+ "cr.commodity, cr.quantity," 
+				+ "cr.price_short_form, c.offer_date AS offerDate,"
+				+ "u.userid AS operationUser" 
+				+ " FROM contract c  "
+				+ " LEFT JOIN  contract_status cs ON cs.id=c.status_id "
+				+ " LEFT JOIN  `user` u ON u.id=c.operation_user_id "
+				+ " LEFT JOIN   company  co ON co.id=c.offer_counterparty_id LEFT JOIN ( "
+				+ " SELECT r.contract_id, group_concat(r.resource_ref separator '/') "
+				+ "  AS contractResourceRef FROM contractresource AS r GROUP BY r.contract_id "
+				+ " )AS rr ON  rr.contract_id = c.id LEFT JOIN  ( "
+				+ " SELECT r.contract_id, group_concat(i.`name` separator '/') AS commodity , "
+				+ " SUM(quantity) AS quantity,r.price_short_form,r.id "
+				+ "	from contractresource AS r  LEFT JOIN commodity m ON m.id= r.commodity_id "
+				+ "  LEFT JOIN item i ON i.id=m.group_id GROUP BY r.contract_id "
+				+ " )AS cr ON  cr.contract_id = c.id WHERE  cs.status_name LIKE 'Offer%'  ";
 
-			if(respondOffer.getStatusName()!=null){
-				sql=sql+"and cs.status_name='"+respondOffer.getStatusName()+"'";
-			}
+		if (respondOffer != null) {
 
-			if(respondOffer.getContractRef()!=null){
-				sql=sql+"and c.contract_id='"+respondOffer.getContractRef()+"'";
-			}
-
-			if(respondOffer.getContractResourceRef()!=null){
-				sql=sql+"and cr.resource_ref='"+respondOffer.getContractResourceRef()+"'";
+			if (respondOffer.getStatusName() != null) {
+				sql = sql + "and cs.status_name='" + respondOffer.getStatusName() + "'";
 			}
 
-			if(respondOffer.getOfferCounterparty()!=null){
-				sql=sql+"and co.company_code='"+respondOffer.getOfferCounterparty()+"'";				
+			if (respondOffer.getContractRef() != null) {
+				sql = sql + "and c.contract_id='" + respondOffer.getContractRef() + "'";
 			}
 
-			if(respondOffer.getOperationUser()!=null){
-				sql=sql+"and u.userid ='"+respondOffer.getOperationUser()+"'";	
+			if (respondOffer.getContractResourceRef() != null) {
+				sql = sql + "and rr.contractResourceRef like '%" + respondOffer.getContractResourceRef() + "%'";
 			}
-			if(respondOffer.getCommodity()!=null){
-				sql=sql+"and i.name ='"+respondOffer.getCommodity()+"'";	
+
+			if (respondOffer.getOfferCounterparty() != null) {
+				sql = sql + "and co.company_code='" + respondOffer.getOfferCounterparty() + "'";
 			}
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-			if(respondOffer.getFormdate()!=null){
-				sql=sql+"and c.offer_date >='"+sdf.format(respondOffer.getFormdate())+"'";	
+
+			if (respondOffer.getOperationUser() != null) {
+				sql = sql + "and u.userid ='" + respondOffer.getOperationUser() + "'";
 			}
-			if(respondOffer.getToDate()!=null){
-				sql=sql+"and c.offer_date <='"+sdf.format(respondOffer.getToDate())+"'";	
+			if (respondOffer.getCommodity() != null) {
+				sql = sql + "and cr.commodity like'%" + respondOffer.getCommodity() + "%'";
 			}
-			
-	}
-		
-        System.out.println(sql);
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+			if (respondOffer.getFormdate() != null) {
+				sql = sql + "and c.offer_date >='" + sdf.format(respondOffer.getFormdate()) + "'";
+			}
+			if (respondOffer.getToDate() != null) {
+				sql = sql + "and c.offer_date <='" + sdf.format(respondOffer.getToDate()) + "'";
+			}
+
+		}
+
+		System.out.println(sql);
 		RowMapper<OfferRespond> rm = new BeanPropertyRowMapper<OfferRespond>(OfferRespond.class);
 		return query.query(sql, rm);
 	}

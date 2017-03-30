@@ -3,6 +3,27 @@ package com.constant;
 import java.io.File;
 
 public class StringConstants {
+	// 进口发票列表
+	public static final String IMPORT_INVOICE_LIST = "Import Invoice List";
+	// 出口发票列表
+	public static final String EXPORT_INVOICE_LIST = "Export Invoice List";
+
+	// 发票方
+	public static final String INVOICE_TO = "Invoice To";
+	// 发票类型
+	public static final String INVOICE_TYPE = "Invocie type";
+	// 船名
+	public static final String NAMEA_OF_VESSEL = "Name of vessel";
+	// 数量
+	public static final String QUANTITY = "Quantity";
+	// 金额
+	public static final String AMOUNT = "Amount";
+	// 发票日期
+	public static final String INVOICE_DATE = "Invoice date";
+	// 操作
+	public static final String ACTION = "Action";
+	// 发票状态
+	public static final String INVOICE_STATUS = "Invoice status";
 	// 收款目录
 	public static final String RECEIVING_LIST = "Receiving List";
 	// 付款目录
@@ -11,28 +32,46 @@ public class StringConstants {
 	public static final String SETTLEMENT_PARTY = "Settlement party";
 	// 收款日期
 	public static final String RECEIVING_DATE = "Receiving date";
+	// 申请日期From
+	public static final String APPLY_DATE_FROM = "Apply date From";
+	// 申请日期To
+	public static final String APPLY_DATE_TO = "Apply date To";
+	// 生效日期From
+	public static final String EFFECTIVE_DATE_FROM = "Effective Date From";
+
+	// 生效日期To
+	public static final String EFFECTIVE_DATE_TO = "Receiving date";
+
 	// 合同号
 	public static final String CONTRACT_REF = "Ctr No.";
+	// 发票号
+	public static final String INVOICE_REF = "Invoice No.";
 	// 资源号
 	public static final String RESOURCE_REF = "Resource reference";
 	// 录入人员
 	public static final String INPUT_USER = "Key-in Person";
 
 	public static final String LGOIN = "登录";
-    public static final String LOGOUT = "注销";
- 
-    //意向
-    public static final String OFFER_REF="Offer Ref";
-    public static final String CONTRACT_RESOURCE_REF="Resource Ref";
-    public static final String OPERATION_USER="Operation User";
-    public static final String OFFER_COUNTERY_PARTY="Offer CounteryParty"; 
-    public static final String OFFER_STATUS="Offer Status";
-    public static final String COMMODITY="Commodity";
-    public static final String OFFER_DATE="Offer Date";
+	public static final String LOGOUT = "注销";
+    
 
- 
-    // 历史
-    public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";
+   //合同
+    public static final String COUNTER_PARTY="CounterParty";
+    public static final String ORIGIN="Origin";
+    public static final String CREATE_DATE="Create Date";
+    public static final String TEAM="Team";
+    public static final String LAYCAN="Laycan";
+ 	// 意向
+	public static final String OFFER_REF = "Offer Ref";
+	public static final String CONTRACT_RESOURCE_REF = "Resource Ref";
+	public static final String OPERATION_USER = "Operation User";
+	public static final String OFFER_COUNTERY_PARTY = "Offer CounteryParty";
+	public static final String OFFER_STATUS = "Offer Status";
+	public static final String COMMODITY = "Commodity";
+	public static final String OFFER_DATE = "Offer Date";
+
+	// 历史
+	public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";
 	public static final String FORGET_PASSWORD = "忘记密码";
 	public static final String REMEBER_ME = "记住我";
 
@@ -177,7 +216,7 @@ public class StringConstants {
 	public static final String OWNER = "货主";
 	public static final String BUYER = "买家";
 	public static final String SELLER = "卖家";
-	public static final String PRICE = "价格";
+	public static final String PRICE = "Price";
 	public static final String TRADE_DATE = "交易日期";
 	public static final String DELIVERY_DATE = "交割日期";
 	public static final String PLATFORM_MATCH = "是否平台接口";

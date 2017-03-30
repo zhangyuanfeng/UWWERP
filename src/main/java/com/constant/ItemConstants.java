@@ -204,6 +204,8 @@ public class ItemConstants {
 	public static final int ITEM_INSURANCE_DRAFT = 159;
 
 	public static final int ITEM_WMT = 146;
+	
+	public static final int ITEM_DMT = 145;
 
 	public static final int ITEM_TR_STATUS_ACTIVE = 165;
 

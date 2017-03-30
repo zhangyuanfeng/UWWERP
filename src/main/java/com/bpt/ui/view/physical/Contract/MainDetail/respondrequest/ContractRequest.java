@@ -1,0 +1,108 @@
+package com.bpt.ui.view.physical.Contract.MainDetail.respondrequest;
+
+import java.text.SimpleDateFormat;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Service;
+
+@Service
+public class ContractRequest {
+
+	@Autowired
+	private JdbcTemplate query;
+
+	public List<ContractRespond> queryContract(ContractRespond contractRespond) {
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+
+		String sql = " select c.id as contractId,  c.contract_id as contractRef, cs.status_name as statusName,"
+				+ "  u.userid as operationUser,rr.resourceRef as contractResourceRef, "
+				+ "  co.company_code as counterparty, cr.commodityName AS commodity,  cr.quantity,"
+				+ "	 cr.price_short_form as price,  c.offer_date as offerDate, c.create_time, cr.name  as origin, "
+				+ "	 ct.team_name as teamName,  s.`name` as shipName, ie.`name` as contractType, c.contract_date"
+				 + " ,cr.laycan"
+				+ "	 from contract c left join contract_status cs on cs.id=c.status_id"
+				+ "	 left join `user` u on u.id=c.operation_user_id"
+				+ "	 left join  company  co on co.id=c.counterparty_id"
+				+ "	 left join company_team ct on ct.id =c.cost_center"
+				+ "	 left join (select contract_id,event_id,vessel_id from contract_shipment_event con where con.event_id=170 )"
+				+ "	 cse on cse.contract_id=c.id left join ship   s  on s.id=cse.vessel_id"
+				+ "	 left join item ie on ie.id=c.contract_type_id LEFT JOIN  ("
+				+ " select r.contract_id, group_concat(r.resource_ref separator '/')  as resourceRef from contractresource as r GROUP BY r.contract_id"
+				+ " )as rr on  rr.contract_id = c.id" + "  LEFT JOIN ("
+				+ " select r.contract_id, group_concat(m.`name` separator '/') as commodityName ,  SUM(quantity) as quantity,r.price_short_form, cu.name"
+				+ " ,group_concat(CONCAT(DATE_FORMAT(r.laycan_start_date,'%m%d'),'-',DATE_FORMAT(laycan_end_date,'%m%d') ) separator '/') as laycan"
+				+ " from contractresource as r LEFT JOIN commodity m on m.id= r.commodity_id"
+				+ " left join country cu on cu.id= m.country_id "
+		        + " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id "
+		        + " where  cs.status_name like 'Contract%' ";
+
+		
+		String sqql="";
+
+		if (contractRespond != null) {
+			if(contractRespond.getLaycanFromDate() != null){
+				sqql = "and c.id in (SELECT r.contract_id FROM contractresource as r"
+              +" where r.laycan_start_date>='" +
+						  sdf.format(contractRespond.getLaycanFromDate()) + "'"+ " GROUP BY r.contract_id ) ";	
+				sql=sql+sqql;
+			}
+			if(contractRespond.getLaycanToDate() != null){
+				if(sqql.equals("")){
+				sql =sql+ "and c.id in (SELECT r.contract_id FROM contractresource as r"
+				              +" where r.laycan_end_date<='" +
+										  sdf.format(contractRespond.getLaycanToDate()) + "'"+ " GROUP BY r.contract_id ) ";
+				}					
+			}
+			
+			if (contractRespond.getStatusName() != null) {
+				sql = sql + "and cs.status_name='" + contractRespond.getStatusName() + "'";
+			}
+			if (contractRespond.getContractRef() != null) {
+				sql = sql + "and c.contract_id='" + contractRespond.getContractRef() + "'";
+			}
+
+			if (contractRespond.getContractResourceRef() != null) {
+				sql = sql + "and rr.resourceRef like '%" + contractRespond.getContractResourceRef() + "%'";
+			}
+
+			if (contractRespond.getCounterParty() != null) {
+				sql = sql + "and co.company_code='" + contractRespond.getCounterParty() + "'";
+			}
+
+			if (contractRespond.getOperationUser() != null) {
+				sql = sql + "and u.userid ='" + contractRespond.getOperationUser() + "'";
+			}
+			if (contractRespond.getCommodity() != null) {
+				sql = sql + "and cr.commodityName  like '%" + contractRespond.getCommodity() + "%'";
+			}
+			if (contractRespond.getOrigin() != null) {
+				sql = sql + "and cu.name ='" + contractRespond.getOrigin() + "'";
+			}
+			if (contractRespond.getTeamName() != null) {
+				sql = sql + "and ct.team_name ='" + contractRespond.getTeamName() + "'";
+			}
+			if (contractRespond.getCreateFromDate() != null) {
+				sql = sql + "and c.create_time >='" + sdf.format(contractRespond.getCreateFromDate()) + "'";
+			}
+			if (contractRespond.getCreateToDate() != null) {
+				sql = sql + "and c.create_time <='" + sdf.format(contractRespond.getCreateToDate()) + "'";
+			}
+			if (contractRespond.getOfferFromDate() != null) {
+				sql = sql + "and c.offer_date >='" + sdf.format(contractRespond.getOfferFromDate()) + "'";
+			}
+			if (contractRespond.getOfferToDate() != null) {
+				sql = sql + "and c.offer_date <='" + sdf.format(contractRespond.getOfferToDate()) + "'";
+			}
+		}
+
+		RowMapper<ContractRespond> rm = new BeanPropertyRowMapper<ContractRespond>(ContractRespond.class);
+		System.out.println(sql);
+		return query.query(sql, rm);
+
+	}
+
+}

@@ -10,8 +10,6 @@ import java.util.Date;
 public class OfferRespond {
 	//意向Id
 	private Integer contractId;
-	//资源Id
-	private Integer contractResourceId; 
 	//报盘号
 	private String contractRef;
 	//资源号
@@ -27,7 +25,7 @@ public class OfferRespond {
 	//数量
     private Double quantity;
     //单价
-    private Double price;
+    private String price;
     //意向日期
     private Date offerDate;
     
@@ -41,14 +39,6 @@ public class OfferRespond {
 
 	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
-	}
-
-	public Integer getContractResourceId() {
-		return contractResourceId;
-	}
-
-	public void setContractResourceId(Integer contractResourceId) {
-		this.contractResourceId = contractResourceId;
 	}
 
 	public String getContractResourceRef() {
@@ -100,11 +90,11 @@ public class OfferRespond {
 		this.quantity = quantity;
 	}
 
-	public Double getPrice() {
+	public String getPrice() {
 		return price;
 	}
 
-	public void setPrice(Double price) {
+	public void setPrice(String price) {
 		this.price = price;
 	}
      	

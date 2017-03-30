@@ -25,4 +25,6 @@ public interface CompanyTeamRepository extends CrudRepository<CompanyTeam, Integ
     
     @Query("select count(t.id) from CompanyTeam t where lower(t.name)= lower(:name) and t.department.company.id= :companyId")
     public int countByNameAndCompany(@Param("name") String name, @Param("companyId") int companyId);
+    @Query("select t from CompanyTeam t where lower(t.name)= lower(:name)")
+    public CompanyTeam findByTeamName(@Param("name") String name);
 }

@@ -273,13 +273,15 @@ public class ContractDetailMainView extends CustomComponent {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setWidth("100%");
 
+		//配置文件列表
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
 		table.setColumnHeader("fileName", "File Name");
+		table.setColumnHeader("uploadTime", "File Upload Time");
 		table.setColumnHeader("action", "Action");
 
 		table.setWidth("100%");
-
+		//文件列表
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -313,21 +315,25 @@ public class ContractDetailMainView extends CustomComponent {
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 				
-/*				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
-						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
+				//只有草稿或者拒绝的合同状态能够删除附件，其他时候只能下载
+				if (contractEventFile.getContractShipmentEvent().getContract().getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
+						|| contractEventFile.getContractShipmentEvent().getContract().getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
 					deleteBtn.setVisible(true);
 				} else {
 					deleteBtn.setVisible(false);
 				}
-*/				
+			
 				
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted)
+				if (contractEventFile.getContractShipmentEvent().getContract().getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted)
 					deleteBtn.setVisible(false);
 				
 				return operationLayout;
 			}
 		});
-		table.setVisibleColumns("fileName", "action");
+		
+		table.setVisibleColumns("fileName", "uploadTime","action");
+		
+
 		rightlayout.addComponents(filename, upload, table);
 
 		// 点击上传
@@ -340,18 +346,22 @@ public class ContractDetailMainView extends CustomComponent {
 				ContractEventFile contractEventFile = new ContractEventFile();
 				contractEventFile.setFileName(receiver.getOldName());
 				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setEventLinkType("Contract");
+				contractEventFile.setEventLinkId(contract.getId());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 					ftpSource.uploadFileFtp();
-					contractEventFileList.add(contractEventFile);
-					contractEventFileContainer.removeAllItems();
-					contractEventFileContainer.addAll(contractEventFileList);
-
 					Item contractEvent = new Item();
 					contractEvent.setId(ItemConstants.ITEM_CONTRACT);
 
 					ContractShipmentEvent contractShipEvent = contractShipmentEventService
 							.findByContractAndEventId(contract, contractEvent);
+					contractEventFile.setContractShipmentEvent(contractShipEvent);
+					contractEventFileList.add(contractEventFile);
 					contractShipmentEventService.save(contractShipEvent, contractEventFileList);
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
+					table.setPageLength(table.getItemIds().size());
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}
@@ -2115,7 +2125,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				Label currency = new Label("Currency:");
 				currency.addStyleName("erp-control-label");
-				Label cuurencyValue = new Label(resourceItem.getCurrency().getName());
+				Label cuurencyValue = new Label(resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName());
 				cuurencyValue.addStyleName("erp-form-control");
 
 				// ************* Line 4 *****************
