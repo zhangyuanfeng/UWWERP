@@ -6,8 +6,12 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Vector;
 
+import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -39,18 +43,20 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
+@Component
+@Scope("prototype")
 public class AddContractPaymentDetailWindow extends Window {
 
 	private Button submit;
-
+	@Autowired
 	private ContractPaymentService contractPaymentService;
-
+	@Autowired
 	private ContractPaymentDetailService contractPaymentDetailService;
-
+	@Autowired
 	private ContractInvoiceService contractInvoiceService;
-	
+	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
-
+	@Autowired
 	private CompanyService companyService;
 
 	private ApplicationContext context;
@@ -76,12 +82,10 @@ public class AddContractPaymentDetailWindow extends Window {
 	private List<ContractInvoice> contractInvoiceList;
 	private PaymentSelect parymentSelect;
 
-	public AddContractPaymentDetailWindow(@Autowired ApplicationContext context, PaymentSelect parymentSelect) {
-		super(); // Set window caption
-		center();
+	public AddContractPaymentDetailWindow(PaymentSelect parymentSelect) {
 		this.parymentSelect = parymentSelect;
 
-		companyService = context.getBean(CompanyService.class);
+/*		companyService = context.getBean(CompanyService.class);
 
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 
@@ -90,8 +94,18 @@ public class AddContractPaymentDetailWindow extends Window {
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
-
+*/
+		
+	}
+	
+	@PostConstruct
+	private void init() {
 		PaymentDetailList = new Vector();
+
+		initUI();
+	}
+	
+	private void initUI() {
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -235,10 +249,13 @@ public class AddContractPaymentDetailWindow extends Window {
 
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
-		Panel panel = new Panel();
-		panel.setContent(mainLayout);
-		setContent(panel);
+		
+//		Panel panel = new Panel();
+//		panel.setContent(mainLayout);
+//		setContent(panel);
+		center();
 		setModal(true);
+		setContent(mainLayout);
 	}
 
 	public void initData() {

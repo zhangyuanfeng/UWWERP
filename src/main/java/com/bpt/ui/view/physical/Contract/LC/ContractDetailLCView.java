@@ -87,7 +87,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		table.setColumnHeader("lcAmount", "L/C Amount");
 		table.setColumnHeader("currency", "L/C Currency");
 		table.setColumnHeader("type", "L/C Type");
-		table.setColumnHeader("expiryDate", "Expiry Date");
+		table.setColumnHeader("expiryDateDesc", "Expiry Date");
 		table.setColumnHeader("allocatedCurrValue", "Allocation to Curr Contract");
 		table.setColumnHeader("action", "Action");
 
@@ -229,7 +229,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		});
 
 		table.setVisibleColumns("lcReference", "lcShortDesc", "lcDate", "imported", "status", "issuingBank", "lcAmount",
-				"currency", "type", "expiryDate", "allocatedCurrValue", "action");
+				"currency", "type", "expiryDateDesc", "allocatedCurrValue", "action");
 		table.setWidth("100%");
 		table.setPageLength(14);
 

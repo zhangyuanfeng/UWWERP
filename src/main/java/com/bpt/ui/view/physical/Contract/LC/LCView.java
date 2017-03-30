@@ -111,7 +111,7 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		table.setColumnHeader("lcAmount","L/C Amount");
 		table.setColumnHeader("currency","L/C Currency");
 		table.setColumnHeader("type","L/C Type");
-		table.setColumnHeader("expiryDate","Expiry Date");
+		table.setColumnHeader("expiryDateDesc","Expiry Date");
 		table.setColumnHeader("action","Action");
 		
 		table.addGeneratedColumn("status", new ColumnGenerator()
@@ -238,7 +238,7 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 			}
 		});
 		
-		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","currency","type","expiryDate","action");
+		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","currency","type","expiryDateDesc","action");
 		table.setSizeFull();
 		mainLayout.setExpandRatio(table, 1.0f);
 		
