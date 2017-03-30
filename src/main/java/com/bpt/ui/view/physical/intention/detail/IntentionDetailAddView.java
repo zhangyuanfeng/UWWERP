@@ -243,7 +243,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addComponent(costCenter, 4, 1);
 		costCenter.addStyleName("erp-form-label");
 		costCenterBox = new ComboBox();
-//		costCenterBox.setRequired(true);
+		costCenterBox.setRequired(true);
 		costCenterBox.setRequiredError("Int. BU can not be null.");
 		costCenterBox.addStyleName("erp-form-control");
 		TeamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
@@ -255,7 +255,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			TeamContainer.removeAllItems();
 
 			if (e.getProperty().getValue() == null) {
-				costCenterBox.setRequired(false);
+//				costCenterBox.setRequired(false);
 			} else {
 				User user = (User) e.getProperty().getValue();
 
@@ -387,7 +387,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			}
 
 			if (costCenterBox.getValue() == null) {
-				Notification.show("int. BU can not be null");
+				Notification.show("Int. BU can not be null");
 				return;
 			}
 

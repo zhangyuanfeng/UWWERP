@@ -402,8 +402,8 @@ public class IntentionDetailView extends CustomComponent {
 		infoGrid.addComponent(costCenter, 4, 1);
 		costCenterBox = new ComboBox();
 		costCenterBox.addStyleName("erp-form-control");
-//		costCenterBox.setRequired(true);
-		costCenterBox.setRequiredError("int. BU can not be null.");
+		costCenterBox.setRequired(true);
+		costCenterBox.setRequiredError("Int. BU can not be null.");
 		TeamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
 		costCenterBox.setContainerDataSource(TeamContainer);
 		costCenterBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
@@ -413,7 +413,7 @@ public class IntentionDetailView extends CustomComponent {
 			TeamContainer.removeAllItems();
 
 			if (e.getProperty().getValue() == null) {
-				costCenterBox.setRequired(false);
+//				costCenterBox.setRequired(false);
 			} else {
 				User user = (User) e.getProperty().getValue();
 
