@@ -269,9 +269,15 @@ public class IntentionView extends CustomComponent implements BaseView {
 			for (MenuItem item : status.getItems()) {
 				item.setChecked(false);
 			}
-			selectedItem.setChecked(true);
-			container.removeAllItems();
-			offerRespond.setStatusName(contractStatus.getStatusName());
+			if(contractStatus.getStatusName().equals(offerRespond.getStatusName())){
+				selectedItem.setChecked(false);
+				container.removeAllItems();
+				offerRespond.setStatusName(null);
+			}else{
+				selectedItem.setChecked(true);
+				container.removeAllItems();
+				offerRespond.setStatusName(contractStatus.getStatusName());
+			}
 			container.addAll(requestOffer.queryOffer(offerRespond));
 		}
 

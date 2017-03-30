@@ -357,10 +357,15 @@ public class ContractView extends CustomComponent implements BaseView {
 			}			
 			item.setChecked(false);
 		}
-		selectedItem.setChecked(true);
-		
-		container.removeAllItems();
-		contractRespond.setStatusName(contractStatus.getStatusName());
+		if(contractStatus.getStatusName().equals(contractRespond.getStatusName())){
+			selectedItem.setChecked(false);
+			container.removeAllItems();
+			contractRespond.setStatusName(null);
+		}else{
+			selectedItem.setChecked(true);
+			container.removeAllItems();
+			contractRespond.setStatusName(contractStatus.getStatusName());
+		}
 		container.addAll(contractRequest.queryContract(contractRespond));
 	}
 	

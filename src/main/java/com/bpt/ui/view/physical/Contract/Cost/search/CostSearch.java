@@ -228,8 +228,13 @@ public class CostSearch extends CustomComponent {
 			for (MenuItem it : statusMenuBar.getItems()) {
 				it.setChecked(false);
 			}
-			selectedItem.setChecked(true);
-			costRequest.setStatus(status);
+			if (status == costRequest.getStatus()) {
+				selectedItem.setChecked(false);
+				costRequest.setStatus(null);
+			} else {
+				selectedItem.setChecked(true);
+				costRequest.setStatus(status);
+			}
 			updateData();
 		}
 	}
