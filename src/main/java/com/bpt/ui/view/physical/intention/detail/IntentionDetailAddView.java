@@ -230,7 +230,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		traderBox.setRequired(true);
 		traderBox.setRequiredError("Trader can not be null.");
 		traderBox.addStyleName("erp-form-control");
-		List<User> TraderValueList = userService.findAll();
+		List<User> TraderValueList = userService.findTraderAndOperationUser();
 		BeanItemContainer<User> TraderValueContainer = new BeanItemContainer<User>(User.class);
 		TraderValueContainer.addAll(TraderValueList);
 		traderBox.setContainerDataSource(TraderValueContainer);
@@ -312,7 +312,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		operationUserBox.setRequired(true);
 		operationUserBox.setRequiredError("Operation User can not be null.");
 		operationUserBox.addStyleName("erp-form-control");
-		List<User> OperationUserValueList = userService.findAll();
+		//List<User> OperationUserValueList = userService.findAll();
+		List<User> OperationUserValueList = userService.findTraderAndOperationUser();
 		BeanItemContainer<User> OperationUserValueContainer = new BeanItemContainer<User>(User.class);
 		OperationUserValueContainer.addAll(OperationUserValueList);
 		operationUserBox.setContainerDataSource(OperationUserValueContainer);

@@ -1,7 +1,10 @@
 package com.bpt.service;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
@@ -17,10 +20,16 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.User;
+import com.bpt.entity.UserMemeber;
+import com.bpt.repository.CompanyTeamRepository;
+import com.bpt.repository.UserMemeberRepository;
 import com.bpt.repository.UserRepository;
 import com.bpt.util.Condition;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
+import com.vaadin.server.VaadinSession;
 
 @Service
 @Transactional
@@ -32,6 +41,12 @@ public class UserService {
 	//增加activiti的用户
 	@Autowired
 	private IdentityService identityService;
+	
+	@Autowired
+	private UserMemeberRepository userMemeberRepository;
+	
+	@Autowired
+	private CompanyTeamRepository companyTeamRepository;
 
 
 	public User findById(Integer id) {
@@ -49,7 +64,36 @@ public class UserService {
 	public Page<User> findAll(Pageable pageable) {
 		return userRepository.findAll(null,pageable);
 	}
-
+	//---------只能选择登录用户同team的business department的user---------
+	//      首先获取当前登录的用户
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+	
+	public List<User> findTraderAndOperationUser(){
+		Set<CompanyTeam> companyTeamList = new HashSet<>();
+		Set<UserMemeber> userMeneberList = new HashSet<>();
+		List<User> userList = new ArrayList<>();
+		User user = getCurrentUser();
+		// 查询当前用户所属的所有的Team	
+		List<UserMemeber> usermeneberList = userMemeberRepository.findByUser(user);
+		for(UserMemeber userMemeber:usermeneberList){
+			if(userMemeber.getTeam().getDepartment().getId()==ItemConstants.COMPANY_DEPARTMENT_ID){
+				companyTeamList.add(userMemeber.getTeam());
+			}
+		}
+		
+		for(CompanyTeam companyTeam:companyTeamList){
+			userMeneberList.addAll(userMemeberRepository.findByTeam(companyTeam));
+		}
+		
+		for(UserMemeber userMemeber:userMeneberList){
+			userList.add(userMemeber.getUser());
+		}
+		
+		return userList;
+		
+	}
 	public User save(User user) {
 		
 		//同步处理activiti的数据 
