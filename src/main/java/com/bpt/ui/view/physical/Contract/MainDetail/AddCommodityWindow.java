@@ -1,8 +1,8 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,8 +40,6 @@ import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
@@ -49,7 +47,6 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextArea;
@@ -419,11 +416,68 @@ public class AddCommodityWindow extends Window {
 		Label laycanStartDateLabel = new Label("Laycan Start Date");
 		laycanStartDateValue = new DateField();
 		laycanStartDateValue.setDateFormat("yyyy-MM-dd");
+		
+		laycanStartDateValue.addValueChangeListener(e -> {
+			if (laycanStartDateValue.getValue() != null) {
+				if (laycanEndDateValue.getValue() != null) {
+					if (laycanStartDateValue.getValue().compareTo(laycanEndDateValue.getValue()) > 0) {
+						Notification.show("Laycan Start Date must be less than Laycan End Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+				
+				if (latestShipmentDateValue.getValue() != null) {
+					if (laycanStartDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
+						Notification.show("Laycan Start Date must be less than Latest shipment Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+				
+				if (latestArrivalPeriodDateValue.getValue() != null) {
+					if (laycanStartDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
+						Notification.show("Laycan Start Date must be less than Latest Arrival Period Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+			}
+		});
 
 		// Load port Laycan End
 		Label laycanEndDateLabel = new Label("Laycan End Date");
 		laycanEndDateValue = new DateField();
 		laycanEndDateValue.setDateFormat("yyyy-MM-dd");
+		
+		laycanEndDateValue.addValueChangeListener(e -> {
+			if (laycanEndDateValue.getValue() != null) {
+				if (laycanStartDateValue.getValue() != null) {
+					if (laycanStartDateValue.getValue().compareTo(laycanEndDateValue.getValue()) > 0) {
+						Notification.show("Laycan End Date must be greater than Laycan Start Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+				
+				if (latestShipmentDateValue.getValue() != null) {
+					if (laycanEndDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
+						Notification.show("Laycan End Date must be less than Latest shipment Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+				
+				if (latestArrivalPeriodDateValue.getValue() != null) {
+					if (laycanEndDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
+						Notification.show("Laycan End Date must be less than Latest Arrival Period Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+			}
+			
+		});
 
 		// Load Port
 		Label loadPortLabel = new Label("Load Port");
@@ -662,11 +716,69 @@ public class AddCommodityWindow extends Window {
 		Label latestShipmentDateLabel = new Label("Latest Shipment Date");
 		latestShipmentDateValue = new DateField();
 		latestShipmentDateValue.setDateFormat("yyyy-MM-dd");
+		
+		latestShipmentDateValue.addValueChangeListener(e -> {
+			if (latestShipmentDateValue.getValue() != null) {
+				if (laycanStartDateValue.getValue() != null) {
+					if (laycanStartDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
+						Notification.show("Latest Shipment Date must be greater than Laycan Start Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+				
+				if (laycanEndDateValue.getValue() != null) {
+					if (laycanEndDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
+						Notification.show("Latest Shipment Date must be greater than Laycan End Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+				
+				if (latestArrivalPeriodDateValue.getValue() != null) {
+					if (latestShipmentDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
+						Notification.show("Latest Shipment Date must be less than Latest Arrival Period Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+			}
+			
+		});
 
 		// Latest Arrival Period
 		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period Date");
 		latestArrivalPeriodDateValue = new DateField();
 		latestArrivalPeriodDateValue.setDateFormat("yyyy-MM-dd");
+		
+		latestArrivalPeriodDateValue.addValueChangeListener(e -> {
+			if (latestArrivalPeriodDateValue.getValue() != null) {
+				if (laycanStartDateValue.getValue() != null) {
+					if (laycanStartDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
+						Notification.show("Latest Arrival Period Date must be greater than Laycan Start Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+				
+				if (laycanEndDateValue.getValue() != null) {
+					if (laycanEndDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
+						Notification.show("Latest Arrival Period Date must be greater than Laycan End Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+				
+				if (latestShipmentDateValue.getValue() != null) {
+					if (latestShipmentDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
+						Notification.show("Latest Arrival Period Date must be greater than Latest Shipment Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+			}
+			
+		});
 		
 		gridLayout.addComponent(Commodity, 0, 0);
 		gridLayout.addComponent(CommodityValue, 1, 0);
@@ -973,7 +1085,15 @@ public class AddCommodityWindow extends Window {
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				demurrageRateValue.setValidationVisible(true);
-				submit.setEnabled(false);
+				submit.setEnabled(true);
+				
+				return;
+			}
+			
+			String msg = checkDate();
+			if (!StringUtils.isTrimEmpty(msg)) {
+				Notification.show(msg);
+				submit.setEnabled(true);
 				
 				return;
 			}
@@ -1071,6 +1191,43 @@ public class AddCommodityWindow extends Window {
 		});
 	}
 
+	private String checkDate() {
+		List<Date> dateList = new ArrayList<Date>();
+		List<String> dateNameList = new ArrayList<String>();
+		
+		if (laycanStartDateValue.getValue() != null) {
+			dateList.add(laycanStartDateValue.getValue());
+			dateNameList.add("Laycan Start Date");
+		}
+		if (laycanEndDateValue.getValue() != null) {
+			dateList.add(laycanEndDateValue.getValue());
+			dateNameList.add("Laycan End Date");
+		}
+		
+		if (latestShipmentDateValue.getValue() != null) {
+			dateList.add(laycanEndDateValue.getValue());
+			dateNameList.add("Latest shipment Date");
+		}
+		
+		if (latestArrivalPeriodDateValue.getValue() != null) {
+			dateList.add(latestArrivalPeriodDateValue.getValue());
+			dateNameList.add("Latest Arrival Period Date");
+		}
+		
+		if (dateList.size() <= 1)
+			return "";
+		
+		for (int f = 0; f < dateList.size() - 1; f ++) {
+			for (int s = f + 1; s < dateList.size(); s ++) {
+				if (dateList.get(f).compareTo(dateList.get(s)) > 0) {
+					return dateNameList.get(f) + " must be less than " + dateNameList.get(s) + ".";
+				}
+			}
+		}
+		
+		return "";
+	}
+	
 	private void save() {
 		if (CommodityValue.getValue() == null || CommodityValue.getValue().equals("")) {
 			NotificationUtil.error("Commodity cannot be null");
