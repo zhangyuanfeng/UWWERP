@@ -1369,8 +1369,6 @@ public class AddLCWindow extends Window {
 			if (expiryDateDesc.startsWith("DD")) {
 				ExpiryDatePre.select("DD");
 				
-				ExpiryDateTxt.setVisible(false);
-				
 				String str = expiryDateDesc.substring(2, expiryDateDesc.length());
 				Date date = null;
 				DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
@@ -1384,6 +1382,7 @@ public class AddLCWindow extends Window {
 				ExpiryDateDte.setValue(date);
 				ExpiryDateDte.setVisible(true);
 				ExpiryDateDte.setRequired(true);
+				
 				ExpiryDateTxt.setVisible(false);
 				ExpiryDateTxt.setRequired(false);
 				
@@ -1394,12 +1393,12 @@ public class AddLCWindow extends Window {
 					ExpiryDatePre.select("LCD");
 				}
 				
+				ExpiryDateDte.setVisible(false);
+				ExpiryDateDte.setRequired(false);
+				
 				ExpiryDateTxt.setValue(expiryDateDesc.substring(3, expiryDateDesc.length()));
 				ExpiryDateTxt.setVisible(true);
 				ExpiryDateTxt.setRequired(true);
-				
-				ExpiryDateDte.setVisible(false);
-				ExpiryDateDte.setRequired(false);
 			}
 		}
 		
