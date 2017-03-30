@@ -1,0 +1,82 @@
+package com.bpt.ui.view.finance.creditusage;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
+import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.finance.FinanceView;
+import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.spring.annotation.SpringView;
+import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.TabSheet;
+import com.vaadin.ui.VerticalLayout;
+
+@SuppressWarnings("serial")
+@UIScope
+@SpringView(name = CreditUsageView.CREDIT_USAGE_VIEW)
+public class CreditUsageView extends CustomComponent implements BaseView {
+
+	public final static String CREDIT_USAGE_VIEW = "creditUsageView";
+
+	@Autowired
+	private ApplicationContext context;
+
+	private CreditUsageList creditUsageList;
+
+	@PostConstruct
+	private void init() {
+		initUI();
+	}
+
+	private void initUI() {
+		setSizeFull();
+
+		// 主布局
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSizeFull();
+		setCompositionRoot(mainLayout);
+
+		TabSheet tabSheet = new TabSheet();
+		tabSheet.addStyleName("erp-tabs2");
+		tabSheet.setSizeFull();
+		mainLayout.addComponent(tabSheet);
+
+		creditUsageList = context.getBean(CreditUsageList.class);
+		tabSheet.addTab(creditUsageList, "Credit Usage");
+
+	}
+
+	public void initData() {
+		creditUsageList.updateData();
+	}
+
+	@Override
+	public void enter(ViewChangeEvent event) {
+		initData();
+	}
+
+	@Override
+	public String getPathName() {
+		return "Credit Usage";
+	}
+
+	@Override
+	public FontAwesome getPathIcon() {
+		return null;
+	}
+
+	@Override
+	public String getViewName() {
+		return CREDIT_USAGE_VIEW;
+	}
+
+	@Override
+	public String getParentViewName() {
+		return FinanceView.FINANCE_VIEW;
+	}
+
+}
