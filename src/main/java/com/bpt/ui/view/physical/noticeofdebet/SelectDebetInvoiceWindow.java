@@ -1,0 +1,235 @@
+package com.bpt.ui.view.physical.noticeofdebet;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.Company;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.NoticeDebetDetail;
+import com.bpt.service.CompanyService;
+import com.bpt.service.ContractInvoiceDetailService;
+import com.bpt.service.ContractInvoiceService;
+import com.bpt.util.ObjectUtils;
+import com.constant.StringConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CheckBox;
+import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class SelectDebetInvoiceWindow extends Window {
+
+	private ComboBox CounterpartyValue;
+	private Button search;
+	private Table infoTable;
+	private Button submitBtn;
+
+	private List<ContractInvoice> contractInvoiceList;
+	private List<NoticeDebetDetail> selectNoticeDebetDetailList;
+	private List<NoticeDebetDetail> noticeDebetDetailList = new ArrayList<NoticeDebetDetail>();
+
+	@Autowired
+	private CompanyService companyService;
+	@Autowired
+	private ContractInvoiceDetailService contractInvoiceDetailService;
+	@Autowired
+	private ContractInvoiceService contractInvoiceService;
+	private AddNoticeDebetWindow addNoticeDebetWindow;
+
+	public SelectDebetInvoiceWindow(AddNoticeDebetWindow addNoticeDebetWindow) {
+		this.addNoticeDebetWindow = addNoticeDebetWindow;
+	}
+
+	@PostConstruct
+	public void init() {
+		initUI();
+		initEvent();
+	}
+
+	public void initUI() {
+		setCaption("Select Invoice Window");
+		center();
+		setModal(true);
+
+		Panel panel = new Panel();
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		panel.setContent(mainLayout);
+
+		// 查询布局
+		HorizontalLayout serachLayout = new HorizontalLayout();
+		mainLayout.addComponent(serachLayout);
+		// 查询条件(选择公司)
+		Label Counterparty = new Label("Counterparty　");
+		CounterpartyValue = new ComboBox();
+		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
+		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
+		CounterpartyValueContainer.addAll(CounterpartyValueList);
+		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
+		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		CounterpartyValue.setItemCaptionPropertyId("companyCode");
+		// 查询按钮
+		search = new Button("Search");
+		search.addStyleName("erp-btn erp-primary");
+		serachLayout.addComponent(Counterparty);
+		serachLayout.setComponentAlignment(Counterparty, Alignment.MIDDLE_RIGHT);
+		serachLayout.addComponent(CounterpartyValue);
+		serachLayout.addComponent(search);
+
+		// 发票信息
+		Table table = buildtable();
+		mainLayout.addComponent(table);
+
+		// 添加按钮
+		HorizontalLayout btnLayout = new HorizontalLayout();
+		btnLayout.setWidth("100%");
+		submitBtn = new Button(StringConstants.ADD);
+		submitBtn.addStyleName("erp-btn erp-primary");
+		btnLayout.addComponent(submitBtn);
+		btnLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_CENTER);
+		mainLayout.addComponent(btnLayout);
+
+		setContent(panel);
+	}
+
+	public Table buildtable() {
+		infoTable = new Table();
+		infoTable.addStyleName("erp-table erp-table-striped");
+		infoTable.setColumnHeader("select", " ");
+		infoTable.setColumnHeader("id", "id");
+		infoTable.setColumnHeader("invoiceType", "Invoice Type");
+		infoTable.setColumnHeader("counterParty", "Counterparty");
+		infoTable.setColumnHeader("invoiceDetail", "Invoice Detail");
+		infoTable.setColumnHeader("amount", "Total Amount");
+		infoTable.setColumnHeader("balAmount", "Bal. Amount");
+		infoTable.setColumnHeader("currency", "Currency");
+
+		infoTable.setPageLength(5);
+		
+		infoTable.addContainerProperty("select", CheckBox.class, null);
+		infoTable.addContainerProperty("invoiceType", Label.class, null);
+		infoTable.addContainerProperty("counterParty", Label.class, null);
+		infoTable.addContainerProperty("invoiceDetail", Label.class, null);
+		infoTable.addContainerProperty("balAmount", Label.class, null);
+		infoTable.addContainerProperty("amount", Label.class, null);
+		infoTable.addContainerProperty("currency", Label.class, null);
+		infoTable.addContainerProperty("id", Label.class, null);
+
+		infoTable.setVisibleColumns("select", "id", "invoiceType", "counterParty", "invoiceDetail", "amount",
+				"balAmount", "currency");
+		return infoTable;
+
+	}
+
+	public void initEvent() {
+		// 搜索按钮
+		search.addClickListener(e -> {
+			if (CounterpartyValue.getValue() == null) {
+				Notification.show("Please enter a query condition.");
+				return;
+			}
+			contractInvoiceList.clear();
+			Company tmp = new Company();
+			if (CounterpartyValue.getValue() != null) {
+				tmp = (Company) CounterpartyValue.getValue();
+			}
+			// 根据公司找到该公司下有效的发票(不包括Draft,Request,Rejected,Cancel这四种状态的发票) 只查询(cerdit,debit两种类型)
+			contractInvoiceList = contractInvoiceDetailService.findByCounterpartyAndNotStatusAndType(tmp.getId());
+			// 向Tableh中添加发票数据
+			initData();
+		});
+
+		submitBtn.addClickListener(e -> {
+			submitBtn.setEnabled(false);
+			noticeDebetDetailList.clear();
+			for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
+				int iid = (Integer) ids.next();
+				com.vaadin.data.Item item = infoTable.getItem(iid);
+				CheckBox select = (CheckBox) (item.getItemProperty("select").getValue());
+				// 判断combox是否选中,且处于可用状态，是则新建催款单详细，用来存放催款单信息(即屏蔽掉已选过的催款单)
+				if (select.getValue() == true && select.isEnabled()) {
+					NoticeDebetDetail noticeDebetDetail = new NoticeDebetDetail();
+
+					Label id = (Label) (item.getItemProperty("id").getValue());
+					// 由Table中显示的发票Id找到发票
+					ContractInvoice contractInvoice = contractInvoiceService
+							.findById(new Integer(id.getValue()).intValue());
+
+					noticeDebetDetail.setContractInvoice(contractInvoice);
+					noticeDebetDetailList.add(noticeDebetDetail);
+				}
+			}
+			// 将得到的催款单详细的集合返回上一界面，添加到table中
+			addNoticeDebetWindow.initEditNoticeDebet(noticeDebetDetailList);
+			close();
+		});
+	}
+
+	public void initData() {
+		int j = 1;
+		infoTable.removeAllItems();
+
+		if (ObjectUtils.isEmpty(contractInvoiceList)) {
+			return;
+		}
+		// 遍历由公司查询出的发票
+		for (ContractInvoice contractInvoice : contractInvoiceList) {
+			CheckBox select = new CheckBox();
+			select.addStyleName("erp-checkbox");
+			// 遍历由上一界面传过来的催款单
+			for (NoticeDebetDetail selectNoticeDebetDetail : selectNoticeDebetDetailList) {
+				// 如果查询出的发票Id与"由上一界面传过来的催款单"的发票Id相等,combox不可用,处于选中状态(即判断该发票是否已添加过)
+				if (selectNoticeDebetDetail.getContractInvoice().getId().equals(contractInvoice.getId())) {
+					// 勾选CheckBox
+					select.setValue(true);
+					// CheckBox不可用
+					select.setEnabled(false);
+				}
+			}
+			Label invoiceType = new Label(
+					contractInvoice.getInvoiceType() == null ? null : contractInvoice.getInvoiceType().getName());
+			Label invoiceDetail = new Label(contractInvoice.getDetail());
+			Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyName());
+			Label amount = new Label(contractInvoice.getAmount().toString());
+			Label currency = new Label(contractInvoice.getCurrency().getName());
+			Label id = new Label(contractInvoice.getId().toString());
+
+			Object[] linesTypical = new Object[8];
+			linesTypical[0] = select;
+			linesTypical[1] = id;
+			linesTypical[2] = invoiceType;
+			linesTypical[4] = invoiceDetail;
+			linesTypical[3] = counterParty;
+			linesTypical[5] = amount;
+			linesTypical[6] = currency;
+			infoTable.addItem(linesTypical, new Integer(j));
+			j++;
+		}
+		infoTable.setPageLength(infoTable.getItemIds().size());
+	}
+
+	public void initData(List<NoticeDebetDetail> selectNoticeDebetDetailList) {
+		contractInvoiceList = new ArrayList<ContractInvoice>();
+		this.selectNoticeDebetDetailList = selectNoticeDebetDetailList;
+	}
+
+}
