@@ -1,9 +1,22 @@
 package com.bpt.entity;
 
-import java.io.Serializable;
-import java.util.Date;
 
-import javax.persistence.*;
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.Iterator;
+import java.util.List;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
+import javax.persistence.Transient;
 
 /**
  * The persistent class for the contractresource database table.
@@ -122,6 +135,10 @@ public class Contractresource implements Serializable {
 
 	@Column(name = "demurrage_rate")
 	private String demurrageRate;
+	
+	//用于增加资源单 设置价格信息时 临时存储价格信息
+	@Transient
+	private List<ContractResourcePrice> contractResourcePrices = new ArrayList<ContractResourcePrice>();
 	
 	public Contractresource() {
 	}
@@ -390,6 +407,32 @@ public class Contractresource implements Serializable {
 		this.demurrageRate = demurrageRate;
 	}
 
+	public void addContractResourcePrice(ContractResourcePrice contractResourcePrice){
+		if (this.contractResourcePrices.contains(contractResourcePrice)){
+			return;
+		}
+		if (contractResourcePrice.getId()==null){
+			contractResourcePrice.setId(this.contractResourcePrices.size()*(-1));
+		}
+		this.contractResourcePrices.add(contractResourcePrice);
+	}
+	
+	public void addContractResourcePrice(List<ContractResourcePrice> contractResourcePrices){
+
+		for (ContractResourcePrice price:contractResourcePrices){
+			this.addContractResourcePrice(price);
+		}
+	}
+	
+	public List<ContractResourcePrice> getContractResourcePrices(){
+		return this.contractResourcePrices;
+	}
+	
+	
+	public void clearContractResourcePrice(){
+		this.contractResourcePrices.clear();
+	}
+	
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -419,6 +462,22 @@ public class Contractresource implements Serializable {
 		} else if (!resourceRef.equals(other.resourceRef))
 			return false;
 		return true;
+	}
+
+	/**
+	 * 更新列表中的信息
+	 * @param contractResourcePrice
+	 */
+	public void updateContractResourcePrice(ContractResourcePrice contractResourcePrice) {
+		
+		for (ContractResourcePrice price : contractResourcePrices){
+			if (price.getId()==contractResourcePrice.getId()){
+				contractResourcePrices.remove(price);
+				contractResourcePrices.add(contractResourcePrice);
+				break;
+			}
+		}
+		
 	}
 
 }

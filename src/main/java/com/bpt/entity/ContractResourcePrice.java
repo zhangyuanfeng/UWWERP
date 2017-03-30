@@ -1,7 +1,21 @@
 package com.bpt.entity;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
+import javax.persistence.Table;
+import javax.persistence.Transient;
 
 
 /**
@@ -39,6 +53,10 @@ public class ContractResourcePrice implements Serializable {
 	@Column(name="value_precision")
 	private Integer precision;
 
+	//用于临时存储增加的priceQp信息
+	@Transient
+	private List<ResourcePriceQp> resourcePriceQps = new ArrayList<ResourcePriceQp>();
+	
 	public ContractResourcePrice() {
 	}
 
@@ -126,7 +144,23 @@ public class ContractResourcePrice implements Serializable {
 		this.precision = precision;
 	}
 
+	public void addResourcePriceQp(ResourcePriceQp resourcePriceQp){
+		this.resourcePriceQps.add(resourcePriceQp);
+	}
+	
+	public void addResourcePriceQp(List<ResourcePriceQp> resourcePriceQps){
+		for (ResourcePriceQp qp:resourcePriceQps){
+			this.resourcePriceQps.add(qp);
+		}
+	}
+	
+	public List<ResourcePriceQp> getResourcePriceQps(){
+		return this.resourcePriceQps;
+	}
 
+	public void clearResourcePriceQp(){
+		this.resourcePriceQps.clear();
+	}
 
 	@Override
 	public int hashCode() {

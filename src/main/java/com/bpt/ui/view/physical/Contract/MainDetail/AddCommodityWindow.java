@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.MainDetail;
 
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Port;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
+import com.bpt.entity.ResourcePriceQp;
 import com.bpt.service.CommodityService;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractShipmentEventService;
@@ -38,6 +40,8 @@ import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
@@ -223,6 +227,7 @@ public class AddCommodityWindow extends Window {
 			    return;
 			}
 			EditCounterpartyResourceWindow editCounterpartyResourceWindow = new EditCounterpartyResourceWindow(context);
+			
 			editCounterpartyResourceWindow.setWidth("1000");
 			UI.getCurrent().addWindow(editCounterpartyResourceWindow);
 			editCounterpartyResourceWindow.inint((com.bpt.entity.Commodity) BrandValue.getValue());
@@ -725,11 +730,8 @@ public class AddCommodityWindow extends Window {
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editButton = new Button("Edit");
 				editButton.addClickListener(e -> {
-					if(resourceItem.getId() == null){
-						resourceItem = contractresourceService.save(resourceItem);
-					}
 					editPriceComponentWindow = new EditPriceComponentWindow(context);
-					editPriceComponentWindow.initValue(elementData);
+					editPriceComponentWindow.initValue(elementData,AddCommodityWindow.this.resourceItem);
 					editPriceComponentWindow.setWidth("1500");
 					UI.getCurrent().addWindow(editPriceComponentWindow);
 				});
@@ -739,15 +741,21 @@ public class AddCommodityWindow extends Window {
 
 				Button deleteButton = new Button("Delete");
 				deleteButton.addClickListener(e -> {
-					resourcePriceQPService.deleteByContractResourcePrice(elementData);
-					contractresourcePriceService.delete(elementData);
-					provisionalPriceContainer.removeAllItems();
-					Item provisionalPriceType = new Item();
-					provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
-					provisionalPriceContainer.addAll(contractresourcePriceService
-							.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
-					provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
+					provisionalPriceContainer.removeItem(elementData);
+//					resourcePriceQPService.deleteByContractResourcePrice(elementData);
+//					contractresourcePriceService.delete(elementData);
+//					provisionalPriceContainer.removeAllItems();
+//					Item provisionalPriceType = new Item();
+//					provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
+//					provisionalPriceContainer.addAll(contractresourcePriceService
+//							.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
+//					provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
+					resourceItem.clearContractResourcePrice();
+					resourceItem.addContractResourcePrice(provisionalPriceContainer.getItemIds());
+					resourceItem.addContractResourcePrice(finalPriceContainer.getItemIds());
+					
 				});
+	
 
 				deleteButton.setStyleName("link");
 				operationLayout.addComponents(deleteButton);
@@ -764,9 +772,11 @@ public class AddCommodityWindow extends Window {
 		addProvisional.addClickListener(e -> {
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
 			Item priceType = itemService.findById(ItemConstants.ITEM_PROVISIONAL_PRICE);
-			if(resourceItem.getId() == null){
-				resourceItem = contractresourceService.save(resourceItem);
-			}
+			
+			//不再直接存库
+//			if(resourceItem.getId() == null){
+//				resourceItem = contractresourceService.save(resourceItem);
+//			}
 			
 			editPriceComponentWindow.initNewValue(priceType, resourceItem);
 			editPriceComponentWindow.setWidth("1500");
@@ -822,11 +832,11 @@ public class AddCommodityWindow extends Window {
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editButton = new Button("Edit");
 				editButton.addClickListener(e -> {
-					if(resourceItem.getId() == null){
-						resourceItem = contractresourceService.save(resourceItem);
-					}
+//					if(resourceItem.getId() == null){
+//						resourceItem = contractresourceService.save(resourceItem);
+//					}
 					editPriceComponentWindow = new EditPriceComponentWindow(context);
-					editPriceComponentWindow.initValue(elementData);
+					editPriceComponentWindow.initValue(elementData,resourceItem);
 					editPriceComponentWindow.setWidth("1500");
 					UI.getCurrent().addWindow(editPriceComponentWindow);
 				});
@@ -836,13 +846,17 @@ public class AddCommodityWindow extends Window {
 
 				Button deleteButton = new Button("Delete");
 				deleteButton.addClickListener(e -> {
-					resourcePriceQPService.deleteByContractResourcePrice(elementData);
-					contractresourcePriceService.delete(elementData);
-					finalPriceContainer.removeAllItems();
-					Item finalPriceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
-					finalPriceContainer.addAll(contractresourcePriceService
-							.findByContractResourceAndPriceType(resourceItem, finalPriceType));
-					finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
+					finalPriceContainer.removeItem(elementData);
+//					resourcePriceQPService.deleteByContractResourcePrice(elementData);
+//					contractresourcePriceService.delete(elementData);
+//					finalPriceContainer.removeAllItems();
+//					Item finalPriceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
+//					finalPriceContainer.addAll(contractresourcePriceService
+//							.findByContractResourceAndPriceType(resourceItem, finalPriceType));
+//					finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
+					resourceItem.clearContractResourcePrice();
+					resourceItem.addContractResourcePrice(provisionalPriceContainer.getItemIds());
+					resourceItem.addContractResourcePrice(finalPriceContainer.getItemIds());
 				});
 
 				deleteButton.setStyleName("link");
@@ -861,10 +875,11 @@ public class AddCommodityWindow extends Window {
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
 			editPriceComponentWindow.setWidth("1500");
 			Item priceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
-			if(resourceItem.getId() == null){
-				resourceItem = contractresourceService.save(resourceItem);
-			}
-			
+			//EB-252 数据不再直接存储入库
+//			if(resourceItem.getId() == null){
+//				resourceItem = contractresourceService.save(resourceItem);
+//			}
+//			
 			editPriceComponentWindow.initNewValue(priceType, resourceItem);
 			UI.getCurrent().addWindow(editPriceComponentWindow);
 		});
@@ -1146,19 +1161,20 @@ public class AddCommodityWindow extends Window {
 		
 		if (!StringUtils.isTrimEmpty(demurrageRateValue.getValue()))
 			resourceItem.setDemurrageRate(demurrageRateValue.getValue());
-
+		
 		if (resourceItem.getId() == null) {
+			//新增操作
 			resourceItem = contractresourceService.save(resourceItem);
 
-			for (ContractResourcePrice provisionalPriceItem : provisionalPriceContainer.getItemIds()) {
-				provisionalPriceItem.setContractResource(resourceItem);
-				contractresourcePriceService.save(provisionalPriceItem);
-			}
-
-			for (ContractResourcePrice finalPriceItem : finalPriceContainer.getItemIds()) {
-				finalPriceItem.setContractResource(resourceItem);
-				contractresourcePriceService.save(finalPriceItem);
-			}
+//			for (ContractResourcePrice provisionalPriceItem : provisionalPriceContainer.getItemIds()) {
+//				provisionalPriceItem.setContractResource(resourceItem);
+//				contractresourcePriceService.save(provisionalPriceItem);
+//			}
+//
+//			for (ContractResourcePrice finalPriceItem : finalPriceContainer.getItemIds()) {
+//				finalPriceItem.setContractResource(resourceItem);
+//				contractresourcePriceService.save(finalPriceItem);
+//			}
 
 			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
 					.findByCommodity(resourceItem.getCommodity());
@@ -1244,6 +1260,14 @@ public class AddCommodityWindow extends Window {
 			}
 
 		} else {
+			
+			//删除qp数据
+			//先删除所有已经存在的记录
+			resourcePriceQPService.deleteByContractresource(resourceItem);
+			contractresourcePriceService.deleteByContractResource(resourceItem);
+
+			
+			//更新操作
 			resourceItem = contractresourceService.save(resourceItem);
 			Item contractEvent = new Item();
 			contractEvent.setId(ItemConstants.ITEM_CONTRACT);
@@ -1329,10 +1353,46 @@ public class AddCommodityWindow extends Window {
 					resourceComponentService.save(resourcecomponentWMT);
 				}
 			}
+			
+
+
 		}
 
-		resourceItem = contractresourceService.save(resourceItem);
+//		//保存资源单信息
+//		Contractresource savedResourceItem = contractresourceService.save(resourceItem);
+//
+		//保存价格信息
 
+		
+		for (ContractResourcePrice provisionalPriceItem : provisionalPriceContainer.getItemIds()) {
+			provisionalPriceItem.setContractResource(resourceItem);
+			contractresourcePriceService.save(provisionalPriceItem);
+		}
+
+		for (ContractResourcePrice finalPriceItem : finalPriceContainer.getItemIds()) {
+			finalPriceItem.setContractResource(resourceItem);
+			
+			ContractResourcePrice priceItem = contractresourcePriceService.save(finalPriceItem);
+			
+			for (ResourcePriceQp resourcePriceQp:finalPriceItem.getResourcePriceQps()){
+				resourcePriceQp.setContractResourcePrice(priceItem);
+				resourcePriceQPService.save(resourcePriceQp);
+			}
+		}
+		
+//		Iterator<ContractResourcePrice> it = resourceItem.getContractResourcePrices().iterator();
+//		while (it.hasNext()){
+//			ContractResourcePrice price = it.next();
+//			price.setContractResource(resourceItem);
+//			ContractResourcePrice newPrice = contractresourcePriceService.save(price);
+//			List<ResourcePriceQp> priceQps = price.getResourcePriceQps();
+//			for (ResourcePriceQp qp:priceQps){
+//				qp.setContractResourcePrice(newPrice);
+//				resourcePriceQPService.save(qp);
+//			}
+//		}
+		
+		
 		refreshCounterPartyResourceBal(resourceItem);
 
 		if (resourceItem.getCounterpartyResource() != null) {
@@ -1439,6 +1499,8 @@ public class AddCommodityWindow extends Window {
 				.addAll(contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
 		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
 
+		this.resourceItem.addContractResourcePrice(provisionalPriceContainer.getItemIds());
+		this.resourceItem.addContractResourcePrice(finalPriceContainer.getItemIds());
 	}
 
 	public void initNewData(Contractresource resourceItem) {
@@ -1518,27 +1580,37 @@ public class AddCommodityWindow extends Window {
 		this.editPriceComponentWindow = editPriceComponentWindow;
 	}
 	
-	public void refreshFinalPriceTable() {
+	public void refreshFinalPriceTable(List<ContractResourcePrice> contractResourcePrices) {
 		finalPriceContainer.removeAllItems();
-		Item finalPriceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
+//		Item finalPriceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
 		/*if (resourceItem != null && resourceItem.getId() == null)
 			finalPriceContainer.addAll(contractresourcePriceService
 				.findByContractResourceAndPriceType(null, finalPriceType));
 		else */
-			finalPriceContainer.addAll(contractresourcePriceService
-					.findByContractResourceAndPriceType(resourceItem, finalPriceType));
+
+		for (ContractResourcePrice price:contractResourcePrices){
+			if (price.getPriceType().getName().equals("Final Price")){
+				finalPriceContainer.addItem(price);
+			}
+		}
+		
+
 		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
 	}
 	
-	public void refreshProvisionalPriceTable() {
+	public void refreshProvisionalPriceTable(List<ContractResourcePrice>  contractResourcePrices) {
 		provisionalPriceContainer.removeAllItems();
-		Item provisionalPriceType = itemService.findById(ItemConstants.ITEM_PROVISIONAL_PRICE);
+//		Item provisionalPriceType = itemService.findById(ItemConstants.ITEM_PROVISIONAL_PRICE);
 		/*if (resourceItem != null && resourceItem.getId() == null)
 			provisionalPriceContainer.addAll(contractresourcePriceService
 				.findByContractResourceAndPriceType(null, provisionalPriceType));
 		else*/
-			provisionalPriceContainer.addAll(contractresourcePriceService
-					.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
+		for (ContractResourcePrice price:contractResourcePrices){
+			if (price.getPriceType().getName().equals("Provisional Price")){
+				provisionalPriceContainer.addItem(price);
+			}
+		}
+		
 		provisionalPriceTable.setPageLength(provisionalPriceContainer.getItemIds().size());
 	}
 
