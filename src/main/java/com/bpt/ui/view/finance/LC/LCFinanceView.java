@@ -23,7 +23,6 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
@@ -42,25 +41,25 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 	public final static String FINANCE_LC_VIEW = "finance_LCView";
 
 	private BeanItemContainer<Letterofcredit> container;
-	
+
 	private ApplicationContext context;
 
 	private MenuBar status;
-	private Table table ;
+	private Table table;
 	private EditLCWindow editLCWindow;
-	
+
 	private ItemService itemService;
 	private LCService lcService;
-	
+
 	private TaskService taskService;
-	
+
 	public LCFinanceView(@Autowired ApplicationContext context) {
 		this.context = context;
-		
+
 		itemService = context.getBean(ItemService.class);
 		lcService = context.getBean(LCService.class);
 		taskService = context.getBean(TaskService.class);
-		
+
 		setSizeFull();
 
 		// 主布局
@@ -69,7 +68,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		setCompositionRoot(mainLayout);
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		
+
 		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
 		contentLayout.setSpacing(true);
@@ -82,15 +81,15 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		table.setSizeFull();
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1.0f);
-		
+
 		initDate();
 	}
-	
+
 	private MenuBar buildMenuBar() {
 
 		status = new MenuBar();
 		status.addStyleName("erp-menubar");
-		
+
 		List<Item> statusList = itemService.findByGroup(ItemConstants.GROUP_LC_STATUS);
 		for (Item item : statusList) {
 			status.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
@@ -114,139 +113,163 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 			for (MenuItem item : status.getItems()) {
 				item.setChecked(false);
 			}
-			
+
 			selectedItem.setChecked(true);
-			
+
 			container.removeAllItems();
 			container.addAll(lcService.findByStatus(item));
 		}
 
 	}
-	
+
 	private Table buildTable() {
 		Table table = new Table();
-		
-		//表格样式
+
+		// 表格样式
 		table.setSizeFull();
 		table.addStyleName("erp-table erp-table-striped");
 		table.setWidth("100%");
-		
+
 		//
 		container = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
 		table.setContainerDataSource(container);
-		
-		table.setColumnHeader("lcReference","L/C Reference");
-		table.setColumnHeader("lcShortDesc","L/C Short Desc.");
-		table.setColumnHeader("lcDate","L/C Date");
-		table.setColumnHeader("imported","Import/Export");
-		table.setColumnHeader("status","Status");
-		table.setColumnHeader("issuingBank","Issuing Bank");
-		table.setColumnHeader("lcAmount","L/C Amount");
-		table.setColumnHeader("currency","L/C Currency");
-		table.setColumnHeader("type","L/C Type");
-		table.setColumnHeader("expiryDate","Expiry Date");
-		table.setColumnHeader("action","Action");
-		
-		table.addGeneratedColumn("status", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Letterofcredit elementData = (Letterofcredit) itemId;
-	    		return new Label(elementData.getStatus().getName());
-		    	
-		    }
+
+		table.setColumnHeader("lcReference", "L/C Reference");
+		table.setColumnHeader("lcShortDesc", "L/C Short Desc.");
+		table.setColumnHeader("lcDate", "L/C Date");
+		table.setColumnHeader("imported", "Import/Export");
+		table.setColumnHeader("status", "Status");
+		table.setColumnHeader("issuingBank", "Issuing Bank");
+		table.setColumnHeader("lcAmount", "L/C Amount");
+		table.setColumnHeader("currency", "L/C Currency");
+		table.setColumnHeader("type", "L/C Type");
+		table.setColumnHeader("expiryDate", "Expiry Date");
+		table.setColumnHeader("action", "Action");
+
+		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Letterofcredit elementData = (Letterofcredit) itemId;
+				return new Label(elementData.getStatus().getName());
+
+			}
 		});
 
-		table.addGeneratedColumn("lcAmount", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Letterofcredit elementData = (Letterofcredit) itemId;
+		table.addGeneratedColumn("lcAmount", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Letterofcredit elementData = (Letterofcredit) itemId;
 				DecimalFormat format = new DecimalFormat("#.00");
 				String sMoney = format.format(elementData.getLcAmount());
-	    		return new Label(sMoney);
-		    	
-		    }
-		});
-		
-		table.addGeneratedColumn("issuingBank", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Letterofcredit elementData = (Letterofcredit) itemId;
-		    	if(elementData.getIssueBank()!= null){
-		    		return new Label(elementData.getIssueBank().getCompanyCode());
-		    	}else{
-		    		return new Label();
-		    	}
-		    	
-		    }
-		});
-		
-		table.addGeneratedColumn("currency", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Letterofcredit elementData = (Letterofcredit) itemId;
-		    	if(elementData.getLcCurrency()!= null){
-		    		return new Label(elementData.getLcCurrency().getName());
-		    	}else{
-		    		return new Label();
-		    	}
+				return new Label(sMoney);
 
-		    	
-		    }
+			}
 		});
-		
-		table.addGeneratedColumn("type", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Letterofcredit elementData = (Letterofcredit) itemId;
-		    	if(elementData.getLcType()!= null){
-		    		return new Label(elementData.getLcType().getName());
-		    	}else{
-		    		return new Label();
-		    	}
-		    	
-		    }
+
+		table.addGeneratedColumn("issuingBank", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Letterofcredit elementData = (Letterofcredit) itemId;
+				if (elementData.getIssueBank() != null) {
+					return new Label(elementData.getIssueBank().getCompanyCode());
+				} else {
+					return new Label();
+				}
+
+			}
 		});
-		
+
+		table.addGeneratedColumn("currency", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Letterofcredit elementData = (Letterofcredit) itemId;
+				if (elementData.getLcCurrency() != null) {
+					return new Label(elementData.getLcCurrency().getName());
+				} else {
+					return new Label();
+				}
+
+			}
+		});
+
+		table.addGeneratedColumn("type", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Letterofcredit elementData = (Letterofcredit) itemId;
+				if (elementData.getLcType() != null) {
+					return new Label(elementData.getLcType().getName());
+				} else {
+					return new Label();
+				}
+
+			}
+		});
+
 		table.addGeneratedColumn("action", new ColumnGenerator() {
-			
+
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
-				
-				HorizontalLayout horLayout=new HorizontalLayout();	
-				
-				Button BrowseBtn=new Button("Browse");
+
+				HorizontalLayout horLayout = new HorizontalLayout();
+
+				Button BrowseBtn = new Button("Browse");
 				horLayout.addComponents(BrowseBtn);
 				BrowseBtn.addStyleName("link");
-				BrowseBtn.addClickListener(e->{
-					BrowseLCWindow browseLCWindow =new BrowseLCWindow(context);	
+				BrowseBtn.addClickListener(e -> {
+					BrowseLCWindow browseLCWindow = new BrowseLCWindow(context);
 					browseLCWindow.initBrowseData(elementData);
 					browseLCWindow.setWidth("1200px");
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
-				
-				Button EditBtn=new Button("Edit");
+
+				Button EditBtn = new Button("Edit");
 				horLayout.addComponents(EditBtn);
 				EditBtn.addStyleName("link");
-				EditBtn.addClickListener(e->{
+				EditBtn.addClickListener(e -> {
 					editLCWindow = new EditLCWindow(context, LCFinanceView.this);
 					editLCWindow.initEditLCData(elementData);
 					editLCWindow.setWidth("1200");
 					UI.getCurrent().addWindow(editLCWindow);
 				});
-				
+
 				return horLayout;
 			}
 		});
-		
-		table.setVisibleColumns("lcReference","lcShortDesc","lcDate", "imported","status","issuingBank","lcAmount","currency","type","expiryDate","action");
+
+		table.setVisibleColumns("lcReference", "lcShortDesc", "lcDate", "imported", "status", "issuingBank", "lcAmount",
+				"currency", "type", "expiryDate", "action");
 		table.setSizeFull();
-		
+
 		return table;
 	}
 
@@ -255,21 +278,24 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		Item lcstatusPendApprove = new Item();
 		lcstatusPendApprove.setId(ItemConstants.ITEM_LC_Pending_Approval);
 		List<Letterofcredit> lclist = lcService.findByStatus(lcstatusPendApprove);
-		for(Letterofcredit pendingLc:lclist){
-			List<Task> taskList = taskService.createTaskQuery().taskDefinitionKeyLike("Update%").processVariableValueEquals("eventType", "LC")
-					.processVariableValueEquals("eventId", new Integer(pendingLc.getId()).toString()).list(); 
-			if(taskList.size() > 0){
+		for (Letterofcredit pendingLc : lclist) {
+			List<Task> taskList = taskService.createTaskQuery().taskDefinitionKeyLike("Update%")
+					.processVariableValueEquals("eventType", "LC")
+					.processVariableValueEquals("eventId", new Integer(pendingLc.getId()).toString()).list();
+			if (taskList.size() > 0) {
 				container.addBean(pendingLc);
 			}
 		}
-		
+
+		Item lcstatusApprove = new Item();
+		lcstatusApprove.setId(ItemConstants.ITEM_LC_Approved);
+		container.addAll(lcService.findByStatus(lcstatusApprove));
 		Item lcstatusSubmit = new Item();
 		lcstatusSubmit.setId(ItemConstants.ITEM_LC_Submited);
-		container.addAll(lcService.findByStatus(lcstatusSubmit));	
-		
-		
+		container.addAll(lcService.findByStatus(lcstatusSubmit));
+
 	}
-	
+
 	public EditLCWindow getEditLCWindow() {
 		return editLCWindow;
 	}
@@ -280,7 +306,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		
+
 	}
 
 	@Override
