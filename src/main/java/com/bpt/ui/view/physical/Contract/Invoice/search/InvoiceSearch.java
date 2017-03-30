@@ -240,8 +240,14 @@ public class InvoiceSearch extends CustomComponent {
 			for (MenuItem it : statusMenuBar.getItems()) {
 				it.setChecked(false);
 			}
-			selectedItem.setChecked(true);
-			invoiceRequest.setStatus(status);
+			if(status == invoiceRequest.getStatus()){
+				selectedItem.setChecked(false);
+				invoiceRequest.setStatus(null);
+			}else{
+				selectedItem.setChecked(true);
+				invoiceRequest.setStatus(status);
+			}
+			
 			updateData();
 		}
 	}

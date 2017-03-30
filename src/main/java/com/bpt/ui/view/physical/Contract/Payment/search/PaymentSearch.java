@@ -251,8 +251,14 @@ public class PaymentSearch extends CustomComponent {
 			for (MenuItem it : statusMenuBar.getItems()) {
 				it.setChecked(false);
 			}
-			selectedItem.setChecked(true);
-			paymentRequest.setStatus(status);
+			if(status == paymentRequest.getStatus()){
+				selectedItem.setChecked(false);
+				paymentRequest.setStatus(null);
+			}else{
+				selectedItem.setChecked(true);
+				paymentRequest.setStatus(status);
+			}
+			
 			updateData();
 		}
 
