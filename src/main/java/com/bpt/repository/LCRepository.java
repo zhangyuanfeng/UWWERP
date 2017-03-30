@@ -21,6 +21,7 @@ public interface LCRepository extends CrudRepository<Letterofcredit, Integer> {
 	public String findLcReferenceById(Integer id);
 
 	public List<Letterofcredit> findAll();
+	public List<Letterofcredit> findByImported(String imported);
 
 	public List<Letterofcredit> findByStatus(Item status);
 

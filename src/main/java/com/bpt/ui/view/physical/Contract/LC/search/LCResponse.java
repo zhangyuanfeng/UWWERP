@@ -1,0 +1,208 @@
+package com.bpt.ui.view.physical.Contract.LC.search;
+
+import java.util.Date;
+
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+
+import com.bpt.entity.Item;
+import com.bpt.entity.Letterofcredit;
+
+public class LCResponse extends Letterofcredit{
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+	private Integer lcId;
+	// 信用证状态
+	private Item status;
+	// 信用证状态
+	private String lxStatus;
+	// 资源号
+	private String resourceRef;
+	// 合同号
+	private String contractRef;
+	// 信用证号
+	private String lcNo;
+	// 信用证日期
+	private Date lcDate;
+	// 受益人
+	private String beneficiary;
+	// 合同方
+	private String counterCompanyCode;
+	// 品名
+	private String commodity;
+	// 开证单价
+	private String price;
+	// 开证数量
+	private Double qunatity;
+	// 开证金额
+	private Double amount;
+	// 开证银行
+	private String issuingBank;
+	// 信用证有效期
+	private Date expiryDate;
+	// 到单日期
+	private Date documentsPresentationDate;
+	// 最迟付款日
+	private Date dueDate;
+	// 财务经办
+	private String finaceOperater;
+	// 部门
+	private String group;
+
+	public Item getStatus() {
+		return status;
+	}
+
+	public void setStatus(Item status) {
+		this.status = status;
+	}
+
+	public String getLxStatus() {
+		return lxStatus;
+	}
+
+	public void setLxStatus(String lxStatus) {
+		this.lxStatus = lxStatus;
+	}
+
+	public String getResourceRef() {
+		return resourceRef;
+	}
+
+	public void setResourceRef(String resourceRef) {
+		this.resourceRef = resourceRef;
+	}
+
+	public String getContractRef() {
+		return contractRef;
+	}
+
+	public void setContractRef(String contractRef) {
+		this.contractRef = contractRef;
+	}
+
+	public String getLcNo() {
+		return lcNo;
+	}
+
+	public void setLcNo(String lcNo) {
+		this.lcNo = lcNo;
+	}
+
+	public Date getLcDate() {
+		return lcDate;
+	}
+
+	public void setLcDate(Date lcDate) {
+		this.lcDate = lcDate;
+	}
+
+	public String getBeneficiary() {
+		return beneficiary;
+	}
+
+	public void setBeneficiary(String beneficiary) {
+		this.beneficiary = beneficiary;
+	}
+
+	public String getCounterCompanyCode() {
+		return counterCompanyCode;
+	}
+
+	public void setCounterCompanyCode(String counterCompanyCode) {
+		this.counterCompanyCode = counterCompanyCode;
+	}
+
+	public String getCommodity() {
+		return commodity;
+	}
+
+	public void setCommodity(String commodity) {
+		this.commodity = commodity;
+	}
+
+	public String getPrice() {
+		return price;
+	}
+
+	public void setPrice(String price) {
+		this.price = price;
+	}
+
+	public Double getQunatity() {
+		return qunatity;
+	}
+
+	public void setQunatity(Double qunatity) {
+		this.qunatity = qunatity;
+	}
+
+	public Double getAmount() {
+		return amount;
+	}
+
+	public void setAmount(Double amount) {
+		this.amount = amount;
+	}
+
+	public String getIssuingBank() {
+		return issuingBank;
+	}
+
+	public void setIssuingBank(String issuingBank) {
+		this.issuingBank = issuingBank;
+	}
+
+	public Date getExpiryDate() {
+		return expiryDate;
+	}
+
+	public void setExpiryDate(Date expiryDate) {
+		this.expiryDate = expiryDate;
+	}
+
+	public Date getDocumentsPresentationDate() {
+		return documentsPresentationDate;
+	}
+
+	public void setDocumentsPresentationDate(Date documentsPresentationDate) {
+		this.documentsPresentationDate = documentsPresentationDate;
+	}
+
+	public Date getDueDate() {
+		return dueDate;
+	}
+
+	public void setDueDate(Date dueDate) {
+		this.dueDate = dueDate;
+	}
+
+	public String getFinaceOperater() {
+		return finaceOperater;
+	}
+
+	public void setFinaceOperater(String finaceOperater) {
+		this.finaceOperater = finaceOperater;
+	}
+
+	public String getGroup() {
+		return group;
+	}
+
+	public void setGroup(String group) {
+		this.group = group;
+	}
+
+	public Integer getLcId() {
+		return lcId;
+	}
+
+	public void setLcId(Integer lcId) {
+		this.lcId = lcId;
+	}
+
+}

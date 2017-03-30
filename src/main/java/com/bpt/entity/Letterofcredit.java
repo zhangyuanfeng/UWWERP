@@ -130,6 +130,9 @@ public class Letterofcredit implements Serializable {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "available_by")
 	private Item availableBy;
+	
+	@Column(name = "due_date")
+	private Date dueDate;
 
 	@Column(name = "payment_assured")
 	private String paymentAssured;
@@ -444,6 +447,14 @@ public class Letterofcredit implements Serializable {
 
 	public String getPaymentAssured() {
 		return paymentAssured;
+	}
+
+	public Date getDueDate() {
+		return dueDate;
+	}
+
+	public void setDueDate(Date dueDate) {
+		this.dueDate = dueDate;
 	}
 
 	public void setPaymentAssured(String paymentAssured) {

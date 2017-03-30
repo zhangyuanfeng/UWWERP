@@ -20,6 +20,16 @@ public class StringConstants {
 
 	public static final String LGOIN = "登录";
     public static final String LOGOUT = "注销";
+    
+    //lc
+    public static final String LC_IMPORT="LC import";
+    public static final String LC_EXPORT="LC export";
+    //最后付款日期
+    public static final String DUE_DATE = "due date";
+    //开证日期from
+    public static final String issuingDateFrom = "issuingDate From";
+    //开证日期To
+    public static final String issuingDateTo = "issuingDate To";
  
     //意向
     public static final String OFFER_REF="Offer Ref";
