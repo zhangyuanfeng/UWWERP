@@ -34,7 +34,7 @@ public class ContractRequest {
 				+ " select r.contract_id, group_concat(r.resource_ref separator '/')  as resourceRef from contractresource as r GROUP BY r.contract_id"
 				+ " )as rr on  rr.contract_id = c.id" + "  LEFT JOIN ("
 				+ " select r.contract_id, group_concat(i.`name` separator '/') as commodityName ,  SUM(quantity) as quantity,r.unit_price, cu.name"
-				+ " ,group_concat(CONCAT(r.laycan_start_date,'x',laycan_end_date ) separator '/') as laycan"
+				+ " ,group_concat(CONCAT(r.laycan_start_date,'-',laycan_end_date ) separator '/') as laycan"
 				+ " from contractresource as r LEFT JOIN commodity m on m.id= r.commodity_id"
 				+ " LEFT JOIN item i on i.id=m.group_id  left join country cu on cu.id= m.country_id "
 		        + " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id "
@@ -44,16 +44,18 @@ public class ContractRequest {
 		String sqql="";
 
 		if (contractRespond != null) {
+			//装期from (有的合同没有资源，查装期时需要限制合同为有资源的合同)
 			if(contractRespond.getLaycanFromDate() != null){
 				sqql = "and c.id in (SELECT r.contract_id FROM contractresource as r"
-              +" where r.laycan_start_date>='" +
+              +" where r.laycan_end_date>='" +
 						  sdf.format(contractRespond.getLaycanFromDate()) + "'"+ " GROUP BY r.contract_id ) ";	
 				sql=sql+sqql;
 			}
+			//装期to
 			if(contractRespond.getLaycanToDate() != null){
 				if(sqql.equals("")){
 				sql =sql+ "and c.id in (SELECT r.contract_id FROM contractresource as r"
-				              +" where r.laycan_end_date<='" +
+				              +" where r.laycan_start_date<='" +
 										  sdf.format(contractRespond.getLaycanToDate()) + "'"+ " GROUP BY r.contract_id ) ";
 				}					
 			}
