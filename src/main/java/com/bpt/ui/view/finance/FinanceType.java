@@ -12,7 +12,7 @@ public enum FinanceType {
 	PAYMENT_VIEW("Make Payment",PayMentView.PAYMENT_VIEW,"Make a Payment"),
 	FINANCE_LC_VIEW("LC", LCFinanceView.FINANCE_LC_VIEW, "L/C Book"),
 	RECEIVE_PAYMENT("Receive PayMent",ReceivePayMent.RECEIVEPAYMENT_VIEW,"Create a payment"),
-	Credit_Usage("Credit Usage",CreditUsageView.CREDIT_USAGE_VIEW,"处理trust_receipt");
+	Credit_Usage("Credit Usage",CreditUsageView.CREDIT_USAGE_VIEW,"处理trust_receipt"),
 	NOTICE_OF_ARRIVAL("Notice of Arrival",QueryContractByLCView.QUERYCONTRACTBYLC_VIEW,"Notice of Arrival");
 	
 	/**

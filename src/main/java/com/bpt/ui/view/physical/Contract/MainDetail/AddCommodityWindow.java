@@ -996,48 +996,6 @@ public class AddCommodityWindow extends Window {
 								Notification.show("Allocate Amount Less Than Batch Amount, Balance Amount will create a new Batch");
 								QuantityValue.setValue(AllcateAmountValue.getValue());
 								save();
-								/*
-								Contractresource newbatch = new Contractresource();
-								newbatch.setCommodity(resourceItem.getCommodity());
-								newbatch.setQuantity(amount - allocateValue);
-								newbatch.setTolerancePlus(resourceItem.getTolerancePlus());
-								newbatch.setToleranceMinus(resourceItem.getToleranceMinus());
-								newbatch.setPriceDetail(resourceItem.getPriceDetail());
-								newbatch.setPriceFormula(resourceItem.getPriceFormula());
-								newbatch.setCurrency(resourceItem.getCurrency());
-								newbatch.setContract(resourceItem.getContract());
-								
-								newbatch.setChemicalSettlement(resourceItem.getChemicalSettlement());
-								newbatch.setDemurrageRate(resourceItem.getDemurrageRate());
-								newbatch.setDischargingPort(resourceItem.getDischargingPort());
-								newbatch.setFeSettlement(resourceItem.getFeSettlement());
-								newbatch.setFloorPriceDetails(resourceItem.getFloorPriceDetails());
-								newbatch.setIncoterms(resourceItem.getIncoterms());
-								newbatch.setIsFloorPrice(resourceItem.getIsFloorPrice());
-								newbatch.setLatestArrivalPeriodDate(resourceItem.getLatestArrivalPeriodDate());
-								newbatch.setLatestShipmentDate(resourceItem.getLatestShipmentDate());
-								newbatch.setLaycanEndDate(resourceItem.getLaycanEndDate());
-								newbatch.setLaycanStartDate(resourceItem.getLaycanStartDate());
-								newbatch.setLoadPort(resourceItem.getLoadPort());
-								newbatch.setMemo(resourceItem.getMemo());
-								newbatch.setSettlement(resourceItem.getSettlement());
-								newbatch.setProvisionalQPRemarks(resourceItem.getProvisionalQPRemarks());
-								newbatch.setToleranceMinus(resourceItem.getTolerancePlus());
-								newbatch.setTolerancePlus(resourceItem.getToleranceMinus());
-								newbatch.setTurntime(resourceItem.getTurntime());
-								newbatch.setUint(resourceItem.getUint());
-								
-								newbatch.setResourceRef(
-										contractresourceService.findResourceRef(newbatch.getContract(), newbatch.getCommodity()));
-								
-								// 2017-02-12 BE-63
-								newbatch.setProvisionalQPRemarks(resourceItem.getProvisionalQPRemarks());
-								newbatch.setFinalQPRemarks(resourceItem.getFinalQPRemarks());
-
-								newbatch = contractresourceService.save(newbatch);
-
-								contractresourcePriceService.copyPrice(resourceItem, newbatch);
-								*/
 							}else {
 								save();
 							}
@@ -1147,16 +1105,11 @@ public class AddCommodityWindow extends Window {
             resourceItem.setPriceUint(null);
         else
             resourceItem.setPriceUint((Item) priceUintValue.getValue());
-		
-//		resourceItem.setLoadDateStart(loadStartDateValue.getValue());
-//		resourceItem.setLoadDateEnd(loadEndDateValue.getValue());
-
+        
 		if (dischargingPortValue.getValue() == null)
 			resourceItem.setDischargingPort(null);
 		else
 			resourceItem.setDischargingPort((Port) dischargingPortValue.getValue());
-		
-//		resourceItem.setUnloadDateEnd(dischargeEndDateValue.getValue());
 
 		resourceItem.setLaycanStartDate(laycanStartDateValue.getValue());
 		resourceItem.setLaycanEndDate(laycanEndDateValue.getValue());
@@ -1206,18 +1159,8 @@ public class AddCommodityWindow extends Window {
 			resourceItem.setDemurrageRate(demurrageRateValue.getValue());
 		
 		if (resourceItem.getId() == null) {
-			//æ–°å¢žæ“ä½œ
-			resourceItem = contractresourceService.save(resourceItem);
 
-//			for (ContractResourcePrice provisionalPriceItem : provisionalPriceContainer.getItemIds()) {
-//				provisionalPriceItem.setContractResource(resourceItem);
-//				contractresourcePriceService.save(provisionalPriceItem);
-//			}
-//
-//			for (ContractResourcePrice finalPriceItem : finalPriceContainer.getItemIds()) {
-//				finalPriceItem.setContractResource(resourceItem);
-//				contractresourcePriceService.save(finalPriceItem);
-//			}
+			resourceItem = contractresourceService.save(resourceItem);
 
 			List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
 					.findByCommodity(resourceItem.getCommodity());
@@ -1396,20 +1339,17 @@ public class AddCommodityWindow extends Window {
 					resourceComponentService.save(resourcecomponentWMT);
 				}
 			}
-			
-
-
 		}
-
-//		//ä¿å­˜èµ„æºå•ä¿¡æ¯
-//		Contractresource savedResourceItem = contractresourceService.save(resourceItem);
-//
-		//ä¿å­˜ä»·æ ¼ä¿¡æ¯
 
 		
 		for (ContractResourcePrice provisionalPriceItem : provisionalPriceContainer.getItemIds()) {
 			provisionalPriceItem.setContractResource(resourceItem);
-			contractresourcePriceService.save(provisionalPriceItem);
+			ContractResourcePrice priceItem = contractresourcePriceService.save(provisionalPriceItem);
+			
+			for (ResourcePriceQp resourcePriceQp:provisionalPriceItem.getResourcePriceQps()){
+				resourcePriceQp.setContractResourcePrice(priceItem);
+				resourcePriceQPService.save(resourcePriceQp);
+			}
 		}
 
 		for (ContractResourcePrice finalPriceItem : finalPriceContainer.getItemIds()) {
@@ -1422,20 +1362,7 @@ public class AddCommodityWindow extends Window {
 				resourcePriceQPService.save(resourcePriceQp);
 			}
 		}
-		
-//		Iterator<ContractResourcePrice> it = resourceItem.getContractResourcePrices().iterator();
-//		while (it.hasNext()){
-//			ContractResourcePrice price = it.next();
-//			price.setContractResource(resourceItem);
-//			ContractResourcePrice newPrice = contractresourcePriceService.save(price);
-//			List<ResourcePriceQp> priceQps = price.getResourcePriceQps();
-//			for (ResourcePriceQp qp:priceQps){
-//				qp.setContractResourcePrice(newPrice);
-//				resourcePriceQPService.save(qp);
-//			}
-//		}
-		
-		
+			
 		refreshCounterPartyResourceBal(resourceItem);
 
 		if (resourceItem.getCounterpartyResource() != null) {

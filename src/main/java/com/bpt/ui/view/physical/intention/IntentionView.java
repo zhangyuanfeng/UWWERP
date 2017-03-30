@@ -4,7 +4,6 @@ import java.text.SimpleDateFormat;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.Contract;
@@ -15,7 +14,6 @@ import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
-import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailAddView;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferRequest;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
@@ -150,6 +148,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 
 		filterTable.setColumnHeader("contractRef", "Ref #");
 		filterTable.setColumnHeader("statusName", "Status");
+		filterTable.setColumnHeader("roleName", "Contract Role");
 		filterTable.setColumnHeader("offerCounterparty", "Offer Counterparty");
 		filterTable.setColumnHeader("contractResourceRef", "Contract Resource Ref");
 		filterTable.setColumnHeader("commodity", "Commodity");
@@ -216,7 +215,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		filterTable.setVisibleColumns("contractRef", "statusName", "offerCounterparty", "contractResourceRef",
+		filterTable.setVisibleColumns("contractRef", "statusName","roleName", "offerCounterparty", "contractResourceRef",
 				"commodity", "quantity", "price", "operationUser", "offerDate","action");
 
 		return filterTable;

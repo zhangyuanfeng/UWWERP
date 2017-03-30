@@ -17,6 +17,7 @@ import com.bpt.activiti.view.ComodityCostConfirmView;
 import com.bpt.activiti.view.ContractApproveView;
 import com.bpt.activiti.view.CostConfirmView;
 import com.bpt.activiti.view.InvoiceApproveView;
+import com.bpt.activiti.view.LCAmendApproveView;
 import com.bpt.activiti.view.LCApproveView;
 import com.bpt.activiti.view.PaymentApproveView;
 import com.bpt.entity.Contract;
@@ -34,6 +35,7 @@ import com.bpt.ui.view.activiti.image.ProcessInstanceImage;
 import com.bpt.ui.view.activiti.operation.ApproveOperation;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailView;
 import com.bpt.util.NumberUtils;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -182,26 +184,9 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 	}
 
 	private CustomComponent buildOperationLayout() {
-		//VerticalLayout mainLayout = new VerticalLayout();
 
-		//Label line = new Label("<HR style=\"height:1px;border:none;border-top:1px solid #BFBFBF;\">", ContentMode.HTML);
-		//mainLayout.addComponent(line);
 		CustomComponent component = null;
-		/*
-		String formKey = formService.getTaskFormData(task.getId()).getFormKey();
-		switch (formKey) {
-		case "approve":
-			component = (CustomComponent) context.getBean(ApproveOperation.class, task);
-			break;
-		case "rejected":
-			component = (CustomComponent) context.getBean(RejectedOperation.class, task);
-			break;
-		default:
-			break;
-		}
-		 */
 		component = (CustomComponent) context.getBean(ApproveOperation.class, task);
-		//mainLayout.addComponent(component);
 
 		return component;
 	}
@@ -264,9 +249,15 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
     		
     		Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
 	        if(contractCost !=null){
-	        	LCApproveView mainView =context.getBean(LCApproveView.class);
+	        	if(contractCost.getStatus().getId() == ItemConstants.ITEM_LC_Pending_Approval){
+	        		LCApproveView mainView =context.getBean(LCApproveView.class);
 					mainView.initBrowseData(contractCost);
 					mainLayout.addComponent(mainView);
+	        	}else if(contractCost.getStatus().getId() == ItemConstants.ITEM_LC_AMEND){
+	        		LCAmendApproveView mainView =context.getBean(LCAmendApproveView.class);
+					mainView.initBrowseData(contractCost);
+					mainLayout.addComponent(mainView);
+	        	}
 	        }
     	}
 

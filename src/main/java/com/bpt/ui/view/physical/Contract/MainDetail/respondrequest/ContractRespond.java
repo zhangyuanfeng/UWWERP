@@ -14,6 +14,8 @@ public class ContractRespond {
 	private String contractRef;
 	// 资源号
 	private String contractResourceRef;
+	// 合同出口、进口
+	private String roleName;
 	// 状态
 	private String statusName;
 	// 业务员
@@ -237,6 +239,14 @@ public class ContractRespond {
 
 	public void setCreateToDate(Date createToDate) {
 		this.createToDate = createToDate;
+	}
+
+	public String getRoleName() {
+		return roleName;
+	}
+
+	public void setRoleName(String roleName) {
+		this.roleName = roleName;
 	}
 
 }

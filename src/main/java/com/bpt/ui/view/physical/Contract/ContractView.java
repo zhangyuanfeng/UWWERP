@@ -186,6 +186,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("contractRef", "Ctr NO.");
 		filterTable.setColumnHeader("statusName", "Contract Status");
 		filterTable.setColumnHeader("contractResourceRef", "Contract Resource Ref");
+		filterTable.setColumnHeader("roleName", "Contract Role");
 		filterTable.setColumnHeader("shipName", "Name of vessel");
 		filterTable.setColumnHeader("counterParty", "Counterparty");
 		filterTable.setColumnHeader("contractType", "Ctr Type");
@@ -276,7 +277,7 @@ public class ContractView extends CustomComponent implements BaseView {
 			}
 		});
 		
-		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "shipName",
+		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef","roleName", "shipName",
 				"counterParty", "contractType", "commodity", "quantity", "laycan","price",
 				"createDate","contractDate","operationUser","teamName","action");
 		

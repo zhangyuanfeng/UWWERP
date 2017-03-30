@@ -18,14 +18,13 @@ public class ContractRequest {
 	public List<ContractRespond> queryContract(ContractRespond contractRespond) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
-		String sql = " select c.id as contractId,  c.contract_id as contractRef, cs.status_name as statusName,"
+		String sql = " select c.id as contractId,  c.contract_id as contractRef,itm.name AS roleName,cs.status_name as statusName,"
 				+ "  u.userid as operationUser,rr.resourceRef as contractResourceRef, "
 				+ "  co.company_code as counterparty, cr.commodityName AS commodity,  cr.quantity,"
 				+ "	 cr.price_short_form as price,  c.offer_date as offerDate, c.create_time, cr.name  as origin, "
 				+ "	 ct.team_name as teamName,  s.`name` as shipName, ie.`name` as contractType, c.contract_date"
-				 + " ,cr.laycan"
-				+ "	 from contract c left join contract_status cs on cs.id=c.status_id"
-				+ "	 left join `user` u on u.id=c.operation_user_id"
+				+ " ,cr.laycan" + "	 from contract c left join contract_status cs on cs.id=c.status_id"
+				+ "  left join item itm on itm.id = c.role_id" + "	 left join `user` u on u.id=c.operation_user_id"
 				+ "	 left join  company  co on co.id=c.counterparty_id"
 				+ "	 left join company_team ct on ct.id =c.cost_center"
 				+ "	 left join (select contract_id,event_id,vessel_id from contract_shipment_event con where con.event_id=170 )"
@@ -37,21 +36,20 @@ public class ContractRequest {
 				+ " ,group_concat(CONCAT(DATE_FORMAT(r.laycan_start_date,'%m%d'),'-',DATE_FORMAT(laycan_end_date,'%m%d') ) separator '/') as laycan"
 				+ " from contractresource as r LEFT JOIN commodity m on m.id= r.commodity_id"
 				+ " left join country cu on cu.id= m.country_id "
-		        + " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id "
-		        + " where  cs.status_name like 'Contract%' ";
+				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id "
+				+ " where  cs.status_name like 'Contract%' ";
 
-		
-		String sqql="";
+		String sqql = "";
 
 		if (contractRespond != null) {
-			//瑁呮湡from (鏈夌殑鍚堝悓娌℃湁璧勬簮锛屾煡瑁呮湡鏃堕渶瑕侀檺鍒跺悎鍚屼负鏈夎祫婧愮殑鍚堝悓)
+			//装期from (有的合同没有资源，查装期时需要限制合同为有资源的合同)
 			if(contractRespond.getLaycanFromDate() != null){
 				sqql = "and c.id in (SELECT r.contract_id FROM contractresource as r"
               +" where r.laycan_end_date>='" +
 						  sdf.format(contractRespond.getLaycanFromDate()) + "'"+ " GROUP BY r.contract_id ) ";	
 				sql=sql+sqql;
 			}
-			//瑁呮湡to
+			//装期to
 			if(contractRespond.getLaycanToDate() != null){
 				if(sqql.equals("")){
 				sql =sql+ "and c.id in (SELECT r.contract_id FROM contractresource as r"
@@ -59,10 +57,15 @@ public class ContractRequest {
 										  sdf.format(contractRespond.getLaycanToDate()) + "'"+ " GROUP BY r.contract_id ) ";
 				}					
 			}
-			
+
 			if (contractRespond.getStatusName() != null) {
 				sql = sql + "and cs.status_name='" + contractRespond.getStatusName() + "'";
 			}
+
+			if (contractRespond.getRoleName() != null) {
+				sql += " and itm.name like '%" + contractRespond.getRoleName() + "%' ";
+			}
+
 			if (contractRespond.getContractRef() != null) {
 				sql = sql + "and c.contract_id='" + contractRespond.getContractRef() + "'";
 			}

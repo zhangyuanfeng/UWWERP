@@ -3,11 +3,6 @@ package com.bpt.entity;
 import java.io.Serializable;
 import javax.persistence.*;
 
-import com.bpt.aop.history.BaseEntityHistory;
-import com.bpt.aop.history.HistoryServiceClass;
-import com.bpt.service.LetterofcreditHistoryService;
-import com.bpt.service.history.CountryHistoryService;
-
 import java.util.Date;
 
 /**
