@@ -99,15 +99,9 @@ public class StringConstants {
 	public static final String CREATE_DATE = "Create Date";
 	public static final String TEAM = "Team";
 	public static final String LAYCAN = "Laycan";
+	
 	// 意向
-	public static final String OFFER_REF = "Offer Ref";
-	public static final String CONTRACT_RESOURCE_REF = "Resource Ref";
-	public static final String OPERATION_USER = "Operation User";
 	public static final String FINACE_USER = "Finace User";
-	public static final String OFFER_COUNTERY_PARTY = "Offer CounteryParty";
-	public static final String OFFER_STATUS = "Offer Status";
-	public static final String COMMODITY = "Commodity";
-	public static final String OFFER_DATE = "Offer Date";
 	
 	//催款单
 	public static final String NOTICE_DEBET_REF="Notice Debet Ref.";
