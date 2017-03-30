@@ -525,7 +525,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				submit.setEnabled(true);
 				return;
 			}
-			
+			if (payRoleBox.getValue() == null){
+				NotificationUtil.error("Payment Role can not be null.");
+				return;
+			}else{
+				contractPayment.setPayRole((Item) payRoleBox.getValue());
+			}
 			for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
 				if (contractPaymentDetail.getAmount() == 0) {
 					NotificationUtil.error("Pay Amount can not be null.");

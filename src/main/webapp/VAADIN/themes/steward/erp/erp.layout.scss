@@ -824,6 +824,26 @@
     background: #fff;
   }
 
+  /*菜单开关*/
+  .erp-sidebar-toggle{
+  	position:absolute;
+  	right:0;
+  	top:0;
+  	height:40px;
+  	width:40px;
+  }
+  .erp-sidebar-hide{
+  	margin-left:-160px;
+  }
+  .erp-sidebar-show{
+  	margin-left:0px;
+  }
+  .erp-sidebar-hide .erp-menu{
+  display:none;
+  }
+  .erp-sidebar-show .erp-menu{
+  display:"";
+  }
   /*------------------------------------------------------------------------------------*/
   /*客户名片*/
   .erp-party-box {
