@@ -314,6 +314,8 @@ public class ViewContractInvoiceWindow extends Window {
 
 		linkInvoiceContainer.removeAllItems();
 		linkInvoiceContainer.addAll(InvoiceOffsetList);
+		
+		DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
 
 		j = 1;
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
@@ -328,13 +330,19 @@ public class ViewContractInvoiceWindow extends Window {
 			Label costType = new Label(invoiceDetail.getContractCost().getCostType().getName());
 			Label costDetail = new Label(invoiceDetail.getContractCost().getDetail());
 			Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
-			Label amount = new Label(invoiceDetail.getContractCost().getAmount().toString());
+			
+			
+			Double amountValue = invoiceDetail.getContractCost().getAmount() == null ? 0D : invoiceDetail.getContractCost().getAmount();
+			Label amount = new Label(df.format(amountValue));
 
 			Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService
 					.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
-			Label balAmount = new Label(bal.toString());
+			Label balAmount = new Label(df.format(bal));
+			
 			Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
-			Label payAmount = new Label(invoiceDetail.getAmount().toString());
+			
+			Double payAmountValue = invoiceDetail.getAmount() == null ? 0D : invoiceDetail.getAmount();
+			Label payAmount = new Label(df.format(payAmountValue));
 			Label costId = new Label(invoiceDetail.getContractCost().getId().toString());
 
 			Object[] linesTypical = new Object[10];
