@@ -143,8 +143,22 @@ public class ContractInvoiceDetailService {
 		statusIds.add(ItemConstants.ITEM_INVOICE_REQUEST);
 		statusIds.add(ItemConstants.ITEM_INVOICE_REJECTED);
 		statusIds.add(ItemConstants.ITEM_INVOICE_CANCEL);		
-		return contractInvoiceDetailRepository.findByCounterpartyAndNotStatus(companyId,statusIds);
+		return contractInvoiceDetailRepository.findByCounterpartyAndNotStatus(companyId,statusIds);		
+	}
+	
+	public List<ContractInvoice> findByCounterpartyAndNotStatusAndType(Integer companyId){
+		Set<Integer> statusIds = new HashSet<>();
+		statusIds.add(ItemConstants.ITEM_INVOICE_DRAFT);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REQUEST);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REJECTED);
+		statusIds.add(ItemConstants.ITEM_INVOICE_CANCEL);	
+		
+		Set<Integer> typeIds=new HashSet<>();
+		typeIds.add(ItemConstants.ITEM_INVOICE_DEBIT_NOTE);
+		typeIds.add(ItemConstants.ITEM_INVOICE_CREDIT_NOTE);		
+		return contractInvoiceDetailRepository.findByCounterpartyAndNotStatusAndType(companyId,statusIds,typeIds);
 		
 	}
+	
 	
 }
