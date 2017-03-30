@@ -1,8 +1,6 @@
 package com.bpt.service;
 
 import java.util.List;
-import java.util.Set;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -32,14 +30,18 @@ public class LCResourceService {
 		return lcResourceRepository.findByResource(resource);
 	}
 
+	public List<Letterofcredit> findLCByResource(Contractresource resource) {
+		return lcResourceRepository.findLCByResource(resource);
+	}
+
 	public List<Letterofcredit> findLCByContract(Contract contract) {
 		return lcResourceRepository.findLCByContract(contract);
 	}
-	
+
 	public List<Letterofcredit> findIssuedLCByContract(Contract contract) {
 		Item issued = new Item();
 		issued.setId(ItemConstants.ITEM_Bank_Issued);
-		return lcResourceRepository.findIssuedLCByContract(contract,issued);
+		return lcResourceRepository.findIssuedLCByContract(contract, issued);
 	}
 
 	public Double findTotalAmountByLC(Letterofcredit lc) {
@@ -69,9 +71,9 @@ public class LCResourceService {
 	public Double findTotalAmountByLCAndResourceAndLC(Item lcstatus, Contractresource resource, Letterofcredit lc) {
 		return lcResourceRepository.findTotalAmountByLCAndResourceAndLC(lcstatus, resource, lc);
 	}
-	
-	public List<LcResourceMapping> findByLc(String lcRef){
-		return lcResourceRepository.findByLc(lcRef+"%");
-		
+
+	public List<LcResourceMapping> findByLc(String lcRef) {
+		return lcResourceRepository.findByLc(lcRef + "%");
+
 	}
 }

@@ -17,6 +17,7 @@ import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
 import com.bpt.ui.view.physical.Contract.Payment.ContractPaymentView;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ContractPriceCenterView;
 import com.bpt.ui.view.physical.Contract.loi.LoiView;
+import com.bpt.ui.view.physical.Contract.transfer.BLTransferView;
 import com.constant.ItemConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -55,8 +56,10 @@ public class ContractDetail extends TabSheet implements BaseView {
 	private InsuranceView insuranceView;
 
 	private LoiView loiView;
-	
+
 	private ContractDetailLandBillingView contractDetailLandBillingView;
+
+	private BLTransferView transferView;
 
 	public ContractDetail(@Autowired ApplicationContext context) {
 		setSizeFull();
@@ -87,32 +90,36 @@ public class ContractDetail extends TabSheet implements BaseView {
 		addTab(loiView);
 		contractDetailLandBillingView = context.getBean(ContractDetailLandBillingView.class);
 		addTab(contractDetailLandBillingView);
+		transferView = context.getBean(BLTransferView.class);
+		addTab(transferView);
 	}
-	
-	private void setTabVisible(boolean isVisible){	
+
+	private void setTabVisible(boolean isVisible) {
 		getTab(contractDetailEventView).setVisible(isVisible);
 		getTab(contractPriceCenterView).setVisible(isVisible);
-		getTab(contractCostView).setVisible(isVisible);	
+		getTab(contractCostView).setVisible(isVisible);
 		getTab(contractPaymentView).setVisible(isVisible);
-		getTab(contractInvoiceView).setVisible(isVisible);	
-		//getTab(lcSheet).setVisible(isVisible);
-		getTab(browseCenterView).setVisible(isVisible);	
+		getTab(contractInvoiceView).setVisible(isVisible);
+		// getTab(lcSheet).setVisible(isVisible);
+		getTab(browseCenterView).setVisible(isVisible);
 		getTab(insuranceView).setVisible(isVisible);
 		getTab(loiView).setVisible(isVisible);
 		getTab(contractDetailLandBillingView).setVisible(isVisible);
+		getTab(transferView).setVisible(isVisible);
 	}
 
 	public void initData(Contract contract) {
 		contractItem = contract;
 		mainSheet.initDate(contract);
 		this.setSelectedTab(mainSheet);
-		
-		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft || contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
+
+		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractPosted) {
 			setTabVisible(false);
-		} else{
+		} else {
 			setTabVisible(true);
 		}
-		
+
 		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {
 				TabSheet tabsheet = event.getTabSheet();
@@ -152,6 +159,9 @@ public class ContractDetail extends TabSheet implements BaseView {
 				}
 				if (caption.equals("LandBilling")) {
 					contractDetailLandBillingView.initDate(contractItem);
+				}
+				if (caption.equals("B/L Transfer")) {
+					transferView.initData(contractItem);
 				}
 			}
 		});
@@ -197,6 +207,14 @@ public class ContractDetail extends TabSheet implements BaseView {
 
 	public void setLoiView(LoiView loiView) {
 		this.loiView = loiView;
+	}
+
+	public BLTransferView getTransferView() {
+		return transferView;
+	}
+
+	public void setTransferView(BLTransferView transferView) {
+		this.transferView = transferView;
 	}
 
 	public ContractDetailCostView getContractCostView() {

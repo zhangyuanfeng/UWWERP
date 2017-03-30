@@ -1,8 +1,6 @@
 package com.bpt.repository;
 
 import java.util.List;
-import java.util.Set;
-
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
@@ -28,6 +26,9 @@ public interface LCResourceRepository extends CrudRepository<LcResourceMapping, 
 
 	public List<LcResourceMapping> findByResource(Contractresource resource);
 
+	@Query("select distinct c.letterofcredit from LcResourceMapping c where c.resource = ?1 ")
+	public List<Letterofcredit> findLCByResource(Contractresource resource);
+
 	@Transactional
 	public void deleteByLetterofcredit(Letterofcredit lc);
 
@@ -35,8 +36,8 @@ public interface LCResourceRepository extends CrudRepository<LcResourceMapping, 
 	public List<Letterofcredit> findLCByContract(Contract contract);
 
 	@Query("select distinct c.letterofcredit from LcResourceMapping c where c.resource.contract = ?1 AND c.letterofcredit.status = ?2  ")
-	public List<Letterofcredit> findIssuedLCByContract(Contract contract,Item status);
-	
+	public List<Letterofcredit> findIssuedLCByContract(Contract contract, Item status);
+
 	@Query("select SUM(amount*qunatity) from LcResourceMapping o where o.letterofcredit = ?1")
 	public Double findTotalAmountByLC(Letterofcredit lc);
 
@@ -51,5 +52,5 @@ public interface LCResourceRepository extends CrudRepository<LcResourceMapping, 
 
 	@Query("select o from LcResourceMapping o where o.letterofcredit.lcReference like ?1 ")
 	public List<LcResourceMapping> findByLc(String lcRef);
-	
+
 }
