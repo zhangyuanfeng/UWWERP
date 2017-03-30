@@ -352,7 +352,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		edit.addClickListener(e -> {
 			AddContractPaymentDetailWindow addContractPaymentDetailWindow = 
-					context.getBean(AddContractPaymentDetailWindow.class,  AddContractPaymentWindow.this);
+//					new AddContractPaymentDetailWindow(context, AddContractPaymentWindow.this);
+					context.getBean(AddContractPaymentDetailWindow.class, context, AddContractPaymentWindow.this);
 //					new AddContractPaymentDetailWindow(context, this);
 			Company company = null;
 			if (table.size() > 0) {
@@ -360,7 +361,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				company = companyService.findByCode(companyCode);
 			}
 			addContractPaymentDetailWindow.initData(contract, PaymentDetailList, company);
-			addContractPaymentDetailWindow.setWidth("1200");
+//			addContractPaymentDetailWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addContractPaymentDetailWindow);
 		});
 
