@@ -12,6 +12,8 @@ public class OfferRespond {
 	private Integer contractId;
 	//报盘号
 	private String contractRef;
+	//进口、出口
+	private String roleName;
 	//资源号
 	private String contractResourceRef;
 	//状态
@@ -49,6 +51,14 @@ public class OfferRespond {
 		this.contractResourceRef = contractResourceRef;
 	}
 
+	
+	public String getRoleName() {
+		return roleName;
+	}
+
+	public void setRoleName(String roleName) {
+		this.roleName = roleName;
+	}
 
 	public String getContractRef() {
 		return contractRef;
