@@ -1205,7 +1205,7 @@ public class AddCommodityWindow extends Window {
 		}
 		
 		if (latestShipmentDateValue.getValue() != null) {
-			dateList.add(laycanEndDateValue.getValue());
+			dateList.add(latestShipmentDateValue.getValue());
 			dateNameList.add("Latest shipment Date");
 		}
 		
