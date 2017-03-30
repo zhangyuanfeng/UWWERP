@@ -3,6 +3,26 @@ package com.constant;
 import java.io.File;
 
 public class StringConstants {
+	// 发生日期
+	public static final String SEND_DATE = "Send Date";
+
+	public static final String DHL_NO = "DHL No";
+	// 状态
+	public static final String STATUS = "Status";
+	// 转单编号
+	public static final String BLTRANSFER_REF = "Ref No.";
+	// 付款方法
+	public static final String PAYMEHT_METHOD = "Payment Method";
+	// 转单类型
+	public static final String TRANSFER_TYPE = "Send Method";
+	// 付款阶段
+	public static final String PAYMEHT_STAGE = "Payment Stage";
+
+	// 进口LC编号
+	public static final String IMPORT_LC_NO = "Import L/C No";
+	// 出口LC编号
+	public static final String EXPORT_LC_NO = "Export L/C No";
+
 	// 进口发票列表
 	public static final String IMPORT_INVOICE_LIST = "Import Invoice List";
 	// 出口发票列表
@@ -53,18 +73,18 @@ public class StringConstants {
 
 	public static final String LGOIN = "登录";
 	public static final String LOGOUT = "注销";
-    
 
-   //合同
-    public static final String COUNTER_PARTY="CounterParty";
-    public static final String ORIGIN="Origin";
-    public static final String CREATE_DATE="Create Date";
-    public static final String TEAM="Team";
-    public static final String LAYCAN="Laycan";
- 	// 意向
+	// 合同
+	public static final String COUNTER_PARTY = "CounterParty";
+	public static final String ORIGIN = "Origin";
+	public static final String CREATE_DATE = "Create Date";
+	public static final String TEAM = "Team";
+	public static final String LAYCAN = "Laycan";
+	// 意向
 	public static final String OFFER_REF = "Offer Ref";
 	public static final String CONTRACT_RESOURCE_REF = "Resource Ref";
 	public static final String OPERATION_USER = "Operation User";
+	public static final String FINACE_USER = "Finace User";
 	public static final String OFFER_COUNTERY_PARTY = "Offer CounteryParty";
 	public static final String OFFER_STATUS = "Offer Status";
 	public static final String COMMODITY = "Commodity";

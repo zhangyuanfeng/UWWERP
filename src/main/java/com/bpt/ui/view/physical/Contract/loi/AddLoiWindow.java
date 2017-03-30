@@ -54,7 +54,7 @@ public class AddLoiWindow extends Window {
 	private LoiService loiService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
-	
+
 	private TextField idValue;
 	private ComboBox agentValue;
 	private ComboBox deliverValue;
@@ -66,17 +66,11 @@ public class AddLoiWindow extends Window {
 	private BeanItemContainer<Item> statusContainer;
 	private Loi loi;
 
-	@SuppressWarnings("unused")
 	private ApplicationContext context;
-	
-	public AddLoiWindow(@Autowired ApplicationContext context) {
-		this.context = context;
-	}
-	
+
 	@PostConstruct
 	private void init() {
-		
-		
+
 		initUI();
 		initEvent();
 		initData();
@@ -114,22 +108,22 @@ public class AddLoiWindow extends Window {
 			loi.setDeliver((Company) deliverValue.getValue());
 			loi.setStatus((Item) statusValue.getValue());
 			loi.setRemark(remarkValue.getValue());
-			
+
 			loiService.save(loi);
-			
+
 			// 2017-03-08 BE-101
 			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-			
+
 			contractShipmentEvent.setContract(loi.getContract());
-			
+
 			Item event = new Item();
 			event.setId(ItemConstants.ITEM_LOI);
 			contractShipmentEvent.setEventId(event);
-			
+
 			contractShipmentEvent.setEventTime(new Date());
-			
+
 			IssueContactSheet issueContactSheet = context.getBean(IssueContactSheet.class);
-			
+
 			// 合同模版
 			ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
 			// 根据合同数据以及模板文件，进行初始化
@@ -137,23 +131,24 @@ public class AddLoiWindow extends Window {
 			// 生成处理后的数据
 			ByteArrayInputStream inputStream = (ByteArrayInputStream) excelTemplate.getStream();
 			// 生成新文件名，保存到FTP中的文件名
-			String newFilename = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName("LOI_Issue_Contact_Sheet.xlsx");
+			String newFilename = UUID.randomUUID().toString() + "."
+					+ FileUtil.getExtensionName("LOI_Issue_Contact_Sheet.xlsx");
 			// FTP文件处理器
 			FtpHelper ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
 			ftpHelper.storeFile(newFilename, inputStream);
-			
+
 			Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 			ContractEventFile contractEventFile = new ContractEventFile();
 			contractEventFile.setFileLocation(newFilename);
 			contractEventFile.setFileDescription("模版生成文件");
 			contractEventFile.setFileName(newFilename);
 			contractEventFileList.add(contractEventFile);
-			
+
 			contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-			
+
 			commitAfter();
 		});
-		
+
 		submit.setEnabled(true);
 	}
 
@@ -181,7 +176,7 @@ public class AddLoiWindow extends Window {
 
 		// 提交
 		submit = new Button("Submit");
-		//submit.setWidth("100px");
+		// submit.setWidth("100px");
 		submit.addStyleName("erp-btn erp-dark");
 
 		mainLayout.addComponents(gridLayout, submit);
