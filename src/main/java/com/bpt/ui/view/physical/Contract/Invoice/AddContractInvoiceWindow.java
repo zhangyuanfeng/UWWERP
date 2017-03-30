@@ -1086,12 +1086,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			if (contractCost.getCompany() != null)
 				counterParty.setValue(contractCost.getCompany().getCompanyCode());
 
-			Double amountValue = contractCost.getAmount();
-			Label amount = new Label(amountValue == null ? "0.00" : amountValue.toString());
+			Double amountValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
+			Label amount = new Label(df.format(amountValue));
 
 			Double bal = contractCost.getAmount()
 					- contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost);
-			Label balAmount = new Label(bal.toString());
+			Label balAmount = new Label(df.format(bal));
 
 			Label currency = new Label();
 			if (contractCost.getCurrency() != null)
