@@ -92,6 +92,10 @@ public class ContractCost implements Serializable {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name="payment_term")
 	private Item  paymentTerm;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="bl_id")
+	private Ladingbill  bl;
 
 	public ContractCost() {
 	}
@@ -279,6 +283,15 @@ public class ContractCost implements Serializable {
 
 	public void setUnit_price(Double unit_price) {
 		this.unit_price = unit_price;
+	}
+
+	public Ladingbill getBl() {
+		return bl;
+	}
+
+	public void setBl(Ladingbill bl) {
+		this.bl = bl;
 	}	
+	
 	
 }

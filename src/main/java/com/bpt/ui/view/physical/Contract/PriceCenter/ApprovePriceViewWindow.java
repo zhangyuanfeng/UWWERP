@@ -24,6 +24,7 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
@@ -99,6 +100,8 @@ public class ApprovePriceViewWindow  extends Window{
 	private ExpressionCalculateService expressionCalculateService;
 	
 	private ContractCostService contractCostService;
+	
+	private Ladingbill bl;
 	
 	@Autowired
 	private RepositoryService repositoryService;
@@ -294,6 +297,7 @@ public class ApprovePriceViewWindow  extends Window{
 			
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());
 
+			contractCost.setBl(bl);
 			contractCost.setQuantityPeriodName(QuantityPeriod);
 			contractCost.setParameterPeriodName(ParameterPeriod);
 			contractCost = contractCostService.save(contractCost);
@@ -350,15 +354,17 @@ public class ApprovePriceViewWindow  extends Window{
 				 
 				 value.setValue(unitvalue.toString());
 				 
+				 PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
+				 ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(), (String) provisionalQuantityPeriod,priceIndex);
+				 bl = resourceComponent.getBl();
+				    
 				Double amount = 0.0;
 				Double totalamount = 0.0;
 				Double unit = 1.0;
 				if(uom.getValue().toString().equals("Total")){
 					amount = 1.0;
 				}else{
-					PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
-				    ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(), (String) provisionalQuantityPeriod,priceIndex);
-				    if(resourceComponent!=null){
+					if(resourceComponent!=null){
 				    	if(uom.getValue().toString().startsWith("WMT")){
 				    		if(ComponentName.getValue().contains("Freight")||!provisionalQuantityPeriod.equals("Contract Value")){
 				    			amount = resourceComponent.getBl().getWeight();

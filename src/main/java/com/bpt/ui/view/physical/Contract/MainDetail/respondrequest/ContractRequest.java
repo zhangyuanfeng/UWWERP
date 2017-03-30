@@ -44,16 +44,18 @@ public class ContractRequest {
 		String sqql="";
 
 		if (contractRespond != null) {
+			//装期from (有的合同没有资源，查装期时需要限制合同为有资源的合同)
 			if(contractRespond.getLaycanFromDate() != null){
 				sqql = "and c.id in (SELECT r.contract_id FROM contractresource as r"
-              +" where r.laycan_start_date>='" +
+              +" where r.laycan_end_date>='" +
 						  sdf.format(contractRespond.getLaycanFromDate()) + "'"+ " GROUP BY r.contract_id ) ";	
 				sql=sql+sqql;
 			}
+			//装期to
 			if(contractRespond.getLaycanToDate() != null){
 				if(sqql.equals("")){
 				sql =sql+ "and c.id in (SELECT r.contract_id FROM contractresource as r"
-				              +" where r.laycan_end_date<='" +
+				              +" where r.laycan_start_date<='" +
 										  sdf.format(contractRespond.getLaycanToDate()) + "'"+ " GROUP BY r.contract_id ) ";
 				}					
 			}
