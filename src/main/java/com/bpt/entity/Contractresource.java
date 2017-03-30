@@ -483,14 +483,17 @@ public class Contractresource implements Serializable {
 	 */
 	public void updateContractResourcePrice(ContractResourcePrice contractResourcePrice) {
 		
+		Boolean has = false;
 		for (ContractResourcePrice price : contractResourcePrices){
-			if (price.getId()==contractResourcePrice.getId()){
-				contractResourcePrices.remove(price);
-				contractResourcePrices.add(contractResourcePrice);
+			//如果已存在List中
+			if (price == contractResourcePrice){
+				has = true;
 				break;
 			}
 		}
-		
+		if(!has){
+			contractResourcePrices.add(contractResourcePrice);
+		}
 	}
 
 }

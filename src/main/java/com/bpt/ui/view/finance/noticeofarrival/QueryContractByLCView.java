@@ -429,7 +429,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 
 				contractShipmentEvent.setEventTime(new Date());
 
-				contractShipmentEvent.setEventName("Notice of Arrival B/L:"+lcResourceMapping.getLetterofcredit().getLcReference());
+				contractShipmentEvent.setEventName("Notice of Arrival L/C:"+lcResourceMapping.getLetterofcredit().getLcReference());
 
 				// 为每个合同都追加附件
 				for (ContractEventFile contractEventFile : contractEventFileList) {

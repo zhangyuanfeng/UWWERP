@@ -1,9 +1,7 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.regex.Pattern;
@@ -25,7 +23,6 @@ import com.bpt.service.PriceComponentDetailService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -55,7 +52,7 @@ public class EditPriceComponentWindow extends Window  {
 	
 	private PriceComponentService priceComponentService;
 	
-	
+	private boolean newItem;
 	
 	private ItemService itemService;
 	
@@ -90,7 +87,6 @@ public class EditPriceComponentWindow extends Window  {
 	
 	private Contractresource contractResource;
 	
-	private Set<String> priceSet = new HashSet<String>();
 	
 	public EditPriceComponentWindow(@Autowired ApplicationContext context) {
 		super(); // Set window caption			
@@ -236,18 +232,10 @@ public class EditPriceComponentWindow extends Window  {
 		submitButton.addClickListener(e -> {
 			
 			submitButton.setEnabled(false);
-			if(contractResourcePrice.getId() == null){
-				PriceComponentDetail priceComponentDetail = (PriceComponentDetail)ComponentNameValue.getValue();
-				if (priceComponentDetail != null) {
-					contractResourcePrice.setComponentName(priceComponentDetail.getComponentName());
-					
-					if (priceSet.contains(priceComponentDetail.getComponentName())) {
-						Notification.show(priceComponentDetail.getComponentName() + " already exists.");
-						return ;
-					}
-				}
-			}
 			
+			PriceComponentDetail priceComponentDetail = (PriceComponentDetail)ComponentNameValue.getValue();
+			if (priceComponentDetail != null)
+				contractResourcePrice.setComponentName(priceComponentDetail.getComponentName());
 			contractResourcePrice.setComponentDetail(PriceFormulaValue.getValue());
 			contractResourcePrice.setUomType((Item) uomTypeValue.getValue());
 			if (!StringUtils.isTrimEmpty(PrecisionValue.getValue()))
@@ -267,6 +255,8 @@ public class EditPriceComponentWindow extends Window  {
 			//BE-252 不再直接单独存储QP价格信息
 			//resourcePriceQPService.deleteByContractResourcePrice(contractResourcePrice);
 			
+			List<ResourcePriceQp> newQPList = new Vector();
+			
 			for (Iterator i = table.getItemIds().iterator(); i.hasNext();) {
 			    int iid = (Integer) i.next();
 			    
@@ -279,18 +269,6 @@ public class EditPriceComponentWindow extends Window  {
 			    DateField startDate = (DateField) (item.getItemProperty("dateStart").getValue());	
 			    DateField endDate = (DateField) (item.getItemProperty("dateEnd").getValue());	
 			    TextField precisionValue = (TextField) (item.getItemProperty("precision").getValue());
-			    
-			    try {
-			    	precisionValue.validate();
-			    	periodTypeValue.validate();
-				} catch (InvalidValueException invalidValueException) {
-					Notification.show(invalidValueException.getMessage());
-					precisionValue.setValidationVisible(true);
-					periodTypeValue.setValidationVisible(true);
-					submitButton.setEnabled(true);
-					
-					return ;
-				}
 			    
 			    PriceIndex priceIndex = priceComponentService.findByComponentCode(indexName.getValue());
 			    ResourcePriceQp resourcePriceQp = container.get(iid);
@@ -317,19 +295,15 @@ public class EditPriceComponentWindow extends Window  {
 			    resourcePriceQp.setEndDay(endDate.getValue());
 			    
 			    //BE-252 数据不直接入库 存储在关联的price对象中
-			    contractResourcePrice.addResourcePriceQp(resourcePriceQp);
+			    newQPList.add(resourcePriceQp);
 			   // resourcePriceQPService.save(resourcePriceQp);
 			}
 
+			contractResourcePrice.setResourcePriceQps(newQPList);
 
-			//保存价格信息至当前的资源单对象中
-			if (contractResourcePrice.getId()!=null){
-				//更新操作时
-				this.contractResource.updateContractResourcePrice(contractResourcePrice);
-			}else{
-				//新增操作时
+			if(newItem)
 				this.contractResource.addContractResourcePrice(contractResourcePrice);
-			}
+
 			
 			//刷新父页面
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
@@ -353,21 +327,15 @@ public class EditPriceComponentWindow extends Window  {
 	public void initValue(ContractResourcePrice contractResourcePrice,Contractresource resourceItem){
 		this.contractResourcePrice = contractResourcePrice; 
 		this.contractResource = resourceItem;//contractResourcePrice.getContractResource();
-		this.priceSet = priceSet;
+		newItem = false;
 		List<PriceComponentDetail> ComponentNameList = priceComponentDetailService.findByComponentType(contractResourcePrice.getPriceType());
 		BeanItemContainer<PriceComponentDetail> ComponentNameContainer = new BeanItemContainer<PriceComponentDetail>(PriceComponentDetail.class);
 		ComponentNameContainer.addAll(ComponentNameList);
-		if (!ObjectUtils.isEmpty(ComponentNameList)) {
-			for (PriceComponentDetail detail : ComponentNameList) {
-				if (!StringUtils.equals(contractResourcePrice.getComponentName(), detail.getComponentName()) 
-						&& priceSet.contains(detail.getComponentName()))
-					ComponentNameContainer.removeItem(detail);
-			}
-		}
 		ComponentNameValue.setContainerDataSource(ComponentNameContainer);
 		ComponentNameValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		ComponentNameValue.setItemCaptionPropertyId("componentName");
 		ComponentNameValue.setNullSelectionAllowed(false);
+		ComponentNameValue.setEnabled(false);
 		
 		ComponentNameValue.addValueChangeListener(e -> {
 			PriceComponentDetail priceComponentDetail = (PriceComponentDetail)ComponentNameValue.getValue();
@@ -375,11 +343,14 @@ public class EditPriceComponentWindow extends Window  {
 		});
 		
 		ComponentNameValue.setValue(priceComponentDetailService.findByComponentNameAndType(contractResourcePrice.getComponentName(),contractResourcePrice.getPriceType()));
+		
 		uomTypeValue.setValue(contractResourcePrice.getUomType());
 		if (contractResourcePrice.getPrecision() != null)
 			PrecisionValue.setValue(contractResourcePrice.getPrecision().toString());
 		PriceFormulaValue.setValue(contractResourcePrice.getComponentDetail());
-		container = resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
+//		container = resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
+		//改用从类里面取数据
+		container = contractResourcePrice.getResourcePriceQps();
 		if(container!=null&&container.size()>0){
 			refreshQPTable();
 		}else{
@@ -387,22 +358,20 @@ public class EditPriceComponentWindow extends Window  {
 		}
 	}
 	
-	public void initNewValue(Item PriceType, Contractresource resourceItem, Set<String> priceSet){
+	public void initNewValue(Item PriceType,Contractresource resourceItem ){
 		this.contractResourcePrice = new ContractResourcePrice(); 
 		contractResourcePrice.setPriceType(PriceType);
 		this.contractResource = resourceItem;
 		contractResourcePrice.setContractResource(resourceItem);
 		this.PriceType = PriceType;
-		this.priceSet = priceSet;
+		newItem = true;
 		List<PriceComponentDetail> ComponentNameList = priceComponentDetailService.findByComponentType(PriceType);
 		BeanItemContainer<PriceComponentDetail> ComponentNameContainer = new BeanItemContainer<PriceComponentDetail>(PriceComponentDetail.class);
-		ComponentNameContainer.addAll(ComponentNameList);
-		if (!ObjectUtils.isEmpty(ComponentNameList)) {
-			for (PriceComponentDetail detail : ComponentNameList) {
-				if (priceSet.contains(detail.getComponentName()))
-					ComponentNameContainer.removeItem(detail);
-			}
+		for(ContractResourcePrice existPrice:resourceItem.getContractResourcePrices()){
+			ComponentNameList.remove(
+					priceComponentDetailService.findByComponentNameAndType(existPrice.getComponentName(),existPrice.getPriceType()));
 		}
+		ComponentNameContainer.addAll(ComponentNameList);
 		ComponentNameValue.setContainerDataSource(ComponentNameContainer);
 		ComponentNameValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		ComponentNameValue.setItemCaptionPropertyId("componentName");
@@ -424,8 +393,6 @@ public class EditPriceComponentWindow extends Window  {
 			ResourcePriceQp elementData = container.get(i);
 			Label priceIndexName = new Label(elementData.getPriceIndexNameId().getComponentCode());
 			TextField precision = new TextField();
-			precision.setRequired(true);
-			precision.setRequiredError("The Precision can not be null.");
 			precision.addValidator(new RegexpValidator("^\\d{1,10}$","The Precision is a positive integer."));
 			if(elementData.getPrecisionValue()!=null)
 				precision.setValue(elementData.getPrecisionValue().toString());
@@ -442,8 +409,6 @@ public class EditPriceComponentWindow extends Window  {
 			
 			
 		    ComboBox periodTypeValue = new ComboBox();
-		    periodTypeValue.setRequired(true);
-			periodTypeValue.setRequiredError("The QP Type can not be null.");
 			ItemGroup periodTypeValueGroup = new ItemGroup();
 			periodTypeValueGroup.setId(ItemConstants.GROUP_QUOTATION_PERIOD_TYPE);
 			List<Item> periodTypeValueList = itemService.findByItemGroup(periodTypeValueGroup);
@@ -453,17 +418,6 @@ public class EditPriceComponentWindow extends Window  {
 			periodTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			periodTypeValue.setItemCaptionPropertyId("name");	
 			periodTypeValue.setValue(elementData.getPeriodTypeId());
-			
-			periodTypeValue.addValueChangeListener(e -> {
-				try {
-					periodTypeValue.validate();
-					submitButton.setEnabled(true);
-				} catch (InvalidValueException invalidValueException) {
-					Notification.show(invalidValueException.getMessage());
-					periodTypeValue.setValidationVisible(true);
-					submitButton.setEnabled(false);
-				}
-			});
 				
 			ComboBox referenceEventValue = new ComboBox();
 		    ItemGroup referenceEventValueGroup = new ItemGroup();
@@ -478,7 +432,7 @@ public class EditPriceComponentWindow extends Window  {
 				
 			TextField daysBefore = new TextField();
 		    	
-		    	daysBefore.addValidator(new RegexpValidator("^\\d{1,10}$","The Before Days Value is a positive Integer"));
+		    	daysBefore.addValidator(new RegexpValidator("^\\d{1,10}$","The daysBefore Value is a positive Integer"));
 		    	daysBefore.addValueChangeListener(e -> {
 			        try {
 			        	daysBefore.validate();
@@ -493,7 +447,7 @@ public class EditPriceComponentWindow extends Window  {
 		    	
 			TextField daysAfter = new TextField();
 		    	
-		    daysAfter.addValidator(new RegexpValidator("^\\d{1,10}$","The After Days Value is a positive Integer"));
+		    daysAfter.addValidator(new RegexpValidator("^\\d{1,10}$","The daysAfter Value is a positive Integer"));
 		    daysAfter.addValueChangeListener(e -> {
 			      try {
 			        daysAfter.validate();
@@ -657,8 +611,8 @@ public class EditPriceComponentWindow extends Window  {
                 tableupdate = true;
             }
         }
-        
-        container = newContainer;
+        container.clear();
+        container.addAll(newContainer);
 
         if(tableupdate){
             updatePriceQP = true;

@@ -157,6 +157,10 @@ public class ContractResourcePrice implements Serializable {
 	public List<ResourcePriceQp> getResourcePriceQps(){
 		return this.resourcePriceQps;
 	}
+	
+	public void setResourcePriceQps(List<ResourcePriceQp> resourcePriceQps ){
+		this.resourcePriceQps = resourcePriceQps;
+	}
 
 	public void clearResourcePriceQp(){
 		this.resourcePriceQps.clear();

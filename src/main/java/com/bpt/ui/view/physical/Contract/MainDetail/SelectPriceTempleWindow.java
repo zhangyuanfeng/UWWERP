@@ -20,6 +20,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.PriceTemplate;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.PriceTemplateService;
+import com.constant.ItemConstants;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.BeanItemContainer;
@@ -54,10 +55,15 @@ public class SelectPriceTempleWindow extends Window {
 	private AfterSelectPriceTemplate after;
 	private Item priceType;
 
-	public SelectPriceTempleWindow(Item priceType, Contractresource contractResource, Set<String> priceSet, AfterSelectPriceTemplate after) {
+	public SelectPriceTempleWindow(Item priceType, Contractresource contractResource, AfterSelectPriceTemplate after) {
 		this.priceType = priceType;
 		this.contractResource = contractResource;
-		this.priceSet = priceSet;
+		List<ContractResourcePrice> contractResourcePrices = contractResource.getContractResourcePrices();
+		for(ContractResourcePrice contractResourcePrice:contractResourcePrices){
+			if(priceType.getId() == contractResourcePrice.getPriceType().getId()){
+				priceSet.add(contractResourcePrice.getComponentName());
+			}
+		}
 		this.after = after;
 	}
 
@@ -94,7 +100,7 @@ public class SelectPriceTempleWindow extends Window {
 					}
 					contractResourcePrices.add(contractResourcePrice);
 				}
-				contractresourcePriceService.save(contractResourcePrices);
+				//contractresourcePriceService.save(contractResourcePrices);
 				after.afterSelected(contractResourcePrices);
 			} catch (Exception se) {
 				Notification.show("Something is wrong!");
