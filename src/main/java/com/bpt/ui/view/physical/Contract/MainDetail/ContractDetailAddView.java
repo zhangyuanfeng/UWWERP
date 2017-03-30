@@ -179,8 +179,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			NotificationUtil.error("Trader can not be null");
 			return false;
 		}
-		if (TeamValue.getValue() == null || TeamValue.getValue().equals("")) {
-			NotificationUtil.error("int. BU can not be null");
+		if (TeamValue.getValue() == null) {
+			NotificationUtil.error("Int. BU can not be null");
 			return false;
 		}
 
@@ -246,7 +246,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			TeamContainer.removeAllItems();
 
 			if (e.getProperty().getValue() == null) {
-				TeamValue.setRequired(false);
+//				TeamValue.setRequired(false);
 			} else {
 				User user = (User) e.getProperty().getValue();
 
@@ -624,7 +624,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		CostCenter.addStyleName("erp-form-label");
 		TeamValue = new ComboBox();
 		TeamValue.addStyleName("erp-form-control");
-//		TeamValue.setRequired(true);
+		TeamValue.setRequired(true);
 		TeamValue.setRequiredError("Int. BU can not be null.");
 		TeamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
 		TeamValue.setContainerDataSource(TeamContainer);

@@ -816,8 +816,8 @@ public class ContractDetailMainView extends CustomComponent {
 		TeamValue = new ComboBox();
 		TeamValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(TeamValue, 3, 5);
-//		TeamValue.setRequired(true);
-		TeamValue.setRequiredError("int. BU can not be null.");
+		TeamValue.setRequired(true);
+		TeamValue.setRequiredError("Int. BU can not be null.");
 		List<CompanyTeam> teamList = 
 				userMemeberService.findTeamByUserAndDepartmentName(contract.getTraderId(), "Business Department");
 		TeamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
@@ -843,7 +843,7 @@ public class ContractDetailMainView extends CustomComponent {
 			TeamContainer.removeAllItems();
 
 			if (e.getProperty().getValue() == null) {
-				TeamValue.setRequired(false);
+//				TeamValue.setRequired(false);
 			} else {
 				User user = (User) e.getProperty().getValue();
 				
@@ -1121,7 +1121,7 @@ public class ContractDetailMainView extends CustomComponent {
 			NotificationUtil.error("Trader can not be null");
 			return false;
 		}
-		if (TeamValue.getValue() == null || TeamValue.getValue().equals("")) {
+		if (TeamValue.getValue() == null) {
 			NotificationUtil.error("Int. BU can not be null");
 			return false;
 		}
