@@ -6,7 +6,8 @@ public class ItemConstants {
 	public static final int GROUP_DERIVATIVE_TRADE_TYPE = 12;
 	// 费用类型
 	public static final int GROUP_COST_TYPE = 20;
-
+	// 部门id(业务部)
+	public static final int COMPANY_DEPARTMENT_ID = 1;
 	// 费用类型
 	// 其他费用类型
 	public static final int GROUP_OTHER_COST_TYPE = 20;

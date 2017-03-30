@@ -20,6 +20,8 @@ public interface UserMemeberRepository
 	public UserMemeber findByUserAndTeam(User user, CompanyTeam team);
 
 	public List<UserMemeber> findAll();
+	
+	public List<UserMemeber> findByTeam(CompanyTeam team);
 
 	public List<UserMemeber> findByUser(User user);
 
