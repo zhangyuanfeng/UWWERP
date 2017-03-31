@@ -52,11 +52,21 @@ public class LCRequest {
 
 	//到单状态 Documents presentation status
 	private String docPresentationStatus;
+	private Date documentsPresentationDate;
 	
 	private Item lcRole;
 
 	private String imported;
 	
+
+	public Date getDocumentsPresentationDate() {
+		return documentsPresentationDate;
+	}
+
+	public void setDocumentsPresentationDate(Date documentsPresentationDate) {
+		this.documentsPresentationDate = documentsPresentationDate;
+	}
+
 	public String getDocPresentationStatus() {
 		return docPresentationStatus;
 	}
