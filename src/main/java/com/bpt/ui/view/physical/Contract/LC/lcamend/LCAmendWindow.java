@@ -552,6 +552,7 @@ public class LCAmendWindow extends Window{
 
 		for(LcResourceMapping lcresource :LcOldResourceMappingList){
 			LcResourceHistMapping lcMapHist = new LcResourceHistMapping();
+			lcMapHist.paste(lcresource);
 			lcMapHist.setLetterofcreditHist(lchistory);
 			lcResourceHistService.save(lcMapHist);
 			

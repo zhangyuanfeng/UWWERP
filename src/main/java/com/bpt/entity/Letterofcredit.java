@@ -133,6 +133,10 @@ public class Letterofcredit implements Serializable {
 	
 	@Column(name = "due_date")
 	private Date dueDate;
+	
+	@Column(name = "doc_recive_date")
+	private Date docReciveDate;
+
 
 	@Column(name = "payment_assured")
 	private String paymentAssured;
@@ -643,6 +647,16 @@ public class Letterofcredit implements Serializable {
 
 	public void setExpiryDateDesc(String expiryDateDesc) {
 		this.expiryDateDesc = expiryDateDesc;
+	}
+	
+	
+
+	public Date getDocReciveDate() {
+		return docReciveDate;
+	}
+
+	public void setDocReciveDate(Date docReciveDate) {
+		this.docReciveDate = docReciveDate;
 	}
 
 	@Override
