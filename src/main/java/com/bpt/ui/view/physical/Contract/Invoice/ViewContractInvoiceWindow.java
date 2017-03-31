@@ -8,12 +8,15 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.Contractresource;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.ui.view.physical.Contract.Invoice.template.InvoiceADApprove;
@@ -27,6 +30,7 @@ import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -52,13 +56,16 @@ public class ViewContractInvoiceWindow extends Window {
 
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
+	private ContractEventFileService contractEventFileService;
 	private BeanItemContainer<ContractInvoiceOffset> linkInvoiceContainer;
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
 	private List<ContractInvoiceDetail> InvoiceDetailList;
 	private List<ContractInvoiceOffset> InvoiceOffsetList;
 
 	private Table table;
 	private Table linkInvoiceTable;
+	private Table fileTable;
 
 	private HorizontalLayout ActionLayout;
 
@@ -74,7 +81,7 @@ public class ViewContractInvoiceWindow extends Window {
 
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
-
+		contractEventFileService = context.getBean(ContractEventFileService.class);
 		// 主布局panel
 		// Panel panel = new Panel();
 		// setContent(panel);
@@ -205,11 +212,53 @@ public class ViewContractInvoiceWindow extends Window {
 		linkInvoiceTable = buildLinkInvoiceTable();
 		mainLayout.addComponent(linkInvoiceTable);
 
+		// 关联下载文件
+		fileTable = buildFileTable();
+		mainLayout.addComponent(fileTable);
+
 		// 提交
 		ActionLayout = new HorizontalLayout();
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
 		mainLayout.addComponent(ActionLayout);
+	}
+
+	private Table buildFileTable() {
+		fileTable = new Table();
+		fileTable.setVisible(false);
+		fileTable.addStyleName("erp-table erp-table-striped");
+		fileTable.setPageLength(5);
+		fileTable.setWidth("100%");
+		// Right
+
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		fileTable.setContainerDataSource(contractEventFileContainer);
+
+		fileTable.setColumnHeader("fileName", "File Name");
+		fileTable.setColumnHeader("fileDescription", "File Description");
+		fileTable.setColumnHeader("action", "Action");
+
+		fileTable.setWidth("100%");
+		fileTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				downloadButton.addClickListener(e -> {
+					String oldname = contractEventFile.getFileName();
+					String newName = contractEventFile.getFileLocation();
+					FileDownloader fileDownloader = new FileDownloader(
+							new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+					fileDownloader.extend(downloadButton);
+				});
+				operationLayout.addComponents(downloadButton);
+				return operationLayout;
+			}
+		});
+		fileTable.setVisibleColumns("fileName", "fileDescription", "action");
+		return fileTable;
 	}
 
 	private Table buildLinkInvoiceTable() {
@@ -314,7 +363,7 @@ public class ViewContractInvoiceWindow extends Window {
 
 		linkInvoiceContainer.removeAllItems();
 		linkInvoiceContainer.addAll(InvoiceOffsetList);
-		
+
 		DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
 
 		j = 1;
@@ -330,17 +379,17 @@ public class ViewContractInvoiceWindow extends Window {
 			Label costType = new Label(invoiceDetail.getContractCost().getCostType().getName());
 			Label costDetail = new Label(invoiceDetail.getContractCost().getDetail());
 			Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
-			
-			
-			Double amountValue = invoiceDetail.getContractCost().getAmount() == null ? 0D : invoiceDetail.getContractCost().getAmount();
+
+			Double amountValue = invoiceDetail.getContractCost().getAmount() == null ? 0D
+					: invoiceDetail.getContractCost().getAmount();
 			Label amount = new Label(df.format(amountValue));
 
 			Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService
 					.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
 			Label balAmount = new Label(df.format(bal));
-			
+
 			Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
-			
+
 			Double payAmountValue = invoiceDetail.getAmount() == null ? 0D : invoiceDetail.getAmount();
 			Label payAmount = new Label(df.format(payAmountValue));
 			Label costId = new Label(invoiceDetail.getContractCost().getId().toString());
@@ -453,6 +502,13 @@ public class ViewContractInvoiceWindow extends Window {
 
 		}
 
+		if(contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED){
+			fileTable.setVisible(true);
+			// 根据发票获取他的附件
+			List<ContractEventFile> files = contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice",
+					contractInvoice.getId());
+			contractEventFileContainer.addAll(files);
+		}
 	}
 
 	// 控制当前发票的交易单位
