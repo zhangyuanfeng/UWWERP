@@ -110,6 +110,9 @@ public class TablesExport implements StreamSource {
 				}
 			}
 			
+			if (index == 0)
+				return returnNull(workbook);
+			
 			workbook.write(buffer);
 			
 			return new ByteArrayInputStream(buffer.toByteArray());
