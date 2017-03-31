@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.noticeofdebet;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
 import com.bpt.entity.NoticeDebet;
 import com.bpt.entity.NoticeDebetDetail;
@@ -28,10 +30,12 @@ import com.bpt.service.NoticeDebetService;
 import com.bpt.service.UserService;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
+import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -60,8 +64,6 @@ public class AddNoticeDebetWindow extends Window{
 	private ComboBox counterPartyBox;
 	private TextField amountValue;
 	private DateField noticeDateValue;
-	private ComboBox createByBox;
-	private DateField createTimeValue;
 	private Button addInvoiceBtn;
 	private BeanItemContainer<Item> typeContainer;
 	private BeanItemContainer<Company> companyContainer;
@@ -122,8 +124,30 @@ public class AddNoticeDebetWindow extends Window{
 		mainLayout.addComponent(addInvoiceLayout);
 		
 		//已选择的发票信息
-		Table table=buildTable();
-		mainLayout.addComponent(table);
+		infoTable =new Table();
+		infoTable.setWidth("100%");
+		infoTable.addStyleName("erp-table erp-table-striped");
+		infoTable.setPageLength(5);
+		infoTable.setColumnHeader("invoiceRef", "Invoice Ref");
+		infoTable.setColumnHeader("invoiceType", "Invoice Type");
+		infoTable.setColumnHeader("counterParty", "Counter Party");
+		infoTable.setColumnHeader("invoiceDetail", "Invoice Detail");
+		infoTable.setColumnHeader("amount", "Total Amount");
+		infoTable.setColumnHeader("currency", "Currency");
+		infoTable.setColumnHeader("action", "Action");
+
+		infoTable.addContainerProperty("invoiceRef", Label.class, null);
+		infoTable.addContainerProperty("invoiceType", Label.class, null);
+		infoTable.addContainerProperty("counterParty", Label.class, null);
+		infoTable.addContainerProperty("invoiceDetail", Label.class, null);
+		infoTable.addContainerProperty("amount", Label.class, null);
+		infoTable.addContainerProperty("currency", Label.class, null);
+		infoTable.addContainerProperty("action", Button.class, null);
+		
+		infoTable.setVisibleColumns("invoiceRef", "invoiceType", "counterParty", "invoiceDetail",
+				"amount","currency", "action");
+		
+		mainLayout.addComponent(infoTable);
 		
 		//提交按钮
 		submitBtn=new Button(StringConstants.SUBMIT);
@@ -139,7 +163,7 @@ public class AddNoticeDebetWindow extends Window{
 		
 		//添加发票按钮
 		addInvoiceBtn.addClickListener(e->{
-			SelectDebetInvoiceWindow window= context.getBean(SelectDebetInvoiceWindow.class,this);
+			SelectDebetInvoiceWindow window= context.getBean(SelectDebetInvoiceWindow.class,AddNoticeDebetWindow.this);
 			window.initData(noticeDebetDetailList);
 			UI.getCurrent().addWindow(window);
 		});
@@ -153,8 +177,8 @@ public class AddNoticeDebetWindow extends Window{
 			noticeDebet.setDebetNoticeRef(noticeDebetRefValue.getValue());
 			noticeDebet.setNoticeType((Item) noticeDebetTypeBox.getValue());
 			noticeDebet.setCounterParty((Company) counterPartyBox.getValue());		
-			noticeDebet.setCreateBy((User) createByBox.getValue());
-			noticeDebet.setCreateTime(createTimeValue.getValue());
+			noticeDebet.setCreateBy(getCurrentUser());
+			noticeDebet.setCreateTime(new Date());
 			noticeDebet.setNoticeDate(noticeDateValue.getValue());
 						
 			List<NoticeDebetDetail> noticeDebetDetailList=checkDetailTable();
@@ -175,15 +199,13 @@ public class AddNoticeDebetWindow extends Window{
 	}
 	
 	//在选择发票弹出窗，选择了发票提交后，进行table中数据的添加
-	public void initEditNoticeDebet(List<NoticeDebetDetail> noticeDebetDetailList) {		
-		Set<Integer> existSet = new HashSet<Integer>();
-		 //"当前催款详细"保存到集合中
-		for (NoticeDebetDetail noticeDebetDetail : this.noticeDebetDetailList) {
-			existSet.add(noticeDebetDetail.getId());
-		}
-		
+	public void initEditNoticeDebet(List<NoticeDebetDetail> noticeDebetDetailList) {			
 		//遍历由"发票弹出窗选出的发票",添加到table中
-		for (NoticeDebetDetail noticeDebetDetail : noticeDebetDetailList) {		
+		this.noticeDebetDetailList = noticeDebetDetailList;
+		infoTable.removeAllItems();
+		j = 0;
+		Double totalAmount = 0.0;
+		for (NoticeDebetDetail noticeDebetDetail : noticeDebetDetailList) {	
 				Label invoiceRef = new Label(noticeDebetDetail.getContractInvoice().getInvoiceRef());
 				Label invoiceType = new Label();
 				if (noticeDebetDetail.getContractInvoice().getInvoiceType() != null) {
@@ -192,30 +214,38 @@ public class AddNoticeDebetWindow extends Window{
 				Label invoiceDetail = new Label(noticeDebetDetail.getContractInvoice().getDetail());
 				Label counterParty = new Label(noticeDebetDetail.getContractInvoice().getCounterpartyId().getCompanyCode());			
 				Label amount = new Label(noticeDebetDetail.getContractInvoice().getAmount().toString());
-
 				Label currency = new Label(noticeDebetDetail.getContractInvoice().getCurrency().getName());
-				TextField debetAmount = new TextField();
-				debetAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-						"The Pay Amount Value is a Double and has 1-3 decimal places."));
-				Label invoiceId = new Label(noticeDebetDetail.getContractInvoice().getId().toString());
 
 				Button remove = new Button("Remove");
 				remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
-				Object[] linesTypical = new Object[9];
-				linesTypical[0] = invoiceId;
-				linesTypical[1] = invoiceRef;
-				linesTypical[2] = invoiceType;
-				linesTypical[3] = counterParty;
-				linesTypical[4] = invoiceDetail;
-				linesTypical[5] = amount;
-				linesTypical[6] = debetAmount;
-				linesTypical[7] = currency;
-				linesTypical[8] = remove;
+				Object[] linesTypical = new Object[7];
+				linesTypical[0] = invoiceRef;
+				linesTypical[1] = invoiceType;
+				linesTypical[2] = counterParty;
+				linesTypical[3] = invoiceDetail;
+				linesTypical[4] = amount;
+				linesTypical[5] = currency;
+				linesTypical[6] = remove;
+				
 				infoTable.addItem(linesTypical, new Integer(j));
-				j++;
-			}		
-		this.noticeDebetDetailList.addAll(noticeDebetDetailList);
+				
+				j++;	
+				ContractInvoice invoice = noticeDebetDetail.getContractInvoice();
+				if(invoice.getInvoiceType().getId()==ItemConstants.ITEM_INVOICE_DEBIT_NOTE){
+					totalAmount += invoice.getAmount();
+				}else if(invoice.getInvoiceType().getId()==ItemConstants.ITEM_INVOICE_CREDIT_NOTE){
+					totalAmount -= invoice.getAmount();
+				}else if(invoice.getInvoiceRef().startsWith("S")){
+					totalAmount += invoice.getAmount();
+				}else if(invoice.getInvoiceRef().startsWith("P")){
+					totalAmount -= invoice.getAmount();
+				}
+		}
+		
+		amountValue.setValue(totalAmount.toString());
+		
+		infoTable.setPageLength(infoTable.getItemIds().size());
 	}
 
 	public class RowDeleteListener implements Button.ClickListener {
@@ -229,16 +259,39 @@ public class AddNoticeDebetWindow extends Window{
 			//得到移除行的顺序号
 			com.vaadin.data.Item item = infoTable.getItem(rowId);
 			//取到表格中显示的发票Id
-			Label contractInvoiceid = (Label) (item.getItemProperty("invoiceId").getValue());
+			Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
 			
 			infoTable.removeItem(rowId);
-			//去掉remove了的ContractPaymentDetail
-			Iterator<NoticeDebetDetail> stuIter = noticeDebetDetailList.iterator();   			  
-			while(stuIter.hasNext()){
-				NoticeDebetDetail noticeDebetDetailOld=stuIter.next();
-				 if(noticeDebetDetailOld.getContractInvoice().getId() == new Integer(contractInvoiceid.getValue()).intValue())
-					 stuIter.remove();				 				 
-			 }
+			
+			for(NoticeDebetDetail noticeDebetDetail : noticeDebetDetailList){
+				if(noticeDebetDetail.getContractInvoice().getInvoiceRef().equals(invoiceRef.getValue())){
+					noticeDebetDetailList.remove(noticeDebetDetail);
+					break;
+				}
+			}
+			
+			Double totalAmount = 0.0;
+			for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
+				int iid = (Integer) ids.next();
+				com.vaadin.data.Item items = infoTable.getItem(iid);
+				Label invoiceRefSelect = (Label) (items.getItemProperty("invoiceRef").getValue());
+				//根据发票Id得到发票
+				ContractInvoice invoice = contractInvoiceService
+						.findByInvoiceRef(invoiceRefSelect.getValue());	
+				if(invoice.getInvoiceType().getId()==ItemConstants.ITEM_INVOICE_DEBIT_NOTE){
+					totalAmount += invoice.getAmount();
+				}else if(invoice.getInvoiceType().getId()==ItemConstants.ITEM_INVOICE_CREDIT_NOTE){
+					totalAmount -= invoice.getAmount();
+				}else if(invoice.getInvoiceRef().startsWith("S")){
+					totalAmount += invoice.getAmount();
+				}else if(invoice.getInvoiceRef().startsWith("P")){
+					totalAmount -= invoice.getAmount();
+				}
+			}
+
+			amountValue.setValue(totalAmount.toString());
+			infoTable.setPageLength(infoTable.getItemIds().size());
+			
 		}
 	}
 		
@@ -264,32 +317,22 @@ public class AddNoticeDebetWindow extends Window{
 			}
 			
 			//取出表格中输入的金额,判断是否为空
-			TextField debetAmountSelect = (TextField) (item.getItemProperty("debetAmount").getValue());
+			TextField debetAmountSelect = (TextField) (item.getItemProperty("amount").getValue());
 		     if(debetAmountSelect.getValue().equals("")){
-		    	   NotificationUtil.error("Please input a number in debet/credit amount");
+		    	   NotificationUtil.error("Please input a number in debit/credit amount");
 		    	   return null;
 		    }
 
-			Label invoiceid = (Label) (item.getItemProperty("invoiceId").getValue());
-					
-			//根据发票Id得到发票
+		    Label invoiceRefSelect = (Label) (item.getItemProperty("invoiceRef").getValue());
+			//根据发票Ref得到发票
 			ContractInvoice invoice = contractInvoiceService
-					.findById(new Integer(invoiceid.getValue()).intValue());	
+						.findByInvoiceRef(invoiceRefSelect.getValue());	
 			
-			//debet收款金额相加
-			if(invoice.getInvoiceType().getId().equals(157)){
-				totalAmount=totalAmount+new Double(debetAmountSelect.getValue());
-			}
-			//credit付款金额相减
-			if(invoice.getInvoiceType().getId().equals(158)){
-				totalAmount=totalAmount-new Double(debetAmountSelect.getValue());
-			}
 			noticeDebetDetail = new NoticeDebetDetail();				
 			noticeDebetDetail.setContractInvoice(invoice);
 			noticeDebetDetail.setNoticeDebet(noticeDebet);						
 			noticeDebetDetailList.add(noticeDebetDetail);
 		}	
-		amountValue.setValue(totalAmount.toString());
 		return noticeDebetDetailList;
 	}
 	
@@ -379,60 +422,10 @@ public class AddNoticeDebetWindow extends Window{
 		noticeDateValue.addStyleName("erp-form-control");
 		infoGrid.addComponent(noticeDateValue,1,2);
 		
-		//createBy
-		Label createByLabel=new Label(StringConstants.CREATE_BY);
-		createByLabel.addStyleName("erp-form-label");
-		infoGrid.addComponent(createByLabel,2,2);
-		createByBox=new ComboBox();
-		List<User> userList=userService.findAll();
-		usercontainer=new BeanItemContainer<User>(User.class);
-		usercontainer.addAll(userList);
-		createByBox.setContainerDataSource(usercontainer);
-		createByBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		createByBox.setItemCaptionPropertyId("userid");
-		createByBox.addStyleName("erp-form-control");
-		infoGrid.addComponent(createByBox,3,2);
-    
-		//createTime
-		Label createTimeLabel=new Label(StringConstants.CREATE_DATE);
-		createTimeLabel.addStyleName("erp-form-label");
-		infoGrid.addComponent(createTimeLabel,0,3);
-		createTimeValue=new DateField();
-		createTimeValue.addStyleName("erp-form-control");
-		infoGrid.addComponent(createTimeValue,1,3);		
 		return infoGrid;		
 	}
-		
-	//发票的信息显示
-	public Table buildTable(){
-		infoTable=new Table();
-		infoTable.setWidth("100%");
-		infoTable.addStyleName("erp-table erp-table-striped");
-		infoTable.setPageLength(3);
-		infoTable.setColumnHeader("invoiceId", "Invoice ID");
-		infoTable.setColumnHeader("invoiceRef", "Invoice Ref");
-		infoTable.setColumnHeader("invoiceType", "Invoice Type");
-		infoTable.setColumnHeader("counterParty", "Counter Party");
-		infoTable.setColumnHeader("invoiceDetail", "Invoice Detail");
-		infoTable.setColumnHeader("amount", "Total Amount");
-		infoTable.setColumnHeader("debetAmount", "Debet/Credit Amount");
-		infoTable.setColumnHeader("currency", "Currency");
-		infoTable.setColumnHeader("action", "Action");
-
-		infoTable.addContainerProperty("invoiceId", Label.class, null);
-		infoTable.addContainerProperty("invoiceRef", Label.class, null);
-		infoTable.addContainerProperty("invoiceType", Label.class, null);
-		infoTable.addContainerProperty("counterParty", Label.class, null);
-		infoTable.addContainerProperty("invoiceDetail", Label.class, null);
-		infoTable.addContainerProperty("amount", Label.class, null);
-		infoTable.addContainerProperty("debetAmount", TextField.class,null);
-		infoTable.addContainerProperty("currency", Label.class, null);
-		infoTable.addContainerProperty("action", Button.class, null);
-		
-		infoTable.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail",
-				"amount","debetAmount", "currency", "action");
-		return infoTable;
-	}
 	
-
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
 }

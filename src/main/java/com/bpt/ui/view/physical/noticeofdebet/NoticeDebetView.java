@@ -63,7 +63,7 @@ public class NoticeDebetView extends CustomComponent implements BaseView{
 		
 		//内容放在sheet上
         VerticalLayout infoLayout=buildInfo();		
-        tabSheet.addTab(infoLayout, "View Debet");
+        tabSheet.addTab(infoLayout, "View Debit");
 		
 		setCompositionRoot(mainLayout);
 	}
@@ -83,7 +83,7 @@ public class NoticeDebetView extends CustomComponent implements BaseView{
 		//添加按钮
 		HorizontalLayout btnLayout=new HorizontalLayout();
 		btnLayout.setWidth("100%");
-		addDebetbtn=new Button("Add Debet Notice");
+		addDebetbtn=new Button("Add Debit Notice");
 		addDebetbtn.addStyleName("erp-btn erp-primary");
 		btnLayout.addComponent(addDebetbtn);
 		btnLayout.setComponentAlignment(addDebetbtn, Alignment.BOTTOM_RIGHT);
@@ -107,9 +107,7 @@ public class NoticeDebetView extends CustomComponent implements BaseView{
 		infoTable.setColumnHeader("noticeType", "Notice Type");
 		infoTable.setColumnHeader("counterParty", "Counter Party");
 		infoTable.setColumnHeader("amount", "Amount");
-		infoTable.setColumnHeader("createBy", "Create By");
 		infoTable.setColumnHeader("noticeDate", "Notice Date");
-		infoTable.setColumnHeader("createTime", "Create Time");
 		infoTable.setColumnHeader("action", "Action");
 		
 		infoTable.addGeneratedColumn("noticeType", new ColumnGenerator() {
@@ -130,17 +128,6 @@ public class NoticeDebetView extends CustomComponent implements BaseView{
 			}
 		});
 		
-		infoTable.addGeneratedColumn("createBy", new ColumnGenerator() {
-			
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NoticeDebet noticeDebet=(NoticeDebet) itemId;
-				if(noticeDebet.getCreateBy()==null)
-					return new Label();
-				else
-				   return new Label(noticeDebet.getCreateBy().getUserid());
-			}
-		});
 
 		infoTable.addGeneratedColumn("noticeDate", new ColumnGenerator() {
 			
@@ -155,19 +142,6 @@ public class NoticeDebetView extends CustomComponent implements BaseView{
 			}
 		});
 
-		infoTable.addGeneratedColumn("createTime", new ColumnGenerator() {
-			
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NoticeDebet noticeDebet=(NoticeDebet) itemId;
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				if(noticeDebet.getCreateTime()==null)
-					return new Label();
-				else
-				return new Label(sdf.format(noticeDebet.getCreateTime()));
-			}
-		});
-		
 		infoTable.addGeneratedColumn("action", new ColumnGenerator() {
 			
 			@Override
@@ -188,8 +162,8 @@ public class NoticeDebetView extends CustomComponent implements BaseView{
 		});
 
 		
-		infoTable.setVisibleColumns("debetNoticeRef","noticeType","counterParty","amount","createBy",
-				"noticeDate","createTime","action");
+		infoTable.setVisibleColumns("debetNoticeRef","noticeType","counterParty","amount",
+				"noticeDate","action");
 		return infoTable;
 		
 	}
