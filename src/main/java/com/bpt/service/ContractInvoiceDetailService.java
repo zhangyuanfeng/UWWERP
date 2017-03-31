@@ -111,6 +111,35 @@ public class ContractInvoiceDetailService {
 		return (List<ContractInvoiceDetail>) contractInvoiceDetailRepository.save(contractInvoiceDetails);
 	}
 	
+	public List<ContractInvoice> findByCompanyAndContractAndInvoiceAndNotStatus(Integer companyId, String contractId, String invoiceRef) {
+		if (companyId == null && StringUtils.isTrimEmpty(contractId)) {
+			return new ArrayList<ContractInvoice>();
+		}
+		
+		if (companyId == null) {
+			return findByCompanyAndContractAndNotStatus(companyId, contractId);
+		}
+
+		if (StringUtils.isTrimEmpty(contractId)) {
+			return findByCompanyAndInvoiceAndNotStatus(companyId, invoiceRef);
+		}
+		
+		if (StringUtils.isTrimEmpty(invoiceRef)) {
+			return findByContractAndInvoiceAndNotStatus(contractId, invoiceRef);
+		}
+		
+		Set<Integer> statusIds = new HashSet<>();
+		statusIds.add(ItemConstants.ITEM_INVOICE_DRAFT);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REQUEST);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REJECTED);
+		statusIds.add(ItemConstants.ITEM_INVOICE_CANCEL);
+
+		contractId = StringUtils.trimSpaces(contractId).toLowerCase();
+		invoiceRef = StringUtils.trimSpaces(invoiceRef).toLowerCase();
+
+		return contractInvoiceDetailRepository.findByCounterpartyAndContractAndInvoiceAndNotStatus(companyId, contractId, invoiceRef, statusIds);
+	}
+	
 	public List<ContractInvoice> findByCompanyAndContractAndNotStatus(Integer companyId, String contractId) {
 		if (companyId == null && StringUtils.isTrimEmpty(contractId)) {
 			return new ArrayList<ContractInvoice>();
@@ -125,16 +154,71 @@ public class ContractInvoiceDetailService {
 		if (companyId == null) {
 			contractId = StringUtils.trimSpaces(contractId).toLowerCase();
 
-			return contractInvoiceDetailRepository.findByContractNotStatus(contractId, statusIds);
+			return contractInvoiceDetailRepository.findByContractAndNotStatus(contractId, statusIds);
 		}
 
 		if (StringUtils.isTrimEmpty(contractId)) {
-			return contractInvoiceDetailRepository.findByCounterpartyIdNotStatus(companyId, statusIds);
+			return contractInvoiceDetailRepository.findByCounterpartyAndNotStatus(companyId, statusIds);
 		}
 
 		contractId = StringUtils.trimSpaces(contractId).toLowerCase();
 
-		return contractInvoiceDetailRepository.findByCounterpartyAndContractNotStatus(companyId, contractId, statusIds);
+		return contractInvoiceDetailRepository.findByCounterpartyAndContractAndNotStatus(companyId, contractId, statusIds);
+	}
+	
+	public List<ContractInvoice> findByCompanyAndInvoiceAndNotStatus(Integer companyId, String invoiceRef) {
+		if (companyId == null && StringUtils.isTrimEmpty(invoiceRef)) {
+			return new ArrayList<ContractInvoice>();
+		}
+		
+		Set<Integer> statusIds = new HashSet<>();
+		statusIds.add(ItemConstants.ITEM_INVOICE_DRAFT);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REQUEST);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REJECTED);
+		statusIds.add(ItemConstants.ITEM_INVOICE_CANCEL);
+		
+		if (companyId == null) {
+			invoiceRef = StringUtils.trimSpaces(invoiceRef).toLowerCase();
+
+			return contractInvoiceDetailRepository.findByInvoiceAndNotStatus(invoiceRef, statusIds);
+		}
+
+		if (StringUtils.isTrimEmpty(invoiceRef)) {
+			return contractInvoiceDetailRepository.findByCounterpartyAndNotStatus(companyId, statusIds);
+		}
+
+		invoiceRef = StringUtils.trimSpaces(invoiceRef).toLowerCase();
+
+		return contractInvoiceDetailRepository.findByCounterpartyAndInvoiceAndNotStatus(companyId, invoiceRef, statusIds);
+	}
+	
+	public List<ContractInvoice> findByContractAndInvoiceAndNotStatus(String contractId, String invoiceRef) {
+		if (StringUtils.isTrimEmpty(contractId) && StringUtils.isTrimEmpty(invoiceRef)) {
+			return new ArrayList<ContractInvoice>();
+		}
+		
+		Set<Integer> statusIds = new HashSet<>();
+		statusIds.add(ItemConstants.ITEM_INVOICE_DRAFT);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REQUEST);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REJECTED);
+		statusIds.add(ItemConstants.ITEM_INVOICE_CANCEL);
+		
+		if (StringUtils.isTrimEmpty(invoiceRef)) {
+			contractId = StringUtils.trimSpaces(contractId).toLowerCase();
+			
+			return contractInvoiceDetailRepository.findByContractAndNotStatus(contractId, statusIds);
+		}
+
+		if (StringUtils.isTrimEmpty(contractId)) {
+			invoiceRef = StringUtils.trimSpaces(invoiceRef).toLowerCase();
+			
+			return contractInvoiceDetailRepository.findByInvoiceAndNotStatus(invoiceRef, statusIds);
+		}
+
+		contractId = StringUtils.trimSpaces(contractId).toLowerCase();
+		invoiceRef = StringUtils.trimSpaces(invoiceRef).toLowerCase();
+
+		return contractInvoiceDetailRepository.findByContractAndInvoiceAndNotStatus(contractId, invoiceRef, statusIds);
 	}
 	
 	public List<ContractInvoice>  findByCounterpartyAndNotStatus(Integer companyId){		
