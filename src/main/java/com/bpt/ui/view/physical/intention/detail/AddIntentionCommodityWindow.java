@@ -1,5 +1,7 @@
 package com.bpt.ui.view.physical.intention.detail;
 
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -21,6 +23,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -353,6 +356,34 @@ public class AddIntentionCommodityWindow extends Window {
 		laycanStartDateValue.addStyleName("erp-form-control");
 		laycanStartDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(laycanStartDateValue, 1, 7);
+		
+		laycanStartDateValue.addValueChangeListener(e -> {
+			if (laycanStartDateValue.getValue() != null) {
+				if (laycanEndDateValue.getValue() != null) {
+					if (laycanStartDateValue.getValue().compareTo(laycanEndDateValue.getValue()) > 0) {
+						Notification.show("Laycan Start Date must be less than Laycan End Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+				
+				if (latestShipmentDateValue.getValue() != null) {
+					if (laycanStartDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
+						Notification.show("Laycan Start Date must be less than Latest shipment Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+				
+				if (latestArrivalPeriodDateValue.getValue() != null) {
+					if (laycanStartDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
+						Notification.show("Laycan Start Date must be less than Latest Arrival Period Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+			}
+		});
 
 		// Load port Laycan End
 		Label laycanEndDateLabel = new Label("Laycan End Date");
@@ -363,6 +394,35 @@ public class AddIntentionCommodityWindow extends Window {
 		laycanEndDateValue.addStyleName("erp-form-control");
 		laycanEndDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(laycanEndDateValue, 3, 7);
+		
+		laycanEndDateValue.addValueChangeListener(e -> {
+			if (laycanEndDateValue.getValue() != null) {
+				if (laycanStartDateValue.getValue() != null) {
+					if (laycanStartDateValue.getValue().compareTo(laycanEndDateValue.getValue()) > 0) {
+						Notification.show("Laycan End Date must be greater than Laycan Start Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+				
+				if (latestShipmentDateValue.getValue() != null) {
+					if (laycanEndDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
+						Notification.show("Laycan End Date must be less than Latest shipment Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+				
+				if (latestArrivalPeriodDateValue.getValue() != null) {
+					if (laycanEndDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
+						Notification.show("Laycan End Date must be less than Latest Arrival Period Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+			}
+			
+		});
 
 		// Latest shipment Date
 		Label latestShipmentDateLabel = new Label("Latest Shipment Date");
@@ -373,6 +433,35 @@ public class AddIntentionCommodityWindow extends Window {
 		latestShipmentDateValue.addStyleName("erp-form-control");
 		latestShipmentDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(latestShipmentDateValue, 1, 8);
+		
+		latestShipmentDateValue.addValueChangeListener(e -> {
+			if (latestShipmentDateValue.getValue() != null) {
+				if (laycanStartDateValue.getValue() != null) {
+					if (laycanStartDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
+						Notification.show("Latest Shipment Date must be greater than Laycan Start Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+				
+				if (laycanEndDateValue.getValue() != null) {
+					if (laycanEndDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
+						Notification.show("Latest Shipment Date must be greater than Laycan End Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+				
+				if (latestArrivalPeriodDateValue.getValue() != null) {
+					if (latestShipmentDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
+						Notification.show("Latest Shipment Date must be less than Latest Arrival Period Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+			}
+			
+		});
 
 		// Latest Arrival Period
 		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period Date");
@@ -383,6 +472,35 @@ public class AddIntentionCommodityWindow extends Window {
 		latestArrivalPeriodDateValue.addStyleName("erp-form-control");
 		latestArrivalPeriodDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 8);
+		
+		latestArrivalPeriodDateValue.addValueChangeListener(e -> {
+			if (latestArrivalPeriodDateValue.getValue() != null) {
+				if (laycanStartDateValue.getValue() != null) {
+					if (laycanStartDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
+						Notification.show("Latest Arrival Period Date must be greater than Laycan Start Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+				
+				if (laycanEndDateValue.getValue() != null) {
+					if (laycanEndDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
+						Notification.show("Latest Arrival Period Date must be greater than Laycan End Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+				
+				if (latestShipmentDateValue.getValue() != null) {
+					if (latestShipmentDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
+						Notification.show("Latest Arrival Period Date must be greater than Latest Shipment Date.");
+						submit.setEnabled(false);
+						return ;
+					}
+				}
+			}
+			
+		});
 
 		// Incoterms
 		Label incotermsLabel = new Label("Incoterms");
@@ -559,6 +677,14 @@ public class AddIntentionCommodityWindow extends Window {
 		});
 
 		submit.addClickListener(e -> {
+			String msg = checkDate();
+			if (!StringUtils.isTrimEmpty(msg)) {
+				Notification.show(msg);
+				submit.setEnabled(true);
+				
+				return;
+			}
+			
 			if (resourceItem.getContract().getRoleId().getId() != 1) {
 				if (contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()) != null) {
 					Double allocateValue = new Double(
@@ -613,6 +739,43 @@ public class AddIntentionCommodityWindow extends Window {
 			BrandValue.setItemCaptionPropertyId("name");
 		});
 
+	}
+	
+	private String checkDate() {
+		List<Date> dateList = new ArrayList<Date>();
+		List<String> dateNameList = new ArrayList<String>();
+		
+		if (laycanStartDateValue.getValue() != null) {
+			dateList.add(laycanStartDateValue.getValue());
+			dateNameList.add("Laycan Start Date");
+		}
+		if (laycanEndDateValue.getValue() != null) {
+			dateList.add(laycanEndDateValue.getValue());
+			dateNameList.add("Laycan End Date");
+		}
+		
+		if (latestShipmentDateValue.getValue() != null) {
+			dateList.add(latestShipmentDateValue.getValue());
+			dateNameList.add("Latest shipment Date");
+		}
+		
+		if (latestArrivalPeriodDateValue.getValue() != null) {
+			dateList.add(latestArrivalPeriodDateValue.getValue());
+			dateNameList.add("Latest Arrival Period Date");
+		}
+		
+		if (dateList.size() <= 1)
+			return "";
+		
+		for (int f = 0; f < dateList.size() - 1; f ++) {
+			for (int s = f + 1; s < dateList.size(); s ++) {
+				if (dateList.get(f).compareTo(dateList.get(s)) > 0) {
+					return dateNameList.get(f) + " must be less than " + dateNameList.get(s) + ".";
+				}
+			}
+		}
+		
+		return "";
 	}
 
 	private void save() {
