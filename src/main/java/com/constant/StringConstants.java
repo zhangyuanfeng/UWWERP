@@ -125,7 +125,8 @@ public class StringConstants {
 	public static final String INFORMATION_OF_INVOICE="Information of invoice:";
 	
 	
-
+	public static final String Contract_Role = "Contract Role";
+	
 	// 历史
 	public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";
 	public static final String FORGET_PASSWORD = "忘记密码";
