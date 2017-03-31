@@ -2,6 +2,7 @@ package com.bpt.ui.view.report.export;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -124,13 +125,20 @@ public class TablesExport implements StreamSource {
 		return returnNull(workbook);
 	}
 	
-	@SuppressWarnings("unused")
 	private ByteArrayInputStream returnNull(Workbook workbook) {
 		ByteArrayOutputStream buffer = new ByteArrayOutputStream();
 		
 		Sheet sheet = (Sheet) workbook.createSheet("Sheet1");
 		Row row = sheet.createRow(0);
 		Cell cell = row.createCell(0);
+		
+		cell.setCellValue("Report export failed.");
+		
+		try {
+			workbook.write(buffer);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
 		
 		return new ByteArrayInputStream(buffer.toByteArray());
 	}
