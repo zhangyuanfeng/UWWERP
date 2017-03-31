@@ -69,7 +69,8 @@ public class StringConstants {
 	public static final String OFFER_STATUS = "Offer Status";
 	public static final String COMMODITY = "Commodity";
 	public static final String OFFER_DATE = "Offer Date";
-
+	public static final String Contract_Role = "Contract Role";
+	
 	// 历史
 	public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";
 	public static final String FORGET_PASSWORD = "忘记密码";

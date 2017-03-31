@@ -50,6 +50,14 @@ public class ItemService {
 		return itemRepository.findByName(StringUtils.trimSpaces(name).toLowerCase());
 	}
 
+	public Item findByItemName(String name,Integer groupId){
+		if (StringUtils.isEmpty(name)) {
+			return null;
+		}
+		
+		return itemRepository.findByItemName(StringUtils.trimSpaces(name).toLowerCase(),groupId);
+	}
+	
 	public Item save(Item contract) {
 		return itemRepository.save(contract);
 	}
@@ -78,4 +86,6 @@ public class ItemService {
 		return itemRepository.findByGroup(groupId);
 		
 	}
+	
+	
 }
