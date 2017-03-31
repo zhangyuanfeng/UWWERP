@@ -104,14 +104,14 @@ public class StringConstants {
 	public static final String FINACE_USER = "Finace User";
 	
 	//催款单
-	public static final String NOTICE_DEBET_REF="Notice Debet Ref.";
-	public static final String NOTICE_TYPE="Notice Debet Type";
+	public static final String NOTICE_DEBET_REF="Notice Debit Ref.";
+	public static final String NOTICE_TYPE="Notice Debit Type";
 	public static final String NOTICE_DATE="Notice Date";
 	public static final String CREATE_BY="Create By";
 	public static final String ADD_INVOICE="Add Invoice";
 	public static final String COUNTER_PARTY_CAN_NOT_BE_NULL="CounterParty can not be null";
-	public static final String NOTICE_DEBET_TYPE_CAN_NOT_BE_NULL="Notice Debet Type can not be null";
-	public static final String NOTICE_DEBET_REF_CAN_NOT_BE_NULL="Notice debet Ref. can not be null";
+	public static final String NOTICE_DEBET_TYPE_CAN_NOT_BE_NULL="Notice Debit Type can not be null";
+	public static final String NOTICE_DEBET_REF_CAN_NOT_BE_NULL="Notice debit Ref. can not be null";
 	public static final String INFORMATION_OF_INVOICE="Information of invoice:";
 	
 	

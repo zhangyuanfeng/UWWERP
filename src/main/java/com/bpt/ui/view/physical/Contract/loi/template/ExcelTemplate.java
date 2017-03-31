@@ -20,6 +20,8 @@ import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -273,12 +275,15 @@ public class ExcelTemplate implements Template {
 		if (!ObjectUtils.isEmpty(listMap) && listMap.size() > 1) {
 			listMap.remove(0);
 			
+			// 获取合并单元格集合
+			List<CellRangeAddress> combineCellList = getCombineCellList(sheet);
+			
 			int iteratorIndex = 2;
 			int iteratorRowNum = blockEndCell.getRowIndex() + 1;
 						
 			for (Map<String, String> map : listMap) {
 				
-				// 复制同行
+				// 复制同行,不必添加空行
 				if(stratRowNum < lastRowNum) {
 					// 空行
 					sheet.shiftRows(iteratorRowNum, sheet.getLastRowNum(), 1);
@@ -304,6 +309,12 @@ public class ExcelTemplate implements Template {
 					}
 					// 可用的最后一个单元格的序号
 					int lastDataNum = sourceRow.getLastCellNum();
+					
+					// 存储合并单元格
+					List<CellRangeAddress> cellRangeAddressList = new ArrayList<CellRangeAddress>();
+					// 属于存储合并单元格的Cell
+					List<Cell> cellList = new ArrayList<Cell>();
+					
 					// 遍历当前行中的每一个（可用）的单元格
 					for (int c = firstDataNum; c < lastDataNum; c++) {
 						// 获取单元各以及所在列的信息
@@ -338,8 +349,40 @@ public class ExcelTemplate implements Template {
 						// 写入单元格内容
 //						newCell.setCellType(Cell.CELL_TYPE_STRING);
 						newCell.setCellValue(replaceCell(value, tmp, map));
+						
+						// 当前sourceCell所在CellRangeAddress
+						CellRangeAddress cellRangeAddress = getCellRangeAddress(sourceCell, combineCellList);
+						if (cellRangeAddress != null) {
+							cellRangeAddressList.add(cellRangeAddress);
+							cellList.add(newCell);
+						}
 							
 					}// for (int c = firstDataNum; c < lastDataNum; c++)
+					
+					// 复制单元格合并
+					if (!ObjectUtils.isEmpty(cellRangeAddressList) && !ObjectUtils.isEmpty(cellList)
+							&& cellRangeAddressList.size() == cellList.size()) {
+						int firstC = 0;
+						int lastC = 0;
+						int firstR = 0;
+						int lastR = 0;
+						
+						int index = 0;
+						for (CellRangeAddress cra : cellRangeAddressList) {
+							Cell cell = cellList.get(index);
+							
+							firstC = cra.getFirstColumn();
+							lastC = cra.getLastColumn();
+							
+							firstR = cell.getRowIndex();
+							lastR = cell.getRowIndex() + (cra.getLastRow() - cra.getFirstRow());
+							
+							sheet.addMergedRegion(new CellRangeAddress(firstR, lastR, firstC, lastC));
+							
+							index ++;
+						}
+					}
+					
 				} // for (int r = stratRowNum; r <= lastRowNum; r++)
 				
 				iteratorIndex ++;
@@ -360,6 +403,7 @@ public class ExcelTemplate implements Template {
 			}
 			// 可用的最后一个单元格的序号
 			int lastDataNum = sourceRow.getLastCellNum();
+			
 			// 遍历当前行中的每一个（可用）的单元格
 			for (int c = firstDataNum; c < lastDataNum; c++) {
 				// 获取单元各以及所在列的信息
@@ -391,7 +435,6 @@ public class ExcelTemplate implements Template {
 				// 写入单元格内容
 //				sourceCell.setCellType(Cell.CELL_TYPE_STRING);
 				sourceCell.setCellValue(replaceCell(value, tmp, sourceMap));
-					
 			}// for (int c = firstDataNum; c < lastDataNum; c++)
 		} // for (int r = stratRowNum; r <= lastRowNum; r++)
 		
@@ -474,5 +517,57 @@ public class ExcelTemplate implements Template {
 		toStyle.setWrapText(fromStyle.getWrapText());
 		
 		return toStyle;
+	}
+	
+	/**
+	 * 合并单元格集合
+	 * @param sheet
+	 * @param list
+	 */
+	private List<CellRangeAddress> getCombineCellList(Sheet sheet) {
+		List<CellRangeAddress> list = new ArrayList<CellRangeAddress>();
+		
+		// 获得一个 sheet 中合并单元格的数量
+		int sheetmergerCount = sheet.getNumMergedRegions();
+		// 遍历合并单元格
+		for (int i = 0; i < sheetmergerCount; i++) {
+			// 获得合并单元格加入list中
+			CellRangeAddress cra = sheet.getMergedRegion(i);
+			list.add(cra);
+		}
+		
+		return list;
+	}
+	
+	/**
+	 * 当前Cell所在CellRangeAddress
+	 * @param cell
+	 * @param combineCellList
+	 * @return
+	 */
+	private CellRangeAddress getCellRangeAddress(Cell cell, List<CellRangeAddress> combineCellList) {
+		if (ObjectUtils.isEmpty(combineCellList))
+			return null;
+		
+		int firstC = 0;
+		int lastC = 0;
+		int firstR = 0;
+		int lastR = 0;
+
+		for (CellRangeAddress cra : combineCellList) {
+			// 获得合并单元格的起始行, 结束行, 起始列, 结束列
+			firstC = cra.getFirstColumn();
+			lastC = cra.getLastColumn();
+			firstR = cra.getFirstRow();
+			lastR = cra.getLastRow();
+
+			if (cell.getColumnIndex() <= lastC && cell.getColumnIndex() >= firstC) {
+				if (cell.getRowIndex() <= lastR && cell.getRowIndex() >= firstR) {
+					return cra;
+				}
+			}
+		}
+		
+		return null;
 	}
 }

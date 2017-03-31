@@ -5,23 +5,29 @@ import java.util.List;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.NoticeDebet;
 import com.bpt.entity.NoticeDebetDetail;
 import com.bpt.service.NoticeDebetDetailService;
+import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
+import com.bpt.ui.view.physical.noticeofdebet.template.NoticeDebetFile;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.StreamResource;
 import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @Component
@@ -36,19 +42,23 @@ public class BrowseNoicedebetWindow extends Window{
 	private Label createByBox;
 	private Label createTimeValue;
 	private Table infoTable;
+	private Button noticeDebetDownload;
 	
 	private NoticeDebet noticeDebet;
 	
 	private BeanItemContainer<NoticeDebetDetail>   noticeDebetDetailContainer;
 	@Autowired
 	private NoticeDebetDetailService noticeDebetDetailService;
+	@Autowired
+	private ApplicationContext context;
 	
 	@PostConstruct
 	public void init(){
 		initUI();
 	}
+	
 	public void initUI(){
-		setCaption("Browse Debet");
+		setCaption("Browse Debit");
 		setWidth("800px");
 		center();
 		setModal(true);
@@ -74,6 +84,16 @@ public class BrowseNoicedebetWindow extends Window{
 		//已选择的发票信息
 		Table table=buildTable();
 		mainLayout.addComponent(table);
+		
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+		mainLayout.addComponent(ActionLayout);
+		
+		noticeDebetDownload = new Button("Download : Generate Notice Debit");
+		ActionLayout.addComponent(noticeDebetDownload);
+		ActionLayout.setComponentAlignment(noticeDebetDownload, Alignment.MIDDLE_RIGHT);
+		noticeDebetDownload.addStyleName("erp-btn erp-primary erp-mr-5");
 
 		setContent(panel);
 	}
@@ -247,6 +267,15 @@ public class BrowseNoicedebetWindow extends Window{
 		
 		noticeDebetDetailContainer.removeAllItems();
 		noticeDebetDetailContainer.addAll(noticeDebetDetailService.findByNoticeDebet(noticeDebet));
+		
+		NoticeDebetFile noticeDebetFile = context.getBean(NoticeDebetFile.class);
+		ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
+		
+		// 根据合同数据以及模板文件，进行初始化
+		excelTemplate.initData(noticeDebetFile.getConfig(noticeDebet), "NoticeDebit.xlsx");
+		StreamResource streamResource = new StreamResource(excelTemplate, "NoticeDebit.xlsx");
+		FileDownloader fileDownloader = new FileDownloader(streamResource);
+		fileDownloader.extend(noticeDebetDownload);
 	}
 
 }

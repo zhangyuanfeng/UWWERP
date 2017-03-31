@@ -81,7 +81,8 @@ public class ApproveFile {
 			main.put("${invoiceDate}", sdf.format(invoice.getCreateDate()));
 		
 		Contractresource contractresource = new Contractresource();
-		String BLRef = "";
+//		String BLRef = "";
+		Ladingbill BL = new Ladingbill();
 		List<ContractInvoiceDetail> detailList = contractInvoiceDetailService.findByContractInvoice(invoice);
 		if (!ObjectUtils.isEmpty(detailList)) {
 			
@@ -94,7 +95,7 @@ public class ApproveFile {
 					contractresource = detail.getContractCost().getContractresource();
 				
 				
-				if (BLRef.equals("")
+/*				if (BLRef.equals("")
 						&& !StringUtils.isTrimEmpty(detail.getContractCost().getParameterPeriodName())) {
 					String parameterPeriodName = detail.getContractCost().getParameterPeriodName();
 					StringTokenizer st = new StringTokenizer(parameterPeriodName, "|"); 	
@@ -106,6 +107,10 @@ public class ApproveFile {
 		    		if (elements.size() >= 3)
 		    			BLRef = elements.get(0);
 				}
+*/			
+				if (BL.getId() == null
+						&& detail.getContractCost().getBl() != null)
+					BL = detail.getContractCost().getBl();
 			}
 		}
 		
@@ -134,13 +139,14 @@ public class ApproveFile {
 		if (invoice.getLc() != null)
 			main.put("${lcRef}", StringUtils.ObjectToString(invoice.getLc().getLcReference()));
 		
-		Ladingbill BL = new Ladingbill();
+/*		Ladingbill BL = new Ladingbill();
 		if (contractresource.getId() != null) {
 			List<Ladingbill> blList = 
 					blResourceMappingService.findBLByContractResourceAndBLRef(contractresource, BLRef);
 			if (!ObjectUtils.isEmpty(blList))
 				BL = blList.get(0);
 		}
+*/		
 		
 		main.put("${blRef}", StringUtils.ObjectToString(BL.getBlRef()));
 		

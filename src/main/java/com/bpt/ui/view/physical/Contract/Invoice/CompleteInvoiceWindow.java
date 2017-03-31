@@ -356,8 +356,6 @@ public class CompleteInvoiceWindow extends Window {
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
-					System.out.println(
-							contractEventFile.getFileName() + "上传成功！更名为:->" + contractEventFile.getFileLocation());
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}
