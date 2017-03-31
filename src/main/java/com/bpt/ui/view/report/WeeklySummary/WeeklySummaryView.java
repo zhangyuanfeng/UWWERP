@@ -233,7 +233,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		xlsxDownloader.extend(export);
 		
 		pagedFilterTableBuy.addValueChangeListener(e -> {
-			ActionLayout.removeComponent(export);
+			ActionLayout.removeAllComponents();
 			
 			Button exportBT = new Button("Export");
 			ActionLayout.addComponent(exportBT);
@@ -245,8 +245,8 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 			tableNames.add("WeeklySummarySell Report");
 			
 			List<PagedFilterTable<IndexedContainer>> tables= new ArrayList<>();
-			pagedFilterTables.add(pagedFilterTableBuy);
-			pagedFilterTables.add(pagedFilterTableSell);
+			tables.add(pagedFilterTableBuy);
+			tables.add(pagedFilterTableSell);
 			
 			tablesExport.clear();
 			tablesExport.initData(names, tables);
@@ -256,7 +256,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		});
 		
 		pagedFilterTableSell.addValueChangeListener(e -> {
-			ActionLayout.removeComponent(export);
+			ActionLayout.removeAllComponents();
 			
 			Button exportBT = new Button("Export");
 			ActionLayout.addComponent(exportBT);
@@ -268,8 +268,8 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 			tableNames.add("WeeklySummarySell Report");
 			
 			List<PagedFilterTable<IndexedContainer>> tables= new ArrayList<>();
-			pagedFilterTables.add(pagedFilterTableBuy);
-			pagedFilterTables.add(pagedFilterTableSell);
+			tables.add(pagedFilterTableBuy);
+			tables.add(pagedFilterTableSell);
 			
 			tablesExport.clear();
 			tablesExport.initData(names, tables);
