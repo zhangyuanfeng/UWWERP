@@ -354,10 +354,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			AddContractPaymentDetailWindow addContractPaymentDetailWindow = 
 					context.getBean(AddContractPaymentDetailWindow.class, AddContractPaymentWindow.this);
 			Company company = null;
-			if (table.size() > 0) {
+/*			if (table.size() > 0) {
 				String companyCode = table.getItem(1).getItemProperty("counterParty").toString();
 				company = companyService.findByCode(companyCode);
 			}
+*/			
+			if (CounterpartyValue.getValue() != null)
+				company = (Company) CounterpartyValue.getValue();
+			
 			addContractPaymentDetailWindow.initData(contract, PaymentDetailList, company);
 //			addContractPaymentDetailWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addContractPaymentDetailWindow);
@@ -928,8 +932,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		List<ContractPaymentDetail> dtailList = new ArrayList<>();
 
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
-			CurrencyValue.setValue(paymentDetail.getCurrency().getName());
-			CounterpartyValue.setValue(paymentDetail.getContractInvoice().getCounterpartyId());
+			if (paymentDetail.getContractInvoice() == null)
+				continue;
+			
+			if (CurrencyValue.getValue() == null && paymentDetail.getCurrency() != null)
+				CurrencyValue.setValue(paymentDetail.getCurrency().getName());
+			if (CounterpartyValue.getValue() == null && paymentDetail.getContractInvoice().getCounterpartyId() != null)
+				CounterpartyValue.setValue(paymentDetail.getContractInvoice().getCounterpartyId());
 
 			if (!existSet.contains(paymentDetail.getContractInvoice().getId())) {
 				dtailList.add(paymentDetail);
