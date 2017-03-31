@@ -131,7 +131,7 @@ public class SelectInvoiceWindow extends Window{
 		panel.setContent(mainLayout);
 		setContent(panel);
 		setModal(true);
-
+		setCaption("Select Invoice");
 	}
 	public void initEvent(){
 		//搜索按钮
@@ -228,7 +228,7 @@ public class SelectInvoiceWindow extends Window{
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
-		table.setPageLength(table.getItemIds().size());
+//		table.setPageLength(table.getItemIds().size());
 	}
 	
 	public void initData(List<ContractPaymentDetail> selectPaymentDetailList, Company company) {
