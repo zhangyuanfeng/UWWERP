@@ -34,6 +34,7 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 	@PostConstruct
 	private void init() {
 		initUI();
+		initDate();
 	}
 
 	private void initUI() {
@@ -42,7 +43,7 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
-		setCompositionRoot(mainLayout);
+		mainLayout.setSpacing(true);
 
 		TabSheet tabSheet = new TabSheet();
 		tabSheet.addStyleName("erp-tabs2");
@@ -60,6 +61,9 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 		exportCost.setId(ItemConstants.ITEM_ROLE_SELLER);
 		exportCostSearch = context.getBean(CostSearch.class, exportCost);
 		tabSheet.addTab(exportCostSearch, "Export Cost List");
+		
+		setSizeFull();
+		setCompositionRoot(mainLayout);
 	}
 
 	public void initDate() {
