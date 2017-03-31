@@ -58,7 +58,7 @@ public class BrowseNoicedebetWindow extends Window{
 	}
 	
 	public void initUI(){
-		setCaption("Browse Debet");
+		setCaption("Browse Debit");
 		setWidth("800px");
 		center();
 		setModal(true);
@@ -90,7 +90,7 @@ public class BrowseNoicedebetWindow extends Window{
 		ActionLayout.setWidth("100%");
 		mainLayout.addComponent(ActionLayout);
 		
-		noticeDebetDownload = new Button("Download : Generate Notice Debet");
+		noticeDebetDownload = new Button("Download : Generate Notice Debit");
 		ActionLayout.addComponent(noticeDebetDownload);
 		ActionLayout.setComponentAlignment(noticeDebetDownload, Alignment.MIDDLE_RIGHT);
 		noticeDebetDownload.addStyleName("erp-btn erp-primary erp-mr-5");
@@ -272,8 +272,8 @@ public class BrowseNoicedebetWindow extends Window{
 		ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
 		
 		// 根据合同数据以及模板文件，进行初始化
-		excelTemplate.initData(noticeDebetFile.getConfig(noticeDebet), "NoticeDebet.xlsx");
-		StreamResource streamResource = new StreamResource(excelTemplate, "NoticeDebet.xlsx");
+		excelTemplate.initData(noticeDebetFile.getConfig(noticeDebet), "NoticeDebit.xlsx");
+		StreamResource streamResource = new StreamResource(excelTemplate, "NoticeDebit.xlsx");
 		FileDownloader fileDownloader = new FileDownloader(streamResource);
 		fileDownloader.extend(noticeDebetDownload);
 	}

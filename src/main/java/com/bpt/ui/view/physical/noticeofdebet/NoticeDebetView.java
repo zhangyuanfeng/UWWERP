@@ -31,7 +31,7 @@ import com.vaadin.ui.VerticalLayout;
 @SpringView(name = NoticeDebetView.NOTICEDEBET_VIEW)
 public class NoticeDebetView extends CustomComponent implements BaseView{
 	
-	public final static String NOTICEDEBET_VIEW = "noticeDebet";
+	public final static String NOTICEDEBET_VIEW = "noticeDebit";
 	
 	private BeanItemContainer<NoticeDebet> noticeDebetContainer;
 	
@@ -103,7 +103,7 @@ public class NoticeDebetView extends CustomComponent implements BaseView{
 		noticeDebetContainer=new BeanItemContainer<NoticeDebet>(NoticeDebet.class);
 		noticeDebetContainer.addAll(NoticeDebetList);
 		infoTable.setContainerDataSource(noticeDebetContainer);
-		infoTable.setColumnHeader("debetNoticeRef", "Debet Notice Ref");
+		infoTable.setColumnHeader("debetNoticeRef", "Debit Notice Ref");
 		infoTable.setColumnHeader("noticeType", "Notice Type");
 		infoTable.setColumnHeader("counterParty", "Counter Party");
 		infoTable.setColumnHeader("amount", "Amount");
@@ -209,7 +209,7 @@ public class NoticeDebetView extends CustomComponent implements BaseView{
 
 	@Override
 	public String getPathName() {
-		return "Notice Debet Book";
+		return "Notice Debit Book";
 	}
 
 	@Override
