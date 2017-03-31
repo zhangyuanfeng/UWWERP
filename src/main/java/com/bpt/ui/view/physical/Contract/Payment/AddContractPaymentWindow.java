@@ -922,14 +922,18 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	public void initEditPaymentData(List<ContractPaymentDetail> PaymentDetailList) {
 		Set<Integer> existSet = new HashSet<Integer>();
 		for (ContractPaymentDetail paymentOldDetail : this.PaymentDetailList) {
-			existSet.add(paymentOldDetail.getId());
+			existSet.add(paymentOldDetail.getContractInvoice().getId());
 		}
+		
+		List<ContractPaymentDetail> dtailList = new ArrayList<>();
 
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
 			CurrencyValue.setValue(paymentDetail.getCurrency().getName());
 			CounterpartyValue.setValue(paymentDetail.getContractInvoice().getCounterpartyId());
 
-			if (!existSet.contains(paymentDetail.getId())) {
+			if (!existSet.contains(paymentDetail.getContractInvoice().getId())) {
+				dtailList.add(paymentDetail);
+				
 				Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
 				Label invoiceType = new Label();
 				if (paymentDetail.getContractInvoice().getInvoiceType() != null) {
@@ -1005,8 +1009,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			}
 		}
 
-		table.setPageLength(table.getItemIds().size());
-		this.PaymentDetailList.addAll(PaymentDetailList);
+//		table.setPageLength(table.getItemIds().size());
+		table.setPageLength(3);
+		this.PaymentDetailList.addAll(dtailList);
 	}
 
 	// 提交后关闭
