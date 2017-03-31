@@ -3,6 +3,7 @@ package com.bpt.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.LetterofcreditHistory;
 import com.bpt.repository.LetterofcreditHistoryRepository;
 
@@ -22,6 +23,11 @@ public class LetterofcreditHistoryService {
 
 	public int countBySourceId(Integer id) {
 		return letterofcreditHistoryRepository.countByLcId(id);
+	}
+	
+	public LetterofcreditHistory findByLcAndMaxVersion(Letterofcredit letterofcredit){
+		return letterofcreditHistoryRepository.findByLcAndMaxVersion(letterofcredit);
+		
 	}
 
 }

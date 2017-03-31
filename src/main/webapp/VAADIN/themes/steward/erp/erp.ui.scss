@@ -93,6 +93,15 @@
   .erp-txt-red {
     color: $erp-danger !important;
   }
+  /*字体设为红色，下方带横线*/
+  .erp-txt-redd {
+    color: $erp-danger !important;
+    text-decoration: underline;
+  }
+   /*横线横穿字体*/
+  .erp-txt-lineth {
+    text-decoration: line-through;
+  } 
   .erp-bg-white {
     background: #ffffff !important;
   }
