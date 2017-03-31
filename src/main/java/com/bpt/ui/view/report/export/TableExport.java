@@ -1,0 +1,32 @@
+package com.bpt.ui.view.report.export;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterTable;
+
+import com.vaadin.data.util.IndexedContainer;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class TableExport extends TablesExport {
+	
+	public TableExport() {
+		super();
+	}
+	
+	public void initData(String tableName, PagedFilterTable<IndexedContainer> pagedFilterTable) {
+		List<String> tableNames = new ArrayList<>();
+		tableNames.add(tableName);
+		
+		super.setTableNames(tableNames);
+		
+		List<PagedFilterTable<IndexedContainer>> pagedFilterTables= new ArrayList<>();
+		pagedFilterTables.add(pagedFilterTable);
+		
+		super.setPagedFilterTables(pagedFilterTables);
+	}
+}

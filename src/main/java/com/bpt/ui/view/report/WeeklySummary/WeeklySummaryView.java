@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,6 +13,7 @@ import java.util.Map;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.FilterTable;
 import org.tepi.filtertable.FilterTreeTable;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
@@ -24,6 +24,8 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.report.OperationFilterDecorator;
 import com.bpt.ui.view.report.OperationFilterGenerator;
 import com.bpt.ui.view.report.ReportView;
+import com.bpt.ui.view.report.export.TableExport;
+import com.bpt.ui.view.report.export.TablesExport;
 import com.constant.StringConstants;
 import com.vaadin.data.Container;
 import com.vaadin.data.Property;
@@ -31,21 +33,23 @@ import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.themes.Reindeer;
 
 @SuppressWarnings("serial")
@@ -56,7 +60,12 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 
 	@Autowired
 	private ReportService reportService;
-
+	@Autowired
+	private ApplicationContext context;
+	
+	private PagedFilterTable<IndexedContainer> pagedFilterTableBuy;
+	private PagedFilterTable<IndexedContainer> pagedFilterTableSell;
+	
 	/**
 	 * Buy列名
 	 */
@@ -80,6 +89,8 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 	 * Sell数据集合
 	 */
 	private List<Map<String, Object>> datasSell = null;
+	
+	private TablesExport tablesExport;
 
 	@PostConstruct
 	public void OperationView() {
@@ -98,8 +109,11 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		mainLayout.addComponent(ts);
 		mainLayout.setExpandRatio(ts, 1);
 
-		ts.addTab(buildPagedTableTab(datasBuy,tabsBuy), "WeeklySummaryBuy Report");
-		ts.addTab(buildPagedTableTab(datasSell,tabsSell), "WeeklySummarySell Report");
+		ts.addTab(buildPagedTableTab(datasBuy,tabsBuy, "Buy"), "WeeklySummaryBuy Report");
+		ts.addTab(buildPagedTableTab(datasSell,tabsSell, "Sell"), "WeeklySummarySell Report");
+		
+		mainLayout.addComponent(buildActionLayout());
+		
 		// setContent(mainLayout);
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -172,10 +186,14 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 	 * 
 	 * @return
 	 */
-	private Component buildPagedTableTab(List<Map<String,Object>> datas,Map<String,Object> tabs) {
+	private Component buildPagedTableTab(List<Map<String,Object>> datas,Map<String,Object> tabs, String type) {
 		/* Create FilterTable */
 		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable(datas,tabs);
-
+		if (!type.equals("Sell"))
+			pagedFilterTableBuy = pagedFilterTable;
+		else
+			pagedFilterTableSell = pagedFilterTable;
+		
 		final VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
@@ -184,6 +202,83 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		// 取消最下面的Show Filters
 		// mainLayout.addComponent(buildButtons(pagedFilterTable));
 		return mainLayout;
+	}
+	
+	/**
+	 * 导出按钮
+	 * @return
+	 */
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+		
+		Button export = new Button("Export");
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+		
+		List<String> tableNames = new ArrayList<>();
+		tableNames.add("WeeklySummaryBuy Report");
+		tableNames.add("WeeklySummarySell Report");
+		
+		List<PagedFilterTable<IndexedContainer>> pagedFilterTables= new ArrayList<>();
+		pagedFilterTables.add(pagedFilterTableBuy);
+		pagedFilterTables.add(pagedFilterTableSell);
+		
+		tablesExport = context.getBean(TableExport.class);
+		tablesExport.initData(tableNames, pagedFilterTables);
+		
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tablesExport, "WeeklySummary_Report.xlsx"));
+		xlsxDownloader.extend(export);
+		
+		pagedFilterTableBuy.addValueChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+			
+			Button exportBT = new Button("Export");
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+			
+			List<String> names = new ArrayList<>();
+			tableNames.add("WeeklySummaryBuy Report");
+			tableNames.add("WeeklySummarySell Report");
+			
+			List<PagedFilterTable<IndexedContainer>> tables= new ArrayList<>();
+			tables.add(pagedFilterTableBuy);
+			tables.add(pagedFilterTableSell);
+			
+			tablesExport.clear();
+			tablesExport.initData(names, tables);
+			
+			FileDownloader downloader = new FileDownloader(new StreamResource(tablesExport, "WeeklySummary_Report.xlsx"));
+			downloader.extend(exportBT);
+		});
+		
+		pagedFilterTableSell.addValueChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+			
+			Button exportBT = new Button("Export");
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+			
+			List<String> names = new ArrayList<>();
+			tableNames.add("WeeklySummaryBuy Report");
+			tableNames.add("WeeklySummarySell Report");
+			
+			List<PagedFilterTable<IndexedContainer>> tables= new ArrayList<>();
+			tables.add(pagedFilterTableBuy);
+			tables.add(pagedFilterTableSell);
+			
+			tablesExport.clear();
+			tablesExport.initData(names, tables);
+			
+			FileDownloader downloader = new FileDownloader(new StreamResource(tablesExport, "WeeklySummary_Report.xlsx"));
+			downloader.extend(exportBT);
+		});
+		
+		return ActionLayout;
 	}
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable(List<Map<String,Object>> datas,Map<String,Object> tabs) {

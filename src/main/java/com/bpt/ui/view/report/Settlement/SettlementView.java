@@ -12,6 +12,7 @@ import java.util.Map;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.FilterTable;
 import org.tepi.filtertable.FilterTreeTable;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
@@ -20,6 +21,7 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.service.ReportService;
 import com.bpt.ui.view.report.OperationFilterDecorator;
 import com.bpt.ui.view.report.OperationFilterGenerator;
+import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.data.Container;
 import com.vaadin.data.Property;
@@ -28,6 +30,8 @@ import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.StreamResource;
 import com.vaadin.shared.ui.MarginInfo;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
@@ -52,7 +56,11 @@ public class SettlementView extends CustomComponent implements View{
 
 	@Autowired
 	private ReportService reportService;
-
+	@Autowired
+	private ApplicationContext context;
+	
+	private PagedFilterTable<IndexedContainer> pagedFilterTable;
+	
 	/**
 	 * 列名
 	 */
@@ -66,6 +74,8 @@ public class SettlementView extends CustomComponent implements View{
 	 * 数据集合
 	 */
 	private List<Map<String, Object>> datas = null;
+	
+	private TableExport tableExport;
 
 	/**
 	 * PAYMODE筛选所需的枚举
@@ -92,6 +102,8 @@ public class SettlementView extends CustomComponent implements View{
 		mainLayout.setExpandRatio(ts, 1);
 
 		ts.addTab(buildPagedTableTab(), "Settlement Report");
+		
+		mainLayout.addComponent(buildActionLayout());
 
 		// setContent(mainLayout);
 		setSizeFull();
@@ -132,7 +144,7 @@ public class SettlementView extends CustomComponent implements View{
 	 */
 	private Component buildPagedTableTab() {
 		/* Create FilterTable */
-		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
+		pagedFilterTable = buildPagedFilterTable();
 
 		final VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -142,6 +154,44 @@ public class SettlementView extends CustomComponent implements View{
 		// 取消最下面的Show Filters
 		// mainLayout.addComponent(buildButtons(pagedFilterTable));
 		return mainLayout;
+	}
+	
+	/**
+	 * 导出按钮
+	 * @return
+	 */
+	private HorizontalLayout buildActionLayout() {
+		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-mb-15");
+		ActionLayout.setWidth("100%");
+		
+		Button export = new Button("Export");
+		ActionLayout.addComponent(export);
+		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
+		export.addStyleName("erp-btn erp-primary erp-mr-5");
+		
+		tableExport = context.getBean(TableExport.class);
+		tableExport.initData("Settlement Report", pagedFilterTable);
+		
+		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(tableExport, "Settlement_Report.xlsx"));
+		xlsxDownloader.extend(export);
+		
+		pagedFilterTable.addValueChangeListener(e -> {
+			ActionLayout.removeAllComponents();
+			
+			Button exportBT = new Button("Export");
+			ActionLayout.addComponent(exportBT);
+			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
+			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
+			
+			tableExport.clear();
+			tableExport.initData("Settlement Report", pagedFilterTable);
+			
+			FileDownloader downloader = new FileDownloader(new StreamResource(tableExport, "Settlement_Report.xlsx"));
+			downloader.extend(exportBT);
+		});
+		
+		return ActionLayout;
 	}
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
