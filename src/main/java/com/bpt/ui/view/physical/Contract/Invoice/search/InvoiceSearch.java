@@ -157,6 +157,7 @@ public class InvoiceSearch extends CustomComponent {
 					});
 				}
 
+				//complete按钮
 				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_APPROVED) {
 					Button completeButton = new Button("Complete");
 					completeButton.addStyleName("link erp-txt-blue");
