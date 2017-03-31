@@ -1,14 +1,12 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
@@ -18,7 +16,6 @@ import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
@@ -30,8 +27,8 @@ import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
-import com.bpt.entity.UserMemeber;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractService;
@@ -50,7 +47,6 @@ import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -2003,7 +1999,17 @@ public class ContractDetailMainView extends CustomComponent {
 				finalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
 
 				commodityLayout.addComponents(finalPriceTable);
-
+				// 草稿状态的 合同/意向 下的资源增加 clone按钮、(草稿状态下clone按钮出现、其余状态下不出现)
+				if(contract.getStatusId().getId()== ItemConstants.CONTRACT_STATUS_ContractDraft){
+					Button btnClone = new Button("Clone");
+					commodityInfoPanel.addHeaderComponents(btnClone);
+					btnClone.addStyleName("erp-btn erp-primary");
+					// Clone按钮的点击事件、
+					btnClone.addClickListener(e ->{
+						UI.getCurrent().addWindow(buildSaveMessageBox(resourceItem));
+					});
+				}
+				
 				Button commEdit = new Button("Edit");
 				commEdit.addStyleName("erp-btn erp-primary");
 				// commoperation.addComponent(commEdit);
@@ -2050,7 +2056,7 @@ public class ContractDetailMainView extends CustomComponent {
 						refreshCommodity();
 					}
 				});
-
+			
 				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
 						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
 					commEdit.setVisible(true);
@@ -2064,6 +2070,52 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 		}
 
+	}
+
+	// 克隆资源
+	private void cloneResource(Contractresource resourceItem) {
+		// 查询出当前资源
+		Contractresource contractresource =	(Contractresource) contractresourceService.findById(resourceItem.getId());
+		contractresource.setId(null);
+		// 生成资源编号
+		String contractResourceCode = contractresourceService.findResourceRef(contract, resourceItem.getCommodity());
+		contractresource.setResourceRef(contractResourceCode);
+		// 克隆商品资源信息、
+		contractresourceService.save(contractresource);
+		
+		// 克隆首款价、尾款价、
+		List<ContractResourcePrice> contractResourcePriceList = contractresourcePriceService.findByContractRresource(resourceItem);
+		for(ContractResourcePrice contractResourcePrice:contractResourcePriceList){
+			// 需要先查詢 ResourcePriceQp
+			List<ResourcePriceQp> resourcePriceQpList = resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
+			
+			contractResourcePrice.setId(null);
+			contractResourcePrice.setContractResource(contractresource);
+			contractresourcePriceService.save(contractResourcePrice);
+			
+			// 克隆priceQP、
+			for(ResourcePriceQp resourcePriceQp:resourcePriceQpList){
+				resourcePriceQp.setId(null);
+				resourcePriceQp.setContractResourcePrice(contractResourcePrice);
+				resourcePriceQPService.save(resourcePriceQp);							
+			}
+			
+		}
+		// 克隆后刷新页面
+		refreshCommodity();
+	}
+	public MessageBox buildSaveMessageBox(Contractresource resourceItem){
+		// 消息提示框
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Are you sure you want to clone the current resource？");
+		box.setYesBtnEvent(e ->{
+			cloneResource(resourceItem);
+			box.close();
+			NotificationUtil.success("Cloning success!");
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
 	}
 
 	public void refreshCommodity() {
@@ -2468,7 +2520,16 @@ public class ContractDetailMainView extends CustomComponent {
 				finalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
 
 				commodityLayout.addComponents(finalPriceTable);
-
+				// 草稿状态的 合同/意向 下的资源增加 clone按钮、(草稿状态下clone按钮出现、其余状态下不出现)
+				if(contract.getStatusId().getId()== ItemConstants.CONTRACT_STATUS_ContractDraft){
+					Button btnClone = new Button("Clone");
+					commodityInfoPanel.addHeaderComponents(btnClone);
+					btnClone.addStyleName("erp-btn erp-primary");
+					// Clone按钮的点击事件、
+					btnClone.addClickListener(e ->{
+						UI.getCurrent().addWindow(buildSaveMessageBox(resourceItem));
+					});
+				}
 				Button commEdit = new Button("Edit");
 				commodityInfoPanel.addHeaderComponents(commEdit);
 				commEdit.addStyleName("erp-btn erp-primary");

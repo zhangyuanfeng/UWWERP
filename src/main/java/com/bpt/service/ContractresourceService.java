@@ -126,7 +126,7 @@ public class ContractresourceService {
 
 		});
 	}
-
+ 
 	public String findResourceRef(Contract contract, Commodity commodity) {
 
 		String findResourceRef = contract.getContractId() + commodity.getShortName();

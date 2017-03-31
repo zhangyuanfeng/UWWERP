@@ -336,6 +336,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		Label payRole = new Label("Payment Role:");
 		gridLayout.addComponent(payRole, 4, 4);
 		payRoleBox = new ComboBox();
+		payRoleBox.setRequired(true);
+		payRoleBox.setRequiredError("Payment Role can not be null");
 		List<Item> payRoleList = itemService.findByGroup(51);
 		itemContainer = new BeanItemContainer<Item>(Item.class);
 		payRoleBox.setContainerDataSource(itemContainer);
