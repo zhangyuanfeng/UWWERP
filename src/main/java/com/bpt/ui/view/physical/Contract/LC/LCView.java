@@ -60,13 +60,13 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		// 进口信用证
 		Item importLC = new Item();
 		importLC.setId(ItemConstants.ITEM_LC_IMPORT);
-		importLCPanel = context.getBean(LCPanel.class, importLC);
+		importLCPanel = context.getBean(LCPanel.class, importLC,LCView.this);
 		tabSheet.addTab(importLCPanel, StringConstants.LC_IMPORT);
 
 		// 出口信用证
 		Item exportLC = new Item();
 		exportLC.setId(ItemConstants.ITEM_LC_EXPORT);
-		exportLCPanel = context.getBean(LCPanel.class, exportLC);
+		exportLCPanel = context.getBean(LCPanel.class, exportLC,LCView.this);
 		tabSheet.addTab(exportLCPanel, StringConstants.LC_EXPORT);
 	}
 

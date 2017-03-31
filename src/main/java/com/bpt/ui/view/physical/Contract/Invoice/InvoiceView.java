@@ -63,12 +63,12 @@ public class InvoiceView extends CustomComponent implements BaseView, InvoiceRef
 
 		Item buyRole = new Item();
 		buyRole.setId(ItemConstants.ITEM_ROLE_BUYER);
-		importInvoiceSearch = context.getBean(InvoiceSearch.class, buyRole);
+		importInvoiceSearch = context.getBean(InvoiceSearch.class, buyRole,InvoiceView.this);
 		tabSheet.addTab(importInvoiceSearch, StringConstants.IMPORT_INVOICE_LIST);
 
 		Item selleRole = new Item();
 		selleRole.setId(ItemConstants.ITEM_ROLE_SELLER);
-		exportInvoiceSearch = context.getBean(InvoiceSearch.class, selleRole);
+		exportInvoiceSearch = context.getBean(InvoiceSearch.class, selleRole,InvoiceView.this);
 		tabSheet.addTab(exportInvoiceSearch, StringConstants.EXPORT_INVOICE_LIST);
 
 	}

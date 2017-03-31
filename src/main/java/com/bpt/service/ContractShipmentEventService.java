@@ -69,6 +69,8 @@ public class ContractShipmentEventService {
 				contractEventFile.setFileDescription(textInfoField.getFileDescription());
 				contractEventFile.setFileLocation(textInfoField.getFileLocation());
 				contractEventFile.setFileName(textInfoField.getFileName());
+				contractEventFile.setEventLinkType(textInfoField.getEventLinkType());
+				contractEventFile.setEventLinkId(textInfoField.getEventLinkId());
 				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
 				NewcontractEventFileLis.add(contractEventFile);
 			}

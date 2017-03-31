@@ -67,7 +67,7 @@ public class LCPanel extends CustomComponent {
 	private LCView lcView;
 	private MenuBar statusMenuBar;
 
-	public LCPanel(Item lcRole) {
+	public LCPanel(Item lcRole,LCView lcView) {
 		if(lcRole!=null){
 			if(lcRole.getId()==272){
 				lcRequest.setLcstatus("Import");
@@ -77,6 +77,7 @@ public class LCPanel extends CustomComponent {
 			}
 		}
 		lcRequest.setLcRole(lcRole);
+		this.lcView = lcView;
 	}
 
 	public LCRequest getLcRequest() {

@@ -60,8 +60,9 @@ public class InvoiceSearch extends CustomComponent {
 	private InvoiceRequest invoiceRequest = new InvoiceRequest();
 	private InvoiceView invoiceView;
 
-	public InvoiceSearch(Item role) {
+	public InvoiceSearch(Item role,InvoiceView invoiceView) {
 		invoiceRequest.setRole(role);
+		this.invoiceView = invoiceView;
 	}
 
 	@PostConstruct
