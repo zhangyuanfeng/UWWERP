@@ -177,7 +177,7 @@ public class SettlementView extends CustomComponent implements View{
 		xlsxDownloader.extend(export);
 		
 		pagedFilterTable.addValueChangeListener(e -> {
-			ActionLayout.removeComponent(export);
+			ActionLayout.removeAllComponents();
 			
 			Button exportBT = new Button("Export");
 			ActionLayout.addComponent(exportBT);

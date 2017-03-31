@@ -188,7 +188,7 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 		xlsxDownloader.extend(export);
 		
 		pagedFilterTable.addValueChangeListener(e -> {
-			ActionLayout.removeComponent(export);
+			ActionLayout.removeAllComponents();
 			
 			Button exportBT = new Button("Export");
 			ActionLayout.addComponent(exportBT);

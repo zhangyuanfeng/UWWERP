@@ -3,8 +3,10 @@ package com.bpt.ui.view.report.export;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
@@ -36,17 +38,18 @@ public class TablesExport implements StreamSource {
 
 	@Override
 	public InputStream getStream() {
-		ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+		Workbook workbook = new XSSFWorkbook();
 
 		if (ObjectUtils.isEmpty(pagedFilterTables))
-			return new ByteArrayInputStream(buffer.toByteArray());
+			return returnNull(workbook);
 
 		if (!ObjectUtils.isEmpty(tableNames) && pagedFilterTables.size() != tableNames.size())
-			return new ByteArrayInputStream(buffer.toByteArray());
+			return returnNull(workbook);
 
 		try {
-			@SuppressWarnings("resource")
-			Workbook workbook = new XSSFWorkbook();
+			
+			ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+			Map<String, Integer> nameMap = new HashMap<String, Integer>();
 
 			int index = 0;
 			for (PagedFilterTable<IndexedContainer> pagedFilterTable : pagedFilterTables) {
@@ -63,10 +66,19 @@ public class TablesExport implements StreamSource {
 
 				if (!ObjectUtils.isEmpty(tableNames))
 					tableName = StringUtils.ObjectToString(tableNames.get(index));
+				
+				if (nameMap.containsKey(tableName)) {
+					int count = nameMap.get(tableName);
+					
+					nameMap.put(tableName, count + 1);
+					
+					tableName = tableName + count;
+				} else 
+					nameMap.put(tableName, 1);
 
+				index ++;
 				if (StringUtils.isTrimEmpty(tableName)) {
-					int num = index + 1;
-					tableName = "Sheet" + num;
+					tableName = "Sheet" + index;
 				}
 				
 				Sheet sheet = (Sheet) workbook.createSheet(tableName);
@@ -100,11 +112,23 @@ public class TablesExport implements StreamSource {
 			}
 			
 			workbook.write(buffer);
+			
+			return new ByteArrayInputStream(buffer.toByteArray());
 
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 
+		return returnNull(workbook);
+	}
+	
+	private ByteArrayInputStream returnNull(Workbook workbook) {
+		ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+		
+		Sheet sheet = (Sheet) workbook.createSheet("Sheet1");
+		Row row = sheet.createRow(0);
+		Cell cell = row.createCell(0);
+		
 		return new ByteArrayInputStream(buffer.toByteArray());
 	}
 	
