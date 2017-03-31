@@ -10,7 +10,6 @@ import com.bpt.entity.Commodity;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractresourceService;
-import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -30,8 +29,6 @@ public class EditCounterpartyResourceWindow extends Window {
 
 	private ContractresourceService contractresourceService;
 
-	private ItemService itemService;
-
 	private Label Commodity;
 
 	private Label Barnd;;
@@ -40,15 +37,11 @@ public class EditCounterpartyResourceWindow extends Window {
 
 	private BeanItemContainer<Contractresource> container;
 
-	private ApplicationContext context;
-
 	public EditCounterpartyResourceWindow(@Autowired ApplicationContext context) {
-		super(); // Set window caption
+		super();
 		center();
 
-		this.context = context;
 		contractresourceService = context.getBean(ContractresourceService.class);
-		itemService = context.getBean(ItemService.class);
 
 		Panel panel = new Panel();
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -75,14 +68,7 @@ public class EditCounterpartyResourceWindow extends Window {
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
-		table.addGeneratedColumn("counterParty", new ColumnGenerator() { // or
-																			// instead
-																			// of
-																			// "Action"
-																			// you
-																			// can
-																			// add
-																			// ""
+		table.addGeneratedColumn("counterParty", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Contractresource elementData = (Contractresource) itemId;
@@ -93,19 +79,12 @@ public class EditCounterpartyResourceWindow extends Window {
 			}
 		});
 
-		table.addGeneratedColumn("loadPeriod", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+		table.addGeneratedColumn("loadPeriod", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Contractresource elementData = (Contractresource) itemId;
-		    	Date startload = elementData.getLaycanStartDate();
-		    	Date endLoad = elementData.getLaycanEndDate();
+				Date startload = elementData.getLaycanStartDate();
+				Date endLoad = elementData.getLaycanEndDate();
 				StringBuffer buffer = new StringBuffer();
 				buffer.append(startload == null ? "" : sdf.format(startload));
 				buffer.append(" - ");

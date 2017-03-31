@@ -3,6 +3,15 @@ package com.constant;
 import java.io.File;
 
 public class StringConstants {
+	// 最后LC日期
+	public static final String LATEST_LC_DATE = "Latest LC Date";
+	// 最后LC日期描述
+	public static final String LATEST_LC_DATE_DESC = "Latest LC Date Desc";
+	// 最后CIQ日期
+	public static final String LATEST_CIQ_DATE = "Latest CIQ Date";
+	// 最后CIQ日期描述
+	public static final String LATEST_CIQ_DATE_DESC = "Latest CIQ Date Desc";
+
 	// 发生日期
 	public static final String SEND_DATE = "Send Date";
 
@@ -72,26 +81,26 @@ public class StringConstants {
 	public static final String INPUT_USER = "Key-in Person";
 
 	public static final String LGOIN = "登录";
-    public static final String LOGOUT = "注销";
-    
-    //lc
-    public static final String LC_IMPORT="LC import";
-    public static final String LC_EXPORT="LC export";
-    //最后付款日期
-    public static final String DUE_DATE = "due date";
-    //开证日期from
-    public static final String issuingDateFrom = "issuingDate From";
-    //开证日期To
-    public static final String issuingDateTo = "issuingDate To";
- 
-    //意向
-    public static final String OFFER_REF="Offer Ref";
-    public static final String CONTRACT_RESOURCE_REF="Resource Ref";
-    public static final String OPERATION_USER="Operation User";
-    public static final String OFFER_COUNTERY_PARTY="Offer CounteryParty"; 
-    public static final String OFFER_STATUS="Offer Status";
-    public static final String COMMODITY="Commodity";
-    public static final String OFFER_DATE="Offer Date";
+	public static final String LOGOUT = "注销";
+
+	// lc
+	public static final String LC_IMPORT = "LC import";
+	public static final String LC_EXPORT = "LC export";
+	// 最后付款日期
+	public static final String DUE_DATE = "due date";
+	// 开证日期from
+	public static final String issuingDateFrom = "issuingDate From";
+	// 开证日期To
+	public static final String issuingDateTo = "issuingDate To";
+
+	// 意向
+	public static final String OFFER_REF = "Offer Ref";
+	public static final String CONTRACT_RESOURCE_REF = "Resource Ref";
+	public static final String OPERATION_USER = "Operation User";
+	public static final String OFFER_COUNTERY_PARTY = "Offer CounteryParty";
+	public static final String OFFER_STATUS = "Offer Status";
+	public static final String COMMODITY = "Commodity";
+	public static final String OFFER_DATE = "Offer Date";
 
 	// 合同
 	public static final String COUNTER_PARTY = "CounterParty";
@@ -99,22 +108,20 @@ public class StringConstants {
 	public static final String CREATE_DATE = "Create Date";
 	public static final String TEAM = "Team";
 	public static final String LAYCAN = "Laycan";
-	
+
 	// 意向
 	public static final String FINACE_USER = "Finace User";
-	
-	//催款单
-	public static final String NOTICE_DEBET_REF="Notice Debit Ref.";
-	public static final String NOTICE_TYPE="Notice Debit Type";
-	public static final String NOTICE_DATE="Notice Date";
-	public static final String CREATE_BY="Create By";
-	public static final String ADD_INVOICE="Add Invoice";
-	public static final String COUNTER_PARTY_CAN_NOT_BE_NULL="CounterParty can not be null";
-	public static final String NOTICE_DEBET_TYPE_CAN_NOT_BE_NULL="Notice Debit Type can not be null";
-	public static final String NOTICE_DEBET_REF_CAN_NOT_BE_NULL="Notice debit Ref. can not be null";
-	public static final String INFORMATION_OF_INVOICE="Information of invoice:";
-	
-	
+
+	// 催款单
+	public static final String NOTICE_DEBET_REF = "Notice Debit Ref.";
+	public static final String NOTICE_TYPE = "Notice Debit Type";
+	public static final String NOTICE_DATE = "Notice Date";
+	public static final String CREATE_BY = "Create By";
+	public static final String ADD_INVOICE = "Add Invoice";
+	public static final String COUNTER_PARTY_CAN_NOT_BE_NULL = "CounterParty can not be null";
+	public static final String NOTICE_DEBET_TYPE_CAN_NOT_BE_NULL = "Notice Debit Type can not be null";
+	public static final String NOTICE_DEBET_REF_CAN_NOT_BE_NULL = "Notice debit Ref. can not be null";
+	public static final String INFORMATION_OF_INVOICE = "Information of invoice:";
 
 	// 历史
 	public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";

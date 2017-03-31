@@ -5,7 +5,6 @@ import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.MarketElement;
@@ -26,24 +25,25 @@ public class MarketElementService {
 	public MarketElement save(MarketElement marketElement) {
 		return marketElementRepository.save(marketElement);
 	}
-	
+
 	public List<MarketElement> save(List<MarketElement> marketElementList) {
 		if (ObjectUtils.isEmpty(marketElementList))
 			return marketElementList;
-		
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		
+
 		for (MarketElement element : marketElementList) {
 			if (element.getDate() == null && element.getElement() == null)
 				continue;
 
-			MarketElement tmp = marketElementRepository.findByDateAndAlement(sdf.format(element.getDate()), element.getElement());
-			
+			MarketElement tmp = marketElementRepository.findByDateAndAlement(sdf.format(element.getDate()),
+					element.getElement());
+
 			if (tmp != null) {
 				element.setId(tmp.getId());
 			}
 		}
-		
+
 		return (List<MarketElement>) marketElementRepository.save(marketElementList);
 	}
 
@@ -58,24 +58,24 @@ public class MarketElementService {
 	public List<MarketElement> findByElement(PriceIndex element) {
 		return marketElementRepository.findByElement(element);
 	}
-	
-	public Double findByElementAndPeriod(PriceIndex element,Date Start, Date End){
+
+	public Double findByElementAndPeriod(PriceIndex element, Date Start, Date End) {
 		return marketElementRepository.findByElementAndPeriod(element, Start, End);
 	}
-	
-	public List<MarketElement> findListByElementAndPeriod(PriceIndex element,Date Start, Date End){
+
+	public List<MarketElement> findListByElementAndPeriod(PriceIndex element, Date Start, Date End) {
 		return marketElementRepository.findListByElementAndPeriodOrderByDate(element, Start, End);
 	}
-	
-	public List<MarketElement> findByElementAndBeforeIndex(Integer element_id,String Day, Integer number){
+
+	public List<MarketElement> findByElementAndBeforeIndex(Integer element_id, String Day, Integer number) {
 		return marketElementRepository.findByElementAndBeforeIndex(element_id, Day, number);
 	}
 
-	public List<MarketElement> findByElementAndAfterIndex(Integer element_id,String Day, Integer number){
+	public List<MarketElement> findByElementAndAfterIndex(Integer element_id, String Day, Integer number) {
 		return marketElementRepository.findByElementAndAfterIndex(element_id, Day, number);
 	}
-	
-	public MarketElement findByDateAndAlement(String date, PriceIndex element){
+
+	public MarketElement findByDateAndAlement(String date, PriceIndex element) {
 		return marketElementRepository.findByDateAndAlement(date, element);
 	}
 }

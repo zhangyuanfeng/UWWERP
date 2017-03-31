@@ -2,8 +2,6 @@ package com.bpt.service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Vector;
-
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Predicate;
@@ -27,7 +25,7 @@ public class ContractresourceService {
 
 	@Autowired
 	private ContractresourceRepository contractresourceRepository;
-	
+
 	@Autowired
 	private ContractStatusRepository contractStatusRepository;
 
@@ -39,7 +37,7 @@ public class ContractresourceService {
 		if (StringUtils.isTrimEmpty(resourceRef)) {
 			return null;
 		}
-		
+
 		return contractresourceRepository.findByResourceRef(resourceRef);
 	}
 
@@ -66,19 +64,20 @@ public class ContractresourceService {
 	public List<Contractresource> findCounterPartyResource(Item Role, Commodity commodity) {
 		return contractresourceRepository.findCounterPartyResource(Role, commodity);
 	}
-	
+
 	public List<Contractresource> findActiveCounterPartyResource(Item Role, Commodity commodity) {
-		List<ContractStatus> activeStatusList = new Vector();
+
+		List<ContractStatus> activeStatusList = new ArrayList<>();
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("1"));
 		activeStatusList.addAll(contractStatusRepository.findByActiveResourceFlag("2"));
-		return contractresourceRepository.findActiveCounterPartyResource(Role, commodity,activeStatusList);
+		return contractresourceRepository.findActiveCounterPartyResource(Role, commodity, activeStatusList);
 	}
 
 	public Double findCounterPartyAmnout(Contractresource contractresource) {
 		return contractresourceRepository.findCounterPartyAmnout(contractresource);
 	}
-	
-	public List<Contractresource> findByCounterpartyResource(Contractresource contractresource){
+
+	public List<Contractresource> findByCounterpartyResource(Contractresource contractresource) {
 		return contractresourceRepository.findByCounterpartyResource(contractresource);
 	}
 
