@@ -1,10 +1,8 @@
 package com.bpt.entity;
 
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
 
 import javax.persistence.Column;
@@ -36,7 +34,7 @@ public class Contractresource implements Serializable {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "unit")
 	private Item uint;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "price_unit")
 	private Item priceUint;
@@ -126,11 +124,11 @@ public class Contractresource implements Serializable {
 
 	@Column(name = "unload_date_end")
 	private Date unloadDateEnd;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "fe_settlement_id")
 	private Item FeSettlement;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "chemical_settlement_id")
 	private Item ChemicalSettlement;
@@ -139,11 +137,23 @@ public class Contractresource implements Serializable {
 
 	@Column(name = "demurrage_rate")
 	private String demurrageRate;
-	
-	//用于增加资源单 设置价格信息时 临时存储价格信息
+
+	@Column(name = "latest_lc_date")
+	private Date latestLcDate;
+
+	@Column(name = "latest_lc_date_desc")
+	private String latestLcDateDesc;
+
+	@Column(name = "latest_ciq_date")
+	private Date latestCiqDate;
+
+	@Column(name = "latest_ciq_date_desc")
+	private String latestCiqDateDesc;
+
+	// 用于增加资源单 设置价格信息时 临时存储价格信息
 	@Transient
 	private List<ContractResourcePrice> contractResourcePrices = new ArrayList<ContractResourcePrice>();
-	
+
 	public Contractresource() {
 	}
 
@@ -411,39 +421,69 @@ public class Contractresource implements Serializable {
 		this.demurrageRate = demurrageRate;
 	}
 
-	public void addContractResourcePrice(ContractResourcePrice contractResourcePrice){
-		if (this.contractResourcePrices.contains(contractResourcePrice)){
+	public void addContractResourcePrice(ContractResourcePrice contractResourcePrice) {
+		if (this.contractResourcePrices.contains(contractResourcePrice)) {
 			return;
 		}
-		if (contractResourcePrice.getId()==null){
-			contractResourcePrice.setId(this.contractResourcePrices.size()*(-1));
+		if (contractResourcePrice.getId() == null) {
+			contractResourcePrice.setId(this.contractResourcePrices.size() * (-1));
 		}
 		this.contractResourcePrices.add(contractResourcePrice);
 	}
-	
-	public void addContractResourcePrice(List<ContractResourcePrice> contractResourcePrices){
 
-		for (ContractResourcePrice price:contractResourcePrices){
+	public void addContractResourcePrice(List<ContractResourcePrice> contractResourcePrices) {
+
+		for (ContractResourcePrice price : contractResourcePrices) {
 			this.addContractResourcePrice(price);
 		}
 	}
-	
-	public List<ContractResourcePrice> getContractResourcePrices(){
+
+	public List<ContractResourcePrice> getContractResourcePrices() {
 		return this.contractResourcePrices;
 	}
-	
-	
-	public void clearContractResourcePrice(){
+
+	public void clearContractResourcePrice() {
 		this.contractResourcePrices.clear();
 	}
-	
-	
+
 	public Item getPriceUint() {
 		return priceUint;
 	}
 
 	public void setPriceUint(Item priceUint) {
 		this.priceUint = priceUint;
+	}
+
+	public Date getLatestLcDate() {
+		return latestLcDate;
+	}
+
+	public void setLatestLcDate(Date latestLcDate) {
+		this.latestLcDate = latestLcDate;
+	}
+
+	public String getLatestLcDateDesc() {
+		return latestLcDateDesc;
+	}
+
+	public void setLatestLcDateDesc(String latestLcDateDesc) {
+		this.latestLcDateDesc = latestLcDateDesc;
+	}
+
+	public Date getLatestCiqDate() {
+		return latestCiqDate;
+	}
+
+	public void setLatestCiqDate(Date latestCiqDate) {
+		this.latestCiqDate = latestCiqDate;
+	}
+
+	public String getLatestCiqDateDesc() {
+		return latestCiqDateDesc;
+	}
+
+	public void setLatestCiqDateDesc(String latestCiqDateDesc) {
+		this.latestCiqDateDesc = latestCiqDateDesc;
 	}
 
 	@Override
@@ -479,19 +519,20 @@ public class Contractresource implements Serializable {
 
 	/**
 	 * 更新列表中的信息
+	 * 
 	 * @param contractResourcePrice
 	 */
 	public void updateContractResourcePrice(ContractResourcePrice contractResourcePrice) {
-		
+
 		Boolean has = false;
-		for (ContractResourcePrice price : contractResourcePrices){
-			//如果已存在List中
-			if (price == contractResourcePrice){
+		for (ContractResourcePrice price : contractResourcePrices) {
+			// 如果已存在List中
+			if (price == contractResourcePrice) {
 				has = true;
 				break;
 			}
 		}
-		if(!has){
+		if (!has) {
 			contractResourcePrices.add(contractResourcePrice);
 		}
 	}

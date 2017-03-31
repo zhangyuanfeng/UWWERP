@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.User;
 import com.bpt.service.UserService;
 import com.vaadin.server.VaadinSession;
-import com.vaadin.ui.UI;
 
 @Component
 @Scope("prototype")
@@ -39,7 +38,7 @@ public class UpdateUserPresenter {
 	public void submit() {
 		userService.save(user);
 		VaadinSession.getCurrent().setAttribute(User.class.getName(), user);
-		
+
 	}
 
 	@PostConstruct

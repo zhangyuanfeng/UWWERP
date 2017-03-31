@@ -1,8 +1,6 @@
 package com.bpt.service;
 
 import java.util.List;
-import java.util.Set;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -13,34 +11,34 @@ import com.bpt.repository.BLDDMappingRepository;
 
 @Service
 public class BLDDMappingService {
-	
+
 	@Autowired
 	private BLDDMappingRepository blDDMappingRepository;
-	
-	public BLDDMapping findById(Integer id){
+
+	public BLDDMapping findById(Integer id) {
 		return blDDMappingRepository.findById(id);
 	}
 
-	public List<BLDDMapping> findByBl(Ladingbill bl){
+	public List<BLDDMapping> findByBl(Ladingbill bl) {
 		return blDDMappingRepository.findByBl(bl);
 	}
-    
-	public void save(BLDDMapping blm){
+
+	public void save(BLDDMapping blm) {
 		blDDMappingRepository.save(blm);
 	}
-	
-	public void delete(BLDDMapping blm){
+
+	public void delete(BLDDMapping blm) {
 		blDDMappingRepository.delete(blm);
 	}
-	
+
 	public List<BLDDMapping> findByDisportDeclaration(DisportDeclaration disportDeclaration) {
 		return blDDMappingRepository.findByDisportDeclaration(disportDeclaration);
 	}
-	
-	public void delete(List<BLDDMapping> blmList){
+
+	public void delete(List<BLDDMapping> blmList) {
 		blDDMappingRepository.delete(blmList);
 	}
-	
+
 	public Double getAssignedQty(Ladingbill bl) {
 		return blDDMappingRepository.getAssignedQty(bl);
 	}
