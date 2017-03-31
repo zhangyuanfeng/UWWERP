@@ -374,8 +374,24 @@ public class AddNoticeDebetWindow extends Window{
 		debetNoticeRefLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(debetNoticeRefLabel,0,0);
 		noticeDebetRefValue=new TextField();
+		noticeDebetRefValue.setRequired(true);
 		noticeDebetRefValue.addStyleName("erp-form-control");
 		infoGrid.addComponent(noticeDebetRefValue,1,0);
+		
+		noticeDebetRefValue.setRequiredError("Quantity can not be null.");
+		noticeDebetRefValue.addValidator(
+				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
+
+		noticeDebetRefValue.addValueChangeListener(e -> {
+			try {
+				noticeDebetRefValue.validate();
+				submitBtn.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				noticeDebetRefValue.setValidationVisible(true);
+				submitBtn.setEnabled(false);
+			}
+		});
 		
 		//type
 		Label noticeTypeLabel=new Label(StringConstants.NOTICE_TYPE);
