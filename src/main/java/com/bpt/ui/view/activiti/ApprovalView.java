@@ -12,7 +12,6 @@ import org.activiti.engine.impl.interceptor.Command;
 import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
 import com.bpt.activiti.view.ComodityCostConfirmView;
 import com.bpt.activiti.view.ContractApproveView;
 import com.bpt.activiti.view.CostConfirmView;
