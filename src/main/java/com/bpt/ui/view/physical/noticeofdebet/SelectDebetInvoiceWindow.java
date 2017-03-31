@@ -28,6 +28,7 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
@@ -38,6 +39,7 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 public class SelectDebetInvoiceWindow extends Window {
 
 	private ComboBox CounterpartyValue;
+	private TextField invoiceRefValue;
 	private Button search;
 	private Table infoTable;
 	private Button submitBtn;
@@ -87,12 +89,23 @@ public class SelectDebetInvoiceWindow extends Window {
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
 		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
+		
+		Label space1 = new Label("");
+		space1.setWidth("10px");
+		
+		Label invoiceRef = new Label("Invoice Ref　");
+		invoiceRefValue = new TextField();
+		
 		// 查询按钮
 		search = new Button("Search");
 		search.addStyleName("erp-btn erp-primary");
 		serachLayout.addComponent(Counterparty);
 		serachLayout.setComponentAlignment(Counterparty, Alignment.MIDDLE_RIGHT);
 		serachLayout.addComponent(CounterpartyValue);
+		serachLayout.addComponent(space1);
+		serachLayout.addComponent(invoiceRef);
+		serachLayout.setComponentAlignment(invoiceRef, Alignment.MIDDLE_RIGHT);
+		serachLayout.addComponent(invoiceRefValue);
 		serachLayout.addComponent(search);
 
 		// 发票信息

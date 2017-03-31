@@ -70,6 +70,8 @@ public class AddContractPaymentDetailWindow extends Window {
 	private ComboBox CounterpartyValue;
 
 	private TextField contractRefValue;
+	
+	private TextField invoiceRefValue;
 
 	private ContractPayment contractPayment;
 
@@ -116,13 +118,19 @@ public class AddContractPaymentDetailWindow extends Window {
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
 		
 		Label space1 = new Label("");
-		space1.setWidth("20px");
+		space1.setWidth("10px");
 
 		Label contractRef = new Label("Contract Ref　");
 		contractRefValue = new TextField();
 		
 		Label space2 = new Label("");
-		space2.setWidth("20px");
+		space2.setWidth("10px");
+		
+		Label invoiceRef = new Label("Invoice Ref　");
+		invoiceRefValue = new TextField();
+		
+		Label space3 = new Label("");
+		space3.setWidth("10px");
 		
 		Button search = new Button("Search");
 		
@@ -134,6 +142,10 @@ public class AddContractPaymentDetailWindow extends Window {
 		serachLayout.setComponentAlignment(contractRef, Alignment.MIDDLE_RIGHT);
 		serachLayout.addComponent(contractRefValue);
 		serachLayout.addComponent(space2);
+		serachLayout.addComponent(invoiceRef);
+		serachLayout.setComponentAlignment(invoiceRef, Alignment.MIDDLE_RIGHT);
+		serachLayout.addComponent(invoiceRefValue);
+		serachLayout.addComponent(space3);
 		serachLayout.addComponent(search);
 
 		// ComboBox的值改变
@@ -171,7 +183,8 @@ public class AddContractPaymentDetailWindow extends Window {
 				tmp = (Company) CounterpartyValue.getValue();
 			}
 			
-			contractInvoiceList = contractInvoiceDetailService.findByCompanyAndContractAndNotStatus(tmp.getId(), contractRefValue.getValue());
+			contractInvoiceList = 
+					contractInvoiceDetailService.findByCompanyAndContractAndInvoiceAndNotStatus(tmp.getId(), contractRefValue.getValue(), invoiceRefValue.getValue());
 
 			initData();
 		});
