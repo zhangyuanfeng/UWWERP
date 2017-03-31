@@ -105,7 +105,10 @@ public class ContractDetail extends TabSheet implements BaseView {
 		getTab(insuranceView).setVisible(isVisible);
 		getTab(loiView).setVisible(isVisible);
 		getTab(contractDetailLandBillingView).setVisible(isVisible);
-		getTab(transferView).setVisible(isVisible);
+	}
+
+	private void setTabVisible(Contract contract) {
+		getTab(transferView).setVisible(contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER);
 	}
 
 	public void initData(Contract contract) {
@@ -119,6 +122,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 		} else {
 			setTabVisible(true);
 		}
+		setTabVisible(contract);
 
 		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {

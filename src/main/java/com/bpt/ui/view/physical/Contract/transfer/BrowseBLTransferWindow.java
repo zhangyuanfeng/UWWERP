@@ -1,29 +1,40 @@
 package com.bpt.ui.view.physical.Contract.transfer;
 
 import java.text.SimpleDateFormat;
-
 import javax.annotation.PostConstruct;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLTransfer;
-import com.bpt.entity.Item;
+import com.bpt.entity.BLTransferDetail;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.User;
+import com.bpt.service.BLTransferDetailService;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.ui.ComboBox;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.StreamResource;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
 public class BrowseBLTransferWindow extends Window {
+	@Autowired
+	private BLTransferDetailService bLTransferDetailService;
+	@Autowired
+	private ApplicationContext context;
 
 	private Label transferRefValue;
 	private Label contractRefValue;
@@ -37,6 +48,9 @@ public class BrowseBLTransferWindow extends Window {
 	private Label sendDateValue;
 	private Label transferTypeValue;
 	private Label dhlNoValue;
+
+	private SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd");
+	private BeanItemContainer<BLTransferDetail> container;
 
 	public void initData(BLTransfer bLTransfer) {
 		transferRefValue.setValue(bLTransfer.getTransferRef());
@@ -69,6 +83,8 @@ public class BrowseBLTransferWindow extends Window {
 			transferTypeValue.setValue(bLTransfer.getTransferType().getName());
 		if (bLTransfer.getDhlNo() != null)
 			dhlNoValue.setValue(bLTransfer.getDhlNo());
+
+		container.addAll(bLTransferDetailService.findByBLTransfer(bLTransfer));
 	}
 
 	@PostConstruct
@@ -79,12 +95,13 @@ public class BrowseBLTransferWindow extends Window {
 	private void initUI() {
 		setModal(true);
 		center();
+		setCaption("Browse BLTransfer");
 
 		Panel panel = new Panel();
 		setContent(panel);
 
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setWidth("600px");
+		mainLayout.setWidth("800px");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		panel.setContent(mainLayout);
@@ -92,6 +109,9 @@ public class BrowseBLTransferWindow extends Window {
 		// 输入组件
 		GridLayout gridLayout = buildGridLayout();
 		mainLayout.addComponents(gridLayout);
+
+		Table table = buildTable();
+		mainLayout.addComponents(table);
 	}
 
 	private GridLayout buildGridLayout() {
@@ -209,5 +229,72 @@ public class BrowseBLTransferWindow extends Window {
 		gridLayout.addComponent(dhlNoValue, 3, 5);
 
 		return gridLayout;
+	}
+
+	private Table buildTable() {
+		Table table = new Table();
+		table.setWidth("100%");
+		table.setPageLength(5);
+		table.addStyleName("erp-table erp-table-striped");
+
+		container = new BeanItemContainer<>(BLTransferDetail.class);
+		table.setContainerDataSource(container);
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferDetail bLTransferDetail = (BLTransferDetail) itemId;
+
+				Button download = new Button(StringConstants.DOWNLOAD);
+				download.addStyleName("link");
+
+				ContractEventFile contractEventFile = bLTransferDetail.getContractEventFile();
+				// 为组件绑定下载事件
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(download);
+				return download;
+			}
+		});
+		table.addGeneratedColumn("fileName", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferDetail bLTransferDetail = (BLTransferDetail) itemId;
+				if (bLTransferDetail.getContractEventFile().getFileName() == null)
+					return null;
+				return new Label(bLTransferDetail.getContractEventFile().getFileName());
+			}
+		});
+		table.addGeneratedColumn("fileDescription", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferDetail bLTransferDetail = (BLTransferDetail) itemId;
+				if (bLTransferDetail.getContractEventFile().getFileDescription() == null)
+					return null;
+				return new Label(bLTransferDetail.getContractEventFile().getFileDescription());
+			}
+		});
+		table.addGeneratedColumn("uploadTime", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferDetail bLTransferDetail = (BLTransferDetail) itemId;
+				if (bLTransferDetail.getContractEventFile().getUploadTime() == null)
+					return null;
+				return new Label(formater.format(bLTransferDetail.getContractEventFile().getUploadTime()));
+			}
+		});
+
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("fileDescription", StringConstants.DESCRIPTION);
+		table.setColumnHeader("uploadTime", StringConstants.DATE);
+		table.setColumnHeader("action", StringConstants.ACTION);
+
+		table.setVisibleColumns("fileName", "fileDescription", "uploadTime", "action");
+		return table;
 	}
 }

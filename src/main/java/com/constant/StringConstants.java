@@ -3,6 +3,16 @@ package com.constant;
 import java.io.File;
 
 public class StringConstants {
+	// 日期
+	public static final String DATE = "Date";
+	// 描述
+	public static final String DESCRIPTION = "Description";
+	// 文件名
+	public static final String FILE_NAME = "File Name";
+	// 下载
+	public static final String DOWNLOAD = "Download";
+	// 选择文件
+	public static final String CHOOSE_FILE = "Choose File";
 	// 发生日期
 	public static final String SEND_DATE = "Send Date";
 
@@ -194,7 +204,6 @@ public class StringConstants {
 	// 洽谈
 	public static final String DISSCUSS_HISSTORY = "洽谈历史";
 	public static final String ORDER_NUMBER = "序号";
-	public static final String DATE = "日期";
 	public static final String CONTACT_PERSON = "联系人";
 
 	// 客户详情
