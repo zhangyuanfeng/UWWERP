@@ -59,8 +59,9 @@ public class CostSearch extends CustomComponent {
 
 	private CostRequest costRequest = new CostRequest();
 
-	public CostSearch(Item costRole) {
+	public CostSearch(Item costRole,CostView costView) {
 		costRequest.setCostRole(costRole);
+		this.costView = costView;
 	}
 
 	public CostRequest getCostRequest() {

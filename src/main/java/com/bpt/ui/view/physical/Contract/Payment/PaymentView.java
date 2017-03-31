@@ -59,13 +59,13 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 		// 收款目录
 		Item debetRole = new Item();
 		debetRole.setId(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
-		debetPaymentPanel = context.getBean(PaymentSearch.class, debetRole);
+		debetPaymentPanel = context.getBean(PaymentSearch.class, debetRole, PaymentView.this);
 		tabSheet.addTab(debetPaymentPanel, StringConstants.RECEIVING_LIST);
 
 		// 付款目录
 		Item creditRole = new Item();
 		creditRole.setId(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
-		creditPaymentPanel = context.getBean(PaymentSearch.class, creditRole);
+		creditPaymentPanel = context.getBean(PaymentSearch.class, creditRole, PaymentView.this);
 		tabSheet.addTab(creditPaymentPanel, StringConstants.PAYMENT_LIST);
 
 		setSizeFull();
