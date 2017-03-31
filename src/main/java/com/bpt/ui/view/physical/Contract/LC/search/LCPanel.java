@@ -150,63 +150,63 @@ public class LCPanel extends CustomComponent {
 		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PaymentDecorator());
 
-		table.addGeneratedColumn("status", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				Letterofcredit elementData = (Letterofcredit) itemId;
-				return new Label(elementData.getStatus() == null ? null : elementData.getStatus().getName());
-			}
-		});
-
-		table.addGeneratedColumn("lcAmount", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				Letterofcredit elementData = (Letterofcredit) itemId;
-				DecimalFormat format = new DecimalFormat("#.00");
-				String sMoney = format.format(elementData.getLcAmount());
-				return new Label(sMoney);
-
-			}
-		});
-
-		table.addGeneratedColumn("issuingBank", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				Letterofcredit elementData = (Letterofcredit) itemId;
-				if (elementData.getIssueBank() != null) {
-					return new Label(elementData.getIssueBank().getCompanyCode());
-				} else {
-					return new Label();
-				}
-
-			}
-		});
-
-		table.addGeneratedColumn("currency", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				Letterofcredit elementData = (Letterofcredit) itemId;
-				if (elementData.getLcCurrency() != null) {
-					return new Label(elementData.getLcCurrency().getName());
-				} else {
-					return new Label();
-				}
-
-			}
-		});
-
-		table.addGeneratedColumn("type", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				Letterofcredit elementData = (Letterofcredit) itemId;
-				if (elementData.getLcType() != null) {
-					return new Label(elementData.getLcType().getName());
-				} else {
-					return new Label();
-				}
-
-			}
-		});
+//		table.addGeneratedColumn("status", new ColumnGenerator() {
+//			@Override
+//			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+//				Letterofcredit elementData = (Letterofcredit) itemId;
+//				return new Label(elementData.getStatus() == null ? null : elementData.getStatus().getName());
+//			}
+//		});
+//
+//		table.addGeneratedColumn("lcAmount", new ColumnGenerator() {
+//			@Override
+//			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+//				Letterofcredit elementData = (Letterofcredit) itemId;
+//				DecimalFormat format = new DecimalFormat("#.00");
+//				String sMoney = format.format(elementData.getLcAmount());
+//				return new Label(sMoney);
+//
+//			}
+//		});
+//
+//		table.addGeneratedColumn("issuingBank", new ColumnGenerator() {
+//			@Override
+//			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+//				Letterofcredit elementData = (Letterofcredit) itemId;
+//				if (elementData.getIssueBank() != null) {
+//					return new Label(elementData.getIssueBank().getCompanyCode());
+//				} else {
+//					return new Label();
+//				}
+//
+//			}
+//		});
+//
+//		table.addGeneratedColumn("currency", new ColumnGenerator() {
+//			@Override
+//			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+//				Letterofcredit elementData = (Letterofcredit) itemId;
+//				if (elementData.getLcCurrency() != null) {
+//					return new Label(elementData.getLcCurrency().getName());
+//				} else {
+//					return new Label();
+//				}
+//
+//			}
+//		});
+//
+//		table.addGeneratedColumn("type", new ColumnGenerator() {
+//			@Override
+//			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+//				Letterofcredit elementData = (Letterofcredit) itemId;
+//				if (elementData.getLcType() != null) {
+//					return new Label(elementData.getLcType().getName());
+//				} else {
+//					return new Label();
+//				}
+//
+//			}
+//		});
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
@@ -288,12 +288,13 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("issuingBank", "Issuing Bank");
 		table.setColumnHeader("expiryDate", "Expiry Date");
 		table.setColumnHeader("dueDate", "Due Date");
+		table.setColumnHeader("documentsPresentationDate", "Documents presentation date");
 		table.setColumnHeader("finaceOperater", "FinaceOperater");
 		table.setColumnHeader("group", "Group");
 		table.setColumnHeader("action", "Action");
 
 		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate","beneficiary","counterCompanyCode", "commodity","price","qunatity", "amount","issuingBank",
-				"expiryDate", "dueDate", "finaceOperater", "group", "action");
+				"expiryDate", "dueDate", "documentsPresentationDate","finaceOperater", "group", "action");
 		table.setSizeFull();
 		return table;
 	}

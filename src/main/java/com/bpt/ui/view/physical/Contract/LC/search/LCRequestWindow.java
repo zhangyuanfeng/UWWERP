@@ -346,6 +346,9 @@ public class LCRequestWindow extends Window {
 		docPresentationStatusLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(docPresentationStatusLabel, 2, 3);
 		docPresentationStatusValue=new ComboBox();
+		// 到单状态 Documents presentation status
+		docPresentationStatusValue.setItemCaption("Y", "Y");
+		docPresentationStatusValue.setItemCaption("N", "N");
 		gridLayout.addComponent(docPresentationStatusValue,3,3);
 		// 信用证状态 L/C Status
 		Label lcStatusLabel=new Label("L/C Status");
