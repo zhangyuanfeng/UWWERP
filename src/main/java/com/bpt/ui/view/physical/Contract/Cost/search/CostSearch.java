@@ -19,6 +19,8 @@ import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.CostDecorator;
 import com.bpt.ui.view.physical.Contract.Cost.CostView;
+import com.bpt.ui.view.report.OperationFilterDecorator;
+import com.bpt.ui.view.report.OperationFilterGenerator;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -100,7 +102,7 @@ public class CostSearch extends CustomComponent {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.addStyleName("erp-box-block");
-		setSizeFull();
+		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 
 		// 选项
@@ -128,6 +130,7 @@ public class CostSearch extends CustomComponent {
 		table.setRowHeaderMode(RowHeaderMode.INDEX);
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
+		
 		table.setFilterDecorator(new CostDecorator());
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
