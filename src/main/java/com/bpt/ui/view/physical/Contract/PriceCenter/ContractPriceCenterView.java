@@ -258,17 +258,17 @@ public class ContractPriceCenterView extends CustomComponent {
 					}else{
 						List<ResourceComponent> bllist = resourceComponentService.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,null, bl, null);
 							if(bllist.size() >= 3){
-								countPrice(resourceItem,bllist.get(0).getComponentName(), finalpriceValue, finaltotalValue ,ItemConstants.ITEM_FINAL_PRICE);
+								countPrice(resourceItem,bllist.get(0).getComponentName(), finaltotalValue , finalpriceValue,  ItemConstants.ITEM_FINAL_PRICE);
 							}else{
-								countPrice(resourceItem,"Contract Value", finalpriceValue, finaltotalValue ,ItemConstants.ITEM_FINAL_PRICE);
+								countPrice(resourceItem,"Contract Value", finaltotalValue , finalpriceValue, ItemConstants.ITEM_FINAL_PRICE);
 							}
 					}
 				}else{
 					List<ResourceComponent> bllist = resourceComponentService.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,null, bl, null);
 					if(bllist.size() >= 3){
-						countPrice(resourceItem,bllist.get(0).getComponentName(), finalpriceValue, finaltotalValue ,ItemConstants.ITEM_FINAL_PRICE);
+						countPrice(resourceItem,bllist.get(0).getComponentName(), finaltotalValue ,finalpriceValue, ItemConstants.ITEM_FINAL_PRICE);
 					}else{
-						countPrice(resourceItem,"Contract Value", finalpriceValue, finaltotalValue ,ItemConstants.ITEM_FINAL_PRICE);
+						countPrice(resourceItem,"Contract Value",  finaltotalValue ,finalpriceValue, ItemConstants.ITEM_FINAL_PRICE);
 					}
 				}
 				
