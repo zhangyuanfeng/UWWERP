@@ -49,8 +49,7 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
-		setCompositionRoot(mainLayout);
-//		mainLayout.setSpacing(true);
+        mainLayout.setSpacing(true);
 		
 		TabSheet tabSheet = new TabSheet();
         tabSheet.addStyleName("erp-tabs2");
@@ -68,6 +67,9 @@ public class LCView extends CustomComponent implements BaseView, LCRefresh {
 		exportLC.setId(ItemConstants.ITEM_LC_EXPORT);
 		exportLCPanel = context.getBean(LCPanel.class, exportLC,LCView.this);
 		tabSheet.addTab(exportLCPanel, StringConstants.LC_EXPORT);
+		
+		setSizeFull();
+		setCompositionRoot(mainLayout);
 	}
 
 	@Override

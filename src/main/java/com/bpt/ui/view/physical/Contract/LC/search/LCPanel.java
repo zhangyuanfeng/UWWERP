@@ -22,6 +22,7 @@ import com.bpt.service.PaymentSearchService;
 import com.bpt.ui.view.physical.Contract.LC.AddLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.IssueLCWindow;
+import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
 import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
@@ -119,9 +120,9 @@ public class LCPanel extends CustomComponent {
 		setSizeFull();
 		
 		VerticalLayout mainLayout = new VerticalLayout();
-        mainLayout.addStyleName("erp-box-block");
-        mainLayout.setSizeFull();
-        mainLayout.setSpacing(true);
+		mainLayout.setSpacing(true);
+		mainLayout.addStyleName("erp-box-block");
+		mainLayout.setSizeFull();
         setCompositionRoot(mainLayout);
  
         // 选项
@@ -136,7 +137,6 @@ public class LCPanel extends CustomComponent {
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
-
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
@@ -148,65 +148,7 @@ public class LCPanel extends CustomComponent {
 		table.setRowHeaderMode(RowHeaderMode.INDEX);
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
-		table.setFilterDecorator(new PaymentDecorator());
-
-//		table.addGeneratedColumn("status", new ColumnGenerator() {
-//			@Override
-//			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-//				Letterofcredit elementData = (Letterofcredit) itemId;
-//				return new Label(elementData.getStatus() == null ? null : elementData.getStatus().getName());
-//			}
-//		});
-//
-//		table.addGeneratedColumn("lcAmount", new ColumnGenerator() {
-//			@Override
-//			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-//				Letterofcredit elementData = (Letterofcredit) itemId;
-//				DecimalFormat format = new DecimalFormat("#.00");
-//				String sMoney = format.format(elementData.getLcAmount());
-//				return new Label(sMoney);
-//
-//			}
-//		});
-//
-//		table.addGeneratedColumn("issuingBank", new ColumnGenerator() {
-//			@Override
-//			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-//				Letterofcredit elementData = (Letterofcredit) itemId;
-//				if (elementData.getIssueBank() != null) {
-//					return new Label(elementData.getIssueBank().getCompanyCode());
-//				} else {
-//					return new Label();
-//				}
-//
-//			}
-//		});
-//
-//		table.addGeneratedColumn("currency", new ColumnGenerator() {
-//			@Override
-//			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-//				Letterofcredit elementData = (Letterofcredit) itemId;
-//				if (elementData.getLcCurrency() != null) {
-//					return new Label(elementData.getLcCurrency().getName());
-//				} else {
-//					return new Label();
-//				}
-//
-//			}
-//		});
-//
-//		table.addGeneratedColumn("type", new ColumnGenerator() {
-//			@Override
-//			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-//				Letterofcredit elementData = (Letterofcredit) itemId;
-//				if (elementData.getLcType() != null) {
-//					return new Label(elementData.getLcType().getName());
-//				} else {
-//					return new Label();
-//				}
-//
-//			}
-//		});
+		table.setFilterDecorator(new LCDecorator());
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 
@@ -283,19 +225,18 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("counterCompanyCode", "CounterCompanyCode");
 		table.setColumnHeader("commodity", "Commodity");
 		table.setColumnHeader("price", "L/C Price");
-		table.setColumnHeader("qunatity", "L/C Qunatity");
+		table.setColumnHeader("quantity", "L/C Quantity");
 		table.setColumnHeader("amount", "L/C Amount");
 		table.setColumnHeader("issuingBank", "Issuing Bank");
 		table.setColumnHeader("expiryDate", "Expiry Date");
 		table.setColumnHeader("dueDate", "Due Date");
 		table.setColumnHeader("documentsPresentationDate", "Documents presentation date");
-		table.setColumnHeader("finaceOperater", "FinaceOperater");
+		table.setColumnHeader("finaceOperater", "FinanceOperater");
 		table.setColumnHeader("group", "Group");
 		table.setColumnHeader("action", "Action");
 
-		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate","beneficiary","counterCompanyCode", "commodity","price","qunatity", "amount","issuingBank",
+		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate","beneficiary","counterCompanyCode", "commodity","price","quantity", "amount","issuingBank",
 				"expiryDate", "dueDate", "documentsPresentationDate","finaceOperater", "group", "action");
-		table.setSizeFull();
 		return table;
 	}
 
@@ -336,8 +277,15 @@ public class LCPanel extends CustomComponent {
 			for (MenuItem it : statusMenuBar.getItems()) {
 				it.setChecked(false);
 			}
-			selectedItem.setChecked(true);
-			lcRequest.setStatus(lcStatus);
+			if(lcStatus == lcRequest.getStatus()){
+                selectedItem.setChecked(false);
+                lcRequest.setStatus(null);
+            }else{
+                selectedItem.setChecked(true);
+                lcRequest.setStatus(lcStatus);
+            }
+//			selectedItem.setChecked(true);
+//			lcRequest.setStatus(lcStatus);
 			updateData();
 		}
 

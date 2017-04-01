@@ -9,10 +9,10 @@ letterofcredit.id AS 'lcId',
 	counterCompanyCodecompany.company_code AS 'counterCompanyCode',
 	ref.`name` AS 'commodity',
 	FORMAT(
-		letterofcredit.lc_amount / lcqunatity.qunatity,
+		letterofcredit.lc_amount / lcquantity.quantity,
 		2
 	) AS 'price',
-	lcqunatity.qunatity AS 'qunatity',
+	lcquantity.quantity AS 'quantity',
 	letterofcredit.lc_amount AS 'amount',
 	issuingBankcompany.company_code AS 'issuingBank',
 	letterofcredit.expiry_date AS 'expiryDate',
@@ -75,11 +75,11 @@ LEFT JOIN (
 	SELECT
 		SUM(
 			lc_resource_mapping.qunatity
-		) AS qunatity,
+		) AS quantity,
 		lc_resource_mapping.lc_id
 	FROM
 		lc_resource_mapping
 	GROUP BY
 		lc_resource_mapping.lc_id
-) lcqunatity ON lcqunatity.lc_id = letterofcredit.id
+) lcquantity ON lcquantity.lc_id = letterofcredit.id
 WHERE 1=1

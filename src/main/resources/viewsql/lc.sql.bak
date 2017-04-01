@@ -12,11 +12,11 @@ letterofcredit.id AS 'lcId',
 		letterofcredit.lc_amount / lcqunatity.qunatity,
 		2
 	) AS 'price',
-	lcqunatity.qunatity AS 'qunatity',
+	lcquantity.quantity AS 'quantity',
 	letterofcredit.lc_amount AS 'amount',
 	issuingBankcompany.company_code AS 'issuingBank',
 	letterofcredit.expiry_date AS 'expiryDate',
-letterofcredit.doc_recive_date AS 'Documents presentation date',
+letterofcredit.doc_recive_date AS 'documentsPresentationDate',
 	letterofcredit.due_date AS 'docPresentationDate',
 	ref.operationuser AS 'finaceOperater',
 	ref.team_name AS 'group'
@@ -75,11 +75,11 @@ LEFT JOIN (
 	SELECT
 		SUM(
 			lc_resource_mapping.qunatity
-		) AS qunatity,
+		) AS quantity,
 		lc_resource_mapping.lc_id
 	FROM
 		lc_resource_mapping
 	GROUP BY
 		lc_resource_mapping.lc_id
-) lcqunatity ON lcqunatity.lc_id = letterofcredit.id
+) lcquantity ON lcquantity.lc_id = letterofcredit.id
 WHERE 1=1
