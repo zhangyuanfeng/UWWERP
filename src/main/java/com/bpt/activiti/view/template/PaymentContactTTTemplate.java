@@ -24,7 +24,6 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpHelper;
-import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -37,11 +36,9 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
-import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.UserMemeberService;
 import com.constant.ItemConstants;
 import com.vaadin.server.StreamResource.StreamSource;
 
@@ -63,10 +60,6 @@ public class PaymentContactTTTemplate implements StreamSource {
 	private BLResourceMappingService bLResourceMappingService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
-	@Autowired
-	private CompanyTeamService companyTeamService;
-	@Autowired
-	private UserMemeberService userMemeberService;
 
 	public void initData(ContractPayment contractPayment, String templateName) {
 		this.contractPayment = contractPayment;

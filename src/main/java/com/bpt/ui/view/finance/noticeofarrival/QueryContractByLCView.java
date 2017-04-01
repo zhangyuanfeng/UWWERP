@@ -26,9 +26,11 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.LCResourceService;
+import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.util.FileUtil;
@@ -85,6 +87,8 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private RepositoryService repositoryService;
+	@Autowired
+	private LCService lcService;
 
 	@Autowired
 	private FormService formService;
@@ -428,8 +432,14 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				contractShipmentEvent.setContract(lcResourceMapping.getResource().getContract());
 
 				contractShipmentEvent.setEventTime(new Date());
+				
+				Letterofcredit lc = lcResourceMapping.getLetterofcredit();
 
-				contractShipmentEvent.setEventName("Notice of Arrival L/C:"+lcResourceMapping.getLetterofcredit().getLcReference());
+				contractShipmentEvent.setEventName("Notice of Arrival L/C:"+lc.getLcReference());
+				
+				lc.setDocReciveDate(new Date());
+				
+				lcService.save(lc);
 
 				// 为每个合同都追加附件
 				for (ContractEventFile contractEventFile : contractEventFileList) {

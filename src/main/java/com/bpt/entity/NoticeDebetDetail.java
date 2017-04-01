@@ -49,4 +49,27 @@ public class NoticeDebetDetail implements Serializable{
 	public void setContractInvoice(ContractInvoice contractInvoice) {
 		this.contractInvoice = contractInvoice;
 	}	
+
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + ((id == null) ? 0 : id.hashCode());
+		return result;
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		NoticeDebetDetail other = (NoticeDebetDetail) obj;
+		if (other.getContractInvoice().getId() == this.getContractInvoice().getId()) {
+			return true;
+		} else
+			return false;
+	}
 }

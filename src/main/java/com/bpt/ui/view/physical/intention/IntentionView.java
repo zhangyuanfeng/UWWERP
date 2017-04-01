@@ -57,7 +57,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 	private Button searchBtn;
 	private ApplicationContext context;
 	private OfferRespond offerRespond;
-
+	
 	public IntentionView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contractService = context.getBean(ContractService.class);
@@ -71,12 +71,12 @@ public class IntentionView extends CustomComponent implements BaseView {
 	}
 
 	public void initUI() {
+		setSizeFull();
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		setCompositionRoot(mainLayout);
 
 		// 工具条布局
 		CssLayout barlayout = new CssLayout();
@@ -84,13 +84,9 @@ public class IntentionView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(barlayout);
 
 		// 选项
-		MenuBar menuBar = buildMenuBar();
+		CssLayout menuBar = buildMenuBar();
 		barlayout.addComponent(menuBar);
 
-		// 搜索条件
-		searchBtn = new Button("Search By Condition");
-		searchBtn.addStyleName("erp-btn erp-primary");
-		mainLayout.addComponent(searchBtn);
 
 		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
@@ -105,12 +101,6 @@ public class IntentionView extends CustomComponent implements BaseView {
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1.0f);
 
-		// 添加
-		addIntention = new Button("New Offer");
-		addIntention.setIcon(FontAwesome.PLUS);
-		addIntention.addStyleName("erp-btn erp-primary erp-pull-right");
-		barlayout.addComponent(addIntention);
-
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
@@ -118,29 +108,29 @@ public class IntentionView extends CustomComponent implements BaseView {
 	private VerticalLayout buildTable() {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
+        
 		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
-		//mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		return mainLayout;
 	}
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		filterTable.addStyleName("erp-table erp-table-striped");
-		filterTable.setPageLength(10);
-		filterTable.setWidth("100%");
-
-		filterTable.setFilterDecorator(new OperationFilterDecorator());
-		filterTable.setFilterGenerator(new OperationFilterGenerator());
-
-		// 控制过滤框是否显示
+		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-
-		filterTable.setColumnCollapsingAllowed(true);
-
-		filterTable.setColumnReorderingAllowed(true);
+		filterTable.addStyleName("erp-table erp-table-striped");
+ 
+		filterTable.setSelectable(true);
+		filterTable.setImmediate(true);
+		filterTable.setMultiSelect(true);
+ 
+        filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
+        filterTable.setColumnReorderingAllowed(true);
+        filterTable.setColumnCollapsingAllowed(true);
+        filterTable.setFilterDecorator(new OperationFilterDecorator());
+        filterTable.setFilterGenerator(new OperationFilterGenerator());
+        
+        
 		List<OfferRespond> respondOfferList = requestOffer.queryOffer(null);
 		container = new BeanItemContainer<OfferRespond>(OfferRespond.class);
 		container.addAll(respondOfferList);
@@ -235,24 +225,39 @@ public class IntentionView extends CustomComponent implements BaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-
+		
 	}
 
 	public void refresh() {
 		container.removeAllItems();
 		container.addAll(requestOffer.queryOffer(null));
 	}
-
-	private MenuBar buildMenuBar() {
-		status = new MenuBar();
-		status.addStyleName("erp-menubar");
-		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Offer");
-		for (ContractStatus contractStatus : contractStatusList) {
+	private CssLayout buildMenuBar() {
+        // 工具条布局
+        CssLayout mainLayout = new CssLayout();
+        mainLayout.setWidth("100%");
+ 
+        status = new MenuBar();
+        status.addStyleName("erp-menubar");
+        mainLayout.addComponent(status);
+        List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Offer");
+        for (ContractStatus contractStatus : contractStatusList) {
 			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);
 		}
-		return status;
-
-	}
+ 
+        // 按钮
+        addIntention = new Button("New Offer");
+        addIntention.setIcon(FontAwesome.PLUS);
+        addIntention.addStyleName("erp-btn erp-primary erp-pull-right");
+        mainLayout.addComponent(addIntention);
+ 
+        searchBtn = new Button("Set Condition");
+        searchBtn.setIcon(FontAwesome.SEARCH);
+        searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+        mainLayout.addComponent(searchBtn);
+ 
+        return mainLayout;
+    }
 
 	class SearchCommand implements Command {
 

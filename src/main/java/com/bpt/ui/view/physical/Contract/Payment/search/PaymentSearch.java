@@ -59,8 +59,9 @@ public class PaymentSearch extends CustomComponent {
 
 	private PaymentRequest paymentRequest = new PaymentRequest();
 
-	public PaymentSearch(Item paymentRole) {
+	public PaymentSearch(Item paymentRole,PaymentView paymentView) {
 		paymentRequest.setPaymentRole(paymentRole);
+		this.paymentView = paymentView;
 	}
 
 	public PaymentRequest getPaymentRequest() {

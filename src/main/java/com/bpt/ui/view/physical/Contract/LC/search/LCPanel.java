@@ -288,12 +288,13 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("issuingBank", "Issuing Bank");
 		table.setColumnHeader("expiryDate", "Expiry Date");
 		table.setColumnHeader("dueDate", "Due Date");
+		table.setColumnHeader("documentsPresentationDate", "Documents presentation date");
 		table.setColumnHeader("finaceOperater", "FinaceOperater");
 		table.setColumnHeader("group", "Group");
 		table.setColumnHeader("action", "Action");
 
 		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate","beneficiary","counterCompanyCode", "commodity","price","qunatity", "amount","issuingBank",
-				"expiryDate", "dueDate", "finaceOperater", "group", "action");
+				"expiryDate", "dueDate", "documentsPresentationDate","finaceOperater", "group", "action");
 		table.setSizeFull();
 		return table;
 	}

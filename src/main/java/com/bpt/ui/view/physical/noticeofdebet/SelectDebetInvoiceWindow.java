@@ -135,22 +135,19 @@ public class SelectDebetInvoiceWindow extends Window {
 		infoTable.setColumnHeader("counterParty", "Counterparty");
 		infoTable.setColumnHeader("invoiceDetail", "Invoice Detail");
 		infoTable.setColumnHeader("amount", "Total Amount");
-		infoTable.setColumnHeader("balAmount", "Bal. Amount");
 		infoTable.setColumnHeader("currency", "Currency");
 
-		infoTable.setPageLength(5);
+		infoTable.setPageLength(10);
 		
 		infoTable.addContainerProperty("select", CheckBox.class, null);
 		infoTable.addContainerProperty("invoiceType", Label.class, null);
 		infoTable.addContainerProperty("counterParty", Label.class, null);
 		infoTable.addContainerProperty("invoiceDetail", Label.class, null);
-		infoTable.addContainerProperty("balAmount", Label.class, null);
 		infoTable.addContainerProperty("amount", Label.class, null);
 		infoTable.addContainerProperty("currency", Label.class, null);
 		infoTable.addContainerProperty("id", Label.class, null);
 
-		infoTable.setVisibleColumns("select", "id", "invoiceType", "counterParty", "invoiceDetail", "amount",
-				"balAmount", "currency");
+		infoTable.setVisibleColumns("select", "id", "invoiceType", "counterParty", "invoiceDetail", "amount", "currency");
 		return infoTable;
 
 	}
@@ -168,15 +165,14 @@ public class SelectDebetInvoiceWindow extends Window {
 			if (CounterpartyValue.getValue() != null) {
 				tmp = (Company) CounterpartyValue.getValue();
 			}
-			// 根据公司找到该公司下有效的发票(不包括Draft,Request,Rejected,Cancel这四种状态的发票) 只查询(cerdit,debit两种类型)
-			contractInvoiceList = contractInvoiceDetailService.findByCompanyAndInvoiceAndNotStatus(tmp.getId(), invoiceRefValue.getValue());
+			// 根据公司找到该公司下有效的发票(不包括Draft,Request,Rejected,Cancel这四种状态的发票)
+			contractInvoiceList = contractInvoiceDetailService.findByCounterpartyAndNotStatus(tmp.getId());
 			// 向Tableh中添加发票数据
 			initData();
 		});
 
 		submitBtn.addClickListener(e -> {
 			submitBtn.setEnabled(false);
-			noticeDebetDetailList.clear();
 			for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
 				int iid = (Integer) ids.next();
 				com.vaadin.data.Item item = infoTable.getItem(iid);
@@ -191,11 +187,12 @@ public class SelectDebetInvoiceWindow extends Window {
 							.findById(new Integer(id.getValue()).intValue());
 
 					noticeDebetDetail.setContractInvoice(contractInvoice);
-					noticeDebetDetailList.add(noticeDebetDetail);
+					if(!selectNoticeDebetDetailList.contains(noticeDebetDetail))
+						selectNoticeDebetDetailList.add(noticeDebetDetail);
 				}
 			}
 			// 将得到的催款单详细的集合返回上一界面，添加到table中
-			addNoticeDebetWindow.initEditNoticeDebet(noticeDebetDetailList);
+			addNoticeDebetWindow.initEditNoticeDebet(selectNoticeDebetDetailList);
 			close();
 		});
 	}
@@ -229,7 +226,7 @@ public class SelectDebetInvoiceWindow extends Window {
 			Label currency = new Label(contractInvoice.getCurrency().getName());
 			Label id = new Label(contractInvoice.getId().toString());
 
-			Object[] linesTypical = new Object[8];
+			Object[] linesTypical = new Object[7];
 			linesTypical[0] = select;
 			linesTypical[1] = id;
 			linesTypical[2] = invoiceType;
@@ -240,7 +237,6 @@ public class SelectDebetInvoiceWindow extends Window {
 			infoTable.addItem(linesTypical, new Integer(j));
 			j++;
 		}
-		infoTable.setPageLength(infoTable.getItemIds().size());
 	}
 
 	public void initData(List<NoticeDebetDetail> selectNoticeDebetDetailList) {

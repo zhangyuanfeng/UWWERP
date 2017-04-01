@@ -16,7 +16,8 @@ letterofcredit.id AS 'lcId',
 	letterofcredit.lc_amount AS 'amount',
 	issuingBankcompany.company_code AS 'issuingBank',
 	letterofcredit.expiry_date AS 'expiryDate',
-	letterofcredit.due_date AS 'dueDate',
+letterofcredit.doc_recive_date AS 'documentsPresentationDate',
+	letterofcredit.due_date AS 'docPresentationDate',
 	ref.operationuser AS 'finaceOperater',
 	ref.team_name AS 'group'
 FROM

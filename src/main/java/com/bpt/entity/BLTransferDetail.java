@@ -9,7 +9,7 @@ import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "bl_transfer")
+@Table(name = "bl_transfer_detail")
 public class BLTransferDetail {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)

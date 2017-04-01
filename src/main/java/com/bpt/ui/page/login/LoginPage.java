@@ -2,15 +2,11 @@ package com.bpt.ui.page.login;
 
 import java.util.Date;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 
 import com.bpt.ui.MainUI;
 import com.bpt.ui.event.LoginEvent;
 import com.bpt.util.RSAUtils;
-import com.vaadin.data.Property;
-import com.vaadin.data.util.ObjectProperty;
 import com.vaadin.event.ShortcutAction.KeyCode;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.Alignment;
@@ -21,7 +17,6 @@ import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Image;
 import com.vaadin.ui.PasswordField;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
@@ -42,9 +37,6 @@ public class LoginPage extends CustomComponent {
 	private PasswordField password;
 
 	private CheckBox keep;
-	private Image picture;
-	@Autowired
-	private ApplicationContext context;
 
 	public LoginPage() {
 		initUI();
@@ -98,16 +90,6 @@ public class LoginPage extends CustomComponent {
 		return loginPanel;
 	}
 
-	private Component buildPicture() {
-		VerticalLayout mainLayout = new VerticalLayout();
-		picture = new Image();
-		picture.setWidth("100px");
-		picture.setHeight("100px");
-		mainLayout.addComponent(picture);
-		mainLayout.setComponentAlignment(picture, Alignment.MIDDLE_CENTER);
-		return mainLayout;
-	}
-
 	private Component buildSign() {
 
 		HorizontalLayout signlay = new HorizontalLayout();
@@ -136,13 +118,13 @@ public class LoginPage extends CustomComponent {
 				String keepValue = "N";
 				if (keep.getValue())
 					keepValue = "Y";
-				
-				//加密数据
-				
-				String crytedAccount = RSAUtils.encrypt(email.getValue()+"&"+new Date().getTime());
-				String crytedPassword = RSAUtils.encrypt(password.getValue()+"&"+new Date().getTime());
 
-				MainUI.getEventBus().post(new LoginEvent(crytedAccount,crytedPassword,keepValue));
+				// 加密数据
+
+				String crytedAccount = RSAUtils.encrypt(email.getValue() + "&" + new Date().getTime());
+				String crytedPassword = RSAUtils.encrypt(password.getValue() + "&" + new Date().getTime());
+
+				MainUI.getEventBus().post(new LoginEvent(crytedAccount, crytedPassword, keepValue));
 			}
 		});
 
@@ -154,10 +136,10 @@ public class LoginPage extends CustomComponent {
 		fieldsName.addStyleName("erp-login-username");
 		fieldsName.setWidth("100%");
 		// fieldsName.addStyleName("fields");
-		
+
 		email = new TextField();
 		email.setInputPrompt("Email");
-		
+
 		// email.setWidth("100%");
 		// email.setIcon(FontAwesome.ENVELOPE);
 		// email.addStyleName(ValoTheme.TEXTFIELD_INLINE_ICON);
@@ -185,13 +167,13 @@ public class LoginPage extends CustomComponent {
 	}
 
 	public void init(LoginEvent event) {
-		
-		if (event.getDecodeAccount() != null){
+
+		if (event.getDecodeAccount() != null) {
 			email.setValue(event.getDecodeAccount());
 		}
-			
-		if (event.getDecodePassword() != null){
-				password.setValue(event.getDecodePassword());
+
+		if (event.getDecodePassword() != null) {
+			password.setValue(event.getDecodePassword());
 		}
 		/*
 		 * if (event.getPictureURL() != null) { ByteArrayOutputStream

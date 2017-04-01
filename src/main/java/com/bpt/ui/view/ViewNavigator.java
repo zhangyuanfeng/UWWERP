@@ -8,17 +8,13 @@ import com.bpt.ui.page.PathBar;
 import com.vaadin.navigator.Navigator;
 import com.vaadin.navigator.ViewChangeListener;
 import com.vaadin.navigator.ViewProvider;
-import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.ui.ComponentContainer;
 import com.vaadin.ui.UI;
 
 @SuppressWarnings("serial")
 public class ViewNavigator extends Navigator {
-	
 
 	public ViewNavigator(ComponentContainer container, ViewProvider provider, PathBar pathBar) {
-		
-
 
 		// 创建Navigator
 		super(UI.getCurrent(), container);
@@ -60,6 +56,6 @@ public class ViewNavigator extends Navigator {
 
 		// 需要在添加视图改变监听器后，才可以设置默认导航到主视图
 		navigateTo(ViewType.HOME.getViewName());
-	
+
 	}
 }

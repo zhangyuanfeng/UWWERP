@@ -7,7 +7,6 @@ import org.activiti.engine.task.Task;
 
 import org.activiti.engine.task.TaskQuery;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.VaadinRequest;
 import com.vaadin.spring.annotation.SpringUI;
@@ -22,123 +21,143 @@ import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @SpringUI(path = "activiti")
-public class activitiUI extends UI{
+public class activitiUI extends UI {
 
 	@Autowired
-	private ApplicationContext context;
-	
-    @Autowired
-    TaskService taskService;
-    
-    @Autowired
-    IdentityService identityService;
-	
+	TaskService taskService;
+
+	@Autowired
+	IdentityService identityService;
+
 	@Override
 	protected void init(VaadinRequest request) {
 		// TODO Auto-generated method stub
-		// 主界面采取左右布局，作为菜单，又为视图容器	
+		// 主界面采取左右布局，作为菜单，又为视图容器
 		BeanItemContainer container = new BeanItemContainer<Task>(Task.class);
-		
-		
+
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		
+
 		HorizontalLayout actionLayout = new HorizontalLayout();
 		ComboBox userName = new ComboBox();
-		for(User people:identityService.createUserQuery().list()){
+		for (User people : identityService.createUserQuery().list()) {
 			userName.addItem(people.getId());
 		}
 
 		Button search = new Button("search");
 		actionLayout.addComponent(userName);
 		actionLayout.addComponent(search);
-		
-		search.addClickListener(e->{
+
+		search.addClickListener(e -> {
 			TaskQuery yuanfengtask = taskService.createTaskQuery().taskCandidateUser((String) userName.getValue());
 			container.removeAllItems();
 			container.addAll(yuanfengtask.list());
 		});
-		
+
 		Button start = new Button("start");
-		
+
 		mainLayout.addComponent(actionLayout);
-		
+
 		Table table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
 		table.setContainerDataSource(container);
-		
-		table.setColumnHeader("taskId","Task Id");
-		table.setColumnHeader("taskName","Task Name");
-		table.setColumnHeader("taskCandidate","Task Candidate");
-		table.setColumnHeader("taskTime","Task Time");
-		table.setColumnHeader("action","Action");
-		
-		table.addGeneratedColumn("taskId", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Task elementData = (Task) itemId;
-		    	return new Label(elementData.getId());
-		    	
-		    }
+
+		table.setColumnHeader("taskId", "Task Id");
+		table.setColumnHeader("taskName", "Task Name");
+		table.setColumnHeader("taskCandidate", "Task Candidate");
+		table.setColumnHeader("taskTime", "Task Time");
+		table.setColumnHeader("action", "Action");
+
+		table.addGeneratedColumn("taskId", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Task elementData = (Task) itemId;
+				return new Label(elementData.getId());
+
+			}
 		});
-		
-		table.addGeneratedColumn("taskName", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Task elementData = (Task) itemId;
-		    	return new Label(elementData.getName());
-		    	
-		    }
+
+		table.addGeneratedColumn("taskName", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Task elementData = (Task) itemId;
+				return new Label(elementData.getName());
+
+			}
 		});
-		
-		table.addGeneratedColumn("taskCandidate", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Task elementData = (Task) itemId;
-		    	return new Label((String) taskService.getVariable(elementData.getId(), "cost_center"));
-		    	
-		    }
+
+		table.addGeneratedColumn("taskCandidate", new ColumnGenerator() { // or
+																			// instead
+																			// of
+																			// "Action"
+																			// you
+																			// can
+																			// add
+																			// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Task elementData = (Task) itemId;
+				return new Label((String) taskService.getVariable(elementData.getId(), "cost_center"));
+
+			}
 		});
-		
-		table.addGeneratedColumn("taskTime", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Task elementData = (Task) itemId;
-		    	return new Label(elementData.getCreateTime().toGMTString());
-		    	
-		    }
+
+		table.addGeneratedColumn("taskTime", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Task elementData = (Task) itemId;
+				return new Label(elementData.getCreateTime().toGMTString());
+
+			}
 		});
-		
-		table.addGeneratedColumn("action", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Task elementData = (Task) itemId;
-		    	Button Compeleted = new Button("Completed"); 
-		    	Compeleted.addClickListener(e->{
-		    		taskService.claim(elementData.getId(), (String) userName.getValue());
-		    		taskService.complete(elementData.getId());
-					TaskQuery yuanfengtask = taskService.createTaskQuery().taskCandidateUser((String) userName.getValue());
+
+		table.addGeneratedColumn("action", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Task elementData = (Task) itemId;
+				Button Compeleted = new Button("Completed");
+				Compeleted.addClickListener(e -> {
+					taskService.claim(elementData.getId(), (String) userName.getValue());
+					taskService.complete(elementData.getId());
+					TaskQuery yuanfengtask = taskService.createTaskQuery()
+							.taskCandidateUser((String) userName.getValue());
 					container.removeAllItems();
 					container.addAll(yuanfengtask.list());
-		    	});
-		    	return Compeleted;
-		    	
-		    }
+				});
+				return Compeleted;
+
+			}
 		});
-		
-		
+
 		mainLayout.addComponent(table);
 		setContent(mainLayout);
 
 		// 添加主菜单
-		table.setVisibleColumns("taskId","taskName","taskCandidate","taskTime","action");
+		table.setVisibleColumns("taskId", "taskName", "taskCandidate", "taskTime", "action");
 		table.setWidth("100%");
 	}
 

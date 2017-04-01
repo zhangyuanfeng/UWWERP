@@ -1,6 +1,5 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -15,7 +14,6 @@ import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
-import com.bpt.entity.UserMemeber;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
@@ -28,7 +26,6 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -55,7 +52,7 @@ import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
-//@UIScope
+// @UIScope
 @SpringView(name = ContractDetailAddView.CONTRACT_ADD)
 public class ContractDetailAddView extends CustomComponent implements BaseView {
 
@@ -246,23 +243,24 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			TeamContainer.removeAllItems();
 
 			if (e.getProperty().getValue() == null) {
-//				TeamValue.setRequired(false);
+				// TeamValue.setRequired(false);
 			} else {
 				User user = (User) e.getProperty().getValue();
 
-				List<CompanyTeam> teamList = userMemeberService.findTeamByUserAndDepartmentName(user, "Business Department");
+				List<CompanyTeam> teamList = userMemeberService.findTeamByUserAndDepartmentName(user,
+						"Business Department");
 
 				TeamContainer.removeAllItems();
 				TeamContainer.addAll(teamList);
-				
+
 				// 设置标题
 				for (CompanyTeam team : teamList) {
 					String teamNmae = StringUtils.ObjectToString(team.getName());
 					String companyCode = "";
 					if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
 						companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-					
-					TeamValue.setItemCaption(team, teamNmae + "("+ companyCode +")");
+
+					TeamValue.setItemCaption(team, teamNmae + "(" + companyCode + ")");
 				}
 
 				// TeamValue.setRequired(true);
@@ -299,20 +297,20 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 				return;
 			}
 
-			List<CompanyTeam> teamList = 
-					userMemeberService.findTeamByUserAndDepartmentName((User) TraderValue.getValue(), "Business Department");
-			
+			List<CompanyTeam> teamList = userMemeberService
+					.findTeamByUserAndDepartmentName((User) TraderValue.getValue(), "Business Department");
+
 			TeamContainer.removeAllItems();
 			TeamContainer.addAll(teamList);
-			
+
 			// 设置标题
 			for (CompanyTeam team : teamList) {
 				String teamNmae = StringUtils.ObjectToString(team.getName());
 				String companyCode = "";
 				if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
 					companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-				
-				TeamValue.setItemCaption(team, teamNmae + "("+ companyCode +")");
+
+				TeamValue.setItemCaption(team, teamNmae + "(" + companyCode + ")");
 			}
 		});
 
@@ -386,7 +384,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		CounterpartyValue.clear();
 		if (contract.getCounterpartyId() != null)
 			CounterpartyValue.setValue(contract.getCounterpartyId());
-		
+
 		OperationUserValue.setValue(getCurrentUser());
 
 		additionalRemarksValue.clear();
@@ -408,7 +406,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		TraderValue.clear();
 		if (contract.getTraderId() != null)
 			TraderValue.setValue(contract.getTraderId());
-		else TraderValue.setValue(getCurrentUser());
+		else
+			TraderValue.setValue(getCurrentUser());
 
 		ciqDueDateValue.clear();
 		if (contract.getCiqDueDate() != null)
@@ -417,7 +416,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		CounterpartyRefValue.clear();
 		if (contract.getCounterpartyRef() != null)
 			CounterpartyRefValue.setValue(contract.getCounterpartyRef());
-		//Edit.setEnabled(true);
+		// Edit.setEnabled(true);
 	}
 
 	private ERPPanel buildEditMainInfo() {
@@ -459,8 +458,6 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		roleValue.setContainerDataSource(roleValueContainer);
 		roleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		roleValue.setItemCaptionPropertyId("name");
-		
-		
 
 		// Status
 		Label statusLabel = new Label("Status:");
@@ -554,7 +551,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		BrokerValue.setContainerDataSource(BrokerValueContainer);
 		BrokerValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		BrokerValue.setItemCaptionPropertyId("companyCode");
-		
+
 		// ****************************** Line 4 *****************************
 		// Contract Date:
 		Label ContractDate = new Label("Contract Date:");
@@ -629,7 +626,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		TeamContainer = new BeanItemContainer<CompanyTeam>(CompanyTeam.class);
 		TeamValue.setContainerDataSource(TeamContainer);
 		TeamValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		
+
 		// Operation User
 		Label OperationUser = new Label("Operation User:");
 		OperationUser.addStyleName("erp-form-label");
@@ -788,7 +785,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			contract.setAdditionalRemarks(additionalRemarksValue.getValue());
 		if (OperationUserValue.getValue() != null)
 			contract.setOperationUserId((User) OperationUserValue.getValue());
-		
+
 		if (CounterpartyRefValue.getValue() != null)
 			contract.setCounterpartyRef(CounterpartyRefValue.getValue());
 		else

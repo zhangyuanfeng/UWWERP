@@ -1,8 +1,6 @@
 package com.bpt.repository;
 
 import java.util.List;
-import java.util.Set;
-
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -21,25 +19,25 @@ import com.bpt.entity.Item;
 public interface ContractRepository extends CrudRepository<Contract, Integer> {
 
 	public Contract findById(Integer id);
-	
-	@Query("select c.contractId from Contract c where c.id = ?1 ")	 
+
+	@Query("select c.contractId from Contract c where c.id = ?1 ")
 	public String findContractIdById(Integer id);
 
 	public Contract findByContractId(String contractid);
-	
-	public List<Contract> findByPaymentTermIdAndStatusId(Item paymentTerm,ContractStatus statusId);
+
+	public List<Contract> findByPaymentTermIdAndStatusId(Item paymentTerm, ContractStatus statusId);
 
 	public List<Contract> findAll();
-	
+
 	public List<Contract> findByStatusId(ContractStatus statusId);
 
-	@Query("select c from Contract c where c.statusId.statusName like :condition%")	 
-	public List<Contract> findByStatusIdName(@Param("condition")  String condition);
+	@Query("select c from Contract c where c.statusId.statusName like :condition%")
+	public List<Contract> findByStatusIdName(@Param("condition") String condition);
 
-	@Query("select c from Contract c where c.statusId.id != :statusId")	 
+	@Query("select c from Contract c where c.statusId.id != :statusId")
 	public List<Contract> findByNotStatusId(@Param("statusId") Integer statusId);
-	
-	@Query("select c,cr from Contract c,Contractresource cr where c.id=cr.contract ")	 
+
+	@Query("select c,cr from Contract c,Contractresource cr where c.id=cr.contract ")
 	public List<Contract> findByContractId();
-		
+
 }

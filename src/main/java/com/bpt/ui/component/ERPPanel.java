@@ -1,14 +1,13 @@
 package com.bpt.ui.component;
 
-import com.vaadin.ui.Button;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
-public class ERPPanel extends VerticalLayout{
-	
+public class ERPPanel extends VerticalLayout {
+
 	@SuppressWarnings("unused")
 	private CssLayout wrappanel;
 	private VerticalLayout panelStyle;
@@ -20,119 +19,121 @@ public class ERPPanel extends VerticalLayout{
 	private String panelWidth = "";
 	@SuppressWarnings("unused")
 	private String paenlHeight = "";
-	private Integer headerHeight = 30;//42;
 	private CssLayout panelBottom;
-	
+
 	public ERPPanel() {
 		initUI();
 	}
-	
+
 	private void initUI() {
-		
-		//布局
+
+		// 布局
 		panelStyle = new VerticalLayout();
 		panelStyle.setWidth("100%");
 		panelStyle.addStyleName("erp-card erp-card-footer-hidden");
-		//wrappanel.addComponent(panelStyle);
-		//头部
-		panelHeader=new CssLayout();
-		//panelHeader.setHeight(headerHeight+"px");
+		// wrappanel.addComponent(panelStyle);
+		// 头部
+		panelHeader = new CssLayout();
+		// panelHeader.setHeight(headerHeight+"px");
 		panelHeader.addStyleName("erp-card-header");
 		panelHeader.setWidth("100%");
 		panelStyle.addComponent(panelHeader);
-		phlabel=new Label("");
+		phlabel = new Label("");
 		phlabel.addStyleName("erp-fs-14 erp-pull-left");
 		phlabel.setWidth("");
 		panelHeader.addComponents(phlabel);
-		
-		//头部组件容器
+
+		// 头部组件容器
 		panelHeaderComponentContainer = new CssLayout();
 		panelHeaderComponentContainer.addStyleName("erp-pull-right");
 		panelHeader.addComponent(panelHeaderComponentContainer);
-		
-		//身体
+
+		// 身体
 		panelBody = new CssLayout();
 		panelBody.addStyleName("erp-card-body");
 		panelBody.setWidth("100%");
 		panelStyle.addComponent(panelBody);
 		panelStyle.setExpandRatio(panelBody, 1.0f);
-		//底部
+		// 底部
 		panelBottom = new CssLayout();
 		panelBottom.addStyleName("erp-card-footer");
 		panelBottom.setWidth("100%");
 		panelStyle.addComponent(panelBottom);
-		
+
 		addComponent(panelStyle);
 		setSizeFull();
 	}
-	
-	//设置高度
-	public void setPanelHeight(String height){
-		if(height.equals("100%")){
+
+	// 设置高度
+	public void setPanelHeight(String height) {
+		if (height.equals("100%")) {
 			this.setHeight(height);
 			panelStyle.setHeight(height);
-		}else{
-			
+		} else {
+
 			Float headerHeight = panelHeader.getHeight();
 			Float bottomHeight = panelBottom.getHeight();
 			Float panelHeight = new Float(height);
-			panelHeight = headerHeight+bottomHeight;
-			this.setHeight(panelHeight+"px");
+			panelHeight = headerHeight + bottomHeight;
+			this.setHeight(panelHeight + "px");
 			panelBody.setHeight(height);
 		}
 	}
+
 	@SuppressWarnings("unused")
-	private Float getPanelHeight(){
+	private Float getPanelHeight() {
 		return panelStyle.getHeight();
 	}
-	
-	//设置标题
-	public void setHeader(String headerTitel){
-		//标题
-		if(headerTitel.equals("")){
+
+	// 设置标题
+	public void setHeader(String headerTitel) {
+		// 标题
+		if (headerTitel.equals("")) {
 			panelHeader.setHeight("0");
 			panelHeader.addStyleName("erp-hidden");
-		}else{
-			phlabel.setValue(headerTitel);			
+		} else {
+			phlabel.setValue(headerTitel);
 		}
 	}
-	
-	//添加头部按钮
-	public void addHeaderComponents(Component component){
-		//样式
+
+	// 添加头部按钮
+	public void addHeaderComponents(Component component) {
+		// 样式
 		component.addStyleName("erp-pull-right");
 		panelHeaderComponentContainer.addComponent(component);
 	}
-	//添加头部组件
-	public void removeHeaderComponents(Component component){
+
+	// 添加头部组件
+	public void removeHeaderComponents(Component component) {
 		panelHeaderComponentContainer.removeComponent(component);
 	}
-	//删除所有头部组件
-	public void removeAllHeaderComponents(){
+
+	// 删除所有头部组件
+	public void removeAllHeaderComponents() {
 		panelHeaderComponentContainer.removeAllComponents();
 	}
-	
-	
-	//设置显示内容
-	public void addBodyContent(Component bodyCotent){
+
+	// 设置显示内容
+	public void addBodyContent(Component bodyCotent) {
 		VerticalLayout body = new VerticalLayout();
 		panelBody.addComponent(body);
 		body.addComponent(bodyCotent);
 	}
-	
-	//添加头部按钮
+
+	// 添加头部按钮
 	/**
 	 * 
 	 * @param component
-	 * @param pos  (left,right)
+	 * @param pos
+	 *            (left,right)
 	 */
-	public void addBottomComponents(Component component, String pos){
+	public void addBottomComponents(Component component, String pos) {
 		panelStyle.removeStyleName("erp-card-footer-hidden");
-		//样式
-		if(pos!=null){
-			component.addStyleName("erp-pull-"+pos);
+		// 样式
+		if (pos != null) {
+			component.addStyleName("erp-pull-" + pos);
 		}
 		panelBottom.addComponent(component);
 	}
-	
+
 }

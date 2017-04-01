@@ -10898,6 +10898,15 @@ div.v-layout.v-horizontal.v-widget {
 	color: #F44236 !important;
 }
 
+.steward .erp-txt-redd {
+	color: #F44236 !important;
+	text-decoration: underline;
+}
+
+.steward .erp-txt-lineth {
+	text-decoration: line-through;
+}
+
 .steward .erp-bg-white {
 	background: #ffffff !important;
 }

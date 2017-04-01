@@ -336,6 +336,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		Label payRole = new Label("Payment Role:");
 		gridLayout.addComponent(payRole, 4, 4);
 		payRoleBox = new ComboBox();
+		payRoleBox.setRequired(true);
+		payRoleBox.setRequiredError("Payment Role can not be null");
 		List<Item> payRoleList = itemService.findByGroup(51);
 		itemContainer = new BeanItemContainer<Item>(Item.class);
 		payRoleBox.setContainerDataSource(itemContainer);
@@ -354,10 +356,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			AddContractPaymentDetailWindow addContractPaymentDetailWindow = 
 					context.getBean(AddContractPaymentDetailWindow.class, AddContractPaymentWindow.this);
 			Company company = null;
-			if (table.size() > 0) {
+/*			if (table.size() > 0) {
 				String companyCode = table.getItem(1).getItemProperty("counterParty").toString();
 				company = companyService.findByCode(companyCode);
 			}
+*/			
+			if (CounterpartyValue.getValue() != null)
+				company = (Company) CounterpartyValue.getValue();
+			
 			addContractPaymentDetailWindow.initData(contract, PaymentDetailList, company);
 //			addContractPaymentDetailWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addContractPaymentDetailWindow);
@@ -922,14 +928,23 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	public void initEditPaymentData(List<ContractPaymentDetail> PaymentDetailList) {
 		Set<Integer> existSet = new HashSet<Integer>();
 		for (ContractPaymentDetail paymentOldDetail : this.PaymentDetailList) {
-			existSet.add(paymentOldDetail.getId());
+			existSet.add(paymentOldDetail.getContractInvoice().getId());
 		}
+		
+		List<ContractPaymentDetail> dtailList = new ArrayList<>();
 
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
-			CurrencyValue.setValue(paymentDetail.getCurrency().getName());
-			CounterpartyValue.setValue(paymentDetail.getContractInvoice().getCounterpartyId());
+			if (paymentDetail.getContractInvoice() == null)
+				continue;
+			
+			if (CurrencyValue.getValue() == null && paymentDetail.getCurrency() != null)
+				CurrencyValue.setValue(paymentDetail.getCurrency().getName());
+			if (CounterpartyValue.getValue() == null && paymentDetail.getContractInvoice().getCounterpartyId() != null)
+				CounterpartyValue.setValue(paymentDetail.getContractInvoice().getCounterpartyId());
 
-			if (!existSet.contains(paymentDetail.getId())) {
+			if (!existSet.contains(paymentDetail.getContractInvoice().getId())) {
+				dtailList.add(paymentDetail);
+				
 				Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
 				Label invoiceType = new Label();
 				if (paymentDetail.getContractInvoice().getInvoiceType() != null) {
@@ -1005,8 +1020,9 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			}
 		}
 
-		table.setPageLength(table.getItemIds().size());
-		this.PaymentDetailList.addAll(PaymentDetailList);
+//		table.setPageLength(table.getItemIds().size());
+		table.setPageLength(3);
+		this.PaymentDetailList.addAll(dtailList);
 	}
 
 	// 提交后关闭

@@ -2,7 +2,6 @@ package com.bpt.entity;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import javax.persistence.Column;
@@ -17,14 +16,13 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
-
 /**
  * The persistent class for the price_component database table.
  * 
  */
 @Entity
-@Table(name="contractresource_price")
-@NamedQuery(name="ContractResourcePrice.findAll", query="SELECT p FROM ContractResourcePrice p")
+@Table(name = "contractresource_price")
+@NamedQuery(name = "ContractResourcePrice.findAll", query = "SELECT p FROM ContractResourcePrice p")
 public class ContractResourcePrice implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -33,136 +31,108 @@ public class ContractResourcePrice implements Serializable {
 	private Integer id;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="contractresource_id")
+	@JoinColumn(name = "contractresource_id")
 	private Contractresource contractResource;
 
-	@Column(name="component_detail")
+	@Column(name = "component_detail")
 	private String componentDetail;
 
-	@Column(name="component_name")
+	@Column(name = "component_name")
 	private String componentName;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="price_type")
+	@JoinColumn(name = "price_type")
 	private Item priceType;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="uom_type")
+	@JoinColumn(name = "uom_type")
 	private Item uomType;
-	
-	@Column(name="value_precision")
+
+	@Column(name = "value_precision")
 	private Integer precision;
 
-	//用于临时存储增加的priceQp信息
+	// 用于临时存储增加的priceQp信息
 	@Transient
 	private List<ResourcePriceQp> resourcePriceQps = new ArrayList<ResourcePriceQp>();
-	
+
 	public ContractResourcePrice() {
 	}
 
-	
-	
 	public Integer getId() {
 		return id;
 	}
-
-
 
 	public void setId(Integer id) {
 		this.id = id;
 	}
 
-
-
 	public Contractresource getContractResource() {
 		return contractResource;
 	}
-
-
 
 	public void setContractResource(Contractresource contractResource) {
 		this.contractResource = contractResource;
 	}
 
-
-
 	public String getComponentDetail() {
 		return componentDetail;
 	}
-
-
 
 	public void setComponentDetail(String componentDetail) {
 		this.componentDetail = componentDetail;
 	}
 
-
-
 	public String getComponentName() {
 		return componentName;
 	}
-
-
 
 	public void setComponentName(String componentName) {
 		this.componentName = componentName;
 	}
 
-
-
 	public Item getPriceType() {
 		return priceType;
 	}
-
-
 
 	public void setPriceType(Item priceType) {
 		this.priceType = priceType;
 	}
 
-
-
 	public Item getUomType() {
 		return uomType;
 	}
-
-
 
 	public void setUomType(Item uomType) {
 		this.uomType = uomType;
 	}
 
-
-
 	public Integer getPrecision() {
 		return precision;
 	}
-
-
 
 	public void setPrecision(Integer precision) {
 		this.precision = precision;
 	}
 
-	public void addResourcePriceQp(ResourcePriceQp resourcePriceQp){
+	public void addResourcePriceQp(ResourcePriceQp resourcePriceQp) {
 		this.resourcePriceQps.add(resourcePriceQp);
 	}
-	
-	public void addResourcePriceQp(List<ResourcePriceQp> resourcePriceQps){
-		for (ResourcePriceQp qp:resourcePriceQps){
+
+	public void addResourcePriceQp(List<ResourcePriceQp> resourcePriceQps) {
+		for (ResourcePriceQp qp : resourcePriceQps) {
 			this.resourcePriceQps.add(qp);
 		}
 	}
-	
-	public List<ResourcePriceQp> getResourcePriceQps(){
+
+	public List<ResourcePriceQp> getResourcePriceQps() {
 		return this.resourcePriceQps;
 	}
-	
-	public void setResourcePriceQps(List<ResourcePriceQp> resourcePriceQps ){
+
+	public void setResourcePriceQps(List<ResourcePriceQp> resourcePriceQps) {
 		this.resourcePriceQps = resourcePriceQps;
 	}
 
-	public void clearResourcePriceQp(){
+	public void clearResourcePriceQp() {
 		this.resourcePriceQps.clear();
 	}
 

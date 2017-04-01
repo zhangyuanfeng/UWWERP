@@ -75,6 +75,7 @@ public class ContractView extends CustomComponent implements BaseView {
 	private ContractRespond  contractRespond;
 	
 	private Button searchBtn;
+	private Button addContract;
 	
 	
 	public ContractView(@Autowired ApplicationContext context) {
@@ -84,100 +85,81 @@ public class ContractView extends CustomComponent implements BaseView {
 		contractRequest=context.getBean(ContractRequest.class);
 		contractRespond=new ContractRespond();
 		init();
+		initEvent();
 	}
 
 	public void init() {
+		setSizeFull();
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		setCompositionRoot(mainLayout);
 		
-		//工具条布局
+		// 工具条布局
 		CssLayout barlayout = new CssLayout();
 		barlayout.setWidth("100%");
 		mainLayout.addComponent(barlayout);
 		
 		//选项
-		MenuBar menuBar = buildMenuBar();
+		CssLayout menuBar = buildMenuBar();
 		barlayout.addComponent(menuBar);
 		
-		//水瓶布局放置搜索按钮和新增按钮
-		HorizontalLayout btnLayout=new HorizontalLayout();
-		btnLayout.setWidth("100%");
-		searchBtn=new Button("Search By Condition");
-		searchBtn.addStyleName("erp-btn erp-primary");
-		btnLayout.addComponent(searchBtn);
-		btnLayout.setComponentAlignment(searchBtn, Alignment.BOTTOM_LEFT);
-		
-		searchBtn.addClickListener(e->{
-			SearchContractWindow window=context.getBean(SearchContractWindow.class);
-			window.initData(contractRespond);
-			UI.getCurrent().addWindow(window);
-		});
-		
-		//添加
-		Button addContract = new Button("New Contract");
-		addContract.setIcon(FontAwesome.PLUS);
-		addContract.addStyleName("erp-btn erp-primary");
-		btnLayout.addComponent(addContract);
-		btnLayout.setComponentAlignment(addContract, Alignment.BOTTOM_RIGHT);
-		addContract.addClickListener(e -> {
-			UI.getCurrent().getNavigator().navigateTo(ContractDetailAddView.CONTRACT_ADD);
-			// ContractDetailAddView view = (ContractDetailAddView)
-			// UI.getCurrent().getNavigator().getCurrentView();
-		});
-		mainLayout.addComponent(btnLayout);
-		
-		//表格数据布局
+		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
 		contentLayout.setSpacing(true);
 		contentLayout.setSizeFull();
 		mainLayout.addComponent(contentLayout);
-		mainLayout.setExpandRatio(contentLayout,1f);
-	
-		//数据表
-		VerticalLayout tableLayout = buildTable();
-
-		contentLayout.addComponent(tableLayout);
-		contentLayout.setExpandRatio(tableLayout,1f);
+		mainLayout.setExpandRatio(contentLayout, 1f);
+		
+		
+		// 数据表
+		VerticalLayout table = buildTable();
+		table.setSizeFull();
+		contentLayout.addComponent(table);
+		contentLayout.setExpandRatio(table, 1.0f);
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
+	
+	public void initEvent() {
+		 addContract.addClickListener(e -> {
+				UI.getCurrent().getNavigator().navigateTo(ContractDetailAddView.CONTRACT_ADD);
+			});
+		 searchBtn.addClickListener(e->{
+				SearchContractWindow window=context.getBean(SearchContractWindow.class);
+				window.initData(contractRespond);
+				UI.getCurrent().addWindow(window);
+			});
+		
+	}
 
 	private VerticalLayout buildTable() {
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		
 		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
-		List<Integer> pageLengths = new ArrayList<Integer>();
-        pageLengths.add(5);
-        pageLengths.add(10);
-        pageLengths.add(15);
-        PagedFilterControlConfig tableconfig= new PagedFilterControlConfig();
-        tableconfig.setPageLengthsAndCaptions(pageLengths);
-		mainLayout.addComponent(pagedFilterTable.createControls(tableconfig));
+		
 		return mainLayout;
 	}
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		filterTable.addStyleName("erp-table erp-table-striped");
-		filterTable.setPageLength(10);
-		filterTable.setWidth("100%");
-
-		filterTable.setFilterDecorator(new OperationFilterDecorator());
-		filterTable.setFilterGenerator(new OperationFilterGenerator());
-
-		// 控制过滤框是否显示
+		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
-
-		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-
-		filterTable.setColumnCollapsingAllowed(true);
-
-		filterTable.setColumnReorderingAllowed(true);
+		filterTable.addStyleName("erp-table erp-table-striped");
+ 
+		filterTable.setSelectable(true);
+		filterTable.setImmediate(true);
+		filterTable.setMultiSelect(true);
+ 
+        filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
+        filterTable.setColumnReorderingAllowed(true);
+        filterTable.setColumnCollapsingAllowed(true);
+        filterTable.setFilterDecorator(new OperationFilterDecorator());
+        filterTable.setFilterGenerator(new OperationFilterGenerator());
 		List<ContractRespond> respondOfferList = contractRequest.queryContract(null);
 		container = new BeanItemContainer<ContractRespond>(ContractRespond.class);
 		container.addAll(respondOfferList);
@@ -281,31 +263,44 @@ public class ContractView extends CustomComponent implements BaseView {
 				"counterParty", "contractType", "commodity", "quantity", "laycan","price",
 				"createDate","contractDate","operationUser","teamName","action");
 		
-		filterTable.setPageLength(10);
-
 		return filterTable;
 	}
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		init();
 	}
 	
 	public void refresh(){
-		init();
+		container.removeAllItems();
+		container.addAll(contractRequest.queryContract(contractRespond));
 	}
 
-	private MenuBar buildMenuBar() {
-
-		status = new MenuBar();
+	private CssLayout buildMenuBar() {
+        // 工具条布局
+        CssLayout mainLayout = new CssLayout();
+        mainLayout.setWidth("100%");
+ 
+        status = new MenuBar();
 		status.addStyleName("erp-menubar");
+		mainLayout.addComponent(status);
 		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Contract");
 		for (ContractStatus contractStatus : contractStatusList) {
 			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);
 		}
-		return status;
-
-	}
+ 
+        // 按钮
+		addContract = new Button("New Contract");
+		addContract.setIcon(FontAwesome.PLUS);
+        addContract.addStyleName("erp-btn erp-primary erp-pull-right");
+        mainLayout.addComponent(addContract);
+ 
+        searchBtn = new Button("Set Condition");
+        searchBtn.setIcon(FontAwesome.SEARCH);
+        searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+        mainLayout.addComponent(searchBtn);
+ 
+        return mainLayout;
+    }
 
 	class SearchCommand implements Command {
 
@@ -373,7 +368,6 @@ public class ContractView extends CustomComponent implements BaseView {
 	public void search(ContractRespond  contractRespond){
 		container.removeAllItems();
 		container.addAll(contractRequest.queryContract(contractRespond));
-
 	}
 
 }

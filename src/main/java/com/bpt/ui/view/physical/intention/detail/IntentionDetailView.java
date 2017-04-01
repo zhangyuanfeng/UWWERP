@@ -5,16 +5,13 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import javax.annotation.PostConstruct;
-
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
@@ -38,9 +35,11 @@ import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.ERPPanel;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -1099,7 +1098,19 @@ public class IntentionDetailView extends CustomComponent {
 				memoValue.setWidth("100%");
 				commodityInfo.addComponent(memoValue, 1, 9, 3, 9);
 
-				// 按钮
+				// 按钮组
+				// Clone按钮
+				if(contract.getStatusId().getId()== ItemConstants.CONTRACT_STATUS_IntentionDraft){
+					Button btnClone = new Button("Clone");
+					commodityPanel.addHeaderBtns(btnClone);
+					btnClone.addStyleName("erp-btn erp-primary");
+					// Clone按钮的点击事件、
+					btnClone.addClickListener(e ->{
+						UI.getCurrent().addWindow(buildSaveMessageBox(resourceItem));
+					});
+				}
+		
+				// 编辑按钮
 				Button commEdit = new Button("Edit");
 				commEdit.addStyleName("erp-btn erp-primary");
 				commodityPanel.addHeaderBtns(commEdit);
@@ -1109,7 +1120,7 @@ public class IntentionDetailView extends CustomComponent {
 					addIntentionCommodityWindow.initData(resourceItem);
 					UI.getCurrent().addWindow(addIntentionCommodityWindow);
 				});
-
+				// 删除按钮
 				Button commDel = new Button("Delete");
 				commDel.addStyleName("erp-btn erp-primary");
 				commodityPanel.addHeaderBtns(commDel);
@@ -1144,5 +1155,34 @@ public class IntentionDetailView extends CustomComponent {
 
 		}
 
+	}
+	public MessageBox buildSaveMessageBox(Contractresource resourceItem){
+		// 消息提示框
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Are you sure you want to clone the current offer？");
+		box.setYesBtnEvent(e ->{
+			cloneResource(resourceItem);
+			box.close();
+			NotificationUtil.success("Cloning success!");
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
+
+
+	// 克隆资源
+	private void cloneResource(Contractresource resourceItem) {
+		//查询出当前资源
+		Contractresource contractresource =	(Contractresource) contractresourceService.findById(resourceItem.getId());
+		contractresource.setId(null);
+		// 生成资源编号
+		String contractResourceCode = contractresourceService.findResourceRef(contract, resourceItem.getCommodity());
+		contractresource.setResourceRef(contractResourceCode);
+
+		// 克隆商品资源信息
+		contractresourceService.save(contractresource);
+		// 克隆后刷新页面
+		refreshCommodity();
 	}
 }

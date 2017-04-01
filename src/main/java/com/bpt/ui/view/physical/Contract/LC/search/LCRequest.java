@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.LC.search;
 
 import java.util.Date;
 
+import com.bpt.entity.Commodity;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Item;
@@ -45,14 +46,35 @@ public class LCRequest {
 	// 部门
 	private CompanyTeam group;
 	// 品名
-	private String commodity;
-	
+	private Commodity commodity;
+	//最迟付款日期 DUE DATE
 	private Date dueDate;
 
+	//到单状态 Documents presentation status
+	private String docPresentationStatus;
+	private Date documentsPresentationDate;
+	
 	private Item lcRole;
 
 	private String imported;
 	
+
+	public Date getDocumentsPresentationDate() {
+		return documentsPresentationDate;
+	}
+
+	public void setDocumentsPresentationDate(Date documentsPresentationDate) {
+		this.documentsPresentationDate = documentsPresentationDate;
+	}
+
+	public String getDocPresentationStatus() {
+		return docPresentationStatus;
+	}
+
+	public void setDocPresentationStatus(String docPresentationStatus) {
+		this.docPresentationStatus = docPresentationStatus;
+	}
+
 	public Item getStatus() {
 		return status;
 	}
@@ -182,11 +204,11 @@ public class LCRequest {
 		this.group = group;
 	}
 
-	public String getCommodity() {
+	public Commodity getCommodity() {
 		return commodity;
 	}
 
-	public void setCommodity(String commodity) {
+	public void setCommodity(Commodity commodity) {
 		this.commodity = commodity;
 	}
 
