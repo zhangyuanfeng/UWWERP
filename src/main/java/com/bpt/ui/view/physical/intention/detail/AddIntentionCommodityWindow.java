@@ -364,6 +364,8 @@ public class AddIntentionCommodityWindow extends Window {
 						Notification.show("Laycan Start Date must be less than Laycan End Date.");
 						submit.setEnabled(false);
 						return ;
+					}else{
+						submit.setEnabled(true);
 					}
 				}
 				
@@ -372,6 +374,8 @@ public class AddIntentionCommodityWindow extends Window {
 						Notification.show("Laycan Start Date must be less than Latest shipment Date.");
 						submit.setEnabled(false);
 						return ;
+					}else{
+						submit.setEnabled(true);
 					}
 				}
 				
@@ -380,6 +384,8 @@ public class AddIntentionCommodityWindow extends Window {
 						Notification.show("Laycan Start Date must be less than Latest Arrival Period Date.");
 						submit.setEnabled(false);
 						return ;
+					}else{
+						submit.setEnabled(true);
 					}
 				}
 			}
@@ -402,6 +408,8 @@ public class AddIntentionCommodityWindow extends Window {
 						Notification.show("Laycan End Date must be greater than Laycan Start Date.");
 						submit.setEnabled(false);
 						return ;
+					}else{
+						submit.setEnabled(true);
 					}
 				}
 				
@@ -410,6 +418,8 @@ public class AddIntentionCommodityWindow extends Window {
 						Notification.show("Laycan End Date must be less than Latest shipment Date.");
 						submit.setEnabled(false);
 						return ;
+					}else{
+						submit.setEnabled(true);
 					}
 				}
 				
@@ -418,6 +428,8 @@ public class AddIntentionCommodityWindow extends Window {
 						Notification.show("Laycan End Date must be less than Latest Arrival Period Date.");
 						submit.setEnabled(false);
 						return ;
+					}else{
+						submit.setEnabled(true);
 					}
 				}
 			}
@@ -441,6 +453,8 @@ public class AddIntentionCommodityWindow extends Window {
 						Notification.show("Latest Shipment Date must be greater than Laycan Start Date.");
 						submit.setEnabled(false);
 						return ;
+					}else{
+						submit.setEnabled(true);
 					}
 				}
 				
@@ -449,6 +463,8 @@ public class AddIntentionCommodityWindow extends Window {
 						Notification.show("Latest Shipment Date must be greater than Laycan End Date.");
 						submit.setEnabled(false);
 						return ;
+					}else{
+						submit.setEnabled(true);
 					}
 				}
 				
@@ -457,6 +473,8 @@ public class AddIntentionCommodityWindow extends Window {
 						Notification.show("Latest Shipment Date must be less than Latest Arrival Period Date.");
 						submit.setEnabled(false);
 						return ;
+					}else{
+						submit.setEnabled(true);
 					}
 				}
 			}
@@ -480,6 +498,8 @@ public class AddIntentionCommodityWindow extends Window {
 						Notification.show("Latest Arrival Period Date must be greater than Laycan Start Date.");
 						submit.setEnabled(false);
 						return ;
+					}else{
+						submit.setEnabled(true);
 					}
 				}
 				
@@ -488,6 +508,8 @@ public class AddIntentionCommodityWindow extends Window {
 						Notification.show("Latest Arrival Period Date must be greater than Laycan End Date.");
 						submit.setEnabled(false);
 						return ;
+					}else{
+						submit.setEnabled(true);
 					}
 				}
 				
@@ -496,6 +518,8 @@ public class AddIntentionCommodityWindow extends Window {
 						Notification.show("Latest Arrival Period Date must be greater than Latest Shipment Date.");
 						submit.setEnabled(false);
 						return ;
+					}else{
+						submit.setEnabled(true);
 					}
 				}
 			}

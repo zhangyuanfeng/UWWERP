@@ -64,7 +64,7 @@ public class EditIntentionCounterpartyResourceWindow extends Window{
 		table.setContainerDataSource(container);
 		
 		table.setColumnHeader("resourceRef","Resource #");
-		table.setColumnHeader("offercounterParty","Offer Counter Party");
+		table.setColumnHeader("counterParty","Offer Counter Party");
 		table.setColumnHeader("loadPeriod","Laycan Period");
 		table.setColumnHeader("unloadDate","Latest Arrival Date");
 		table.setColumnHeader("quantity","Qty");
@@ -79,7 +79,7 @@ public class EditIntentionCounterpartyResourceWindow extends Window{
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Contractresource elementData = (Contractresource) itemId;
 		    	if(elementData.getContract().getCounterpartyId() !=null){
-		    		return new Label(elementData.getContract().getOfferCounterparty().getCompanyCode());
+		    		return new Label(elementData.getContract().getCounterpartyId().getCompanyCode());
 		    	}else return new Label();
 		    }
 		});
@@ -130,7 +130,7 @@ public class EditIntentionCounterpartyResourceWindow extends Window{
 		});
 		
 		table.setPageLength(table.getItemIds().size());
-		table.setVisibleColumns("resourceRef","offercounterParty", "loadPeriod","unloadDate","quantity","balQty","action");
+		table.setVisibleColumns("resourceRef","counterParty", "loadPeriod","unloadDate","quantity","balQty","action");
 		
 		mainLayout.addComponent(table);
 		
