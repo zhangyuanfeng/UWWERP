@@ -667,7 +667,10 @@ public class ContractDetailMainView extends CustomComponent {
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
 		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
-		CounterpartyValue.setValue(contract.getCounterpartyId());
+		if(contract.getCounterpartyId()!=null)
+			CounterpartyValue.setValue(contract.getCounterpartyId());
+		else
+			CounterpartyValue.setValue(contract.getOfferCounterparty());
 		mainInfo.addComponent(Counterparty, 2, 1);
 		mainInfo.addComponent(CounterpartyValue, 3, 1);
 
