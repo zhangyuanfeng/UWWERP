@@ -1,0 +1,145 @@
+package com.bpt.ui.view.physical.Contract.confirmpayment.search;
+
+import java.util.Date;
+
+import com.bpt.entity.BankAccount;
+import com.bpt.entity.Company;
+import com.bpt.entity.Contract;
+import com.bpt.entity.Item;
+import com.bpt.entity.User;
+
+public class ConfirmPaymentRequest {
+
+	// 付款号
+	private String paymentRef;
+
+	// 合同方
+	private Company counterParty;
+
+	// 支付条件
+	private Item paymentTerm;
+
+	// 金额
+	private Double amount;
+
+	// 币种
+	private Item currency;
+
+	// 付款角色
+	private Item paymentRole;
+
+	// 银行
+	private Company bank;
+
+	// 账号
+	private BankAccount accountNo;
+
+	// 合同号
+	private Contract contractRef;
+
+	// 付款日期
+	private Date paymentDate;
+
+	// 创建时间
+	private Date creatDate;
+
+	// 创建人
+	private User creatBy;
+
+	public String getPaymentRef() {
+		return paymentRef;
+	}
+
+	public void setPaymentRef(String paymentRef) {
+		this.paymentRef = paymentRef;
+	}
+
+	public Company getCounterParty() {
+		return counterParty;
+	}
+
+	public void setCounterParty(Company counterParty) {
+		this.counterParty = counterParty;
+	}
+
+	public Item getPaymentTerm() {
+		return paymentTerm;
+	}
+
+	public void setPaymentTerm(Item paymentTerm) {
+		this.paymentTerm = paymentTerm;
+	}
+
+	public Double getAmount() {
+		return amount;
+	}
+
+	public void setAmount(Double amount) {
+		this.amount = amount;
+	}
+
+	public Item getCurrency() {
+		return currency;
+	}
+
+	public void setCurrency(Item currency) {
+		this.currency = currency;
+	}
+
+	public Item getPaymentRole() {
+		return paymentRole;
+	}
+
+	public void setPaymentRole(Item paymentRole) {
+		this.paymentRole = paymentRole;
+	}
+
+	public Company getBank() {
+		return bank;
+	}
+
+	public void setBank(Company bank) {
+		this.bank = bank;
+	}
+
+	public BankAccount getAccountNo() {
+		return accountNo;
+	}
+
+	public void setAccountNo(BankAccount accountNo) {
+		this.accountNo = accountNo;
+	}
+
+	public Contract getContractRef() {
+		return contractRef;
+	}
+
+	public void setContractRef(Contract contractRef) {
+		this.contractRef = contractRef;
+	}
+
+	public Date getPaymentDate() {
+		return paymentDate;
+	}
+
+	public void setPaymentDate(Date paymentDate) {
+		this.paymentDate = paymentDate;
+	}
+
+	public Date getCreatDate() {
+		return creatDate;
+	}
+
+	public void setCreatDate(Date creatDate) {
+		this.creatDate = creatDate;
+	}
+
+	public User getCreatBy() {
+		return creatBy;
+	}
+
+	public void setCreatBy(User creatBy) {
+		this.creatBy = creatBy;
+	}
+
+}

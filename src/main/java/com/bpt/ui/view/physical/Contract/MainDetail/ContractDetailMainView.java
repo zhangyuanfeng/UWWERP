@@ -479,7 +479,10 @@ public class ContractDetailMainView extends CustomComponent {
 				formService.submitStartFormData(processDefintition.getId(), variables);
 
 				UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-				UI.getCurrent().getNavigator().getCurrentView();
+				ContractView view =(ContractView)UI.getCurrent().getNavigator().getCurrentView();
+				ContractStatus cs = new ContractStatus();
+				cs.setStatusName("Contract Posted");
+				view.updateData(cs);
 			}
 
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
@@ -494,7 +497,10 @@ public class ContractDetailMainView extends CustomComponent {
 				}
 
 				UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-				UI.getCurrent().getNavigator().getCurrentView();
+				ContractView view =(ContractView)UI.getCurrent().getNavigator().getCurrentView();
+				ContractStatus cs = new ContractStatus();
+				cs.setStatusName("Contract Posted");
+				view.updateData(cs);
 			}
 		});
 
@@ -559,7 +565,11 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-			UI.getCurrent().getNavigator().getCurrentView();
+			ContractView view =(ContractView) UI.getCurrent().getNavigator().getCurrentView();
+			ContractStatus cs = new ContractStatus();
+			cs.setId(8);
+			cs.setStatusName("Contract Cancel");
+			view.updateData(cs);
 
 		});
 		box.setNoBtnEvent(e -> {

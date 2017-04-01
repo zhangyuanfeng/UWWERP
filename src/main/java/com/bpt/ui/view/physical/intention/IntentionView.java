@@ -230,7 +230,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 
 	public void refresh() {
 		container.removeAllItems();
-		container.addAll(requestOffer.queryOffer(null));
+		container.addAll(requestOffer.queryOffer(offerRespond));
 	}
 	private CssLayout buildMenuBar() {
         // 工具条布局
