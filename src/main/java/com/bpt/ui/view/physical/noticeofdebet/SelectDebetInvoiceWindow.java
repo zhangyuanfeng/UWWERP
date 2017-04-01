@@ -17,6 +17,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.util.ObjectUtils;
+import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
@@ -99,6 +100,7 @@ public class SelectDebetInvoiceWindow extends Window {
 		// 查询按钮
 		search = new Button("Search");
 		search.addStyleName("erp-btn erp-primary");
+		
 		serachLayout.addComponent(Counterparty);
 		serachLayout.setComponentAlignment(Counterparty, Alignment.MIDDLE_RIGHT);
 		serachLayout.addComponent(CounterpartyValue);
@@ -156,7 +158,8 @@ public class SelectDebetInvoiceWindow extends Window {
 	public void initEvent() {
 		// 搜索按钮
 		search.addClickListener(e -> {
-			if (CounterpartyValue.getValue() == null) {
+			if (CounterpartyValue.getValue() == null
+					&& StringUtils.isTrimEmpty(invoiceRefValue.getValue())) {
 				Notification.show("Please enter a query condition.");
 				return;
 			}

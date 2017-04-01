@@ -166,7 +166,9 @@ public class AddContractPaymentDetailWindow extends Window {
 */
 		// 点击搜索按钮
 		search.addClickListener(e -> {
-			if(CounterpartyValue.getValue() == null && StringUtils.isTrimEmpty(contractRefValue.getValue())) {
+			if(CounterpartyValue.getValue() == null 
+					&& StringUtils.isTrimEmpty(contractRefValue.getValue())
+					&& StringUtils.isTrimEmpty(invoiceRefValue.getValue())) {
 				Notification.show("Please enter a query condition.");
 				return ;
 			}
