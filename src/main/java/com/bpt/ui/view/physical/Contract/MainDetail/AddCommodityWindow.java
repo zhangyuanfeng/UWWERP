@@ -96,8 +96,6 @@ public class AddCommodityWindow extends Window {
 	private TextArea latestLcDateDescValue;
 	private DateField latestCiqDateValue;
 	private TextArea latestCiqDateDescValue;
-	private Label preInsuranceLabel;
-	private OptionGroup preInsuranceGroupValue;
 
 	private Button EdidCounterparty;
 	private Button submit;
@@ -815,17 +813,7 @@ public class AddCommodityWindow extends Window {
 		latestCiqDateDescValue.addStyleName("erp-form-control");
 		latestCiqDateDescValue.setWidth("100%");
 		latestCiqDateDescValue.setHeight("60px");
-		// preInsurance
-		preInsuranceLabel = new Label(StringConstants.PRE_INSURANCE);
-		preInsuranceLabel.addStyleName("erp-form-label");
-		
-		preInsuranceGroupValue = new OptionGroup();
-		preInsuranceGroupValue.addItems("Yes","No");
-		preInsuranceGroupValue.addStyleName("erp-radio");
-		preInsuranceGroupValue.addStyleName("horizontal");
-		// 默认隐藏
-		preInsuranceLabel.setVisible(false);
-		preInsuranceGroupValue.setVisible(false);
+
 
 		gridLayout.addComponent(Commodity, 0, 0);
 		gridLayout.addComponent(CommodityValue, 1, 0);
@@ -896,9 +884,7 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addComponent(latestCiqDateValue, 1, 19);
 		gridLayout.addComponent(latestCiqDateDescLabel, 0, 20);
 		gridLayout.addComponent(latestCiqDateDescValue, 1, 20, 3, 20);
-		gridLayout.addComponent(preInsuranceLabel,0,21);
-		gridLayout.addComponent(preInsuranceGroupValue,1,21);
-
+		
 		provisionalPriceTable = new Table();
 		provisionalPriceTable.addStyleName("erp-table erp-table-striped");
 		provisionalPriceTable.setCaption("Provisional Price");
@@ -1376,12 +1362,7 @@ public class AddCommodityWindow extends Window {
 		resourceItem.setLatestLcDateDesc(latestLcDateDescValue.getValue());
 		resourceItem.setLatestCiqDate(latestCiqDateValue.getValue());
 		resourceItem.setLatestCiqDateDesc(latestCiqDateDescValue.getValue());
-		// PreInsurance
-		  if (preInsuranceGroupValue.isSelected("Yes")){
-			  resourceItem.setPreInsurance("Yes");
-		  }else if(preInsuranceGroupValue.isSelected("No")){
-			  resourceItem.setPreInsurance("No");
-		  }
+
 			  
 		if (!StringUtils.isTrimEmpty(demurrageRateValue.getValue()))
 			resourceItem.setDemurrageRate(demurrageRateValue.getValue());
@@ -1613,11 +1594,8 @@ public class AddCommodityWindow extends Window {
 			CounterpartyResourceValue.setVisible(false);
 			AllcateAmount.setVisible(false);
 			AllcateAmountValue.setVisible(false);
-		} else {
-			preInsuranceLabel.setVisible(true);
-			preInsuranceGroupValue.setVisible(true);
-			ResourceOrBatch = "Batch Ref.: ";
 		}
+		
 		if (resourceItem.getCommodity() != null)
 			CommodityValue.setValue(resourceItem.getCommodity().getGroup());
 		if (resourceItem.getResourceRef() != null) {
@@ -1695,15 +1673,7 @@ public class AddCommodityWindow extends Window {
 		latestCiqDateValue.setValue(resourceItem.getLatestCiqDate());
 		if (resourceItem.getLatestCiqDateDesc() != null)
 			latestCiqDateDescValue.setValue(resourceItem.getLatestCiqDateDesc());
-		// PreInsurance
-		if(resourceItem.getPreInsurance() !=null && !resourceItem.getPreInsurance().equals("")){
-			if(resourceItem.getPreInsurance().equals("Yes")){
-				preInsuranceGroupValue.select("Yes");
-			}else{
-				preInsuranceGroupValue.select("No");
-			}
-			
-		}
+
 
 		Item provisionalPriceType = new Item();
 		provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
@@ -1737,10 +1707,7 @@ public class AddCommodityWindow extends Window {
 			ResourceOrBatch = "Batch Ref.: ";
 		}
 		
-		if(resourceItem.getContract().getRoleId().getId()==2){
-			preInsuranceLabel.setVisible(true);
-			preInsuranceGroupValue.setVisible(true);
-		}
+
 		TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
 		TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
 		ResourceRef.setValue(ResourceOrBatch + resourceItem.getContract().getContractId());
