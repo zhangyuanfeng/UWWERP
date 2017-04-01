@@ -641,7 +641,7 @@ public class ContractDetailMainView extends CustomComponent {
 		offerCounterpartyValue.setContainerDataSource(offerCounterpartyValueContainer);
 		offerCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		offerCounterpartyValue.setItemCaptionPropertyId("companyCode");
-		offerCounterpartyValue.setValue(contract.getCounterpartyId());
+		offerCounterpartyValue.setValue(contract.getOfferCounterparty());
 		mainInfo.addComponent(offerCounterpartyValue, 1, 1);
 
 		// Contract Counterparty:
@@ -1427,14 +1427,9 @@ public class ContractDetailMainView extends CustomComponent {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 		refName.setValue(contract.getContractId());
-
-		if (contract.getRoleId().getName().equals("Buyer")) {
-			role.setValue("Buy");
-		} else if (contract.getRoleId().getName().equals("Seller")) {
-			role.setValue("Sell");
-		} else {
-			role.setValue("");
-		}
+		
+		if(contract.getRoleId()!=null)
+			role.setValue(contract.getRoleId().getName());
 
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractCancel) {
 			restoreSubmit.setVisible(true);

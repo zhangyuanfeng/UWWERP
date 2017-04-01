@@ -1634,7 +1634,9 @@ public class AddCommodityWindow extends Window {
 		if (resourceItem.getFloorPriceDetails() != null && !resourceItem.getFloorPriceDetails().equals(""))
 			floorPriceDetailsValue.setValue(resourceItem.getFloorPriceDetails());
 
-		turntimeValue.setValue(resourceItem.getTurntime());
+		if(resourceItem.getTurntime()!=null)
+			turntimeValue.setValue(resourceItem.getTurntime());
+		
 		if (resourceItem.getDemurrageRate() != null)
 			demurrageRateValue.setValue(resourceItem.getDemurrageRate().toString());
 

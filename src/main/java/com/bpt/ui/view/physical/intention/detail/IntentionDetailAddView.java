@@ -20,6 +20,7 @@ import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
+import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -443,9 +444,9 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	}
 
 	public void submitAfter() {
-		UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
-		IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
-		view.refresh();
+		UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
+		IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+		view.initData(contract); 
 	}
 
 	@Override

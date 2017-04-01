@@ -641,14 +641,7 @@ public class IntentionDetailView extends CustomComponent {
 	public void refreshDate() {
 		intentionRefLabel.setValue(contract.getContractId());
 		if (contract.getRoleId() != null){
-			if(contract.getRoleId().getName().equals("Buyer")){
-				roleLLabel.setValue("Buy");
-			}else if(contract.getRoleId().getName().equals("Seller")){
-				roleLLabel.setValue("Sell");
-			}else{
-				roleLLabel.setValue("");
-			}
-			
+			roleLLabel.setValue(contract.getRoleId().getName());			
 		}
 		
 		if (contract.getStatusId() != null)
