@@ -9,7 +9,7 @@ import com.bpt.entity.history.CountryHistory;
 @Repository
 public interface CountryHistoryRepository extends BaseHistoryRepository<CountryHistory, Integer> {
 
-	@Query(" SELECT count(c.id) from CountryHistory c where c.country.id = ?1 ")
+	@Query(" SELECT count(c.id) from CountryHistory c where c.countryId = ?1 ")
 	public Integer countBySourceId(Integer id);
 
 }
