@@ -166,7 +166,7 @@ public class SelectDebetInvoiceWindow extends Window {
 				tmp = (Company) CounterpartyValue.getValue();
 			}
 			// 根据公司找到该公司下有效的发票(不包括Draft,Request,Rejected,Cancel这四种状态的发票)
-			contractInvoiceList = contractInvoiceDetailService.findByCounterpartyAndNotStatus(tmp.getId());
+			contractInvoiceList = contractInvoiceDetailService.findByCompanyAndInvoiceAndNotStatus(tmp.getId(), invoiceRefValue.getValue());
 			// 向Tableh中添加发票数据
 			initData();
 		});
