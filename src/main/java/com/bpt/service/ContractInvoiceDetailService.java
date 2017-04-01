@@ -112,12 +112,12 @@ public class ContractInvoiceDetailService {
 	}
 	
 	public List<ContractInvoice> findByCompanyAndContractAndInvoiceAndNotStatus(Integer companyId, String contractId, String invoiceRef) {
-		if (companyId == null && StringUtils.isTrimEmpty(contractId)) {
+		if (companyId == null && StringUtils.isTrimEmpty(contractId) && StringUtils.isTrimEmpty(invoiceRef)) {
 			return new ArrayList<ContractInvoice>();
 		}
 		
 		if (companyId == null) {
-			return findByCompanyAndContractAndNotStatus(companyId, contractId);
+			return findByContractAndInvoiceAndNotStatus(contractId, invoiceRef);
 		}
 
 		if (StringUtils.isTrimEmpty(contractId)) {
@@ -125,7 +125,7 @@ public class ContractInvoiceDetailService {
 		}
 		
 		if (StringUtils.isTrimEmpty(invoiceRef)) {
-			return findByContractAndInvoiceAndNotStatus(contractId, invoiceRef);
+			return findByCompanyAndContractAndNotStatus(companyId, contractId);
 		}
 		
 		Set<Integer> statusIds = new HashSet<>();
@@ -219,6 +219,119 @@ public class ContractInvoiceDetailService {
 		invoiceRef = StringUtils.trimSpaces(invoiceRef).toLowerCase();
 
 		return contractInvoiceDetailRepository.findByContractAndInvoiceAndNotStatus(contractId, invoiceRef, statusIds);
+	}
+	
+	public List<ContractInvoice> findByContractAndNoticeDebetAndNotStatus(String contractId, String noticeDebetRef) {
+		if (StringUtils.isTrimEmpty(contractId) && StringUtils.isTrimEmpty(noticeDebetRef)) {
+			return new ArrayList<ContractInvoice>();
+		}
+		
+		Set<Integer> statusIds = new HashSet<>();
+		statusIds.add(ItemConstants.ITEM_INVOICE_DRAFT);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REQUEST);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REJECTED);
+		statusIds.add(ItemConstants.ITEM_INVOICE_CANCEL);
+		
+		if (StringUtils.isTrimEmpty(noticeDebetRef)) {
+			contractId = StringUtils.trimSpaces(contractId).toLowerCase();
+			
+			return contractInvoiceDetailRepository.findByContractAndNotStatus(contractId, statusIds);
+		}
+
+		if (StringUtils.isTrimEmpty(contractId)) {
+			noticeDebetRef = StringUtils.trimSpaces(noticeDebetRef).toLowerCase();
+			
+			return contractInvoiceDetailRepository.findByInvoiceAndNotStatus(noticeDebetRef, statusIds);
+		}
+
+		contractId = StringUtils.trimSpaces(contractId).toLowerCase();
+		noticeDebetRef = StringUtils.trimSpaces(noticeDebetRef).toLowerCase();
+
+		return contractInvoiceDetailRepository.findByContractAndInvoiceAndNotStatus(contractId, noticeDebetRef, statusIds);
+	}
+	
+	public List<ContractInvoice> findByCompanyAndInvoiceAndNoticeDebetAndNotStatus(Integer companyId, String invoiceRef, String noticeDebetRef) {
+		if (companyId == null && StringUtils.isTrimEmpty(invoiceRef) && StringUtils.isTrimEmpty(noticeDebetRef)) {
+			return new ArrayList<ContractInvoice>();
+		}
+		
+		if (companyId == null) {
+			return findByInvoiceAndNoticeDebetAndNotStatus(invoiceRef, noticeDebetRef);
+		}
+
+		if (StringUtils.isTrimEmpty(invoiceRef)) {
+			return findByCompanyAndNoticeDebetAndNotStatus(companyId, noticeDebetRef);
+		}
+		
+		if (StringUtils.isTrimEmpty(noticeDebetRef)) {
+			return findByCompanyAndInvoiceAndNotStatus(companyId, invoiceRef);
+		}
+		
+		Set<Integer> statusIds = new HashSet<>();
+		statusIds.add(ItemConstants.ITEM_INVOICE_DRAFT);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REQUEST);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REJECTED);
+		statusIds.add(ItemConstants.ITEM_INVOICE_CANCEL);
+
+		invoiceRef = StringUtils.trimSpaces(invoiceRef).toLowerCase();
+		noticeDebetRef = StringUtils.trimSpaces(noticeDebetRef).toLowerCase();
+
+		return contractInvoiceDetailRepository.findByCounterpartyAndInvoiceAndNoticeDebetAndNotStatus(companyId, invoiceRef, noticeDebetRef, statusIds);
+	}
+	
+	public List<ContractInvoice> findByCompanyAndNoticeDebetAndNotStatus(Integer companyId, String noticeDebetRef) {
+		if (companyId == null && StringUtils.isTrimEmpty(noticeDebetRef)) {
+			return new ArrayList<ContractInvoice>();
+		}
+		
+		Set<Integer> statusIds = new HashSet<>();
+		statusIds.add(ItemConstants.ITEM_INVOICE_DRAFT);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REQUEST);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REJECTED);
+		statusIds.add(ItemConstants.ITEM_INVOICE_CANCEL);
+		
+		if (companyId == null) {
+			noticeDebetRef = StringUtils.trimSpaces(noticeDebetRef).toLowerCase();
+
+			return contractInvoiceDetailRepository.findByNoticeDebetAndNotStatus(noticeDebetRef, statusIds);
+		}
+
+		if (StringUtils.isTrimEmpty(noticeDebetRef)) {
+			return contractInvoiceDetailRepository.findByCounterpartyAndNotStatus(companyId, statusIds);
+		}
+
+		noticeDebetRef = StringUtils.trimSpaces(noticeDebetRef).toLowerCase();
+
+		return contractInvoiceDetailRepository.findByCounterpartyAndNoticeDebetAndNotStatus(companyId, noticeDebetRef, statusIds);
+	}
+	
+	public List<ContractInvoice> findByInvoiceAndNoticeDebetAndNotStatus(String invoiceRef, String noticeDebetRef) {
+		if (StringUtils.isTrimEmpty(invoiceRef) && StringUtils.isTrimEmpty(noticeDebetRef)) {
+			return new ArrayList<ContractInvoice>();
+		}
+		
+		Set<Integer> statusIds = new HashSet<>();
+		statusIds.add(ItemConstants.ITEM_INVOICE_DRAFT);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REQUEST);
+		statusIds.add(ItemConstants.ITEM_INVOICE_REJECTED);
+		statusIds.add(ItemConstants.ITEM_INVOICE_CANCEL);
+		
+		if (StringUtils.isTrimEmpty(noticeDebetRef)) {
+			invoiceRef = StringUtils.trimSpaces(invoiceRef).toLowerCase();
+			
+			return contractInvoiceDetailRepository.findByInvoiceAndNotStatus(invoiceRef, statusIds);
+		}
+
+		if (StringUtils.isTrimEmpty(invoiceRef)) {
+			noticeDebetRef = StringUtils.trimSpaces(noticeDebetRef).toLowerCase();
+			
+			return contractInvoiceDetailRepository.findByNoticeDebetAndNotStatus(noticeDebetRef, statusIds);
+		}
+
+		invoiceRef = StringUtils.trimSpaces(invoiceRef).toLowerCase();
+		noticeDebetRef = StringUtils.trimSpaces(noticeDebetRef).toLowerCase();
+
+		return contractInvoiceDetailRepository.findByInvoiceAndNoticeDebetAndNotStatus(invoiceRef, noticeDebetRef, statusIds);
 	}
 	
 	public List<ContractInvoice>  findByCounterpartyAndNotStatus(Integer companyId){		

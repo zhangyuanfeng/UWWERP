@@ -20,6 +20,7 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.util.ObjectUtils;
+import com.bpt.util.StringUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -30,6 +31,7 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
@@ -40,6 +42,8 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 public class SelectInvoiceWindow extends Window{
 	
 	private ComboBox CounterpartyValue;
+	private TextField invoiceRefValue;
+	private TextField noticeDebetRefValue;
 	private Button search ;
 	private Table table;
 	private Button submit;
@@ -70,7 +74,6 @@ public class SelectInvoiceWindow extends Window{
 		initEvent();
 	}
 	public void initUI(){
-		setWidth("800px");
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
@@ -87,12 +90,34 @@ public class SelectInvoiceWindow extends Window{
 		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
 		
+		Label space1 = new Label("");
+		space1.setWidth("10px");
+		
+		Label invoiceRef = new Label("Invoice Ref　");
+		invoiceRefValue = new TextField();
+		
+		Label space2 = new Label("");
+		space2.setWidth("10px");
+		
+		Label noticeDebetRef = new Label("Notice Debet Ref　");
+		noticeDebetRefValue = new TextField();
+		
 		search = new Button("Search");
 		search.addStyleName("erp-btn erp-primary");
+		
 		serachLayout.addComponent(Counterparty);
 		serachLayout.setComponentAlignment(Counterparty, Alignment.MIDDLE_RIGHT);
 		serachLayout.addComponent(CounterpartyValue);
+		serachLayout.addComponent(space1);
+		serachLayout.addComponent(invoiceRef);
+		serachLayout.setComponentAlignment(invoiceRef, Alignment.MIDDLE_RIGHT);
+		serachLayout.addComponent(invoiceRefValue);
+		serachLayout.addComponent(space2);
+		serachLayout.addComponent(noticeDebetRef);
+		serachLayout.setComponentAlignment(noticeDebetRef, Alignment.MIDDLE_RIGHT);
+		serachLayout.addComponent(noticeDebetRefValue);
 		serachLayout.addComponent(search);
+		serachLayout.setComponentAlignment(search, Alignment.MIDDLE_RIGHT);
 		
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
@@ -136,7 +161,9 @@ public class SelectInvoiceWindow extends Window{
 	public void initEvent(){
 		//搜索按钮
 		search.addClickListener(e -> {
-			if(CounterpartyValue.getValue() == null) {
+			if(CounterpartyValue.getValue() == null
+					&& StringUtils.isTrimEmpty(invoiceRefValue.getValue())
+					&& StringUtils.isTrimEmpty(noticeDebetRefValue.getValue())) {
 				Notification.show("Please enter a query condition.");
 				return ;
 			}			
@@ -146,7 +173,8 @@ public class SelectInvoiceWindow extends Window{
 				tmp = (Company) CounterpartyValue.getValue();
 			}		
 			//根据公司找到该公司下有效的发票(不包括Draft,Request,Rejected,Cancel这四种状态的发票)
-			contractInvoiceList = contractInvoiceDetailService.findByCounterpartyAndNotStatus(tmp.getId());
+			contractInvoiceList = 
+					contractInvoiceDetailService.findByCompanyAndInvoiceAndNoticeDebetAndNotStatus(tmp.getId(), invoiceRefValue.getValue(), noticeDebetRefValue.getValue());
 			//向Tableh中添加发票数据
 			initData();
 		});

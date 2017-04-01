@@ -133,6 +133,7 @@ public class AddContractPaymentDetailWindow extends Window {
 		space3.setWidth("10px");
 		
 		Button search = new Button("Search");
+		search.addStyleName("erp-btn erp-primary");
 		
 		serachLayout.addComponent(Counterparty);
 		serachLayout.setComponentAlignment(Counterparty, Alignment.MIDDLE_RIGHT);
@@ -147,6 +148,7 @@ public class AddContractPaymentDetailWindow extends Window {
 		serachLayout.addComponent(invoiceRefValue);
 		serachLayout.addComponent(space3);
 		serachLayout.addComponent(search);
+		serachLayout.setComponentAlignment(search, Alignment.MIDDLE_RIGHT);
 
 		// ComboBox的值改变
 /*		CounterpartyValue.addValueChangeListener(new ValueChangeListener() {
@@ -166,7 +168,9 @@ public class AddContractPaymentDetailWindow extends Window {
 */
 		// 点击搜索按钮
 		search.addClickListener(e -> {
-			if(CounterpartyValue.getValue() == null && StringUtils.isTrimEmpty(contractRefValue.getValue())) {
+			if(CounterpartyValue.getValue() == null 
+					&& StringUtils.isTrimEmpty(contractRefValue.getValue())
+					&& StringUtils.isTrimEmpty(invoiceRefValue.getValue())) {
 				Notification.show("Please enter a query condition.");
 				return ;
 			}

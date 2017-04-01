@@ -17,6 +17,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.util.ObjectUtils;
+import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
@@ -96,9 +97,12 @@ public class SelectDebetInvoiceWindow extends Window {
 		Label invoiceRef = new Label("Invoice Ref　");
 		invoiceRefValue = new TextField();
 		
+		Label space2 = new Label("");
+		space2.setWidth("10px");
 		// 查询按钮
 		search = new Button("Search");
 		search.addStyleName("erp-btn erp-primary");
+		
 		serachLayout.addComponent(Counterparty);
 		serachLayout.setComponentAlignment(Counterparty, Alignment.MIDDLE_RIGHT);
 		serachLayout.addComponent(CounterpartyValue);
@@ -106,8 +110,9 @@ public class SelectDebetInvoiceWindow extends Window {
 		serachLayout.addComponent(invoiceRef);
 		serachLayout.setComponentAlignment(invoiceRef, Alignment.MIDDLE_RIGHT);
 		serachLayout.addComponent(invoiceRefValue);
+		serachLayout.addComponent(space2);
 		serachLayout.addComponent(search);
-
+		serachLayout.setComponentAlignment(search, Alignment.MIDDLE_RIGHT);
 		// 发票信息
 		Table table = buildtable();
 		mainLayout.addComponent(table);
@@ -153,7 +158,8 @@ public class SelectDebetInvoiceWindow extends Window {
 	public void initEvent() {
 		// 搜索按钮
 		search.addClickListener(e -> {
-			if (CounterpartyValue.getValue() == null) {
+			if (CounterpartyValue.getValue() == null
+					&& StringUtils.isTrimEmpty(invoiceRefValue.getValue())) {
 				Notification.show("Please enter a query condition.");
 				return;
 			}
@@ -163,7 +169,7 @@ public class SelectDebetInvoiceWindow extends Window {
 				tmp = (Company) CounterpartyValue.getValue();
 			}
 			// 根据公司找到该公司下有效的发票(不包括Draft,Request,Rejected,Cancel这四种状态的发票)
-			contractInvoiceList = contractInvoiceDetailService.findByCounterpartyAndNotStatus(tmp.getId());
+			contractInvoiceList = contractInvoiceDetailService.findByCompanyAndInvoiceAndNotStatus(tmp.getId(), invoiceRefValue.getValue());
 			// 向Tableh中添加发票数据
 			initData();
 		});

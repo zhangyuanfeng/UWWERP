@@ -272,8 +272,8 @@ public class BrowseNoicedebetWindow extends Window{
 		ExcelTemplate excelTemplate = context.getBean(ExcelTemplate.class);
 		
 		// 根据合同数据以及模板文件，进行初始化
-		excelTemplate.initData(noticeDebetFile.getConfig(noticeDebet), "NoticeDebit.xlsx");
-		StreamResource streamResource = new StreamResource(excelTemplate, "NoticeDebit.xlsx");
+		excelTemplate.initData(noticeDebetFile.getConfig(noticeDebet), "NoticeDebet.xlsx");
+		StreamResource streamResource = new StreamResource(excelTemplate, "NoticeDebet.xlsx");
 		FileDownloader fileDownloader = new FileDownloader(streamResource);
 		fileDownloader.extend(noticeDebetDownload);
 	}
