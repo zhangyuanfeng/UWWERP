@@ -149,6 +149,9 @@ public class Contractresource implements Serializable {
 
 	@Column(name = "latest_ciq_date_desc")
 	private String latestCiqDateDesc;
+	
+	@Column(name = "pre_insurance")
+	private String preInsurance;
 
 	// 用于增加资源单 设置价格信息时 临时存储价格信息
 	@Transient
@@ -484,6 +487,14 @@ public class Contractresource implements Serializable {
 
 	public void setLatestCiqDateDesc(String latestCiqDateDesc) {
 		this.latestCiqDateDesc = latestCiqDateDesc;
+	}
+
+	public String getPreInsurance() {
+		return preInsurance;
+	}
+
+	public void setPreInsurance(String preInsurance) {
+		this.preInsurance = preInsurance;
 	}
 
 	@Override

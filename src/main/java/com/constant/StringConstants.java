@@ -11,7 +11,8 @@ public class StringConstants {
 	public static final String LATEST_CIQ_DATE = "Latest CIQ Date";
 	// 最后CIQ日期描述
 	public static final String LATEST_CIQ_DATE_DESC = "Latest CIQ Date Desc";
-
+	
+	public static final String PRE_INSURANCE = "Pre Insurance";
 	// 日期
 	public static final String DATE = "Date";
 	// 描述

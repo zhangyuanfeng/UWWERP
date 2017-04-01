@@ -126,6 +126,7 @@ public class PaymentSearch extends CustomComponent {
 		table.setImmediate(true);
 		table.setMultiSelect(true);
 
+
 		table.setRowHeaderMode(RowHeaderMode.INDEX);
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
@@ -151,7 +152,7 @@ public class PaymentSearch extends CustomComponent {
 
 				if (paymentResponse.getStatusId() != null
 						&& (paymentResponse.getStatusId() == ItemConstants.ITEM_PAYMENT_DRAFT
-								|| paymentResponse.getStatusId() == ItemConstants.ITEM_PAYMENT_REJECT)) {
+						|| paymentResponse.getStatusId() == ItemConstants.ITEM_PAYMENT_REJECT)) {
 					Button editButton = new Button("Edit");
 					editButton.addClickListener(e -> {
 						ContractPayment contractPayment = contractPaymentService
@@ -171,6 +172,7 @@ public class PaymentSearch extends CustomComponent {
 		});
 
 		container = new BeanItemContainer<>(PaymentResponse.class);
+		table.setPageLength(container.size());
 		table.setContainerDataSource(container);
 
 		// 控制标题
@@ -259,7 +261,7 @@ public class PaymentSearch extends CustomComponent {
 				selectedItem.setChecked(true);
 				paymentRequest.setStatus(status);
 			}
-			
+
 			updateData();
 		}
 
