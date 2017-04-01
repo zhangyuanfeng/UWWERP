@@ -25,7 +25,7 @@ public class CreditUsageService {
 				+ " (SELECT bcl.amount AS account,bcl.bank_account_id AS accId,bcl.bank_credit_type_id AS typeId,"
 				+ " bcl.currency_id AS cuurId FROM bank_credit_limit bcl) UNION (SELECT bcla.amount AS account,"
 				+ " bcla.bank_account_id AS accId,bcla.bank_credit_type_id AS typeId,bcla.currency_id AS cuurId "
-				+ " FROM bank_credit_limit_adjust bcla)) t3 " 
+				+ " FROM bank_credit_limit_adjust bcla WHERE bcla.effective_end_time>=NOW() AND bcla.effective_start_time<=NOW())) t3 " 
 				+ " LEFT JOIN bank_account bc ON t3.accId = bc.id"
 				+ " LEFT JOIN company cp ON bc.bank = cp.id" 
 				+ " LEFT JOIN item ti ON ti.id = t3.typeId"

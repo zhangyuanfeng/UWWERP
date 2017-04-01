@@ -1,5 +1,8 @@
 package com.bpt.ui.view.manage.creditajust;
 
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -79,10 +82,9 @@ public class AddCreditAjustWindow extends Window {
 
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
-			if(bankCreditLimitAjust==null){
+			if (bankCreditLimitAjust == null) {
 				bankCreditLimitAjust = new BankCreditLimitAjust();
 			}
-			
 
 			if (bankAccountValue.getValue() == null) {
 				NotificationUtil.error("Bank can not be null.");
@@ -103,17 +105,21 @@ public class AddCreditAjustWindow extends Window {
 				NotificationUtil.error("Currency can not be null.");
 				return;
 			}
-			
+
 			if (effectiveStartTimeValue.getValue() == null) {
 				NotificationUtil.error("Effective Start TimeValue can not be null.");
 				return;
 			}
-			
+
 			if (effectiveEndTimeValue.getValue() == null) {
 				NotificationUtil.error("Effective End TimeValue can not be null.");
 				return;
 			}
-			
+
+			if (effectiveStartTimeValue.getValue().after(effectiveEndTimeValue.getValue())) {
+				NotificationUtil.error("Effective End TimeValue not earlier than Effective Start TimeValue");
+				return;
+			}
 
 			bankCreditLimitAjust.setBankaccount((BankAccount) bankAccountValue.getValue());
 
@@ -126,12 +132,12 @@ public class AddCreditAjustWindow extends Window {
 			if (CurrencyValue.getValue() != null)
 				bankCreditLimitAjust.setCurrencyId((Item) CurrencyValue.getValue());
 
-			if (effectiveStartTimeValue.getValue() !=null)
+			if (effectiveStartTimeValue.getValue() != null)
 				bankCreditLimitAjust.setEffectiveStartTime(effectiveStartTimeValue.getValue());
-			
-			if(effectiveEndTimeValue.getValue() != null)
+
+			if (effectiveEndTimeValue.getValue() != null)
 				bankCreditLimitAjust.setEffectiveEndTime(effectiveEndTimeValue.getValue());
-			
+
 			bankCreditLimitAjustService.save(bankCreditLimitAjust);
 
 			commitAfter();
@@ -273,7 +279,7 @@ public class AddCreditAjustWindow extends Window {
 		CurrencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		CurrencyValue.setItemCaptionPropertyId("name");
 		CurrencyValue.setNullSelectionAllowed(false);
-		
+
 		CurrencyValue.addValueChangeListener(e -> {
 			try {
 				CurrencyValue.validate();
@@ -284,7 +290,7 @@ public class AddCreditAjustWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		Label startTime = new Label("Effective Start Time");
 		startTime.addStyleName("erp-form-label");
 		gridLayout.addComponent(startTime, 0, 5);
@@ -292,7 +298,8 @@ public class AddCreditAjustWindow extends Window {
 		gridLayout.addComponent(effectiveStartTimeValue, 1, 5);
 		effectiveStartTimeValue.addStyleName("erp-form-control");
 		effectiveStartTimeValue.setDateFormat("yyyy-MM-dd");
-		
+		effectiveStartTimeValue.setRangeStart(new Date());
+
 		effectiveStartTimeValue.addValueChangeListener(e -> {
 			try {
 				effectiveStartTimeValue.validate();
@@ -304,7 +311,6 @@ public class AddCreditAjustWindow extends Window {
 			}
 		});
 
-		
 		Label endTime = new Label("Effective End Time");
 		endTime.addStyleName("erp-form-label");
 		gridLayout.addComponent(endTime, 0, 6);
@@ -315,6 +321,10 @@ public class AddCreditAjustWindow extends Window {
 		
 		effectiveEndTimeValue.addValueChangeListener(e -> {
 			try {
+				Calendar cal = Calendar.getInstance();
+				cal.setTime(effectiveStartTimeValue.getValue());
+				cal.add(Calendar.DATE, 1);
+				effectiveEndTimeValue.setRangeStart(cal.getTime());
 				effectiveEndTimeValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -323,7 +333,6 @@ public class AddCreditAjustWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
-
 
 		// 提交
 		submit = new Button("Submit");
@@ -357,10 +366,10 @@ public class AddCreditAjustWindow extends Window {
 		if (bankCreditLimitAjust.getCurrencyId() != null)
 			CurrencyValue.setValue(bankCreditLimitAjust.getCurrencyId());
 
-		if(bankCreditLimitAjust.getEffectiveStartTime() !=null)
+		if (bankCreditLimitAjust.getEffectiveStartTime() != null)
 			effectiveStartTimeValue.setValue(bankCreditLimitAjust.getEffectiveStartTime());
-		
-		if(bankCreditLimitAjust.getEffectiveEndTime() !=null)
+
+		if (bankCreditLimitAjust.getEffectiveEndTime() != null)
 			effectiveEndTimeValue.setValue(bankCreditLimitAjust.getEffectiveEndTime());
 	}
 
