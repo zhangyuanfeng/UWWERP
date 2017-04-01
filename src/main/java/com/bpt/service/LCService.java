@@ -90,9 +90,6 @@ public class LCService {
 		if (request.getLcNo() != null && !"".equals(request.getLcNo().trim())) {
 			sql += " and letterofcredit.lc_reference='" + request.getLcNo() + "'";
 		}
-		if (request.getStatus() != null) {
-			sql += " and statusitem.id=" + request.getStatus().getId();
-		}
 		// 开证银行 Issuing bank
 		if (request.getIssuingBank() != null) {
 			sql += " and issuingBankcompany.id=" + request.getIssuingBank().getId();

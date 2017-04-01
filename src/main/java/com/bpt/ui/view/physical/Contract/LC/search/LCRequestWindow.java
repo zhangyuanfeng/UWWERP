@@ -126,8 +126,8 @@ public class LCRequestWindow extends Window {
 	        	lcStatusValue.setItemCaption(lcStatus, lcStatus.getName());
 	        }
 	     // 到单状态 Documents presentation status
-	        docPresentationStatusValue.setItemCaption("Y", "Y");
-	        docPresentationStatusValue.setItemCaption("N", "N");
+	        docPresentationStatusValue.addItem("Y");
+	        docPresentationStatusValue.addItem("N");
 
 		// 开证银行 Issuing bank
 		issuingBankContainer.addAll(companyService.findByCompanyTypeId(34));
@@ -347,8 +347,8 @@ public class LCRequestWindow extends Window {
 		gridLayout.addComponent(docPresentationStatusLabel, 2, 3);
 		docPresentationStatusValue=new ComboBox();
 		// 到单状态 Documents presentation status
-		docPresentationStatusValue.setItemCaption("Y", "Y");
-		docPresentationStatusValue.setItemCaption("N", "N");
+		docPresentationStatusValue.addItem("Y");
+        docPresentationStatusValue.addItem("N");
 		gridLayout.addComponent(docPresentationStatusValue,3,3);
 		// 信用证状态 L/C Status
 		Label lcStatusLabel=new Label("L/C Status");
@@ -387,7 +387,7 @@ public class LCRequestWindow extends Window {
 		issuingBankValue.setItemCaptionPropertyId("companyCode");
 		gridLayout.addComponent(issuingBankValue, 1, 6);
 		// 财务经办 finace operater
-		Label finaceOperaterLabel=new Label("Finace Ooperater");
+		Label finaceOperaterLabel=new Label("Finance Operater");
 		finaceOperaterLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(finaceOperaterLabel,2,6);
 		finaceOperaterValue=new ComboBox();

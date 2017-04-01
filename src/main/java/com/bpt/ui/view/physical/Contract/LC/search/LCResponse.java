@@ -9,7 +9,7 @@ import javax.persistence.Id;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 
-public class LCResponse extends Letterofcredit{
+public class LCResponse{
 
 	/**
 	 * 
@@ -37,7 +37,7 @@ public class LCResponse extends Letterofcredit{
 	// 开证单价
 	private String price;
 	// 开证数量
-	private Double qunatity;
+	private Double quantity;
 	// 开证金额
 	private Double amount;
 	// 开证银行
@@ -133,12 +133,13 @@ public class LCResponse extends Letterofcredit{
 		this.price = price;
 	}
 
-	public Double getQunatity() {
-		return qunatity;
+
+	public Double getQuantity() {
+		return quantity;
 	}
 
-	public void setQunatity(Double qunatity) {
-		this.qunatity = qunatity;
+	public void setQuantity(Double quantity) {
+		this.quantity = quantity;
 	}
 
 	public Double getAmount() {
