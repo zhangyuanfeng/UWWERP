@@ -133,6 +133,8 @@ public class StringConstants {
 	public static final String NOTICE_DEBET_TYPE_CAN_NOT_BE_NULL = "Notice Debit Type can not be null";
 	public static final String NOTICE_DEBET_REF_CAN_NOT_BE_NULL = "Notice debit Ref. can not be null";
 	public static final String INFORMATION_OF_INVOICE = "Information of invoice:";
+	public static final String AMOUNT_CAN_NOT_BE_NULL="Amount can not be null.Please select a invoice";
+	public static final String NOTICE_DATE_CAN_NOT_BE_NULL="Notice date can not be null";
 
 	// 历史
 	public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";

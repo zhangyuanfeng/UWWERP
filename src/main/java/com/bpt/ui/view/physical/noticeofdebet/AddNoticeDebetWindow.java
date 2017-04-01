@@ -2,10 +2,8 @@ package com.bpt.ui.view.physical.noticeofdebet;
 
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Set;
 import java.util.Vector;
 
 import javax.annotation.PostConstruct;
@@ -17,7 +15,6 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.ContractInvoice;
-import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
 import com.bpt.entity.NoticeDebet;
 import com.bpt.entity.NoticeDebetDetail;
@@ -29,12 +26,11 @@ import com.bpt.service.NoticeDebetDetailService;
 import com.bpt.service.NoticeDebetService;
 import com.bpt.service.UserService;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.validator.RegexpValidator;
+import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -301,7 +297,7 @@ public class AddNoticeDebetWindow extends Window{
 		List<NoticeDebetDetail> noticeDebetDetailList = new ArrayList<NoticeDebetDetail>();
 		
 		String companyName = ""; 		
-		Double totalAmount = 0.0;  //用来存放总的付款金额
+		Double totalAmount = 0.0;  //用来存放总的金额
 		
 		for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
@@ -342,7 +338,7 @@ public class AddNoticeDebetWindow extends Window{
 		if(noticeDebetRefValue.getValue().equals("")||noticeDebetRefValue.getValue().trim().equals("")){
 			NotificationUtil.error(StringConstants.NOTICE_DEBET_REF_CAN_NOT_BE_NULL);
 			return  false;				
-		}		
+		}
 		//公司
 		if(counterPartyBox.getValue()==null){			
 			NotificationUtil.error(StringConstants.COUNTER_PARTY_CAN_NOT_BE_NULL);
@@ -353,6 +349,17 @@ public class AddNoticeDebetWindow extends Window{
 			NotificationUtil.error(StringConstants.NOTICE_DEBET_TYPE_CAN_NOT_BE_NULL);
 			return  false;			
 		}
+		//金额
+		if(amountValue.getValue().equals("")){
+			NotificationUtil.error(StringConstants.AMOUNT_CAN_NOT_BE_NULL);
+			return  false;
+		}
+		//日期
+		if(noticeDateValue.getValue()==null){
+			NotificationUtil.error(StringConstants.NOTICE_DATE_CAN_NOT_BE_NULL);
+			return  false;
+		}
+		
 		
 		return true;		
 	}
@@ -376,12 +383,11 @@ public class AddNoticeDebetWindow extends Window{
 		noticeDebetRefValue=new TextField();
 		noticeDebetRefValue.setRequired(true);
 		noticeDebetRefValue.addStyleName("erp-form-control");
-		infoGrid.addComponent(noticeDebetRefValue,1,0);
-		
-		noticeDebetRefValue.setRequiredError("Quantity can not be null.");
-		noticeDebetRefValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
-
+		infoGrid.addComponent(noticeDebetRefValue,1,0);		
+		noticeDebetRefValue.setRequiredError(StringConstants.NOTICE_DEBET_REF_CAN_NOT_BE_NULL);
+		noticeDebetRefValue
+		.addValidator(new StringLengthValidator("The Notice Debet Ref. must be 1-50 characters.", 1, 50, false));		
+		noticeDebetRefValue.setImmediate(true);
 		noticeDebetRefValue.addValueChangeListener(e -> {
 			try {
 				noticeDebetRefValue.validate();
@@ -398,6 +404,8 @@ public class AddNoticeDebetWindow extends Window{
 		noticeTypeLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(noticeTypeLabel,2,0);
 		noticeDebetTypeBox=new ComboBox();
+		noticeDebetTypeBox.setRequired(true);
+		noticeDebetTypeBox.setRequiredError(StringConstants.NOTICE_DEBET_TYPE_CAN_NOT_BE_NULL);
 		List<Item> typeList=itemService.findByGroup(62);
 		typeContainer=new BeanItemContainer<Item>(Item.class);
 		typeContainer.addAll(typeList);
@@ -412,6 +420,8 @@ public class AddNoticeDebetWindow extends Window{
 		counterPartyLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(counterPartyLabel,0,1);
 		counterPartyBox=new ComboBox();
+		counterPartyBox.setRequired(true);
+		counterPartyBox.setRequiredError(StringConstants.COUNTER_PARTY_CAN_NOT_BE_NULL);
 		List<Company> companyList=companyService.findAll();
 		companyContainer=new BeanItemContainer<Company>(Company.class);
 		companyContainer.addAll(companyList);
@@ -426,6 +436,8 @@ public class AddNoticeDebetWindow extends Window{
 		amountLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(amountLabel,2,1);
 		amountValue=new TextField();
+		amountValue.setRequired(true);
+		amountValue.setRequiredError(StringConstants.AMOUNT_CAN_NOT_BE_NULL);
 		amountValue.setEnabled(false);
 		amountValue.addStyleName("erp-form-control");
 		infoGrid.addComponent(amountValue,3,1);
@@ -435,6 +447,8 @@ public class AddNoticeDebetWindow extends Window{
 		noticeDateLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(noticeDateLabel,0,2);
 		noticeDateValue=new DateField();
+		noticeDateValue.setRequired(true);
+		noticeDateValue.setRequiredError(StringConstants.NOTICE_DATE_CAN_NOT_BE_NULL);
 		noticeDateValue.addStyleName("erp-form-control");
 		infoGrid.addComponent(noticeDateValue,1,2);
 		
