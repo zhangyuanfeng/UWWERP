@@ -7,6 +7,8 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Company;
@@ -350,7 +352,6 @@ public class AddInsuranceWindow extends Window {
 		issueDateValue.setValue(insurance.getIssueDate());
 		companyValue.setValue(insurance.getCompany());
 		resourceCostValue.setValue(new ContractCostVo(insurance.getResourceCost()));
-//		insuranceCostValue.setValue(insurance.getInsuranceCost());
 		ratioValue.setValue(insurance.getRatio().toString());
 		feeValue.setValue(insurance.getFee().toString());
 		paymentDateValue.setValue(insurance.getPaymentDate());

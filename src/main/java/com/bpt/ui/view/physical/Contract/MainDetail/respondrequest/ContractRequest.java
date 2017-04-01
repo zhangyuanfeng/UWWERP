@@ -42,14 +42,14 @@ public class ContractRequest {
 		String sqql = "";
 
 		if (contractRespond != null) {
-			//×°ÆÚfrom (ÓÐµÄºÏÍ¬Ã»ÓÐ×ÊÔ´£¬²é×°ÆÚÊ±ÐèÒªÏÞÖÆºÏÍ¬ÎªÓÐ×ÊÔ´µÄºÏÍ¬)
+			//æŸ¥è£…æœŸfromï¼ˆæœ‰çš„åˆåŒæ²¡æœ‰èµ„æºï¼Œéœ€è¦é™åˆ¶åˆåŒä¸ºæœ‰èµ„æºçš„åˆåŒï¼‰
 			if(contractRespond.getLaycanFromDate() != null){
 				sqql = "and c.id in (SELECT r.contract_id FROM contractresource as r"
               +" where r.laycan_end_date>='" +
 						  sdf.format(contractRespond.getLaycanFromDate()) + "'"+ " GROUP BY r.contract_id ) ";	
 				sql=sql+sqql;
 			}
-			//×°ÆÚto
+			//æŸ¥è£…æœŸto
 			if(contractRespond.getLaycanToDate() != null){
 				if(sqql.equals("")){
 				sql =sql+ "and c.id in (SELECT r.contract_id FROM contractresource as r"

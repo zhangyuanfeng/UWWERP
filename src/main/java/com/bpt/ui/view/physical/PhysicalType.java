@@ -8,6 +8,7 @@ import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.ui.view.physical.noticeofdebet.NoticeDebetView;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
+import com.bpt.ui.view.physical.insurance.InsuranceMainView;
 
 /**
  * Excel类型
@@ -25,7 +26,8 @@ public enum PhysicalType {
 	INVOICE_VIEW("Invoice", InvoiceView.INVOICE_VIEW, "Invoice Book"),
 	PAYMENT_VIEW("Payment", PaymentView.PAYMENT_VIEW, "Payment Book"),
 	CONFIRMPAYMENT_VIEW("Confirm Payment", ConfirmPaymentView.CONFIRMPAYMENT_VIEW, "Confirm Payment Book"),
-	NOTICEDEBET_VIEW("Notice of Debit", NoticeDebetView.NOTICEDEBET_VIEW, "Notice Debit Book");
+	NOTICEDEBET_VIEW("Notice of Debit", NoticeDebetView.NOTICEDEBET_VIEW, "Notice Debit Book"),
+	INSURANCE_VIEW("Insurance", InsuranceMainView.INSURANCEMAIN_VIEW, "Insurance Book");
 	/**
 	 * 模块
 	 */
