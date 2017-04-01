@@ -9,5 +9,7 @@ import com.bpt.entity.NoticeDebet;
 public interface NoticeDebetRepository extends CrudRepository<NoticeDebet,Integer>{
 
 	
+	public NoticeDebet findById(Integer id);
+	
 	
 }
