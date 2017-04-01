@@ -1,29 +1,20 @@
 package com.bpt.ui.view.physical.Contract.confirmpayment;
 
-import java.text.SimpleDateFormat;
 
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.entity.ContractPayment;
-import com.bpt.entity.Item;
-import com.bpt.service.ContractPaymentService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
-import com.vaadin.data.util.BeanItemContainer;
+import com.bpt.ui.view.physical.Contract.confirmpayment.search.ConfirmPaymentSearch;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.UI;
+import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -33,14 +24,11 @@ public class ConfirmPaymentView extends CustomComponent implements BaseView {
 
 	public final static String CONFIRMPAYMENT_VIEW = "confirmPaymentView";
 
-	private Table table;
-	private BeanItemContainer<ContractPayment> container;
 
 	@Autowired
 	private ApplicationContext context;
 
-	@Autowired
-	private ContractPaymentService contractPaymentService;
+	private ConfirmPaymentSearch confirmPaymentSearch;
 
 	public ConfirmPaymentView() {
 
@@ -50,203 +38,41 @@ public class ConfirmPaymentView extends CustomComponent implements BaseView {
 	private void init() {
 		initUI();
 		initData();
-		// initEvent();
 	}
 
 	public void initUI() {
+		setSizeFull();
 
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
 
-		// 表格数据布局
-		VerticalLayout contentLayout = new VerticalLayout();
-		contentLayout.setSpacing(true);
-		contentLayout.setSizeFull();
-		mainLayout.addComponent(contentLayout);
-		mainLayout.setExpandRatio(contentLayout, 1f);
+		TabSheet tabSheet = new TabSheet();
+		tabSheet.addStyleName("erp-tabs2");
+		tabSheet.setSizeFull();
+		mainLayout.addComponent(tabSheet);
 
-		// 数据表
-		Table table = buildTable();
-		table.setSizeFull();
-		contentLayout.addComponent(table);
-		contentLayout.setExpandRatio(table, 1.0f);
-		setCompositionRoot(mainLayout);
+		confirmPaymentSearch = context.getBean(ConfirmPaymentSearch.class,ConfirmPaymentView.this);
+		tabSheet.addTab(confirmPaymentSearch, "Confirm Payment Book");
+		
 		setSizeFull();
+		setCompositionRoot(mainLayout);
 
 	}
 
-
-    public void initData(){         
-        container.removeAllItems(); 
-        Item paymentStatus = new Item(); 
-        paymentStatus.setId(246); 
-        container.addAll(contractPaymentService.findByPaymentStatus(paymentStatus)); 
-    } 
-
-	public Table buildTable() {
-
-		table = new Table();
-		table.addStyleName("erp-table erp-table-striped");
-		container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
-		table.setContainerDataSource(container);
-		table.setColumnHeader("paymentRef", "Payment Ref");
-		table.setColumnHeader("counterParty", "Counterparty");
-		table.setColumnHeader("paymentTerm", "Payment Term");
-		table.setColumnHeader("amount", "Amount");
-		table.setColumnHeader("currency", "Currency");
-		table.setColumnHeader("payRole", "Payment Role");
-		table.setColumnHeader("bank", "Bank");
-		table.setColumnHeader("bankAccount", "Account");
-		table.setColumnHeader("contractId", "Contract Ref");
-		table.setColumnHeader("paymentDate", "Payment Date");
-		table.setColumnHeader("createTime", "Create Time");
-		table.setColumnHeader("createBy", "Create By");
-		table.setColumnHeader("action", "Action");
-		table.addGeneratedColumn("paymentRef", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(elementData.getPaymentRef());
-			}
-		});
-
-		table.addGeneratedColumn("counterParty", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(
-						elementData.getCounterparty() == null ? null : elementData.getCounterparty().getCompanyCode());
-			}
-		});
-
-		table.addGeneratedColumn("paymentTerm", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractPayment elementData = (ContractPayment) itemId;
-				if (elementData.getPaymentTerm() != null)
-					return new Label(elementData.getPaymentTerm().getName());
-				else
-					return new Label();
-			}
-		});
-
-		table.addGeneratedColumn("payRole", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(elementData.getPayRole() == null ? null : elementData.getPayRole().getName());
-			}
-		});
-
-		table.addGeneratedColumn("bank", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(elementData.getBankAccount() == null ? null
-						: elementData.getBankAccount().getBank().getCompanyName());
-			}
-		});
-
-		table.addGeneratedColumn("bankAccount", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractPayment elementData = (ContractPayment) itemId;
-				return new Label(
-						elementData.getBankAccount() == null ? null : elementData.getBankAccount().getAccountNo());
-			}
-		});
-
-		table.addGeneratedColumn("contractId", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				//ContractPayment elementData = (ContractPayment) itemId;
-				return new Label();
-			}
-		});
-
-		table.addGeneratedColumn("currency", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractPayment elementData = (ContractPayment) itemId;
-				if (elementData.getCurrency() == null)
-					return new Label();
-				return new Label(elementData.getCurrency().getName());
-			}
-		});
-
-		table.addGeneratedColumn("paymentDate", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractPayment elementData = (ContractPayment) itemId;
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				if (elementData.getPaymentDate() == null)
-					return new Label();
-				return new Label(sdf.format(elementData.getPaymentDate()));
-			}
-		});
-
-		table.addGeneratedColumn("createTime", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractPayment elementData = (ContractPayment) itemId;
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				if (elementData.getCreateTime() == null)
-					return new Label();
-				return new Label(sdf.format(elementData.getCreateTime()));
-			}
-		});
-
-		table.addGeneratedColumn("createBy", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractPayment elementData = (ContractPayment) itemId;
-				if (elementData.getCreateBy() != null)
-					return new Label(
-							elementData.getCreateBy().getLastname() + elementData.getCreateBy().getFirstname());
-				else
-					return new Label();
-			}
-		});
-
-		table.addGeneratedColumn("action", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractPayment elementData = (ContractPayment) itemId;		
-				HorizontalLayout horLayout=new HorizontalLayout();
-				Button confirmBtn=new Button("Confirm");
-				confirmBtn.addStyleName("link");
-				horLayout.addComponent(confirmBtn);
-				confirmBtn.addClickListener(e->{
-					ConfirmPaymentWindow  window=context.getBean(ConfirmPaymentWindow.class);
-					window.initData(elementData);
-					UI.getCurrent().addWindow(window);
-				});
-				
-				return horLayout;
-			}
-		});
-
-		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "payRole",
-
-				"bank", "bankAccount", "contractId", "paymentDate", "createTime", "createBy", "action");
-
-		return table;
-
+	public void initData() {
+		confirmPaymentSearch.updateData();
 	}
-	
-	public void refresh(){
-        container.removeAllItems(); 
-        Item paymentStatus = new Item(); 
-        paymentStatus.setId(246); 
-        container.addAll(contractPaymentService.findByPaymentStatus(paymentStatus)); 
+
+
+	public void refresh() {
+		initData();
 	}
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
-
+		initData();
 	}
 
 	@Override

@@ -13,27 +13,8 @@ import com.vaadin.shared.ui.datefield.Resolution;
 @SuppressWarnings("serial")
 public class PaymentDecorator implements FilterDecorator, Serializable {
 
-	public enum PaymentStatus {
-		ITEM_PAYMENT_DRAFT, ITEM_PAYMENT_REQUEST, ITEM_APPROVED, ITEM_PAYMENT_REJECT, ITEM_PAYMENT_RECEIEVED;
-	}
-
 	@Override
 	public String getEnumFilterDisplayName(Object propertyId, Object value) {
-		if (propertyId.equals("status")) {
-			PaymentStatus status = (PaymentStatus) value;
-			switch (status) {
-			case ITEM_PAYMENT_DRAFT:
-				return "Draft";
-			case ITEM_PAYMENT_REQUEST:
-				return "Pending Approval";
-			case ITEM_APPROVED:
-				return "Approved";
-			case ITEM_PAYMENT_REJECT:
-				return "Reject";
-			case ITEM_PAYMENT_RECEIEVED:
-				return "Received";
-			}
-		}
 		return null;
 	}
 
