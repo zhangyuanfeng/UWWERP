@@ -133,6 +133,7 @@ public class AddContractPaymentDetailWindow extends Window {
 		space3.setWidth("10px");
 		
 		Button search = new Button("Search");
+		search.addStyleName("erp-btn erp-primary");
 		
 		serachLayout.addComponent(Counterparty);
 		serachLayout.setComponentAlignment(Counterparty, Alignment.MIDDLE_RIGHT);
@@ -147,6 +148,7 @@ public class AddContractPaymentDetailWindow extends Window {
 		serachLayout.addComponent(invoiceRefValue);
 		serachLayout.addComponent(space3);
 		serachLayout.addComponent(search);
+		serachLayout.setComponentAlignment(search, Alignment.MIDDLE_RIGHT);
 
 		// ComboBox的值改变
 /*		CounterpartyValue.addValueChangeListener(new ValueChangeListener() {

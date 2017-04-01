@@ -97,6 +97,8 @@ public class SelectDebetInvoiceWindow extends Window {
 		Label invoiceRef = new Label("Invoice Ref　");
 		invoiceRefValue = new TextField();
 		
+		Label space2 = new Label("");
+		space2.setWidth("10px");
 		// 查询按钮
 		search = new Button("Search");
 		search.addStyleName("erp-btn erp-primary");
@@ -108,8 +110,9 @@ public class SelectDebetInvoiceWindow extends Window {
 		serachLayout.addComponent(invoiceRef);
 		serachLayout.setComponentAlignment(invoiceRef, Alignment.MIDDLE_RIGHT);
 		serachLayout.addComponent(invoiceRefValue);
+		serachLayout.addComponent(space2);
 		serachLayout.addComponent(search);
-
+		serachLayout.setComponentAlignment(search, Alignment.MIDDLE_RIGHT);
 		// 发票信息
 		Table table = buildtable();
 		mainLayout.addComponent(table);

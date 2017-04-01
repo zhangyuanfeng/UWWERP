@@ -74,7 +74,6 @@ public class SelectInvoiceWindow extends Window{
 		initEvent();
 	}
 	public void initUI(){
-		setWidth("800px");
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
@@ -106,7 +105,6 @@ public class SelectInvoiceWindow extends Window{
 		search = new Button("Search");
 		search.addStyleName("erp-btn erp-primary");
 		
-		
 		serachLayout.addComponent(Counterparty);
 		serachLayout.setComponentAlignment(Counterparty, Alignment.MIDDLE_RIGHT);
 		serachLayout.addComponent(CounterpartyValue);
@@ -119,6 +117,7 @@ public class SelectInvoiceWindow extends Window{
 		serachLayout.setComponentAlignment(noticeDebetRef, Alignment.MIDDLE_RIGHT);
 		serachLayout.addComponent(noticeDebetRefValue);
 		serachLayout.addComponent(search);
+		serachLayout.setComponentAlignment(search, Alignment.MIDDLE_RIGHT);
 		
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
