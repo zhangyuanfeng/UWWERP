@@ -1,8 +1,5 @@
 package com.bpt.ui.view.physical.noticeofdebet;
 
-import java.text.SimpleDateFormat;
-import java.util.List;
-
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,173 +9,68 @@ import com.bpt.entity.NoticeDebet;
 import com.bpt.service.NoticeDebetService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
+import com.bpt.ui.view.physical.noticeofdebet.search.NoticeDebetSearch;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
-import com.vaadin.ui.Alignment;
-import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @SpringView(name = NoticeDebetView.NOTICEDEBET_VIEW)
-public class NoticeDebetView extends CustomComponent implements BaseView{
-	
+public class NoticeDebetView extends CustomComponent implements BaseView {
+
 	public final static String NOTICEDEBET_VIEW = "noticeDebit";
-	
+
 	private BeanItemContainer<NoticeDebet> noticeDebetContainer;
-	
+
 	@Autowired
 	private ApplicationContext context;
 	@Autowired
 	private NoticeDebetService noticeDebetService;
 	
-	private Button addDebetbtn;
-	
+	private NoticeDebetSearch noticeDebetSearch;
+
 	@PostConstruct
-	public void init(){
+	public void init() {
 		initUI();
-		initEvent();
+		initData();
 	}
-	
-	public void initUI(){
-		setSizeFull();
+
+	public void initUI() {
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		
-		//sheet
+
 		TabSheet tabSheet = new TabSheet();
 		tabSheet.addStyleName("erp-tabs2");
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
 		
-		//内容放在sheet上
-        VerticalLayout infoLayout=buildInfo();		
-        tabSheet.addTab(infoLayout, "View Debit");
-		
+		// 内容放在sheet上
+		noticeDebetSearch = context.getBean(NoticeDebetSearch.class,NoticeDebetView.this);
+		tabSheet.addTab(noticeDebetSearch, "View Debit");
+
+		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
-	
-	public void initEvent(){
-		addDebetbtn.addClickListener(e->{
-			AddNoticeDebetWindow window=context.getBean(AddNoticeDebetWindow.class);
-			UI.getCurrent().addWindow(window);			
-		});
-	}
-	
-	public VerticalLayout buildInfo(){
-		VerticalLayout infolayout=new VerticalLayout();		
-		infolayout.setWidth("100%");
-		infolayout.setMargin(true);
-		infolayout.setSpacing(true);
-		//添加按钮
-		HorizontalLayout btnLayout=new HorizontalLayout();
-		btnLayout.setWidth("100%");
-		addDebetbtn=new Button("Add Debit Notice");
-		addDebetbtn.addStyleName("erp-btn erp-primary");
-		btnLayout.addComponent(addDebetbtn);
-		btnLayout.setComponentAlignment(addDebetbtn, Alignment.BOTTOM_RIGHT);
-		infolayout.addComponent(btnLayout);
-		//数据表格
-        Table table =buildTable();
-        infolayout.addComponent(table);		
-		return infolayout;		
-	}
-	
-	//数据表格
-	public Table buildTable(){
-		Table infoTable=new Table();
-		infoTable.setWidth("100%");
-		infoTable.addStyleName("erp-table erp-table-striped");
-	    List<NoticeDebet> NoticeDebetList=noticeDebetService.findAll();
-		noticeDebetContainer=new BeanItemContainer<NoticeDebet>(NoticeDebet.class);
-		noticeDebetContainer.addAll(NoticeDebetList);
-		infoTable.setContainerDataSource(noticeDebetContainer);
-		infoTable.setColumnHeader("debetNoticeRef", "Debit Notice Ref");
-		infoTable.setColumnHeader("noticeType", "Notice Type");
-		infoTable.setColumnHeader("counterParty", "Counter Party");
-		infoTable.setColumnHeader("amount", "Amount");
-		infoTable.setColumnHeader("noticeDate", "Notice Date");
-		infoTable.setColumnHeader("action", "Action");
-		
-		infoTable.addGeneratedColumn("noticeType", new ColumnGenerator() {
-			
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NoticeDebet noticeDebet=(NoticeDebet) itemId;
-				return new Label(noticeDebet.getNoticeType().getName());
-			}
-		});
-		
-		infoTable.addGeneratedColumn("counterParty", new ColumnGenerator() {
-			
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NoticeDebet noticeDebet=(NoticeDebet) itemId;
-				return new Label(noticeDebet.getCounterParty().getCompanyCode());
-			}
-		});
-		
 
-		infoTable.addGeneratedColumn("noticeDate", new ColumnGenerator() {
-			
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NoticeDebet noticeDebet=(NoticeDebet) itemId;
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				if(noticeDebet.getNoticeDate()==null)
-					return new Label();
-				else
-				return new Label(sdf.format(noticeDebet.getNoticeDate()));
-			}
-		});
-
-		infoTable.addGeneratedColumn("action", new ColumnGenerator() {
-			
-			@Override
-			public Object generateCell(Table source, Object itemId, Object columnId) {
-				NoticeDebet noticeDebet=(NoticeDebet) itemId;
-				HorizontalLayout btnLayout=new HorizontalLayout();
-				Button browseBtn=new Button("Browse");
-				browseBtn.addStyleName("link erp-txt-blue");
-				btnLayout.addComponent(browseBtn);
-				browseBtn.addClickListener(e->{
-					BrowseNoicedebetWindow window =context.getBean(BrowseNoicedebetWindow.class);
-					window.initData(noticeDebet);
-					UI.getCurrent().addWindow(window);
-				});
-				
-				return btnLayout;
-			}
-		});
-
-		
-		infoTable.setVisibleColumns("debetNoticeRef","noticeType","counterParty","amount",
-				"noticeDate","action");
-		return infoTable;
-		
-	}
-	
-	//刷新
-	public void refresh(){
+	// 刷新
+	public void refresh() {
 		noticeDebetContainer.removeAllItems();
 		noticeDebetContainer.addAll(noticeDebetService.findAll());
 	}
-	
+
+	public void initData() {
+		noticeDebetSearch.updateData();
+	}
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
-		
+		noticeDebetSearch.updateData();
 	}
 
 	@Override
@@ -188,7 +80,7 @@ public class NoticeDebetView extends CustomComponent implements BaseView{
 
 	@Override
 	public FontAwesome getPathIcon() {
-		return  FontAwesome.FILE_WORD_O;
+		return FontAwesome.FILE_WORD_O;
 	}
 
 	@Override

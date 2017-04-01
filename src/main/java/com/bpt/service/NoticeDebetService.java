@@ -23,4 +23,7 @@ public class NoticeDebetService {
 		return (List<NoticeDebet>) noticeDebetRepository.findAll();
 	}
 	
+	public NoticeDebet findById(Integer id){
+		return noticeDebetRepository.findById(id);
+	}
 }
