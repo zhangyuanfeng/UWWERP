@@ -4,9 +4,8 @@ import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
-
+import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
@@ -73,6 +72,8 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private UserMemeberService userMemeberService;
+	@Autowired
+	ApplicationContext context;
 
 	private ComboBox paymentDueDatePre;
 	private TextField paymentDueDateTxt;
@@ -205,6 +206,9 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 			UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 			view.initData(contract);
+			// 保存之后刷新contract主界面的数据
+			ContractView contractView = context.getBean(ContractView.class);
+			contractView.refresh();
 		});
 		ContractRefValue.addValueChangeListener(e -> {
 			try {

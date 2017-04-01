@@ -24,6 +24,7 @@ import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRequest;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.SearchContractWindow;
+import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
 import com.bpt.ui.view.report.OperationFilterDecorator;
@@ -158,11 +159,15 @@ public class ContractView extends CustomComponent implements BaseView {
         filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
         filterTable.setColumnReorderingAllowed(true);
         filterTable.setColumnCollapsingAllowed(true);
-        filterTable.setFilterDecorator(new OperationFilterDecorator());
-        filterTable.setFilterGenerator(new OperationFilterGenerator());
+//        filterTable.setFilterDecorator(new OperationFilterDecorator());
+//        filterTable.setFilterGenerator(new OperationFilterGenerator());
+        filterTable.setFilterDecorator(new PaymentDecorator());
+        
 		List<ContractRespond> respondOfferList = contractRequest.queryContract(null);
 		container = new BeanItemContainer<ContractRespond>(ContractRespond.class);
 		container.addAll(respondOfferList);
+		
+		filterTable.setPageLength(container.size());
 		filterTable.setContainerDataSource(container);
 
 		filterTable.setColumnHeader("contractRef", "Ctr NO.");
@@ -207,9 +212,9 @@ public class ContractView extends CustomComponent implements BaseView {
 				ContractRespond contractRespond =(ContractRespond) itemId;
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 				if(contractRespond.getCreateDate()==null)
-					return   new Label();
+					return  new Label();
 				else						
-				   return   new Label(sdf.format(contractRespond.getCreateDate()));
+				   return new Label(sdf.format(contractRespond.getCreateDate()));
 			}
 		});
 		
@@ -268,6 +273,7 @@ public class ContractView extends CustomComponent implements BaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
+		refresh();
 	}
 	
 	public void refresh(){
