@@ -1539,7 +1539,7 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusSigned.setVisible(false);
 			StatusFulfilled.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
-			Edit.setVisible(true);
+			Edit.setVisible(false);
 			upload.setEnabled(true);
 			StatusSigned.setVisible(true);
 			StatusFulfilled.setVisible(false);
