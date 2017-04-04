@@ -86,5 +86,10 @@ public class ContractService {
 		return contractRepository.findByContractId();
 
 	}
+	
+	public List<Contract> findByRoleId(Item roleId){
+		return contractRepository.findByRoleId(roleId);
+		
+	}
 
 }

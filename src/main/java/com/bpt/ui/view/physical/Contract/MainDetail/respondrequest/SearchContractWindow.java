@@ -64,13 +64,10 @@ public class SearchContractWindow extends Window {
 	private BeanItemContainer<User> userContainer;
 	private BeanItemContainer<Item> commodityContainer;
 	private BeanItemContainer<Company> counterpartValueContainer;
-	private BeanItemContainer<ContractStatus> statusContainer;
 	private BeanItemContainer<Country> countryContainer;
 	private BeanItemContainer<CompanyTeam> companyTeamContainer;
 	private BeanItemContainer<Item> contractRoleContainer;
 
-	@Autowired
-	private ContractStatusService contractStatusService;
 	@Autowired
 	private UserService userService;
 	@Autowired

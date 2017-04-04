@@ -609,7 +609,7 @@ public class ContractPriceCenterView extends CustomComponent {
     		ResourceComponent unitComponent = 
     				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, (String) provisionalparameterPeriod.getValue(), unitIndex);
     		
-    		BigDecimal moisture = new BigDecimal(unitComponent.getValue());
+    		BigDecimal moisture = new BigDecimal(100 - unitComponent.getValue());
     		DMTamount = moisture.multiply(WMTamount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 	    }
 			
@@ -697,7 +697,7 @@ public class ContractPriceCenterView extends CustomComponent {
     		ResourceComponent unitComponent = 
     				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, parameterPeriod, unitIndex);
     		
-    		BigDecimal moisture = new BigDecimal(unitComponent.getValue());
+    		BigDecimal moisture = new BigDecimal(100 - unitComponent.getValue());
     		DMTamount = moisture.multiply(WMTamount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 	    }
 	

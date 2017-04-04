@@ -39,5 +39,7 @@ public interface ContractRepository extends CrudRepository<Contract, Integer> {
 
 	@Query("select c,cr from Contract c,Contractresource cr where c.id=cr.contract ")
 	public List<Contract> findByContractId();
+	
+	public List<Contract> findByRoleId(Item roleId);
 
 }

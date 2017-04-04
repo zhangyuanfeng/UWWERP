@@ -40,5 +40,5 @@ public interface ItemRepository extends CrudRepository<Item, Integer> {
 	 public Item findByCommodityName(@Param("commodityName") String name);
 	
 	 @Query("select t from Item t where lower(t.name) like :name and t.itemGroup.id= :groupId")
-	 public Item findByItemName(@Param("name") String name,@Param("groupId") Integer groupId);
+	 public Item findByItemName(@Param("name") String name,@Param("groupId") Integer groupId);	
 }

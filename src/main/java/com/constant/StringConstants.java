@@ -137,6 +137,16 @@ public class StringConstants {
 	public static final String AMOUNT_CAN_NOT_BE_NULL="Amount can not be null.Please select a invoice";
 	public static final String NOTICE_DATE_CAN_NOT_BE_NULL="Notice date can not be null";
 
+	//保险
+	public static final String ADD_INSURANCE="Add Insurance";
+	public static final String SRAHCR_BY_CONDITION="Search by condition";
+	public static final String SALES_CONTRACT_REF="Sales Contract Ref.";
+	public static final String TRADE_TERMS="Trade terms";
+	public static final String ISSUING_DATE="Issuing date";
+	public static final String PRE_INSURANCE_STATUS="Pre Insurance status";
+    public static final String INSURANCE_REF="Insurance ref";
+	
+	
 	// 历史
 	public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";
 	public static final String FORGET_PASSWORD = "忘记密码";

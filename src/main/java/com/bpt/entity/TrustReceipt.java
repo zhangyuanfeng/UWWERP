@@ -58,7 +58,7 @@ public class TrustReceipt implements Serializable {
 	@JoinColumn(name = "update_by")
 	private User updateUser;
 
-	@Column(name = "update_date")
+	@Column(name = "update_time")
 	private Date updateDate;
 
 	public Integer getId() {
