@@ -148,6 +148,7 @@ public class InventoryView extends CustomComponent implements BaseView {
 		tabsMap.put("BALANCE_QTY", Double.class.getName());
 		tabsMap.put("DISPORT", String.class.getName());
 		tabsMap.put("GRADE", String.class.getName());
+		tabsMap.put("SHIP_DYNAMIC", String.class.getName());
 		tabsMap.put("BUY_CONTRACT", String.class.getName());
 		tabsMap.put("BUY_LC", String.class.getName());
 		tabsMap.put("SELL_REF", String.class.getName());
