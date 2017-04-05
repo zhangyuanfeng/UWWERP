@@ -714,9 +714,17 @@ public class ContractDetailMainView extends CustomComponent {
 		BeanItemContainer<Company> regardCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		regardCounterpartyValueContainer.addAll(regardCounterpartyValueList);
 		regardCounterpartyValue.setContainerDataSource(regardCounterpartyValueContainer);
-		regardCounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		regardCounterpartyValue.setItemCaptionPropertyId("companyNameCn");
-		regardCounterpartyValue.setValue(contract.getRegardCounterpartyId());
+		// 设置模式
+		regardCounterpartyValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		// 设置标题
+		List<Company> companys = regardCounterpartyValueContainer.getItemIds();
+		for (Company company : companys) {
+			String caption = StringUtils.isTrimEmpty(company.getCompanyNameCn()) ? company.getCompanyName() : company.getCompanyNameCn();
+			regardCounterpartyValue.setItemCaption(company, caption);
+		}
+		
+		regardCounterpartyValue.select(contract.getRegardCounterpartyId());
+		
 		mainInfo.addComponent(regardCounterparty, 2, 2);
 		mainInfo.addComponent(regardCounterpartyValue, 3, 2);
 
@@ -1490,8 +1498,12 @@ public class ContractDetailMainView extends CustomComponent {
 			icounterparty.setValue(contract.getInvoiceCounterpartyId().getCompanyCode());
 
 		regardCounterparty.setValue(null);
-		if (contract.getRegardCounterpartyId() != null)
+		if (contract.getRegardCounterpartyId() != null) {
 			regardCounterparty.setValue(contract.getRegardCounterpartyId().getCompanyNameCn());
+			
+			if (StringUtils.isTrimEmpty(contract.getRegardCounterpartyId().getCompanyNameCn()))
+				regardCounterparty.setValue(contract.getRegardCounterpartyId().getCompanyName());
+		}
 
 		broker.setValue(null);
 		if (contract.getBroker() != null)
