@@ -2089,6 +2089,7 @@ public class ContractDetailMainView extends CustomComponent {
 				finalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
 
 				commodityLayout.addComponents(finalPriceTable);
+				
 				// 草稿状态的 合同/意向 下的资源增加 clone按钮、(草稿状态下clone按钮出现、其余状态下不出现)
 				if(contract.getStatusId().getId()== ItemConstants.CONTRACT_STATUS_ContractDraft){
 					Button btnClone = new Button("Clone");
