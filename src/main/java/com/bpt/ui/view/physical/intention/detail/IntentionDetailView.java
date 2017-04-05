@@ -42,6 +42,7 @@ import com.bpt.util.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
@@ -181,13 +182,13 @@ public class IntentionDetailView extends CustomComponent {
 			submit();
 			buildInfo();
 			buildBtn();
-			refreshDate();
+			refreshData();
 		});
 
 		cancelBtn.addClickListener(e -> {
 			buildInfo();
 			buildBtn();
-			refreshDate();
+			refreshData();
 		});
 
 		// 审批
@@ -253,7 +254,6 @@ public class IntentionDetailView extends CustomComponent {
 
 	public void initUI() {
 		setSizeFull();
-
 		// 水平主布局
 		mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
@@ -512,7 +512,7 @@ public class IntentionDetailView extends CustomComponent {
 
 	}
 
-	// 显示信息界面对应编辑按钮的创建
+	// 显示主项信息界面对应编辑按钮的创建
 	public void buildBtn() {
 
 		infoPanel.removeAllHeaderComponents();
@@ -527,7 +527,7 @@ public class IntentionDetailView extends CustomComponent {
 
 			infoPanel.addHeaderBtns(editBtn);
 			infoPanel.addHeaderBtns(postBtn);
-			// actionLayout.addComponent(editBtn);
+			infoPanel.addFooterCompents(commAdd,"left");
 		} else {
 			// actionLayout.setVisible(false);
 		}
@@ -540,7 +540,7 @@ public class IntentionDetailView extends CustomComponent {
 		infoPanel.addHeaderBtns(cancelBtn);
 	}
 
-	// 显示信息Label界面的创建
+	// 显示主项信息Label界面的创建
 	public void buildInfo() {
 		infoGrid.removeAllComponents();
 		infoGrid.setSpacing(false);
@@ -638,10 +638,14 @@ public class IntentionDetailView extends CustomComponent {
 
 	}
 
-	public void refreshDate() {
+	public void refreshData() {
 		intentionRefLabel.setValue(contract.getContractId());
 		if (contract.getRoleId() != null){
-			roleLLabel.setValue(contract.getRoleId().getName());			
+			if(contract.getRoleId().getName().equals("Buyer")){
+				roleLLabel.setValue("Buy");
+			}else if(contract.getRoleId().getName().equals("Seller")){
+				roleLLabel.setValue("Sell");
+			}
 		}
 		
 		if (contract.getStatusId() != null)
@@ -724,10 +728,10 @@ public class IntentionDetailView extends CustomComponent {
 				&& (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionDraft
 						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionRejected)) {
 			commAdd.setVisible(true);
-			infoPanel.removeStyleName("erp-card-footer-hidden");
+			//infoPanel.removeStyleName("erp-card-footer-hidden");
 		} else {
 			commAdd.setVisible(false);
-			infoPanel.addStyleName("erp-card-footer-hidden");
+			//infoPanel.addStyleName("erp-card-footer-hidden");
 		}
 
 	}
@@ -1102,7 +1106,9 @@ public class IntentionDetailView extends CustomComponent {
 						UI.getCurrent().addWindow(buildSaveMessageBox(resourceItem));
 					});
 				}
-		
+				//confirm状态的意向，编辑和删除按钮不可见
+		      if(contract.getStatusId().getId()!=ItemConstants.CONTRACT_STATUS_IntentionConfirm){
+
 				// 编辑按钮
 				Button commEdit = new Button("Edit");
 				commEdit.addStyleName("erp-btn erp-primary");
@@ -1142,7 +1148,36 @@ public class IntentionDetailView extends CustomComponent {
 					}
 					refreshCommodity();
 				});
-
+		    	   
+		       }else{
+		    	   //撤销状态按钮，将意向状态由confirm转为draft
+		    	   Button revokeBtn=new Button(StringConstants.REVOKE);
+		    	   revokeBtn.addStyleName("erp-btn erp-primary");
+		    	   commodityPanel.addHeaderBtns(revokeBtn);
+		    	   revokeBtn.addClickListener(e->{		    		   
+		    		   ContractStatus contractStatus=contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft);
+		    		   contract= contractService.findById(contract.getId());
+		    		   //判断该意向是否存在以及是否属于“意向”
+		    		   if(contract!=null&&contract.getStatusId().getStatusName().startsWith("Offer")){
+			    		   contract.setStatusId(contractStatus); 
+			    		   contract=contractService.save(contract);
+			    		    buildInfo();
+			    		    buildBtn();
+			    		    refreshData();
+			    		    refreshCommodity();
+			    			//table刷新
+			    			IntentionView intentionView=context.getBean(IntentionView.class);
+			    			intentionView.refresh();
+		    		   }else{
+		    			   NotificationUtil.error(StringConstants.PLEASE_REFRESH_FIRST);
+		    			   return;
+		    		   }
+		    			   
+		    	   });
+		    	   
+		    	   
+		       }
+		    	   
 				i++;
 			}
 

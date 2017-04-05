@@ -70,7 +70,7 @@ public class OfferRequest {
 
 		}
 
-		System.out.println(sql);
+		//System.out.println(sql);
 		RowMapper<OfferRespond> rm = new BeanPropertyRowMapper<OfferRespond>(OfferRespond.class);
 		return query.query(sql, rm);
 	}

@@ -24,11 +24,12 @@ public class IntentionDetail extends TabSheet  implements BaseView{
 		setSizeFull();
 		mainTab=context.getBean(IntentionDetailView.class);
 	    addTab(mainTab);
-		
+		addStyleName("erp-tabs2");
 	}
 	
    public void initData(Contract contract){
 	   mainTab.initDate(contract);
+	   this.setSelectedTab(mainTab);
    }
 	
 	

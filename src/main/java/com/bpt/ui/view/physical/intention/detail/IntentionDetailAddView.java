@@ -6,6 +6,8 @@ import java.util.List;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
@@ -63,6 +65,9 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private ContractStatusService contractStatusService;
 	@Autowired
 	private UserMemeberService userMemberService;
+	@Autowired
+	private ApplicationContext context;
+	
 
 	private TextField intentionRef = new TextField();
 	private OptionGroup roleValue = new OptionGroup();
@@ -446,7 +451,10 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	public void submitAfter() {
 		UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
 		IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
-		view.initData(contract); 
+		view.initData(contract);
+		//table刷新
+		IntentionView intentionView=context.getBean(IntentionView.class);
+		intentionView.refresh();
 	}
 
 	@Override
