@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.ItemGroup;
 import com.bpt.entity.PriceTemplate;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.PriceTemplateService;
@@ -26,6 +27,7 @@ import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
+import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
@@ -34,13 +36,14 @@ import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
 public class SelectPriceTempleWindow extends Window {
 
-	private TextField searchTextField;
+	private ComboBox searchTextField;
 	private Button searchBtn;
 	private Button submit;
 	private BeanItemContainer<PriceTemplate> templeContainer;
@@ -59,8 +62,8 @@ public class SelectPriceTempleWindow extends Window {
 		this.priceType = priceType;
 		this.contractResource = contractResource;
 		List<ContractResourcePrice> contractResourcePrices = contractResource.getContractResourcePrices();
-		for(ContractResourcePrice contractResourcePrice:contractResourcePrices){
-			if(priceType.getId() == contractResourcePrice.getPriceType().getId()){
+		for (ContractResourcePrice contractResourcePrice : contractResourcePrices) {
+			if (priceType.getId() == contractResourcePrice.getPriceType().getId()) {
 				priceSet.add(contractResourcePrice.getComponentName());
 			}
 		}
@@ -76,9 +79,12 @@ public class SelectPriceTempleWindow extends Window {
 	private void initEvent() {
 		searchBtn.addClickListener(e -> {
 			templeContainer.removeAllItems();
-			String name = searchTextField.getValue();
-			List<PriceTemplate> list = priceTemplateService.findByTtemplateNameAndPriceType(name, priceType);
-			templeContainer.addAll(list);
+			PriceTemplate pt = (PriceTemplate) searchTextField.getValue();
+			if (pt != null) {
+				List<PriceTemplate> list = priceTemplateService.findByTtemplateNameAndPriceType(pt.getTemplateName(),
+						priceType);
+				templeContainer.addAll(list);
+			}
 		});
 
 		submit.addClickListener(e -> {
@@ -86,19 +92,19 @@ public class SelectPriceTempleWindow extends Window {
 			try {
 
 				Set<String> tmpset = new HashSet<String>();
-				
+
 				Set<Entry<Integer, PriceTemplate>> list = tempMap.entrySet();
 				List<ContractResourcePrice> contractResourcePrices = new ArrayList<>();
 				for (Entry<Integer, PriceTemplate> entry : list) {
 					PriceTemplate pt = entry.getValue();
-					
+
 					if (tmpset.contains(pt.getComponentName())) {
 						Notification.show(pt.getComponentName() + " can only choose one.");
 						submit.setEnabled(true);
-						return ;
+						return;
 					} else
 						tmpset.add(pt.getComponentName());
-					
+
 					ContractResourcePrice contractResourcePrice = new ContractResourcePrice();
 					contractResourcePrice.setComponentDetail(pt.getComponentDetail());
 					contractResourcePrice.setComponentName(pt.getComponentName());
@@ -110,7 +116,7 @@ public class SelectPriceTempleWindow extends Window {
 					}
 					contractResourcePrices.add(contractResourcePrice);
 				}
-				//contractresourcePriceService.save(contractResourcePrices);
+				// contractresourcePriceService.save(contractResourcePrices);
 				after.afterSelected(contractResourcePrices);
 			} catch (Exception se) {
 				Notification.show("Something is wrong!");
@@ -178,15 +184,15 @@ public class SelectPriceTempleWindow extends Window {
 						if (checkBox.getValue()) {
 							if (priceSet.contains(priceTemplate.getComponentName())) {
 								Notification.show(priceTemplate.getComponentName() + " already exists.");
-								return ;
+								return;
 							}
-							
+
 							if (selectedSet.contains(priceTemplate.getComponentName())) {
 								Notification.show(priceTemplate.getComponentName() + " can only choose one.");
 								checkBox.setValue(false);
-								return ;
+								return;
 							}
-							
+
 							tempMap.put(priceTemplate.getId(), priceTemplate);
 							selectedSet.add(priceTemplate.getComponentName());
 						} else {
@@ -197,7 +203,7 @@ public class SelectPriceTempleWindow extends Window {
 						}
 					}
 				});
-				
+
 				return checkBox;
 			}
 		});
@@ -206,9 +212,9 @@ public class SelectPriceTempleWindow extends Window {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				PriceTemplate priceTemplate = (PriceTemplate) itemId;
-				if (priceTemplate.getUomType() == null)
+				if (priceTemplate.getPriceType() == null)
 					return new Label("");
-				return new Label(priceTemplate.getUomType().getName());
+				return new Label(priceTemplate.getPriceType().getName());
 			}
 		});
 		templeTable.addGeneratedColumn("uomType", new ColumnGenerator() {
@@ -233,7 +239,17 @@ public class SelectPriceTempleWindow extends Window {
 		Label title = new Label("Temple Name:");
 		searchLayout.addComponent(title);
 
-		searchTextField = new TextField();
+		searchTextField = new ComboBox();
+		Item item = new Item();
+		item.setId(priceType.getId());
+		List<PriceTemplate> priceTemplateValueList = priceTemplateService.findByPriceType(item);
+		BeanItemContainer<PriceTemplate> priceTemplateValueContainer = new BeanItemContainer<PriceTemplate>(
+				PriceTemplate.class);
+		priceTemplateValueContainer.addAll(priceTemplateValueList);
+		searchTextField.setContainerDataSource(priceTemplateValueContainer);
+		searchTextField.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		searchTextField.setItemCaptionPropertyId("templateName");
+		searchTextField.setNullSelectionAllowed(false);
 		searchLayout.addComponent(searchTextField);
 
 		searchBtn = new Button("Search");

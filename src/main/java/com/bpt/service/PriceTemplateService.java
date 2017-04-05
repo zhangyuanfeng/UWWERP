@@ -120,4 +120,11 @@ public class PriceTemplateService {
 		});
 
 	}
+
+
+	public List<PriceTemplate> findByPriceType(Item priceType){
+		return priceTemplateRepository.findByPriceType(priceType);
+	}
+
+
 }
