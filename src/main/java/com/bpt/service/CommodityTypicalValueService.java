@@ -114,7 +114,7 @@ public class CommodityTypicalValueService {
 	}
 
 	public CommodityTypicalValue findByCommodityAndPriceComponent(Commodity commodity, PriceIndex priceIndex) {
-		// TODO Auto-generated method stub
+		
 		return commodityTypicalValueRepository.findByCommodityAndPriceComponent(commodity, priceIndex);
 	}
 }

@@ -162,4 +162,9 @@ public class CompanyTeamService {
 	public void delete(CompanyTeam team){
 		teamRepository.delete(team);
 	}
+
+	public int CountByDepartment(CompanyDepartment department) {
+		int count = teamRepository.countByDepartment(department);
+		return count;
+	}
 }

@@ -6,10 +6,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-
-import com.bpt.entity.Company;
 import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.CompanyTeam;
+import com.bpt.entity.UserCompany;
 import com.bpt.ui.view.user.team.query.QueryTeamViewImpl;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
@@ -18,7 +17,6 @@ import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -26,7 +24,6 @@ import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -38,7 +35,7 @@ import com.vaadin.ui.Window;
 public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
 
 	private CreateTeamPresenter presenter;
-	private BeanItemContainer<Company> companyContainer;
+	private BeanItemContainer<UserCompany> userCompanyContainer;
 	private ComboBox companyComboBox;
 	private BeanItemContainer<CompanyDepartment> departmentContainer;
 	private ComboBox departmentComboBox;
@@ -71,10 +68,10 @@ public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
 		companyLayout.addComponent(companyLabel);
 		companyComboBox = new ComboBox();
 		companyComboBox.addStyleName("erp-form-control");
-		companyContainer = new BeanItemContainer<Company>(Company.class);
-		companyComboBox.setContainerDataSource(companyContainer);
+		userCompanyContainer = new BeanItemContainer<UserCompany>(UserCompany.class);
+		companyComboBox.setContainerDataSource(userCompanyContainer);
 		companyComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		companyComboBox.setItemCaptionPropertyId("companyName");
+		companyComboBox.setItemCaptionPropertyId("companyCode");
 		companyLayout.addComponent(companyComboBox);
 
 		HorizontalLayout departmentLayout = new HorizontalLayout();
@@ -133,8 +130,8 @@ public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
 		companyComboBox.addValueChangeListener(new ValueChangeListener() {
 			@Override
 			public void valueChange(ValueChangeEvent event) {
-				Company company = (Company) event.getProperty().getValue();
-				presenter.initDepartmentList(company);
+				UserCompany userCompany = (UserCompany) event.getProperty().getValue();
+				presenter.initDepartmentList(userCompany);
 				departmentComboBox.setValue(null);
 			}
 		});
@@ -181,6 +178,7 @@ public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
 			CompanyDepartment department = (CompanyDepartment) departmentComboBox.getValue();
 			team.setDepartment(department);
 			team.setName(StringUtils.formatSpaces(name.getValue()));
+			team.setCostCenterCode(presenter.CostCenterCode(department));
 			
 			presenter.submit();
 
@@ -188,9 +186,9 @@ public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
 	}
 	
 	@Override
-	public void setCompanyList(List<Company> companyList) {
-		companyContainer.removeAllItems();
-		companyContainer.addAll(companyList);
+	public void setUserCompanyList(List<UserCompany> companyList) {
+		userCompanyContainer.removeAllItems();
+		userCompanyContainer.addAll(companyList);
 	}
 	
 	@Override
@@ -224,4 +222,5 @@ public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
 	public void submitEnable() {
 		submit.setEnabled(true);
 	}
+
 }
