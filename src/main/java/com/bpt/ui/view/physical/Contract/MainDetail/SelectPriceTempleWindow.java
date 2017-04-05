@@ -1,5 +1,4 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -7,20 +6,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
-
 import javax.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.PriceTemplate;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.PriceTemplateService;
-import com.constant.ItemConstants;
+import com.bpt.util.NotificationUtil;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.BeanItemContainer;
@@ -79,6 +75,9 @@ public class SelectPriceTempleWindow extends Window {
 			String name = searchTextField.getValue();
 			List<PriceTemplate> list = priceTemplateService.findByTtemplateNameAndPriceType(name, priceType);
 			templeContainer.addAll(list);
+			// 清空集合
+			tempMap.clear();
+			selectedSet.clear();
 		});
 
 		submit.addClickListener(e -> {
@@ -93,9 +92,9 @@ public class SelectPriceTempleWindow extends Window {
 					PriceTemplate pt = entry.getValue();
 					
 					if (tmpset.contains(pt.getComponentName())) {
-						Notification.show(pt.getComponentName() + " can only choose one.");
+						NotificationUtil.error(pt.getComponentName() + " can only choose one.");
 						submit.setEnabled(true);
-						return ;
+						return;
 					} else
 						tmpset.add(pt.getComponentName());
 					
