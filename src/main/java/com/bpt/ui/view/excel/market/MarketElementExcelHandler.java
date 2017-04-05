@@ -60,63 +60,80 @@ public class MarketElementExcelHandler {
 	 * @return
 	 * @throws Exception
 	 */
+	@SuppressWarnings("unchecked")
 	public Map<String, List<?>> decodeExcelFile(File file) throws Exception {
 		Map<String, List<?>> map = new HashMap<String, List<?>>();
 		
 		// 创建文档对象
 		Workbook book = buildWorkbook(file);
-		// 获取文档的第一个工作表
-		Sheet sheet = book.getSheetAt(0);
-
-		// 所有的列信息,以列编号——列信息的形式保存
-		Map<Integer, HashMap<String, String>> columnMap = buildColumnMap(sheet);
-
-		if (columnMap == null) {
-			map.put("marketElementList", null);
-			return map;
-		} 
-		
-		if (columnMap.size() == 0) {
-			map.put("marketElementList", new ArrayList<MarketElement>());
-			return map;
-		}
 		
 		// 创建要返回的集合
 		List<MarketElement> marketElementList = new ArrayList<MarketElement>();
 		
 		// 创建要返回的解析提示
 		List<String> promptList = new ArrayList<String>();
+		
+		// 遍历工作表
+		for (int s = 0; s < book.getNumberOfSheets(); s++) {
+			Sheet sheet = book.getSheetAt(s);
+			
+			// 所有的列信息,以列编号——列信息的形式保存
+			Map<Integer, HashMap<String, String>> columnMap = buildColumnMap(sheet);
 
-		// 可用的最后一行
-		int lastRowNum = sheet.getLastRowNum();
-		int count = 0;
-		// 遍历每一行数据
-		for (int i = DATA_ROW_NUM; i <= lastRowNum; i++) {
-			// 获取指定数据行
-			Row row = sheet.getRow(i);
-			// 允许为空
-			if (null == row)
+			if (columnMap == null) {
 				continue;
+			} 
+			
+			if (columnMap.size() == 0) {
+				map.put("marketElementList", new ArrayList<MarketElement>());
+				map.put("promptList", new ArrayList<String>());
+				continue;
+			}
+			
+			List<MarketElement> marketElements = new ArrayList<MarketElement>();
+			List<String> prompts= new ArrayList<String>();
+			
+			// 可用的最后一行
+			int lastRowNum = sheet.getLastRowNum();
+			int count = 0;
+			
+			// 遍历每一行数据
+			for (int i = DATA_ROW_NUM; i <= lastRowNum; i++) {
+				// 获取指定数据行
+				Row row = sheet.getRow(i);
+				// 允许为空
+				if (null == row)
+					continue;
 
-			MarketElement marketElement = new MarketElement();
-			String prompt = buildMarketElement(marketElement, columnMap, row);
+				MarketElement marketElement = new MarketElement();
+				String prompt = buildMarketElement(marketElement, columnMap, row);
+				
+				// 将生成的对象添加到集合中
+				marketElements.add(marketElement);
+				prompts.add(prompt);
+				
+				count ++;
+			}
 			
-			// 将生成的对象添加到集合中
-			marketElementList.add(marketElement);
-			promptList.add(prompt);
-			
-			count ++;
+			if (count != 0) {
+				if (map.containsKey("marketElementList")) {
+					marketElementList = (List<MarketElement>) map.get("marketElementList");
+					marketElementList.addAll(marketElements);
+					map.put("marketElementList", marketElementList);
+
+					promptList = (List<String>) map.get("promptList");
+					promptList.addAll(prompts);
+					map.put("promptList", promptList);
+					
+				} else {
+					map.put("marketElementList", marketElements);
+					map.put("promptList", prompts);
+				}
+			}
 		}
+		
 		// 关闭文档资源
 		book.close();
-		
-		if (count == 0) {
-			map.put("marketElementList", null);
-			return map;
-		}
-		
-		map.put("marketElementList", marketElementList);
-		map.put("promptList", promptList);
 		
 		return map;
 	}
@@ -262,6 +279,13 @@ public class MarketElementExcelHandler {
 		
 		String criteria = "";
 		
+		if (dataCell == null) {
+			if (excelColumn.get("isNeed").equals("Y"))
+				prompt = "The Cell can not be empty.";
+			
+			return prompt;
+		}
+		
 		switch (dataCell.getCellType()) {
 		case Cell.CELL_TYPE_NUMERIC: // 数字
 			criteria = dataCell.getNumericCellValue() + "";
@@ -305,6 +329,14 @@ public class MarketElementExcelHandler {
 		String criteria = "";
 		boolean supported = true;
 		Date date = null;
+		
+		if (dataCell == null) {
+			if (excelColumn.get("isNeed").equals("Y"))
+				prompt = "The Cell can not be empty.";
+			
+			return prompt;
+		}
+		
 		switch (dataCell.getCellType()) {
 		case Cell.CELL_TYPE_NUMERIC:
 			date = dataCell.getDateCellValue();
@@ -387,6 +419,13 @@ public class MarketElementExcelHandler {
 	private String setForeignColumn(MarketElement marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
 		String prompt = "";
 		String criteria = "";
+		
+		if (dataCell == null) {
+			if (excelColumn.get("isNeed").equals("Y"))
+				prompt = "The Cell can not be empty.";
+			
+			return prompt;
+		}
 		
 		switch (dataCell.getCellType()) {
 		case Cell.CELL_TYPE_NUMERIC: // 数字
