@@ -655,7 +655,16 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 		paymentDueDatePre = new ComboBox();
 		paymentDueDatePre.setWidth("80px");
 		paymentDueDatePre.setNullSelectionItemId("");
-		paymentDueDatePre.addItems("LD", "CD", "DD");
+		// 设置模式
+		paymentDueDatePre.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		// 设置标题
+		paymentDueDatePre.addItem("LD");
+		paymentDueDatePre.setItemCaption("LD", "after B/L Issue Date");
+		paymentDueDatePre.addItem("CD");
+		paymentDueDatePre.setItemCaption("CD", "after Contract Date");
+		paymentDueDatePre.addItem("DD");
+		paymentDueDatePre.setItemCaption("DD", "Determine the date");
+		
 		paymentDueDateTxt = new TextField();
 		paymentDueDateTxt.setWidth("100px");
 		paymentDueDateLayout.addComponents(paymentDueDatePre, paymentDueDateTxt);

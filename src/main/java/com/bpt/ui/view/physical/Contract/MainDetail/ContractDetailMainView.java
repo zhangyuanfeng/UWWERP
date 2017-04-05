@@ -900,8 +900,17 @@ public class ContractDetailMainView extends CustomComponent {
 		paymentDueDateLayout.setWidth("200px");
 		paymentDueDatePre = new ComboBox();
 		paymentDueDatePre.addStyleName("erp-form-control");
-		paymentDueDatePre.addItems("LD", "CD", "DD");
+//		paymentDueDatePre.addItems("LD", "CD", "DD");
 		paymentDueDatePre.setWidth("80px");
+		// 设置模式
+		paymentDueDatePre.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		// 设置标题
+		paymentDueDatePre.addItem("LD");
+		paymentDueDatePre.setItemCaption("LD", "after B/L Issue Date");
+		paymentDueDatePre.addItem("CD");
+		paymentDueDatePre.setItemCaption("CD", "after Contract Date");
+		paymentDueDatePre.addItem("DD");
+		paymentDueDatePre.setItemCaption("DD", "Determine the date");
 
 		String name = contract.getPaymentDueDate();
 		String lastName = "";
@@ -1517,8 +1526,18 @@ public class ContractDetailMainView extends CustomComponent {
 			operationUser.setValue(contract.getOperationUserId().getUserid());
 
 		paymentDueDate.setValue(null);
-		if (contract.getPaymentDueDate() != null)
-			paymentDueDate.setValue(contract.getPaymentDueDate());
+		if (contract.getPaymentDueDate() != null) {
+			String name = contract.getPaymentDueDate();
+			String preName = name.substring(0, 2);
+			String lastName = name.substring(2, name.length());;
+			if (preName.equals("LD")) {
+				paymentDueDate.setValue(lastName + "days after B/L Issue Date");
+			} else if (preName.equals("CD")) {
+				paymentDueDate.setValue(lastName + "days after Contract Date");
+			} else if (preName.equals("DD")) {
+				paymentDueDate.setValue("Determine the date " + lastName);
+			}
+		}
 
 		paymentTerm.setValue(null);
 		if (contract.getPaymentTermId() != null)

@@ -88,6 +88,8 @@ public class BrowseLCWindow extends Window {
 		super(); // Set window caption
 		center();
 		lcResourceService=context.getBean(LCResourceService.class);
+		priceComponentService=context.getBean(PriceComponentService.class);
+		resourceComponentService=context.getBean(ResourceComponentService.class);
 		this.context = context;
         initUI();
 	}
