@@ -133,6 +133,7 @@ public class BalancePaymentView extends CustomComponent implements BaseView {
 		tabsMap.put("Settlement_Party", String.class.getName());
 		tabsMap.put("Price_Short_Form", String.class.getName());
 		tabsMap.put("Provisional_Unit_Price", String.class.getName());
+		tabsMap.put("REMARK", String.class.getName());
 		tabsMap.put("Operation_User", String.class.getName());
 		tabsMap.put("DISPORT", String.class.getName());
 		tabsMap.put("DISPORT_AGENT", String.class.getName());
