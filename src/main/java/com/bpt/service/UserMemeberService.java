@@ -80,10 +80,10 @@ public class UserMemeberService {
 			groupId = groupId + "01";
 		}
 		if (id == ItemConstants.ITEM_MEMBER) {
-			groupId = groupId + "02";
+			groupId = groupId + "03";
 		}
 		if (id == ItemConstants.ITEM_MANAGER) {
-			groupId = groupId + "03";
+			groupId = groupId + "02";
 		}
 
 		this.identityService.deleteMembership(userId, groupId);
@@ -178,10 +178,10 @@ public class UserMemeberService {
 			groupId = groupId + "01";
 		}
 		if (id == ItemConstants.ITEM_MEMBER) {
-			groupId = groupId + "02";
+			groupId = groupId + "03";
 		}
 		if (id == ItemConstants.ITEM_MANAGER) {
-			groupId = groupId + "03";
+			groupId = groupId + "02";
 		}
 
 		identityService.createMembership(userId, groupId);
