@@ -35,9 +35,13 @@ public interface PriceTemplateRepository
 	@Query("select p from PriceTemplate p  where p.templateName like :name% and p.priceType = :priceType")
 	public List<PriceTemplate> findByTemplateNameAndPriceType(@Param("name") String name,
 			@Param("priceType") Item priceType);
-	
+
 	@Query("select p from PriceTemplate p  where p.templateName =:name and p.priceType = :priceType and p.componentName =:componentName")
-	public List<PriceTemplate> findByTemplateNameAndPriceTypeAndComponentName(
-			@Param("name") String name,
-			@Param("priceType") Item priceType,@Param("componentName") String componentName);
+	public List<PriceTemplate> findByTemplateNameAndPriceTypeAndComponentName(@Param("name") String name,
+			@Param("priceType") Item priceType, @Param("componentName") String componentName);
+	
+	@Query("select p from PriceTemplate p where p.priceType =:priceType group by p.templateName")
+	public List<PriceTemplate> findByPriceType(@Param("priceType") Item priceType);
+	
+	
 }
