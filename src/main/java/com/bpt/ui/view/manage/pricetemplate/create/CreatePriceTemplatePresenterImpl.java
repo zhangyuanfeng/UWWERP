@@ -12,83 +12,80 @@ import com.constant.StringConstants;
 
 @Component
 @Scope("prototype")
-public class CreatePriceTemplatePresenterImpl implements CreatePriceTemplatePresenter{
+public class CreatePriceTemplatePresenterImpl implements CreatePriceTemplatePresenter {
 
 	private CreatePriceTemplateWindow window;
 	private PriceTemplate priceTemplate;
-	
+
 	@Autowired
 	private com.bpt.service.ItemService ItemService;
-	
+
 	@Autowired
 	private PriceTemplateService priceTemplateService;
-	
+
 	@Autowired
 	private PriceComponentDetailService priceComponentDetailService;
-	
-	public CreatePriceTemplatePresenterImpl(CreatePriceTemplateWindow window){
-		this.window=window;
+
+	public CreatePriceTemplatePresenterImpl(CreatePriceTemplateWindow window) {
+		this.window = window;
 	}
-	
+
 	@Override
-	public void init(){
+	public void init() {
 		window.setPriceList(ItemService.findByGroup(34));
 		window.setUomTypeList(ItemService.findByGroup(36));
-		priceTemplate=new PriceTemplate();
+		priceTemplate = new PriceTemplate();
 		window.setPriceTemplate(priceTemplate);
 	}
-	
+
 	@Override
-	public void submit(){
-		if(priceTemplate.getTemplateName()==null||priceTemplate.getTemplateName().equals("")){
+	public void submit() {
+		if (priceTemplate.getTemplateName() == null || priceTemplate.getTemplateName().equals("")) {
 			window.showError(StringConstants.TEMPLATE_NAME_CAN_NOT_BE_NULL);
 			return;
 		}
-		
-		if(priceTemplate.getPriceType()==null){
+
+		if (priceTemplate.getPriceType() == null) {
 			window.showError(StringConstants.PRICE_TYPE_CAN_NOT_BE_NULL);
-			return;			
+			return;
 		}
-		
-		if(priceTemplate.getComponentName()==null||priceTemplate.getComponentName().equals("")){
+
+		if (priceTemplate.getComponentName() == null || priceTemplate.getComponentName().equals("")) {
 			window.showError(StringConstants.COMPONENT_NAME_CAN_NOT_BE_NULL);
-			return;				
+			return;
 		}
-		
-		if(priceTemplate.getComponentDetail()==null||priceTemplate.getComponentDetail().equals("")){
+
+		if (priceTemplate.getComponentDetail() == null || priceTemplate.getComponentDetail().equals("")) {
 			window.showError(StringConstants.COMPONENT_DETAIL_CAN_NOT_BE_NULL);
-			return;				
+			return;
 		}
-		
-		if(priceTemplateService.findBytemplateName(priceTemplate.getTemplateName())==null){
-			priceTemplateService.submit(priceTemplate);  //模版名不存在保存
+
+		if (priceTemplateService.findBytemplateName(priceTemplate.getTemplateName()) == null) {
+			priceTemplateService.submit(priceTemplate); // 模版名不存在保存
 			window.submitAfter();
-		}else{ 
-          if(!priceTemplateService.findBytemplateName(priceTemplate.getTemplateName()).getPriceType()
-        		  .getName().equals(priceTemplate.getPriceType().getName())){
-        	//window.showError("PriceType is not right");  //模版名存在但price Type 不同 可以保存
-        	//return;
-  			priceTemplateService.submit(priceTemplate);       	         	  
-  			window.submitAfter();   
-          }else {                              // 模版名存在,price Type相同  不可以保存        
-        	  window.showError(StringConstants.TEMPLATE_NAME_ALREADY_EXISTS); 
-        	  return;
-           }          
- /*           else{
-        	  priceTemplateService.submit(priceTemplate);
-        	  window.submitAfter();           
-          }         
-*/		}			
-				
+		} else {
+			if (!(priceTemplateService.findBytemplateName(priceTemplate.getTemplateName()).getPriceType().getName()
+					.equals(priceTemplate.getPriceType().getName())
+					&& priceTemplateService.findBytemplateName(priceTemplate.getTemplateName()).getComponentName()
+							.equals(priceTemplate.getComponentName()))) {
+
+				priceTemplateService.submit(priceTemplate);
+				window.submitAfter();
+			} else { // 模版名存在,price Type相同 不可以保存
+				window.showError(StringConstants.TEMPLATE_NAME_ALREADY_EXISTS);
+				return;
+			}
+		}
+
 	}
-	
+
 	@Override
-	public PriceTemplate getPriceTemplate(){
-		return this.priceTemplate;				
+	public PriceTemplate getPriceTemplate() {
+		return this.priceTemplate;
 	}
-	
+
 	@Override
-	public void initpriceComponentDetail(Item item){
+	public void initpriceComponentDetail(Item item) {
 		window.setPriceComponentDetailList(priceComponentDetailService.findByPriceType(item));
 	}
 }
