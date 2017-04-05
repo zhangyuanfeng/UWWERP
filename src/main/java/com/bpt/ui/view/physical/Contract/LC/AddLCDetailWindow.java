@@ -263,6 +263,7 @@ public class AddLCDetailWindow extends Window {
 		table.setColumnHeader("allquantity","Quantity");
 		table.setColumnHeader("price","Provisional Price");
 		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
+		table.setColumnHeader("dryPrice","Dry Metric Ton Price");
 		table.setColumnHeader("totalamount","Total Amount");
 //		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 		table.setColumnHeader("action","Action");
@@ -274,12 +275,13 @@ public class AddLCDetailWindow extends Window {
 		table.addContainerProperty("allquantity",HorizontalLayout.class, null);
 		table.addContainerProperty("price",TextField.class, null);
 		table.addContainerProperty("ppCalculation",TextField.class, null);
+		table.addContainerProperty("dryPrice",Label.class, null);
 		table.addContainerProperty("totalamount",Label.class, null);
 //		table.addContainerProperty("latestShipmentDate",DateField.class, null);
 		table.addContainerProperty("action", Button.class, null);
 		
 //		table.setVisibleColumns("contractRef","resourceRef","quantity","balquantity", "allquantity","price","ppCalculation","totalamount","latestShipmentDate","action");
-		table.setVisibleColumns("contractRef","resourceRef","quantity","balquantity", "allquantity","price","ppCalculation","totalamount","action");
+		table.setVisibleColumns("contractRef","resourceRef","quantity","balquantity", "allquantity","price","ppCalculation","dryPrice","totalamount","action");
 		
 		for(LcResourceMapping LCDetail:LCDetailList){
 			Label contractRef = new Label(LCDetail.getResource().getContract().getContractId());
@@ -342,8 +344,25 @@ public class AddLCDetailWindow extends Window {
 			TextField price = new TextField();
 			price.setValue(LCDetail.getAmount().toString());
 			price.setRequired(true);
-			price.setRequiredError("Unit Price can not be null.");
-			price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Unit Price must be a decimal up to two places precision"));
+			price.setRequiredError("Provisional Price can not be null.");
+			price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Provisional Price must be a decimal up to two places precision"));
+			
+			BigDecimal priceValue = new BigDecimal(0);
+			if (LCDetail.getAmount() != null)
+				priceValue = new BigDecimal(LCDetail.getAmount());
+			
+			PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+    		ResourceComponent unitComponent = 
+    				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(LCDetail.getResource(), "Contract Value", unitIndex);
+    		
+    		BigDecimal moisture = new BigDecimal(0);
+    		if (unitComponent.getValue() != null)
+    			moisture = new BigDecimal(unitComponent.getValue());
+    		
+    		moisture = new BigDecimal(100).subtract(moisture);
+    		BigDecimal dryPriceValue = moisture.multiply(priceValue).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+    		
+			Label dryPrice = new Label(format.format(dryPriceValue));
 			
 			Double totalAmount = LCDetail.getAmount()*LCDetail.getQunatity();
 			Label totalamount = new Label(format.format(totalAmount));
@@ -364,16 +383,29 @@ public class AddLCDetailWindow extends Window {
 			Button remove = new Button("Remove");
 			
 			price.addValueChangeListener(e -> {
-				if(price!=null && allquantity !=null ){
-					if(!price.getValue().isEmpty()&&!allquantity.getValue().isEmpty()){
-						Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
-			    		String sMoney = format.format(newtotalAmount);
-						totalamount.setValue(sMoney);
-					}
-				}
 		        try {
 		        	price.validate();
 		        	submit.setEnabled(true);
+		        	
+		        	if(!StringUtils.isTrimEmpty(price.getValue())){
+		        		
+		        		BigDecimal priceTmp = new BigDecimal(price.getValue());
+		    			
+		    			BigDecimal moistureTmp = new BigDecimal(0);
+		        		if (unitComponent.getValue() != null)
+		        			moistureTmp = new BigDecimal(unitComponent.getValue());
+		        		
+		        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
+		        		BigDecimal dryPriceTmp = moistureTmp.multiply(priceTmp).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+		        		
+		    			dryPrice.setValue(format.format(dryPriceTmp));
+		        		
+		        		if (!StringUtils.isTrimEmpty(allquantity.getValue())) {
+							Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
+				    		String sMoney = format.format(newtotalAmount);
+							totalamount.setValue(sMoney);
+						}
+					}
 		        	
 		        } catch (InvalidValueException e2) {
 		            Notification.show(e2.getMessage());
@@ -462,7 +494,7 @@ public class AddLCDetailWindow extends Window {
 					new RowDeleteListener(new Integer(tableIds)));
 			
 			
-			Object[] linesTypical = new Object[9] ;
+			Object[] linesTypical = new Object[10] ;
 			linesTypical[0] = contractRef;
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = quantity;
@@ -470,9 +502,10 @@ public class AddLCDetailWindow extends Window {
 			linesTypical[4] = quantityLayout;
 			linesTypical[5] = price;
 			linesTypical[6] = ppCalculation;
-			linesTypical[7] = totalamount;
+			linesTypical[7] = dryPrice;
+			linesTypical[8] = totalamount;
 //			linesTypical[8] = latestShipmentDate;
-			linesTypical[8] = remove;
+			linesTypical[9] = remove;
 			
     		table.addItem(linesTypical , new Integer(tableIds));
     		tableIds++;
@@ -544,6 +577,12 @@ public class AddLCDetailWindow extends Window {
 		price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,5})?$", "Personal Price must be a decimal up to five places precision"));
 		price.setValue(countPrice(contractResource));
 		
+		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+		ResourceComponent unitComponent = 
+				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResource, "Contract Value", unitIndex);
+		
+		Label dryPrice = new Label();
+		
 		Label totalamount = new Label();
 		
 		TextField ppCalculation = new TextField();
@@ -581,6 +620,20 @@ public class AddLCDetailWindow extends Window {
 		    		String sMoney = format.format(newtotalAmount);
 					totalamount.setValue(sMoney);
 				}
+			}
+			
+			if(!StringUtils.isTrimEmpty(price.getValue()) && price.getValue().matches("^\\d+(.\\d*)?$")){
+        		
+        		BigDecimal priceTmp = new BigDecimal(price.getValue());
+    			
+    			BigDecimal moistureTmp = new BigDecimal(0);
+        		if (unitComponent.getValue() != null)
+        			moistureTmp = new BigDecimal(unitComponent.getValue());
+        		
+        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
+        		BigDecimal dryPriceTmp = moistureTmp.multiply(priceTmp).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+        		
+    			dryPrice.setValue(format.format(dryPriceTmp));
 			}
 			
 		});
@@ -672,7 +725,7 @@ public class AddLCDetailWindow extends Window {
 		remove.addClickListener(
 				new RowDeleteListener(new Integer(tableIds)));
 		
-		Object[] linesTypical = new Object[9] ;
+		Object[] linesTypical = new Object[10] ;
 		linesTypical[0] = LCcontractRef;
 		linesTypical[1] = LCresourceRef;
 		linesTypical[2] = quantity;
@@ -680,9 +733,10 @@ public class AddLCDetailWindow extends Window {
 		linesTypical[4] = quantityLayout;
 		linesTypical[5] = price;
 		linesTypical[6] = ppCalculation;
-		linesTypical[7] = totalamount;
+		linesTypical[7] = dryPrice;
+		linesTypical[8] = totalamount;
 //		linesTypical[8] = latestShipmentDate;
-		linesTypical[8] = remove;
+		linesTypical[9] = remove;
 		
 		table.addItem(linesTypical , new Integer(tableIds));
 		tableIds++;

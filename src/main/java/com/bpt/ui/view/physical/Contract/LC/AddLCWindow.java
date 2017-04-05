@@ -26,12 +26,16 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Place;
+import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.PlaceService;
+import com.bpt.service.PriceComponentService;
+import com.bpt.service.ResourceComponentService;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -113,6 +117,9 @@ public class AddLCWindow extends Window {
 	private LCService lcService;
 
 	private LCResourceService lcResourceService;
+	
+	private PriceComponentService priceComponentService;
+	private ResourceComponentService resourceComponentService;
 
 	private Table table;
 
@@ -160,7 +167,10 @@ public class AddLCWindow extends Window {
 		formService = context.getBean(FormService.class);
 
 		taskService = context.getBean(TaskService.class);
-
+		
+		priceComponentService = context.getBean(PriceComponentService.class);
+		resourceComponentService = context.getBean(ResourceComponentService.class);
+		
 		//Panel panel = new Panel();
 		//panel.setContent(mainLayout);
 		//setContent(panel);
@@ -1196,6 +1206,7 @@ public class AddLCWindow extends Window {
 		table.setColumnHeader("allquantity","Quantity");
 		table.setColumnHeader("price","Provisional Price");
 		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
+		table.setColumnHeader("dryPrice","Dry Metric Ton Price");
 		//		table.setColumnHeader("totalamount","Total Amount");
 		//		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 
@@ -1268,6 +1279,32 @@ public class AddLCWindow extends Window {
 
 			}
 		});
+		
+		table.addGeneratedColumn("dryPrice", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				
+				BigDecimal priceValue = new BigDecimal(0);
+				if (elementData.getAmount() != null)
+					priceValue = new BigDecimal(elementData.getAmount());
+				
+				PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+	    		ResourceComponent unitComponent = 
+	    				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(elementData.getResource(), "Contract Value", unitIndex);
+	    		
+	    		BigDecimal moisture = new BigDecimal(0);
+	    		if (unitComponent.getValue() != null)
+	    			moisture = new BigDecimal(unitComponent.getValue());
+	    		
+	    		moisture = new BigDecimal(100).subtract(moisture);
+	    		BigDecimal dryPriceValue = moisture.multiply(priceValue).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+	    		
+				return new Label(dryPriceValue.toString());
+
+			}
+		});
 
 		/*		table.addGeneratedColumn("totalamount", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
@@ -1282,7 +1319,7 @@ public class AddLCWindow extends Window {
 		});
 		 */		
 		//		table.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation", "latestShipmentDate");
-		table.setVisibleColumns("resourceRef","quantity","allquantity", "price","ppCalculation");
+		table.setVisibleColumns("resourceRef","quantity","allquantity", "price","ppCalculation","dryPrice");
 		table.setPageLength(table.getItemIds().size());
 
 		return table;
