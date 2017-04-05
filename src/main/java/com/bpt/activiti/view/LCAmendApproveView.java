@@ -1058,7 +1058,7 @@ public class LCAmendApproveView extends CustomComponent {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceHistMapping elementData = (LcResourceHistMapping) itemId;
-		    		return new Label(elementData.getAmount().toString());
+		    		return new Label(elementData.getAmount()==null?null:elementData.getAmount().toString());
 		    	
 		    }
 		});

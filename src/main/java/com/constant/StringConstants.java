@@ -121,7 +121,7 @@ public class StringConstants {
 	public static final String LAYCAN = "Laycan";
 
 	// 意向
-	public static final String FINACE_USER = "Finace User";
+	public static final String FINACE_USER = "Finance User";
 	public static final String Contract_Role = "Contract Role";
 	
 	// 催款单
