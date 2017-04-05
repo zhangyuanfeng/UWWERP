@@ -1,0 +1,485 @@
+package com.bpt.entity.history;
+
+import java.util.Date;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+import com.bpt.aop.history.BaseEntityHistory;
+import com.bpt.entity.Contractresource;
+
+/**
+ * The persistent class for the contractresource database table.
+ * 
+ */
+@Entity
+@Table(name = "contractresource_history")
+public class ContractresourceHistory implements BaseEntityHistory {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	private Integer id;
+
+	private Double quantity;
+
+	@Column(name = "unit")
+	private Integer uintId;
+
+	@Column(name = "price_unit")
+	private Integer priceUintId;
+
+	@Column(name = "balance_qty")
+	private Double balQty;
+
+	@Column(name = "contract_id")
+	private Integer contractId;
+
+	@Column(name = "commodity_id")
+	private Integer commodityId;
+
+	@Column(name = "tolerance_minus")
+	private Double toleranceMinus;
+
+	@Column(name = "tolerance_plus")
+	private Double tolerancePlus;
+
+	@Column(name = "price_short_form")
+	private String priceDetail;
+
+	@Column(name = "price_formula")
+	private String priceFormula;
+
+	@Column(name = "resource_ref")
+	private String resourceRef;
+
+	@Column(name = "counterparty_resource")
+	private Integer counterpartyResourceId;
+
+	@Column(name = "currency")
+	private Integer currencyId;
+
+	@Column(name = "provisional_QP_remarks")
+	private String provisionalQPRemarks;
+
+	@Column(name = "final_QP_remarks")
+	private String finalQPRemarks;
+
+	@Column(name = "laycan_start_date")
+	private Date laycanStartDate;
+
+	@Column(name = "laycan_end_date")
+	private Date laycanEndDate;
+
+	@Column(name = "latest_shipment_date")
+	private Date latestShipmentDate;
+
+	@Column(name = "latest_arrival_period_date")
+	private Date latestArrivalPeriodDate;
+
+	@Column(name = "load_port_id")
+	private Integer loadPortId;
+
+	@Column(name = "discharging_port_id")
+	private Integer dischargingPortId;
+
+	@Column(name = "incoterms_id")
+	private Integer incotermsId;
+
+	private String memo;
+
+	@Column(name = "settlement_id")
+	private Integer SettlementId;
+
+	@Column(name = "is_floor_price")
+	private Boolean isFloorPrice;
+
+	@Column(name = "floor_price_details")
+	private String floorPriceDetails;
+
+	@Column(name = "load_date_start")
+	private Date loadDateStart;
+
+	@Column(name = "load_date_end")
+	private Date loadDateEnd;
+
+	@Column(name = "unload_date_end")
+	private Date unloadDateEnd;
+
+	@Column(name = "fe_settlement_id")
+	private Integer FeSettlementId;
+
+	@Column(name = "chemical_settlement_id")
+	private Integer ChemicalSettlementId;
+
+	private String turntime;
+
+	@Column(name = "demurrage_rate")
+	private String demurrageRate;
+
+	@Column(name = "contractresource_id")
+	private Integer contractresourceId;
+
+	private Integer version;
+
+	@Column(name = "update_user_id")
+	private Integer updateUserId;
+
+	@Column(name = "update_date")
+	private Date updateDate;
+
+	@Column(name = "operation_type")
+	private Integer operationType;
+
+	public ContractresourceHistory() {
+	}
+
+	public Integer getId() {
+		return this.id;
+	}
+
+	public void setId(Integer id) {
+		this.id = id;
+	}
+
+	public Double getQuantity() {
+		return this.quantity;
+	}
+
+	public void setQuantity(Double quantity) {
+		this.quantity = quantity;
+	}
+
+	public Integer getUintId() {
+		return uintId;
+	}
+
+	public void setUintId(Integer uintId) {
+		this.uintId = uintId;
+	}
+
+	public Integer getPriceUintId() {
+		return priceUintId;
+	}
+
+	public void setPriceUintId(Integer priceUintId) {
+		this.priceUintId = priceUintId;
+	}
+
+	public Double getBalQty() {
+		return balQty;
+	}
+
+	public void setBalQty(Double balQty) {
+		this.balQty = balQty;
+	}
+
+	public Integer getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Integer contractId) {
+		this.contractId = contractId;
+	}
+
+	public Integer getCommodityId() {
+		return commodityId;
+	}
+
+	public void setCommodityId(Integer commodityId) {
+		this.commodityId = commodityId;
+	}
+
+	public Double getToleranceMinus() {
+		return toleranceMinus;
+	}
+
+	public void setToleranceMinus(Double toleranceMinus) {
+		this.toleranceMinus = toleranceMinus;
+	}
+
+	public Double getTolerancePlus() {
+		return tolerancePlus;
+	}
+
+	public void setTolerancePlus(Double tolerancePlus) {
+		this.tolerancePlus = tolerancePlus;
+	}
+
+	public String getPriceDetail() {
+		return priceDetail;
+	}
+
+	public void setPriceDetail(String priceDetail) {
+		this.priceDetail = priceDetail;
+	}
+
+	public String getPriceFormula() {
+		return priceFormula;
+	}
+
+	public void setPriceFormula(String priceFormula) {
+		this.priceFormula = priceFormula;
+	}
+
+	public String getResourceRef() {
+		return resourceRef;
+	}
+
+	public void setResourceRef(String resourceRef) {
+		this.resourceRef = resourceRef;
+	}
+
+	public Integer getCounterpartyResourceId() {
+		return counterpartyResourceId;
+	}
+
+	public void setCounterpartyResourceId(Integer counterpartyResourceId) {
+		this.counterpartyResourceId = counterpartyResourceId;
+	}
+
+	public Integer getCurrencyId() {
+		return currencyId;
+	}
+
+	public void setCurrencyId(Integer currencyId) {
+		this.currencyId = currencyId;
+	}
+
+	public String getProvisionalQPRemarks() {
+		return provisionalQPRemarks;
+	}
+
+	public void setProvisionalQPRemarks(String provisionalQPRemarks) {
+		this.provisionalQPRemarks = provisionalQPRemarks;
+	}
+
+	public String getFinalQPRemarks() {
+		return finalQPRemarks;
+	}
+
+	public void setFinalQPRemarks(String finalQPRemarks) {
+		this.finalQPRemarks = finalQPRemarks;
+	}
+
+	public Date getLaycanStartDate() {
+		return laycanStartDate;
+	}
+
+	public void setLaycanStartDate(Date laycanStartDate) {
+		this.laycanStartDate = laycanStartDate;
+	}
+
+	public Date getLaycanEndDate() {
+		return laycanEndDate;
+	}
+
+	public void setLaycanEndDate(Date laycanEndDate) {
+		this.laycanEndDate = laycanEndDate;
+	}
+
+	public Date getLatestShipmentDate() {
+		return latestShipmentDate;
+	}
+
+	public void setLatestShipmentDate(Date latestShipmentDate) {
+		this.latestShipmentDate = latestShipmentDate;
+	}
+
+	public Date getLatestArrivalPeriodDate() {
+		return latestArrivalPeriodDate;
+	}
+
+	public void setLatestArrivalPeriodDate(Date latestArrivalPeriodDate) {
+		this.latestArrivalPeriodDate = latestArrivalPeriodDate;
+	}
+
+	public Integer getLoadPortId() {
+		return loadPortId;
+	}
+
+	public void setLoadPortId(Integer loadPortId) {
+		this.loadPortId = loadPortId;
+	}
+
+	public Integer getDischargingPortId() {
+		return dischargingPortId;
+	}
+
+	public void setDischargingPortId(Integer dischargingPortId) {
+		this.dischargingPortId = dischargingPortId;
+	}
+
+	public Integer getIncotermsId() {
+		return incotermsId;
+	}
+
+	public void setIncotermsId(Integer incotermsId) {
+		this.incotermsId = incotermsId;
+	}
+
+	public String getMemo() {
+		return memo;
+	}
+
+	public void setMemo(String memo) {
+		this.memo = memo;
+	}
+
+	public Integer getSettlementId() {
+		return SettlementId;
+	}
+
+	public void setSettlementId(Integer settlementId) {
+		SettlementId = settlementId;
+	}
+
+	public Boolean getIsFloorPrice() {
+		return isFloorPrice;
+	}
+
+	public void setIsFloorPrice(Boolean isFloorPrice) {
+		this.isFloorPrice = isFloorPrice;
+	}
+
+	public String getFloorPriceDetails() {
+		return floorPriceDetails;
+	}
+
+	public void setFloorPriceDetails(String floorPriceDetails) {
+		this.floorPriceDetails = floorPriceDetails;
+	}
+
+	public Date getLoadDateStart() {
+		return loadDateStart;
+	}
+
+	public void setLoadDateStart(Date loadDateStart) {
+		this.loadDateStart = loadDateStart;
+	}
+
+	public Date getLoadDateEnd() {
+		return loadDateEnd;
+	}
+
+	public void setLoadDateEnd(Date loadDateEnd) {
+		this.loadDateEnd = loadDateEnd;
+	}
+
+	public Date getUnloadDateEnd() {
+		return unloadDateEnd;
+	}
+
+	public void setUnloadDateEnd(Date unloadDateEnd) {
+		this.unloadDateEnd = unloadDateEnd;
+	}
+
+	public Integer getFeSettlementId() {
+		return FeSettlementId;
+	}
+
+	public void setFeSettlementId(Integer feSettlementId) {
+		FeSettlementId = feSettlementId;
+	}
+
+	public Integer getChemicalSettlementId() {
+		return ChemicalSettlementId;
+	}
+
+	public void setChemicalSettlementId(Integer chemicalSettlementId) {
+		ChemicalSettlementId = chemicalSettlementId;
+	}
+
+	public String getTurntime() {
+		return turntime;
+	}
+
+	public void setTurntime(String turntime) {
+		this.turntime = turntime;
+	}
+
+	public String getDemurrageRate() {
+		return demurrageRate;
+	}
+
+	public void setDemurrageRate(String demurrageRate) {
+		this.demurrageRate = demurrageRate;
+	}
+
+	public Integer getContractresourceId() {
+		return contractresourceId;
+	}
+
+	public void setContractresourceId(Integer contractresourceId) {
+		this.contractresourceId = contractresourceId;
+	}
+
+	public Integer getVersion() {
+		return version;
+	}
+
+	public void setVersion(Integer version) {
+		this.version = version;
+	}
+
+	public Integer getUpdateUserId() {
+		return updateUserId;
+	}
+
+	public void setUpdateUserId(Integer updateUserId) {
+		this.updateUserId = updateUserId;
+	}
+
+	public Date getUpdateDate() {
+		return updateDate;
+	}
+
+	public void setUpdateDate(Date updateDate) {
+		this.updateDate = updateDate;
+	}
+
+	public Integer getOperationType() {
+		return operationType;
+	}
+
+	public void setOperationType(Integer operationType) {
+		this.operationType = operationType;
+	}
+
+	@Override
+	public void paste(Object obj) {
+		Contractresource contractresource = (Contractresource) obj;
+		this.contractresourceId = contractresource.getId();
+		this.balQty = contractresource.getBalQty();
+		this.commodityId = contractresource.getCommodity().getId();
+		this.contractId = contractresource.getContract().getId();
+		this.counterpartyResourceId = contractresource.getCounterpartyResource().getId();
+		this.currencyId = contractresource.getCurrency().getId();
+		this.demurrageRate = contractresource.getDemurrageRate();
+		this.dischargingPortId = contractresource.getDischargingPort().getId();
+		this.incotermsId = contractresource.getIncoterms().getId();
+		this.isFloorPrice = contractresource.getIsFloorPrice();
+		this.latestArrivalPeriodDate = contractresource.getLatestArrivalPeriodDate();
+		this.latestShipmentDate = contractresource.getLatestShipmentDate();
+		this.laycanEndDate = contractresource.getLaycanEndDate();
+		this.laycanStartDate = contractresource.getLaycanStartDate();
+		this.loadDateEnd = contractresource.getLoadDateEnd();
+		this.loadDateStart = contractresource.getLoadDateStart();
+		this.loadPortId = contractresource.getLoadPort().getId();
+		this.memo = contractresource.getMemo();
+		this.priceDetail = contractresource.getPriceDetail();
+		this.priceFormula = contractresource.getPriceFormula();
+		this.priceUintId = contractresource.getPriceUint().getId();
+		this.provisionalQPRemarks = contractresource.getProvisionalQPRemarks();
+		this.quantity = contractresource.getQuantity();
+		this.resourceRef = contractresource.getResourceRef();
+		this.turntime = contractresource.getTurntime();
+		this.toleranceMinus = contractresource.getToleranceMinus();
+		this.tolerancePlus = contractresource.getTolerancePlus();
+		this.uintId = contractresource.getUint().getId();
+		this.unloadDateEnd = contractresource.getUnloadDateEnd();
+	}
+
+}

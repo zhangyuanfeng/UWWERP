@@ -11,6 +11,8 @@ import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
+import com.bpt.aop.history.BaseEntity;
+
 /**
  * The persistent class for the item_group database table.
  * 
@@ -18,7 +20,7 @@ import javax.persistence.Table;
 @Entity
 @Table(name = "bl_mapping")
 @NamedQuery(name = "BLMapping.findAll", query = "SELECT i FROM BLMapping i")
-public class BLMapping implements Serializable {
+public class BLMapping implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -69,6 +71,33 @@ public class BLMapping implements Serializable {
 
 	@Override
 	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		BLMapping other = (BLMapping) obj;
+		if (childBL == null) {
+			if (other.childBL != null)
+				return false;
+		} else if (!childBL.equals(other.childBL))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (parentBL == null) {
+			if (other.parentBL != null)
+				return false;
+		} else if (!parentBL.equals(other.parentBL))
+			return false;
+		return true;
+	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
 		if (this == obj)
 			return true;
 		if (obj == null)

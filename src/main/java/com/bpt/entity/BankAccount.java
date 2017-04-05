@@ -3,38 +3,39 @@ package com.bpt.entity;
 import java.io.Serializable;
 import javax.persistence.*;
 
+import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the company database table.
  * 
  */
 @Entity
-@Table(name="bank_account")
-@NamedQuery(name="BankAccount.findAll", query="SELECT c FROM BankAccount c")
-public class BankAccount implements Serializable {
+@Table(name = "bank_account")
+@NamedQuery(name = "BankAccount.findAll", query = "SELECT c FROM BankAccount c")
+public class BankAccount implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
-	
+
 	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	@Column(unique=true, nullable=false)
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	@Column(unique = true, nullable = false)
 	private Integer id;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="company")
+	@JoinColumn(name = "company")
 	private Company company;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="bank")
+	@JoinColumn(name = "bank")
 	private Company bank;
-	
-	@Column(name="account_no")
+
+	@Column(name = "account_no")
 	private String accountNo;
-	
-	@Column(name="swiftcode")
+
+	@Column(name = "swiftcode")
 	private String swiftCode;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="account_type")
+	@JoinColumn(name = "account_type")
 	private Item accountType;
 
 	public BankAccount() {
@@ -48,36 +49,29 @@ public class BankAccount implements Serializable {
 		this.id = id;
 	}
 
-
 	public Company getCompany() {
 		return company;
 	}
-
 
 	public void setCompany(Company company) {
 		this.company = company;
 	}
 
-
 	public Company getBank() {
 		return bank;
 	}
-
 
 	public void setBank(Company bank) {
 		this.bank = bank;
 	}
 
-
 	public String getAccountNo() {
 		return accountNo;
 	}
 
-
 	public void setAccountNo(String accountNo) {
 		this.accountNo = accountNo;
 	}
-
 
 	public String getSwiftCode() {
 		return swiftCode;
@@ -90,7 +84,6 @@ public class BankAccount implements Serializable {
 	public Item getAccountType() {
 		return accountType;
 	}
-
 
 	public void setAccountType(Item accountType) {
 		this.accountType = accountType;
@@ -121,6 +114,46 @@ public class BankAccount implements Serializable {
 		return true;
 	}
 
-    
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		BankAccount other = (BankAccount) obj;
+		if (accountNo == null) {
+			if (other.accountNo != null)
+				return false;
+		} else if (!accountNo.equals(other.accountNo))
+			return false;
+		if (accountType == null) {
+			if (other.accountType != null)
+				return false;
+		} else if (!accountType.equals(other.accountType))
+			return false;
+		if (bank == null) {
+			if (other.bank != null)
+				return false;
+		} else if (!bank.equals(other.bank))
+			return false;
+		if (company == null) {
+			if (other.company != null)
+				return false;
+		} else if (!company.equals(other.company))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (swiftCode == null) {
+			if (other.swiftCode != null)
+				return false;
+		} else if (!swiftCode.equals(other.swiftCode))
+			return false;
+		return true;
+	}
 
 }

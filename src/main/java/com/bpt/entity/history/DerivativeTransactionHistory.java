@@ -1,0 +1,215 @@
+package com.bpt.entity.history;
+
+import javax.persistence.*;
+
+import com.bpt.aop.history.BaseEntityHistory;
+import com.bpt.entity.DerivativeTransaction;
+
+import java.util.Date;
+
+/**
+ * The persistent class for the derivative_transaction database table.
+ * 
+ */
+@Entity
+@Table(name = "derivative_transaction_history")
+public class DerivativeTransactionHistory implements BaseEntityHistory {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	private Integer id;
+
+	@Column(name = "clearing_fee")
+	private double clearingFee;
+
+	private double commission;
+
+	private Integer lot;
+
+	@Column(name = "position_type")
+	private String positionType;
+
+	private double price;
+
+	@Column(name = "product_id")
+	private Integer productId;
+
+	@Temporal(TemporalType.DATE)
+	@Column(name = "trade_date")
+	private Date tradeDate;
+
+	@Column(name = "trade_type_id")
+	private Integer tradeTypeId;
+
+	@Column(name = "broker_id")
+	private Integer companyId;
+
+	@Column(name = "account_id")
+	private Integer accountId;
+
+	@Column(name = "derivative_transaction_id")
+	private Integer derivativeTransactionId;
+
+	private Integer version;
+
+	@Column(name = "update_user_id")
+	private Integer updateUserId;
+
+	@Column(name = "update_date")
+	private Date updateDate;
+
+	@Column(name = "operation_type")
+	private Integer operationType;
+
+	public DerivativeTransactionHistory() {
+	}
+
+	public Integer getId() {
+		return id;
+	}
+
+	public void setId(Integer id) {
+		this.id = id;
+	}
+
+	public double getClearingFee() {
+		return clearingFee;
+	}
+
+	public void setClearingFee(double clearingFee) {
+		this.clearingFee = clearingFee;
+	}
+
+	public double getCommission() {
+		return commission;
+	}
+
+	public void setCommission(double commission) {
+		this.commission = commission;
+	}
+
+	public int getLot() {
+		return lot;
+	}
+
+	public void setLot(int lot) {
+		this.lot = lot;
+	}
+
+	public String getPositionType() {
+		return positionType;
+	}
+
+	public void setPositionType(String positionType) {
+		this.positionType = positionType;
+	}
+
+	public double getPrice() {
+		return price;
+	}
+
+	public void setPrice(double price) {
+		this.price = price;
+	}
+
+	public Integer getProductId() {
+		return productId;
+	}
+
+	public void setProductId(Integer productId) {
+		this.productId = productId;
+	}
+
+	public Date getTradeDate() {
+		return tradeDate;
+	}
+
+	public void setTradeDate(Date tradeDate) {
+		this.tradeDate = tradeDate;
+	}
+
+	public Integer getTradeTypeId() {
+		return tradeTypeId;
+	}
+
+	public void setTradeTypeId(Integer tradeTypeId) {
+		this.tradeTypeId = tradeTypeId;
+	}
+
+	public Integer getCompanyId() {
+		return companyId;
+	}
+
+	public void setCompanyId(Integer companyId) {
+		this.companyId = companyId;
+	}
+
+	public Integer getAccountId() {
+		return accountId;
+	}
+
+	public void setAccountId(Integer accountId) {
+		this.accountId = accountId;
+	}
+
+	public Integer getDerivativeTransactionId() {
+		return derivativeTransactionId;
+	}
+
+	public void setDerivativeTransactionId(Integer derivativeTransactionId) {
+		this.derivativeTransactionId = derivativeTransactionId;
+	}
+
+	public Integer getVersion() {
+		return version;
+	}
+
+	public void setVersion(Integer version) {
+		this.version = version;
+	}
+
+	public Integer getUpdateUserId() {
+		return updateUserId;
+	}
+
+	public void setUpdateUserId(Integer updateUserId) {
+		this.updateUserId = updateUserId;
+	}
+
+	public Date getUpdateDate() {
+		return updateDate;
+	}
+
+	public void setUpdateDate(Date updateDate) {
+		this.updateDate = updateDate;
+	}
+
+	public Integer getOperationType() {
+		return operationType;
+	}
+
+	public void setOperationType(Integer operationType) {
+		this.operationType = operationType;
+	}
+
+	public void setLot(Integer lot) {
+		this.lot = lot;
+	}
+
+	@Override
+	public void paste(Object obj) {
+		DerivativeTransaction derivativeTransaction = (DerivativeTransaction) obj;
+		this.derivativeTransactionId = derivativeTransaction.getId();
+		this.clearingFee = derivativeTransaction.getClearingFee();
+		this.commission = derivativeTransaction.getCommission();
+		this.lot = derivativeTransaction.getLot();
+		this.positionType = derivativeTransaction.getPositionType();
+		this.price = derivativeTransaction.getPrice();
+		this.productId = derivativeTransaction.getProduct().getId();
+		this.tradeDate = derivativeTransaction.getTradeDate();
+		this.tradeTypeId = derivativeTransaction.getTradeType().getId();
+		this.companyId = derivativeTransaction.getCompany().getId();
+		this.accountId = derivativeTransaction.getAccount().getId();
+	}
+
+}

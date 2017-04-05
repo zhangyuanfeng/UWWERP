@@ -31,10 +31,10 @@ public class CityHistory implements BaseEntityHistory {
 	@Column(name = "description")
 	private String desc;
 
-	private Integer version;
-
 	@Column(name = "city_id")
 	private Integer cityId;
+
+	private Integer version;
 
 	@Column(name = "update_user_id")
 	private Integer updateUserId;

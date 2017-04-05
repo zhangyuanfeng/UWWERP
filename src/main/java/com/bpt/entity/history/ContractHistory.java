@@ -1,0 +1,572 @@
+package com.bpt.entity.history;
+
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+
+import com.bpt.aop.history.BaseEntityHistory;
+import com.bpt.entity.Contract;
+
+/**
+ * The persistent class for the contract database table.
+ * 
+ */
+@Entity
+@Table(name = "contract_history")
+public class ContractHistory implements BaseEntityHistory {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	private Integer id;
+
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name = "contract_date")
+	private Date contractDate;
+
+	@Column(name = "contract_ref")
+	private String contractRef;
+
+	@Column(name = "contract_type_id")
+	private Integer contractTypeId;
+
+	@Column(name = "counterparty_id")
+	private Integer counterpartyId;
+
+	@Column(name = "regard_counterparty_id")
+	private Integer regardCounterpartyId;
+
+	@Column(name = "payment_due_date")
+	private String paymentDueDate;
+
+	@Column(name = "currency_id")
+	private Integer currencyId;
+
+	@Column(name = "invoice_counterparty_id")
+	private Integer invoiceCounterpartyId;
+
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name = "last_update_time")
+	private Date lastUpdateTime;
+
+	@Column(name = "operation_user_id")
+	private Integer operationUserId;
+
+	@Column(name = "payment_term_id")
+	private Integer paymentTermId;
+
+	@Column(name = "role_id")
+	private Integer roleId;
+
+	@Column(name = "ship_counterparty_id")
+	private Integer shipCounterpartyId;
+
+	@Column(name = "status_id")
+	private Integer statusId;
+
+	@Column(name = "broker_id")
+	private Integer brokerId;
+
+	@Column(name = "trader_id")
+	private Integer traderId;
+
+	@Column(name = "io_number")
+	private String ioNumber;
+
+	@Column(name = "counterparty_ref")
+	private String counterpartyRef;
+
+	@Column(name = "load_location_id")
+	private Integer loadLocationId;
+
+	@Column(name = "unload_location_id")
+	private Integer unloadLocationId;
+
+	@Temporal(TemporalType.DATE)
+	@Column(name = "load_date_start")
+	private Date latestUnloadDate;
+
+	@Temporal(TemporalType.DATE)
+	@Column(name = "load_date_end")
+	private Date loadEndDate;
+
+	@Temporal(TemporalType.DATE)
+	@Column(name = "unload_date_end")
+	private Date loadStartDate;
+
+	@Column(name = "incoterms_type_id")
+	private Integer incortermsTypeId;
+
+	@Column(name = "create_by")
+	private Integer createBy;
+
+	@Column(name = "create_time")
+	private Date createTime;
+
+	@Column(name = "update_by")
+	private Integer updateBy;
+
+	@Column(name = "update_time")
+	private Date updateTime;
+
+	@Column(name = "cost_center")
+	private Integer costCenter;
+
+	@Column(name = "offer_type_id")
+	private Integer offerTypeId;
+
+	@Column(name = "offer_date")
+	private Date offerDate;
+
+	@Column(name = "offer_counterparty_id")
+	private Integer offerCounterpartyId;
+
+	private String strategy;
+
+	@Column(name = "payment_terms_remarks")
+	private String paymentTermsRemarks;
+
+	@Column(name = "ciq_due_date")
+	private Integer ciqDueDate;
+
+	private String turntime;
+
+	@Column(name = "demurrage_rate")
+	private Double demurrageRate;
+
+	@Column(name = "additional_remarks")
+	private String additionalRemarks;
+
+	@Column(name = "offer_confirmation_date")
+	private Date offerConfirmationDate;
+
+	private Integer version;
+
+	@Column(name = "contract_id")
+	private Integer contractId;
+
+	@Column(name = "update_user_id")
+	private Integer updateUserId;
+
+	@Column(name = "update_date")
+	private Date updateDate;
+
+	@Column(name = "operation_type")
+	private Integer operationType;
+
+	public ContractHistory() {
+	}
+
+	public Integer getId() {
+		return id;
+	}
+
+	public void setId(Integer id) {
+		this.id = id;
+	}
+
+	public Date getContractDate() {
+		return contractDate;
+	}
+
+	public void setContractDate(Date contractDate) {
+		this.contractDate = contractDate;
+	}
+
+	public Integer getContractTypeId() {
+		return contractTypeId;
+	}
+
+	public void setContractTypeId(Integer contractTypeId) {
+		this.contractTypeId = contractTypeId;
+	}
+
+	public Integer getCounterpartyId() {
+		return counterpartyId;
+	}
+
+	public void setCounterpartyId(Integer counterpartyId) {
+		this.counterpartyId = counterpartyId;
+	}
+
+	public Integer getRegardCounterpartyId() {
+		return regardCounterpartyId;
+	}
+
+	public void setRegardCounterpartyId(Integer regardCounterpartyId) {
+		this.regardCounterpartyId = regardCounterpartyId;
+	}
+
+	public String getPaymentDueDate() {
+		return paymentDueDate;
+	}
+
+	public void setPaymentDueDate(String paymentDueDate) {
+		this.paymentDueDate = paymentDueDate;
+	}
+
+	public Integer getCurrencyId() {
+		return currencyId;
+	}
+
+	public void setCurrencyId(Integer currencyId) {
+		this.currencyId = currencyId;
+	}
+
+	public Integer getInvoiceCounterpartyId() {
+		return invoiceCounterpartyId;
+	}
+
+	public void setInvoiceCounterpartyId(Integer invoiceCounterpartyId) {
+		this.invoiceCounterpartyId = invoiceCounterpartyId;
+	}
+
+	public Date getLastUpdateTime() {
+		return lastUpdateTime;
+	}
+
+	public void setLastUpdateTime(Date lastUpdateTime) {
+		this.lastUpdateTime = lastUpdateTime;
+	}
+
+	public Integer getOperationUserId() {
+		return operationUserId;
+	}
+
+	public void setOperationUserId(Integer operationUserId) {
+		this.operationUserId = operationUserId;
+	}
+
+	public Integer getPaymentTermId() {
+		return paymentTermId;
+	}
+
+	public void setPaymentTermId(Integer paymentTermId) {
+		this.paymentTermId = paymentTermId;
+	}
+
+	public Integer getRoleId() {
+		return roleId;
+	}
+
+	public void setRoleId(Integer roleId) {
+		this.roleId = roleId;
+	}
+
+	public Integer getShipCounterpartyId() {
+		return shipCounterpartyId;
+	}
+
+	public void setShipCounterpartyId(Integer shipCounterpartyId) {
+		this.shipCounterpartyId = shipCounterpartyId;
+	}
+
+	public Integer getStatusId() {
+		return statusId;
+	}
+
+	public void setStatusId(Integer statusId) {
+		this.statusId = statusId;
+	}
+
+	public Integer getTraderId() {
+		return traderId;
+	}
+
+	public void setTraderId(Integer traderId) {
+		this.traderId = traderId;
+	}
+
+	public String getIoNumber() {
+		return ioNumber;
+	}
+
+	public void setIoNumber(String ioNumber) {
+		this.ioNumber = ioNumber;
+	}
+
+	public String getCounterpartyRef() {
+		return counterpartyRef;
+	}
+
+	public void setCounterpartyRef(String counterpartyRef) {
+		this.counterpartyRef = counterpartyRef;
+	}
+
+	public Date getLatestUnloadDate() {
+		return latestUnloadDate;
+	}
+
+	public void setLatestUnloadDate(Date latestUnloadDate) {
+		this.latestUnloadDate = latestUnloadDate;
+	}
+
+	public Date getLoadEndDate() {
+		return loadEndDate;
+	}
+
+	public void setLoadEndDate(Date loadEndDate) {
+		this.loadEndDate = loadEndDate;
+	}
+
+	public Date getLoadStartDate() {
+		return loadStartDate;
+	}
+
+	public void setLoadStartDate(Date loadStartDate) {
+		this.loadStartDate = loadStartDate;
+	}
+
+	public Integer getCreateBy() {
+		return createBy;
+	}
+
+	public void setCreateBy(Integer createBy) {
+		this.createBy = createBy;
+	}
+
+	public Date getCreateTime() {
+		return createTime;
+	}
+
+	public void setCreateTime(Date createTime) {
+		this.createTime = createTime;
+	}
+
+	public Integer getUpdateBy() {
+		return updateBy;
+	}
+
+	public void setUpdateBy(Integer updateBy) {
+		this.updateBy = updateBy;
+	}
+
+	public Date getUpdateTime() {
+		return updateTime;
+	}
+
+	public void setUpdateTime(Date updateTime) {
+		this.updateTime = updateTime;
+	}
+
+	public Integer getCostCenter() {
+		return costCenter;
+	}
+
+	public void setCostCenter(Integer costCenter) {
+		this.costCenter = costCenter;
+	}
+
+	public Date getOfferDate() {
+		return offerDate;
+	}
+
+	public void setOfferDate(Date offerDate) {
+		this.offerDate = offerDate;
+	}
+
+	public String getStrategy() {
+		return strategy;
+	}
+
+	public void setStrategy(String strategy) {
+		this.strategy = strategy;
+	}
+
+	public String getPaymentTermsRemarks() {
+		return paymentTermsRemarks;
+	}
+
+	public void setPaymentTermsRemarks(String paymentTermsRemarks) {
+		this.paymentTermsRemarks = paymentTermsRemarks;
+	}
+
+	public Integer getCiqDueDate() {
+		return ciqDueDate;
+	}
+
+	public void setCiqDueDate(Integer ciqDueDate) {
+		this.ciqDueDate = ciqDueDate;
+	}
+
+	public String getTurntime() {
+		return turntime;
+	}
+
+	public void setTurntime(String turntime) {
+		this.turntime = turntime;
+	}
+
+	public Double getDemurrageRate() {
+		return demurrageRate;
+	}
+
+	public void setDemurrageRate(Double demurrageRate) {
+		this.demurrageRate = demurrageRate;
+	}
+
+	public String getAdditionalRemarks() {
+		return additionalRemarks;
+	}
+
+	public void setAdditionalRemarks(String additionalRemarks) {
+		this.additionalRemarks = additionalRemarks;
+	}
+
+	public Date getOfferConfirmationDate() {
+		return offerConfirmationDate;
+	}
+
+	public void setOfferConfirmationDate(Date offerConfirmationDate) {
+		this.offerConfirmationDate = offerConfirmationDate;
+	}
+
+	public String getContractRef() {
+		return contractRef;
+	}
+
+	public void setContractRef(String contractRef) {
+		this.contractRef = contractRef;
+	}
+
+	public Integer getContractId() {
+		return contractId;
+	}
+
+	public void setContractId(Integer contractId) {
+		this.contractId = contractId;
+	}
+
+	public Integer getUpdateUserId() {
+		return updateUserId;
+	}
+
+	public void setUpdateUserId(Integer updateUserId) {
+		this.updateUserId = updateUserId;
+	}
+
+	public Date getUpdateDate() {
+		return updateDate;
+	}
+
+	public void setUpdateDate(Date updateDate) {
+		this.updateDate = updateDate;
+	}
+
+	public Integer getOperationType() {
+		return operationType;
+	}
+
+	public void setOperationType(Integer operationType) {
+		this.operationType = operationType;
+	}
+
+	public Integer getVersion() {
+		return version;
+	}
+
+	public void setVersion(Integer version) {
+		this.version = version;
+	}
+
+	public Integer getBrokerId() {
+		return brokerId;
+	}
+
+	public void setBrokerId(Integer brokerId) {
+		this.brokerId = brokerId;
+	}
+
+	public Integer getLoadLocationId() {
+		return loadLocationId;
+	}
+
+	public void setLoadLocationId(Integer loadLocationId) {
+		this.loadLocationId = loadLocationId;
+	}
+
+	public Integer getUnloadLocationId() {
+		return unloadLocationId;
+	}
+
+	public void setUnloadLocationId(Integer unloadLocationId) {
+		this.unloadLocationId = unloadLocationId;
+	}
+
+	public Integer getIncortermsTypeId() {
+		return incortermsTypeId;
+	}
+
+	public void setIncortermsTypeId(Integer incortermsTypeId) {
+		this.incortermsTypeId = incortermsTypeId;
+	}
+
+	public Integer getOfferTypeId() {
+		return offerTypeId;
+	}
+
+	public void setOfferTypeId(Integer offerTypeId) {
+		this.offerTypeId = offerTypeId;
+	}
+
+	public Integer getOfferCounterpartyId() {
+		return offerCounterpartyId;
+	}
+
+	public void setOfferCounterpartyId(Integer offerCounterpartyId) {
+		this.offerCounterpartyId = offerCounterpartyId;
+	}
+
+	@Override
+	public void paste(Object obj) {
+
+		Contract contract = (Contract) obj;
+		this.contractId = contract.getId();
+		this.additionalRemarks = contract.getAdditionalRemarks();
+		this.brokerId = contract.getBroker().getId();
+		this.traderId = contract.getTraderId().getId();
+		this.ciqDueDate = contract.getCiqDueDate();
+		this.contractDate = contract.getContractDate();
+		this.contractRef = contract.getContractId();
+		this.contractTypeId = contract.getContractTypeId().getId();
+		this.costCenter = contract.getCostCenter().getId();
+		this.counterpartyId = contract.getCounterpartyId().getId();
+		this.counterpartyRef = contract.getCounterpartyRef();
+		this.createBy = contract.getCreateBy().getId();
+		this.createTime = contract.getCreateTime();
+		this.currencyId = contract.getCurrencyId().getId();
+		this.demurrageRate = contract.getDemurrageRate();
+		this.incortermsTypeId = contract.getIncorterms().getId();
+		this.invoiceCounterpartyId = contract.getInvoiceCounterpartyId().getId();
+		this.ioNumber = contract.getIoNumber();
+		this.lastUpdateTime = contract.getLastUpdateTime();
+		this.latestUnloadDate = contract.getLatestUnloadDate();
+		this.loadEndDate = contract.getLoadEndDate();
+		this.loadLocationId = contract.getLoadLocation().getId();
+		this.loadStartDate = contract.getLoadStartDate();
+		this.offerConfirmationDate = contract.getOfferConfirmationDate();
+		this.offerCounterpartyId = contract.getOfferCounterparty().getId();
+		this.offerDate = contract.getOfferDate();
+		this.offerTypeId = contract.getOfferType().getId();
+		this.operationUserId = contract.getOperationUserId().getId();
+		this.paymentDueDate = contract.getPaymentDueDate();
+		this.paymentTermId = contract.getPaymentTermId().getId();
+		this.paymentTermsRemarks = contract.getPaymentTermsRemarks();
+		this.regardCounterpartyId = contract.getRegardCounterpartyId().getId();
+		this.roleId = contract.getRoleId().getId();
+		this.statusId = contract.getStatusId().getId();
+		this.strategy = contract.getStrategy();
+		this.traderId = contract.getTraderId().getId();
+		this.turntime = contract.getTurntime();
+		this.updateBy = contract.getUpdateBy().getId();
+		this.unloadLocationId = contract.getUnloadLocation().getId();
+		this.updateTime = contract.getUpdateTime();
+	}
+
+}

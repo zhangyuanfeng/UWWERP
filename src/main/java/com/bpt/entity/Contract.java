@@ -15,13 +15,15 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
+import com.bpt.aop.history.BaseEntity;
+
 /**
  * The persistent class for the contract database table.
  * 
  */
 @Entity
 @NamedQuery(name = "Contract.findAll", query = "SELECT c FROM Contract c")
-public class Contract implements Serializable {
+public class Contract implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -516,4 +518,217 @@ public class Contract implements Serializable {
 			return false;
 		return true;
 	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		Contract other = (Contract) obj;
+		if (additionalRemarks == null) {
+			if (other.additionalRemarks != null)
+				return false;
+		} else if (!additionalRemarks.equals(other.additionalRemarks))
+			return false;
+		if (broker == null) {
+			if (other.broker != null)
+				return false;
+		} else if (!broker.equals(other.broker))
+			return false;
+		if (ciqDueDate == null) {
+			if (other.ciqDueDate != null)
+				return false;
+		} else if (!ciqDueDate.equals(other.ciqDueDate))
+			return false;
+		if (contractDate == null) {
+			if (other.contractDate != null)
+				return false;
+		} else if (!contractDate.equals(other.contractDate))
+			return false;
+		if (contractId == null) {
+			if (other.contractId != null)
+				return false;
+		} else if (!contractId.equals(other.contractId))
+			return false;
+		if (contractTypeId == null) {
+			if (other.contractTypeId != null)
+				return false;
+		} else if (!contractTypeId.equals(other.contractTypeId))
+			return false;
+		if (costCenter == null) {
+			if (other.costCenter != null)
+				return false;
+		} else if (!costCenter.equals(other.costCenter))
+			return false;
+		if (counterpartyId == null) {
+			if (other.counterpartyId != null)
+				return false;
+		} else if (!counterpartyId.equals(other.counterpartyId))
+			return false;
+		if (counterpartyRef == null) {
+			if (other.counterpartyRef != null)
+				return false;
+		} else if (!counterpartyRef.equals(other.counterpartyRef))
+			return false;
+		if (createBy == null) {
+			if (other.createBy != null)
+				return false;
+		} else if (!createBy.equals(other.createBy))
+			return false;
+		if (createTime == null) {
+			if (other.createTime != null)
+				return false;
+		} else if (!createTime.equals(other.createTime))
+			return false;
+		if (currencyId == null) {
+			if (other.currencyId != null)
+				return false;
+		} else if (!currencyId.equals(other.currencyId))
+			return false;
+		if (demurrageRate == null) {
+			if (other.demurrageRate != null)
+				return false;
+		} else if (!demurrageRate.equals(other.demurrageRate))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (incorterms == null) {
+			if (other.incorterms != null)
+				return false;
+		} else if (!incorterms.equals(other.incorterms))
+			return false;
+		if (invoiceCounterpartyId == null) {
+			if (other.invoiceCounterpartyId != null)
+				return false;
+		} else if (!invoiceCounterpartyId.equals(other.invoiceCounterpartyId))
+			return false;
+		if (ioNumber == null) {
+			if (other.ioNumber != null)
+				return false;
+		} else if (!ioNumber.equals(other.ioNumber))
+			return false;
+		if (lastUpdateTime == null) {
+			if (other.lastUpdateTime != null)
+				return false;
+		} else if (!lastUpdateTime.equals(other.lastUpdateTime))
+			return false;
+		if (latestUnloadDate == null) {
+			if (other.latestUnloadDate != null)
+				return false;
+		} else if (!latestUnloadDate.equals(other.latestUnloadDate))
+			return false;
+		if (loadEndDate == null) {
+			if (other.loadEndDate != null)
+				return false;
+		} else if (!loadEndDate.equals(other.loadEndDate))
+			return false;
+		if (loadLocation == null) {
+			if (other.loadLocation != null)
+				return false;
+		} else if (!loadLocation.equals(other.loadLocation))
+			return false;
+		if (loadStartDate == null) {
+			if (other.loadStartDate != null)
+				return false;
+		} else if (!loadStartDate.equals(other.loadStartDate))
+			return false;
+		if (offerConfirmationDate == null) {
+			if (other.offerConfirmationDate != null)
+				return false;
+		} else if (!offerConfirmationDate.equals(other.offerConfirmationDate))
+			return false;
+		if (offerCounterparty == null) {
+			if (other.offerCounterparty != null)
+				return false;
+		} else if (!offerCounterparty.equals(other.offerCounterparty))
+			return false;
+		if (offerDate == null) {
+			if (other.offerDate != null)
+				return false;
+		} else if (!offerDate.equals(other.offerDate))
+			return false;
+		if (offerType == null) {
+			if (other.offerType != null)
+				return false;
+		} else if (!offerType.equals(other.offerType))
+			return false;
+		if (operationUserId == null) {
+			if (other.operationUserId != null)
+				return false;
+		} else if (!operationUserId.equals(other.operationUserId))
+			return false;
+		if (paymentDueDate == null) {
+			if (other.paymentDueDate != null)
+				return false;
+		} else if (!paymentDueDate.equals(other.paymentDueDate))
+			return false;
+		if (paymentTermId == null) {
+			if (other.paymentTermId != null)
+				return false;
+		} else if (!paymentTermId.equals(other.paymentTermId))
+			return false;
+		if (paymentTermsRemarks == null) {
+			if (other.paymentTermsRemarks != null)
+				return false;
+		} else if (!paymentTermsRemarks.equals(other.paymentTermsRemarks))
+			return false;
+		if (regardCounterpartyId == null) {
+			if (other.regardCounterpartyId != null)
+				return false;
+		} else if (!regardCounterpartyId.equals(other.regardCounterpartyId))
+			return false;
+		if (roleId == null) {
+			if (other.roleId != null)
+				return false;
+		} else if (!roleId.equals(other.roleId))
+			return false;
+		if (shipCounterpartyId == null) {
+			if (other.shipCounterpartyId != null)
+				return false;
+		} else if (!shipCounterpartyId.equals(other.shipCounterpartyId))
+			return false;
+		if (statusId == null) {
+			if (other.statusId != null)
+				return false;
+		} else if (!statusId.equals(other.statusId))
+			return false;
+		if (strategy == null) {
+			if (other.strategy != null)
+				return false;
+		} else if (!strategy.equals(other.strategy))
+			return false;
+		if (traderId == null) {
+			if (other.traderId != null)
+				return false;
+		} else if (!traderId.equals(other.traderId))
+			return false;
+		if (turntime == null) {
+			if (other.turntime != null)
+				return false;
+		} else if (!turntime.equals(other.turntime))
+			return false;
+		if (unloadLocation == null) {
+			if (other.unloadLocation != null)
+				return false;
+		} else if (!unloadLocation.equals(other.unloadLocation))
+			return false;
+		if (updateBy == null) {
+			if (other.updateBy != null)
+				return false;
+		} else if (!updateBy.equals(other.updateBy))
+			return false;
+		if (updateTime == null) {
+			if (other.updateTime != null)
+				return false;
+		} else if (!updateTime.equals(other.updateTime))
+			return false;
+		return true;
+	}
+
 }

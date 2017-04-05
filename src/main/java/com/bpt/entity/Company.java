@@ -3,44 +3,45 @@ package com.bpt.entity;
 import java.io.Serializable;
 import javax.persistence.*;
 
+import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the company database table.
  * 
  */
 @Entity
-@Table(name="company")
-@NamedQuery(name="Company.findAll", query="SELECT c FROM Company c")
-public class Company implements Serializable {
+@Table(name = "company")
+@NamedQuery(name = "Company.findAll", query = "SELECT c FROM Company c")
+public class Company implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
-	
+
 	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-	
-	@Column(name="company_code")
+
+	@Column(name = "company_code")
 	private String companyCode;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="company_type_id")
+	@JoinColumn(name = "company_type_id")
 	private Item companyType;
-	
-	@Column(name="company_name")
+
+	@Column(name = "company_name")
 	private String companyName;
-	
-	@Column(name="company_name_cn")
+
+	@Column(name = "company_name_cn")
 	private String companyNameCn;
-	
-	@Column(name="company_address")
+
+	@Column(name = "company_address")
 	private String companyAddress;
-	
-	@Column(name="company_phone")
+
+	@Column(name = "company_phone")
 	private String companyPhone;
-	
-	@Column(name="company_fax")
+
+	@Column(name = "company_fax")
 	private String companyFax;
-	
-	@Column(name="company_email")
+
+	@Column(name = "company_email")
 	private String companyEmail;
 
 	public Company() {
@@ -143,5 +144,61 @@ public class Company implements Serializable {
 		return true;
 	}
 
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		Company other = (Company) obj;
+		if (companyAddress == null) {
+			if (other.companyAddress != null)
+				return false;
+		} else if (!companyAddress.equals(other.companyAddress))
+			return false;
+		if (companyCode == null) {
+			if (other.companyCode != null)
+				return false;
+		} else if (!companyCode.equals(other.companyCode))
+			return false;
+		if (companyEmail == null) {
+			if (other.companyEmail != null)
+				return false;
+		} else if (!companyEmail.equals(other.companyEmail))
+			return false;
+		if (companyFax == null) {
+			if (other.companyFax != null)
+				return false;
+		} else if (!companyFax.equals(other.companyFax))
+			return false;
+		if (companyName == null) {
+			if (other.companyName != null)
+				return false;
+		} else if (!companyName.equals(other.companyName))
+			return false;
+		if (companyNameCn == null) {
+			if (other.companyNameCn != null)
+				return false;
+		} else if (!companyNameCn.equals(other.companyNameCn))
+			return false;
+		if (companyPhone == null) {
+			if (other.companyPhone != null)
+				return false;
+		} else if (!companyPhone.equals(other.companyPhone))
+			return false;
+		if (companyType == null) {
+			if (other.companyType != null)
+				return false;
+		} else if (!companyType.equals(other.companyType))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		return true;
+	}
 
 }

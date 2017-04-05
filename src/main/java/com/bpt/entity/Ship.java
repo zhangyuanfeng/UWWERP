@@ -15,14 +15,15 @@ import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.OneToMany;
 
+import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the ship database table.
  * 
  */
 @Entity
-@NamedQuery(name="Ship.findAll", query="SELECT s FROM Ship s")
-public class Ship implements Serializable {
+@NamedQuery(name = "Ship.findAll", query = "SELECT s FROM Ship s")
+public class Ship implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -35,76 +36,76 @@ public class Ship implements Serializable {
 
 	private String name;
 
-	@Column(name="owner_id")
+	@Column(name = "owner_id")
 	private Integer ownerId;
 
-	@Column(name="ship_type_id")
+	@Column(name = "ship_type_id")
 	private Integer shipTypeId;
 
-	//bi-directional many-to-one association to ContractShipmentInfo
-	@OneToMany(mappedBy="ship")
+	// bi-directional many-to-one association to ContractShipmentInfo
+	@OneToMany(mappedBy = "ship")
 	private List<ContractShipmentInfo> contractShipmentInfos;
-	
+
 	private String parameters;
-	
+
 	private Integer dwt;
-	
-	@Column(name="keel_height")
+
+	@Column(name = "keel_height")
 	private Double keelHeight;
-	
-	@Column(name="previous_name")
+
+	@Column(name = "previous_name")
 	private String previousName;
-	
-	@Column(name="date_of_build")
+
+	@Column(name = "date_of_build")
 	private Date buildDate;
-	
+
 	private String flag;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "class_society_id")
-	private Item classSocietyId ;
-	
+	private Item classSocietyId;
+
 	private Double draught;
-	
+
 	private Double loa;
-	
+
 	private Double beam;
-	
-	@Column(name="moulded_depth")
+
+	@Column(name = "moulded_depth")
 	private Double mouldedDepth;
-	
-	@Column(name="keel_to_hatch_coaming_distance")
+
+	@Column(name = "keel_to_hatch_coaming_distance")
 	private Double keelToHatchCoamingDistance;
-	
+
 	private Double tpc;
-	
+
 	private Double grt;
-	
+
 	private Double nrt;
-	
-	@Column(name="wlthc_normal")
+
+	@Column(name = "wlthc_normal")
 	private Double wlthcNormal;
-	
-	@Column(name="wlthc_fully")
+
+	@Column(name = "wlthc_fully")
 	private Double wlthcFully;
-	
+
 	private Boolean strengthened;
-	
-	@Column(name="equipped_with_centreline_compass")
+
+	@Column(name = "equipped_with_centreline_compass")
 	private Boolean equippedWithCentrelineCompass;
-	
-	@Column(name="last_drydock_date")
-	private  Date lastDrydockDate;
-	
-	@Column(name="p_i_club")
+
+	@Column(name = "last_drydock_date")
+	private Date lastDrydockDate;
+
+	@Column(name = "p_i_club")
 	private String piClub;
-	
-	@Column(name="hull_machinery_value")
+
+	@Column(name = "hull_machinery_value")
 	private Double hullMachineryValue;
-	
-	@Column(name="insurers_detail")
-	private String insurersDetail; 
-	
+
+	@Column(name = "insurers_detail")
+	private String insurersDetail;
+
 	public Ship() {
 	}
 
@@ -177,7 +178,7 @@ public class Ship implements Serializable {
 
 		return contractShipmentInfo;
 	}
-	
+
 	public String getParameters() {
 		return parameters;
 	}
@@ -386,4 +387,167 @@ public class Ship implements Serializable {
 			return false;
 		return true;
 	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		Ship other = (Ship) obj;
+		if (beam == null) {
+			if (other.beam != null)
+				return false;
+		} else if (!beam.equals(other.beam))
+			return false;
+		if (buildDate == null) {
+			if (other.buildDate != null)
+				return false;
+		} else if (!buildDate.equals(other.buildDate))
+			return false;
+		if (classSocietyId == null) {
+			if (other.classSocietyId != null)
+				return false;
+		} else if (!classSocietyId.equals(other.classSocietyId))
+			return false;
+		if (contractShipmentInfos == null) {
+			if (other.contractShipmentInfos != null)
+				return false;
+		} else if (!contractShipmentInfos.equals(other.contractShipmentInfos))
+			return false;
+		if (draught == null) {
+			if (other.draught != null)
+				return false;
+		} else if (!draught.equals(other.draught))
+			return false;
+		if (dwt == null) {
+			if (other.dwt != null)
+				return false;
+		} else if (!dwt.equals(other.dwt))
+			return false;
+		if (equippedWithCentrelineCompass == null) {
+			if (other.equippedWithCentrelineCompass != null)
+				return false;
+		} else if (!equippedWithCentrelineCompass.equals(other.equippedWithCentrelineCompass))
+			return false;
+		if (flag == null) {
+			if (other.flag != null)
+				return false;
+		} else if (!flag.equals(other.flag))
+			return false;
+		if (grt == null) {
+			if (other.grt != null)
+				return false;
+		} else if (!grt.equals(other.grt))
+			return false;
+		if (hullMachineryValue == null) {
+			if (other.hullMachineryValue != null)
+				return false;
+		} else if (!hullMachineryValue.equals(other.hullMachineryValue))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (imo == null) {
+			if (other.imo != null)
+				return false;
+		} else if (!imo.equals(other.imo))
+			return false;
+		if (insurersDetail == null) {
+			if (other.insurersDetail != null)
+				return false;
+		} else if (!insurersDetail.equals(other.insurersDetail))
+			return false;
+		if (keelHeight == null) {
+			if (other.keelHeight != null)
+				return false;
+		} else if (!keelHeight.equals(other.keelHeight))
+			return false;
+		if (keelToHatchCoamingDistance == null) {
+			if (other.keelToHatchCoamingDistance != null)
+				return false;
+		} else if (!keelToHatchCoamingDistance.equals(other.keelToHatchCoamingDistance))
+			return false;
+		if (lastDrydockDate == null) {
+			if (other.lastDrydockDate != null)
+				return false;
+		} else if (!lastDrydockDate.equals(other.lastDrydockDate))
+			return false;
+		if (loa == null) {
+			if (other.loa != null)
+				return false;
+		} else if (!loa.equals(other.loa))
+			return false;
+		if (mmsi == null) {
+			if (other.mmsi != null)
+				return false;
+		} else if (!mmsi.equals(other.mmsi))
+			return false;
+		if (mouldedDepth == null) {
+			if (other.mouldedDepth != null)
+				return false;
+		} else if (!mouldedDepth.equals(other.mouldedDepth))
+			return false;
+		if (name == null) {
+			if (other.name != null)
+				return false;
+		} else if (!name.equals(other.name))
+			return false;
+		if (nrt == null) {
+			if (other.nrt != null)
+				return false;
+		} else if (!nrt.equals(other.nrt))
+			return false;
+		if (ownerId == null) {
+			if (other.ownerId != null)
+				return false;
+		} else if (!ownerId.equals(other.ownerId))
+			return false;
+		if (parameters == null) {
+			if (other.parameters != null)
+				return false;
+		} else if (!parameters.equals(other.parameters))
+			return false;
+		if (piClub == null) {
+			if (other.piClub != null)
+				return false;
+		} else if (!piClub.equals(other.piClub))
+			return false;
+		if (previousName == null) {
+			if (other.previousName != null)
+				return false;
+		} else if (!previousName.equals(other.previousName))
+			return false;
+		if (shipTypeId == null) {
+			if (other.shipTypeId != null)
+				return false;
+		} else if (!shipTypeId.equals(other.shipTypeId))
+			return false;
+		if (strengthened == null) {
+			if (other.strengthened != null)
+				return false;
+		} else if (!strengthened.equals(other.strengthened))
+			return false;
+		if (tpc == null) {
+			if (other.tpc != null)
+				return false;
+		} else if (!tpc.equals(other.tpc))
+			return false;
+		if (wlthcFully == null) {
+			if (other.wlthcFully != null)
+				return false;
+		} else if (!wlthcFully.equals(other.wlthcFully))
+			return false;
+		if (wlthcNormal == null) {
+			if (other.wlthcNormal != null)
+				return false;
+		} else if (!wlthcNormal.equals(other.wlthcNormal))
+			return false;
+		return true;
+	}
+
 }

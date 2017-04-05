@@ -3,6 +3,8 @@ package com.bpt.entity;
 import java.io.Serializable;
 import javax.persistence.*;
 
+import com.bpt.aop.history.BaseEntity;
+
 /**
  * The persistent class for the company database table.
  * 
@@ -10,7 +12,7 @@ import javax.persistence.*;
 @Entity
 @Table(name = "contract_invoice_offset")
 @NamedQuery(name = "ContractInvoiceOffset.findAll", query = "SELECT c FROM ContractInvoiceOffset c")
-public class ContractInvoiceOffset implements Serializable {
+public class ContractInvoiceOffset implements Serializable, BaseEntity {
 
 	private static final long serialVersionUID = 1L;
 	@Id
@@ -27,7 +29,7 @@ public class ContractInvoiceOffset implements Serializable {
 	private ContractInvoice linkContractInvoice;
 
 	private Double amount;
-	
+
 	public Integer getId() {
 		return id;
 	}
@@ -51,8 +53,6 @@ public class ContractInvoiceOffset implements Serializable {
 	public void setLinkContractInvoice(ContractInvoice linkContractInvoice) {
 		this.linkContractInvoice = linkContractInvoice;
 	}
-	
-	
 
 	public Double getAmount() {
 		return amount;
@@ -99,5 +99,36 @@ public class ContractInvoiceOffset implements Serializable {
 		return true;
 	}
 
-	
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		ContractInvoiceOffset other = (ContractInvoiceOffset) obj;
+		if (amount == null) {
+			if (other.amount != null)
+				return false;
+		} else if (!amount.equals(other.amount))
+			return false;
+		if (contractInvoice == null) {
+			if (other.contractInvoice != null)
+				return false;
+		} else if (!contractInvoice.equals(other.contractInvoice))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (linkContractInvoice == null) {
+			if (other.linkContractInvoice != null)
+				return false;
+		} else if (!linkContractInvoice.equals(other.linkContractInvoice))
+			return false;
+		return true;
+	}
+
 }

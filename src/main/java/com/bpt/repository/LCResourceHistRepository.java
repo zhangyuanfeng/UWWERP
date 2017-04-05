@@ -14,7 +14,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceHistMapping;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
-import com.bpt.entity.LetterofcreditHistory;
+import com.bpt.entity.LetterofcreditHist;
 
 /**
  * @author 周昌旭
@@ -26,6 +26,6 @@ public interface LCResourceHistRepository extends CrudRepository<LcResourceHistM
 
 	public LcResourceHistMapping findById(Integer id);
 
-	public List<LcResourceHistMapping> findByLetterofcreditHist(LetterofcreditHistory lcHist);
+	public List<LcResourceHistMapping> findByLetterofcreditHist(LetterofcreditHist lcHist);
 	
 }

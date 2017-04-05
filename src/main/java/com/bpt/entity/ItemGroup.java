@@ -12,29 +12,30 @@ import javax.persistence.NamedQuery;
 import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
+import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the item_group database table.
  * 
  */
 @Entity
-@Table(name="item_group")
-@NamedQuery(name="ItemGroup.findAll", query="SELECT i FROM ItemGroup i")
-public class ItemGroup implements Serializable {
+@Table(name = "item_group")
+@NamedQuery(name = "ItemGroup.findAll", query = "SELECT i FROM ItemGroup i")
+public class ItemGroup implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	@Column(name="group_desc")
+	@Column(name = "group_desc")
 	private String groupDesc;
 
-	@Column(name="group_name")
+	@Column(name = "group_name")
 	private String groupName;
 
-	//bi-directional many-to-one association to Item
-	@OneToMany(mappedBy="itemGroup")
+	// bi-directional many-to-one association to Item
+	@OneToMany(mappedBy = "itemGroup")
 	private List<Item> items;
 
 	public ItemGroup() {
@@ -116,4 +117,37 @@ public class ItemGroup implements Serializable {
 			return false;
 		return true;
 	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		ItemGroup other = (ItemGroup) obj;
+		if (groupDesc == null) {
+			if (other.groupDesc != null)
+				return false;
+		} else if (!groupDesc.equals(other.groupDesc))
+			return false;
+		if (groupName == null) {
+			if (other.groupName != null)
+				return false;
+		} else if (!groupName.equals(other.groupName))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (items == null) {
+			if (other.items != null)
+				return false;
+		} else if (!items.equals(other.items))
+			return false;
+		return true;
+	}
+
 }

@@ -3,46 +3,47 @@ package com.bpt.entity;
 import java.io.Serializable;
 import javax.persistence.*;
 
+import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the derivative_product database table.
  * 
  */
 @Entity
-@Table(name="derivative_product")
-@NamedQuery(name="DerivativeProduct.findAll", query="SELECT d FROM DerivativeProduct d")
-public class DerivativeProduct implements Serializable {
+@Table(name = "derivative_product")
+@NamedQuery(name = "DerivativeProduct.findAll", query = "SELECT d FROM DerivativeProduct d")
+public class DerivativeProduct implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
-	@Column(name="commision_rate")
+	@Column(name = "commision_rate")
 	private double commisionRate;
 
-	@Column(name="commission_type")
+	@Column(name = "commission_type")
 	private String commissionType;
 
-	@Column(name="currency_id")
+	@Column(name = "currency_id")
 	private int currencyId;
 
-	@Column(name="exchange_id")
+	@Column(name = "exchange_id")
 	private int exchangeId;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
-	private int id;
+	private Integer id;
 
-	@Column(name="lot_volume")
-	private int lotVolume;
+	@Column(name = "lot_volume")
+	private Integer lotVolume;
 
-	@Column(name="margin_rate")
+	@Column(name = "margin_rate")
 	private double marginRate;
 
-	@Column(name="product_code")
+	@Column(name = "product_code")
 	private String productCode;
 
-	@Column(name="product_name")
+	@Column(name = "product_name")
 	private String productName;
 
-	@Column(name="product_type_id")
+	@Column(name = "product_type_id")
 	private int productTypeId;
 
 	public DerivativeProduct() {
@@ -80,11 +81,11 @@ public class DerivativeProduct implements Serializable {
 		this.exchangeId = exchangeId;
 	}
 
-	public int getId() {
+	public Integer getId() {
 		return this.id;
 	}
 
-	public void setId(int id) {
+	public void setId(Integer id) {
 		this.id = id;
 	}
 
@@ -126,6 +127,78 @@ public class DerivativeProduct implements Serializable {
 
 	public void setProductTypeId(int productTypeId) {
 		this.productTypeId = productTypeId;
+	}
+
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + ((id == null) ? 0 : id.hashCode());
+		return result;
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		DerivativeProduct other = (DerivativeProduct) obj;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		return true;
+	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		DerivativeProduct other = (DerivativeProduct) obj;
+		if (Double.doubleToLongBits(commisionRate) != Double.doubleToLongBits(other.commisionRate))
+			return false;
+		if (commissionType == null) {
+			if (other.commissionType != null)
+				return false;
+		} else if (!commissionType.equals(other.commissionType))
+			return false;
+		if (currencyId != other.currencyId)
+			return false;
+		if (exchangeId != other.exchangeId)
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (lotVolume == null) {
+			if (other.lotVolume != null)
+				return false;
+		} else if (!lotVolume.equals(other.lotVolume))
+			return false;
+		if (Double.doubleToLongBits(marginRate) != Double.doubleToLongBits(other.marginRate))
+			return false;
+		if (productCode == null) {
+			if (other.productCode != null)
+				return false;
+		} else if (!productCode.equals(other.productCode))
+			return false;
+		if (productName == null) {
+			if (other.productName != null)
+				return false;
+		} else if (!productName.equals(other.productName))
+			return false;
+		if (productTypeId != other.productTypeId)
+			return false;
+		return true;
 	}
 
 }

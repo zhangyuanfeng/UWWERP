@@ -5,13 +5,15 @@ import java.util.List;
 
 import javax.persistence.*;
 
+import com.bpt.aop.history.BaseEntity;
+
 /**
  * The persistent class for the user database table.
  * 
  */
 @Entity
 @NamedQuery(name = "User.findAll", query = "SELECT u FROM User u")
-public class User implements Serializable {
+public class User implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -44,7 +46,7 @@ public class User implements Serializable {
 	private List<UserMemeber> UserMemebers;
 
 	private String picture;
-	
+
 	@Column(name = "is_actived")
 	private Boolean isActived;
 
@@ -136,7 +138,7 @@ public class User implements Serializable {
 	public void setPicture(String picture) {
 		this.picture = picture;
 	}
-	
+
 	public Boolean getIsActived() {
 		return isActived;
 	}
@@ -169,4 +171,67 @@ public class User implements Serializable {
 			return false;
 		return true;
 	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		User other = (User) obj;
+		if (UserMemebers == null) {
+			if (other.UserMemebers != null)
+				return false;
+		} else if (!UserMemebers.equals(other.UserMemebers))
+			return false;
+		if (email == null) {
+			if (other.email != null)
+				return false;
+		} else if (!email.equals(other.email))
+			return false;
+		if (firstname == null) {
+			if (other.firstname != null)
+				return false;
+		} else if (!firstname.equals(other.firstname))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (isActived == null) {
+			if (other.isActived != null)
+				return false;
+		} else if (!isActived.equals(other.isActived))
+			return false;
+		if (lastname == null) {
+			if (other.lastname != null)
+				return false;
+		} else if (!lastname.equals(other.lastname))
+			return false;
+		if (mobile == null) {
+			if (other.mobile != null)
+				return false;
+		} else if (!mobile.equals(other.mobile))
+			return false;
+		if (password == null) {
+			if (other.password != null)
+				return false;
+		} else if (!password.equals(other.password))
+			return false;
+		if (picture == null) {
+			if (other.picture != null)
+				return false;
+		} else if (!picture.equals(other.picture))
+			return false;
+		if (userid == null) {
+			if (other.userid != null)
+				return false;
+		} else if (!userid.equals(other.userid))
+			return false;
+		return true;
+	}
+
 }

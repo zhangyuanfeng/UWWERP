@@ -12,34 +12,35 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 
+import com.bpt.aop.history.BaseEntity;
 
 @SuppressWarnings("serial")
 @Entity
-public class NoticeDebet implements Serializable {
+public class NoticeDebet implements Serializable, BaseEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "notice_type")
 	private Item noticeType;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "counter_party")
 	private Company counterParty;
-	
+
 	private Double amount;
-	
+
 	@Column(name = "notice_date")
 	private Date noticeDate;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "create_by")
 	private User createBy;
-	
+
 	@Column(name = "create_time")
 	private Date createTime;
-	
+
 	@Column(name = "debet_notice_ref")
 	private String debetNoticeRef;
 
@@ -74,7 +75,7 @@ public class NoticeDebet implements Serializable {
 	public void setAmount(Double amount) {
 		this.amount = amount;
 	}
-   	
+
 	public Date getNoticeDate() {
 		return noticeDate;
 	}
@@ -106,9 +107,82 @@ public class NoticeDebet implements Serializable {
 	public void setDebetNoticeRef(String debetNoticeRef) {
 		this.debetNoticeRef = debetNoticeRef;
 	}
-	
-	
-	
-	
-	
+
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + ((id == null) ? 0 : id.hashCode());
+		return result;
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		NoticeDebet other = (NoticeDebet) obj;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		return true;
+	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		NoticeDebet other = (NoticeDebet) obj;
+		if (amount == null) {
+			if (other.amount != null)
+				return false;
+		} else if (!amount.equals(other.amount))
+			return false;
+		if (counterParty == null) {
+			if (other.counterParty != null)
+				return false;
+		} else if (!counterParty.equals(other.counterParty))
+			return false;
+		if (createBy == null) {
+			if (other.createBy != null)
+				return false;
+		} else if (!createBy.equals(other.createBy))
+			return false;
+		if (createTime == null) {
+			if (other.createTime != null)
+				return false;
+		} else if (!createTime.equals(other.createTime))
+			return false;
+		if (debetNoticeRef == null) {
+			if (other.debetNoticeRef != null)
+				return false;
+		} else if (!debetNoticeRef.equals(other.debetNoticeRef))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (noticeDate == null) {
+			if (other.noticeDate != null)
+				return false;
+		} else if (!noticeDate.equals(other.noticeDate))
+			return false;
+		if (noticeType == null) {
+			if (other.noticeType != null)
+				return false;
+		} else if (!noticeType.equals(other.noticeType))
+			return false;
+		return true;
+	}
+
 }

@@ -2,17 +2,19 @@ package com.bpt.entity;
 
 import java.io.Serializable;
 import javax.persistence.*;
-import java.util.Date;
 
+import com.bpt.aop.history.BaseEntity;
+
+import java.util.Date;
 
 /**
  * The persistent class for the contract_cost database table.
  * 
  */
 @Entity
-@Table(name="contract_payment")
-@NamedQuery(name="ContractPayment.findAll", query="SELECT c FROM ContractPayment c")
-public class ContractPayment implements Serializable {
+@Table(name = "contract_payment")
+@NamedQuery(name = "ContractPayment.findAll", query = "SELECT c FROM ContractPayment c")
+public class ContractPayment implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -20,74 +22,74 @@ public class ContractPayment implements Serializable {
 	private Integer id;
 
 	private Double amount;
-	
+
 	private String detail;
-	
-	@Column(name="payment_ref")
+
+	@Column(name = "payment_ref")
 	private String paymentRef;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="payment_term")
+	@JoinColumn(name = "payment_term")
 	private Item paymentTerm;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="request_user")
+	@JoinColumn(name = "request_user")
 	private User requester;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="payment_status")
+	@JoinColumn(name = "payment_status")
 	private Item paymentStatus;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="currency")
+	@JoinColumn(name = "currency")
 	private Item currency;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="bank_account")
+	@JoinColumn(name = "bank_account")
 	private BankAccount bankAccount;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="lc")
+	@JoinColumn(name = "lc")
 	private Letterofcredit lc;
-	
+
 	@Temporal(TemporalType.DATE)
-	@Column(name="payment_due_date")
+	@Column(name = "payment_due_date")
 	private Date paymentDueDate;
-	
+
 	@Temporal(TemporalType.DATE)
-	@Column(name="request_payment_date")
+	@Column(name = "request_payment_date")
 	private Date requestPaymentDate;
 
 	@Temporal(TemporalType.DATE)
-	@Column(name="payment_date")
+	@Column(name = "payment_date")
 	private Date paymentDate;
 
-	//bi-directional many-to-one association to Company
-	@ManyToOne(fetch=FetchType.EAGER)
-	@JoinColumn(name="counterparty")
+	// bi-directional many-to-one association to Company
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "counterparty")
 	private Company Counterparty;
-	
+
 	// 2017-02-14 BE-33
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="create_by")
+	@JoinColumn(name = "create_by")
 	private User createBy;
-	
-	@Column(name="create_time")
+
+	@Column(name = "create_time")
 	private Date createTime;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="update_by")
+	@JoinColumn(name = "update_by")
 	private User updateBy;
-	
-	@Column(name="update_time")
+
+	@Column(name = "update_time")
 	private Date updateTime;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="payment_role_id")
-	private  Item payRole; 
-	
+	@JoinColumn(name = "payment_role_id")
+	private Item payRole;
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="contract_id")
+	@JoinColumn(name = "contract_id")
 	private Contract contractId;
 
 	public ContractPayment() {
@@ -188,6 +190,7 @@ public class ContractPayment implements Serializable {
 	public void setCounterparty(Company counterparty) {
 		Counterparty = counterparty;
 	}
+
 	public Date getPaymentDueDate() {
 		return paymentDueDate;
 	}
@@ -251,6 +254,142 @@ public class ContractPayment implements Serializable {
 	public void setContractId(Contract contractId) {
 		this.contractId = contractId;
 	}
-	
-	
+
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + ((id == null) ? 0 : id.hashCode());
+		return result;
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		ContractPayment other = (ContractPayment) obj;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		return true;
+	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		ContractPayment other = (ContractPayment) obj;
+		if (Counterparty == null) {
+			if (other.Counterparty != null)
+				return false;
+		} else if (!Counterparty.equals(other.Counterparty))
+			return false;
+		if (amount == null) {
+			if (other.amount != null)
+				return false;
+		} else if (!amount.equals(other.amount))
+			return false;
+		if (bankAccount == null) {
+			if (other.bankAccount != null)
+				return false;
+		} else if (!bankAccount.equals(other.bankAccount))
+			return false;
+		if (contractId == null) {
+			if (other.contractId != null)
+				return false;
+		} else if (!contractId.equals(other.contractId))
+			return false;
+		if (createBy == null) {
+			if (other.createBy != null)
+				return false;
+		} else if (!createBy.equals(other.createBy))
+			return false;
+		if (createTime == null) {
+			if (other.createTime != null)
+				return false;
+		} else if (!createTime.equals(other.createTime))
+			return false;
+		if (currency == null) {
+			if (other.currency != null)
+				return false;
+		} else if (!currency.equals(other.currency))
+			return false;
+		if (detail == null) {
+			if (other.detail != null)
+				return false;
+		} else if (!detail.equals(other.detail))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (lc == null) {
+			if (other.lc != null)
+				return false;
+		} else if (!lc.equals(other.lc))
+			return false;
+		if (payRole == null) {
+			if (other.payRole != null)
+				return false;
+		} else if (!payRole.equals(other.payRole))
+			return false;
+		if (paymentDate == null) {
+			if (other.paymentDate != null)
+				return false;
+		} else if (!paymentDate.equals(other.paymentDate))
+			return false;
+		if (paymentDueDate == null) {
+			if (other.paymentDueDate != null)
+				return false;
+		} else if (!paymentDueDate.equals(other.paymentDueDate))
+			return false;
+		if (paymentRef == null) {
+			if (other.paymentRef != null)
+				return false;
+		} else if (!paymentRef.equals(other.paymentRef))
+			return false;
+		if (paymentStatus == null) {
+			if (other.paymentStatus != null)
+				return false;
+		} else if (!paymentStatus.equals(other.paymentStatus))
+			return false;
+		if (paymentTerm == null) {
+			if (other.paymentTerm != null)
+				return false;
+		} else if (!paymentTerm.equals(other.paymentTerm))
+			return false;
+		if (requestPaymentDate == null) {
+			if (other.requestPaymentDate != null)
+				return false;
+		} else if (!requestPaymentDate.equals(other.requestPaymentDate))
+			return false;
+		if (requester == null) {
+			if (other.requester != null)
+				return false;
+		} else if (!requester.equals(other.requester))
+			return false;
+		if (updateBy == null) {
+			if (other.updateBy != null)
+				return false;
+		} else if (!updateBy.equals(other.updateBy))
+			return false;
+		if (updateTime == null) {
+			if (other.updateTime != null)
+				return false;
+		} else if (!updateTime.equals(other.updateTime))
+			return false;
+		return true;
+	}
+
 }
