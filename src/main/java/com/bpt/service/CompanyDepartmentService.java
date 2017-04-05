@@ -2,16 +2,13 @@ package com.bpt.service;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyDepartment;
 import com.bpt.repository.CompanyDepartmentRepository;
@@ -30,6 +27,9 @@ public class CompanyDepartmentService {
 
 	public List<CompanyDepartment> findByCompany(Company company){
 		return departmentRepository.findByCompany(company);
+	};
+	public List<CompanyDepartment> findByCompanyId(int companyId){
+		return departmentRepository.findByCompanyId(companyId);
 	};
 	
 	public CompanyDepartment findByCompanyAndName(Company company,String name) {
