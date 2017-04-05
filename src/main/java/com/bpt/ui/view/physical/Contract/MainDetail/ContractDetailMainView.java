@@ -1531,9 +1531,9 @@ public class ContractDetailMainView extends CustomComponent {
 			String preName = name.substring(0, 2);
 			String lastName = name.substring(2, name.length());;
 			if (preName.equals("LD")) {
-				paymentDueDate.setValue(lastName + "days after B/L Issue Date");
+				paymentDueDate.setValue(lastName + " days after B/L Issue Date");
 			} else if (preName.equals("CD")) {
-				paymentDueDate.setValue(lastName + "days after Contract Date");
+				paymentDueDate.setValue(lastName + " days after Contract Date");
 			} else if (preName.equals("DD")) {
 				paymentDueDate.setValue("Determine the date " + lastName);
 			}
