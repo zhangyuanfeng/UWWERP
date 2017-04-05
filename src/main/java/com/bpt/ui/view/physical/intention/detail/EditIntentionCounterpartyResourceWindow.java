@@ -37,7 +37,6 @@ public class EditIntentionCounterpartyResourceWindow extends Window{
 	
 	private BeanItemContainer<Contractresource> container;
 	
-	private ApplicationContext context;
 	
 	private TextField textField;
 
@@ -45,7 +44,6 @@ public class EditIntentionCounterpartyResourceWindow extends Window{
 		super(); // Set window caption			
 		center();
 		
-		this.context = context;
 		contractresourceService = context.getBean(ContractresourceService.class);
 
 		Panel panel = new Panel();

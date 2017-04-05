@@ -121,8 +121,10 @@ public class StringConstants {
 	public static final String LAYCAN = "Laycan";
 
 	// 意向
+	public static final String REVOKE="Revoke";     //撤销
 	public static final String FINACE_USER = "Finace User";
 	public static final String Contract_Role = "Contract Role";
+	public static final String PLEASE_REFRESH_FIRST="Please refresh first";
 	
 	// 催款单
 	public static final String NOTICE_DEBET_REF = "Notice Debit Ref.";

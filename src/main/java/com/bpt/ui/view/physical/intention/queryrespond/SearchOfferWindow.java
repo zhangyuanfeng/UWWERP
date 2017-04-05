@@ -9,12 +9,10 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
-import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
-import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.intention.IntentionView;
@@ -55,10 +53,7 @@ public class SearchOfferWindow extends Window {
 	private BeanItemContainer<Item> commodityContainer;
 	private BeanItemContainer<Item> roleNameContainer;
 	private BeanItemContainer<Company> offerCounterpartyValueContainer;
-	private BeanItemContainer<ContractStatus> statusContainer;
 
-	@Autowired
-	private ContractStatusService contractStatusService;
 	@Autowired
 	private UserService userService;
 	@Autowired
