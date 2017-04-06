@@ -185,8 +185,8 @@ public class PriceFormulaWindow extends Window {
 	}
 	
 	public TextField getExpression(TextField textField){
+		newExpression.setValue(textField.getValue());
 		return this.textField=textField;
-		
 	}
 	
 	private void expressionAdd(String element){
