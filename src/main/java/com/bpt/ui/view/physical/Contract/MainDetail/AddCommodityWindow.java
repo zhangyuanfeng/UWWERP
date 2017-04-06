@@ -29,6 +29,7 @@ import com.bpt.service.PortService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
@@ -717,7 +718,7 @@ public class AddCommodityWindow extends Window {
 		demurrageRateValue.setRequiredError("Demurrage Rate can not be null.");
 		demurrageRateValue.addStyleName("erp-form-control");
 		demurrageRateValue
-				.addValidator(new StringLengthValidator("The Demurrage Rate must be 1-250 characters.", 1, 250, false));
+		.addValidator(new StringLengthValidator("The Demurrage Rate must be 1-250 characters.", 1, 250, false));
 
 		demurrageRateValue.addValueChangeListener(e -> {
 			try {
@@ -908,7 +909,7 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addComponent(latestCiqDateValue, 1, 19);
 		gridLayout.addComponent(latestCiqDateDescLabel, 0, 20);
 		gridLayout.addComponent(latestCiqDateDescValue, 1, 20, 3, 20);
-		
+
 		provisionalPriceTable = new Table();
 		provisionalPriceTable.addStyleName("erp-table erp-table-striped");
 		provisionalPriceTable.setCaption("Provisional Price");
@@ -947,22 +948,10 @@ public class AddCommodityWindow extends Window {
 
 				editButton.setStyleName("link");
 				operationLayout.addComponents(editButton);
-
+                // 首款价table的delete按钮
 				Button deleteButton = new Button("Delete");
 				deleteButton.addClickListener(e -> {
-					provisionalPriceContainer.removeItem(elementData);
-					// resourcePriceQPService.deleteByContractResourcePrice(elementData);
-					// contractresourcePriceService.delete(elementData);
-					// provisionalPriceContainer.removeAllItems();
-					// Item provisionalPriceType = new Item();
-					// provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
-					// provisionalPriceContainer.addAll(contractresourcePriceService
-					// .findByContractResourceAndPriceType(resourceItem,
-					// provisionalPriceType));
-					// provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
-					resourceItem.clearContractResourcePrice();
-					resourceItem.addContractResourcePrice(provisionalPriceContainer.getItemIds());
-					resourceItem.addContractResourcePrice(finalPriceContainer.getItemIds());
+					UI.getCurrent().addWindow(buildDeleteProvisionalPriceMessageBox(elementData));
 
 				});
 
@@ -1054,22 +1043,10 @@ public class AddCommodityWindow extends Window {
 
 				editButton.setStyleName("link");
 				operationLayout.addComponents(editButton);
-
+				 // 尾款价table的delete按钮
 				Button deleteButton = new Button("Delete");
 				deleteButton.addClickListener(e -> {
-					finalPriceContainer.removeItem(elementData);
-					// resourcePriceQPService.deleteByContractResourcePrice(elementData);
-					// contractresourcePriceService.delete(elementData);
-					// finalPriceContainer.removeAllItems();
-					// Item finalPriceType =
-					// itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
-					// finalPriceContainer.addAll(contractresourcePriceService
-					// .findByContractResourceAndPriceType(resourceItem,
-					// finalPriceType));
-					// finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
-					resourceItem.clearContractResourcePrice();
-					resourceItem.addContractResourcePrice(provisionalPriceContainer.getItemIds());
-					resourceItem.addContractResourcePrice(finalPriceContainer.getItemIds());
+					UI.getCurrent().addWindow(buildDeleteFinalPriceMessageBox(elementData));
 				});
 
 				deleteButton.setStyleName("link");
@@ -1134,6 +1111,60 @@ public class AddCommodityWindow extends Window {
 		setModal(true);
 
 		initEvent();
+	}
+	public MessageBox buildDeleteFinalPriceMessageBox(ContractResourcePrice elementData){
+		// 尾款价消息删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			deleteFinalPrice(elementData);
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
+	public void deleteFinalPrice(ContractResourcePrice elementData){
+		finalPriceContainer.removeItem(elementData);
+		// resourcePriceQPService.deleteByContractResourcePrice(elementData);
+		// contractresourcePriceService.delete(elementData);
+		// finalPriceContainer.removeAllItems();
+		// Item finalPriceType =
+		// itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
+		// finalPriceContainer.addAll(contractresourcePriceService
+		// .findByContractResourceAndPriceType(resourceItem,
+		// finalPriceType));
+		// finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
+		resourceItem.clearContractResourcePrice();
+		resourceItem.addContractResourcePrice(provisionalPriceContainer.getItemIds());
+		resourceItem.addContractResourcePrice(finalPriceContainer.getItemIds());
+	}
+	public MessageBox buildDeleteProvisionalPriceMessageBox(ContractResourcePrice elementData){
+		// 首款价消息删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			deleteProvisionalPrice(elementData);
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
+	public void deleteProvisionalPrice(ContractResourcePrice elementData){
+		provisionalPriceContainer.removeItem(elementData);
+		// resourcePriceQPService.deleteByContractResourcePrice(elementData);
+		// contractresourcePriceService.delete(elementData);
+		// provisionalPriceContainer.removeAllItems();
+		// Item provisionalPriceType = new Item();
+		// provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
+		// provisionalPriceContainer.addAll(contractresourcePriceService
+		// .findByContractResourceAndPriceType(resourceItem,
+		// provisionalPriceType));
+		// provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
+		resourceItem.clearContractResourcePrice();
+		resourceItem.addContractResourcePrice(provisionalPriceContainer.getItemIds());
+		resourceItem.addContractResourcePrice(finalPriceContainer.getItemIds());
 	}
 
 	private void initEvent() {
@@ -1295,13 +1326,13 @@ public class AddCommodityWindow extends Window {
 			NotificationUtil.error("Uint Settlement cannot be null");
 			return;
 		}
-      
+
 		resourceItem.setCommodity((Commodity) BrandValue.getValue());
 		resourceItem.setQuantity(new Double(QuantityValue.getValue() == null ? "0" : QuantityValue.getValue()));
 		resourceItem.setBalQty(new Double(QuantityValue.getValue() == null ? "0" : QuantityValue.getValue()));
 		resourceItem.setTolerancePlus(new Double(TolerPlusValue.getValue() == null ? "0" : TolerPlusValue.getValue()));
 		resourceItem
-				.setToleranceMinus(new Double(TolerMinusValue.getValue() == null ? "0" : TolerMinusValue.getValue()));
+		.setToleranceMinus(new Double(TolerMinusValue.getValue() == null ? "0" : TolerMinusValue.getValue()));
 		resourceItem.setResourceRef(resourceId);
 		resourceItem.setCurrency((Item) currencyValue.getValue());
 		resourceItem.setUint((Item) unitValue.getValue());
@@ -1387,7 +1418,7 @@ public class AddCommodityWindow extends Window {
 		resourceItem.setLatestCiqDate(latestCiqDateValue.getValue());
 		resourceItem.setLatestCiqDateDesc(latestCiqDateDescValue.getValue());
 
-			  
+
 		if (!StringUtils.isTrimEmpty(demurrageRateValue.getValue()))
 			resourceItem.setDemurrageRate(demurrageRateValue.getValue());
 
@@ -1619,7 +1650,7 @@ public class AddCommodityWindow extends Window {
 			AllcateAmount.setVisible(false);
 			AllcateAmountValue.setVisible(false);
 		}
-		
+
 		if (resourceItem.getCommodity() != null)
 			CommodityValue.setValue(resourceItem.getCommodity().getGroup());
 		if (resourceItem.getResourceRef() != null) {
@@ -1662,7 +1693,7 @@ public class AddCommodityWindow extends Window {
 
 		if(resourceItem.getTurntime()!=null)
 			turntimeValue.setValue(resourceItem.getTurntime());
-		
+
 		if (resourceItem.getDemurrageRate() != null)
 			demurrageRateValue.setValue(resourceItem.getDemurrageRate().toString());
 
@@ -1708,7 +1739,7 @@ public class AddCommodityWindow extends Window {
 		Item finalPriceType = new Item();
 		finalPriceType.setId(ItemConstants.ITEM_FINAL_PRICE);
 		finalPriceContainer
-				.addAll(contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
+		.addAll(contractresourcePriceService.findByContractResourceAndPriceType(resourceItem, finalPriceType));
 		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
 
 		this.resourceItem.addContractResourcePrice(provisionalPriceContainer.getItemIds());
@@ -1727,10 +1758,10 @@ public class AddCommodityWindow extends Window {
 			AllcateAmount.setVisible(false);
 			AllcateAmountValue.setVisible(false);
 		} else {
-			
+
 			ResourceOrBatch = "Batch Ref.: ";
 		}
-		
+
 
 		TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
 		TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());

@@ -1120,27 +1120,7 @@ public class IntentionDetailView extends CustomComponent {
 
 				// 资源删除
 				commDel.addClickListener(e -> {
-					// 删除资源的价格组成
-					resourceComponentService.deleteByContractresource(resourceItem);
-					// 删除当前资源
-					contractresourceService.delete(resourceItem);
-					// 宋永：因为空指针，此处调整过，但不保证正确。
-					// 揣测大概的逻辑是：如果当前资源依赖与其他资源，那么当删除当前资源后同步调整其他资源的（可供）量
-					if (!resourceItem.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_BUYER)) {
-
-						Double useAmount = contractresourceService
-								.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
-
-						if (useAmount != null) {
-							resourceItem.getCounterpartyResource()
-									.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - useAmount);
-						} else {
-							resourceItem.getCounterpartyResource()
-									.setBalQty(resourceItem.getCounterpartyResource().getQuantity());
-						}
-						contractresourceService.save(resourceItem.getCounterpartyResource());
-					}
-					refreshCommodity();
+					UI.getCurrent().addWindow(buildDeleteMessageBox(resourceItem));
 				});
 
 				i++;
@@ -1149,8 +1129,45 @@ public class IntentionDetailView extends CustomComponent {
 		}
 
 	}
+	
+	public void delete(Contractresource resourceItem){
+		// 删除资源的价格组成
+		resourceComponentService.deleteByContractresource(resourceItem);
+		// 删除当前资源
+		contractresourceService.delete(resourceItem);
+		// 宋永：因为空指针，此处调整过，但不保证正确。
+		// 揣测大概的逻辑是：如果当前资源依赖与其他资源，那么当删除当前资源后同步调整其他资源的（可供）量
+		if (!resourceItem.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_BUYER)) {
+
+			Double useAmount = contractresourceService
+					.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+
+			if (useAmount != null) {
+				resourceItem.getCounterpartyResource()
+						.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - useAmount);
+			} else {
+				resourceItem.getCounterpartyResource()
+						.setBalQty(resourceItem.getCounterpartyResource().getQuantity());
+			}
+			contractresourceService.save(resourceItem.getCounterpartyResource());
+		}
+		refreshCommodity();
+	
+	}
+	public MessageBox buildDeleteMessageBox(Contractresource resourceItem){
+		// 消息删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			delete(resourceItem);
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
 	public MessageBox buildSaveMessageBox(Contractresource resourceItem){
-		// 消息提示框
+		// 消息保存提示框
 		MessageBox box = new MessageBox();
 		box.setBtnConfirmIcon();
 		box.setInfo("Are you sure you want to clone the current offer？");
