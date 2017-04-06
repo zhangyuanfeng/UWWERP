@@ -170,12 +170,16 @@ public class CommodityHistory implements BaseEntityHistory {
 	@Override
 	public void paste(Object obj) {
 		Commodity commodity = (Commodity) obj;
-		this.manufactoryId = commodity.getManufactory().getId();
+		if (commodity.getManufactory() != null) {
+			this.manufactoryId = commodity.getManufactory().getId();
+		}
 		this.cnName = commodity.getCnName();
 		this.commodityId = commodity.getId();
 		this.description = commodity.getDescription();
 		this.grade = commodity.getGrade();
-		this.groupId = commodity.getGroup().getId();
+		if (commodity.getGroup() != null) {
+			this.groupId = commodity.getGroup().getId();
+		}
 		this.name = commodity.getName();
 		this.shortName = commodity.getShortName();
 	}

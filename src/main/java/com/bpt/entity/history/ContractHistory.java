@@ -527,45 +527,90 @@ public class ContractHistory implements BaseEntityHistory {
 	public void paste(Object obj) {
 
 		Contract contract = (Contract) obj;
+
 		this.contractId = contract.getId();
+
 		this.additionalRemarks = contract.getAdditionalRemarks();
-		this.brokerId = contract.getBroker().getId();
-		this.traderId = contract.getTraderId().getId();
+		if (contract.getBroker() != null) {
+			this.brokerId = contract.getBroker().getId();
+		}
+		if (contract.getTraderId() != null) {
+			this.traderId = contract.getTraderId().getId();
+		}
 		this.ciqDueDate = contract.getCiqDueDate();
 		this.contractDate = contract.getContractDate();
 		this.contractRef = contract.getContractId();
-		this.contractTypeId = contract.getContractTypeId().getId();
-		this.costCenter = contract.getCostCenter().getId();
-		this.counterpartyId = contract.getCounterpartyId().getId();
+		if (contract.getContractTypeId() != null) {
+			this.contractTypeId = contract.getContractTypeId().getId();
+		}
+		if (contract.getCostCenter() != null) {
+			this.costCenter = contract.getCostCenter().getId();
+		}
+		if (contract.getCounterpartyId() != null) {
+			this.counterpartyId = contract.getCounterpartyId().getId();
+		}
 		this.counterpartyRef = contract.getCounterpartyRef();
-		this.createBy = contract.getCreateBy().getId();
+		if (contract.getCreateBy() != null) {
+			this.createBy = contract.getCreateBy().getId();
+		}
 		this.createTime = contract.getCreateTime();
-		this.currencyId = contract.getCurrencyId().getId();
+		if (contract.getCurrencyId() != null) {
+			this.currencyId = contract.getCurrencyId().getId();
+		}
 		this.demurrageRate = contract.getDemurrageRate();
-		this.incortermsTypeId = contract.getIncorterms().getId();
-		this.invoiceCounterpartyId = contract.getInvoiceCounterpartyId().getId();
+		if (contract.getIncorterms() != null) {
+			this.incortermsTypeId = contract.getIncorterms().getId();
+		}
+		if (contract.getInvoiceCounterpartyId() != null) {
+			this.invoiceCounterpartyId = contract.getInvoiceCounterpartyId().getId();
+		}
 		this.ioNumber = contract.getIoNumber();
 		this.lastUpdateTime = contract.getLastUpdateTime();
 		this.latestUnloadDate = contract.getLatestUnloadDate();
 		this.loadEndDate = contract.getLoadEndDate();
-		this.loadLocationId = contract.getLoadLocation().getId();
+		if (contract.getLoadLocation() != null) {
+			this.loadLocationId = contract.getLoadLocation().getId();
+		}
 		this.loadStartDate = contract.getLoadStartDate();
 		this.offerConfirmationDate = contract.getOfferConfirmationDate();
-		this.offerCounterpartyId = contract.getOfferCounterparty().getId();
+		if (contract.getOfferCounterparty() != null) {
+			this.offerCounterpartyId = contract.getOfferCounterparty().getId();
+		}
 		this.offerDate = contract.getOfferDate();
-		this.offerTypeId = contract.getOfferType().getId();
-		this.operationUserId = contract.getOperationUserId().getId();
+		if (contract.getOfferType() != null) {
+			this.offerTypeId = contract.getOfferType().getId();
+		}
+		if (contract.getOperationUserId() != null) {
+			this.operationUserId = contract.getOperationUserId().getId();
+		}
 		this.paymentDueDate = contract.getPaymentDueDate();
-		this.paymentTermId = contract.getPaymentTermId().getId();
+		if (contract.getPaymentTermId() != null) {
+			this.paymentTermId = contract.getPaymentTermId().getId();
+		}
 		this.paymentTermsRemarks = contract.getPaymentTermsRemarks();
-		this.regardCounterpartyId = contract.getRegardCounterpartyId().getId();
-		this.roleId = contract.getRoleId().getId();
-		this.statusId = contract.getStatusId().getId();
+		if (contract.getRegardCounterpartyId() != null) {
+			this.regardCounterpartyId = contract.getRegardCounterpartyId().getId();
+		}
+		if (contract.getRoleId() != null) {
+			this.roleId = contract.getRoleId().getId();
+		}
+		if (contract.getStatusId() != null) {
+			this.statusId = contract.getStatusId().getId();
+		}
 		this.strategy = contract.getStrategy();
-		this.traderId = contract.getTraderId().getId();
+		if (contract.getTraderId() != null) {
+			this.traderId = contract.getTraderId().getId();
+		}
 		this.turntime = contract.getTurntime();
-		this.updateBy = contract.getUpdateBy().getId();
-		this.unloadLocationId = contract.getUnloadLocation().getId();
+		if (contract.getUpdateBy() != null) {
+			this.updateBy = contract.getUpdateBy().getId();
+		}
+		if (contract.getUnloadLocation() != null) {
+			this.unloadLocationId = contract.getUnloadLocation().getId();
+		}
+		if (contract.getShipCounterpartyId() != null) {
+			this.shipCounterpartyId = contract.getShipCounterpartyId().getId();
+		}
 		this.updateTime = contract.getUpdateTime();
 	}
 

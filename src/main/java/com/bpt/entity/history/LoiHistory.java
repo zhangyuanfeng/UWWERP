@@ -183,14 +183,26 @@ public class LoiHistory implements BaseEntityHistory {
 	@Override
 	public void paste(Object obj) {
 		Loi loi = (Loi) obj;
-		this.contractId = loi.getContract().getId();
-		this.agentId = loi.getAgent().getId();
-		this.statusId = loi.getStatus().getId();
-		this.deliverId = loi.getDeliver().getId();
+		if (loi.getContract() != null) {
+			this.contractId = loi.getContract().getId();
+		}
+		if (loi.getAgent() != null) {
+			this.agentId = loi.getAgent().getId();
+		}
+		if (loi.getStatus() != null) {
+			this.statusId = loi.getStatus().getId();
+		}
+		if (loi.getDeliver() != null) {
+			this.deliverId = loi.getDeliver().getId();
+		}
 		this.createDate = loi.getCreateDate();
-		this.createUser = loi.getCreateUser().getId();
+		if (loi.getCreateUser() != null) {
+			this.createUser = loi.getCreateUser().getId();
+		}
 		this.updateTime = loi.getUpdateDate();
-		this.updateUser = loi.getUpdateUser().getId();
+		if (loi.getUpdateUser() != null) {
+			this.updateUser = loi.getUpdateUser().getId();
+		}
 		this.remark = loi.getRemark();
 		this.loiId = loi.getId();
 	}

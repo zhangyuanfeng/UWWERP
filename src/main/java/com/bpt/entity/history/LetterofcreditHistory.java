@@ -693,38 +693,70 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 	@Override
 	public void paste(Object obj) {
 		Letterofcredit letterofcredit = (Letterofcredit) obj;
-		this.counterpartyId = letterofcredit.getCounterparty().getId();
+		if (letterofcredit.getCounterparty() != null) {
+			this.counterpartyId = letterofcredit.getCounterparty().getId();
+		}
 		this.effectiveDate = letterofcredit.getEffectiveDate();
 		this.expiryDate = letterofcredit.getExpiryDate();
 		this.requestDate = letterofcredit.getRequestDate();
-		this.issueBankId = letterofcredit.getIssueBank().getId();
+		if (letterofcredit.getIssueBank() != null) {
+			this.issueBankId = letterofcredit.getIssueBank().getId();
+		}
 		this.lcAmount = letterofcredit.getLcAmount();
-		this.lcCurrencyId = letterofcredit.getLcCurrency().getId();
+		if (letterofcredit.getLcCurrency() != null) {
+			this.lcCurrencyId = letterofcredit.getLcCurrency().getId();
+		}
 		this.lcDate = letterofcredit.getLcDate();
 		this.lcReference = letterofcredit.getLcReference();
 		this.lcShortDesc = letterofcredit.getLcShortDesc();
-		this.lcTypeId = letterofcredit.getLcType().getId();
-		this.statusId = letterofcredit.getStatus().getId();
-		this.legalEntityId = letterofcredit.getLegalEntity().getId();
+		if (letterofcredit.getLcType() != null) {
+			this.lcTypeId = letterofcredit.getLcType().getId();
+		}
+		if (letterofcredit.getStatus() != null) {
+			this.statusId = letterofcredit.getStatus().getId();
+		}
+		if (letterofcredit.getLegalEntity() != null) {
+			this.legalEntityId = letterofcredit.getLegalEntity().getId();
+		}
 		this.tag = letterofcredit.getTag();
 		this.docCredit = letterofcredit.getDocCredit();
 		this.sightUsance = letterofcredit.getSightUsance();
 		this.backToBack = letterofcredit.getBackToBack();
 		this.redClause = letterofcredit.getRedClause();
 		this.imported = letterofcredit.getImported();
-		this.formOfCreditId = letterofcredit.getFormOfCredit().getId();
-		this.applicationRuleId = letterofcredit.getApplicationRule().getId();
-		this.applicantId = letterofcredit.getApplicant().getId();
-		this.reimbursingBankId = letterofcredit.getReimbursingBank().getId();
+		if (letterofcredit.getFormOfCredit() != null) {
+			this.formOfCreditId = letterofcredit.getFormOfCredit().getId();
+		}
+		if (letterofcredit.getApplicationRule() != null) {
+			this.applicationRuleId = letterofcredit.getApplicationRule().getId();
+		}
+		if (letterofcredit.getApplicant() != null) {
+			this.applicantId = letterofcredit.getApplicant().getId();
+		}
+		if (letterofcredit.getReimbursingBank() != null) {
+			this.reimbursingBankId = letterofcredit.getReimbursingBank().getId();
+		}
 		this.reImbursement = letterofcredit.getReImbursement();
-		this.dayTypeId = letterofcredit.getDayType().getId();
-		this.holidayTypeId = letterofcredit.getHolidayType().getId();
+		if (letterofcredit.getDayType() != null) {
+			this.dayTypeId = letterofcredit.getDayType().getId();
+		}
+		if (letterofcredit.getHolidayType() != null) {
+			this.holidayTypeId = letterofcredit.getHolidayType().getId();
+		}
 		this.revolvingLC = letterofcredit.getRevolvingLC();
 		this.externalRef = letterofcredit.getExternalRef();
-		this.confirmingBankId = letterofcredit.getConfirmingBank().getId();
-		this.advisingBankId = letterofcredit.getAdvisingBank().getId();
-		this.negotiatingBankId = letterofcredit.getNegotiatingBank().getId();
-		this.availableBy = letterofcredit.getAvailableBy().getId();
+		if (letterofcredit.getConfirmingBank() != null) {
+			this.confirmingBankId = letterofcredit.getConfirmingBank().getId();
+		}
+		if (letterofcredit.getAdvisingBank() != null) {
+			this.advisingBankId = letterofcredit.getAdvisingBank().getId();
+		}
+		if (letterofcredit.getNegotiatingBank() != null) {
+			this.negotiatingBankId = letterofcredit.getNegotiatingBank().getId();
+		}
+		if (letterofcredit.getAvailableBy() != null) {
+			this.availableBy = letterofcredit.getAvailableBy().getId();
+		}
 		this.dueDate = letterofcredit.getDueDate();
 		this.paymentAssured = letterofcredit.getPaymentAssured();
 		this.usanceDays = letterofcredit.getUsanceDays();
@@ -734,17 +766,27 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 		this.negativeTolerance = letterofcredit.getNegativeTolerance();
 		this.docPresentationDays = letterofcredit.getDocPresentationDays();
 		this.presentation = letterofcredit.getPresentation();
-		this.presentationBasisId = letterofcredit.getPresentationBasis().getId();
+		if (letterofcredit.getPresentationBasis() != null) {
+			this.presentationBasisId = letterofcredit.getPresentationBasis().getId();
+		}
 		this.partialShipmentAllowed = letterofcredit.getPartialShipmentAllowed();
 		this.transhipmentAllowed = letterofcredit.getTranshipmentAllowed();
-		this.chargesAccountId = letterofcredit.getChargesAccount().getId();
-		this.createBy = letterofcredit.getCreateBy().getId();
+		if (letterofcredit.getChargesAccount() != null) {
+			this.chargesAccountId = letterofcredit.getChargesAccount().getId();
+		}
+		if (letterofcredit.getCreateBy() != null) {
+			this.createBy = letterofcredit.getCreateBy().getId();
+		}
 		this.createTime = letterofcredit.getCreateTime();
-		this.updateBy = letterofcredit.getUpdateBy().getId();
+		if (letterofcredit.getUpdateBy() != null) {
+			this.updateBy = letterofcredit.getUpdateBy().getId();
+		}
 		this.updateTime = letterofcredit.getUpdateTime();
 		this.lcAmountCalculation = letterofcredit.getLcAmountCalculation();
 		this.annualInterestRate = letterofcredit.getAnnualInterestRate();
-		this.placeOfExpiryId = letterofcredit.getPlaceOfExpiry().getId();
+		if (letterofcredit.getPlaceOfExpiry() != null) {
+			this.placeOfExpiryId = letterofcredit.getPlaceOfExpiry().getId();
+		}
 		this.latestShipmentDate = letterofcredit.getLatestShipmentDate();
 		this.latestOpenDate = letterofcredit.getLatestOpenDate();
 		this.expiryDateDesc = letterofcredit.getExpiryDateDesc();

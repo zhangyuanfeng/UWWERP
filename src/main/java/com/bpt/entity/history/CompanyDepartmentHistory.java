@@ -121,7 +121,9 @@ public class CompanyDepartmentHistory implements BaseEntityHistory {
 	public void paste(Object obj) {
 		CompanyDepartment companyDepartment = (CompanyDepartment) obj;
 		this.companyDepartmentId = companyDepartment.getId();
-		this.companyId = companyDepartment.getCompany().getId();
+		if (companyDepartment.getCompany() != null) {
+			this.companyId = companyDepartment.getCompany().getId();
+		}
 		this.departmentCode = companyDepartment.getDepartmentCode();
 		this.name = companyDepartment.getName();
 	}

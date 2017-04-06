@@ -31,7 +31,7 @@ public class BLMappingHistory implements BaseEntityHistory {
 	private Integer parentBLId;
 
 	@Column(name = "bl_mapping_id")
-	private Integer blMappingId;
+	private Integer bLMappingId;
 
 	private Integer version;
 
@@ -68,12 +68,12 @@ public class BLMappingHistory implements BaseEntityHistory {
 		this.parentBLId = parentBLId;
 	}
 
-	public Integer getBlMappingId() {
-		return blMappingId;
+	public Integer getbLMappingId() {
+		return bLMappingId;
 	}
 
-	public void setBlMappingId(Integer blMappingId) {
-		this.blMappingId = blMappingId;
+	public void setbLMappingId(Integer bLMappingId) {
+		this.bLMappingId = bLMappingId;
 	}
 
 	public Integer getVersion() {
@@ -111,9 +111,13 @@ public class BLMappingHistory implements BaseEntityHistory {
 	@Override
 	public void paste(Object obj) {
 		BLMapping bLMapping = (BLMapping) obj;
-		this.blMappingId = bLMapping.getId();
-		this.childBLId = bLMapping.getChildBL().getId();
-		this.parentBLId = bLMapping.getParentBL().getId();
+		this.bLMappingId = bLMapping.getId();
+		if (bLMapping.getChildBL() != null) {
+			this.childBLId = bLMapping.getChildBL().getId();
+		}
+		if (bLMapping.getParentBL() != null) {
+			this.parentBLId = bLMapping.getParentBL().getId();
+		}
 	}
 
 }

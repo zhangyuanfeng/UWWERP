@@ -131,10 +131,16 @@ public class ContractInvoiceDetailHistory implements BaseEntityHistory {
 	public void paste(Object obj) {
 		ContractInvoiceDetail contractInvoiceDetail = (ContractInvoiceDetail) obj;
 		this.amount = contractInvoiceDetail.getAmount();
-		this.contractCostId = contractInvoiceDetail.getContractCost().getId();
+		if (contractInvoiceDetail.getContractCost() != null) {
+			this.contractCostId = contractInvoiceDetail.getContractCost().getId();
+		}
 		this.contractInvoiceDetailId = contractInvoiceDetail.getId();
-		this.contractInvoiceId = contractInvoiceDetail.getContractInvoice().getId();
-		this.currencyId = contractInvoiceDetail.getCurrency().getId();
+		if (contractInvoiceDetail.getContractInvoice() != null) {
+			this.contractInvoiceId = contractInvoiceDetail.getContractInvoice().getId();
+		}
+		if (contractInvoiceDetail.getCurrency() != null) {
+			this.currencyId = contractInvoiceDetail.getCurrency().getId();
+		}
 	}
 
 }

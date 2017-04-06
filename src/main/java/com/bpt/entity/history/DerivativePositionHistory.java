@@ -167,7 +167,9 @@ public class DerivativePositionHistory implements BaseEntityHistory {
 	public void paste(Object obj) {
 		DerivativePosition derivativePosition = (DerivativePosition) obj;
 		this.derivativePositionId = derivativePosition.getId();
-		this.derivativeAccountId = derivativePosition.getDerivativeAccount().getId();
+		if (derivativePosition.getDerivativeAccount() != null) {
+			this.derivativeAccountId = derivativePosition.getDerivativeAccount().getId();
+		}
 		this.lot = derivativePosition.getLot();
 		this.margin = derivativePosition.getMargin();
 		this.positionType = derivativePosition.getPositionType();

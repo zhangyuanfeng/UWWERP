@@ -9,7 +9,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.repository.ContractResourcePriceRepository;
-import com.bpt.repository.ResourcePriceQPRepository;
+import com.bpt.repository.ResourcePriceQpRepository;
 
 @Service
 public class ContractresourcePriceService {
@@ -18,7 +18,7 @@ public class ContractresourcePriceService {
 	private ContractResourcePriceRepository contractResourcePriceRepository;
 	
 	@Autowired
-	private ResourcePriceQPRepository resourcePriceQPRepository;
+	private ResourcePriceQpRepository resourcePriceQPRepository;
 
 	public ContractResourcePrice findById(Integer id) {
 		return contractResourcePriceRepository.findById(id);

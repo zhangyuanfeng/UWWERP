@@ -124,10 +124,16 @@ public class BankCreditLimitHistory implements BaseEntityHistory {
 	@Override
 	public void paste(Object obj) {
 		BankCreditLimit bankCreditLimit = (BankCreditLimit) obj;
-		this.bankAccountId = bankCreditLimit.getBankaccount().getId();
-		this.bankCreditTypeId = bankCreditLimit.getBankCreditType().getId();
+		if (bankCreditLimit.getBankaccount() != null) {
+			this.bankAccountId = bankCreditLimit.getBankaccount().getId();
+		}
+		if (bankCreditLimit.getBankCreditType() != null) {
+			this.bankCreditTypeId = bankCreditLimit.getBankCreditType().getId();
+		}
 		this.amount = bankCreditLimit.getAmount();
-		this.currencyId = bankCreditLimit.getCurrencyId().getId();
+		if (bankCreditLimit.getCurrencyId() != null) {
+			this.currencyId = bankCreditLimit.getCurrencyId().getId();
+		}
 	}
 
 }

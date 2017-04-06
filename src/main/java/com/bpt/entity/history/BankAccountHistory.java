@@ -142,9 +142,15 @@ public class BankAccountHistory implements BaseEntityHistory {
 		BankAccount bankAccount = (BankAccount) obj;
 		this.bankAccountId = bankAccount.getId();
 		this.accountNo = bankAccount.getAccountNo();
-		this.accountType = bankAccount.getAccountType().getId();
-		this.company = bankAccount.getCompany().getId();
-		this.bank = bankAccount.getBank().getId();
+		if (bankAccount.getAccountType() != null) {
+			this.accountType = bankAccount.getAccountType().getId();
+		}
+		if (bankAccount.getCompany() != null) {
+			this.company = bankAccount.getCompany().getId();
+		}
+		if (bankAccount.getBank() != null) {
+			this.bank = bankAccount.getBank().getId();
+		}
 		this.swiftCode = bankAccount.getSwiftCode();
 	}
 

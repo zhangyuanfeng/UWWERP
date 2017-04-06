@@ -7,7 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Commodity;
 import com.bpt.entity.PriceIndex;
-import com.bpt.repository.PriceComponentRepository;
+import com.bpt.repository.PriceIndexRepository;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;

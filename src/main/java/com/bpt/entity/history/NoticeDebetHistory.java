@@ -160,11 +160,17 @@ public class NoticeDebetHistory implements BaseEntityHistory {
 	@Override
 	public void paste(Object obj) {
 		NoticeDebet noticeDebet = (NoticeDebet) obj;
-		this.noticeTypeId = noticeDebet.getNoticeType().getId();
-		this.counterPartyId = noticeDebet.getCounterParty().getId();
+		if (noticeDebet.getNoticeType() != null) {
+			this.noticeTypeId = noticeDebet.getNoticeType().getId();
+		}
+		if (noticeDebet.getCounterParty() != null) {
+			this.counterPartyId = noticeDebet.getCounterParty().getId();
+		}
 		this.amount = noticeDebet.getAmount();
 		this.noticeDate = noticeDebet.getNoticeDate();
-		this.createBy = noticeDebet.getCreateBy().getId();
+		if (noticeDebet.getCreateBy() != null) {
+			this.createBy = noticeDebet.getCreateBy().getId();
+		}
 		this.createTime = noticeDebet.getCreateTime();
 		this.debetNoticeRef = noticeDebet.getDebetNoticeRef();
 		this.noticeDebetId = noticeDebet.getId();

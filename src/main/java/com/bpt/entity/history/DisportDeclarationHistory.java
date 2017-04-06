@@ -165,12 +165,22 @@ public class DisportDeclarationHistory implements BaseEntityHistory {
 	public void paste(Object obj) {
 		DisportDeclaration disportDeclaration = (DisportDeclaration) obj;
 		this.quantity = disportDeclaration.getQuantity();
-		this.resourceId = disportDeclaration.getResource().getId();
-		this.portId = disportDeclaration.getPort().getId();
+		if (disportDeclaration.getResource() != null) {
+			this.resourceId = disportDeclaration.getResource().getId();
+		}
+		if (disportDeclaration.getPort() != null) {
+			this.portId = disportDeclaration.getPort().getId();
+		}
 		this.createTime = disportDeclaration.getCreateTime();
-		this.disportAgentId = disportDeclaration.getDisportAgent().getId();
-		this.agentNominatorId = disportDeclaration.getAgentNominator().getId();
-		this.createBy = disportDeclaration.getCreateBy().getId();
+		if (disportDeclaration.getDisportAgent() != null) {
+			this.disportAgentId = disportDeclaration.getDisportAgent().getId();
+		}
+		if (disportDeclaration.getAgentNominator() != null) {
+			this.agentNominatorId = disportDeclaration.getAgentNominator().getId();
+		}
+		if (disportDeclaration.getCreateBy() != null) {
+			this.createBy = disportDeclaration.getCreateBy().getId();
+		}
 		this.disportDeclarationId = disportDeclaration.getId();
 	}
 

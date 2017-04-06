@@ -107,8 +107,12 @@ public class BLTransferDetailHistory implements BaseEntityHistory {
 	public void paste(Object obj) {
 		BLTransferDetail bLTransferDetail = (BLTransferDetail) obj;
 		this.bLTransferDetailId = bLTransferDetail.getId();
-		this.bLTransferId = bLTransferDetail.getbLTransfer().getId();
-		this.contractEventFileId = bLTransferDetail.getContractEventFile().getId();
+		if (bLTransferDetail.getbLTransfer() != null) {
+			this.bLTransferId = bLTransferDetail.getbLTransfer().getId();
+		}
+		if (bLTransferDetail.getContractEventFile() != null) {
+			this.contractEventFileId = bLTransferDetail.getContractEventFile().getId();
+		}
 	}
 
 }

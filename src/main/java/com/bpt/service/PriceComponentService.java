@@ -7,14 +7,14 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.PriceIndex;
-import com.bpt.repository.PriceComponentRepository;
+import com.bpt.repository.PriceIndexRepository;
 import com.bpt.util.StringUtils;
 
 @Service
 public class PriceComponentService {
 
 	@Autowired
-	private PriceComponentRepository priceComponentRepository;
+	private PriceIndexRepository priceComponentRepository;
 
 	public PriceIndex findById(int id) {
 		return priceComponentRepository.findById(id);

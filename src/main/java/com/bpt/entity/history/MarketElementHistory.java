@@ -28,8 +28,8 @@ public class MarketElementHistory implements BaseEntityHistory {
 	@Column(name = "element_date")
 	private Date date;
 
-	@Column(name = "market_element_data_id")
-	private Integer marketElementDataId;
+	@Column(name = "market_element_id")
+	private Integer marketElementId;
 
 	private Integer version;
 
@@ -77,12 +77,12 @@ public class MarketElementHistory implements BaseEntityHistory {
 		this.value = value;
 	}
 
-	public Integer getMarketElementDataId() {
-		return marketElementDataId;
+	public Integer getMarketElementId() {
+		return marketElementId;
 	}
 
-	public void setMarketElementDataId(Integer marketElementDataId) {
-		this.marketElementDataId = marketElementDataId;
+	public void setMarketElementId(Integer marketElementId) {
+		this.marketElementId = marketElementId;
 	}
 
 	public Integer getVersion() {
@@ -120,10 +120,12 @@ public class MarketElementHistory implements BaseEntityHistory {
 	@Override
 	public void paste(Object obj) {
 		MarketElement marketElement = (MarketElement) obj;
-		this.elementId = marketElement.getElement().getId();
+		if (marketElement.getElement() != null) {
+			this.elementId = marketElement.getElement().getId();
+		}
 		this.value = marketElement.getValue();
 		this.date = marketElement.getDate();
-		this.marketElementDataId = marketElement.getId();
+		this.marketElementId = marketElement.getId();
 	}
 
 }

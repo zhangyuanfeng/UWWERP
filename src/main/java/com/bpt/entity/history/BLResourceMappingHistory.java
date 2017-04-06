@@ -27,7 +27,7 @@ public class BLResourceMappingHistory implements BaseEntityHistory {
 	private Integer blId;
 
 	@Column(name = "bl_resource_mapping_id")
-	private Integer blResourceMappingId;
+	private Integer bLResourceMappingId;
 
 	private Integer version;
 
@@ -64,12 +64,12 @@ public class BLResourceMappingHistory implements BaseEntityHistory {
 		this.blId = blId;
 	}
 
-	public Integer getBlResourceMappingId() {
-		return blResourceMappingId;
+	public Integer getbLResourceMappingId() {
+		return bLResourceMappingId;
 	}
 
-	public void setBlResourceMappingId(Integer blResourceMappingId) {
-		this.blResourceMappingId = blResourceMappingId;
+	public void setbLResourceMappingId(Integer bLResourceMappingId) {
+		this.bLResourceMappingId = bLResourceMappingId;
 	}
 
 	public Integer getVersion() {
@@ -107,9 +107,13 @@ public class BLResourceMappingHistory implements BaseEntityHistory {
 	@Override
 	public void paste(Object obj) {
 		BLResourceMapping bLResourceMapping = (BLResourceMapping) obj;
-		this.blResourceMappingId = bLResourceMapping.getId();
-		this.blId = bLResourceMapping.getBl().getId();
-		this.contractResourceId = bLResourceMapping.getContractResource().getId();
+		this.bLResourceMappingId = bLResourceMapping.getId();
+		if (bLResourceMapping.getBl() != null) {
+			this.blId = bLResourceMapping.getBl().getId();
+		}
+		if (bLResourceMapping.getContractResource() != null) {
+			this.contractResourceId = bLResourceMapping.getContractResource().getId();
+		}
 	}
 
 }

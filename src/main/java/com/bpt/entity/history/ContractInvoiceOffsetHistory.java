@@ -117,9 +117,13 @@ public class ContractInvoiceOffsetHistory implements BaseEntityHistory {
 	@Override
 	public void paste(Object obj) {
 		ContractInvoiceOffset contractInvoiceOffset = (ContractInvoiceOffset) obj;
-		this.contractInvoiceId = contractInvoiceOffset.getContractInvoice().getId();
+		if (contractInvoiceOffset.getContractInvoice() != null) {
+			this.contractInvoiceId = contractInvoiceOffset.getContractInvoice().getId();
+		}
 		this.contractInvoiceOffsetId = contractInvoiceOffset.getId();
-		this.linkContractInvoiceId = contractInvoiceOffset.getLinkContractInvoice().getId();
+		if (contractInvoiceOffset.getLinkContractInvoice() != null) {
+			this.linkContractInvoiceId = contractInvoiceOffset.getLinkContractInvoice().getId();
+		}
 		this.amount = contractInvoiceOffset.getAmount();
 	}
 

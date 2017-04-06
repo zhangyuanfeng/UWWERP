@@ -239,19 +239,33 @@ public class InsuranceHistory implements BaseEntityHistory {
 	@Override
 	public void paste(Object obj) {
 		Insurance insurance = (Insurance) obj;
-		this.resourceId = insurance.getResource().getId();
+		if (insurance.getResource() != null) {
+			this.resourceId = insurance.getResource().getId();
+		}
 		this.insuranceRef = insurance.getInsuranceRef();
-		this.statusId = insurance.getStatus().getId();
+		if (insurance.getStatus() != null) {
+			this.statusId = insurance.getStatus().getId();
+		}
 		this.issueDate = insurance.getIssueDate();
-		this.companyId = insurance.getCompany().getId();
-		this.resourceCostId = insurance.getResourceCost().getId();
-		this.insuranceCostId = insurance.getInsuranceCost().getId();
+		if (insurance.getCompany() != null) {
+			this.companyId = insurance.getCompany().getId();
+		}
+		if (insurance.getResourceCost() != null) {
+			this.resourceCostId = insurance.getResourceCost().getId();
+		}
+		if (insurance.getInsuranceCost() != null) {
+			this.insuranceCostId = insurance.getInsuranceCost().getId();
+		}
 		this.ratio = insurance.getRatio();
 		this.fee = insurance.getFee();
 		this.paymentDate = insurance.getPaymentDate();
-		this.createBy = insurance.getCreateBy().getId();
+		if (insurance.getCreateBy() != null) {
+			this.createBy = insurance.getCreateBy().getId();
+		}
 		this.createTime = insurance.getCreateTime();
-		this.updateBy = insurance.getUpdateBy().getId();
+		if (insurance.getUpdateBy() != null) {
+			this.updateBy = insurance.getUpdateBy().getId();
+		}
 		this.updateDate = insurance.getUpdateTime();
 		this.insuranceId = insurance.getId();
 	}

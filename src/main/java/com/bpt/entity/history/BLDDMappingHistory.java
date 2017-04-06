@@ -33,7 +33,7 @@ public class BLDDMappingHistory implements BaseEntityHistory {
 	private Double amount;
 
 	@Column(name = "bl_disport_mapping_id")
-	private Integer blDisportMappingId;
+	private Integer bLDDMappingId;
 
 	private Integer version;
 
@@ -78,12 +78,12 @@ public class BLDDMappingHistory implements BaseEntityHistory {
 		this.amount = amount;
 	}
 
-	public Integer getBlDisportMappingId() {
-		return blDisportMappingId;
+	public Integer getbLDDMappingId() {
+		return bLDDMappingId;
 	}
 
-	public void setBlDisportMappingId(Integer blDisportMappingId) {
-		this.blDisportMappingId = blDisportMappingId;
+	public void setbLDDMappingId(Integer bLDDMappingId) {
+		this.bLDDMappingId = bLDDMappingId;
 	}
 
 	public Integer getVersion() {
@@ -121,10 +121,14 @@ public class BLDDMappingHistory implements BaseEntityHistory {
 	@Override
 	public void paste(Object obj) {
 		BLDDMapping bLDDMapping = (BLDDMapping) obj;
-		this.blDisportMappingId = bLDDMapping.getId();
-		this.disportDeclarationId = bLDDMapping.getDisportDeclaration().getId();
+		this.bLDDMappingId = bLDDMapping.getId();
+		if (bLDDMapping.getDisportDeclaration() != null) {
+			this.disportDeclarationId = bLDDMapping.getDisportDeclaration().getId();
+		}
 		this.amount = bLDDMapping.getAmount();
-		this.blId = bLDDMapping.getBl().getId();
+		if (bLDDMapping.getBl() != null) {
+			this.blId = bLDDMapping.getBl().getId();
+		}
 	}
 
 }

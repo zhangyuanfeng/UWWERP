@@ -108,8 +108,12 @@ public class NoticeDebetDetailHistory implements BaseEntityHistory {
 	public void paste(Object obj) {
 		NoticeDebetDetail noticeDebetDetail = (NoticeDebetDetail) obj;
 		this.noticeDebetDetailId = noticeDebetDetail.getId();
-		this.noticeDebetId = noticeDebetDetail.getNoticeDebet().getId();
-		this.contractInvoiceId = noticeDebetDetail.getContractInvoice().getId();
+		if (noticeDebetDetail.getNoticeDebet() != null) {
+			this.noticeDebetId = noticeDebetDetail.getNoticeDebet().getId();
+		}
+		if (noticeDebetDetail.getContractInvoice() != null) {
+			this.contractInvoiceId = noticeDebetDetail.getContractInvoice().getId();
+		}
 	}
 
 }

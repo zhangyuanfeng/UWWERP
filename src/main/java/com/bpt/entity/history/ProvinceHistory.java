@@ -132,7 +132,9 @@ public class ProvinceHistory implements BaseEntityHistory {
 		this.code = province.getCode();
 		this.name = province.getName();
 		this.desc = province.getDesc();
-		this.countryId = province.getCountry().getId();
+		if (province.getCountry() != null) {
+			this.countryId = province.getCountry().getId();
+		}
 	}
 
 }

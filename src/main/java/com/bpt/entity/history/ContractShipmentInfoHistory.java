@@ -154,10 +154,16 @@ public class ContractShipmentInfoHistory implements BaseEntityHistory {
 	@Override
 	public void paste(Object obj) {
 		ContractShipmentInfo contractShipmentInfo = (ContractShipmentInfo) obj;
-		this.contractId = contractShipmentInfo.getContract().getId();
+		if (contractShipmentInfo.getContract() != null) {
+			this.contractId = contractShipmentInfo.getContract().getId();
+		}
 		this.contractShipmentInfoId = contractShipmentInfo.getId();
-		this.portId = contractShipmentInfo.getPort().getId();
-		this.shipId = contractShipmentInfo.getShip().getId();
+		if (contractShipmentInfo.getPort() != null) {
+			this.portId = contractShipmentInfo.getPort().getId();
+		}
+		if (contractShipmentInfo.getShip() != null) {
+			this.shipId = contractShipmentInfo.getShip().getId();
+		}
 		this.startDate = contractShipmentInfo.getStartDate();
 		this.type = contractShipmentInfo.getType();
 	}

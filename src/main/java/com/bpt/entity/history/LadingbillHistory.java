@@ -185,13 +185,23 @@ public class LadingbillHistory implements BaseEntityHistory {
 	public void paste(Object obj) {
 		Ladingbill ladingbill = (Ladingbill) obj;
 		this.weight = ladingbill.getWeight();
-		this.resourceId = ladingbill.getResource().getId();
+		if (ladingbill.getResource() != null) {
+			this.resourceId = ladingbill.getResource().getId();
+		}
 		this.blRef = ladingbill.getBlRef();
 		this.issueDate = ladingbill.getIssueDate();
-		this.vesselId = ladingbill.getVessel().getId();
-		this.loadingPortId = ladingbill.getLoadingPort().getId();
-		this.dischargePortId = ladingbill.getDischargePort().getId();
-		this.eventId = ladingbill.getEvent().getId();
+		if (ladingbill.getVessel() != null) {
+			this.vesselId = ladingbill.getVessel().getId();
+		}
+		if (ladingbill.getLoadingPort() != null) {
+			this.loadingPortId = ladingbill.getLoadingPort().getId();
+		}
+		if (ladingbill.getDischargePort() != null) {
+			this.dischargePortId = ladingbill.getDischargePort().getId();
+		}
+		if (ladingbill.getEvent() != null) {
+			this.eventId = ladingbill.getEvent().getId();
+		}
 		this.detail = ladingbill.getDetail();
 		this.ladingbillId = ladingbill.getId();
 	}

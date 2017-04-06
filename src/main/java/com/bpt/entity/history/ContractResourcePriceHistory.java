@@ -155,11 +155,17 @@ public class ContractResourcePriceHistory implements BaseEntityHistory {
 		ContractResourcePrice contractResourcePrice = (ContractResourcePrice) obj;
 		this.componentDetail = contractResourcePrice.getComponentDetail();
 		this.componentName = contractResourcePrice.getComponentName();
-		this.contractResourceId = contractResourcePrice.getContractResource().getId();
+		if (contractResourcePrice.getContractResource() != null) {
+			this.contractResourceId = contractResourcePrice.getContractResource().getId();
+		}
 		this.contractresourcePriceId = contractResourcePrice.getId();
 		this.precision = contractResourcePrice.getPrecision();
-		this.priceTypeId = contractResourcePrice.getPriceType().getId();
-		this.uomTypeId = contractResourcePrice.getUomType().getId();
+		if (contractResourcePrice.getPriceType() != null) {
+			this.priceTypeId = contractResourcePrice.getPriceType().getId();
+		}
+		if (contractResourcePrice.getUomType() != null) {
+			this.uomTypeId = contractResourcePrice.getUomType().getId();
+		}
 	}
 
 }

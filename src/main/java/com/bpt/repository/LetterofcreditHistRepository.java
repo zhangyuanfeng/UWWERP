@@ -7,7 +7,7 @@ import com.bpt.entity.LetterofcreditHist;
 import com.bpt.entity.history.CountryHistory;
 
 @Repository
-public interface LetterofcreditHistoryRepository extends CrudRepository<LetterofcreditHist, Integer> {
+public interface LetterofcreditHistRepository extends CrudRepository<LetterofcreditHist, Integer> {
 
 	public Integer countByLcId(Integer id);
 	

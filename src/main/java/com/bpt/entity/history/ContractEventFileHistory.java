@@ -167,7 +167,9 @@ public class ContractEventFileHistory implements BaseEntityHistory {
 	public void paste(Object obj) {
 		ContractEventFile contractEventFile = (ContractEventFile) obj;
 		this.contractEventFileId = contractEventFile.getId();
-		this.contractShipmentEventId = contractEventFile.getContractShipmentEvent().getId();
+		if (contractEventFile.getContractShipmentEvent() != null) {
+			this.contractShipmentEventId = contractEventFile.getContractShipmentEvent().getId();
+		}
 		this.eventLinkId = contractEventFile.getEventLinkId();
 		this.eventLinkType = contractEventFile.getEventLinkType();
 		this.fileDescription = contractEventFile.getFileDescription();

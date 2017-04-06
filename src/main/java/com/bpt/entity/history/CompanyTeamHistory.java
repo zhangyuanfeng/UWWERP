@@ -122,7 +122,9 @@ public class CompanyTeamHistory implements BaseEntityHistory {
 		CompanyTeam companyTeam = (CompanyTeam) obj;
 		this.companyTeamId = companyTeam.getId();
 		this.costCenterCode = companyTeam.getCostCenterCode();
-		this.departmentId = companyTeam.getDepartment().getId();
+		if (companyTeam.getDepartment() != null) {
+			this.departmentId = companyTeam.getDepartment().getId();
+		}
 		this.name = companyTeam.getName();
 	}
 

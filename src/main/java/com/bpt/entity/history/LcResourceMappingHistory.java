@@ -180,8 +180,12 @@ public class LcResourceMappingHistory implements BaseEntityHistory {
 		LcResourceMapping lcResourceMapping = (LcResourceMapping) obj;
 		this.amount = lcResourceMapping.getAmount();
 		this.qunatity = lcResourceMapping.getQunatity();
-		this.letterofcreditId = lcResourceMapping.getLetterofcredit().getId();
-		this.resourceId = lcResourceMapping.getResource().getId();
+		if (lcResourceMapping.getLetterofcredit() != null) {
+			this.letterofcreditId = lcResourceMapping.getLetterofcredit().getId();
+		}
+		if (lcResourceMapping.getResource() != null) {
+			this.resourceId = lcResourceMapping.getResource().getId();
+		}
 		this.positiveTolerance = lcResourceMapping.getPositiveTolerance();
 		this.negativeTolerance = lcResourceMapping.getNegativeTolerance();
 		this.provisionalPriceCalculation = lcResourceMapping.getProvisionalPriceCalculation();

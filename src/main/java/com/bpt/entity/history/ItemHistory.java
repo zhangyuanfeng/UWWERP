@@ -168,10 +168,16 @@ public class ItemHistory implements BaseEntityHistory {
 	public void paste(Object obj) {
 		Item item = (Item) obj;
 		this.name = item.getName();
-		this.itemGroupId = item.getItemGroup().getId();
-		this.createBy = item.getCreateBy().getId();
+		if (item.getItemGroup() != null) {
+			this.itemGroupId = item.getItemGroup().getId();
+		}
+		if (item.getCreateBy() != null) {
+			this.createBy = item.getCreateBy().getId();
+		}
 		this.createTime = item.getCreateTime();
-		this.updateBy = item.getUpdateBy().getId();
+		if (item.getUpdateBy() != null) {
+			this.updateBy = item.getUpdateBy().getId();
+		}
 		this.updateTime = item.getUpdateTime();
 		this.itemId = item.getId();
 	}

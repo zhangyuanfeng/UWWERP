@@ -335,27 +335,45 @@ public class ContractCostHistory implements BaseEntityHistory {
 		ContractCost contractCost = (ContractCost) obj;
 		this.contractCostId = contractCost.getId();
 		this.amount = contractCost.getAmount();
-		this.blId = contractCost.getBl().getId();
-		this.companyId = contractCost.getCompany().getId();
-		this.contractId = contractCost.getContract().getId();
+		if (contractCost.getBl() != null) {
+			this.blId = contractCost.getBl().getId();
+		}
+		if (contractCost.getCompany() != null) {
+			this.companyId = contractCost.getCompany().getId();
+		}
+		if (contractCost.getContract() != null) {
+			this.contractId = contractCost.getContract().getId();
+		}
 		this.contractresourceId = contractCost.getId();
-		this.costTypeId = contractCost.getCostType().getId();
-		this.createBy = contractCost.getCreateBy().getId();
+		if (contractCost.getCostType() != null) {
+			this.costTypeId = contractCost.getCostType().getId();
+		}
+		if (contractCost.getCreateBy() != null) {
+			this.createBy = contractCost.getCreateBy().getId();
+		}
 		this.createTime = contractCost.getCreateTime();
-		this.currencyId = contractCost.getCurrency().getId();
+		if (contractCost.getCurrency() != null) {
+			this.currencyId = contractCost.getCurrency().getId();
+		}
 		this.date = contractCost.getDate();
 		this.detail = contractCost.getDetail();
 		this.parameterPeriod = contractCost.getParameterPeriod();
 		this.parameterPeriodName = contractCost.getParameterPeriodName();
 		this.payedAmount = contractCost.getPayedAmount();
-		this.paymentTermId = contractCost.getPaymentTerm().getId();
+		if (contractCost.getPaymentTerm() != null) {
+			this.paymentTermId = contractCost.getPaymentTerm().getId();
+		}
 		this.quantity = contractCost.getQuantity();
 		this.quantityPeriod = contractCost.getQuantityPeriod();
 		this.quantityPeriodName = contractCost.getQuantityPeriodName();
 		this.requestedAmount = contractCost.getRequestedAmount();
-		this.statusId = contractCost.getStatus().getId();
+		if (contractCost.getStatus() != null) {
+			this.statusId = contractCost.getStatus().getId();
+		}
 		this.unit_price = contractCost.getUnit_price();
-		this.updateBy = contractCost.getUpdateBy().getId();
+		if (contractCost.getUpdateBy() != null) {
+			this.updateBy = contractCost.getUpdateBy().getId();
+		}
 		this.updateTime = contractCost.getUpdateTime();
 	}
 

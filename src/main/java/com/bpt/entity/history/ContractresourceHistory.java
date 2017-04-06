@@ -91,7 +91,7 @@ public class ContractresourceHistory implements BaseEntityHistory {
 	private String memo;
 
 	@Column(name = "settlement_id")
-	private Integer SettlementId;
+	private Integer settlementId;
 
 	@Column(name = "is_floor_price")
 	private Boolean isFloorPrice;
@@ -329,11 +329,11 @@ public class ContractresourceHistory implements BaseEntityHistory {
 	}
 
 	public Integer getSettlementId() {
-		return SettlementId;
+		return settlementId;
 	}
 
 	public void setSettlementId(Integer settlementId) {
-		SettlementId = settlementId;
+		this.settlementId = settlementId;
 	}
 
 	public Boolean getIsFloorPrice() {
@@ -453,13 +453,25 @@ public class ContractresourceHistory implements BaseEntityHistory {
 		Contractresource contractresource = (Contractresource) obj;
 		this.contractresourceId = contractresource.getId();
 		this.balQty = contractresource.getBalQty();
-		this.commodityId = contractresource.getCommodity().getId();
-		this.contractId = contractresource.getContract().getId();
-		this.counterpartyResourceId = contractresource.getCounterpartyResource().getId();
-		this.currencyId = contractresource.getCurrency().getId();
+		if (contractresource.getCommodity() != null) {
+			this.commodityId = contractresource.getCommodity().getId();
+		}
+		if (contractresource.getContract() != null) {
+			this.contractId = contractresource.getContract().getId();
+		}
+		if (contractresource.getCounterpartyResource() != null) {
+			this.counterpartyResourceId = contractresource.getCounterpartyResource().getId();
+		}
+		if (contractresource.getCurrency() != null) {
+			this.currencyId = contractresource.getCurrency().getId();
+		}
 		this.demurrageRate = contractresource.getDemurrageRate();
-		this.dischargingPortId = contractresource.getDischargingPort().getId();
-		this.incotermsId = contractresource.getIncoterms().getId();
+		if (contractresource.getDischargingPort() != null) {
+			this.dischargingPortId = contractresource.getDischargingPort().getId();
+		}
+		if (contractresource.getIncoterms() != null) {
+			this.incotermsId = contractresource.getIncoterms().getId();
+		}
 		this.isFloorPrice = contractresource.getIsFloorPrice();
 		this.latestArrivalPeriodDate = contractresource.getLatestArrivalPeriodDate();
 		this.latestShipmentDate = contractresource.getLatestShipmentDate();
@@ -467,19 +479,29 @@ public class ContractresourceHistory implements BaseEntityHistory {
 		this.laycanStartDate = contractresource.getLaycanStartDate();
 		this.loadDateEnd = contractresource.getLoadDateEnd();
 		this.loadDateStart = contractresource.getLoadDateStart();
-		this.loadPortId = contractresource.getLoadPort().getId();
+		if (contractresource.getLoadPort() != null) {
+			this.loadPortId = contractresource.getLoadPort().getId();
+		}
 		this.memo = contractresource.getMemo();
 		this.priceDetail = contractresource.getPriceDetail();
 		this.priceFormula = contractresource.getPriceFormula();
-		this.priceUintId = contractresource.getPriceUint().getId();
+		if (contractresource.getPriceUint() != null) {
+			this.priceUintId = contractresource.getPriceUint().getId();
+		}
 		this.provisionalQPRemarks = contractresource.getProvisionalQPRemarks();
 		this.quantity = contractresource.getQuantity();
 		this.resourceRef = contractresource.getResourceRef();
 		this.turntime = contractresource.getTurntime();
 		this.toleranceMinus = contractresource.getToleranceMinus();
 		this.tolerancePlus = contractresource.getTolerancePlus();
-		this.uintId = contractresource.getUint().getId();
+		if (contractresource.getUint() != null) {
+			this.uintId = contractresource.getUint().getId();
+		}
 		this.unloadDateEnd = contractresource.getUnloadDateEnd();
+
+		if (contractresource.getSettlement() != null) {
+			this.settlementId = contractresource.getSettlement().getId();
+		}
 	}
 
 }

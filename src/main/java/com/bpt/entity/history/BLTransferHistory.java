@@ -63,7 +63,7 @@ public class BLTransferHistory implements BaseEntityHistory {
 	private Date createDate;
 
 	@Column(name = "bl_transfer_id")
-	private Integer blTransferId;
+	private Integer bLTransferId;
 
 	private Integer version;
 
@@ -196,12 +196,12 @@ public class BLTransferHistory implements BaseEntityHistory {
 		this.createDate = createDate;
 	}
 
-	public Integer getBlTransferId() {
-		return blTransferId;
+	public Integer getbLTransferId() {
+		return bLTransferId;
 	}
 
-	public void setBlTransferId(Integer blTransferId) {
-		this.blTransferId = blTransferId;
+	public void setbLTransferId(Integer bLTransferId) {
+		this.bLTransferId = bLTransferId;
 	}
 
 	public Integer getVersion() {
@@ -239,21 +239,41 @@ public class BLTransferHistory implements BaseEntityHistory {
 	@Override
 	public void paste(Object obj) {
 		BLTransfer bLTransfer = (BLTransfer) obj;
-		this.blTransferId = bLTransfer.getId();
-		this.contractId = bLTransfer.getContract().getId();
+		this.bLTransferId = bLTransfer.getId();
+		if (bLTransfer.getContract() != null) {
+			this.contractId = bLTransfer.getContract().getId();
+		}
 		this.createDate = bLTransfer.getCreateDate();
-		this.createUserId = bLTransfer.getCreateUser().getId();
+		if (bLTransfer.getCreateUser() != null) {
+			this.createUserId = bLTransfer.getCreateUser().getId();
+		}
 		this.dhlNo = bLTransfer.getDhlNo();
-		this.exportLetterofcreditId = bLTransfer.getExportLetterofcredit().getId();
-		this.importLetterofcreditId = bLTransfer.getImportLetterofcredit().getId();
-		this.paymentMethodId = bLTransfer.getPaymentMethod().getId();
-		this.paymentStageId = bLTransfer.getStatus().getId();
+		if (bLTransfer.getExportLetterofcredit() != null) {
+			this.exportLetterofcreditId = bLTransfer.getExportLetterofcredit().getId();
+		}
+		if (bLTransfer.getImportLetterofcredit() != null) {
+			this.importLetterofcreditId = bLTransfer.getImportLetterofcredit().getId();
+		}
+		if (bLTransfer.getPaymentMethod() != null) {
+			this.paymentMethodId = bLTransfer.getPaymentMethod().getId();
+		}
+		if (bLTransfer.getPaymentStage() != null) {
+			this.paymentStageId = bLTransfer.getPaymentStage().getId();
+		}
 		this.sendDate = bLTransfer.getSendDate();
-		this.finaceUserId = bLTransfer.getFinaceUser().getId();
-		this.statusId = bLTransfer.getStatus().getId();
+		if (bLTransfer.getFinaceUser() != null) {
+			this.finaceUserId = bLTransfer.getFinaceUser().getId();
+		}
+		if (bLTransfer.getStatus() != null) {
+			this.statusId = bLTransfer.getStatus().getId();
+		}
 		this.transferRef = bLTransfer.getTransferRef();
-		this.transferTypeId = bLTransfer.getTransferType().getId();
-		this.operationUserId = bLTransfer.getOperationUser().getId();
+		if (bLTransfer.getTransferType() != null) {
+			this.transferTypeId = bLTransfer.getTransferType().getId();
+		}
+		if (bLTransfer.getOperationUser() != null) {
+			this.operationUserId = bLTransfer.getOperationUser().getId();
+		}
 	}
 
 }

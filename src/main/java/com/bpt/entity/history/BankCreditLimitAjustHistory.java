@@ -150,9 +150,15 @@ public class BankCreditLimitAjustHistory implements BaseEntityHistory {
 		BankCreditLimitAjust bankCreditLimitAjust = (BankCreditLimitAjust) obj;
 		this.bankCreditLimitAjustId = bankCreditLimitAjust.getId();
 		this.amount = bankCreditLimitAjust.getAmount();
-		this.bankAccountId = bankCreditLimitAjust.getBankaccount().getId();
-		this.bankCreditTypeId = bankCreditLimitAjust.getBankCreditType().getId();
-		this.currencyId = bankCreditLimitAjust.getCurrencyId().getId();
+		if (bankCreditLimitAjust.getBankaccount() != null) {
+			this.bankAccountId = bankCreditLimitAjust.getBankaccount().getId();
+		}
+		if (bankCreditLimitAjust.getBankCreditType() != null) {
+			this.bankCreditTypeId = bankCreditLimitAjust.getBankCreditType().getId();
+		}
+		if (bankCreditLimitAjust.getCurrencyId() != null) {
+			this.currencyId = bankCreditLimitAjust.getCurrencyId().getId();
+		}
 		this.effectiveStartTime = bankCreditLimitAjust.getEffectiveStartTime();
 		this.effectiveEndTime = bankCreditLimitAjust.getEffectiveEndTime();
 	}

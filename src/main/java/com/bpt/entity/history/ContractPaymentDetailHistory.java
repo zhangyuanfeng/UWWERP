@@ -132,10 +132,16 @@ public class ContractPaymentDetailHistory implements BaseEntityHistory {
 	public void paste(Object obj) {
 		ContractPaymentDetail contractPaymentDetail = (ContractPaymentDetail) obj;
 		this.contractPaymentDetailId = contractPaymentDetail.getId();
-		this.contractInvoiceId = contractPaymentDetail.getContractInvoice().getId();
-		this.paymentId = contractPaymentDetail.getPayment().getId();
+		if (contractPaymentDetail.getContractInvoice() != null) {
+			this.contractInvoiceId = contractPaymentDetail.getContractInvoice().getId();
+		}
+		if (contractPaymentDetail.getPayment() != null) {
+			this.paymentId = contractPaymentDetail.getPayment().getId();
+		}
 		this.amount = contractPaymentDetail.getAmount();
-		this.currencyId = contractPaymentDetail.getCurrency().getId();
+		if (contractPaymentDetail.getCurrency() != null) {
+			this.currencyId = contractPaymentDetail.getCurrency().getId();
+		}
 	}
 
 }

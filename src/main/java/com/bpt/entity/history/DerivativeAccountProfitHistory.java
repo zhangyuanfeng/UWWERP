@@ -155,7 +155,9 @@ public class DerivativeAccountProfitHistory implements BaseEntityHistory {
 	public void paste(Object obj) {
 		DerivativeAccountProfit derivativeAccountProfit = (DerivativeAccountProfit) obj;
 		this.derivativeAccountProfitId = derivativeAccountProfit.getId();
-		this.derivativeAccountId = derivativeAccountProfit.getDerivativeAccount().getId();
+		if (derivativeAccountProfit.getDerivativeAccount() != null) {
+			this.derivativeAccountId = derivativeAccountProfit.getDerivativeAccount().getId();
+		}
 		this.initalAmount = derivativeAccountProfit.getInitalAmount();
 		this.initalDate = derivativeAccountProfit.getInitalDate();
 		this.realizedProfit = derivativeAccountProfit.getRealizedProfit();

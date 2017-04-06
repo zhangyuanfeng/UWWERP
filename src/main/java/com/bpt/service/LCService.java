@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
-import com.bpt.repository.LCRepository;
+import com.bpt.repository.LetterofcreditRepository;
 import com.bpt.ui.view.physical.Contract.LC.search.LCRequest;
 import com.bpt.ui.view.physical.Contract.LC.search.LCResponse;
 import com.bpt.util.StringUtils;
@@ -20,7 +20,7 @@ import com.bpt.util.StringUtils;
 public class LCService {
 
 	@Autowired
-	private LCRepository lcRepository;
+	private LetterofcreditRepository lcRepository;
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
 	/**

@@ -298,24 +298,46 @@ public class ContractPaymentHistory implements BaseEntityHistory {
 	public void paste(Object obj) {
 		ContractPayment contractPayment = (ContractPayment) obj;
 		this.amount = contractPayment.getAmount();
-		this.bankAccountId = contractPayment.getBankAccount().getId();
-		this.contractId = contractPayment.getContractId().getId();
+		if (contractPayment.getBankAccount() != null) {
+			this.bankAccountId = contractPayment.getBankAccount().getId();
+		}
+		if (contractPayment.getContractId() != null) {
+			this.contractId = contractPayment.getContractId().getId();
+		}
 		this.contractPaymentId = contractPayment.getId();
-		this.counterpartyId = contractPayment.getCounterparty().getId();
-		this.createBy = contractPayment.getCreateBy().getId();
+		if (contractPayment.getCounterparty() != null) {
+			this.counterpartyId = contractPayment.getCounterparty().getId();
+		}
+		if (contractPayment.getCreateBy() != null) {
+			this.createBy = contractPayment.getCreateBy().getId();
+		}
 		this.createTime = contractPayment.getCreateTime();
-		this.currencyId = contractPayment.getCurrency().getId();
+		if (contractPayment.getCurrency() != null) {
+			this.currencyId = contractPayment.getCurrency().getId();
+		}
 		this.detail = contractPayment.getDetail();
-		this.lcId = contractPayment.getLc().getId();
+		if (contractPayment.getLc() != null) {
+			this.lcId = contractPayment.getLc().getId();
+		}
 		this.paymentDate = contractPayment.getPaymentDate();
 		this.paymentDueDate = contractPayment.getPaymentDueDate();
 		this.paymentRef = contractPayment.getPaymentRef();
-		this.paymentStatusId = contractPayment.getPaymentStatus().getId();
-		this.paymentTermId = contractPayment.getPaymentTerm().getId();
-		this.payRoleId = contractPayment.getPayRole().getId();
-		this.requester = contractPayment.getRequester().getId();
+		if (contractPayment.getPaymentStatus() != null) {
+			this.paymentStatusId = contractPayment.getPaymentStatus().getId();
+		}
+		if (contractPayment.getPaymentTerm() != null) {
+			this.paymentTermId = contractPayment.getPaymentTerm().getId();
+		}
+		if (contractPayment.getPayRole() != null) {
+			this.payRoleId = contractPayment.getPayRole().getId();
+		}
+		if (contractPayment.getRequester() != null) {
+			this.requester = contractPayment.getRequester().getId();
+		}
 		this.requestPaymentDate = contractPayment.getRequestPaymentDate();
-		this.updateBy = contractPayment.getUpdateBy().getId();
+		if (contractPayment.getUpdateBy() != null) {
+			this.updateBy = contractPayment.getUpdateBy().getId();
+		}
 		this.updateTime = contractPayment.getUpdateTime();
 	}
 

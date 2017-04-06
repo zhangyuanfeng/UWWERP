@@ -7,13 +7,13 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.ResourcePriceQp;
-import com.bpt.repository.ResourcePriceQPRepository;
+import com.bpt.repository.ResourcePriceQpRepository;
 
 @Service
 public class ResourcePriceQPService {
 
 	@Autowired
-	private ResourcePriceQPRepository resourcePriceQPRepository;
+	private ResourcePriceQpRepository resourcePriceQPRepository;
 
 	public ResourcePriceQp findById(Integer id) {
 		return resourcePriceQPRepository.findById(id);

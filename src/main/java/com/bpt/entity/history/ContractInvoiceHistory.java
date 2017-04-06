@@ -242,17 +242,29 @@ public class ContractInvoiceHistory implements BaseEntityHistory {
 		ContractInvoice contractInvoice = (ContractInvoice) obj;
 		this.contractInvoiceId = contractInvoice.getId();
 		this.amount = contractInvoice.getAmount();
-		this.counterpartyId = contractInvoice.getCounterpartyId().getId();
+		if (contractInvoice.getCounterpartyId() != null) {
+			this.counterpartyId = contractInvoice.getCounterpartyId().getId();
+		}
 		this.counterpartyRef = contractInvoice.getCounterpartyRef();
-		this.createBy = contractInvoice.getCreateBy().getId();
+		if (contractInvoice.getCreateBy() != null) {
+			this.createBy = contractInvoice.getCreateBy().getId();
+		}
 		this.createDate = contractInvoice.getCreateDate();
 		this.createTime = contractInvoice.getCreateTime();
 		this.detail = contractInvoice.getDetail();
 		this.invoiceRef = contractInvoice.getInvoiceRef();
-		this.invoiceStatusId = contractInvoice.getInvoiceStatusId().getId();
-		this.invoiceTypeId = contractInvoice.getInvoiceType().getId();
-		this.lcId = contractInvoice.getLc().getId();
-		this.updateBy = contractInvoice.getUpdateBy().getId();
+		if (contractInvoice.getInvoiceStatusId() != null) {
+			this.invoiceStatusId = contractInvoice.getInvoiceStatusId().getId();
+		}
+		if (contractInvoice.getInvoiceType() != null) {
+			this.invoiceTypeId = contractInvoice.getInvoiceType().getId();
+		}
+		if (contractInvoice.getLc() != null) {
+			this.lcId = contractInvoice.getLc().getId();
+		}
+		if (contractInvoice.getUpdateBy() != null) {
+			this.updateBy = contractInvoice.getUpdateBy().getId();
+		}
 		this.updateTime = contractInvoice.getUpdateTime();
 	}
 
