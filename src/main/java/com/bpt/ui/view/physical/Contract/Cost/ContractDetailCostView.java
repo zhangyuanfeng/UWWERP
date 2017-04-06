@@ -1,14 +1,21 @@
 package com.bpt.ui.view.physical.Contract.Cost;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.service.ContractCostService;
+import com.bpt.service.ContractInvoiceDetailService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.util.ERPPanel;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
@@ -19,6 +26,8 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
@@ -36,10 +45,13 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	private ERPPanel panel;
 	private BeanItemContainer<ContractCost> container;
 	private Table table;
+	private Button costCancel;
 
 	private ERPPanel otherPanel;
 	private BeanItemContainer<ContractCost> otherContainer;
 	private Table otherTable;
+	@Autowired
+	private ContractInvoiceDetailService contractInvoiceDetailService;
 
 	public ContractDetailCostView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -168,7 +180,51 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 					browseContractCostWindow.setWidth("500px");
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
+				
+				costCancel = new Button("Cancle");
+				costCancel.addStyleName("link erp-txt-blue");
+				operationLayout.addComponent(costCancel);
+				costCancel.addClickListener(e -> {
 
+					// 消息提示框
+					MessageBox box = new MessageBox();
+					box.setBtnConfirmIcon();
+					box.setInfo("Do You Want to Cancel this Cost?");
+					box.setYesBtnEvent(new ClickListener() {
+						@Override
+						public void buttonClick(ClickEvent event) {
+							// 保存的提示确认框
+							box.close();
+ 
+							ContractCost cc = new ContractCost();
+							cc.setId(elementData.getId());
+							List<ContractInvoiceDetail> contractInvoiceList = contractInvoiceDetailService
+									.findByContractCost(cc);
+							if (contractInvoiceList.size() > 0) {
+								NotificationUtil.error("The cost has been associated with the invoice，it can not be cancelled");
+								return;
+							} else {
+								//选取
+								Item item = new Item();
+								item.setId(ItemConstants.ITEM_COST_CANCEL);
+								ContractCost cost = contractCostService.findById(elementData.getId());
+								cost.setStatus(item);
+								contractCostService.save(cost);
+								
+								initDate(contract);
+							}
+						}
+					});
+					box.setNoBtnEvent(new ClickListener() {
+						@Override
+						public void buttonClick(ClickEvent event) {
+							box.close();
+						}
+					});
+					UI.getCurrent().addWindow(box);
+
+				});
+				
 				return operationLayout;
 			}
 		});
@@ -311,6 +367,53 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
 				operationLayout.addComponents(editButton, BrowseBtn);
+				
+				costCancel = new Button("Cancle");
+				costCancel.addStyleName("link erp-txt-blue");
+				operationLayout.addComponent(costCancel);
+				costCancel.addClickListener(e -> {
+
+					// 消息提示框
+					MessageBox box = new MessageBox();
+					box.setBtnConfirmIcon();
+					box.setInfo("Do You Want to Cancel this Cost?");
+					box.setYesBtnEvent(new ClickListener() {
+						@Override
+						public void buttonClick(ClickEvent event) {
+							// 保存的提示确认框
+							box.close();
+
+							ContractCost cc = new ContractCost();
+							cc.setId(elementData.getId());
+							List<ContractInvoiceDetail> contractInvoiceList = contractInvoiceDetailService
+									.findByContractCost(cc);
+							if (contractInvoiceList.size() > 0) {
+								NotificationUtil.error("The cost has been associated with the invoice，it can not be cancelled");
+								return;
+							} else {
+								//选取
+								Item item = new Item();
+								item.setId(ItemConstants.ITEM_COST_CANCEL);
+								ContractCost cost = contractCostService.findById(elementData.getId());
+								cost.setStatus(item);
+								contractCostService.save(cost);
+								
+								initDate(contract);
+							}
+						}
+					});
+					box.setNoBtnEvent(new ClickListener() {
+						@Override
+						public void buttonClick(ClickEvent event) {
+							box.close();
+						}
+					});
+					UI.getCurrent().addWindow(box);
+
+				});
+				
+				
+				
 				return operationLayout;
 			}
 		});

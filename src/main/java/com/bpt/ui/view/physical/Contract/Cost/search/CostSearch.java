@@ -11,14 +11,18 @@ import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractCostService;
+import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.CostSearchService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.CostDecorator;
 import com.bpt.ui.view.physical.Contract.Cost.CostView;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -32,6 +36,8 @@ import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
+import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.MenuBar.Command;
@@ -50,16 +56,19 @@ public class CostSearch extends CustomComponent {
 	private CostSearchService costSearchService;
 	@Autowired
 	private ContractCostService contractCostService;
+	@Autowired
+	private ContractInvoiceDetailService contractInvoiceDetailService;
 
 	private CostView costView;
 	private MenuBar statusMenuBar;
 	private BeanItemContainer<CostResponse> container;
 	private Button setCostRequest;
 	private Button addCost;
+	private Button costCancel;
 
 	private CostRequest costRequest = new CostRequest();
 
-	public CostSearch(Item costRole,CostView costView) {
+	public CostSearch(Item costRole, CostView costView) {
 		costRequest.setCostRole(costRole);
 		this.costView = costView;
 	}
@@ -129,7 +138,7 @@ public class CostSearch extends CustomComponent {
 		table.setRowHeaderMode(RowHeaderMode.INDEX);
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
-		
+
 		table.setFilterDecorator(new CostDecorator());
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
@@ -162,8 +171,54 @@ public class CostSearch extends CustomComponent {
 					editButton.addStyleName("link erp-txt-blue");
 				}
 
+				costCancel = new Button("Cancle");
+				costCancel.addStyleName("link erp-txt-blue");
+				operationLayout.addComponent(costCancel);
+				costCancel.addClickListener(e -> {
+
+					// 消息提示框
+					MessageBox box = new MessageBox();
+					box.setBtnConfirmIcon();
+					box.setInfo("Do You Want to Cancel this Cost?");
+					box.setYesBtnEvent(new ClickListener() {
+						@Override
+						public void buttonClick(ClickEvent event) {
+							// 保存的提示确认框
+							box.close();
+
+							ContractCost cc = new ContractCost();
+							cc.setId(costResponse.getCostId());
+							List<ContractInvoiceDetail> contractInvoiceList = contractInvoiceDetailService
+									.findByContractCost(cc);
+							if (contractInvoiceList.size() > 0) {
+								NotificationUtil
+										.error("The cost has been associated with the invoice，it can not be cancelled");
+								return;
+							} else {
+								// 选取
+								Item item = itemService.findById(ItemConstants.ITEM_COST_CANCEL);
+								ContractCost cost = contractCostService.findById(costResponse.getCostId());
+								cost.setStatus(item);
+								contractCostService.save(cost);
+
+								refresh(item);
+
+							}
+						}
+					});
+					box.setNoBtnEvent(new ClickListener() {
+						@Override
+						public void buttonClick(ClickEvent event) {
+							box.close();
+						}
+					});
+					UI.getCurrent().addWindow(box);
+
+				});
+
 				return operationLayout;
 			}
+
 		});
 
 		container = new BeanItemContainer<>(CostResponse.class);
@@ -190,6 +245,26 @@ public class CostSearch extends CustomComponent {
 				"action");
 
 		return table;
+	}
+
+	/**
+	 * 修改状态后
+	 * 
+	 * @param status
+	 */
+	private void refresh(Item status) {
+
+		for (MenuItem it : statusMenuBar.getItems()) {
+			it.setChecked(false);
+			if (status.getName().equals(it.getText())) {
+				it.setChecked(true);
+				costRequest.setStatus(status);
+			}
+		}
+
+		List<CostResponse> costResponses = costSearchService.findCostBySql(costRequest);
+		container.removeAllItems();
+		container.addAll(costResponses);
 	}
 
 	private CssLayout buildMenuBar() {
