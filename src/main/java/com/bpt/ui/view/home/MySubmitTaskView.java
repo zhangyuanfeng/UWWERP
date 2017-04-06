@@ -13,11 +13,8 @@ import org.activiti.engine.task.TaskQuery;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.tepi.filtertable.paged.PagedFilterTable;
 
-import com.bpt.activiti.view.ComodityCostConfirmView;
-import com.bpt.activiti.view.ContractApproveView;
-import com.bpt.activiti.view.LCApproveView;
-import com.bpt.activiti.view.PaymentApproveView;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -30,26 +27,23 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.activiti.ApprovalView;
 import com.bpt.ui.view.activiti.TaskView;
-import com.bpt.ui.view.finance.LC.EditLCWindow;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
-import com.bpt.ui.view.finance.LC.LCFinanceView;
-import com.bpt.ui.view.physical.intention.detail.IntentionDetailView;
 import com.bpt.util.NumberUtils;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
-import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.CustomTable.ColumnGenerator;
+import com.vaadin.ui.CustomTable.RowHeaderMode;
 
 @SuppressWarnings("serial")
 @Component
@@ -81,16 +75,14 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
     @Autowired
     public ContractPaymentService contractPaymentService;
     
-    private BeanItemContainer container;
+    private BeanItemContainer<TaskRespond> container;
     
-    private Table table;
+   // private Table table;
+    private PagedFilterTable<IndexedContainer>  table;
     
     private User user;
-    
-    private ApplicationContext context;
-    
+       
 	public MySubmitTaskView(@Autowired ApplicationContext context) {
-		this.context = context;
 		setCaption("My Submit Task");
 		
 		taskService = context.getBean(TaskService.class);
@@ -108,7 +100,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 	public void init() {
 		setSizeFull();
 		
-		container = new BeanItemContainer<Task>(Task.class);
+		container = new BeanItemContainer<TaskRespond>(TaskRespond.class);
 		
 		user = getCurrentUser();
 		
@@ -119,9 +111,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		
-		//mainLayout.addComponent(new Label("MainPage"));
-		
-		mainLayout.addComponent(new Label("Pending Action List"));
+		mainLayout.addComponent(new Label("My Submit Task"));
 		
 		//表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
@@ -130,146 +120,10 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 		mainLayout.addComponent(contentLayout);
 		mainLayout.setExpandRatio(contentLayout,1f);
 		
-		table = new Table();
+		//筛选功能的表格布局
+		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
 		table.setSizeFull();
-		table.addStyleName("erp-table erp-table-striped");
-		table.setContainerDataSource(container);
-		
-		table.setColumnHeader("taskId","Task Id");
-		table.setColumnHeader("processName","Process Name");
-		table.setColumnHeader("taskName","Task Name");
-		table.setColumnHeader("taskRef","Task Reference");
-		table.setColumnHeader("taskTime","Task Time");
-		table.setColumnHeader("eventUser","Submit By");
-		table.setColumnHeader("action","Action");
-		
-		table.addGeneratedColumn("taskId", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Task elementData = (Task) itemId;
-		    	return new Label(elementData.getId());
-		    	
-		    }
-		});
-		
-		table.addGeneratedColumn("processName", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Task elementData = (Task) itemId;
-		    	String processId = elementData.getProcessDefinitionId();
-		    	ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery().processDefinitionId(processId).singleResult();		    	
-		    	return new Label(processDefinition.getName());
-		    	
-		    }
-		});
-		
-		table.addGeneratedColumn("taskName", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Task elementData = (Task) itemId;
-		    	return new Label(elementData.getName());
-		    	
-		    }
-		});
-		
-		table.addGeneratedColumn("taskRef", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Task elementData = (Task) itemId;
-		    	
-		    	String costId = (String) taskService.getVariable(elementData.getId(), "eventId"); 	
-		    	String costType = (String) taskService.getVariable(elementData.getId(), "eventType");  	    	
-		    	String refNo = "";
-		    	
-		    	if(costType.equals("Contract")){  		
-		    		Contract contract = contractService.findById(NumberUtils.parseInt(costId));
-			        if(contract !=null){
-			        	refNo = contract.getContractId();
-			        }
-		    	}
-		    	
-		    	if(costType.equals("ComodityCost")||costType.equals("Cost")){
-		    		
-		    		ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
-			        if(contractCost !=null){
-			        	refNo = contractCost.getContract().getContractId();
-			        }
-		    	}
-		    	
-		    	if(costType.equals("LC")){
-		    		
-		    		Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
-			        if(contractCost !=null){
-			        	refNo = contractCost.getLcReference();
-			        }
-		    	}
 
-		    	if(costType.equals("Payment")){
-		    		ContractPayment payment = contractPaymentService
-							.findById(NumberUtils.parseInt(costId));
-			        if(payment !=null){
-			        	refNo = payment.getPaymentRef();
-			        }
-		    	}
-		    	
-		    	if(costType.equals("Invoice")){
-		    		ContractInvoice invoice = contractInvoiceService
-							.findById(NumberUtils.parseInt(costId));
-			        if(invoice !=null){
-			        	refNo = invoice.getInvoiceRef();
-			        }
-		    	}
-		    	
-		    	return new Label(refNo);
-		    	
-		    }
-		});
-		
-		table.addGeneratedColumn("taskTime", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Task elementData = (Task) itemId;
-		    	return new Label(elementData.getCreateTime().toString());
-		    	
-		    }
-		});
-		
-		table.addGeneratedColumn("eventUser", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Task elementData = (Task) itemId;
-		    	return new Label((String) taskService.getVariable(elementData.getId(), "eventUser"));
-		    	
-		    }
-		});
-		
-		table.addGeneratedColumn("action", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	Task elementData = (Task) itemId;	    	
-		    	Button Approve = new Button("View"); 
-		    	Approve.addClickListener(e->{
-			    		UI.getCurrent().getNavigator().navigateTo(TaskView.TASK_VIEW);
-			    		TaskView view = (TaskView) UI.getCurrent().getNavigator().getCurrentView();
-			    		view.initData(elementData);
-
-		    	});
-		    	
-		    	return Approve;
-		    	
-		    }
-		});
-		
-		table.setVisibleColumns("taskId","processName","taskName","taskRef","taskTime","eventUser","action");
-		table.setWidth("100%");
-		
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table,1f);
 		refreshPendingList();
@@ -277,6 +131,54 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 
 	}
 	
+	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
+		table = new PagedFilterTable<IndexedContainer>();
+		table.setSizeFull();
+		table.setFilterBarVisible(true);
+		table.addStyleName("erp-table erp-table-striped");
+		
+		table.setSelectable(true);
+		table.setImmediate(true);
+		table.setMultiSelect(true);
+ 
+		table.setRowHeaderMode(RowHeaderMode.INDEX);
+		table.setColumnReorderingAllowed(true);
+		table.setColumnCollapsingAllowed(true);
+		
+		List<Task> taskList=taskService.createTaskQuery().list();	
+		getTaskRespondList(taskList);
+		table.setContainerDataSource(container);
+		
+		table.setColumnHeader("taskId","Task Id");
+		table.setColumnHeader("processName","Process Name");
+		table.setColumnHeader("taskName","Task Name");
+		table.setColumnHeader("taskRef","Task Reference");
+		table.setColumnHeader("taskTime","Task Time");	
+		table.setColumnHeader("eventUser","Submit By");
+		table.setColumnHeader("action","Action");
+
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+		    	TaskRespond taskRespond = (TaskRespond) itemId;	  		    	
+		    	Button approve = new Button("View"); 
+		    	approve.addClickListener(e->{
+		    		Task elementData=taskService.createTaskQuery().taskId(taskRespond.getTaskId()).orderByTaskId().desc().singleResult();
+			    		UI.getCurrent().getNavigator().navigateTo(TaskView.TASK_VIEW);
+			    		TaskView view = (TaskView) UI.getCurrent().getNavigator().getCurrentView();
+			    		view.initData(elementData);
+		    	});
+
+				return approve;
+			}
+		});
+		
+		table.setVisibleColumns("taskId","processName","taskName","taskRef","taskTime","eventUser","action");
+		table.setWidth("100%");
+
+		return table;
+	}
 	
 	@Override
 	public void enter(ViewChangeEvent event) {
@@ -285,12 +187,83 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 	
 	public void refreshPendingList(){
 		TaskQuery usertask = taskService.createTaskQuery().processVariableValueEquals("eventUser", (String) user.getUserid());
-		List<Task> listApproveTask = new Vector();
+		List<Task> listApproveTask = new Vector<Task>();
+		for(Task task:usertask.list()){
+			listApproveTask.add(task);
+		}
 		container.removeAllItems();
-		container.addAll(usertask.list());
+		getTaskRespondList(listApproveTask);
 		table.setPageLength(table.getItemIds().size());
 	}
 
+	public void getTaskRespondList(List<Task> taskList){
+		List<TaskRespond> taskRespondList=new Vector<TaskRespond>();
+		for(Task task:taskList){
+			TaskRespond taskRespond=new TaskRespond();
+			//taskId
+			taskRespond.setTaskId(task.getId());
+			//processName
+	    	String processId = task.getProcessDefinitionId();
+	    	ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery().processDefinitionId(processId).singleResult();
+			taskRespond.setProcessName(processDefinition.getName());
+			//taskName
+			taskRespond.setTaskName(task.getName());
+			
+			//taskRef
+	    	String costId = (String) taskService.getVariable(task.getId(), "eventId"); 	
+	    	String costType = (String) taskService.getVariable(task.getId(), "eventType");  	    	
+	    	String refNo = "";
+	    	
+	    	if(costType.equals("Contract")){  		
+	    		Contract contract = contractService.findById(NumberUtils.parseInt(costId));
+		        if(contract !=null){
+		        	refNo = contract.getContractId();
+		        }
+	    	}
+	    	
+	    	if(costType.equals("ComodityCost")||costType.equals("Cost")){
+	    		
+	    		ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
+		        if(contractCost !=null){
+		        	refNo = contractCost.getContract().getContractId();
+		        }
+	    	}
+	    	
+	    	if(costType.equals("LC")){
+	    		
+	    		Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
+		        if(contractCost !=null){
+		        	refNo = contractCost.getLcReference();
+		        }
+	    	}
+
+	    	if(costType.equals("Payment")){
+	    		ContractPayment payment = contractPaymentService
+						.findById(NumberUtils.parseInt(costId));
+		        if(payment !=null){
+		        	refNo = payment.getPaymentRef();
+		        }
+	    	}
+	    	
+	    	if(costType.equals("Invoice")){
+	    		ContractInvoice invoice = contractInvoiceService
+						.findById(NumberUtils.parseInt(costId));
+		        if(invoice !=null){
+		        	refNo = invoice.getInvoiceRef();
+		        }
+	    	}
+			taskRespond.setTaskRef(refNo);
+			
+			//taskTime
+			taskRespond.setTaskTime(task.getCreateTime());
+			//eventUser
+			taskRespond.setEventUser((String) taskService.getVariable(task.getId(), "eventUser"));
+
+			taskRespondList.add(taskRespond);			
+		}
+		container.addAll(taskRespondList);
+	}
+	
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}

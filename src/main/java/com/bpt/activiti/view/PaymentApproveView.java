@@ -8,7 +8,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.activiti.view.template.PaymentContactTTTemplate;
-import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.service.ContractPaymentDetailService;
@@ -22,7 +21,6 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -186,7 +184,7 @@ public class PaymentApproveView extends CustomComponent {
 		mainLayout.addComponent(table);
 
 		// Download File
-		downloadFile = new Button("Dowmnload File");
+		downloadFile = new Button("Download File");
 		downloadFile.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(downloadFile);
 		mainLayout.setComponentAlignment(downloadFile, Alignment.MIDDLE_CENTER);

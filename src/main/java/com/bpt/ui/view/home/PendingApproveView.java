@@ -28,8 +28,6 @@ import com.bpt.ui.view.activiti.ApprovalView;
 import com.bpt.ui.view.activiti.NoticeView;
 import com.bpt.ui.view.finance.LC.EditLCWindow;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
-import com.bpt.ui.view.report.OperationFilterDecorator;
-import com.bpt.ui.view.report.OperationFilterGenerator;
 import com.bpt.util.NumberUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -161,8 +159,6 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 		table.setRowHeaderMode(RowHeaderMode.INDEX);
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
-		table.setFilterDecorator(new OperationFilterDecorator());
-		table.setFilterGenerator(new OperationFilterGenerator());
 		
 		List<Task> taskList=taskService.createTaskQuery().list();
 		//将task转换成taskRespond
@@ -220,7 +216,7 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 	
 	public void refreshPendingList(){
 		TaskQuery usertask = taskService.createTaskQuery().taskCandidateUser((String) user.getUserid());
-		List<Task> listApproveTask = new Vector();
+		List<Task> listApproveTask = new Vector<Task>();
 		for(Task task:usertask.list()){
 			if(task.getTaskDefinitionKey().startsWith("Approve")){
 				listApproveTask.add(task);
@@ -254,7 +250,7 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 	}
 
 	public void getTaskRespond(List<Task>  taskList){
-		List<TaskRespond> taskRespondList=new Vector(); 
+		List<TaskRespond> taskRespondList=new Vector<TaskRespond>(); 
 
 		for(Task task:taskList){
 			//taskId
