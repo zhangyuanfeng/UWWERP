@@ -26,6 +26,8 @@ public interface ContractInvoiceDetailRepository extends CrudRepository<Contract
 	public ContractInvoiceDetail findById(Integer id);
 
 	public List<ContractInvoiceDetail> findByContractCostContract(Contract type);
+	
+	public List<ContractInvoiceDetail> findByContractCost(ContractCost contractCost);
 
 	public List<ContractInvoiceDetail> findByContractInvoice(ContractInvoice contractInvoice);
 

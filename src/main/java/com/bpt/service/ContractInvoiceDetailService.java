@@ -357,5 +357,9 @@ public class ContractInvoiceDetailService {
 		
 	}
 	
+	public List<ContractInvoiceDetail> findByContractCost(ContractCost contractCost){
+		return contractInvoiceDetailRepository.findByContractCost(contractCost);
+	}
+	
 	
 }
