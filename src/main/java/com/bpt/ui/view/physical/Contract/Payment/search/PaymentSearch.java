@@ -126,7 +126,6 @@ public class PaymentSearch extends CustomComponent {
 		table.setImmediate(true);
 		table.setMultiSelect(true);
 
-
 		table.setRowHeaderMode(RowHeaderMode.INDEX);
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
@@ -172,7 +171,6 @@ public class PaymentSearch extends CustomComponent {
 		});
 
 		container = new BeanItemContainer<>(PaymentResponse.class);
-		table.setPageLength(container.size());
 		table.setContainerDataSource(container);
 
 		// 控制标题
