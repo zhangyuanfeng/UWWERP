@@ -1105,6 +1105,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(ConSubmit);
 
 			mainInfoPanel.addHeaderComponents(ConCancel);
+			mainInfoPanel.addHeaderComponents(StatusSigned);
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
 
@@ -1578,7 +1579,7 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusSigned.setVisible(false);
 			StatusFulfilled.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
-			Edit.setVisible(false);
+			Edit.setVisible(true);
 			upload.setEnabled(true);
 			StatusSigned.setVisible(true);
 			StatusFulfilled.setVisible(false);

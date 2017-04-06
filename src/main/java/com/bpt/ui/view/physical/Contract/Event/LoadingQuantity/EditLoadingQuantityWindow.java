@@ -31,6 +31,9 @@ import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Port;
+import com.bpt.entity.PriceComponentDetail;
+import com.bpt.entity.PriceIndex;
+import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.Ship;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
@@ -39,6 +42,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.PortService;
+import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
@@ -92,6 +96,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	private BLResourceMappingService bLResourceMappingService;
 	@Autowired
 	private BLMappingService bLMappingService;
+	@Autowired
+	private ResourceComponentService resourceComponentService;
 
 	// 上传
 	private Upload upload;
@@ -776,6 +782,17 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 
 			billLadingService.save(bill);
 			bLResourceMappingService.save(mapping);
+			
+			ResourceComponent newresourcecomponentEvent = new ResourceComponent();
+			newresourcecomponentEvent.setContractresource(mapping.getContractResource());
+			PriceIndex priceComponent = new PriceIndex();
+			priceComponent.setId(ItemConstants.PRICE_INDEX_WMT);
+			newresourcecomponentEvent.setPriceComponent(priceComponent);
+			newresourcecomponentEvent.setBl(bill);
+			newresourcecomponentEvent.setComponentName(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
+			newresourcecomponentEvent.setValue(bill.getWeight());
+			resourceComponentService.save(newresourcecomponentEvent);
+			
 		}
 
 		// 卖盘

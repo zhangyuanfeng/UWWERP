@@ -313,7 +313,7 @@ public class AddNoticeDebetWindow extends Window{
 			}
 			
 			//取出表格中输入的金额,判断是否为空
-			TextField debetAmountSelect = (TextField) (item.getItemProperty("amount").getValue());
+			Label debetAmountSelect = (Label) (item.getItemProperty("amount").getValue());
 		     if(debetAmountSelect.getValue().equals("")){
 		    	   NotificationUtil.error("Please input a number in debit/credit amount");
 		    	   return null;

@@ -105,7 +105,7 @@ public class ContractRequest {
 		}
 
 		RowMapper<ContractRespond> rm = new BeanPropertyRowMapper<ContractRespond>(ContractRespond.class);
-		System.out.println(sql);
+		//System.out.println(sql);
 		return query.query(sql, rm);
 
 	}

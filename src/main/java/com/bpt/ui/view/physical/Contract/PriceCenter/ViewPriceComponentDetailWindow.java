@@ -143,9 +143,10 @@ public class ViewPriceComponentDetailWindow extends Window {
 		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
 		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(
 	    		contractResourcePrice.getContractResource(),ParameterPeriod,unitIndex);
-		Double DMT  =(new BigDecimal(resourceComponent.getValue() * ((100 - unitComponent.getValue())/100))).setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue(); 
-;
-		
+		Double DMT = 0D;
+		if(unitComponent!=null){
+			DMT  =(new BigDecimal(resourceComponent.getValue() * ((100 - unitComponent.getValue())/100))).setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
+		}
 	    
 		Object[] linesTypicalDMT = new Object[4] ;
 		linesTypicalDMT[0] = new Label("DMT");

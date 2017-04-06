@@ -608,9 +608,10 @@ public class ContractPriceCenterView extends CustomComponent {
     		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
     		ResourceComponent unitComponent = 
     				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, (String) provisionalparameterPeriod.getValue(), unitIndex);
-    		
-    		BigDecimal moisture = new BigDecimal(100 - unitComponent.getValue());
-    		DMTamount = moisture.multiply(WMTamount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+    		if(unitComponent!=null){
+	    		BigDecimal moisture = new BigDecimal(100 - unitComponent.getValue());
+	    		DMTamount = moisture.multiply(WMTamount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+    		}
 	    }
 			
 		for (Iterator ids = provisionalPriceTable.getItemIds().iterator(); ids.hasNext();) {
@@ -696,9 +697,10 @@ public class ContractPriceCenterView extends CustomComponent {
     		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
     		ResourceComponent unitComponent = 
     				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, parameterPeriod, unitIndex);
-    		
-    		BigDecimal moisture = new BigDecimal(100 - unitComponent.getValue());
-    		DMTamount = moisture.multiply(WMTamount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+    		if(unitComponent !=null){
+    			BigDecimal moisture = new BigDecimal(100 - unitComponent.getValue());
+    			DMTamount = moisture.multiply(WMTamount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+    		}
 	    }
 	
 		
