@@ -10,26 +10,24 @@ import com.bpt.entity.PriceComponentDetail;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.price.PriceManageView;
+import com.bpt.ui.view.manage.price.priceFormula.PriceFormulaWindow;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
-import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -44,9 +42,12 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 	private TextField componentName;
 	private TextField componentDetail;
 	private Button submit;
+	private Button add;
 	private EditPricePresenter presenter;
+	private ApplicationContext context;
 	
 	public EditPriceViewImpl(@Autowired ApplicationContext context){
+		this.context=context;
 		initUI();
 		initEvent();
 		presenter=context.getBean(EditPricePresenter.class,this);			
@@ -118,8 +119,15 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 		componentDetailLayout.addComponent(componentDetailLabel);
 		componentDetail =new TextField();
 		componentDetail.addStyleName("erp-form-control");
-		componentDetailLayout.addComponent(componentDetail);
-		componentDetailLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
+//		componentDetailLayout.addComponent(componentDetail);
+//		componentDetailLayout.addComponent(new Label("&nbsp;", ContentMode.HTML));
+		componentDetail.setEnabled(false);
+		add = new Button(FontAwesome.PLUS);
+		add.addStyleName("erp-input-addon");
+		CssLayout grouplayout = new CssLayout(componentDetail, add);
+		grouplayout.setWidth("240px");
+		grouplayout.addStyleName("erp-input-group");
+		componentDetailLayout.addComponent(grouplayout);
 		
 
 		setCompositionRoot(mainLayout);
@@ -155,6 +163,11 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 			presenter.delete();
 		});
 
+		add.addClickListener(e->{
+			PriceFormulaWindow window = context.getBean(PriceFormulaWindow.class);
+			window.getExpression(componentDetail);
+			UI.getCurrent().addWindow(window);
+		});
 	}
 
 	@Override
