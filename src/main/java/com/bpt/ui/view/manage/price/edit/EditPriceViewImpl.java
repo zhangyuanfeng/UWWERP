@@ -1,31 +1,27 @@
 package com.bpt.ui.view.manage.price.edit;
 
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
 import com.bpt.entity.Item;
 import com.bpt.entity.PriceComponentDetail;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.price.PriceManageView;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -152,11 +148,23 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 		
 		// 删除
 		delete.addClickListener(e -> {
-			presenter.delete();
+			UI.getCurrent().addWindow(buildDeletePriceMessageBox());
 		});
 
 	}
-
+	public MessageBox buildDeletePriceMessageBox(){
+		// Price删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			// 删除
+			presenter.delete();
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
 	@Override
 	public void showError(String info) {
 		Notification.show(info);
@@ -178,7 +186,6 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
 		
 	}
 

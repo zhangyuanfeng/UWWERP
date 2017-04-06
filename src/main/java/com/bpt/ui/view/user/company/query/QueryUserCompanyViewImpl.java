@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.entity.UserCompany;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.user.UserMemberView;
 import com.bpt.ui.view.user.company.create.CreateUserCompanyWindowImpl;
@@ -210,9 +211,7 @@ public class QueryUserCompanyViewImpl extends CustomComponent implements BaseVie
 				Button deleteButton = new Button("Delete");
 				deleteButton.setStyleName("link");
 				deleteButton.addClickListener(e -> {
-
-					DeleteUserCompanyWindow window = context.getBean(DeleteUserCompanyWindow.class, elementData);
-					UI.getCurrent().addWindow(window);
+					UI.getCurrent().addWindow(buildDeleteCompanyMessageBox(elementData));
 				});				
 				
 				operationLayout.addComponents(deleteButton);
@@ -226,7 +225,24 @@ public class QueryUserCompanyViewImpl extends CustomComponent implements BaseVie
 		
 		return table;
 	}
-	
+	public MessageBox buildDeleteCompanyMessageBox(UserCompany elementData){
+		// Company删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			// 删除
+			deleteCompany(elementData);
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
+	// 删除公司
+	public void deleteCompany(UserCompany elementData){
+		presenter.delete(elementData);
+		search();
+	}
 	public void showCompanyList(List<UserCompany> list) {
 		container.removeAllItems();
 		container.addAll(list);

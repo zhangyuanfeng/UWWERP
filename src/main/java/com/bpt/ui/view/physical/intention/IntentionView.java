@@ -12,6 +12,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailAddView;
@@ -57,7 +58,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 	private Button searchBtn;
 	private ApplicationContext context;
 	private OfferRespond offerRespond;
-	
+
 	public IntentionView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contractService = context.getBean(ContractService.class);
@@ -108,7 +109,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 	private VerticalLayout buildTable() {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
-        
+
 		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
 		return mainLayout;
@@ -119,18 +120,18 @@ public class IntentionView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 		filterTable.addStyleName("erp-table erp-table-striped");
- 
+
 		filterTable.setSelectable(true);
 		filterTable.setImmediate(true);
 		filterTable.setMultiSelect(true);
- 
-        filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-        filterTable.setColumnReorderingAllowed(true);
-        filterTable.setColumnCollapsingAllowed(true);
-        filterTable.setFilterDecorator(new OperationFilterDecorator());
-        filterTable.setFilterGenerator(new OperationFilterGenerator());
-        
-        
+
+		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
+		filterTable.setColumnReorderingAllowed(true);
+		filterTable.setColumnCollapsingAllowed(true);
+		filterTable.setFilterDecorator(new OperationFilterDecorator());
+		filterTable.setFilterGenerator(new OperationFilterGenerator());
+
+
 		List<OfferRespond> respondOfferList = requestOffer.queryOffer(null);
 		container = new BeanItemContainer<OfferRespond>(OfferRespond.class);
 		container.addAll(respondOfferList);
@@ -149,7 +150,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("action", "Action");
 
 		filterTable.addGeneratedColumn("offerDate", new ColumnGenerator() {
-			
+
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				OfferRespond contractRespond =(OfferRespond) itemId;
@@ -157,10 +158,10 @@ public class IntentionView extends CustomComponent implements BaseView {
 				if(contractRespond.getOfferDate()==null)
 					return   new Label();
 				else						
-				   return   new Label(sdf.format(contractRespond.getOfferDate()));
+					return   new Label(sdf.format(contractRespond.getOfferDate()));
 			}
 		});
-		
+
 		filterTable.addGeneratedColumn("contractRef", new ColumnGenerator() {
 
 			@Override
@@ -178,44 +179,62 @@ public class IntentionView extends CustomComponent implements BaseView {
 				return operationLayout;
 			}
 		});
-		
+
 		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
 
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				OfferRespond respondOffer = (OfferRespond) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
+				// remove按钮
 				Button removeButton = new Button("Remove");
 				removeButton.addStyleName("link erp-txt-blue");
 				operationLayout.addComponent(removeButton);
 				removeButton.addClickListener(e -> {
-					if(respondOffer.getContractId()!=null){
-						Contract contract=contractService.findById(respondOffer.getContractId());
-						List<Contractresource> contractresourceList=contractresourceService.findByContract(contract);
-						if(contractresourceList.size()>0){
-							for(Contractresource contractresource:contractresourceList){
-								contractresourceService.delete(contractresource);
-							}
-						}							
-						contractService.delete(contract);
-					}	
-					refresh();
+					UI.getCurrent().addWindow(buildDeleteOfferMessageBox(respondOffer));
 				});
 				return operationLayout;
 			}
 		});
-		
+
 		filterTable.setVisibleColumns("contractRef", "statusName","roleName", "offerCounterparty", "contractResourceRef",
 				"commodity", "quantity", "price", "operationUser", "offerDate","action");
 
 		return filterTable;
 	}
+	public MessageBox buildDeleteOfferMessageBox(OfferRespond respondOffer){
+		// Offer删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			// 删除
+			deleteOffer(respondOffer);
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
+	public void deleteOffer(OfferRespond respondOffer){
 
+		if(respondOffer.getContractId()!=null){
+			Contract contract=contractService.findById(respondOffer.getContractId());
+			List<Contractresource> contractresourceList=contractresourceService.findByContract(contract);
+			if(contractresourceList.size()>0){
+				for(Contractresource contractresource:contractresourceList){
+					contractresourceService.delete(contractresource);
+				}
+			}							
+			contractService.delete(contract);
+		}	
+		refresh();
+	
+	}
 	public void initEvent() {
 		addIntention.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(IntentionDetailAddView.INTENTION_ADD);
 		});
-		
+
 		searchBtn.addClickListener(e -> {
 			SearchOfferWindow window = context.getBean(SearchOfferWindow.class);
 			window.initData(offerRespond);
@@ -225,7 +244,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		
+
 	}
 
 	public void refresh() {
@@ -233,31 +252,31 @@ public class IntentionView extends CustomComponent implements BaseView {
 		container.addAll(requestOffer.queryOffer(offerRespond));
 	}
 	private CssLayout buildMenuBar() {
-        // 工具条布局
-        CssLayout mainLayout = new CssLayout();
-        mainLayout.setWidth("100%");
- 
-        status = new MenuBar();
-        status.addStyleName("erp-menubar");
-        mainLayout.addComponent(status);
-        List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Offer");
-        for (ContractStatus contractStatus : contractStatusList) {
+		// 工具条布局
+		CssLayout mainLayout = new CssLayout();
+		mainLayout.setWidth("100%");
+
+		status = new MenuBar();
+		status.addStyleName("erp-menubar");
+		mainLayout.addComponent(status);
+		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Offer");
+		for (ContractStatus contractStatus : contractStatusList) {
 			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);
 		}
- 
-        // 按钮
-        addIntention = new Button("New Offer");
-        addIntention.setIcon(FontAwesome.PLUS);
-        addIntention.addStyleName("erp-btn erp-primary erp-pull-right");
-        mainLayout.addComponent(addIntention);
- 
-        searchBtn = new Button("Set Condition");
-        searchBtn.setIcon(FontAwesome.SEARCH);
-        searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-        mainLayout.addComponent(searchBtn);
- 
-        return mainLayout;
-    }
+
+		// 按钮
+		addIntention = new Button("New Offer");
+		addIntention.setIcon(FontAwesome.PLUS);
+		addIntention.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(addIntention);
+
+		searchBtn = new Button("Set Condition");
+		searchBtn.setIcon(FontAwesome.SEARCH);
+		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(searchBtn);
+
+		return mainLayout;
+	}
 
 	class SearchCommand implements Command {
 

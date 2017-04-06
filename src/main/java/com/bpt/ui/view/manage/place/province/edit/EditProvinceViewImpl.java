@@ -8,6 +8,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Country;
 import com.bpt.entity.Province;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
@@ -212,7 +213,7 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 		});
 		// 删除
 		delete.addClickListener(e-> {
-				presenter.delete();
+				UI.getCurrent().addWindow(buildDeleteProvinceMessageBox());
 			});
 		// 返回
 		back.addClickListener(e->{back();});
@@ -221,7 +222,19 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 	public EditProvincePresenter getPresenter() {
 		return presenter;
 	}
-
+	public MessageBox buildDeleteProvinceMessageBox(){
+		// Province删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			// 删除
+			presenter.delete();
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
 	// 将卡片上的信息带过来
 	public void initCountry(Province province) {
 		countryComboBox.setValue(province.getCountry());
@@ -252,7 +265,6 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
 
 	}
 

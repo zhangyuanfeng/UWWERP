@@ -5,8 +5,10 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.user.user.edit.EditUserViewImpl;
 import com.bpt.ui.view.user.user.query.QueryUserViewImpl;
@@ -270,14 +272,12 @@ public class UserInfoView extends CustomComponent implements BaseView {
 					editUserMemeberWindow.setWidth("1000");
 					UI.getCurrent().addWindow(editUserMemeberWindow);
 				});
-
+                // 删除所属的Team
 				Button deleteButton = new Button("Delete");
 				operationLayout.addComponents(deleteButton);
 				deleteButton.setStyleName("link");
 				deleteButton.addClickListener(e -> {
-					presenter.deleteUserMemeber(elementData);
-
-					presenter.initUserMemeberList();
+					UI.getCurrent().addWindow(buildDeleteTeamMessageBox(elementData));
 				});
 
 				return operationLayout;
@@ -288,7 +288,22 @@ public class UserInfoView extends CustomComponent implements BaseView {
 
 		return panel;
 	}
-
+	public MessageBox buildDeleteTeamMessageBox(UserMemeber elementData){
+		// Team消息删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			deleteTeam(elementData);
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
+	public void deleteTeam(UserMemeber elementData){
+		presenter.deleteUserMemeber(elementData);
+		presenter.initUserMemeberList();
+	}
 	// 用于显示客户基本信息
 	public void initUserInfo(User user, List<UserMemeber> userMemebers) {
 		if (user.getUserid() != null)
