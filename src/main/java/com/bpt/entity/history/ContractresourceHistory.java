@@ -455,22 +455,34 @@ public class ContractresourceHistory implements BaseEntityHistory {
 		this.balQty = contractresource.getBalQty();
 		if (contractresource.getCommodity() != null) {
 			this.commodityId = contractresource.getCommodity().getId();
+		} else {
+			this.commodityId = null;
 		}
 		if (contractresource.getContract() != null) {
 			this.contractId = contractresource.getContract().getId();
+		} else {
+			this.contractId = null;
 		}
 		if (contractresource.getCounterpartyResource() != null) {
 			this.counterpartyResourceId = contractresource.getCounterpartyResource().getId();
+		} else {
+			this.counterpartyResourceId = null;
 		}
 		if (contractresource.getCurrency() != null) {
 			this.currencyId = contractresource.getCurrency().getId();
+		} else {
+			this.currencyId = null;
 		}
 		this.demurrageRate = contractresource.getDemurrageRate();
 		if (contractresource.getDischargingPort() != null) {
 			this.dischargingPortId = contractresource.getDischargingPort().getId();
+		} else {
+			this.dischargingPortId = null;
 		}
 		if (contractresource.getIncoterms() != null) {
 			this.incotermsId = contractresource.getIncoterms().getId();
+		} else {
+			this.incotermsId = null;
 		}
 		this.isFloorPrice = contractresource.getIsFloorPrice();
 		this.latestArrivalPeriodDate = contractresource.getLatestArrivalPeriodDate();
@@ -481,12 +493,16 @@ public class ContractresourceHistory implements BaseEntityHistory {
 		this.loadDateStart = contractresource.getLoadDateStart();
 		if (contractresource.getLoadPort() != null) {
 			this.loadPortId = contractresource.getLoadPort().getId();
+		} else {
+			this.loadPortId = null;
 		}
 		this.memo = contractresource.getMemo();
 		this.priceDetail = contractresource.getPriceDetail();
 		this.priceFormula = contractresource.getPriceFormula();
 		if (contractresource.getPriceUint() != null) {
 			this.priceUintId = contractresource.getPriceUint().getId();
+		} else {
+			this.priceUintId = null;
 		}
 		this.provisionalQPRemarks = contractresource.getProvisionalQPRemarks();
 		this.quantity = contractresource.getQuantity();
@@ -496,11 +512,15 @@ public class ContractresourceHistory implements BaseEntityHistory {
 		this.tolerancePlus = contractresource.getTolerancePlus();
 		if (contractresource.getUint() != null) {
 			this.uintId = contractresource.getUint().getId();
+		} else {
+			this.uintId = null;
 		}
 		this.unloadDateEnd = contractresource.getUnloadDateEnd();
 
 		if (contractresource.getSettlement() != null) {
 			this.settlementId = contractresource.getSettlement().getId();
+		} else {
+			this.settlementId = null;
 		}
 	}
 

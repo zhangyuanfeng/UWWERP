@@ -533,36 +533,54 @@ public class ContractHistory implements BaseEntityHistory {
 		this.additionalRemarks = contract.getAdditionalRemarks();
 		if (contract.getBroker() != null) {
 			this.brokerId = contract.getBroker().getId();
+		} else {
+			this.brokerId = null;
 		}
 		if (contract.getTraderId() != null) {
 			this.traderId = contract.getTraderId().getId();
+		} else {
+			this.traderId = null;
 		}
 		this.ciqDueDate = contract.getCiqDueDate();
 		this.contractDate = contract.getContractDate();
 		this.contractRef = contract.getContractId();
 		if (contract.getContractTypeId() != null) {
 			this.contractTypeId = contract.getContractTypeId().getId();
+		} else {
+			this.contractTypeId = null;
 		}
 		if (contract.getCostCenter() != null) {
 			this.costCenter = contract.getCostCenter().getId();
+		} else {
+			this.costCenter = null;
 		}
 		if (contract.getCounterpartyId() != null) {
 			this.counterpartyId = contract.getCounterpartyId().getId();
+		} else {
+			this.counterpartyId = null;
 		}
 		this.counterpartyRef = contract.getCounterpartyRef();
 		if (contract.getCreateBy() != null) {
 			this.createBy = contract.getCreateBy().getId();
+		} else {
+			this.createBy = null;
 		}
 		this.createTime = contract.getCreateTime();
 		if (contract.getCurrencyId() != null) {
 			this.currencyId = contract.getCurrencyId().getId();
+		} else {
+			this.currencyId = null;
 		}
 		this.demurrageRate = contract.getDemurrageRate();
 		if (contract.getIncorterms() != null) {
 			this.incortermsTypeId = contract.getIncorterms().getId();
+		} else {
+			this.incortermsTypeId = null;
 		}
 		if (contract.getInvoiceCounterpartyId() != null) {
 			this.invoiceCounterpartyId = contract.getInvoiceCounterpartyId().getId();
+		} else {
+			this.invoiceCounterpartyId = null;
 		}
 		this.ioNumber = contract.getIoNumber();
 		this.lastUpdateTime = contract.getLastUpdateTime();
@@ -570,46 +588,70 @@ public class ContractHistory implements BaseEntityHistory {
 		this.loadEndDate = contract.getLoadEndDate();
 		if (contract.getLoadLocation() != null) {
 			this.loadLocationId = contract.getLoadLocation().getId();
+		} else {
+			this.loadLocationId = null;
 		}
 		this.loadStartDate = contract.getLoadStartDate();
 		this.offerConfirmationDate = contract.getOfferConfirmationDate();
 		if (contract.getOfferCounterparty() != null) {
 			this.offerCounterpartyId = contract.getOfferCounterparty().getId();
+		} else {
+			this.offerCounterpartyId = null;
 		}
 		this.offerDate = contract.getOfferDate();
 		if (contract.getOfferType() != null) {
 			this.offerTypeId = contract.getOfferType().getId();
+		} else {
+			this.offerTypeId = null;
 		}
 		if (contract.getOperationUserId() != null) {
 			this.operationUserId = contract.getOperationUserId().getId();
+		} else {
+			this.operationUserId = null;
 		}
 		this.paymentDueDate = contract.getPaymentDueDate();
 		if (contract.getPaymentTermId() != null) {
 			this.paymentTermId = contract.getPaymentTermId().getId();
+		} else {
+			this.paymentTermId = null;
 		}
 		this.paymentTermsRemarks = contract.getPaymentTermsRemarks();
 		if (contract.getRegardCounterpartyId() != null) {
 			this.regardCounterpartyId = contract.getRegardCounterpartyId().getId();
+		} else {
+			this.regardCounterpartyId = null;
 		}
 		if (contract.getRoleId() != null) {
 			this.roleId = contract.getRoleId().getId();
+		} else {
+			this.roleId = null;
 		}
 		if (contract.getStatusId() != null) {
 			this.statusId = contract.getStatusId().getId();
+		} else {
+			this.statusId = null;
 		}
 		this.strategy = contract.getStrategy();
 		if (contract.getTraderId() != null) {
 			this.traderId = contract.getTraderId().getId();
+		} else {
+			this.traderId = null;
 		}
 		this.turntime = contract.getTurntime();
 		if (contract.getUpdateBy() != null) {
 			this.updateBy = contract.getUpdateBy().getId();
+		} else {
+			this.updateBy = null;
 		}
 		if (contract.getUnloadLocation() != null) {
 			this.unloadLocationId = contract.getUnloadLocation().getId();
+		} else {
+			this.unloadLocationId = null;
 		}
 		if (contract.getShipCounterpartyId() != null) {
 			this.shipCounterpartyId = contract.getShipCounterpartyId().getId();
+		} else {
+			this.shipCounterpartyId = null;
 		}
 		this.updateTime = contract.getUpdateTime();
 	}

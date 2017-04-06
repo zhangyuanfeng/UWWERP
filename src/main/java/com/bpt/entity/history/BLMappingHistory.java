@@ -114,9 +114,13 @@ public class BLMappingHistory implements BaseEntityHistory {
 		this.bLMappingId = bLMapping.getId();
 		if (bLMapping.getChildBL() != null) {
 			this.childBLId = bLMapping.getChildBL().getId();
+		} else {
+			this.childBLId = null;
 		}
 		if (bLMapping.getParentBL() != null) {
 			this.parentBLId = bLMapping.getParentBL().getId();
+		} else {
+			this.parentBLId = null;
 		}
 	}
 

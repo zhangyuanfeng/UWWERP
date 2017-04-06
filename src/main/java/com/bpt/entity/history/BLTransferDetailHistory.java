@@ -109,9 +109,13 @@ public class BLTransferDetailHistory implements BaseEntityHistory {
 		this.bLTransferDetailId = bLTransferDetail.getId();
 		if (bLTransferDetail.getbLTransfer() != null) {
 			this.bLTransferId = bLTransferDetail.getbLTransfer().getId();
+		} else {
+			this.bLTransferId = null;
 		}
 		if (bLTransferDetail.getContractEventFile() != null) {
 			this.contractEventFileId = bLTransferDetail.getContractEventFile().getId();
+		} else {
+			this.contractEventFileId = null;
 		}
 	}
 

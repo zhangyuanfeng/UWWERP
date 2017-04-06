@@ -157,6 +157,8 @@ public class DerivativeAccountProfitHistory implements BaseEntityHistory {
 		this.derivativeAccountProfitId = derivativeAccountProfit.getId();
 		if (derivativeAccountProfit.getDerivativeAccount() != null) {
 			this.derivativeAccountId = derivativeAccountProfit.getDerivativeAccount().getId();
+		} else {
+			this.derivativeAccountId = null;
 		}
 		this.initalAmount = derivativeAccountProfit.getInitalAmount();
 		this.initalDate = derivativeAccountProfit.getInitalDate();

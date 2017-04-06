@@ -167,19 +167,29 @@ public class DisportDeclarationHistory implements BaseEntityHistory {
 		this.quantity = disportDeclaration.getQuantity();
 		if (disportDeclaration.getResource() != null) {
 			this.resourceId = disportDeclaration.getResource().getId();
+		} else {
+			this.resourceId = null;
 		}
 		if (disportDeclaration.getPort() != null) {
 			this.portId = disportDeclaration.getPort().getId();
+		} else {
+			this.portId = null;
 		}
 		this.createTime = disportDeclaration.getCreateTime();
 		if (disportDeclaration.getDisportAgent() != null) {
 			this.disportAgentId = disportDeclaration.getDisportAgent().getId();
+		} else {
+			this.disportAgentId = null;
 		}
 		if (disportDeclaration.getAgentNominator() != null) {
 			this.agentNominatorId = disportDeclaration.getAgentNominator().getId();
+		} else {
+			this.agentNominatorId = null;
 		}
 		if (disportDeclaration.getCreateBy() != null) {
 			this.createBy = disportDeclaration.getCreateBy().getId();
+		} else {
+			this.createBy = null;
 		}
 		this.disportDeclarationId = disportDeclaration.getId();
 	}

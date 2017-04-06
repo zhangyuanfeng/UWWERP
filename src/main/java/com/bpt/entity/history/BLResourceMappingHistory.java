@@ -110,9 +110,13 @@ public class BLResourceMappingHistory implements BaseEntityHistory {
 		this.bLResourceMappingId = bLResourceMapping.getId();
 		if (bLResourceMapping.getBl() != null) {
 			this.blId = bLResourceMapping.getBl().getId();
+		} else {
+			this.blId = null;
 		}
 		if (bLResourceMapping.getContractResource() != null) {
 			this.contractResourceId = bLResourceMapping.getContractResource().getId();
+		} else {
+			this.contractResourceId = null;
 		}
 	}
 

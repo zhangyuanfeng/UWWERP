@@ -124,6 +124,8 @@ public class CompanyTeamHistory implements BaseEntityHistory {
 		this.costCenterCode = companyTeam.getCostCenterCode();
 		if (companyTeam.getDepartment() != null) {
 			this.departmentId = companyTeam.getDepartment().getId();
+		} else {
+			this.departmentId = null;
 		}
 		this.name = companyTeam.getName();
 	}

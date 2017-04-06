@@ -300,43 +300,65 @@ public class ContractPaymentHistory implements BaseEntityHistory {
 		this.amount = contractPayment.getAmount();
 		if (contractPayment.getBankAccount() != null) {
 			this.bankAccountId = contractPayment.getBankAccount().getId();
+		} else {
+			this.bankAccountId = null;
 		}
 		if (contractPayment.getContractId() != null) {
 			this.contractId = contractPayment.getContractId().getId();
+		} else {
+			this.contractId = null;
 		}
 		this.contractPaymentId = contractPayment.getId();
 		if (contractPayment.getCounterparty() != null) {
 			this.counterpartyId = contractPayment.getCounterparty().getId();
+		} else {
+			this.counterpartyId = null;
 		}
 		if (contractPayment.getCreateBy() != null) {
 			this.createBy = contractPayment.getCreateBy().getId();
+		} else {
+			this.createBy = null;
 		}
 		this.createTime = contractPayment.getCreateTime();
 		if (contractPayment.getCurrency() != null) {
 			this.currencyId = contractPayment.getCurrency().getId();
+		} else {
+			this.currencyId = null;
 		}
 		this.detail = contractPayment.getDetail();
 		if (contractPayment.getLc() != null) {
 			this.lcId = contractPayment.getLc().getId();
+		} else {
+			this.lcId = null;
 		}
 		this.paymentDate = contractPayment.getPaymentDate();
 		this.paymentDueDate = contractPayment.getPaymentDueDate();
 		this.paymentRef = contractPayment.getPaymentRef();
 		if (contractPayment.getPaymentStatus() != null) {
 			this.paymentStatusId = contractPayment.getPaymentStatus().getId();
+		} else {
+			this.paymentStatusId = null;
 		}
 		if (contractPayment.getPaymentTerm() != null) {
 			this.paymentTermId = contractPayment.getPaymentTerm().getId();
+		} else {
+			this.paymentTermId = null;
 		}
 		if (contractPayment.getPayRole() != null) {
 			this.payRoleId = contractPayment.getPayRole().getId();
+		} else {
+			this.payRoleId = null;
 		}
 		if (contractPayment.getRequester() != null) {
 			this.requester = contractPayment.getRequester().getId();
+		} else {
+			this.requester = null;
 		}
 		this.requestPaymentDate = contractPayment.getRequestPaymentDate();
 		if (contractPayment.getUpdateBy() != null) {
 			this.updateBy = contractPayment.getUpdateBy().getId();
+		} else {
+			this.updateBy = null;
 		}
 		this.updateTime = contractPayment.getUpdateTime();
 	}

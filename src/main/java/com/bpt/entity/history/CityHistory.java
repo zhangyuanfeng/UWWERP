@@ -134,6 +134,8 @@ public class CityHistory implements BaseEntityHistory {
 		this.desc = city.getDesc();
 		if (city.getProvince() != null) {
 			this.provinceId = city.getProvince().getId();
+		} else {
+			this.provinceId = null;
 		}
 	}
 

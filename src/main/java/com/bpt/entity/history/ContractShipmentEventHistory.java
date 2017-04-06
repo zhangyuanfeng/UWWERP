@@ -311,47 +311,71 @@ public class ContractShipmentEventHistory implements BaseEntityHistory {
 		this.contractShipmentEventId = contractShipmentEvent.getId();
 		if (contractShipmentEvent.getAngetNominator() != null) {
 			this.angetNominatorId = contractShipmentEvent.getAngetNominator().getId();
+		} else {
+			this.angetNominatorId = null;
 		}
 		if (contractShipmentEvent.getContract() != null) {
 			this.contractId = contractShipmentEvent.getContract().getId();
+		} else {
+			this.contractId = null;
 		}
 		if (contractShipmentEvent.getContractresource() != null) {
 			this.contractresourceId = contractShipmentEvent.getContractresource().getId();
+		} else {
+			this.contractresourceId = null;
 		}
 		this.demurrageRate = contractShipmentEvent.getDemurrageRate();
 		this.detail = contractShipmentEvent.getDetail();
 		if (contractShipmentEvent.getDisportAgent() != null) {
 			this.disportAgentId = contractShipmentEvent.getDisportAgent().getId();
+		} else {
+			this.disportAgentId = null;
 		}
 		if (contractShipmentEvent.getEventId() != null) {
 			this.eventId = contractShipmentEvent.getEventId().getId();
+		} else {
+			this.eventId = null;
 		}
 		this.eventName = contractShipmentEvent.getEventName();
 		this.eventTime = contractShipmentEvent.getEventTime();
 		if (contractShipmentEvent.getInsuranceCover() != null) {
 			this.insuranceCoverId = contractShipmentEvent.getInsuranceCover().getId();
+		} else {
+			this.insuranceCoverId = null;
 		}
 		this.insuredAmount = contractShipmentEvent.getInsuredAmount();
 		if (contractShipmentEvent.getLoadingPort() != null) {
 			this.loadingPortId = contractShipmentEvent.getLoadingPort().getId();
+		} else {
+			this.loadingPortId = null;
 		}
 		if (contractShipmentEvent.getLocation() != null) {
 			this.locationId = contractShipmentEvent.getLocation().getId();
+		} else {
+			this.locationId = null;
 		}
 		this.paramenterUpdateNeed = contractShipmentEvent.getParamenterUpdateNeed();
 		if (contractShipmentEvent.getSubeventType() != null) {
 			this.subeventTypeId = contractShipmentEvent.getSubeventType().getId();
+		} else {
+			this.subeventTypeId = null;
 		}
 		if (contractShipmentEvent.getUpdatedBy() != null) {
 			this.updatedBy = contractShipmentEvent.getUpdatedBy().getId();
+		} else {
+			this.updatedBy = null;
 		}
 		this.updatedTime = contractShipmentEvent.getUpdatedTime();
 		if (contractShipmentEvent.getUnloadingPort() != null) {
 			this.unloadingPortId = contractShipmentEvent.getUnloadingPort().getId();
+		} else {
+			this.unloadingPortId = null;
 		}
 		this.uponObl = contractShipmentEvent.getUponObl();
 		if (contractShipmentEvent.getVessel() != null) {
 			this.vesselId = contractShipmentEvent.getVessel().getId();
+		} else {
+			this.vesselId = null;
 		}
 	}
 

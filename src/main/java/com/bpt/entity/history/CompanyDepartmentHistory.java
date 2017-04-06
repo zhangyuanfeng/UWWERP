@@ -123,6 +123,8 @@ public class CompanyDepartmentHistory implements BaseEntityHistory {
 		this.companyDepartmentId = companyDepartment.getId();
 		if (companyDepartment.getCompany() != null) {
 			this.companyId = companyDepartment.getCompany().getId();
+		} else {
+			this.companyId = null;
 		}
 		this.departmentCode = companyDepartment.getDepartmentCode();
 		this.name = companyDepartment.getName();

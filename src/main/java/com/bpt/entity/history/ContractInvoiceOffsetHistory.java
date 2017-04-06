@@ -119,10 +119,14 @@ public class ContractInvoiceOffsetHistory implements BaseEntityHistory {
 		ContractInvoiceOffset contractInvoiceOffset = (ContractInvoiceOffset) obj;
 		if (contractInvoiceOffset.getContractInvoice() != null) {
 			this.contractInvoiceId = contractInvoiceOffset.getContractInvoice().getId();
+		} else {
+			this.contractInvoiceId = null;
 		}
 		this.contractInvoiceOffsetId = contractInvoiceOffset.getId();
 		if (contractInvoiceOffset.getLinkContractInvoice() != null) {
 			this.linkContractInvoiceId = contractInvoiceOffset.getLinkContractInvoice().getId();
+		} else {
+			this.linkContractInvoiceId = null;
 		}
 		this.amount = contractInvoiceOffset.getAmount();
 	}

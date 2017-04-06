@@ -207,16 +207,24 @@ public class DerivativeTransactionHistory implements BaseEntityHistory {
 		this.price = derivativeTransaction.getPrice();
 		if (derivativeTransaction.getProduct() != null) {
 			this.productId = derivativeTransaction.getProduct().getId();
+		} else {
+			this.productId = null;
 		}
 		this.tradeDate = derivativeTransaction.getTradeDate();
 		if (derivativeTransaction.getTradeType() != null) {
 			this.tradeTypeId = derivativeTransaction.getTradeType().getId();
+		} else {
+			this.tradeTypeId = null;
 		}
 		if (derivativeTransaction.getCompany() != null) {
 			this.companyId = derivativeTransaction.getCompany().getId();
+		} else {
+			this.companyId = null;
 		}
 		if (derivativeTransaction.getAccount() != null) {
 			this.accountId = derivativeTransaction.getAccount().getId();
+		} else {
+			this.accountId = null;
 		}
 	}
 

@@ -124,10 +124,14 @@ public class BLDDMappingHistory implements BaseEntityHistory {
 		this.bLDDMappingId = bLDDMapping.getId();
 		if (bLDDMapping.getDisportDeclaration() != null) {
 			this.disportDeclarationId = bLDDMapping.getDisportDeclaration().getId();
+		} else {
+			this.disportDeclarationId = null;
 		}
 		this.amount = bLDDMapping.getAmount();
 		if (bLDDMapping.getBl() != null) {
 			this.blId = bLDDMapping.getBl().getId();
+		} else {
+			this.blId = null;
 		}
 	}
 

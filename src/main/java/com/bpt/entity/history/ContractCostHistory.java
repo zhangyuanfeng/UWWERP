@@ -337,23 +337,35 @@ public class ContractCostHistory implements BaseEntityHistory {
 		this.amount = contractCost.getAmount();
 		if (contractCost.getBl() != null) {
 			this.blId = contractCost.getBl().getId();
+		} else {
+			this.blId = null;
 		}
 		if (contractCost.getCompany() != null) {
 			this.companyId = contractCost.getCompany().getId();
+		} else {
+			this.companyId = null;
 		}
 		if (contractCost.getContract() != null) {
 			this.contractId = contractCost.getContract().getId();
+		} else {
+			this.contractId = null;
 		}
 		this.contractresourceId = contractCost.getId();
 		if (contractCost.getCostType() != null) {
 			this.costTypeId = contractCost.getCostType().getId();
+		} else {
+			this.costTypeId = null;
 		}
 		if (contractCost.getCreateBy() != null) {
 			this.createBy = contractCost.getCreateBy().getId();
+		} else {
+			this.createBy = null;
 		}
 		this.createTime = contractCost.getCreateTime();
 		if (contractCost.getCurrency() != null) {
 			this.currencyId = contractCost.getCurrency().getId();
+		} else {
+			this.currencyId = null;
 		}
 		this.date = contractCost.getDate();
 		this.detail = contractCost.getDetail();
@@ -362,6 +374,8 @@ public class ContractCostHistory implements BaseEntityHistory {
 		this.payedAmount = contractCost.getPayedAmount();
 		if (contractCost.getPaymentTerm() != null) {
 			this.paymentTermId = contractCost.getPaymentTerm().getId();
+		} else {
+			this.paymentTermId = null;
 		}
 		this.quantity = contractCost.getQuantity();
 		this.quantityPeriod = contractCost.getQuantityPeriod();
@@ -369,10 +383,14 @@ public class ContractCostHistory implements BaseEntityHistory {
 		this.requestedAmount = contractCost.getRequestedAmount();
 		if (contractCost.getStatus() != null) {
 			this.statusId = contractCost.getStatus().getId();
+		} else {
+			this.statusId = null;
 		}
 		this.unit_price = contractCost.getUnit_price();
 		if (contractCost.getUpdateBy() != null) {
 			this.updateBy = contractCost.getUpdateBy().getId();
+		} else {
+			this.updateBy = null;
 		}
 		this.updateTime = contractCost.getUpdateTime();
 	}

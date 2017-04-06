@@ -244,10 +244,14 @@ public class ContractInvoiceHistory implements BaseEntityHistory {
 		this.amount = contractInvoice.getAmount();
 		if (contractInvoice.getCounterpartyId() != null) {
 			this.counterpartyId = contractInvoice.getCounterpartyId().getId();
+		} else {
+			this.counterpartyId = null;
 		}
 		this.counterpartyRef = contractInvoice.getCounterpartyRef();
 		if (contractInvoice.getCreateBy() != null) {
 			this.createBy = contractInvoice.getCreateBy().getId();
+		} else {
+			this.createBy = null;
 		}
 		this.createDate = contractInvoice.getCreateDate();
 		this.createTime = contractInvoice.getCreateTime();
@@ -255,15 +259,23 @@ public class ContractInvoiceHistory implements BaseEntityHistory {
 		this.invoiceRef = contractInvoice.getInvoiceRef();
 		if (contractInvoice.getInvoiceStatusId() != null) {
 			this.invoiceStatusId = contractInvoice.getInvoiceStatusId().getId();
+		} else {
+			this.invoiceStatusId = null;
 		}
 		if (contractInvoice.getInvoiceType() != null) {
 			this.invoiceTypeId = contractInvoice.getInvoiceType().getId();
+		} else {
+			this.invoiceTypeId = null;
 		}
 		if (contractInvoice.getLc() != null) {
 			this.lcId = contractInvoice.getLc().getId();
+		} else {
+			this.lcId = null;
 		}
 		if (contractInvoice.getUpdateBy() != null) {
 			this.updateBy = contractInvoice.getUpdateBy().getId();
+		} else {
+			this.updateBy = null;
 		}
 		this.updateTime = contractInvoice.getUpdateTime();
 	}

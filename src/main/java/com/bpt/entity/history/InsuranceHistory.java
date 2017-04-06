@@ -241,30 +241,44 @@ public class InsuranceHistory implements BaseEntityHistory {
 		Insurance insurance = (Insurance) obj;
 		if (insurance.getResource() != null) {
 			this.resourceId = insurance.getResource().getId();
+		} else {
+			this.resourceId = null;
 		}
 		this.insuranceRef = insurance.getInsuranceRef();
 		if (insurance.getStatus() != null) {
 			this.statusId = insurance.getStatus().getId();
+		} else {
+			this.statusId = null;
 		}
 		this.issueDate = insurance.getIssueDate();
 		if (insurance.getCompany() != null) {
 			this.companyId = insurance.getCompany().getId();
+		} else {
+			this.companyId = null;
 		}
 		if (insurance.getResourceCost() != null) {
 			this.resourceCostId = insurance.getResourceCost().getId();
+		} else {
+			this.resourceCostId = null;
 		}
 		if (insurance.getInsuranceCost() != null) {
 			this.insuranceCostId = insurance.getInsuranceCost().getId();
+		} else {
+			this.insuranceCostId = null;
 		}
 		this.ratio = insurance.getRatio();
 		this.fee = insurance.getFee();
 		this.paymentDate = insurance.getPaymentDate();
 		if (insurance.getCreateBy() != null) {
 			this.createBy = insurance.getCreateBy().getId();
+		} else {
+			this.createBy = null;
 		}
 		this.createTime = insurance.getCreateTime();
 		if (insurance.getUpdateBy() != null) {
 			this.updateBy = insurance.getUpdateBy().getId();
+		} else {
+			this.updateBy = null;
 		}
 		this.updateDate = insurance.getUpdateTime();
 		this.insuranceId = insurance.getId();

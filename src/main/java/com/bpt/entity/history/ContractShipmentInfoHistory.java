@@ -156,13 +156,19 @@ public class ContractShipmentInfoHistory implements BaseEntityHistory {
 		ContractShipmentInfo contractShipmentInfo = (ContractShipmentInfo) obj;
 		if (contractShipmentInfo.getContract() != null) {
 			this.contractId = contractShipmentInfo.getContract().getId();
+		} else {
+			this.contractId = null;
 		}
 		this.contractShipmentInfoId = contractShipmentInfo.getId();
 		if (contractShipmentInfo.getPort() != null) {
 			this.portId = contractShipmentInfo.getPort().getId();
+		} else {
+			this.portId = null;
 		}
 		if (contractShipmentInfo.getShip() != null) {
 			this.shipId = contractShipmentInfo.getShip().getId();
+		} else {
+			this.shipId = null;
 		}
 		this.startDate = contractShipmentInfo.getStartDate();
 		this.type = contractShipmentInfo.getType();

@@ -169,6 +169,8 @@ public class ContractEventFileHistory implements BaseEntityHistory {
 		this.contractEventFileId = contractEventFile.getId();
 		if (contractEventFile.getContractShipmentEvent() != null) {
 			this.contractShipmentEventId = contractEventFile.getContractShipmentEvent().getId();
+		} else {
+			this.contractShipmentEventId = null;
 		}
 		this.eventLinkId = contractEventFile.getEventLinkId();
 		this.eventLinkType = contractEventFile.getEventLinkType();

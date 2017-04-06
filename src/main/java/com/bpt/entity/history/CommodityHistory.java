@@ -172,6 +172,8 @@ public class CommodityHistory implements BaseEntityHistory {
 		Commodity commodity = (Commodity) obj;
 		if (commodity.getManufactory() != null) {
 			this.manufactoryId = commodity.getManufactory().getId();
+		} else {
+			this.manufactoryId = null;
 		}
 		this.cnName = commodity.getCnName();
 		this.commodityId = commodity.getId();
@@ -179,6 +181,8 @@ public class CommodityHistory implements BaseEntityHistory {
 		this.grade = commodity.getGrade();
 		if (commodity.getGroup() != null) {
 			this.groupId = commodity.getGroup().getId();
+		} else {
+			this.groupId = null;
 		}
 		this.name = commodity.getName();
 		this.shortName = commodity.getShortName();

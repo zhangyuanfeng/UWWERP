@@ -142,12 +142,16 @@ public class CommodityTypicalValueHistory implements BaseEntityHistory {
 		CommodityTypicalValue commodityTypicalValue = (CommodityTypicalValue) obj;
 		if (commodityTypicalValue.getCommodity() != null) {
 			this.commodityId = commodityTypicalValue.getCommodity().getId();
+		} else {
+			this.commodityId = null;
 		}
 		this.commodityTypicalValueId = commodityTypicalValue.getId();
 		this.maxValue = commodityTypicalValue.getMaxValue();
 		this.minValue = commodityTypicalValue.getMinValue();
 		if (commodityTypicalValue.getPriceComponent() != null) {
 			this.priceComponentId = commodityTypicalValue.getPriceComponent().getId();
+		} else {
+			this.priceComponentId = null;
 		}
 		this.standardValue = commodityTypicalValue.getStandardValue();
 	}

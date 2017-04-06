@@ -242,37 +242,57 @@ public class BLTransferHistory implements BaseEntityHistory {
 		this.bLTransferId = bLTransfer.getId();
 		if (bLTransfer.getContract() != null) {
 			this.contractId = bLTransfer.getContract().getId();
+		} else {
+			this.contractId = null;
 		}
 		this.createDate = bLTransfer.getCreateDate();
 		if (bLTransfer.getCreateUser() != null) {
 			this.createUserId = bLTransfer.getCreateUser().getId();
+		} else {
+			this.createUserId = null;
 		}
 		this.dhlNo = bLTransfer.getDhlNo();
 		if (bLTransfer.getExportLetterofcredit() != null) {
 			this.exportLetterofcreditId = bLTransfer.getExportLetterofcredit().getId();
+		} else {
+			this.exportLetterofcreditId = null;
 		}
 		if (bLTransfer.getImportLetterofcredit() != null) {
 			this.importLetterofcreditId = bLTransfer.getImportLetterofcredit().getId();
+		} else {
+			this.importLetterofcreditId = null;
 		}
 		if (bLTransfer.getPaymentMethod() != null) {
 			this.paymentMethodId = bLTransfer.getPaymentMethod().getId();
+		} else {
+			this.paymentMethodId = null;
 		}
 		if (bLTransfer.getPaymentStage() != null) {
 			this.paymentStageId = bLTransfer.getPaymentStage().getId();
+		} else {
+			this.paymentStageId = null;
 		}
 		this.sendDate = bLTransfer.getSendDate();
 		if (bLTransfer.getFinaceUser() != null) {
 			this.finaceUserId = bLTransfer.getFinaceUser().getId();
+		} else {
+			this.finaceUserId = null;
 		}
 		if (bLTransfer.getStatus() != null) {
 			this.statusId = bLTransfer.getStatus().getId();
+		} else {
+			this.statusId = null;
 		}
 		this.transferRef = bLTransfer.getTransferRef();
 		if (bLTransfer.getTransferType() != null) {
 			this.transferTypeId = bLTransfer.getTransferType().getId();
+		} else {
+			this.transferTypeId = null;
 		}
 		if (bLTransfer.getOperationUser() != null) {
 			this.operationUserId = bLTransfer.getOperationUser().getId();
+		} else {
+			this.operationUserId = null;
 		}
 	}
 

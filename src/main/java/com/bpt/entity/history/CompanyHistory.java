@@ -185,6 +185,8 @@ public class CompanyHistory implements BaseEntityHistory {
 		this.companyPhone = company.getCompanyPhone();
 		if (company.getCompanyType() != null) {
 			this.companyTypeId = company.getCompanyType().getId();
+		} else {
+			this.companyTypeId = null;
 		}
 	}
 
