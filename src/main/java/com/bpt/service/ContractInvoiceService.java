@@ -136,7 +136,7 @@ public class ContractInvoiceService {
 		case ItemConstants.ITEM_INVOICE_FINAL :
 			invoiceType = "F";
 			break;
-		case ItemConstants.ITEM_INVOICE_DEBIT_NOTE :
+		case ItemConstants.ITEM_INVOICE_DEBET_NOTE :
 			invoiceType = "DN";
 			break;
 		case ItemConstants.ITEM_INVOICE_CREDIT_NOTE :

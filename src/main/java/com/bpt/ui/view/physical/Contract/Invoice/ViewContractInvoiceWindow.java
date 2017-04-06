@@ -486,7 +486,7 @@ public class ViewContractInvoiceWindow extends Window {
 				FileDownloader FApproveDownloader = new FileDownloader(FApproveResource);
 				FApproveDownloader.extend(InvoiceDownload);
 				break;
-			case ItemConstants.ITEM_INVOICE_DEBIT_NOTE:
+			case ItemConstants.ITEM_INVOICE_DEBET_NOTE:
 				InvoiceDNpprove DNpprove = context.getBean(InvoiceDNpprove.class);
 				// 根据合同数据以及模板文件，进行初始化
 				excelTemplate.initData(DNpprove.getConfig(contractInvoice), "Invoice_DN_Approve.xlsx");

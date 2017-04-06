@@ -351,7 +351,7 @@ public class ContractInvoiceDetailService {
 		statusIds.add(ItemConstants.ITEM_INVOICE_CANCEL);	
 		
 		Set<Integer> typeIds=new HashSet<>();
-		typeIds.add(ItemConstants.ITEM_INVOICE_DEBIT_NOTE);
+		typeIds.add(ItemConstants.ITEM_INVOICE_DEBET_NOTE);
 		typeIds.add(ItemConstants.ITEM_INVOICE_CREDIT_NOTE);		
 		return contractInvoiceDetailRepository.findByCounterpartyAndNotStatusAndType(companyId,statusIds,typeIds);
 		
