@@ -10,20 +10,21 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Item;
 import com.bpt.entity.PriceComponentDetail;
 import com.bpt.ui.view.manage.price.PriceManageView;
+import com.bpt.ui.view.manage.price.priceFormula.PriceFormulaWindow;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.shared.ui.label.ContentMode;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Alignment;
 
 @Component
 @Scope("prototype")
@@ -35,9 +36,12 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 	private TextField componentName;
 	private TextField componentDetail;
 	private Button submit;
+	private Button add;
 	private CreatePricePresenter presenter;
+	private ApplicationContext context;
 	
 	public CreatePriceWindowImpl(@Autowired ApplicationContext context){
+		this.context=context;
 		initUI();
 		initEvent();
 		
@@ -95,7 +99,16 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 		componentDetailLayout.addComponent(componentDetailLabel);
 		componentDetail =new TextField();
 		componentDetail.addStyleName("erp-form-control");
-		componentDetailLayout.addComponent(componentDetail);
+//		componentDetailLayout.addComponent(componentDetail);
+		componentDetail.setWidth("160px");
+		componentDetail.setEnabled(false);
+		add = new Button(FontAwesome.PLUS);
+		add.addStyleName("erp-input-addon");
+		//input-group
+		CssLayout grouplayout = new CssLayout(componentDetail, add);
+		grouplayout.setWidth("190px");
+		grouplayout.addStyleName("erp-input-group");
+		componentDetailLayout.addComponent(grouplayout);
 		
 		
 		submit=new Button("submit");
@@ -124,6 +137,13 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 			priceComponentDetail.setComponentName(componentName.getValue());
 			priceComponentDetail.setComponentType((Item) componentTypeBox.getValue());
 			presenter.submit();
+		});
+		
+		add.addClickListener(e->{
+			PriceFormulaWindow window = context.getBean(PriceFormulaWindow.class);
+			window.getExpression(componentDetail);
+			UI.getCurrent().addWindow(window);
+
 		});
 	}
 
