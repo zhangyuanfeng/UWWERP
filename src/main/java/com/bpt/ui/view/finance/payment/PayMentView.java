@@ -160,6 +160,8 @@ public class PayMentView extends CustomComponent implements BaseView {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
+				if(elementData.getRequester() == null)
+					return new Label("");
 				return new Label(elementData.getRequester().getFirstname() + elementData.getRequester().getLastname());
 
 			}

@@ -39,6 +39,8 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -1053,44 +1055,62 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		public RowDeleteListener(Object rowId) {
 			this.rowId = rowId;
 		}
-
+        // remove 按钮的点击事件
 		public void buttonClick(ClickEvent event) {
-			com.vaadin.data.Item item = table.getItem(rowId);
-			Label contractInvoiceid = (Label) (item.getItemProperty("invoiceId").getValue());
-			ContractInvoice contractInvoice = contractInvoiceService
-					.findById(new Integer(contractInvoiceid.getValue()).intValue());
-			ContractPaymentDetail PaymentDetail = contractPaymentDetailService
-					.findByContractInvoiceAndPayment(contractInvoice, contractPayment);
-
-			// 2017-02-14 BE-32
-			contractInvoice.setUpdateBy(getCurrentUser());
-			contractInvoice.setUpdateTime(new Date());
-
-			if (PaymentDetail != null) {
-				contractInvoice.setAmount(contractInvoice.getAmount() - PaymentDetail.getAmount());
-				contractInvoiceService.save(contractInvoice);
-				contractPaymentDetailService.delete(PaymentDetail);
-			}
-			table.removeItem(rowId);
-			Double totalAmount = 0.0;
-			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
-				int iid = (Integer) ids.next();
-				com.vaadin.data.Item items = table.getItem(iid);
-				TextField payAmountSelect = (TextField) (items.getItemProperty("payAmount").getValue());
-				totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());
-			}
-			for (ContractPaymentDetail PaymentDetailOld : PaymentDetailList) {
-				if (PaymentDetailOld.getContractInvoice().getId() == new Integer(contractInvoiceid.getValue())
-						.intValue()) {
-					PaymentDetailList.remove(PaymentDetailOld);
-					break;
-				}
-			}
-			AmountValue.setValue(totalAmount.toString());
-			table.setPageLength(table.getItemIds().size());
+			UI.getCurrent().addWindow(buildDeleteInvoiceMessageBox(rowId));
 		}
 	}
+	public MessageBox buildDeleteInvoiceMessageBox(Object rowId){
+		// Invoice Detail删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			// 删除
+			delete(rowId);
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
+	
+	public void delete(Object rowId){
 
+		com.vaadin.data.Item item = table.getItem(rowId);
+		Label contractInvoiceid = (Label) (item.getItemProperty("invoiceId").getValue());
+		ContractInvoice contractInvoice = contractInvoiceService
+				.findById(new Integer(contractInvoiceid.getValue()).intValue());
+		ContractPaymentDetail PaymentDetail = contractPaymentDetailService
+				.findByContractInvoiceAndPayment(contractInvoice, contractPayment);
+
+		// 2017-02-14 BE-32
+		contractInvoice.setUpdateBy(getCurrentUser());
+		contractInvoice.setUpdateTime(new Date());
+
+		if (PaymentDetail != null) {
+			contractInvoice.setAmount(contractInvoice.getAmount() - PaymentDetail.getAmount());
+			contractInvoiceService.save(contractInvoice);
+			contractPaymentDetailService.delete(PaymentDetail);
+		}
+		table.removeItem(rowId);
+		Double totalAmount = 0.0;
+		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+			int iid = (Integer) ids.next();
+			com.vaadin.data.Item items = table.getItem(iid);
+			TextField payAmountSelect = (TextField) (items.getItemProperty("payAmount").getValue());
+			totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());
+		}
+		for (ContractPaymentDetail PaymentDetailOld : PaymentDetailList) {
+			if (PaymentDetailOld.getContractInvoice().getId() == new Integer(contractInvoiceid.getValue())
+					.intValue()) {
+				PaymentDetailList.remove(PaymentDetailOld);
+				break;
+			}
+		}
+		AmountValue.setValue(totalAmount.toString());
+		table.setPageLength(table.getItemIds().size());
+	
+	}
 	public Contract getContract() {
 		return contract;
 	}

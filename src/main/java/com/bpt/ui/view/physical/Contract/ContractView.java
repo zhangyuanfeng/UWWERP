@@ -1,20 +1,12 @@
 package com.bpt.ui.view.physical.Contract;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-import java.util.Vector;
-
 import org.activiti.engine.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
-
-import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
-import com.bpt.entity.Contractresource;
 import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
@@ -25,10 +17,6 @@ import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractReque
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.SearchContractWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
-import com.bpt.ui.view.physical.intention.IntentionDetail;
-import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
-import com.bpt.ui.view.report.OperationFilterDecorator;
-import com.bpt.ui.view.report.OperationFilterGenerator;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -36,7 +24,6 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -46,7 +33,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
-import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
@@ -78,7 +64,6 @@ public class ContractView extends CustomComponent implements BaseView {
 	private Button searchBtn;
 	private Button addContract;
 	
-	
 	public ContractView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contractService = context.getBean(ContractService.class);
@@ -102,7 +87,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		barlayout.setWidth("100%");
 		mainLayout.addComponent(barlayout);
 		
-		//选项
+		// 选项
 		CssLayout menuBar = buildMenuBar();
 		barlayout.addComponent(menuBar);
 		
@@ -112,7 +97,6 @@ public class ContractView extends CustomComponent implements BaseView {
 		contentLayout.setSizeFull();
 		mainLayout.addComponent(contentLayout);
 		mainLayout.setExpandRatio(contentLayout, 1f);
-		
 		
 		// 数据表
 		VerticalLayout table = buildTable();
@@ -169,7 +153,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		
 		filterTable.setPageLength(container.size());
 		filterTable.setContainerDataSource(container);
-
+        
 		filterTable.setColumnHeader("contractRef", "Ctr NO.");
 		filterTable.setColumnHeader("statusName", "Contract Status");
 		filterTable.setColumnHeader("contractResourceRef", "Contract Resource Ref");

@@ -17,17 +17,12 @@ public class MessageBox extends Window {
 	private Button btnYes;
 	private Button btnNo;
 	private Label messageLabel;
-	private Label headerLabel ;
 	private Label messageIcon;
 	private CssLayout btnLayout;
 
 
 	public MessageBox() {
 		initUI();
-	}
-
-	public void setHeader(String header){
-		headerLabel.setValue(header);
 	}
 
 	public void setInfo(String info){
@@ -92,7 +87,7 @@ public class MessageBox extends Window {
 		btnLayout.removeAllComponents();
 		if(type.equals("confirm")){
 			// 确定
-			btnYes = new Button("OK");
+			btnYes = new Button("Yes");
 			btnYes.addStyleName("erp-btn erp-primary erp-pull-right");
 			btnLayout.addComponent(btnYes);
 
@@ -102,7 +97,7 @@ public class MessageBox extends Window {
 			btnLayout.addComponent(btnNo);
 		}else if(type.equals("warning")){
 			// 确定
-			btnYes = new Button("OK");
+			btnYes = new Button("Yes");
 			btnYes.addStyleName("erp-btn erp-warning erp-pull-right");
 			btnLayout.addComponent(btnYes);
 
@@ -112,7 +107,7 @@ public class MessageBox extends Window {
 			btnLayout.addComponent(btnNo);
 		}else if(type.equals("delete")){
 			// 确定
-			btnYes = new Button("OK");
+			btnYes = new Button("Yes");
 			btnYes.addStyleName("erp-btn erp-danger erp-pull-right");
 			btnLayout.addComponent(btnYes);
 
@@ -128,7 +123,7 @@ public class MessageBox extends Window {
 
 		}else{
 			// 确定
-			btnYes = new Button("OK");
+			btnYes = new Button("Yes");
 			btnYes.addStyleName("erp-btn erp-primary erp-pull-right");
 			btnLayout.addComponent(btnYes);
 			// 取消

@@ -1,25 +1,21 @@
 package com.bpt.ui.view.manage.commodity.commodity.edit.info;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
 import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
-import com.bpt.ui.component.BPTPanel;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
 import com.bpt.ui.view.manage.commodity.commodity.edit.EditCommodityViewImpl;
 import com.bpt.ui.view.manage.commodity.commodity.edit.typical.SaveOrUpdateTypicalValueWindow;
 import com.bpt.ui.view.manage.commodity.commodity.edit.typical.SaveTypicalValuePresenter;
-import com.bpt.ui.view.manage.commodity.commodity.query.QueryCommodityViewImpl;
 import com.bpt.util.StringUtils;
 import com.constant.DisplayConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -27,7 +23,6 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
-import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
@@ -241,8 +236,9 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 				});
 
 				Button deleteButton = new Button(FontAwesome.TRASH_O);
+				// table的删除按钮
 				deleteButton.addClickListener(e -> {
-					presenter.deleteTypicalValue(typicalValue);
+					UI.getCurrent().addWindow(buildDeleteTypicalValueMessageBox(typicalValue));
 				});
 				
 				HorizontalLayout operationLayout = new HorizontalLayout();
@@ -265,7 +261,19 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 
 		return panel;
 	}
-
+	public MessageBox buildDeleteTypicalValueMessageBox(CommodityTypicalValue typicalValue){
+		// TypicalValue删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			// 删除
+			presenter.deleteTypicalValue(typicalValue);
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
 	@Override
 	public void enter(ViewChangeEvent event) {
 

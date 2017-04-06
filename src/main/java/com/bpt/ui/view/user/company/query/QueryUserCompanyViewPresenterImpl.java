@@ -41,4 +41,8 @@ public class QueryUserCompanyViewPresenterImpl implements QueryUserCompanyViewPr
 			companyView.showCompanyList(list.getContent());
 		}
 	}
+	
+	public void delete(UserCompany elementData){
+		userCompanyService.delete(elementData.getId());
+	}
 }

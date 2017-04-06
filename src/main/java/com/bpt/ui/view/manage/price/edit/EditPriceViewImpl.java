@@ -1,13 +1,12 @@
 package com.bpt.ui.view.manage.price.edit;
 
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
 import com.bpt.entity.Item;
 import com.bpt.entity.PriceComponentDetail;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.price.PriceManageView;
 import com.bpt.ui.view.manage.price.priceFormula.PriceFormulaWindow;
@@ -160,7 +159,7 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 		
 		// 删除
 		delete.addClickListener(e -> {
-			presenter.delete();
+			UI.getCurrent().addWindow(buildDeletePriceMessageBox());
 		});
 
 		add.addClickListener(e->{
@@ -169,7 +168,19 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 			UI.getCurrent().addWindow(window);
 		});
 	}
-
+	public MessageBox buildDeletePriceMessageBox(){
+		// Price删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			// 删除
+			presenter.delete();
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
 	@Override
 	public void showError(String info) {
 		Notification.show(info);
@@ -191,7 +202,6 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
 		
 	}
 

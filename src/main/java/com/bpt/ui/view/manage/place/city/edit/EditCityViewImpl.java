@@ -8,6 +8,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.City;
 import com.bpt.entity.Country;
 import com.bpt.entity.Province;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
@@ -143,7 +144,7 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 		});
 		// 删除
 		delete.addClickListener(e -> {
-			presenter.delete();
+			UI.getCurrent().addWindow(buildDeleteCityMessageBox());
 		});
 
 		countryComboBox.addValueChangeListener(new ValueChangeListener() {
@@ -156,7 +157,19 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 
 		});
 	}
-
+	public MessageBox buildDeleteCityMessageBox(){
+		// City删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			// 删除
+			presenter.delete();
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
 	private void initUI() {
 		addStyleName("default-textfield");
 		
@@ -205,7 +218,6 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 		provinceComboBox.setItemCaptionPropertyId("name");
 		provinceLayout.addComponent(provinceComboBox);
 		
-
 		// 城市名称Lab及输入框
 		VerticalLayout nameLayout = new VerticalLayout();
 		mainLayout.addComponent(nameLayout);

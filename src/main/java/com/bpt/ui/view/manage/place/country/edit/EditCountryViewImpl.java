@@ -5,6 +5,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Country;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
 import com.constant.StringConstants;
@@ -169,12 +170,24 @@ public class EditCountryViewImpl extends CustomComponent implements BaseView, Ed
 		});
 		// 删除
 		delete.addClickListener(e -> {
-			presenter.delete();
+			UI.getCurrent().addWindow(buildDeleteCountryMessageBox());
 		});
 		// 返回
 		back.addClickListener(e -> back());
 	}
-
+	public MessageBox buildDeleteCountryMessageBox(){
+		// Country删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			// 删除
+			presenter.delete();
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
 	// 显示国家信息
 	@Override
 	public void initCountry(Country country) {

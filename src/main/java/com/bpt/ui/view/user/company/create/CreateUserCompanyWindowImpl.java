@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.UserCompany;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.user.company.query.QueryUserCompanyViewImpl;
 import com.bpt.util.ObjectUtils;
 import com.constant.StringConstants;
@@ -198,7 +199,7 @@ public class CreateUserCompanyWindowImpl extends Window implements CreateUserCom
 				operationLayout.addComponents(deleteButton);
 				deleteButton.setStyleName("link");
 				deleteButton.addClickListener(e -> {
-					container.removeItem(elementData);
+					UI.getCurrent().addWindow(buildDeleteCompanyMessageBox(elementData));
 				});
 
 				return operationLayout;
@@ -209,7 +210,23 @@ public class CreateUserCompanyWindowImpl extends Window implements CreateUserCom
 
 		return table;
 	}
-	
+	public MessageBox buildDeleteCompanyMessageBox(UserCompany elementData){
+		// 从table中删除公司，删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			// 删除
+			deleteCompany(elementData);
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
+	// 从table中删除公司
+	public void deleteCompany(UserCompany elementData){
+		container.removeItem(elementData);
+	}
 	@Override
 	public void setUserCompanyList(List<UserCompany> userCompanyList) {
 		container.removeAllItems();

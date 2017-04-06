@@ -11,6 +11,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.PriceComponentDetail;
 import com.bpt.entity.PriceTemplate;
 import com.bpt.service.PriceComponentDetailService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.pricetemplate.PriceTemplateManageView;
 import com.bpt.ui.view.manage.pricetemplate.create.CreatePriceFormulaWindowImpl;
@@ -82,15 +83,15 @@ public class EditPriceTemplateViewImpl extends CustomComponent implements BaseVi
 		panel.setHeader("Detail");
 		mainLayout.addComponent(panel);
 
-		//
+		// 返回
 		back = new Button(StringConstants.BACK);
 		back.addStyleName("erp-btn erp-secondary");
 		panel.addHeaderBtns(back);
-		//
+		// 删除
 		delete = new Button(StringConstants.DELETE);
 		delete.addStyleName("erp-btn erp-danger");
 		panel.addHeaderBtns(delete);
-		//
+		// 提交
 		commit=new Button(StringConstants.SUBMIT);
 		commit.addStyleName("erp-btn erp-dark");
 		panel.addHeaderBtns(commit);
@@ -220,7 +221,7 @@ public class EditPriceTemplateViewImpl extends CustomComponent implements BaseVi
 		back.addClickListener(e->back());
 		
 		delete.addClickListener(e->{
-			presenter.delete();
+			UI.getCurrent().addWindow(buildDeletePriceTemplateMessageBox());
 		});
 		
 		priceTypeBox.addValueChangeListener(new ValueChangeListener() {
@@ -240,10 +241,21 @@ public class EditPriceTemplateViewImpl extends CustomComponent implements BaseVi
 		});
 		
 	}
-
+	public MessageBox buildDeletePriceTemplateMessageBox(){
+		// Price删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			// 删除
+			presenter.delete();
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
 		
 	}
 	
