@@ -228,7 +228,7 @@ public class AddNoticeDebetWindow extends Window{
 				
 				j++;	
 				ContractInvoice invoice = noticeDebetDetail.getContractInvoice();
-				if(invoice.getInvoiceType().getId()==ItemConstants.ITEM_INVOICE_DEBIT_NOTE){
+				if(invoice.getInvoiceType().getId()==ItemConstants.ITEM_INVOICE_DEBET_NOTE){
 					totalAmount += invoice.getAmount();
 				}else if(invoice.getInvoiceType().getId()==ItemConstants.ITEM_INVOICE_CREDIT_NOTE){
 					totalAmount -= invoice.getAmount();
@@ -274,7 +274,7 @@ public class AddNoticeDebetWindow extends Window{
 				//根据发票Id得到发票
 				ContractInvoice invoice = contractInvoiceService
 						.findByInvoiceRef(invoiceRefSelect.getValue());	
-				if(invoice.getInvoiceType().getId()==ItemConstants.ITEM_INVOICE_DEBIT_NOTE){
+				if(invoice.getInvoiceType().getId()==ItemConstants.ITEM_INVOICE_DEBET_NOTE){
 					totalAmount += invoice.getAmount();
 				}else if(invoice.getInvoiceType().getId()==ItemConstants.ITEM_INVOICE_CREDIT_NOTE){
 					totalAmount -= invoice.getAmount();

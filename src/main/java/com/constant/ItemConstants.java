@@ -316,7 +316,7 @@ public class ItemConstants {
 	// 尾款发票
 	public static final int ITEM_INVOICE_FINAL = 156;
 	// 收款发票
-	public static final int ITEM_INVOICE_DEBIT_NOTE = 157;
+	public static final int ITEM_INVOICE_DEBET_NOTE = 157;
 	// 付款发票
 	public static final int ITEM_INVOICE_CREDIT_NOTE = 158;
 }
