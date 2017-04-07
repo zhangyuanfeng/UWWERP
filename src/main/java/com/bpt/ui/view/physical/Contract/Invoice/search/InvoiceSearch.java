@@ -1,18 +1,19 @@
 package com.bpt.ui.view.physical.Contract.Invoice.search;
 
+import java.util.HashSet;
 import java.util.List;
-
+import java.util.Set;
 import javax.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
-
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.InvoiceSearchService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
@@ -20,6 +21,7 @@ import com.bpt.ui.view.physical.Contract.Invoice.CompleteInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
 import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -50,6 +52,8 @@ public class InvoiceSearch extends CustomComponent {
 	private ItemService itemService;
 	@Autowired
 	private ContractInvoiceService contractInvoiceService;
+	@Autowired
+	private ContractPaymentDetailService contractPaymentDetailService;
 	@Autowired
 	private InvoiceSearchService invoiceSearchService;
 
@@ -157,12 +161,23 @@ public class InvoiceSearch extends CustomComponent {
 						UI.getCurrent().addWindow(addContractInvoiceWindow);
 					});
 				}
-
-				//complete按钮
+				/**
+				 *  ZCX 当处于approved,completed,rejected状态下添加Cancel按钮。
+				 */
+				// complete按钮及cancel按钮
 				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_APPROVED) {
+					// complete按钮
 					Button completeButton = new Button("Complete");
 					completeButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(completeButton);
+					// cancel按钮
+					Button cancelButton = new Button("Cancel");
+					cancelButton.addStyleName("link erp-txt-blue");
+					operationLayout.addComponents(cancelButton);
+					
+					cancelButton.addClickListener(e -> {
+						CancelOperation(invoiceResponse);
+					});
 					completeButton.addClickListener(e -> {
 						ContractInvoice contractInvoice = contractInvoiceService
 								.findById(invoiceResponse.getInvoiceId());
@@ -170,6 +185,17 @@ public class InvoiceSearch extends CustomComponent {
 								invoiceView);
 						viewContractInvoiceWindow.initEditData(contractInvoice);
 						UI.getCurrent().addWindow(viewContractInvoiceWindow);
+					});
+				}
+
+				// cancel按钮
+				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_COMPLETED || 
+						invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_REJECTED) {
+					Button cancelButton = new Button("Cancel");
+					cancelButton.addStyleName("link erp-txt-blue");
+					operationLayout.addComponents(cancelButton);
+					cancelButton.addClickListener(e -> {
+						CancelOperation(invoiceResponse);
 					});
 				}
 
@@ -202,7 +228,32 @@ public class InvoiceSearch extends CustomComponent {
 
 		return table;
 	}
+	/*
+	 * 操作Cancel的方法
+	 */
+	public void CancelOperation(InvoiceResponse invoiceResponse){
+		ContractInvoice contractInvoice = contractInvoiceService
+				.findById(invoiceResponse.getInvoiceId());
+		List<ContractPaymentDetail> contractPaymentDetailList = contractPaymentDetailService.findByContractInvoice(contractInvoice);
+		// 定义set集合用来存放payment是cancel状态的ContractPaymentDetail
+		Set<ContractPaymentDetail> conList = new HashSet<>();
+		for(ContractPaymentDetail contractPaymentDetail:contractPaymentDetailList){
+			// 如果该付款的状态是Cancel
+			if(contractPaymentDetail.getPayment().getPaymentStatus().getId()==ItemConstants.ITEM_PAYMENT_CANCEL){
+				conList.add(contractPaymentDetail);
+			}
+		}
+		if(conList.size()==0){// 该发票没有关联任何非Cancel状态的Payment  可以修改
+			contractInvoice.setInvoiceStatusId(itemService.findById(ItemConstants.ITEM_INVOICE_CANCEL));
+			contractInvoiceService.save(contractInvoice);
+			// 修改完成之后需刷新Table
+			updateData();
+		}else{// 有，则不能修改 提示（相关付款取消，不可修改）
+			NotificationUtil.error("Cancellation of related payments, non modification.");
+		}
 
+
+	}
 	private CssLayout buildMenuBar() {
 		// 工具条布局
 		CssLayout mainLayout = new CssLayout();
@@ -249,7 +300,7 @@ public class InvoiceSearch extends CustomComponent {
 				selectedItem.setChecked(true);
 				invoiceRequest.setStatus(status);
 			}
-			
+
 			updateData();
 		}
 	}

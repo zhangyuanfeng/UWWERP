@@ -5,13 +5,10 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.Vector;
-
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.repository.ProcessDefinition;
@@ -19,14 +16,12 @@ import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
-
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
-import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
@@ -59,7 +54,6 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -836,6 +830,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				}
 				calculateAmount();
 			});
+			// 关联发票的删除
 			Button remove = new Button("Remove");
 			remove.addClickListener(new offsetRowDeleteListener(new Integer(k)));
 
@@ -1025,6 +1020,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			com.vaadin.data.Item item = linkInvoiceTable.getItem(rowId);
 			Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
 			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRef(invoiceRef.getValue());
+			 
 			if (contractInvoice.getId() != null) {
 				ContractInvoiceOffset InvoiceDetail = contractInvoiceOffsetService
 						.findByContractInvoiceAndLinkContractInvoice(contractInvoice, linkInvoice);
