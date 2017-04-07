@@ -58,7 +58,7 @@ public class BrowseNoicedebetWindow extends Window{
 	}
 	
 	public void initUI(){
-		setCaption("Browse Debit");
+		setCaption("Browse Debet");
 		setWidth("800px");
 		center();
 		setModal(true);
@@ -90,7 +90,7 @@ public class BrowseNoicedebetWindow extends Window{
 		ActionLayout.setWidth("100%");
 		mainLayout.addComponent(ActionLayout);
 		
-		noticeDebetDownload = new Button("Download : Generate Notice Debit");
+		noticeDebetDownload = new Button("Download : Generate Notice Debet");
 		ActionLayout.addComponent(noticeDebetDownload);
 		ActionLayout.setComponentAlignment(noticeDebetDownload, Alignment.MIDDLE_RIGHT);
 		noticeDebetDownload.addStyleName("erp-btn erp-primary erp-mr-5");

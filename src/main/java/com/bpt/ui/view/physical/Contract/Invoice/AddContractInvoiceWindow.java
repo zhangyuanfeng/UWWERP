@@ -5,11 +5,9 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.Vector;
 
 import org.activiti.engine.FormService;
@@ -26,7 +24,6 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
-import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
@@ -59,7 +56,6 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -294,7 +290,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		Label LCNo = new Label("L/C No:");
 		LCValue = new ComboBox();
-		gridLayout.addComponent(LCNo, 4, 2);
+/*		BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(
+				Letterofcredit.class);
+		LCValue.setContainerDataSource(LCValueContainer);
+		LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		LCValue.setItemCaptionPropertyId("lcReference");
+*/		gridLayout.addComponent(LCNo, 4, 2);
 		gridLayout.addComponent(LCValue, 5, 2);
 
 		// 关联费用
@@ -858,9 +859,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		DecimalFormat df = new DecimalFormat("0.00");
 
 		j = 1;
+		  Contract lcContract=new Contract();
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
 			ContractCost contractCost = invoiceDetail.getContractCost();
-
+			lcContract=contractCost.getContract();
 			Label contractRef = new Label();
 			if (contractCost.getContract() != null)
 				contractRef.setValue(contractCost.getContract().getContractId());
@@ -958,6 +960,21 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate());
 		CurrencyValue.setValue(contractInvoice.getCurrency());
 		InvoiceTypeValue.setValue(contractInvoice.getInvoiceType());
+		List<Letterofcredit> LCValueList = lcResourceService.findLCByContract(lcContract);
+		//过滤信用证，选出issued状态的信用证
+		List<Letterofcredit> lcList=new Vector<Letterofcredit>();
+		for(Letterofcredit letterofcredit:LCValueList){
+			if(letterofcredit.getStatus().getId()==ItemConstants.ITEM_Bank_Issued){
+				lcList.add(letterofcredit);				
+			}
+		}
+		BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(
+				Letterofcredit.class);
+		LCValueContainer.addAll(lcList);
+		LCValue.setContainerDataSource(LCValueContainer);
+		LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		LCValue.setItemCaptionPropertyId("lcReference");
+		LCValue.setValue(contractInvoice.getLc());
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
 		}
@@ -1162,9 +1179,16 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		if (lcFlag) {
 			LCValue.setEnabled(true);
 			List<Letterofcredit> LCValueList = lcResourceService.findLCByContract(lccontract);
+			//过滤信用证，选出issued状态的信用证
+			List<Letterofcredit> lcList=new Vector<Letterofcredit>();
+			for(Letterofcredit letterofcredit:LCValueList){
+				if(letterofcredit.getStatus().getId()==ItemConstants.ITEM_Bank_Issued){
+					lcList.add(letterofcredit);					
+				}
+			}
 			BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(
 					Letterofcredit.class);
-			LCValueContainer.addAll(LCValueList);
+			LCValueContainer.addAll(lcList);
 			LCValue.setContainerDataSource(LCValueContainer);
 			LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			LCValue.setItemCaptionPropertyId("lcReference");

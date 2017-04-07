@@ -22,7 +22,7 @@ import com.vaadin.ui.VerticalLayout;
 @SpringView(name = NoticeDebetView.NOTICEDEBET_VIEW)
 public class NoticeDebetView extends CustomComponent implements BaseView {
 
-	public final static String NOTICEDEBET_VIEW = "noticeDebit";
+	public final static String NOTICEDEBET_VIEW = "noticeDebet";
 
 	private BeanItemContainer<NoticeDebet> noticeDebetContainer;
 
@@ -52,7 +52,7 @@ public class NoticeDebetView extends CustomComponent implements BaseView {
 		
 		// 内容放在sheet上
 		noticeDebetSearch = context.getBean(NoticeDebetSearch.class,NoticeDebetView.this);
-		tabSheet.addTab(noticeDebetSearch, "View Debit");
+		tabSheet.addTab(noticeDebetSearch, "View Debet");
 
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -75,7 +75,7 @@ public class NoticeDebetView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Notice Debit Book";
+		return "Notice Debet Book";
 	}
 
 	@Override

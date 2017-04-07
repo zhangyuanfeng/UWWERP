@@ -81,7 +81,7 @@ public class InvoiceSearch extends CustomComponent {
 			AddContractInvoiceWindow addContractInvoiceWindow = new AddContractInvoiceWindow(context, invoiceView);
 			addContractInvoiceWindow.initNewEvent(null);
 			addContractInvoiceWindow.setContract(null);
-			addContractInvoiceWindow.setWidth("1500");
+			addContractInvoiceWindow.setWidth("1500px");
 			UI.getCurrent().addWindow(addContractInvoiceWindow);
 		});
 	}
@@ -152,7 +152,7 @@ public class InvoiceSearch extends CustomComponent {
 								.findById(invoiceResponse.getInvoiceId());
 						AddContractInvoiceWindow addContractInvoiceWindow = new AddContractInvoiceWindow(context,
 								invoiceView);
-						addContractInvoiceWindow.initEditData(contractInvoice);
+						addContractInvoiceWindow.initEditData(contractInvoice);							
 						addContractInvoiceWindow.setContract(null);
 						UI.getCurrent().addWindow(addContractInvoiceWindow);
 					});
