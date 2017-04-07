@@ -276,8 +276,8 @@ public class BrowsePaymentWindow extends Window {
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
 			Label amount = new Label(paymentDetail.getContractInvoice().getAmount().toString());
 
-			Double payment = contractPaymentDetailService
-					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());
+			/*Double payment = contractPaymentDetailService
+					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());*/
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 			Label payAmount = new Label(paymentDetail.getAmount().toString());
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());

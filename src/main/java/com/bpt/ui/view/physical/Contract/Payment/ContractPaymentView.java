@@ -25,7 +25,7 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @UIScope
 public class ContractPaymentView extends CustomComponent implements PaymentRefresh {
 
-	private ApplicationContext context;
+	//private ApplicationContext context;
 
 	private Contract contract;
 
@@ -40,7 +40,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 	private AddContractPaymentWindow addContractPaymentWindow;
 
 	public ContractPaymentView(@Autowired ApplicationContext context) {
-		this.context = context;
+		//this.context = context;
 		contract = new Contract();
 		setCaption("Payment");
 
@@ -214,10 +214,11 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 					operationLayout.addComponents(editButton);
 				}
 				Button browseButton = new Button("Browse");
+				operationLayout.addComponent(browseButton);
 				browseButton.addClickListener(e -> {
 					BrowsePaymentWindow browsePaymentWindow = context.getBean(BrowsePaymentWindow.class);
 					browsePaymentWindow.initData(elementData);
-					browsePaymentWindow.setWidth("1500");
+					browsePaymentWindow.setWidth("1500px");
 					UI.getCurrent().addWindow(browsePaymentWindow);
 				});
 				browseButton.setStyleName("link");

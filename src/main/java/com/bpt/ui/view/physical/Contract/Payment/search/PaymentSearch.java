@@ -163,7 +163,7 @@ public class PaymentSearch extends CustomComponent {
 						addContractPaymentWindow.setWidth("1350px");
 						UI.getCurrent().addWindow(addContractPaymentWindow);
 					});
-					editButton.setStyleName("link");
+					editButton.setStyleName("link erp-txt-blue");
 					operationLayout.addComponents(editButton);
 				}
 				return operationLayout;
