@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Event.LoadingQuantity;
 
 import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 
 import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
@@ -143,6 +145,9 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 
 	private void initEvent() {
 		sumbit.addClickListener(e -> {
+			if (!checkSubmit())
+				return ;
+			
 			submit();
 		});
 		// 新增提单
@@ -849,4 +854,45 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		mappingContainer.addAll(bLResourceMappings);
 	}
 
+	public boolean checkSubmit() {
+		if (ObjectUtils.isEmpty(bLResourceMappings)) {
+			NotificationUtil.error("Please Add BillLading!");
+			return false;
+		}
+		
+		BigDecimal quantityTotal = new BigDecimal(0);
+		for (BLResourceMapping mapping : bLResourceMappings) {
+			if (mapping.getBl() == null)
+				continue;
+			
+			Double weight = 0D;
+			if (mapping.getBl().getWeight() != null)
+				weight = mapping.getBl().getWeight();
+			
+			quantityTotal = quantityTotal.add(new BigDecimal(weight));
+		}
+		
+		Double quantity = resource.getQuantity() == null ? 0D : resource.getQuantity();
+		
+		Double toleranceMinus = resource.getToleranceMinus() == null ? 0D : resource.getToleranceMinus();
+		toleranceMinus =  new BigDecimal(100).subtract(new BigDecimal(toleranceMinus)).doubleValue();
+		
+		Double tolerancePlus = resource.getTolerancePlus() == null ? 0D : resource.getTolerancePlus();
+		tolerancePlus =  new BigDecimal(100).add(new BigDecimal(tolerancePlus)).doubleValue();
+		
+		BigDecimal quantityMinus = new BigDecimal(quantity).multiply(new BigDecimal(toleranceMinus)).divide(new BigDecimal(100));
+		BigDecimal quantityPlus = new BigDecimal(quantity).multiply(new BigDecimal(tolerancePlus)).divide(new BigDecimal(100));
+		
+		if (quantityMinus.compareTo(quantityTotal) > 0) {
+			NotificationUtil.error("The total Qty must be greater than " + toleranceMinus + "PCT of the " + resource.getResourceRef() + "'s Qty.");
+			return false;
+		}
+		
+		if (quantityTotal.compareTo(quantityPlus) > 0) {
+			NotificationUtil.error("The total Qty must be less than " + quantityPlus + "PCT of the " + resource.getResourceRef() + "'s Qty.");
+			return false;
+		}
+		
+		return true;
+	}
 }
