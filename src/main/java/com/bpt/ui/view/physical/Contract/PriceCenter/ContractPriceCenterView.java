@@ -2,20 +2,17 @@ package com.bpt.ui.view.physical.Contract.PriceCenter;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 
-import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
-import com.bpt.entity.BLDDMapping;
-import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Contract;
-import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
@@ -25,8 +22,6 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
-import com.bpt.util.NotificationUtil;
-import com.bpt.util.StringUtils;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
@@ -41,14 +36,15 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.ERPPanel;
-import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
-import com.bpt.ui.view.physical.Contract.MainDetail.AddCommodityWindow;
+import com.bpt.util.NotificationUtil;
+import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
-import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CssLayout;
@@ -56,13 +52,10 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Alignment;
 
 @SuppressWarnings("serial")
 @Component
@@ -106,6 +99,8 @@ public class ContractPriceCenterView extends CustomComponent {
 	
 	private LCResourceService lcResourceService;
 	
+	private ResourcePriceQPService resourcePriceQPService;
+	
 	// 主布局
 	private	VerticalLayout mainLayout ;
 			
@@ -138,6 +133,8 @@ public class ContractPriceCenterView extends CustomComponent {
 		itemService = context.getBean(ItemService.class);
 		
 		lcResourceService = context.getBean(LCResourceService.class);
+		
+		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
 		
 		setCaption("Price Center");		
 		setSizeFull();
@@ -186,6 +183,8 @@ public class ContractPriceCenterView extends CustomComponent {
 		forecasPriceTable.setColumnHeader("proTotal","Provisional Total");
 		forecasPriceTable.setColumnHeader("finalUnit","Final Unit");
 		forecasPriceTable.setColumnHeader("finalTotal","Final Total");
+		forecasPriceTable.setColumnHeader("MTDUnit","MTD Unit");
+		forecasPriceTable.setColumnHeader("MTDTotal","MTD Total");
 		
 		forecasPriceTable.addStyleName("components-inside");
 		
@@ -195,6 +194,8 @@ public class ContractPriceCenterView extends CustomComponent {
 		forecasPriceTable.addContainerProperty("proTotal",        Label.class,    null);
 		forecasPriceTable.addContainerProperty("finalUnit",       Label.class, null);
 		forecasPriceTable.addContainerProperty("finalTotal",       Label.class, null);
+		forecasPriceTable.addContainerProperty("MTDUnit",       Label.class, null);
+		forecasPriceTable.addContainerProperty("MTDTotal",       Label.class, null);
 		
 		//查询所有该合同下LC
 		List<Letterofcredit> lclist = lcResourceService.findIssuedLCByContract(contract);
@@ -222,11 +223,23 @@ public class ContractPriceCenterView extends CustomComponent {
 		
 		//查询所有资源
 		for(Contractresource resourceItem:resourceList){
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+			
+			// 所有Component的QP区间,最后的时间
+			Date lastDate = resourcePriceQPService.findByContractResource(resourceItem);
+			
+			String date = sdf.format(new Date());
+			
+			boolean later = false;
+			// 如果当前日期晚于QP最后的时间，FinalUnit和FinalTotal的值跟MTD一样，否者FinalUnit和FinalTotal的值为0
+			if (lastDate != null && date.compareTo(sdf.format(lastDate)) > 0)
+				later = true;
+			
 			//查询所有提单
 			List<Ladingbill> blList = blResourceMappingService.findBLByResource(resourceItem);	
 			
 			for (Ladingbill bl : blList) {
-				Object[] linesTypical = new Object[6] ;
+				Object[] linesTypical = new Object[8] ;
 				linesTypical[0] = new Label(bl.getBlRef());
 				linesTypical[1] = new Label(resourceItem.getResourceRef());
 				
@@ -248,28 +261,42 @@ public class ContractPriceCenterView extends CustomComponent {
 				List<ContractShipmentEvent> resulteventList = contractShipmentEventService
 						.findByContractresourceAndEventId(resourceItem, actualResult);
 				
-				Label finalpriceValue = new Label("0");
-				Label finaltotalValue = new Label("0");
+				Label MTDpriceValue = new Label("0");
+				Label MTDtotalValue = new Label("0");
 				
 				if(resulteventList.size() > 0){
 					List<ResourceComponent> resultlist = resourceComponentService.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,resulteventList.get(0), bl, null);
 					if(resultlist.size() >= 3){
-						countPrice(resourceItem,resultlist.get(0).getComponentName(), finaltotalValue, finalpriceValue ,ItemConstants.ITEM_FINAL_PRICE );
+						countPrice(resourceItem,resultlist.get(0).getComponentName(), MTDtotalValue, MTDpriceValue ,ItemConstants.ITEM_FINAL_PRICE );
 					}else{
 						List<ResourceComponent> bllist = resourceComponentService.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,null, bl, null);
 							if(bllist.size() >= 3){
-								countPrice(resourceItem,bllist.get(0).getComponentName(), finaltotalValue , finalpriceValue,  ItemConstants.ITEM_FINAL_PRICE);
+								countPrice(resourceItem,bllist.get(0).getComponentName(), MTDtotalValue , MTDpriceValue,  ItemConstants.ITEM_FINAL_PRICE);
 							}else{
-								countPrice(resourceItem,"Contract Value", finaltotalValue , finalpriceValue, ItemConstants.ITEM_FINAL_PRICE);
+								countPrice(resourceItem,"Contract Value", MTDtotalValue , MTDpriceValue, ItemConstants.ITEM_FINAL_PRICE);
 							}
 					}
 				}else{
 					List<ResourceComponent> bllist = resourceComponentService.findByContractresourceAndEventAndBlAndDisportDeclaration(resourceItem,null, bl, null);
 					if(bllist.size() >= 3){
-						countPrice(resourceItem,bllist.get(0).getComponentName(), finaltotalValue ,finalpriceValue, ItemConstants.ITEM_FINAL_PRICE);
+						countPrice(resourceItem,bllist.get(0).getComponentName(), MTDtotalValue ,MTDpriceValue, ItemConstants.ITEM_FINAL_PRICE);
 					}else{
-						countPrice(resourceItem,"Contract Value",  finaltotalValue ,finalpriceValue, ItemConstants.ITEM_FINAL_PRICE);
+						countPrice(resourceItem,"Contract Value",  MTDtotalValue ,MTDpriceValue, ItemConstants.ITEM_FINAL_PRICE);
 					}
+				}
+				
+				linesTypical[6] = MTDpriceValue;
+				linesTypical[7] = MTDtotalValue;
+				
+				String currency = resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName();
+				
+				// 如果当前日期晚于QP最后的时间，FinalUnit和FinalTotal的值跟MTD一样，否者FinalUnit和FinalTotal的值为0
+				Label finalpriceValue = new Label(currency + " 0.00");
+				Label finaltotalValue = new Label(currency + " 0.00");
+				
+				if (!later) {
+					finalpriceValue.setValue(MTDpriceValue.getValue());
+					finaltotalValue.setValue(MTDtotalValue.getValue());
 				}
 				
 				linesTypical[4] = finalpriceValue;
@@ -690,8 +717,11 @@ public class ContractPriceCenterView extends CustomComponent {
 	    BigDecimal DMTamount = new BigDecimal(0);
 	    
 	    PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");	
-	    ResourceComponent resourceComponent = 
-	    		resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, parameterPeriod, priceIndex);
+	    ResourceComponent resourceComponent = null;
+	    if (priceIndex != null)
+	    	resourceComponent = 
+    		resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, parameterPeriod, priceIndex);
+	    
 	    if(resourceComponent != null){
 	    	WMTamount = new BigDecimal(resourceComponent.getValue());
     		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
@@ -702,62 +732,67 @@ public class ContractPriceCenterView extends CustomComponent {
     			DMTamount = moisture.multiply(WMTamount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
     		}
 	    }
+		
+	    if (!ObjectUtils.isEmpty(provisionaltypicalValueList))
+			for (ContractResourcePrice crPrice : provisionaltypicalValueList) {
+				String componentName = StringUtils.ObjectToString(crPrice.getComponentName());
+				String uomType = crPrice.getUomType() == null ? "" : crPrice.getUomType().getName();
+				Integer precision = crPrice.getPrecision() == null ? 0 : crPrice.getPrecision();
+				
+				Double unitValue =  
+			    		expressionCalculateService.getPrice(crPrice, parameterPeriod);
+			    
+			    BigDecimal price = new BigDecimal(0);
+			    if (unitValue != null)
+			    	price = new BigDecimal(unitValue).setScale(precision, BigDecimal.ROUND_HALF_UP);
+				 
+			    BigDecimal amount = new BigDecimal(0);
+			    BigDecimal totalamount = new BigDecimal(0);
+			    BigDecimal unit = new BigDecimal(1);
+			    
+				if(StringUtils.equals(uomType, "Total")){
+					amount = new BigDecimal(1);
+				}else{
+					//Get Amount
+				    	if(uomType.startsWith("WMT")){
+				    		//Freight 重量始终取装港或合同值
+				    		if(componentName.contains("Freight") && resourceComponent != null){
+				    			if (resourceComponent.getBl() != null && resourceComponent.getBl().getWeight() != null)
+				    				amount = new BigDecimal(resourceComponent.getBl().getWeight());
+				    			else if (resourceComponent.getValue() != null)
+				    				amount = WMTamount;		
+				    		} else {
+				    			if (resourceComponent != null && resourceComponent.getValue() != null)
+				    				amount = WMTamount;
+				    		}
+				    	}else{
+				    		amount = DMTamount;
+				    	}
 	
-		
-		for (ContractResourcePrice crPrice : provisionaltypicalValueList) {
-			String componentName = StringUtils.ObjectToString(crPrice.getComponentName());
-			String uomType = crPrice.getUomType() == null ? "" : crPrice.getUomType().getName();
-			Integer precision = crPrice.getPrecision() == null ? 0 : crPrice.getPrecision();
-			
-			Double unitValue =  
-		    		expressionCalculateService.getPrice(crPrice, parameterPeriod);
-		    
-		    BigDecimal price = new BigDecimal(0);
-		    if (unitValue != null)
-		    	price = new BigDecimal(unitValue).setScale(precision, BigDecimal.ROUND_HALF_UP);
-			 
-		    BigDecimal amount = new BigDecimal(0);
-		    BigDecimal totalamount = new BigDecimal(0);
-		    BigDecimal unit = new BigDecimal(1);
-		    
-			if(StringUtils.equals(uomType, "Total")){
-				amount = new BigDecimal(1);
-			}else{
-				//Get Amount
-			    	if(uomType.startsWith("WMT")){
-			    		//Freight 重量始终取装港或合同值
-			    		if(componentName.contains("Freight")){
-			    			if (resourceComponent.getBl() != null && resourceComponent.getBl().getWeight() != null)
-			    				amount = new BigDecimal(resourceComponent.getBl().getWeight());
-			    			else if (resourceComponent.getValue() != null)
-			    				amount = WMTamount;		
-			    		}else{
-			    			if (resourceComponent.getValue() != null)
-			    				amount = WMTamount;
-			    		}
-			    	}else{
-			    		amount = DMTamount;
-			    	}
-
-			    //DMTU or WMTU
-			    if(uomType.length() == 4){
-			    	PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
-		    		ResourceComponent unitComponent = 
+				    //DMTU or WMTU
+				    if(uomType.length() == 4){
+				    	PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
+				    	ResourceComponent unitComponent = null;
+				    	if (unitIndex != null)
+				    		unitComponent = 
 		    				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(crPrice.getContractResource(), parameterPeriod, unitIndex);
-		    		
-		    		if(unitComponent != null && unitComponent.getValue() != null){
-		    			unit = new BigDecimal(unitComponent.getValue());
-		    		}
-			    }
+			    		
+			    		if(unitComponent != null && unitComponent.getValue() != null){
+			    			unit = new BigDecimal(unitComponent.getValue());
+			    		}
+				    }
+				}
+				
+				totalamount = price.multiply(amount).multiply(unit).setScale(precision, BigDecimal.ROUND_HALF_UP);
+				totalValue = totalValue.add(totalamount);
 			}
-			totalamount = price.multiply(amount).multiply(unit).setScale(precision, BigDecimal.ROUND_HALF_UP);
-			totalValue = totalValue.add(totalamount);
-		}
 		
-		if(resourceItem.getPriceUint().getId()==ItemConstants.ITEM_DMT){
-			priceValue = totalValue.divide(DMTamount, 2, BigDecimal.ROUND_HALF_UP);
+		if(resourceItem.getPriceUint().getId() == ItemConstants.ITEM_DMT){
+			if (DMTamount.compareTo(new BigDecimal(0)) > 0)
+				priceValue = totalValue.divide(DMTamount, 2, BigDecimal.ROUND_HALF_UP);
 		}else{
-			priceValue = totalValue.divide(WMTamount, 2, BigDecimal.ROUND_HALF_UP);
+			if (WMTamount.compareTo(new BigDecimal(0)) > 0)
+				priceValue = totalValue.divide(WMTamount, 2, BigDecimal.ROUND_HALF_UP);
 		}
 		
 		totalValue = totalValue.setScale(2, BigDecimal.ROUND_HALF_UP);

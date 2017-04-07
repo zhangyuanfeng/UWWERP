@@ -1,5 +1,6 @@
 package com.bpt.repository;
 
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.Modifying;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.ContractResourcePrice;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.ResourcePriceQp;
 
 /**
@@ -36,4 +38,6 @@ public interface ResourcePriceQPRepository extends CrudRepository<ResourcePriceQ
 	@Query(value = "delete from resource_price_qp where contractresource_price_id in (select id from contractresource_price where contractresource_id = ?1)", nativeQuery = true)
 	public void deleteByContractResource(Integer contractid);
 
+	@Query(value = "select max(qp. endDay) from ResourcePriceQp qp where qp.contractResourcePrice.contractResource = ?1")
+	public Date findByContractResource(Contractresource resource);
 }

@@ -1,6 +1,8 @@
 package com.bpt.service;
 
+import java.util.Date;
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -46,5 +48,9 @@ public class ResourcePriceQPService {
 	public ResourcePriceQp findByContractResourcePriceAndPriceIndexName(ContractResourcePrice contractResourcePrice,
 			String indexName) {
 		return resourcePriceQPRepository.findByContractResourcePriceAndPriceIndexName(contractResourcePrice, indexName);
+	}
+	
+	public Date findByContractResource(Contractresource resource) {
+		return resourcePriceQPRepository.findByContractResource(resource);
 	}
 }
