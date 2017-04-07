@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.LC;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -29,9 +30,11 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
+import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.event.FieldEvents.TextChangeListener;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
@@ -275,7 +278,7 @@ public class AddLCDetailWindow extends Window {
 		table.addContainerProperty("allquantity",HorizontalLayout.class, null);
 		table.addContainerProperty("price",TextField.class, null);
 		table.addContainerProperty("ppCalculation",TextField.class, null);
-		table.addContainerProperty("dryPrice",Label.class, null);
+		table.addContainerProperty("dryPrice",TextField.class, null);
 		table.addContainerProperty("totalamount",Label.class, null);
 //		table.addContainerProperty("latestShipmentDate",DateField.class, null);
 		table.addContainerProperty("action", Button.class, null);
@@ -362,7 +365,9 @@ public class AddLCDetailWindow extends Window {
     		moisture = new BigDecimal(100).subtract(moisture);
     		BigDecimal dryPriceValue = moisture.multiply(priceValue).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
     		
-			Label dryPrice = new Label(format.format(dryPriceValue));
+    		TextField dryPrice = new TextField();
+    		dryPrice.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Provisional Price must be a decimal up to two places precision"));
+    		dryPrice.setValue(format.format(dryPriceValue));
 			
 			Double totalAmount = LCDetail.getAmount()*LCDetail.getQunatity();
 			Label totalamount = new Label(format.format(totalAmount));
@@ -382,6 +387,8 @@ public class AddLCDetailWindow extends Window {
 			
 			Button remove = new Button("Remove");
 			
+			TextField flag = new TextField();
+			//先判断输入是否合法，再运算
 			price.addValueChangeListener(e -> {
 		        try {
 		        	price.validate();
@@ -390,27 +397,66 @@ public class AddLCDetailWindow extends Window {
 		        	if(!StringUtils.isTrimEmpty(price.getValue())){
 		        		
 		        		BigDecimal priceTmp = new BigDecimal(price.getValue());
+		        		
+		        		if (flag.isReadOnly()) {
+		        			flag.setReadOnly(false);
+		        		} else {
+		        			flag.setReadOnly(true);
+		        			
+		        			BigDecimal moistureTmp = new BigDecimal(0);
+			        		if (unitComponent.getValue() != null)
+			        			moistureTmp = new BigDecimal(unitComponent.getValue());
+			        		
+			        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
+			        		BigDecimal dryPriceTmp = moistureTmp.multiply(priceTmp).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+			        		
+			    			dryPrice.setValue(format.format(dryPriceTmp));
+		        		}
 		    			
-		    			BigDecimal moistureTmp = new BigDecimal(0);
-		        		if (unitComponent.getValue() != null)
-		        			moistureTmp = new BigDecimal(unitComponent.getValue());
-		        		
-		        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
-		        		BigDecimal dryPriceTmp = moistureTmp.multiply(priceTmp).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
-		        		
-		    			dryPrice.setValue(format.format(dryPriceTmp));
-		        		
-		        		if (!StringUtils.isTrimEmpty(allquantity.getValue())) {
-							Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
-				    		String sMoney = format.format(newtotalAmount);
-							totalamount.setValue(sMoney);
+		    			if (!StringUtils.isTrimEmpty(allquantity.getValue())) {
+		    				Double newtotalAmount = priceTmp.multiply(new BigDecimal(allquantity.getValue())).doubleValue();
+							totalamount.setValue(format.format(newtotalAmount));
 						}
 					}
 		        	
 		        } catch (InvalidValueException e2) {
-		            Notification.show(e2.getMessage());
-		            price.setValidationVisible(true);
+		        	NotificationUtil.error(e2.getMessage());
+		        	price.setValidationVisible(true);
 		            submit.setEnabled(false);
+		            return;
+		        }
+			});
+			
+			dryPrice.addValueChangeListener(e -> {
+		        try {
+		        	dryPrice.validate();
+		        	submit.setEnabled(true);
+		        	
+		        	if(!StringUtils.isTrimEmpty(dryPrice.getValue())){
+		        		
+		        		if (flag.isReadOnly()) {
+		        			flag.setReadOnly(false);
+		        		} else {
+		        			flag.setReadOnly(true);
+		        			
+		        			BigDecimal dryPriceTmp = new BigDecimal(dryPrice.getValue());
+			    			
+			    			BigDecimal moistureTmp = new BigDecimal(0);
+			        		if (unitComponent.getValue() != null)
+			        			moistureTmp = new BigDecimal(unitComponent.getValue());
+			        		
+			        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
+			        		BigDecimal priceTmp = dryPriceTmp.multiply(new BigDecimal(100)).divide(moistureTmp, 2, BigDecimal.ROUND_HALF_UP);
+			        		
+			        		price.setValue(format.format(priceTmp));
+		        		}
+					}
+		        	
+		        } catch (InvalidValueException e2) {
+		        	NotificationUtil.error(e2.getMessage());
+		        	dryPrice.setValidationVisible(true);
+		            submit.setEnabled(false);
+		            return;
 		        }
 			});
 						
@@ -518,7 +564,7 @@ public class AddLCDetailWindow extends Window {
 		Contractresource contractResource = contractResourceService.findByResourceRef(resourceRef);
 		Label LCresourceRef = new Label(resourceRef);
 		Label LCcontractRef = new Label(contractResource.getContract().getContractId());
-		DecimalFormat format = new DecimalFormat("#.00");
+		DecimalFormat format = new DecimalFormat("0.00");
 		Label quantity = new Label(format.format(contractResource.getQuantity()));
 		Item staus = new Item();
 		staus.setId(ItemConstants.ITEM_BANK);
@@ -542,6 +588,8 @@ public class AddLCDetailWindow extends Window {
 		allquantity.setRequired(true);
 		allquantity.setRequiredError("Quantity can not be null.");
 		allquantity.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity must be a decimal up to two places precision"));
+		
+		allquantity.setValue(format.format(bal));
 		
 		Label plus = new Label("+");
 		quantityLayout.addComponent(plus);
@@ -575,15 +623,27 @@ public class AddLCDetailWindow extends Window {
 		price.setRequired(true);
 		price.setRequiredError("Personal Price can not be null.");
 		price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,5})?$", "Personal Price must be a decimal up to five places precision"));
+		
+		BigDecimal priceValue = new BigDecimal(countPrice(contractResource));
 		price.setValue(countPrice(contractResource));
 		
 		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
 		ResourceComponent unitComponent = 
 				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResource, "Contract Value", unitIndex);
 		
-		Label dryPrice = new Label();
+		BigDecimal moisture = new BigDecimal(0);
+		if (unitComponent.getValue() != null)
+			moisture = new BigDecimal(unitComponent.getValue());
 		
-		Label totalamount = new Label();
+		moisture = new BigDecimal(100).subtract(moisture);
+		BigDecimal dryPriceValue = moisture.multiply(priceValue).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+		
+		TextField dryPrice = new TextField();
+		dryPrice.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,5})?$", "Personal Price must be a decimal up to five places precision"));
+		dryPrice.setValue(format.format(dryPriceValue.doubleValue()));
+		
+		BigDecimal totalamountValue = priceValue.multiply(new BigDecimal(bal));
+		Label totalamount = new Label(format.format(totalamountValue.doubleValue()));
 		
 		TextField ppCalculation = new TextField();
 		ppCalculation.setRequired(true);
@@ -596,46 +656,78 @@ public class AddLCDetailWindow extends Window {
 		latestShipmentDate.setDateFormat("yyyy-MM-dd");
 		
 		Button remove = new Button("Remove");
+		
+		TextField flag = new TextField();
 		//先判断输入是否合法，再运算
 		price.addValueChangeListener(e -> {
 	        try {
 	        	price.validate();
 	        	submit.setEnabled(true);
 	        	
+	        	if(!StringUtils.isTrimEmpty(price.getValue())){
+	        		
+	        		BigDecimal priceTmp = new BigDecimal(price.getValue());
+	        		
+	        		if (flag.isReadOnly()) {
+	        			flag.setReadOnly(false);
+	        		} else {
+	        			flag.setReadOnly(true);
+	        			
+	        			BigDecimal moistureTmp = new BigDecimal(0);
+		        		if (unitComponent.getValue() != null)
+		        			moistureTmp = new BigDecimal(unitComponent.getValue());
+		        		
+		        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
+		        		BigDecimal dryPriceTmp = moistureTmp.multiply(priceTmp).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+		        		
+		    			dryPrice.setValue(format.format(dryPriceTmp));
+	        		}
+	    			
+	    			if (!StringUtils.isTrimEmpty(allquantity.getValue())) {
+	    				Double newtotalAmount = priceTmp.multiply(new BigDecimal(allquantity.getValue())).doubleValue();
+						totalamount.setValue(format.format(newtotalAmount));
+					}
+				}
+	        	
 	        } catch (InvalidValueException e2) {
 	        	NotificationUtil.error(e2.getMessage());
-	            allquantity.setValidationVisible(true);
+	        	price.setValidationVisible(true);
 	            submit.setEnabled(false);
 	            return;
 	        }
-			if(price!=null && allquantity !=null ){
-				//确保另一个值为合法的，再进行运算
-				if((!allquantity.getValue().matches("[\\d]+\\.[\\d]+"))&&(!allquantity.getValue().matches("[\\d]+"))){
-					NotificationUtil.error("Quantity must be a decimal up to two places precision");
-					return;
+		});
+		
+		dryPrice.addValueChangeListener(e -> {
+	        try {
+	        	dryPrice.validate();
+	        	submit.setEnabled(true);
+	        	
+	        	if(!StringUtils.isTrimEmpty(dryPrice.getValue())){
+	        		
+	        		if (flag.isReadOnly()) {
+	        			flag.setReadOnly(false);
+	        		} else {
+	        			flag.setReadOnly(true);
+	        			
+	        			BigDecimal dryPriceTmp = new BigDecimal(dryPrice.getValue());
+		    			
+		    			BigDecimal moistureTmp = new BigDecimal(0);
+		        		if (unitComponent.getValue() != null)
+		        			moistureTmp = new BigDecimal(unitComponent.getValue());
+		        		
+		        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
+		        		BigDecimal priceTmp = dryPriceTmp.multiply(new BigDecimal(100)).divide(moistureTmp, 2, BigDecimal.ROUND_HALF_UP);
+		        		
+		        		price.setValue(format.format(priceTmp));
+	        		}
 				}
-
-				if(!price.getValue().isEmpty()&&!allquantity.getValue().isEmpty()){
-					Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
-		    		String sMoney = format.format(newtotalAmount);
-					totalamount.setValue(sMoney);
-				}
-			}
-			
-			if(!StringUtils.isTrimEmpty(price.getValue()) && price.getValue().matches("^\\d+(.\\d*)?$")){
-        		
-        		BigDecimal priceTmp = new BigDecimal(price.getValue());
-    			
-    			BigDecimal moistureTmp = new BigDecimal(0);
-        		if (unitComponent.getValue() != null)
-        			moistureTmp = new BigDecimal(unitComponent.getValue());
-        		
-        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
-        		BigDecimal dryPriceTmp = moistureTmp.multiply(priceTmp).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
-        		
-    			dryPrice.setValue(format.format(dryPriceTmp));
-			}
-			
+	        	
+	        } catch (InvalidValueException e2) {
+	        	NotificationUtil.error(e2.getMessage());
+	        	dryPrice.setValidationVisible(true);
+	            submit.setEnabled(false);
+	            return;
+	        }
 		});
 					
 		//先判断输入是否合法，再运算
