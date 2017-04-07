@@ -202,7 +202,8 @@ public class ViewPriceComponentWindow extends Window  {
 		ComponentNameValue.setValue(priceComponentDetailService.findByComponentNameAndType(contractResourcePrice.getComponentName(),contractResourcePrice.getPriceType()));
 		uomTypeValue.setValue(contractResourcePrice.getUomType());
 		uomTypeValue.setEnabled(false);
-		PrecisionValue.setValue(contractResourcePrice.getPrecision().toString());
+		if(contractResourcePrice.getPrecision()!=null)
+			PrecisionValue.setValue(contractResourcePrice.getPrecision().toString());
 		PriceFormulaValue.setValue(contractResourcePrice.getComponentDetail());
 		PrecisionValue.setEnabled(false);
 		PriceFormulaValue.setEnabled(false);
