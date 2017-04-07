@@ -79,11 +79,15 @@ public class LoadingQuantityView extends AbstractEventView implements BaseView {
 			// 必须添加提单
 			for (LoadingQuantityCard card : cards) {
 				if (!card.checkPortOfLoading()) {
-					NotificationUtil.error("Please select  Port of Loading!");
+					NotificationUtil.error("Please select Port of Loading!");
 					return;
 				}
 				if (!card.checkLadingbill()) {
 					NotificationUtil.error("Please Add BillLading!");
+					return;
+				}
+				
+				if (!card.checkSubmit()) {
 					return;
 				}
 			}

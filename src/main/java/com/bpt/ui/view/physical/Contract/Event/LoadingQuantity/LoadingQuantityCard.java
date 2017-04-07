@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Event.LoadingQuantity;
 
 import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -8,9 +9,9 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Set;
 import java.util.UUID;
-import java.util.Map.Entry;
 
 import javax.annotation.PostConstruct;
 
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 
 import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
@@ -52,6 +54,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
@@ -60,14 +63,13 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
+import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -771,5 +773,45 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			return false;
 		else
 			return true;
+	}
+	
+	public boolean checkSubmit() {
+		if (ObjectUtils.isEmpty(bLResourceMappings)) 
+			return false;
+		
+		BigDecimal quantityTotal = new BigDecimal(0);
+		for (BLResourceMapping mapping : bLResourceMappings) {
+			if (mapping.getBl() == null)
+				continue;
+			
+			Double weight = 0D;
+			if (mapping.getBl().getWeight() != null)
+				weight = mapping.getBl().getWeight();
+			
+			quantityTotal = quantityTotal.add(new BigDecimal(weight));
+		}
+		
+		Double quantity = resource.getQuantity() == null ? 0D : resource.getQuantity();
+		
+		Double toleranceMinus = resource.getToleranceMinus() == null ? 0D : resource.getToleranceMinus();
+		toleranceMinus =  new BigDecimal(100).subtract(new BigDecimal(toleranceMinus)).doubleValue();
+		
+		Double tolerancePlus = resource.getTolerancePlus() == null ? 0D : resource.getTolerancePlus();
+		tolerancePlus =  new BigDecimal(100).add(new BigDecimal(tolerancePlus)).doubleValue();
+		
+		BigDecimal quantityMinus = new BigDecimal(quantity).multiply(new BigDecimal(toleranceMinus)).divide(new BigDecimal(100));
+		BigDecimal quantityPlus = new BigDecimal(quantity).multiply(new BigDecimal(tolerancePlus)).divide(new BigDecimal(100));
+		
+		if (quantityMinus.compareTo(quantityTotal) > 0) {
+			NotificationUtil.error("The total Qty must be greater than " + toleranceMinus + "% of the " + resource.getResourceRef() + "'s Qty.");
+			return false;
+		}
+		
+		if (quantityTotal.compareTo(quantityPlus) > 0) {
+			NotificationUtil.error("The total Qty must be less than " + tolerancePlus + "% of the " + resource.getResourceRef() + "'s Qty.");
+			return false;
+		}
+		
+		return true;
 	}
 }
