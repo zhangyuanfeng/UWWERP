@@ -43,6 +43,11 @@ public class ContractEventFile implements Serializable {
 	@Column(name="upload_time")
 	private Date uploadTime;
 	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="upload_user")
+	private User upLoadUser;
+	
+	
 	public ContractEventFile() {
 	}
 
@@ -124,6 +129,16 @@ public class ContractEventFile implements Serializable {
 
 	public void setUploadTime(Date uploadTime) {
 		this.uploadTime = uploadTime;
+	}
+
+
+	public User getUpLoadUser() {
+		return upLoadUser;
+	}
+
+
+	public void setUpLoadUser(User upLoadUser) {
+		this.upLoadUser = upLoadUser;
 	}
 
 

@@ -18,6 +18,7 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
@@ -62,9 +63,23 @@ public class BrowseCenterView extends CustomComponent {
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
 		table.setColumnHeader("fileName","File Name");
+		table.setColumnHeader("upLoadUser","UpLoad User");
+		table.setColumnHeader("uploadTime","File Upload Time");
 		table.setColumnHeader("fileDescription","File Description");
 		table.setColumnHeader("action","Action");
 		table.setWidth("100%");
+		
+		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {		
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUpLoadUser()==null)
+				    return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+
 		table.addGeneratedColumn("action", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 			@Override
@@ -83,7 +98,7 @@ public class BrowseCenterView extends CustomComponent {
 				return operationLayout;
 			}
 		});
-		table.setVisibleColumns("fileName","fileDescription", "action");
+		table.setVisibleColumns("fileName","upLoadUser","uploadTime","fileDescription", "action");
 		setCompositionRoot(main);
 
 	}
