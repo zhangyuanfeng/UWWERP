@@ -1,7 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Payment;
 
 import java.io.Serializable;
-import java.text.DateFormat;
 import java.util.Locale;
 
 import org.tepi.filtertable.FilterDecorator;

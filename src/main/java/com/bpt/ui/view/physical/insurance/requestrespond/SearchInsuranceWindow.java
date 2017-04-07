@@ -18,7 +18,6 @@ import com.bpt.service.ShipService;
 import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.insurance.InsuranceMainView;
 import com.constant.StringConstants;
-import com.sun.mail.imap.YoungerTerm;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -28,7 +27,6 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
@@ -98,11 +96,12 @@ public class SearchInsuranceWindow extends Window{
 		}
 		//船名
 		if(insuranceRespond.getShipName()!=null){
-			shipValue.setValue(insuranceRespond.getShipName());
+			Ship ship= shipService.findByName(insuranceRespond.getShipName());
+			shipValue.setValue(ship);
 		}
 		//贸易术语
-		if(tradeTermsValue.getValue()!=null){
-			Item tradeItem=(Item) tradeTermsValue.getValue();
+		if(insuranceRespond.getTraderTerms()!=null){
+			Item tradeItem=tradeService.findByItemName(insuranceRespond.getTraderTerms(), 15);
 			tradeTermsValue.setValue(tradeItem);
 		}
 		//客户
@@ -229,9 +228,9 @@ public class SearchInsuranceWindow extends Window{
 				insuranceRespond.setIssueDateTo(null);
 			//付款日期from 
 			if(startPayDateValue.getValue()!=null){
-				insuranceRespond.setIssueDateFrom(startPayDateValue.getValue());
+				insuranceRespond.setPayDateFrom(startPayDateValue.getValue());
 			}else
-				insuranceRespond.setIssueDateFrom(null);
+				insuranceRespond.setPayDateFrom(null);
 			//付款日期to
 			if(endPayDateValue.getValue()!=null){
 				insuranceRespond.setPaydateTo(endPayDateValue.getValue());
