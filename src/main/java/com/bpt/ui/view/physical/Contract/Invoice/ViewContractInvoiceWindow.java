@@ -534,7 +534,7 @@ public class ViewContractInvoiceWindow extends Window {
 			int id = (Integer) ids.next();
 			com.vaadin.data.Item item = table.getItem(id);
 			Label payAmountSelect = (Label) (item.getItemProperty("payAmount").getValue());
-			amount += NumberUtils.parseDouble(payAmountSelect.getValue());
+			amount += NumberUtils.parseDouble(payAmountSelect.getValue().replace(",", ""));
 		}
 		for (ContractInvoiceOffset offset : InvoiceOffsetList) {
 			ContractInvoice invoice = offset.getLinkContractInvoice();
