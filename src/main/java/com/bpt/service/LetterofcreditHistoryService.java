@@ -5,13 +5,13 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.LetterofcreditHist;
-import com.bpt.repository.LetterofcreditHistoryRepository;
+import com.bpt.repository.LetterofcreditHistRepository;
 
 @Service
 public class LetterofcreditHistoryService {
 
 	@Autowired
-	private LetterofcreditHistoryRepository letterofcreditHistRepository;
+	private LetterofcreditHistRepository letterofcreditHistRepository;
 
 	public LetterofcreditHist save(LetterofcreditHist letterofcreditHistory) {
 		return letterofcreditHistRepository.save(letterofcreditHistory);
