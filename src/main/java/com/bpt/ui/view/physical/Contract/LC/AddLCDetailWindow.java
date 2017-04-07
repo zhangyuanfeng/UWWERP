@@ -642,7 +642,8 @@ public class AddLCDetailWindow extends Window {
 		dryPrice.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,5})?$", "Personal Price must be a decimal up to five places precision"));
 		dryPrice.setValue(format.format(dryPriceValue.doubleValue()));
 		
-		Label totalamount = new Label();
+		BigDecimal totalamountValue = priceValue.multiply(new BigDecimal(bal));
+		Label totalamount = new Label(format.format(totalamountValue.doubleValue()));
 		
 		TextField ppCalculation = new TextField();
 		ppCalculation.setRequired(true);
