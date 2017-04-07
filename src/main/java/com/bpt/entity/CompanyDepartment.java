@@ -3,29 +3,30 @@ package com.bpt.entity;
 import java.io.Serializable;
 import javax.persistence.*;
 
+import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the company database table.
  * 
  */
 @Entity
-@Table(name="company_department")
-@NamedQuery(name="CompanyDepartment.findAll", query="SELECT c FROM CompanyDepartment c")
-public class CompanyDepartment implements Serializable {
+@Table(name = "company_department")
+@NamedQuery(name = "CompanyDepartment.findAll", query = "SELECT c FROM CompanyDepartment c")
+public class CompanyDepartment implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
-	
+
 	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "company_id", nullable=false)
+	@JoinColumn(name = "company_id", nullable = false)
 	private Company company;
-	
-	@Column(name="department_name")
+
+	@Column(name = "department_name")
 	private String name;
-	
-	@Column(name="department_code")
+
+	@Column(name = "department_code")
 	private String departmentCode;
 
 	public CompanyDepartment() {
@@ -55,7 +56,6 @@ public class CompanyDepartment implements Serializable {
 		this.name = name;
 	}
 
-	
 	public String getDepartmentCode() {
 		return departmentCode;
 	}
@@ -88,4 +88,37 @@ public class CompanyDepartment implements Serializable {
 			return false;
 		return true;
 	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		CompanyDepartment other = (CompanyDepartment) obj;
+		if (company == null) {
+			if (other.company != null)
+				return false;
+		} else if (!company.equals(other.company))
+			return false;
+		if (departmentCode == null) {
+			if (other.departmentCode != null)
+				return false;
+		} else if (!departmentCode.equals(other.departmentCode))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (name == null) {
+			if (other.name != null)
+				return false;
+		} else if (!name.equals(other.name))
+			return false;
+		return true;
+	}
+
 }

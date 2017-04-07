@@ -1,0 +1,134 @@
+package com.bpt.entity.history;
+
+import java.util.Date;
+
+import javax.persistence.*;
+
+import com.bpt.aop.history.BaseEntityHistory;
+import com.bpt.entity.ContractInvoiceOffset;
+
+/**
+ * The persistent class for the company database table.
+ * 
+ */
+@Entity
+@Table(name = "contract_invoice_offset_history")
+public class ContractInvoiceOffsetHistory implements BaseEntityHistory {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	@Column(unique = true, nullable = false)
+	private Integer id;
+
+	@Column(name = "invoice_id")
+	private Integer contractInvoiceId;
+
+	@Column(name = "link_invoice_id")
+	private Integer linkContractInvoiceId;
+
+	private Double amount;
+
+	@Column(name = "contract_invoice_offset_id")
+	private Integer contractInvoiceOffsetId;
+
+	private Integer version;
+
+	@Column(name = "update_user_id")
+	private Integer updateUserId;
+
+	@Column(name = "update_date")
+	private Date updateDate;
+
+	@Column(name = "operation_type")
+	private Integer operationType;
+
+	public Integer getId() {
+		return id;
+	}
+
+	public void setId(Integer id) {
+		this.id = id;
+	}
+
+	public Integer getContractInvoiceId() {
+		return contractInvoiceId;
+	}
+
+	public void setContractInvoiceId(Integer contractInvoiceId) {
+		this.contractInvoiceId = contractInvoiceId;
+	}
+
+	public Integer getLinkContractInvoiceId() {
+		return linkContractInvoiceId;
+	}
+
+	public void setLinkContractInvoiceId(Integer linkContractInvoiceId) {
+		this.linkContractInvoiceId = linkContractInvoiceId;
+	}
+
+	public Double getAmount() {
+		return amount;
+	}
+
+	public void setAmount(Double amount) {
+		this.amount = amount;
+	}
+
+	public Integer getContractInvoiceOffsetId() {
+		return contractInvoiceOffsetId;
+	}
+
+	public void setContractInvoiceOffsetId(Integer contractInvoiceOffsetId) {
+		this.contractInvoiceOffsetId = contractInvoiceOffsetId;
+	}
+
+	public Integer getVersion() {
+		return version;
+	}
+
+	public void setVersion(Integer version) {
+		this.version = version;
+	}
+
+	public Integer getUpdateUserId() {
+		return updateUserId;
+	}
+
+	public void setUpdateUserId(Integer updateUserId) {
+		this.updateUserId = updateUserId;
+	}
+
+	public Date getUpdateDate() {
+		return updateDate;
+	}
+
+	public void setUpdateDate(Date updateDate) {
+		this.updateDate = updateDate;
+	}
+
+	public Integer getOperationType() {
+		return operationType;
+	}
+
+	public void setOperationType(Integer operationType) {
+		this.operationType = operationType;
+	}
+
+	@Override
+	public void paste(Object obj) {
+		ContractInvoiceOffset contractInvoiceOffset = (ContractInvoiceOffset) obj;
+		if (contractInvoiceOffset.getContractInvoice() != null) {
+			this.contractInvoiceId = contractInvoiceOffset.getContractInvoice().getId();
+		} else {
+			this.contractInvoiceId = null;
+		}
+		this.contractInvoiceOffsetId = contractInvoiceOffset.getId();
+		if (contractInvoiceOffset.getLinkContractInvoice() != null) {
+			this.linkContractInvoiceId = contractInvoiceOffset.getLinkContractInvoice().getId();
+		} else {
+			this.linkContractInvoiceId = null;
+		}
+		this.amount = contractInvoiceOffset.getAmount();
+	}
+
+}

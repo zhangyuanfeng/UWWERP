@@ -5,7 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.LcResourceHistMapping;
-import com.bpt.entity.LetterofcreditHistory;
+import com.bpt.entity.LetterofcreditHist;
 import com.bpt.repository.LCResourceHistRepository;
 
 @Service
@@ -18,7 +18,7 @@ public class LCResourceHistService {
 		return lcResourceHistRepository.findById(id);
 	}
 
-	public List<LcResourceHistMapping> findByLetterofcreditHist(LetterofcreditHistory lcHist) {
+	public List<LcResourceHistMapping> findByLetterofcreditHist(LetterofcreditHist lcHist) {
 		return lcResourceHistRepository.findByLetterofcreditHist(lcHist);
 	}
 

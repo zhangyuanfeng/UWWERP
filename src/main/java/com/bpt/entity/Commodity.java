@@ -3,48 +3,48 @@ package com.bpt.entity;
 import java.io.Serializable;
 import javax.persistence.*;
 
+import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the commodity database table.
  * 
  */
 @Entity
-@NamedQuery(name="Commodity.findAll", query="SELECT c FROM Commodity c")
-public class Commodity implements Serializable {
+@NamedQuery(name = "Commodity.findAll", query = "SELECT c FROM Commodity c")
+public class Commodity implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
-	
-	@Column(name="cn_name")
+
+	@Column(name = "cn_name")
 	private String cnName;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="country_id")
+	@JoinColumn(name = "country_id")
 	private Country country;
-	
-	@Column(name="description")
+
+	@Column(name = "description")
 	private String description;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="group_id")
+	@JoinColumn(name = "group_id")
 	private Item group;
-	
+
 	private String name;
-	
-	@Column(name="short_Name")
+
+	@Column(name = "short_Name")
 	private String shortName;
-	
+
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="manufactory")
+	@JoinColumn(name = "manufactory")
 	private Company manufactory;
-	
+
 	private String grade;
 
 	public Commodity() {
 	}
-
 
 	public Integer getId() {
 		return this.id;
@@ -70,7 +70,6 @@ public class Commodity implements Serializable {
 		this.country = country;
 	}
 
-
 	public String getDescription() {
 		return this.description;
 	}
@@ -82,7 +81,6 @@ public class Commodity implements Serializable {
 	public Item getGroup() {
 		return group;
 	}
-
 
 	public void setGroup(Item group) {
 		this.group = group;
@@ -144,4 +142,62 @@ public class Commodity implements Serializable {
 			return false;
 		return true;
 	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		Commodity other = (Commodity) obj;
+		if (cnName == null) {
+			if (other.cnName != null)
+				return false;
+		} else if (!cnName.equals(other.cnName))
+			return false;
+		if (country == null) {
+			if (other.country != null)
+				return false;
+		} else if (!country.equals(other.country))
+			return false;
+		if (description == null) {
+			if (other.description != null)
+				return false;
+		} else if (!description.equals(other.description))
+			return false;
+		if (grade == null) {
+			if (other.grade != null)
+				return false;
+		} else if (!grade.equals(other.grade))
+			return false;
+		if (group == null) {
+			if (other.group != null)
+				return false;
+		} else if (!group.equals(other.group))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (manufactory == null) {
+			if (other.manufactory != null)
+				return false;
+		} else if (!manufactory.equals(other.manufactory))
+			return false;
+		if (name == null) {
+			if (other.name != null)
+				return false;
+		} else if (!name.equals(other.name))
+			return false;
+		if (shortName == null) {
+			if (other.shortName != null)
+				return false;
+		} else if (!shortName.equals(other.shortName))
+			return false;
+		return true;
+	}
+
 }

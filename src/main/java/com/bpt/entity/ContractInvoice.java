@@ -2,6 +2,9 @@ package com.bpt.entity;
 
 import java.io.Serializable;
 import javax.persistence.*;
+
+import com.bpt.aop.history.BaseEntity;
+
 import java.util.Date;
 
 /**
@@ -11,7 +14,7 @@ import java.util.Date;
 @Entity
 @Table(name = "contract_invoice")
 @NamedQuery(name = "ContractInvoice.findAll", query = "SELECT c FROM ContractInvoice c")
-public class ContractInvoice implements Serializable {
+public class ContractInvoice implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -60,14 +63,13 @@ public class ContractInvoice implements Serializable {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "lc_id")
 	private Letterofcredit lc;
-	
+
 	@Column(name = "update_time")
 	private Date updateTime;
-	
+
 	@Column(name = "counterparty_ref")
 	private String counterpartyRef;
-	
-	
+
 	public ContractInvoice() {
 	}
 
@@ -182,8 +184,6 @@ public class ContractInvoice implements Serializable {
 	public void setCounterpartyRef(String counterpartyRef) {
 		this.counterpartyRef = counterpartyRef;
 	}
-	
-	
 
 	public Letterofcredit getLc() {
 		return lc;
@@ -192,7 +192,7 @@ public class ContractInvoice implements Serializable {
 	public void setLc(Letterofcredit lc) {
 		this.lc = lc;
 	}
-	
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -217,7 +217,92 @@ public class ContractInvoice implements Serializable {
 			return false;
 		return true;
 	}
-	
-	
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		ContractInvoice other = (ContractInvoice) obj;
+		if (amount == null) {
+			if (other.amount != null)
+				return false;
+		} else if (!amount.equals(other.amount))
+			return false;
+		if (counterpartyId == null) {
+			if (other.counterpartyId != null)
+				return false;
+		} else if (!counterpartyId.equals(other.counterpartyId))
+			return false;
+		if (counterpartyRef == null) {
+			if (other.counterpartyRef != null)
+				return false;
+		} else if (!counterpartyRef.equals(other.counterpartyRef))
+			return false;
+		if (createBy == null) {
+			if (other.createBy != null)
+				return false;
+		} else if (!createBy.equals(other.createBy))
+			return false;
+		if (createDate == null) {
+			if (other.createDate != null)
+				return false;
+		} else if (!createDate.equals(other.createDate))
+			return false;
+		if (createTime == null) {
+			if (other.createTime != null)
+				return false;
+		} else if (!createTime.equals(other.createTime))
+			return false;
+		if (currency == null) {
+			if (other.currency != null)
+				return false;
+		} else if (!currency.equals(other.currency))
+			return false;
+		if (detail == null) {
+			if (other.detail != null)
+				return false;
+		} else if (!detail.equals(other.detail))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (invoiceRef == null) {
+			if (other.invoiceRef != null)
+				return false;
+		} else if (!invoiceRef.equals(other.invoiceRef))
+			return false;
+		if (invoiceStatusId == null) {
+			if (other.invoiceStatusId != null)
+				return false;
+		} else if (!invoiceStatusId.equals(other.invoiceStatusId))
+			return false;
+		if (invoiceType == null) {
+			if (other.invoiceType != null)
+				return false;
+		} else if (!invoiceType.equals(other.invoiceType))
+			return false;
+		if (lc == null) {
+			if (other.lc != null)
+				return false;
+		} else if (!lc.equals(other.lc))
+			return false;
+		if (updateBy == null) {
+			if (other.updateBy != null)
+				return false;
+		} else if (!updateBy.equals(other.updateBy))
+			return false;
+		if (updateTime == null) {
+			if (other.updateTime != null)
+				return false;
+		} else if (!updateTime.equals(other.updateTime))
+			return false;
+		return true;
+	}
 
 }

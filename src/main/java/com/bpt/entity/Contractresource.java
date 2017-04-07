@@ -16,13 +16,15 @@ import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.Transient;
 
+import com.bpt.aop.history.BaseEntity;
+
 /**
  * The persistent class for the contractresource database table.
  * 
  */
 @Entity
 @NamedQuery(name = "Contractresource.findAll", query = "SELECT c FROM Contractresource c")
-public class Contractresource implements Serializable {
+public class Contractresource implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -546,6 +548,193 @@ public class Contractresource implements Serializable {
 		if (!has) {
 			contractResourcePrices.add(contractResourcePrice);
 		}
+	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		Contractresource other = (Contractresource) obj;
+		if (ChemicalSettlement == null) {
+			if (other.ChemicalSettlement != null)
+				return false;
+		} else if (!ChemicalSettlement.equals(other.ChemicalSettlement))
+			return false;
+		if (FeSettlement == null) {
+			if (other.FeSettlement != null)
+				return false;
+		} else if (!FeSettlement.equals(other.FeSettlement))
+			return false;
+		if (Settlement == null) {
+			if (other.Settlement != null)
+				return false;
+		} else if (!Settlement.equals(other.Settlement))
+			return false;
+		if (balQty == null) {
+			if (other.balQty != null)
+				return false;
+		} else if (!balQty.equals(other.balQty))
+			return false;
+		if (commodity == null) {
+			if (other.commodity != null)
+				return false;
+		} else if (!commodity.equals(other.commodity))
+			return false;
+		if (contract == null) {
+			if (other.contract != null)
+				return false;
+		} else if (!contract.equals(other.contract))
+			return false;
+		if (contractResourcePrices == null) {
+			if (other.contractResourcePrices != null)
+				return false;
+		} else if (!contractResourcePrices.equals(other.contractResourcePrices))
+			return false;
+		if (counterpartyResource == null) {
+			if (other.counterpartyResource != null)
+				return false;
+		} else if (!counterpartyResource.equals(other.counterpartyResource))
+			return false;
+		if (currency == null) {
+			if (other.currency != null)
+				return false;
+		} else if (!currency.equals(other.currency))
+			return false;
+		if (demurrageRate == null) {
+			if (other.demurrageRate != null)
+				return false;
+		} else if (!demurrageRate.equals(other.demurrageRate))
+			return false;
+		if (dischargingPort == null) {
+			if (other.dischargingPort != null)
+				return false;
+		} else if (!dischargingPort.equals(other.dischargingPort))
+			return false;
+		if (finalQPRemarks == null) {
+			if (other.finalQPRemarks != null)
+				return false;
+		} else if (!finalQPRemarks.equals(other.finalQPRemarks))
+			return false;
+		if (floorPriceDetails == null) {
+			if (other.floorPriceDetails != null)
+				return false;
+		} else if (!floorPriceDetails.equals(other.floorPriceDetails))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (incoterms == null) {
+			if (other.incoterms != null)
+				return false;
+		} else if (!incoterms.equals(other.incoterms))
+			return false;
+		if (isFloorPrice == null) {
+			if (other.isFloorPrice != null)
+				return false;
+		} else if (!isFloorPrice.equals(other.isFloorPrice))
+			return false;
+		if (latestArrivalPeriodDate == null) {
+			if (other.latestArrivalPeriodDate != null)
+				return false;
+		} else if (!latestArrivalPeriodDate.equals(other.latestArrivalPeriodDate))
+			return false;
+		if (latestShipmentDate == null) {
+			if (other.latestShipmentDate != null)
+				return false;
+		} else if (!latestShipmentDate.equals(other.latestShipmentDate))
+			return false;
+		if (laycanEndDate == null) {
+			if (other.laycanEndDate != null)
+				return false;
+		} else if (!laycanEndDate.equals(other.laycanEndDate))
+			return false;
+		if (laycanStartDate == null) {
+			if (other.laycanStartDate != null)
+				return false;
+		} else if (!laycanStartDate.equals(other.laycanStartDate))
+			return false;
+		if (loadDateEnd == null) {
+			if (other.loadDateEnd != null)
+				return false;
+		} else if (!loadDateEnd.equals(other.loadDateEnd))
+			return false;
+		if (loadDateStart == null) {
+			if (other.loadDateStart != null)
+				return false;
+		} else if (!loadDateStart.equals(other.loadDateStart))
+			return false;
+		if (loadPort == null) {
+			if (other.loadPort != null)
+				return false;
+		} else if (!loadPort.equals(other.loadPort))
+			return false;
+		if (memo == null) {
+			if (other.memo != null)
+				return false;
+		} else if (!memo.equals(other.memo))
+			return false;
+		if (priceDetail == null) {
+			if (other.priceDetail != null)
+				return false;
+		} else if (!priceDetail.equals(other.priceDetail))
+			return false;
+		if (priceFormula == null) {
+			if (other.priceFormula != null)
+				return false;
+		} else if (!priceFormula.equals(other.priceFormula))
+			return false;
+		if (priceUint == null) {
+			if (other.priceUint != null)
+				return false;
+		} else if (!priceUint.equals(other.priceUint))
+			return false;
+		if (provisionalQPRemarks == null) {
+			if (other.provisionalQPRemarks != null)
+				return false;
+		} else if (!provisionalQPRemarks.equals(other.provisionalQPRemarks))
+			return false;
+		if (quantity == null) {
+			if (other.quantity != null)
+				return false;
+		} else if (!quantity.equals(other.quantity))
+			return false;
+		if (resourceRef == null) {
+			if (other.resourceRef != null)
+				return false;
+		} else if (!resourceRef.equals(other.resourceRef))
+			return false;
+		if (toleranceMinus == null) {
+			if (other.toleranceMinus != null)
+				return false;
+		} else if (!toleranceMinus.equals(other.toleranceMinus))
+			return false;
+		if (tolerancePlus == null) {
+			if (other.tolerancePlus != null)
+				return false;
+		} else if (!tolerancePlus.equals(other.tolerancePlus))
+			return false;
+		if (turntime == null) {
+			if (other.turntime != null)
+				return false;
+		} else if (!turntime.equals(other.turntime))
+			return false;
+		if (uint == null) {
+			if (other.uint != null)
+				return false;
+		} else if (!uint.equals(other.uint))
+			return false;
+		if (unloadDateEnd == null) {
+			if (other.unloadDateEnd != null)
+				return false;
+		} else if (!unloadDateEnd.equals(other.unloadDateEnd))
+			return false;
+		return true;
 	}
 
 }

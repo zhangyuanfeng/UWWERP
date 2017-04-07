@@ -17,7 +17,7 @@ import com.bpt.entity.ResourcePriceQp;
  */
 @Repository
 
-public interface ResourcePriceQPRepository extends CrudRepository<ResourcePriceQp, Integer> {
+public interface ResourcePriceQpRepository extends CrudRepository<ResourcePriceQp, Integer> {
 
 	public ResourcePriceQp findById(Integer id);
 

@@ -3,15 +3,16 @@ package com.bpt.entity;
 import java.io.Serializable;
 import javax.persistence.*;
 
+import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the company database table.
  * 
  */
 @Entity
-@Table(name="user_company")
-@NamedQuery(name="UserCompany.findAll", query="SELECT c FROM UserCompany c")
-public class UserCompany implements Serializable {
+@Table(name = "user_company")
+@NamedQuery(name = "UserCompany.findAll", query = "SELECT c FROM UserCompany c")
+public class UserCompany implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 	private Integer id;
 	private Company company;
@@ -21,8 +22,8 @@ public class UserCompany implements Serializable {
 	}
 
 	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	@Column(unique=true, nullable=false)
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	@Column(unique = true, nullable = false)
 	public Integer getId() {
 		return this.id;
 	}
@@ -32,7 +33,7 @@ public class UserCompany implements Serializable {
 	}
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "company_id", nullable=false)
+	@JoinColumn(name = "company_id", nullable = false)
 	public Company getCompany() {
 		return company;
 	}
@@ -41,7 +42,7 @@ public class UserCompany implements Serializable {
 		this.company = company;
 	}
 
-	@Column(name="company_code", nullable=false, length=20)
+	@Column(name = "company_code", nullable = false, length = 20)
 	public String getCompanyCode() {
 		return companyCode;
 	}
@@ -80,4 +81,32 @@ public class UserCompany implements Serializable {
 			return false;
 		return true;
 	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		UserCompany other = (UserCompany) obj;
+		if (company == null) {
+			if (other.company != null)
+				return false;
+		} else if (!company.equals(other.company))
+			return false;
+		if (companyCode == null) {
+			if (other.companyCode != null)
+				return false;
+		} else if (!companyCode.equals(other.companyCode))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		return true;
+	}
+
 }

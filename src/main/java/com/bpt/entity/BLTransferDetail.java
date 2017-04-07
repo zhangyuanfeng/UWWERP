@@ -8,9 +8,11 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
+import com.bpt.aop.history.BaseEntity;
+
 @Entity
 @Table(name = "bl_transfer_detail")
-public class BLTransferDetail {
+public class BLTransferDetail implements BaseEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
@@ -45,6 +47,58 @@ public class BLTransferDetail {
 
 	public void setContractEventFile(ContractEventFile contractEventFile) {
 		this.contractEventFile = contractEventFile;
+	}
+
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + ((id == null) ? 0 : id.hashCode());
+		return result;
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		BLTransferDetail other = (BLTransferDetail) obj;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		return true;
+	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		BLTransferDetail other = (BLTransferDetail) obj;
+		if (bLTransfer == null) {
+			if (other.bLTransfer != null)
+				return false;
+		} else if (!bLTransfer.equals(other.bLTransfer))
+			return false;
+		if (contractEventFile == null) {
+			if (other.contractEventFile != null)
+				return false;
+		} else if (!contractEventFile.equals(other.contractEventFile))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		return true;
 	}
 
 }

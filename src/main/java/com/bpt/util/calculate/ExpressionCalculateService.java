@@ -26,9 +26,9 @@ import com.bpt.repository.CommodityTypicalValueRepository;
 import com.bpt.repository.ContractShipmentEventRepository;
 import com.bpt.repository.ItemRepository;
 import com.bpt.repository.MarketElementRepository;
-import com.bpt.repository.PriceComponentRepository;
+import com.bpt.repository.PriceIndexRepository;
 import com.bpt.repository.ResourceComponentRepository;
-import com.bpt.repository.ResourcePriceQPRepository;
+import com.bpt.repository.ResourcePriceQpRepository;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
@@ -57,7 +57,7 @@ import fr.expression4j.factory.OperatorManagerFactory;
 public class ExpressionCalculateService {
 
 	@Autowired
-	private PriceComponentRepository priceComponentRepository;
+	private PriceIndexRepository priceComponentRepository;
 
 	@Autowired
 	private CommodityTypicalValueRepository commodityTypicalValueRepository;
@@ -72,7 +72,7 @@ public class ExpressionCalculateService {
 	private MarketElementRepository marketElementRepository;
 
 	@Autowired
-	private ResourcePriceQPRepository resourcePriceQPRepository;
+	private ResourcePriceQpRepository resourcePriceQPRepository;
 
 	@Autowired
 	private ContractShipmentEventRepository contractShipmentEventService;

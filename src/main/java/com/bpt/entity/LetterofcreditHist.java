@@ -12,7 +12,7 @@ import java.util.Date;
 @Entity
 @Table(name="letterofcredit_history")
 @NamedQuery(name = "LetterofcreditHistory.findAll", query = "SELECT l FROM LetterofcreditHistory l")
-public class LetterofcreditHistory implements Serializable {
+public class LetterofcreditHist implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -215,7 +215,7 @@ public class LetterofcreditHistory implements Serializable {
 	private Date docReciveDate;
 
 	
-	public LetterofcreditHistory() {
+	public LetterofcreditHist() {
 	}
 
 	public Integer getId() {

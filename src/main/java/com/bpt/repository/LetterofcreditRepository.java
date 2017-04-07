@@ -14,7 +14,7 @@ import com.bpt.entity.Letterofcredit;
  */
 @Repository
 
-public interface LCRepository extends CrudRepository<Letterofcredit, Integer> {
+public interface LetterofcreditRepository extends CrudRepository<Letterofcredit, Integer> {
 
 	public Letterofcredit findById(Integer id);
 	

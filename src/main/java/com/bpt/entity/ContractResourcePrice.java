@@ -16,6 +16,8 @@ import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 import javax.persistence.Transient;
 
+import com.bpt.aop.history.BaseEntity;
+
 /**
  * The persistent class for the price_component database table.
  * 
@@ -23,7 +25,7 @@ import javax.persistence.Transient;
 @Entity
 @Table(name = "contractresource_price")
 @NamedQuery(name = "ContractResourcePrice.findAll", query = "SELECT p FROM ContractResourcePrice p")
-public class ContractResourcePrice implements Serializable {
+public class ContractResourcePrice implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -160,4 +162,57 @@ public class ContractResourcePrice implements Serializable {
 			return false;
 		return true;
 	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		ContractResourcePrice other = (ContractResourcePrice) obj;
+		if (componentDetail == null) {
+			if (other.componentDetail != null)
+				return false;
+		} else if (!componentDetail.equals(other.componentDetail))
+			return false;
+		if (componentName == null) {
+			if (other.componentName != null)
+				return false;
+		} else if (!componentName.equals(other.componentName))
+			return false;
+		if (contractResource == null) {
+			if (other.contractResource != null)
+				return false;
+		} else if (!contractResource.equals(other.contractResource))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (precision == null) {
+			if (other.precision != null)
+				return false;
+		} else if (!precision.equals(other.precision))
+			return false;
+		if (priceType == null) {
+			if (other.priceType != null)
+				return false;
+		} else if (!priceType.equals(other.priceType))
+			return false;
+		if (resourcePriceQps == null) {
+			if (other.resourcePriceQps != null)
+				return false;
+		} else if (!resourcePriceQps.equals(other.resourcePriceQps))
+			return false;
+		if (uomType == null) {
+			if (other.uomType != null)
+				return false;
+		} else if (!uomType.equals(other.uomType))
+			return false;
+		return true;
+	}
+
 }

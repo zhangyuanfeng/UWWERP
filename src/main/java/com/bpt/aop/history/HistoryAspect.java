@@ -16,7 +16,7 @@ import com.bpt.entity.User;
 import com.vaadin.server.VaadinSession;
 
 /**
- * 更新历史切面
+ * 更新历史切面:新增：0；更新：1；删除：-1
  * 
  * @author 宋永
  *
@@ -26,13 +26,49 @@ import com.vaadin.server.VaadinSession;
 @Component
 public class HistoryAspect {
 
+	private static Integer SAVE_OPERATION = 0;
+	private static Integer UPDATE_OPERATION = 1;
+	private static Integer DELETE_OPERATION = -1;
+
 	@Autowired
 	private ApplicationContext context;
 
 	/**
-	 * 定义更新历史切入点，因为更新与保存都是通过save方法，所以这里指定了方法save()
+	 * 删除：delete()
 	 */
-	@Pointcut("execution (* com.bpt.repository.CountryRepository.save(..))")
+	@Pointcut("execution (void com.bpt.repository.*.delete(..))")
+	public void deletePointcut() {
+
+	}
+
+	@Around("deletePointcut()")
+	public void deleteAround(JoinPoint joinPoint) throws Throwable {
+
+		// 取出参数数组
+		Object[] args = joinPoint.getArgs();
+
+		// delete方法只有一个参数，该参数就是将要保存的实体对象
+		Object arg = args[0];
+
+		// 只有实现了BaseEntiy接口的实体类才可以进行历史记录追踪，如果是其他的直接屏蔽掉。
+		if (arg instanceof BaseEntity != true) {
+			((ProceedingJoinPoint) joinPoint).proceed();
+		}
+
+		//
+		BaseEntity currentEntity = (BaseEntity) arg;
+
+		// 执行delete方法,删除方法的返回值是null
+		((ProceedingJoinPoint) joinPoint).proceed();
+
+		// 生成历史记录
+		createHistory(currentEntity, DELETE_OPERATION);
+	}
+
+	/**
+	 * 更新或者保存：save()
+	 */
+	@Pointcut("execution (* com.bpt.repository.*.save(..))")
 	public void savePointcut() {
 
 	}
@@ -42,75 +78,77 @@ public class HistoryAspect {
 	 * 
 	 * @throws Throwable
 	 * 
-	 * @throws Exception
-	 * @throws NoSuchFieldException
-	 * @throws IllegalAccessException
-	 * @throws IllegalArgumentException
 	 */
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	@Around("savePointcut()")
-	public Object arount(JoinPoint joinPoint) throws Throwable {
+	public Object saveAround(JoinPoint joinPoint) throws Throwable {
 
 		// 取出参数数组
 		Object[] args = joinPoint.getArgs();
 
-		// save方法只有一个参数，该参数就是将要保存的实体对象
+		// save方法只有一个参数，该参数就是将要操作的实体对象
 		Object arg = args[0];
 
-		// 暂且只做了国家（国家实现BaseEntiy接口），如果是其他的直接屏蔽掉。后续可以在这里做些扩展，控制哪些需要历史模块！！！
+		// 只有实现了BaseEntiy接口的实体类才可以进行历史记录追踪，如果是其他的直接屏蔽掉。
 		if (arg instanceof BaseEntity != true) {
 			return ((ProceedingJoinPoint) joinPoint).proceed();
 		}
 
 		BaseEntity currentEntity = (BaseEntity) arg;
 
-		// 获取对象id，如果id为空则表示新增，不做任何处理，直接保存即可；否则为更新操作
+		// 获取对象id
 		Integer id = currentEntity.getId();
-		if (id == null) {
-			return ((ProceedingJoinPoint) joinPoint).proceed();
-		}
 
-		// 在保存之前，获取对象的前世
-		CrudRepository crudRepository = (CrudRepository) joinPoint.getTarget();
-		BaseEntity formerObject = (BaseEntity) crudRepository.findOne(id);
+		// 声明前世，用于比较是否发生变化
+		BaseEntity formerObject = null;
+
+		// id为空说明新增，新增是没有前世的，而修改有。
+		if (id != null) {
+			// 在保存之前，获取对象的前世
+			CrudRepository crudRepository = (CrudRepository) joinPoint.getTarget();
+			formerObject = (BaseEntity) crudRepository.findOne(id);
+		}
 
 		// 执行save()方法
 		Object returnValue = ((ProceedingJoinPoint) joinPoint).proceed();
 
-		// 这里需要异常捕获，确保如果生成记录发生异常不影响正常的保存方法
-		try {
-			// 如果前世跟今生一样，则不做任何处理；否则添加历史记录
+		if (id == null) {
+			// 新增
+			createHistory(currentEntity, SAVE_OPERATION);
+		} else {
+			// 更新，如果前世跟今生一样，则不做任何处理；否则添加历史记录
 			if (!currentEntity.entityEqual(formerObject)) {
-
-				// 获取相应的历史类
-				Class tempEntityHistoryClass = Class.forName(getEntityHistory(arg.getClass()));
-
-				// 生成历史对象
-				BaseEntityHistory historyObject = (BaseEntityHistory) tempEntityHistoryClass.newInstance();
-
-				// 将数据粘贴到历史对象
-				historyObject.paste(formerObject);
-
-				// 通过名字来获取
-				BaseHistoryRepository baseHistoryRepository = (BaseHistoryRepository) context
-						.getBean(getHistoryRepository(tempEntityHistoryClass));
-
-				// 完善历史记录中的数据
-				Integer version = baseHistoryRepository.countBySourceId(formerObject.getId()) + 1;
-				historyObject.setVersion(version);
-				historyObject.setUpdateUser(getCurrentUser());
-				historyObject.setUpdateDate(new Date());
-
-				// 保存历史记录
-				baseHistoryRepository.save(historyObject);
-
+				createHistory(currentEntity, UPDATE_OPERATION);
 			}
-		} catch (Exception e) {
-			e.printStackTrace();
 		}
 
 		// 最后将更新后的值返回回去
 		return returnValue;
+	}
+
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private void createHistory(BaseEntity currentEntity, Integer operationType) throws Throwable {
+		// 获取相应的历史类
+		Class tempEntityHistoryClass = Class.forName(getEntityHistory(currentEntity.getClass()));
+
+		// 生成历史对象
+		BaseEntityHistory historyObject = (BaseEntityHistory) tempEntityHistoryClass.newInstance();
+
+		// 将数据粘贴到历史对象
+		historyObject.paste(currentEntity);
+
+		// 通过名字来获取
+		BaseHistoryRepository baseHistoryRepository = (BaseHistoryRepository) context
+				.getBean(getHistoryRepository(tempEntityHistoryClass));
+
+		// 完善历史记录中的数据
+		Integer version = baseHistoryRepository.countBySourceId(currentEntity.getId()) + 1;
+		historyObject.setVersion(version);
+		historyObject.setUpdateUserId(getCurrentUser().getId());
+		historyObject.setUpdateDate(new Date());
+		historyObject.setOperationType(operationType);
+		// 保存历史记录
+		baseHistoryRepository.save(historyObject);
 	}
 
 	/**

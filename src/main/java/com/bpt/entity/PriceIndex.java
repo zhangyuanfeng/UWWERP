@@ -3,34 +3,34 @@ package com.bpt.entity;
 import java.io.Serializable;
 import javax.persistence.*;
 
+import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the price_component database table.
  * 
  */
 @Entity
-@Table(name="price_index")
-@NamedQuery(name="PriceIndex.findAll", query="SELECT p FROM PriceIndex p")
-public class PriceIndex implements Serializable {
+@Table(name = "price_index")
+@NamedQuery(name = "PriceIndex.findAll", query = "SELECT p FROM PriceIndex p")
+public class PriceIndex implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	@Column(name="index_code")
+	@Column(name = "index_code")
 	private String componentCode;
 
-	@Column(name="index_desc")
+	@Column(name = "index_desc")
 	private String componentDesc;
 
-	@Column(name="index_name")
+	@Column(name = "index_name")
 	private String componentName;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="index_type_id")
+	@JoinColumn(name = "index_type_id")
 	private Item componentType;
-
 
 	public PriceIndex() {
 	}
@@ -76,6 +76,43 @@ public class PriceIndex implements Serializable {
 	}
 
 	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		PriceIndex other = (PriceIndex) obj;
+		if (componentCode == null) {
+			if (other.componentCode != null)
+				return false;
+		} else if (!componentCode.equals(other.componentCode))
+			return false;
+		if (componentDesc == null) {
+			if (other.componentDesc != null)
+				return false;
+		} else if (!componentDesc.equals(other.componentDesc))
+			return false;
+		if (componentName == null) {
+			if (other.componentName != null)
+				return false;
+		} else if (!componentName.equals(other.componentName))
+			return false;
+		if (componentType == null) {
+			if (other.componentType != null)
+				return false;
+		} else if (!componentType.equals(other.componentType))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		return true;
+	}
+
+	@Override
 	public int hashCode() {
 		final int prime = 62;
 		int result = 1;
@@ -99,4 +136,5 @@ public class PriceIndex implements Serializable {
 			return false;
 		return true;
 	}
+
 }

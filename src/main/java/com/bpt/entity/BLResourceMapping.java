@@ -11,6 +11,8 @@ import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
+import com.bpt.aop.history.BaseEntity;
+
 /**
  * The persistent class for the item_group database table.
  * 不要重写hashcode,会导致事件出现问题
@@ -18,7 +20,7 @@ import javax.persistence.Table;
 @Entity
 @Table(name = "bl_resource_mapping")
 @NamedQuery(name = "BLResourceMapping.findAll", query = "SELECT i FROM BLResourceMapping i")
-public class BLResourceMapping implements Serializable {
+public class BLResourceMapping implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -55,6 +57,51 @@ public class BLResourceMapping implements Serializable {
 
 	public void setBl(Ladingbill bl) {
 		this.bl = bl;
+	}
+
+	// 这个可能会有影响到提单功能
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		BLResourceMapping other = (BLResourceMapping) obj;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		return true;
+	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		BLResourceMapping other = (BLResourceMapping) obj;
+		if (bl == null) {
+			if (other.bl != null)
+				return false;
+		} else if (!bl.equals(other.bl))
+			return false;
+		if (contractResource == null) {
+			if (other.contractResource != null)
+				return false;
+		} else if (!contractResource.equals(other.contractResource))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		return true;
 	}
 
 }

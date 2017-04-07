@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.LcResourceHistMapping;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
-import com.bpt.entity.LetterofcreditHistory;
+import com.bpt.entity.LetterofcreditHist;
 import com.bpt.service.LCResourceHistService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LetterofcreditHistoryService;
@@ -634,7 +634,7 @@ public class LCAmendApproveView extends CustomComponent {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		DecimalFormat df = new DecimalFormat("#.00");
 		
-		LetterofcreditHistory letterofcreditHistory=letterofcreditHistoryService.findByLcAndMaxVersion(letterofcredit);
+		LetterofcreditHist letterofcreditHistory=letterofcreditHistoryService.findByLcAndMaxVersion(letterofcredit);
 
 		if(!letterofcredit.getImported().equals(letterofcreditHistory.getImported())){
 			importedLabelOld.addStyleName("erp-txt-lineth");

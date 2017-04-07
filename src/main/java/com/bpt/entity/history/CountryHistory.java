@@ -4,17 +4,13 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntityHistory;
 import com.bpt.entity.Country;
-import com.bpt.entity.User;
 
 @Entity
 @Table(name = "country_history")
@@ -24,13 +20,10 @@ public class CountryHistory implements BaseEntityHistory {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "country_id")
-	private Country country;
+	private Integer countryId;
 
 	private Integer version;
 
-	@Column(name = "name", nullable = false, length = 255)
 	private String name;
 
 	private String code;
@@ -38,11 +31,14 @@ public class CountryHistory implements BaseEntityHistory {
 	@Column(name = "description")
 	private String desc;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "update_user_id")
-	private User updateUser;
+	@Column(name = "update_user_id")
+	private Integer updateUserId;
 
+	@Column(name = "update_date")
 	private Date updateDate;
+
+	@Column(name = "operation_type")
+	private Integer operationType;
 
 	public Integer getId() {
 		return id;
@@ -76,28 +72,12 @@ public class CountryHistory implements BaseEntityHistory {
 		this.desc = desc;
 	}
 
-	public Country getCountry() {
-		return country;
-	}
-
-	public void setCountry(Country country) {
-		this.country = country;
-	}
-
 	public Integer getVersion() {
 		return version;
 	}
 
 	public void setVersion(Integer version) {
 		this.version = version;
-	}
-
-	public User getUpdateUser() {
-		return updateUser;
-	}
-
-	public void setUpdateUser(User updateUser) {
-		this.updateUser = updateUser;
 	}
 
 	public Date getUpdateDate() {
@@ -108,10 +88,34 @@ public class CountryHistory implements BaseEntityHistory {
 		this.updateDate = updateDate;
 	}
 
+	public Integer getCountryId() {
+		return countryId;
+	}
+
+	public void setCountryId(Integer countryId) {
+		this.countryId = countryId;
+	}
+
+	public Integer getUpdateUserId() {
+		return updateUserId;
+	}
+
+	public void setUpdateUserId(Integer updateUserId) {
+		this.updateUserId = updateUserId;
+	}
+
+	public Integer getOperationType() {
+		return operationType;
+	}
+
+	public void setOperationType(Integer operationType) {
+		this.operationType = operationType;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		Country country = (Country) obj;
-		setCountry(country);
+		this.countryId = country.getId();
 		this.code = country.getCode();
 		this.name = country.getName();
 		this.desc = country.getDesc();

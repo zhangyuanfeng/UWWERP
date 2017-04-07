@@ -2,6 +2,9 @@ package com.bpt.entity;
 
 import java.io.Serializable;
 import javax.persistence.*;
+
+import com.bpt.aop.history.BaseEntity;
+
 import java.util.Date;
 
 /**
@@ -11,7 +14,7 @@ import java.util.Date;
 @Entity
 @Table(name = "ladingbill")
 @NamedQuery(name = "Ladingbill.findAll", query = "SELECT l FROM Ladingbill l")
-public class Ladingbill implements Serializable {
+public class Ladingbill implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -153,6 +156,68 @@ public class Ladingbill implements Serializable {
 			if (other.id != null)
 				return false;
 		} else if (!id.equals(other.id))
+			return false;
+		return true;
+	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		Ladingbill other = (Ladingbill) obj;
+		if (blRef == null) {
+			if (other.blRef != null)
+				return false;
+		} else if (!blRef.equals(other.blRef))
+			return false;
+		if (detail == null) {
+			if (other.detail != null)
+				return false;
+		} else if (!detail.equals(other.detail))
+			return false;
+		if (dischargePort == null) {
+			if (other.dischargePort != null)
+				return false;
+		} else if (!dischargePort.equals(other.dischargePort))
+			return false;
+		if (event == null) {
+			if (other.event != null)
+				return false;
+		} else if (!event.equals(other.event))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (issueDate == null) {
+			if (other.issueDate != null)
+				return false;
+		} else if (!issueDate.equals(other.issueDate))
+			return false;
+		if (loadingPort == null) {
+			if (other.loadingPort != null)
+				return false;
+		} else if (!loadingPort.equals(other.loadingPort))
+			return false;
+		if (resource == null) {
+			if (other.resource != null)
+				return false;
+		} else if (!resource.equals(other.resource))
+			return false;
+		if (vessel == null) {
+			if (other.vessel != null)
+				return false;
+		} else if (!vessel.equals(other.vessel))
+			return false;
+		if (weight == null) {
+			if (other.weight != null)
+				return false;
+		} else if (!weight.equals(other.weight))
 			return false;
 		return true;
 	}

@@ -14,14 +14,13 @@ import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
-
 /**
  * The persistent class for the lc_resource_mapping database table.
  * 
  */
 @Entity
-@Table(name="lc_resource_mapping_history")
-@NamedQuery(name="LcResourceHistMapping.findAll", query="SELECT l FROM LcResourceHistMapping l")
+@Table(name = "lc_resource_mapping_history")
+@NamedQuery(name = "LcResourceHistMapping.findAll", query = "SELECT l FROM LcResourceHistMapping l")
 public class LcResourceHistMapping implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -33,25 +32,25 @@ public class LcResourceHistMapping implements Serializable {
 
 	private Double qunatity;
 
-	@ManyToOne(fetch=FetchType.EAGER)
-	@JoinColumn(name="lc_history_id")
-	private LetterofcreditHistory letterofcreditHist;
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "lc_history_id")
+	private LetterofcreditHist letterofcreditHist;
 
-	@ManyToOne(fetch=FetchType.EAGER)
-	@JoinColumn(name="resource_id")
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "resource_id")
 	private Contractresource resource;
-	
+
 	// 2017-02-28 BE-73
-	@Column(name="quantity_positive_tolerance")
+	@Column(name = "quantity_positive_tolerance")
 	private Double PositiveTolerance;
-	
-	@Column(name="quantity_negative_tolerance")
+
+	@Column(name = "quantity_negative_tolerance")
 	private Double NegativeTolerance;
 
-	@Column(name="provisional_price_calculation")
+	@Column(name = "provisional_price_calculation")
 	private String ProvisionalPriceCalculation;
-	
-	@Column(name="latest_shipment_date")
+
+	@Column(name = "latest_shipment_date")
 	private Date latestShipmentDate;
 
 	public LcResourceHistMapping() {
@@ -81,12 +80,11 @@ public class LcResourceHistMapping implements Serializable {
 		this.qunatity = qunatity;
 	}
 
-
-	public LetterofcreditHistory getLetterofcreditHist() {
+	public LetterofcreditHist getLetterofcreditHist() {
 		return letterofcreditHist;
 	}
 
-	public void setLetterofcreditHist(LetterofcreditHistory letterofcreditHist) {
+	public void setLetterofcreditHist(LetterofcreditHist letterofcreditHist) {
 		this.letterofcreditHist = letterofcreditHist;
 	}
 
@@ -122,6 +120,14 @@ public class LcResourceHistMapping implements Serializable {
 		ProvisionalPriceCalculation = provisionalPriceCalculation;
 	}
 
+	public Date getLatestShipmentDate() {
+		return latestShipmentDate;
+	}
+
+	public void setLatestShipmentDate(Date latestShipmentDate) {
+		this.latestShipmentDate = latestShipmentDate;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 41;
@@ -129,14 +135,6 @@ public class LcResourceHistMapping implements Serializable {
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		result = prime * result + ((resource == null) ? 0 : resource.hashCode());
 		return result;
-	}
-
-	public Date getLatestShipmentDate() {
-		return latestShipmentDate;
-	}
-
-	public void setLatestShipmentDate(Date latestShipmentDate) {
-		this.latestShipmentDate = latestShipmentDate;
 	}
 
 	@Override
@@ -160,7 +158,7 @@ public class LcResourceHistMapping implements Serializable {
 			return false;
 		return true;
 	}
-	
+
 	public void paste(Object obj) {
 		LcResourceMapping lcMap = (LcResourceMapping) obj;
 

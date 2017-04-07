@@ -28,7 +28,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceHistMapping;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
-import com.bpt.entity.LetterofcreditHistory;
+import com.bpt.entity.LetterofcreditHist;
 import com.bpt.entity.Place;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
@@ -476,7 +476,7 @@ public class LCAmendWindow extends Window{
     	
 		submit.setEnabled(false);
 		
-		LetterofcreditHistory lchistory = new LetterofcreditHistory();
+		LetterofcreditHist lchistory = new LetterofcreditHist();
 		lchistory.paste(lc);
 		int version = lcHistoryService.countBySourceId(lc.getId());
 		lchistory.setVersion(version+1);

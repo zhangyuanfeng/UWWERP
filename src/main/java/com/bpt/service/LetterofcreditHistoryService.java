@@ -4,29 +4,29 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Letterofcredit;
-import com.bpt.entity.LetterofcreditHistory;
+import com.bpt.entity.LetterofcreditHist;
 import com.bpt.repository.LetterofcreditHistoryRepository;
 
 @Service
 public class LetterofcreditHistoryService {
 
 	@Autowired
-	private LetterofcreditHistoryRepository letterofcreditHistoryRepository;
+	private LetterofcreditHistoryRepository letterofcreditHistRepository;
 
-	public LetterofcreditHistory save(LetterofcreditHistory letterofcreditHistory) {
-		return letterofcreditHistoryRepository.save(letterofcreditHistory);
+	public LetterofcreditHist save(LetterofcreditHist letterofcreditHistory) {
+		return letterofcreditHistRepository.save(letterofcreditHistory);
 	}
 
-	public LetterofcreditHistory findById(Integer id) {
-		return letterofcreditHistoryRepository.findById(id);
+	public LetterofcreditHist findById(Integer id) {
+		return letterofcreditHistRepository.findById(id);
 	}
 
 	public int countBySourceId(Integer id) {
-		return letterofcreditHistoryRepository.countByLcId(id);
+		return letterofcreditHistRepository.countByLcId(id);
 	}
 	
-	public LetterofcreditHistory findByLcAndMaxVersion(Letterofcredit letterofcredit){
-		return letterofcreditHistoryRepository.findByLcAndMaxVersion(letterofcredit);
+	public LetterofcreditHist findByLcAndMaxVersion(Letterofcredit letterofcredit){
+		return letterofcreditHistRepository.findByLcAndMaxVersion(letterofcredit);
 		
 	}
 

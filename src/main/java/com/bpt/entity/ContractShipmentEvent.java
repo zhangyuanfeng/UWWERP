@@ -2,6 +2,9 @@ package com.bpt.entity;
 
 import java.io.Serializable;
 import javax.persistence.*;
+
+import com.bpt.aop.history.BaseEntity;
+
 import java.util.Date;
 import java.util.Set;
 import java.sql.Timestamp;
@@ -13,7 +16,7 @@ import java.sql.Timestamp;
 @Entity
 @Table(name = "contract_shipment_event")
 @NamedQuery(name = "ContractShipmentEvent.findAll", query = "SELECT c FROM ContractShipmentEvent c")
-public class ContractShipmentEvent implements Serializable {
+public class ContractShipmentEvent implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -92,7 +95,6 @@ public class ContractShipmentEvent implements Serializable {
 	@JoinColumn(name = "subevent_type")
 	private Item subeventType;
 
-	
 	/**
 	 * 附件
 	 */
@@ -205,8 +207,6 @@ public class ContractShipmentEvent implements Serializable {
 	public void setParamenterUpdateNeed(Integer paramenterUpdateNeed) {
 		this.paramenterUpdateNeed = paramenterUpdateNeed;
 	}
-	
-	
 
 	public Double getDemurrageRate() {
 		return demurrageRate;
@@ -304,4 +304,127 @@ public class ContractShipmentEvent implements Serializable {
 			return false;
 		return true;
 	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		ContractShipmentEvent other = (ContractShipmentEvent) obj;
+		if (angetNominator == null) {
+			if (other.angetNominator != null)
+				return false;
+		} else if (!angetNominator.equals(other.angetNominator))
+			return false;
+		if (contract == null) {
+			if (other.contract != null)
+				return false;
+		} else if (!contract.equals(other.contract))
+			return false;
+		if (contractEventFileList == null) {
+			if (other.contractEventFileList != null)
+				return false;
+		} else if (!contractEventFileList.equals(other.contractEventFileList))
+			return false;
+		if (contractresource == null) {
+			if (other.contractresource != null)
+				return false;
+		} else if (!contractresource.equals(other.contractresource))
+			return false;
+		if (demurrageRate == null) {
+			if (other.demurrageRate != null)
+				return false;
+		} else if (!demurrageRate.equals(other.demurrageRate))
+			return false;
+		if (detail == null) {
+			if (other.detail != null)
+				return false;
+		} else if (!detail.equals(other.detail))
+			return false;
+		if (disportAgent == null) {
+			if (other.disportAgent != null)
+				return false;
+		} else if (!disportAgent.equals(other.disportAgent))
+			return false;
+		if (eventId == null) {
+			if (other.eventId != null)
+				return false;
+		} else if (!eventId.equals(other.eventId))
+			return false;
+		if (eventName == null) {
+			if (other.eventName != null)
+				return false;
+		} else if (!eventName.equals(other.eventName))
+			return false;
+		if (eventTime == null) {
+			if (other.eventTime != null)
+				return false;
+		} else if (!eventTime.equals(other.eventTime))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (insuranceCover == null) {
+			if (other.insuranceCover != null)
+				return false;
+		} else if (!insuranceCover.equals(other.insuranceCover))
+			return false;
+		if (insuredAmount == null) {
+			if (other.insuredAmount != null)
+				return false;
+		} else if (!insuredAmount.equals(other.insuredAmount))
+			return false;
+		if (loadingPort == null) {
+			if (other.loadingPort != null)
+				return false;
+		} else if (!loadingPort.equals(other.loadingPort))
+			return false;
+		if (location == null) {
+			if (other.location != null)
+				return false;
+		} else if (!location.equals(other.location))
+			return false;
+		if (paramenterUpdateNeed == null) {
+			if (other.paramenterUpdateNeed != null)
+				return false;
+		} else if (!paramenterUpdateNeed.equals(other.paramenterUpdateNeed))
+			return false;
+		if (subeventType == null) {
+			if (other.subeventType != null)
+				return false;
+		} else if (!subeventType.equals(other.subeventType))
+			return false;
+		if (unloadingPort == null) {
+			if (other.unloadingPort != null)
+				return false;
+		} else if (!unloadingPort.equals(other.unloadingPort))
+			return false;
+		if (updatedBy == null) {
+			if (other.updatedBy != null)
+				return false;
+		} else if (!updatedBy.equals(other.updatedBy))
+			return false;
+		if (updatedTime == null) {
+			if (other.updatedTime != null)
+				return false;
+		} else if (!updatedTime.equals(other.updatedTime))
+			return false;
+		if (uponObl == null) {
+			if (other.uponObl != null)
+				return false;
+		} else if (!uponObl.equals(other.uponObl))
+			return false;
+		if (vessel == null) {
+			if (other.vessel != null)
+				return false;
+		} else if (!vessel.equals(other.vessel))
+			return false;
+		return true;
+	}
+
 }

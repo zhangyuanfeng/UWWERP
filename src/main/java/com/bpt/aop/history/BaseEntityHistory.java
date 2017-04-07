@@ -2,8 +2,6 @@ package com.bpt.aop.history;
 
 import java.util.Date;
 
-import com.bpt.entity.User;
-
 public interface BaseEntityHistory {
 
 	/**
@@ -15,7 +13,9 @@ public interface BaseEntityHistory {
 
 	public void setVersion(Integer version);
 
-	public void setUpdateUser(User user);
+	public void setUpdateUserId(Integer userId);
 
 	public void setUpdateDate(Date date);
+
+	public void setOperationType(Integer type);
 }

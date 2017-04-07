@@ -11,27 +11,28 @@ import javax.persistence.Id;
 import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 
+import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the port database table.
  * 
  */
 @Entity
-@NamedQuery(name="Port.findAll", query="SELECT p FROM Port p")
-public class Port implements Serializable {
+@NamedQuery(name = "Port.findAll", query = "SELECT p FROM Port p")
+public class Port implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	@Column(name="description")
+	@Column(name = "description")
 	private String desc;
 
 	private String name;
 
-	//bi-directional many-to-one association to Place
-	@ManyToOne(fetch=FetchType.EAGER)
+	// bi-directional many-to-one association to Place
+	@ManyToOne(fetch = FetchType.EAGER)
 	private Place place;
 
 	public Port() {
@@ -68,7 +69,7 @@ public class Port implements Serializable {
 	public void setPlace(Place place) {
 		this.place = place;
 	}
-	
+
 	@Override
 	public int hashCode() {
 		final int prime = 33;
@@ -90,6 +91,38 @@ public class Port implements Serializable {
 			if (other.id != null)
 				return false;
 		} else if (!id.equals(other.id))
+			return false;
+		return true;
+	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		Port other = (Port) obj;
+		if (desc == null) {
+			if (other.desc != null)
+				return false;
+		} else if (!desc.equals(other.desc))
+			return false;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		if (name == null) {
+			if (other.name != null)
+				return false;
+		} else if (!name.equals(other.name))
+			return false;
+		if (place == null) {
+			if (other.place != null)
+				return false;
+		} else if (!place.equals(other.place))
 			return false;
 		return true;
 	}
