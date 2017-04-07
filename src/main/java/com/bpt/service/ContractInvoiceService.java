@@ -7,6 +7,7 @@ import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
@@ -26,6 +27,9 @@ public class ContractInvoiceService {
 
 	@Autowired
 	private ContractInvoiceDetailRepository contractInvoiceDetailRepository;
+	
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
 
 	public ContractInvoice findById(Integer id) {
 		return contractInvoiceRepository.findById(id);
@@ -102,54 +106,62 @@ public class ContractInvoiceService {
 		Debet Note - DN
 		Credit Note -CN
 	 * @param resource
-	 * @param invoiceTypeId
+	 * @param contract
+	 * @param contractInvoice
 	 * @return
 	 */
-	public String findInvoiceRef(Contractresource resource, int invoiceTypeId) {
+	public String findInvoiceRef(Contractresource resource, Contract contract, ContractInvoice contractInvoice) {
 		String prefix = "";
 		String resourceRef = "";
-		if (resource != null && resource.getContract() != null) {
-			if (resource.getContract().getRoleId() != null
-					&& resource.getContract().getRoleId().getId() != null
-					&& resource.getContract().getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER)
+		
+		Contract contractTmp = contract;
+		if (resource != null) {
+			resourceRef = resource.getResourceRef();
+			
+			contractTmp = resource.getContract();
+		}
+		
+		if (contractTmp != null) {
+			if (contractTmp.getRoleId() != null
+					&& contractTmp.getRoleId().getId() != null
+					&& contractTmp.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER)
 				prefix = "S/";
 			else 
 				prefix = "P/";
 			
-			if (!StringUtils.isTrimEmpty(resourceRef))
-				resourceRef = resource.getResourceRef();
-			else if (resource.getContract() != null && !StringUtils.isTrimEmpty(resource.getContract().getContractId()))
-				resourceRef = resource.getContract().getContractId();
+			if (StringUtils.isTrimEmpty(resourceRef))
+				resourceRef = contractTmp.getContractId();
 		}
 		
 		String invoiceType = "";
-		switch (invoiceTypeId) {
-		case ItemConstants.ITEM_INVOICE_ADVANCE :
-			invoiceType = "AD";
-			break;
-		case ItemConstants.ITEM_INVOICE_PROVISION :
-			invoiceType = "P";
-			break;
-		case ItemConstants.ITEM_INVOICE_ADJUSTMENT :
-			invoiceType = "PA";
-			break;
-		case ItemConstants.ITEM_INVOICE_FINAL :
-			invoiceType = "F";
-			break;
-		case ItemConstants.ITEM_INVOICE_DEBET_NOTE :
-			invoiceType = "DN";
-			break;
-		case ItemConstants.ITEM_INVOICE_CREDIT_NOTE :
-			invoiceType = "CN";
-			break;
-		default :
-			break;
-		}
+		if (contractInvoice.getInvoiceType() != null && contractInvoice.getInvoiceType().getId() != null)
+			switch (contractInvoice.getInvoiceType().getId().intValue()) {
+			case ItemConstants.ITEM_INVOICE_ADVANCE :
+				invoiceType = "AD";
+				break;
+			case ItemConstants.ITEM_INVOICE_PROVISION :
+				invoiceType = "P";
+				break;
+			case ItemConstants.ITEM_INVOICE_ADJUSTMENT :
+				invoiceType = "PA";
+				break;
+			case ItemConstants.ITEM_INVOICE_FINAL :
+				invoiceType = "F";
+				break;
+			case ItemConstants.ITEM_INVOICE_DEBET_NOTE :
+				invoiceType = "DN";
+				break;
+			case ItemConstants.ITEM_INVOICE_CREDIT_NOTE :
+				invoiceType = "CN";
+				break;
+			default :
+				break;
+			}
 		
 		DecimalFormat df = new DecimalFormat("00"); 
-		int number = 0;
+		int number = countByContractresourceAndInvoiceType(resource, contract, contractInvoice);
 		
-		if (resource != null && resource.getId() != null)
+/*		if (resource != null && resource.getId() != null)
 			number = contractInvoiceRepository.findforInvoiceRef(resource);
 		else if (resource != null && resource.getContract() != null && resource.getContract().getId() != null)
 			number = contractInvoiceRepository.findforInvoiceRef(resource.getContract());
@@ -161,9 +173,57 @@ public class ContractInvoiceService {
 			
 			return sdf.format(new Date()) + (invoiceType.equals("") ? "" : "-") + invoiceType + df.format(number);
 		}
+*/		
+		if ((resource == null || resource.getId() == null) 
+				&& (contract == null || contract.getId() == null)) {
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+			
+			number += 1;
+			
+			return sdf.format(new Date()) + (invoiceType.equals("") ? "" : "-") + invoiceType + df.format(number);
+		}
 		
 		number += 1;
 
 		return prefix + resourceRef + "-" + invoiceType + df.format(number);
 	}
+	
+	public Integer countByContractresourceAndInvoiceType(Contractresource resource, Contract contract, ContractInvoice contractInvoice) {
+		String sql = "select count(distinct ci.id) "
+				+ "from contract_invoice ci "
+				+ "left outer join contract_invoice_detail cid on ci.id = cid.invoice_id "
+				+ "left outer join contract_cost cc on cid.cost_id = cc.id "
+				+ "left outer join contractresource cr on cc.contractresource_id = cr.id "
+				+ "left outer join contract c on cc.contract_id = c.id "
+				+ "where 1=1 ";
+
+		// 添加搜索条件
+		if (contractInvoice != null) {
+			if (contractInvoice.getId() != null)
+				sql += " and ci.id !=" + contractInvoice.getId() + " ";
+			
+			if (contractInvoice.getInvoiceType() != null && contractInvoice.getInvoiceType().getId() != null) 
+				sql += " and ci.invoice_type_id=" + contractInvoice.getInvoiceType().getId() + " ";
+		}
+			
+		boolean has = false;
+		
+		if (resource != null && resource.getId() != null) {
+			sql += " and cr.id=" + resource.getId() + " ";
+			
+			has = true;
+		}
+		
+		if (contract != null && contract.getId() != null) {
+			sql += " and c.id=" + contract.getId() + " ";
+			
+			has = true;
+		}
+		
+		if (!has)
+			sql += " and DATE_FORMAT(ci.create_time, '%Y-%m-%d')=DATE_FORMAT(NOW(), '%Y-%m-%d') ";
+		
+		return jdbcTemplate.queryForObject(sql, Integer.class);
+	}
+	
 }

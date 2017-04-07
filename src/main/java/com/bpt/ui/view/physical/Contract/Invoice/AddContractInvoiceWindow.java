@@ -389,33 +389,40 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			contractInvoice.setUpdateBy(getCurrentUser());
 			contractInvoice.setUpdateTime(new Date());
+			
+			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
 
 			if (contractInvoice.getId() == null) {
 				Contractresource resource = null;
 				Contract contractTmp = null;
 				if (!ObjectUtils.isEmpty(contractInvoiceDetails)) {
-					ContractInvoiceDetail ciDetail = contractInvoiceDetails.get(0);
+/*					ContractInvoiceDetail ciDetail = contractInvoiceDetails.get(0);
 					if (ciDetail.getContractCost() != null) {
 						resource = ciDetail.getContractCost().getContractresource();
 						contractTmp = ciDetail.getContractCost().getContract();
 					}
+*/					
+					for (ContractInvoiceDetail ciDetail : contractInvoiceDetails) {
+						if (resource == null && ciDetail.getContractCost() != null) {
+							resource = ciDetail.getContractCost().getContractresource();
+						}
+						
+						if (contractTmp == null && ciDetail.getContractCost() != null) {
+							contractTmp = ciDetail.getContractCost().getContract();
+						}
+					}
 				}
 
-				if (resource == null) {
-					resource = new Contractresource();
-					if (contractTmp != null)
-						resource.setContract(contractTmp);
-					else
-						resource.setContract(contract);
-				}
-
-				int invoiceTypeId = 0;
+				if (contractTmp == null)
+					contractTmp = contract;
+					
+/*				int invoiceTypeId = 0;
 				if (InvoiceTypeValue.getValue() != null) {
 					Item invoiceType = (Item) InvoiceTypeValue.getValue();
 					invoiceTypeId = invoiceType.getId().intValue();
 				}
-
-				contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, invoiceTypeId));
+*/
+				contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
 			} else
 				contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
 
@@ -424,7 +431,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setAmount(new Double(AmountValue.getValue().equals("") ? "0" : AmountValue.getValue()));
 			contractInvoice.setCurrency((Item) CurrencyValue.getValue());
 			contractInvoice.setCreateDate(InvoiceDateValue.getValue());
-			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
+			
 			contractInvoice.setDetail(detailValue.getValue());
 			contractInvoice.setLc((Letterofcredit) LCValue.getValue());
 			Item invoiceStatus = new Item();
@@ -494,32 +501,39 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setUpdateBy(getCurrentUser());
 			contractInvoice.setUpdateTime(new Date());
 			contractInvoice.setLc((Letterofcredit) LCValue.getValue());
+			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
+			
 			if (contractInvoice.getId() == null) {
 				Contractresource resource = null;
 				Contract contractTmp = null;
 				if (!ObjectUtils.isEmpty(contractInvoiceDetails)) {
-					ContractInvoiceDetail ciDetail = contractInvoiceDetails.get(0);
+/*					ContractInvoiceDetail ciDetail = contractInvoiceDetails.get(0);
 					if (ciDetail.getContractCost() != null) {
 						resource = ciDetail.getContractCost().getContractresource();
 						contractTmp = ciDetail.getContractCost().getContract();
 					}
+*/
+					for (ContractInvoiceDetail ciDetail : contractInvoiceDetails) {
+						if (resource == null && ciDetail.getContractCost() != null) {
+							resource = ciDetail.getContractCost().getContractresource();
+						}
+
+						if (contractTmp == null && ciDetail.getContractCost() != null) {
+							contractTmp = ciDetail.getContractCost().getContract();
+						}
+					}
 				}
 
-				if (resource == null) {
-					resource = new Contractresource();
-					if (contractTmp != null)
-						resource.setContract(contractTmp);
-					else
-						resource.setContract(contract);
-				}
+				if (contractTmp == null)
+					contractTmp = contract;
 
-				int invoiceTypeId = 0;
+/*				int invoiceTypeId = 0;
 				if (InvoiceTypeValue.getValue() != null) {
 					Item invoiceType = (Item) InvoiceTypeValue.getValue();
 					invoiceTypeId = invoiceType.getId().intValue();
 				}
-
-				contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, invoiceTypeId));
+*/
+				contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
 			} else
 				contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
 
@@ -528,7 +542,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setAmount(new Double(AmountValue.getValue()));
 			contractInvoice.setCurrency((Item) CurrencyValue.getValue());
 			contractInvoice.setCreateDate(InvoiceDateValue.getValue());
-			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
+			
 			contractInvoice.setDetail(detailValue.getValue());
 
 			Item invoiceStatus = new Item();
