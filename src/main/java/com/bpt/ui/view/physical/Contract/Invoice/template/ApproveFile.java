@@ -345,9 +345,9 @@ public class ApproveFile {
 				
 				count.put(code, index);
 				key.put(index, code);
+				
+				index ++;
 			}
-			
-			index ++;
 			
 			arr.add(value);
 			mrk.add(mark);
