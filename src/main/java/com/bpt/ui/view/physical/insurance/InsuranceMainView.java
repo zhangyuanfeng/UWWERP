@@ -1,6 +1,5 @@
 package com.bpt.ui.view.physical.insurance;
 
-import java.text.SimpleDateFormat;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -11,15 +10,10 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Insurance;
-import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.InsuranceService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
-import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
-import com.bpt.ui.view.physical.Contract.ContractDetail;
-import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
-import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.SearchContractWindow;
 import com.bpt.ui.view.physical.insurance.requestrespond.InsuranceRespond;
 import com.bpt.ui.view.physical.insurance.requestrespond.InsurqnceRequest;
 import com.bpt.ui.view.physical.insurance.requestrespond.SearchInsuranceWindow;
@@ -36,7 +30,6 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
@@ -213,7 +206,7 @@ public class InsuranceMainView extends CustomComponent implements BaseView{
 	@Override
 	public String getPathName() {
 		// TODO Auto-generated method stub
-		return null;
+		return "Insurance Book";
 	}
 
 	@Override

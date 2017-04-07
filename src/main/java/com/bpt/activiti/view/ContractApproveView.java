@@ -808,7 +808,10 @@ public class ContractApproveView extends CustomComponent {
 					@Override
 					public Object generateCell(final Table source, final Object itemId, Object columnId) {
 						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-						return new Label(elementData.getUomType().getName());
+						if(elementData.getUomType()!=null)
+						   return new Label(elementData.getUomType().getName());
+						else
+						   return new Label("");
 					}
 				});
 

@@ -171,6 +171,7 @@ public class CostSearch extends CustomComponent {
 					editButton.addStyleName("link erp-txt-blue");
 				}
 
+				if(!costResponse.getStatusName().equals("Cancel")){
 				costCancel = new Button("Cancle");
 				costCancel.addStyleName("link erp-txt-blue");
 				operationLayout.addComponent(costCancel);
@@ -214,7 +215,8 @@ public class CostSearch extends CustomComponent {
 					});
 					UI.getCurrent().addWindow(box);
 
-				});
+				  });
+				}
 
 				return operationLayout;
 			}
