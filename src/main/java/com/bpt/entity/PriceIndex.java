@@ -3,14 +3,13 @@ package com.bpt.entity;
 import java.io.Serializable;
 import javax.persistence.*;
 
-
 /**
  * The persistent class for the price_component database table.
  * 
  */
 @Entity
-@Table(name="price_index")
-@NamedQuery(name="PriceIndex.findAll", query="SELECT p FROM PriceIndex p")
+@Table(name = "price_index")
+@NamedQuery(name = "PriceIndex.findAll", query = "SELECT p FROM PriceIndex p")
 public class PriceIndex implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -18,19 +17,21 @@ public class PriceIndex implements Serializable {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	@Column(name="index_code")
+	@Column(name = "index_code")
 	private String componentCode;
 
-	@Column(name="index_desc")
+	@Column(name = "index_desc")
 	private String componentDesc;
 
-	@Column(name="index_name")
+	@Column(name = "index_name")
 	private String componentName;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name="index_type_id")
+	@JoinColumn(name = "index_type_id")
 	private Item componentType;
 
+	@Column(name = "pdf_path_description")
+	private String pdfPathDescription;
 
 	public PriceIndex() {
 	}
@@ -73,6 +74,14 @@ public class PriceIndex implements Serializable {
 
 	public void setComponentType(Item componentType) {
 		this.componentType = componentType;
+	}
+
+	public String getPdfPathDescription() {
+		return pdfPathDescription;
+	}
+
+	public void setPdfPathDescription(String pdfPathDescription) {
+		this.pdfPathDescription = pdfPathDescription;
 	}
 
 	@Override

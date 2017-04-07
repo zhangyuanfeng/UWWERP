@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -18,6 +20,8 @@ import com.bpt.service.PriceComponentService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.util.FileReceiver;
+import com.bpt.util.FileUtil;
+import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -45,24 +49,25 @@ import com.vaadin.ui.VerticalLayout;
 @UIScope
 @SpringView(name = MarketElementExcelView.MARKET_ELEMENT_EXCEL_VIEW)
 public class MarketElementExcelView extends CustomComponent implements BaseView {
+
 	public final static String MARKET_ELEMENT_EXCEL_VIEW = "marketElementExcelView";
+
 	@Autowired
 	private MarketElementService marketElementService;
 	@Autowired
 	private PriceComponentService priceComponentService;
-
+	@Autowired
 	private ApplicationContext context;
-	
+
 	private Table table;
 	private List<MarketElement> marketElementList;
 
-	public MarketElementExcelView(@Autowired ApplicationContext context) {
-		this.context = context;
-		marketElementService = context.getBean(MarketElementService.class);
-		init();
+	@PostConstruct
+	private void init() {
+		initUI();
 	}
 
-	private void init() {
+	private void initUI() {
 		// 主布局
 
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -98,117 +103,54 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		table.setColumnHeader("element", "Index Code");
 		table.setColumnHeader("value", "Index Value");
 		table.setColumnHeader("prompt", "Analysis Prompt");
-		
+
 		table.addContainerProperty("date", Label.class, null);
 		table.addContainerProperty("element", Label.class, null);
 		table.addContainerProperty("value", Label.class, null);
 		table.addContainerProperty("prompt", VerticalLayout.class, null);
-		
+
 		table.setVisibleColumns("date", "element", "value", "prompt");
-		
+
 		return table;
 	}
 
 	private CssLayout buildOperation() {
 		CssLayout mainLayout = new CssLayout();
 		mainLayout.addStyleName("erp-transactionExcel-upload");
-		
+
 		Label label = new Label("Excel文件上传:");
 		label.setStyleName("erp-texcel-upload-caption");
 		mainLayout.addComponent(label);
-		
-		FileReceiver receiver = new FileReceiver("temp");
+
+		// FileReceiver receiver = new FileReceiver("temp");
+		FtpFileReceiver receiver = new FtpFileReceiver();
 		Upload upload = new Upload(null, receiver);
 		upload.setStyleName("upload-button");
 		mainLayout.addComponent(upload);
-		
+
 		upload.addSucceededListener(new SucceededListener() {
 
 			@SuppressWarnings("unchecked")
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
-				System.out.println("SucceededEvent");
-				File file = receiver.getFile();
-				MarketElementExcelHandler handler = context.getBean(MarketElementExcelHandler.class);
-				try {
-					table.removeAllItems();
-					Map<String, List<?>> map = handler.decodeExcelFile(file);
-					
-					List<MarketElement> datdList = (List<MarketElement>) map.get("marketElementList"); 
-					
-					List<String> promptList = (List<String>) map.get("promptList"); 
-					
-					if (!ObjectUtils.isEmpty(datdList) && !ObjectUtils.isEmpty(promptList) && datdList.size() == promptList.size()) {
-						SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"); 
-						
-						marketElementList = new ArrayList<MarketElement>();
-						
-						int j = 0;
-						for(MarketElement tmp : datdList){
-							Label date = new Label();
-							Label element = new Label();
-							Label value = new Label();
-							VerticalLayout prompt = new VerticalLayout();
-							
-							if (tmp.getDate() != null)
-								date.setValue(sdf.format(tmp.getDate()));
-							
-							if (tmp.getElement() != null)
-								element.setValue(tmp.getElement().getComponentCode());
-							
-							if (tmp.getValue() != null)
-								value.setValue(tmp.getValue().toString());
-							
-							String msgArr = promptList.get(j);
-							if (StringUtils.isTrimEmpty(msgArr)) {
-								prompt.addComponent(new Label("√"));
-								
-								marketElementList.add(tmp);
-								
-								if (tmp.getElement() != null && tmp.getValue()!=null && tmp.getElement().getComponentCode().toUpperCase().equals("FOB_NB_62AU")) {
-									BigDecimal priceValue = new BigDecimal(tmp.getValue());
-									PriceIndex priceIndex = priceComponentService.findByCode("FOB_NB_DMTU");
-									if (priceIndex != null
-											&& priceValue.compareTo(new BigDecimal(0)) > 0) {
-										MarketElement fob = new MarketElement();
-										
-										fob.setDate(tmp.getDate());
-										fob.setElement(priceIndex);
-										fob.setValue(priceValue.divide(new BigDecimal(62), 4, BigDecimal.ROUND_HALF_UP).doubleValue());
-										
-										marketElementList.add(fob);
-									}
-								}
-							}
-							else {
-								for (String msg : msgArr.split("##")) {
-									if (!StringUtils.isTrimEmpty(msg))
-										prompt.addComponent(new Label(msg));
-								}
-							}
 
-							Object[] linesTypical = new Object[4] ;
-							linesTypical[0] = date;
-							linesTypical[1] = element;
-							linesTypical[2] = value;
-							linesTypical[3] = prompt;
-							
-				    		table.addItem(linesTypical , new Integer(j));
-				    		
-				    		j++;
-						}
-					}
-					else {
-						if (!ObjectUtils.isEmpty(datdList)) {
-							marketElementList = new ArrayList<MarketElement>();
-						}
-					}
-				} catch (Exception e) {
-					e.printStackTrace();
+				String fileName = receiver.getOldName();
+				String extensionName = FileUtil.getExtensionName(fileName).toUpperCase();
+				switch (extensionName) {
+				case "PDF":
+					PDF(receiver);
+					break;
+				case "XLSX":
+				case "XLS":
+					XLSX(receiver);
+					break;
+				default:
+					break;
 				}
+
 			}
 		});
-		
+
 		upload.addFinishedListener(new FinishedListener() {
 
 			@Override
@@ -217,18 +159,18 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 			}
 		});
 
-		/*Button uploadBtn = new Button("开始上传");
-		uploadBtn.addStyleName("erp-btn erp-warning erp-btn-xs");
-		mainLayout.addComponent(uploadBtn);
-		
-		uploadBtn.addClickListener(e -> {
-			upload.submitUpload();
-		});*/
+		/*
+		 * Button uploadBtn = new Button("开始上传");
+		 * uploadBtn.addStyleName("erp-btn erp-warning erp-btn-xs");
+		 * mainLayout.addComponent(uploadBtn);
+		 * 
+		 * uploadBtn.addClickListener(e -> { upload.submitUpload(); });
+		 */
 
 		Button save = new Button("提交");
 		save.addStyleName("erp-btn erp-danger erp-btn-xs");
 		mainLayout.addComponent(save);
-		
+
 		save.addClickListener(e -> {
 			if (ObjectUtils.isEmpty(marketElementList)) {
 				Notification success = new Notification("列表为空,数据导入失败！");
@@ -236,20 +178,20 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 				if (marketElementList != null && marketElementList.size() == 0) {
 					success = new Notification("列表数据不全,数据导入失败！");
 				}
-				
+
 				success.setDelayMsec(1000);
 				success.setStyleName("bar error small");
 				success.setPosition(Position.BOTTOM_CENTER);
 				success.show(Page.getCurrent());
 			} else {
-				try{
+				try {
 					marketElementService.save(marketElementList);
 					Notification success = new Notification("数据导入成功！");
 					success.setDelayMsec(1000);
 					success.setStyleName("bar success small");
 					success.setPosition(Position.BOTTOM_CENTER);
 					success.show(Page.getCurrent());
-				}catch (Exception er) {
+				} catch (Exception er) {
 					Notification success = new Notification("数据导入失败！");
 					success.setDelayMsec(1000);
 					success.setStyleName("bar error small");
@@ -262,42 +204,137 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		return mainLayout;
 	}
 
+	private void PDF(FtpFileReceiver receiver) {
+		MarketElementPdfHandler handler = context.getBean(MarketElementPdfHandler.class);
+		try {
+			initTable(handler.decodePDFFile(receiver));
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+	private void XLSX(FtpFileReceiver receiver) {
+		MarketElementExcelHandler handler = context.getBean(MarketElementExcelHandler.class);
+		try {
+			initTable(handler.decodeExcelFile(receiver));
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+	private void initTable(Map<String, List<?>> map) {
+		table.removeAllItems();
+		try {
+
+			List<MarketElement> datdList = (List<MarketElement>) map.get("marketElementList");
+			List<String> promptList = (List<String>) map.get("promptList");
+
+			if (!ObjectUtils.isEmpty(datdList) && !ObjectUtils.isEmpty(promptList)
+					&& datdList.size() == promptList.size()) {
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+
+				marketElementList = new ArrayList<MarketElement>();
+
+				int j = 0;
+				for (MarketElement tmp : datdList) {
+					Label date = new Label();
+					Label element = new Label();
+					Label value = new Label();
+					VerticalLayout prompt = new VerticalLayout();
+
+					if (tmp.getDate() != null)
+						date.setValue(sdf.format(tmp.getDate()));
+
+					if (tmp.getElement() != null)
+						element.setValue(tmp.getElement().getComponentCode());
+
+					if (tmp.getValue() != null)
+						value.setValue(tmp.getValue().toString());
+
+					String msgArr = promptList.get(j);
+					if (StringUtils.isTrimEmpty(msgArr)) {
+						prompt.addComponent(new Label("√"));
+
+						marketElementList.add(tmp);
+
+						if (tmp.getElement() != null && tmp.getValue() != null
+								&& tmp.getElement().getComponentCode().toUpperCase().equals("FOB_NB_62AU")) {
+							BigDecimal priceValue = new BigDecimal(tmp.getValue());
+							PriceIndex priceIndex = priceComponentService.findByCode("FOB_NB_DMTU");
+							if (priceIndex != null && priceValue.compareTo(new BigDecimal(0)) > 0) {
+								MarketElement fob = new MarketElement();
+
+								fob.setDate(tmp.getDate());
+								fob.setElement(priceIndex);
+								fob.setValue(priceValue.divide(new BigDecimal(62), 4, BigDecimal.ROUND_HALF_UP)
+										.doubleValue());
+
+								marketElementList.add(fob);
+							}
+						}
+					} else {
+						for (String msg : msgArr.split("##")) {
+							if (!StringUtils.isTrimEmpty(msg))
+								prompt.addComponent(new Label(msg));
+						}
+					}
+
+					Object[] linesTypical = new Object[4];
+					linesTypical[0] = date;
+					linesTypical[1] = element;
+					linesTypical[2] = value;
+					linesTypical[3] = prompt;
+
+					table.addItem(linesTypical, new Integer(j));
+
+					j++;
+				}
+			} else {
+				if (!ObjectUtils.isEmpty(datdList)) {
+					marketElementList = new ArrayList<MarketElement>();
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
 	private VerticalLayout buildTitle() {
 		VerticalLayout mainLayout = new VerticalLayout();
 
 		CssLayout titleLayout = new CssLayout();
 		titleLayout.addStyleName("erp-page-header");
 		mainLayout.addComponent(titleLayout);
-		
+
 		Label titleLabel = new Label("市场数据导入");
 		titleLabel.addStyleName("erp-ph-title");
 		titleLayout.addComponent(titleLabel);
-		
+
 		// Excel下载模板
-/*		TemplateDownload templateDownload = new TemplateDownload();
+		/*
+		 * TemplateDownload templateDownload = new TemplateDownload();
+		 * templateDownload.addStyleName("erp-ph-controls");
+		 * titleLayout.addComponent(templateDownload);
+		 * 
+		 * String name = "marketData"; ExcelBuilder builder =
+		 * context.getBean(ExcelBuilder.class); builder.build("MarketElement");
+		 * //2007版本下载 FileDownloader xlsxDownloader = new FileDownloader(new
+		 * StreamResource(builder, name + ".xlsx"));
+		 * xlsxDownloader.extend(templateDownload.getXlsxButton()); //2003版本下载
+		 * FileDownloader xlsDownloader = new FileDownloader(new
+		 * StreamResource(builder, name + ".xls"));
+		 * xlsDownloader.extend(templateDownload.getXlsButton());
+		 */
+		CssLayout templateDownload = new CssLayout();
 		templateDownload.addStyleName("erp-ph-controls");
 		titleLayout.addComponent(templateDownload);
-		
-		String name = "marketData";
-		ExcelBuilder builder = context.getBean(ExcelBuilder.class);
-		builder.build("MarketElement");
-		//2007版本下载
-		FileDownloader xlsxDownloader = new FileDownloader(new StreamResource(builder, name + ".xlsx"));
-		xlsxDownloader.extend(templateDownload.getXlsxButton());
-		//2003版本下载
-		FileDownloader xlsDownloader = new FileDownloader(new StreamResource(builder, name + ".xls"));
-		xlsDownloader.extend(templateDownload.getXlsButton());
-*/
-		CssLayout templateDownload =new CssLayout();
-		templateDownload.addStyleName("erp-ph-controls");
-		titleLayout.addComponent(templateDownload);
-		
-		Button downloadButton = new Button("模板下载",FontAwesome.DOWNLOAD);
+
+		Button downloadButton = new Button("模板下载", FontAwesome.DOWNLOAD);
 		templateDownload.addComponent(downloadButton);
 		downloadButton.addStyleName("crm-btn crm-primary");
 		downloadButton.setDescription("模板下载");
-		FileDownloader fileDownloader = new FileDownloader(
-				new StreamResource(context.getBean(FtpSource.class, "/ERP/Template/Market_Value.xlsx"), "Market_Value.xlsx"));
+		FileDownloader fileDownloader = new FileDownloader(new StreamResource(
+				context.getBean(FtpSource.class, "/ERP/Template/Market_Value.xlsx"), "Market_Value.xlsx"));
 		fileDownloader.extend(downloadButton);
 		return mainLayout;
 	}

@@ -5,14 +5,13 @@ import javax.persistence.*;
 
 import java.util.Date;
 
-
 /**
  * The persistent class for the place database table.
  * 
  */
 @Entity
-@Table(name="market_element_data")
-@NamedQuery(name="MarketElement.findAll", query="SELECT p FROM MarketElement p")
+@Table(name = "market_element_data")
+@NamedQuery(name = "MarketElement.findAll", query = "SELECT p FROM MarketElement p")
 public class MarketElement implements Serializable {
 	private static final long serialVersionUID = 1L;
 
@@ -20,17 +19,24 @@ public class MarketElement implements Serializable {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 
-	@ManyToOne(fetch=FetchType.EAGER)
-	@JoinColumn(name="element_id")
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "element_id")
 	private PriceIndex element;
 
-	@Column(name="element_value")
+	@Column(name = "element_value")
 	private Double value;
 
-	@Column(name="element_date")
+	@Column(name = "element_date")
 	private Date date;
 
 	public MarketElement() {
+	}
+
+	public MarketElement(PriceIndex element, Double value, Date date) {
+		super();
+		this.element = element;
+		this.value = value;
+		this.date = date;
 	}
 
 	public Integer getId() {
@@ -65,5 +71,4 @@ public class MarketElement implements Serializable {
 		this.date = date;
 	}
 
-	
 }
