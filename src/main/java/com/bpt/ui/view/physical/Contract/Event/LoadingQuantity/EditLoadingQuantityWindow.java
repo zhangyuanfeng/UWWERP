@@ -884,12 +884,12 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		BigDecimal quantityPlus = new BigDecimal(quantity).multiply(new BigDecimal(tolerancePlus)).divide(new BigDecimal(100));
 		
 		if (quantityMinus.compareTo(quantityTotal) > 0) {
-			NotificationUtil.error("The total Qty must be greater than " + toleranceMinus + "PCT of the " + resource.getResourceRef() + "'s Qty.");
+			NotificationUtil.error("The total Qty must be greater than " + toleranceMinus + "% of the " + resource.getResourceRef() + "'s Qty.");
 			return false;
 		}
 		
 		if (quantityTotal.compareTo(quantityPlus) > 0) {
-			NotificationUtil.error("The total Qty must be less than " + quantityPlus + "PCT of the " + resource.getResourceRef() + "'s Qty.");
+			NotificationUtil.error("The total Qty must be less than " + tolerancePlus + "% of the " + resource.getResourceRef() + "'s Qty.");
 			return false;
 		}
 		
