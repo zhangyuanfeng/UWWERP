@@ -5,13 +5,10 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.Vector;
-
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.repository.ProcessDefinition;
@@ -19,14 +16,12 @@ import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
-
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
-import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
@@ -39,6 +34,7 @@ import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -59,7 +55,6 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -548,7 +543,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Item invoiceStatus = new Item();
 			invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
 			contractInvoice.setInvoiceStatusId(invoiceStatus);
-			
+
 			contractInvoice = contractInvoiceService.save(contractInvoice);
 
 			if (contractInvoiceDetails.size() > 0) {
@@ -868,7 +863,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 
 		linkInvoiceTable.setPageLength(linkInvoiceTable.getItemIds().size());
-		
+
 		DecimalFormat df = new DecimalFormat("0.00");
 
 		j = 1;
@@ -1005,29 +1000,45 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 
 		public void buttonClick(ClickEvent event) {
-			com.vaadin.data.Item item = table.getItem(rowId);
-			Label contractCostid = (Label) (item.getItemProperty("costId").getValue());
-			ContractCost contractCost = contractCostService.findById(new Integer(contractCostid.getValue()).intValue());
-			ContractInvoiceDetail InvoiceDetail = contractInvoiceDetailService
-					.findByContractCostAndContractInvoice(contractCost, contractInvoice);
-			if (InvoiceDetail != null) {
-				contractInvoiceDetailService.delete(InvoiceDetail);
-			}
-			table.removeItem(rowId);
-
-			for (ContractInvoiceDetail InvoiceDetailOld : InvoiceDetailList) {
-				if (InvoiceDetailOld.getContractCost().getId() == new Integer(contractCostid.getValue()).intValue()) {
-					InvoiceDetailList.remove(InvoiceDetailOld);
-					break;
-				}
-			}
-			// AmountValue.setValue(totalAmount.toString());
-			table.setPageLength(table.getItemIds().size());
-			setCounterParty();
-			calculateAmount();
+			UI.getCurrent().addWindow(deleteCostMessageBox(rowId));
 		}
 	}
+	public MessageBox deleteCostMessageBox(Object rowId){
+		// Cost删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			deleteCost(rowId);
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
+	public void deleteCost(Object rowId){
 
+		com.vaadin.data.Item item = table.getItem(rowId);
+		Label contractCostid = (Label) (item.getItemProperty("costId").getValue());
+		ContractCost contractCost = contractCostService.findById(new Integer(contractCostid.getValue()).intValue());
+		ContractInvoiceDetail InvoiceDetail = contractInvoiceDetailService
+				.findByContractCostAndContractInvoice(contractCost, contractInvoice);
+		if (InvoiceDetail != null) {
+			contractInvoiceDetailService.delete(InvoiceDetail);
+		}
+		table.removeItem(rowId);
+
+		for (ContractInvoiceDetail InvoiceDetailOld : InvoiceDetailList) {
+			if (InvoiceDetailOld.getContractCost().getId() == new Integer(contractCostid.getValue()).intValue()) {
+				InvoiceDetailList.remove(InvoiceDetailOld);
+				break;
+			}
+		}
+		// AmountValue.setValue(totalAmount.toString());
+		table.setPageLength(table.getItemIds().size());
+		setCounterParty();
+		calculateAmount();
+
+	}
 	public class offsetRowDeleteListener implements Button.ClickListener {
 		Object rowId;
 
@@ -1036,28 +1047,46 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 
 		public void buttonClick(ClickEvent event) {
-			com.vaadin.data.Item item = linkInvoiceTable.getItem(rowId);
-			Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
-			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRef(invoiceRef.getValue());
-			if (contractInvoice.getId() != null) {
-				ContractInvoiceOffset InvoiceDetail = contractInvoiceOffsetService
-						.findByContractInvoiceAndLinkContractInvoice(contractInvoice, linkInvoice);
-				if (InvoiceDetail != null) {
-					contractInvoiceOffsetService.delete(InvoiceDetail);
-				}
-				linkInvoiceTable.removeItem(rowId);
-			}
-			for (ContractInvoiceOffset InvoiceDetailOld : InvoiceOffsetList) {
-				if (InvoiceDetailOld.getLinkContractInvoice().getId() == linkInvoice.getId()) {
-					InvoiceOffsetList.remove(InvoiceDetailOld);
-					break;
-				}
-			}
-			linkInvoiceTable.setPageLength(linkInvoiceTable.getItemIds().size());
-			calculateAmount();
+			UI.getCurrent().addWindow(deleteOffSetMessageBox(rowId));
 		}
 	}
+	public MessageBox deleteOffSetMessageBox(Object rowId){
+		// Offset删除提示框
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			deleteOffset(rowId);
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
+	// Offset删除方法
+	public void deleteOffset(Object rowId){
 
+		com.vaadin.data.Item item = linkInvoiceTable.getItem(rowId);
+		Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
+		ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRef(invoiceRef.getValue());
+		if (contractInvoice.getId() != null) {
+			ContractInvoiceOffset InvoiceDetail = contractInvoiceOffsetService
+					.findByContractInvoiceAndLinkContractInvoice(contractInvoice, linkInvoice);
+			if (InvoiceDetail != null) {
+				contractInvoiceOffsetService.delete(InvoiceDetail);
+			}
+
+		}
+		linkInvoiceTable.removeItem(rowId);
+		for (ContractInvoiceOffset InvoiceDetailOld : InvoiceOffsetList) {
+			if (InvoiceDetailOld.getLinkContractInvoice().getId() == linkInvoice.getId()) {
+				InvoiceOffsetList.remove(InvoiceDetailOld);
+				break;
+			}
+		}
+		linkInvoiceTable.setPageLength(linkInvoiceTable.getItemIds().size());
+		calculateAmount();
+
+	}
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
@@ -1066,7 +1095,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		Boolean lcFlag = false;
 		Contract lccontract = new Contract();
-		
+
 		DecimalFormat df = new DecimalFormat("0.00");
 
 		for (ContractInvoiceDetail invoiceDetail : newInvoiceDetailList) {
