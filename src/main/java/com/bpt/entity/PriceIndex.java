@@ -75,6 +75,14 @@ public class PriceIndex implements Serializable, BaseEntity {
 		this.componentType = componentType;
 	}
 
+	public String getPdfPathDescription() {
+		return pdfPathDescription;
+	}
+
+	public void setPdfPathDescription(String pdfPathDescription) {
+		this.pdfPathDescription = pdfPathDescription;
+	}
+
 	@Override
 	public boolean entityEqual(Object obj) {
 		if (this == obj)

@@ -70,7 +70,7 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-cache</artifactId>
-		</dependency>		
+		</dependency>
 		<!-- 配置Vaadin组件 -->
 		<dependency>
 			<groupId>com.vaadin</groupId>
@@ -87,12 +87,12 @@
 			<artifactId>guava</artifactId>
 			<version>19.0</version>
 		</dependency>
-		
+
 		<dependency>
-            <groupId>org.activiti</groupId>
-            <artifactId>activiti-spring-boot</artifactId>
-            <version>5.16.3</version>
-        </dependency>
+			<groupId>org.activiti</groupId>
+			<artifactId>activiti-spring-boot</artifactId>
+			<version>5.16.3</version>
+		</dependency>
 
 		<!-- 引入lib目录下第三方jar -->
 		<dependency>
@@ -160,7 +160,7 @@
 			<artifactId>gson</artifactId>
 			<version>2.8.0</version>
 		</dependency>
-		<!-- ftp-->
+		<!-- ftp -->
 		<dependency>
 			<groupId>commons-net</groupId>
 			<artifactId>commons-net</artifactId>
@@ -197,7 +197,20 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-jta-narayana</artifactId>
 		</dependency>
-		
+
+		<!-- PDF解析 -->
+		<dependency>
+			<groupId>org.apache.pdfbox</groupId>
+			<artifactId>pdfbox</artifactId>
+			<version>2.0.4</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.apache.pdfbox</groupId>
+			<artifactId>pdfbox-tools</artifactId>
+			<version>2.0.4</version>
+		</dependency>
+
 		<!-- 数据库连接池的包 -->
 		<dependency>
 			<groupId>org.apache.commons</groupId>
@@ -259,7 +272,7 @@
 
 			<!-- 配置Vaadin插件 -->
 			<plugin>
-				
+
 				<groupId>com.vaadin</groupId>
 				<artifactId>vaadin-maven-plugin</artifactId>
 				<version>${vaadin.plugin.version}</version>
