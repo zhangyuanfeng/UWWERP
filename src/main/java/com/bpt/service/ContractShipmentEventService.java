@@ -70,12 +70,15 @@ public class ContractShipmentEventService {
 		if (!ObjectUtils.isEmpty(contractEventFileLis)) {
 			for (ContractEventFile textInfoField : contractEventFileLis) {
 				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setId(textInfoField.getId());
 				contractEventFile.setFileDescription(textInfoField.getFileDescription());
 				contractEventFile.setFileLocation(textInfoField.getFileLocation());
 				contractEventFile.setFileName(textInfoField.getFileName());
 				contractEventFile.setEventLinkType(textInfoField.getEventLinkType());
 				contractEventFile.setEventLinkId(textInfoField.getEventLinkId());
 				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
+				contractEventFile.setUploadTime(textInfoField.getUploadTime());
+				contractEventFile.setUpLoadUser(textInfoField.getUpLoadUser());
 				NewcontractEventFileLis.add(contractEventFile);
 			}
 

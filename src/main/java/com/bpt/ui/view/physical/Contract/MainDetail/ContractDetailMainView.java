@@ -273,11 +273,24 @@ public class ContractDetailMainView extends CustomComponent {
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
 		table.setColumnHeader("fileName", "File Name");
-		table.setColumnHeader("uploadTime", "File Upload Time");
+		table.setColumnHeader("upLoadUser", "UpLoad User");
+		table.setColumnHeader("uploadTime", "File Upload Time");		
 		table.setColumnHeader("action", "Action");
 
 		table.setWidth("100%");
 		// 文件列表
+		
+		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUpLoadUser()==null)
+				      return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -329,7 +342,7 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("fileName", "uploadTime", "action");
+		table.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
 
 		rightlayout.addComponents(filename, upload, table);
 
@@ -338,13 +351,13 @@ public class ContractDetailMainView extends CustomComponent {
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
-
 				// create object
 				ContractEventFile contractEventFile = new ContractEventFile();
 				contractEventFile.setFileName(receiver.getOldName());
 				contractEventFile.setFileLocation(receiver.getNewName());
 				contractEventFile.setUploadTime(new Date());
 				contractEventFile.setEventLinkType("Contract");
+				contractEventFile.setUpLoadUser(getCurrentUser());
 				contractEventFile.setEventLinkId(contract.getId());
 				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
 					ftpSource.uploadFileFtp();
@@ -354,9 +367,12 @@ public class ContractDetailMainView extends CustomComponent {
 					ContractShipmentEvent contractShipEvent = contractShipmentEventService
 							.findByContractAndEventId(contract, contractEvent);
 					contractEventFile.setContractShipmentEvent(contractShipEvent);
+					contractEventFileList.clear();
 					contractEventFileList.add(contractEventFile);
 					contractShipmentEventService.save(contractShipEvent, contractEventFileList);
 					contractEventFileContainer.removeAllItems();
+					contractEventFileList.clear();
+					contractEventFileList=contractEventFileService.findByContractShipmentEvent(contractShipEvent);
 					contractEventFileContainer.addAll(contractEventFileList);
 					table.setPageLength(table.getItemIds().size());
 				} else {
