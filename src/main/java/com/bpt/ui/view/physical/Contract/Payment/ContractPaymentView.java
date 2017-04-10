@@ -83,7 +83,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 
 		table.setColumnHeader("paymentRef", "Payment Ref");
 		table.setColumnHeader("counterParty", "Counterparty");
-		table.setColumnHeader("paymentTerm", "Payment Term");
+		//table.setColumnHeader("paymentTerm", "Payment Term");
 		table.setColumnHeader("amount", "Amount");
 		table.setColumnHeader("currency", "Currency");
 		table.setColumnHeader("status", "Status");
@@ -111,7 +111,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			}
 		});
 
-		table.addGeneratedColumn("paymentTerm", new ColumnGenerator() { // or
+/*		table.addGeneratedColumn("paymentTerm", new ColumnGenerator() { // or
 																		// instead
 																		// of
 																		// "Action"
@@ -129,7 +129,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 
 			}
 		});
-
+*/
 		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead
 																	// of
 																	// "Action"
@@ -226,7 +226,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			}
 		});
 
-		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "status", "payRole",
+		table.setVisibleColumns("paymentRef", "counterParty", "amount", "currency", "status", "payRole",
 				"paymentDueDate", "paymentDate", "requestPaymentDate", "requestBy", "detail", "Action");
 		table.setWidth("100%");
 

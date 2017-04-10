@@ -105,8 +105,10 @@ public class BrowsePaymentWindow extends Window {
 		gridLayout.addComponent(CurrencyValue, 3, 1);
 
 		Label PaymentTerms = new Label("Payment Terms");
+		PaymentTerms.setVisible(false);
 		PaymentTerms.addStyleName("erp-control-label");
 		PaymentTermsValue = new Label();
+		PaymentTermsValue.setVisible(false);
 		PaymentTermsValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(PaymentTerms, 4, 1);
 		gridLayout.addComponent(PaymentTermsValue, 5, 1);
