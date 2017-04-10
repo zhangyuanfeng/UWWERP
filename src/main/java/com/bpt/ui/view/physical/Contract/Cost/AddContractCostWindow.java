@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Cost;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -384,6 +385,7 @@ public class AddContractCostWindow extends Window {
 		}
 
 		Double amount = unitPrice * quantity;
+		amount = (new BigDecimal(amount)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();	
 		amountValue.setValue(amount.toString());
 	}
 
