@@ -359,7 +359,7 @@ public class AddLCDetailWindow extends Window {
     				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(LCDetail.getResource(), "Contract Value", unitIndex);
     		
     		BigDecimal moisture = new BigDecimal(0);
-    		if (unitComponent.getValue() != null)
+    		if (unitComponent != null && unitComponent.getValue() != null)
     			moisture = new BigDecimal(unitComponent.getValue());
     		
     		moisture = new BigDecimal(100).subtract(moisture);
@@ -404,7 +404,7 @@ public class AddLCDetailWindow extends Window {
 		        			flag.setReadOnly(true);
 		        			
 		        			BigDecimal moistureTmp = new BigDecimal(0);
-			        		if (unitComponent.getValue() != null)
+			        		if (unitComponent != null && unitComponent.getValue() != null)
 			        			moistureTmp = new BigDecimal(unitComponent.getValue());
 			        		
 			        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
@@ -442,7 +442,7 @@ public class AddLCDetailWindow extends Window {
 		        			BigDecimal dryPriceTmp = new BigDecimal(dryPrice.getValue());
 			    			
 			    			BigDecimal moistureTmp = new BigDecimal(0);
-			        		if (unitComponent.getValue() != null)
+			        		if (unitComponent != null && unitComponent.getValue() != null)
 			        			moistureTmp = new BigDecimal(unitComponent.getValue());
 			        		
 			        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
@@ -632,7 +632,7 @@ public class AddLCDetailWindow extends Window {
 				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResource, "Contract Value", unitIndex);
 		
 		BigDecimal moisture = new BigDecimal(0);
-		if (unitComponent.getValue() != null)
+		if (unitComponent != null && unitComponent.getValue() != null)
 			moisture = new BigDecimal(unitComponent.getValue());
 		
 		moisture = new BigDecimal(100).subtract(moisture);
@@ -674,7 +674,7 @@ public class AddLCDetailWindow extends Window {
 	        			flag.setReadOnly(true);
 	        			
 	        			BigDecimal moistureTmp = new BigDecimal(0);
-		        		if (unitComponent.getValue() != null)
+		        		if (unitComponent != null && unitComponent.getValue() != null)
 		        			moistureTmp = new BigDecimal(unitComponent.getValue());
 		        		
 		        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
@@ -712,7 +712,7 @@ public class AddLCDetailWindow extends Window {
 	        			BigDecimal dryPriceTmp = new BigDecimal(dryPrice.getValue());
 		    			
 		    			BigDecimal moistureTmp = new BigDecimal(0);
-		        		if (unitComponent.getValue() != null)
+		        		if (unitComponent != null && unitComponent.getValue() != null)
 		        			moistureTmp = new BigDecimal(unitComponent.getValue());
 		        		
 		        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);

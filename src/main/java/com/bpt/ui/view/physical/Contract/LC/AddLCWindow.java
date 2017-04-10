@@ -1295,7 +1295,7 @@ public class AddLCWindow extends Window {
 	    				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(elementData.getResource(), "Contract Value", unitIndex);
 	    		
 	    		BigDecimal moisture = new BigDecimal(0);
-	    		if (unitComponent.getValue() != null)
+	    		if (unitComponent != null && unitComponent.getValue() != null)
 	    			moisture = new BigDecimal(unitComponent.getValue());
 	    		
 	    		moisture = new BigDecimal(100).subtract(moisture);
