@@ -15,6 +15,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.activiti.view.ComodityCostConfirmView;
 import com.bpt.activiti.view.ContractApproveView;
 import com.bpt.activiti.view.CostConfirmView;
+import com.bpt.activiti.view.IntentionApproveView;
 import com.bpt.activiti.view.InvoiceApproveView;
 import com.bpt.activiti.view.LCAmendApproveView;
 import com.bpt.activiti.view.LCApproveView;
@@ -32,7 +33,6 @@ import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.image.ProcessInstanceImage;
 import com.bpt.ui.view.activiti.operation.ApproveOperation;
-import com.bpt.ui.view.physical.intention.detail.IntentionDetailView;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -202,7 +202,7 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
     		Contract contract = contractService.findById(NumberUtils.parseInt(costId));
 	        if(contract !=null){
 	        	if(contract.getStatusId().getStatusName().startsWith("Offer")){
-					IntentionDetailView mainView =context.getBean(IntentionDetailView.class);
+	        		IntentionApproveView mainView =context.getBean(IntentionApproveView.class);
 					mainView.initDate(contract);
 					mainLayout.addComponent(mainView);
 	        	}else{

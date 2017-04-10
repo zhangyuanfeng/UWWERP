@@ -54,6 +54,9 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 
 	@Transactional
 	public void deleteByContractresource(Contractresource contractid);
+	
+	@Transactional
+	public void deleteByBl(Ladingbill bl);
 
 	@Query("select distinct r.priceComponent FROM ResourceComponent r WHERE r.contractresource=?1 AND NOT EXISTS (select c FROM CommodityTypicalValue c WHERE c.priceComponent = r.priceComponent AND c.commodity=?2)")
 	public List<PriceIndex> QueryDistinctCompontByContractresource(Contractresource contractresource,

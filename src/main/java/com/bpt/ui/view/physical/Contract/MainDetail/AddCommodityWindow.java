@@ -99,6 +99,7 @@ public class AddCommodityWindow extends Window {
 	private TextArea latestCiqDateDescValue;
 
 	private Button EdidCounterparty;
+	private Button CloneCounterparty;
 	private Button submit;
 
 	private String resourceId;
@@ -237,6 +238,26 @@ public class AddCommodityWindow extends Window {
 			editCounterpartyResourceWindow.setWidth("1000");
 			UI.getCurrent().addWindow(editCounterpartyResourceWindow);
 			editCounterpartyResourceWindow.inint((com.bpt.entity.Commodity) BrandValue.getValue());
+		});
+		
+		CloneCounterparty = new Button("Clone Data");
+		CloneCounterparty.addStyleName("erp-btn erp-secondary");
+		resouceLayout.addComponent(CloneCounterparty);
+		
+		CloneCounterparty.addClickListener(e->{
+			if(CounterpartyResourceValue.getValue()!=null){
+				Contractresource counterResource = contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue());
+				if(counterResource!=null){
+					unitValue.setValue(counterResource.getUint());
+					currencyValue.setValue(counterResource.getCurrency());
+					loadPortValue.setValue(counterResource.getLoadPort());
+					dischargingPortValue.setValue(counterResource.getDischargingPort());
+					laycanStartDateValue.setValue(counterResource.getLaycanStartDate());
+					laycanEndDateValue.setValue(counterResource.getLaycanEndDate());;
+					latestShipmentDateValue.setValue(counterResource.getLatestShipmentDate());;
+					latestArrivalPeriodDateValue.setValue(counterResource.getLatestArrivalPeriodDate());
+				}
+			}
 		});
 
 		AllcateAmount = new Label("Allocate Amount");

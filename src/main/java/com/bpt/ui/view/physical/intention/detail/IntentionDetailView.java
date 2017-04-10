@@ -117,6 +117,8 @@ public class IntentionDetailView extends CustomComponent {
 	private Button generateBtn;
 
 	private Button commAdd;
+	
+	private Button revokeBtn;
 
 	@Autowired
 	private RepositoryService repositoryService;
@@ -191,6 +193,28 @@ public class IntentionDetailView extends CustomComponent {
 			refreshData();
 		});
 
+ 	   //撤销状态按钮，将意向状态由confirm转为draft
+ 	   revokeBtn.addClickListener(e->{		    		   
+ 		   ContractStatus contractStatus=contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft);
+ 		   contract= contractService.findById(contract.getId());
+ 		   //判断该意向是否存在以及是否属于“意向”
+ 		   if(contract!=null&&contract.getStatusId().getStatusName().startsWith("Offer")){
+	    		   contract.setStatusId(contractStatus); 
+	    		   contract=contractService.save(contract);
+	    		    buildInfo();
+	    		    buildBtn();
+	    		    refreshData();
+	    		    refreshCommodity();
+	    			//table刷新
+	    			IntentionView intentionView=context.getBean(IntentionView.class);
+	    			intentionView.refresh();
+ 		   }else{
+ 			   NotificationUtil.error(StringConstants.PLEASE_REFRESH_FIRST);
+ 			   return;
+ 		   }
+ 			   
+ 	   });
+ 	   
 		// 审批
 		postBtn.addClickListener(e -> {
 			contract.setOfferConfirmationDate(new Date());
@@ -311,6 +335,9 @@ public class IntentionDetailView extends CustomComponent {
 		// 取消
 		cancelBtn = new Button("Cancel");
 		cancelBtn.addStyleName("erp-btn erp-primary");
+		
+	 	revokeBtn=new Button(StringConstants.REVOKE);
+	 	revokeBtn.addStyleName("erp-btn erp-primary");
 
 		// 新增资源
 		commAdd = new Button("Add Commodity");
@@ -519,7 +546,7 @@ public class IntentionDetailView extends CustomComponent {
 
 		if (contract.getStatusId() != null
 				&& contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionConfirm) {
-
+			infoPanel.addHeaderBtns(revokeBtn);
 			infoPanel.addHeaderBtns(generateBtn);
 		} else if (contract.getStatusId() != null
 				&& (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_IntentionDraft
@@ -1099,7 +1126,9 @@ public class IntentionDetailView extends CustomComponent {
 					});
 				}
 				//confirm状态的意向，编辑和删除按钮不可见
-		      if(contract.getStatusId().getId()!=ItemConstants.CONTRACT_STATUS_IntentionConfirm){
+		      if(contract.getStatusId().getId()==ItemConstants.CONTRACT_STATUS_IntentionDraft||
+		    		  contract.getStatusId().getId()==ItemConstants.CONTRACT_STATUS_IntentionRejected 
+		    		  ){
 
 				// 编辑按钮
 				Button commEdit = new Button("Edit");
@@ -1121,35 +1150,8 @@ public class IntentionDetailView extends CustomComponent {
 					UI.getCurrent().addWindow(buildDeleteMessageBox(resourceItem));
 				});
 		    	   
-		       }else{
-		    	   //撤销状态按钮，将意向状态由confirm转为draft
-		    	   Button revokeBtn=new Button(StringConstants.REVOKE);
-		    	   revokeBtn.addStyleName("erp-btn erp-primary");
-		    	   commodityPanel.addHeaderBtns(revokeBtn);
-		    	   revokeBtn.addClickListener(e->{		    		   
-		    		   ContractStatus contractStatus=contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft);
-		    		   contract= contractService.findById(contract.getId());
-		    		   //判断该意向是否存在以及是否属于“意向”
-		    		   if(contract!=null&&contract.getStatusId().getStatusName().startsWith("Offer")){
-			    		   contract.setStatusId(contractStatus); 
-			    		   contract=contractService.save(contract);
-			    		    buildInfo();
-			    		    buildBtn();
-			    		    refreshData();
-			    		    refreshCommodity();
-			    			//table刷新
-			    			IntentionView intentionView=context.getBean(IntentionView.class);
-			    			intentionView.refresh();
-		    		   }else{
-		    			   NotificationUtil.error(StringConstants.PLEASE_REFRESH_FIRST);
-		    			   return;
-		    		   }
-		    			   
-		    	   });
-		    	   
-		    	   
 		       }
-		    	   
+
 				i++;
 			}
 

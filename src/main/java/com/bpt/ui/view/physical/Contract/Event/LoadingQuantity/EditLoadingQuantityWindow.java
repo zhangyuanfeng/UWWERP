@@ -773,6 +773,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				bLMappingService.delete(bLMapping);
 
 			bLResourceMappingService.delete(mapping);
+			resourceComponentService.deleteByBl(ladingbill);
 			billLadingService.delete(ladingbill);
 		}
 

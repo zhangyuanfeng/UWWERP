@@ -80,7 +80,6 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private BeanItemContainer<CompanyTeam> TeamContainer;
 	private DateField offerDateDateField = new DateField();
 	private TextField statusValue = new TextField();
-	private ComboBox offerTypeBox = new ComboBox();
 	private Button submitBtn ;
 	private Button cancelBtn = new Button();
 
@@ -284,21 +283,6 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			}
 		});
 
-		// Offer Type
-		Label offerTypeLabel = new Label("Offer Type");
-		offerTypeLabel.addStyleName("erp-form-label");
-		infoGrid.addComponent(offerTypeLabel, 0, 2);
-		offerTypeBox = new ComboBox();
-		offerTypeBox.addStyleName("erp-form-control");
-		offerTypeBox.setRequired(true);
-		offerTypeBox.setRequiredError("Offer Type can not be null.");
-		List<Item> OofferTypeList = itemService.findByGroup(ItemConstants.GROUP_OFFER_TYPE);
-		BeanItemContainer<Item> offerTypeContainer = new BeanItemContainer<Item>(Item.class);
-		offerTypeContainer.addAll(OofferTypeList);
-		offerTypeBox.setContainerDataSource(offerTypeContainer);
-		offerTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		offerTypeBox.setItemCaptionPropertyId("name");
-		infoGrid.addComponent(offerTypeBox, 1, 2);
 
 		// Offer Date
 		Label offerDateLabel = new Label("Offer Date");
@@ -402,10 +386,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 				Notification.show("Trader can not be null");
 				return;
 			}
-			if (offerTypeBox.getValue() == null) {
-				Notification.show("Offer Type can not be null");
-				return;
-			}
+
 			if (offerDateDateField.getValue() == null) {
 				Notification.show("OfferDate can not be null");
 				return;
@@ -424,7 +405,6 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			contract.setOfferCounterparty((Company) counterpartyBox.getValue());
 			contract.setCostCenter((CompanyTeam) costCenterBox.getValue());
 			contract.setTraderId((User) traderBox.getValue());
-			contract.setOfferType((Item) offerTypeBox.getValue());
 			contract.setOfferDate(offerDateDateField.getValue());
 			contract.setOperationUserId((User) operationUserBox.getValue());
 			contract.setPaymentTermId((Item) paymentTermBox.getValue());

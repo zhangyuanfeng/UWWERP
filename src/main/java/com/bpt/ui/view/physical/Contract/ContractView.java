@@ -62,7 +62,6 @@ public class ContractView extends CustomComponent implements BaseView {
 	private ContractRespond  contractRespond;
 	
 	private Button searchBtn;
-	private Button addContract;
 	
 	public ContractView(@Autowired ApplicationContext context) {
 		this.context = context;
@@ -109,9 +108,6 @@ public class ContractView extends CustomComponent implements BaseView {
 	}
 	
 	public void initEvent() {
-		 addContract.addClickListener(e -> {
-				UI.getCurrent().getNavigator().navigateTo(ContractDetailAddView.CONTRACT_ADD);
-			});
 		 searchBtn.addClickListener(e->{
 				SearchContractWindow window=context.getBean(SearchContractWindow.class);
 				window.initData(contractRespond);
@@ -278,11 +274,7 @@ public class ContractView extends CustomComponent implements BaseView {
 			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);
 		}
  
-        // 按钮
-		addContract = new Button("New Contract");
-		addContract.setIcon(FontAwesome.PLUS);
-        addContract.addStyleName("erp-btn erp-primary erp-pull-right");
-        mainLayout.addComponent(addContract);
+
  
         searchBtn = new Button("Set Condition");
         searchBtn.setIcon(FontAwesome.SEARCH);

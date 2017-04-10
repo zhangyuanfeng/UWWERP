@@ -91,4 +91,8 @@ public class ResourceComponentService {
 	public List<ResourceComponent> findByContractresourceAndComponentType(Contractresource contractresource, Item componentType) {
 		return resourceComponentRepository.findByContractresourceAndComponentType(contractresource, componentType);
 	}
+	
+	public void deleteByBl(Ladingbill bl){
+		resourceComponentRepository.deleteByBl(bl);
+	}
 }
