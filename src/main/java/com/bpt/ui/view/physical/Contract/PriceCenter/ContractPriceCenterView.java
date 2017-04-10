@@ -231,7 +231,6 @@ public class ContractPriceCenterView extends CustomComponent {
 			String date = sdf.format(new Date());
 			
 			boolean later = false;
-			// 如果当前日期晚于QP最后的时间，FinalUnit和FinalTotal的值跟MTD一样，否者FinalUnit和FinalTotal的值为0
 			if (lastDate != null && date.compareTo(sdf.format(lastDate)) > 0)
 				later = true;
 			
@@ -294,7 +293,7 @@ public class ContractPriceCenterView extends CustomComponent {
 				Label finalpriceValue = new Label(currency + " 0.00");
 				Label finaltotalValue = new Label(currency + " 0.00");
 				
-				if (!later) {
+				if (later) {
 					finalpriceValue.setValue(MTDpriceValue.getValue());
 					finaltotalValue.setValue(MTDtotalValue.getValue());
 				}
