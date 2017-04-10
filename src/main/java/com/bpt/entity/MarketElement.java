@@ -14,7 +14,7 @@ import java.util.Date;
 @Entity
 @Table(name = "market_element_data")
 @NamedQuery(name = "MarketElement.findAll", query = "SELECT p FROM MarketElement p")
-public class MarketElement implements Serializable {
+public class MarketElement implements Serializable, BaseEntity {
 	private static final long serialVersionUID = 1L;
 
 	@Id

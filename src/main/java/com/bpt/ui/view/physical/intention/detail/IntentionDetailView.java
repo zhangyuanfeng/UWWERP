@@ -641,11 +641,7 @@ public class IntentionDetailView extends CustomComponent {
 	public void refreshData() {
 		intentionRefLabel.setValue(contract.getContractId());
 		if (contract.getRoleId() != null){
-			if(contract.getRoleId().getName().equals("Buyer")){
-				roleLLabel.setValue("Buy");
-			}else if(contract.getRoleId().getName().equals("Seller")){
-				roleLLabel.setValue("Sell");
-			}
+			roleLLabel.setValue(contract.getRoleId().getName());
 		}
 		
 		if (contract.getStatusId() != null)
@@ -686,11 +682,7 @@ public class IntentionDetailView extends CustomComponent {
 		// Label初始化数据
 		intentionRefLabel.setValue(contract.getContractId());
 		if (contract.getRoleId() != null){
-			if(contract.getRoleId().getName().equals("Buyer")){
-				roleLLabel.setValue("Buy");
-			}else if(contract.getRoleId().getName().equals("Seller")){
-				roleLLabel.setValue("Sell");
-			}
+			roleLLabel.setValue(contract.getRoleId().getName());
 		}else{
 			roleLLabel.setValue("");
 		}

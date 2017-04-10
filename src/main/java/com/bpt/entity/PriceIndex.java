@@ -31,6 +31,9 @@ public class PriceIndex implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "index_type_id")
 	private Item componentType;
+	
+	@Column(name = "pdf_path_description")
+	private String pdfPathDescription;
 
 	public PriceIndex() {
 	}
