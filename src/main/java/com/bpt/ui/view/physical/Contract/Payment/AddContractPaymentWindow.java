@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Vector;
-
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
@@ -20,27 +19,31 @@ import org.activiti.engine.runtime.ProcessInstance;
 import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.BankAccountService;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.MessageBox;
-import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
+import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -49,11 +52,17 @@ import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
@@ -63,6 +72,7 @@ import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -85,7 +95,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private Label requestDateValue;
 	private TextField detailValue;
 	private ComboBox payRoleBox;
-
+	private Upload upload;
 	private Button save;
 	private Button submit;
 	private Button resubmit;
@@ -107,11 +117,16 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 	private ContractPaymentDetailService contractPaymentDetailService;
 
+	private ContractShipmentEventService contractShipmentEventService;
+
+	private ContractEventFileService contractEventFileService;
+
 	private ApplicationContext context;
 
 	private Label ResourceRef;
 
 	private Table table;
+	private Table attachmentTable;
 
 	private Contract contract;
 
@@ -119,10 +134,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 	private BeanItemContainer<ContractPaymentDetail> contractInvoiceContainer;
 
+	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
+
 	private List<ContractPaymentDetail> PaymentDetailList;
 
 	private BeanItemContainer<Item> itemContainer;
 
+	private FtpSource ftpSource;
+
+	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private int j = 1;
 	private PaymentRefresh paymentRefresh;
 
@@ -161,12 +181,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		taskService = context.getBean(TaskService.class);
 
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		contractEventFileService = context.getBean(ContractEventFileService.class);
+
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
 		// mainLayout.setMargin(true);
 
-		// 表单布局
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 6);
 		gridLayout.addStyleName("erp-form");
@@ -191,7 +213,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		PaymentRefValue.setRequired(true);
 		PaymentRefValue.setRequiredError("Payment Ref can not be null");
 		PaymentRefValue
-				.addValidator(new StringLengthValidator("The Payment Ref must be 1-50 characters.", 1, 50, false));
+		.addValidator(new StringLengthValidator("The Payment Ref must be 1-50 characters.", 1, 50, false));
 		PaymentRefValue.setImmediate(true);
 		gridLayout.addComponent(PaymentRefValue, 1, 0);
 
@@ -358,16 +380,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			AddContractPaymentDetailWindow addContractPaymentDetailWindow = 
 					context.getBean(AddContractPaymentDetailWindow.class, AddContractPaymentWindow.this);
 			Company company = null;
-/*			if (table.size() > 0) {
+			/*			if (table.size() > 0) {
 				String companyCode = table.getItem(1).getItemProperty("counterParty").toString();
 				company = companyService.findByCode(companyCode);
 			}
-*/			
+			 */			
 			if (CounterpartyValue.getValue() != null)
 				company = (Company) CounterpartyValue.getValue();
-			
+
 			addContractPaymentDetailWindow.initData(contract, PaymentDetailList, company);
-//			addContractPaymentDetailWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addContractPaymentDetailWindow);
 		});
 
@@ -403,6 +424,120 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount",
 				"balAmount", "payAmount", "currency", "action");
 		mainLayout.addComponent(table);
+		/**
+		 * zcx 新增Payment时的文件上传功能
+		 */
+		// 附件上传主布局
+		VerticalLayout attachmentLayout = new VerticalLayout();
+		attachmentLayout.setSpacing(true);
+
+		Label filename = new Label("Attachment upload");
+
+		FtpFileReceiver receiver = new FtpFileReceiver();
+
+		upload = new Upload(null, receiver);
+		upload.addStyleName("erp-primary");
+
+		/**
+		 * 文件表格展示
+		 */
+		attachmentTable = new Table();
+		attachmentTable.addStyleName("erp-table erp-table-striped");
+		attachmentTable.setWidth("100%");
+		attachmentTable.setPageLength(3);
+
+		// 配置文件列表
+		paymentEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		attachmentTable.setContainerDataSource(paymentEventFileContainer);
+		attachmentTable.setColumnHeader("fileName", "File Name");
+		attachmentTable.setColumnHeader("upLoadUser", "UpLoad User");
+		attachmentTable.setColumnHeader("uploadTime", "File Upload Time");		
+		attachmentTable.setColumnHeader("action", "Action");
+
+		// 文件列表
+
+		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUpLoadUser()==null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUploadTime()==null)
+					return null;
+				else
+					return new Label(sdf.format(contractEventFile.getUploadTime()));
+			}
+		});
+		attachmentTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
+				// Delete Button
+				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				deleteBtn.addClickListener(e -> {
+					// 删除
+					if (contractEventFile.getId() == null) {
+						// Delete this file from FTP
+						ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+					} else {
+						// Delete this file from FTP
+						ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+						// Delete this file from database
+						contractEventFileService.delete(contractEventFile);
+					}
+					contractEventFileList.remove(contractEventFile);
+					paymentEventFileContainer.removeAllItems();
+					paymentEventFileContainer.addAll(contractEventFileList);
+					table.setPageLength(table.getItemIds().size());
+				});
+				operationLayout.addComponents(downloadButton, deleteBtn);
+
+				return operationLayout;
+			}
+		});
+
+		attachmentTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+
+		attachmentLayout.addComponents(filename, upload, attachmentTable);
+
+		// 点击上传
+		ftpSource = context.getBean(FtpSource.class, receiver);
+		upload.addSucceededListener(new SucceededListener() {
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
+				// create object
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setEventLinkType("Payment");
+				contractEventFile.setUpLoadUser(getCurrentUser());
+
+				contractEventFileList.add(contractEventFile);
+				paymentEventFileContainer.removeAllItems();
+				paymentEventFileContainer.addAll(contractEventFileList);
+			}
+		});
+
+		mainLayout.addComponent(attachmentLayout);
 
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
@@ -421,28 +556,28 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				submit.setEnabled(true);
 				return;
 			}
-			
+
 			for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
 				if (contractPaymentDetail.getAmount() == 0) {
 					NotificationUtil.error("Pay Amount can not be null.");
 					submit.setEnabled(true);
 					return;
 				}
-				
+
 				Double payment = contractPaymentDetailService
 						.findTotalAmountByContractInvoice(contractPaymentDetail.getContractInvoice());
 				Double bal = contractPaymentDetail.getContractInvoice().getAmount();
 				if (payment != null) {
 					bal = new BigDecimal(bal).subtract(new BigDecimal(payment)).doubleValue();
 				}
-				
+
 				if (contractPaymentDetail.getAmount() > bal) {
 					Notification.show("Pay Amount can not exceed Bal. Amount.");
 					submit.setEnabled(true);
 					return;
 				}
 			}
-			
+
 			if (contractPayment == null) {
 				contractPayment = new ContractPayment();
 				contractPayment.setRequestPaymentDate(new Date());
@@ -505,7 +640,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			Item paymentStatus = new Item();
 			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_DRAFT);
 			contractPayment.setPaymentStatus(paymentStatus);
-
+			// 1.保存付款
 			contractPayment = contractPaymentService.save(contractPayment);
 
 			// Detail集赋予contractPayment
@@ -515,11 +650,27 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			// 批量新增Details
 			contractPaymentDetailService.save(contractPaymentDetails);
+			System.out.println("00000000000000000000000");
+			// 2.保存Event
+			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
 
+			Item item = itemService.findById(ItemConstants.ITEM_PAYMENT);
+			contractShipmentEvent.setEventId(item);
+			contractShipmentEvent.setEventName("Payment Create");
+			contractShipmentEvent.setEventTime(new Date());
+			System.out.println("10000000000000000000000");
+			contractShipmentEventService.save(contractShipmentEvent);
+			System.out.println("20000000000000000000000");
+			// 3.保存付款及Event之后保存附件
+			for(ContractEventFile contractEventFile:contractEventFileList){
+				contractEventFile.setEventLinkId(contractPayment.getId());
+				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
+				ftpSource.uploadFileFtp();
+				contractEventFileService.save(contractEventFile);
+			}
+			System.out.println("30000000000000000000000");
 			commitAfter();
 		});
-
-		// submit.setWidth("100px");
 
 		submit.addClickListener(e -> {
 
@@ -545,14 +696,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					submit.setEnabled(true);
 					return;
 				}
-				
+
 				Double payment = contractPaymentDetailService
 						.findTotalAmountByContractInvoice(contractPaymentDetail.getContractInvoice());
 				Double bal = contractPaymentDetail.getContractInvoice().getAmount();
 				if (payment != null) {
 					bal = new BigDecimal(bal).subtract(new BigDecimal(payment)).doubleValue();
 				}
-				
+
 				if (contractPaymentDetail.getAmount() > bal) {
 					Notification.show("Pay Amount can not exceed Bal. Amount.");
 					submit.setEnabled(true);
@@ -616,7 +767,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			Item paymentStatus = new Item();
 			paymentStatus.setId(ItemConstants.ITEM_PAYMENT_REQUEST);
 			contractPayment.setPaymentStatus(paymentStatus);
-
+			// 1.保存付款
 			contractPayment = contractPaymentService.save(contractPayment);
 
 			// Detail集赋予contractPayment
@@ -626,6 +777,24 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			// 批量新增Details
 			contractPaymentDetailService.save(contractPaymentDetails);
+
+			// 2.保存Event
+			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+
+			Item item = itemService.findById(ItemConstants.ITEM_PAYMENT);
+			contractShipmentEvent.setEventId(item);
+			contractShipmentEvent.setEventName("Payment Create");
+			contractShipmentEvent.setEventTime(new Date());
+
+			contractShipmentEventService.save(contractShipmentEvent);
+
+			// 3.保存付款及Event之后保存附件
+			for(ContractEventFile contractEventFile:contractEventFileList){
+				contractEventFile.setEventLinkId(contractPayment.getId());
+				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
+				ftpSource.uploadFileFtp();
+				contractEventFileService.save(contractEventFile);
+			}
 
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey("PaymentConfirm").latestVersion().singleResult();
@@ -661,38 +830,38 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		cancel.addClickListener(e -> {
 
-				if(contractPayment.getId()==null){
-					close();
-					return;
-				}
+			if(contractPayment.getId()==null){
+				close();
+				return;
+			}
 
-				List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Payment")
-						.processVariableValueEquals("eventId", new Integer(contractPayment.getId()).toString()).list();
-				
-				for(Task task:taskList){
-					Map<String, String> processInsteanceVariables = new HashMap<>();
-					processInsteanceVariables.put("RejectedAction", "Delete");
-					taskService.setVariables(task.getId(), processInsteanceVariables);
-					taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-					taskService.complete(task.getId());
-				}
-				
-				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("PaymentConfirm").latestVersion().singleResult();
-				if(taskList.size() == 0){
-					Map<String, String> variables = new HashMap<String, String>();
-					if (contract == null || contract.getCostCenter() == null)
-						variables.put("costCenter", "");
-					else
-						variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-					variables.put("eventType", "Payment");
-					variables.put("eventAction", "Delete");
-					variables.put("eventUser", getCurrentUser().getUserid());
-					variables.put("eventId", new Integer(contractPayment.getId()).toString());
-		
-					ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
-				}
-				
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Payment")
+					.processVariableValueEquals("eventId", new Integer(contractPayment.getId()).toString()).list();
+
+			for(Task task:taskList){
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "Delete");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
+
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("PaymentConfirm").latestVersion().singleResult();
+			if(taskList.size() == 0){
+				Map<String, String> variables = new HashMap<String, String>();
+				if (contract == null || contract.getCostCenter() == null)
+					variables.put("costCenter", "");
+				else
+					variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+				variables.put("eventType", "Payment");
+				variables.put("eventAction", "Delete");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(contractPayment.getId()).toString());
+
+				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
+			}
+
 		});
 
 		ActionLayout.addComponent(save);
@@ -725,7 +894,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			int iid = (Integer) ids.next();
 			com.vaadin.data.Item item = table.getItem(iid);
 			TextField	payAmount = (TextField) (item.getItemProperty("payAmount").getValue());
-						
+
 			Label invoiceid = (Label) (item.getItemProperty("invoiceId").getValue());
 
 			ContractInvoice invoice = contractInvoiceService.findById(new Integer(invoiceid.getValue()).intValue());
@@ -771,7 +940,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		resubmit.setVisible(false);
 		cancel.setVisible(true);
 	}
-
+	// 编辑-初始化数据
 	public void initEditData(ContractPayment contractPayment) {
 
 		this.contractPayment = contractPayment;
@@ -838,24 +1007,24 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			payAmount.addValueChangeListener(e -> {
 				try {
 					payAmount.validate();
-					
+
 					Double payAmountTmp = 0D;
 					if (!StringUtils.isTrimEmpty(payAmount.getValue())) {
 						payAmountTmp = new Double(payAmount.getValue());
 					}
-					
+
 					Double balAmountTmp = 0D;
 					if (!StringUtils.isTrimEmpty(balAmount.getValue())) {
 						balAmountTmp = new Double(balAmount.getValue());
 					}
-					
+
 					if (payAmountTmp.doubleValue() > balAmountTmp.doubleValue()) {
 						Notification.show("Pay Amount can not exceed Bal. Amount.");
 						save.setEnabled(false);
 						submit.setEnabled(false);
 						return;
 					}
-					
+
 					Double totalAmount = 0.0;
 					for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 						int iid = (Integer) ids.next();
@@ -893,7 +1062,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
-		table.setPageLength(table.getItemIds().size());
+		// 显示该payment的附件
+		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
+		paymentEventFileContainer.removeAllItems();
+		// 查询该合同的附件
+		List<ContractEventFile> list= contractEventFileService.findByEventLinkTypeAndEventLinkId("Payment",contractPayment.getId());
+		contractEventFileList.addAll(list);
+		paymentEventFileContainer.addAll(contractEventFileList);
 
 		if (contractPayment.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_DRAFT) {
 			save.setVisible(true);
@@ -932,13 +1107,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		for (ContractPaymentDetail paymentOldDetail : this.PaymentDetailList) {
 			existSet.add(paymentOldDetail.getContractInvoice().getId());
 		}
-		
+
 		List<ContractPaymentDetail> dtailList = new ArrayList<>();
 
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
 			if (paymentDetail.getContractInvoice() == null)
 				continue;
-			
+
 			if (CurrencyValue.getValue() == null && paymentDetail.getCurrency() != null)
 				CurrencyValue.setValue(paymentDetail.getCurrency().getName());
 			if (CounterpartyValue.getValue() == null && paymentDetail.getContractInvoice().getCounterpartyId() != null)
@@ -946,7 +1121,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			if (!existSet.contains(paymentDetail.getContractInvoice().getId())) {
 				dtailList.add(paymentDetail);
-				
+
 				Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
 				Label invoiceType = new Label();
 				if (paymentDetail.getContractInvoice().getInvoiceType() != null) {
@@ -965,24 +1140,24 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				payAmount.addValueChangeListener(e -> {
 					try {
 						payAmount.validate();
-						
+
 						Double payAmountTmp = 0D;
 						if (!StringUtils.isTrimEmpty(payAmount.getValue())) {
 							payAmountTmp = new Double(payAmount.getValue());
 						}
-						
+
 						Double balAmountTmp = 0D;
 						if (!StringUtils.isTrimEmpty(balAmount.getValue())) {
 							balAmountTmp = new Double(balAmount.getValue());
 						}
-						
+
 						if (payAmountTmp.doubleValue() > balAmountTmp.doubleValue()) {
 							Notification.show("Pay Amount can not exceed Bal. Amount.");
 							save.setEnabled(false);
 							submit.setEnabled(false);
 							return;
 						}
-						
+
 						Double totalAmount = 0.0;
 						for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 							int iid = (Integer) ids.next();
@@ -1022,7 +1197,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			}
 		}
 
-//		table.setPageLength(table.getItemIds().size());
+		//		table.setPageLength(table.getItemIds().size());
 		table.setPageLength(3);
 		this.PaymentDetailList.addAll(dtailList);
 	}
@@ -1055,7 +1230,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		public RowDeleteListener(Object rowId) {
 			this.rowId = rowId;
 		}
-        // remove 按钮的点击事件
+		// remove 按钮的点击事件
 		public void buttonClick(ClickEvent event) {
 			UI.getCurrent().addWindow(buildDeleteInvoiceMessageBox(rowId));
 		}
@@ -1073,7 +1248,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		box.setNoBtnEvent(e->{box.close();});
 		return box;
 	}
-	
+
 	public void delete(Object rowId){
 
 		com.vaadin.data.Item item = table.getItem(rowId);
@@ -1109,7 +1284,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		}
 		AmountValue.setValue(totalAmount.toString());
 		table.setPageLength(table.getItemIds().size());
-	
+
 	}
 	public Contract getContract() {
 		return contract;

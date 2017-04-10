@@ -25,5 +25,6 @@ public interface ContractEventFileRepository extends CrudRepository<ContractEven
 	public List<ContractEventFile> findByEventLinkTypeAndEventLinkId(String type, Integer id);
 	
 	public Set<ContractEventFile>  findByContractShipmentEvent(ContractShipmentEvent contractShipmentEvent);
+	
 
 }

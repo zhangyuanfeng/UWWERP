@@ -10,20 +10,27 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configure.FtpSource;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentTemplate;
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentWordTemplate;
+import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
+import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @Component
@@ -32,6 +39,8 @@ public class BrowsePaymentWindow extends Window {
 
 	@Autowired
 	private ContractPaymentDetailService contractPaymentDetailService;
+	@Autowired
+	private ContractEventFileService contractEventFileService;
 	@Autowired
 	private ApplicationContext context;
 
@@ -50,7 +59,9 @@ public class BrowsePaymentWindow extends Window {
 	private Label requestDateValue;
 	private Label detailValue;
 	private Table table;
+	private Table attachmentTable;
 	private Button downloadFile;
+	private BeanItemContainer <ContractEventFile> paymentEventFileContainer;
 
 	@PostConstruct
 	private void initUI() {
@@ -197,7 +208,7 @@ public class BrowsePaymentWindow extends Window {
 		table.addContainerProperty("payAmount", Label.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("invoiceId", Label.class, null);
-		table.setWidth("90%");
+		table.setWidth("100%");
 		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount",
 				"payAmount", "currency");
 		mainLayout.addComponent(table);
@@ -206,10 +217,70 @@ public class BrowsePaymentWindow extends Window {
 		downloadFile = new Button("Download");
 		downloadFile.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(downloadFile);
+		
 		mainLayout.setComponentAlignment(downloadFile, Alignment.MIDDLE_CENTER);
+		/**
+		 * 文件表格展示
+		 */
+		attachmentTable = new Table();
+		attachmentTable.addStyleName("erp-table erp-table-striped");
+		attachmentTable.setWidth("100%");
+		attachmentTable.setPageLength(3);
+		attachmentTable.setCaption("Payment attachments");
 
-		//Panel panel = new Panel();
-		//panel.setContent(mainLayout);
+		// 配置文件列表
+		paymentEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		attachmentTable.setContainerDataSource(paymentEventFileContainer);
+		attachmentTable.setColumnHeader("fileName", "File Name");
+		attachmentTable.setColumnHeader("upLoadUser", "UpLoad User");
+		attachmentTable.setColumnHeader("uploadTime", "File Upload Time");		
+		attachmentTable.setColumnHeader("action", "Action");
+
+		// 文件列表
+		
+		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUpLoadUser()==null)
+				      return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUploadTime()==null)
+				      return null;
+				else
+					return new Label(sdf.format(contractEventFile.getUploadTime()));
+			}
+		});
+		attachmentTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+				
+		
+				operationLayout.addComponents(downloadButton);
+
+				return operationLayout;
+			}
+		});
+
+		attachmentTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+		mainLayout.addComponent(attachmentTable);
 
 		setContent(mainLayout);
 		setCaption("Browse");
@@ -231,6 +302,14 @@ public class BrowsePaymentWindow extends Window {
 
 	public void initData(ContractPayment contractPayment) {
 		download(contractPayment);
+		
+		// 附件的初始化
+		// 显示该payment的附件
+		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
+		paymentEventFileContainer.removeAllItems();
+		// 查询该合同的附件
+		List<ContractEventFile> list= contractEventFileService.findByEventLinkTypeAndEventLinkId("Payment",contractPayment.getId());
+		paymentEventFileContainer.addAll(list);
 
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();

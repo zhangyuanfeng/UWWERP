@@ -276,8 +276,6 @@ public class ContractDetailMainView extends CustomComponent {
 		table.setColumnHeader("upLoadUser", "UpLoad User");
 		table.setColumnHeader("uploadTime", "File Upload Time");		
 		table.setColumnHeader("action", "Action");
-
-		table.setWidth("100%");
 		// 文件列表
 		
 		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
@@ -2169,7 +2167,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 	}
 
-	// 克隆资源
+	// zcx 克隆资源
 	private void cloneResource(Contractresource resourceItem) {
 		// 查询出当前资源
 		Contractresource contractresource =	(Contractresource) contractresourceService.findById(resourceItem.getId());
@@ -2683,7 +2681,7 @@ public class ContractDetailMainView extends CustomComponent {
 				finalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
 
 				commodityLayout.addComponents(finalPriceTable);
-				// 草稿状态的 合同/意向 下的资源增加 clone按钮、(草稿状态下clone按钮出现、其余状态下不出现)
+				// zcx 草稿状态的 合同/意向 下的资源增加 clone按钮、(草稿状态下clone按钮出现、其余状态下不出现)
 				if(contract.getStatusId().getId()== ItemConstants.CONTRACT_STATUS_ContractDraft){
 					Button btnClone = new Button("Clone");
 					commodityInfoPanel.addHeaderComponents(btnClone);

@@ -32,4 +32,7 @@ public class ContractEventFileService {
 		return contractEventFileRepository.findByContractShipmentEvent(contractShipmentEvent);
 		
 	}
+	public void save(ContractEventFile contractEventFile){
+		contractEventFileRepository.save(contractEventFile);
+	}
 }
