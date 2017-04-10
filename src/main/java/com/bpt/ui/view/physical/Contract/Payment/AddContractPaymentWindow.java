@@ -389,7 +389,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				company = (Company) CounterpartyValue.getValue();
 
 			addContractPaymentDetailWindow.initData(contract, PaymentDetailList, company);
-			//			addContractPaymentDetailWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addContractPaymentDetailWindow);
 		});
 
@@ -672,8 +671,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			System.out.println("30000000000000000000000");
 			commitAfter();
 		});
-
-		// submit.setWidth("100px");
 
 		submit.addClickListener(e -> {
 
