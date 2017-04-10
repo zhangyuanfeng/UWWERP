@@ -134,7 +134,7 @@ public class CompanyService {
 				// 条件集合
 				List<Predicate> predicateList = new ArrayList<Predicate>();
 				
-				Predicate typePredicate = cb.equal(root.get("companyTypeId"), companyTypeId);
+				Predicate typePredicate = cb.equal(root.get("companyType"), companyTypeId);
 				predicateList.add(cb.and(typePredicate));
 				
 				// 其他条件
