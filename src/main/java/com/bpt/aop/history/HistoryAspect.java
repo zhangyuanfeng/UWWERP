@@ -139,7 +139,9 @@ public class HistoryAspect {
 
 		// 通过名字来获取
 		BaseHistoryRepository baseHistoryRepository = (BaseHistoryRepository) context
-				.getBean(getHistoryRepository(tempEntityHistoryClass));
+				.getBean(getHistoryRepostioryClass(tempEntityHistoryClass));
+
+		// .getBean(getHistoryRepository(tempEntityHistoryClass));
 
 		// 完善历史记录中的数据
 		Integer version = baseHistoryRepository.countBySourceId(currentEntity.getId()) + 1;
@@ -161,6 +163,12 @@ public class HistoryAspect {
 	private static String getHistoryRepository(Class entityClass) {
 		String name = entityClass.getSimpleName() + "Repository";
 		return name.substring(0, 1).toLowerCase() + name.substring(1);
+	}
+
+	private Class getHistoryRepostioryClass(Class entityClass) throws ClassNotFoundException {
+		String name = "com.bpt.repository.history." + entityClass.getSimpleName() + "Repository";
+		// System.out.println("Repository:" + name);
+		return Class.forName(name);
 	}
 
 	/**

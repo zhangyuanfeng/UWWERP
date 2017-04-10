@@ -69,8 +69,8 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class LCAmendWindow extends Window{
-	
+public class LCAmendWindow extends Window {
+
 	private OptionGroup ImportedValue;
 	private DateField RequestDateValue;
 	private TextField StatusValue;
@@ -86,7 +86,7 @@ public class LCAmendWindow extends Window{
 	private ComboBox AdvisingBankValue;
 	private ComboBox NegotiatingBankValue;
 	private DateField LCDateValue;
-	private ComboBox ExpiryDatePre; 
+	private ComboBox ExpiryDatePre;
 	private TextField ExpiryDateTxt;
 	private DateField ExpiryDateDte;
 	private ComboBox PlaceOfExpiryValue;
@@ -106,12 +106,12 @@ public class LCAmendWindow extends Window{
 	private TextField LCDescValue;
 	private DateField LatestShipmentDateValue;
 	private DateField LatestOpenDateValue;
-	
-	private  Table table;
+
+	private Table table;
 
 	private Button submit;
-	private Button editButton ;	
-	
+	private Button editButton;
+
 	private Contract contract;
 
 	private Letterofcredit lc;
@@ -130,10 +130,10 @@ public class LCAmendWindow extends Window{
 	@Autowired
 	private LetterofcreditHistoryService lcHistoryService;
 	@Autowired
-	private LCResourceHistService lcResourceHistService; 
+	private LCResourceHistService lcResourceHistService;
 	@Autowired
 	private ApplicationContext context;
-	
+
 	private LCRefresh lcRefresh;
 
 	@Autowired
@@ -141,59 +141,65 @@ public class LCAmendWindow extends Window{
 
 	@Autowired
 	private FormService formService;
-	
+
 	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
-	
-	public LCAmendWindow(@Autowired ApplicationContext context, LCRefresh lcRefresh){
+
+	public LCAmendWindow(LCRefresh lcRefresh) {
 		super();
 		this.lcRefresh = lcRefresh;
-		
-		itemService = context.getBean(ItemService.class);
-		companyService = context.getBean(CompanyService.class);
-		placeService = context.getBean(PlaceService.class);
-		lcService = context.getBean(LCService.class);
-		lcResourceService = context.getBean(LCResourceService.class);
-		repositoryService = context.getBean(RepositoryService.class);
-		formService = context.getBean(FormService.class);
-		lcHistoryService = context.getBean(LetterofcreditHistoryService.class);
-		lcResourceHistService = context.getBean(LCResourceHistService.class);
-		
-		LcResourceMappingList = new Vector<>(); 
+
+		/*
+		 * itemService = context.getBean(ItemService.class); companyService =
+		 * context.getBean(CompanyService.class); placeService =
+		 * context.getBean(PlaceService.class); lcService =
+		 * context.getBean(LCService.class); lcResourceService =
+		 * context.getBean(LCResourceService.class); repositoryService =
+		 * context.getBean(RepositoryService.class); formService =
+		 * context.getBean(FormService.class); lcHistoryService =
+		 * context.getBean(LetterofcreditHistoryService.class);
+		 * lcResourceHistService = context.getBean(LCResourceHistService.class);
+		 */
+
+	}
+
+	@PostConstruct
+	private void init() {
 		LcResourceMappingList = new Vector<>();
-		
+		LcResourceMappingList = new Vector<>();
+
 		initUI();
 		initEvent();
 	}
-	
-	public void initUI(){
-	    setWidth("1200px");
+
+	public void initUI() {
+		setWidth("1200px");
 		setCaption("Edit LC.");
 		setModal(true);
-		
-		//主布局
+
+		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setHeight("600px");
 		mainLayout.addStyleName("erp-p-15  erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
 		setContent(mainLayout);
-		//信用证信息编辑布局
-		GridLayout grid=buildGrid();
+		// 信用证信息编辑布局
+		GridLayout grid = buildGrid();
 		mainLayout.addComponent(grid);
-		//信用证资源编辑按钮
-		HorizontalLayout horLayout=buildHor();
+		// 信用证资源编辑按钮
+		HorizontalLayout horLayout = buildHor();
 		mainLayout.addComponent(horLayout);
-		//信用证资源显示table
-		Table tableLCRes=buildTable();
+		// 信用证资源显示table
+		Table tableLCRes = buildTable();
 		mainLayout.addComponent(tableLCRes);
-		//信用证银行信息编辑布局
+		// 信用证银行信息编辑布局
 		HorizontalLayout financeLayout = buildFince();
-		mainLayout.addComponent(financeLayout);		
+		mainLayout.addComponent(financeLayout);
 		// 提交按钮
 		HorizontalLayout actionLayout = buildBtn();
 		mainLayout.addComponent(actionLayout);
 	}
-		
-	public void initEvent(){
+
+	public void initEvent() {
 		ApplicantValue.addValueChangeListener(e -> {
 			try {
 				ApplicantValue.validate();
@@ -215,7 +221,7 @@ public class LCAmendWindow extends Window{
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		ExpiryDatePre.addValueChangeListener(e -> {
 			if (ExpiryDatePre.getValue() != null) {
 				if (ExpiryDatePre.getValue().equals("DD")) {
@@ -230,9 +236,8 @@ public class LCAmendWindow extends Window{
 			}
 		});
 
-
 		AdvisingBankValue.addValueChangeListener(e -> {
-			if (NegotiatingBankValue.isEnabled()) {	
+			if (NegotiatingBankValue.isEnabled()) {
 				NegotiatingBankValue.setValue((Company) AdvisingBankValue.getValue());
 			}
 			try {
@@ -244,7 +249,7 @@ public class LCAmendWindow extends Window{
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		ExpiryDateDte.addValueChangeListener(e -> {
 			try {
 				ExpiryDateDte.validate();
@@ -308,7 +313,7 @@ public class LCAmendWindow extends Window{
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		LCAmountCalculationValue.addValueChangeListener(e -> {
 			try {
 				LCAmountCalculationValue.validate();
@@ -330,7 +335,7 @@ public class LCAmendWindow extends Window{
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		UsanceDaysValue.addValueChangeListener(e -> {
 			try {
 				UsanceDaysValue.validate();
@@ -373,7 +378,7 @@ public class LCAmendWindow extends Window{
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		LCReferenceValue.addValueChangeListener(e -> {
 			try {
 				LCReferenceValue.validate();
@@ -394,7 +399,7 @@ public class LCAmendWindow extends Window{
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		ImportedValue.addValueChangeListener(e -> {
 			if (ImportedValue.getValue() != null) {
 				Company PSU = companyService.findByCode("PSU");
@@ -447,7 +452,7 @@ public class LCAmendWindow extends Window{
 		});
 
 		SightUsanceValue.addValueChangeListener(e -> {
-			if (SightUsanceValue.getValue() != null 
+			if (SightUsanceValue.getValue() != null
 					&& StringUtils.equals((String) SightUsanceValue.getValue(), "Usance")) {
 
 				UsanceDaysValue.setRequired(true);
@@ -458,114 +463,114 @@ public class LCAmendWindow extends Window{
 			}
 		});
 
-	editButton.addClickListener(e->{
-		EditLCAmendResourceWindow addLCDetailWindow = new EditLCAmendResourceWindow(context,this);
-		addLCDetailWindow.setLc(lc, contract);
-		addLCDetailWindow.initData(LcResourceMappingList);
-		addLCDetailWindow.setWidth("1500px");
-		UI.getCurrent().addWindow(addLCDetailWindow);
+		editButton.addClickListener(e -> {
+			EditLCAmendResourceWindow addLCDetailWindow = new EditLCAmendResourceWindow(context, this);
+			addLCDetailWindow.setLc(lc, contract);
+			addLCDetailWindow.initData(LcResourceMappingList);
+			addLCDetailWindow.setWidth("1500px");
+			UI.getCurrent().addWindow(addLCDetailWindow);
 
-	});	
+		});
 
-    submit.addClickListener(e->{
-    	if (lc.getStatus().getId() == ItemConstants.ITEM_LC_AMEND) {
-    		NotificationUtil.error("L/C has been in Amend State, no operation.");
+		submit.addClickListener(e -> {
+			if (lc.getStatus().getId() == ItemConstants.ITEM_LC_AMEND) {
+				NotificationUtil.error("L/C has been in Amend State, no operation.");
+				submit.setEnabled(false);
+				return;
+			}
+
 			submit.setEnabled(false);
-			return ;
-		}
-    	
-		submit.setEnabled(false);
-		
-		LetterofcreditHist lchistory = new LetterofcreditHist();
-		lchistory.paste(lc);
-		int version = lcHistoryService.countBySourceId(lc.getId());
-		lchistory.setVersion(version+1);
-		lchistory = lcHistoryService.save(lchistory);
-		
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		lc.setUpdateBy(getCurrentUser());
-		lc.setUpdateTime(new Date());
 
-		Item lcstatus = new Item();
-		lcstatus.setId(ItemConstants.ITEM_LC_AMEND);
-		lc.setStatus(lcstatus);
+			LetterofcreditHist lchistory = new LetterofcreditHist();
+			lchistory.paste(lc);
+			int version = lcHistoryService.countBySourceId(lc.getId());
+			lchistory.setVersion(version + 1);
+			lchistory = lcHistoryService.save(lchistory);
 
-		Item usdCurreny = new Item();
-		usdCurreny.setId(ItemConstants.ITEM_USD);
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+			lc.setUpdateBy(getCurrentUser());
+			lc.setUpdateTime(new Date());
 
-		lc.setLcCurrency(usdCurreny);
+			Item lcstatus = new Item();
+			lcstatus.setId(ItemConstants.ITEM_LC_AMEND);
+			lc.setStatus(lcstatus);
 
-		lc.setImported((String) ImportedValue.getValue());
-		lc.setRequestDate(RequestDateValue.getValue());
-		lc.setSightUsance((String) SightUsanceValue.getValue());
-		lc.setLcType((Item) LCTypeValue.getValue());
-		lc.setApplicationRule((Item) ApplicationRuleValue.getValue());
-		lc.setApplicant((Company) ApplicantValue.getValue());
-		lc.setCounterparty((Company) BeneficiaryValue.getValue());
-		lc.setReImbursement((String) ReImbursementValue.getValue());
-		lc.setIssueBank((Company) IssuingBankValue.getValue());
-		lc.setAdvisingBank((Company) AdvisingBankValue.getValue());
-		lc.setNegotiatingBank((Company) NegotiatingBankValue.getValue());
-		//			lc.setAvailableBy((Item) AvailableByValue.getValue());
-		lc.setLcDate(LCDateValue.getValue());
-//		lc.setExpiryDate(ExpiryDateValue.getValue());
-		
-		if (ExpiryDatePre.getValue() == null && ExpiryDatePre.getValue().equals(""))
-			lc.setExpiryDateDesc(null);
-		else {
-			if (ExpiryDatePre.getValue().equals("DD")) {
-				String d = "";
-				if (ExpiryDateDte.getValue() != null)
-					d = sdf.format(ExpiryDateDte.getValue());
-				lc.setExpiryDateDesc(ExpiryDatePre.getValue() + d);
-			} else {
-				lc.setExpiryDateDesc(ExpiryDatePre.getValue() + ExpiryDateTxt.getValue());
+			Item usdCurreny = new Item();
+			usdCurreny.setId(ItemConstants.ITEM_USD);
+
+			lc.setLcCurrency(usdCurreny);
+
+			lc.setImported((String) ImportedValue.getValue());
+			lc.setRequestDate(RequestDateValue.getValue());
+			lc.setSightUsance((String) SightUsanceValue.getValue());
+			lc.setLcType((Item) LCTypeValue.getValue());
+			lc.setApplicationRule((Item) ApplicationRuleValue.getValue());
+			lc.setApplicant((Company) ApplicantValue.getValue());
+			lc.setCounterparty((Company) BeneficiaryValue.getValue());
+			lc.setReImbursement((String) ReImbursementValue.getValue());
+			lc.setIssueBank((Company) IssuingBankValue.getValue());
+			lc.setAdvisingBank((Company) AdvisingBankValue.getValue());
+			lc.setNegotiatingBank((Company) NegotiatingBankValue.getValue());
+			// lc.setAvailableBy((Item) AvailableByValue.getValue());
+			lc.setLcDate(LCDateValue.getValue());
+			// lc.setExpiryDate(ExpiryDateValue.getValue());
+
+			if (ExpiryDatePre.getValue() == null && ExpiryDatePre.getValue().equals(""))
+				lc.setExpiryDateDesc(null);
+			else {
+				if (ExpiryDatePre.getValue().equals("DD")) {
+					String d = "";
+					if (ExpiryDateDte.getValue() != null)
+						d = sdf.format(ExpiryDateDte.getValue());
+					lc.setExpiryDateDesc(ExpiryDatePre.getValue() + d);
+				} else {
+					lc.setExpiryDateDesc(ExpiryDatePre.getValue() + ExpiryDateTxt.getValue());
+				}
 			}
-		}
-		
-		lc.setPlaceOfExpiry((Place) PlaceOfExpiryValue.getValue());
-		if(LCAmountValue!=null&&!LCAmountValue.isEmpty())
-			lc.setLcAmount(new Double(LCAmountValue.getValue()));
-		if(UsanceDaysValue!=null&&!UsanceDaysValue.isEmpty())
-			lc.setUsanceDays(new Integer(UsanceDaysValue.getValue()));
-		if(PositiveToleranceValue!=null&&!PositiveToleranceValue.isEmpty())
-			lc.setPositiveTolerance(new Double(PositiveToleranceValue.getValue()));
-		if(NegativeToleranceValue!=null&&!NegativeToleranceValue.isEmpty())
-			lc.setNegativeTolerance(new Double(NegativeToleranceValue.getValue()));
-		if(DocPresentationDaysValue!=null&&!DocPresentationDaysValue.isEmpty())
-			lc.setDocPresentationDays(new Integer(DocPresentationDaysValue.getValue()));
-		lc.setPresentation((String) PresentationValue.getValue());
-		lc.setPresentationBasis((Item) PresentationBasisValue.getValue());
-		lc.setPartialShipmentAllowed((String) PartialShipmentAllowedValue.getValue());
-		lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());
-		lc.setLcAmountCalculation(LCAmountCalculationValue.getValue());
-		if(AnnualInterestRateValue.getValue()!=null)
-			lc.setAnnualInterestRate(NumberUtils.parseDouble(AnnualInterestRateValue.getValue()));
-		lc.setLcReference(LCReferenceValue.getValue());
-		lc.setLcShortDesc(LCDescValue.getValue());
-		lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
-		lc.setLatestOpenDate(LatestOpenDateValue.getValue());
 
-		lc = lcService.save(lc);
+			lc.setPlaceOfExpiry((Place) PlaceOfExpiryValue.getValue());
+			if (LCAmountValue != null && !LCAmountValue.isEmpty())
+				lc.setLcAmount(new Double(LCAmountValue.getValue()));
+			if (UsanceDaysValue != null && !UsanceDaysValue.isEmpty())
+				lc.setUsanceDays(new Integer(UsanceDaysValue.getValue()));
+			if (PositiveToleranceValue != null && !PositiveToleranceValue.isEmpty())
+				lc.setPositiveTolerance(new Double(PositiveToleranceValue.getValue()));
+			if (NegativeToleranceValue != null && !NegativeToleranceValue.isEmpty())
+				lc.setNegativeTolerance(new Double(NegativeToleranceValue.getValue()));
+			if (DocPresentationDaysValue != null && !DocPresentationDaysValue.isEmpty())
+				lc.setDocPresentationDays(new Integer(DocPresentationDaysValue.getValue()));
+			lc.setPresentation((String) PresentationValue.getValue());
+			lc.setPresentationBasis((Item) PresentationBasisValue.getValue());
+			lc.setPartialShipmentAllowed((String) PartialShipmentAllowedValue.getValue());
+			lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());
+			lc.setLcAmountCalculation(LCAmountCalculationValue.getValue());
+			if (AnnualInterestRateValue.getValue() != null)
+				lc.setAnnualInterestRate(NumberUtils.parseDouble(AnnualInterestRateValue.getValue()));
+			lc.setLcReference(LCReferenceValue.getValue());
+			lc.setLcShortDesc(LCDescValue.getValue());
+			lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
+			lc.setLatestOpenDate(LatestOpenDateValue.getValue());
 
-		List<LcResourceMapping> LcOldResourceMappingList = lcResourceService.findByLetterofcredit(lc);
+			lc = lcService.save(lc);
 
-		for(LcResourceMapping lcresource :LcOldResourceMappingList){
-			LcResourceHistMapping lcMapHist = new LcResourceHistMapping();
-			lcMapHist.paste(lcresource);
-			lcMapHist.setLetterofcreditHist(lchistory);
-			lcResourceHistService.save(lcMapHist);
-			
-			if(!LcResourceMappingList.contains(lcresource)){
-				lcResourceService.delete(lcresource);
+			List<LcResourceMapping> LcOldResourceMappingList = lcResourceService.findByLetterofcredit(lc);
+
+			for (LcResourceMapping lcresource : LcOldResourceMappingList) {
+				LcResourceHistMapping lcMapHist = new LcResourceHistMapping();
+				lcMapHist.paste(lcresource);
+				lcMapHist.setLetterofcreditHist(lchistory);
+				lcResourceHistService.save(lcMapHist);
+
+				if (!LcResourceMappingList.contains(lcresource)) {
+					lcResourceService.delete(lcresource);
+				}
 			}
-		}
 
-		for(LcResourceMapping lcresource:LcResourceMappingList){
-			lcresource.setLetterofcredit(lc);
-			lcResourceService.save(lcresource);
-		}
-		
+			for (LcResourceMapping lcresource : LcResourceMappingList) {
+				lcresource.setLetterofcredit(lc);
+				lcResourceService.save(lcresource);
+			}
+
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey("LCAmendConfirm").latestVersion().singleResult();
 
@@ -578,36 +583,35 @@ public class LCAmendWindow extends Window{
 
 			formService.submitStartFormData(processDefintition.getId(), variables);
 
-		
-		submitAfter();
-	});
+			submitAfter();
+		});
 
 	}
-	
+
 	public void setLcResourceMappingList(List<LcResourceMapping> lcResourceMappingList) {
 		LcResourceMappingList = lcResourceMappingList;
 	}
-	
-	public void refreshEditData(){
+
+	public void refreshEditData() {
 		LcResourceMappingContainer.removeAllItems();
 		LcResourceMappingContainer.addAll(LcResourceMappingList);
-		
+
 		table.setPageLength(table.getItemIds().size());
 		Double totalAmount = 0.0;
 		// 创建Calendar对象
 		Calendar calendar = Calendar.getInstance();
 		Date first = LcResourceMappingList.get(0).getResource().getLatestShipmentDate();
-		if(first!=null){
+		if (first != null) {
 			calendar.setTime(first);
 
-			for(LcResourceMapping lcresource:LcResourceMappingList){
-				totalAmount = totalAmount + lcresource.getAmount()*lcresource.getQunatity();
+			for (LcResourceMapping lcresource : LcResourceMappingList) {
+				totalAmount = totalAmount + lcresource.getAmount() * lcresource.getQunatity();
 				// 将最早的日期赋值给LatestShipmentDateValue
-				if(calendar.getTime().compareTo(lcresource.getResource().getLatestShipmentDate())>0){
-					first=lcresource.getResource().getLatestShipmentDate();
+				if (calendar.getTime().compareTo(lcresource.getResource().getLatestShipmentDate()) > 0) {
+					first = lcresource.getResource().getLatestShipmentDate();
 				}
 			}
-			if(LatestShipmentDateValue.getValue()==null){
+			if (LatestShipmentDateValue.getValue() == null) {
 				LatestShipmentDateValue.setValue(first);
 			}
 		}
@@ -617,16 +621,16 @@ public class LCAmendWindow extends Window{
 		LCAmountValue.setValue(sMoney);
 	}
 
-	
-	//初始化信息
-	public void initEditLCData(Letterofcredit lc, Contract contract){
-		this.lc = lcService.findById(lc == null ? 0 : lc.getId()) ;
+	// 初始化信息
+	public void initEditLCData(Letterofcredit lc, Contract contract) {
+		this.lc = lcService.findById(lc == null ? 0 : lc.getId());
 		this.contract = contract;
 
 		ImportedValue.setValue(lc.getImported());
 		RequestDateValue.setValue(lc.getRequestDate());
 		StatusValue.setValue(lc.getStatus().getName());
-		SightUsanceValue.setValue(lc.getSightUsance());;
+		SightUsanceValue.setValue(lc.getSightUsance());
+		;
 		LCTypeValue.setValue(lc.getLcType());
 		ApplicationRuleValue.setValue(lc.getApplicationRule());
 		ApplicantValue.setValue(lc.getApplicant());
@@ -640,9 +644,9 @@ public class LCAmendWindow extends Window{
 		if (!StringUtils.isTrimEmpty(expiryDateDesc)) {
 			if (expiryDateDesc.startsWith("DD")) {
 				ExpiryDatePre.select("DD");
-				
+
 				ExpiryDateTxt.setVisible(false);
-				
+
 				String str = expiryDateDesc.substring(2, expiryDateDesc.length());
 				Date date = null;
 				DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
@@ -651,39 +655,39 @@ public class LCAmendWindow extends Window{
 						date = df.parse(str);
 				} catch (java.text.ParseException e) {
 					e.printStackTrace();
-				} 
-				
+				}
+
 				ExpiryDateDte.setValue(date);
 				ExpiryDateDte.setVisible(true);
 				ExpiryDateDte.setRequired(true);
-				
+
 			} else {
 				if (expiryDateDesc.startsWith("BLD")) {
 					ExpiryDatePre.select("BLD");
 				} else if (expiryDateDesc.startsWith("LCD")) {
 					ExpiryDatePre.select("LCD");
 				}
-				
+
 				ExpiryDateTxt.setValue(expiryDateDesc.substring(3, expiryDateDesc.length()));
 				ExpiryDateTxt.setVisible(true);
 				ExpiryDateTxt.setRequired(true);
-				
+
 				ExpiryDateDte.setVisible(false);
 			}
 		}
-		
+
 		PlaceOfExpiryValue.setValue(lc.getPlaceOfExpiry());
-		if(lc.getLcAmount()!=null){
+		if (lc.getLcAmount() != null) {
 			DecimalFormat format = new DecimalFormat("#.00");
 			LCAmountValue.setValue(format.format(lc.getLcAmount()));
 		}
-		if(lc.getUsanceDays()!=null)
+		if (lc.getUsanceDays() != null)
 			UsanceDaysValue.setValue(lc.getUsanceDays().toString());
-		if(lc.getPositiveTolerance()!=null)	
+		if (lc.getPositiveTolerance() != null)
 			PositiveToleranceValue.setValue(lc.getPositiveTolerance().toString());
-		if(lc.getNegativeTolerance()!=null)	
+		if (lc.getNegativeTolerance() != null)
 			NegativeToleranceValue.setValue(lc.getNegativeTolerance().toString());
-		if(lc.getDocPresentationDays()!=null)		
+		if (lc.getDocPresentationDays() != null)
 			DocPresentationDaysValue.setValue(lc.getDocPresentationDays().toString());
 		PresentationValue.setValue(lc.getPresentation());
 		PresentationBasisValue.setValue(lc.getPresentationBasis());
@@ -702,19 +706,19 @@ public class LCAmendWindow extends Window{
 		LcResourceMappingContainer.addAll(LcResourceMappingList);
 
 		table.setPageLength(table.getItemIds().size());
-		
+
 		if (lc.getStatus().getId() == ItemConstants.ITEM_LC_AMEND) {
 			NotificationUtil.error("L/C has been in Amend State, no operation.");
 			submit.setEnabled(false);
 		}
 	}
-	
-	public GridLayout buildGrid(){
-		GridLayout gridLayout=new GridLayout(6,11);
+
+	public GridLayout buildGrid() {
+		GridLayout gridLayout = new GridLayout(6, 11);
 		gridLayout.setWidth("100%");
 		gridLayout.setSpacing(true);
 		gridLayout.addStyleName("erp-form");
-		
+
 		Label Imported = new Label("Import/Export");
 		Imported.addStyleName("erp-form-label");
 		ImportedValue = new OptionGroup();
@@ -758,7 +762,7 @@ public class LCAmendWindow extends Window{
 		ApplicationRuleValueContainer.addAll(ApplicationRuleValueList);
 		ApplicationRuleValue.setContainerDataSource(ApplicationRuleValueContainer);
 		ApplicationRuleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		ApplicationRuleValue.setItemCaptionPropertyId("name");	
+		ApplicationRuleValue.setItemCaptionPropertyId("name");
 		ApplicationRuleValue.setValue(itemService.findById(ItemConstants.ITEM_UCP));
 
 		Label Applicant = new Label("Applicant");
@@ -770,7 +774,7 @@ public class LCAmendWindow extends Window{
 		ApplicantValueContainer = new BeanItemContainer<Company>(Company.class);
 		ApplicantValue.setContainerDataSource(ApplicantValueContainer);
 		ApplicantValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		ApplicantValue.setItemCaptionPropertyId("companyCode");	
+		ApplicantValue.setItemCaptionPropertyId("companyCode");
 
 		Label Beneficiary = new Label("Beneficiary");
 		Beneficiary.addStyleName("erp-form-label");
@@ -781,8 +785,7 @@ public class LCAmendWindow extends Window{
 		BeneficiaryValueContainer = new BeanItemContainer<Company>(Company.class);
 		BeneficiaryValue.setContainerDataSource(BeneficiaryValueContainer);
 		BeneficiaryValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		BeneficiaryValue.setItemCaptionPropertyId("companyCode");	
-
+		BeneficiaryValue.setItemCaptionPropertyId("companyCode");
 
 		Label ReImbursement = new Label("TT Reimbursement Allowed");
 		ReImbursement.addStyleName("erp-form-label");
@@ -792,7 +795,7 @@ public class LCAmendWindow extends Window{
 		ReImbursementValue.addItem("No");
 		ReImbursementValue.setValue("No");
 		ReImbursementValue.addStyleName("horizontal");
-		
+
 		Label AdvisingBank = new Label("Advising Bank");
 		AdvisingBank.addStyleName("erp-form-label");
 		AdvisingBankValue = new ComboBox();
@@ -804,7 +807,7 @@ public class LCAmendWindow extends Window{
 		AdvisingBankValueContainer.addAll(AdvisingBankValueList);
 		AdvisingBankValue.setContainerDataSource(AdvisingBankValueContainer);
 		AdvisingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		AdvisingBankValue.setItemCaptionPropertyId("companyCode");	
+		AdvisingBankValue.setItemCaptionPropertyId("companyCode");
 
 		Label NegotiatingBank = new Label("Negotiating Bank");
 		NegotiatingBank.addStyleName("erp-form-label");
@@ -815,7 +818,7 @@ public class LCAmendWindow extends Window{
 		NegotiatingBankValueContainer.addAll(NegotiatingBankValueList);
 		NegotiatingBankValue.setContainerDataSource(NegotiatingBankValueContainer);
 		NegotiatingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		NegotiatingBankValue.setItemCaptionPropertyId("companyCode");	
+		NegotiatingBankValue.setItemCaptionPropertyId("companyCode");
 
 		Label AvailableBy = new Label("Available By");
 		AvailableBy.addStyleName("erp-form-label");
@@ -834,7 +837,7 @@ public class LCAmendWindow extends Window{
 		ExpiryDatePre.select("DD");
 		VerticalLayout varyLayout = new VerticalLayout();
 		ExpiryDateLayout.addComponents(ExpiryDatePre, varyLayout);
-		
+
 		ExpiryDateTxt = new TextField();
 		varyLayout.addComponent(ExpiryDateTxt);
 		varyLayout.setComponentAlignment(ExpiryDateTxt, Alignment.MIDDLE_LEFT);
@@ -851,7 +854,6 @@ public class LCAmendWindow extends Window{
 		ExpiryDateDte.setRequiredError("Date can not be null.");
 		varyLayout.addComponents(ExpiryDateTxt, ExpiryDateDte);
 
-		
 		Label PlaceOfExpiry = new Label("Place of Expiry");
 		PlaceOfExpiry.addStyleName("erp-form-label");
 		PlaceOfExpiryValue = new ComboBox();
@@ -864,8 +866,7 @@ public class LCAmendWindow extends Window{
 		PlaceOfExpiryValue.setContainerDataSource(PlaceOfExpiryValueContainer);
 		PlaceOfExpiryValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		PlaceOfExpiryValue.setItemCaptionPropertyId("name");
-		PlaceOfExpiryValue.setValue(placeService.findByName("Negotiations Bank's counter")); 
-
+		PlaceOfExpiryValue.setValue(placeService.findByName("Negotiations Bank's counter"));
 
 		HorizontalLayout LCAmountLayout = new HorizontalLayout();
 
@@ -875,7 +876,8 @@ public class LCAmendWindow extends Window{
 		LCAmountValue.addStyleName("erp-form-control");
 		LCAmountValue.setRequired(true);
 		LCAmountValue.setRequiredError("L/C Amount can not be null.");
-		LCAmountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The L/C Amount is a Double and has 1-3 decimal places."));
+		LCAmountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+				"The L/C Amount is a Double and has 1-3 decimal places."));
 		LCAmountValue.setEnabled(false);
 		LCAmountValue.setValue("0");
 
@@ -887,9 +889,9 @@ public class LCAmendWindow extends Window{
 		PositiveToleranceValue.addStyleName("erp-form-control");
 		PositiveToleranceValue.setRequired(true);
 		PositiveToleranceValue.setRequiredError("Amount Positive Tolerance can not be null.");
-		PositiveToleranceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Positive Tolerance is a Double and has 1-3 decimal places."));
+		PositiveToleranceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+				"The Positive Tolerance is a Double and has 1-3 decimal places."));
 		PositiveToleranceValue.setWidth("50px");
-
 
 		Label NegativeTolerance = new Label("Amount Negative Tolerance %");
 		NegativeTolerance.addStyleName("erp-form-label");
@@ -897,10 +899,9 @@ public class LCAmendWindow extends Window{
 		NegativeToleranceValue.addStyleName("erp-form-control");
 		NegativeToleranceValue.setRequired(true);
 		NegativeToleranceValue.setRequiredError("Amount Negative Tolerance can not be null.");
-		NegativeToleranceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Negative Tolerance is a Double and has 1-3 decimal places."));
+		NegativeToleranceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+				"The Negative Tolerance is a Double and has 1-3 decimal places."));
 		NegativeToleranceValue.setWidth("50px");
-
-
 
 		Label plus = new Label("+");
 		plus.addStyleName("erp-form-label");
@@ -923,8 +924,8 @@ public class LCAmendWindow extends Window{
 		LCAmountCalculationValue.addStyleName("erp-form-control");
 		LCAmountCalculationValue.setRequired(true);
 		LCAmountCalculationValue.setRequiredError("L/C Amount Calculation can not be null.");
-		LCAmountCalculationValue.addValidator(new StringLengthValidator("The L/C Amount Calculation must be 1-255 characters.", 1, 255, false));
-
+		LCAmountCalculationValue.addValidator(
+				new StringLengthValidator("The L/C Amount Calculation must be 1-255 characters.", 1, 255, false));
 
 		Label LCCurrency = new Label("L/C Currency");
 		LCCurrency.addStyleName("erp-form-label");
@@ -940,30 +941,29 @@ public class LCAmendWindow extends Window{
 		LCCurrencyValue.setItemCaptionPropertyId("name");
 		ItemGroup group = new ItemGroup();
 		group.setId(ItemConstants.GROUP_CURRENCY_TYPE);
-		LCCurrencyValue.setValue(itemService.findByItemGroupAndName(group, "USD")); 
-
+		LCCurrencyValue.setValue(itemService.findByItemGroupAndName(group, "USD"));
 
 		Label UsanceDays = new Label("Usance Days");
 		UsanceDays.addStyleName("erp-form-label");
 		UsanceDaysValue = new TextField();
 		UsanceDaysValue.addStyleName("erp-form-control");
 		UsanceDaysValue.setRequiredError("Usance Days can not be null.");
-		UsanceDaysValue.addValidator(new RegexpValidator("^\\d{1,10}$","The Usance Days is a positive Integer."));
-
+		UsanceDaysValue.addValidator(new RegexpValidator("^\\d{1,10}$", "The Usance Days is a positive Integer."));
 
 		Label AnnualInterestRate = new Label("Usance interest rate per annum");
 		AnnualInterestRate.addStyleName("erp-form-label");
 		AnnualInterestRateValue = new TextField();
 		AnnualInterestRateValue.addStyleName("erp-form-control");
 		AnnualInterestRateValue.setRequiredError("Usance interest rate per annum can not be null.");
-		AnnualInterestRateValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Usance interest rate per annum is a Double and has 1-3 decimal places."));
+		AnnualInterestRateValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+				"The Usance interest rate per annum is a Double and has 1-3 decimal places."));
 
 		Label DocPresentationDays = new Label("Presentation");
 		DocPresentationDays.addStyleName("erp-form-label");
 		DocPresentationDaysValue = new TextField();
 		DocPresentationDaysValue.addStyleName("erp-form-control");
-		DocPresentationDaysValue.addValidator(new RegexpValidator("^\\d{1,10}$","The Presentation Days is a positive integer."));
-
+		DocPresentationDaysValue
+				.addValidator(new RegexpValidator("^\\d{1,10}$", "The Presentation Days is a positive integer."));
 
 		Label Presentation = new Label("Presentation Days");
 		Presentation.addStyleName("erp-form-label");
@@ -984,7 +984,7 @@ public class LCAmendWindow extends Window{
 		PresentationBasisContainer.addAll(PresentationBasisValueList);
 		PresentationBasisValue.setContainerDataSource(PresentationBasisContainer);
 		PresentationBasisValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		PresentationBasisValue.setItemCaptionPropertyId("name");	
+		PresentationBasisValue.setItemCaptionPropertyId("name");
 
 		Label PartialShipmentAllowed = new Label("Partial Shipment Allowed");
 		PartialShipmentAllowed.addStyleName("erp-form-label");
@@ -1015,9 +1015,9 @@ public class LCAmendWindow extends Window{
 		gridLayout.addComponent(Imported, 0, 0);
 		gridLayout.addComponent(ImportedValue, 1, 0);
 		gridLayout.addComponent(RequestDate, 2, 0);
-		gridLayout.addComponent(RequestDateValue, 3,0);
+		gridLayout.addComponent(RequestDateValue, 3, 0);
 		gridLayout.addComponent(Status, 4, 0);
-		gridLayout.addComponent(StatusValue, 5,0);
+		gridLayout.addComponent(StatusValue, 5, 0);
 
 		gridLayout.addComponent(SightUsance, 0, 1);
 		gridLayout.addComponent(SightUsanceValue, 1, 1);
@@ -1025,21 +1025,21 @@ public class LCAmendWindow extends Window{
 		gridLayout.addComponent(ApplicationRuleValue, 3, 1);
 
 		gridLayout.addComponent(Applicant, 0, 2);
-		gridLayout.addComponent(ApplicantValue, 1,2);
+		gridLayout.addComponent(ApplicantValue, 1, 2);
 		gridLayout.addComponent(Beneficiary, 2, 2);
-		gridLayout.addComponent(BeneficiaryValue, 3,2);
+		gridLayout.addComponent(BeneficiaryValue, 3, 2);
 		gridLayout.addComponent(ReImbursement, 4, 2);
 		gridLayout.addComponent(ReImbursementValue, 5, 2);
 
 		gridLayout.addComponent(AdvisingBank, 0, 3);
-		gridLayout.addComponent(AdvisingBankValue, 1,3);
+		gridLayout.addComponent(AdvisingBankValue, 1, 3);
 		gridLayout.addComponent(NegotiatingBank, 2, 3);
-		gridLayout.addComponent(NegotiatingBankValue, 3,3);
+		gridLayout.addComponent(NegotiatingBankValue, 3, 3);
 		gridLayout.addComponent(AvailableBy, 4, 3);
 		gridLayout.addComponent(LatestOpenDateValue, 5, 3);
 
 		gridLayout.addComponent(ExpiryDate, 0, 4);
-		gridLayout.addComponent(ExpiryDateLayout, 1, 4);	
+		gridLayout.addComponent(ExpiryDateLayout, 1, 4);
 		gridLayout.addComponent(PlaceOfExpiry, 2, 4);
 		gridLayout.addComponent(PlaceOfExpiryValue, 3, 4);
 
@@ -1064,18 +1064,18 @@ public class LCAmendWindow extends Window{
 		gridLayout.addComponent(PresentationBasisValue, 5, 8);
 
 		gridLayout.addComponent(PartialShipmentAllowed, 0, 9);
-		gridLayout.addComponent(PartialShipmentAllowedValue, 1, 9);	
+		gridLayout.addComponent(PartialShipmentAllowedValue, 1, 9);
 		gridLayout.addComponent(TranshipmentAllowed, 2, 9);
 		gridLayout.addComponent(TranshipmentAllowedValue, 3, 9);
 		gridLayout.addComponent(LatestShipmentDate, 4, 9);
 		gridLayout.addComponent(LatestShipmentDateValue, 5, 9);
-		
+
 		return gridLayout;
-		
+
 	}
-	
-	public HorizontalLayout buildHor(){
-		HorizontalLayout horLayout=new HorizontalLayout();
+
+	public HorizontalLayout buildHor() {
+		HorizontalLayout horLayout = new HorizontalLayout();
 		horLayout.setWidth("100%");
 		Label detailLabel = new Label("L/C Resource Detail:");
 		horLayout.addComponent(detailLabel);
@@ -1086,23 +1086,23 @@ public class LCAmendWindow extends Window{
 		editButton.addStyleName("erp-btn erp-primary");
 		horLayout.addComponent(editButton);
 		horLayout.setExpandRatio(editButton, 3.0f);
-		horLayout.setComponentAlignment(editButton, Alignment.MIDDLE_CENTER);	
-		return horLayout;		
+		horLayout.setComponentAlignment(editButton, Alignment.MIDDLE_CENTER);
+		return horLayout;
 	}
-	
-   public Table buildTable(){
-	   table =new Table();
+
+	public Table buildTable() {
+		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
 		table.setWidth("100%");
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-		table.setColumnHeader("contractRef","Contract Ref");
-		table.setColumnHeader("quantity","Total Quantity");
-		table.setColumnHeader("allquantity","Quantity");
-		table.setColumnHeader("price","Provisional Price");
-		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
-		table.addGeneratedColumn("contractRef", new ColumnGenerator(){
+		table.setColumnHeader("contractRef", "Contract Ref");
+		table.setColumnHeader("quantity", "Total Quantity");
+		table.setColumnHeader("allquantity", "Quantity");
+		table.setColumnHeader("price", "Provisional Price");
+		table.setColumnHeader("ppCalculation", "Provisional Price Calculation");
+		table.addGeneratedColumn("contractRef", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1110,7 +1110,7 @@ public class LCAmendWindow extends Window{
 			}
 		});
 
-		table.addGeneratedColumn("quantity", new ColumnGenerator(){
+		table.addGeneratedColumn("quantity", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1119,7 +1119,7 @@ public class LCAmendWindow extends Window{
 			}
 		});
 
-		table.addGeneratedColumn("allquantity", new ColumnGenerator(){
+		table.addGeneratedColumn("allquantity", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1127,18 +1127,17 @@ public class LCAmendWindow extends Window{
 				StringBuffer sb = new StringBuffer();
 				sb.append(elementData.getQunatity().toString());
 				if (elementData.getPositiveTolerance() != null)
-					sb.append(" ")
-					.append("+").append(elementData.getPositiveTolerance().toString()).append("%");
+					sb.append(" ").append("+").append(elementData.getPositiveTolerance().toString()).append("%");
 				if (elementData.getNegativeTolerance() != null)
-					sb.append(elementData.getPositiveTolerance() == null ? " " : "/")
-					.append("-").append(elementData.getNegativeTolerance().toString()).append("%");
+					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
+							.append(elementData.getNegativeTolerance().toString()).append("%");
 
 				return new Label(sb.toString());
 
 			}
 		});
 
-		table.addGeneratedColumn("price", new ColumnGenerator(){ 
+		table.addGeneratedColumn("price", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1147,7 +1146,7 @@ public class LCAmendWindow extends Window{
 			}
 		});
 
-		table.addGeneratedColumn("ppCalculation", new ColumnGenerator(){ 
+		table.addGeneratedColumn("ppCalculation", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1155,15 +1154,15 @@ public class LCAmendWindow extends Window{
 
 			}
 		});
-		table.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation");
+		table.setVisibleColumns("contractRef", "quantity", "allquantity", "price", "ppCalculation");
 		table.setPageLength(table.getItemIds().size());
 
-	return table;
-		   
-   }
-	
-   public HorizontalLayout buildFince(){
-	   HorizontalLayout finceLayout=new HorizontalLayout();
+		return table;
+
+	}
+
+	public HorizontalLayout buildFince() {
+		HorizontalLayout finceLayout = new HorizontalLayout();
 		Label financeLabel = new Label("Finance:");
 		finceLayout.addComponent(financeLabel);
 		finceLayout.setExpandRatio(financeLabel, 1.0f);
@@ -1181,7 +1180,7 @@ public class LCAmendWindow extends Window{
 		LCReferenceValue = new TextField();
 		LCReferenceValue.addStyleName("erp-form-control");
 		LCReferenceValue.addValidator(new StringLengthValidator("L/C Ref. must be 0-50 characters.", 0, 50, true));
-	   
+
 		Label LCDesc = new Label("L/C Short Desc.");
 		LCDesc.addStyleName("erp-form-label");
 		LCDescValue = new TextField();
@@ -1199,7 +1198,7 @@ public class LCAmendWindow extends Window{
 		LCTypeValueContainer.addAll(LCTypeValueList);
 		LCTypeValue.setContainerDataSource(LCTypeValueContainer);
 		LCTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		LCTypeValue.setItemCaptionPropertyId("name");	
+		LCTypeValue.setItemCaptionPropertyId("name");
 
 		Label IssuingBank = new Label("Issuing Bank");
 		IssuingBank.addStyleName("erp-form-label");
@@ -1210,7 +1209,7 @@ public class LCAmendWindow extends Window{
 		IssuingBankValueContainer.addAll(IssuingBankValueList);
 		IssuingBankValue.setContainerDataSource(IssuingBankValueContainer);
 		IssuingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		IssuingBankValue.setItemCaptionPropertyId("companyCode");	
+		IssuingBankValue.setItemCaptionPropertyId("companyCode");
 
 		Label LCDate = new Label("Date of Issue");
 		LCDate.addStyleName("erp-form-label");
@@ -1219,34 +1218,34 @@ public class LCAmendWindow extends Window{
 		LCDateValue.setDateFormat("yyyy-MM-dd");
 
 		financeGrid.addComponent(LCReference, 0, 0);
-		financeGrid.addComponent(LCReferenceValue, 1, 0);	
+		financeGrid.addComponent(LCReferenceValue, 1, 0);
 		financeGrid.addComponent(LCDesc, 2, 0);
 		financeGrid.addComponent(LCDescValue, 3, 0);
 
 		financeGrid.addComponent(LCType, 0, 1);
-		financeGrid.addComponent(LCTypeValue, 1, 1);	
+		financeGrid.addComponent(LCTypeValue, 1, 1);
 		financeGrid.addComponent(IssuingBank, 2, 1);
-		financeGrid.addComponent(IssuingBankValue, 3,1);
+		financeGrid.addComponent(IssuingBankValue, 3, 1);
 		financeGrid.addComponent(LCDate, 4, 1);
-		financeGrid.addComponent(LCDateValue, 5, 1);		
-	    return finceLayout;	   
-   }
-   
-   public HorizontalLayout buildBtn(){
-	    HorizontalLayout  btnlayout=new HorizontalLayout();
-	    btnlayout.setWidth("100%");
+		financeGrid.addComponent(LCDateValue, 5, 1);
+		return finceLayout;
+	}
+
+	public HorizontalLayout buildBtn() {
+		HorizontalLayout btnlayout = new HorizontalLayout();
+		btnlayout.setWidth("100%");
 		submit = new Button("Submit");
 		submit.addStyleName("erp-btn erp-primary");
 		btnlayout.addComponent(submit);
 		btnlayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
-	  return btnlayout;	   
-   }  
-   
+		return btnlayout;
+	}
+
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
-  
-	public void submitAfter(){
+
+	public void submitAfter() {
 		close();
 		lcRefresh.refresh(contract);
 	}
