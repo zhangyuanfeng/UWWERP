@@ -31,6 +31,12 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 
 	private PaymentSearch creditPaymentPanel;
 	private PaymentSearch debetPaymentPanel;
+	private TabSheet tabSheet;
+	
+
+	public TabSheet getTabSheet() {
+		return tabSheet;
+	}
 
 	@PostConstruct
 	private void init() {
@@ -51,7 +57,7 @@ public class PaymentView extends CustomComponent implements BaseView, PaymentRef
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 
-		TabSheet tabSheet = new TabSheet();
+		tabSheet = new TabSheet();
 		tabSheet.addStyleName("erp-tabs2");
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
