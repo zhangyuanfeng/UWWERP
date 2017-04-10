@@ -209,7 +209,8 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 					}else
 						amendBtn.setVisible(false);
 						amendBtn.addClickListener(e->{
-						LCAmendWindow window = new LCAmendWindow(context, ContractDetailLCView.this);
+						LCAmendWindow window = 	context.getBean(LCAmendWindow.class, ContractDetailLCView.this);
+						//LCAmendWindow window = new LCAmendWindow(context, ContractDetailLCView.this);
 						window.initEditLCData(elementData, contract);
 						UI.getCurrent().addWindow(window);
 					});				

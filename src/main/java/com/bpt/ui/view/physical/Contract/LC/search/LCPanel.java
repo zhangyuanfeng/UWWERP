@@ -68,12 +68,12 @@ public class LCPanel extends CustomComponent {
 	private LCView lcView;
 	private MenuBar statusMenuBar;
 
-	public LCPanel(Item lcRole,LCView lcView) {
-		if(lcRole!=null){
-			if(lcRole.getId()==272){
+	public LCPanel(Item lcRole, LCView lcView) {
+		if (lcRole != null) {
+			if (lcRole.getId() == 272) {
 				lcRequest.setLcstatus("Import");
 			}
-			if(lcRole.getId()==273){
+			if (lcRole.getId() == 273) {
 				lcRequest.setLcstatus("Export");
 			}
 		}
@@ -86,13 +86,13 @@ public class LCPanel extends CustomComponent {
 	}
 
 	public void updateData() {
-		List<LCResponse> lcResponses=lcService.findLCBySql(lcRequest);
-//		if(lcRequest.getStatus()!=null){
-//			lcResponses = lcService.findByStatus(lcRequest.getStatus());
-//		}else{
-//			lcResponses = lcService.findByImported(lcRequest.getLcRole().getName());
-//		}
-		
+		List<LCResponse> lcResponses = lcService.findLCBySql(lcRequest);
+		// if(lcRequest.getStatus()!=null){
+		// lcResponses = lcService.findByStatus(lcRequest.getStatus());
+		// }else{
+		// lcResponses =
+		// lcService.findByImported(lcRequest.getLcRole().getName());
+		// }
 
 		container.removeAllItems();
 		container.addAll(lcResponses);
@@ -112,27 +112,27 @@ public class LCPanel extends CustomComponent {
 		addLC.addClickListener(e -> {
 			AddLCWindow addLCWindow = new AddLCWindow(context, lcView);
 			addLCWindow.setWidth("1200");
-            UI.getCurrent().addWindow(addLCWindow);
+			UI.getCurrent().addWindow(addLCWindow);
 		});
 	}
 
 	private void initUI() {
 		setSizeFull();
-		
+
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
-        setCompositionRoot(mainLayout);
- 
-        // 选项
-        CssLayout menuBar = buildMenuBar();
-        mainLayout.addComponent(menuBar);
-        
-        // 表格
-        PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
-        mainLayout.addComponent(table);
-        mainLayout.setExpandRatio(table, 1.0f);
+		setCompositionRoot(mainLayout);
+
+		// 选项
+		CssLayout menuBar = buildMenuBar();
+		mainLayout.addComponent(menuBar);
+
+		// 表格
+		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
+		mainLayout.addComponent(table);
+		mainLayout.setExpandRatio(table, 1.0f);
 	}
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
@@ -156,7 +156,7 @@ public class LCPanel extends CustomComponent {
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				LCResponse lc = (LCResponse) itemId;
 				Letterofcredit elementData = lcService.findById(lc.getLcId());
-				
+
 				HorizontalLayout horLayout = new HorizontalLayout();
 
 				Button BrowseBtn = new Button("Browse");
@@ -168,7 +168,7 @@ public class LCPanel extends CustomComponent {
 					browseLCWindow.setWidth("1200px");
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
-				if(elementData.getStatus()!=null){
+				if (elementData.getStatus() != null) {
 					if (elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT) {
 						Button EditBtn = new Button("Edit");
 						horLayout.addComponents(EditBtn);
@@ -192,7 +192,7 @@ public class LCPanel extends CustomComponent {
 						} else
 							amendBtn.setVisible(false);
 						amendBtn.addClickListener(e -> {
-							LCAmendWindow window = context.getBean(LCAmendWindow.class);
+							LCAmendWindow window = context.getBean(LCAmendWindow.class, lcView);
 							window.initEditLCData(elementData, null);
 							UI.getCurrent().addWindow(window);
 						});
@@ -235,32 +235,33 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("group", "Group");
 		table.setColumnHeader("action", "Action");
 
-		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate","beneficiary","counterCompanyCode", "commodity","price","quantity", "amount","issuingBank",
-				"expiryDate", "dueDate", "documentsPresentationDate","finaceOperater", "group", "action");
+		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate", "beneficiary",
+				"counterCompanyCode", "commodity", "price", "quantity", "amount", "issuingBank", "expiryDate",
+				"dueDate", "documentsPresentationDate", "finaceOperater", "group", "action");
 		return table;
 	}
 
 	private CssLayout buildMenuBar() {
 		// 工具条布局
-        CssLayout mainLayout = new CssLayout();
-        mainLayout.setWidth("100%");
-        statusMenuBar = new MenuBar();
-        statusMenuBar.addStyleName("erp-menubar");
-        mainLayout.addComponent(statusMenuBar);
-        List<Item> lcStatusList = itemService.findByGroup(ItemConstants.GROUP_LC_STATUS);
-        for (Item lcStatus : lcStatusList) {
-        	statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
-        }
-        addLC = new Button("New L/C");
-        addLC.setIcon(FontAwesome.PLUS);
-        addLC.addStyleName("erp-btn erp-primary erp-pull-right");
-        mainLayout.addComponent(addLC);
- 
-        setLCRequest = new Button("Set Condition");
-        setLCRequest.setIcon(FontAwesome.SEARCH);
-        setLCRequest.addStyleName("erp-btn erp-primary erp-pull-right");
-        mainLayout.addComponent(setLCRequest);
-        return mainLayout;
+		CssLayout mainLayout = new CssLayout();
+		mainLayout.setWidth("100%");
+		statusMenuBar = new MenuBar();
+		statusMenuBar.addStyleName("erp-menubar");
+		mainLayout.addComponent(statusMenuBar);
+		List<Item> lcStatusList = itemService.findByGroup(ItemConstants.GROUP_LC_STATUS);
+		for (Item lcStatus : lcStatusList) {
+			statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
+		}
+		addLC = new Button("New L/C");
+		addLC.setIcon(FontAwesome.PLUS);
+		addLC.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(addLC);
+
+		setLCRequest = new Button("Set Condition");
+		setLCRequest.setIcon(FontAwesome.SEARCH);
+		setLCRequest.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(setLCRequest);
+		return mainLayout;
 
 	}
 
@@ -271,21 +272,21 @@ public class LCPanel extends CustomComponent {
 		public SearchCommand(Item lcStatus) {
 			this.lcStatus = lcStatus;
 		}
-		
+
 		@Override
 		public void menuSelected(MenuItem selectedItem) {
 			for (MenuItem it : statusMenuBar.getItems()) {
 				it.setChecked(false);
 			}
-			if(lcStatus == lcRequest.getStatus()){
-                selectedItem.setChecked(false);
-                lcRequest.setStatus(null);
-            }else{
-                selectedItem.setChecked(true);
-                lcRequest.setStatus(lcStatus);
-            }
-//			selectedItem.setChecked(true);
-//			lcRequest.setStatus(lcStatus);
+			if (lcStatus == lcRequest.getStatus()) {
+				selectedItem.setChecked(false);
+				lcRequest.setStatus(null);
+			} else {
+				selectedItem.setChecked(true);
+				lcRequest.setStatus(lcStatus);
+			}
+			// selectedItem.setChecked(true);
+			// lcRequest.setStatus(lcStatus);
 			updateData();
 		}
 
