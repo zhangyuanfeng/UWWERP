@@ -19,7 +19,6 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
 import com.vaadin.navigator.Navigator;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -125,12 +124,6 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		headerLayout.addStyleName("erp-pb-10 erp-clearfix");
 		headerLayout.setWidth("100%");
 
-		
-		//GridLayout headerLayout = new GridLayout(2, 1);
-		//headerLayout.setWidth("100%");
-		//headerLayout.setHeight("60px");
-		//mainLayout.addComponent(headerLayout);
-		
 		// 搜索框
 		searchtext = new TextField();
 		searchtext.setWidth("100%");

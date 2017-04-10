@@ -1,18 +1,14 @@
 package com.bpt.ui.view.company.query;
 
-import java.util.ArrayList;
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
-
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
-import com.bpt.util.Condition;
 import com.bpt.util.KeyDecodeUtil;
 
 @Component
