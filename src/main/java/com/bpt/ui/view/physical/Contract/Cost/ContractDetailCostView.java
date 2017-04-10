@@ -181,8 +181,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
 
-				if (!(elementData.getStatus().getId() == ItemConstants.ITEM_COST_CANCEL)) {
-					costCancel = new Button("Cancle");
+				if (!(elementData.getStatus()!=null && elementData.getStatus().getId() == ItemConstants.ITEM_COST_CANCEL)) {
+					costCancel = new Button("Cancel");
 					costCancel.addStyleName("link erp-txt-blue");
 					operationLayout.addComponent(costCancel);
 					costCancel.addClickListener(e -> {
@@ -349,17 +349,6 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				/*此段不需要
-				Button editButton = new Button("Edit");
-
-				editButton.addClickListener(e -> {
-					AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context,
-							ContractDetailCostView.this);
-					addContractEventWindow.initEditData(elementData);
-					addContractEventWindow.setWidth("500");
-					UI.getCurrent().addWindow(addContractEventWindow);
-				});
-				editButton.setStyleName("link");*/
 
 				Button BrowseBtn = new Button("Browse");
 				BrowseBtn.setStyleName("link");
@@ -371,8 +360,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				});
 				operationLayout.addComponents(BrowseBtn);
                 //不是cancel状态的显示cancel按钮
-				if (!(elementData.getStatus().getId() == ItemConstants.ITEM_COST_CANCEL)) {
-					costCancel = new Button("Cancle");
+				if (!(elementData.getStatus()!=null && elementData.getStatus().getId() == ItemConstants.ITEM_COST_CANCEL)) {
+					costCancel = new Button("Cancel");
 					costCancel.addStyleName("link erp-txt-blue");
 					operationLayout.addComponent(costCancel);
 					costCancel.addClickListener(e -> {

@@ -27,8 +27,9 @@ public class ContractService {
 	}
 
 	public String findContractIdById(Integer id) {
-		// return contractRepository.findContractIdById(id);
-		return contractRepository.findById(id).getContractId();
+		return contractRepository.findContractIdById(id);
+		
+		//return contractRepository.findById(id).getContractId();
 	}
 
 	public Contract findByContractId(String contractid) {

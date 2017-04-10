@@ -185,7 +185,7 @@ public class SelectLaingbillWindow extends Window {
 				checkBox.setValue(tempMap.containsKey(ladingbill));
 				checkBox.addValueChangeListener(e -> {
 					if (checkBox.getValue()) {
-						tempMap.put(ladingbill, new Double(0));
+						tempMap.put(ladingbill, ladingMap.get(ladingbill));
 					} else {
 						tempMap.remove(ladingbill);
 					}

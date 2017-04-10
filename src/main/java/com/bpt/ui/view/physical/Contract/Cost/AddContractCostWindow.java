@@ -302,6 +302,10 @@ public class AddContractCostWindow extends Window {
 					contractCost.setContractresource(contractresource);
 				}
 			}
+			
+			Item costPending = new Item();
+			costPending.setId(ItemConstants.ITEM_COST_PENDING_APPROVAL);
+			contractCost.setStatus(costPending);
 
 			contractCost = contractCostService.save(contractCost);
 

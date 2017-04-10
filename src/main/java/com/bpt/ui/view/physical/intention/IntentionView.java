@@ -147,7 +147,6 @@ public class IntentionView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("price", "Price");
 		filterTable.setColumnHeader("offerDate", "OfferDate");
 		filterTable.setColumnHeader("operationUser", "OperatorUser");
-		filterTable.setColumnHeader("action", "Action");
 
 		filterTable.addGeneratedColumn("offerDate", new ColumnGenerator() {
 
@@ -180,25 +179,9 @@ public class IntentionView extends CustomComponent implements BaseView {
 			}
 		});
 
-		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
-
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				OfferRespond respondOffer = (OfferRespond) itemId;
-				HorizontalLayout operationLayout = new HorizontalLayout();
-				// remove按钮
-				Button removeButton = new Button("Remove");
-				removeButton.addStyleName("link erp-txt-blue");
-				operationLayout.addComponent(removeButton);
-				removeButton.addClickListener(e -> {
-					UI.getCurrent().addWindow(buildDeleteOfferMessageBox(respondOffer));
-				});
-				return operationLayout;
-			}
-		});
 
 		filterTable.setVisibleColumns("contractRef", "statusName","roleName", "offerCounterparty", "contractResourceRef",
-				"commodity", "quantity", "price", "operationUser", "offerDate","action");
+				"commodity", "quantity", "price", "operationUser", "offerDate");
 
 		return filterTable;
 	}
