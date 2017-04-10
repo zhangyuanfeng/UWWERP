@@ -35,7 +35,7 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @UIScope
 public class ContractDetailCostView extends CustomComponent implements CostRefresh {
 
-	private ApplicationContext context;
+	//private ApplicationContext context;
 
 	private Contract contract;
 
@@ -54,7 +54,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 
 	public ContractDetailCostView(@Autowired ApplicationContext context) {
-		this.context = context;
+		//this.context = context;
 		contract = new Contract();
 
 		contractCostService = context.getBean(ContractCostService.class);
@@ -370,7 +370,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
 				operationLayout.addComponents(BrowseBtn);
-
+                //不是cancel状态的显示cancel按钮
 				if (!(elementData.getStatus().getId() == ItemConstants.ITEM_COST_CANCEL)) {
 					costCancel = new Button("Cancle");
 					costCancel.addStyleName("link erp-txt-blue");
