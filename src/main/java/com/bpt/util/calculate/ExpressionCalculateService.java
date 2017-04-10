@@ -355,13 +355,15 @@ public class ExpressionCalculateService {
 			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
 					elementData.getContractResourcePrice().getContractResource(),
 					itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
-			LabelValue = contractShipmentEvent.getEventTime();
+			if (contractShipmentEvent != null)
+				LabelValue = contractShipmentEvent.getEventTime();
 		}
 		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Discharge_Port_Nor_date) {
 			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
 					elementData.getContractResourcePrice().getContractResource(),
 					itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
-			LabelValue = contractShipmentEvent.getEventTime();
+			if (contractShipmentEvent != null)
+				LabelValue = contractShipmentEvent.getEventTime();
 		}
 		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date) {
 			List<Ladingbill> bl = billLadingService

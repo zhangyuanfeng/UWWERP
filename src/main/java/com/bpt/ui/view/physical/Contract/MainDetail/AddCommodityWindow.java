@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.StringTokenizer;
+import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -32,6 +34,7 @@ import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -49,7 +52,6 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
-import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextArea;
@@ -1218,6 +1220,13 @@ public class AddCommodityWindow extends Window {
 
 				return;
 			}
+			
+			msg = checkPrice();
+	         if (!StringUtils.isTrimEmpty(msg)) {
+	            Notification.show(msg);
+	            submit.setEnabled(true);
+	            return;
+	         }
 
 			if (resourceItem.getContract().getRoleId().getId() != 1) {
 				if (contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()) != null) {
@@ -1308,6 +1317,69 @@ public class AddCommodityWindow extends Window {
 
 		return "";
 	}
+	
+	private String checkPrice() {
+		List<ContractResourcePrice> priceList = provisionalPriceContainer.getItemIds();
+		if (!ObjectUtils.isEmpty(priceList)) {
+	         for (ContractResourcePrice price : priceList) {
+	            List<ResourcePriceQp> priceQpList = price.getResourcePriceQps();
+	            		// resourcePriceQPService.findByContractResourcePrice(price);
+	            // 判断是否含有PriceIndex
+	            boolean hasNo = hasNoPriceIndex(price.getComponentDetail());
+	            if (ObjectUtils.isEmpty(priceQpList) && !hasNo) 
+	               return "Provisional Price : The " + price.getComponentName() + " of QP's Precision is greater than 0, and Type can not be null.";
+	            
+	            for (ResourcePriceQp qp : priceQpList) {
+	                if (qp.getPrecisionValue().intValue() <= 0)
+	                	return "Provisional Price : The " + price.getComponentName() + " of "+ qp.getPriceIndexName() +"'s is Precision greater than 0.";
+	                
+	                if (qp.getPeriodTypeId() == null)
+	                	return "Provisional Price : The " + price.getComponentName() + " of "+ qp.getPriceIndexName() +"'s Type can not be null.";
+	            }
+	         }
+		}
+		
+		priceList = finalPriceContainer.getItemIds();
+	      if (!ObjectUtils.isEmpty(priceList)) {
+	         for (ContractResourcePrice price : priceList) {
+	            List<ResourcePriceQp> priceQpList = price.getResourcePriceQps();
+	            		// resourcePriceQPService.findByContractResourcePrice(price);
+	            // 判断是否含有PriceIndex
+	            boolean hasNo = hasNoPriceIndex(price.getComponentDetail());
+	            if (ObjectUtils.isEmpty(priceQpList) && !hasNo) 
+	               return "Final Price : The " + price.getComponentName() + " of QP's Precision is greater than 0, and Type can not be null.";
+					
+	            for (ResourcePriceQp qp : priceQpList) {
+	               if (qp.getPrecisionValue().intValue() <= 0)
+	                  return "Final Price : The " + price.getComponentName() + " of "+ qp.getPriceIndexName() +"'s Precision is greater than 0.";
+						
+	               if (qp.getPeriodTypeId() == null)
+	                  return "Final Price : The " + price.getComponentName() + " of "+ qp.getPriceIndexName() +"'s Type can not be null.";
+	            }
+	         }
+	      }
+	      
+		return "";
+	}
+	
+	private boolean hasNoPriceIndex(String componentDetail) {
+      StringTokenizer st = new StringTokenizer(componentDetail, "(,)+-*/"); 
+        while(st.hasMoreElements()) {
+            String element = st.nextToken().trim();
+            if(!element.equals("Round")&&!element.equals("Max")) {
+                Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");                 
+                if(!pattern.matcher(element).matches()) {
+                    PriceIndex component = priceComponentService.findByComponentCode(element);
+                    if(component != null) {
+                       return false;
+                    }
+                }
+            }
+        }
+        
+        return true;
+   }
+	
 
 	private void save() {
 		if (CommodityValue.getValue() == null || CommodityValue.getValue().equals("")) {
