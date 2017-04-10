@@ -3,20 +3,15 @@ package com.bpt.service;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.hibernate.Query;
-import org.hibernate.Session;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
-import org.springframework.orm.hibernate4.HibernateCallback;
-import org.springframework.orm.hibernate4.HibernateTemplate;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.ContractInvoice;
 import com.bpt.repository.ContractInvoiceRepository;
 import com.bpt.ui.view.physical.Contract.Payment.search.InvoiceSearchFiled;
-import com.bpt.ui.view.physical.Contract.confirmpayment.search.ConfirmPaymentResponse;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 
@@ -51,8 +46,6 @@ public class ContractInvoiceSearchService {
 	}
 	
 	private List<Integer> findInvoiceIdByInvoiceSearchFiled (InvoiceSearchFiled searchFiled) {
-		RowMapper<Integer> rowMappernew = new BeanPropertyRowMapper<Integer>(Integer.class);
-		
 		String sql = "select distinct ci.id "
 				+ "from contract_invoice ci "
 				+ "left outer join company cp on cp.id = ci.counterparty_id "
@@ -69,14 +62,14 @@ public class ContractInvoiceSearchService {
 			sql += "and cp.id=" + searchFiled.getCounterparty().getId() + " ";
 		
 		if (!StringUtils.isTrimEmpty(searchFiled.getInvoiceRef()))
-			sql += "and lower(ci.invoice_ref) like %" + StringUtils.trimSpaces(searchFiled.getInvoiceRef()) + "% ";
+			sql += "and lower(ci.invoice_ref) like '%" + StringUtils.trimSpaces(searchFiled.getInvoiceRef()).toLowerCase() + "%' ";
 		
 		if (!StringUtils.isTrimEmpty(searchFiled.getConractRef()))
-			sql += "and lower(c.contract_id) like %" + StringUtils.trimSpaces(searchFiled.getConractRef()) + "% ";
+			sql += "and lower(c.contract_id) like '%" + StringUtils.trimSpaces(searchFiled.getConractRef()).toLowerCase() + "%' ";
 		
 		if (!StringUtils.isTrimEmpty(searchFiled.getResourceRef()))
-			sql += "and lower(cr.resource_ref) like %" + StringUtils.trimSpaces(searchFiled.getResourceRef()) + "% ";
+			sql += "and lower(cr.resource_ref) like '%" + StringUtils.trimSpaces(searchFiled.getResourceRef()).toLowerCase() + "%' ";
 		
-		return jdbcTemplate.query(sql, rowMappernew);
+		return jdbcTemplate.queryForList(sql, Integer.class);
 	}
 }

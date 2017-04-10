@@ -127,13 +127,16 @@ public class AddContractPaymentDetailWindow extends Window {
 		Label contractRef = new Label("Contract Ref　");
 		contractRefValue = new TextField();
 		
-		Label resourceRef = new Label("Contract Ref　");
+		Label resourceRef = new Label("Resource Ref　");
 		resourceRefValue = new TextField();
 		
 		Button search = new Button("Search");
 		search.addStyleName("erp-btn erp-primary");
 		
 		GridLayout gridLayout = new GridLayout(4, 2);
+		gridLayout.addStyleName("erp-form");
+		gridLayout.setSpacing(true);
+		gridLayout.setWidth("100%");
 		
 		gridLayout.addComponent(Counterparty, 0, 0);
 		gridLayout.addComponent(CounterpartyValue, 1, 0);
@@ -148,7 +151,7 @@ public class AddContractPaymentDetailWindow extends Window {
 		serachLayout.setExpandRatio(gridLayout, 4 * 1.0f);
 		serachLayout.addComponent(search);
 		serachLayout.setExpandRatio(gridLayout, 1.0f);
-		serachLayout.setComponentAlignment(search, Alignment.MIDDLE_LEFT);
+		serachLayout.setComponentAlignment(search, Alignment.MIDDLE_CENTER);
 
 		// ComboBox的值改变
 /*		CounterpartyValue.addValueChangeListener(new ValueChangeListener() {
