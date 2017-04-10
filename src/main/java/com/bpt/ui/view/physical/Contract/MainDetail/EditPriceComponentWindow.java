@@ -416,6 +416,8 @@ public class EditPriceComponentWindow extends Window {
 			ResourcePriceQp elementData = container.get(i);
 			Label priceIndexName = new Label(elementData.getPriceIndexNameId().getComponentCode());
 			TextField precision = new TextField();
+			precision.setRequired(true);
+	        precision.setRequiredError("The Precision can not be null.");
 			precision.addValidator(new RegexpValidator("^\\d{1,10}$", "The Precision is a positive integer."));
 			if (elementData.getPrecisionValue() != null)
 				precision.setValue(elementData.getPrecisionValue().toString());
@@ -431,6 +433,8 @@ public class EditPriceComponentWindow extends Window {
 			});
 
 			ComboBox periodTypeValue = new ComboBox();
+			periodTypeValue.setRequired(true);
+	        periodTypeValue.setRequiredError("The QP Type can not be null.");
 			ItemGroup periodTypeValueGroup = new ItemGroup();
 			periodTypeValueGroup.setId(ItemConstants.GROUP_QUOTATION_PERIOD_TYPE);
 			List<Item> periodTypeValueList = itemService.findByItemGroup(periodTypeValueGroup);
@@ -440,6 +444,17 @@ public class EditPriceComponentWindow extends Window {
 			periodTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			periodTypeValue.setItemCaptionPropertyId("name");
 			periodTypeValue.setValue(elementData.getPeriodTypeId());
+			
+			periodTypeValue.addValueChangeListener(e -> {
+	            try {
+	               periodTypeValue.validate();
+	               submitButton.setEnabled(true);
+	            } catch (InvalidValueException invalidValueException) {
+	               Notification.show(invalidValueException.getMessage());
+	               periodTypeValue.setValidationVisible(true);
+	               submitButton.setEnabled(false);
+	            }
+	         });
 
 			ComboBox referenceEventValue = new ComboBox();
 			ItemGroup referenceEventValueGroup = new ItemGroup();
@@ -454,7 +469,7 @@ public class EditPriceComponentWindow extends Window {
 
 			TextField daysBefore = new TextField();
 
-			daysBefore.addValidator(new RegexpValidator("^\\d{1,10}$", "The daysBefore Value is a positive Integer"));
+			daysBefore.addValidator(new RegexpValidator("^\\d{1,10}$", "The Before Days Value is a positive Integer"));
 			daysBefore.addValueChangeListener(e -> {
 				try {
 					daysBefore.validate();
@@ -469,7 +484,7 @@ public class EditPriceComponentWindow extends Window {
 
 			TextField daysAfter = new TextField();
 
-			daysAfter.addValidator(new RegexpValidator("^\\d{1,10}$", "The daysAfter Value is a positive Integer"));
+			daysAfter.addValidator(new RegexpValidator("^\\d{1,10}$", "The After Days Value is a positive Integer"));
 			daysAfter.addValueChangeListener(e -> {
 				try {
 					daysAfter.validate();
