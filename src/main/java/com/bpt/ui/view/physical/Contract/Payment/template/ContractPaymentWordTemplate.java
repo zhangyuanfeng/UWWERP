@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.poi.xwpf.usermodel.XWPFRun;
@@ -21,6 +22,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpHelper;
+import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
@@ -28,6 +30,7 @@ import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Contractresource;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 
@@ -45,6 +48,8 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 	private ContractPaymentDetailService contractPaymentDetailService;
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
+	@Autowired
+	private CompanyService companyService;
 
 	public void initData(ContractPayment contractPayment, String templateName) {
 		this.contractPayment = contractPayment;
@@ -124,10 +129,17 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 				contractPayment.getCurrency() == null ? "" : contractPayment.getCurrency().getName());
 		contractPaymentMap.put("${Amount}",
 				contractPayment.getAmount() == null ? "" : contractPayment.getAmount().toString());
-		contractPaymentMap.put("${CounterPartyCode}",
+/*		contractPaymentMap.put("${CounterPartyCode}",
 				contractPayment.getCounterparty() == null ? "" : contractPayment.getCounterparty().getCompanyCode());
 		contractPaymentMap.put("${CounterPartyName}",
 				contractPayment.getCounterparty() == null ? "" : contractPayment.getCounterparty().getCompanyName());
+*/		
+		// BE-349 公司名称统一为 PSU付款联系单
+		contractPaymentMap.put("${CounterPartyCode}", "PSU");
+		
+		Company PSU = companyService.findByCode("PSU");
+		contractPaymentMap.put("${CounterPartyName}", PSU == null ? "PSU" : PSU.getCompanyName());
+		
 		// 取值尚未明确的字段
 		contractPaymentMap.put("${Department}", "");
 		contractPaymentMap.put("${ShipName}", "");

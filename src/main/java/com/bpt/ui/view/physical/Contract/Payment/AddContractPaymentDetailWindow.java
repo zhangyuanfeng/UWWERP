@@ -9,7 +9,6 @@ import java.util.Vector;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
@@ -20,23 +19,23 @@ import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceDetailService;
+import com.bpt.service.ContractInvoiceSearchService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.ui.view.physical.Contract.Payment.search.InvoiceSearchFiled;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
-import com.vaadin.data.Property.ValueChangeEvent;
-import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
@@ -57,6 +56,8 @@ public class AddContractPaymentDetailWindow extends Window {
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	@Autowired
+	private ContractInvoiceSearchService contractInvoiceSearchService;
+	@Autowired
 	private CompanyService companyService;
 
 //	private ApplicationContext context;
@@ -70,6 +71,8 @@ public class AddContractPaymentDetailWindow extends Window {
 	private ComboBox CounterpartyValue;
 
 	private TextField contractRefValue;
+	
+	private TextField resourceRefValue;
 	
 	private TextField invoiceRefValue;
 
@@ -102,8 +105,9 @@ public class AddContractPaymentDetailWindow extends Window {
 		mainLayout.setMargin(true);
 
 		HorizontalLayout serachLayout = new HorizontalLayout();
+		serachLayout.setWidth("100%");
 		mainLayout.addComponent(serachLayout);
-
+		
 		/**
 		 *  by zcx
 		 *  根据ComboBox的值改变 搜索同一个CounterParty的待付款
@@ -117,38 +121,34 @@ public class AddContractPaymentDetailWindow extends Window {
 		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
 		
-		Label space1 = new Label("");
-		space1.setWidth("10px");
-
-		Label contractRef = new Label("Contract Ref　");
-		contractRefValue = new TextField();
-		
-		Label space2 = new Label("");
-		space2.setWidth("10px");
-		
 		Label invoiceRef = new Label("Invoice Ref　");
 		invoiceRefValue = new TextField();
 		
-		Label space3 = new Label("");
-		space3.setWidth("10px");
+		Label contractRef = new Label("Contract Ref　");
+		contractRefValue = new TextField();
+		
+		Label resourceRef = new Label("Contract Ref　");
+		resourceRefValue = new TextField();
 		
 		Button search = new Button("Search");
 		search.addStyleName("erp-btn erp-primary");
 		
-		serachLayout.addComponent(Counterparty);
-		serachLayout.setComponentAlignment(Counterparty, Alignment.MIDDLE_RIGHT);
-		serachLayout.addComponent(CounterpartyValue);
-		serachLayout.addComponent(space1);
-		serachLayout.addComponent(contractRef);
-		serachLayout.setComponentAlignment(contractRef, Alignment.MIDDLE_RIGHT);
-		serachLayout.addComponent(contractRefValue);
-		serachLayout.addComponent(space2);
-		serachLayout.addComponent(invoiceRef);
-		serachLayout.setComponentAlignment(invoiceRef, Alignment.MIDDLE_RIGHT);
-		serachLayout.addComponent(invoiceRefValue);
-		serachLayout.addComponent(space3);
+		GridLayout gridLayout = new GridLayout(4, 2);
+		
+		gridLayout.addComponent(Counterparty, 0, 0);
+		gridLayout.addComponent(CounterpartyValue, 1, 0);
+		gridLayout.addComponent(invoiceRef, 2, 0);
+		gridLayout.addComponent(invoiceRefValue, 3, 0);
+		gridLayout.addComponent(contractRef, 0, 1);
+		gridLayout.addComponent(contractRefValue, 1, 1);
+		gridLayout.addComponent(resourceRef, 2, 1);
+		gridLayout.addComponent(resourceRefValue, 3, 1);
+		
+		serachLayout.addComponent(gridLayout);
+		serachLayout.setExpandRatio(gridLayout, 4 * 1.0f);
 		serachLayout.addComponent(search);
-		serachLayout.setComponentAlignment(search, Alignment.MIDDLE_RIGHT);
+		serachLayout.setExpandRatio(gridLayout, 1.0f);
+		serachLayout.setComponentAlignment(search, Alignment.MIDDLE_LEFT);
 
 		// ComboBox的值改变
 /*		CounterpartyValue.addValueChangeListener(new ValueChangeListener() {
@@ -170,7 +170,8 @@ public class AddContractPaymentDetailWindow extends Window {
 		search.addClickListener(e -> {
 			if(CounterpartyValue.getValue() == null 
 					&& StringUtils.isTrimEmpty(contractRefValue.getValue())
-					&& StringUtils.isTrimEmpty(invoiceRefValue.getValue())) {
+					&& StringUtils.isTrimEmpty(invoiceRefValue.getValue())
+					&& StringUtils.isTrimEmpty(resourceRefValue.getValue())) {
 				Notification.show("Please enter a query condition.");
 				return ;
 			}
@@ -180,15 +181,24 @@ public class AddContractPaymentDetailWindow extends Window {
 				return ;
 			}
 */			
+			if (CounterpartyValue.getValue() != null)
 			contractInvoiceList.clear();
 			
-			Company tmp = new Company();
-			if (CounterpartyValue.getValue() != null) {
-				tmp = (Company) CounterpartyValue.getValue();
-			}
+			InvoiceSearchFiled searchFiled = new InvoiceSearchFiled();
 			
-			contractInvoiceList = 
-					contractInvoiceDetailService.findByCompanyAndContractAndInvoiceAndNotStatus(tmp.getId(), contractRefValue.getValue(), invoiceRefValue.getValue());
+			if (CounterpartyValue.getValue() != null)
+				searchFiled.setCounterparty((Company) CounterpartyValue.getValue());
+			
+			if (!StringUtils.isTrimEmpty(contractRefValue.getValue()))
+				searchFiled.setConractRef(contractRefValue.getValue());
+			
+			if (!StringUtils.isTrimEmpty(invoiceRefValue.getValue()))
+				searchFiled.setConractRef(invoiceRefValue.getValue());
+			
+			if (!StringUtils.isTrimEmpty(resourceRefValue.getValue()))
+				searchFiled.setConractRef(resourceRefValue.getValue());
+			
+			contractInvoiceList = contractInvoiceSearchService.findByInvoiceSearchFiled(searchFiled);
 
 			initData();
 		});
