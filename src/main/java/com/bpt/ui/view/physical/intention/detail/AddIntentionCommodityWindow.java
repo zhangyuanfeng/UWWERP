@@ -182,7 +182,7 @@ public class AddIntentionCommodityWindow extends Window {
 		EdidCounterparty.addStyleName("erp-btn erp-primary");
 		resouceLayout.addComponent(EdidCounterparty);
 		
-		CloneCounterparty = new Button("Clone Data");
+		CloneCounterparty = new Button("Copy Data");
 		CloneCounterparty.addStyleName("erp-btn erp-secondary");
 		resouceLayout.addComponent(CloneCounterparty);
 		
@@ -596,11 +596,19 @@ public class AddIntentionCommodityWindow extends Window {
 			EdidCounterparty.setEnabled(false);
 			CounterParty.setVisible(false);
 			EdidCounterparty.setVisible(false);
+			CloneCounterparty.setVisible(false);
 			CounterpartyResourceValue.setVisible(false);
 			AllcateAmount.setVisible(false);
 			AllcateAmountValue.setVisible(false);
 		} else {
 			ResourceOrBatch = "Batch Ref.: ";
+			EdidCounterparty.setEnabled(true);
+			CounterParty.setVisible(true);
+			EdidCounterparty.setVisible(true);
+			CloneCounterparty.setVisible(true);
+			CounterpartyResourceValue.setVisible(true);
+			AllcateAmount.setVisible(true);
+			AllcateAmountValue.setVisible(true);
 		}
 		if (resourceItem.getCommodity() != null)
 			CommodityValue.setValue(resourceItem.getCommodity().getGroup());

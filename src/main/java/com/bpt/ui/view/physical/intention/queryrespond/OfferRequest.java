@@ -18,7 +18,7 @@ public class OfferRequest {
 	public List<OfferRespond> queryOffer(OfferRespond respondOffer) {
 		String sql = "SELECT  c.id AS contractId, c.contract_id AS contractRef," + "cs.status_name AS statusName,"
 				+ "it.name AS roleName," + "co.company_code AS offerCounterparty, rr.contractResourceRef, "
-				+ "cr.commodity, cr.quantity," + "cr.price_short_form, c.offer_date AS offerDate,"
+				+ "cr.commodity, cr.quantity," + "cr.priceShortForm as price, c.offer_date AS offerDate,"
 				+ "u.userid AS operationUser" + " FROM contract c  " + " LEFT JOIN item it ON it.id = c.role_id"
 				+ " LEFT JOIN  contract_status cs ON cs.id=c.status_id "
 				+ " LEFT JOIN  `user` u ON u.id=c.operation_user_id "
@@ -27,7 +27,7 @@ public class OfferRequest {
 				+ "  AS contractResourceRef FROM contractresource AS r GROUP BY r.contract_id "
 				+ " )AS rr ON  rr.contract_id = c.id LEFT JOIN  ( "
 				+ " SELECT r.contract_id, group_concat(i.`name` separator '/') AS commodity , "
-				+ " SUM(quantity) AS quantity,r.price_short_form,r.id "
+				+ " SUM(quantity) AS quantity, group_concat(r.price_short_form separator '/') AS priceShortForm ,r.id "
 				+ "	from contractresource AS r  LEFT JOIN commodity m ON m.id= r.commodity_id "
 				+ "  LEFT JOIN item i ON i.id=m.group_id GROUP BY r.contract_id "
 				+ " )AS cr ON  cr.contract_id = c.id WHERE  cs.status_name LIKE 'Offer%'  ";

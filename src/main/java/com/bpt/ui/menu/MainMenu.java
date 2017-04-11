@@ -258,12 +258,10 @@ public final class MainMenu extends CustomComponent {
 
 					if (!StringUtils.isTrimEmpty(team.getName()) && team.getName().indexOf("PSU财务部") != -1) {
 						displayFinance = true;
-						break;
 					}
 					//只有team中系统管理员才可以看单到organization栏
 					if(!StringUtils.isTrimEmpty(team.getName()) && team.getName().startsWith("系统管理")){
 						displayOrganization=true;
-						break;
 					}
 				}
 			}

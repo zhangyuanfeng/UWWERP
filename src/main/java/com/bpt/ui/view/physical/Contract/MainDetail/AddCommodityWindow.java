@@ -242,7 +242,7 @@ public class AddCommodityWindow extends Window {
 			editCounterpartyResourceWindow.inint((com.bpt.entity.Commodity) BrandValue.getValue());
 		});
 		
-		CloneCounterparty = new Button("Clone Data");
+		CloneCounterparty = new Button("Copy Data");
 		CloneCounterparty.addStyleName("erp-btn erp-secondary");
 		resouceLayout.addComponent(CloneCounterparty);
 		
@@ -1739,9 +1739,19 @@ public class AddCommodityWindow extends Window {
 			EdidCounterparty.setEnabled(false);
 			CounterParty.setVisible(false);
 			EdidCounterparty.setVisible(false);
+			CloneCounterparty.setVisible(false);
 			CounterpartyResourceValue.setVisible(false);
 			AllcateAmount.setVisible(false);
 			AllcateAmountValue.setVisible(false);
+		} else {
+			ResourceOrBatch = "Batch Ref.: ";
+			EdidCounterparty.setEnabled(true);
+			CounterParty.setVisible(true);
+			EdidCounterparty.setVisible(true);
+			CloneCounterparty.setVisible(true);
+			CounterpartyResourceValue.setVisible(true);
+			AllcateAmount.setVisible(true);
+			AllcateAmountValue.setVisible(true);
 		}
 
 		if (resourceItem.getCommodity() != null)
