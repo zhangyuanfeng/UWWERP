@@ -157,6 +157,8 @@ public class AddCostWindow extends Window {
 		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
 		BeanItemContainer<Item> CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
 		CommodityValueContainer.addAll(CommodityValueList);
+		costTypeValue.setRequired(true);
+		costTypeValue.setRequiredError("Cost Type can not be null.");
 		costTypeValue.setContainerDataSource(CommodityValueContainer);
 		costTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		costTypeValue.setItemCaptionPropertyId("name");
@@ -299,6 +301,12 @@ public class AddCostWindow extends Window {
 				return;
 			}
 
+			if(costTypeValue.getValue() == null || costTypeValue.getValue().equals("")){
+				NotificationUtil.error("Cost Type can not be null.");
+				return;
+			}
+			
+			
 			String costCenter = "";
 			if (costCenterValue.getValue() != null)
 				costCenter = costCenterValue.getValue().toString();

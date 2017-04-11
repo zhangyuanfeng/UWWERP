@@ -23,6 +23,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -385,7 +386,7 @@ public class AddContractCostWindow extends Window {
 		}
 
 		Double amount = unitPrice * quantity;
-		amount = (new BigDecimal(amount)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();	
+		amount = (new BigDecimal(amount)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
 		amountValue.setValue(amount.toString());
 	}
 
