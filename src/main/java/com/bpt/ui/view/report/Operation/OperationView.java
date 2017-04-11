@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -15,8 +14,6 @@ import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.tepi.filtertable.FilterTable;
-import org.tepi.filtertable.FilterTreeTable;
 import org.tepi.filtertable.paged.PagedFilterControlConfig;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
@@ -28,11 +25,7 @@ import com.bpt.ui.view.report.ReportView;
 import com.bpt.ui.view.report.export.TableExport;
 import com.constant.StringConstants;
 import com.vaadin.data.Container;
-import com.vaadin.data.Property;
-import com.vaadin.data.Property.ValueChangeEvent;
-import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.IndexedContainer;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -42,14 +35,11 @@ import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.Component;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.themes.Reindeer;
 
@@ -127,8 +117,10 @@ public class OperationView extends CustomComponent implements BaseView {
 		tabsMap.put("REMARKS", String.class.getName());
 		tabsMap.put("B_PRICE_SHORT_FORM", String.class.getName());
 		tabsMap.put("B_INCOTERMS", String.class.getName());
+		tabsMap.put("B_latest_lc_date", Date.class.getName());
 		tabsMap.put("B_LC_ISSUE_DATE", Date.class.getName());
 		tabsMap.put("B_LC_ISSUE_BANK", String.class.getName());
+		tabsMap.put("B_tolerance", String.class.getName());
 		tabsMap.put("B_LC_AMOUNT", Double.class.getName());
 		tabsMap.put("B_LC_REFERENCE", String.class.getName());
 		tabsMap.put("B_LC_EXPIRY_DATE", String.class.getName());
@@ -136,25 +128,37 @@ public class OperationView extends CustomComponent implements BaseView {
 		tabsMap.put("B_DOC_Presentation_Status", String.class.getName());
 		tabsMap.put("B_Provisional_Unit_Price", String.class.getName());
 		tabsMap.put("B_Provisional_Amount_Cost", String.class.getName());
+		tabsMap.put("B_Adjustment_Unit_Price", String.class.getName());
 		tabsMap.put("B_Adjustment_Amount_Cost", String.class.getName());
 		tabsMap.put("B_Final_Unit_Price", String.class.getName());
 		tabsMap.put("B_Demurrage_Dispatch_Amount", String.class.getName());
 		tabsMap.put("B_Final_Amount_Cost", String.class.getName());
+		tabsMap.put("B_Shipment_Fee", Double.class.getName());
 		tabsMap.put("B_Port_Charge", String.class.getName());
 		tabsMap.put("SELLER", String.class.getName());
 		tabsMap.put("S_QTY", Double.class.getName());
 		tabsMap.put("S_Laycan_Date", String.class.getName());
 		tabsMap.put("S_PRICE_SHORT_FORM", String.class.getName());
 		tabsMap.put("S_INCOTERMS", String.class.getName());
+		tabsMap.put("S_latest_lc_date", Date.class.getName());
 		tabsMap.put("S_LC_ISSUE_DATE", Date.class.getName());
 		tabsMap.put("S_LC_EXPIRY_DATE", String.class.getName());
 		tabsMap.put("S_LC_AMOUNT", Double.class.getName());
+		tabsMap.put("S_tolerance", String.class.getName());
 		tabsMap.put("S_Provisional_Amount_Cost", String.class.getName());
 		tabsMap.put("S_Provisional_Unit_Price", String.class.getName());
+		tabsMap.put("S_DHL_No", String.class.getName());
+		tabsMap.put("S_Provisional_Status", String.class.getName());
+		tabsMap.put("S_Adjustment_Unit_Price", String.class.getName());
 		tabsMap.put("S_Adjustment_Amount_Cost", String.class.getName());
+		tabsMap.put("S_Adjustment_Term", String.class.getName());
+		tabsMap.put("S_Adjustment_Status", String.class.getName());
 		tabsMap.put("S_Final_Unit_Price", String.class.getName());
+		tabsMap.put("S_Final_Term", String.class.getName());
 		tabsMap.put("S_Demurrage_Dispatch_Amount", String.class.getName());
 		tabsMap.put("S_Final_Amount_Cost", String.class.getName());
+		tabsMap.put("S_Final_Status", String.class.getName());
+		tabsMap.put("S_Shipment_Fee", Double.class.getName());
 		tabsMap.put("S_Port_Charge", String.class.getName());
 		tabsMap.put("DISPORT", String.class.getName());
 		tabsMap.put("Agent", String.class.getName());
@@ -167,6 +171,7 @@ public class OperationView extends CustomComponent implements BaseView {
 		tabsMap.put("P", Double.class.getName());
 		tabsMap.put("S", Double.class.getName());
 		tabsMap.put("H2O", Double.class.getName());
+		tabsMap.put("B_latest_ciq_date", Date.class.getName());
 	}
 
 	/**
@@ -285,7 +290,6 @@ public class OperationView extends CustomComponent implements BaseView {
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
 						if (dMap.get(cp) != null) {
-							System.out.println(cp+"*******"+dMap.get(cp).getClass().getName());
 							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal
 									|| dMap.get(cp) instanceof Double) {
 								cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
@@ -295,9 +299,6 @@ public class OperationView extends CustomComponent implements BaseView {
 							} else if (dMap.get(cp) instanceof Date) {
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
 							} else {
-								if("B_REF".equals(cp)){
-									System.out.println(dMap.get(cp).toString()+">>>>>>>>>>>>>>>>>>");
-								}
 								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
 							}
 						}
