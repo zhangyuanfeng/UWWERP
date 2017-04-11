@@ -86,7 +86,7 @@ public class QueryPortSheetImpl extends CustomComponent implements QueryPortShee
 		
 		// 搜索框
 		searchText = new TextField();
-		searchText.setInputPrompt("place/name/description");
+		searchText.setInputPrompt("name/description");
 		searchText.setWidth("100%");
 		searchText.addStyleName("erp-form-control");
 		// 文本框回车查询
