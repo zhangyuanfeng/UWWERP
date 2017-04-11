@@ -965,7 +965,11 @@ public class IntentionDetailView extends CustomComponent {
 				// ************ Line 1 ******************
 				Label Commodity = new Label("Commodity");
 				Commodity.addStyleName("erp-control-label");
-				Label CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
+				Label CommodityValue;
+				if(resourceItem.getCommodity()!=null)
+					CommodityValue = new Label(resourceItem.getCommodity().getGroup().getName());
+				else
+					CommodityValue = new Label();
 				CommodityValue.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Commodity, 0, 0);
 				commodityInfo.addComponent(CommodityValue, 1, 0);

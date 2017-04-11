@@ -752,6 +752,7 @@ public class AddIntentionCommodityWindow extends Window {
 					} else if (allocateValue < amount) {
 						Notification
 								.show("Allocate Amount Less Than Batch Amount, Balance Amount will create a new Batch");
+						/*
 						QuantityValue.setValue(AllcateAmountValue.getValue());
 						save();
 						Contractresource newbatch = new Contractresource();
@@ -771,9 +772,9 @@ public class AddIntentionCommodityWindow extends Window {
 						newbatch.setLatestArrivalPeriodDate(resourceItem.getLatestArrivalPeriodDate());
 						newbatch.setLatestShipmentDate(resourceItem.getLatestShipmentDate());
 						newbatch.setMemo(resourceItem.getMemo());
-
 						newbatch = contractresourceService.save(newbatch);
 						contractresourcePriceService.copyPrice(resourceItem, newbatch);
+						*/
 					} else {
 						save();
 					}

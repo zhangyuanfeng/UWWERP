@@ -27,7 +27,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.BPTSettings;
-import com.bpt.entity.MarketElement;
+import com.bpt.entity.MarketElementTmp;
 import com.bpt.entity.PriceIndex;
 import com.bpt.service.PriceComponentService;
 import com.bpt.util.FileUtil;
@@ -66,7 +66,7 @@ public class MarketElementExcelHandler {
 		Workbook book = buildWorkbook(receiver);
 
 		// 创建要返回的集合
-		List<MarketElement> marketElementList = new ArrayList<MarketElement>();
+		List<MarketElementTmp> marketElementList = new ArrayList<MarketElementTmp>();
 
 		// 创建要返回的解析提示
 		List<String> promptList = new ArrayList<String>();
@@ -83,12 +83,12 @@ public class MarketElementExcelHandler {
 			}
 
 			if (columnMap.size() == 0) {
-				map.put("marketElementList", new ArrayList<MarketElement>());
+				map.put("marketElementList", new ArrayList<MarketElementTmp>());
 				map.put("promptList", new ArrayList<String>());
 				continue;
 			}
 
-			List<MarketElement> marketElements = new ArrayList<MarketElement>();
+			List<MarketElementTmp> marketElements = new ArrayList<MarketElementTmp>();
 			List<String> prompts = new ArrayList<String>();
 
 			// 可用的最后一行
@@ -103,7 +103,7 @@ public class MarketElementExcelHandler {
 				if (null == row)
 					continue;
 
-				MarketElement marketElement = new MarketElement();
+				MarketElementTmp marketElement = new MarketElementTmp();
 				String prompt = buildMarketElement(marketElement, columnMap, row);
 
 				// 将生成的对象添加到集合中
@@ -115,7 +115,7 @@ public class MarketElementExcelHandler {
 
 			if (count != 0) {
 				if (map.containsKey("marketElementList")) {
-					marketElementList = (List<MarketElement>) map.get("marketElementList");
+					marketElementList = (List<MarketElementTmp>) map.get("marketElementList");
 					marketElementList.addAll(marketElements);
 					map.put("marketElementList", marketElementList);
 
@@ -229,7 +229,7 @@ public class MarketElementExcelHandler {
 		return map;
 	}
 
-	private String buildMarketElement(MarketElement marketElement, Map<Integer, HashMap<String, String>> columnMap,
+	private String buildMarketElement(MarketElementTmp marketElement, Map<Integer, HashMap<String, String>> columnMap,
 			Row row) {
 		// 解析提示
 		StringBuffer prompt = new StringBuffer();
@@ -276,7 +276,7 @@ public class MarketElementExcelHandler {
 		return prompt.toString();
 	}
 
-	private String setBasicColumn(MarketElement marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
+	private String setBasicColumn(MarketElementTmp marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
 		String prompt = "";
 
 		String criteria = "";
@@ -325,7 +325,7 @@ public class MarketElementExcelHandler {
 	}
 
 	@SuppressWarnings("deprecation")
-	private String setDateColumn(MarketElement marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
+	private String setDateColumn(MarketElementTmp marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
 		String prompt = "";
 
 		String criteria = "";
@@ -417,7 +417,7 @@ public class MarketElementExcelHandler {
 		return "";
 	}
 
-	private String setForeignColumn(MarketElement marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
+	private String setForeignColumn(MarketElementTmp marketElement, HashMap<String, String> excelColumn, Cell dataCell) {
 		String prompt = "";
 		String criteria = "";
 
