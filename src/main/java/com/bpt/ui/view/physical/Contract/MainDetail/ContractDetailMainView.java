@@ -433,14 +433,26 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		StatusSigned.addClickListener(e -> {
-			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractSigned);
-			contract.setStatusId(status);
-			contractService.save(contract);
+			// 最近上传附件时间
+			Date lastDate = contractEventFileService.findLastUploadTimeByContract(contract);
+			
+			if (lastDate != null) {
+				if (lastDate.compareTo(contract.getUpdateTime()) < 0) {
+					NotificationUtil.error("Please upload a new file.");
+					return;
+				} else {
+					ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractSigned);
+					contract.setStatusId(status);
+					contractService.save(contract);
 
-			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
-			view.updateData(status);
-
+					UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+					ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+					view.updateData(status);
+				}
+			} else {
+				NotificationUtil.error("Please upload the file.");
+				return;
+			}
 		});
 
 		StatusFulfilled.addClickListener(e -> {

@@ -408,7 +408,7 @@ public class AddLCDetailWindow extends Window {
 			        			moistureTmp = new BigDecimal(unitComponent.getValue());
 			        		
 			        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
-			        		BigDecimal dryPriceTmp = moistureTmp.multiply(priceTmp).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+			        		BigDecimal dryPriceTmp = priceTmp.multiply(new BigDecimal(100)).divide(moistureTmp, 2, BigDecimal.ROUND_HALF_UP);
 			        		
 			    			dryPrice.setValue(format.format(dryPriceTmp));
 		        		}
@@ -446,7 +446,7 @@ public class AddLCDetailWindow extends Window {
 			        			moistureTmp = new BigDecimal(unitComponent.getValue());
 			        		
 			        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
-			        		BigDecimal priceTmp = dryPriceTmp.multiply(new BigDecimal(100)).divide(moistureTmp, 2, BigDecimal.ROUND_HALF_UP);
+			        		BigDecimal priceTmp = dryPriceTmp.multiply(moistureTmp).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
 			        		
 			        		price.setValue(format.format(priceTmp));
 		        		}
@@ -678,7 +678,7 @@ public class AddLCDetailWindow extends Window {
 		        			moistureTmp = new BigDecimal(unitComponent.getValue());
 		        		
 		        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
-		        		BigDecimal dryPriceTmp = moistureTmp.multiply(priceTmp).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+		        		BigDecimal dryPriceTmp = priceTmp.multiply(new BigDecimal(100)).divide(moistureTmp, 2, BigDecimal.ROUND_HALF_UP);
 		        		
 		    			dryPrice.setValue(format.format(dryPriceTmp));
 	        		}
@@ -716,7 +716,7 @@ public class AddLCDetailWindow extends Window {
 		        			moistureTmp = new BigDecimal(unitComponent.getValue());
 		        		
 		        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
-		        		BigDecimal priceTmp = dryPriceTmp.multiply(new BigDecimal(100)).divide(moistureTmp, 2, BigDecimal.ROUND_HALF_UP);
+		        		BigDecimal priceTmp = dryPriceTmp.multiply(moistureTmp).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
 		        		
 		        		price.setValue(format.format(priceTmp));
 	        		}
