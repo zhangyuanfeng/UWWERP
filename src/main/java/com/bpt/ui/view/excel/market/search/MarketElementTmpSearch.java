@@ -30,6 +30,8 @@ import com.vaadin.data.Property.ReadOnlyException;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.event.FieldEvents.FocusEvent;
+import com.vaadin.event.FieldEvents.FocusListener;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
@@ -318,6 +320,19 @@ public class MarketElementTmpSearch extends CustomComponent {
 							
 //							checkBox.setId(StringUtils.ObjectToString(response.getElementId()));
 							
+							checkBoxAll.addFocusListener(new FocusListener() {
+
+								@Override
+								public void focus(FocusEvent event) {
+									checkBoxAll.setVisible(false);
+									checkBox.setVisible(true);
+									checkBox.setValue(false);
+									
+									selectedMap.remove(response.getElementId());
+									itemMap.remove(response.getElementId());
+								}
+							});
+							
 							checkBox.addValueChangeListener(new ValueChangeListener() {
 								@Override
 								public void valueChange(ValueChangeEvent event) {
@@ -330,7 +345,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 										}
 									} else {
 										selectedMap.remove(response.getElementId());
-										itemMap.remove(item);
+										itemMap.remove(response.getElementId());
 									}
 								}
 							});

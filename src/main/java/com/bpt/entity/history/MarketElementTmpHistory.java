@@ -1,11 +1,16 @@
 package com.bpt.entity.history;
 
-import javax.persistence.*;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
 
 import com.bpt.aop.history.BaseEntityHistory;
-import com.bpt.entity.MarketElement;
-
-import java.util.Date;
+import com.bpt.entity.MarketElementTmp;
 
 /**
  * The persistent class for the place database table.
@@ -119,7 +124,7 @@ public class MarketElementTmpHistory implements BaseEntityHistory {
 
 	@Override
 	public void paste(Object obj) {
-		MarketElement marketElement = (MarketElement) obj;
+		MarketElementTmp marketElement = (MarketElementTmp) obj;
 		if (marketElement.getElement() != null) {
 			this.elementId = marketElement.getElement().getId();
 		}

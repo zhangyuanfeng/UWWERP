@@ -7,7 +7,7 @@ import com.bpt.aop.history.BaseHistoryRepository;
 import com.bpt.entity.history.MarketElementTmpHistory;
 
 @Repository
-public interface MarketElementHistoryTmpRepository extends BaseHistoryRepository<MarketElementTmpHistory, Integer> {
+public interface MarketElementTmpHistoryRepository extends BaseHistoryRepository<MarketElementTmpHistory, Integer> {
 	@Query(" SELECT count(m.id) from MarketElementTmpHistory m where m.marketElementId = ?1 ")
 	public Integer countBySourceId(Integer id);
 }
