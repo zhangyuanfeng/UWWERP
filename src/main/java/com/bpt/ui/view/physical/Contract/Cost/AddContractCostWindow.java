@@ -1,10 +1,15 @@
 package com.bpt.ui.view.physical.Contract.Cost;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
@@ -12,34 +17,50 @@ import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.configure.FtpHelper;
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
+import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
+import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -58,6 +79,8 @@ public class AddContractCostWindow extends Window {
 	private Button submit;
 	private ComboBox costCenterValue;
 	private BeanItemContainer<Item> paymentTermContainer;
+	
+	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
 
 	private ItemService itemService;
 
@@ -72,12 +95,23 @@ public class AddContractCostWindow extends Window {
 	private ContractCost contractCost;
 
 	private CostRefresh costRefresh;
+	
+	private FtpHelper ftpSource;
+
+	private Upload upload;
+	
+	private Table attachmentTable;
 
 	@Autowired
 	private RepositoryService repositoryService;
 
+	private ContractShipmentEventService contractShipmentEventService;
+	
+	private ContractEventFileService contractEventFileService;
 	@Autowired
 	private FormService formService;
+	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+	private Map<ContractEventFile,byte[]> contractEventFileMap = new HashMap<>();
 
 	public AddContractCostWindow(@Autowired ApplicationContext context, CostRefresh costRefresh) {
 		super(); // Set window caption
@@ -94,6 +128,10 @@ public class AddContractCostWindow extends Window {
 		repositoryService = context.getBean(RepositoryService.class);
 
 		formService = context.getBean(FormService.class);
+		
+		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		
+		contractEventFileService = context.getBean(ContractEventFileService.class);
 
 		this.costRefresh = costRefresh;
 
@@ -102,9 +140,8 @@ public class AddContractCostWindow extends Window {
 		mainLayout.setMargin(true);
 		// 表单布局
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(2, 10);
+		GridLayout gridLayout = new GridLayout(6, 4);
 		gridLayout.setSpacing(true);
-		gridLayout.setWidth("80%");
 
 		Label CostCenter = new Label("Cost Center");
 		gridLayout.addComponent(CostCenter, 0, 0);
@@ -114,7 +151,7 @@ public class AddContractCostWindow extends Window {
 		gridLayout.addComponent(costCenterValue, 1, 0);
 
 		Label Commodity = new Label("Cost Type");
-		gridLayout.addComponent(Commodity, 0, 1);
+		gridLayout.addComponent(Commodity, 2, 0);
 
 		costTypeValue = new ComboBox();
 		ItemGroup CommodityValueGroup = new ItemGroup();
@@ -126,10 +163,10 @@ public class AddContractCostWindow extends Window {
 		costTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		costTypeValue.setItemCaptionPropertyId("name");
 		costTypeValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(costTypeValue, 1, 1);
+		gridLayout.addComponent(costTypeValue, 3, 0);
 
 		Label Counterparty = new Label("Counterparty");
-		gridLayout.addComponent(Counterparty, 0, 2);
+		gridLayout.addComponent(Counterparty, 4, 0);
 		counterpartyValue = new ComboBox();
 		List<Company> counterpartyValueList = companyService.findAll();
 		BeanItemContainer<Company> counterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
@@ -138,20 +175,20 @@ public class AddContractCostWindow extends Window {
 		counterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		counterpartyValue.setItemCaptionPropertyId("companyCode");
 		counterpartyValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(counterpartyValue, 1, 2);
+		gridLayout.addComponent(counterpartyValue, 5, 0);
 
 		Label ChargeTime = new Label("Charge Time");
-		gridLayout.addComponent(ChargeTime, 0, 3);
+		gridLayout.addComponent(ChargeTime, 0, 1);
 		gridLayout.setComponentAlignment(ChargeTime, Alignment.MIDDLE_CENTER);
 		costDateValue = new DateField();
-		gridLayout.addComponent(costDateValue, 1, 3);
+		gridLayout.addComponent(costDateValue, 1, 1);
 
 		Label UnitPrice = new Label("Unit Price");
-		gridLayout.addComponent(UnitPrice, 0, 4);
+		gridLayout.addComponent(UnitPrice, 2, 1);
 		unitPriceValue = new TextField();
 		unitPriceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
 				"The Unit Price is a Double and has 1-3 decimal places."));
-		gridLayout.addComponent(unitPriceValue, 1, 4);
+		gridLayout.addComponent(unitPriceValue, 3, 1);
 		unitPriceValue.addValueChangeListener(e -> {
 			try {
 				unitPriceValue.validate();
@@ -164,11 +201,11 @@ public class AddContractCostWindow extends Window {
 		});
 
 		Label Quantity = new Label("Quantity");
-		gridLayout.addComponent(Quantity, 0, 5);
+		gridLayout.addComponent(Quantity, 4, 1);
 		quantityValue = new TextField();
 		quantityValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quality is a Double and has 1-3 decimal places."));
-		gridLayout.addComponent(quantityValue, 1, 5);
+		gridLayout.addComponent(quantityValue, 5, 1);
 		quantityValue.addValueChangeListener(e -> {
 			try {
 				quantityValue.validate();
@@ -182,11 +219,11 @@ public class AddContractCostWindow extends Window {
 		});
 
 		Label Amount = new Label("Amount");
-		gridLayout.addComponent(Amount, 0, 6);
+		gridLayout.addComponent(Amount, 0, 2);
 		amountValue = new TextField();
 		amountValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
-		gridLayout.addComponent(amountValue, 1, 6);
+		gridLayout.addComponent(amountValue, 1, 2);
 
 		amountValue.addValueChangeListener(e -> {
 			try {
@@ -201,7 +238,7 @@ public class AddContractCostWindow extends Window {
 		});
 
 		Label Currency = new Label("Currency");
-		gridLayout.addComponent(Currency, 0, 7);
+		gridLayout.addComponent(Currency,2, 2);
 		currencyValue = new ComboBox();
 		ItemGroup currencyValueGroup = new ItemGroup();
 		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
@@ -212,17 +249,17 @@ public class AddContractCostWindow extends Window {
 		currencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		currencyValue.setItemCaptionPropertyId("name");
 		currencyValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(currencyValue, 1, 7);
+		gridLayout.addComponent(currencyValue, 3, 2);
 
 		Label detail = new Label("Detail");
-		gridLayout.addComponent(detail, 0, 8);
+		gridLayout.addComponent(detail, 4, 2);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 characters.", 0, 255, true));
-		gridLayout.addComponent(detailValue, 1, 8);
+		gridLayout.addComponent(detailValue, 5, 2);
 
 		Label paymentTerm = new Label("Payment Term");
-		gridLayout.addComponent(paymentTerm, 0, 9);
+		gridLayout.addComponent(paymentTerm, 0, 3);
 		gridLayout.setComponentAlignment(paymentTerm, Alignment.MIDDLE_CENTER);
 		paymentTermValue = new ComboBox();
 		List<Item> paymentTermList = itemService.findByGroup(ItemConstants.GROUP_PAYMENT_TERM);
@@ -233,7 +270,141 @@ public class AddContractCostWindow extends Window {
 		paymentTermValue.setItemCaptionPropertyId("name");
 		paymentTermValue.setNullSelectionAllowed(false);
 
-		gridLayout.addComponent(paymentTermValue, 1, 9);
+		gridLayout.addComponent(paymentTermValue, 1, 3);
+
+
+
+		/**
+		 * zcx 新增Payment时的文件上传功能
+		 */
+		// 附件上传主布局
+		VerticalLayout attachmentLayout = new VerticalLayout();
+		attachmentLayout.setSpacing(true);
+
+		Label name = new Label("Attachment upload");
+
+		FtpFileReceiver receiver = new FtpFileReceiver();
+
+		upload = new Upload(null, receiver);
+		upload.addStyleName("erp-primary");
+
+		/**
+		 * 文件表格展示
+		 */
+		attachmentTable = new Table();
+		attachmentTable.addStyleName("erp-table erp-table-striped");
+		attachmentTable.setWidth("100%");
+		attachmentTable.setPageLength(3);
+
+		// 配置文件列表
+		paymentEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		attachmentTable.setContainerDataSource(paymentEventFileContainer);
+		attachmentTable.setColumnHeader("fileName", "File Name");
+		attachmentTable.setColumnHeader("upLoadUser", "UpLoad User");
+		attachmentTable.setColumnHeader("uploadTime", "File Upload Time");		
+		attachmentTable.setColumnHeader("action", "Action");
+
+		// 文件列表
+		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUpLoadUser()==null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUploadTime()==null)
+					return null;
+				else
+					return new Label(sdf.format(contractEventFile.getUploadTime()));
+			}
+		});
+		attachmentTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+
+				FileDownloader fileDownloader = null;
+				// 考虑到暂时可能还没有保存到FTP以及数据库中，所以先判断
+				if(contractEventFile.getId()==null){ // 未存到FTP及数据库
+					fileDownloader = new FileDownloader(
+							new StreamResource(new StreamResource.StreamSource() {
+								@Override
+								public InputStream getStream() {
+									return new ByteArrayInputStream(contractEventFileMap.get(contractEventFile));
+								}
+							}, oldname));
+				}else{ // 未存到FTP及数据库
+					fileDownloader = new FileDownloader(
+							new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				}
+
+				fileDownloader.extend(downloadButton);
+
+				// Delete Button
+				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				deleteBtn.addClickListener(e -> {
+					// delete
+					if (contractEventFile.getId() == null) {
+						// Delete this file from FTP
+						ftpSource.deleteFile(contractEventFile.getFileLocation());
+					} else {
+						// Delete this file from FTP
+						ftpSource.deleteFile(contractEventFile.getFileLocation());
+						// Delete this file from database
+						contractEventFileService.delete(contractEventFile);
+					}
+					// 从set中删除
+					contractEventFileList.remove(contractEventFile);
+					// 从Map中删除
+					contractEventFileMap.remove(contractEventFile);
+					paymentEventFileContainer.removeAllItems();
+					paymentEventFileContainer.addAll(contractEventFileList);
+					attachmentTable.setPageLength(attachmentTable.getItemIds().size());
+				});
+				operationLayout.addComponents(downloadButton, deleteBtn);
+
+				return operationLayout;
+			}
+		});
+
+		attachmentTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+
+		attachmentLayout.addComponents(name, upload, attachmentTable);
+
+		// 点击上传
+		ftpSource = context.getBean(FtpHelper.class, "/ERP/EventFile/");
+		upload.addSucceededListener(new SucceededListener() {
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
+				// create object
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setUploadTime(new Date());
+				contractEventFile.setEventLinkType("Cost");
+				contractEventFile.setUpLoadUser(getCurrentUser());
+				// 添加到set中
+				contractEventFileList.add(contractEventFile);
+				// 添加到Map中
+				contractEventFileMap.put(contractEventFile,receiver.getFos().toByteArray());
+
+				paymentEventFileContainer.removeAllItems();
+				paymentEventFileContainer.addAll(contractEventFileList);
+			}
+		});
 
 		detailValue.addValueChangeListener(e -> {
 			try {
@@ -304,12 +475,31 @@ public class AddContractCostWindow extends Window {
 					contractCost.setContractresource(contractresource);
 				}
 			}
-			
+
 			Item costPending = new Item();
 			costPending.setId(ItemConstants.ITEM_COST_PENDING_APPROVAL);
 			contractCost.setStatus(costPending);
 
 			contractCost = contractCostService.save(contractCost);
+			  // 1.保存Cost
+			//contractCostService.save(contractCost);
+			
+            // 关联当时创建合同 时  事件的event_id
+			ContractShipmentEvent contractShipment = contractShipmentEventService.findByContractAndEventName(contractCost.getContract(), "Contract Create");
+			
+
+			// 3.保存付款及Event之后保存附件
+			for(ContractEventFile contractEventFile:contractEventFileList){
+				contractEventFile.setEventLinkId(contractCost.getId());
+				contractEventFile.setContractShipmentEvent(contractShipment);
+
+				byte[] contractMap = contractEventFileMap.get(contractEventFile);
+				// 上传到FTP
+				ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+				// 保存到库
+				contractEventFileService.save(contractEventFile);
+			}
+			
 
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey("CostConfirm").latestVersion().singleResult();
@@ -326,7 +516,7 @@ public class AddContractCostWindow extends Window {
 			commitAfter();
 		});
 
-		mainLayout.addComponents(gridLayout, submit);
+		mainLayout.addComponents(gridLayout,attachmentLayout, submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
 		Panel panel = new Panel();

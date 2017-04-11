@@ -60,8 +60,9 @@ public class BrowsePaymentWindow extends Window {
 	private Label detailValue;
 	private Table table;
 	private Table attachmentTable;
-	private Button downloadFile;
 	private BeanItemContainer <ContractEventFile> paymentEventFileContainer;
+	private Button downloadFile;
+
 
 	@PostConstruct
 	private void initUI() {
@@ -222,7 +223,7 @@ public class BrowsePaymentWindow extends Window {
 		
 		mainLayout.setComponentAlignment(downloadFile, Alignment.MIDDLE_CENTER);
 		/**
-		 * 文件表格展示
+		 * 文件表格展示下载
 		 */
 		attachmentTable = new Table();
 		attachmentTable.addStyleName("erp-table erp-table-striped");
@@ -274,7 +275,6 @@ public class BrowsePaymentWindow extends Window {
 						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				fileDownloader.extend(downloadButton);
 				
-		
 				operationLayout.addComponents(downloadButton);
 
 				return operationLayout;

@@ -8,20 +8,27 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.activiti.view.template.PaymentContactTTTemplate;
+import com.bpt.configure.FtpSource;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentDetailService;
+import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @Component
@@ -44,15 +51,20 @@ public class PaymentApproveView extends CustomComponent {
 	private Label detailValue;
 	private Table table;
 	private Button downloadFile;
+	private Table attachmentTable;
+	private BeanItemContainer <ContractEventFile> paymentEventFileContainer;
 
 	private ContractPaymentDetailService contractPaymentDetailService;
+	
+	private ContractEventFileService contractEventFileService;
 	@Autowired
 	private ApplicationContext context;
-
+	
 	public PaymentApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
+		contractEventFileService = context.getBean(ContractEventFileService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -188,6 +200,70 @@ public class PaymentApproveView extends CustomComponent {
 		downloadFile.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(downloadFile);
 		mainLayout.setComponentAlignment(downloadFile, Alignment.MIDDLE_CENTER);
+		// zcx 附件下载
+		/**
+		 * 文件表格展示下载
+		 */
+		attachmentTable = new Table();
+		attachmentTable.addStyleName("erp-table erp-table-striped");
+		attachmentTable.setWidth("90%");
+		attachmentTable.setPageLength(3);
+		attachmentTable.setCaption("Payment attachments");
+
+		// 配置文件列表
+		paymentEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		attachmentTable.setContainerDataSource(paymentEventFileContainer);
+		attachmentTable.setColumnHeader("fileName", "File Name");
+		attachmentTable.setColumnHeader("upLoadUser", "UpLoad User");
+		attachmentTable.setColumnHeader("uploadTime", "File Upload Time");		
+		attachmentTable.setColumnHeader("action", "Action");
+
+		// 文件列表
+		
+		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUpLoadUser()==null)
+				      return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUploadTime()==null)
+				      return null;
+				else
+					return new Label(sdf.format(contractEventFile.getUploadTime()));
+			}
+		});
+		attachmentTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+				
+		
+				operationLayout.addComponents(downloadButton);
+
+				return operationLayout;
+			}
+		});
+
+		attachmentTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+		mainLayout.addComponent(attachmentTable);
+		
 
 		Panel panel = new Panel();
 		panel.setContent(mainLayout);
@@ -272,6 +348,13 @@ public class PaymentApproveView extends CustomComponent {
 		FileDownloader fileDownloader = new FileDownloader(
 				new StreamResource(template, counterPartyCode + "付款联系单TT.docx"));
 		fileDownloader.extend(downloadFile);
+		
+		// // 查询该显示该payment的附件 可下载。
+		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
+		paymentEventFileContainer.removeAllItems();
+		
+		List<ContractEventFile> list= contractEventFileService.findByEventLinkTypeAndEventLinkId("Payment",contractPayment.getId());
+		paymentEventFileContainer.addAll(list);
 
 	}
 }
