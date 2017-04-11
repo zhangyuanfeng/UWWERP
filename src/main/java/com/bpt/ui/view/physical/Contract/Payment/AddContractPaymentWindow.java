@@ -1,5 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Payment;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -19,6 +21,7 @@ import org.activiti.engine.runtime.ProcessInstance;
 import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.BankAccount;
 import com.bpt.entity.Company;
@@ -60,9 +63,6 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Upload.SucceededEvent;
-import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
@@ -70,9 +70,12 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -140,9 +143,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 	private BeanItemContainer<Item> itemContainer;
 
-	private FtpSource ftpSource;
+	private FtpHelper ftpSource;
 
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+	private Map<ContractEventFile,byte[]> contractEventFileMap = new HashMap<>();
 	private int j = 1;
 	private PaymentRefresh paymentRefresh;
 
@@ -431,7 +435,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		VerticalLayout attachmentLayout = new VerticalLayout();
 		attachmentLayout.setSpacing(true);
 
-		Label filename = new Label("Attachment upload");
+		Label name = new Label("Attachment upload");
 
 		FtpFileReceiver receiver = new FtpFileReceiver();
 
@@ -455,7 +459,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		attachmentTable.setColumnHeader("action", "Action");
 
 		// 文件列表
-
 		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -486,27 +489,44 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
 				String oldname = contractEventFile.getFileName();
 				String newName = contractEventFile.getFileLocation();
-				FileDownloader fileDownloader = new FileDownloader(
-						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+
+				FileDownloader fileDownloader = null;
+				// 考虑到暂时可能还没有保存到FTP以及数据库中，所以先判断
+				if(contractEventFile.getId()==null){ // 未存到FTP及数据库
+					fileDownloader = new FileDownloader(
+							new StreamResource(new StreamResource.StreamSource() {
+								@Override
+								public InputStream getStream() {
+									return new ByteArrayInputStream(contractEventFileMap.get(contractEventFile));
+								}
+							}, oldname));
+				}else{ // 未存到FTP及数据库
+					fileDownloader = new FileDownloader(
+							new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				}
+
 				fileDownloader.extend(downloadButton);
 
 				// Delete Button
 				Button deleteBtn = new Button(FontAwesome.TRASH_O);
 				deleteBtn.addClickListener(e -> {
-					// 删除
+					// delete
 					if (contractEventFile.getId() == null) {
 						// Delete this file from FTP
-						ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+						ftpSource.deleteFile(contractEventFile.getFileLocation());
 					} else {
 						// Delete this file from FTP
-						ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+						ftpSource.deleteFile(contractEventFile.getFileLocation());
 						// Delete this file from database
 						contractEventFileService.delete(contractEventFile);
 					}
+					// 从set中删除
 					contractEventFileList.remove(contractEventFile);
+					// 从Map中删除
+					contractEventFileMap.remove(contractEventFile);
 					paymentEventFileContainer.removeAllItems();
 					paymentEventFileContainer.addAll(contractEventFileList);
-					table.setPageLength(table.getItemIds().size());
+					attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
@@ -516,10 +536,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		attachmentTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
 
-		attachmentLayout.addComponents(filename, upload, attachmentTable);
+		attachmentLayout.addComponents(name, upload, attachmentTable);
 
 		// 点击上传
-		ftpSource = context.getBean(FtpSource.class, receiver);
+		ftpSource = context.getBean(FtpHelper.class, "/ERP/EventFile/");
 		upload.addSucceededListener(new SucceededListener() {
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
@@ -530,8 +550,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractEventFile.setUploadTime(new Date());
 				contractEventFile.setEventLinkType("Payment");
 				contractEventFile.setUpLoadUser(getCurrentUser());
-
+                // 添加到set中
 				contractEventFileList.add(contractEventFile);
+				// 添加到Map中
+				contractEventFileMap.put(contractEventFile,receiver.getFos().toByteArray());
+
 				paymentEventFileContainer.removeAllItems();
 				paymentEventFileContainer.addAll(contractEventFileList);
 			}
@@ -650,7 +673,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			// 批量新增Details
 			contractPaymentDetailService.save(contractPaymentDetails);
-			System.out.println("00000000000000000000000");
 			// 2.保存Event
 			ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
 
@@ -658,17 +680,18 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractShipmentEvent.setEventId(item);
 			contractShipmentEvent.setEventName("Payment Create");
 			contractShipmentEvent.setEventTime(new Date());
-			System.out.println("10000000000000000000000");
 			contractShipmentEventService.save(contractShipmentEvent);
-			System.out.println("20000000000000000000000");
 			// 3.保存付款及Event之后保存附件
 			for(ContractEventFile contractEventFile:contractEventFileList){
 				contractEventFile.setEventLinkId(contractPayment.getId());
 				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
-				ftpSource.uploadFileFtp();
+
+				byte[] contractMap = contractEventFileMap.get(contractEventFile);
+				// 上传到FTP
+				ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+				// 保存到库
 				contractEventFileService.save(contractEventFile);
 			}
-			System.out.println("30000000000000000000000");
 			commitAfter();
 		});
 
@@ -788,11 +811,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			contractShipmentEventService.save(contractShipmentEvent);
 
-			// 3.保存付款及Event之后保存附件
+			// 3.保存付款及Event之后再保存附件
 			for(ContractEventFile contractEventFile:contractEventFileList){
 				contractEventFile.setEventLinkId(contractPayment.getId());
 				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
-				ftpSource.uploadFileFtp();
+
+				byte[] contractMap = contractEventFileMap.get(contractEventFile);
+				// 上传到FTP
+				ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+				// 保存到库
 				contractEventFileService.save(contractEventFile);
 			}
 

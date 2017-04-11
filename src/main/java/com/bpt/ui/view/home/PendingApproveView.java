@@ -321,7 +321,6 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 
 	@Override
 	public void refresh() {
-		// TODO Auto-generated method stub
 		refreshPendingList();
 	}
 }

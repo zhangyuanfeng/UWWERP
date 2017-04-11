@@ -242,7 +242,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherPanel.setPanelHeight("300px");
 		otherPanel.setHeader("Contract Reference");
 
-		// 按钮
+		// 按钮-新增其他费用
 		Button addContract = new Button("New Cost");
 		otherPanel.addHeaderBtns(addContract);
 		addContract.addStyleName("erp-btn erp-primary");
@@ -250,7 +250,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context,
 					ContractDetailCostView.this);
 			addContractEventWindow.initNewCost(contract);
-			addContractEventWindow.setWidth("500px");
+			addContractEventWindow.setWidth("900px");
 			UI.getCurrent().addWindow(addContractEventWindow);
 		});
 

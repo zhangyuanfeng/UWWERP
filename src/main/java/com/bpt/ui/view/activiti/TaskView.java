@@ -121,8 +121,6 @@ public class TaskView extends CustomComponent implements BaseView,View {
 		tabSheet = new TabSheet();
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
-		
-
 		// 文档信息
 		documentInfoLayout = new VerticalLayout();
 		documentInfoLayout.addStyleName("123 erp-box-block erp-scrollable-y erp-p-0 erp-nobackground erp-noshadow erp-noborder");
@@ -372,35 +370,30 @@ public class TaskView extends CustomComponent implements BaseView,View {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
 		
 	}
 
 
 	@Override
 	public String getPathName() {
-		// TODO Auto-generated method stub
 		return null;
 	}
 
 
 	@Override
 	public FontAwesome getPathIcon() {
-		// TODO Auto-generated method stub
 		return null;
 	}
 
 
 	@Override
 	public String getViewName() {
-		// TODO Auto-generated method stub
 		return null;
 	}
 
 
 	@Override
 	public String getParentViewName() {
-		// TODO Auto-generated method stub
 		return null;
 	}
 

@@ -99,7 +99,7 @@ public class CostSearch extends CustomComponent {
 		addCost.addClickListener(e -> {
 			AddCostWindow addCostWindow = new AddCostWindow(context, costView);
 			addCostWindow.initNewCost(null);
-			addCostWindow.setWidth("500px");
+			addCostWindow.setWidth("1200px");
 			UI.getCurrent().addWindow(addCostWindow);
 		});
 	}
@@ -165,7 +165,7 @@ public class CostSearch extends CustomComponent {
 						ContractCost contractCost = contractCostService.findById(costResponse.getCostId());
 						AddCostWindow addCostWindow = new AddCostWindow(context, costView);
 						addCostWindow.initEditData(contractCost);
-						addCostWindow.setWidth("500");
+						addCostWindow.setWidth("1200");
 						UI.getCurrent().addWindow(addCostWindow);
 					});
 					editButton.addStyleName("link erp-txt-blue");
