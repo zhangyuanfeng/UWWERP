@@ -111,6 +111,9 @@ public class MarketElementTmpService {
 				marketElement.setValue(element.getValue());
 			}
 			
+//			marketElementTmpRepository.delete(element);
+//			marketElementRepository.save(marketElement);
+			
 			list.add(marketElement);
 			tmpList.add(element);
 		}
@@ -125,6 +128,12 @@ public class MarketElementTmpService {
 	}
 	
 	public void Rejected(List<MarketElementTmp> marketElementTmpList) {
+		if (ObjectUtils.isEmpty(marketElementTmpList))
+			return ;
+		
+//		for (MarketElementTmp element : marketElementTmpList) {
+//			delete(element);
+//		}
 		delete(marketElementTmpList);
 	}
 
