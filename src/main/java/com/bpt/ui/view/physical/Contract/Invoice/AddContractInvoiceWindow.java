@@ -1085,6 +1085,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 		}
 	}
+	}
 	public MessageBox deleteOffSetMessageBox(Object rowId){
 		// Offset删除提示框
 		MessageBox box = new MessageBox();
