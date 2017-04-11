@@ -11,7 +11,10 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.NoticeDebetDetail;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceDetailService;
@@ -44,7 +47,8 @@ public class SelectDebetInvoiceWindow extends Window {
 	private Button search;
 	private Table infoTable;
 	private Button submitBtn;
-
+	private Company counterparty;
+	
 	private List<ContractInvoice> contractInvoiceList;
 	private List<NoticeDebetDetail> selectNoticeDebetDetailList;
 	private List<NoticeDebetDetail> noticeDebetDetailList = new ArrayList<NoticeDebetDetail>();
@@ -59,6 +63,7 @@ public class SelectDebetInvoiceWindow extends Window {
 
 	public SelectDebetInvoiceWindow(AddNoticeDebetWindow addNoticeDebetWindow) {
 		this.addNoticeDebetWindow = addNoticeDebetWindow;
+		counterparty = new Company();
 	}
 
 	@PostConstruct
@@ -90,19 +95,19 @@ public class SelectDebetInvoiceWindow extends Window {
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
 		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
-		
+
 		Label space1 = new Label("");
 		space1.setWidth("10px");
-		
+
 		Label invoiceRef = new Label("Invoice Ref　");
 		invoiceRefValue = new TextField();
-		
+
 		Label space2 = new Label("");
 		space2.setWidth("10px");
 		// 查询按钮
 		search = new Button("Search");
 		search.addStyleName("erp-btn erp-primary");
-		
+
 		serachLayout.addComponent(Counterparty);
 		serachLayout.setComponentAlignment(Counterparty, Alignment.MIDDLE_RIGHT);
 		serachLayout.addComponent(CounterpartyValue);
@@ -141,7 +146,7 @@ public class SelectDebetInvoiceWindow extends Window {
 		infoTable.setColumnHeader("currency", "Currency");
 
 		infoTable.setPageLength(10);
-		
+
 		infoTable.addContainerProperty("select", CheckBox.class, null);
 		infoTable.addContainerProperty("invoiceType", Label.class, null);
 		infoTable.addContainerProperty("counterParty", Label.class, null);
@@ -150,7 +155,8 @@ public class SelectDebetInvoiceWindow extends Window {
 		infoTable.addContainerProperty("currency", Label.class, null);
 		infoTable.addContainerProperty("id", Label.class, null);
 
-		infoTable.setVisibleColumns("select", "id", "invoiceType", "counterParty", "invoiceDetail", "amount", "currency");
+		infoTable.setVisibleColumns("select", "id", "invoiceType", "counterParty", "invoiceDetail", "amount",
+				"currency");
 		return infoTable;
 
 	}
@@ -158,8 +164,7 @@ public class SelectDebetInvoiceWindow extends Window {
 	public void initEvent() {
 		// 搜索按钮
 		search.addClickListener(e -> {
-			if (CounterpartyValue.getValue() == null
-					&& StringUtils.isTrimEmpty(invoiceRefValue.getValue())) {
+			if (CounterpartyValue.getValue() == null && StringUtils.isTrimEmpty(invoiceRefValue.getValue())) {
 				Notification.show("Please enter a query condition.");
 				return;
 			}
@@ -169,7 +174,8 @@ public class SelectDebetInvoiceWindow extends Window {
 				tmp = (Company) CounterpartyValue.getValue();
 			}
 			// 根据公司找到该公司下有效的发票(不包括Draft,Request,Rejected,Cancel这四种状态的发票)
-			contractInvoiceList = contractInvoiceDetailService.findByCompanyAndInvoiceAndNotStatus(tmp.getId(), invoiceRefValue.getValue());
+			contractInvoiceList = contractInvoiceDetailService.findByCompanyAndInvoiceAndNotStatus(tmp.getId(),
+					invoiceRefValue.getValue());
 			// 向Tableh中添加发票数据
 			initData();
 		});
@@ -190,7 +196,7 @@ public class SelectDebetInvoiceWindow extends Window {
 							.findById(new Integer(id.getValue()).intValue());
 
 					noticeDebetDetail.setContractInvoice(contractInvoice);
-					if(!selectNoticeDebetDetailList.contains(noticeDebetDetail))
+					if (!selectNoticeDebetDetailList.contains(noticeDebetDetail))
 						selectNoticeDebetDetailList.add(noticeDebetDetail);
 				}
 			}
@@ -245,6 +251,18 @@ public class SelectDebetInvoiceWindow extends Window {
 	public void initData(List<NoticeDebetDetail> selectNoticeDebetDetailList) {
 		contractInvoiceList = new ArrayList<ContractInvoice>();
 		this.selectNoticeDebetDetailList = selectNoticeDebetDetailList;
+	}
+
+	public void initData(Company counterparty, List<NoticeDebetDetail> selectInvoiceDetailList) {
+
+		contractInvoiceList = new ArrayList<ContractInvoice>();
+		this.selectNoticeDebetDetailList = selectInvoiceDetailList;
+
+		if (counterparty != null) {
+			this.counterparty = counterparty;
+			CounterpartyValue.setValue(counterparty);
+		}
+		initData();
 	}
 
 }

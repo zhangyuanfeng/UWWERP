@@ -88,7 +88,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		HorizontalLayout serachLayout = new HorizontalLayout();
 		mainLayout.addComponent(serachLayout);
 
-		Label company = new Label("Company　");
+		Label company = new Label("Company");
 		companyComboBox = new ComboBox();
 		companyComboBox.setWidth("200px");
 		BeanItemContainer<Company> companyContainer = new BeanItemContainer<Company>(Company.class);
@@ -336,24 +336,15 @@ public class AddContractInvoiceDetailWindow extends Window {
 	}
 
 	public void initData(Company counterparty, Contract contract, List<ContractInvoiceDetail> selectInvoiceDetailList) {
-		// contractCostList = contractCostService.findByContract(contract);
+		
 		contractCostList = new ArrayList<ContractCost>();
 		this.selectInvoiceDetailList = selectInvoiceDetailList;
 		if (contract != null)
 			contractRefValue.setValue(contract.getContractId());
-		// if (ObjectUtils.isEmpty(selectInvoiceDetailList)) {
-		// counterparty = new Company();
-		// companyComboBox.setReadOnly(false);
-		// } else {
-		// counterparty =
-		// selectInvoiceDetailList.get(0).getContractCost().getCompany();
-		// companyComboBox.setValue(counterparty);
-		// companyComboBox.setReadOnly(true);
-		// }
+		
 		if (counterparty != null) {
 			this.counterparty = counterparty;
 			companyComboBox.setValue(counterparty);
-//			companyComboBox.setEnabled(false);
 		}
 		initData();
 	}

@@ -309,7 +309,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					this, companyService.findAll());
 			addContractInvoiceDetailWindow.initData((Company) CounterpartyValue.getValue(), contract,
 					InvoiceDetailList);
-			// addContractInvoiceDetailWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addContractInvoiceDetailWindow);
 		});
 

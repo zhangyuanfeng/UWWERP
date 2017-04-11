@@ -161,7 +161,7 @@ public class AddNoticeDebetWindow extends Window{
 		//添加发票按钮
 		addInvoiceBtn.addClickListener(e->{
 			SelectDebetInvoiceWindow window= context.getBean(SelectDebetInvoiceWindow.class,AddNoticeDebetWindow.this);
-			window.initData(noticeDebetDetailList);
+			window.initData((Company)counterPartyBox.getValue(),noticeDebetDetailList);
 			UI.getCurrent().addWindow(window);
 		});
 
@@ -238,11 +238,29 @@ public class AddNoticeDebetWindow extends Window{
 			}else if(invoice.getInvoiceRef().startsWith("P")){
 				totalAmount -= invoice.getAmount();
 			}
+				
+				
 		}
-
+		setCounterParty();
+		
 		amountValue.setValue(totalAmount.toString());
 
 		infoTable.setPageLength(infoTable.getItemIds().size());
+	}
+
+	private void setCounterParty() {
+		boolean enabled = noticeDebetDetailList.size()>0;
+		counterPartyBox.setEnabled(!enabled);		
+		
+		Company company = null;
+		if(noticeDebetDetailList.size()!=0){
+			NoticeDebetDetail detail = noticeDebetDetailList.get(0);
+			company = detail.getContractInvoice().getCounterpartyId();
+			
+		}
+		
+		counterPartyBox.setValue(company);
+				
 	}
 
 	public class RowDeleteListener implements Button.ClickListener {
