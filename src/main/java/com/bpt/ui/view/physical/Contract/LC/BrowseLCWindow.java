@@ -1,10 +1,8 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
 import java.math.BigDecimal;
-import java.text.DateFormat;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,11 +24,9 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.StreamResource;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
@@ -68,13 +64,15 @@ public class BrowseLCWindow extends Window {
 	private Label TranshipmentAllowedLabel;
 	private Label LCReferenceLabel;
 	private Label LCDescLabel;
-	private Label costDetailLabel;
+	//private Label costDetailLabel;
 	private Label LatestShipmentDateLabel;
 	private Label LatestOpenDateLabel;
+	private Label ActualLCExpiryDateValue;
 	private Table table;
 	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
 	private Button lcApplicationDownload;
-	private Button importApprovalDownload;
+	private Button importApprovalDownload;	
+
 	@Autowired
 	private LCResourceService lcResourceService;
 	@Autowired
@@ -354,6 +352,11 @@ public class BrowseLCWindow extends Window {
 		LCDesc.addStyleName("erp-control-label");
 		LCDescLabel = new Label();
 		LCDescLabel.addStyleName("erp-form-control");
+		
+		Label actualLCExpiryDate=new Label("Actual LC Expiry Date");
+		actualLCExpiryDate.addStyleName("erp-control-label");
+		ActualLCExpiryDateValue=new Label();
+		ActualLCExpiryDateValue.addStyleName("erp-form-control");		
 
 		Label LCType = new Label("L/C Type");
 		LCType.addStyleName("erp-control-label");
@@ -373,7 +376,9 @@ public class BrowseLCWindow extends Window {
 		financeGrid.addComponent(LCReference, 0, 0);
 		financeGrid.addComponent(LCReferenceLabel, 1, 0);
 		financeGrid.addComponent(LCDesc, 2, 0);
-		financeGrid.addComponent(LCDescLabel, 3, 0,5,0);
+		financeGrid.addComponent(LCDescLabel, 3, 0);
+		financeGrid.addComponent(actualLCExpiryDate, 4, 0);
+		financeGrid.addComponent(ActualLCExpiryDateValue, 5,0);		
 
 		financeGrid.addComponent(LCType, 0, 1);
 		financeGrid.addComponent(LCTypeLabel, 1, 1);
@@ -586,6 +591,8 @@ public class BrowseLCWindow extends Window {
 		LCDescLabel.setValue(letterofcredit.getLcShortDesc());
 		if (letterofcredit.getLatestShipmentDate() != null)
 			LatestShipmentDateLabel.setValue(sdf.format(letterofcredit.getLatestShipmentDate()));
+		if(letterofcredit.getActualLCExpiryDate()!=null)
+		ActualLCExpiryDateValue.setValue(sdf.format(letterofcredit.getActualLCExpiryDate()));
 			
 		List<LcResourceMapping> LcResourceMappingList = lcResourceService.findByLetterofcredit(letterofcredit);
 		LcResourceMappingContainer.removeAllItems();

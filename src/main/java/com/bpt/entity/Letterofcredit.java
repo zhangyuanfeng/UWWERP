@@ -207,6 +207,9 @@ public class Letterofcredit implements Serializable, BaseEntity {
 
 	@Column(name = "expiry_date_desc")
 	private String expiryDateDesc;
+	
+	@Column(name = "actual_lc_expiry_date")
+	private Date actualLCExpiryDate;
 
 	public Letterofcredit() {
 	}
@@ -658,6 +661,15 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	public void setDocReciveDate(Date docReciveDate) {
 		this.docReciveDate = docReciveDate;
 	}
+		
+
+	public Date getActualLCExpiryDate() {
+		return actualLCExpiryDate;
+	}
+
+	public void setActualLCExpiryDate(Date actualLCExpiryDate) {
+		this.actualLCExpiryDate = actualLCExpiryDate;
+	}
 
 	@Override
 	public int hashCode() {
@@ -972,6 +984,11 @@ public class Letterofcredit implements Serializable, BaseEntity {
 			if (other.usanceDays != null)
 				return false;
 		} else if (!usanceDays.equals(other.usanceDays))
+			return false;
+		if (actualLCExpiryDate == null) {
+			if (other.actualLCExpiryDate != null)
+					return false;
+		} else if (!actualLCExpiryDate.equals(other.actualLCExpiryDate))
 			return false;
 		return true;
 	}
