@@ -45,6 +45,7 @@ import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -59,11 +60,10 @@ public class MarketElementTmpSearch extends CustomComponent {
 	@Autowired
 	private MarketElementTmpService marketElementTmpService;
 
-	private BeanItemContainer<MarketElementTmpResponse> container;
 	private MarketElementTmpRequest marketElementTmpRequest = new MarketElementTmpRequest();
 	
 	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
-	private List<Map<String, Object>> datas = null;
+	private List<MarketElementTmpResponse> datas = null;
 	
 	private PagedFilterTable<IndexedContainer> pagedFilterTable;
 	private Map<Integer, MarketElementTmp> selectedMap = new HashMap<Integer, MarketElementTmp>();
@@ -73,17 +73,21 @@ public class MarketElementTmpSearch extends CustomComponent {
 	}
 
 	public void updateData() {
-		List<MarketElementTmpResponse> marketElementTmpResponses = 
-				marketElementTmpSearchService.findMarketElementTmpBySql(marketElementTmpRequest);
+		datas = marketElementTmpSearchService.findMarketElementTmpBySql(marketElementTmpRequest);
 
-		container.removeAllItems();
-		container.addAll(marketElementTmpResponses);
-		
 		selectedMap.clear();
+		
+		tabsMap.put("Select", CheckBox.class.getName());
+		tabsMap.put("Date", Date.class.getName());
+		tabsMap.put("Index Name", String.class.getName());
+		tabsMap.put("Index Code", String.class.getName());
+		tabsMap.put("Index Value", Double.class.getName());
+		tabsMap.put("Action", HorizontalLayout.class.getName());
 	}
 
 	@PostConstruct
 	private void init() throws ReadOnlyException, UnsupportedEncodingException {
+		updateData();
 		initUI();
 	}
 
@@ -102,10 +106,9 @@ public class MarketElementTmpSearch extends CustomComponent {
 
 		// 表格
 		pagedFilterTable = buildPagedFilterTable();
-		mainLayout.setSpacing(true);
-		mainLayout.setMargin(true);
 		mainLayout.addComponent(pagedFilterTable);
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
+		mainLayout.setExpandRatio(pagedFilterTable, 1);
 	}
 	
 	private CssLayout buildOperationBar() {
@@ -116,24 +119,32 @@ public class MarketElementTmpSearch extends CustomComponent {
 		CheckBox checkBox = new CheckBox();
 		mainLayout.addComponent(checkBox);
 		
-		checkBox.setCaption("Select All　");
-		checkBox.addStyleName("erp-checkbox");
+		checkBox.setCaption("Select All");
+		
 		checkBox.addValueChangeListener(new ValueChangeListener() {
-
 			@Override
 			public void valueChange(ValueChangeEvent event) {
-				if (checkBox.getValue()) {
+				for (Iterator<?> iterator = pagedFilterTable.getItemIds().iterator(); iterator.hasNext();) {
 					
-					Collection<?> dd = pagedFilterTable.getListeners(ValueChangeListener.class);
+					int iteratorId = (Integer) iterator.next();
 
-					for (Iterator<?> i = pagedFilterTable.getItemIds().iterator(); i.hasNext();) {
+					com.vaadin.data.Item item = pagedFilterTable.getItem(iteratorId);
+					
+					CheckBox tmp = (CheckBox) (item.getItemProperty("Select").getValue());
+					
+					if (checkBox.getValue()) {
+						tmp.setValue(true);
 						
-						Object obj = i.next();
+						Integer elementId = Integer.valueOf(tmp.getId());
+						MarketElementTmp marketElementTmp = marketElementTmpService.findById(elementId);
 						
-						MarketElementTmpResponse response = (MarketElementTmpResponse) i.next();
-
+						selectedMap.put(elementId, marketElementTmp);
+					} else {
+						tmp.setValue(false);
 					}
-				} else {
+				}
+				
+				if (!checkBox.getValue()) {
 					selectedMap.clear();
 				}
 			}
@@ -234,156 +245,13 @@ public class MarketElementTmpSearch extends CustomComponent {
 		return mainLayout;
 	}
 
-/*	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
-		table.setSizeFull();
-		table.setFilterBarVisible(true);
-		table.addStyleName("erp-table erp-table-striped");
-
-		table.setSelectable(true);
-		table.setImmediate(true);
-		table.setMultiSelect(true);
-
-		table.setRowHeaderMode(RowHeaderMode.INDEX);
-		table.setColumnReorderingAllowed(true);
-		table.setColumnCollapsingAllowed(true);
-		
-		table.setFilterDecorator(new MarketElementTmpDecorator());
-
-		table.addGeneratedColumn("action", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				MarketElementTmpResponse response = (MarketElementTmpResponse) itemId;
-				
-				HorizontalLayout operationLayout = new HorizontalLayout();
-				
-				Button AgreeBtn = new Button("Agree");
-				operationLayout.addComponent(AgreeBtn);
-				
-				AgreeBtn.addStyleName("link erp-txt-blue");
-				
-				AgreeBtn.addClickListener(e -> {
-
-					// 消息提示框
-					MessageBox box = new MessageBox();
-					box.setBtnConfirmIcon();
-					box.setInfo("Do You Want to Agree this Index data ?");
-					box.setYesBtnEvent(new ClickListener() {
-						@Override
-						public void buttonClick(ClickEvent event) {
-							// 保存的提示确认框
-							box.close();
-							
-							MarketElementTmp marketElementTmp = marketElementTmpService.findById(response.getElementId());
-							marketElementTmpService.approved(marketElementTmp);
-							updateData();
-						}
-					});
-					
-					box.setNoBtnEvent(new ClickListener() {
-						@Override
-						public void buttonClick(ClickEvent event) {
-							box.close();
-						}
-					});
-					
-					UI.getCurrent().addWindow(box);
-					
-				  });
-				
-				Button RejectBtn = new Button("Reject");
-				operationLayout.addComponent(RejectBtn);
-				
-				RejectBtn.addStyleName("link erp-txt-blue");
-				
-				RejectBtn.addClickListener(e -> {
-
-					// 消息提示框
-					MessageBox box = new MessageBox();
-					box.setBtnConfirmIcon();
-					box.setInfo("Do You Want to Reject this Index data ?");
-					box.setYesBtnEvent(new ClickListener() {
-						@Override
-						public void buttonClick(ClickEvent event) {
-							// 保存的提示确认框
-							box.close();
-							
-							MarketElementTmp marketElementTmp = marketElementTmpService.findById(response.getElementId());
-							marketElementTmpService.Rejected(marketElementTmp);
-							updateData();
-						}
-					});
-					
-					box.setNoBtnEvent(new ClickListener() {
-						@Override
-						public void buttonClick(ClickEvent event) {
-							box.close();
-						}
-					});
-					
-					UI.getCurrent().addWindow(box);
-					
-				  });
-
-				return operationLayout;
-			}
-		});
-		
-		table.addGeneratedColumn("select", new ColumnGenerator() {
-			@Override
-			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				MarketElementTmpResponse response = (MarketElementTmpResponse) itemId;
-				
-				HorizontalLayout operationLayout = new HorizontalLayout();
-				
-				CheckBox checkBox = new CheckBox();
-				operationLayout.addComponent(checkBox);
-				
-				checkBox.setId(StringUtils.ObjectToString(response.getElementId()));
-				checkBox.addStyleName("erp-checkbox");
-				checkBox.addValueChangeListener(new ValueChangeListener() {
-
-					@Override
-					public void valueChange(ValueChangeEvent event) {
-						if (checkBox.getValue()) {
-							MarketElementTmp marketElementTmp = marketElementTmpService.findById(response.getElementId());
-							selectedMap.put(response.getElementId(), marketElementTmp);
-						} else {
-							selectedMap.remove(response.getElementId());
-						}
-					}
-				});
-				
-				return operationLayout;
-			}
-		});
-
-		container = new BeanItemContainer<>(MarketElementTmpResponse.class);
-		table.setContainerDataSource(container);
-
-		// 控制标题
-		table.setColumnHeader("select", "Select");
-		table.setColumnHeader("elementDate", "Date");
-		table.setColumnHeader("componentName", "Index Name");
-		table.setColumnHeader("componentCode", "Index Code");
-		table.setColumnHeader("elementValue", "Index Value");
-		table.setColumnHeader("action", "Action");
-
-		// 控制排序和字段
-		table.setVisibleColumns("select", "elementDate", "componentName", "componentCode", "elementValue", "action");
-
-		return table;
-	}
-*/
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable()
 			throws ReadOnlyException, UnsupportedEncodingException {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
+		filterTable.setSizeFull();
+		filterTable.addStyleName("erp-table erp-table-striped");
+		
 		filterTable.setPageLength(10);
-		filterTable.setWidth("100%");
-
-		filterTable.setFilterDecorator(new OperationFilterDecorator());
-		filterTable.setFilterGenerator(new OperationFilterGenerator());
-
 		filterTable.setFilterBarVisible(true);
 
 		filterTable.setSelectable(true);
@@ -391,11 +259,14 @@ public class MarketElementTmpSearch extends CustomComponent {
 		filterTable.setMultiSelect(true);
 
 		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-
 		filterTable.setColumnCollapsingAllowed(true);
-
 		filterTable.setColumnReorderingAllowed(true);
+		
+		filterTable.setFilterDecorator(new MarketElementTmpDecorator());
+		filterTable.setFilterGenerator(new OperationFilterGenerator());
+		
 		filterTable.setContainerDataSource(buildContainer());
+		
 		return filterTable;
 	}
 	
@@ -405,9 +276,9 @@ public class MarketElementTmpSearch extends CustomComponent {
 		// 列名List
 		List<String> tabs = new ArrayList<String>();
 		// 处理列名Map
-		Iterator<?> iter = tabsMap.entrySet().iterator();
-		while (iter.hasNext()) {
-			Map.Entry entry = (Map.Entry) iter.next();
+		Iterator<Entry<String, Object>> iterator = tabsMap.entrySet().iterator();
+		while (iterator.hasNext()) {
+			Entry<String, Object> entry = iterator.next();
 			Object key = entry.getKey();
 			Object val = entry.getValue();
 			// 给列名赋值
@@ -419,24 +290,113 @@ public class MarketElementTmpSearch extends CustomComponent {
 			tabs.add(key.toString());
 		}
 		
-		if (datas != null && datas.size() > 0) {
+		if (!ObjectUtils.isEmpty(datas)) {
 			int i = 0;
-			for (Map dMap : datas) {
+			for (MarketElementTmpResponse response : datas) {
 				cont.addItem(i);
+				
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
-						if (dMap.get(cp) != null) {
-							if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof BigDecimal
-									|| dMap.get(cp) instanceof Double) {
-								cont.getContainerProperty(i, cp).setValue(Double.valueOf(dMap.get(cp).toString()));
-							} else if (dMap.get(cp) instanceof Timestamp) {
-								Date d=new Date(((Timestamp) dMap.get(cp)).getTime());
-								cont.getContainerProperty(i, cp).setValue(d);
-							} else if (dMap.get(cp) instanceof Date) {
-								cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-							} else {
-								cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-							}
+						if (cp.equals("Select")) {
+							CheckBox checkBox = new CheckBox();
+							
+							checkBox.setId(StringUtils.ObjectToString(response.getElementId()));
+//							checkBox.addStyleName("erp-checkbox");
+							
+							checkBox.addValueChangeListener(new ValueChangeListener() {
+								@Override
+								public void valueChange(ValueChangeEvent event) {
+									if (checkBox.getValue()) {
+										MarketElementTmp marketElementTmp = marketElementTmpService.findById(response.getElementId());
+										selectedMap.put(response.getElementId(), marketElementTmp);
+									} else {
+										selectedMap.remove(response.getElementId());
+									}
+								}
+							});
+							
+							cont.getContainerProperty(i, cp).setValue(checkBox);
+						} else if (cp.equals("Action")) {
+							HorizontalLayout operationLayout = new HorizontalLayout();
+							
+							Button AgreeBtn = new Button("Agree");
+							operationLayout.addComponent(AgreeBtn);
+							
+							AgreeBtn.addStyleName("link erp-txt-blue");
+							
+							AgreeBtn.addClickListener(e -> {
+
+								// 消息提示框
+								MessageBox box = new MessageBox();
+								box.setBtnConfirmIcon();
+								box.setInfo("Do You Want to Agree this Index data ?");
+								box.setYesBtnEvent(new ClickListener() {
+									@Override
+									public void buttonClick(ClickEvent event) {
+										// 保存的提示确认框
+										box.close();
+										
+										MarketElementTmp marketElementTmp = marketElementTmpService.findById(response.getElementId());
+										marketElementTmpService.approved(marketElementTmp);
+										updateData();
+									}
+								});
+								
+								box.setNoBtnEvent(new ClickListener() {
+									@Override
+									public void buttonClick(ClickEvent event) {
+										box.close();
+									}
+								});
+								
+								UI.getCurrent().addWindow(box);
+								
+							  });
+							
+							Button RejectBtn = new Button("Reject");
+							operationLayout.addComponent(RejectBtn);
+							
+							RejectBtn.addStyleName("link erp-txt-blue");
+							
+							RejectBtn.addClickListener(e -> {
+
+								// 消息提示框
+								MessageBox box = new MessageBox();
+								box.setBtnConfirmIcon();
+								box.setInfo("Do You Want to Reject this Index data ?");
+								box.setYesBtnEvent(new ClickListener() {
+									@Override
+									public void buttonClick(ClickEvent event) {
+										// 保存的提示确认框
+										box.close();
+										
+										MarketElementTmp marketElementTmp = marketElementTmpService.findById(response.getElementId());
+										marketElementTmpService.Rejected(marketElementTmp);
+										updateData();
+									}
+								});
+								
+								box.setNoBtnEvent(new ClickListener() {
+									@Override
+									public void buttonClick(ClickEvent event) {
+										box.close();
+									}
+								});
+								
+								UI.getCurrent().addWindow(box);
+								
+							  });
+							
+							cont.getContainerProperty(i, cp).setValue(operationLayout);
+						} else if (cp.equals("Date")) {
+							Date date = new Date(response.getElementDate().getTime());
+							cont.getContainerProperty(i, cp).setValue(date);
+						} else if (cp.equals("Index Name")) {
+							cont.getContainerProperty(i, cp).setValue(response.getComponentName());
+						} else if (cp.equals("Index Code")) {
+							cont.getContainerProperty(i, cp).setValue(response.getComponentCode());
+						} else if (cp.equals("Index Value")) {
+							cont.getContainerProperty(i, cp).setValue(response.getElementValue());
 						}
 					}
 				}

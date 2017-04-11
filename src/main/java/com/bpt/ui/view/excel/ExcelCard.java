@@ -32,7 +32,10 @@ public class ExcelCard extends CustomComponent {
 			modluleIcon.addStyleName("excelView-date");
 		}else if(excelType.getModule().equals("市场数据查询")){
 			modluleIcon.addStyleName("excelView-data");
+		}else if(excelType.getModule().equals("市场数据审批")){
+			modluleIcon.addStyleName("excelView-data");
 		}
+		
 		mainLayout.addComponent(modluleIcon);
 		mainLayout.setComponentAlignment(modluleIcon, Alignment.MIDDLE_CENTER);
 				
