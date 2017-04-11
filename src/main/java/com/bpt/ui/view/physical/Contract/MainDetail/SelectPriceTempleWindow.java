@@ -1,4 +1,5 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -13,9 +14,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
-import com.bpt.entity.ItemGroup;
 import com.bpt.entity.PriceTemplate;
-import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.PriceTemplateService;
 import com.bpt.util.NotificationUtil;
 import com.vaadin.data.Property.ValueChangeEvent;
@@ -29,7 +28,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
@@ -45,21 +43,21 @@ public class SelectPriceTempleWindow extends Window {
 	private BeanItemContainer<PriceTemplate> templeContainer;
 	@Autowired
 	private PriceTemplateService priceTemplateService;
-	@Autowired
-	private ContractresourcePriceService contractresourcePriceService;
 	private Map<Integer, PriceTemplate> tempMap = new HashMap<>();
 	private Set<String> priceSet = new HashSet<String>();
 	private Set<String> selectedSet = new HashSet<String>();
 	private Contractresource contractResource;
 	private AfterSelectPriceTemplate after;
+	// 首款还是尾款
 	private Item priceType;
 
 	public SelectPriceTempleWindow(Item priceType, Contractresource contractResource, AfterSelectPriceTemplate after) {
 		this.priceType = priceType;
 		this.contractResource = contractResource;
 		List<ContractResourcePrice> contractResourcePrices = contractResource.getContractResourcePrices();
+		// 获取当前资源的价格，然后根据首款还是尾款过滤出相应的价格，然后将价格名称存起来，用来控制同一价格名称的价格只允许选择一个。
 		for (ContractResourcePrice contractResourcePrice : contractResourcePrices) {
-			if (priceType.getId() == contractResourcePrice.getPriceType().getId()) {
+			if (priceType.getId().equals(contractResourcePrice.getPriceType().getId())) {
 				priceSet.add(contractResourcePrice.getComponentName());
 			}
 		}
@@ -119,7 +117,6 @@ public class SelectPriceTempleWindow extends Window {
 				after.afterSelected(contractResourcePrices);
 			} catch (Exception se) {
 				Notification.show("Something is wrong!");
-				// System.out.println(se.getMessage());
 				submit.setEnabled(true);
 			}
 			close();
