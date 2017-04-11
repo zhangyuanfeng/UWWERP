@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.intention.detail;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -390,7 +391,12 @@ public class AddIntentionCommodityWindow extends Window {
 					}else{
 						submit.setEnabled(true);
 					}
-				}
+				}else {
+					Calendar c = Calendar.getInstance();
+					c.setTime(laycanStartDateValue.getValue());
+					c.set(Calendar.DAY_OF_YEAR, c.get(Calendar.DAY_OF_YEAR)+9);
+					laycanEndDateValue.setValue(c.getTime());
+				} 
 				
 				if (latestShipmentDateValue.getValue() != null) {
 					if (laycanStartDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
@@ -728,7 +734,12 @@ public class AddIntentionCommodityWindow extends Window {
 			if (!StringUtils.isTrimEmpty(msg)) {
 				Notification.show(msg);
 				submit.setEnabled(true);
-				
+				return;
+			}
+			
+			if(laycanStartDateValue.getValue()!=null && laycanEndDateValue.getValue()==null){
+				NotificationUtil.error("Laycan End Date can not be null.");
+				submit.setEnabled(false);
 				return;
 			}
 			
