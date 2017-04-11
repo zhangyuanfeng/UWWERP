@@ -1,5 +1,6 @@
 package com.bpt.ui;
 
+import java.util.Date;
 import java.util.Locale;
 
 import javax.servlet.http.Cookie;
@@ -8,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.User;
+import com.bpt.entity.UserLogin;
+import com.bpt.service.UserLoginService;
 import com.bpt.service.UserService;
 import com.bpt.ui.event.LoginEvent;
 import com.bpt.ui.event.LogoutEvent;
@@ -40,6 +43,8 @@ public class MainUI extends UI {
 
 	@Autowired
 	private UserService userservice;
+	@Autowired
+	private UserLoginService userLoginservice;
 	@Autowired
 	private SpringViewProvider provider;
 	// 事件总线
@@ -158,6 +163,11 @@ public class MainUI extends UI {
 				  return;
 			   }			
 			VaadinSession.getCurrent().setAttribute(User.class.getName(), user);
+			
+			UserLogin userLogin = new UserLogin();
+			userLogin.setUser(user);
+			userLogin.setLogtime(new Date());
+			userLoginservice.save(userLogin);
 
 			if (event.getKeep().equals("Y")) {
 				int time = 60 * 60 * 24;

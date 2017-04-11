@@ -1036,6 +1036,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		box.setNoBtnEvent(e->{box.close();});
 		return box;
 	}
+	
 	public void deleteCost(Object rowId){
 
 		com.vaadin.data.Item item = table.getItem(rowId);
@@ -1060,6 +1061,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		calculateAmount();
 
 	}
+	
 	public class offsetRowDeleteListener implements Button.ClickListener {
 		Object rowId;
 
@@ -1079,7 +1081,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					contractInvoiceOffsetService.delete(InvoiceDetail);
 				}
 				linkInvoiceTable.removeItem(rowId);
-			UI.getCurrent().addWindow(deleteOffSetMessageBox(rowId));
+				UI.getCurrent().addWindow(deleteOffSetMessageBox(rowId));
+			}
 		}
 	}
 	public MessageBox deleteOffSetMessageBox(Object rowId){
