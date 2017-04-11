@@ -849,6 +849,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				}
 				calculateAmount();
 			});
+			// 关联发票的删除
 			Button remove = new Button("Remove");
 			remove.addClickListener(new offsetRowDeleteListener(new Integer(k)));
 
@@ -1067,6 +1068,17 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 
 		public void buttonClick(ClickEvent event) {
+			com.vaadin.data.Item item = linkInvoiceTable.getItem(rowId);
+			Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
+			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRef(invoiceRef.getValue());
+			 
+			if (contractInvoice.getId() != null) {
+				ContractInvoiceOffset InvoiceDetail = contractInvoiceOffsetService
+						.findByContractInvoiceAndLinkContractInvoice(contractInvoice, linkInvoice);
+				if (InvoiceDetail != null) {
+					contractInvoiceOffsetService.delete(InvoiceDetail);
+				}
+				linkInvoiceTable.removeItem(rowId);
 			UI.getCurrent().addWindow(deleteOffSetMessageBox(rowId));
 		}
 	}

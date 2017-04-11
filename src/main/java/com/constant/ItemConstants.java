@@ -99,7 +99,7 @@ public class ItemConstants {
 	public static final int ITEM_INVOICE_COMPLETED = 64;
 	// 开票完成
 	public static final int ITEM_INVOICE_REJECTED = 65;
-	// 开票完成
+	// 开票取消
 	public static final int ITEM_INVOICE_CANCEL = 67;
 	// 发票草稿
 	public static final int ITEM_INVOICE_DRAFT = 61;
@@ -115,6 +115,7 @@ public class ItemConstants {
 	public static final int ITEM_LC_Approved = 45;
 	// 信用证申请中
 	public static final int ITEM_LC_Submited = 148;
+
 	//信用证改证申请
 	public static final int ITEM_LC_AMEND=254;
 	//信用证改证申请
@@ -152,6 +153,8 @@ public class ItemConstants {
 	public static final int ITEM_PHYSICAL_COMPONENT = 256;
 	// 付款草稿
 	public static final int ITEM_PAYMENT_DRAFT = 35;
+	// 取消付款
+	public static final int ITEM_PAYMENT_CANCEL = 68;
 	// 申请付款
 	public static final int ITEM_PAYMENT_REQUEST = 36;	
 	// 待付款
