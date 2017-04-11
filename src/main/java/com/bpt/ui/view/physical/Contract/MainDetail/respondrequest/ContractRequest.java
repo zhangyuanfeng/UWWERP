@@ -18,7 +18,7 @@ public class ContractRequest {
 	public List<ContractRespond> queryContract(ContractRespond contractRespond) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
-		String sql = " select c.id as contractId,  c.contract_id as contractRef,itm.name AS roleName,cs.status_name as statusName,"
+		String sql = " select c.id as contractId, c.status_id as statusId, c.contract_id as contractRef,itm.name AS roleName,cs.status_name as statusName,"
 				+ "  u.userid as operationUser,rr.resourceRef as contractResourceRef, "
 				+ "  co.company_code as counterparty, cr.commodityName AS commodity,  cr.quantity,"
 				+ "	 cr.price_short_form as price,  c.offer_date as offerDate, c.create_time, cr.name  as origin, "

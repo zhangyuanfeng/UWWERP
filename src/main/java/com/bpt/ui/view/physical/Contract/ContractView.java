@@ -17,6 +17,8 @@ import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractReque
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.SearchContractWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
+import com.bpt.ui.view.physical.Contract.amendcontract.AddAmendContractWindow;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -152,6 +154,7 @@ public class ContractView extends CustomComponent implements BaseView {
         
 		filterTable.setColumnHeader("contractRef", "Ctr NO.");
 		filterTable.setColumnHeader("statusName", "Contract Status");
+		filterTable.setColumnHeader("statusId", "Contract Status id");
 		filterTable.setColumnHeader("contractResourceRef", "Contract Resource Ref");
 		filterTable.setColumnHeader("roleName", "Contract Role");
 		filterTable.setColumnHeader("shipName", "Name of vessel");
@@ -239,7 +242,21 @@ public class ContractView extends CustomComponent implements BaseView {
 					window.initBrowseData(contractService.findByContractId(contractRespond.getContractRef()));
 					window.setWidth("1200px");
 					UI.getCurrent().addWindow(window);
-				});				
+				});
+				
+				if (contractRespond.getStatusId()==ItemConstants.CONTRACT_STATUS_ContractConfirmed||contractRespond.getStatusId()==ItemConstants.CONTRACT_STATUS_ContractSigned){
+
+					Button AmendBtn=new Button("Amend");
+					horLayout.addComponent(AmendBtn);
+					AmendBtn.addStyleName("link erp-txt-blue");
+					AmendBtn.addClickListener(e->{
+						AddAmendContractWindow window = context.getBean(AddAmendContractWindow.class);
+						window.setWidth("1200px");
+						UI.getCurrent().addWindow(window);
+					});
+					
+				}
+				
 				return horLayout;
 			}
 		});

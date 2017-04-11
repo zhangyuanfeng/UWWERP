@@ -16,6 +16,8 @@ public class ContractRespond {
 	private String contractResourceRef;
 	// 合同出口、进口
 	private String roleName;
+	//状态id
+	private int statusId;
 	// 状态
 	private String statusName;
 	// 业务员
@@ -247,6 +249,14 @@ public class ContractRespond {
 
 	public void setRoleName(String roleName) {
 		this.roleName = roleName;
+	}
+
+	public int getStatusId() {
+		return statusId;
+	}
+
+	public void setStatusId(int statusId) {
+		this.statusId = statusId;
 	}
 
 }
