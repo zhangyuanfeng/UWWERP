@@ -27,7 +27,7 @@ public interface PortRepository extends CrudRepository<Port, Integer> {
 
 	public List<Port> findAll();
 	
-	@Query("select t from Port t where lower(t.name) like :condition% or lower(t.desc) like :condition% or lower(t.place.city) like :condition% or lower(t.place.province) like :condition% or lower(t.place.country) like :condition%")
+	@Query("select t from Port t where lower(t.name) like :condition% or lower(t.desc) like :condition%")
 	public List<Port> queryByCondition(@Param("condition") String condition);
 
 	public int countByPlace(Place place);
