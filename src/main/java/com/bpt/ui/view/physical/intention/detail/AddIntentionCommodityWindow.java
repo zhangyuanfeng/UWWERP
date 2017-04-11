@@ -315,6 +315,8 @@ public class AddIntentionCommodityWindow extends Window {
 		gridLayout.setComponentAlignment(PriceShortForm, Alignment.MIDDLE_CENTER);
 		PriceShortFormValue = new TextField();
 		PriceShortFormValue.addStyleName("erp-form-control");
+		PriceShortFormValue.setRequired(true);
+		PriceShortFormValue.setRequiredError("Price Short Form can not be null.");
 		PriceShortFormValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
 		gridLayout.addComponent(PriceShortFormValue, 1, 4, 3, 4);
@@ -844,6 +846,10 @@ public class AddIntentionCommodityWindow extends Window {
 		}
 		if (currencyValue.getValue() == null || currencyValue.getValue().equals("")) {
 			NotificationUtil.error("Currency cannot be null");
+			return;
+		}
+		if (PriceShortFormValue.getValue() == null || PriceShortFormValue.getValue().equals("")) {
+			NotificationUtil.error("Price Short Form can not be null.");
 			return;
 		}
 		if (loadPortValue.getValue() == null || loadPortValue.getValue().equals("")) {
