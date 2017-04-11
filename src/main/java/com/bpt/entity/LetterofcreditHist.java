@@ -213,6 +213,9 @@ public class LetterofcreditHist implements Serializable {
 	
 	@Column(name = "doc_recive_date")
 	private Date docReciveDate;
+	
+	@Column(name = "actual_lc_expiry_date")
+	private Date actualLCExpiryDate;
 
 	
 	public LetterofcreditHist() {
@@ -688,6 +691,14 @@ public class LetterofcreditHist implements Serializable {
 	public void setDocReciveDate(Date docReciveDate) {
 		this.docReciveDate = docReciveDate;
 	}
+		
+	public Date getActualLCExpiryDate() {
+		return actualLCExpiryDate;
+	}
+
+	public void setActualLCExpiryDate(Date actualLCExpiryDate) {
+		this.actualLCExpiryDate = actualLCExpiryDate;
+	}
 
 	public void paste(Object obj) {
 		// TODO Auto-generated method stub
@@ -748,6 +759,7 @@ public class LetterofcreditHist implements Serializable {
 		this.expiryDateDesc = lc.getExpiryDateDesc();
 		this.dueDate = lc.getDueDate();
 		this.docReciveDate = lc.getDocReciveDate();
+		this.actualLCExpiryDate=lc.getActualLCExpiryDate();
 
 	}
 }

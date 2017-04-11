@@ -3,22 +3,15 @@ package com.bpt.ui.view.finance.LC;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Vector;
 
-import org.activiti.engine.FormService;
-import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
-import org.activiti.engine.repository.ProcessDefinition;
-import org.activiti.engine.runtime.ProcessInstance;
 import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Company;
-import com.bpt.entity.Contract;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
@@ -28,8 +21,6 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
-import com.bpt.ui.view.physical.Contract.ContractView;
-import com.bpt.util.ObjectUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -47,7 +38,6 @@ import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -86,6 +76,7 @@ public class EditLCWindow extends Window {
 	private DateField LCDateValue;
 	private TextField LCReferenceValue;
 	private TextField LCDescValue;
+	private DateField ActualLCExpiryDateValue;
 	
 	private Button save;
 	
@@ -108,13 +99,7 @@ public class EditLCWindow extends Window {
 	private List<LcResourceMapping> LcResourceMappingList;
 	
 	private LCFinanceRefresh lcRefresh;
-	
-	@Autowired
-	private RepositoryService repositoryService;
-
-	@Autowired
-	private FormService formService;
-	
+		
 	private TaskService taskService;
 	
 	public EditLCWindow(@Autowired ApplicationContext context, LCFinanceRefresh lcRefresh)  {  
@@ -131,12 +116,8 @@ public class EditLCWindow extends Window {
 		
 		lcResourceService = context.getBean(LCResourceService.class);
 		
-		LcResourceMappingList = new Vector(); 
-		
-		repositoryService = context.getBean(RepositoryService.class);
-		
-		formService = context.getBean(FormService.class);
-		
+		LcResourceMappingList = new Vector<LcResourceMapping>(); 
+				
 		taskService = context.getBean(TaskService.class);
 		
 		//Panel panel = new Panel();
@@ -423,6 +404,12 @@ public class EditLCWindow extends Window {
 			}
 		});
 		
+		Label actualLCExpiryDate=new Label("Actual LC Expiry Date");
+		actualLCExpiryDate.addStyleName("erp-form-label");
+		ActualLCExpiryDateValue=new DateField();
+		ActualLCExpiryDateValue.addStyleName("erp-form-control");
+		ActualLCExpiryDateValue.setDateFormat("yyyy-MM-dd");
+		
 		Label LCType = new Label("L/C Type");
 		LCType.addStyleName("erp-form-label");
 		LCTypeValue = new ComboBox();
@@ -457,6 +444,8 @@ public class EditLCWindow extends Window {
 		financeGrid.addComponent(LCReferenceValue, 1, 0);	
 		financeGrid.addComponent(LCDesc, 2, 0);
 		financeGrid.addComponent(LCDescValue, 3, 0);
+		financeGrid.addComponent(actualLCExpiryDate, 4, 0);
+		financeGrid.addComponent(ActualLCExpiryDateValue, 5, 0);
 		
 		financeGrid.addComponent(LCType, 0, 1);
 		financeGrid.addComponent(LCTypeValue, 1, 1);	
@@ -498,6 +487,7 @@ public class EditLCWindow extends Window {
 			lc.setLcDate(LCDateValue.getValue());
 			lc.setLcReference(LCReferenceValue.getValue());
 			lc.setLcShortDesc(LCDescValue.getValue());
+			lc.setActualLCExpiryDate(ActualLCExpiryDateValue.getValue());
 			
 			lc = lcService.save(lc);
 			
@@ -692,6 +682,7 @@ public class EditLCWindow extends Window {
 			LCDateValue.setValue(lc.getLcDate());;
 			LCReferenceValue.setValue(lc.getLcReference());
 			LCDescValue.setValue(lc.getLcShortDesc());
+			ActualLCExpiryDateValue.setValue(lc.getActualLCExpiryDate());
 			
 			LcResourceMappingList = lcResourceService.findByLetterofcredit(lc);
 			

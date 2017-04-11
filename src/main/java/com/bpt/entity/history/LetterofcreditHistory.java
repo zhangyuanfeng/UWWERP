@@ -198,6 +198,9 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 
 	@Column(name = "operation_type")
 	private Integer operationType;
+	
+	@Column(name = "actual_lc_expiry_date")
+	private Date actualLCExpiryDate;
 
 	public LetterofcreditHistory() {
 	}
@@ -689,6 +692,14 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 	public void setOperationType(Integer operationType) {
 		this.operationType = operationType;
 	}
+		
+	public Date getActualLCExpiryDate() {
+		return actualLCExpiryDate;
+	}
+
+	public void setActualLCExpiryDate(Date actualLCExpiryDate) {
+		this.actualLCExpiryDate = actualLCExpiryDate;
+	}
 
 	@Override
 	public void paste(Object obj) {
@@ -791,6 +802,7 @@ public class LetterofcreditHistory implements BaseEntityHistory {
 		this.latestOpenDate = letterofcredit.getLatestOpenDate();
 		this.expiryDateDesc = letterofcredit.getExpiryDateDesc();
 		this.letterofcreditId = letterofcredit.getId();
+		this.actualLCExpiryDate=letterofcredit.getActualLCExpiryDate();
 	}
 
 }
