@@ -1,11 +1,13 @@
 package com.bpt.service;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.repository.ContractEventFileRepository;
@@ -32,7 +34,17 @@ public class ContractEventFileService {
 		return contractEventFileRepository.findByContractShipmentEvent(contractShipmentEvent);
 		
 	}
+	
 	public void save(ContractEventFile contractEventFile){
 		contractEventFileRepository.save(contractEventFile);
+	}
+	
+	/**
+	 * 最近上传附件时间
+	 * @param contract
+	 * @return
+	 */
+	public Date findLastUploadTimeByContract(Contract contract) {
+		return contractEventFileRepository.findLastUploadTimeByContract(contract);
 	}
 }

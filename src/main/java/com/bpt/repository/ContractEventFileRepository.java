@@ -1,10 +1,14 @@
 package com.bpt.repository;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 
@@ -26,5 +30,6 @@ public interface ContractEventFileRepository extends CrudRepository<ContractEven
 	
 	public Set<ContractEventFile>  findByContractShipmentEvent(ContractShipmentEvent contractShipmentEvent);
 	
-
+	@Query(value = "select max(cf.uploadTime) from ContractEventFile cf where cf.contractShipmentEvent.contract = ?1")
+	public Date findLastUploadTimeByContract(Contract contract);
 }

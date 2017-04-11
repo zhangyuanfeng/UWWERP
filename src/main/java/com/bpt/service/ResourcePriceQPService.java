@@ -50,6 +50,11 @@ public class ResourcePriceQPService {
 		return resourcePriceQPRepository.findByContractResourcePriceAndPriceIndexName(contractResourcePrice, indexName);
 	}
 	
+	/**
+	 * 所有Component的QP区间,最后的日期
+	 * @param resource
+	 * @return
+	 */
 	public Date findByContractResource(Contractresource resource) {
 		return resourcePriceQPRepository.findByContractResource(resource);
 	}
