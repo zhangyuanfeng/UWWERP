@@ -42,11 +42,11 @@ cc.team_id,
 			contractresource_commodity.resource_ref,
 			contract.contract_id,
 			contractresource_commodity.commodity_id,
-			contractresource_commodity.`name`,
-			userteam.id AS operationuser_id,
-			userteam.userid AS operationuser,
-			userteam.team_id AS team_id,
-			userteam.team_name
+			contractresource_commodity.`name`,		
+			`user`.id AS operationuser_id,
+			`user`.userid AS operationuser,
+			company_team.id AS team_id,
+			company_team.team_name
 		FROM
 			contract
 		LEFT JOIN (
@@ -56,16 +56,8 @@ cc.team_id,
 				contractresource
 			LEFT JOIN commodity ON commodity.id = contractresource.commodity_id
 		) contractresource_commodity ON contractresource_commodity.contract_id = contract.id
-		LEFT JOIN (
-			SELECT
-				`user`.id,
-				`user`.userid,
-company_team.id AS team_id,
-				company_team.team_name
-			FROM
-				`user`
-			LEFT JOIN company_team ON company_team.id = `user`.team_id
-		) userteam ON userteam.id = contract.operation_user_id
+		LEFT JOIN company_team ON company_team.id = contract.cost_center
+		LEFT JOIN `user` ON `user`.id = contract.operation_user_id		
 	) cc ON cc.id = lc_resource_mapping.resource_id
 ) AS ref ON ref.lc_id = letterofcredit.id
 LEFT JOIN company beneficiarycompany ON beneficiarycompany.id = letterofcredit.applicant
