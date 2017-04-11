@@ -1,4 +1,4 @@
-package com.bpt.ui.view.physical.Contract.amendcontract;
+package com.bpt.ui.view.physical.Contract.postcontract;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -64,8 +64,8 @@ import com.vaadin.ui.Upload.SucceededListener;
  */
 
 @SuppressWarnings("serial")
-@SpringView(name = AmendContractDetailView.AMENDCONTRACTDETAIL_VIEW)
-public class AmendContractDetailView extends CustomComponent implements BaseView{
+@SpringView(name = PostContractDetailView.AMENDCONTRACTDETAIL_VIEW)
+public class PostContractDetailView extends CustomComponent implements BaseView{
 	
 	public final static String AMENDCONTRACTDETAIL_VIEW = "amendContractDetailView";
 	
@@ -103,7 +103,7 @@ public class AmendContractDetailView extends CustomComponent implements BaseView
 	private Table table;
 	private BeanItemContainer contractEventFileContainer;
 
-	private AddAmendContractResourceWindow addAmendContractResourceWindow;
+	private AddPostContractResourceWindow addAmendContractResourceWindow;
 	
 	private Contract contract;
 	
@@ -303,13 +303,13 @@ public class AmendContractDetailView extends CustomComponent implements BaseView
 	
 	public void initEvent(){
 		editBtn.addClickListener(e->{
-			EditAmendContractWindow window=context.getBean(EditAmendContractWindow.class);
+			EditPostContractWindow window=context.getBean(EditPostContractWindow.class);
 			window.initData(contract);
 			UI.getCurrent().addWindow(window);
 		});
 		
 		addCommodityBtn.addClickListener(e->{
-			addAmendContractResourceWindow=context.getBean(AddAmendContractResourceWindow.class);
+			addAmendContractResourceWindow=context.getBean(AddPostContractResourceWindow.class);
 			Contractresource resourceItem = new Contractresource();
 			addAmendContractResourceWindow.setWidth("1000");
 			resourceItem.setContract(contract);
@@ -347,8 +347,8 @@ public class AmendContractDetailView extends CustomComponent implements BaseView
 			contract.setStatusId(status);
 			contractService.save(contract);
 			//刷新列表界面
-			UI.getCurrent().getNavigator().navigateTo(AmendContractView.AMENDCONTRACT_VIEW);
-			AmendContractView view =(AmendContractView) UI.getCurrent().getNavigator().getCurrentView();
+			UI.getCurrent().getNavigator().navigateTo(PostContractView.POSTCONTRACT_VIEW);
+			PostContractView view =(PostContractView) UI.getCurrent().getNavigator().getCurrentView();
 			view.refresh();
 		});
 		
@@ -1420,7 +1420,7 @@ public class AmendContractDetailView extends CustomComponent implements BaseView
 				commodityInfoPanel.addHeaderComponents(commEdit);
 				commEdit.addStyleName("erp-btn erp-primary");
 				commEdit.addClickListener(e -> {
-					addAmendContractResourceWindow = context.getBean(AddAmendContractResourceWindow.class);
+					addAmendContractResourceWindow = context.getBean(AddPostContractResourceWindow.class);
 					addAmendContractResourceWindow.initData(resourceItem);
 					addAmendContractResourceWindow.setWidth("1000");
 					UI.getCurrent().addWindow(addAmendContractResourceWindow);
@@ -1696,12 +1696,12 @@ public class AmendContractDetailView extends CustomComponent implements BaseView
 
 	}
 	
-	public AddAmendContractResourceWindow  getAddAmendContractResourceWindow(){
+	public AddPostContractResourceWindow  getAddAmendContractResourceWindow(){
 		return addAmendContractResourceWindow;
 		
 	}
 	
-	public AddAmendContractResourceWindow setAddAmendContractResourceWindow(AddAmendContractResourceWindow addAmendContractResourceWindow){
+	public AddPostContractResourceWindow setAddAmendContractResourceWindow(AddPostContractResourceWindow addAmendContractResourceWindow){
 		return this.addAmendContractResourceWindow=addAmendContractResourceWindow;
 		
 	}
@@ -1733,7 +1733,7 @@ public class AmendContractDetailView extends CustomComponent implements BaseView
 	@Override
 	public String getParentViewName() {
 		// TODO Auto-generated method stub
-		return AmendContractView.AMENDCONTRACT_VIEW;
+		return PostContractView.POSTCONTRACT_VIEW;
 	}
 
 	private User getCurrentUser() {

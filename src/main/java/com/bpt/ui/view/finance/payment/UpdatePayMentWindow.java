@@ -37,6 +37,7 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -47,7 +48,6 @@ import com.vaadin.ui.Alignment;
 @Component
 @Scope("prototype")
 public class UpdatePayMentWindow extends Window {
-
 
 	@Autowired
 	private ContractPaymentDetailService contractPaymentDetailService;
@@ -75,6 +75,8 @@ public class UpdatePayMentWindow extends Window {
 	private DateField paymentDateField;
 	private Label trExpriedDateLabel;
 	private DateField trExpriedDate;
+	private Label trMixLabel;
+	private TextField trMixValue;
 	private Button submitBtn;
 	private ContractPayment contractPayment;
 
@@ -84,7 +86,7 @@ public class UpdatePayMentWindow extends Window {
 	private BeanItemContainer<BankAccount> accountValueContainer;
 	private ContractPaymentService contractPaymentService;
 	private TrustReceiptService trustReceiptService;
-	private BeanItemContainer<Item> PaymentTermsValueContainer ;
+	private BeanItemContainer<Item> PaymentTermsValueContainer;
 
 	public UpdatePayMentWindow(@Autowired ApplicationContext context) {
 		super();
@@ -92,8 +94,8 @@ public class UpdatePayMentWindow extends Window {
 		setCaption("Update PayMent");
 		itemService = context.getBean(ItemService.class);
 		bankAccountService = context.getBean(BankAccountService.class);
-		contractPaymentService=context.getBean(ContractPaymentService.class);
-		trustReceiptService=context.getBean(TrustReceiptService.class);
+		contractPaymentService = context.getBean(ContractPaymentService.class);
+		trustReceiptService = context.getBean(TrustReceiptService.class);
 		initUI();
 		initEvent();
 		setModal(true);
@@ -106,37 +108,38 @@ public class UpdatePayMentWindow extends Window {
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
-		mainLayout.setSpacing(true);	
+		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		panel.setContent(mainLayout);
-		
-		//上方信息布局
-		VerticalLayout infoLayout=new VerticalLayout();
+
+		// 上方信息布局
+		VerticalLayout infoLayout = new VerticalLayout();
 		infoLayout.setWidth("100%");
 		infoLayout.setSpacing(true);
 
 		mainLayout.addComponent(infoLayout);
-		
+
 		// 表单布局
 		GridLayout infoGrid = buildGrid();
 		infoLayout.addComponents(infoGrid);
-
+        
+		//关联的发票信息table及下载按钮
 		table = buildTable();
 		infoLayout.addComponent(table);
-		downloadFile=new Button("downloadFile");
+		downloadFile = new Button("downloadFile");
 		downloadFile.addStyleName("erp-btn erp-primary");
 		infoLayout.addComponent(downloadFile);
-		
-		//下方编辑信息布局
-		VerticalLayout editLayout=new VerticalLayout();
-		GridLayout editGrid=buildEdit();
-		editLayout.addComponent(editGrid);		
+
+		// 下方编辑信息布局
+		VerticalLayout editLayout = new VerticalLayout();
+		GridLayout editGrid = buildEdit();
+		editLayout.addComponent(editGrid);
 		mainLayout.addComponent(editLayout);
-		
-		//按钮
+
+		// 按钮
 		submitBtn = new Button("Submit");
 		submitBtn.addStyleName("erp-btn erp-primary");
-		mainLayout.addComponent(submitBtn);		
+		mainLayout.addComponent(submitBtn);
 		mainLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_CENTER);
 		setContent(panel);
 	}
@@ -146,15 +149,15 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.setWidth("100%");
 		gridLayout.addStyleName("erp-form-view");
 
-		//Payment Ref
+		// Payment Ref
 		Label PaymentRef = new Label("Payment Ref:");
-		PaymentRef.addStyleName("erp-control-label"); 
+		PaymentRef.addStyleName("erp-control-label");
 		gridLayout.addComponent(PaymentRef, 0, 0);
 		PaymentRefValue = new Label();
 		PaymentRefValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(PaymentRefValue, 1, 0);
 
-		//Counter Party
+		// Counter Party
 		Label CounterParty = new Label("Counter Party:");
 		CounterParty.addStyleName("erp-control-label");
 		gridLayout.addComponent(CounterParty, 2, 0);
@@ -162,7 +165,7 @@ public class UpdatePayMentWindow extends Window {
 		CounterpartyValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(CounterpartyValue, 3, 0);
 
-		//Requestor
+		// Requestor
 		Label Requestor = new Label("Requestor:");
 		Requestor.addStyleName("erp-control-label");
 		gridLayout.addComponent(Requestor, 4, 0);
@@ -170,7 +173,7 @@ public class UpdatePayMentWindow extends Window {
 		OperationUserValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(OperationUserValue, 5, 0);
 
-		//Amount
+		// Amount
 		Label Amount = new Label("Amount");
 		Amount.addStyleName("erp-control-label");
 		gridLayout.addComponent(Amount, 0, 1);
@@ -178,7 +181,7 @@ public class UpdatePayMentWindow extends Window {
 		AmountValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(AmountValue, 1, 1);
 
-		//Currency
+		// Currency
 		Label Currency = new Label("Currency:");
 		Currency.addStyleName("erp-control-label");
 		gridLayout.addComponent(Currency, 2, 1);
@@ -186,7 +189,7 @@ public class UpdatePayMentWindow extends Window {
 		CurrencyValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(CurrencyValue, 3, 1);
 
-		//Payment Terms
+		// Payment Terms
 		Label PaymentTerms = new Label("Payment Terms:");
 		PaymentTerms.addStyleName("erp-control-label");
 		PaymentTermsValue = new Label();
@@ -194,7 +197,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(PaymentTerms, 4, 1);
 		gridLayout.addComponent(PaymentTermsValue, 5, 1);
 
-		//Bank
+		// Bank
 		Label Bank = new Label("Bank:");
 		Bank.addStyleName("erp-control-label");
 		gridLayout.addComponent(Bank, 0, 2);
@@ -202,7 +205,7 @@ public class UpdatePayMentWindow extends Window {
 		BankValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(BankValue, 1, 2);
 
-		//Account
+		// Account
 		Label Account = new Label("Account:");
 		Account.addStyleName("erp-control-label");
 		gridLayout.addComponent(Account, 2, 2);
@@ -210,7 +213,7 @@ public class UpdatePayMentWindow extends Window {
 		AccountValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(AccountValue, 3, 2);
 
-		//Status
+		// Status
 		Label Status = new Label("Status:");
 		Status.addStyleName("erp-control-label");
 		gridLayout.addComponent(Status, 4, 2);
@@ -218,7 +221,7 @@ public class UpdatePayMentWindow extends Window {
 		StatusValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(StatusValue, 5, 2);
 
-		//Est Payment Date
+		// Est Payment Date
 		Label estimatePaymentDate = new Label("Payment Due Date:");
 		estimatePaymentDate.addStyleName("erp-control-label");
 		estimatePaymentDateValue = new Label();
@@ -226,7 +229,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(estimatePaymentDate, 0, 3);
 		gridLayout.addComponent(estimatePaymentDateValue, 1, 3);
 
-		//Payment Date
+		// Payment Date
 		Label PaymentDate = new Label("Payment Date:");
 		PaymentDate.addStyleName("erp-control-label");
 		PaymentDateValue = new Label();
@@ -234,7 +237,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(PaymentDate, 2, 3);
 		gridLayout.addComponent(PaymentDateValue, 3, 3);
 
-		//Request Date
+		// Request Date
 		Label RequestDate = new Label("Request Date:");
 		RequestDate.addStyleName("erp-control-label");
 		gridLayout.addComponent(RequestDate, 4, 3);
@@ -242,7 +245,7 @@ public class UpdatePayMentWindow extends Window {
 		requestDateValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(requestDateValue, 5, 3);
 
-		//L/C No
+		// L/C No
 		Label LCNo = new Label("L/C No:");
 		LCNo.addStyleName("erp-control-label");
 		gridLayout.addComponent(LCNo, 0, 4);
@@ -250,19 +253,19 @@ public class UpdatePayMentWindow extends Window {
 		LCValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(LCValue, 1, 4);
 
-		//Detail
+		// Detail
 		Label detail = new Label("Detail:");
 		detail.addStyleName("erp-control-label");
 		detailValue = new Label();
 		detailValue.addStyleName("erp-form-control");
-		gridLayout.addComponent(detail, 2, 4);		
-		gridLayout.addComponent(detailValue, 3, 4, 5, 4);			
-		
+		gridLayout.addComponent(detail, 2, 4);
+		gridLayout.addComponent(detailValue, 3, 4, 5, 4);
+
 		return gridLayout;
 
 	}
 
-	public Table buildTable(){
+	public Table buildTable() {
 		table = new Table();
 		table.setWidth("100%");
 		table.addStyleName("erp-table erp-table-striped");
@@ -292,13 +295,13 @@ public class UpdatePayMentWindow extends Window {
 				"payAmount", "currency");
 		return table;
 	}
-	
+
 	public GridLayout buildEdit() {
 		GridLayout grid = new GridLayout(6, 2);
 		grid.setWidth("100%");
 		grid.addStyleName("erp-form");
 		grid.setSpacing(true);
-		
+
 		Label paymentTermsLabel = new Label("Payment Terms:");
 		paymentTermsLabel.addStyleName("erp-form-label");
 		grid.addComponent(paymentTermsLabel, 0, 0);
@@ -307,7 +310,7 @@ public class UpdatePayMentWindow extends Window {
 		ItemGroup PaymentTermsValueGroup = new ItemGroup();
 		PaymentTermsValueGroup.setId(ItemConstants.GROUP_REAL_PAYMENT_TERM);
 		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
-		PaymentTermsValueContainer= new BeanItemContainer<Item>(Item.class);
+		PaymentTermsValueContainer = new BeanItemContainer<Item>(Item.class);
 		PaymentTermsValueContainer.addAll(PaymentTermsValueList);
 		paymentTermsBox.setContainerDataSource(PaymentTermsValueContainer);
 		paymentTermsBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -338,7 +341,7 @@ public class UpdatePayMentWindow extends Window {
 
 		Label PaymentDate = new Label("Payment Date:");
 		PaymentDate.addStyleName("erp-form-label");
-		paymentDateField = new DateField();		
+		paymentDateField = new DateField();
 		paymentDateField.addStyleName("erp-form-control");
 		grid.addComponent(PaymentDate, 0, 1);
 		grid.addComponent(paymentDateField, 1, 1);
@@ -351,33 +354,55 @@ public class UpdatePayMentWindow extends Window {
 		trExpriedDate.addStyleName("erp-form-control");
 		trExpriedDate.setVisible(false);
 		grid.addComponent(trExpriedDate, 3, 1);
-
+		
+		trMixLabel=new Label("TR Mix:");
+		trMixLabel.addStyleName("erp-form-label");
+		trMixLabel.setVisible(false);
+		grid.addComponent(trMixLabel, 4, 1);
+		trMixValue = new TextField();
+		trMixValue.addStyleName("erp-form-control");
+		trMixValue.setVisible(false);
+		grid.addComponent(trMixValue, 5, 1);
 		return grid;
 
 	}
 
 	public void initEvent() {
-		
+
 		paymentTermsBox.addValueChangeListener(e -> {
 			if (e.getProperty().getValue() != null) {
 				Item item = (Item) e.getProperty().getValue();
-				if (item.getId().equals(169)) {
-					trExpriedDateLabel.setVisible(true);
-					trExpriedDate.setVisible(true);
-				} else {
-					trExpriedDateLabel.setVisible(false);
-					trExpriedDate.setVisible(false);
-				}
+					if (item.getId().equals(ItemConstants.ITEM_PAYMENT_TERM_TR)) {
+						trExpriedDateLabel.setVisible(true);
+						trExpriedDate.setVisible(true);
+						trMixLabel.setVisible(false);
+						trMixValue.setVisible(false);
+					} else if(item.getId().equals(ItemConstants.ITEM_PAYMENT_TERM_MIX)){
+						trExpriedDateLabel.setVisible(true);
+						trExpriedDate.setVisible(true);
+						trMixLabel.setVisible(true);
+						trMixValue.setVisible(true);
+					}else{
+						trExpriedDateLabel.setVisible(false);
+						trExpriedDate.setVisible(false);
+						trMixLabel.setVisible(false);
+						trMixValue.setVisible(false);
+					}
+			}else{
+				trExpriedDateLabel.setVisible(false);
+				trExpriedDate.setVisible(false);
+				trMixLabel.setVisible(false);
+				trMixValue.setVisible(false);
 			}
 		});
- 
-		 submitBtn.addClickListener(e -> {
-			 
-			 if(paymentTermsBox.getValue().equals("")||paymentTermsBox.getValue()==null){
-				 NotificationUtil.error("PaymentTerms can not be null");
-				 return; 
-			 }
-			 
+
+		submitBtn.addClickListener(e -> {
+          	
+			if (paymentTermsBox.getValue() == null) {
+				NotificationUtil.error("PaymentTerms can not be null");
+				return;
+			}
+
 			contractPayment = getContractPayment();
 			contractPayment.setPaymentTerm((Item) paymentTermsBox.getValue());
 			contractPayment.setPaymentDate(paymentDateField.getValue());
@@ -385,33 +410,66 @@ public class UpdatePayMentWindow extends Window {
 			contractPayment.setPaymentStatus(status);
 			contractPaymentService.save(contractPayment);
 
-			if (contractPayment.getPaymentTerm().getId().equals(169)) {
+			//payment term选择tr时
+			if (contractPayment.getPaymentTerm().getId().equals(ItemConstants.ITEM_PAYMENT_TERM_TR)) {
 				TrustReceipt trustReceipt = new TrustReceipt();
 				trustReceipt.setBankAccount((BankAccount) accountBox.getValue());
 				trustReceipt.setExpireDate(trExpriedDate.getValue());
 				trustReceipt.setCreateUser(getCurrentUser());
 				trustReceipt.setCreateDate(new Date());
 				Item trStatus = itemService.findById(165);
-				trustReceipt.setStatus(trStatus);	
+				trustReceipt.setStatus(trStatus);
 				trustReceipt.setAmount(contractPayment.getAmount());
 				trustReceipt.setLetterOfCredit(contractPayment.getLc());
 				trustReceiptService.save(trustReceipt);
 			}
-            submitAfter();
+			//payment term选择mix时,trMix值不能小于0且不能大于界面上的amount
+			if(contractPayment.getPaymentTerm().getId().equals(ItemConstants.ITEM_PAYMENT_TERM_MIX)){
+				//判断trMix值
+				if(!trMixCompare())		
+					  return;
+				TrustReceipt trustReceipt = new TrustReceipt();
+				trustReceipt.setBankAccount((BankAccount) accountBox.getValue());
+				trustReceipt.setExpireDate(trExpriedDate.getValue());
+				trustReceipt.setCreateUser(getCurrentUser());
+				trustReceipt.setCreateDate(new Date());
+				Item trStatus = itemService.findById(165);
+				trustReceipt.setStatus(trStatus);
+				   trustReceipt.setAmount(new Double(trMixValue.getValue()));
+				trustReceipt.setLetterOfCredit(contractPayment.getLc());				
+				trustReceiptService.save(trustReceipt);
+			}
+			
+			submitAfter();
 		});
 
 		BankBox.addValueChangeListener(e -> {
 			Company PSU = new Company();
 			PSU.setId(ItemConstants.COMPANY_PSU);
-			List<BankAccount> accountValueList = bankAccountService
-					.findByCompanyAndBank(PSU, (Company) BankBox.getValue());
+			List<BankAccount> accountValueList = bankAccountService.findByCompanyAndBank(PSU,
+					(Company) BankBox.getValue());
 			accountValueContainer = new BeanItemContainer<BankAccount>(BankAccount.class);
 			accountValueContainer.addAll(accountValueList);
 			accountBox.setContainerDataSource(accountValueContainer);
 			accountBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			accountBox.setItemCaptionPropertyId("accountNo");
 		});
-
+	}
+	
+	public Boolean trMixCompare(){
+		    if(trMixValue.getValue().equals("")){
+		    	NotificationUtil.error("TR Mix can not be null");
+		    	return false;
+		    }
+		    if(new Double(trMixValue.getValue()).intValue()<=0){
+		    	NotificationUtil.error("TR Mix can not be less than or equals zero");
+		    	return false;
+		    }
+		    if(new Double(trMixValue.getValue()).intValue()>contractPayment.getAmount()){
+		    	NotificationUtil.error("TR Mix can not be greater than the amount of this payment");
+		    	return false;
+		    }
+		return true;		
 	}
 
 	private void download(ContractPayment contractPayment) {
@@ -442,9 +500,9 @@ public class UpdatePayMentWindow extends Window {
 
 		PaymentRefValue.setValue(contractPayment.getPaymentRef());
 		CounterpartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
-		if(contractPayment.getRequester()!=null)
+		if (contractPayment.getRequester() != null)
 			OperationUserValue.setValue(contractPayment.getRequester().getUserid());
-		if(contractPayment.getPaymentTerm()!=null)
+		if (contractPayment.getPaymentTerm() != null)
 			PaymentTermsValue.setValue(contractPayment.getPaymentTerm().getName());
 		StatusValue.setValue(contractPayment.getPaymentStatus().getName());
 		if (contractPayment.getBankAccount() != null) {
@@ -497,16 +555,15 @@ public class UpdatePayMentWindow extends Window {
 		}
 		table.setPageLength(table.getItemIds().size());
 
-
 		paymentTermsBox.setValue(contractPayment.getPaymentTerm());
 		if (contractPayment.getBankAccount() != null) {
 			accountBox.setValue(contractPayment.getBankAccount().getAccountNo());
 			BankBox.setValue(contractPayment.getBankAccount().getBank());
-		}	
-		//account的下拉值由bank决定
+		}
+		// account的下拉值由bank决定
 		accountBox.setValue(contractPayment.getBankAccount());
 		paymentDateField.setValue(contractPayment.getPaymentDate());
-		if (contractPayment.getPaymentTerm()!=null&&contractPayment.getPaymentTerm().getId().equals(169)) {
+		if (contractPayment.getPaymentTerm() != null && contractPayment.getPaymentTerm().getId().equals(169)) {
 			trExpriedDateLabel.setVisible(true);
 			trExpriedDate.setVisible(true);
 		}
@@ -522,11 +579,11 @@ public class UpdatePayMentWindow extends Window {
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
-	
-    public void submitAfter(){   	
-    	close();
-    	PayMentView view=(PayMentView) UI.getCurrent().getNavigator().getCurrentView();
-    	view.refresh();
-    }
+
+	public void submitAfter() {
+		close();
+		PayMentView view = (PayMentView) UI.getCurrent().getNavigator().getCurrentView();
+		view.refresh();
+	}
 
 }

@@ -1,4 +1,4 @@
-package com.bpt.ui.view.physical.Contract.amendcontract;
+package com.bpt.ui.view.physical.Contract.postcontract;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -67,7 +67,7 @@ import com.vaadin.ui.Alignment;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class AddAmendContractResourceWindow extends Window{
+public class AddPostContractResourceWindow extends Window{
 	
 	private ComboBox CommodityValue;
 	private ComboBox BrandValue;
@@ -109,7 +109,7 @@ public class AddAmendContractResourceWindow extends Window{
 	private String resourceId;
 	private Label ResourceRef;
 	
-	private EditPriceWindowForAmend editPriceWindowForAmend;
+	private EditPriceWindowForPostContract editPriceWindowForAmend;
 
 	private Label AllcateAmount;
 	
@@ -229,8 +229,8 @@ public class AddAmendContractResourceWindow extends Window{
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editButton = new Button("Edit");
 				editButton.addClickListener(e -> {
-					editPriceWindowForAmend = new EditPriceWindowForAmend(context);
-					editPriceWindowForAmend.initValue(elementData,AddAmendContractResourceWindow.this.resourceItem);
+					editPriceWindowForAmend = new EditPriceWindowForPostContract(context);
+					editPriceWindowForAmend.initValue(elementData,AddPostContractResourceWindow.this.resourceItem);
 					editPriceWindowForAmend.setWidth("1500px");
 				UI.getCurrent().addWindow(editPriceWindowForAmend);
 			});
@@ -262,7 +262,7 @@ public class AddAmendContractResourceWindow extends Window{
 		addProvisional.addStyleName("erp-btn erp-primary");
 		btnLayout.addComponent(addProvisional);
 		addProvisional.addClickListener(e -> {
-			editPriceWindowForAmend = new EditPriceWindowForAmend(context);
+			editPriceWindowForAmend = new EditPriceWindowForPostContract(context);
 			Item priceType = itemService.findById(ItemConstants.ITEM_PROVISIONAL_PRICE);
 			editPriceWindowForAmend.initNewValue(priceType, resourceItem);
 			editPriceWindowForAmend.setWidth("1500");
@@ -322,7 +322,7 @@ public class AddAmendContractResourceWindow extends Window{
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editButton = new Button("Edit");
 				editButton.addClickListener(e -> {
-					editPriceWindowForAmend = new EditPriceWindowForAmend(context);
+					editPriceWindowForAmend = new EditPriceWindowForPostContract(context);
 					editPriceWindowForAmend.initValue(elementData, resourceItem);
 					editPriceWindowForAmend.setWidth("1500px");
 					UI.getCurrent().addWindow(editPriceWindowForAmend);
@@ -356,7 +356,7 @@ public class AddAmendContractResourceWindow extends Window{
 		addFinal.addStyleName("erp-btn erp-primary");
 		finalBtnLayout.addComponent(addFinal);
 		addFinal.addClickListener(e -> {
-			editPriceWindowForAmend = new EditPriceWindowForAmend(context);
+			editPriceWindowForAmend = new EditPriceWindowForPostContract(context);
 			editPriceWindowForAmend.setWidth("1500px");
 			Item priceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
 			editPriceWindowForAmend.initNewValue(priceType, resourceItem);
@@ -975,7 +975,7 @@ public class AddAmendContractResourceWindow extends Window{
 				List<CommodityTypicalValue> typicalValueList = commodityTypicalValueService
 						.findByCommodity(resourceItem.getCommodity());
 
-				boolean water = false;
+			//	boolean water = false;
 				Double waterValue = 0.0;
 
 				for (CommodityTypicalValue typicalValue : typicalValueList) {
@@ -991,7 +991,7 @@ public class AddAmendContractResourceWindow extends Window{
 					resourcecomponent.setComponentName("Contract Value");
 					resourceComponentService.save(resourcecomponent);
 					if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
-						water = true;
+					//	water = true;
 						waterValue = new Double(typicalValue.getStandardValue());
 					}
 				}
@@ -1185,7 +1185,7 @@ public class AddAmendContractResourceWindow extends Window{
 	
 	public void commitAfter() {
 		close();
-		AmendContractDetailView view = (AmendContractDetailView) UI.getCurrent().getNavigator().getCurrentView();
+		PostContractDetailView view = (PostContractDetailView) UI.getCurrent().getNavigator().getCurrentView();
 		view.refreshCommodity();
 	}
 

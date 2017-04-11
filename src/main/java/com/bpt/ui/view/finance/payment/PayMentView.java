@@ -201,7 +201,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Payment Receipt";
+		return "Make Payment";
 	}
 
 	@Override

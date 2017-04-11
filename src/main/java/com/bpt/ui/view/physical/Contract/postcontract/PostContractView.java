@@ -1,8 +1,8 @@
-package com.bpt.ui.view.physical.Contract.amendcontract;
+package com.bpt.ui.view.physical.Contract.postcontract;
 
 /*
  * 展示 old contract 类型的contract
- * 
+ * 合同补录功能
  */
 
 import java.util.List;
@@ -34,10 +34,10 @@ import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
-@SpringView(name = AmendContractView.AMENDCONTRACT_VIEW)
-public class AmendContractView extends CustomComponent implements BaseView{
+@SpringView(name = PostContractView.POSTCONTRACT_VIEW)
+public class PostContractView extends CustomComponent implements BaseView{
 	
-	public final static String AMENDCONTRACT_VIEW = "amendContractView";
+	public final static String POSTCONTRACT_VIEW = "postContractView";
 	private Button addBtn;
 
 	
@@ -115,8 +115,8 @@ public class AmendContractView extends CustomComponent implements BaseView{
 				Button button=new Button(contract.getContractId());
 				button.addStyleName("link erp-txt-blue");				
 				button.addClickListener(e->{
-					UI.getCurrent().getNavigator().navigateTo(AmendContractDetailView.AMENDCONTRACTDETAIL_VIEW);
-					AmendContractDetailView view =(AmendContractDetailView) UI.getCurrent().getNavigator().getCurrentView();
+					UI.getCurrent().getNavigator().navigateTo(PostContractDetailView.AMENDCONTRACTDETAIL_VIEW);
+					PostContractDetailView view =(PostContractDetailView) UI.getCurrent().getNavigator().getCurrentView();
 					view.initData(contract);
 				});
 				return button;
@@ -191,7 +191,7 @@ public class AmendContractView extends CustomComponent implements BaseView{
 	
 	public void initEvent(){
 		addBtn.addClickListener(e->{
-			AddAmendContractWindow window=context.getBean(AddAmendContractWindow.class);
+			AddPostContractWindow window=context.getBean(AddPostContractWindow.class);
 			UI.getCurrent().addWindow(window);
 		});
 	}
@@ -212,7 +212,7 @@ public class AmendContractView extends CustomComponent implements BaseView{
 
 	@Override
 	public String getPathName() {
-		return "Amend Contract Book";
+		return "Post Contract Book";
 	}
 
 	@Override
@@ -222,7 +222,7 @@ public class AmendContractView extends CustomComponent implements BaseView{
 
 	@Override
 	public String getViewName() {
-		return AMENDCONTRACT_VIEW;
+		return POSTCONTRACT_VIEW;
 	}
 
 	@Override

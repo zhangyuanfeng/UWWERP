@@ -1,4 +1,4 @@
-package com.bpt.ui.view.physical.Contract.amendcontract;
+package com.bpt.ui.view.physical.Contract.postcontract;
 
 import java.util.Iterator;
 import java.util.List;
@@ -44,7 +44,7 @@ import com.vaadin.ui.Window;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
-public class EditPriceWindowForAmend extends Window{
+public class EditPriceWindowForPostContract extends Window{
 
 	private PriceComponentDetailService priceComponentDetailService;
 
@@ -77,7 +77,7 @@ public class EditPriceWindowForAmend extends Window{
 
 	private Contractresource contractResource;
 
-	public EditPriceWindowForAmend(@Autowired ApplicationContext context) {
+	public EditPriceWindowForPostContract(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 		center();
 		priceComponentDetailService = context.getBean(PriceComponentDetailService.class);
@@ -307,7 +307,7 @@ public class EditPriceWindowForAmend extends Window{
 				this.contractResource.addContractResourcePrice(contractResourcePrice);
 
 			// 刷新父页面
-			AmendContractDetailView view = (AmendContractDetailView) UI.getCurrent().getNavigator().getCurrentView();
+			PostContractDetailView view = (PostContractDetailView) UI.getCurrent().getNavigator().getCurrentView();
 			System.out.println(view.getAddAmendContractResourceWindow());
 		if (contractResourcePrice.getPriceType().getName().equals("Provisional Price")) {
 				view.getAddAmendContractResourceWindow()
