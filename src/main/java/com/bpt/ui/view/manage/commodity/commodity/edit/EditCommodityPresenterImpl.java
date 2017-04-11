@@ -37,20 +37,18 @@ public class EditCommodityPresenterImpl implements EditCommodityPresenter {
 
 	public boolean isExist() {
 		Commodity temp = commodityService.findByName(commodity.getName());
-		if (temp != null && temp.getId() != commodity.getId())
+		if (temp != null && !temp.getId().equals(commodity.getId()))
 			return false;
 		return true;
 	}
 
 	@Override
 	public void save() {
-/*		if (isEnableDeal()) {
-		} else {
-			view.showInfo("该商品已经被使用，不能修改");
-			
-			return;
-		}
-*/
+		/*
+		 * if (isEnableDeal()) { } else { view.showInfo("该商品已经被使用，不能修改");
+		 * 
+		 * return; }
+		 */
 		if (isExist()) {
 			commodityService.save(commodity);
 			view.showInfo(StringConstants.EDIT_SUCESSFUL);

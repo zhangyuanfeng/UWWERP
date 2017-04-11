@@ -139,12 +139,12 @@ public class EditTypicalValueViewImpl extends CustomComponent implements BaseVie
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		mainLayout.addStyleName("erp-box-block");
-		setCompositionRoot(mainLayout);
+		
 		
 		ERPPanel panel = new ERPPanel();
 		panel.setWidth("500");
 		panel.setHeader("Detail");
-		mainLayout.addComponent(panel);
+		setCompositionRoot(panel);
 		
 		
 		back = new Button(StringConstants.BACK);

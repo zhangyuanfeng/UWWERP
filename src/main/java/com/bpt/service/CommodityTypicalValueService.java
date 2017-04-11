@@ -94,7 +94,7 @@ public class CommodityTypicalValueService {
 							Predicate componentNamePredicate = cb.like(cb.lower(root.get("priceComponent").get("componentName")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
 							
-							Predicate manufactoryPredicate = cb.like(cb.lower(root.get("manufactory").get("companyName")),
+							Predicate manufactoryPredicate = cb.like(cb.lower(root.get("commodity").get("manufactory").get("companyName")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
 							
 							predicateList.add(cb.or(namePredicate, componentCodePredicate, componentNamePredicate, manufactoryPredicate));
