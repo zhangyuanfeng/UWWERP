@@ -1,6 +1,5 @@
 package com.bpt.ui.view.excel.market;
 
-import java.io.File;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -13,13 +12,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.configure.FtpSource;
-import com.bpt.entity.MarketElement;
+import com.bpt.entity.MarketElementTmp;
 import com.bpt.entity.PriceIndex;
-import com.bpt.service.MarketElementService;
+import com.bpt.service.MarketElementTmpService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
-import com.bpt.util.FileReceiver;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.ObjectUtils;
@@ -53,14 +51,14 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 	public final static String MARKET_ELEMENT_EXCEL_VIEW = "marketElementExcelView";
 
 	@Autowired
-	private MarketElementService marketElementService;
+	private MarketElementTmpService marketElementTmpService;
 	@Autowired
 	private PriceComponentService priceComponentService;
 	@Autowired
 	private ApplicationContext context;
 
 	private Table table;
-	private List<MarketElement> marketElementList;
+	private List<MarketElementTmp> marketElementList;
 
 	@PostConstruct
 	private void init() {
@@ -130,7 +128,6 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 
 		upload.addSucceededListener(new SucceededListener() {
 
-			@SuppressWarnings("unchecked")
 			@Override
 			public void uploadSucceeded(SucceededEvent event) {
 
@@ -185,7 +182,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 				success.show(Page.getCurrent());
 			} else {
 				try {
-					marketElementService.save(marketElementList);
+					marketElementTmpService.save(marketElementList);
 					Notification success = new Notification("数据导入成功！");
 					success.setDelayMsec(1000);
 					success.setStyleName("bar success small");
@@ -222,21 +219,25 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		}
 	}
 
+	@SuppressWarnings("unchecked")
 	private void initTable(Map<String, List<?>> map) {
 		table.removeAllItems();
 		try {
 
-			List<MarketElement> datdList = (List<MarketElement>) map.get("marketElementList");
+			List<MarketElementTmp> datdList = (List<MarketElementTmp>) map.get("marketElementList");
 			List<String> promptList = (List<String>) map.get("promptList");
 
 			if (!ObjectUtils.isEmpty(datdList) && !ObjectUtils.isEmpty(promptList)
 					&& datdList.size() == promptList.size()) {
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+				
+				PriceIndex priceDMTU = priceComponentService.findByCode("FOB_NB_DMTU");
+				PriceIndex priceDMTAC = priceComponentService.findByCode("DMTAC");
 
-				marketElementList = new ArrayList<MarketElement>();
+				marketElementList = new ArrayList<MarketElementTmp>();
 
 				int j = 0;
-				for (MarketElement tmp : datdList) {
+				for (MarketElementTmp tmp : datdList) {
 					Label date = new Label();
 					Label element = new Label();
 					Label value = new Label();
@@ -257,19 +258,32 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 
 						marketElementList.add(tmp);
 
-						if (tmp.getElement() != null && tmp.getValue() != null
-								&& tmp.getElement().getComponentCode().toUpperCase().equals("FOB_NB_62AU")) {
-							BigDecimal priceValue = new BigDecimal(tmp.getValue());
-							PriceIndex priceIndex = priceComponentService.findByCode("FOB_NB_DMTU");
-							if (priceIndex != null && priceValue.compareTo(new BigDecimal(0)) > 0) {
-								MarketElement fob = new MarketElement();
+						if (tmp.getElement() != null && tmp.getValue() != null) {
+							if (tmp.getElement().getComponentCode().toUpperCase().equals("FOB_NB_62AU")) {
+								BigDecimal priceValue = new BigDecimal(tmp.getValue());
+								if (priceDMTU != null && priceValue.compareTo(new BigDecimal(0)) > 0) {
+									MarketElementTmp fob = new MarketElementTmp();
 
-								fob.setDate(tmp.getDate());
-								fob.setElement(priceIndex);
-								fob.setValue(priceValue.divide(new BigDecimal(62), 4, BigDecimal.ROUND_HALF_UP)
-										.doubleValue());
+									fob.setDate(tmp.getDate());
+									fob.setElement(priceDMTU);
+									fob.setValue(priceValue.divide(new BigDecimal(62), 4, BigDecimal.ROUND_HALF_UP)
+											.doubleValue());
 
-								marketElementList.add(fob);
+									marketElementList.add(fob);
+								}
+							} else
+							if (tmp.getElement().getComponentCode().toUpperCase().equals("NB_AU")) {
+								BigDecimal priceValue = new BigDecimal(tmp.getValue());
+								if (priceDMTAC != null && priceValue.compareTo(new BigDecimal(0)) > 0) {
+									MarketElementTmp DMTAC = new MarketElementTmp();
+
+									DMTAC.setDate(tmp.getDate());
+									DMTAC.setElement(priceDMTAC);
+									DMTAC.setValue(priceValue.divide(new BigDecimal(0.9197), 2, BigDecimal.ROUND_HALF_UP)
+											.doubleValue());
+
+									marketElementList.add(DMTAC);
+								}
 							}
 						}
 					} else {
@@ -291,7 +305,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 				}
 			} else {
 				if (!ObjectUtils.isEmpty(datdList)) {
-					marketElementList = new ArrayList<MarketElement>();
+					marketElementList = new ArrayList<MarketElementTmp>();
 				}
 			}
 		} catch (Exception e) {
