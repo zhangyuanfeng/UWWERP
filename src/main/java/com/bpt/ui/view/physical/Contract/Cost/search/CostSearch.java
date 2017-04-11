@@ -232,7 +232,7 @@ public class CostSearch extends CustomComponent {
 		table.setColumnHeader("settlementCompanyCode", "Settlement party");
 		table.setColumnHeader("price", "Price");
 		table.setColumnHeader("amount", "Amount");
-		table.setColumnHeader("resourceRef", "Contract reference");
+		table.setColumnHeader("resourceRef", "Resource Ref");
 		table.setColumnHeader("vesselName", "Name of vessel");
 		table.setColumnHeader("dischargePort", "Discharge port");
 		table.setColumnHeader("contractRef", "Ctr No.");

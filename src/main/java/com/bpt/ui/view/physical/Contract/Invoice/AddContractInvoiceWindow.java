@@ -1082,6 +1082,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			UI.getCurrent().addWindow(deleteOffSetMessageBox(rowId));
 		}
 	}
+	}
 	public MessageBox deleteOffSetMessageBox(Object rowId){
 		// Offset删除提示框
 		MessageBox box = new MessageBox();
