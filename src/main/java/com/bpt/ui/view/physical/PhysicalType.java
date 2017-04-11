@@ -27,7 +27,7 @@ public enum PhysicalType {
 	INVOICE_VIEW("Invoice", InvoiceView.INVOICE_VIEW, "Invoice Book"),
 	PAYMENT_VIEW("Payment", PaymentView.PAYMENT_VIEW, "Payment Book"),
 	CONFIRMPAYMENT_VIEW("Confirm Payment", ConfirmPaymentView.CONFIRMPAYMENT_VIEW, "Confirm Payment Book"),
-	NOTICEDEBET_VIEW("Notice of Debit", NoticeDebetView.NOTICEDEBET_VIEW, "Notice Debit Book"),
+	NOTICEDEBET_VIEW("Notice of Debet", NoticeDebetView.NOTICEDEBET_VIEW, "Notice Debet Book"),
 	INSURANCE_VIEW("Insurance", InsuranceMainView.INSURANCEMAIN_VIEW, "Insurance Book"),
 	AMENDCONTRACT_VIEW("Amend Contract", AmendContractView.AMENDCONTRACT_VIEW, "Amend Contract Book");
 	/**

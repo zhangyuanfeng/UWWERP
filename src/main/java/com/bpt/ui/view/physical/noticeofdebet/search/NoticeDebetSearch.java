@@ -97,7 +97,7 @@ public class NoticeDebetSearch extends CustomComponent {
 		CssLayout mainLayout = new CssLayout();
 		mainLayout.setWidth("100%");
 		
-		addDebitNotice = new Button("Add Debit Notice");
+		addDebitNotice = new Button("Add Debet Notice");
 		addDebitNotice.setIcon(FontAwesome.PLUS);
 		addDebitNotice.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(addDebitNotice);

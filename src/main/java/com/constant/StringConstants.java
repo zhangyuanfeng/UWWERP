@@ -131,14 +131,14 @@ public class StringConstants {
 	public static final String PLEASE_REFRESH_FIRST="Please refresh first";
 	
 	// 催款单
-	public static final String NOTICE_DEBET_REF = "Notice Debit Ref.";
-	public static final String NOTICE_TYPE = "Notice Debit Type";
+	public static final String NOTICE_DEBET_REF = "Notice Debet Ref.";
+	public static final String NOTICE_TYPE = "Notice Debet Type";
 	public static final String NOTICE_DATE = "Notice Date";
 	public static final String CREATE_BY = "Create By";
 	public static final String ADD_INVOICE = "Add Invoice";
 	public static final String COUNTER_PARTY_CAN_NOT_BE_NULL = "CounterParty can not be null";
-	public static final String NOTICE_DEBET_TYPE_CAN_NOT_BE_NULL = "Notice Debit Type can not be null";
-	public static final String NOTICE_DEBET_REF_CAN_NOT_BE_NULL = "Notice debit Ref. can not be null";
+	public static final String NOTICE_DEBET_TYPE_CAN_NOT_BE_NULL = "Notice Debet Type can not be null";
+	public static final String NOTICE_DEBET_REF_CAN_NOT_BE_NULL = "Notice debet Ref. can not be null";
 	public static final String INFORMATION_OF_INVOICE = "Information of invoice:";
 	public static final String AMOUNT_CAN_NOT_BE_NULL="Amount can not be null.Please select a invoice";
 	public static final String NOTICE_DATE_CAN_NOT_BE_NULL="Notice date can not be null";
