@@ -1,5 +1,9 @@
-package com.bpt.ui.view.physical.Contract.amendcontract;
+package com.bpt.ui.view.physical.Contract.postcontract;
 
+/*
+ * 新增 old contract 类型的contract
+ * 
+ */
 import java.util.Date;
 import java.util.List;
 
@@ -12,14 +16,18 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
+import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractStatusService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -28,6 +36,7 @@ import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -44,12 +53,12 @@ import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Alignment;
 
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class EditAmendContractWindow extends Window{
+public class AddPostContractWindow extends Window{
+	
 	private ComboBox paymentDueDatePre;
 	private TextField paymentDueDateTxt;
 	private TextField ContractRefValue;
@@ -75,54 +84,67 @@ public class EditAmendContractWindow extends Window{
 	private ComboBox TeamValue;
 	private BeanItemContainer<CompanyTeam> TeamContainer;
 	private Button saveBtn;
-    @Autowired
+	
+	
+	@Autowired
+	private ContractStatusService contractStatusService;
+	@Autowired
+	private ContractService contractService;
+	@Autowired
 	private ItemService itemService;
-    @Autowired
+	@Autowired
 	private CompanyService companyService;
-    @Autowired
-    private UserService userService;
-    @Autowired
-    private ContractService contractService;
-    @Autowired
-    private UserMemeberService userMemeberService;
-    
-    private Contract contract;
+	@Autowired
+	private UserService userService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private UserMemeberService userMemeberService;
+
+	private Contract contract;
+	
 	
 	@PostConstruct
 	public void init(){
 		initUI();
 		initEvent();
+		initData();
 	}
 	
 	public void initUI(){
-		setCaption(StringConstants.EDIT_CONTRACT);
+		setWidth("1300px");
 		center();
 		setModal(true);
-		Panel panel =new Panel();
+		setCaption(StringConstants.ADD_AMEND_CONTRACT);
+		Panel panel=new Panel();
 		setContent(panel);
-		
-		VerticalLayout mainLayout=new VerticalLayout();
+		//主布局用来放置erppanel
+		VerticalLayout mainLayout = new VerticalLayout();
 		panel.setContent(mainLayout);
-		
-		GridLayout gridInfo=buildGrid();
-		mainLayout.addComponent(gridInfo);	
-		
-		saveBtn=new Button("Save");
+		//新增信息布局
+		ERPPanel erpPanel = buildEditMainInfo();
+		mainLayout.addComponent(erpPanel);
+		//保存按钮
+		saveBtn=new Button(StringConstants.SAVE_CONTRACT);
+		saveBtn.setIcon(FontAwesome.SAVE);
 		saveBtn.addStyleName("erp-btn erp-primary");
-		mainLayout.addComponent(saveBtn);	
-		mainLayout.setComponentAlignment(saveBtn, Alignment.MIDDLE_CENTER);
+		erpPanel.addHeaderComponents(saveBtn);
 	}
 	
+	
+	
 	public void initEvent(){
-		
-		valueChangeEvent();
-		
-		
 		saveBtn.addClickListener(e->{
+			// 验证
 			if (!check())
 				return;
-             save();
+			 //保存
+			  save();
+			  //保存后界面跳转,及刷新
+			  saveAfter();
 		});
+		//输入项的类型判断
+		valueChangeEvent();
 	}
 	
 	//必输项判断
@@ -163,6 +185,8 @@ public class EditAmendContractWindow extends Window{
 		contract.setContractTypeId((Item) contractTypeValue.getValue());
 		contract.setCounterpartyId((Company) CounterpartyValue.getValue());
 		contract.setRegardCounterpartyId((Company) regardCounterpartyValue.getValue());
+		contract.setCreateBy(getCurrentUser());
+		contract.setCreateTime(new Date());
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
 
@@ -219,30 +243,253 @@ public class EditAmendContractWindow extends Window{
 		if (offerCounterpartyValue.getValue() != null)
 			contract.setOfferCounterparty((Company) offerCounterpartyValue.getValue());
 
-		if (paymentDueDatePre.getValue() == null )
+		if (paymentDueDatePre.getValue() == null && paymentDueDateTxt.getValue().equals(""))
 			contract.setPaymentDueDate(null);
 		else
 			contract.setPaymentDueDate(paymentDueDatePre.getValue() + paymentDueDateTxt.getValue());
 
+		// contract.setCostCenter((CompanyTeam) TeamValue.getValue());
 		if (TeamValue.getValue() != null) {
 			contract.setCostCenter((CompanyTeam) TeamValue.getValue());
 		}
 		// 保存
 		contract = contractService.save(contract);
-		saveAfter();
+
+		ContractShipmentEvent createEvent = new ContractShipmentEvent();
+		createEvent.setContract(contract);
+		Item createItem = new Item();
+		createItem.setId(ItemConstants.ITEM_CONTRACT);
+		createEvent.setEventId(createItem);
+		createEvent.setEventName("Contract Create");
+		createEvent.setEventTime(new Date());
+		createEvent.setParamenterUpdateNeed(1);
+		contractShipmentEventService.save(createEvent, null);
 	}
 	
 	public void saveAfter(){
-		close();		
-		AmendContractDetailView view =(AmendContractDetailView) UI.getCurrent().getNavigator().getCurrentView();
+		close();
+		UI.getCurrent().getNavigator().navigateTo(PostContractDetailView.AMENDCONTRACTDETAIL_VIEW);
+		PostContractDetailView view =(PostContractDetailView) UI.getCurrent().getNavigator().getCurrentView();
 		view.initData(contract);
-		
 	}
 	
-	public GridLayout buildGrid(){
-		GridLayout grid=new GridLayout(6, 10);
-		grid.setSpacing(true);
-		grid.addStyleName("erp-form");
+	private void initData() {
+		contract = new Contract();
+		contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_OLDDRAFT));
+
+		ContractRefValue.clear();
+		if (contract.getContractId() != null)
+			ContractRefValue.setValue(contract.getContractId());
+
+		roleValue.clear();
+		if (contract.getRoleId() != null)
+			roleValue.setValue(contract.getRoleId());
+
+		statusValue.clear();
+		if (contract.getStatusId() != null)
+			statusValue.setValue(contract.getStatusId().getStatusName());
+
+		offerCounterpartyValue.clear();
+		if (contract.getOfferCounterparty() != null)
+			offerCounterpartyValue.setValue(contract.getOfferCounterparty());
+
+		contractTypeValue.clear();
+		if (contract.getContractTypeId() != null)
+			contractTypeValue.setValue(contract.getContractTypeId());
+
+		offerConfirmationDateValue.clear();
+		if (contract.getContractDate() != null)
+			offerConfirmationDateValue.setValue(contract.getContractDate());
+
+		BrokerValue.clear();
+		if (contract.getBroker() != null)
+			BrokerValue.setValue(contract.getBroker());
+
+		regardCounterpartyValue.clear();
+		if (contract.getRegardCounterpartyId() != null)
+			regardCounterpartyValue.setValue(contract.getRegardCounterpartyId());
+
+		ICounterpartyValue.clear();
+		if (contract.getInvoiceCounterpartyId() != null)
+			ICounterpartyValue.setValue(contract.getInvoiceCounterpartyId());
+
+		SCounterpartyValue.clear();
+		if (contract.getShipCounterpartyId() != null)
+			SCounterpartyValue.setValue(contract.getShipCounterpartyId());
+
+		CounterpartyValue.clear();
+		if (contract.getCounterpartyId() != null)
+			CounterpartyValue.setValue(contract.getCounterpartyId());
+
+		OperationUserValue.setValue(getCurrentUser());
+
+		additionalRemarksValue.clear();
+		if (contract.getAdditionalRemarks() != null)
+			additionalRemarksValue.setValue(contract.getAdditionalRemarks());
+
+		strategyValue.clear();
+		if (contract.getStrategy() != null)
+			strategyValue.setValue(contract.getStrategy());
+
+		paymentTermsRemarksValue.clear();
+		if (contract.getPaymentTermsRemarks() != null)
+			paymentTermsRemarksValue.setValue(contract.getPaymentTermsRemarks());
+
+		PaymentTermsValue.clear();
+		if (contract.getPaymentTermId() != null)
+			PaymentTermsValue.setValue(contract.getPaymentTermId().getName());
+
+		TraderValue.clear();
+		if (contract.getTraderId() != null)
+			TraderValue.setValue(contract.getTraderId());
+		else
+			TraderValue.setValue(getCurrentUser());
+
+		ciqDueDateValue.clear();
+		if (contract.getCiqDueDate() != null)
+			ciqDueDateValue.setValue(contract.getCiqDueDate().toString());
+
+		CounterpartyRefValue.clear();
+		if (contract.getCounterpartyRef() != null)
+			CounterpartyRefValue.setValue(contract.getCounterpartyRef());
+		// Edit.setEnabled(true);
+	}
+	
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+
+	public void valueChangeEvent(){
+		ContractRefValue.addValueChangeListener(e -> {
+			try {
+				ContractRefValue.validate();
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				ContractRefValue.setValidationVisible(true);
+			}
+		});
+
+		roleValue.addValueChangeListener(e -> {
+			try {
+				roleValue.validate();
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				roleValue.setValidationVisible(true);
+			}
+		});
+
+		contractTypeValue.addValueChangeListener(e -> {
+			try {
+				contractTypeValue.validate();
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				contractTypeValue.setValidationVisible(true);
+			}
+		});
+
+		TraderValue.addValueChangeListener(e -> {
+			TeamContainer.removeAllItems();
+
+			if (e.getProperty().getValue() == null) {
+
+			} else {
+				User user = (User) e.getProperty().getValue();
+
+				List<CompanyTeam> teamList = userMemeberService.findTeamByUserAndDepartmentName(user,
+						"Business Department");
+
+				TeamContainer.removeAllItems();
+				TeamContainer.addAll(teamList);
+
+				// 设置标题
+				for (CompanyTeam team : teamList) {
+					String teamNmae = StringUtils.ObjectToString(team.getName());
+					String companyCode = "";
+					if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
+						companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
+
+					TeamValue.setItemCaption(team, teamNmae + "(" + companyCode + ")");
+				}
+
+				// TeamValue.setRequired(true);
+			}
+		});
+
+		TeamValue.addValueChangeListener(e -> {
+			try {
+				if (TeamValue.isRequired()) {
+					TeamValue.validate();
+				}
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				TeamValue.setValidationVisible(true);
+			}
+		});
+
+		CounterpartyRefValue.addValueChangeListener(e -> {
+			try {
+				CounterpartyRefValue.validate();
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				CounterpartyRefValue.setValidationVisible(true);
+			}
+		});
+
+		TraderValue.addValueChangeListener(e -> {
+			if (TraderValue.getValue() == null) {
+				TeamContainer.removeAllItems();
+				return;
+			}
+
+			List<CompanyTeam> teamList = userMemeberService
+					.findTeamByUserAndDepartmentName((User) TraderValue.getValue(), "Business Department");
+
+			TeamContainer.removeAllItems();
+			TeamContainer.addAll(teamList);
+
+			// 设置标题
+			for (CompanyTeam team : teamList) {
+				String teamNmae = StringUtils.ObjectToString(team.getName());
+				String companyCode = "";
+				if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
+					companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
+
+				TeamValue.setItemCaption(team, teamNmae + "(" + companyCode + ")");
+			}
+		});
+
+		offerCounterpartyValue.addValueChangeListener(e -> {
+			Company company = (Company) offerCounterpartyValue.getValue();
+			if (company != null) {
+				CounterpartyValue.setValue(company);
+			}
+		});
+
+		CounterpartyValue.addValueChangeListener(e -> {
+			Company company = (Company) CounterpartyValue.getValue();
+			if (company != null) {
+				SCounterpartyValue.setValue(company);
+			}
+		});
+
+		SCounterpartyValue.addValueChangeListener(e -> {
+			Company company = (Company) SCounterpartyValue.getValue();
+			if (company != null) {
+				ICounterpartyValue.setValue(company);
+			}
+		});
+	}
+	
+	private ERPPanel buildEditMainInfo() {
+		// 自定义面板
+		ERPPanel panel = new ERPPanel();
+		panel.setHeader("Main Detail");
+		GridLayout mainInfo = new GridLayout(6, 10);
+		mainInfo.addStyleName("erp-form");
+		panel.addBodyContent(mainInfo); // 添加grid
+		mainInfo.setSpacing(true);
+		mainInfo.setSizeFull();
+
 		// ****************************** Line 1 *****************************
 		// Contract Reference
 		Label ContractReference = new Label("Contract Reference:");
@@ -446,8 +693,8 @@ public class EditAmendContractWindow extends Window{
 		OperationUserValue.setContainerDataSource(OperationUserValueContainer);
 		OperationUserValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		OperationUserValue.setItemCaptionPropertyId("userid");
-		grid.addComponent(OperationUser, 4, 5);
-		grid.addComponent(OperationUserValue, 5, 5);
+		mainInfo.addComponent(OperationUser, 4, 5);
+		mainInfo.addComponent(OperationUserValue, 5, 5);
 
 		// ****************************** Line 7 *****************************
 		// PaymentDueDate
@@ -515,228 +762,50 @@ public class EditAmendContractWindow extends Window{
 		additionalRemarksValue.setWidth("100%");
 		// additionalRemarksValue.addStyleName("erp-form-control");
 
-		grid.addComponent(ContractReference, 0, 0);
-		grid.addComponent(ContractRefValue, 1, 0);
-		grid.addComponent(Role, 2, 0);
-		grid.addComponent(roleValue, 3, 0);
-		grid.addComponent(statusLabel, 4, 0);
-		grid.addComponent(statusValue, 5, 0);
-		grid.addComponent(offerCounterparty, 0, 1);
-		grid.addComponent(offerCounterpartyValue, 1, 1);
-		grid.addComponent(Counterparty, 2, 1);
-		grid.addComponent(CounterpartyValue, 3, 1);
-		grid.addComponent(Scounterparty, 4, 1);
-		grid.addComponent(SCounterpartyValue, 5, 1);
-		grid.addComponent(Icounterparty, 0, 2);
-		grid.addComponent(ICounterpartyValue, 1, 2);
-		grid.addComponent(regardCounterparty, 2, 2);
-		grid.addComponent(regardCounterpartyValue, 3, 2);
-		grid.addComponent(Broker, 4, 2);
-		grid.addComponent(BrokerValue, 5, 2);
-		grid.addComponent(ContractDate, 0, 3);
-		grid.addComponent(contractDateValue, 1, 3);
-		grid.addComponent(offerConfirmationDate, 2, 3);
-		grid.addComponent(offerConfirmationDateValue, 3, 3);
-		grid.addComponent(ContractType, 4, 3);
-		grid.addComponent(contractTypeValue, 5, 3);
-		grid.addComponent(CounterpartyRef, 0, 4);
-		grid.addComponent(CounterpartyRefValue, 1, 4);
-		grid.addComponent(ciqDueDateLabel, 2, 4);
-		grid.addComponent(ciqDueDateValue, 3, 4);
-		grid.addComponent(Trader, 0, 5);
-		grid.addComponent(TraderValue, 1, 5);
-		grid.addComponent(CostCenter, 2, 5);
-		grid.addComponent(TeamValue, 3, 5);
-		grid.addComponent(paymentDueDate, 0, 6);
-		grid.addComponent(paymentDueDateLayout, 1, 6);
-		grid.addComponent(PaymentTerms, 2, 6);
-		grid.addComponent(PaymentTermsValue, 3, 6);
-		grid.addComponent(paymentTermsRemarksLabel, 0, 7);
-		grid.addComponent(paymentTermsRemarksValue, 1, 7, 5, 7);
-		grid.addComponent(strategyLabel, 0, 8);
-		grid.addComponent(strategyValue, 1, 8, 5, 8);
-		grid.addComponent(additionalRemarksLabel, 0, 9);
-		grid.addComponent(additionalRemarksValue, 1, 9, 5, 9);
-		return grid;
-	}
-	
-	public void initData(Contract contract){
-		this.contract =contract;
-		ContractRefValue.setValue(contract.getContractId());
-		roleValue.setValue(contract.getRoleId());
-		statusValue.setValue(contract.getStatusId().getStatusName());
-		offerCounterpartyValue.setValue(contract.getOfferCounterparty());
-		
-		if(contract.getCounterpartyId()!=null)
-			CounterpartyValue.setValue(contract.getCounterpartyId());
-		else
-			CounterpartyValue.setValue(contract.getOfferCounterparty());
-
-		SCounterpartyValue.setValue(contract.getShipCounterpartyId());
-		
-		ICounterpartyValue.setValue(contract.getInvoiceCounterpartyId());
-
-		regardCounterpartyValue.select(contract.getRegardCounterpartyId());
-
-		BrokerValue.setValue(contract.getBroker());
-		
-		contractDateValue.setValue(contract.getContractDate());
-		
-		offerConfirmationDateValue.setValue(contract.getOfferConfirmationDate());
-		
-		contractTypeValue.setValue(contract.getContractTypeId());
-		
-		if (contract.getCounterpartyRef() != null && !contract.getCounterpartyRef().equals(""))
-			CounterpartyRefValue.setValue(contract.getCounterpartyRef());
-
-		if (contract.getCiqDueDate() != null && !contract.getCiqDueDate().equals(""))
-			ciqDueDateValue.setValue(contract.getCiqDueDate().toString());
-
-		TraderValue.setValue(contract.getTraderId());
-		
-		TeamValue.setValue(contract.getCostCenter());
-		
-		OperationUserValue.setValue(contract.getOperationUserId());
-				
-		paymentDueDateTxt.setValue(contract.getPaymentDueDate());
-		
-		PaymentTermsValue.setValue(contract.getPaymentTermId());
-				
-		if (contract.getPaymentTermsRemarks() != null && !contract.getPaymentTermsRemarks().equals(""))
-			paymentTermsRemarksValue.setValue(contract.getPaymentTermsRemarks());
-
-		if (contract.getStrategy() != null && !contract.getStrategy().equals(""))
-			strategyValue.setValue(contract.getStrategy());
-
-		if (contract.getAdditionalRemarks() != null && !contract.getAdditionalRemarks().equals(""))
-			additionalRemarksValue.setValue(contract.getAdditionalRemarks());		
-	}
-	
-	
-	
-	public void valueChangeEvent(){
-		ContractRefValue.addValueChangeListener(e -> {
-			try {
-				ContractRefValue.validate();
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				ContractRefValue.setValidationVisible(true);
-			}
-		});
-
-		roleValue.addValueChangeListener(e -> {
-			try {
-				roleValue.validate();
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				roleValue.setValidationVisible(true);
-			}
-		});
-
-		contractTypeValue.addValueChangeListener(e -> {
-			try {
-				contractTypeValue.validate();
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				contractTypeValue.setValidationVisible(true);
-			}
-		});
-
-		TraderValue.addValueChangeListener(e -> {
-			TeamContainer.removeAllItems();
-
-			if (e.getProperty().getValue() == null) {
-
-			} else {
-				User user = (User) e.getProperty().getValue();
-
-				List<CompanyTeam> teamList = userMemeberService.findTeamByUserAndDepartmentName(user,
-						"Business Department");
-
-				TeamContainer.removeAllItems();
-				TeamContainer.addAll(teamList);
-
-				// 设置标题
-				for (CompanyTeam team : teamList) {
-					String teamNmae = StringUtils.ObjectToString(team.getName());
-					String companyCode = "";
-					if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
-						companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-
-					TeamValue.setItemCaption(team, teamNmae + "(" + companyCode + ")");
-				}
-
-				// TeamValue.setRequired(true);
-			}
-		});
-
-		TeamValue.addValueChangeListener(e -> {
-			try {
-				if (TeamValue.isRequired()) {
-					TeamValue.validate();
-				}
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				TeamValue.setValidationVisible(true);
-			}
-		});
-
-		CounterpartyRefValue.addValueChangeListener(e -> {
-			try {
-				CounterpartyRefValue.validate();
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				CounterpartyRefValue.setValidationVisible(true);
-			}
-		});
-
-		TraderValue.addValueChangeListener(e -> {
-			if (TraderValue.getValue() == null) {
-				TeamContainer.removeAllItems();
-				return;
-			}
-
-			List<CompanyTeam> teamList = userMemeberService
-					.findTeamByUserAndDepartmentName((User) TraderValue.getValue(), "Business Department");
-
-			TeamContainer.removeAllItems();
-			TeamContainer.addAll(teamList);
-
-			// 设置标题
-			for (CompanyTeam team : teamList) {
-				String teamNmae = StringUtils.ObjectToString(team.getName());
-				String companyCode = "";
-				if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
-					companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-
-				TeamValue.setItemCaption(team, teamNmae + "(" + companyCode + ")");
-			}
-		});
-
-		offerCounterpartyValue.addValueChangeListener(e -> {
-			Company company = (Company) offerCounterpartyValue.getValue();
-			if (company != null) {
-				CounterpartyValue.setValue(company);
-			}
-		});
-
-		CounterpartyValue.addValueChangeListener(e -> {
-			Company company = (Company) CounterpartyValue.getValue();
-			if (company != null) {
-				SCounterpartyValue.setValue(company);
-			}
-		});
-
-		SCounterpartyValue.addValueChangeListener(e -> {
-			Company company = (Company) SCounterpartyValue.getValue();
-			if (company != null) {
-				ICounterpartyValue.setValue(company);
-			}
-		});
+		mainInfo.addComponent(ContractReference, 0, 0);
+		mainInfo.addComponent(ContractRefValue, 1, 0);
+		mainInfo.addComponent(Role, 2, 0);
+		mainInfo.addComponent(roleValue, 3, 0);
+		mainInfo.addComponent(statusLabel, 4, 0);
+		mainInfo.addComponent(statusValue, 5, 0);
+		mainInfo.addComponent(offerCounterparty, 0, 1);
+		mainInfo.addComponent(offerCounterpartyValue, 1, 1);
+		mainInfo.addComponent(Counterparty, 2, 1);
+		mainInfo.addComponent(CounterpartyValue, 3, 1);
+		mainInfo.addComponent(Scounterparty, 4, 1);
+		mainInfo.addComponent(SCounterpartyValue, 5, 1);
+		mainInfo.addComponent(Icounterparty, 0, 2);
+		mainInfo.addComponent(ICounterpartyValue, 1, 2);
+		mainInfo.addComponent(regardCounterparty, 2, 2);
+		mainInfo.addComponent(regardCounterpartyValue, 3, 2);
+		mainInfo.addComponent(Broker, 4, 2);
+		mainInfo.addComponent(BrokerValue, 5, 2);
+		mainInfo.addComponent(ContractDate, 0, 3);
+		mainInfo.addComponent(contractDateValue, 1, 3);
+		mainInfo.addComponent(offerConfirmationDate, 2, 3);
+		mainInfo.addComponent(offerConfirmationDateValue, 3, 3);
+		mainInfo.addComponent(ContractType, 4, 3);
+		mainInfo.addComponent(contractTypeValue, 5, 3);
+		mainInfo.addComponent(CounterpartyRef, 0, 4);
+		mainInfo.addComponent(CounterpartyRefValue, 1, 4);
+		mainInfo.addComponent(ciqDueDateLabel, 2, 4);
+		mainInfo.addComponent(ciqDueDateValue, 3, 4);
+		mainInfo.addComponent(Trader, 0, 5);
+		mainInfo.addComponent(TraderValue, 1, 5);
+		mainInfo.addComponent(CostCenter, 2, 5);
+		mainInfo.addComponent(TeamValue, 3, 5);
+		mainInfo.addComponent(paymentDueDate, 0, 6);
+		mainInfo.addComponent(paymentDueDateLayout, 1, 6);
+		mainInfo.addComponent(PaymentTerms, 2, 6);
+		mainInfo.addComponent(PaymentTermsValue, 3, 6);
+		mainInfo.addComponent(paymentTermsRemarksLabel, 0, 7);
+		mainInfo.addComponent(paymentTermsRemarksValue, 1, 7, 5, 7);
+		mainInfo.addComponent(strategyLabel, 0, 8);
+		mainInfo.addComponent(strategyValue, 1, 8, 5, 8);
+		mainInfo.addComponent(additionalRemarksLabel, 0, 9);
+		mainInfo.addComponent(additionalRemarksValue, 1, 9, 5, 9);
+		return panel;
 	}
 
-	private User getCurrentUser() {
-		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
-	}
 
 }

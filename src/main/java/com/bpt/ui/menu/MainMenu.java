@@ -255,7 +255,6 @@ public final class MainMenu extends CustomComponent {
 			for (UserMemeber tmp : list) {
 				if (tmp.getTeam() != null) {
 					CompanyTeam team = tmp.getTeam();
-
 					if (!StringUtils.isTrimEmpty(team.getName()) && team.getName().indexOf("PSU财务部") != -1) {
 						displayFinance = true;
 					}

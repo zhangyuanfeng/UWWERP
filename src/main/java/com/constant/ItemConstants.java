@@ -167,6 +167,14 @@ public class ItemConstants {
 	public static final int ITEM_PAYMENT_ROLE_DEBET=192;
 	//付款
 	public static final int ITEM_PAYMENT_ROLE_CREDIT=191;
+	
+	//payment term
+	//payment term TT
+	public static final int ITEM_PAYMENT_TERM_TT=167;
+	//payment term TR
+	public static final int ITEM_PAYMENT_TERM_TR=169;
+	//payment term MIX
+	public static final int ITEM_PAYMENT_TERM_MIX=276;
 
 	// 采购费
 	public static final int ITEM_Provisional_Price_Cost = 29;

@@ -1,4 +1,4 @@
-package com.bpt.ui.view.physical.Contract.amendcontract;
+package com.bpt.ui.view.physical.Contract.postcontract;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
