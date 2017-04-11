@@ -166,7 +166,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 			// 消息提示框
 			MessageBox box = new MessageBox();
 			box.setBtnConfirmIcon();
-			box.setInfo("Do You Want to Agree this Index data in bulk ?");
+			box.setInfo("Do You Want to Agree this Index data in bulk.");
 			box.setYesBtnEvent(new ClickListener() {
 				@Override
 				public void buttonClick(ClickEvent event) {
@@ -187,7 +187,9 @@ public class MarketElementTmpSearch extends CustomComponent {
 					
 					marketElementTmpService.approved(marketElementTmpList);
 					
-					refreshTable();
+					refreshTable(itemMap);
+					
+					selectedMap.clear();
 				}
 			});
 			
@@ -212,7 +214,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 			// 消息提示框
 			MessageBox box = new MessageBox();
 			box.setBtnConfirmIcon();
-			box.setInfo("Do You Want to Reject this Index data in bulk ?");
+			box.setInfo("Do You Want to Reject this Index data in bulk.");
 			box.setYesBtnEvent(new ClickListener() {
 				@Override
 				public void buttonClick(ClickEvent event) {
@@ -233,7 +235,9 @@ public class MarketElementTmpSearch extends CustomComponent {
 					
 					marketElementTmpService.Rejected(marketElementTmpList);
 					
-					refreshTable();
+					refreshTable(itemMap);
+					
+					selectedMap.clear();
 				}
 			});
 			
@@ -364,7 +368,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 								// 消息提示框
 								MessageBox box = new MessageBox();
 								box.setBtnConfirmIcon();
-								box.setInfo("Do You Want to Agree this Index data ?");
+								box.setInfo("Do You Want to Agree this Index data.");
 								box.setYesBtnEvent(new ClickListener() {
 									@Override
 									public void buttonClick(ClickEvent event) {
@@ -376,7 +380,10 @@ public class MarketElementTmpSearch extends CustomComponent {
 										if (marketElementTmp != null) {
 											marketElementTmpService.approved(marketElementTmp);
 											
-											refreshTable();
+											Map<Integer, Item> itemMap = new HashMap<Integer, Item>();
+											itemMap.put(response.getElementId(), item);
+											
+											refreshTable(itemMap);
 										}
 									}
 								});
@@ -402,7 +409,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 								// 消息提示框
 								MessageBox box = new MessageBox();
 								box.setBtnConfirmIcon();
-								box.setInfo("Do You Want to Reject this Index data ?");
+								box.setInfo("Do You Want to Reject this Index data.");
 								box.setYesBtnEvent(new ClickListener() {
 									@Override
 									public void buttonClick(ClickEvent event) {
@@ -414,7 +421,10 @@ public class MarketElementTmpSearch extends CustomComponent {
 										if (marketElementTmp != null) {
 											marketElementTmpService.Rejected(marketElementTmp);
 											
-											refreshTable();
+											Map<Integer, Item> itemMap = new HashMap<Integer, Item>();
+											itemMap.put(response.getElementId(), item);
+											
+											refreshTable(itemMap);
 										}
 									}
 								});
@@ -453,11 +463,14 @@ public class MarketElementTmpSearch extends CustomComponent {
 	/**
 	 * 刷新页面
 	 */
-	private void refreshTable() {
-		for (Iterator<?> iterator = itemMap.entrySet().iterator(); iterator.hasNext();) {
+	private void refreshTable(Map<Integer, Item> itemMap) {
+		Iterator<Entry<Integer, Item>> iterator = itemMap.entrySet().iterator();
+		while (iterator.hasNext()) {
+			Entry<Integer, Item> entry = iterator.next();
 			
-			Item item = (Item) iterator.next();
-			pagedFilterTable.removeItem(item);
+			pagedFilterTable.removeItem(entry.getValue());
 		}
+		
+		itemMap.clear();
 	}
 }

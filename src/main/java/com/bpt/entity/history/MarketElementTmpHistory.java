@@ -33,7 +33,7 @@ public class MarketElementTmpHistory implements BaseEntityHistory {
 	@Column(name = "element_date")
 	private Date date;
 
-	@Column(name = "market_element_id")
+	@Column(name = "market_element_date_id")
 	private Integer marketElementId;
 
 	private Integer version;
