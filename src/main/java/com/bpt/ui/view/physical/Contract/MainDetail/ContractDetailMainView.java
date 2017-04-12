@@ -912,6 +912,7 @@ public class ContractDetailMainView extends CustomComponent {
 		Label OperationUser = new Label("Operation User:");
 		OperationUser.addStyleName("erp-form-label");
 		OperationUserValue = new ComboBox();
+		OperationUserValue.setEnabled(false);
 		OperationUserValue.addStyleName("erp-form-control");
 		OperationUserValue.setRequired(true);
 		OperationUserValue.setRequiredError("Operation User can not be null.");
@@ -1042,7 +1043,6 @@ public class ContractDetailMainView extends CustomComponent {
 			ciqDueDateValue.setEnabled(false);
 			TraderValue.setEnabled(false);
 			TeamValue.setEnabled(false);
-			OperationUserValue.setEnabled(false);
 			paymentDueDateLayout.setEnabled(false);
 			paymentTermsRemarksValue.setEnabled(false);
 			PaymentTermsValue.setEnabled(false);
@@ -1063,7 +1063,6 @@ public class ContractDetailMainView extends CustomComponent {
 			ciqDueDateValue.setEnabled(true);
 			TraderValue.setEnabled(true);
 			TeamValue.setEnabled(true);
-			OperationUserValue.setEnabled(true);
 			paymentDueDateLayout.setEnabled(true);
 			PaymentTermsValue.setEnabled(true);
 			strategyValue.setEnabled(true);
