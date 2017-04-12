@@ -502,6 +502,7 @@ public class IntentionDetailView extends CustomComponent {
 		operationUserBox.setContainerDataSource(OperationUserValueContainer);
 		operationUserBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		operationUserBox.setItemCaptionPropertyId("userid");
+		operationUserBox.setEnabled(false);
 		infoGrid.addComponent(operationUserBox, 5, 2);
 
 		// Payment Type
@@ -734,8 +735,7 @@ public class IntentionDetailView extends CustomComponent {
 			offerDateLLabel.setValue(formate.format(contract.getOfferDate()));
 		}
 		if (contract.getOperationUserId() != null)
-			operationUserLLabel.setValue(
-					contract.getOperationUserId().getLastname() + contract.getOperationUserId().getFirstname());
+			operationUserLLabel.setValue(contract.getOperationUserId().getUserid());
 		if (contract.getPaymentTermId() != null)
 			paymentTermLLabel.setValue(contract.getPaymentTermId().getName());
 		if (contract.getBroker() != null)

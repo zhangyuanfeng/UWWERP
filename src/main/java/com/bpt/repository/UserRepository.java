@@ -34,4 +34,5 @@ public interface UserRepository extends CrudRepository<User, Integer>, JpaSpecif
 	
 	//查找处于活动中的用户
 	public List<User> findByIsActived(Boolean isActive);
+	
 }

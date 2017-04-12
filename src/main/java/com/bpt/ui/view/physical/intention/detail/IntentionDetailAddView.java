@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.annotation.PostConstruct;
 
+import org.activiti.bpmn.model.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -26,6 +27,7 @@ import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.sun.mail.handlers.text_html;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -74,6 +76,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private ComboBox counterpartyBox = new ComboBox();
 	private ComboBox traderBox = new ComboBox();
 	private ComboBox operationUserBox = new ComboBox();
+	private TextField operationUserValue = new TextField();
 	private ComboBox brokerBox = new ComboBox();
 	private ComboBox paymentTermBox = new ComboBox();
 	private ComboBox costCenterBox = new ComboBox();
@@ -298,7 +301,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		Label operationUserLabel = new Label("Operation User");
 		infoGrid.addComponent(operationUserLabel, 4, 2);
 		operationUserLabel.addStyleName("erp-form-label");
-		operationUserBox = new ComboBox();
+		/*operationUserBox = new ComboBox();
 		operationUserBox.setRequired(true);
 		operationUserBox.setRequiredError("Operation User can not be null.");
 		operationUserBox.addStyleName("erp-form-control");
@@ -306,10 +309,17 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		List<User> OperationUserValueList = userService.findTraderAndOperationUser();
 		BeanItemContainer<User> OperationUserValueContainer = new BeanItemContainer<User>(User.class);
 		OperationUserValueContainer.addAll(OperationUserValueList);
+		operationUserBox.setValue(getCurrentUser());
 		operationUserBox.setContainerDataSource(OperationUserValueContainer);
 		operationUserBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		operationUserBox.setItemCaptionPropertyId("userid");
 		infoGrid.addComponent(operationUserBox, 5, 2);
+		*/
+		operationUserValue = new TextField();
+		operationUserValue.setValue(getCurrentUser().getUserid());
+		operationUserValue.setEnabled(false);
+		infoGrid.addComponent(operationUserValue, 5, 2);
+		
 
 		// Payment Type
 		Label paymentTermLabel = new Label("Payment Type");
@@ -391,10 +401,16 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 				Notification.show("OfferDate can not be null");
 				return;
 			}
-			if (operationUserBox.getValue() == null) {
+			/*if (operationUserBox.getValue() == null) {
+				Notification.show("Operation User can not be null");
+				return;
+			}*/
+			
+			if (operationUserValue.getValue() == null) {
 				Notification.show("Operation User can not be null");
 				return;
 			}
+			
 			contract = new Contract();
 			contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
 
@@ -406,7 +422,9 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			contract.setCostCenter((CompanyTeam) costCenterBox.getValue());
 			contract.setTraderId((User) traderBox.getValue());
 			contract.setOfferDate(offerDateDateField.getValue());
-			contract.setOperationUserId((User) operationUserBox.getValue());
+			/*contract.setOperationUserId((User) operationUserBox.getValue());*/
+			User us = userService.findByUserid(operationUserValue.getValue());
+			contract.setOperationUserId(us);
 			contract.setPaymentTermId((Item) paymentTermBox.getValue());
 			contract.setBroker((Company) brokerBox.getValue());
 			contract.setCreateBy(getCurrentUser());
@@ -419,8 +437,8 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 			UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
 		});
 	}
-
 	private User getCurrentUser() {
+
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
