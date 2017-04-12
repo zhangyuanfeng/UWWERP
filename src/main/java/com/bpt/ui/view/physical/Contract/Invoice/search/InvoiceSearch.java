@@ -162,7 +162,9 @@ public class InvoiceSearch extends CustomComponent {
 					});
 				}
 				/**
-				 *  ZCX 当处于approved,completed,rejected状态下添加Cancel按钮。
+				 *  ZCX
+				 *  1.当处于approved,completed,rejected状态下添加Cancel按钮。
+				 *  2.添加Cancel按钮，Cancel前需确认，该发票没有关联任何非Cancel状态的Payment
 				 */
 				// complete按钮及cancel按钮
 				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_APPROVED) {
@@ -174,7 +176,7 @@ public class InvoiceSearch extends CustomComponent {
 					Button cancelButton = new Button("Cancel");
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
-					
+
 					cancelButton.addClickListener(e -> {
 						CancelOperation(invoiceResponse);
 					});
@@ -238,18 +240,19 @@ public class InvoiceSearch extends CustomComponent {
 		// 定义set集合用来存放payment是cancel状态的ContractPaymentDetail
 		Set<ContractPaymentDetail> conList = new HashSet<>();
 		for(ContractPaymentDetail contractPaymentDetail:contractPaymentDetailList){
-			// 如果该付款的状态是Cancel
-			if(contractPaymentDetail.getPayment().getPaymentStatus().getId()==ItemConstants.ITEM_PAYMENT_CANCEL){
+			// 如果该付款的状态不是Cancel
+			if(contractPaymentDetail.getPayment().getPaymentStatus().getId()!=ItemConstants.ITEM_PAYMENT_CANCEL){
 				conList.add(contractPaymentDetail);
 			}
 		}
-		if(conList.size()==0){// 该发票没有关联任何非Cancel状态的Payment  可以修改
+		if(conList.size()>0){ // 该发票有关联  非Cancel状态的Payment  不能修改
+			NotificationUtil.error("Payment has not been canceled, can not be canceled.");
+
+		}else{ // 没有关联非Cancel的payment
 			contractInvoice.setInvoiceStatusId(itemService.findById(ItemConstants.ITEM_INVOICE_CANCEL));
 			contractInvoiceService.save(contractInvoice);
 			// 修改完成之后需刷新Table
 			updateData();
-		}else{// 有，则不能修改 提示（相关付款取消，不可修改）
-			NotificationUtil.error("Cancellation of related payments, non modification.");
 		}
 
 
