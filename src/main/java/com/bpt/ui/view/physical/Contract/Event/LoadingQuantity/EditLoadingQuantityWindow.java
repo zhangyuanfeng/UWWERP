@@ -441,13 +441,27 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLResourceMapping mapping = (BLResourceMapping) itemId;
-				Button deleteLadingbill = new Button("Delete");
-				deleteLadingbill.setEnabled(checkLadingbill(mapping.getBl()));
-
-				deleteLadingbill.addClickListener(e -> {
-					deleteLadingbill(mapping);
-				});
-				return deleteLadingbill;
+//				if(mapping.getBl().getStatus()==null){
+					Button deleteLadingbill = new Button("Delete");
+					deleteLadingbill.setEnabled(checkLadingbill(mapping.getBl()));
+					deleteLadingbill.addClickListener(e -> {
+						deleteLadingbill(mapping);
+					});
+					return deleteLadingbill;
+//				}else{
+//					if(mapping.getBl().getStatus()==277){
+//						return null;
+//					}else{
+//						Button deleteLadingbill = new Button("Delete");
+//						
+//						deleteLadingbill.setEnabled(checkLadingbill(mapping.getBl()));
+//						
+//						deleteLadingbill.addClickListener(e -> {
+//							deleteLadingbill(mapping);
+//						});
+//						return deleteLadingbill;
+//					}
+//				}
 			}
 		});
 		table.setVisibleColumns("lotNo", "sourceBLRef", "blRef", "issueDate", "weight", "action");
@@ -481,6 +495,12 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	}
 
 	private boolean checkLadingbill(Ladingbill ladingbill) {
+		if (ladingbill.getStatus()!=null){
+			if(ladingbill.getStatus()==277)
+				return false;
+			else
+				return true;
+		}
 		if (ladingbill.getId() == null || bLMappingService.findByParentBL(ladingbill).size() == 0)
 			return true;
 		return false;

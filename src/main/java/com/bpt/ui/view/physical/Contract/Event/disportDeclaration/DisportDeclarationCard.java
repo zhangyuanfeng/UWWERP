@@ -22,9 +22,11 @@ import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Port;
 import com.bpt.entity.User;
 import com.bpt.service.BLDDMappingService;
+import com.bpt.service.BillLadingService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractService;
 import com.bpt.service.DisportDeclarationService;
@@ -81,6 +83,8 @@ public class DisportDeclarationCard extends CustomComponent {
 	private BLDDMappingService blDDMappingService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private BillLadingService billLadingService;
 
 	public DisportDeclarationCard() {
 		
@@ -423,6 +427,12 @@ public class DisportDeclarationCard extends CustomComponent {
 		}
 		
 		disportDeclarationService.save(disportDeclaration, blDDMappingList);
+		//submit后更改BL表中isSelect状态
+		for(BLDDMapping bldd:blDDMappingList){
+			Ladingbill bl = bldd.getBl();
+			bl.setStatus(277);
+			billLadingService.save(bl);
+		}
 	}
 	
 	private DisportDeclaration getDisportDeclaration() {
