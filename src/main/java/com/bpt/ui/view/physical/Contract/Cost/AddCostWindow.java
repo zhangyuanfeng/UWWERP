@@ -184,10 +184,25 @@ public class AddCostWindow extends Window {
 
 		Label CostCenter = new Label("Cost Center");
 		costCenterValue = new ComboBox();
+		costCenterValue.setRequired(true);
+		costCenterValue.setRequiredError("Cost Center can not be null.");
 		costCenterValue.setNullSelectionAllowed(false);
+		
+		costCenterValue.addValueChangeListener(e -> {
+			try {
+				costCenterValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				costCenterValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		Label Commodity = new Label("Cost Type");
 		costTypeValue = new ComboBox();
+		costTypeValue.setRequired(true);
+		costTypeValue.setRequiredError("Cost Type can not be null.");
 		ItemGroup CommodityValueGroup = new ItemGroup();
 		CommodityValueGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
 		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
@@ -199,9 +214,22 @@ public class AddCostWindow extends Window {
 		costTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		costTypeValue.setItemCaptionPropertyId("name");
 		costTypeValue.setNullSelectionAllowed(false);
+		
+		costTypeValue.addValueChangeListener(e -> {
+			try {
+				costTypeValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				costTypeValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		Label Counterparty = new Label("Counterparty");
 		counterpartyValue = new ComboBox();
+		counterpartyValue.setRequired(true);
+		counterpartyValue.setRequiredError("Counterparty can not be null.");
 		List<Company> counterpartyValueList = companyService.findAll();
 		BeanItemContainer<Company> counterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		counterpartyValueContainer.addAll(counterpartyValueList);
@@ -209,9 +237,33 @@ public class AddCostWindow extends Window {
 		counterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		counterpartyValue.setItemCaptionPropertyId("companyCode");
 		counterpartyValue.setNullSelectionAllowed(false);
+		
+		counterpartyValue.addValueChangeListener(e -> {
+			try {
+				counterpartyValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				counterpartyValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		Label ChargeTime = new Label("Charge Time");
 		costDateValue = new DateField();
+		costDateValue.setRequired(true);
+		costDateValue.setRequiredError("Charge Time can not be null.");
+		
+		costDateValue.addValueChangeListener(e -> {
+			try {
+				costDateValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				costDateValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		Label UnitPrice = new Label("Unit Price");
 		unitPriceValue = new TextField();
@@ -251,6 +303,8 @@ public class AddCostWindow extends Window {
 
 		Label Amount = new Label("Amount");
 		amountValue = new TextField();
+		amountValue.setRequired(true);
+		amountValue.setRequiredError("Amount can not be null.");
 		amountValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
 
@@ -267,6 +321,8 @@ public class AddCostWindow extends Window {
 
 		Label Currency = new Label("Currency");
 		currencyValue = new ComboBox();
+		currencyValue.setRequired(true);
+		currencyValue.setRequiredError("Currency can not be null.");
 		ItemGroup currencyValueGroup = new ItemGroup();
 		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
 		List<Item> currencyValueList = itemService.findByItemGroup(currencyValueGroup);
@@ -276,6 +332,17 @@ public class AddCostWindow extends Window {
 		currencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		currencyValue.setItemCaptionPropertyId("name");
 		currencyValue.setNullSelectionAllowed(false);
+		
+		currencyValue.addValueChangeListener(e -> {
+			try {
+				currencyValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				currencyValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
 
 		Label detail = new Label("Detail");
 		detailValue = new TextField();
@@ -294,6 +361,8 @@ public class AddCostWindow extends Window {
 
 		Label paymentTerm = new Label("Payment Term");
 		paymentTermValue = new ComboBox();
+		paymentTermValue.setRequired(true);
+		paymentTermValue.setRequiredError("Payment Term can not be null.");
 		List<Item> paymentTermList = itemService.findByGroup(ItemConstants.GROUP_PAYMENT_TERM);
 		paymentTermContainer = new BeanItemContainer<Item>(Item.class);
 		paymentTermContainer.addAll(paymentTermList);
@@ -301,6 +370,18 @@ public class AddCostWindow extends Window {
 		paymentTermValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		paymentTermValue.setItemCaptionPropertyId("name");
 		paymentTermValue.setNullSelectionAllowed(false);
+		
+		paymentTermValue.addValueChangeListener(e -> {
+			try {
+				paymentTermValue.validate();
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				paymentTermValue.setValidationVisible(true);
+				submit.setEnabled(false);
+			}
+		});
+		
 		gridLayout.addComponent(Contract, 0, 0);
 		gridLayout.addComponent(contractValue, 1, 0);
 		gridLayout.addComponent(CostCenter, 2, 0);
@@ -464,6 +545,33 @@ public class AddCostWindow extends Window {
 
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
+			
+			try {
+				contractValue.validate();
+				costCenterValue.validate();
+				costTypeValue.validate();
+				counterpartyValue.validate();
+				costDateValue.validate();
+				quantityValue.validate();
+				amountValue.validate();
+				currencyValue.validate();
+				detailValue.validate();
+				paymentTermValue.validate();
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				contractValue.setValidationVisible(true);
+				costCenterValue.setValidationVisible(true);
+				costTypeValue.setValidationVisible(true);
+				counterpartyValue.setValidationVisible(true);
+				quantityValue.setValidationVisible(true);
+				amountValue.setValidationVisible(true);
+				currencyValue.setValidationVisible(true);
+				detailValue.setValidationVisible(true);
+				paymentTermValue.setValidationVisible(true);
+				submit.setEnabled(true);
+				
+				return ;
+			}
 
 			if (contractValue.getValue() == null) {
 				NotificationUtil.error("Contract can not be null!");
