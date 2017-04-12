@@ -49,11 +49,22 @@ public class Ladingbill implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "event_id")
 	private ContractShipmentEvent event;
-
+	@Column(name = "status")
+	private Integer status;
+	
 	private String detail;
 
 	public Ladingbill() {
 	}
+
+	public Integer getStatus() {
+		return status;
+	}
+
+	public void setStatus(Integer status) {
+		this.status = status;
+	}
+
 
 	public Integer getId() {
 		return id;
@@ -178,6 +189,11 @@ public class Ladingbill implements Serializable, BaseEntity {
 			if (other.detail != null)
 				return false;
 		} else if (!detail.equals(other.detail))
+			return false;
+		if(status==null){
+			if(other.status!=null)
+				return false;
+		}else if(!status.equals(other.status))
 			return false;
 		if (dischargePort == null) {
 			if (other.dischargePort != null)
