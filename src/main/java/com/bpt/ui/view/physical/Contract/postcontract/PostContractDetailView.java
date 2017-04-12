@@ -64,10 +64,10 @@ import com.vaadin.ui.Upload.SucceededListener;
  */
 
 @SuppressWarnings("serial")
-@SpringView(name = PostContractDetailView.AMENDCONTRACTDETAIL_VIEW)
+@SpringView(name = PostContractDetailView.POSTCONTRACTDETAIL_VIEW)
 public class PostContractDetailView extends CustomComponent implements BaseView{
 	
-	public final static String AMENDCONTRACTDETAIL_VIEW = "amendContractDetailView";
+	public final static String POSTCONTRACTDETAIL_VIEW = "amendContractDetailView";
 	
 	private Label refName;
 	private Label additionalRemarksLabel;
@@ -101,7 +101,7 @@ public class PostContractDetailView extends CustomComponent implements BaseView{
 	private Upload upload;
 	private FtpSource ftpSource;
 	private Table table;
-	private BeanItemContainer contractEventFileContainer;
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
 	private AddPostContractResourceWindow addAmendContractResourceWindow;
 	
@@ -132,8 +132,9 @@ public class PostContractDetailView extends CustomComponent implements BaseView{
 	}
 	
 	public void initUI(){
+		setSizeFull();
 		Panel panel = new Panel();
-		panel.setHeight("700px");
+		panel.setSizeFull();
 
 		panel.addStyleName("erp-p-0 erp-nobackground erp-noshadow erp-noborder");
 				
@@ -815,7 +816,7 @@ public class PostContractDetailView extends CustomComponent implements BaseView{
 				provisionalPriceTable.addStyleName("erp-table erp-table-striped");
 				provisionalPriceTable.setCaption("Provisional Price");
 				provisionalPriceTable.setWidth("90%");
-				BeanItemContainer provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
+				BeanItemContainer<ContractResourcePrice> provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
 						ContractResourcePrice.class);
 				provisionalPriceTable.setContainerDataSource(provisionalPriceContainer);
 
@@ -870,7 +871,7 @@ public class PostContractDetailView extends CustomComponent implements BaseView{
 				finalPriceTable.addStyleName("erp-table erp-table-striped");
 				finalPriceTable.setCaption("Final Price");
 				finalPriceTable.setWidth("90%");
-				BeanItemContainer finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
+				BeanItemContainer<ContractResourcePrice> finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
 						ContractResourcePrice.class);
 				finalPriceTable.setContainerDataSource(finalPriceContainer);
 				finalPriceTable.setColumnHeader("componentName", "Component Name");
@@ -918,6 +919,25 @@ public class PostContractDetailView extends CustomComponent implements BaseView{
 				finalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
 
 				resourceLayout.addComponents(finalPriceTable);
+				
+				Button commEdit = new Button("Edit");
+				commodityInfoPanel.addHeaderComponents(commEdit);
+				commEdit.addStyleName("erp-btn erp-primary");
+				commEdit.addClickListener(e -> {
+					addAmendContractResourceWindow = context.getBean(AddPostContractResourceWindow.class);
+					addAmendContractResourceWindow.initData(resourceItem);
+					addAmendContractResourceWindow.setWidth("1000");
+					UI.getCurrent().addWindow(addAmendContractResourceWindow);
+				});
+
+				Button commDel = new Button("Delete");
+				commodityInfoPanel.addHeaderComponents(commDel);
+				commDel.addStyleName("erp-btn erp-secondary");
+				commDel.addClickListener(e -> {
+					UI.getCurrent().addWindow(buildDeleteMessageBox(resourceItem));
+				});
+
+				i++;
 			}
 
 		}
@@ -1309,7 +1329,7 @@ public class PostContractDetailView extends CustomComponent implements BaseView{
 				provisionalPriceTable.addStyleName("erp-table erp-table-striped");
 				provisionalPriceTable.setCaption("Provisional Price");
 				provisionalPriceTable.setWidth("90%");
-				BeanItemContainer provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
+				BeanItemContainer<ContractResourcePrice> provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
 						ContractResourcePrice.class);
 				provisionalPriceTable.setContainerDataSource(provisionalPriceContainer);
 
@@ -1361,7 +1381,7 @@ public class PostContractDetailView extends CustomComponent implements BaseView{
 				finalPriceTable.addStyleName("erp-table erp-table-striped");
 				finalPriceTable.setCaption("Final Price");
 				finalPriceTable.setWidth("90%");
-				BeanItemContainer finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
+				BeanItemContainer<ContractResourcePrice> finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(
 						ContractResourcePrice.class);
 				finalPriceTable.setContainerDataSource(finalPriceContainer);
 				finalPriceTable.setColumnHeader("componentName", "Component Name");
@@ -1727,7 +1747,7 @@ public class PostContractDetailView extends CustomComponent implements BaseView{
 	@Override
 	public String getViewName() {
 		// TODO Auto-generated method stub
-		return AMENDCONTRACTDETAIL_VIEW;
+		return POSTCONTRACTDETAIL_VIEW;
 	}
 
 	@Override

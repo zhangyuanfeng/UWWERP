@@ -102,6 +102,7 @@ public class EditPostContractWindow extends Window{
 		setContent(panel);
 		
 		VerticalLayout mainLayout=new VerticalLayout();
+		mainLayout.setMargin(true);
 		panel.setContent(mainLayout);
 		
 		GridLayout gridInfo=buildGrid();
@@ -655,6 +656,33 @@ public class EditPostContractWindow extends Window{
 
 				TeamContainer.removeAllItems();
 				TeamContainer.addAll(teamList);
+				
+				// trader所在的组是否为空，为空TeamContainer制空，不为空则判断
+				if (teamList.size() <= 0) {
+					TeamValue.setValue(null);
+					TeamContainer.removeAllItems();
+				} else {
+					int i=0;
+					int j=0;
+					//遍历trader所在的组，如果Int. BU的当前值包含在组中，则不作修改，否则制空，同时重新添加traderlist到Int. BU的container中
+					for (CompanyTeam companyTeam : teamList) {
+						if (TeamValue.getValue() != null) {
+							CompanyTeam ccompanyTeam = (com.bpt.entity.CompanyTeam) TeamValue.getValue();
+							if (!companyTeam.getName().equals(ccompanyTeam.getName())) {
+								j++;
+								continue;
+							}else
+								i++;
+						}
+					}
+					//j大于零且i等于零，说名当前Int. BU值没有包含在trader所在的组中，需重新添加
+					if(j>0 && i==0){
+						TeamValue.setValue(null);
+						TeamContainer.removeAllItems();
+						TeamContainer.addAll(teamList);
+					}
+					
+				}
 
 				// 设置标题
 				for (CompanyTeam team : teamList) {
@@ -687,29 +715,6 @@ public class EditPostContractWindow extends Window{
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				CounterpartyRefValue.setValidationVisible(true);
-			}
-		});
-
-		TraderValue.addValueChangeListener(e -> {
-			if (TraderValue.getValue() == null) {
-				TeamContainer.removeAllItems();
-				return;
-			}
-
-			List<CompanyTeam> teamList = userMemeberService
-					.findTeamByUserAndDepartmentName((User) TraderValue.getValue(), "Business Department");
-
-			TeamContainer.removeAllItems();
-			TeamContainer.addAll(teamList);
-
-			// 设置标题
-			for (CompanyTeam team : teamList) {
-				String teamNmae = StringUtils.ObjectToString(team.getName());
-				String companyCode = "";
-				if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
-					companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-
-				TeamValue.setItemCaption(team, teamNmae + "(" + companyCode + ")");
 			}
 		});
 

@@ -433,7 +433,6 @@ public class AddPostContractResourceWindow extends Window{
 				Notification.show(invalidValueException.getMessage());
 				demurrageRateValue.setValidationVisible(true);
 				submit.setEnabled(true);
-
 				return;
 			}
 
@@ -441,7 +440,6 @@ public class AddPostContractResourceWindow extends Window{
 			if (!StringUtils.isTrimEmpty(msg)) {
 				Notification.show(msg);
 				submit.setEnabled(true);
-
 				return;
 			}
 
@@ -478,9 +476,6 @@ public class AddPostContractResourceWindow extends Window{
 				save();
 			}
 		});
-
-			
-		
 		
 		CommodityValue.addValueChangeListener(e -> {
 			List<Commodity> CommodityValueList = commodityService.findByGroupId((Item) CommodityValue.getValue());

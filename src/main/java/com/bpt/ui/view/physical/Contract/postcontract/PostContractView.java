@@ -64,7 +64,7 @@ public class PostContractView extends CustomComponent implements BaseView{
 
 		HorizontalLayout btnLayout=new HorizontalLayout();
 		btnLayout.setWidth("100%");
-		addBtn=new Button(StringConstants.ADD_AMEND_CONTRACT);
+		addBtn=new Button(StringConstants.ADD_POST_CONTRACT);
 		addBtn.addStyleName("erp-btn erp-primary ");
 		btnLayout.addComponent(addBtn);
 		btnLayout.setComponentAlignment(addBtn, Alignment.MIDDLE_RIGHT);
@@ -115,7 +115,7 @@ public class PostContractView extends CustomComponent implements BaseView{
 				Button button=new Button(contract.getContractId());
 				button.addStyleName("link erp-txt-blue");				
 				button.addClickListener(e->{
-					UI.getCurrent().getNavigator().navigateTo(PostContractDetailView.AMENDCONTRACTDETAIL_VIEW);
+					UI.getCurrent().getNavigator().navigateTo(PostContractDetailView.POSTCONTRACTDETAIL_VIEW);
 					PostContractDetailView view =(PostContractDetailView) UI.getCurrent().getNavigator().getCurrentView();
 					view.initData(contract);
 				});
