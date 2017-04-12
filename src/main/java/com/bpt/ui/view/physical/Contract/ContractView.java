@@ -17,7 +17,6 @@ import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractReque
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.SearchContractWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
-import com.bpt.ui.view.physical.Contract.amendcontract.AddAmendContractWindow;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -243,7 +242,7 @@ public class ContractView extends CustomComponent implements BaseView {
 					window.setWidth("1200px");
 					UI.getCurrent().addWindow(window);
 				});
-				
+				/*
 				if (contractRespond.getStatusId()==ItemConstants.CONTRACT_STATUS_ContractConfirmed||contractRespond.getStatusId()==ItemConstants.CONTRACT_STATUS_ContractSigned){
 
 					Button AmendBtn=new Button("Amend");
@@ -256,7 +255,7 @@ public class ContractView extends CustomComponent implements BaseView {
 					});
 					
 				}
-				
+				*/
 				return horLayout;
 			}
 		});
