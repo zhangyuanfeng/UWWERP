@@ -20,7 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
-import com.bpt.entity.MarketElement;
+import com.bpt.entity.MarketElementTmp;
 import com.bpt.entity.PriceIndex;
 import com.bpt.service.PriceComponentService;
 import com.bpt.util.FtpFileReceiver;
@@ -37,7 +37,7 @@ public class MarketElementPdfHandler {
 		Map<String, List<?>> map = new HashMap<String, List<?>>();
 
 		// 创建要返回的集合
-		List<MarketElement> marketElementList = new ArrayList<MarketElement>();
+		List<MarketElementTmp> marketElementList = new ArrayList<MarketElementTmp>();
 		map.put("marketElementList", marketElementList);
 
 		// 创建要返回的解析提示
@@ -104,7 +104,7 @@ public class MarketElementPdfHandler {
 			// + "|" + pdfPathDescription.getValue());
 
 			marketElementList
-					.add(new MarketElement(pdfPathDescription.getPriceIndex(), pdfPathDescription.getValue(), date));
+					.add(new MarketElementTmp(pdfPathDescription.getPriceIndex(), pdfPathDescription.getValue(), date));
 
 			promptList.add("");
 		}
