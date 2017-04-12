@@ -100,8 +100,8 @@ public class MarketElementTmpService {
 			if (element.getId() == null)
 				continue;
 
-			MarketElement marketElement = 
-					marketElementRepository.findByDateAndAlement(sdf.format(element.getDate()), element.getElement());
+			MarketElement marketElement = approved(element);
+/*					marketElementRepository.findByDateAndAlement(sdf.format(element.getDate()), element.getElement());
 			
 			if (marketElement == null) {
 				marketElement = new MarketElement();
@@ -110,14 +110,16 @@ public class MarketElementTmpService {
 				marketElement.setElement(element.getElement());
 				marketElement.setValue(element.getValue());
 			}
-			
+*/			
 			list.add(marketElement);
-			tmpList.add(element);
+//			tmpList.add(element);
 		}
 		
-		marketElementTmpRepository.delete(tmpList);
+		return list;
 		
-		return (List<MarketElement>) marketElementRepository.save(list);
+//		marketElementTmpRepository.delete(tmpList);
+//		
+//		return (List<MarketElement>) marketElementRepository.save(list);
 	}
 	
 	public void Rejected(MarketElementTmp marketElementTmp) {
@@ -125,7 +127,13 @@ public class MarketElementTmpService {
 	}
 	
 	public void Rejected(List<MarketElementTmp> marketElementTmpList) {
-		delete(marketElementTmpList);
+		if (ObjectUtils.isEmpty(marketElementTmpList))
+			return ;
+		
+		for (MarketElementTmp element : marketElementTmpList) {
+			delete(element);
+		}
+//		delete(marketElementTmpList);
 	}
 
 	public List<MarketElementTmp> findAll() {
