@@ -82,6 +82,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		InvoiceDetailList = new Vector();
 
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setWidth("1000px");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 
@@ -124,32 +125,31 @@ public class AddContractInvoiceDetailWindow extends Window {
 				return;
 			}
 
-/*			if (companyComboBox.getValue() == null) {
-				Notification.show("Please select a Company.");
-				return;
-			}
-*/
+			/*
+			 * if (companyComboBox.getValue() == null) {
+			 * Notification.show("Please select a Company."); return; }
+			 */
 			contractCostList.clear();
 
-/*			Company tmp = counterparty;
-			if (counterparty.getId() == null) {
-				if (companyComboBox.getValue() != null) {
-					tmp = (Company) companyComboBox.getValue();
-				}
-			}
-*/
+			/*
+			 * Company tmp = counterparty; if (counterparty.getId() == null) {
+			 * if (companyComboBox.getValue() != null) { tmp = (Company)
+			 * companyComboBox.getValue(); } }
+			 */
 			Company tmp = new Company();
 			if (companyComboBox.getValue() != null) {
 				tmp = (Company) companyComboBox.getValue();
 			}
-			
-			contractCostList = contractCostService.findByCompanyAndContractAndConfirm(tmp.getId(), contractRefValue.getValue());
+
+			contractCostList = contractCostService.findByCompanyAndContractAndConfirm(tmp.getId(),
+					contractRefValue.getValue());
 
 			initData();
 		});
 
 		table = new Table();
-        table.addStyleName("erp-table erp-table-striped");
+		table.setWidth("100%");
+		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("select", " ");
 		table.setColumnHeader("id", "Cost ID");
 		table.setColumnHeader("contractresource", "Cost Center");
@@ -172,34 +172,34 @@ public class AddContractInvoiceDetailWindow extends Window {
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("id", Label.class, null);
 
-		table.setVisibleColumns("select", "id", "contractresource", "costType", "counterParty", "costDetail", "amount", "balAmount",
-				"currency");
+		table.setVisibleColumns("select", "id", "contractresource", "costType", "counterParty", "costDetail", "amount",
+				"balAmount", "currency");
 		mainLayout.addComponent(table);
 		// 提交
 		submit = new Button("Submit");
 		submit.addStyleName("erp-btn erp-dark");
-		//submit.setWidth("100px");
+		// submit.setWidth("100px");
 
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
-			
+
 			List<ContractInvoiceDetail> newInvoiceDetailList = new Vector();
-			
+
 			int count_c = 0;
 			String companyName = "";
 			int count_r = 0;
 			String resourceRef = "";
 			int line = 1;
-			
+
 			for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 				int iid = (Integer) ids.next();
 				com.vaadin.data.Item item = table.getItem(iid);
 				CheckBox select = (CheckBox) (item.getItemProperty("select").getValue());
 				Label contractCostid = (Label) (item.getItemProperty("id").getValue());
-				
+
 				Label contractresource = (Label) (item.getItemProperty("contractresource").getValue());
 				Label counterParty = (Label) (item.getItemProperty("counterParty").getValue());
-				
+
 				if (select.getValue()) {
 					if (count_c == 0) {
 						companyName = counterParty.getValue();
@@ -209,12 +209,12 @@ public class AddContractInvoiceDetailWindow extends Window {
 						if (!StringUtils.equals(companyName, tmp)) {
 							submit.setEnabled(true);
 							Notification.show("Please select the same Company, error in line " + line + ".");
-							return ;
+							return;
 						}
 					}
-				
-					count_c ++;
-					
+
+					count_c++;
+
 					if (count_r == 0) {
 						resourceRef = contractresource.getValue();
 					} else {
@@ -223,24 +223,24 @@ public class AddContractInvoiceDetailWindow extends Window {
 						if (!StringUtils.equals(resourceRef, tmp)) {
 							submit.setEnabled(true);
 							Notification.show("Please select the same Resource, error in line " + line + ".");
-							return ;
+							return;
 						}
 					}
-				
-					count_r ++;
-					
+
+					count_r++;
+
 					Set<ContractCost> existSet = new HashSet<ContractCost>();
 					for (ContractInvoiceDetail invoiceOldDetail : this.InvoiceDetailList) {
 						existSet.add(invoiceOldDetail.getContractCost());
 					}
-					
+
 					if (select.isEnabled()) {
 						ContractCost contractCost = contractCostService
 								.findById(new Integer(contractCostid.getValue()).intValue());
-						
+
 						if (contractCost == null) {
 							continue;
-						}else if(!existSet.contains(contractCost)){
+						} else if (!existSet.contains(contractCost)) {
 							ContractInvoiceDetail InvoiceDetail = new ContractInvoiceDetail();
 							InvoiceDetail.setContractCost(contractCost);
 							InvoiceDetail.setCurrency(contractCost.getCurrency());
@@ -248,15 +248,15 @@ public class AddContractInvoiceDetailWindow extends Window {
 						}
 					}
 				}
-				
-				line ++;
+
+				line++;
 			}
-			
+
 			if (!StringUtils.isTrimEmpty(companyName) && counterparty != null && counterparty.getId() != null
 					&& !StringUtils.equals(companyName, counterparty.getCompanyCode())) {
 				submit.setEnabled(true);
 				Notification.show("The selected company is not the same as the invoice Counterparty.");
-				return ;
+				return;
 			}
 
 			invoiceSelect.initEditInvoiceData(newInvoiceDetailList);
@@ -278,7 +278,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		if (ObjectUtils.isEmpty(contractCostList)) {
 			return;
 		}
-		
+
 		DecimalFormat df = new DecimalFormat("###,###,###,##0.00");
 
 		for (ContractCost contractCost : contractCostList) {
@@ -290,33 +290,32 @@ public class AddContractInvoiceDetailWindow extends Window {
 					select.setEnabled(false);
 				}
 			}
-			
+
 			Label resourceRef = new Label();
 			if (contractCost.getContractresource() != null)
 				resourceRef.setValue(contractCost.getContractresource().getResourceRef());
 			else if (contractCost.getContract() != null)
 				resourceRef.setValue(contractCost.getContract().getContractId());
-			
+
 			Label costType = new Label();
 			if (contractCost.getCostType() != null)
 				costType.setValue(contractCost.getCostType().getName());
-			
+
 			Label costDetail = new Label(contractCost.getDetail());
 			Label counterParty = new Label();
 			if (contractCost.getCompany() != null)
 				counterParty.setValue(contractCost.getCompany().getCompanyCode());
-			
+
 			Double amountValue = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
 			Label amount = new Label(df.format(amountValue));
 
-			Double bal = amountValue
-					- contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost);
+			Double bal = amountValue - contractInvoiceDetailService.findTotalInvoiceAmountByContractCost(contractCost);
 			Label balAmount = new Label(df.format(bal));
-			
+
 			Label currency = new Label();
 			if (contractCost.getCurrency() != null)
 				currency.setValue(contractCost.getCurrency().getName());
-			
+
 			Label id = new Label(contractCost.getId().toString());
 
 			Object[] linesTypical = new Object[9];
@@ -332,16 +331,16 @@ public class AddContractInvoiceDetailWindow extends Window {
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
-//		table.setPageLength(table.getItemIds().size());
+		// table.setPageLength(table.getItemIds().size());
 	}
 
 	public void initData(Company counterparty, Contract contract, List<ContractInvoiceDetail> selectInvoiceDetailList) {
-		
+
 		contractCostList = new ArrayList<ContractCost>();
 		this.selectInvoiceDetailList = selectInvoiceDetailList;
 		if (contract != null)
 			contractRefValue.setValue(contract.getContractId());
-		
+
 		if (counterparty != null) {
 			this.counterparty = counterparty;
 			companyComboBox.setValue(counterparty);
