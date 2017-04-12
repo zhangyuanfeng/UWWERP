@@ -1,17 +1,17 @@
 package com.bpt.ui.view.excel.market.search;
 
 import java.io.UnsupportedEncodingException;
-import java.math.BigDecimal;
 import java.sql.Date;
-import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Set;
 
 import javax.annotation.PostConstruct;
 
@@ -25,27 +25,24 @@ import com.bpt.entity.MarketElementTmp;
 import com.bpt.service.MarketElementTmpSearchService;
 import com.bpt.service.MarketElementTmpService;
 import com.bpt.ui.component.MessageBox;
-import com.bpt.ui.view.report.OperationFilterDecorator;
-import com.bpt.ui.view.report.OperationFilterGenerator;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.vaadin.data.Container;
+import com.vaadin.data.Item;
 import com.vaadin.data.Property.ReadOnlyException;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
-import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.event.FieldEvents.FocusEvent;
+import com.vaadin.event.FieldEvents.FocusListener;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -67,7 +64,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 	
 	private PagedFilterTable<IndexedContainer> pagedFilterTable;
 	private Map<Integer, MarketElementTmp> selectedMap = new HashMap<Integer, MarketElementTmp>();
-
+	
 	public MarketElementTmpRequest getMarketElementTmpRequest() {
 		return marketElementTmpRequest;
 	}
@@ -77,7 +74,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 
 		selectedMap.clear();
 		
-		tabsMap.put("Select", CheckBox.class.getName());
+		tabsMap.put("Select", VerticalLayout.class.getName());
 		tabsMap.put("Date", Date.class.getName());
 		tabsMap.put("Index Name", String.class.getName());
 		tabsMap.put("Index Code", String.class.getName());
@@ -128,19 +125,29 @@ public class MarketElementTmpSearch extends CustomComponent {
 					
 					int iteratorId = (Integer) iterator.next();
 
-					com.vaadin.data.Item item = pagedFilterTable.getItem(iteratorId);
+					Item item = pagedFilterTable.getItem(iteratorId);
 					
-					CheckBox tmp = (CheckBox) (item.getItemProperty("Select").getValue());
+					VerticalLayout verticalLayout = (VerticalLayout) (item.getItemProperty("Select").getValue());
+					
+					CheckBox checkBoxAll = (CheckBox) verticalLayout.getComponent(0);
+					CheckBox tmp = (CheckBox) verticalLayout.getComponent(1);
 					
 					if (checkBox.getValue()) {
-						tmp.setValue(true);
+						checkBoxAll.setVisible(true);
+						tmp.setVisible(false);
 						
-						Integer elementId = Integer.valueOf(tmp.getId());
+						Integer elementId = Integer.valueOf(checkBoxAll.getId());
 						MarketElementTmp marketElementTmp = marketElementTmpService.findById(elementId);
 						
-						selectedMap.put(elementId, marketElementTmp);
+						if (marketElementTmp != null) {
+							selectedMap.put(elementId, marketElementTmp);
+						}
 					} else {
-						tmp.setValue(false);
+						if (verticalLayout.isEnabled()) {
+							checkBoxAll.setVisible(false);
+							tmp.setVisible(true);
+							tmp.setValue(false);
+						}
 					}
 				}
 				
@@ -160,7 +167,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 			// 消息提示框
 			MessageBox box = new MessageBox();
 			box.setBtnConfirmIcon();
-			box.setInfo("Do You Want to Agree this Index data in bulk ?");
+			box.setInfo("Do You Want to Agree this Index data in bulk.");
 			box.setYesBtnEvent(new ClickListener() {
 				@Override
 				public void buttonClick(ClickEvent event) {
@@ -181,7 +188,15 @@ public class MarketElementTmpSearch extends CustomComponent {
 					
 					marketElementTmpService.approved(marketElementTmpList);
 					
-					updateData();
+					refreshTable(selectedMap);
+					
+/*					try {
+						refreshTable();
+					} catch (Exception e) {
+						e.printStackTrace();
+					}*/
+
+					selectedMap.clear();
 				}
 			});
 			
@@ -206,7 +221,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 			// 消息提示框
 			MessageBox box = new MessageBox();
 			box.setBtnConfirmIcon();
-			box.setInfo("Do You Want to Reject this Index data in bulk ?");
+			box.setInfo("Do You Want to Reject this Index data in bulk.");
 			box.setYesBtnEvent(new ClickListener() {
 				@Override
 				public void buttonClick(ClickEvent event) {
@@ -227,7 +242,15 @@ public class MarketElementTmpSearch extends CustomComponent {
 					
 					marketElementTmpService.Rejected(marketElementTmpList);
 					
-					updateData();
+					refreshTable(selectedMap);
+					
+/*					try {
+						refreshTable();
+					} catch (Exception e) {
+						e.printStackTrace();
+					}
+*/
+					selectedMap.clear();
 				}
 			});
 			
@@ -263,7 +286,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 		filterTable.setColumnReorderingAllowed(true);
 		
 		filterTable.setFilterDecorator(new MarketElementTmpDecorator());
-		filterTable.setFilterGenerator(new OperationFilterGenerator());
+//		filterTable.setFilterGenerator(new MarketElementTmpGenerator());
 		
 		filterTable.setContainerDataSource(buildContainer());
 		
@@ -298,24 +321,48 @@ public class MarketElementTmpSearch extends CustomComponent {
 				if (tabs != null && tabs.size() > 0) {
 					for (String cp : tabs) {
 						if (cp.equals("Select")) {
-							CheckBox checkBox = new CheckBox();
+							VerticalLayout checkBoxLayout = new VerticalLayout();
 							
-							checkBox.setId(StringUtils.ObjectToString(response.getElementId()));
-//							checkBox.addStyleName("erp-checkbox");
+							CheckBox checkBoxAll = new CheckBox();
+							checkBoxLayout.addComponent(checkBoxAll);
+							
+							checkBoxAll.setId(StringUtils.ObjectToString(response.getElementId()));
+							checkBoxAll.setValue(true);
+							checkBoxAll.setVisible(false);
+							
+							CheckBox checkBox = new CheckBox();
+							checkBoxLayout.addComponent(checkBox);
+							
+//							checkBox.setId(StringUtils.ObjectToString(response.getElementId()));
+							
+							checkBoxAll.addFocusListener(new FocusListener() {
+
+								@Override
+								public void focus(FocusEvent event) {
+									checkBoxAll.setVisible(false);
+									checkBox.setVisible(true);
+									checkBox.setValue(false);
+									
+									selectedMap.remove(response.getElementId());
+								}
+							});
 							
 							checkBox.addValueChangeListener(new ValueChangeListener() {
 								@Override
 								public void valueChange(ValueChangeEvent event) {
 									if (checkBox.getValue()) {
 										MarketElementTmp marketElementTmp = marketElementTmpService.findById(response.getElementId());
-										selectedMap.put(response.getElementId(), marketElementTmp);
+										
+										if (marketElementTmp != null) {
+											selectedMap.put(response.getElementId(), marketElementTmp);
+										}
 									} else {
 										selectedMap.remove(response.getElementId());
 									}
 								}
 							});
 							
-							cont.getContainerProperty(i, cp).setValue(checkBox);
+							cont.getContainerProperty(i, cp).setValue(checkBoxLayout);
 						} else if (cp.equals("Action")) {
 							HorizontalLayout operationLayout = new HorizontalLayout();
 							
@@ -329,7 +376,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 								// 消息提示框
 								MessageBox box = new MessageBox();
 								box.setBtnConfirmIcon();
-								box.setInfo("Do You Want to Agree this Index data ?");
+								box.setInfo("Do You Want to Agree this Index data.");
 								box.setYesBtnEvent(new ClickListener() {
 									@Override
 									public void buttonClick(ClickEvent event) {
@@ -337,8 +384,21 @@ public class MarketElementTmpSearch extends CustomComponent {
 										box.close();
 										
 										MarketElementTmp marketElementTmp = marketElementTmpService.findById(response.getElementId());
-										marketElementTmpService.approved(marketElementTmp);
-										updateData();
+										
+										if (marketElementTmp != null) {
+											marketElementTmpService.approved(marketElementTmp);
+											
+											Map<Integer, MarketElementTmp> selectedMap = new HashMap<Integer, MarketElementTmp>();
+											selectedMap.put(response.getElementId(), marketElementTmp);
+											
+											refreshTable(selectedMap);
+											
+/*											try {
+												refreshTable();
+											} catch (Exception e) {
+												e.printStackTrace();
+											}
+*/										}
 									}
 								});
 								
@@ -363,7 +423,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 								// 消息提示框
 								MessageBox box = new MessageBox();
 								box.setBtnConfirmIcon();
-								box.setInfo("Do You Want to Reject this Index data ?");
+								box.setInfo("Do You Want to Reject this Index data.");
 								box.setYesBtnEvent(new ClickListener() {
 									@Override
 									public void buttonClick(ClickEvent event) {
@@ -371,8 +431,21 @@ public class MarketElementTmpSearch extends CustomComponent {
 										box.close();
 										
 										MarketElementTmp marketElementTmp = marketElementTmpService.findById(response.getElementId());
-										marketElementTmpService.Rejected(marketElementTmp);
-										updateData();
+										
+										if (marketElementTmp != null) {
+											marketElementTmpService.Rejected(marketElementTmp);
+											
+											Map<Integer, MarketElementTmp> selectedMap = new HashMap<Integer, MarketElementTmp>();
+											selectedMap.put(response.getElementId(), marketElementTmp);
+											
+											refreshTable(selectedMap);
+											
+/*											try {
+												refreshTable();
+											} catch (Exception e) {
+												e.printStackTrace();
+											}
+*/										}
 									}
 								});
 								
@@ -405,5 +478,47 @@ public class MarketElementTmpSearch extends CustomComponent {
 		}
 		
 		return cont;
+	}
+	
+	/**
+	 * 刷新页面
+	 */
+	private void refreshTable() throws ReadOnlyException, UnsupportedEncodingException {
+		datas = marketElementTmpSearchService.findMarketElementTmpBySql(marketElementTmpRequest);
+		
+		pagedFilterTable.setContainerDataSource(buildContainer());
+	}
+	
+	/**
+	 * 刷新页面
+	 */
+	private void refreshTable(Map<Integer, MarketElementTmp> selectedMap) {
+		Set<Integer> idSet = new HashSet<Integer>();
+		
+		if (!ObjectUtils.isEmpty(selectedMap))
+			for (Integer key : selectedMap.keySet()) {
+				idSet.add(key);
+			}
+		
+		for (Iterator<?> iterator = pagedFilterTable.getItemIds().iterator(); iterator.hasNext();) {
+			
+			int iteratorId = (Integer) iterator.next();
+
+			Item item = pagedFilterTable.getItem(iteratorId);
+			
+			VerticalLayout verticalLayout = (VerticalLayout) (item.getItemProperty("Select").getValue());
+			HorizontalLayout horizontalLayout = (HorizontalLayout) (item.getItemProperty("Action").getValue());
+			
+			CheckBox checkBoxAll = (CheckBox) verticalLayout.getComponent(0);
+			
+			Integer elementId = Integer.valueOf(checkBoxAll.getId());
+			
+			if (idSet.contains(elementId)) {
+//				item.removeItemProperty("Select");
+//				item.removeItemProperty("Action");
+				verticalLayout.setEnabled(false);
+				horizontalLayout.setEnabled(false);
+			}
+		}
 	}
 }

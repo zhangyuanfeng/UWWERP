@@ -23,7 +23,7 @@ public class MarketElementTmpSearchService {
 		RowMapper<MarketElementTmpResponse> rowMappernew = 
 				new BeanPropertyRowMapper<MarketElementTmpResponse>(MarketElementTmpResponse.class);
 		
-		String sql = "SELECT tmp.element_id elementId, tmp.element_value elementValue, tmp.element_date elementDate, "
+		String sql = "SELECT tmp.id elementId, tmp.element_value elementValue, tmp.element_date elementDate, "
 				+ "p.index_code componentCode, p.index_name componentName "
 				+ " FROM market_element_tmp tmp"
 				+ " LEFT JOIN price_index p ON p.id=tmp.element_id "

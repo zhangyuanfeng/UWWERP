@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.Event.LoadingQuantity;
 
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -317,6 +318,8 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 		mappingContainer = new BeanItemContainer<BLResourceMapping>(BLResourceMapping.class);
 		table.setContainerDataSource(mappingContainer);
+		
+		DecimalFormat df = new DecimalFormat("######################.###");
 
 		// 在表格中的序列号，从1开始
 		table.addGeneratedColumn("lotNo", new ColumnGenerator() {
@@ -396,14 +399,15 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				TextField weightValue = new TextField();
 				weightValue.setWidth("150px");
 				if (ladingbill.getWeight() != null) {
-					weightValue.setValue(ladingbill.getWeight().toString());
+					weightValue.setValue(df.format(ladingbill.getWeight()));
 				}
 				weightValue.addValueChangeListener(e -> {
 					Double value = (double) 0;
 					if (!weightValue.getValue().equals(""))
 						value = Double.valueOf(weightValue.getValue());
 					actionValue(mapping, value);
-					weightValue.setValue(value.toString());
+					
+					weightValue.setValue(df.format(value));
 				});
 
 				return weightValue;
