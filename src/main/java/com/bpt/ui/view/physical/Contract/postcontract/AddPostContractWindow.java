@@ -115,7 +115,7 @@ public class AddPostContractWindow extends Window{
 		setWidth("1300px");
 		center();
 		setModal(true);
-		setCaption(StringConstants.ADD_AMEND_CONTRACT);
+		setCaption(StringConstants.ADD_POST_CONTRACT);
 		Panel panel=new Panel();
 		setContent(panel);
 		//主布局用来放置erppanel

@@ -321,7 +321,10 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				return new Label(elementData.getCurrency().getName());
+				if(elementData.getCurrency()==null)
+					return null;
+				else
+				    return new Label(elementData.getCurrency().getName());
 
 			}
 		});

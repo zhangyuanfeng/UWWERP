@@ -64,7 +64,7 @@ public class PostContractView extends CustomComponent implements BaseView{
 
 		HorizontalLayout btnLayout=new HorizontalLayout();
 		btnLayout.setWidth("100%");
-		addBtn=new Button(StringConstants.ADD_AMEND_CONTRACT);
+		addBtn=new Button(StringConstants.ADD_POST_CONTRACT);
 		addBtn.addStyleName("erp-btn erp-primary ");
 		btnLayout.addComponent(addBtn);
 		btnLayout.setComponentAlignment(addBtn, Alignment.MIDDLE_RIGHT);
