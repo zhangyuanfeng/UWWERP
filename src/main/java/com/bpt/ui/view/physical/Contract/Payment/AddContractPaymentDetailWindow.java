@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Payment;
 
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -230,6 +231,8 @@ public class AddContractPaymentDetailWindow extends Window {
 
 		table.setVisibleColumns("select", "id", "invoiceType", "counterParty", "invoiceDetail", "amount", "balAmount",
 				"currency");
+		
+		table.setWidth("100%");
 
 		mainLayout.addComponent(table);
 		// 提交
@@ -282,6 +285,8 @@ public class AddContractPaymentDetailWindow extends Window {
 			return;
 		}
 		
+		DecimalFormat decimalFormat = new DecimalFormat("0.00");
+		
 		for (ContractInvoice contractInvoice : contractInvoiceList) {
 			CheckBox select = new CheckBox();
 			select.addStyleName("erp-checkbox");
@@ -296,15 +301,19 @@ public class AddContractPaymentDetailWindow extends Window {
 
 			Label invoiceType = new Label(contractInvoice.getInvoiceType() == null ? "" : contractInvoice.getInvoiceType().getName());
 			Label invoiceDetail = new Label(contractInvoice.getDetail());
-			Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyName());
-			Label amount = new Label(contractInvoice.getAmount().toString());
+			Label counterParty = new Label(contractInvoice.getCounterpartyId() == null ? "" : contractInvoice.getCounterpartyId().getCompanyName());
+			
+			Double amountValue = contractInvoice.getAmount() == null ? 0D : contractInvoice.getAmount();
+			Label amount = new Label(decimalFormat.format(amountValue));
+			
 			Double payment = contractPaymentDetailService.findTotalAmountByContractInvoice(contractInvoice);
-			Double bal = contractInvoice.getAmount();
+			Double bal = amountValue;
 			if (payment != null) {
 				bal = new BigDecimal(bal).subtract(new BigDecimal(payment)).doubleValue();
 			}
-			Label balAmount = new Label(bal.toString());
-			Label currency = new Label(contractInvoice.getCurrency().getName());
+			Label balAmount = new Label(decimalFormat.format(bal));
+			
+			Label currency = new Label(contractInvoice.getCurrency() == null ? "" : contractInvoice.getCurrency().getName());
 			Label id = new Label(contractInvoice.getId().toString());
 
 			Object[] linesTypical = new Object[8];
