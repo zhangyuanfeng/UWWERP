@@ -282,11 +282,9 @@ public class AddIntentionCommodityWindow extends Window {
 		unitValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		unitValue.setItemCaptionPropertyId("name");
 		unitValue.setNullSelectionAllowed(false);
+		unitValue.setValue(itemService.findById(ItemConstants.ITEM_WMT));
 		gridLayout.addComponent(unitValue, 1, 3);
-		// 默认值
-		Item WMTItem = new Item();
-		WMTItem.setId(ItemConstants.ITEM_WMT);
-		unitValue.setValue(WMTItem);
+		
 
 		// Currency
 		Label Currency = new Label("Currency");
@@ -306,6 +304,7 @@ public class AddIntentionCommodityWindow extends Window {
 		currencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		currencyValue.setItemCaptionPropertyId("name");
 		currencyValue.setNullSelectionAllowed(false);
+		currencyValue.setValue(itemService.findById(ItemConstants.ITEM_USD));
 		gridLayout.addComponent(currencyValue, 3, 3);
 
 		// ******************** Line 5 ****************
