@@ -149,6 +149,17 @@ public class AddPostContractWindow extends Window{
 	
 	//必输项判断
 	public  Boolean  check(){
+		if(ContractRefValue.getValue() == null || ContractRefValue.getValue().equals("")){
+			NotificationUtil.error("Contract Reference can not be null");
+			return false;
+		}
+		
+		Contract contracts = contractService.findByContractId(ContractRefValue.getValue());
+		if(contracts!=null){
+			NotificationUtil.error("Contract Reference should be unique");
+			return false;
+		}
+		
 		if (roleValue.getValue() == null || roleValue.getValue().equals("")) {
 			NotificationUtil.error("Role can not be null");
 			return false;
@@ -495,6 +506,8 @@ public class AddPostContractWindow extends Window{
 		Label ContractReference = new Label("Contract Reference:");
 		ContractReference.addStyleName("erp-form-label");
 		ContractRefValue = new TextField();
+		ContractRefValue.setRequired(true);
+		ContractRefValue.setRequiredError("Contract Reference can not be null");
 		ContractRefValue.addStyleName("erp-form-control");
 
 		// Role
