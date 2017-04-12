@@ -153,7 +153,7 @@ public class CostSearch extends CustomComponent {
 				operationLayout.addComponent(browseBtn);
 				browseBtn.addClickListener(e -> {
 					ContractCost contractCost = contractCostService.findById(costResponse.getCostId());
-					BrowseContractCostWindow browseContractCostWindow = new BrowseContractCostWindow();
+					BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
 					browseContractCostWindow.initBrowseData(contractCost);
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});

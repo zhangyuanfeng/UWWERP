@@ -1,14 +1,34 @@
 package com.bpt.ui.view.physical.Contract.Cost;
 
 import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
+import java.util.List;
 
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractEventFile;
+import com.bpt.service.ContractEventFileService;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-
+import com.vaadin.ui.Table.ColumnGenerator;
+@Component
+@Scope("prototype")
 @SuppressWarnings("serial")
 public class BrowseContractCostWindow extends Window {
 
@@ -22,34 +42,40 @@ public class BrowseContractCostWindow extends Window {
 	private Label CurrencyLabel;
 	private Label detailLabel;
 	private Label paymentTermLabel;
+	private Table attachmentTable;
+	@Autowired
+	private ContractEventFileService contractEventFileService;
+	@Autowired 
+	ApplicationContext context;
+	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
+//	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+//	private Map<ContractEventFile,byte[]> contractEventFileMap = new HashMap<>();
 
 	public BrowseContractCostWindow() {
-		super(); // Set window caption
-		center();
-		initUI();
+		super(); 
+		
 
 	}
-
+	@PostConstruct
+    private void initMethod(){
+		center();
+		initUI();
+    }
 	private void initUI() {
-		// 主布局panel
-		// Panel panel = new Panel();
 
 		setModal(true);
-		setWidth("500px");
 		// 垂直布局放在Panel中
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoWidth erp-scrollable-y");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		// panel.setContent(mainLayout);
 		setContent(mainLayout);
 
 		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(2, 10);
+		GridLayout gridLayout = new GridLayout(4, 5);
 		gridLayout.addStyleName("erp-form-view");
-		gridLayout.setWidth("600px");
+		gridLayout.setWidth("900px");
 		gridLayout.setSpacing(false);
-		gridLayout.setWidth("80%");
 		mainLayout.addComponent(gridLayout);
 
 		Label CostCenter = new Label("Cost Center");
@@ -60,71 +86,149 @@ public class BrowseContractCostWindow extends Window {
 		gridLayout.addComponent(CostCenterLabel, 1, 0);
 
 		Label Commodity = new Label("Cost Type");
-		gridLayout.addComponent(Commodity, 0, 1);
+		gridLayout.addComponent(Commodity, 2, 0);
 		Commodity.addStyleName("erp-control-label");
 		CommodityLabel = new Label();
 		CommodityLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(CommodityLabel, 1, 1);
+		gridLayout.addComponent(CommodityLabel, 3, 0);
 
 		Label Counterparty = new Label("Counterparty");
-		gridLayout.addComponent(Counterparty, 0, 2);
+		gridLayout.addComponent(Counterparty, 0, 1);
 		Counterparty.addStyleName("erp-control-label");
 		CounterpartyLabel = new Label();
 		CounterpartyLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(CounterpartyLabel, 1, 2);
+		gridLayout.addComponent(CounterpartyLabel, 1, 1);
 
 		Label ChargeTime = new Label("Charge Time");
-		gridLayout.addComponent(ChargeTime, 0, 3);
+		gridLayout.addComponent(ChargeTime, 2, 1);
 		ChargeTimeLabel = new Label();
 		ChargeTime.addStyleName("erp-control-label");
 		ChargeTimeLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(ChargeTimeLabel, 1, 3);
+		gridLayout.addComponent(ChargeTimeLabel, 3, 1);
 
 		Label UnitPrice = new Label("Unit Price");
-		gridLayout.addComponent(UnitPrice, 0, 4);
+		gridLayout.addComponent(UnitPrice, 0, 2);
 		UnitPriceLabel = new Label();
 		UnitPrice.addStyleName("erp-control-label");
 		UnitPriceLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(UnitPriceLabel, 1, 4);
+		gridLayout.addComponent(UnitPriceLabel, 1, 2);
 
 		Label Quantity = new Label("Quantity");
-		gridLayout.addComponent(Quantity, 0, 5);
+		gridLayout.addComponent(Quantity, 2, 2);
 		QuantityLabel = new Label();
 		Quantity.addStyleName("erp-control-label");
 		QuantityLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(QuantityLabel, 1, 5);
+		gridLayout.addComponent(QuantityLabel, 3, 2);
 
 		Label Amount = new Label("Amount");
-		gridLayout.addComponent(Amount, 0, 6);
+		gridLayout.addComponent(Amount, 0, 3);
 		AmountLabel = new Label();
 		Amount.addStyleName("erp-control-label");
 		AmountLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(AmountLabel, 1, 6);
+		gridLayout.addComponent(AmountLabel, 1, 3);
 
 		Label Currency = new Label("Currency");
-		gridLayout.addComponent(Currency, 0, 7);
+		gridLayout.addComponent(Currency, 2, 3);
 		CurrencyLabel = new Label();
 		Currency.addStyleName("erp-control-label");
 		CurrencyLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(CurrencyLabel, 1, 7);
+		gridLayout.addComponent(CurrencyLabel, 3, 3);
 
 		Label detail = new Label("Detail");
-		gridLayout.addComponent(detail, 0, 8);
+		gridLayout.addComponent(detail, 0, 4);
 		detailLabel = new Label();
 		detail.addStyleName("erp-control-label");
 		detailLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(detailLabel, 1, 8);
+		gridLayout.addComponent(detailLabel, 1, 4);
 
 		Label paymentTerm = new Label("Payment Term");
-		gridLayout.addComponent(paymentTerm, 0, 9);
+		gridLayout.addComponent(paymentTerm, 2, 4);
 		paymentTermLabel = new Label();
 		paymentTerm.addStyleName("erp-control-label");
 		paymentTermLabel.addStyleName("erp-form-control");
-		gridLayout.addComponent(paymentTermLabel, 1, 9);
+		gridLayout.addComponent(paymentTermLabel, 3, 4);
 
+		// 附件上传主布局
+		VerticalLayout attachmentLayout = new VerticalLayout();
+		attachmentLayout.setSpacing(true);
+
+		Label name = new Label("Attachment");
+
+		/**
+		 * 文件表格展示
+		 */
+		attachmentTable = new Table();
+		attachmentTable.addStyleName("erp-table erp-table-striped");
+		attachmentTable.setWidth("100%");
+		attachmentTable.setPageLength(3);
+
+		// 配置文件列表
+		paymentEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		attachmentTable.setContainerDataSource(paymentEventFileContainer);
+		attachmentTable.setColumnHeader("fileName", "File Name");
+		attachmentTable.setColumnHeader("upLoadUser", "UpLoad User");
+		attachmentTable.setColumnHeader("uploadTime", "File Upload Time");		
+		attachmentTable.setColumnHeader("action", "Action");
+
+		// 文件列表
+		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUpLoadUser()==null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUploadTime()==null)
+					return null;
+				else
+					return new Label(sdf.format(contractEventFile.getUploadTime()));
+			}
+		});
+		attachmentTable.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+
+				FileDownloader fileDownloader = null;
+
+				fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
+				operationLayout.addComponents(downloadButton);
+
+				return operationLayout;
+			}
+		});
+
+		attachmentTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+
+		attachmentLayout.addComponents(name,attachmentTable);
+		mainLayout.addComponent(attachmentLayout);
 	}
 
 	public void initBrowseData(ContractCost contractCost) {
+
+		// 显示该cost的附件
+		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
+		paymentEventFileContainer.removeAllItems();
+		// 查询该cost的附件
+		List<ContractEventFile> list= contractEventFileService.findByEventLinkTypeAndEventLinkId("Cost",contractCost.getId());
+		paymentEventFileContainer.addAll(list);
+		
 		DecimalFormat df = new DecimalFormat("##,###.00");
 		if (contractCost.getContractresource() != null)
 			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
