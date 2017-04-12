@@ -838,7 +838,12 @@ public class IntentionDetailView extends CustomComponent {
 		contract.setCreateTime(new Date());
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
-
+		
+		contract.setCounterpartyId(contract.getOfferCounterparty());
+		contract.setShipCounterpartyId(contract.getOfferCounterparty());
+		contract.setInvoiceCounterpartyId(contract.getOfferCounterparty());
+		contract.setRegardCounterpartyId(contract.getOfferCounterparty());
+		
 		contract = contractService.save(contract);
 
 		ContractShipmentEvent createEvent = new ContractShipmentEvent();
