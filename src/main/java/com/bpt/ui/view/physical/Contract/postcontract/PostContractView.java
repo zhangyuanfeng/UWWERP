@@ -212,7 +212,7 @@ public class PostContractView extends CustomComponent implements BaseView{
 
 	@Override
 	public String getPathName() {
-		return "Post Contract Book";
+		return "Past Contract Book";
 	}
 
 	@Override

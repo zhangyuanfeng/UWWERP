@@ -363,7 +363,7 @@ public class AddLCDetailWindow extends Window {
     			moisture = new BigDecimal(unitComponent.getValue());
     		
     		moisture = new BigDecimal(100).subtract(moisture);
-    		BigDecimal dryPriceValue = moisture.multiply(priceValue).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+    		BigDecimal dryPriceValue = priceValue.multiply(new BigDecimal(100)).divide(moisture, 2, BigDecimal.ROUND_HALF_UP);
     		
     		TextField dryPrice = new TextField();
     		dryPrice.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Provisional Price must be a decimal up to two places precision"));
@@ -636,7 +636,7 @@ public class AddLCDetailWindow extends Window {
 			moisture = new BigDecimal(unitComponent.getValue());
 		
 		moisture = new BigDecimal(100).subtract(moisture);
-		BigDecimal dryPriceValue = moisture.multiply(priceValue).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+		BigDecimal dryPriceValue = priceValue.multiply(new BigDecimal(100)).divide(moisture, 2, BigDecimal.ROUND_HALF_UP);
 		
 		TextField dryPrice = new TextField();
 		dryPrice.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,5})?$", "Personal Price must be a decimal up to five places precision"));

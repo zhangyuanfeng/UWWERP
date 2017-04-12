@@ -119,7 +119,7 @@ public class StringConstants {
 	public static final String CREATE_DATE = "Create Date";
 	public static final String TEAM = "Team";
 	public static final String LAYCAN = "Laycan";
-	public static final String ADD_AMEND_CONTRACT="Add Amend Contract";
+	public static final String ADD_AMEND_CONTRACT="Add Past Contract";
 	public static final String SAVE_CONTRACT="Save Contract";
 	public static final String SUBMIT_CONTRACT="Submit Contract";
 	public static final String EDIT_CONTRACT="Edit Contract";

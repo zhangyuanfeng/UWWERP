@@ -511,7 +511,7 @@ public class BrowseLCWindow extends Window {
 	    			moisture = new BigDecimal(unitComponent.getValue());
 	    		
 	    		moisture = new BigDecimal(100).subtract(moisture);
-	    		BigDecimal dryPriceValue = moisture.multiply(priceValue).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+	    		BigDecimal dryPriceValue = priceValue.multiply(new BigDecimal(100)).divide(moisture, 2, BigDecimal.ROUND_HALF_UP);
 	    		
 				return new Label(dryPriceValue.toString());
 

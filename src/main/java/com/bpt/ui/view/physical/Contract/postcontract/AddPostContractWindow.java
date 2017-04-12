@@ -263,6 +263,9 @@ public class AddPostContractWindow extends Window{
 		if (TeamValue.getValue() != null) {
 			contract.setCostCenter((CompanyTeam) TeamValue.getValue());
 		}
+		
+		Item Status = new Item();
+		Status.setId(ItemConstants.CONTRACT_STATUS_OLDDRAFT);
 		// 保存
 		contract = contractService.save(contract);
 
@@ -480,6 +483,8 @@ public class AddPostContractWindow extends Window{
 			Company company = (Company) CounterpartyValue.getValue();
 			if (company != null) {
 				SCounterpartyValue.setValue(company);
+				ICounterpartyValue.setValue(company);
+				regardCounterpartyValue.setValue(company);
 			}
 		});
 
