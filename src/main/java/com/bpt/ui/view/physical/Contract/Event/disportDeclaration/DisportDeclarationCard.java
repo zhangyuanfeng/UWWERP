@@ -9,14 +9,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import javax.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -30,6 +27,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.PortService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
@@ -184,24 +182,8 @@ public class DisportDeclarationCard extends CustomComponent {
 		panel.addHeaderComponents(RemoveButton);
 		RemoveButton.addStyleName("erp-btn erp-primary");
 		RemoveButton.addClickListener(e -> {
-			// 移除card中已分配Qty
-			List<BLDDMapping> blDDMappingList = blDDMappingContainer.getItemIds();
-			if (!ObjectUtils.isEmpty(blDDMappingList)) {
-				for (BLDDMapping bl : blDDMappingList) {
-					if (bl.getAmount() != null && bl.getAmount().doubleValue() > 0 
-							&& bl.getBl() != null && countQtyBill.containsKey(bl.getBl().getId())) {
-						BigDecimal qty = countQtyBill.get(bl.getBl().getId());
-						qty = qty.subtract(new BigDecimal(bl.getAmount()));
-						
-						if (qty.compareTo(new BigDecimal(0)) > 0)
-							countQtyBill.put(bl.getBl().getId(), qty);
-						else 
-							countQtyBill.put(bl.getBl().getId(), new BigDecimal(0));
-					}
-				}
-			}
-			
-			DDRefresh.refreshCards(this);
+			// 调用删除提示
+			buildCommitMessageBox();
 		});
 
 
@@ -394,7 +376,43 @@ public class DisportDeclarationCard extends CustomComponent {
 
 		table.setVisibleColumns("blId", "blRef", "weight", "amount");
 	}
-	
+	/*
+	 *  ZCX
+	 *  Remove前的提示框
+	 */
+	public MessageBox buildCommitMessageBox(){
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Are you sure you want to delete？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			delete();
+		});
+		box.setNoBtnEvent(e->{box.close();});
+		return box;
+	}
+	// 删除方法
+	public void delete(){
+		// 移除card中已分配Qty
+		List<BLDDMapping> blDDMappingList = blDDMappingContainer.getItemIds();
+		if (!ObjectUtils.isEmpty(blDDMappingList)) {
+			for (BLDDMapping bl : blDDMappingList) {
+				if (bl.getAmount() != null && bl.getAmount().doubleValue() > 0 
+						&& bl.getBl() != null && countQtyBill.containsKey(bl.getBl().getId())) {
+					BigDecimal qty = countQtyBill.get(bl.getBl().getId());
+					qty = qty.subtract(new BigDecimal(bl.getAmount()));
+					
+					if (qty.compareTo(new BigDecimal(0)) > 0)
+						countQtyBill.put(bl.getBl().getId(), qty);
+					else 
+						countQtyBill.put(bl.getBl().getId(), new BigDecimal(0));
+				}
+			}
+		}
+		
+		DDRefresh.refreshCards(this);
+		
+	}
 	public boolean checkSubmit() {
 		if (disportDeclaration == null || disportDeclaration.getId() == null) {
 			if (ObjectUtils.isEmpty(blDDMappingList)) {
