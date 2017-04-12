@@ -67,7 +67,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 	private Contractresource resourceItem;
 	private Contractresource counterpartyResource;
-	
+
 	private String resourceId;
 
 	private ComboBox CommodityValue;
@@ -182,22 +182,25 @@ public class AddIntentionCommodityWindow extends Window {
 		EdidCounterparty = new Button("Allocate");
 		EdidCounterparty.addStyleName("erp-btn erp-primary");
 		resouceLayout.addComponent(EdidCounterparty);
-		
+
 		CloneCounterparty = new Button("Copy Data");
 		CloneCounterparty.addStyleName("erp-btn erp-secondary");
 		resouceLayout.addComponent(CloneCounterparty);
-		
-		CloneCounterparty.addClickListener(e->{
-			if(CounterpartyResourceValue.getValue()!=null){
-				Contractresource counterResource = contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue());
-				if(counterResource!=null){
+
+		CloneCounterparty.addClickListener(e -> {
+			if (CounterpartyResourceValue.getValue() != null) {
+				Contractresource counterResource = contractresourceService
+						.findByResourceRef(CounterpartyResourceValue.getValue());
+				if (counterResource != null) {
 					unitValue.setValue(counterResource.getUint());
 					currencyValue.setValue(counterResource.getCurrency());
 					loadPortValue.setValue(counterResource.getLoadPort());
 					dischargingPortValue.setValue(counterResource.getDischargingPort());
 					laycanStartDateValue.setValue(counterResource.getLaycanStartDate());
-					laycanEndDateValue.setValue(counterResource.getLaycanEndDate());;
-					latestShipmentDateValue.setValue(counterResource.getLatestShipmentDate());;
+					laycanEndDateValue.setValue(counterResource.getLaycanEndDate());
+					;
+					latestShipmentDateValue.setValue(counterResource.getLatestShipmentDate());
+					;
 					latestArrivalPeriodDateValue.setValue(counterResource.getLatestArrivalPeriodDate());
 				}
 			}
@@ -256,7 +259,7 @@ public class AddIntentionCommodityWindow extends Window {
 		Label TolerEnd = new Label("%");
 		TolerEnd.setWidth("");
 		TolerEnd.addStyleName("erp-form-label erp-pull-left");
-		
+
 		ToleranceLayout.addComponent(Tolerplus);
 		ToleranceLayout.addComponent(TolerPlusValue);
 		ToleranceLayout.addComponent(TolerMinus);
@@ -380,40 +383,40 @@ public class AddIntentionCommodityWindow extends Window {
 		laycanStartDateValue.addStyleName("erp-form-control");
 		laycanStartDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(laycanStartDateValue, 1, 7);
-		
+
 		laycanStartDateValue.addValueChangeListener(e -> {
 			if (laycanStartDateValue.getValue() != null) {
 				if (laycanEndDateValue.getValue() != null) {
 					if (laycanStartDateValue.getValue().compareTo(laycanEndDateValue.getValue()) > 0) {
 						Notification.show("Laycan Start Date must be less than Laycan End Date.");
 						submit.setEnabled(false);
-						return ;
-					}else{
+						return;
+					} else {
 						submit.setEnabled(true);
 					}
-				}else {
+				} else {
 					Calendar c = Calendar.getInstance();
 					c.setTime(laycanStartDateValue.getValue());
-					c.set(Calendar.DAY_OF_YEAR, c.get(Calendar.DAY_OF_YEAR)+9);
+					c.set(Calendar.DAY_OF_YEAR, c.get(Calendar.DAY_OF_YEAR) + 9);
 					laycanEndDateValue.setValue(c.getTime());
-				} 
-				
+				}
+
 				if (latestShipmentDateValue.getValue() != null) {
 					if (laycanStartDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
 						Notification.show("Laycan Start Date must be less than Latest shipment Date.");
 						submit.setEnabled(false);
-						return ;
-					}else{
+						return;
+					} else {
 						submit.setEnabled(true);
 					}
 				}
-				
+
 				if (latestArrivalPeriodDateValue.getValue() != null) {
 					if (laycanStartDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
 						Notification.show("Laycan Start Date must be less than Latest Arrival Period Date.");
 						submit.setEnabled(false);
-						return ;
-					}else{
+						return;
+					} else {
 						submit.setEnabled(true);
 					}
 				}
@@ -429,40 +432,40 @@ public class AddIntentionCommodityWindow extends Window {
 		laycanEndDateValue.addStyleName("erp-form-control");
 		laycanEndDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(laycanEndDateValue, 3, 7);
-		
+
 		laycanEndDateValue.addValueChangeListener(e -> {
 			if (laycanEndDateValue.getValue() != null) {
 				if (laycanStartDateValue.getValue() != null) {
 					if (laycanStartDateValue.getValue().compareTo(laycanEndDateValue.getValue()) > 0) {
 						Notification.show("Laycan End Date must be greater than Laycan Start Date.");
 						submit.setEnabled(false);
-						return ;
-					}else{
+						return;
+					} else {
 						submit.setEnabled(true);
 					}
 				}
-				
+
 				if (latestShipmentDateValue.getValue() != null) {
 					if (laycanEndDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
 						Notification.show("Laycan End Date must be less than Latest shipment Date.");
 						submit.setEnabled(false);
-						return ;
-					}else{
+						return;
+					} else {
 						submit.setEnabled(true);
 					}
 				}
-				
+
 				if (latestArrivalPeriodDateValue.getValue() != null) {
 					if (laycanEndDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
 						Notification.show("Laycan End Date must be less than Latest Arrival Period Date.");
 						submit.setEnabled(false);
-						return ;
-					}else{
+						return;
+					} else {
 						submit.setEnabled(true);
 					}
 				}
 			}
-			
+
 		});
 
 		// Latest shipment Date
@@ -474,40 +477,40 @@ public class AddIntentionCommodityWindow extends Window {
 		latestShipmentDateValue.addStyleName("erp-form-control");
 		latestShipmentDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(latestShipmentDateValue, 1, 8);
-		
+
 		latestShipmentDateValue.addValueChangeListener(e -> {
 			if (latestShipmentDateValue.getValue() != null) {
 				if (laycanStartDateValue.getValue() != null) {
 					if (laycanStartDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
 						Notification.show("Latest Shipment Date must be greater than Laycan Start Date.");
 						submit.setEnabled(false);
-						return ;
-					}else{
+						return;
+					} else {
 						submit.setEnabled(true);
 					}
 				}
-				
+
 				if (laycanEndDateValue.getValue() != null) {
 					if (laycanEndDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
 						Notification.show("Latest Shipment Date must be greater than Laycan End Date.");
 						submit.setEnabled(false);
-						return ;
-					}else{
+						return;
+					} else {
 						submit.setEnabled(true);
 					}
 				}
-				
+
 				if (latestArrivalPeriodDateValue.getValue() != null) {
 					if (latestShipmentDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
 						Notification.show("Latest Shipment Date must be less than Latest Arrival Period Date.");
 						submit.setEnabled(false);
-						return ;
-					}else{
+						return;
+					} else {
 						submit.setEnabled(true);
 					}
 				}
 			}
-			
+
 		});
 
 		// Latest Arrival Period
@@ -519,40 +522,40 @@ public class AddIntentionCommodityWindow extends Window {
 		latestArrivalPeriodDateValue.addStyleName("erp-form-control");
 		latestArrivalPeriodDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 8);
-		
+
 		latestArrivalPeriodDateValue.addValueChangeListener(e -> {
 			if (latestArrivalPeriodDateValue.getValue() != null) {
 				if (laycanStartDateValue.getValue() != null) {
 					if (laycanStartDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
 						Notification.show("Latest Arrival Period Date must be greater than Laycan Start Date.");
 						submit.setEnabled(false);
-						return ;
-					}else{
+						return;
+					} else {
 						submit.setEnabled(true);
 					}
 				}
-				
+
 				if (laycanEndDateValue.getValue() != null) {
 					if (laycanEndDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
 						Notification.show("Latest Arrival Period Date must be greater than Laycan End Date.");
 						submit.setEnabled(false);
-						return ;
-					}else{
+						return;
+					} else {
 						submit.setEnabled(true);
 					}
 				}
-				
+
 				if (latestShipmentDateValue.getValue() != null) {
 					if (latestShipmentDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
 						Notification.show("Latest Arrival Period Date must be greater than Latest Shipment Date.");
 						submit.setEnabled(false);
-						return ;
-					}else{
+						return;
+					} else {
 						submit.setEnabled(true);
 					}
 				}
 			}
-			
+
 		});
 
 		// Incoterms
@@ -571,7 +574,7 @@ public class AddIntentionCommodityWindow extends Window {
 		incotermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		incotermsValue.setItemCaptionPropertyId("name");
 		incotermsValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(incotermsValue, 1, 9); 
+		gridLayout.addComponent(incotermsValue, 1, 9);
 
 		// Notes
 		Label memoLabel = new Label("Notes");
@@ -658,11 +661,11 @@ public class AddIntentionCommodityWindow extends Window {
 			memoValue.clear();
 		else
 			memoValue.setValue(resourceItem.getMemo());
-		
+
 		BrandValue.addValueChangeListener(e -> {
 			if (BrandValue.getValue() != null) {
-				resourceId = contractresourceService
-						.findResourceRef(resourceItem.getContract(), (Commodity) BrandValue.getValue());
+				resourceId = contractresourceService.findResourceRef(resourceItem.getContract(),
+						(Commodity) BrandValue.getValue());
 				ResourceRef.setValue(ResourceOrBatch + resourceId);
 			}
 		});
@@ -744,13 +747,19 @@ public class AddIntentionCommodityWindow extends Window {
 				submit.setEnabled(true);
 				return;
 			}
-			
-			if(laycanStartDateValue.getValue()!=null && laycanEndDateValue.getValue()==null){
+
+			if (laycanStartDateValue.getValue() == null && latestShipmentDateValue.getValue() == null
+					&& latestArrivalPeriodDateValue.getValue() == null) {
+				NotificationUtil.error("Laycan Start Date、Latest Shipment Date、Latest Arrival Period Date must have an element is required.");
+				return;
+			}
+
+			if (laycanStartDateValue.getValue() != null && laycanEndDateValue.getValue() == null) {
 				NotificationUtil.error("Laycan End Date can not be null.");
 				submit.setEnabled(false);
 				return;
 			}
-			
+
 			if (resourceItem.getContract().getRoleId().getId() != 1) {
 				if (contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()) != null) {
 					Double allocateValue = new Double(
@@ -764,28 +773,36 @@ public class AddIntentionCommodityWindow extends Window {
 						Notification
 								.show("Allocate Amount Less Than Batch Amount, Balance Amount will create a new Batch");
 						/*
-						QuantityValue.setValue(AllcateAmountValue.getValue());
-						save();
-						Contractresource newbatch = new Contractresource();
-						newbatch.setCommodity(resourceItem.getCommodity());
-						newbatch.setQuantity(amount - allocateValue);
-						newbatch.setUint(resourceItem.getUint());
-						newbatch.setTolerancePlus(resourceItem.getTolerancePlus());
-						newbatch.setToleranceMinus(resourceItem.getToleranceMinus());
-						newbatch.setPriceDetail(resourceItem.getPriceDetail());
-						newbatch.setPriceFormula(resourceItem.getPriceFormula());
-						newbatch.setCurrency(resourceItem.getCurrency());
-						newbatch.setUint(resourceItem.getUint());
-						newbatch.setContract(resourceItem.getContract());
-						newbatch.setIncoterms(resourceItem.getIncoterms());
-						newbatch.setLoadPort(resourceItem.getLoadPort());
-						newbatch.setDischargingPort(resourceItem.getDischargingPort());
-						newbatch.setLatestArrivalPeriodDate(resourceItem.getLatestArrivalPeriodDate());
-						newbatch.setLatestShipmentDate(resourceItem.getLatestShipmentDate());
-						newbatch.setMemo(resourceItem.getMemo());
-						newbatch = contractresourceService.save(newbatch);
-						contractresourcePriceService.copyPrice(resourceItem, newbatch);
-						*/
+						 * QuantityValue.setValue(AllcateAmountValue.getValue())
+						 * ; save(); Contractresource newbatch = new
+						 * Contractresource();
+						 * newbatch.setCommodity(resourceItem.getCommodity());
+						 * newbatch.setQuantity(amount - allocateValue);
+						 * newbatch.setUint(resourceItem.getUint());
+						 * newbatch.setTolerancePlus(resourceItem.
+						 * getTolerancePlus());
+						 * newbatch.setToleranceMinus(resourceItem.
+						 * getToleranceMinus());
+						 * newbatch.setPriceDetail(resourceItem.getPriceDetail()
+						 * );
+						 * newbatch.setPriceFormula(resourceItem.getPriceFormula
+						 * ());
+						 * newbatch.setCurrency(resourceItem.getCurrency());
+						 * newbatch.setUint(resourceItem.getUint());
+						 * newbatch.setContract(resourceItem.getContract());
+						 * newbatch.setIncoterms(resourceItem.getIncoterms());
+						 * newbatch.setLoadPort(resourceItem.getLoadPort());
+						 * newbatch.setDischargingPort(resourceItem.
+						 * getDischargingPort());
+						 * newbatch.setLatestArrivalPeriodDate(resourceItem.
+						 * getLatestArrivalPeriodDate());
+						 * newbatch.setLatestShipmentDate(resourceItem.
+						 * getLatestShipmentDate());
+						 * newbatch.setMemo(resourceItem.getMemo()); newbatch =
+						 * contractresourceService.save(newbatch);
+						 * contractresourcePriceService.copyPrice(resourceItem,
+						 * newbatch);
+						 */
 					} else {
 						save();
 					}
@@ -807,11 +824,11 @@ public class AddIntentionCommodityWindow extends Window {
 		});
 
 	}
-	
+
 	private String checkDate() {
 		List<Date> dateList = new ArrayList<Date>();
 		List<String> dateNameList = new ArrayList<String>();
-		
+
 		if (laycanStartDateValue.getValue() != null) {
 			dateList.add(laycanStartDateValue.getValue());
 			dateNameList.add("Laycan Start Date");
@@ -820,28 +837,28 @@ public class AddIntentionCommodityWindow extends Window {
 			dateList.add(laycanEndDateValue.getValue());
 			dateNameList.add("Laycan End Date");
 		}
-		
+
 		if (latestShipmentDateValue.getValue() != null) {
 			dateList.add(latestShipmentDateValue.getValue());
 			dateNameList.add("Latest shipment Date");
 		}
-		
+
 		if (latestArrivalPeriodDateValue.getValue() != null) {
 			dateList.add(latestArrivalPeriodDateValue.getValue());
 			dateNameList.add("Latest Arrival Period Date");
 		}
-		
+
 		if (dateList.size() <= 1)
 			return "";
-		
-		for (int f = 0; f < dateList.size() - 1; f ++) {
-			for (int s = f + 1; s < dateList.size(); s ++) {
+
+		for (int f = 0; f < dateList.size() - 1; f++) {
+			for (int s = f + 1; s < dateList.size(); s++) {
 				if (dateList.get(f).compareTo(dateList.get(s)) > 0) {
 					return dateNameList.get(f) + " must be less than " + dateNameList.get(s) + ".";
 				}
 			}
 		}
-		
+
 		return "";
 	}
 
@@ -931,7 +948,6 @@ public class AddIntentionCommodityWindow extends Window {
 			resourceItem.setMemo(memoValue.getValue());
 
 		resourceItem = contractresourceService.save(resourceItem);
-       
 
 		refreshCounterPartyResourceBal(resourceItem);
 
@@ -979,8 +995,8 @@ public class AddIntentionCommodityWindow extends Window {
 
 		BrandValue.addValueChangeListener(e -> {
 			if (BrandValue.getValue() != null) {
-				resourceId = contractresourceService
-						.findResourceRef(resourceItem.getContract(), (Commodity) BrandValue.getValue());
+				resourceId = contractresourceService.findResourceRef(resourceItem.getContract(),
+						(Commodity) BrandValue.getValue());
 				ResourceRef.setValue(ResourceOrBatch + resourceId);
 			}
 		});

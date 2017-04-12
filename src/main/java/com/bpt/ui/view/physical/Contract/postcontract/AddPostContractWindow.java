@@ -113,12 +113,8 @@ public class AddPostContractWindow extends Window {
 		setWidth("1300px");
 		center();
 		setModal(true);
-		setCaption(StringConstants.ADD_POST_CONTRACT);
-<<<<<<< HEAD
+		setCaption(StringConstants.ADD_PAST_CONTRACT);
 		Panel panel=new Panel();
-=======
-		Panel panel = new Panel();
->>>>>>> 152baf7a3dc0efada10453be0b96a00b08d10752
 		setContent(panel);
 		// 主布局用来放置erppanel
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -146,26 +142,9 @@ public class AddPostContractWindow extends Window {
 		// 输入项的类型判断
 		valueChangeEvent();
 	}
-<<<<<<< HEAD
-	
-	//必输项判断
-	public  Boolean  check(){
-		if(ContractRefValue.getValue() == null || ContractRefValue.getValue().equals("")){
-			NotificationUtil.error("Contract Reference can not be null");
-			return false;
-		}
-		
-		Contract contracts = contractService.findByContractId(ContractRefValue.getValue());
-		if(contracts!=null){
-			NotificationUtil.error("Contract Reference should be unique");
-			return false;
-		}
-		
-=======
 
 	// 必输项判断
 	public Boolean check() {
->>>>>>> 152baf7a3dc0efada10453be0b96a00b08d10752
 		if (roleValue.getValue() == null || roleValue.getValue().equals("")) {
 			NotificationUtil.error("Role can not be null");
 			return false;
