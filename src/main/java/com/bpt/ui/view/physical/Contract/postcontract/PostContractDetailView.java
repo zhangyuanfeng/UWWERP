@@ -132,8 +132,9 @@ public class PostContractDetailView extends CustomComponent implements BaseView{
 	}
 	
 	public void initUI(){
+		setSizeFull();
 		Panel panel = new Panel();
-		panel.setHeight("700px");
+		panel.setSizeFull();
 
 		panel.addStyleName("erp-p-0 erp-nobackground erp-noshadow erp-noborder");
 				
