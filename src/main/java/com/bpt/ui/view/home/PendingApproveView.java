@@ -132,7 +132,6 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 		
      	contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table,1f);
-		refreshPendingList();
 		// 添加主菜单
 
 	}
@@ -162,7 +161,7 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 		
 		List<Task> taskList=taskService.createTaskQuery().list();
 		//将task转换成taskRespond
-		getTaskRespond(taskList);
+		//getTaskRespond(taskList);
 		table.setContainerDataSource(container);
 				
 		table.setColumnHeader("taskId","Task Id");
@@ -275,7 +274,8 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 		        	refNo = contractCost.getContract().getContractId();
 		        }	    		
 	    	}else if(costType.equals("LC")){
-	    		refNo = lcService.findLcReferenceById(NumberUtils.parseInt(costId));
+	    		//refNo = lcService.findLcReferenceById(NumberUtils.parseInt(costId));
+	    		refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
 	    	}else if(costType.equals("Payment")){
 	    		refNo = contractPaymentService
 						.findPaymentRefById(NumberUtils.parseInt(costId));

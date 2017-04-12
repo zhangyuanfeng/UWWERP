@@ -8,9 +8,10 @@ import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
-
 import com.bpt.entity.Item;
+import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.repository.LCResourceRepository;
 import com.bpt.repository.LetterofcreditRepository;
 import com.bpt.ui.view.physical.Contract.LC.search.LCRequest;
 import com.bpt.ui.view.physical.Contract.LC.search.LCResponse;
@@ -21,6 +22,8 @@ public class LCService {
 
 	@Autowired
 	private LetterofcreditRepository lcRepository;
+	@Autowired
+	private LCResourceRepository lcResourceRepository;
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
 	/**
@@ -137,5 +140,18 @@ public class LCService {
 
 	public List<Letterofcredit> findAll() {
 		return lcRepository.findAll();
+	}
+
+	public String findResourceRefByLcId(int parseInt) {
+		Letterofcredit letterofcredit = lcRepository.findById(parseInt);
+		List<LcResourceMapping> list = lcResourceRepository.findByLetterofcredit(letterofcredit);
+		StringBuffer name=new StringBuffer();
+		for(LcResourceMapping lc:list){
+			if(lc.getResource().getResourceRef()!=null ||!lc.getResource().getResourceRef().equals("")){
+				name.append(lc.getResource().getResourceRef()).append("/");
+			}
+		}
+		name.deleteCharAt(name.length()-1);
+		return name.toString();
 	}
 }

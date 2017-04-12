@@ -78,7 +78,6 @@ public class HomeView extends TabSheet implements BaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
 		PendingApproveSheet.refresh();
 	}
 

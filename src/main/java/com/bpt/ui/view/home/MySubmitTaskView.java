@@ -231,10 +231,11 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 	    	
 	    	if(costType.equals("LC")){
 	    		
-	    		Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
+	    		/*Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
 		        if(contractCost !=null){
 		        	refNo = contractCost.getLcReference();
-		        }
+		        }*/
+	    		refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
 	    	}
 
 	    	if(costType.equals("Payment")){
