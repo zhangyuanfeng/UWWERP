@@ -3,7 +3,6 @@ package com.bpt.ui.view.excel.market.search;
 import java.io.UnsupportedEncodingException;
 import java.sql.Date;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -43,6 +42,7 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -75,6 +75,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 		selectedMap.clear();
 		
 		tabsMap.put("Select", VerticalLayout.class.getName());
+		tabsMap.put("SortCol", String.class.getName());
 		tabsMap.put("Date", Date.class.getName());
 		tabsMap.put("Index Name", String.class.getName());
 		tabsMap.put("Index Code", String.class.getName());
@@ -129,21 +130,21 @@ public class MarketElementTmpSearch extends CustomComponent {
 					
 					VerticalLayout verticalLayout = (VerticalLayout) (item.getItemProperty("Select").getValue());
 					
-					CheckBox checkBoxAll = (CheckBox) verticalLayout.getComponent(0);
-					CheckBox tmp = (CheckBox) verticalLayout.getComponent(1);
-					
-					if (checkBox.getValue()) {
-						checkBoxAll.setVisible(true);
-						tmp.setVisible(false);
+					if (verticalLayout.isEnabled()) {
+						CheckBox checkBoxAll = (CheckBox) verticalLayout.getComponent(0);
+						CheckBox tmp = (CheckBox) verticalLayout.getComponent(1);
 						
-						Integer elementId = Integer.valueOf(checkBoxAll.getId());
-						MarketElementTmp marketElementTmp = marketElementTmpService.findById(elementId);
-						
-						if (marketElementTmp != null) {
-							selectedMap.put(elementId, marketElementTmp);
-						}
-					} else {
-						if (verticalLayout.isEnabled()) {
+						if (checkBox.getValue()) {
+							checkBoxAll.setVisible(true);
+							tmp.setVisible(false);
+							
+							Integer elementId = Integer.valueOf(checkBoxAll.getId());
+							MarketElementTmp marketElementTmp = marketElementTmpService.findById(elementId);
+							
+							if (marketElementTmp != null) {
+								selectedMap.put(elementId, marketElementTmp);
+							}
+						} else {
 							checkBoxAll.setVisible(false);
 							tmp.setVisible(true);
 							tmp.setValue(false);
@@ -288,7 +289,13 @@ public class MarketElementTmpSearch extends CustomComponent {
 		filterTable.setFilterDecorator(new MarketElementTmpDecorator());
 //		filterTable.setFilterGenerator(new MarketElementTmpGenerator());
 		
+		filterTable.setSortContainerPropertyId("SortCol");
 		filterTable.setContainerDataSource(buildContainer());
+		
+		filterTable.setVisibleColumns("Select", "Date", "Index Name", "Index Code", "Index Value", "Action");
+		
+		filterTable.setFilterFieldVisible("Select", false);
+		filterTable.setFilterFieldVisible("Action", false);
 		
 		return filterTable;
 	}
@@ -310,6 +317,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 			} catch (ClassNotFoundException e) {
 				e.printStackTrace();
 			}
+			
 			tabs.add(key.toString());
 		}
 		
@@ -470,6 +478,8 @@ public class MarketElementTmpSearch extends CustomComponent {
 							cont.getContainerProperty(i, cp).setValue(response.getComponentCode());
 						} else if (cp.equals("Index Value")) {
 							cont.getContainerProperty(i, cp).setValue(response.getElementValue());
+						} else if (cp.equals("SortCol")) {
+							cont.getContainerProperty(i, cp).setValue("display");
 						}
 					}
 				}
@@ -492,6 +502,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 	/**
 	 * 刷新页面
 	 */
+	@SuppressWarnings("unchecked")
 	private void refreshTable(Map<Integer, MarketElementTmp> selectedMap) {
 		Set<Integer> idSet = new HashSet<Integer>();
 		
@@ -514,11 +525,21 @@ public class MarketElementTmpSearch extends CustomComponent {
 			Integer elementId = Integer.valueOf(checkBoxAll.getId());
 			
 			if (idSet.contains(elementId)) {
-//				item.removeItemProperty("Select");
-//				item.removeItemProperty("Action");
+				verticalLayout.removeAllComponents();
 				verticalLayout.setEnabled(false);
+				
+				horizontalLayout.removeAllComponents();
+				Label label = new Label("The Index data is approved.");
+				horizontalLayout.addComponent(label);
 				horizontalLayout.setEnabled(false);
+				
+				item.getItemProperty("SortCol").setValue("hide");
+				
+				if (idSet.size() == 1)
+					break;
 			}
 		}
+		
+		pagedFilterTable.sort();
 	}
 }

@@ -196,10 +196,10 @@ public class AddContractPaymentDetailWindow extends Window {
 				searchFiled.setConractRef(contractRefValue.getValue());
 			
 			if (!StringUtils.isTrimEmpty(invoiceRefValue.getValue()))
-				searchFiled.setConractRef(invoiceRefValue.getValue());
+				searchFiled.setInvoiceRef(invoiceRefValue.getValue());
 			
 			if (!StringUtils.isTrimEmpty(resourceRefValue.getValue()))
-				searchFiled.setConractRef(resourceRefValue.getValue());
+				searchFiled.setResourceRef(resourceRefValue.getValue());
 			
 			contractInvoiceList = contractInvoiceSearchService.findByInvoiceSearchFiled(searchFiled);
 
