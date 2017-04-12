@@ -252,7 +252,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 			}
 		}
 		if(conList.size()>0){ // 该发票有关联  非Cancel状态的Payment  不能修改
-			NotificationUtil.error("Cancellation of related payments, non modification.");
+			NotificationUtil.error("Payment has not been canceled, can not be canceled.");
 
 		}else{ // 没有关联非Cancel的payment
 			elementData.setInvoiceStatusId(itemService.findById(ItemConstants.ITEM_INVOICE_CANCEL));
