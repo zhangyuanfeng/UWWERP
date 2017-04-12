@@ -128,8 +128,8 @@ public class IntentionView extends CustomComponent implements BaseView {
 		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
 		filterTable.setColumnReorderingAllowed(true);
 		filterTable.setColumnCollapsingAllowed(true);
-		filterTable.setFilterDecorator(new OperationFilterDecorator());
-		filterTable.setFilterGenerator(new OperationFilterGenerator());
+		//filterTable.setFilterDecorator(new OperationFilterDecorator());
+		//filterTable.setFilterGenerator(new OperationFilterGenerator());
 
 
 		List<OfferRespond> respondOfferList = requestOffer.queryOffer(null);

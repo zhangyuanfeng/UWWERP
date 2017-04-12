@@ -57,8 +57,8 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class AddPostContractWindow extends Window{
-	
+public class AddPostContractWindow extends Window {
+
 	private ComboBox paymentDueDatePre;
 	private TextField paymentDueDateTxt;
 	private TextField ContractRefValue;
@@ -84,8 +84,7 @@ public class AddPostContractWindow extends Window{
 	private ComboBox TeamValue;
 	private BeanItemContainer<CompanyTeam> TeamContainer;
 	private Button saveBtn;
-	
-	
+
 	@Autowired
 	private ContractStatusService contractStatusService;
 	@Autowired
@@ -102,50 +101,52 @@ public class AddPostContractWindow extends Window{
 	private UserMemeberService userMemeberService;
 
 	private Contract contract;
-	
-	
+
 	@PostConstruct
-	public void init(){
+	public void init() {
 		initUI();
 		initEvent();
 		initData();
 	}
-	
-	public void initUI(){
+
+	public void initUI() {
 		setWidth("1300px");
 		center();
 		setModal(true);
 		setCaption(StringConstants.ADD_POST_CONTRACT);
+<<<<<<< HEAD
 		Panel panel=new Panel();
+=======
+		Panel panel = new Panel();
+>>>>>>> 152baf7a3dc0efada10453be0b96a00b08d10752
 		setContent(panel);
-		//主布局用来放置erppanel
+		// 主布局用来放置erppanel
 		VerticalLayout mainLayout = new VerticalLayout();
 		panel.setContent(mainLayout);
-		//新增信息布局
+		// 新增信息布局
 		ERPPanel erpPanel = buildEditMainInfo();
 		mainLayout.addComponent(erpPanel);
-		//保存按钮
-		saveBtn=new Button(StringConstants.SAVE_CONTRACT);
+		// 保存按钮
+		saveBtn = new Button(StringConstants.SAVE_CONTRACT);
 		saveBtn.setIcon(FontAwesome.SAVE);
 		saveBtn.addStyleName("erp-btn erp-primary");
 		erpPanel.addHeaderComponents(saveBtn);
 	}
-	
-	
-	
-	public void initEvent(){
-		saveBtn.addClickListener(e->{
+
+	public void initEvent() {
+		saveBtn.addClickListener(e -> {
 			// 验证
 			if (!check())
 				return;
-			 //保存
-			  save();
-			  //保存后界面跳转,及刷新
-			  saveAfter();
+			// 保存
+			save();
+			// 保存后界面跳转,及刷新
+			saveAfter();
 		});
-		//输入项的类型判断
+		// 输入项的类型判断
 		valueChangeEvent();
 	}
+<<<<<<< HEAD
 	
 	//必输项判断
 	public  Boolean  check(){
@@ -160,6 +161,11 @@ public class AddPostContractWindow extends Window{
 			return false;
 		}
 		
+=======
+
+	// 必输项判断
+	public Boolean check() {
+>>>>>>> 152baf7a3dc0efada10453be0b96a00b08d10752
 		if (roleValue.getValue() == null || roleValue.getValue().equals("")) {
 			NotificationUtil.error("Role can not be null");
 			return false;
@@ -187,9 +193,9 @@ public class AddPostContractWindow extends Window{
 
 		return true;
 	}
-	
-	//保存
-	public void save(){
+
+	// 保存
+	public void save() {
 		contract.setContractId(ContractRefValue.getValue());
 		contract.setRoleId((Item) roleValue.getValue());
 		contract.setContractDate(contractDateValue.getValue());
@@ -279,14 +285,14 @@ public class AddPostContractWindow extends Window{
 		createEvent.setParamenterUpdateNeed(1);
 		contractShipmentEventService.save(createEvent, null);
 	}
-	
-	public void saveAfter(){
+
+	public void saveAfter() {
 		close();
-		UI.getCurrent().getNavigator().navigateTo(PostContractDetailView.AMENDCONTRACTDETAIL_VIEW);
-		PostContractDetailView view =(PostContractDetailView) UI.getCurrent().getNavigator().getCurrentView();
+		UI.getCurrent().getNavigator().navigateTo(PostContractDetailView.POSTCONTRACTDETAIL_VIEW);
+		PostContractDetailView view = (PostContractDetailView) UI.getCurrent().getNavigator().getCurrentView();
 		view.initData(contract);
 	}
-	
+
 	private void initData() {
 		contract = new Contract();
 		contract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_OLDDRAFT));
@@ -368,12 +374,12 @@ public class AddPostContractWindow extends Window{
 			CounterpartyRefValue.setValue(contract.getCounterpartyRef());
 		// Edit.setEnabled(true);
 	}
-	
+
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
-	public void valueChangeEvent(){
+	public void valueChangeEvent() {
 		ContractRefValue.addValueChangeListener(e -> {
 			try {
 				ContractRefValue.validate();
@@ -398,34 +404,6 @@ public class AddPostContractWindow extends Window{
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				contractTypeValue.setValidationVisible(true);
-			}
-		});
-
-		TraderValue.addValueChangeListener(e -> {
-			TeamContainer.removeAllItems();
-
-			if (e.getProperty().getValue() == null) {
-
-			} else {
-				User user = (User) e.getProperty().getValue();
-
-				List<CompanyTeam> teamList = userMemeberService.findTeamByUserAndDepartmentName(user,
-						"Business Department");
-
-				TeamContainer.removeAllItems();
-				TeamContainer.addAll(teamList);
-
-				// 设置标题
-				for (CompanyTeam team : teamList) {
-					String teamNmae = StringUtils.ObjectToString(team.getName());
-					String companyCode = "";
-					if (team.getDepartment() != null && team.getDepartment().getCompany() != null)
-						companyCode = StringUtils.ObjectToString(team.getDepartment().getCompany().getCompanyCode());
-
-					TeamValue.setItemCaption(team, teamNmae + "(" + companyCode + ")");
-				}
-
-				// TeamValue.setRequired(true);
 			}
 		});
 
@@ -455,11 +433,37 @@ public class AddPostContractWindow extends Window{
 				return;
 			}
 
+			// 由trader找到人员所在组
 			List<CompanyTeam> teamList = userMemeberService
 					.findTeamByUserAndDepartmentName((User) TraderValue.getValue(), "Business Department");
-
 			TeamContainer.removeAllItems();
 			TeamContainer.addAll(teamList);
+			// trader所在的组是否为空，为空TeamContainer制空，不为空则判断
+			if (teamList.size() <= 0) {
+				TeamValue.setValue(null);
+				TeamContainer.removeAllItems();
+			} else {
+				int i=0;
+				int j=0;
+				//遍历trader所在的组，如果Int. BU的当前值包含在组中，则不作修改，否则制空，同时重新添加traderlist到Int. BU的container中
+				for (CompanyTeam companyTeam : teamList) {
+					if (TeamValue.getValue() != null) {
+						CompanyTeam ccompanyTeam = (com.bpt.entity.CompanyTeam) TeamValue.getValue();
+						if (!companyTeam.getName().equals(ccompanyTeam.getName())) {
+							j++;
+							continue;
+						}else
+							i++;
+					}
+				}
+				//j大于零且i等于零，说名当前Int. BU值没有包含在trader所在的组中，需重新添加
+				if(j>0 && i==0){
+					TeamValue.setValue(null);
+					TeamContainer.removeAllItems();
+					TeamContainer.addAll(teamList);
+				}
+				
+			}
 
 			// 设置标题
 			for (CompanyTeam team : teamList) {
@@ -495,7 +499,7 @@ public class AddPostContractWindow extends Window{
 			}
 		});
 	}
-	
+
 	private ERPPanel buildEditMainInfo() {
 		// 自定义面板
 		ERPPanel panel = new ERPPanel();
@@ -731,7 +735,7 @@ public class AddPostContractWindow extends Window{
 		paymentDueDatePre.setItemCaption("CD", "after Contract Date");
 		paymentDueDatePre.addItem("DD");
 		paymentDueDatePre.setItemCaption("DD", "Determine the date");
-		
+
 		paymentDueDateTxt = new TextField();
 		paymentDueDateTxt.setWidth("100px");
 		paymentDueDateLayout.addComponents(paymentDueDatePre, paymentDueDateTxt);
@@ -824,6 +828,5 @@ public class AddPostContractWindow extends Window{
 		mainInfo.addComponent(additionalRemarksValue, 1, 9, 5, 9);
 		return panel;
 	}
-
 
 }

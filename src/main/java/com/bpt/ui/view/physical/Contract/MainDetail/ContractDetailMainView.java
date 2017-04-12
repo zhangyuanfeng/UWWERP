@@ -895,6 +895,35 @@ public class ContractDetailMainView extends CustomComponent {
 
 				TeamContainer.removeAllItems();
 				TeamContainer.addAll(teams);
+				
+				// trader所在的组是否为空，为空TeamContainer制空，不为空则判断
+				if (teams.size() <= 0) {
+					TeamValue.setValue(null);
+					TeamContainer.removeAllItems();
+				} else {
+					int i=0;
+					int j=0;
+					//遍历trader所在的组，如果Int. BU的当前值包含在组中，则不作修改，否则制空，同时重新添加traderlist到Int. BU的container中
+					for (CompanyTeam companyTeam : teams) {
+						if (TeamValue.getValue() != null) {
+							CompanyTeam ccompanyTeam = (com.bpt.entity.CompanyTeam) TeamValue.getValue();
+							if (!companyTeam.getName().equals(ccompanyTeam.getName())) {
+							
+								j++;
+								continue;
+							}else
+								i++;
+						}
+					}
+					//j大于零且i等于零，说名当前Int. BU值没有包含在trader所在的组中，需重新添加
+					if(j>0 && i==0){
+						TeamValue.setValue(null);
+						TeamContainer.removeAllItems();
+						TeamContainer.addAll(teams);
+					}
+					
+				}
+
 
 				// 设置标题
 				for (CompanyTeam team : teams) {

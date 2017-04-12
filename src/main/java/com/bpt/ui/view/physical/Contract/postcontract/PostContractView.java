@@ -115,7 +115,7 @@ public class PostContractView extends CustomComponent implements BaseView{
 				Button button=new Button(contract.getContractId());
 				button.addStyleName("link erp-txt-blue");				
 				button.addClickListener(e->{
-					UI.getCurrent().getNavigator().navigateTo(PostContractDetailView.AMENDCONTRACTDETAIL_VIEW);
+					UI.getCurrent().getNavigator().navigateTo(PostContractDetailView.POSTCONTRACTDETAIL_VIEW);
 					PostContractDetailView view =(PostContractDetailView) UI.getCurrent().getNavigator().getCurrentView();
 					view.initData(contract);
 				});
