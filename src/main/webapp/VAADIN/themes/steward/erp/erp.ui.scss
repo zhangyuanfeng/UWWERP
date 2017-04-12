@@ -369,7 +369,8 @@
   .erp-form-view .erp-control-label {
     background: #f6f5f5;
     background: #f0f0f0;
-    padding: 6px 12px;
+    padding: 0px 12px;
+    line-height:36px;
     height: 100%;
     border-top: 1px solid #ddd;
     color: $erp-font;
@@ -377,7 +378,7 @@
     position: relative !important;
     top: 0 !important;
     width: 100%;
-    min-height:34px;
+    //min-height:34px;
   }
   .erp-form-view .erp-form-control {
     word-break: break-all;
