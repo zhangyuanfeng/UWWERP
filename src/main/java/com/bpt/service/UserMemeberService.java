@@ -173,6 +173,10 @@ public class UserMemeberService {
 		// 同步增加activiti中的数据
 		String userId = userMemeber.getUser().getUserid();
 		String groupId = userMemeber.getTeam().getCostCenterCode();
+		// 先删除原有的映射关系
+		identityService.deleteMembership(userId, groupId + "01");
+		identityService.deleteMembership(userId, groupId + "02");
+		identityService.deleteMembership(userId, groupId + "03");
 		int id = userMemeber.getRole().getId();
 		if (id == ItemConstants.ITEM_ADMIN) {
 			groupId = groupId + "01";
