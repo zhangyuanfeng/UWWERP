@@ -112,6 +112,7 @@ public class BrowseLCWindow extends Window {
 		mainLayout.addComponents(gridLayout);
 		//gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
+		gridLayout.setHeight("400");
 
 		Label Imported = new Label("Import/Export");
 		Imported.addStyleName("erp-control-label");
@@ -212,6 +213,7 @@ public class BrowseLCWindow extends Window {
 
 		Label LCAmountCalculation = new Label("L/C Amount Calculation");
 		LCAmountCalculation.addStyleName("erp-control-label");
+		LCAmountCalculation.setSizeUndefined();
 		LCAmountCalculationLabel = new Label();
 		LCAmountCalculationLabel.addStyleName("erp-form-control");
 
