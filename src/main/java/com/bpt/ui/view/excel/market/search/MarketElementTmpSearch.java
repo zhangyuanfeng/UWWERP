@@ -114,12 +114,12 @@ public class MarketElementTmpSearch extends CustomComponent {
 		CssLayout mainLayout = new CssLayout();
 		mainLayout.setWidth("100%");
 		
-		CheckBox checkBox = new CheckBox();
-		mainLayout.addComponent(checkBox);
+		CheckBox selectAll = new CheckBox();
+		mainLayout.addComponent(selectAll);
 		
-		checkBox.setCaption("Select All");
+		selectAll.setCaption("Select All");
 		
-		checkBox.addValueChangeListener(new ValueChangeListener() {
+		selectAll.addValueChangeListener(new ValueChangeListener() {
 			@Override
 			public void valueChange(ValueChangeEvent event) {
 				for (Iterator<?> iterator = pagedFilterTable.getItemIds().iterator(); iterator.hasNext();) {
@@ -130,13 +130,13 @@ public class MarketElementTmpSearch extends CustomComponent {
 					
 					VerticalLayout verticalLayout = (VerticalLayout) (item.getItemProperty("Select").getValue());
 					
-					if (verticalLayout.isEnabled()) {
+					if (verticalLayout.isEnabled() && verticalLayout.getComponentCount() >= 2) {
 						CheckBox checkBoxAll = (CheckBox) verticalLayout.getComponent(0);
-						CheckBox tmp = (CheckBox) verticalLayout.getComponent(1);
+						CheckBox checkBox = (CheckBox) verticalLayout.getComponent(1);
 						
-						if (checkBox.getValue()) {
+						if (selectAll.getValue()) {
 							checkBoxAll.setVisible(true);
-							tmp.setVisible(false);
+							checkBox.setVisible(false);
 							
 							Integer elementId = Integer.valueOf(checkBoxAll.getId());
 							MarketElementTmp marketElementTmp = marketElementTmpService.findById(elementId);
@@ -146,13 +146,14 @@ public class MarketElementTmpSearch extends CustomComponent {
 							}
 						} else {
 							checkBoxAll.setVisible(false);
-							tmp.setVisible(true);
-							tmp.setValue(false);
+							
+							checkBox.setVisible(true);
+							checkBox.setValue(false);
 						}
 					}
 				}
 				
-				if (!checkBox.getValue()) {
+				if (!selectAll.getValue()) {
 					selectedMap.clear();
 				}
 			}
@@ -348,6 +349,8 @@ public class MarketElementTmpSearch extends CustomComponent {
 								@Override
 								public void focus(FocusEvent event) {
 									checkBoxAll.setVisible(false);
+									checkBoxAll.setValue(true);
+									
 									checkBox.setVisible(true);
 									checkBox.setValue(false);
 									
@@ -453,7 +456,9 @@ public class MarketElementTmpSearch extends CustomComponent {
 											} catch (Exception e) {
 												e.printStackTrace();
 											}
-*/										}
+*/
+											selectedMap.clear();
+										}
 									}
 								});
 								
@@ -511,6 +516,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 				idSet.add(key);
 			}
 		
+		int count = 0;
 		for (Iterator<?> iterator = pagedFilterTable.getItemIds().iterator(); iterator.hasNext();) {
 			
 			int iteratorId = (Integer) iterator.next();
@@ -535,9 +541,11 @@ public class MarketElementTmpSearch extends CustomComponent {
 				
 				item.getItemProperty("SortCol").setValue("hide");
 				
-				if (idSet.size() == 1)
-					break;
+				count ++;
 			}
+			
+			if (idSet.size() == count)
+				break;
 		}
 		
 		pagedFilterTable.sort();
