@@ -1,13 +1,22 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.service.ItemService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.view.physical.Contract.Invoice.search.InvoiceResponse;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
@@ -30,42 +39,48 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 
 
 	private Contract contract;
-	
+
 	private Table table ;
-	
+
 	private ContractInvoiceService contractInvoiceService;
-	
+
+	@Autowired
+	private ItemService itemService;
+
+	@Autowired
+	private ContractPaymentDetailService contractPaymentDetailService;
+
 	private BeanItemContainer<ContractInvoice> container;
-	
+
 	private Label ContractReference;
-	
+
 	private AddContractInvoiceWindow addContractInvoiceWindow;
 
 	private ERPPanel panel;
-	
+
 	public ContractInvoiceView(@Autowired ApplicationContext context) {
 		contract = new Contract();
 		setCaption("Invoice");
-			
+
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
-		
-		
+
+
 		//主框架
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		mainLayout.addStyleName("erp-box-block erp-p-15");
 		setCompositionRoot(mainLayout);
-		
+
 		//自定义容器
 		panel = new ERPPanel();
 		panel.setHeader("Contract Reference:");
 		mainLayout.addComponent(panel);
-		
+
 		//表格
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
 		panel.addBodyContent(table);
-		
+
 		//按钮
 		Button addContract = new Button("New Invoice");
 		addContract.addStyleName("erp-btn erp-primary");
@@ -77,11 +92,11 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 			UI.getCurrent().addWindow(addContractInvoiceWindow);
 		});
 		panel.addHeaderComponents(addContract);
-		
+
 		//
 		container = new BeanItemContainer<ContractInvoice>(ContractInvoice.class);
 		table.setContainerDataSource(container);
-		
+
 		table.setColumnHeader("invoiceRef","Invoice Ref");
 		table.setColumnHeader("invoiceType","Invoice Type");
 		table.setColumnHeader("counterParty","Counterparty");
@@ -91,71 +106,83 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 		table.setColumnHeader("createDate","Invoice Date");
 		table.setColumnHeader("detail","Detail");
 		table.setColumnHeader("Action","Action");
-		
+
 		table.addGeneratedColumn("invoiceType", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractInvoice elementData = (ContractInvoice) itemId;
-		    	if(elementData.getInvoiceType()!=null){
-		    		return new Label(elementData.getInvoiceType().getName());
-		    	}else{
-		    		return new Label();
-		    	}
-		    	
-		    }
-		});
-	
-		table.addGeneratedColumn("counterParty", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractInvoice elementData = (ContractInvoice) itemId;
-			    	if(elementData.getCounterpartyId()!=null){
-			    		return new Label(elementData.getCounterpartyId().getCompanyName());
-			    	}else{
-			    		return new Label();
-			    	}
-			    	
-		    }
-		});
-	
-		table.addGeneratedColumn("currency", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractInvoice elementData = (ContractInvoice) itemId;
-		    	if(elementData.getCurrency()!=null){
-		    		return new Label(elementData.getCurrency().getName());
-		    	}else{
-		    		return new Label();
-		    	}
-		    	
-		    }
-		});
-		
-		table.addGeneratedColumn("status", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractInvoice elementData = (ContractInvoice) itemId;
-		    	if(elementData.getInvoiceStatusId()!=null)
-		    		return new Label(elementData.getInvoiceStatusId().getName());
-		    	else 
-		    		return new Label();
-		    	
-		    }
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				if(elementData.getInvoiceType()!=null){
+					return new Label(elementData.getInvoiceType().getName());
+				}else{
+					return new Label();
+				}
+
+			}
 		});
 
-		
+		table.addGeneratedColumn("counterParty", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				if(elementData.getCounterpartyId()!=null){
+					return new Label(elementData.getCounterpartyId().getCompanyName());
+				}else{
+					return new Label();
+				}
+
+			}
+		});
+
+		table.addGeneratedColumn("currency", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				if(elementData.getCurrency()!=null){
+					return new Label(elementData.getCurrency().getName());
+				}else{
+					return new Label();
+				}
+
+			}
+		});
+
+		table.addGeneratedColumn("status", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				if(elementData.getInvoiceStatusId()!=null)
+					return new Label(elementData.getInvoiceStatusId().getName());
+				else 
+					return new Label();
+
+			}
+		});
+
+
 		table.addGeneratedColumn("Action", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	ContractInvoice elementData = (ContractInvoice) itemId;
-		    	HorizontalLayout operationLayout = new HorizontalLayout();
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// 浏览按钮
+				Button browseButton = new Button("Browse");
+				browseButton.setStyleName("link");
+				browseButton.addClickListener(e -> {
+					ViewContractInvoiceWindow viewContractInvoiceWindow = new ViewContractInvoiceWindow(context, ContractInvoiceView.this);
+					viewContractInvoiceWindow.initEditData(elementData);
+					viewContractInvoiceWindow.setWidth("1500");
+					UI.getCurrent().addWindow(viewContractInvoiceWindow);
+				});
+				operationLayout.addComponents(browseButton);
+				// 编辑按钮
 				if(elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_DRAFT){
 					Button editButton = new Button("Edit");
+					editButton.setStyleName("link");
 					editButton.addClickListener(e -> {
 						addContractInvoiceWindow = new AddContractInvoiceWindow(context, ContractInvoiceView.this);
 						addContractInvoiceWindow.initEditData(elementData);
@@ -163,43 +190,84 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 						addContractInvoiceWindow.setWidth("1500");
 						UI.getCurrent().addWindow(addContractInvoiceWindow);
 					});
-					editButton.setStyleName("link");
 					operationLayout.addComponents(editButton);
 				}
-				
-				Button editButton = new Button("Browse");
-				editButton.addClickListener(e -> {
-					ViewContractInvoiceWindow viewContractInvoiceWindow = new ViewContractInvoiceWindow(context, ContractInvoiceView.this);
-					viewContractInvoiceWindow.initEditData(elementData);
-					viewContractInvoiceWindow.setWidth("1500");
-					UI.getCurrent().addWindow(viewContractInvoiceWindow);
-				});
-				
+
+				/**
+				 *  ZCX
+				 *  1.当处于approved,completed,rejected状态下添加Cancel按钮。
+				 *  2.添加Cancel按钮，Cancel前需确认，该发票没有关联任何非Cancel状态的Payment
+				 */
+				// Complete按钮及Cancel按钮
 				if(elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_APPROVED){
 					Button completeButton = new Button("Complete");
+					completeButton.addStyleName("link erp-txt-blue");
 					completeButton.addClickListener(e -> {
 						CompleteInvoiceWindow viewContractInvoiceWindow = new CompleteInvoiceWindow(context, ContractInvoiceView.this);
 						viewContractInvoiceWindow.initEditData(elementData);
 						viewContractInvoiceWindow.setWidth("1500");
 						UI.getCurrent().addWindow(viewContractInvoiceWindow);
 					});
-					
-					editButton.addStyleName("link erp-txt-blue");
-					operationLayout.addComponents(completeButton);
+					// cancel按钮
+					Button cancelButton = new Button("Cancel");
+					cancelButton.addStyleName("link erp-txt-blue");
+					operationLayout.addComponents(cancelButton);
+
+					cancelButton.addClickListener(e -> {
+						CancelOperation(elementData);
+					});
+					operationLayout.addComponents(completeButton,cancelButton);
 				}
-				
-				
-				editButton.setStyleName("link");
-				operationLayout.addComponents(editButton);
+				// cancel按钮
+				if (elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED || 
+						elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_REJECTED) {
+					Button cancelButton = new Button("Cancel");
+					cancelButton.addStyleName("link erp-txt-blue");
+					operationLayout.addComponents(cancelButton);
+					cancelButton.addClickListener(e -> {
+						CancelOperation(elementData);
+					});
+				}
 				return operationLayout;
-		    }
+			}
 		});
-		
+
 		table.setVisibleColumns("invoiceRef","invoiceType","counterParty", "amount","currency","status","createDate","detail","Action");
 		table.setWidth("100%");
-		
+
 	}
 
+	/*
+	 * 操作Cancel的方法
+	 */
+	public void CancelOperation(ContractInvoice elementData){
+
+		List<ContractPaymentDetail> contractPaymentDetailList = contractPaymentDetailService.findByContractInvoice(elementData);
+		// 定义set集合用来存放payment是cancel状态的ContractPaymentDetail
+		Set<ContractPaymentDetail> conList = new HashSet<>();
+		for(ContractPaymentDetail contractPaymentDetail:contractPaymentDetailList){
+			// 如果该付款的状态不是Cancel
+			if(contractPaymentDetail.getPayment().getPaymentStatus().getId()!=ItemConstants.ITEM_PAYMENT_CANCEL){
+				conList.add(contractPaymentDetail);
+			}
+		}
+		if(conList.size()>0){ // 该发票有关联  非Cancel状态的Payment  不能修改
+			NotificationUtil.error("Cancellation of related payments, non modification.");
+
+		}else{ // 没有关联非Cancel的payment
+			elementData.setInvoiceStatusId(itemService.findById(ItemConstants.ITEM_INVOICE_CANCEL));
+			contractInvoiceService.save(elementData);
+			// 修改完成之后需刷新Table
+			updateData();
+		}
+
+
+	}
+	// 刷新数据
+	private void updateData() {
+		container.removeAllItems();
+		container.addAll(contractInvoiceService.findByContract(contract));		
+	}
 
 	public void initDate(Contract contract){
 		this.contract = contract;
@@ -207,7 +275,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 		container.removeAllItems();
 		container.addAll(contractInvoiceService.findByContract(contract));
 	}
-	
+
 	public Contract getContract() {
 		return contract;
 	}
@@ -237,7 +305,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 	@Override
 	public void enter(ViewChangeEvent event) {
 		// TODO Auto-generated method stub
-		
+
 	}
 
 
