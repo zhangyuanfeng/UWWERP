@@ -749,7 +749,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 			if (laycanStartDateValue.getValue() == null && latestShipmentDateValue.getValue() == null
 					&& latestArrivalPeriodDateValue.getValue() == null) {
-				NotificationUtil.error("Laycan Start Date、Latest Shipment Date、Latest Arrival Period Date must have an element is required.");
+				NotificationUtil.error("Laycan Dates, Latest Shipment Date, Lastest Arrival Date must have at least one set.");
 				return;
 			}
 
