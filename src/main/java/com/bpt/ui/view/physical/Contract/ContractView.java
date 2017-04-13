@@ -164,7 +164,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("laycan", "Laycan");
 		filterTable.setColumnHeader("price", "Price");		
 		filterTable.setColumnHeader("createDate", "Create Date");
-		filterTable.setColumnHeader("contractDate", "Conract Date");
+		filterTable.setColumnHeader("contractDate", "Contract Date");
 		filterTable.setColumnHeader("operationUser", "OperatorUser");
 		filterTable.setColumnHeader("teamName", "Team Name");
 		filterTable.setColumnHeader("action", "Action");

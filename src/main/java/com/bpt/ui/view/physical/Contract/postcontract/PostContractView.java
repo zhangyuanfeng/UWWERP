@@ -64,7 +64,7 @@ public class PostContractView extends CustomComponent implements BaseView{
 
 		HorizontalLayout btnLayout=new HorizontalLayout();
 		btnLayout.setWidth("100%");
-		addBtn=new Button(StringConstants.ADD_PAST_CONTRACT);
+		addBtn=new Button(StringConstants.ADD_POST_CONTRACT);
 		addBtn.addStyleName("erp-btn erp-primary ");
 		btnLayout.addComponent(addBtn);
 		btnLayout.setComponentAlignment(addBtn, Alignment.MIDDLE_RIGHT);
@@ -212,7 +212,7 @@ public class PostContractView extends CustomComponent implements BaseView{
 
 	@Override
 	public String getPathName() {
-		return "Past Contract Book";
+		return "Post Contract Book";
 	}
 
 	@Override
