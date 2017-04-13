@@ -23,6 +23,7 @@ import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.MainDetail.ViewPriceComponentWindow;
+import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -37,6 +38,8 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
+import com.vaadin.ui.TabSheet;
+import com.vaadin.ui.TabSheet.Tab;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
@@ -45,7 +48,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @Component
 @UIScope
-public class ContractApproveView extends CustomComponent {
+public class ContractApproveView extends CustomComponent{
 
 	private Label refName;
 	private Label additionalRemarksLabel;
@@ -76,6 +79,9 @@ public class ContractApproveView extends CustomComponent {
 	private ERPPanel mainInfoPanel;
 
 	private ApplicationContext context;
+	
+	private TabSheet tabSheet;
+	private ContractDetailParameterView parameterSheet;
 
 	private Table table;
 
@@ -106,16 +112,25 @@ public class ContractApproveView extends CustomComponent {
 	@PostConstruct
 	private void initUI() {
 
+		tabSheet = new TabSheet();
+		tabSheet.setSizeFull();
+		addStyleName("erp-tabs2");
+	
+		setCompositionRoot(tabSheet);
+		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(true);
 		mainLayout.setSpacing(true);
 
 		Panel panel = new Panel();
 		panel.setContent(mainLayout);
-		setCompositionRoot(panel);
+		tabSheet.addTab(panel, "Main Detail");
+		
+		parameterSheet =context.getBean(ContractDetailParameterView.class);
+		tabSheet.addTab(parameterSheet, "Parameter");
+		
 		// 自定义容器
 		mainInfoPanel = new ERPPanel();
-		mainInfoPanel.setHeader("Main Detail");
 		mainLayout.addComponent(mainInfoPanel);
 
 		// gridview
@@ -894,4 +909,7 @@ public class ContractApproveView extends CustomComponent {
 		}
 	}
 
+	public void initDate(Contract contract){
+		parameterSheet.initDate(contract);
+	}
 }
