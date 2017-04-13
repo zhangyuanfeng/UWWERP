@@ -151,6 +151,16 @@ public class StringConstants {
 	public static final String ISSUING_DATE="Issuing date";
 	public static final String PRE_INSURANCE_STATUS="Pre Insurance status";
     public static final String INSURANCE_REF="Insurance ref";
+    
+    
+    //bl transfer
+    public static final String LADING_BILL_REF="LadingBill Ref.";
+    public static final String ISSUE_DATE="Issue Date";
+    public static final String BL_DISCHARGE_PORT="Discharge Port";
+    public static final String LOADING_PORT="Loading Port";
+    public static final String BL_WEIGHT="Weight";
+    
+    
 	
 	
 	// 历史
