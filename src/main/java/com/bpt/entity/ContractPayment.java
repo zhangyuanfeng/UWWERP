@@ -39,6 +39,10 @@ public class ContractPayment implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "payment_status")
 	private Item paymentStatus;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "payment_mode")
+	private Item paymentMode;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "currency")
@@ -254,6 +258,15 @@ public class ContractPayment implements Serializable, BaseEntity {
 	public void setContractId(Contract contractId) {
 		this.contractId = contractId;
 	}
+	
+
+	public Item getPaymentMode() {
+		return paymentMode;
+	}
+
+	public void setPaymentMode(Item paymentMode) {
+		this.paymentMode = paymentMode;
+	}
 
 	@Override
 	public int hashCode() {
@@ -364,6 +377,13 @@ public class ContractPayment implements Serializable, BaseEntity {
 				return false;
 		} else if (!paymentStatus.equals(other.paymentStatus))
 			return false;
+		
+		if (paymentMode == null) {
+			if (other.paymentMode != null)
+				return false;
+		} else if (!paymentMode.equals(other.paymentMode))
+			return false;
+		
 		if (paymentTerm == null) {
 			if (other.paymentTerm != null)
 				return false;
