@@ -124,7 +124,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private VerticalLayout commodityLayout;
 
 	private HorizontalLayout operation;
-
+	
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 
 	private Label refName;
@@ -206,6 +206,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private ContractEventFileService contractEventFileService;
 
 	private BeanItemContainer contractEventFileContainer;
+	
 
 	private Table table;
 
@@ -273,6 +274,7 @@ public class ContractDetailMainView extends CustomComponent {
 		upload.setEnabled(false);
 
 		/**
+		 * ZCX
 		 * 文件表格展示
 		 */
 		table = new Table();
@@ -283,22 +285,45 @@ public class ContractDetailMainView extends CustomComponent {
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
 		table.setColumnHeader("fileName", "File Name");
+		table.setColumnHeader("attachmentType", "Attachment Type");
 		table.setColumnHeader("upLoadUser", "UpLoad User");
 		table.setColumnHeader("uploadTime", "File Upload Time");		
 		table.setColumnHeader("action", "Action");
-		// 文件列表
-		
+		// 附件类型
+		table.addGeneratedColumn("attachmentType", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				 BeanItemContainer<Item> itemContainer = new BeanItemContainer<Item>(Item.class);
+				 itemContainer.addAll(updateTable());
+                // 合同类型的下拉框
+				ComboBox typeBox = new ComboBox();
+				typeBox.setContainerDataSource(itemContainer);
+				typeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+				typeBox.setItemCaptionPropertyId("name");
+				// 如果数据库该附件类型已存入，则取出
+				typeBox.setValue(contractEventFile.getAttachmentType());
+                // ComboBox的值改变时间
+				typeBox.addValueChangeListener(e -> {
+					contractEventFile.setAttachmentType((Item) typeBox.getValue());
+					contractEventFileService.save(contractEventFile);
+				});
+
+				return typeBox;
+
+			}
+		});
 		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
 				if(contractEventFile.getUpLoadUser()==null)
-				      return null;
+					return null;
 				else
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
-		
+
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -322,7 +347,7 @@ public class ContractDetailMainView extends CustomComponent {
 					} else {
 						// Delete this file from FTP
 						ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-						// Delete this file from FTP
+						// Delete this file from DB
 						contractEventFileService.delete(contractEventFile);
 					}
 					contractEventFileList.remove(contractEventFile);
@@ -350,7 +375,7 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+		table.setVisibleColumns("fileName","attachmentType","upLoadUser", "uploadTime", "action");
 
 		rightlayout.addComponents(filename, upload, table);
 
@@ -445,7 +470,7 @@ public class ContractDetailMainView extends CustomComponent {
 		StatusSigned.addClickListener(e -> {
 			// 最近上传附件时间
 			Date lastDate = contractEventFileService.findLastUploadTimeByContract(contract);
-			
+
 			if (lastDate != null) {
 				if (lastDate.compareTo(contract.getUpdateTime()) < 0) {
 					NotificationUtil.error("Please upload a new file.");
@@ -503,7 +528,30 @@ public class ContractDetailMainView extends CustomComponent {
 			if (!checkResource(contract)) {
 				return;
 			}
-
+			/*
+			 *  ZCX
+			 *  提交前判断附件
+			 *  1.如果当前合同的状态为草稿状态那么上传附件后才能提交，
+			 *  2.上传的附件最少要有一个的类型为 Contract Draft类型
+			 */
+			int count=0;
+			if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft){
+				if(contractEventFileList.size() < 1){
+					// 提示
+					NotificationUtil.error("Please upload attachment.");
+					return;
+				}
+					for(ContractEventFile contractEventFile:contractEventFileList){
+						if(contractEventFile.getAttachmentType().getId() == ItemConstants.ITWM_ATTACHMENT_Contract_Draft){
+                              count=count+1;
+						}
+					}
+					if(count < 1){
+						NotificationUtil.error("Upload attachments must have a Contract Draft type.");
+						return;
+					}
+				
+			}
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
@@ -541,6 +589,8 @@ public class ContractDetailMainView extends CustomComponent {
 				cs.setStatusName("Contract Posted");
 				view.updateData(cs);
 			}
+
+			
 		});
 
 		// 添加商品
@@ -761,9 +811,9 @@ public class ContractDetailMainView extends CustomComponent {
 			String caption = StringUtils.isTrimEmpty(company.getCompanyNameCn()) ? company.getCompanyName() : company.getCompanyNameCn();
 			regardCounterpartyValue.setItemCaption(company, caption);
 		}
-		
+
 		regardCounterpartyValue.select(contract.getRegardCounterpartyId());
-		
+
 		mainInfo.addComponent(regardCounterparty, 2, 2);
 		mainInfo.addComponent(regardCounterpartyValue, 3, 2);
 
@@ -908,7 +958,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 				TeamContainer.removeAllItems();
 				TeamContainer.addAll(teams);
-				
+
 				// trader所在的组是否为空，为空TeamContainer制空，不为空则判断
 				if (teams.size() <= 0) {
 					TeamValue.setValue(null);
@@ -921,7 +971,7 @@ public class ContractDetailMainView extends CustomComponent {
 						if (TeamValue.getValue() != null) {
 							CompanyTeam ccompanyTeam = (com.bpt.entity.CompanyTeam) TeamValue.getValue();
 							if (!companyTeam.getName().equals(ccompanyTeam.getName())) {
-							
+
 								j++;
 								continue;
 							}else
@@ -934,7 +984,7 @@ public class ContractDetailMainView extends CustomComponent {
 						TeamContainer.removeAllItems();
 						TeamContainer.addAll(teams);
 					}
-					
+
 				}
 
 
@@ -977,7 +1027,7 @@ public class ContractDetailMainView extends CustomComponent {
 		paymentDueDateLayout.setWidth("200px");
 		paymentDueDatePre = new ComboBox();
 		paymentDueDatePre.addStyleName("erp-form-control");
-//		paymentDueDatePre.addItems("LD", "CD", "DD");
+		//		paymentDueDatePre.addItems("LD", "CD", "DD");
 		paymentDueDatePre.setWidth("80px");
 		// 设置模式
 		paymentDueDatePre.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
@@ -1134,7 +1184,7 @@ public class ContractDetailMainView extends CustomComponent {
 		initEvent();
 
 	}
-
+    // 1
 	private void initEvent() {
 		Submit.addClickListener(e -> {
 			if (!check())
@@ -1521,6 +1571,8 @@ public class ContractDetailMainView extends CustomComponent {
 	// 初始化数据
 	public void initDate(Contract contract) {
 		this.contract = contract;
+		// 
+		updateTable();
 		// 初始化主项信息
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
@@ -1568,7 +1620,7 @@ public class ContractDetailMainView extends CustomComponent {
 		regardCounterparty.setValue(null);
 		if (contract.getRegardCounterpartyId() != null) {
 			regardCounterparty.setValue(contract.getRegardCounterpartyId().getCompanyNameCn());
-			
+
 			if (StringUtils.isTrimEmpty(contract.getRegardCounterpartyId().getCompanyNameCn()))
 				regardCounterparty.setValue(contract.getRegardCounterpartyId().getCompanyName());
 		}
@@ -2169,7 +2221,7 @@ public class ContractDetailMainView extends CustomComponent {
 				finalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
 
 				commodityLayout.addComponents(finalPriceTable);
-				
+
 				// 草稿状态的 合同/意向 下的资源增加 clone按钮、(草稿状态下clone按钮出现、其余状态下不出现)
 				if(contract.getStatusId().getId()== ItemConstants.CONTRACT_STATUS_ContractDraft){
 					Button btnClone = new Button("Clone");
@@ -2217,7 +2269,12 @@ public class ContractDetailMainView extends CustomComponent {
 				i++;
 			}
 		}
-
+		
+	}
+	// 刷新附件表格
+	private List<Item> updateTable() {
+		List<Item> list =itemService.findByGroup(ItemConstants.GROUP_ATTACHMENT_TYPE);
+		return list;
 	}
 
 	// zcx 克隆资源
@@ -2804,7 +2861,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 			refreshCommodity();
 		}
-	
+
 	}
 	public Contract getContract() {
 		return contract;

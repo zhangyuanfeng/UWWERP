@@ -49,6 +49,10 @@ public class ContractEventFile implements Serializable, BaseEntity {
 	@JoinColumn(name="upload_user")
 	private User upLoadUser;
 	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name="attachment_type")
+	private Item attachmentType;
+	
 	
 	public ContractEventFile() {
 	}
@@ -115,6 +119,14 @@ public class ContractEventFile implements Serializable, BaseEntity {
 
 	public void setUploadTime(Date uploadTime) {
 		this.uploadTime = uploadTime;
+	}
+
+	public Item getAttachmentType() {
+		return attachmentType;
+	}
+
+	public void setAttachmentType(Item attachmentType) {
+		this.attachmentType = attachmentType;
 	}
 
 	@Override

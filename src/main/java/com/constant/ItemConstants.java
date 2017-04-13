@@ -43,6 +43,12 @@ public class ItemConstants {
 	public static final int GROUP_CONTRACT_ROLE = 18;
 	// 合同类型
 	public static final int GROUP_CONTRACT_TYPE = 19;
+	// 合同附件类型
+	public static final int GROUP_ATTACHMENT_TYPE = 66;
+	// 附件草稿类型
+	public static final int ITWM_ATTACHMENT_Contract_Draft  = 278;
+	// 附件签订类型
+	public static final int ITWM_ATTACHMENT_Signed_Contract = 279;
 	// 贸易术语
 	public static final int GROUP_INCORTERM_TYPE = 15;
 	// 付款方式
@@ -167,7 +173,7 @@ public class ItemConstants {
 	public static final int ITEM_PAYMENT_ROLE_DEBET=192;
 	//付款
 	public static final int ITEM_PAYMENT_ROLE_CREDIT=191;
-	
+
 	//payment term
 	//payment term TT
 	public static final int ITEM_PAYMENT_TERM_TT=167;
@@ -206,7 +212,7 @@ public class ItemConstants {
 	public static final int CONTRACT_STATUS_ContractFulfill = 6;
 
 	public static final int CONTRACT_STATUS_ContractCancel = 8;
-	
+
 	public static final int CONTRACT_STATUS_OLDDRAFT=16;
 
 	public static final int PRICE_INDEX_WMT = 4;
