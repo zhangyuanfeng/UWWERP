@@ -442,6 +442,11 @@ public class AddPostContractResourceWindow extends Window{
 				submit.setEnabled(true);
 				return;
 			}
+			
+			if(incotermsValue.getValue() == null){
+				Notification.show("Incoterms can not be null.");
+				return;
+			}
 
 			if (resourceItem.getContract().getRoleId().getId() != 1) {
 				if (contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()) != null) {
@@ -1584,6 +1589,8 @@ public class AddPostContractResourceWindow extends Window{
 		// Incoterms
 		Label incotermsLabel = new Label("Incoterms");
 		incotermsValue = new ComboBox();
+		incotermsValue.setRequired(true);
+		incotermsValue.setRequiredError("Incoterms can not be null.");
 		ItemGroup incotermsValueGroup = new ItemGroup();
 		incotermsValueGroup.setId(ItemConstants.GROUP_INCORTERM_TYPE);
 		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsValueGroup);

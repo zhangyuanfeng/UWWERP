@@ -563,6 +563,8 @@ public class AddIntentionCommodityWindow extends Window {
 		gridLayout.addComponent(incotermsLabel, 0, 9);
 		gridLayout.setComponentAlignment(incotermsLabel, Alignment.MIDDLE_CENTER);
 		incotermsValue = new ComboBox();
+		incotermsValue.setRequired(true);
+		incotermsValue.setRequiredError("Incoterms can not be null.");
 		incotermsValue.addStyleName("erp-form-control");
 		ItemGroup incotermsValueGroup = new ItemGroup();
 		incotermsValueGroup.setId(ItemConstants.GROUP_INCORTERM_TYPE);
@@ -755,9 +757,14 @@ public class AddIntentionCommodityWindow extends Window {
 
 			if (laycanStartDateValue.getValue() != null && laycanEndDateValue.getValue() == null) {
 				NotificationUtil.error("Laycan End Date can not be null.");
-				submit.setEnabled(false);
 				return;
 			}
+			
+			if(incotermsValue.getValue() ==null){
+				NotificationUtil.error("Incoterms can not be null.");
+				return;
+			}
+			
 
 			if (resourceItem.getContract().getRoleId().getId() != 1) {
 				if (contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()) != null) {

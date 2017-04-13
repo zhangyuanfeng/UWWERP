@@ -591,6 +591,8 @@ public class AddCommodityWindow extends Window {
 		// Incoterms
 		Label incotermsLabel = new Label("Incoterms");
 		incotermsValue = new ComboBox();
+		incotermsValue.setRequired(true);
+		incotermsValue.setRequiredError("Incoterms can not be null.");
 		ItemGroup incotermsValueGroup = new ItemGroup();
 		incotermsValueGroup.setId(ItemConstants.GROUP_INCORTERM_TYPE);
 		List<Item> incotermsValueList = itemService.findByItemGroup(incotermsValueGroup);
@@ -1251,6 +1253,11 @@ public class AddCommodityWindow extends Window {
 			if (!StringUtils.isTrimEmpty(msg)) {
 				Notification.show(msg);
 				submit.setEnabled(true);
+				return;
+			}
+			
+			if(incotermsValue.getValue() == null){
+				Notification.show("Incoterms can not be null.");
 				return;
 			}
 
