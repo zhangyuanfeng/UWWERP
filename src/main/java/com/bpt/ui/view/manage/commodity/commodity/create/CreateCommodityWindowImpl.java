@@ -47,7 +47,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 	private TextField description;
 
 	private Button submit;
-	
+
 	private GridLayout grid;
 
 	public CreateCommodityWindowImpl(@Autowired ApplicationContext context) {
@@ -70,7 +70,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		shortName.addValueChangeListener(e -> {
 			try {
 				shortName.validate();
@@ -81,7 +81,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		cnName.addValueChangeListener(e -> {
 			try {
 				cnName.validate();
@@ -92,7 +92,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		grade.addValueChangeListener(e -> {
 			try {
 				grade.validate();
@@ -103,7 +103,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		description.addValueChangeListener(e -> {
 			try {
 				description.validate();
@@ -114,14 +114,14 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
-			
-			if(!submitBefore()){
-				return;				
+
+			if (!submitBefore()) {
+				return;
 			}
-			
+
 			Commodity commodity = presenter.getCommodity();
 			commodity.setName(name.getValue());
 			commodity.setShortName(shortName.getValue());
@@ -131,42 +131,37 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 			commodity.setManufactory((Company) manufactoryComboBox.getValue());
 			commodity.setGrade(grade.getValue());
 			commodity.setDescription(description.getValue());
-			
+
 			presenter.submit();
 		});
 
 	}
-	//提交前的判断
-	public boolean submitBefore(){
-		boolean flag=true;
+
+	// 提交前的判断
+	public boolean submitBefore() {
+		boolean flag = true;
 		if (name.getValue().isEmpty()) {
-//			name.setValue(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
+			// name.setValue(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
 			name.addStyleName("crm-form-group error");
-			flag= false;
-		}else{
+			flag = false;
+		} else {
 			Commodity tmp = presenter.findByCommodity(name.getValue());
-			if (tmp!= null) {
+			if (tmp != null) {
 				showInfo(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
-//				name.setValue(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
-				flag= false;
-			}else{			
-				name.setValue("");
-				name.removeStyleName("crm-form-group error");
+				// name.setValue(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
+				flag = false;
 			}
 		}
-		
+
 		if (shortName.getValue().isEmpty()) {
-//			shortName.setValue(StringConstants.COMMODITY_NAME_SHORT_CANNOT_BE_NULL);
+			// shortName.setValue(StringConstants.COMMODITY_NAME_SHORT_CANNOT_BE_NULL);
 			shortName.addStyleName("crm-form-group error");
-			flag= false;
-		}else{
-			shortName.setValue("");
-			shortName.removeStyleName("crm-form-group error");
+			flag = false;
 		}
-		
-		return flag;		
+
+		return flag;
 	}
-		
+
 	private void initUI() {
 		setCaption(StringConstants.ADD_COMMODITY);
 		center();
@@ -182,37 +177,37 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		VerticalLayout replacePanel = buildPanel();
 		mainLayout.addComponent(replacePanel);
 
-		//保存按钮
+		// 保存按钮
 		submit = new Button(StringConstants.SAVE);
 		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 	}
-	
-	//放置一个垂直布局，代替Panel，使具有滚动条的效果
-	public  VerticalLayout buildPanel() {
+
+	// 放置一个垂直布局，代替Panel，使具有滚动条的效果
+	public VerticalLayout buildPanel() {
 		VerticalLayout replacePanel = new VerticalLayout();
 		replacePanel.setWidth("400px");
 		replacePanel.addStyleName("vertical-layout-scroll-hight");
-		//用于放置GridLayout的布局
+		// 用于放置GridLayout的布局
 		VerticalLayout replacePanelItem = buildInfo();
-		replacePanel.addComponent(replacePanelItem);		
+		replacePanel.addComponent(replacePanelItem);
 
 		return replacePanel;
 	}
 
-	//放置表格的布局
-	public VerticalLayout buildInfo() {		
+	// 放置表格的布局
+	public VerticalLayout buildInfo() {
 		VerticalLayout replacePanelItem = new VerticalLayout();
 		replacePanelItem.setWidth("100%");
 		// 表格布局
 		grid = buildGrid();
 		replacePanelItem.addComponent(grid);
 
-		return replacePanelItem;		
+		return replacePanelItem;
 	}
 
-	public GridLayout buildGrid() {	
+	public GridLayout buildGrid() {
 		// 表格布局
 		grid = new GridLayout(2, 6);
 		grid.addStyleName("erp-form");
@@ -228,29 +223,30 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		shortName = new TextField(StringConstants.COMMODITY_NAME_SHORT);
 		shortName.setRequired(true);
 		shortName.setRequiredError(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
-		shortName.addValidator(new StringLengthValidator("The Comodity Short Name must be 1-50 characters.", 1, 50, false));
+		shortName.addValidator(
+				new StringLengthValidator("The Comodity Short Name must be 1-50 characters.", 1, 50, false));
 		shortName.setImmediate(true);
-		
+
 		cnName = new TextField(StringConstants.COMMODITY_NAME_CN);
 		cnName.addValidator(new StringLengthValidator("The Comodity Name CN must be 0-50 characters.", 0, 50, true));
-		
+
 		groupComboBox = new ComboBox(StringConstants.COMMODITY_GROUP);
 		groupContainer = new BeanItemContainer<Item>(Item.class);
 		groupComboBox.setContainerDataSource(groupContainer);
 		groupComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		groupComboBox.setItemCaptionPropertyId("name");
 		groupComboBox.setNullSelectionItemId("");
-		
+
 		grade = new TextField(StringConstants.COMMODITY_GRADE);
 		grade.addValidator(new StringLengthValidator("The Comodity Grade must be 0-50 characters.", 0, 50, true));
-		
+
 		countryComboBox = new ComboBox(StringConstants.COMMODITY_COUNTRY);
 		countryContainer = new BeanItemContainer<Country>(Country.class);
 		countryComboBox.setContainerDataSource(countryContainer);
 		countryComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		countryComboBox.setItemCaptionPropertyId("name");
 		countryComboBox.setNullSelectionItemId("");
-		
+
 		manufactoryComboBox = new ComboBox(StringConstants.COMMODITY_MANUFACTORY);
 		manufactoryContainer = new BeanItemContainer<Company>(Company.class);
 		manufactoryComboBox.setContainerDataSource(manufactoryContainer);
@@ -259,20 +255,21 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		manufactoryComboBox.setNullSelectionItemId("");
 
 		description = new TextField(StringConstants.COMMODITY_DESC);
-		description.addValidator(new StringLengthValidator("The Comodity Description must be 0-255 characters.", 0, 255, true));
-		
+		description.addValidator(
+				new StringLengthValidator("The Comodity Description must be 0-255 characters.", 0, 255, true));
+
 		grid.addComponent(name, 0, 0, 1, 0);
-		grid.addComponent(shortName,0,1);
+		grid.addComponent(shortName, 0, 1);
 		grid.addComponent(cnName, 1, 1);
 		grid.addComponent(groupComboBox, 0, 2, 1, 2);
-		grid.addComponent(grade, 0, 3, 1, 3); 
+		grid.addComponent(grade, 0, 3, 1, 3);
 		grid.addComponent(countryComboBox, 0, 4);
 		grid.addComponent(manufactoryComboBox, 1, 4);
-		grid.addComponent(description, 0, 5, 1, 5); 
+		grid.addComponent(description, 0, 5, 1, 5);
 
-		return grid;		
+		return grid;
 	}
-		
+
 	public void initGroupComboBox(List<Item> groupList) {
 		groupContainer.removeAllItems();
 		groupContainer.addAll(groupList);
@@ -282,7 +279,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 		countryContainer.removeAllItems();
 		countryContainer.addAll(countryList);
 	}
-	
+
 	public void initManufactoryComboBox(List<Company> manufactoryList) {
 		manufactoryContainer.removeAllItems();
 		manufactoryContainer.addAll(manufactoryList);
@@ -292,25 +289,25 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 	public void setCommodity(Commodity commodity) {
 		if (commodity.getName() != null)
 			name.setValue(commodity.getName());
-		
+
 		if (commodity.getGroup() != null)
 			groupComboBox.setValue(commodity.getGroup());
-		
+
 		if (!StringUtils.isTrimEmpty(commodity.getShortName()))
 			shortName.setValue(commodity.getShortName());
-		
+
 		if (!StringUtils.isTrimEmpty(commodity.getCnName()))
 			cnName.setValue(commodity.getCnName());
 
 		if (commodity.getCountry() != null)
 			countryComboBox.setValue(commodity.getCountry());
-		
-		if (commodity.getManufactory()!= null)
+
+		if (commodity.getManufactory() != null)
 			manufactoryComboBox.setValue(commodity.getManufactory());
-		
+
 		if (!StringUtils.isTrimEmpty(commodity.getGrade()))
 			grade.setValue(commodity.getGrade());
-		
+
 		if (!StringUtils.isTrimEmpty(commodity.getDescription()))
 			description.setValue(commodity.getDescription());
 	}
@@ -326,7 +323,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 	public void showInfo(String info) {
 		Notification.show(info);
 	}
-	
+
 	@Override
 	public void submitEnable() {
 		submit.setEnabled(true);

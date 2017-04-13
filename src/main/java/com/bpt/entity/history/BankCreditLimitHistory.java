@@ -140,6 +140,7 @@ public class BankCreditLimitHistory implements BaseEntityHistory {
 		} else {
 			this.currencyId = null;
 		}
+		this.bankCreditLimitId = bankCreditLimit.getId();
 	}
 
 }

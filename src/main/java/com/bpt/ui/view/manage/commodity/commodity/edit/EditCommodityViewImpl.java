@@ -43,13 +43,13 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 	private BeanItemContainer<Company> manufactoryContainer;
 	private TextField grade;
 	private TextField description;
-	
+
 	private Button submit;
-	
+
 	private GridLayout grid;
 
 	private EditCommodityPresenter presenter;
-	
+
 	public EditCommodityViewImpl(ApplicationContext context) {
 		initUI();
 		initEvent();
@@ -73,7 +73,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 		VerticalLayout infoPanel = buildInfo();
 		mainLayout.addComponent(infoPanel);
 
-		//保存按钮
+		// 保存按钮
 		submit = new Button(StringConstants.SAVE);
 		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
@@ -81,20 +81,20 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 
 	}
 
-	//放置表格的布局
-	public VerticalLayout buildInfo(){		
+	// 放置表格的布局
+	public VerticalLayout buildInfo() {
 		VerticalLayout replacePanelItem = new VerticalLayout();
-		replacePanelItem.addStyleName("erp-scrollable-y");	//垂直滚动条
-		replacePanelItem.setWidth("100%");	
+		replacePanelItem.addStyleName("erp-scrollable-y"); // 垂直滚动条
+		replacePanelItem.setWidth("100%");
 		// 表格布局
 		grid = buildGrid();
 		replacePanelItem.addComponent(grid);
 
-		return replacePanelItem;		
+		return replacePanelItem;
 	}
 
-	//表格
-	public GridLayout buildGrid(){	
+	// 表格
+	public GridLayout buildGrid() {
 		// 表格布局
 		grid = new GridLayout(2, 6);
 		grid.addStyleName("erp-form");
@@ -111,13 +111,14 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 		shortName.addStyleName("erp-form-control");
 		shortName.setRequired(true);
 		shortName.setRequiredError(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
-		shortName.addValidator(new StringLengthValidator("The Comodity Short Name must be 1-50 characters.", 1, 50, false));
+		shortName.addValidator(
+				new StringLengthValidator("The Comodity Short Name must be 1-50 characters.", 1, 50, false));
 		shortName.setImmediate(true);
-		
+
 		cnName = new TextField(StringConstants.COMMODITY_NAME_CN);
 		cnName.addStyleName("erp-form-control");
 		cnName.addValidator(new StringLengthValidator("The Comodity Name CN must be 0-50 characters.", 0, 50, true));
-		
+
 		groupComboBox = new ComboBox(StringConstants.COMMODITY_GROUP);
 		groupComboBox.addStyleName("erp-form-control");
 		groupContainer = new BeanItemContainer<Item>(Item.class);
@@ -125,11 +126,11 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 		groupComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		groupComboBox.setItemCaptionPropertyId("name");
 		groupComboBox.setNullSelectionItemId("");
-		
+
 		grade = new TextField(StringConstants.COMMODITY_GRADE);
 		grade.addStyleName("erp-form-control");
 		grade.addValidator(new StringLengthValidator("The Comodity Grade must be 0-50 characters.", 0, 50, true));
-		
+
 		countryComboBox = new ComboBox(StringConstants.COMMODITY_COUNTRY);
 		countryComboBox.addStyleName("erp-form-control");
 		countryContainer = new BeanItemContainer<Country>(Country.class);
@@ -137,7 +138,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 		countryComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		countryComboBox.setItemCaptionPropertyId("name");
 		countryComboBox.setNullSelectionItemId("");
-		
+
 		manufactoryComboBox = new ComboBox(StringConstants.COMMODITY_MANUFACTORY);
 		manufactoryComboBox.addStyleName("erp-form-control");
 		manufactoryContainer = new BeanItemContainer<Company>(Company.class);
@@ -148,37 +149,38 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 
 		description = new TextField(StringConstants.COMMODITY_DESC);
 		description.addStyleName("erp-form-control");
-		description.addValidator(new StringLengthValidator("The Comodity Description must be 0-255 characters.", 0, 255, true));
+		description.addValidator(
+				new StringLengthValidator("The Comodity Description must be 0-255 characters.", 0, 255, true));
 
 		grid.addComponent(name, 0, 0, 1, 0);
-		grid.addComponent(shortName,0,1);
+		grid.addComponent(shortName, 0, 1);
 		grid.addComponent(cnName, 1, 1);
 		grid.addComponent(groupComboBox, 0, 2, 1, 2);
-		grid.addComponent(grade, 0, 3, 1, 3); 
+		grid.addComponent(grade, 0, 3, 1, 3);
 		grid.addComponent(countryComboBox, 0, 4);
 		grid.addComponent(manufactoryComboBox, 1, 4);
-		grid.addComponent(description, 0, 5, 1, 5); 
+		grid.addComponent(description, 0, 5, 1, 5);
 
-		return grid;		
+		return grid;
 	}
 
 	@Override
 	public void initCommodity(Commodity commodity) {
 		if (commodity.getName() != null)
 			name.setValue(commodity.getName());
-		else 
+		else
 			name.clear();
-		
+
 		if (commodity.getGroup() != null)
 			groupComboBox.setValue(commodity.getGroup());
 		else
 			groupComboBox.clear();
-		
+
 		if (!StringUtils.isTrimEmpty(commodity.getShortName()))
 			shortName.setValue(commodity.getShortName());
 		else
 			shortName.clear();
-		
+
 		if (!StringUtils.isTrimEmpty(commodity.getCnName()))
 			cnName.setValue(commodity.getCnName());
 		else
@@ -188,17 +190,17 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 			countryComboBox.setValue(commodity.getCountry());
 		else
 			countryComboBox.clear();
-		
-		if (commodity.getManufactory()!= null)
+
+		if (commodity.getManufactory() != null)
 			manufactoryComboBox.setValue(commodity.getManufactory());
 		else
 			manufactoryComboBox.clear();
-		
+
 		if (!StringUtils.isTrimEmpty(commodity.getGrade()))
 			grade.setValue(commodity.getGrade());
 		else
 			grade.clear();
-		
+
 		if (!StringUtils.isTrimEmpty(commodity.getDescription()))
 			description.setValue(commodity.getDescription());
 		else
@@ -216,7 +218,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		shortName.addValueChangeListener(e -> {
 			try {
 				shortName.validate();
@@ -227,7 +229,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		cnName.addValueChangeListener(e -> {
 			try {
 				cnName.validate();
@@ -238,7 +240,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		grade.addValueChangeListener(e -> {
 			try {
 				grade.validate();
@@ -249,7 +251,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		description.addValueChangeListener(e -> {
 			try {
 				description.validate();
@@ -260,14 +262,14 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 				submit.setEnabled(false);
 			}
 		});
-		
+
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
-			
-			if(!submitBefore()){
-				return;				
+
+			if (!submitBefore()) {
+				return;
 			}
-			
+
 			Commodity commodity = presenter.getCommodity();
 			commodity.setName(name.getValue());
 			commodity.setShortName(shortName.getValue());
@@ -300,7 +302,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 		countryContainer.removeAllItems();
 		countryContainer.addAll(countryList);
 	}
-	
+
 	public void initManufactoryComboBox(List<Company> manufactoryList) {
 		manufactoryContainer.removeAllItems();
 		manufactoryContainer.addAll(manufactoryList);
@@ -316,38 +318,32 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 		return presenter;
 	}
 
-	//提交前的判断
-	public boolean submitBefore(){
-		boolean flag=true;
+	// 提交前的判断
+	public boolean submitBefore() {
+		boolean flag = true;
 		if (name.getValue().isEmpty()) {
-//			name.setValue(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
+			// name.setValue(StringConstants.COMMODITY_NAME_CANNOT_BE_NULL);
 			name.addStyleName("crm-form-group error");
-			flag= false;
-		}else{
+			flag = false;
+		} else {
 			Commodity party = presenter.getCommodity();
 			Commodity tmp = presenter.findByCommodity(name.getValue());
-			if (tmp!= null && tmp.getId().longValue() != party.getId().longValue()) {
+			if (tmp != null && !tmp.getId().equals(party.getId())) {
 				showInfo(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
-//				name.setValue(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
-				flag= false;
-			}else{			
-				name.setValue("");
-				name.removeStyleName("crm-form-group error");
+				// name.setValue(StringConstants.COMMODITY_NAME_ALREADY_EXISTS);
+				flag = false;
 			}
 		}
-		
+
 		if (shortName.getValue().isEmpty()) {
-//			shortName.setValue(StringConstants.COMMODITY_NAME_SHORT_CANNOT_BE_NULL);
+			// shortName.setValue(StringConstants.COMMODITY_NAME_SHORT_CANNOT_BE_NULL);
 			shortName.addStyleName("crm-form-group error");
-			flag= false;
-		}else{
-			shortName.setValue("");
-			shortName.removeStyleName("crm-form-group error");
+			flag = false;
 		}
-		
-		return flag;		
+
+		return flag;
 	}
-	
+
 	@Override
 	public void submitEnable() {
 		submit.setEnabled(true);

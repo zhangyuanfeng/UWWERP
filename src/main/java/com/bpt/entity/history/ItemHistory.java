@@ -180,6 +180,7 @@ public class ItemHistory implements BaseEntityHistory {
 		}
 		this.updateTime = item.getUpdateTime();
 		this.itemId = item.getId();
+		this.description = item.getDescription();
 	}
 
 }

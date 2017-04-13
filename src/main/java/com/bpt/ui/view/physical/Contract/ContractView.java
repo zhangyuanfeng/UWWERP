@@ -39,7 +39,6 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 
-
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = ContractView.CONTRACT_VIEW)
@@ -51,25 +50,25 @@ public class ContractView extends CustomComponent implements BaseView {
 	private ContractService contractService;
 
 	private ContractStatusService contractStatusService;
-	
+
 	@Autowired
 	private TaskService taskService;
-	
+
 	private MenuBar status;
-	
+
 	private ApplicationContext context;
 	@Autowired
-	private ContractRequest contractRequest ;
-	private ContractRespond  contractRespond;
-	
+	private ContractRequest contractRequest;
+	private ContractRespond contractRespond;
+
 	private Button searchBtn;
-	
+
 	public ContractView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contractService = context.getBean(ContractService.class);
 		contractStatusService = context.getBean(ContractStatusService.class);
-		contractRequest=context.getBean(ContractRequest.class);
-		contractRespond=new ContractRespond();
+		contractRequest = context.getBean(ContractRequest.class);
+		contractRespond = new ContractRespond();
 		init();
 		initEvent();
 	}
@@ -81,23 +80,23 @@ public class ContractView extends CustomComponent implements BaseView {
 		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		
+
 		// 工具条布局
 		CssLayout barlayout = new CssLayout();
 		barlayout.setWidth("100%");
 		mainLayout.addComponent(barlayout);
-		
+
 		// 选项
 		CssLayout menuBar = buildMenuBar();
 		barlayout.addComponent(menuBar);
-		
+
 		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
 		contentLayout.setSpacing(true);
 		contentLayout.setSizeFull();
 		mainLayout.addComponent(contentLayout);
 		mainLayout.setExpandRatio(contentLayout, 1f);
-		
+
 		// 数据表
 		VerticalLayout table = buildTable();
 		table.setSizeFull();
@@ -107,23 +106,23 @@ public class ContractView extends CustomComponent implements BaseView {
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
-	
+
 	public void initEvent() {
-		 searchBtn.addClickListener(e->{
-				SearchContractWindow window=context.getBean(SearchContractWindow.class);
-				window.initData(contractRespond);
-				UI.getCurrent().addWindow(window);
-			});
-		
+		searchBtn.addClickListener(e -> {
+			SearchContractWindow window = context.getBean(SearchContractWindow.class);
+			window.initData(contractRespond);
+			UI.getCurrent().addWindow(window);
+		});
+
 	}
 
 	private VerticalLayout buildTable() {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
-		
+
 		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
-		
+
 		return mainLayout;
 	}
 
@@ -132,25 +131,23 @@ public class ContractView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 		filterTable.addStyleName("erp-table erp-table-striped");
- 
+
 		filterTable.setSelectable(true);
 		filterTable.setImmediate(true);
 		filterTable.setMultiSelect(true);
- 
-        filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
-        filterTable.setColumnReorderingAllowed(true);
-        filterTable.setColumnCollapsingAllowed(true);
-//        filterTable.setFilterDecorator(new OperationFilterDecorator());
-//        filterTable.setFilterGenerator(new OperationFilterGenerator());
-        filterTable.setFilterDecorator(new PaymentDecorator());
-        
+
+		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
+		filterTable.setColumnReorderingAllowed(true);
+		filterTable.setColumnCollapsingAllowed(true);
+		filterTable.setFilterDecorator(new PaymentDecorator());
+
 		List<ContractRespond> respondOfferList = contractRequest.queryContract(null);
 		container = new BeanItemContainer<ContractRespond>(ContractRespond.class);
 		container.addAll(respondOfferList);
-		
+
 		filterTable.setPageLength(container.size());
 		filterTable.setContainerDataSource(container);
-        
+
 		filterTable.setColumnHeader("contractRef", "Ctr NO.");
 		filterTable.setColumnHeader("statusName", "Contract Status");
 		filterTable.setColumnHeader("statusId", "Contract Status id");
@@ -162,81 +159,81 @@ public class ContractView extends CustomComponent implements BaseView {
 		filterTable.setColumnHeader("commodity", "Commodity");
 		filterTable.setColumnHeader("quantity", "Quantity");
 		filterTable.setColumnHeader("laycan", "Laycan");
-		filterTable.setColumnHeader("price", "Price");		
+		filterTable.setColumnHeader("price", "Price");
 		filterTable.setColumnHeader("createDate", "Create Date");
 		filterTable.setColumnHeader("contractDate", "Conract Date");
 		filterTable.setColumnHeader("operationUser", "OperatorUser");
 		filterTable.setColumnHeader("teamName", "Team Name");
 		filterTable.setColumnHeader("action", "Action");
-		
-		filterTable.addGeneratedColumn("contractRef", new ColumnGenerator() {			
+
+		filterTable.addGeneratedColumn("contractRef", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				ContractRespond contractRespond =(ContractRespond) itemId;
-				  HorizontalLayout btnLayout=new HorizontalLayout();
-					Button btn=	new Button(contractRespond.getContractRef());
-					btn.addStyleName("link erp-txt-blue");
-					btnLayout.addComponent(btn);
-					btn.addClickListener(e->{
-						UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
-						ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();						
-						view.initData(contractService.findByContractId(contractRespond.getContractRef()));
-					});
-					
+				ContractRespond contractRespond = (ContractRespond) itemId;
+				HorizontalLayout btnLayout = new HorizontalLayout();
+				Button btn = new Button(contractRespond.getContractRef());
+				btn.addStyleName("link erp-txt-blue");
+				btnLayout.addComponent(btn);
+				btn.addClickListener(e -> {
+					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+					view.initData(contractService.findByContractId(contractRespond.getContractRef()));
+				});
+
 				return btnLayout;
 			}
 		});
-		
+
 		filterTable.addGeneratedColumn("createDate", new ColumnGenerator() {
-			
+
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				ContractRespond contractRespond =(ContractRespond) itemId;
+				ContractRespond contractRespond = (ContractRespond) itemId;
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				if(contractRespond.getCreateDate()==null)
-					return  new Label();
-				else						
-				   return new Label(sdf.format(contractRespond.getCreateDate()));
+				if (contractRespond.getCreateDate() == null)
+					return new Label();
+				else
+					return new Label(sdf.format(contractRespond.getCreateDate()));
 			}
 		});
-		
+
 		filterTable.addGeneratedColumn("contractDate", new ColumnGenerator() {
-			
+
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				ContractRespond contractRespond =(ContractRespond) itemId;
+				ContractRespond contractRespond = (ContractRespond) itemId;
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				if(contractRespond.getContractDate()==null)
-					return   new Label();
-				else						
-				   return   new Label(sdf.format(contractRespond.getContractDate()));
+				if (contractRespond.getContractDate() == null)
+					return new Label();
+				else
+					return new Label(sdf.format(contractRespond.getContractDate()));
 			}
 		});
-		
+
 		filterTable.addGeneratedColumn("laycan", new ColumnGenerator() {
-			
+
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				ContractRespond contractRespond =(ContractRespond) itemId;
-				//SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				if(contractRespond.getLaycan()==null)
-					return   new Label();
-				else						
-				   return   new Label(contractRespond.getLaycan().toString());
+				ContractRespond contractRespond = (ContractRespond) itemId;
+				// SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+				if (contractRespond.getLaycan() == null)
+					return new Label();
+				else
+					return new Label(contractRespond.getLaycan().toString());
 			}
 		});
-		
+
 		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
-			
+
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				ContractRespond contractRespond =(ContractRespond) itemId;
-				HorizontalLayout horLayout=new HorizontalLayout();	
-				
-				Button BrowseBtn=new Button("Browse");
+				ContractRespond contractRespond = (ContractRespond) itemId;
+				HorizontalLayout horLayout = new HorizontalLayout();
+
+				Button BrowseBtn = new Button("Browse");
 				horLayout.addComponent(BrowseBtn);
 				BrowseBtn.addStyleName("link erp-txt-blue");
-				BrowseBtn.addClickListener(e->{
+				BrowseBtn.addClickListener(e -> {
 					BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
 					window.initBrowseData(contractService.findByContractId(contractRespond.getContractRef()));
 					window.setWidth("1200px");
@@ -259,11 +256,11 @@ public class ContractView extends CustomComponent implements BaseView {
 				return horLayout;
 			}
 		});
-		
-		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef","roleName", "shipName",
-				"counterParty", "contractType", "commodity", "quantity", "laycan","price",
-				"createDate","contractDate","operationUser","teamName","action");
-		
+
+		filterTable.setVisibleColumns("contractRef", "statusName", "contractResourceRef", "roleName", "shipName",
+				"counterParty", "contractType", "commodity", "quantity", "laycan", "price", "createDate",
+				"contractDate", "operationUser", "teamName", "action");
+
 		return filterTable;
 	}
 
@@ -271,34 +268,32 @@ public class ContractView extends CustomComponent implements BaseView {
 	public void enter(ViewChangeEvent event) {
 		refresh();
 	}
-	
-	public void refresh(){
+
+	public void refresh() {
 		container.removeAllItems();
 		container.addAll(contractRequest.queryContract(contractRespond));
 	}
 
 	private CssLayout buildMenuBar() {
-        // 工具条布局
-        CssLayout mainLayout = new CssLayout();
-        mainLayout.setWidth("100%");
- 
-        status = new MenuBar();
+		// 工具条布局
+		CssLayout mainLayout = new CssLayout();
+		mainLayout.setWidth("100%");
+
+		status = new MenuBar();
 		status.addStyleName("erp-menubar");
 		mainLayout.addComponent(status);
 		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Contract");
 		for (ContractStatus contractStatus : contractStatusList) {
 			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);
 		}
- 
 
- 
-        searchBtn = new Button("Set Condition");
-        searchBtn.setIcon(FontAwesome.SEARCH);
-        searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-        mainLayout.addComponent(searchBtn);
- 
-        return mainLayout;
-    }
+		searchBtn = new Button("Set Condition");
+		searchBtn.setIcon(FontAwesome.SEARCH);
+		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		mainLayout.addComponent(searchBtn);
+
+		return mainLayout;
+	}
 
 	class SearchCommand implements Command {
 
@@ -310,7 +305,7 @@ public class ContractView extends CustomComponent implements BaseView {
 
 		@Override
 		public void menuSelected(MenuItem selectedItem) {
-			updateData( contractStatus);
+			updateData(contractStatus);
 		}
 
 	}
@@ -338,32 +333,31 @@ public class ContractView extends CustomComponent implements BaseView {
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
-	
-	
-	public void updateData(ContractStatus contractStatus){
-		//将被选中的菜单
+
+	public void updateData(ContractStatus contractStatus) {
+		// 将被选中的菜单
 		MenuItem selectedItem = null;
 		List<MenuItem> items = status.getItems();
-		//遍历菜单，设置默认状态，找出要被选择的菜单
-		for(MenuItem item:items){
-			if(item.getText().equals(contractStatus.getStatusName())){
+		// 遍历菜单，设置默认状态，找出要被选择的菜单
+		for (MenuItem item : items) {
+			if (item.getText().equals(contractStatus.getStatusName())) {
 				selectedItem = item;
-			}			
+			}
 			item.setChecked(false);
 		}
-		if(contractStatus.getStatusName().equals(contractRespond.getStatusName())){
+		if (contractStatus.getStatusName().equals(contractRespond.getStatusName())) {
 			selectedItem.setChecked(false);
 			container.removeAllItems();
 			contractRespond.setStatusName(null);
-		}else{
+		} else {
 			selectedItem.setChecked(true);
 			container.removeAllItems();
 			contractRespond.setStatusName(contractStatus.getStatusName());
 		}
 		container.addAll(contractRequest.queryContract(contractRespond));
 	}
-	
-	public void search(ContractRespond  contractRespond){
+
+	public void search(ContractRespond contractRespond) {
 		container.removeAllItems();
 		container.addAll(contractRequest.queryContract(contractRespond));
 	}

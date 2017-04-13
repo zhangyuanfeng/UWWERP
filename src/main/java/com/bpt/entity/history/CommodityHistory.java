@@ -12,7 +12,7 @@ import com.bpt.entity.Commodity;
  * 
  */
 @Entity
-@Table(name = "commodity")
+@Table(name = "commodity_history")
 public class CommodityHistory implements BaseEntityHistory {
 
 	@Id
@@ -177,6 +177,9 @@ public class CommodityHistory implements BaseEntityHistory {
 		}
 		this.cnName = commodity.getCnName();
 		this.commodityId = commodity.getId();
+		if (commodity.getCountry() != null) {
+			this.countryId = commodity.getCountry().getId();
+		}
 		this.description = commodity.getDescription();
 		this.grade = commodity.getGrade();
 		if (commodity.getGroup() != null) {

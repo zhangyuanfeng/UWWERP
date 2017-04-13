@@ -35,7 +35,7 @@ public class BankCreditLimitAjustHistory implements BaseEntityHistory {
 	@Column(name = "effective_end_time")
 	private Date effectiveEndTime;
 
-	@Column(name = "bank_credit_limit_ajust_id")
+	@Column(name = "bank_credit_limit_adjust_id")
 	private Integer bankCreditLimitAjustId;
 
 	private Integer version;
