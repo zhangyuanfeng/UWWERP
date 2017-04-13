@@ -2857,11 +2857,11 @@ public class ContractDetailMainView extends CustomComponent {
 					+ " can not be null");
 					return cheResource = false;
 				}
-				if (contractresource.getDemurrageRate().equals("")) {
+				/*if (contractresource.getDemurrageRate().equals("")) {
 					NotificationUtil.error("DemurrageRate of the resource  number " + contractresource.getResourceRef()
 					+ " can not be null");
 					return cheResource = false;
-				}
+				}*/
 			}
 		}
 		return cheResource;

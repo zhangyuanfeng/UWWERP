@@ -24,6 +24,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ship;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.service.ShipService;
@@ -78,6 +79,8 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 
 	private ContractShipmentEvent contractShipmentEvent;
 	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
 	private ShipService shipService;
 	@Autowired
 	private ItemService itemService;
@@ -118,6 +121,13 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		// 设置资源信息
 		Contractresource resource = contractShipmentEvent.getContractresource();
 		resoruceInfoCard.init(resource);
+		
+		if(resource.getDemurrageRate()!=null){
+			demurrageRateValue.setValue(resource.getDemurrageRate());
+		}else{
+			demurrageRateValue.setValue("");
+		}
+		
 
 		// 设置附件信息
 		// 初始化附件
@@ -327,6 +337,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		mainInfo.addComponent(demurrageRateLabel, 0, 1);
 
 		demurrageRateValue = new TextField();
+		
 		demurrageRateValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(demurrageRateValue, 1, 1);
 
@@ -507,6 +518,10 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 	public void submit() {
 		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+
+		Contractresource resource = contractShipmentEvent.getContractresource();
+		resource.setDemurrageRate(demurrageRateValue.getValue());
+		contractresourceService.save(resource);
 	}
 
 	@Override

@@ -24,6 +24,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ship;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ContractresourceService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
 import com.bpt.service.ShipService;
@@ -77,6 +78,8 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 	private Button addShip;
 
 	private ContractShipmentEvent contractShipmentEvent;
+	@Autowired
+	private ContractresourceService contractresourceService;
 	@Autowired
 	private ShipService shipService;
 	@Autowired
@@ -521,6 +524,10 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 	public void submit() {
 		ContractShipmentEvent contractShipmentEvent = getContractShipmentEvent();
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+		
+		Contractresource resource = contractShipmentEvent.getContractresource();
+		resource.setDemurrageRate(demurrageRateValue.getValue());
+		contractresourceService.save(resource);
 	}
 
 	@Override
