@@ -208,6 +208,7 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 	        	}else{
 	        		ContractApproveView mainView =context.getBean(ContractApproveView.class);
 					mainView.initBrowseData(contract);
+					mainView.initDate(contract);
 					mainLayout.addComponent(mainView);
 	        	}
 	        }
