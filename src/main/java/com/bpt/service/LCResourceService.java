@@ -73,7 +73,7 @@ public class LCResourceService {
 	}
 
 	public List<LcResourceMapping> findByLc(String lcRef) {
-		return lcResourceRepository.findByLc(lcRef + "%");
+		return lcResourceRepository.findByLc("%" + lcRef + "%");
 
 	}
 }

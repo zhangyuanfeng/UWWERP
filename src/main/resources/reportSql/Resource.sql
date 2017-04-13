@@ -461,3 +461,9 @@ LEFT JOIN (
 				t1.counterparty_resource = t2.ci
 		)
 ) AS contractperson ON contractperson.id = contract.id
+/*只显示Active_Resource_Flag 大于 0 的 合同*/
+WHERE	contract.status_id IN (
+	SELECT contract_status.id
+	FROM contract_status
+	WHERE contract_status.active_resource_flag>0
+)

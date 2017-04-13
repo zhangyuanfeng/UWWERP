@@ -254,7 +254,7 @@ public class ContractPayment implements Serializable, BaseEntity {
 	public void setContractId(Contract contractId) {
 		this.contractId = contractId;
 	}
-
+	
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -364,6 +364,7 @@ public class ContractPayment implements Serializable, BaseEntity {
 				return false;
 		} else if (!paymentStatus.equals(other.paymentStatus))
 			return false;
+		
 		if (paymentTerm == null) {
 			if (other.paymentTerm != null)
 				return false;

@@ -461,8 +461,9 @@ INNER JOIN (
 		contractresource.*, `port`.`name` AS 'disport_name'
 	FROM
 		contractresource
-	LEFT JOIN `port` ON `port`.id = contractresource.discharging_port_id
-) csource ON csource.contract_id = contract.id /*´¬Ãû*/
+	INNER JOIN `port` ON `port`.id = contractresource.discharging_port_id
+) csource ON csource.contract_id = contract.id 
+/*´¬Ãû*/
 LEFT JOIN (
 	SELECT
 		ship.`name` AS 'ship_name',

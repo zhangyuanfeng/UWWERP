@@ -51,6 +51,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 	private ComboBox currencyBox;
 	private ComboBox bankBox;
 	private ComboBox accountBox;
+	private ComboBox modeBox;
 	private DateField paymentDate;
 	private ComboBox contractIdBox;
 	private Button selectBtn;
@@ -102,7 +103,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 	}
 
 	public GridLayout buidGrid() {
-		GridLayout editGrid = new GridLayout(6, 3);
+		GridLayout editGrid = new GridLayout(6, 4);
 		editGrid.addStyleName("erp-form");
 		editGrid.setSpacing(true);
 		editGrid.setWidth("100%");
@@ -136,6 +137,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		amount.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
 		amount.addStyleName("erp-form-control");
+		amount.setRequired(true);
 		editGrid.addComponent(amount, 5, 0);
 
 		Label currencyLabel = new Label("Currency");
@@ -190,6 +192,17 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		selectBtn.addStyleName("erp-btn erp-primary");
 		selectLayout.addComponents(contractIdBox, selectBtn);
 		editGrid.addComponent(selectLayout, 3, 2, 5, 2);
+		
+
+		Label modeLabel = new Label("Mode");
+		modeLabel.addStyleName("erp-form-label");
+		editGrid.addComponent(modeLabel, 0, 3);
+		modeBox = new ComboBox();
+		modeBox.addStyleName("erp-form-control");
+		modeBox.addItem("L/C");
+		modeBox.addItem("TT");
+		modeBox.setRequired(true);
+		editGrid.addComponent(modeBox, 1, 3);
 
 		return editGrid;
 
@@ -226,8 +239,25 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 			accountBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			accountBox.setItemCaptionPropertyId("accountNo");
 		});
+		
+		modeBox.addValueChangeListener(e -> {
+			if(modeBox.getValue()!=null){
+				if("TT".equals(modeBox.getValue().toString())){
+					selectBtn.setEnabled(false);
+				}else{
+					selectBtn.setEnabled(true);
+				}
+			}else{
+				selectBtn.setEnabled(true);
+			}
+		});
 
-		submitBtn.addClickListener(e -> {	
+		submitBtn.addClickListener(e -> {
+			if(modeBox.getValue()==null){
+				NotificationUtil.error("Payment Mode can not be bull");
+				return;
+			}
+			
 			if(counterPartyBox.getValue()==null){
 				NotificationUtil.error("Counter Party can not be null！");
 				return;
@@ -272,7 +302,9 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 			contractPayment.setCreateTime(new Date());
 			contractPayment.setPaymentDate(paymentDate.getValue());
 		
-			contractPayment.setContractId((Contract) contractIdBox.getValue());
+			if(!"TT".equals(modeBox.getValue().toString())){
+				contractPayment.setContractId((Contract) contractIdBox.getValue());
+			}
 			contractPaymentService.save(contractPayment);
 			
 			submitAfter();

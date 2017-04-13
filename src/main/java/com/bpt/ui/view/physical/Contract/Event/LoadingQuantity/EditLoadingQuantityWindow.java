@@ -428,8 +428,9 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				}
 				weightValue.addValueChangeListener(e -> {
 					Double value = (double) 0;
-					if (!weightValue.getValue().equals(""))
-						value = Double.valueOf(df.format(weightValue));
+					if (!weightValue.getValue().equals("")){
+						value = Double.valueOf(weightValue.getValue());
+					}
 					actionValue(mapping, value);
 					weightValue.setValue(df.format(value));
 				});
