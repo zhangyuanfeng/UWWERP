@@ -151,7 +151,7 @@ public class Contractresource implements Serializable, BaseEntity {
 
 	@Column(name = "latest_ciq_date_desc")
 	private String latestCiqDateDesc;
-	
+
 	@Column(name = "pre_insurance")
 	private String preInsurance;
 
@@ -427,20 +427,24 @@ public class Contractresource implements Serializable, BaseEntity {
 	}
 
 	public void addContractResourcePrice(ContractResourcePrice contractResourcePrice) {
-		if (this.contractResourcePrices.contains(contractResourcePrice)) {
-			return;
-		}
-		if (contractResourcePrice.getId() == null) {
-			contractResourcePrice.setId(this.contractResourcePrices.size() * (-1));
-		}
+		// if (this.contractResourcePrices.contains(contractResourcePrice)) {
+		// return;
+		// }
+		// if (contractResourcePrice.getId() == null) {
+		// contractResourcePrice.setId(this.contractResourcePrices.size() *
+		// (-1));
+		// }
 		this.contractResourcePrices.add(contractResourcePrice);
 	}
 
 	public void addContractResourcePrice(List<ContractResourcePrice> contractResourcePrices) {
-
 		for (ContractResourcePrice price : contractResourcePrices) {
 			this.addContractResourcePrice(price);
 		}
+	}
+
+	public void remove(ContractResourcePrice contractResourcePrice) {
+		contractResourcePrices.remove(contractResourcePrice);
 	}
 
 	public List<ContractResourcePrice> getContractResourcePrices() {
@@ -528,26 +532,6 @@ public class Contractresource implements Serializable, BaseEntity {
 		} else if (!resourceRef.equals(other.resourceRef))
 			return false;
 		return true;
-	}
-
-	/**
-	 * 更新列表中的信息
-	 * 
-	 * @param contractResourcePrice
-	 */
-	public void updateContractResourcePrice(ContractResourcePrice contractResourcePrice) {
-
-		Boolean has = false;
-		for (ContractResourcePrice price : contractResourcePrices) {
-			// 如果已存在List中
-			if (price == contractResourcePrice) {
-				has = true;
-				break;
-			}
-		}
-		if (!has) {
-			contractResourcePrices.add(contractResourcePrice);
-		}
 	}
 
 	@Override

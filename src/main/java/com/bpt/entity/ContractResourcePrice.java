@@ -138,15 +138,15 @@ public class ContractResourcePrice implements Serializable, BaseEntity {
 		this.resourcePriceQps.clear();
 	}
 
-	@Override
+	/*@Override
 	public int hashCode() {
 		final int prime = 62;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		return result;
-	}
+	}*/
 
-	@Override
+	/*@Override
 	public boolean equals(Object obj) {
 		if (this == obj)
 			return true;
@@ -161,7 +161,7 @@ public class ContractResourcePrice implements Serializable, BaseEntity {
 		} else if (!id.equals(other.id))
 			return false;
 		return true;
-	}
+	}*/
 
 	@Override
 	public boolean entityEqual(Object obj) {

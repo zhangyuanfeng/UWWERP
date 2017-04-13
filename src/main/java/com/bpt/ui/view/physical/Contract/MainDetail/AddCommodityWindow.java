@@ -1013,7 +1013,9 @@ public class AddCommodityWindow extends Window {
 				@Override
 				public void afterSelected(List<ContractResourcePrice> contractResourcePrices) {
 					resourceItem.addContractResourcePrice(contractResourcePrices);
-					provisionalPriceContainer.addAll(contractResourcePrices);
+					Item priceType = new Item();
+					priceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
+					provisionalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, priceType));
 					provisionalPriceTable.setPageLength(provisionalPriceContainer.size());
 				}
 			};
@@ -1107,7 +1109,10 @@ public class AddCommodityWindow extends Window {
 				@Override
 				public void afterSelected(List<ContractResourcePrice> contractResourcePrices) {
 					resourceItem.addContractResourcePrice(contractResourcePrices);
-					finalPriceContainer.addAll(contractResourcePrices);
+
+					Item priceType = new Item();
+					priceType.setId(ItemConstants.ITEM_FINAL_PRICE);
+					finalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, priceType));
 					finalPriceTable.setPageLength(finalPriceContainer.size());
 				}
 			};
@@ -1138,6 +1143,18 @@ public class AddCommodityWindow extends Window {
 		initEvent();
 	}
 
+	private List<ContractResourcePrice> getContractResourcePriceBy(Contractresource resource, Item priceType) {
+		List<ContractResourcePrice> contractResourcePrices = resource.getContractResourcePrices();
+		List<ContractResourcePrice> temp = new ArrayList<>();
+		for (ContractResourcePrice ccontractResourcePrice : contractResourcePrices) {
+			if (ccontractResourcePrice.getPriceType().getId().equals(priceType.getId())) {
+				temp.add(ccontractResourcePrice);
+			}
+		}
+
+		return temp;
+	}
+
 	public MessageBox buildDeleteFinalPriceMessageBox(ContractResourcePrice elementData) {
 		// 尾款价消息删除提示框
 		MessageBox box = new MessageBox();
@@ -1154,20 +1171,19 @@ public class AddCommodityWindow extends Window {
 	}
 
 	public void deleteFinalPrice(ContractResourcePrice elementData) {
-		finalPriceContainer.removeItem(elementData);
+		resourceItem.remove(elementData);
+		Item priceType = new Item();
+		priceType.setId(ItemConstants.ITEM_FINAL_PRICE);
+
+		finalPriceContainer.removeAllItems();
+		finalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, priceType));
 		finalPriceTable.setPageLength(finalPriceContainer.size());
-		// resourcePriceQPService.deleteByContractResourcePrice(elementData);
-		// contractresourcePriceService.delete(elementData);
-		// finalPriceContainer.removeAllItems();
-		// Item finalPriceType =
-		// itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
-		// finalPriceContainer.addAll(contractresourcePriceService
-		// .findByContractResourceAndPriceType(resourceItem,
-		// finalPriceType));
-		// finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
-		resourceItem.clearContractResourcePrice();
-		resourceItem.addContractResourcePrice(provisionalPriceContainer.getItemIds());
-		resourceItem.addContractResourcePrice(finalPriceContainer.getItemIds());
+
+		// finalPriceContainer.removeItem(elementData);
+		// finalPriceTable.setPageLength(finalPriceContainer.size());
+		// resourceItem.clearContractResourcePrice();
+		// resourceItem.addContractResourcePrice(provisionalPriceContainer.getItemIds());
+		// resourceItem.addContractResourcePrice(finalPriceContainer.getItemIds());
 	}
 
 	public MessageBox buildDeleteProvisionalPriceMessageBox(ContractResourcePrice elementData) {
@@ -1186,20 +1202,18 @@ public class AddCommodityWindow extends Window {
 	}
 
 	public void deleteProvisionalPrice(ContractResourcePrice elementData) {
-		provisionalPriceContainer.removeItem(elementData);
+		resourceItem.remove(elementData);
+		Item priceType = new Item();
+		priceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
+
+		provisionalPriceContainer.removeAllItems();
+		provisionalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, priceType));
 		provisionalPriceTable.setPageLength(provisionalPriceContainer.size());
-		// resourcePriceQPService.deleteByContractResourcePrice(elementData);
-		// contractresourcePriceService.delete(elementData);
-		// provisionalPriceContainer.removeAllItems();
-		// Item provisionalPriceType = new Item();
-		// provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
-		// provisionalPriceContainer.addAll(contractresourcePriceService
-		// .findByContractResourceAndPriceType(resourceItem,
-		// provisionalPriceType));
-		// provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
-		resourceItem.clearContractResourcePrice();
-		resourceItem.addContractResourcePrice(provisionalPriceContainer.getItemIds());
-		resourceItem.addContractResourcePrice(finalPriceContainer.getItemIds());
+		// provisionalPriceContainer.removeItem(elementData);
+		// provisionalPriceTable.setPageLength(provisionalPriceContainer.size());
+		// resourceItem.clearContractResourcePrice();
+		// resourceItem.addContractResourcePrice(provisionalPriceContainer.getItemIds());
+		// resourceItem.addContractResourcePrice(finalPriceContainer.getItemIds());
 	}
 
 	private void initEvent() {
