@@ -3,38 +3,40 @@ package com.bpt.ui.view.physical.intention.queryrespond;
 import java.util.Date;
 
 /**
- *根据条件查询意向，返回的对象
+ * 根据条件查询意向，返回的对象
  * 
  */
 
 public class OfferRespond {
-	//意向Id
+	// 意向Id
 	private Integer contractId;
-	//报盘号
+	// 报盘号
 	private String contractRef;
-	//进口、出口
+	// 进口、出口
 	private String roleName;
-	//资源号
+	// 资源号
 	private String contractResourceRef;
-	//状态
+	// 状态
 	private String statusName;
-	//业务员
+	// 业务员
 	private String operationUser;
-	//报盘客户
+	// 报盘客户
 	private String offerCounterparty;
-	//商品
+	// 商品
 	private String commodity;
-	//数量
-    private Double quantity;
-    //单价
-    private String price;
-    //意向日期
-    private Date offerDate;
-    
-    private Date formdate;
-    
-    private Date toDate;
-     
+	// 数量
+	private Double quantity;
+	// 单价
+	private String price;
+	// 意向日期
+	private Date offerDate;
+
+	private Date formdate;
+
+	private Date toDate;
+	// 创建者
+	private Integer createBy;
+
 	public Integer getContractId() {
 		return contractId;
 	}
@@ -51,7 +53,6 @@ public class OfferRespond {
 		this.contractResourceRef = contractResourceRef;
 	}
 
-	
 	public String getRoleName() {
 		return roleName;
 	}
@@ -107,7 +108,7 @@ public class OfferRespond {
 	public void setPrice(String price) {
 		this.price = price;
 	}
-     	
+
 	public Date getOfferDate() {
 		return offerDate;
 	}
@@ -139,5 +140,13 @@ public class OfferRespond {
 	public void setToDate(Date toDate) {
 		this.toDate = toDate;
 	}
-	
+
+	public Integer getCreateBy() {
+		return createBy;
+	}
+
+	public void setCreateBy(Integer createBy) {
+		this.createBy = createBy;
+	}
+
 }

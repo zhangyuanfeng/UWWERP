@@ -19,8 +19,7 @@ public class OfferRequest {
 		String sql = "SELECT  c.id AS contractId, c.contract_id AS contractRef," + "cs.status_name AS statusName,"
 				+ "it.name AS roleName," + "co.company_code AS offerCounterparty, rr.contractResourceRef, "
 				+ "cr.commodity, cr.quantity," + "cr.priceShortForm as price, c.offer_date AS offerDate,"
-				+ "u.userid AS operationUser" + " FROM contract c  " 
-				+ " LEFT JOIN item it ON it.id = c.role_id"
+				+ "u.userid AS operationUser" + " FROM contract c  " + " LEFT JOIN item it ON it.id = c.role_id"
 				+ " LEFT JOIN  contract_status cs ON cs.id=c.status_id "
 				+ " LEFT JOIN  `user` u ON u.id=c.operation_user_id "
 				+ " LEFT JOIN   company  co ON co.id=c.offer_counterparty_id LEFT JOIN ( "
@@ -31,47 +30,46 @@ public class OfferRequest {
 				+ " SUM(quantity) AS quantity, group_concat(r.price_short_form separator '/') AS priceShortForm ,r.id "
 				+ "	from contractresource AS r  LEFT JOIN commodity m ON m.id= r.commodity_id "
 				+ "  LEFT JOIN item i ON i.id=m.group_id GROUP BY r.contract_id "
-				+ " )AS cr ON  cr.contract_id = c.id WHERE  cs.status_name LIKE 'Offer%'  ";
+				+ " )AS cr ON  cr.contract_id = c.id  ";
 
-		if (respondOffer != null) {
+		sql += " WHERE (CASE WHEN cs.status_name = 'Offer Draft' then c.create_by = '"
+				+ respondOffer.getCreateBy().toString() + "' else cs.status_name like 'Offer%'  end)";
 
-			if (respondOffer.getStatusName() != null) {
-				sql = sql + "and cs.status_name='" + respondOffer.getStatusName() + "'";
-			}
-
-			if (respondOffer.getRoleName() != null) {
-				sql += " and it.name like '%" + respondOffer.getRoleName() + "%' ";
-			}
-
-			if (respondOffer.getContractRef() != null) {
-				sql = sql + "and c.contract_id='" + respondOffer.getContractRef() + "'";
-			}
-
-			if (respondOffer.getContractResourceRef() != null) {
-				sql = sql + "and rr.contractResourceRef like '%" + respondOffer.getContractResourceRef() + "%'";
-			}
-
-			if (respondOffer.getOfferCounterparty() != null) {
-				sql = sql + "and co.company_code='" + respondOffer.getOfferCounterparty() + "'";
-			}
-
-			if (respondOffer.getOperationUser() != null) {
-				sql = sql + "and u.userid ='" + respondOffer.getOperationUser() + "'";
-			}
-			if (respondOffer.getCommodity() != null) {
-				sql = sql + "and cr.commodity like'%" + respondOffer.getCommodity() + "%'";
-			}
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-			if (respondOffer.getFormdate() != null) {
-				sql = sql + "and c.offer_date >='" + sdf.format(respondOffer.getFormdate()) + "'";
-			}
-			if (respondOffer.getToDate() != null) {
-				sql = sql + "and c.offer_date <='" + sdf.format(respondOffer.getToDate()) + "'";
-			}
-
+		if (respondOffer.getStatusName() != null) {
+			sql = sql + " and cs.status_name='" + respondOffer.getStatusName() + "'";
 		}
 
-		//System.out.println(sql);
+		if (respondOffer.getRoleName() != null) {
+			sql += " and it.name like '%" + respondOffer.getRoleName() + "%' ";
+		}
+
+		if (respondOffer.getContractRef() != null) {
+			sql = sql + " and c.contract_id='" + respondOffer.getContractRef() + "'";
+		}
+
+		if (respondOffer.getContractResourceRef() != null) {
+			sql = sql + " and rr.contractResourceRef like '%" + respondOffer.getContractResourceRef() + "%'";
+		}
+
+		if (respondOffer.getOfferCounterparty() != null) {
+			sql = sql + " and co.company_code='" + respondOffer.getOfferCounterparty() + "'";
+		}
+
+		if (respondOffer.getOperationUser() != null) {
+			sql = sql + " and u.userid ='" + respondOffer.getOperationUser() + "'";
+		}
+		if (respondOffer.getCommodity() != null) {
+			sql = sql + " and cr.commodity like'%" + respondOffer.getCommodity() + "%'";
+		}
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		if (respondOffer.getFormdate() != null) {
+			sql = sql + " and c.offer_date >='" + sdf.format(respondOffer.getFormdate()) + "'";
+		}
+		if (respondOffer.getToDate() != null) {
+			sql = sql + " and c.offer_date <='" + sdf.format(respondOffer.getToDate()) + "'";
+		}
+
+		// System.out.println(sql);
 		RowMapper<OfferRespond> rm = new BeanPropertyRowMapper<OfferRespond>(OfferRespond.class);
 		return query.query(sql, rm);
 	}
