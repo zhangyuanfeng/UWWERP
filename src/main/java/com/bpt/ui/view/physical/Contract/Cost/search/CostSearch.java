@@ -172,7 +172,7 @@ public class CostSearch extends CustomComponent {
 				}*/
                 //不是cancel状态的显示cancel按钮
 				if(!costResponse.getStatusName().equals("Cancel")){
-				costCancel = new Button("Cancle");
+				costCancel = new Button("Cancel");
 				costCancel.addStyleName("link erp-txt-blue");
 				operationLayout.addComponent(costCancel);
 				costCancel.addClickListener(e -> {
