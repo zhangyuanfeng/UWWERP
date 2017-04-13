@@ -273,7 +273,12 @@ public class AddCostWindow extends Window {
 		unitPriceValue.addValueChangeListener(e -> {
 			try {
 				unitPriceValue.validate();
-				updateAmount();
+				if(!(unitPriceValue.getValue().equals("") || quantityValue.getValue().equals(""))){
+					updateAmount();
+					amountValue.setEnabled(false);
+				}else{
+					amountValue.setEnabled(true);
+				}
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
@@ -291,7 +296,12 @@ public class AddCostWindow extends Window {
 		quantityValue.addValueChangeListener(e -> {
 			try {
 				quantityValue.validate();
-				updateAmount();
+				if(!(unitPriceValue.getValue().equals("") || quantityValue.getValue().equals(""))){
+					updateAmount();
+					amountValue.setEnabled(false);
+				}else{
+					amountValue.setEnabled(true);
+				}
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());

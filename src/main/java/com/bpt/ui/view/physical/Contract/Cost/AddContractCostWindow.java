@@ -246,6 +246,12 @@ public class AddContractCostWindow extends Window {
 		unitPriceValue.addValueChangeListener(e -> {
 			try {
 				unitPriceValue.validate();
+				if(!unitPriceValue.getValue().equals("") && !quantityValue.getValue().equals("")){
+					updateAmount();
+					amountValue.setEnabled(false);
+				}else{
+					amountValue.setEnabled(true);
+				}
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
@@ -260,10 +266,16 @@ public class AddContractCostWindow extends Window {
 		quantityValue.addValidator(
 				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quality is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(quantityValue, 5, 1);
+		
 		quantityValue.addValueChangeListener(e -> {
 			try {
 				quantityValue.validate();
-				updateAmount();
+				if(!unitPriceValue.getValue().equals("") && !quantityValue.getValue().equals("")){
+					updateAmount();
+					amountValue.setEnabled(false);
+				}else{
+					amountValue.setEnabled(true);
+				}
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
@@ -283,6 +295,7 @@ public class AddContractCostWindow extends Window {
 
 		amountValue.addValueChangeListener(e -> {
 			try {
+				
 				amountValue.validate();
 				updateAmount();
 				submit.setEnabled(true);
