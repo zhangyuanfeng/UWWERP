@@ -78,7 +78,7 @@ public class AddLoiWindow extends Window {
 
 	private void initData() {
 		agentContainer.removeAllItems();
-		agentContainer.addAll(companyService.findByCompanyTypeId(ItemConstants.ITEM_INSURANCE));
+		agentContainer.addAll(companyService.findByCompanyTypeId(ItemConstants.ITEM_AGENCY));
 
 		deliverContainer.removeAllItems();
 		deliverContainer.addAll(companyService.findByCompanyTypeId(ItemConstants.ITEM_TRADER));

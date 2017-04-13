@@ -8,11 +8,13 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.UUID;
+import java.util.Vector;
 
 import javax.annotation.PostConstruct;
 
@@ -54,6 +56,7 @@ import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.google.common.collect.Iterators;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -513,8 +516,14 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	private List<BLResourceMapping> deleteBLResourceMappings = new ArrayList<>();
 
 	private void deleteLadingbill(BLResourceMapping mapping) {
-		// 删除提单资源
-		bLResourceMappings.remove(mapping);
+		// 删除提单资源	
+		for(Iterator<BLResourceMapping> it=bLResourceMappings.iterator();it.hasNext();){
+			BLResourceMapping ii=it.next();
+			if(ii==mapping){
+				it.remove();
+			}
+		}
+		
 		if (mapping.getId() != null) {
 			deleteBLResourceMappings.add(mapping);
 		}

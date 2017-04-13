@@ -1735,7 +1735,7 @@ public class PostContractDetailView extends CustomComponent implements BaseView{
 	@Override
 	public String getPathName() {
 		// TODO Auto-generated method stub
-		return "Amend Contract Detail";
+		return "Post Contract Detail";
 	}
 
 	@Override
