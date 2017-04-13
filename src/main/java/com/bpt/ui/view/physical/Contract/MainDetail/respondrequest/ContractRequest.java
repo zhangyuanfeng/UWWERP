@@ -37,76 +37,75 @@ public class ContractRequest {
 				+ " ,group_concat(CONCAT(DATE_FORMAT(r.laycan_start_date,'%m%d'),'-',DATE_FORMAT(laycan_end_date,'%m%d') ) separator '/') as laycan"
 				+ " from contractresource as r LEFT JOIN commodity m on m.id= r.commodity_id"
 				+ " left join country cu on cu.id= m.country_id "
-				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id "
-				+ " where  cs.status_name like 'Contract%' ";
+				+ " GROUP BY r.contract_id )as cr on  cr.contract_id = c.id ";
+
+		sql += " WHERE (CASE WHEN cs.status_name = 'Contract Draft' then c.create_by = '"
+				+ contractRespond.getCreateBy().toString() + "' else cs.status_name like 'Contract%'  end)";
 
 		String sqql = "";
 
-		if (contractRespond != null) {
-			//查装期from（有的合同没有资源，需要限制合同为有资源的合同）
-			if(contractRespond.getLaycanFromDate() != null){
-				sqql = "and c.id in (SELECT r.contract_id FROM contractresource as r"
-              +" where r.laycan_end_date>='" +
-						  sdf.format(contractRespond.getLaycanFromDate()) + "'"+ " GROUP BY r.contract_id ) ";	
-				sql=sql+sqql;
-			}
-			//查装期to
-			if(contractRespond.getLaycanToDate() != null){
-				if(sqql.equals("")){
-				sql =sql+ "and c.id in (SELECT r.contract_id FROM contractresource as r"
-				              +" where r.laycan_start_date<='" +
-										  sdf.format(contractRespond.getLaycanToDate()) + "'"+ " GROUP BY r.contract_id ) ";
-				}					
-			}
-
-			if (contractRespond.getStatusName() != null) {
-				sql = sql + "and cs.status_name='" + contractRespond.getStatusName() + "'";
-			}
-
-			if (contractRespond.getRoleName() != null) {
-				sql += " and itm.name like '%" + contractRespond.getRoleName() + "%' ";
-			}
-
-			if (contractRespond.getContractRef() != null) {
-				sql = sql + "and c.contract_id='" + contractRespond.getContractRef() + "'";
-			}
-
-			if (contractRespond.getContractResourceRef() != null) {
-				sql = sql + "and rr.resourceRef like '%" + contractRespond.getContractResourceRef() + "%'";
-			}
-
-			if (contractRespond.getCounterParty() != null) {
-				sql = sql + "and co.company_code='" + contractRespond.getCounterParty() + "'";
-			}
-
-			if (contractRespond.getOperationUser() != null) {
-				sql = sql + "and u.userid ='" + contractRespond.getOperationUser() + "'";
-			}
-			if (contractRespond.getCommodity() != null) {
-				sql = sql + "and cr.commodityName  like '%" + contractRespond.getCommodity() + "%'";
-			}
-			if (contractRespond.getOrigin() != null) {
-				sql = sql + "and cu.name ='" + contractRespond.getOrigin() + "'";
-			}
-			if (contractRespond.getTeamName() != null) {
-				sql = sql + "and ct.team_name ='" + contractRespond.getTeamName() + "'";
-			}
-			if (contractRespond.getCreateFromDate() != null) {
-				sql = sql + "and c.create_time >='" + sdf.format(contractRespond.getCreateFromDate()) + "'";
-			}
-			if (contractRespond.getCreateToDate() != null) {
-				sql = sql + "and c.create_time <='" + sdf.format(contractRespond.getCreateToDate()) + "'";
-			}
-			if (contractRespond.getOfferFromDate() != null) {
-				sql = sql + "and c.offer_date >='" + sdf.format(contractRespond.getOfferFromDate()) + "'";
-			}
-			if (contractRespond.getOfferToDate() != null) {
-				sql = sql + "and c.offer_date <='" + sdf.format(contractRespond.getOfferToDate()) + "'";
+		// 查装期from（有的合同没有资源，需要限制合同为有资源的合同）
+		if (contractRespond.getLaycanFromDate() != null) {
+			sqql = " and c.id in (SELECT r.contract_id FROM contractresource as r" + " where r.laycan_end_date>='"
+					+ sdf.format(contractRespond.getLaycanFromDate()) + "'" + " GROUP BY r.contract_id ) ";
+			sql = sql + sqql;
+		}
+		// 查装期to
+		if (contractRespond.getLaycanToDate() != null) {
+			if (sqql.equals("")) {
+				sql = sql + " and c.id in (SELECT r.contract_id FROM contractresource as r"
+						+ " where r.laycan_start_date<='" + sdf.format(contractRespond.getLaycanToDate()) + "'"
+						+ " GROUP BY r.contract_id ) ";
 			}
 		}
 
+		if (contractRespond.getStatusName() != null) {
+			sql = sql + " and cs.status_name='" + contractRespond.getStatusName() + "'";
+		}
+
+		if (contractRespond.getRoleName() != null) {
+			sql += " and itm.name like '%" + contractRespond.getRoleName() + "%' ";
+		}
+
+		if (contractRespond.getContractRef() != null) {
+			sql = sql + " and c.contract_id='" + contractRespond.getContractRef() + "'";
+		}
+
+		if (contractRespond.getContractResourceRef() != null) {
+			sql = sql + " and rr.resourceRef like '%" + contractRespond.getContractResourceRef() + "%'";
+		}
+
+		if (contractRespond.getCounterParty() != null) {
+			sql = sql + " and co.company_code='" + contractRespond.getCounterParty() + "'";
+		}
+
+		if (contractRespond.getOperationUser() != null) {
+			sql = sql + " and u.userid ='" + contractRespond.getOperationUser() + "'";
+		}
+		if (contractRespond.getCommodity() != null) {
+			sql = sql + " and cr.commodityName  like '%" + contractRespond.getCommodity() + "%'";
+		}
+		if (contractRespond.getOrigin() != null) {
+			sql = sql + " and cu.name ='" + contractRespond.getOrigin() + "'";
+		}
+		if (contractRespond.getTeamName() != null) {
+			sql = sql + " and ct.team_name ='" + contractRespond.getTeamName() + "'";
+		}
+		if (contractRespond.getCreateFromDate() != null) {
+			sql = sql + " and c.create_time >='" + sdf.format(contractRespond.getCreateFromDate()) + "'";
+		}
+		if (contractRespond.getCreateToDate() != null) {
+			sql = sql + " and c.create_time <='" + sdf.format(contractRespond.getCreateToDate()) + "'";
+		}
+		if (contractRespond.getOfferFromDate() != null) {
+			sql = sql + " and c.offer_date >='" + sdf.format(contractRespond.getOfferFromDate()) + "'";
+		}
+		if (contractRespond.getOfferToDate() != null) {
+			sql = sql + " and c.offer_date <='" + sdf.format(contractRespond.getOfferToDate()) + "'";
+		}
+
 		RowMapper<ContractRespond> rm = new BeanPropertyRowMapper<ContractRespond>(ContractRespond.class);
-		//System.out.println(sql);
+		// System.out.println(sql);
 		return query.query(sql, rm);
 
 	}

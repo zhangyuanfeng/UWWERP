@@ -16,7 +16,7 @@ public class ContractRespond {
 	private String contractResourceRef;
 	// 合同出口、进口
 	private String roleName;
-	//状态id
+	// 状态id
 	private int statusId;
 	// 状态
 	private String statusName;
@@ -58,6 +58,9 @@ public class ContractRespond {
 	// 查询制单时间时用到的一个时间段(from..to..)
 	private Date createFromDate;
 	private Date createToDate;
+
+	// 创建者
+	private Integer createBy;
 
 	public Integer getContractId() {
 		return contractId;
@@ -257,6 +260,14 @@ public class ContractRespond {
 
 	public void setStatusId(int statusId) {
 		this.statusId = statusId;
+	}
+
+	public Integer getCreateBy() {
+		return createBy;
+	}
+
+	public void setCreateBy(Integer createBy) {
+		this.createBy = createBy;
 	}
 
 }

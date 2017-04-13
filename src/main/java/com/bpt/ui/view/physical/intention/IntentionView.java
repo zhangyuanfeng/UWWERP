@@ -8,6 +8,7 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
@@ -22,6 +23,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -54,18 +56,24 @@ public class IntentionView extends CustomComponent implements BaseView {
 	private OfferRequest requestOffer;
 	private Button searchBtn;
 	private ApplicationContext context;
-	private OfferRespond offerRespond;
+	private OfferRespond offerRespond = new OfferRespond();
 
 	public IntentionView(@Autowired ApplicationContext context) {
 		this.context = context;
 		contractService = context.getBean(ContractService.class);
 		contractStatusService = context.getBean(ContractStatusService.class);
-		contractresourceService=context.getBean(ContractresourceService.class);
+		contractresourceService = context.getBean(ContractresourceService.class);
 		requestOffer = context.getBean(OfferRequest.class);
-		offerRespond=new OfferRespond();
+		offerRespond.setCreateBy(getCurrentUser().getId());
 		initUI();
 		initEvent();
 
+		// 设置当前登录人员，用于查询出当前登录人的Draf状态下的单据
+		
+	}
+
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	public void initUI() {
@@ -84,7 +92,6 @@ public class IntentionView extends CustomComponent implements BaseView {
 		// 选项
 		CssLayout menuBar = buildMenuBar();
 		barlayout.addComponent(menuBar);
-
 
 		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
@@ -125,11 +132,10 @@ public class IntentionView extends CustomComponent implements BaseView {
 		filterTable.setRowHeaderMode(RowHeaderMode.INDEX);
 		filterTable.setColumnReorderingAllowed(true);
 		filterTable.setColumnCollapsingAllowed(true);
-		//filterTable.setFilterDecorator(new OperationFilterDecorator());
-		//filterTable.setFilterGenerator(new OperationFilterGenerator());
+		// filterTable.setFilterDecorator(new OperationFilterDecorator());
+		// filterTable.setFilterGenerator(new OperationFilterGenerator());
 
-
-		List<OfferRespond> respondOfferList = requestOffer.queryOffer(null);
+		List<OfferRespond> respondOfferList = requestOffer.queryOffer(offerRespond);
 		container = new BeanItemContainer<OfferRespond>(OfferRespond.class);
 		container.addAll(respondOfferList);
 		filterTable.setContainerDataSource(container);
@@ -149,12 +155,12 @@ public class IntentionView extends CustomComponent implements BaseView {
 
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				OfferRespond contractRespond =(OfferRespond) itemId;
+				OfferRespond contractRespond = (OfferRespond) itemId;
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				if(contractRespond.getOfferDate()==null)
-					return   new Label();
-				else						
-					return   new Label(sdf.format(contractRespond.getOfferDate()));
+				if (contractRespond.getOfferDate() == null)
+					return new Label();
+				else
+					return new Label(sdf.format(contractRespond.getOfferDate()));
 			}
 		});
 
@@ -176,40 +182,44 @@ public class IntentionView extends CustomComponent implements BaseView {
 			}
 		});
 
-
-		filterTable.setVisibleColumns("contractRef", "statusName","roleName", "offerCounterparty", "contractResourceRef",
-				"commodity", "quantity", "price", "operationUser", "offerDate");
+		filterTable.setVisibleColumns("contractRef", "statusName", "roleName", "offerCounterparty",
+				"contractResourceRef", "commodity", "quantity", "price", "operationUser", "offerDate");
 
 		return filterTable;
 	}
-	public MessageBox buildDeleteOfferMessageBox(OfferRespond respondOffer){
+
+	public MessageBox buildDeleteOfferMessageBox(OfferRespond respondOffer) {
 		// Offer删除提示框
 		MessageBox box = new MessageBox();
 		box.setBtnDeleteIcon();
 		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e ->{
+		box.setYesBtnEvent(e -> {
 			box.close();
 			// 删除
 			deleteOffer(respondOffer);
 		});
-		box.setNoBtnEvent(e->{box.close();});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
 		return box;
 	}
-	public void deleteOffer(OfferRespond respondOffer){
 
-		if(respondOffer.getContractId()!=null){
-			Contract contract=contractService.findById(respondOffer.getContractId());
-			List<Contractresource> contractresourceList=contractresourceService.findByContract(contract);
-			if(contractresourceList.size()>0){
-				for(Contractresource contractresource:contractresourceList){
+	public void deleteOffer(OfferRespond respondOffer) {
+
+		if (respondOffer.getContractId() != null) {
+			Contract contract = contractService.findById(respondOffer.getContractId());
+			List<Contractresource> contractresourceList = contractresourceService.findByContract(contract);
+			if (contractresourceList.size() > 0) {
+				for (Contractresource contractresource : contractresourceList) {
 					contractresourceService.delete(contractresource);
 				}
-			}							
+			}
 			contractService.delete(contract);
-		}	
+		}
 		refresh();
-	
+
 	}
+
 	public void initEvent() {
 		addIntention.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(IntentionDetailAddView.INTENTION_ADD);
@@ -231,6 +241,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 		container.removeAllItems();
 		container.addAll(requestOffer.queryOffer(offerRespond));
 	}
+
 	private CssLayout buildMenuBar() {
 		// 工具条布局
 		CssLayout mainLayout = new CssLayout();
@@ -272,11 +283,11 @@ public class IntentionView extends CustomComponent implements BaseView {
 			for (MenuItem item : status.getItems()) {
 				item.setChecked(false);
 			}
-			if(contractStatus.getStatusName().equals(offerRespond.getStatusName())){
+			if (contractStatus.getStatusName().equals(offerRespond.getStatusName())) {
 				selectedItem.setChecked(false);
 				container.removeAllItems();
 				offerRespond.setStatusName(null);
-			}else{
+			} else {
 				selectedItem.setChecked(true);
 				container.removeAllItems();
 				offerRespond.setStatusName(contractStatus.getStatusName());

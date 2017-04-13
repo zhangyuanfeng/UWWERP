@@ -2,7 +2,6 @@ package com.bpt.ui.view.physical.Contract;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
-import org.activiti.engine.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterTable;
@@ -12,12 +11,10 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
-import com.bpt.ui.view.physical.Contract.MainDetail.ContractDetailAddView;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRequest;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.SearchContractWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
-import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -51,15 +48,12 @@ public class ContractView extends CustomComponent implements BaseView {
 
 	private ContractStatusService contractStatusService;
 
-	@Autowired
-	private TaskService taskService;
-
 	private MenuBar status;
 
 	private ApplicationContext context;
 	@Autowired
 	private ContractRequest contractRequest;
-	private ContractRespond contractRespond;
+	private ContractRespond contractRespond = new ContractRespond();
 
 	private Button searchBtn;
 
@@ -68,7 +62,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		contractService = context.getBean(ContractService.class);
 		contractStatusService = context.getBean(ContractStatusService.class);
 		contractRequest = context.getBean(ContractRequest.class);
-		contractRespond = new ContractRespond();
+		contractRespond.setCreateBy(getCurrentUser().getId());
 		init();
 		initEvent();
 	}
@@ -141,7 +135,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		filterTable.setColumnCollapsingAllowed(true);
 		filterTable.setFilterDecorator(new PaymentDecorator());
 
-		List<ContractRespond> respondOfferList = contractRequest.queryContract(null);
+		List<ContractRespond> respondOfferList = contractRequest.queryContract(contractRespond);
 		container = new BeanItemContainer<ContractRespond>(ContractRespond.class);
 		container.addAll(respondOfferList);
 
@@ -240,19 +234,20 @@ public class ContractView extends CustomComponent implements BaseView {
 					UI.getCurrent().addWindow(window);
 				});
 				/*
-				if (contractRespond.getStatusId()==ItemConstants.CONTRACT_STATUS_ContractConfirmed||contractRespond.getStatusId()==ItemConstants.CONTRACT_STATUS_ContractSigned){
-
-					Button AmendBtn=new Button("Amend");
-					horLayout.addComponent(AmendBtn);
-					AmendBtn.addStyleName("link erp-txt-blue");
-					AmendBtn.addClickListener(e->{
-						AddAmendContractWindow window = context.getBean(AddAmendContractWindow.class);
-						window.setWidth("1200px");
-						UI.getCurrent().addWindow(window);
-					});
-					
-				}
-				*/
+				 * if (contractRespond.getStatusId()==ItemConstants.
+				 * CONTRACT_STATUS_ContractConfirmed||contractRespond.
+				 * getStatusId()==ItemConstants.CONTRACT_STATUS_ContractSigned){
+				 * 
+				 * Button AmendBtn=new Button("Amend");
+				 * horLayout.addComponent(AmendBtn);
+				 * AmendBtn.addStyleName("link erp-txt-blue");
+				 * AmendBtn.addClickListener(e->{ AddAmendContractWindow window
+				 * = context.getBean(AddAmendContractWindow.class);
+				 * window.setWidth("1200px"); UI.getCurrent().addWindow(window);
+				 * });
+				 * 
+				 * }
+				 */
 				return horLayout;
 			}
 		});
