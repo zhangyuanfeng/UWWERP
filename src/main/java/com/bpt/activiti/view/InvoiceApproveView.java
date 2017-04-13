@@ -458,8 +458,6 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
 			TextField payAmount = new TextField();
 			payAmount.setValue(invoiceDetail.getAmount().toString());
-			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-					"The Pay Amount Value is a Double and has 1-3 decimal places."));
 			Label costId = new Label(invoiceDetail.getContractCost().getId().toString());
 
 			Button remove = new Button("Remove");
@@ -586,8 +584,6 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				CurrencyValue.setValue(invoiceDetail.getContractCost().getCurrency());
 				Label id = new Label(invoiceDetail.getContractCost().getId().toString());
 				TextField payAmount = new TextField();
-				payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-						"The Pay Amount Value is a Double and has 1-3 decimal places."));
 				Label costId = new Label(invoiceDetail.getContractCost().getId().toString());
 				Button remove = new Button("Remove");
 				remove.addClickListener(new RowDeleteListener(new Integer(j)));

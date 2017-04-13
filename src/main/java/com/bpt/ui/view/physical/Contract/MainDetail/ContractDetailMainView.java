@@ -2893,7 +2893,10 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		int p = 1;
 		int f = 2;
-		for (int i = 0; p < commodityLayout.getComponentCount(); i += 3) {
+		for (int i = 0; f < commodityLayout.getComponentCount(); i += 3) {
+			if(i >= commodityLayout.getComponentCount()){
+				break;
+			}
 			ERPPanel commodityInfoPanel = (ERPPanel) commodityLayout.getComponent(i);
 			
 			String resourceRef = "";

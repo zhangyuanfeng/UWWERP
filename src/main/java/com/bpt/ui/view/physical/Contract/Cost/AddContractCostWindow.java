@@ -240,8 +240,8 @@ public class AddContractCostWindow extends Window {
 		Label UnitPrice = new Label("Unit Price");
 		gridLayout.addComponent(UnitPrice, 2, 1);
 		unitPriceValue = new TextField();
-		unitPriceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-				"The Unit Price is a Double and has 1-3 decimal places."));
+		unitPriceValue.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,4})?$",
+				"The Unit Price is a Double and has 1-4 decimal places."));
 		gridLayout.addComponent(unitPriceValue, 3, 1);
 		unitPriceValue.addValueChangeListener(e -> {
 			try {
@@ -290,14 +290,15 @@ public class AddContractCostWindow extends Window {
 		amountValue.setRequired(true);
 		amountValue.setRequiredError("Amount can not be null.");
 		amountValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$", 
+						"The Amount is a Double and has 1-2 decimal places."));
 		gridLayout.addComponent(amountValue, 1, 2);
 
 		amountValue.addValueChangeListener(e -> {
 			try {
 				
 				amountValue.validate();
-				updateAmount();
+				//updateAmount();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
@@ -703,9 +704,11 @@ public class AddContractCostWindow extends Window {
 			quantity = Double.parseDouble(quantityValue.getValue().trim());
 		}
 
-		Double amount = unitPrice * quantity;
-		amount = (new BigDecimal(amount)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
-		amountValue.setValue(amount.toString());
+		if(!unitPriceValue.getValue().equals("")&&!quantityValue.getValue().equals("")){
+			Double amount = unitPrice * quantity;
+			amount = (new BigDecimal(amount)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+			amountValue.setValue(amount.toString());
+		}
 	}
 
 	// 提交后关闭

@@ -1357,6 +1357,8 @@ public class AddCommodityWindow extends Window {
 		
 		if (ObjectUtils.isEmpty(provisionalList)) {
 			return "Please fill in the Provisional Price.";
+		}
+		
 		List<ContractResourcePrice> priceList = provisionalPriceContainer.getItemIds();
 		if (!ObjectUtils.isEmpty(priceList)) {
 			for (ContractResourcePrice price : priceList) {

@@ -909,8 +909,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			TextField payAmount = new TextField();
 			Double payAmountValue = invoiceDetail.getAmount() == null ? bal : invoiceDetail.getAmount();
 			payAmount.setValue(payAmountValue.toString());
-			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-					"The Pay Amount Value is a Double and has 1-3 decimal places."));
+			payAmount.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
+					"The Pay Amount Value is a Double and has 1-2 decimal places."));
 			payAmount.addValueChangeListener(e -> {
 				Double payAmountTmp = 0D;
 				if (!StringUtils.isTrimEmpty(payAmount.getValue())) {
@@ -1183,8 +1183,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			TextField payAmount = new TextField();
 			payAmount.setRequired(true);
 			payAmount.setRequiredError("The Pay Amount can not be null.");
-			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-					"The Pay Amount Value is a Double and has 1-3 decimal places."));
+			payAmount.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
+					"The Pay Amount Value is a Double and has 1-2 decimal places."));
 			payAmount.addValueChangeListener(e -> {
 				Double payAmountValue = 0D;
 				if (!StringUtils.isTrimEmpty(payAmount.getValue())) {
