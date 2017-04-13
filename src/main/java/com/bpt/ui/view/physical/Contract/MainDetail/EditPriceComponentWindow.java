@@ -128,6 +128,8 @@ public class EditPriceComponentWindow extends Window {
 		Label PriceFormula = new Label("Component Detail");
 		gridLayout.addComponent(PriceFormula, 0, 1);
 		PriceFormulaValue = new TextField();
+		PriceFormulaValue.setRequired(true);
+		PriceFormulaValue.setRequiredError("Component Detail can not be null.");
 		PriceFormulaValue.addValidator(
 				new StringLengthValidator("The Component Detail Form must be 0-255 characters.", 0, 255, true));
 		PriceFormulaValue.setEnabled(false);
@@ -237,30 +239,35 @@ public class EditPriceComponentWindow extends Window {
 		submitButton.addClickListener(e -> {
 
 			submitButton.setEnabled(false);
+			
+			try {
+				ComponentNameValue.validate();
+				PriceFormulaValue.validate();
+				uomTypeValue.validate();
+				PrecisionValue.validate();
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				ComponentNameValue.setValidationVisible(true);
+				PriceFormulaValue.setValidationVisible(true);
+				uomTypeValue.setValidationVisible(true);
+				PrecisionValue.setValidationVisible(true);
+				
+				submitButton.setEnabled(true);
+				
+				return ;
+			}
 
 			PriceComponentDetail priceComponentDetail = (PriceComponentDetail) ComponentNameValue.getValue();
-			if (priceComponentDetail != null) {
+			if (priceComponentDetail != null)
 				contractResourcePrice.setComponentName(priceComponentDetail.getComponentName());
-			} else {
-				NotificationUtil.error("Component Name can not be null.");
-				return;
-			}
 
 			contractResourcePrice.setComponentDetail(PriceFormulaValue.getValue());
 
-			if(uomTypeValue.getValue()!=null){
+			if(uomTypeValue.getValue() != null)
 				contractResourcePrice.setUomType((Item) uomTypeValue.getValue());
-			}else{
-				NotificationUtil.error("UOM Type can not be null.");
-				return;
-			}
 			
-			if (!StringUtils.isTrimEmpty(PrecisionValue.getValue())){
-				contractResourcePrice.setPrecision(new Integer(PrecisionValue.getValue()));
-			}else{
-				NotificationUtil.error("Precision can not be null.");
-				return;
-			}
+			contractResourcePrice.setPrecision(new Integer(PrecisionValue.getValue()));
+			
 			// if(contractResourcePrice.getContractResource().getId()==null){
 			// contractResourcePrice.setContractResource(null);
 			// }
@@ -287,6 +294,19 @@ public class EditPriceComponentWindow extends Window {
 				DateField startDate = (DateField) (item.getItemProperty("dateStart").getValue());
 				DateField endDate = (DateField) (item.getItemProperty("dateEnd").getValue());
 				TextField precisionValue = (TextField) (item.getItemProperty("precision").getValue());
+				
+				try {
+					periodTypeValue.validate();
+					precisionValue.validate();
+				} catch (InvalidValueException invalidValueException) {
+					Notification.show(invalidValueException.getMessage());
+					periodTypeValue.setValidationVisible(true);
+					precisionValue.setValidationVisible(true);
+					
+					submitButton.setEnabled(true);
+					
+					return ;
+				}
 
 				PriceIndex priceIndex = priceComponentService.findByComponentCode(indexName.getValue());
 				ResourcePriceQp resourcePriceQp = container.get(iid);

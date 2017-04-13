@@ -7,6 +7,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.StringTokenizer;
+import java.util.regex.Pattern;
+
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
@@ -27,6 +30,7 @@ import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
@@ -38,6 +42,7 @@ import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
+import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.UserMemeberService;
@@ -47,6 +52,7 @@ import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -61,6 +67,7 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
@@ -111,6 +118,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private ResourceComponentService resourceComponentService;
 
 	private ContractShipmentEventService contractShipmentEventService;
+	
+	private PriceComponentService priceComponentService;
 
 	private VerticalLayout commodityLayout;
 
@@ -218,6 +227,7 @@ public class ContractDetailMainView extends CustomComponent {
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		taskService = context.getBean(TaskService.class);
+		priceComponentService = context.getBean(PriceComponentService.class);
 		// setSizeFull();
 
 		setCaption("Main");
@@ -475,6 +485,9 @@ public class ContractDetailMainView extends CustomComponent {
 				NotificationUtil.error("The Contract has no resources.");
 				return;
 			}
+			
+			if (!checkPrice())
+				return ;
 
 			if (contractType.getValue() == null) {
 				NotificationUtil.error("Contract Type can not be null.");
@@ -2868,4 +2881,115 @@ public class ContractDetailMainView extends CustomComponent {
 
 	}
 
+	@SuppressWarnings("unchecked")
+	public Boolean checkPrice() {
+		if (commodityLayout == null || commodityLayout.getComponentCount() == 0) {
+			NotificationUtil.error("The Contract has no resources.");
+			return false;
+		}
+		
+		List<ContractResourcePrice> provisionalList = null;
+		List<ContractResourcePrice> finalList = null;
+		
+		int p = 1;
+		int f = 2;
+		for (int i = 0; p < commodityLayout.getComponentCount(); i += 3) {
+			ERPPanel commodityInfoPanel = (ERPPanel) commodityLayout.getComponent(i);
+			
+			String resourceRef = "";
+			if (commodityInfoPanel.getComponentCount() > 0) {
+				VerticalLayout panelStyle = (VerticalLayout) commodityInfoPanel.getComponent(0);
+				if (panelStyle.getComponentCount() > 0) {
+					CssLayout panelHeader = (CssLayout) panelStyle.getComponent(0);
+					if (panelHeader.getComponentCount() > 0) {
+						Label phlabel = (Label) panelHeader.getComponent(0);
+						resourceRef = phlabel.getValue().toString();
+					}
+				}
+			}
+			
+			if (StringUtils.isTrimEmpty(resourceRef))
+				resourceRef = "The";
+			else {
+				resourceRef += "'";
+			}
+					
+			p = i + 1;
+			f = i + 2;
+			
+			Table provisionalPriceTable = (Table) commodityLayout.getComponent(p);
+			provisionalList = (List<ContractResourcePrice>) provisionalPriceTable.getItemIds();
+			
+			Table finalPriceTable = (Table) commodityLayout.getComponent(f);
+			finalList = (List<ContractResourcePrice>) finalPriceTable.getItemIds();
+			
+			if (ObjectUtils.isEmpty(provisionalList)) {
+				NotificationUtil.error("Please fill in "+ resourceRef +" Provisional Price.");
+				return false;
+			}
+			
+			if (ObjectUtils.isEmpty(finalList)) {
+				NotificationUtil.error("Please fill in "+ resourceRef +" Final Price.");
+				return false;
+			}
+			
+			if (!checkPriceDetail(provisionalList)) {
+				NotificationUtil.error(resourceRef +" Provisional Price is not complete, please fill in the complete.");
+				return false;
+			}
+			
+			if (!checkPriceDetail(finalList)) {
+				NotificationUtil.error(resourceRef +" Final Price is not complete, please fill in the complete.");
+				return false;
+			}
+		}
+		
+		return true;
+	}
+	
+	private boolean checkPriceDetail(List<ContractResourcePrice> priceList) {
+		if (ObjectUtils.isEmpty(priceList)) {
+			return false;
+		}
+		
+		for (ContractResourcePrice price : priceList) {
+            List<ResourcePriceQp> priceQpList = price.getResourcePriceQps();
+
+            if (StringUtils.isTrimEmpty(price.getComponentDetail()))
+            	return false;
+            
+            // 判断是否含有PriceIndex
+            boolean hasNo = hasNoPriceIndex(price.getComponentDetail());
+            if (ObjectUtils.isEmpty(priceQpList) && !hasNo) 
+            	return false;
+            
+            for (ResourcePriceQp qp : priceQpList) {
+                if (qp.getPrecisionValue().intValue() <= 0)
+                	return false;
+                
+                if (qp.getPeriodTypeId() == null)
+                	return false;
+            }
+         }
+		
+		return true;
+	}
+	
+	private boolean hasNoPriceIndex(String componentDetail) {
+	      StringTokenizer st = new StringTokenizer(componentDetail, "(,)+-*/"); 
+	        while(st.hasMoreElements()) {
+	            String element = st.nextToken().trim();
+	            if(!element.equals("Round")&&!element.equals("Max")) {
+	                Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");                 
+	                if(!pattern.matcher(element).matches()) {
+	                    PriceIndex component = priceComponentService.findByComponentCode(element);
+	                    if(component != null) {
+	                       return false;
+	                    }
+	                }
+	            }
+	        }
+	        
+	        return true;
+	   }
 }
