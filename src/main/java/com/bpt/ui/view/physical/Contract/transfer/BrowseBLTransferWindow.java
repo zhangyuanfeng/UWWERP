@@ -11,9 +11,11 @@ import org.springframework.stereotype.Component;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferDetail;
+import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.User;
 import com.bpt.service.BLTransferDetailService;
+import com.bpt.service.BLTransferMappingService;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -34,6 +36,8 @@ public class BrowseBLTransferWindow extends Window {
 	@Autowired
 	private BLTransferDetailService bLTransferDetailService;
 	@Autowired
+	private BLTransferMappingService blTransferMappingService;
+	@Autowired
 	private ApplicationContext context;
 
 	private Label transferRefValue;
@@ -51,6 +55,7 @@ public class BrowseBLTransferWindow extends Window {
 
 	private SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd");
 	private BeanItemContainer<BLTransferDetail> container;
+	private BeanItemContainer<BLTransferMapping> blTransferMappingContainer;
 
 	public void initData(BLTransfer bLTransfer) {
 		transferRefValue.setValue(bLTransfer.getTransferRef());
@@ -84,6 +89,7 @@ public class BrowseBLTransferWindow extends Window {
 		if (bLTransfer.getDhlNo() != null)
 			dhlNoValue.setValue(bLTransfer.getDhlNo());
 
+		blTransferMappingContainer.addAll(blTransferMappingService.findByBLTransferMapping(bLTransfer));
 		container.addAll(bLTransferDetailService.findByBLTransfer(bLTransfer));
 	}
 
@@ -109,6 +115,9 @@ public class BrowseBLTransferWindow extends Window {
 		// 输入组件
 		GridLayout gridLayout = buildGridLayout();
 		mainLayout.addComponents(gridLayout);
+		
+		Table laindTable=buildLaindTable();
+		mainLayout.addComponents(laindTable);
 
 		Table table = buildTable();
 		mainLayout.addComponents(table);
@@ -297,4 +306,87 @@ public class BrowseBLTransferWindow extends Window {
 		table.setVisibleColumns("fileName", "fileDescription", "uploadTime", "action");
 		return table;
 	}
+	
+    
+	private Table buildLaindTable(){
+		Table lbTable=new Table();
+		lbTable.setWidth("100%");
+		lbTable.setPageLength(3);
+		lbTable.addStyleName("erp-table erp-table-striped");
+		
+		blTransferMappingContainer=new BeanItemContainer<>(BLTransferMapping.class);
+		lbTable.setContainerDataSource(blTransferMappingContainer);
+				
+		lbTable.addGeneratedColumn("ladingBillRef", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;				
+				return new Label(blTransferMapping.getLadingBillId().getBlRef());
+			}
+		});
+		
+		lbTable.addGeneratedColumn("issueDate", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;
+				if(blTransferMapping.getLadingBillId().getIssueDate()==null)
+					return null;
+				else
+				    return new Label(blTransferMapping.getLadingBillId().getIssueDate().toString());
+			}
+		});
+		
+		lbTable.addGeneratedColumn("weight", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;	
+				if(blTransferMapping.getLadingBillId().getWeight()==null)
+					return null;
+				else
+				    return new Label(blTransferMapping.getLadingBillId().getWeight().toString());
+			}
+		});
+		
+		lbTable.addGeneratedColumn("dischargePort", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;	
+				if(blTransferMapping.getLadingBillId().getDischargePort()==null)
+					return null;
+				else
+				    return new Label(blTransferMapping.getLadingBillId().getDischargePort().getName());
+			}
+		});
+
+		
+		lbTable.addGeneratedColumn("loadingPort", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;	
+				if(blTransferMapping.getLadingBillId().getLoadingPort()==null)
+					return null;
+				else
+				   return new Label(blTransferMapping.getLadingBillId().getLoadingPort().getName());
+			}
+		});
+		
+		lbTable.setColumnHeader("ladingBillRef", "LadingBill Ref.");
+		lbTable.setColumnHeader("issueDate", "Issue Date");
+		lbTable.setColumnHeader("weight", "Weight");
+		lbTable.setColumnHeader("dischargePort", "Discharge Port");
+		lbTable.setColumnHeader("loadingPort", "Loading Port");
+		lbTable.setColumnHeader("action", StringConstants.ACTION);
+
+
+		lbTable.setVisibleColumns("ladingBillRef","issueDate","weight","dischargePort","loadingPort");
+		
+		return lbTable;		
+
+	}
+	
 }

@@ -53,6 +53,7 @@ public class HistoryAspect {
 		// 只有实现了BaseEntiy接口的实体类才可以进行历史记录追踪，如果是其他的直接屏蔽掉。
 		if (arg instanceof BaseEntity != true) {
 			((ProceedingJoinPoint) joinPoint).proceed();
+			return;
 		}
 
 		//

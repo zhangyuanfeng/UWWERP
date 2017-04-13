@@ -16,13 +16,16 @@ import org.springframework.stereotype.Component;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLTransfer;
 import com.bpt.entity.BLTransferDetail;
+import com.bpt.entity.BLTransferMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.BLTransferDetailService;
+import com.bpt.service.BLTransferMappingService;
 import com.bpt.service.BLTransferService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
@@ -69,38 +72,40 @@ public class AddBLTransferWindow extends Window {
 	@Autowired
 	private ContractresourceService contractresourceService;
 	@Autowired
+	private BLTransferMappingService blTransferMappingService;
+	@Autowired
 	private ApplicationContext context;
 
 	private TextField transferRefValue;
 	private Label contractRefValue;
-	private ComboBox paymentMethodValue;
 	private ComboBox paymentStageValue;
 	private ComboBox importLCValue;
 	private ComboBox exportLCValue;
 	private ComboBox operationUserValue;
 	private ComboBox finaceUserValue;
-	private ComboBox statusValue;
 	private ComboBox transferTypeValue;
 	private DateField sendDateValue;
 	private TextField dhlNoValue;
 
-	private BeanItemContainer<Item> paymentMethodContainer;
 	private BeanItemContainer<Item> paymentStageContainer;
 	private BeanItemContainer<Letterofcredit> importLCContainer;
 	private BeanItemContainer<Letterofcredit> exportLCContainer;
 	private BeanItemContainer<User> operationUserContainer;
 	private BeanItemContainer<User> finaceUserContainer;
-	private BeanItemContainer<Item> statusContainer;
 	private BeanItemContainer<Item> transferTypeContainer;
 	private BeanItemContainer<BLTransferDetail> container;
+	private BeanItemContainer<BLTransferMapping> blTransferMappingContainer;
 	private Button submit;
 	private Button selectFile;
+	private Button selectLBBtn;
 
 	private SimpleDateFormat formater = new SimpleDateFormat("yyyy-MM-dd");
 
 	private BLTransfer bLTransfer;
 	private List<BLTransferDetail> bLTransferDetails = new ArrayList<>();
 	private List<BLTransferDetail> deletedBLTransferDetails = new ArrayList<>();
+	private List<BLTransferMapping> blTransferMappingList=new ArrayList<>();
+	private List<BLTransferMapping> deleteBLTransferMappingList=new ArrayList<>();
 
 	@PostConstruct
 	private void init() {
@@ -117,20 +122,23 @@ public class AddBLTransferWindow extends Window {
 	}
 
 	private void initEvent() {
-
+		//选择提单按钮
+		selectLBBtn.addClickListener(e->{
+			Window selectLbWindow=context.getBean(SelectLBwindow.class,this);
+			UI.getCurrent().addWindow(selectLbWindow);
+		});
+		
+        //选择附件按钮
 		selectFile.addClickListener(e -> {
 			Window window = context.getBean(SelectFileWindow.class, this);
 			UI.getCurrent().addWindow(window);
 		});
 
+		//保存按钮
 		submit.addClickListener(e -> {
 
 			if (transferRefValue.getValue().trim().equals("")) {
 				NotificationUtil.error("Ref No. can not be null!");
-				return;
-			}
-			if (paymentMethodValue.getValue() == null) {
-				NotificationUtil.error("Payment Method can not be null!");
 				return;
 			}
 
@@ -145,13 +153,22 @@ public class AddBLTransferWindow extends Window {
 
 			if (operationUserValue.getValue() != null)
 				bLTransfer.setOperationUser((User) operationUserValue.getValue());
-
-			if (paymentMethodValue.getValue() != null)
-				bLTransfer.setPaymentMethod((Item) paymentMethodValue.getValue());
-
-			if (statusValue.getValue() != null)
-				bLTransfer.setStatus((Item) statusValue.getValue());
-
+			
+			//paymentmethod 取合同的payment term
+            if(bLTransfer.getContract().getPaymentTermId()!=null)
+			    bLTransfer.setPaymentMethod(bLTransfer.getContract().getPaymentTermId());
+            
+            //如果合同paymnet term是tt保存后状态为pending approve
+            //如果合同paymnet term是L/C保存后状态为approved
+            Item status=new Item();
+            if(bLTransfer.getContract().getPaymentTermId().getId()==ItemConstants.ITEM_PAYMENT_TT){
+            	status.setId(ItemConstants.ITEM_LB_PENDING_APPROVE);
+                bLTransfer.setStatus(status);
+            }else if(bLTransfer.getContract().getPaymentTermId().getId()==ItemConstants.ITEM_PAYMENT_LC){
+            	status.setId(ItemConstants.ITEM_LB_APPROVED);
+                bLTransfer.setStatus(status);
+            }
+            	            			
 			if (paymentStageValue.getValue() != null)
 				bLTransfer.setPaymentStage((Item) paymentStageValue.getValue());
 
@@ -164,10 +181,21 @@ public class AddBLTransferWindow extends Window {
 
 			bLTransferService.save(bLTransfer);
 
+			for(BLTransferMapping blTransferMapping:deleteBLTransferMappingList){
+				if(blTransferMapping.getId()!=null){
+					blTransferMappingService.delete(blTransferMapping);
+				}				
+			}
+            //保存提单与转单匹配信息
+			for(BLTransferMapping blTransferMapping:blTransferMappingList){
+				blTransferMappingService.save(blTransferMapping);				
+			}
+               
 			for (BLTransferDetail bLTransferDetail : deletedBLTransferDetails) {
 				if (bLTransferDetail.getId() != null)
 					bLTransferDetailService.delete(bLTransferDetail);
 			}
+			
 			for (BLTransferDetail bLTransferDetail : bLTransferDetails) {
 				bLTransferDetailService.save(bLTransferDetail);
 			}
@@ -197,96 +225,75 @@ public class AddBLTransferWindow extends Window {
 		contractRefValue = new Label();
 		gridLayout.addComponent(contractRefValue, 3, 0);
 
-		// 付款方法
-		Label paymentMethodLabel = new Label(StringConstants.PAYMEHT_METHOD);
-		gridLayout.addComponent(paymentMethodLabel, 0, 1);
-		paymentMethodContainer = new BeanItemContainer<Item>(Item.class);
-		paymentMethodValue = new ComboBox();
-		paymentMethodValue.setRequired(true);
-		paymentMethodValue.setContainerDataSource(paymentMethodContainer);
-		paymentMethodValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		paymentMethodValue.setItemCaptionPropertyId("name");
-		gridLayout.addComponent(paymentMethodValue, 1, 1);
-
 		// 付款阶段
 		Label paymentStageLabel = new Label(StringConstants.PAYMEHT_STAGE);
-		gridLayout.addComponent(paymentStageLabel, 2, 1);
+		gridLayout.addComponent(paymentStageLabel, 0, 1);
 		paymentStageContainer = new BeanItemContainer<Item>(Item.class);
 		paymentStageValue = new ComboBox();
 		paymentStageValue.setContainerDataSource(paymentStageContainer);
 		paymentStageValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		paymentStageValue.setItemCaptionPropertyId("name");
-		gridLayout.addComponent(paymentStageValue, 3, 1);
+		gridLayout.addComponent(paymentStageValue, 1, 1);
 
 		// 进口LC
 		Label importLCLabel = new Label(StringConstants.IMPORT_LC_NO);
-		gridLayout.addComponent(importLCLabel, 0, 2);
+		gridLayout.addComponent(importLCLabel, 2, 1);
 		importLCContainer = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
 		importLCValue = new ComboBox();
 		importLCValue.setContainerDataSource(importLCContainer);
 		importLCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		importLCValue.setItemCaptionPropertyId("lcReference");
-		gridLayout.addComponent(importLCValue, 1, 2);
+		gridLayout.addComponent(importLCValue, 3, 1);
 
 		// 出口LC
 		Label exportLCLabel = new Label(StringConstants.EXPORT_LC_NO);
-		gridLayout.addComponent(exportLCLabel, 2, 2);
+		gridLayout.addComponent(exportLCLabel, 0, 2);
 		exportLCContainer = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
 		exportLCValue = new ComboBox();
 		exportLCValue.setContainerDataSource(exportLCContainer);
 		exportLCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		exportLCValue.setItemCaptionPropertyId("lcReference");
-		gridLayout.addComponent(exportLCValue, 3, 2);
+		gridLayout.addComponent(exportLCValue, 1, 2);
 
 		// 操作人员
 		Label operationUserLabel = new Label(StringConstants.OPERATION_USER);
-		gridLayout.addComponent(operationUserLabel, 0, 3);
+		gridLayout.addComponent(operationUserLabel, 2, 2);
 		operationUserContainer = new BeanItemContainer<User>(User.class);
 		operationUserValue = new ComboBox();
 		operationUserValue.setContainerDataSource(operationUserContainer);
 		operationUserValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		gridLayout.addComponent(operationUserValue, 1, 3);
+		gridLayout.addComponent(operationUserValue, 3, 2);
 
 		// 操作人员
 		Label finaceUserLabel = new Label(StringConstants.FINACE_USER);
-		gridLayout.addComponent(finaceUserLabel, 2, 3);
+		gridLayout.addComponent(finaceUserLabel, 0, 3);
 		finaceUserContainer = new BeanItemContainer<User>(User.class);
 		finaceUserValue = new ComboBox();
 		finaceUserValue.setContainerDataSource(finaceUserContainer);
 		finaceUserValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
-		gridLayout.addComponent(finaceUserValue, 3, 3);
-
-		// 状态
-		Label statusLabel = new Label(StringConstants.STATUS);
-		gridLayout.addComponent(statusLabel, 0, 4);
-		statusContainer = new BeanItemContainer<Item>(Item.class);
-		statusValue = new ComboBox();
-		statusValue.setContainerDataSource(statusContainer);
-		statusValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		statusValue.setItemCaptionPropertyId("name");
-		gridLayout.addComponent(statusValue, 1, 4);
+		gridLayout.addComponent(finaceUserValue, 1, 3);
 
 		// 发送日期
 		Label sendDateLabel = new Label(StringConstants.SEND_DATE);
-		gridLayout.addComponent(sendDateLabel, 2, 4);
+		gridLayout.addComponent(sendDateLabel, 2, 3);
 		sendDateValue = new DateField();
-		gridLayout.addComponent(sendDateValue, 3, 4);
+		gridLayout.addComponent(sendDateValue, 3, 3);
 
 		// 类型
 		Label transferTypeLabel = new Label(StringConstants.TRANSFER_TYPE);
-		gridLayout.addComponent(transferTypeLabel, 0, 5);
+		gridLayout.addComponent(transferTypeLabel, 0, 4);
 		transferTypeContainer = new BeanItemContainer<Item>(Item.class);
 		transferTypeValue = new ComboBox();
 		transferTypeValue.setContainerDataSource(transferTypeContainer);
 		transferTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		transferTypeValue.setItemCaptionPropertyId("name");
-		gridLayout.addComponent(transferTypeValue, 1, 5);
+		gridLayout.addComponent(transferTypeValue, 1, 4);
 
 		// dhl_no
 		Label dhlNoLabel = new Label(StringConstants.DHL_NO);
-		gridLayout.addComponent(dhlNoLabel, 2, 5);
+		gridLayout.addComponent(dhlNoLabel, 2, 4);
 		dhlNoValue = new TextField();
-		gridLayout.addComponent(dhlNoValue, 3, 5);
+		gridLayout.addComponent(dhlNoValue, 3, 4);
 		return gridLayout;
 	}
 
@@ -307,11 +314,18 @@ public class AddBLTransferWindow extends Window {
 		// 输入组件
 		GridLayout gridLayout = buildGridLayout();
 		mainLayout.addComponent(gridLayout);
-
+		//选择提单按钮
+		selectLBBtn=new Button("Select LadingBill");
+		selectLBBtn.addStyleName("erp-btn erp-primary");
+		mainLayout.addComponents(selectLBBtn);
+		//提单信息table
+		Table lbTable=buildLBTable();
+		mainLayout.addComponents(lbTable);		
+        //选择附件按钮
 		selectFile = new Button(StringConstants.CHOOSE_FILE);
 		selectFile.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponents(selectFile);
-
+        //附件信息显示table
 		Table table = buildTable();
 		mainLayout.addComponent(table);
 
@@ -325,7 +339,7 @@ public class AddBLTransferWindow extends Window {
 	private Table buildTable() {
 		Table table = new Table();
 		table.setWidth("100%");
-		table.setPageLength(5);
+		table.setPageLength(3);
 		table.addStyleName("erp-table erp-table-striped");
 
 		container = new BeanItemContainer<>(BLTransferDetail.class);
@@ -338,7 +352,7 @@ public class AddBLTransferWindow extends Window {
 
 				HorizontalLayout btnLayout = new HorizontalLayout();
 				Button delete = new Button(StringConstants.DELETE);
-				delete.addStyleName("link");
+				delete.addStyleName("link erp-txt-blue");
 				btnLayout.addComponent(delete);
 				delete.addClickListener(e -> {
 					bLTransferDetails.remove(bLTransferDetail);
@@ -402,9 +416,7 @@ public class AddBLTransferWindow extends Window {
 	}
 
 	private void initData() {
-		paymentMethodContainer.addAll(itemService.findByGroup(ItemConstants.GROUP_PAYMENT_TERM));
 		paymentStageContainer.addAll(itemService.findByGroup(ItemConstants.ITEM_INVOICE_APPROVED));
-		statusContainer.addAll(itemService.findByGroup(ItemConstants.ITEM_INVOICE_COMPLETED));
 		transferTypeContainer.addAll(itemService.findByGroup(ItemConstants.ITEM_INVOICE_REJECTED));
 
 		List<User> users = userService.findByIsActived(true);
@@ -439,16 +451,21 @@ public class AddBLTransferWindow extends Window {
 		exportLCValue.setValue(bLTransfer.getExportLetterofcredit());
 		finaceUserValue.setValue(bLTransfer.getFinaceUser());
 		operationUserValue.setValue(bLTransfer.getOperationUser());
-		paymentMethodValue.setValue(bLTransfer.getPaymentMethod());
-		statusValue.setValue(bLTransfer.getStatus());
 		paymentStageValue.setValue(bLTransfer.getPaymentStage());
 		transferTypeValue.setValue(bLTransfer.getTransferType());
 		sendDateValue.setValue(bLTransfer.getSendDate());
 
-		// 初始化子项
-		if (bLTransfer.getId() != null)
+		// 初始化子项(附件信息表格)
+		if (bLTransfer.getId() != null){
 			bLTransferDetails.addAll(bLTransferDetailService.findByBLTransfer(bLTransfer));
+		}
 		container.addAll(bLTransferDetails);
+		
+		//提单信息表格初始化
+		if(bLTransfer.getId()!=null){
+			blTransferMappingList.addAll(blTransferMappingService.findByBLTransferMapping(bLTransfer));
+		}
+		blTransferMappingContainer.addAll(blTransferMappingList);
 	}
 
 	public Contract getContract() {
@@ -469,4 +486,120 @@ public class AddBLTransferWindow extends Window {
 		container.removeAllItems();
 		container.addAll(bLTransferDetails);
 	}
+	
+	private Table buildLBTable(){
+		Table lbTable=new Table();
+		lbTable.setWidth("100%");
+		lbTable.setPageLength(3);
+		lbTable.addStyleName("erp-table erp-table-striped");
+		
+		blTransferMappingContainer=new BeanItemContainer<>(BLTransferMapping.class);
+		lbTable.setContainerDataSource(blTransferMappingContainer);
+		
+		lbTable.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;
+				HorizontalLayout btnLayout = new HorizontalLayout();
+				Button delete = new Button(StringConstants.DELETE);
+				delete.addStyleName("link erp-txt-blue");
+				btnLayout.addComponent(delete);
+				delete.addClickListener(e -> {
+					blTransferMappingList.remove(blTransferMapping);
+					deleteBLTransferMappingList.add(blTransferMapping);
+					blTransferMappingContainer.removeItem(blTransferMapping);
+				});
+				return btnLayout;
+			}
+		});
+		
+		lbTable.addGeneratedColumn("ladingBillRef", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;				
+				return new Label(blTransferMapping.getLadingBillId().getBlRef());
+			}
+		});
+		
+		lbTable.addGeneratedColumn("issueDate", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;
+				if(blTransferMapping.getLadingBillId().getIssueDate()==null)
+					return null;
+				else
+				    return new Label(blTransferMapping.getLadingBillId().getIssueDate().toString());
+			}
+		});
+		
+		lbTable.addGeneratedColumn("weight", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;	
+				if(blTransferMapping.getLadingBillId().getWeight()==null)
+					return null;
+				else
+				    return new Label(blTransferMapping.getLadingBillId().getWeight().toString());
+			}
+		});
+		
+		lbTable.addGeneratedColumn("dischargePort", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;	
+				if(blTransferMapping.getLadingBillId().getDischargePort()==null)
+					return null;
+				else
+				    return new Label(blTransferMapping.getLadingBillId().getDischargePort().getName());
+			}
+		});
+
+		
+		lbTable.addGeneratedColumn("loadingPort", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				BLTransferMapping blTransferMapping = (BLTransferMapping) itemId;	
+				if(blTransferMapping.getLadingBillId().getLoadingPort()==null)
+					return null;
+				else
+				   return new Label(blTransferMapping.getLadingBillId().getLoadingPort().getName());
+			}
+		});
+		
+		lbTable.setColumnHeader("ladingBillRef", StringConstants.LADING_BILL_REF);
+		lbTable.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
+		lbTable.setColumnHeader("weight", StringConstants.BL_WEIGHT);
+		lbTable.setColumnHeader("dischargePort", StringConstants.BL_DISCHARGE_PORT);
+		lbTable.setColumnHeader("loadingPort", StringConstants.LOADING_PORT);
+		lbTable.setColumnHeader("action", StringConstants.ACTION);
+
+
+		lbTable.setVisibleColumns("ladingBillRef","issueDate","weight","dischargePort","loadingPort","action");
+		
+		return lbTable;		
+	}
+	
+	//将选择的提单添加到提单信息table中
+	public void addLading(List<Ladingbill> ladingBillList){
+		for(Ladingbill ladingbill:ladingBillList){
+			BLTransferMapping blTransferMapping=new BLTransferMapping();
+			blTransferMapping.setLadingBillId(ladingbill);
+			blTransferMapping.setBlTransferId(bLTransfer);
+			blTransferMappingList.add(blTransferMapping);			
+		}		
+		blTransferMappingContainer.removeAllItems();
+		blTransferMappingContainer.addAll(blTransferMappingList);	
+	}
+	
+	public List<BLTransferMapping> getBLTransferMapping(){
+		return blTransferMappingList;
+		
+	}
+	
 }

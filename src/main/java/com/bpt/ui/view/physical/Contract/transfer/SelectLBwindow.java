@@ -1,0 +1,184 @@
+package com.bpt.ui.view.physical.Contract.transfer;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.BLTransferMapping;
+import com.bpt.entity.Contract;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.Ladingbill;
+import com.bpt.service.BLResourceMappingService;
+import com.bpt.service.ContractresourceService;
+import com.constant.StringConstants;
+import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.ui.Alignment;
+import com.vaadin.ui.Button;
+import com.vaadin.ui.CheckBox;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
+
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class SelectLBwindow extends Window {
+
+	private AddBLTransferWindow window;
+	private Button submit;
+	private BeanItemContainer<Ladingbill> LadingbillContainer;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private BLResourceMappingService blResourceMappingService;
+
+	private List<BLTransferMapping> blTransferMappingList;
+
+	private List<Ladingbill> selectLadingBillList = new ArrayList<>();
+
+	public SelectLBwindow(AddBLTransferWindow addBLTransferWindow) {
+		window = addBLTransferWindow;
+	}
+
+	@PostConstruct
+	private void init() {
+		initUI();
+		initEvent();
+		initData();
+	}
+
+	private void initUI() {
+		setModal(true);
+		center();
+		setWidth("800px");
+		setCaption("Select LBLading");
+
+		Panel panel = new Panel();
+		setContent(panel);
+
+		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setSpacing(true);
+		mainLayout.setMargin(true);
+		panel.setContent(mainLayout);
+		// 选择提单的表表
+		Table table = buildTable();
+		mainLayout.addComponent(table);
+
+		// 提交
+		submit = new Button("Submit");
+		submit.addStyleName("erp-btn erp-primary");
+		mainLayout.addComponents(submit);
+		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+
+	}
+
+	public Table buildTable() {
+		Table table = new Table();
+		table.setWidth("100%");
+		table.setPageLength(5);
+		table.addStyleName("erp-table erp-table-striped");
+
+		LadingbillContainer = new BeanItemContainer<Ladingbill>(Ladingbill.class);
+		table.setContainerDataSource(LadingbillContainer);
+
+		table.addGeneratedColumn("select", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Ladingbill ladingbill = (Ladingbill) itemId;
+				CheckBox checkBox = new CheckBox();
+				if (check(ladingbill)) {
+					// 如果已经添加过
+					checkBox.setEnabled(false);
+					checkBox.setValue(true);
+				} else {
+					// 如果没有添加过
+					checkBox.addValueChangeListener(e -> {
+						if (checkBox.getValue())
+							selectLadingBillList.add(ladingbill);
+						else
+							selectLadingBillList.remove(ladingbill);
+					});
+				}
+				return checkBox;
+			}
+		});
+		
+		table.addGeneratedColumn("dischargePort", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Ladingbill ladingbill = (Ladingbill) itemId;
+				if(ladingbill.getDischargePort()==null)
+					return null;
+				else
+				    return new Label(ladingbill.getDischargePort().getName());
+			}
+		});
+
+		
+		table.addGeneratedColumn("loadingPort", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				Ladingbill ladingbill = (Ladingbill) itemId;
+				if(ladingbill.getLoadingPort()==null)
+					return null;
+				else
+				   return new Label(ladingbill.getLoadingPort().getName());
+			}
+		});
+
+		table.setColumnHeader("select", "");
+		table.setColumnHeader("blRef", StringConstants.LADING_BILL_REF);
+		table.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
+		table.setColumnHeader("weight", StringConstants.BL_WEIGHT);
+		table.setColumnHeader("dischargePort", StringConstants.LOADING_PORT);
+		table.setColumnHeader("loadingPort", "Loading Port");
+
+		table.setVisibleColumns("select", "blRef", "issueDate", "weight","dischargePort","loadingPort");
+		return table;
+
+	}
+
+	private void initEvent() {
+		submit.addClickListener(e -> {
+			window.addLading(selectLadingBillList);
+			this.close();
+		});
+	}
+
+	private void initData() {
+		Contract contract = window.getContract();
+		blTransferMappingList = window.getBLTransferMapping();
+		// 由合同查询出资源
+		List<Contractresource> contractResourceList = contractresourceService.findByContract(contract);
+		Set<Ladingbill> ladingbillliist = new HashSet<>();
+		for (Contractresource Contractresource : contractResourceList) {
+			// 由资源查询出提单，在blresourcemaping中
+			List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(Contractresource);
+			ladingbillliist.addAll(ladingbillList);
+		}
+		LadingbillContainer.addAll(ladingbillliist);
+	}
+
+	private boolean check(Ladingbill ladingbill) {
+		for (BLTransferMapping blTransferMapping : blTransferMappingList) {
+			if (blTransferMapping.getLadingBillId().getId().equals(ladingbill.getId())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+}

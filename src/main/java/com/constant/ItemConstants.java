@@ -175,6 +175,11 @@ public class ItemConstants {
 	public static final int ITEM_PAYMENT_TERM_TR=169;
 	//payment term MIX
 	public static final int ITEM_PAYMENT_TERM_MIX=276;
+	
+	public static final int ITEM_LB_PENDING_APPROVE=266;
+	public static final int ITEM_LB_APPROVED=267;
+	
+	
 
 	// 采购费
 	public static final int ITEM_Provisional_Price_Cost = 29;
