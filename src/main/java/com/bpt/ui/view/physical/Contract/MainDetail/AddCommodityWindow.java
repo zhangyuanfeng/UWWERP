@@ -1319,51 +1319,56 @@ public class AddCommodityWindow extends Window {
 	}
 	
 	private String checkPrice() {
-		List<ContractResourcePrice> priceList = provisionalPriceContainer.getItemIds();
-		if (!ObjectUtils.isEmpty(priceList)) {
-	         for (ContractResourcePrice price : priceList) {
-	            List<ResourcePriceQp> priceQpList = price.getResourcePriceQps();
-
-	            if (StringUtils.isTrimEmpty(price.getComponentDetail()))
-	            	return "Provisional Price : The Component Detail can not be null.";
-	            
-	            // 判断是否含有PriceIndex
-	            boolean hasNo = hasNoPriceIndex(price.getComponentDetail());
-	            if (ObjectUtils.isEmpty(priceQpList) && !hasNo) 
-	               return "Provisional Price : The " + price.getComponentName() + " of QP's Precision is greater than 0, and Type can not be null.";
-	            
-	            for (ResourcePriceQp qp : priceQpList) {
-	                if (qp.getPrecisionValue().intValue() <= 0)
-	                	return "Provisional Price : The " + price.getComponentName() + " of "+ qp.getPriceIndexName() +"'s is Precision greater than 0.";
-	                
-	                if (qp.getPeriodTypeId() == null)
-	                	return "Provisional Price : The " + price.getComponentName() + " of "+ qp.getPriceIndexName() +"'s Type can not be null.";
-	            }
-	         }
+		List<ContractResourcePrice> provisionalList = provisionalPriceContainer.getItemIds();
+		List<ContractResourcePrice> finalList = finalPriceContainer.getItemIds();
+		
+		if (ObjectUtils.isEmpty(provisionalList)) {
+			return "Please fill in the Provisional Price.";
 		}
 		
-		priceList = finalPriceContainer.getItemIds();
-	      if (!ObjectUtils.isEmpty(priceList)) {
-	         for (ContractResourcePrice price : priceList) {
-	            List<ResourcePriceQp> priceQpList = price.getResourcePriceQps();
-	            
-	            if (StringUtils.isTrimEmpty(price.getComponentDetail()))
-	            	return "Final Price : The Component Detail can not be null.";
-	            
-	            // 判断是否含有PriceIndex
-	            boolean hasNo = hasNoPriceIndex(price.getComponentDetail());
-	            if (ObjectUtils.isEmpty(priceQpList) && !hasNo) 
-	               return "Final Price : The " + price.getComponentName() + " of QP's Precision is greater than 0, and Type can not be null.";
+		if (ObjectUtils.isEmpty(finalList)) {
+			return "Please fill in the Final Price.";
+		}
+		
+		for (ContractResourcePrice price : provisionalList) {
+            List<ResourcePriceQp> priceQpList = price.getResourcePriceQps();
+
+            if (StringUtils.isTrimEmpty(price.getComponentDetail()))
+            	return "Provisional Price : The Component Detail can not be null.";
+            
+            // 判断是否含有PriceIndex
+            boolean hasNo = hasNoPriceIndex(price.getComponentDetail());
+            if (ObjectUtils.isEmpty(priceQpList) && !hasNo) 
+               return "Provisional Price : The " + price.getComponentName() + " of QP's Precision is greater than 0, and Type can not be null.";
+            
+            for (ResourcePriceQp qp : priceQpList) {
+                if (qp.getPrecisionValue().intValue() <= 0)
+                	return "Provisional Price : The " + price.getComponentName() + " of "+ qp.getPriceIndexName() +"'s is Precision greater than 0.";
+                
+                if (qp.getPeriodTypeId() == null)
+                	return "Provisional Price : The " + price.getComponentName() + " of "+ qp.getPriceIndexName() +"'s Type can not be null.";
+            }
+         }
+		
+		for (ContractResourcePrice price : finalList) {
+            List<ResourcePriceQp> priceQpList = price.getResourcePriceQps();
+            
+            if (StringUtils.isTrimEmpty(price.getComponentDetail()))
+            	return "Final Price : The Component Detail can not be null.";
+            
+            // 判断是否含有PriceIndex
+            boolean hasNo = hasNoPriceIndex(price.getComponentDetail());
+            if (ObjectUtils.isEmpty(priceQpList) && !hasNo) 
+               return "Final Price : The " + price.getComponentName() + " of QP's Precision is greater than 0, and Type can not be null.";
+				
+            for (ResourcePriceQp qp : priceQpList) {
+               if (qp.getPrecisionValue().intValue() <= 0)
+                  return "Final Price : The " + price.getComponentName() + " of "+ qp.getPriceIndexName() +"'s Precision is greater than 0.";
 					
-	            for (ResourcePriceQp qp : priceQpList) {
-	               if (qp.getPrecisionValue().intValue() <= 0)
-	                  return "Final Price : The " + price.getComponentName() + " of "+ qp.getPriceIndexName() +"'s Precision is greater than 0.";
-						
-	               if (qp.getPeriodTypeId() == null)
-	                  return "Final Price : The " + price.getComponentName() + " of "+ qp.getPriceIndexName() +"'s Type can not be null.";
-	            }
-	         }
-	      }
+               if (qp.getPeriodTypeId() == null)
+                  return "Final Price : The " + price.getComponentName() + " of "+ qp.getPriceIndexName() +"'s Type can not be null.";
+            }
+         }
 	      
 		return "";
 	}
