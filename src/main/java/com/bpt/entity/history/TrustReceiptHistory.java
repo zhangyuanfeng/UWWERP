@@ -51,7 +51,7 @@ public class TrustReceiptHistory implements BaseEntityHistory {
 	@Column(name = "update_time")
 	private Date updateTime;
 
-	@Column(name = "truset_receipt_id")
+	@Column(name = "trust_receipt_id")
 	private Integer trustReceiptId;
 
 	private Integer version;

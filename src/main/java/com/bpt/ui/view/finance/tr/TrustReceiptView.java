@@ -1,17 +1,15 @@
 package com.bpt.ui.view.finance.tr;
 
 import java.util.List;
-
 import javax.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
-
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.TrustReceipt;
 import com.bpt.entity.User;
 import com.bpt.service.ItemService;
 import com.bpt.service.TrustReceiptService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.constant.ItemConstants;
@@ -20,11 +18,13 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
@@ -44,7 +44,6 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
 	}
 
 	@PostConstruct
@@ -67,7 +66,6 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 		}
 
 	}
-
 	private void initUI() {
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -121,7 +119,7 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 		table.setColumnHeader("createDate", "Create Date");
 		table.setColumnHeader("updateUser", "Update User");
 		table.setColumnHeader("updateDate", "Update Date");
-
+		table.setColumnHeader("action", "Action");
 		// 信用证编号
 		table.addGeneratedColumn("lcRef", new ColumnGenerator() {
 			@Override
@@ -190,11 +188,62 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 				return null;
 			}
 		});
-		table.setVisibleColumns("id", "lcRef", "status", "account", "amount", "currency", "usageDate", "expireDate");
-		// "createUser", "createDate", "updateUser", "updateDate"
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+
+				Button editBtn=new Button("settle");		
+				editBtn.addStyleName("link");
+				if(trustReceipt.getStatus().getId()==ItemConstants.ITEM_TR_STATUS_ACTIVE){
+					editBtn.setVisible(true);
+				}else{
+					editBtn.setVisible(false);
+				}
+				editBtn.addClickListener(e->{
+					UI.getCurrent().addWindow(buildCommitMessageBox(trustReceipt));
+				});				
+				return editBtn; 
+
+			}
+
+		});
+		table.setVisibleColumns("id", "lcRef", "status", "account", "amount", "currency", "usageDate", "expireDate","action");
 		return table;
 	}
+	public MessageBox buildCommitMessageBox( TrustReceipt trustReceipt){
+		// 消息提示框
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Are you sure you want to modify？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			updateStatus(trustReceipt);
+		});
+		box.setNoBtnEvent(e ->{
+			box.close();
+		});
+		return box;
 
+	}
+	// 更新状态
+	private void updateStatus(TrustReceipt trustReceipt) {
+
+		if(trustReceipt.getStatus().getId()==ItemConstants.ITEM_TR_STATUS_ACTIVE){
+			trustReceipt.getStatus().setId(ItemConstants.ITEM_TR_STATUS_SETTLED);
+			trustReceiptService.save(trustReceipt);
+			updateTable();
+		} 
+
+	}
+	// 刷新Table
+	private void updateTable() {
+		Item status = itemService.findById(ItemConstants.ITEM_TR_STATUS_ACTIVE);
+		container.removeAllItems();
+		container.addAll(trustReceiptService.findByStatus(status));
+
+	}
+	// 创建状态条
 	private MenuBar buildMenuBar() {
 		statusBar = new MenuBar();
 		statusBar.addStyleName("erp-menubar");

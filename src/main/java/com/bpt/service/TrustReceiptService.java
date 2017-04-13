@@ -25,4 +25,8 @@ public class TrustReceiptService {
 	public void save(TrustReceipt trustReceipt){
 		trustReceiptRepository.save(trustReceipt);
 	}
+	
+	public TrustReceipt findById(int id) {
+		return trustReceiptRepository.findOne(id);
+	}
 }
