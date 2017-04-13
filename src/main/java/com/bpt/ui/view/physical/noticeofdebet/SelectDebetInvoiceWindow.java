@@ -3,18 +3,12 @@ package com.bpt.ui.view.physical.noticeofdebet;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-
 import javax.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-
 import com.bpt.entity.Company;
-import com.bpt.entity.Contract;
-import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
-import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.NoticeDebetDetail;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceDetailService;

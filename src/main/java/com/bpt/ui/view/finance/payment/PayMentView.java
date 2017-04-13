@@ -32,7 +32,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 	public final static String PAYMENT_VIEW = "payMentView";
 	private BeanItemContainer<ContractPayment> container;
 	private Table table;
-	
+
 	@Autowired
 	private ItemService itemService;
 	@Autowired
@@ -52,7 +52,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-box-block");
 		mainLayout.setSizeFull();
-		
+
 		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
 		contentLayout.setSpacing(true);
@@ -65,13 +65,13 @@ public class PayMentView extends CustomComponent implements BaseView {
 		table.setSizeFull();
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1.0f);
-       	
+
 		setCompositionRoot(mainLayout);
 		setSizeFull();
 	}
-	
+
 	public void initData(){
-     	Item status = itemService.findById(ItemConstants.ITEM_APPROVED);
+		Item status = itemService.findById(ItemConstants.ITEM_APPROVED);
 		container.removeAllItems();
 		container.addAll(contractPaymentService.findByPaymentStatus(status));
 	}
@@ -79,7 +79,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 	public Table buildTable(){
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-    	container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
+		container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
 		table.setContainerDataSource(container);
 
 		table.setColumnHeader("paymentRef", "Payment Ref");
@@ -103,7 +103,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 				return new Label(elementData.getPaymentRef());
 			}
 		});
-				
+
 		table.addGeneratedColumn("counterParty", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -166,7 +166,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 
 			}
 		});
-		
+
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -180,7 +180,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 					window.initData(elementData);
 					window.setWidth("1200px");
 					UI.getCurrent().addWindow(window);
-				
+
 				});				
 				return horLayout; 
 
@@ -190,13 +190,13 @@ public class PayMentView extends CustomComponent implements BaseView {
 
 		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "status", "payRole",
 				"paymentDueDate", "paymentDate", "requestPaymentDate", "requestBy", "detail","action");
-		
+
 		return table;
 	}
-	
+
 	@Override
 	public void enter(ViewChangeEvent event) {
-
+		initData();
 	}
 
 	@Override
@@ -224,5 +224,5 @@ public class PayMentView extends CustomComponent implements BaseView {
 		container.removeAllItems();
 		container.addAll(contractPaymentService.findByPaymentStatus(status));
 	}
-	
+
 }
