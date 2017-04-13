@@ -404,12 +404,12 @@ LEFT JOIN (
 	GROUP BY
 		contract_id
 ) AS grades ON grades.contract_id = contract.id
-LEFT JOIN (
+INNER JOIN (
 	SELECT
 		contractresource.*, `port`.`name` AS 'disport_name'
 	FROM
 		contractresource
-	LEFT JOIN `port` ON `port`.id = contractresource.discharging_port_id
+	INNER JOIN `port` ON `port`.id = contractresource.discharging_port_id
 ) csource ON contract.id = csource.contract_id
 LEFT JOIN (
 	SELECT

@@ -90,7 +90,7 @@ public class ReceivePayMent extends CustomComponent implements BaseView{
 		table.setColumnHeader("paymentTerm", "Payment Term");
 		table.setColumnHeader("amount", "Amount");
 		table.setColumnHeader("currency", "Currency");
-		//table.setColumnHeader("status", "Status");
+		table.setColumnHeader("paymentStatus", "Status");
 		table.setColumnHeader("payRole", "Payment Role");
 		table.setColumnHeader("bank", "Bank");
 		table.setColumnHeader("bankAccount", "Account");
@@ -105,6 +105,15 @@ public class ReceivePayMent extends CustomComponent implements BaseView{
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
 				return new Label(elementData.getPaymentRef());
+			}
+		});
+		
+		table.addGeneratedColumn("paymentStatus", new ColumnGenerator() { 
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				return new Label(elementData.getPaymentStatus().getName());
+
 			}
 		});
 				
@@ -225,15 +234,15 @@ public class ReceivePayMent extends CustomComponent implements BaseView{
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
 				HorizontalLayout horLayout=new HorizontalLayout();
-				Button editBtn=new Button("Edit");		
-				editBtn.addStyleName("link");
-				horLayout.addComponent(editBtn);		
-				editBtn.addClickListener(e->{
-					EditReceivePayMent window = context.getBean(EditReceivePayMent.class);
-					window.initData(elementData);
-					UI.getCurrent().addWindow(window);
-				
-				});	
+//				Button editBtn=new Button("Edit");		
+//				editBtn.addStyleName("link");
+//				horLayout.addComponent(editBtn);		
+//				editBtn.addClickListener(e->{
+//					EditReceivePayMent window = context.getBean(EditReceivePayMent.class);
+//					window.initData(elementData);
+//					UI.getCurrent().addWindow(window);
+//				
+//				});	
 				
 				Button browseBtn=new Button("Browse");
 				browseBtn.addStyleName("link");	
@@ -247,7 +256,7 @@ public class ReceivePayMent extends CustomComponent implements BaseView{
 			}
 		});
 
-		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "payRole",
+		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "paymentStatus","payRole",
 				"bank","bankAccount","contractId", "paymentDate", "createTime", "createBy","action");
 		
 		return table;
