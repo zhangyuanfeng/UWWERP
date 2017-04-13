@@ -1323,7 +1323,10 @@ public class AddCommodityWindow extends Window {
 		if (!ObjectUtils.isEmpty(priceList)) {
 	         for (ContractResourcePrice price : priceList) {
 	            List<ResourcePriceQp> priceQpList = price.getResourcePriceQps();
-	            		// resourcePriceQPService.findByContractResourcePrice(price);
+
+	            if (StringUtils.isTrimEmpty(price.getComponentDetail()))
+	            	return "Provisional Price : The Component Detail can not be null.";
+	            
 	            // 判断是否含有PriceIndex
 	            boolean hasNo = hasNoPriceIndex(price.getComponentDetail());
 	            if (ObjectUtils.isEmpty(priceQpList) && !hasNo) 
@@ -1343,7 +1346,10 @@ public class AddCommodityWindow extends Window {
 	      if (!ObjectUtils.isEmpty(priceList)) {
 	         for (ContractResourcePrice price : priceList) {
 	            List<ResourcePriceQp> priceQpList = price.getResourcePriceQps();
-	            		// resourcePriceQPService.findByContractResourcePrice(price);
+	            
+	            if (StringUtils.isTrimEmpty(price.getComponentDetail()))
+	            	return "Final Price : The Component Detail can not be null.";
+	            
 	            // 判断是否含有PriceIndex
 	            boolean hasNo = hasNoPriceIndex(price.getComponentDetail());
 	            if (ObjectUtils.isEmpty(priceQpList) && !hasNo) 
