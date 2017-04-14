@@ -33,9 +33,6 @@ import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.FieldEvents.FocusEvent;
 import com.vaadin.event.FieldEvents.FocusListener;
-import com.vaadin.server.FileDownloader;
-import com.vaadin.server.StreamResource;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
@@ -74,6 +71,8 @@ public class MarketElementTmpSearch extends CustomComponent {
 	public void updateData() {
 		selectedMap.clear();
 
+		selectedMap.clear();
+
 		tabsMap.put("Select", VerticalLayout.class.getName());
 		tabsMap.put("Date", Date.class.getName());
 		tabsMap.put("Index Name", String.class.getName());
@@ -103,12 +102,10 @@ public class MarketElementTmpSearch extends CustomComponent {
 	}
 
 	private void initUI() throws ReadOnlyException, UnsupportedEncodingException {
-		setSizeFull();
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.addStyleName("erp-box-block");
-		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 
 		// 选项
@@ -119,11 +116,6 @@ public class MarketElementTmpSearch extends CustomComponent {
 		pagedFilterTable = buildPagedFilterTable();
 		mainLayout.addComponent(pagedFilterTable);
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
-		mainLayout.setExpandRatio(pagedFilterTable, 1);
-
-		pagedFilterTable.addValueChangeListener(e -> {
-			selectedMap.clear();
-		});
 	}
 
 	private CssLayout buildOperationBar() {
@@ -282,10 +274,10 @@ public class MarketElementTmpSearch extends CustomComponent {
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable()
 			throws ReadOnlyException, UnsupportedEncodingException {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		filterTable.setSizeFull();
+		filterTable.setPageLength(10);
+		filterTable.setWidth("100%");
 		filterTable.addStyleName("erp-table erp-table-striped");
 
-		filterTable.setPageLength(10);
 		filterTable.setFilterBarVisible(true);
 
 		filterTable.setSelectable(true);
@@ -298,6 +290,13 @@ public class MarketElementTmpSearch extends CustomComponent {
 
 		filterTable.setFilterDecorator(new MarketElementTmpDecorator());
 		// filterTable.setFilterGenerator(new MarketElementTmpGenerator());
+
+		filterTable.setContainerDataSource(buildContainer());
+
+		filterTable.setVisibleColumns("Select", "Date", "Index Name", "Index Code", "Index Value", "Action");
+
+		filterTable.setFilterFieldVisible("Select", false);
+		filterTable.setFilterFieldVisible("Action", false);
 
 		return filterTable;
 	}

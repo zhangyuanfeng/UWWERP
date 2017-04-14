@@ -18,7 +18,6 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Port;
 import com.bpt.service.CommodityService;
-import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
@@ -58,8 +57,8 @@ public class AddIntentionCommodityWindow extends Window {
 	private CommodityService commodityService;
 	@Autowired
 	private ContractresourceService contractresourceService;
-	@Autowired
-	private ContractresourcePriceService contractresourcePriceService;
+//	@Autowired
+	//private ContractresourcePriceService contractresourcePriceService;
 	@Autowired
 	private ApplicationContext context;
 	@Autowired
@@ -104,9 +103,10 @@ public class AddIntentionCommodityWindow extends Window {
 	}
 
 	private void initUI() {
+		setCaption("Add Commodity");
 		center();
 		setModal(true);
-		setWidth("900px");
+		setWidth("1100px");
 
 		Panel panel = new Panel();
 		setContent(panel);
