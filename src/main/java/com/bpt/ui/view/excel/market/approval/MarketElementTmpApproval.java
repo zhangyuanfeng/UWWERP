@@ -59,7 +59,8 @@ public class MarketElementTmpApproval extends CustomComponent implements BaseVie
 	}
 
 	public void initData() {
-//		marketElementTmpSearch.updateData();
+		marketElementTmpSearch.updateData();
+		
 	}
 
 
