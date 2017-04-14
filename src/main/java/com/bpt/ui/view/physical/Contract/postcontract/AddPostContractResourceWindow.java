@@ -1715,8 +1715,11 @@ public class AddPostContractResourceWindow extends Window{
 		Label demurrageRateLabel = new Label("Demurrage Rate");
 		demurrageRateLabel.addStyleName("erp-form-label");
 		demurrageRateValue = new TextField();
+		/*demurrageRateValue.setRequired(true);
+		demurrageRateValue.setRequiredError("Demurrage Rate can not be null.");*/
 		demurrageRateValue.addStyleName("erp-form-control");
-		
+		/*demurrageRateValue
+		.addValidator(new StringLengthValidator("The Demurrage Rate must be 1-250 characters.", 1, 250, false));*/
 
 		// Latest shipment Date
 		Label latestShipmentDateLabel = new Label("Latest Shipment Date");
