@@ -510,7 +510,17 @@ public class BrowContractDetailWindow extends Window {
 						// 自定义容器
 						ERPPanel commodityInfoPanel = new ERPPanel();
 						// commodityInfoPanel.addStyleName("erp-mr-10");
-						commodityInfoPanel.setHeader("Resource" + i + ": " + resourceItem.getResourceRef());
+						if (contract.getRoleId() != null && contract.getRoleId().getName().equals("Seller")) {
+							StringBuffer sb = new StringBuffer();
+							sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef())
+							.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
+									: resourceItem.getCounterpartyResource().getResourceRef())
+							.append(">");
+
+							commodityInfoPanel.setHeader(sb.toString());
+						} else{
+						   commodityInfoPanel.setHeader("Resource" + i + ": " + resourceItem.getResourceRef());
+						}
 						commodityLayout.addComponent(commodityInfoPanel);
 
 						// gridview
