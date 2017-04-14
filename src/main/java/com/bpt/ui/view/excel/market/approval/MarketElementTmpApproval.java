@@ -15,6 +15,7 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.themes.Reindeer;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -22,7 +23,7 @@ import com.vaadin.ui.VerticalLayout;
 public class MarketElementTmpApproval extends CustomComponent implements BaseView {
 
 	public final static String MARK_ETELEMENT_TMP_APPROVAL = "marketElementTmpApproval";
-	
+
 	@Autowired
 	private ApplicationContext context;
 
@@ -39,29 +40,27 @@ public class MarketElementTmpApproval extends CustomComponent implements BaseVie
 	}
 
 	public void initUI() {
-		setSizeFull();
-
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 
 		TabSheet tabSheet = new TabSheet();
-		tabSheet.addStyleName("erp-tabs2");
+		// tabSheet.addStyleName("erp-tabs2");
+		tabSheet.setStyleName(Reindeer.TABSHEET_MINIMAL);
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
 
 		marketElementTmpSearch = context.getBean(MarketElementTmpSearch.class);
 		tabSheet.addTab(marketElementTmpSearch, "Approval Market Element Book");
-		
+
 		setSizeFull();
 		setCompositionRoot(mainLayout);
 	}
 
 	public void initData() {
-//		marketElementTmpSearch.updateData();
+		// marketElementTmpSearch.updateData();
 	}
-
 
 	public void refresh() {
 		initData();
