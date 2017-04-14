@@ -14,16 +14,12 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.UUID;
-import java.util.Vector;
-
 import javax.annotation.PostConstruct;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
-
 import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.BLMapping;
@@ -36,7 +32,6 @@ import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Port;
-import com.bpt.entity.PriceComponentDetail;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.Ship;
@@ -48,6 +43,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.PortService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
@@ -56,7 +52,6 @@ import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
-import com.google.common.collect.Iterators;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -452,7 +447,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					Button deleteLadingbill = new Button("Delete");
 					deleteLadingbill.setEnabled(checkLadingbill(mapping.getBl()));
 					deleteLadingbill.addClickListener(e -> {
-						deleteLadingbill(mapping);
+						UI.getCurrent().addWindow(buildDeleteMessageBox(mapping));
 					});
 					return deleteLadingbill;
 //				}else{
@@ -514,7 +509,23 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	}
 
 	private List<BLResourceMapping> deleteBLResourceMappings = new ArrayList<>();
-
+	/*  ZCX
+	 *  delete按钮的提示框
+	 */
+	public MessageBox buildDeleteMessageBox(BLResourceMapping mapping){
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete ？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			deleteLadingbill(mapping);
+		});
+		box.setNoBtnEvent(e ->{
+			box.close();
+		});		
+		return box;
+		
+	}
 	private void deleteLadingbill(BLResourceMapping mapping) {
 		// 删除提单资源	
 		for(Iterator<BLResourceMapping> it=bLResourceMappings.iterator();it.hasNext();){
@@ -686,17 +697,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				// Delete Button
 				Button deleteBtn = new Button(FontAwesome.TRASH_O);
 				deleteBtn.addClickListener(e -> {
-					// 删除
-					if (contractEventFile.getId() != null) {
-						contractEventFileService.delete(contractEventFile);
-					}
-
-					// Delete this file from FTP
-					ftpHelper.deleteFile(contractEventFile.getFileLocation());
-
-					contractEventFileList.remove(contractEventFile);
-					contractEventFileContainer.removeAllItems();
-					contractEventFileContainer.addAll(contractEventFileList);
+					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 				return operationLayout;
@@ -705,6 +706,37 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 
 		table.setVisibleColumns("fileName", "fileDescription", "action");
 		return table;
+	}
+	/*  ZCX
+	 *  删除按钮的提示框
+	 */
+	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete ？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			deleteFile(contractEventFile);
+		});
+		box.setNoBtnEvent(e ->{
+			box.close();
+		});		
+		return box;
+		
+	}
+	private void deleteFile(ContractEventFile contractEventFile) {
+
+		// 删除
+		if (contractEventFile.getId() != null) {
+			contractEventFileService.delete(contractEventFile);
+		}
+		// Delete this file from FTP
+		ftpHelper.deleteFile(contractEventFile.getFileLocation());
+
+		contractEventFileList.remove(contractEventFile);
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
+			
 	}
 
 	// 初始化数据

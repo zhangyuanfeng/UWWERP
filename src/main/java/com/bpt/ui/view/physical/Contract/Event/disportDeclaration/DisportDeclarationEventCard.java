@@ -35,6 +35,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractTemplate;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractWordTemplate;
@@ -56,6 +57,7 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
@@ -423,17 +425,8 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 				// Delete Button
 				Button deleteBtn = new Button(FontAwesome.TRASH_O);
 				deleteBtn.addClickListener(e -> {
-					// 删除
-					if (contractEventFile.getId() != null) {
-						contractEventFileService.delete(contractEventFile);
-					}
-
-					// Delete this file from FTP
-					ftpHelper.deleteFile(contractEventFile.getFileLocation());
-
-					contractEventFileList.remove(contractEventFile);
-					contractEventFileContainer.removeAllItems();
-					contractEventFileContainer.addAll(contractEventFileList);
+					// 弹出消息确认框
+					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 				return operationLayout;
@@ -442,6 +435,37 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 
 		table.setVisibleColumns("fileName", "fileDescription", "action");
 		return table;
+	}
+	/*  ZCX
+	 *  删除按钮的提示框
+	 */
+	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete ？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			deleteFile(contractEventFile);
+		});
+		box.setNoBtnEvent(e ->{
+			box.close();
+		});		
+		return box;
+
+	}
+	// 删除方法
+	private void deleteFile(ContractEventFile contractEventFile) {
+		if (contractEventFile.getId() != null) {
+			contractEventFileService.delete(contractEventFile);
+		}
+
+		// Delete this file from FTP
+		ftpHelper.deleteFile(contractEventFile.getFileLocation());
+
+		contractEventFileList.remove(contractEventFile);
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
+			
 	}
 
 	// 输入信息，包括基本字段以及附件

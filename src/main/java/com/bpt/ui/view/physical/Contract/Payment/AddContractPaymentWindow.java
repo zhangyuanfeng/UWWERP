@@ -223,7 +223,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		PaymentRefValue.setRequired(true);
 		PaymentRefValue.setRequiredError("Payment Ref can not be null");
 		PaymentRefValue
-				.addValidator(new StringLengthValidator("The Payment Ref must be 1-50 characters.", 1, 50, false));
+		.addValidator(new StringLengthValidator("The Payment Ref must be 1-50 characters.", 1, 50, false));
 		PaymentRefValue.setImmediate(true);
 		gridLayout.addComponent(PaymentRefValue, 1, 0);
 
@@ -518,23 +518,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				// Delete Button
 				Button deleteBtn = new Button(FontAwesome.TRASH_O);
 				deleteBtn.addClickListener(e -> {
-					// delete
-					if (contractEventFile.getId() == null) {
-						// Delete this file from FTP
-						ftpSource.deleteFile(contractEventFile.getFileLocation());
-					} else {
-						// Delete this file from FTP
-						ftpSource.deleteFile(contractEventFile.getFileLocation());
-						// Delete this file from database
-						contractEventFileService.delete(contractEventFile);
-					}
-					// 从set中删除
-					contractEventFileList.remove(contractEventFile);
-					// 从Map中删除
-					contractEventFileMap.remove(contractEventFile);
-					paymentEventFileContainer.removeAllItems();
-					paymentEventFileContainer.addAll(contractEventFileList);
-					attachmentTable.setPageLength(attachmentTable.getItemIds().size());
+					// 弹出消息确认按钮
+					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
@@ -932,7 +917,42 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		resubmit.setVisible(false);
 		cancel.setVisible(true);
 	}
+	/*  ZCX
+	 *  删除按钮的提示框
+	 */
+	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete ？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			deleteFile(contractEventFile);
+		});
+		box.setNoBtnEvent(e ->{
+			box.close();
+		});		
+		return box;
 
+	}
+	private void deleteFile(ContractEventFile contractEventFile) {
+		if (contractEventFile.getId() == null) {
+			// Delete this file from FTP
+			ftpSource.deleteFile(contractEventFile.getFileLocation());
+		} else {
+			// Delete this file from FTP
+			ftpSource.deleteFile(contractEventFile.getFileLocation());
+			// Delete this file from database
+			contractEventFileService.delete(contractEventFile);
+		}
+		// 从set中删除
+		contractEventFileList.remove(contractEventFile);
+		// 从Map中删除
+		contractEventFileMap.remove(contractEventFile);
+		paymentEventFileContainer.removeAllItems();
+		paymentEventFileContainer.addAll(contractEventFileList);
+		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
+
+	}
 	private List<ContractPaymentDetail> checkDetailTable() {
 		List<ContractPaymentDetail> contractPaymentDetails = new ArrayList<ContractPaymentDetail>();
 
@@ -1032,7 +1052,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		LCValue.setValue(contractPayment.getLc());
 
 		DecimalFormat df = new DecimalFormat("##.###");
-		
+
 		j = 1;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
 			Label invoiceRef = new Label(paymentDetail.getContractInvoice().getInvoiceRef());
@@ -1042,7 +1062,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			}
 			Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
-			
+
 			Label amount = new Label();
 			if (paymentDetail.getContractInvoice().getAmount() != null)
 				amount.setValue(df.format(paymentDetail.getContractInvoice().getAmount()));
@@ -1056,14 +1076,14 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			Label balAmount = new Label();
 			if (bal != null)
 				balAmount.setValue(df.format(balAmount));
-			
+
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 			TextField payAmount = new TextField();
 			payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
 					"The Pay Amount Value is a Double and has 1-3 decimal places."));
 			if (paymentDetail.getAmount() != null)
 				payAmount.setValue(df.format(paymentDetail.getAmount()));
-			
+
 			payAmount.addValueChangeListener(e -> {
 				try {
 					payAmount.validate();
@@ -1170,7 +1190,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		}
 
 		DecimalFormat df = new DecimalFormat("##.###");
-		
+
 		List<ContractPaymentDetail> dtailList = new ArrayList<>();
 
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
@@ -1192,8 +1212,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				}
 				Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
 				Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
-				
-				
+
+
 				Label amount = new Label();
 				if (paymentDetail.getContractInvoice().getAmount() != null)
 					amount.setValue(df.format(paymentDetail.getContractInvoice().getAmount()));
@@ -1202,7 +1222,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				Label balAmount = new Label(bal.toString());
 				if (bal != null)
 					amount.setValue(df.format(bal));
-				
+
 				Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 				TextField payAmount = new TextField();
 				payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",

@@ -31,6 +31,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.LoadingQuantityView;
 import com.bpt.ui.view.physical.Contract.Event.VesselMovement.VesselMovementView;
@@ -415,19 +416,7 @@ public class AddContractEventWindow extends Window {
 				// Delete Button
 				Button deleteBtn = new Button(FontAwesome.TRASH_O);
 				deleteBtn.addClickListener(e -> {
-					// 删除
-					if (contractEventFile.getId() == null) {
-						// Delete this file from FTP
-						ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-					} else {
-						// Delete this file from FTP
-						ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
-						// Delete this file from FTP
-						contractEventFileService.delete(contractEventFile);
-					}
-					contractEventFileList.remove(contractEventFile);
-					contractEventFileContainer.removeAllItems();
-					contractEventFileContainer.addAll(contractEventFileList);
+					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 				return operationLayout;
@@ -650,7 +639,39 @@ public class AddContractEventWindow extends Window {
 		setContent(panel);
 		setModal(true);
 	}
-
+	/*  ZCX
+	 *  删除按钮的提示框
+	 */
+	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete ？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			deleteFile(contractEventFile);
+		});
+		box.setNoBtnEvent(e ->{
+			box.close();
+		});		
+		return box;
+		
+	}
+	private void deleteFile(ContractEventFile contractEventFile) {
+		// 删除
+		if (contractEventFile.getId() == null) {
+			// Delete this file from FTP
+			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+		} else {
+			// Delete this file from FTP
+			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+			// Delete this file from DB
+			contractEventFileService.delete(contractEventFile);
+		}
+		contractEventFileList.remove(contractEventFile);
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
+	
+	}
 	private boolean checkSubmit(Item eventType, Contractresource contractresource) {
 		if (eventType == null || eventType.getId() == null || eventType.getId() == 0) {
 			NotificationUtil.error("Event Type can not be null.");

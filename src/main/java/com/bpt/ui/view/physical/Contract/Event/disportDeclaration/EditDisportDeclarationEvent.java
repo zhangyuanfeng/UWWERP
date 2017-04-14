@@ -32,6 +32,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.FileTemplateService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
 import com.bpt.ui.view.physical.Contract.MainDetail.template.ContractExcelTemplate;
@@ -71,7 +72,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 	private ResourceInfoCard resoruceInfoCard;
 	private VerticalLayout cardLayout;
 	private Button submit;
-	
+
 	private List<DisportDeclarationCard> cards = new ArrayList<>();
 	private Map<Integer, BigDecimal> countQtyBill = new HashMap<Integer, BigDecimal>();
 
@@ -102,33 +103,33 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Button createFileBtn;
 	private ComboBox fileTemplateComboBox;
-	
+
 	private Contractresource resource;
 
 	public EditDisportDeclarationEvent(@Autowired ApplicationContext context){
 		this.context=context;
-		
+
 		contractShipmentEventService=context.getBean(ContractShipmentEventService.class);
 		blResourceMappingService=context.getBean(BLResourceMappingService.class);
 		blDDMappingService = context.getBean(BLDDMappingService.class);
 		disportDeclarationService=context.getBean(DisportDeclarationService.class);
 		fileTemplateService=context.getBean(FileTemplateService.class);
 		contractEventFileService=context.getBean(ContractEventFileService.class);
-		
+
 		initUI();
 		initEvent();
 		initData();
-		
+
 		cardLayout.removeAllComponents();
 	}
 
 	// 初始化数据
 	public void init(ContractShipmentEvent contractShipmentEvent) {
 		this.contractShipmentEvent = contractShipmentEvent;
-		
+
 		// 设置资源信息
-		 this.resource = contractShipmentEvent.getContractresource();
-				
+		this.resource = contractShipmentEvent.getContractresource();
+
 		// 设置船信息
 		Item eventType = new Item();
 		eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
@@ -141,7 +142,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 				break;
 			}
 		}
-		
+
 		disportDeclaration = new DisportDeclaration();
 		disportDeclaration.setResource(resource);
 
@@ -152,7 +153,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		eventInfoCard.init(contractShipmentEvent);
 		// 设置资源信息
 		resoruceInfoCard.init(resource, loadTotalQty, ship);
-		
+
 		// 设置附件信息
 		// 初始化附件
 		contractEventFileList.clear();
@@ -165,7 +166,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		if (ObjectUtils.isEmpty(disportDeclarationList)) {
 			DisportDeclaration disportDeclaration = new DisportDeclaration();
 			disportDeclaration.setResource(resource);
-			
+
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
 			card.init(disportDeclaration, countQtyBill, EditDisportDeclarationEvent.this);
 			cardLayout.addComponent(card);
@@ -178,7 +179,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 				cards.add(card);
 			}
 		}
-		
+
 		List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
 		if (!ObjectUtils.isEmpty(ladingbillList)) {
 			for (Ladingbill lb : ladingbillList) {
@@ -196,22 +197,22 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
 	}
 
-/*	@PostConstruct
+	/*	@PostConstruct
 	private void init() {
 		initUI();
 		initEvent();
 		initData();
-		
+
 		cardLayout.removeAllComponents();
 	}
-*/
+	 */
 	private void initUI() {
 
 		// 自定义容器
 		Panel panel = new Panel();
 		setContent(panel);
 		setModal(true);
-		
+
 		VerticalLayout mainLayout = new VerticalLayout();
 		panel.setContent(mainLayout);
 		mainLayout.setWidth("100%");
@@ -221,12 +222,12 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		// 输入信息
 		HorizontalLayout infoLayout = buildMainLayout();
 		mainLayout.addComponent(infoLayout);
-		
+
 		// 按钮
 		VerticalLayout operateLayout = new VerticalLayout();
 		mainLayout.addComponent(operateLayout);
 		operateLayout.setWidth("100%");
-		
+
 		Button addDisportDeclaration = new Button("New Disport Declaration");
 		operateLayout.addComponent(addDisportDeclaration);
 		operateLayout.setComponentAlignment(addDisportDeclaration, Alignment.BOTTOM_RIGHT);
@@ -246,12 +247,12 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 					}
 				}
 			}
-			
+
 			if (!Balance) {
 				NotificationUtil.error("All Bill has been allocated.");
 				return ;
 			}
-			
+
 			// 未分配完可以继续分配
 			DisportDeclarationCard card = context.getBean(DisportDeclarationCard.class);
 			DisportDeclaration disportDeclaration = new DisportDeclaration();
@@ -260,7 +261,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 			cardLayout.addComponent(card);
 			cards.add(card);
 		});
-		
+
 		VerticalLayout layoutLayout = new VerticalLayout();
 		mainLayout.addComponent(layoutLayout);
 		layoutLayout.setWidth("100%");
@@ -268,7 +269,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		cardLayout = new VerticalLayout();
 		layoutLayout.addComponent(cardLayout);
 		layoutLayout.setExpandRatio(cardLayout, 1f);
-		
+
 		submit = new Button("Submit");
 		submit.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(submit);
@@ -342,17 +343,17 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		});
 
 		submit.addClickListener(e -> {
-			    if (!checkSubmit()) {
-			    	return ;
-			    }
-			    
-			    for (DisportDeclarationCard card_c : cards) {
-			    	if (!card_c.checkSubmit())
-						return ;
-				}
-			    
-			    submit();
-			    submitAfter();
+			if (!checkSubmit()) {
+				return ;
+			}
+
+			for (DisportDeclarationCard card_c : cards) {
+				if (!card_c.checkSubmit())
+					return ;
+			}
+
+			submit();
+			submitAfter();
 		});
 	}
 
@@ -455,17 +456,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 				// Delete Button
 				Button deleteBtn = new Button(FontAwesome.TRASH_O);
 				deleteBtn.addClickListener(e -> {
-					// 删除
-					if (contractEventFile.getId() != null) {
-						contractEventFileService.delete(contractEventFile);
-					}
-
-					// Delete this file from FTP
-					ftpHelper.deleteFile(contractEventFile.getFileLocation());
-
-					contractEventFileList.remove(contractEventFile);
-					contractEventFileContainer.removeAllItems();
-					contractEventFileContainer.addAll(contractEventFileList);
+					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));
 				});
 				operationLayout.addComponents(downloadButton, deleteBtn);
 				return operationLayout;
@@ -475,7 +466,38 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		table.setVisibleColumns("fileName", "fileDescription", "action");
 		return table;
 	}
+	/*  ZCX
+	 *  删除按钮的提示框
+	 */
+	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete ？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			deleteFile(contractEventFile);
+		});
+		box.setNoBtnEvent(e ->{
+			box.close();
+		});		
+		return box;
+		
+	}
+	// 删除按钮的点击事件
+	public void deleteFile(ContractEventFile contractEventFile){
 
+		// 删除
+		if (contractEventFile.getId() != null) {
+			contractEventFileService.delete(contractEventFile);
+		}
+		// Delete this file from FTP
+		ftpHelper.deleteFile(contractEventFile.getFileLocation());
+
+		contractEventFileList.remove(contractEventFile);
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
+	
+	}
 	// 输入信息，包括基本字段以及附件
 	private HorizontalLayout buildMainLayout() {
 
@@ -488,11 +510,11 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		mainLayout.addComponent(leftLayout);
 		leftLayout.setSpacing(true);
 		leftLayout.setWidth("90%");
-		
+
 		eventInfoCard = new EventInfoCard();
 		leftLayout.addComponent(eventInfoCard);
 		eventInfoCard.setCaption("Event Info");
-		
+
 		resoruceInfoCard = new ResourceInfoCard();
 		leftLayout.addComponent(resoruceInfoCard);
 		resoruceInfoCard.setCaption("ResourceLayout Info");
@@ -503,13 +525,13 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 
 		return mainLayout;
 	}
-	
+
 	public boolean checkSubmit() {
 		if (ObjectUtils.isEmpty(cards)) {
 			NotificationUtil.error(resource.getResourceRef() + " Resource have at least one Disport Declaration.");
 			return false;
 		}
-		
+
 		List<Ladingbill> ladingbillList = blResourceMappingService.findBLByResource(resource);
 		if (!ObjectUtils.isEmpty(ladingbillList)) {
 			for (Ladingbill lb : ladingbillList) {
@@ -530,7 +552,7 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 				}
 			}
 		}
-		
+
 		return true;
 	}
 
@@ -539,14 +561,14 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 			NotificationUtil.error(resource.getResourceRef() + " Resource have at least one Disport Declaration.");
 			return ;
 		}
-		
+
 		contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-		
+
 		// 保存
 		for (DisportDeclarationCard card : cards) {
 			card.submit();
 		}
-		
+
 		NotificationUtil.success("Sumbit success!");
 	}
 
@@ -555,13 +577,13 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 		cards.remove(card);
 		cardLayout.removeComponent(card);
 	}
-	
+
 	@Override
 	public void refreshCountQtyBill(Map<Integer, BigDecimal> alterQtyBill) {
-//		countQtyBill.clear();
+		//		countQtyBill.clear();
 		countQtyBill.putAll(alterQtyBill);
 	}
-	
+
 	public List<DisportDeclarationCard> getCards() {
 		return cards;
 	}
@@ -577,10 +599,10 @@ public class EditDisportDeclarationEvent extends Window implements DisportDeclar
 	public void setCountQtyBill(Map<Integer, BigDecimal> countQtyBill) {
 		this.countQtyBill = countQtyBill;
 	}
-	
+
 	public void submitAfter() {
-	    close();
-	  	UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+		close();
+		UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 		ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 		ContractDetailEventView eventView = view.getContractDetailEventView();
 		view.setSelectedTab(eventView);
