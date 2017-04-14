@@ -187,7 +187,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		RemoveButton.addStyleName("erp-btn erp-primary");
 		RemoveButton.addClickListener(e -> {
 			// 调用删除提示
-			buildCommitMessageBox();
+			UI.getCurrent().addWindow(buildCommitMessageBox());
 		});
 
 
