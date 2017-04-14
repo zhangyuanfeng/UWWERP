@@ -311,7 +311,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 
 	@Override
 	public String getPathName() {
-		return "LC Book";
+		return "LC Pending Update";
 	}
 
 	@Override
