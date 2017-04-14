@@ -1213,8 +1213,10 @@
   .erp-messageBox-content .erp-messageBox-msg{
     text-align: center;
     display: inline-block;
-    width:auto !important;
+    //width:auto !important;
     font-size:18px;
+    width:90% !important;
+    word-break:break-all;
   }
   .erp-messageBox-btnbar{
     height:50px;

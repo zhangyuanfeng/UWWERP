@@ -12015,8 +12015,9 @@ div.v-layout.v-horizontal.v-widget {
 .steward .erp-messageBox-content .erp-messageBox-msg {
 	text-align: center;
 	display: inline-block;
-	width: auto !important;
 	font-size: 18px;
+	width: 90% !important;
+	word-break: break-all;
 }
 
 .steward .erp-messageBox-btnbar {

@@ -133,6 +133,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label paymentTermsRemarksLabel;
 	private Label ciqDueDateLabel;
 	private Label offerConfirmationDate;
+	private Label createDate;
 	private Label status;
 	private Label offerCounterparty;
 	private Label role;
@@ -177,6 +178,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label statusValue;
 	private ComboBox offerCounterpartyValue;
 	private DateField offerConfirmationDateValue;
+	private DateField createDateValue;
 	private TextField ciqDueDateValue;
 	private TextArea paymentTermsRemarksValue;
 	private TextArea strategyValue;
@@ -863,16 +865,27 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(ContractDate, 0, 3);
 		mainInfo.addComponent(contractDateValue, 1, 3);
 
-		// Offer Confirmation Date
+		// Offer Confirmation Date隐藏掉BE-483,在此位置上放了录入日期BE-482
 		Label offerConfirmationDate = new Label("Offer Confirmation Date:");
+		offerConfirmationDate.setVisible(false);
 		offerConfirmationDate.addStyleName("erp-form-label");
-		mainInfo.addComponent(offerConfirmationDate, 2, 3);
-
+		//mainInfo.addComponent(offerConfirmationDate, 2, 3);
 		offerConfirmationDateValue = new DateField();
+		offerConfirmationDateValue.setVisible(false);
 		offerConfirmationDateValue.addStyleName("erp-form-control");
 		offerConfirmationDateValue.setDateFormat("yyyy-MM-dd");
 		offerConfirmationDateValue.setValue(contract.getOfferConfirmationDate());
-		mainInfo.addComponent(offerConfirmationDateValue, 3, 3);
+		//mainInfo.addComponent(offerConfirmationDateValue, 3, 3);
+		
+		//录入日期，BE-482
+		Label createDateLabel=new Label("Create Date");		
+		createDateLabel.addStyleName("erp-form-label");
+		mainInfo.addComponent(createDateLabel, 2, 3);
+		createDateValue=new DateField();
+		createDateValue.addStyleName("erp-form-control");
+		createDateValue.setDateFormat("yyyy-MM-dd");
+		createDateValue.setValue(contract.getCreateTime());
+		mainInfo.addComponent(createDateValue, 3, 3);
 
 		// Contract Type
 		Label ContractType = new Label("Contract Type:");
@@ -1150,6 +1163,7 @@ public class ContractDetailMainView extends CustomComponent {
 			regardCounterpartyValue.setEnabled(false);
 			BrokerValue.setEnabled(false);
 			offerConfirmationDateValue.setEnabled(false);
+			createDateValue.setEnabled(false);
 			contractTypeValue.setEnabled(false);
 			CounterpartyRefValue.setEnabled(false);
 			ciqDueDateValue.setEnabled(false);
@@ -1170,6 +1184,7 @@ public class ContractDetailMainView extends CustomComponent {
 			regardCounterpartyValue.setEnabled(true);
 			BrokerValue.setEnabled(true);
 			offerConfirmationDateValue.setEnabled(true);
+			createDateValue.setEnabled(false);
 			contractTypeValue.setEnabled(true);
 			CounterpartyRefValue.setEnabled(true);
 			ciqDueDateValue.setEnabled(true);
@@ -1354,11 +1369,12 @@ public class ContractDetailMainView extends CustomComponent {
 		else
 			contract.setOfferCounterparty((Company) offerCounterpartyValue.getValue());
 
-		if (offerConfirmationDateValue.getValue() == null)
+/*		if (offerConfirmationDateValue.getValue() == null)
 			contract.setOfferConfirmationDate(null);
 		else
 			contract.setOfferConfirmationDate(offerConfirmationDateValue.getValue());
-
+*/		
+		
 		if (ciqDueDateValue.getValue() != null && !ciqDueDateValue.getValue().equals(""))
 			contract.setCiqDueDate(Integer.parseInt(ciqDueDateValue.getValue()));
 		else
@@ -1484,13 +1500,23 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(ContractDate, 0, 3);
 		mainInfo.addComponent(contractDate, 1, 3);
 
-		// Offer Confirmation Date
+		// Offer Confirmation Date隐藏掉BE-483,在此位置上放了录入日期BE-482
 		Label OfferConfirmationDate = new Label("Offer Confirmation Date:");
+		OfferConfirmationDate.setVisible(false);
 		OfferConfirmationDate.addStyleName("erp-control-label");
-		mainInfo.addComponent(OfferConfirmationDate, 2, 3);
+		//mainInfo.addComponent(OfferConfirmationDate, 2, 3);
 		offerConfirmationDate = new Label();
+		offerConfirmationDate.setVisible(false);
 		offerConfirmationDate.addStyleName("erp-form-control");
-		mainInfo.addComponent(offerConfirmationDate, 3, 3);
+		//mainInfo.addComponent(offerConfirmationDate, 3, 3);
+				
+		//录入日期，BE-482
+		Label createDateLabel=new Label("Create Date:");		
+		createDateLabel.addStyleName("erp-control-label");
+		mainInfo.addComponent(createDateLabel, 2, 3);
+		createDate=new Label();
+		createDate.addStyleName("erp-form-control");
+		mainInfo.addComponent(createDate, 3, 3);
 
 		// Contract Type
 		Label ContractType = new Label("Contract Type:");
@@ -1653,9 +1679,14 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getContractDate() != null)
 			contractDate.setValue(sdf.format(contract.getContractDate()));
 
-		offerConfirmationDate.setValue(null);
+		/*offerConfirmationDate.setValue(null);
 		if (contract.getOfferConfirmationDate() != null)
-			offerConfirmationDate.setValue(sdf.format(contract.getOfferConfirmationDate()));
+			offerConfirmationDate.setValue(sdf.format(contract.getOfferConfirmationDate()));*/
+		
+		createDate.setValue(null);
+		if(contract.getCreateTime()!=null){
+			createDate.setValue(sdf.format(contract.getCreateTime()));
+		}
 
 		contractType.setValue(null);
 		if (contract.getContractTypeId() != null)
