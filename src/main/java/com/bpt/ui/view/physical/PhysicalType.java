@@ -23,7 +23,7 @@ public enum PhysicalType {
 	CONTRACTiNTENTION_VIEW("Offer",IntentionView.INTENTION_VIEW,"Offer Book"),
 	CONTRACT_VIEW("Contract", ContractView.CONTRACT_VIEW, "Contract Book"),
 	COST_VIEW("Cost", CostView.CONTRACTCOST_VIEW, "Cost Book"),
-	LC_VIEW("LC", LCView.LC_VIEW, "L/C Book"),
+	LC_VIEW("LC", LCView.LC_VIEW, "LC Book"),
 	INVOICE_VIEW("Invoice", InvoiceView.INVOICE_VIEW, "Invoice Book"),
 	PAYMENT_VIEW("Payment", PaymentView.PAYMENT_VIEW, "Payment Book"),
 	CONFIRMPAYMENT_VIEW("Confirm Payment", ConfirmPaymentView.CONFIRMPAYMENT_VIEW, "Confirm Payment Book"),
