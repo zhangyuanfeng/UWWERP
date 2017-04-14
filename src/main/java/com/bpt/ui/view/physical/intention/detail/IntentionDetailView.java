@@ -217,6 +217,12 @@ public class IntentionDetailView extends CustomComponent {
  	   
 		// 审批
 		postBtn.addClickListener(e -> {
+			// 先判断是否有资源
+			if (commodityLayout == null || commodityLayout.getComponentCount() == 0) {
+				// 提示当前意向下没有资源, 不可post
+				NotificationUtil.error("No resources under current intent, not Post.");
+				return;
+			}
 			contract.setOfferConfirmationDate(new Date());
 			contractService.save(contract);
 			
