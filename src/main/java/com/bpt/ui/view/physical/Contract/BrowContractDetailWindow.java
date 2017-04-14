@@ -57,6 +57,7 @@ public class BrowContractDetailWindow extends Window {
 	private Label paymentTermsRemarksLabel;
 	private Label ciqDueDateLabel;
 	private Label offerConfirmationDate;
+	private Label createDate;
 	private Label status;
 	private Label offerCounterparty;
 	private Label role;
@@ -230,10 +231,18 @@ public class BrowContractDetailWindow extends Window {
 				// Offer Confirmation Date
 				Label OfferConfirmationDate = new Label("Offer Confirmation Date:");
 				OfferConfirmationDate.addStyleName("erp-control-label");
-				mainInfo.addComponent(OfferConfirmationDate, 2, 3);
+				//mainInfo.addComponent(OfferConfirmationDate, 2, 3);
 				offerConfirmationDate = new Label();
 				offerConfirmationDate.addStyleName("erp-form-control");
-				mainInfo.addComponent(offerConfirmationDate, 3, 3);
+				//mainInfo.addComponent(offerConfirmationDate, 3, 3);
+				
+				//createDate
+				Label createDateLabel=new Label("Create Date:");
+				createDateLabel.addStyleName("erp-control-label");
+				mainInfo.addComponent(createDateLabel, 2, 3);
+				createDate=new Label();
+				createDate.addStyleName("erp-form-control");
+				mainInfo.addComponent(createDate, 3, 3);				
 
 				// Contract Type
 				Label ContractType = new Label("Contract Type:");
@@ -436,9 +445,14 @@ public class BrowContractDetailWindow extends Window {
 		if (contract.getContractDate() != null)
 			contractDate.setValue(sdf.format(contract.getContractDate()));
 
-		offerConfirmationDate.setValue(null);
+/*		offerConfirmationDate.setValue(null);
 		if (contract.getOfferConfirmationDate() != null)
 			offerConfirmationDate.setValue(sdf.format(contract.getOfferConfirmationDate()));
+*/		
+		createDate.setValue(null);
+		if(contract.getCreateTime()!=null){
+			createDate.setValue(sdf.format(contract.getCreateTime()));
+		}
 
 		contractType.setValue(null);
 		if (contract.getContractTypeId() != null)
