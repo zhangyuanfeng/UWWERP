@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import javax.annotation.PostConstruct;
 import org.activiti.engine.FormService;
@@ -757,8 +758,9 @@ public class IntentionDetailView extends CustomComponent {
 			
 		if (contract.getOfferType() != null)
 			offerTypeLLabel.setValue(contract.getOfferType().getName());
-		if (contract.getOfferDate() != null) {
-			SimpleDateFormat formate = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss");
+		if (contract.getOfferDate() != null) {	
+			//时间格式加上“hh:MM:ss”时，显示的并不是数据库里的时间，暂时屏蔽，只显示到日
+			SimpleDateFormat formate = new SimpleDateFormat("yyyy-MM-dd ",Locale.US);			 
 			offerDateLLabel.setValue(formate.format(contract.getOfferDate()));
 		}
 		if (contract.getOperationUserId() != null)

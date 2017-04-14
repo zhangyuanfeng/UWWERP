@@ -5,7 +5,6 @@ import java.util.List;
 
 import javax.annotation.PostConstruct;
 
-import org.activiti.bpmn.model.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -27,7 +26,6 @@ import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
-import com.sun.mail.handlers.text_html;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -319,6 +317,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		offerDateLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(offerDateLabel, 2, 2);
 		offerDateDateField = new DateField();
+		offerDateDateField.setValue(new Date());
 		offerDateDateField.addStyleName("erp-form-control");
 		offerDateDateField.setRequired(true);
 		offerDateDateField.setRequiredError("Offer Date can not be null.");
