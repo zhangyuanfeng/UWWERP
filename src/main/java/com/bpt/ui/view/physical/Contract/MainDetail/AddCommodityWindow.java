@@ -458,6 +458,11 @@ public class AddCommodityWindow extends Window {
 					} else {
 						submit.setEnabled(true);
 					}
+				}else {
+					Calendar c = Calendar.getInstance();
+					c.setTime(laycanStartDateValue.getValue());
+					c.set(Calendar.DAY_OF_YEAR, c.get(Calendar.DAY_OF_YEAR) + 9);
+					laycanEndDateValue.setValue(c.getTime());
 				}
 
 				if (latestShipmentDateValue.getValue() != null) {
@@ -1253,8 +1258,30 @@ public class AddCommodityWindow extends Window {
 				return;
 			}
 			
+			if (laycanStartDateValue.getValue() == null && latestShipmentDateValue.getValue() == null
+					&& latestArrivalPeriodDateValue.getValue() == null) {
+				NotificationUtil.error("Laycan Dates, Latest Shipment Date, Lastest Arrival Date must have at least one set.");
+				return;
+			}
+
+			if (laycanStartDateValue.getValue() != null && laycanEndDateValue.getValue() == null) {
+				NotificationUtil.error("Laycan End Date can not be null.");
+				return;
+			}
+			
 			if(incotermsValue.getValue() == null){
 				Notification.show("Incoterms can not be null.");
+				return;
+			}
+			
+			if (laycanStartDateValue.getValue() == null && latestShipmentDateValue.getValue() == null
+					&& latestArrivalPeriodDateValue.getValue() == null) {
+				NotificationUtil.error("Laycan Dates, Latest Shipment Date, Lastest Arrival Date must have at least one set.");
+				return;
+			}
+			
+			if (laycanStartDateValue.getValue() != null && laycanEndDateValue.getValue() == null) {
+				NotificationUtil.error("Laycan End Date can not be null.");
 				return;
 			}
 
