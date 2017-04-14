@@ -1249,13 +1249,13 @@ public class AddCommodityWindow extends Window {
 				return;
 			}
 
-			msg = checkPrice();
+/*			msg = checkPrice();
 			if (!StringUtils.isTrimEmpty(msg)) {
 				Notification.show(msg);
 				submit.setEnabled(true);
 				return;
 			}
-			
+*/			
 			if(incotermsValue.getValue() == null){
 				Notification.show("Incoterms can not be null.");
 				return;
