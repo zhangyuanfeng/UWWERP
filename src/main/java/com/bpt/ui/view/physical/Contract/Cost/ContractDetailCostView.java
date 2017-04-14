@@ -309,7 +309,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				if (elementData.getCompany().getCompanyCode() == null)
+				if (elementData.getCompany() == null
+						|| elementData.getCompany().getCompanyCode() == null)
 					return null;
 
 				return new Label(elementData.getCompany().getCompanyCode());
@@ -354,6 +355,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				HorizontalLayout operationLayout = new HorizontalLayout();
 
 				Button BrowseBtn = new Button("Browse");
+				operationLayout.addComponents(BrowseBtn);
 				BrowseBtn.setStyleName("link");
 				BrowseBtn.addClickListener(e -> {
 					BrowseContractCostWindow browseContractCostWindow = new BrowseContractCostWindow();
@@ -361,7 +363,20 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 					browseContractCostWindow.setWidth("500px");
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
-				operationLayout.addComponents(BrowseBtn);
+				
+				if (elementData.getStatus() != null
+						&& elementData.getStatus().getId() == ItemConstants.ITEM_COST_DRAFT) {
+					Button editButton = new Button("Edit");
+					operationLayout.addComponent(editButton);
+					editButton.addStyleName("link erp-txt-blue");
+					editButton.addClickListener(e -> {
+						AddCostWindow addCostWindow = new AddCostWindow(context, ContractDetailCostView.this);
+						addCostWindow.initEditData(elementData);
+						addCostWindow.setWidth("1200");
+						UI.getCurrent().addWindow(addCostWindow);
+					});
+				}
+				
                 //不是cancel状态的显示cancel按钮
 				if (!(elementData.getStatus()!=null && elementData.getStatus().getId() == ItemConstants.ITEM_COST_CANCEL)) {
 					costCancel = new Button("Cancel");

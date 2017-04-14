@@ -73,14 +73,15 @@ public class AddCostWindow extends Window {
 	private TextField amountValue;
 	private ComboBox currencyValue;
 	private TextField detailValue;
-	private Button submit;
 	private ComboBox costCenterValue;
 	private ComboBox contractValue;
 	private ComboBox paymentTermValue;
 	private Table attachmentTable;
 	private BeanItemContainer<Item> paymentTermContainer;
-
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
+	
+	private Button save;
+	private Button submit;
 
 	private ItemService itemService;
 
@@ -174,10 +175,12 @@ public class AddCostWindow extends Window {
 
 			try {
 				contractValue.validate();
+				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				contractValue.setValidationVisible(true);
+				save.setEnabled(false);
 				submit.setEnabled(false);
 			}
 		});
@@ -191,10 +194,12 @@ public class AddCostWindow extends Window {
 		costCenterValue.addValueChangeListener(e -> {
 			try {
 				costCenterValue.validate();
+				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				costCenterValue.setValidationVisible(true);
+				save.setEnabled(false);
 				submit.setEnabled(false);
 			}
 		});
@@ -218,10 +223,12 @@ public class AddCostWindow extends Window {
 		costTypeValue.addValueChangeListener(e -> {
 			try {
 				costTypeValue.validate();
+				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				costTypeValue.setValidationVisible(true);
+				save.setEnabled(false);
 				submit.setEnabled(false);
 			}
 		});
@@ -241,10 +248,12 @@ public class AddCostWindow extends Window {
 		counterpartyValue.addValueChangeListener(e -> {
 			try {
 				counterpartyValue.validate();
+				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				counterpartyValue.setValidationVisible(true);
+				save.setEnabled(false);
 				submit.setEnabled(false);
 			}
 		});
@@ -257,10 +266,12 @@ public class AddCostWindow extends Window {
 		costDateValue.addValueChangeListener(e -> {
 			try {
 				costDateValue.validate();
+				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				costDateValue.setValidationVisible(true);
+				save.setEnabled(false);
 				submit.setEnabled(false);
 			}
 		});
@@ -279,10 +290,12 @@ public class AddCostWindow extends Window {
 				}else{
 					amountValue.setEnabled(true);
 				}
+				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				unitPriceValue.setValidationVisible(true);
+				save.setEnabled(false);
 				submit.setEnabled(false);
 			}
 
@@ -302,10 +315,12 @@ public class AddCostWindow extends Window {
 				}else{
 					amountValue.setEnabled(true);
 				}
+				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				quantityValue.setValidationVisible(true);
+				save.setEnabled(false);
 				submit.setEnabled(false);
 			}
 
@@ -321,10 +336,12 @@ public class AddCostWindow extends Window {
 		amountValue.addValueChangeListener(e -> {
 			try {
 				amountValue.validate();
+				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				amountValue.setValidationVisible(true);
+				save.setEnabled(false);
 				submit.setEnabled(false);
 			}
 		});
@@ -346,10 +363,12 @@ public class AddCostWindow extends Window {
 		currencyValue.addValueChangeListener(e -> {
 			try {
 				currencyValue.validate();
+				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				currencyValue.setValidationVisible(true);
+				save.setEnabled(false);
 				submit.setEnabled(false);
 			}
 		});
@@ -361,10 +380,12 @@ public class AddCostWindow extends Window {
 		detailValue.addValueChangeListener(e -> {
 			try {
 				detailValue.validate();
+				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				detailValue.setValidationVisible(true);
+				save.setEnabled(false);
 				submit.setEnabled(false);
 			}
 		});
@@ -384,10 +405,12 @@ public class AddCostWindow extends Window {
 		paymentTermValue.addValueChangeListener(e -> {
 			try {
 				paymentTermValue.validate();
+				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				paymentTermValue.setValidationVisible(true);
+				save.setEnabled(false);
 				submit.setEnabled(false);
 			}
 		});
@@ -547,7 +570,51 @@ public class AddCostWindow extends Window {
 				paymentEventFileContainer.addAll(contractEventFileList);
 			}
 		});
+		
+		// 操作Layout
+		HorizontalLayout actionLayout = new HorizontalLayout();
+		actionLayout.addStyleName("erp-mb-15");
 
+		save = new Button("Save");
+		save.addStyleName("erp-btn erp-dark");
+		
+		save.addClickListener(e -> {
+			save.setEnabled(false);
+			
+			try {
+				contractValue.validate();
+				costCenterValue.validate();
+				costTypeValue.validate();
+				counterpartyValue.validate();
+				costDateValue.validate();
+				quantityValue.validate();
+				amountValue.validate();
+				currencyValue.validate();
+				detailValue.validate();
+				paymentTermValue.validate();
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				contractValue.setValidationVisible(true);
+				costCenterValue.setValidationVisible(true);
+				costTypeValue.setValidationVisible(true);
+				counterpartyValue.setValidationVisible(true);
+				quantityValue.setValidationVisible(true);
+				amountValue.setValidationVisible(true);
+				currencyValue.setValidationVisible(true);
+				detailValue.setValidationVisible(true);
+				paymentTermValue.setValidationVisible(true);
+				
+				save.setEnabled(true);
+				
+				return ;
+			}
+			
+			// 存储Cost相关数据
+			saveCost();
+
+			commitAfter();
+		});
+		
 		// 提交
 		submit = new Button("Submit");
 		submit.addStyleName("erp-btn erp-dark");
@@ -578,96 +645,15 @@ public class AddCostWindow extends Window {
 				currencyValue.setValidationVisible(true);
 				detailValue.setValidationVisible(true);
 				paymentTermValue.setValidationVisible(true);
+				
 				submit.setEnabled(true);
 				
 				return ;
 			}
-
-			if (contractValue.getValue() == null) {
-				NotificationUtil.error("Contract can not be null!");
-				return;
-			}
-
-			if(costTypeValue.getValue() == null || costTypeValue.getValue().equals("")){
-				NotificationUtil.error("Cost Type can not be null.");
-				return;
-			}
 			
-			
-			String costCenter = "";
-			if (costCenterValue.getValue() != null)
-				costCenter = costCenterValue.getValue().toString();
+			// 存储Cost相关数据
+			saveCost();
 
-			Contractresource contractresource = contractresourceService.findByResourceRef(costCenter);
-			Contract contract = (Contract) contractValue.getValue();
-
-			if (contractCost == null) {
-				contractCost = new ContractCost();
-
-				contractCost.setContract(contract);
-				contractCost.setPayedAmount(0.0);
-				contractCost.setRequestedAmount(0.0);
-			}
-
-			// 2017-02-14 BE-32
-			if (contractCost.getId() == null) {
-				contractCost.setCreateBy(getCurrentUser());
-				contractCost.setCreateTime(new Date());
-			}
-
-			contractCost.setUpdateBy(getCurrentUser());
-			contractCost.setUpdateTime(new Date());
-			contractCost.setDate(costDateValue.getValue());
-
-			if (costTypeValue.getValue() != null)
-				contractCost.setCostType((Item) costTypeValue.getValue());
-
-			if (counterpartyValue.getValue() != null)
-				contractCost.setCompany((Company) counterpartyValue.getValue());
-
-			if (currencyValue.getValue() != null)
-				contractCost.setCurrency((Item) currencyValue.getValue());
-
-			if (paymentTermValue.getValue() != null)
-				contractCost.setPaymentTerm((Item) paymentTermValue.getValue());
-
-			if (!detailValue.getValue().trim().equals(""))
-				contractCost.setDetail(detailValue.getValue());
-
-			if (!unitPriceValue.getValue().equals(""))
-				contractCost.setUnit_price(new Double(unitPriceValue.getValue()));
-
-			if (quantityValue.getValue() != null && (!quantityValue.getValue().equals("")))
-				contractCost.setQuantity(new Double(quantityValue.getValue()));
-
-			if (amountValue.getValue() != null && (!amountValue.getValue().equals("")))
-				contractCost.setAmount(new Double(amountValue.getValue()));
-
-			if (!costCenter.equals(contract.getContractId())) {
-				contractCost.setContractresource(contractresource);
-			}
-
-			Item status = new Item();
-			status.setId(ItemConstants.ITEM_COST_PENDING_APPROVAL);
-			contractCost.setStatus(status);
-			// 1.保存Cost
-			contractCostService.save(contractCost);
-
-			// 关联当时创建合同 时  事件的event_id
-			ContractShipmentEvent contractShipment = contractShipmentEventService.findByContractAndEventName(contractCost.getContract(), "Contract Create");
-
-
-			// 3.保存付款及Event之后保存附件
-			for(ContractEventFile contractEventFile:contractEventFileList){
-				contractEventFile.setEventLinkId(contractCost.getId());
-				contractEventFile.setContractShipmentEvent(contractShipment);
-
-				byte[] contractMap = contractEventFileMap.get(contractEventFile);
-				// 上传到FTP
-				ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
-				// 保存到库
-				contractEventFileService.save(contractEventFile);
-			}
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey("CostConfirm").latestVersion().singleResult();
 
@@ -683,9 +669,93 @@ public class AddCostWindow extends Window {
 			commitAfter();
 		});
 
-		mainLayout.addComponents(gridLayout,attachmentLayout, submit);
-		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+		actionLayout.addComponents(save, submit);
+		
+		mainLayout.addComponents(gridLayout,attachmentLayout, actionLayout);
+		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
+
 		setModal(true);
+	}
+	
+	private void saveCost() {
+		String costCenter = "";
+		if (costCenterValue.getValue() != null)
+			costCenter = costCenterValue.getValue().toString();
+
+		Contractresource contractresource = contractresourceService.findByResourceRef(costCenter);
+		Contract contract = (Contract) contractValue.getValue();
+
+		if (contractCost == null) {
+			contractCost = new ContractCost();
+
+			contractCost.setContract(contract);
+			contractCost.setPayedAmount(0.0);
+			contractCost.setRequestedAmount(0.0);
+		}
+
+		if (contractCost.getId() == null) {
+			contractCost.setCreateBy(getCurrentUser());
+			contractCost.setCreateTime(new Date());
+			
+			Item status = new Item();
+			status.setId(ItemConstants.ITEM_COST_DRAFT);
+			contractCost.setStatus(status);
+		} else {
+			Item status = new Item();
+			status.setId(ItemConstants.ITEM_COST_PENDING_APPROVAL);
+			contractCost.setStatus(status);
+		}
+
+		contractCost.setUpdateBy(getCurrentUser());
+		contractCost.setUpdateTime(new Date());
+		contractCost.setDate(costDateValue.getValue());
+
+		if (costTypeValue.getValue() != null)
+			contractCost.setCostType((Item) costTypeValue.getValue());
+
+		if (counterpartyValue.getValue() != null)
+			contractCost.setCompany((Company) counterpartyValue.getValue());
+
+		if (currencyValue.getValue() != null)
+			contractCost.setCurrency((Item) currencyValue.getValue());
+
+		if (paymentTermValue.getValue() != null)
+			contractCost.setPaymentTerm((Item) paymentTermValue.getValue());
+
+		if (!detailValue.getValue().trim().equals(""))
+			contractCost.setDetail(detailValue.getValue());
+
+		if (!unitPriceValue.getValue().equals(""))
+			contractCost.setUnit_price(new Double(unitPriceValue.getValue()));
+
+		if (quantityValue.getValue() != null && (!quantityValue.getValue().equals("")))
+			contractCost.setQuantity(new Double(quantityValue.getValue()));
+
+		if (amountValue.getValue() != null && (!amountValue.getValue().equals("")))
+			contractCost.setAmount(new Double(amountValue.getValue()));
+
+		if (!costCenter.equals(contract.getContractId())) {
+			contractCost.setContractresource(contractresource);
+		}
+
+		// 1.保存Cost
+		contractCostService.save(contractCost);
+
+		// 关联当时创建合同 时  事件的event_id
+		ContractShipmentEvent contractShipment = contractShipmentEventService.findByContractAndEventName(contractCost.getContract(), "Contract Create");
+
+
+		// 3.保存付款及Event之后保存附件
+		for(ContractEventFile contractEventFile:contractEventFileList){
+			contractEventFile.setEventLinkId(contractCost.getId());
+			contractEventFile.setContractShipmentEvent(contractShipment);
+
+			byte[] contractMap = contractEventFileMap.get(contractEventFile);
+			// 上传到FTP
+			ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+			// 保存到库
+			contractEventFileService.save(contractEventFile);
+		}
 	}
 
 	private void updateAmount() {
