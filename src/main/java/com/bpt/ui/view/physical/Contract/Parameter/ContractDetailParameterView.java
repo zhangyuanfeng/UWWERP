@@ -3,15 +3,17 @@ package com.bpt.ui.view.physical.Contract.Parameter;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.BLResourceMapping;
@@ -37,6 +39,7 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.mysql.jdbc.UpdatableResultSet;
 import com.vaadin.data.Property;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -85,6 +88,10 @@ public class ContractDetailParameterView extends CustomComponent {
 
 	// 主布局
 	private VerticalLayout mainLayout;
+	// 标记更新
+	private Set<String> loadCol = new HashSet<String>();
+	private Set<String> updateCol = new HashSet<String>();
+	private boolean updating = false;
 
 	public ContractDetailParameterView(@Autowired ApplicationContext context) {
 		contract = new Contract();
@@ -236,7 +243,6 @@ public class ContractDetailParameterView extends CustomComponent {
 			visableList.add("MaxValue");
 			visableList.add("MinValue");
 			
-
 			List<ResourceComponent> typicalComponent = resourceComponentService
 					.findByContractresourceAndEvent(resourceItem, contractShipEvent);
 			// 下拉框对象
@@ -247,6 +253,8 @@ public class ContractDetailParameterView extends CustomComponent {
 			for (Ladingbill bl : blList) {
 				visableList.add(bl.getBlRef()+"|Load|"+bl.getLoadingPort().getName());
 				table.addContainerProperty(bl.getBlRef()+"|Load|"+bl.getLoadingPort().getName(), TextField.class, null);
+				
+				loadCol.add(bl.getBlRef()+"|Load|"+bl.getLoadingPort().getName());
 				
 				if (!isSell) {
 					List<Ladingbill> sellblList = blMappingService.findByParentBL(bl);
@@ -312,6 +320,21 @@ public class ContractDetailParameterView extends CustomComponent {
 					else
 						oneTextField.setValue(df.format(bl.getWeight()));
 					titleListTypical.add(oneTextField);
+					
+					oneTextField.addValueChangeListener(e1 -> {
+						if (updating) {
+							if (updateCol.size() == 0) {
+								updating = false;
+							}
+						} else {
+							updating = true;
+							
+							updateCol.addAll(loadCol);
+							updateCol.remove(bl.getBlRef()+"|Load|"+bl.getLoadingPort().getName());
+							
+							updateLoadParameter(table, 0, BLsize, oneTextField.getValue());
+						}
+					});
 					
 					if (!isSell) {
 							List<Ladingbill> sellblList = blMappingService.findByParentBL(bl);
@@ -384,9 +407,9 @@ public class ContractDetailParameterView extends CustomComponent {
 						Moisture = true;
 					} else if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("wmt")) {
 						WMT = true;
-					} else if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("dmt")) {
+					} /*else if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("dmt")) {
 						DMT = true;
-					} else {
+					}*/ else {
 						Moisture = false;
 						WMT = false;
 						DMT = false;
@@ -398,11 +421,6 @@ public class ContractDetailParameterView extends CustomComponent {
 				if (typicalValue.getValue() != null)
 					TypicalValueTypical.setValue(df.format(typicalValue.getValue()));
 				TypicalValueTypical.addValueChangeListener(e1 -> {
-					if (typicalValue.getValue() != null) {
-						BigDecimal MoistureValue = new BigDecimal(0);
-						BigDecimal WMTValue = new BigDecimal(0);
-						BigDecimal DMTValue = new BigDecimal(0);
-					}
 					try {
 						TypicalValueTypical.validate();
 						save.setEnabled(true);
@@ -454,7 +472,6 @@ public class ContractDetailParameterView extends CustomComponent {
 			    		CountDWT(table, "TypicalValue");
 			    	});
 			    	
-			    	
 			    	MaxValueTypical.addValueChangeListener(e1 -> {
 			    		CountDWT(table, "MaxValue");
 					});
@@ -503,8 +520,40 @@ public class ContractDetailParameterView extends CustomComponent {
 					if (Moisture || WMT) {
 						String itemProperty = (String) visableList.get(col);
 						oneTextField.addValueChangeListener(e1 -> {
-				    		CountDWT(table, itemProperty);
+							if (updating) {
+								if (updateCol.size() == 0) {
+									updating = false;
+								}
+							} else {
+								updating = true;
+								
+								updateCol.addAll(loadCol);
+								updateCol.remove(bl.getBlRef()+"|Load|"+bl.getLoadingPort().getName());
+								
+								updateLoadParameter(table, 0, typicalValue.getPriceComponent(), oneTextField.getValue());
+							}
+							
+							if (!updating && updateCol.size() == 0) {
+								CountDWT(table, itemProperty);
+							}
 				    	});
+				    } else {
+				    	oneTextField.addValueChangeListener(e2 -> {
+							String title = bl.getBlRef()+"|Load|"+bl.getLoadingPort().getName();
+							
+							if (updating) {
+								if (updateCol.size() == 0) {
+									updating = false;
+								}
+							} else {
+								updating = true;
+								
+								updateCol.addAll(loadCol);
+								updateCol.remove(bl.getBlRef()+"|Load|"+bl.getLoadingPort().getName());
+								
+								updateLoadParameter(table, 0, typicalValue.getPriceComponent(), oneTextField.getValue());
+							}
+						});
 				    }
 					
 					col ++;
@@ -662,6 +711,21 @@ public class ContractDetailParameterView extends CustomComponent {
 				for (Ladingbill bl : blList) {
 					TextField oneTextField = new TextField();
 					titleListTypical.add(oneTextField);
+					
+					oneTextField.addValueChangeListener(e1 -> {
+						if (updating) {
+							if (updateCol.size() == 0) {
+								updating = false;
+							}
+						} else {
+							updating = true;
+							
+							updateCol.addAll(loadCol);
+							updateCol.remove(bl.getBlRef()+"|Load|"+bl.getLoadingPort().getName());
+							
+							updateLoadParameter(table, new Integer(table.getItemIds().size()) + 1, null, oneTextField.getValue());
+						}
+					});
 					
 					if (!isSell) {
 							List<Ladingbill> sellblList = blMappingService.findByParentBL(bl);
@@ -917,6 +981,52 @@ public class ContractDetailParameterView extends CustomComponent {
 			
 			DecimalFormat df = new DecimalFormat("######.###");
 			DMTTmp.setValue(df.format(DMTValue.doubleValue()));
+		}
+	}
+	
+	@SuppressWarnings("rawtypes")
+	private void updateLoadParameter(Table table, int col, PriceIndex priceIndex, String value) {
+		if (ObjectUtils.isEmpty(updateCol)) {
+			updating = false;
+			return ;
+		}
+		
+		if (col == 0 
+				&& (priceIndex == null || priceIndex.getId() == null))
+			return ;
+		
+		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+			int iid = (Integer) ids.next();
+			
+		    com.vaadin.data.Item item = table.getItem(iid);
+		    
+		    boolean update = false;
+		    if (priceIndex != null) {
+		    	ComboBox priceComponentValue = (ComboBox) (item.getItemProperty("ParameterName").getValue());
+		    	
+		    	PriceIndex priceComponent = (PriceIndex) priceComponentValue.getValue();
+		    	
+		    	if (priceIndex.getId().intValue() == priceComponent.getId().intValue()) {
+		    		update = true;
+		    	}
+		    }
+		    
+		    if (col > 0 && col == iid) {
+		    	update = true;
+		    }
+		    
+		    if (update) {
+		    	Iterator<String> iterator = updateCol.iterator();
+			    while (iterator.hasNext()) {
+			    	String title = iterator.next();
+			    	updateCol.remove(title);
+			    	
+			    	TextField oneblTextField = (TextField) (item.getItemProperty(title).getValue());
+			    	oneblTextField.setValue(value);
+			    }
+			    
+			    break ;
+		    }
 		}
 	}
 }
