@@ -404,6 +404,15 @@
   .erp-col-md-offset-0 {
     margin-left: 0
   }
+  
+  /*------------------------------------------------------------------------------------*/
+  /*垂直水平靠上*/
+  .erp-verticalAlign-top{
+  	vertical-align:top;
+  	line-height: 1.3;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
   /*------------------------------------------------------------------------------------*/
   /*登录*/
   .erp-login-bg {

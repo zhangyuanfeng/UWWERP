@@ -112,7 +112,7 @@ public class BrowseLCWindow extends Window {
 		mainLayout.addComponents(gridLayout);
 		//gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
-		gridLayout.setHeight("400");
+		//gridLayout.setHeight("400");
 
 		Label Imported = new Label("Import/Export");
 		Imported.addStyleName("erp-control-label");
@@ -150,7 +150,7 @@ public class BrowseLCWindow extends Window {
 		BeneficiaryLabel.addStyleName("erp-form-control");
 
 		Label ReImbursement = new Label("TT Reimbursement Allowed");
-		ReImbursement.addStyleName("erp-control-label");
+		ReImbursement.addStyleName("erp-control-label erp-verticalAlign-top");
 		ReImbursementLabel = new Label();
 		ReImbursementLabel.addStyleName("erp-form-control");
 
@@ -228,7 +228,7 @@ public class BrowseLCWindow extends Window {
 		UsanceDaysLabel.addStyleName("erp-form-control");
 
 		Label AnnualInterestRate = new Label("Usance interest rate per annum");
-		AnnualInterestRate.addStyleName("erp-control-label");
+		AnnualInterestRate.addStyleName("erp-control-label erp-verticalAlign-top");
 		AnnualInterestRateLabel = new Label();
 		AnnualInterestRateLabel.addStyleName("erp-form-control");
 
