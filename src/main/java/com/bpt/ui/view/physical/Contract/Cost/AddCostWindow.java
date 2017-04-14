@@ -10,11 +10,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
+
 import com.bpt.configure.FtpHelper;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
@@ -34,7 +36,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.util.FtpFileReceiver;
-import com.bpt.util.NotificationUtil;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -45,9 +47,6 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Upload.SucceededEvent;
-import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -57,8 +56,11 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.Upload;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -610,7 +612,7 @@ public class AddCostWindow extends Window {
 			}
 			
 			// 存储Cost相关数据
-			saveCost();
+			saveCost(ItemConstants.ITEM_COST_DRAFT);
 
 			commitAfter();
 		});
@@ -652,7 +654,7 @@ public class AddCostWindow extends Window {
 			}
 			
 			// 存储Cost相关数据
-			saveCost();
+			saveCost(ItemConstants.ITEM_COST_PENDING_APPROVAL);
 
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey("CostConfirm").latestVersion().singleResult();
@@ -677,7 +679,7 @@ public class AddCostWindow extends Window {
 		setModal(true);
 	}
 	
-	private void saveCost() {
+	private void saveCost(int statusId) {
 		String costCenter = "";
 		if (costCenterValue.getValue() != null)
 			costCenter = costCenterValue.getValue().toString();
@@ -692,18 +694,14 @@ public class AddCostWindow extends Window {
 			contractCost.setPayedAmount(0.0);
 			contractCost.setRequestedAmount(0.0);
 		}
+		
+		Item status = new Item();
+		status.setId(statusId);
+		contractCost.setStatus(status);
 
 		if (contractCost.getId() == null) {
 			contractCost.setCreateBy(getCurrentUser());
 			contractCost.setCreateTime(new Date());
-			
-			Item status = new Item();
-			status.setId(ItemConstants.ITEM_COST_DRAFT);
-			contractCost.setStatus(status);
-		} else {
-			Item status = new Item();
-			status.setId(ItemConstants.ITEM_COST_PENDING_APPROVAL);
-			contractCost.setStatus(status);
 		}
 
 		contractCost.setUpdateBy(getCurrentUser());
@@ -722,10 +720,10 @@ public class AddCostWindow extends Window {
 		if (paymentTermValue.getValue() != null)
 			contractCost.setPaymentTerm((Item) paymentTermValue.getValue());
 
-		if (!detailValue.getValue().trim().equals(""))
+		if (!StringUtils.isTrimEmpty(detailValue.getValue()))
 			contractCost.setDetail(detailValue.getValue());
 
-		if (!unitPriceValue.getValue().equals(""))
+		if (!StringUtils.isTrimEmpty(unitPriceValue.getValue()))
 			contractCost.setUnit_price(new Double(unitPriceValue.getValue()));
 
 		if (quantityValue.getValue() != null && (!quantityValue.getValue().equals("")))
@@ -795,7 +793,7 @@ public class AddCostWindow extends Window {
 		costTypeValue.setValue(contractCost.getCostType());
 		counterpartyValue.setValue(contractCost.getCompany());
 		costDateValue.setValue(contractCost.getDate());
-		detailValue.setValue(contractCost.getDetail());
+		detailValue.setValue(StringUtils.ObjectToString(contractCost.getDetail()));
 		if (contractCost.getUnit_price() != null)
 			unitPriceValue.setValue(contractCost.getUnit_price().toString());
 		if (contractCost.getQuantity() != null)
