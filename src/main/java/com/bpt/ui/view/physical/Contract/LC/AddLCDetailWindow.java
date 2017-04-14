@@ -636,7 +636,7 @@ public class AddLCDetailWindow extends Window {
 			moisture = new BigDecimal(unitComponent.getValue());
 		
 		moisture = new BigDecimal(100).subtract(moisture);
-		BigDecimal dryPriceValue = priceValue.multiply(new BigDecimal(100)).divide(moisture, 2, BigDecimal.ROUND_HALF_UP);
+		BigDecimal dryPriceValue = priceValue.multiply(new BigDecimal(100)).divide(moisture, 4, BigDecimal.ROUND_HALF_UP);
 		
 		TextField dryPrice = new TextField();
 		dryPrice.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,5})?$", "Personal Price must be a decimal up to five places precision"));
@@ -678,7 +678,7 @@ public class AddLCDetailWindow extends Window {
 		        			moistureTmp = new BigDecimal(unitComponent.getValue());
 		        		
 		        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
-		        		BigDecimal dryPriceTmp = priceTmp.multiply(new BigDecimal(100)).divide(moistureTmp, 2, BigDecimal.ROUND_HALF_UP);
+		        		BigDecimal dryPriceTmp = priceTmp.multiply(new BigDecimal(100)).divide(moistureTmp, 5, BigDecimal.ROUND_HALF_UP);
 		        		
 		    			dryPrice.setValue(format.format(dryPriceTmp));
 	        		}
@@ -716,7 +716,7 @@ public class AddLCDetailWindow extends Window {
 		        			moistureTmp = new BigDecimal(unitComponent.getValue());
 		        		
 		        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
-		        		BigDecimal priceTmp = dryPriceTmp.multiply(moistureTmp).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+		        		BigDecimal priceTmp = dryPriceTmp.multiply(moistureTmp).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
 		        		
 		        		price.setValue(format.format(priceTmp));
 	        		}
@@ -974,15 +974,15 @@ public class AddLCDetailWindow extends Window {
 			totalValue = totalValue.add(totalamount);
 		}
 		
-		if(resourceItem.getPriceUint().getId() == ItemConstants.ITEM_DMT){
+		if(resourceItem.getUint().getId() == ItemConstants.ITEM_DMT){
 			if (DMTamount.compareTo(new BigDecimal(0)) > 0)
-				priceValue = totalValue.divide(DMTamount, 2, BigDecimal.ROUND_HALF_UP);
+				priceValue = totalValue.divide(DMTamount, 5, BigDecimal.ROUND_HALF_UP);
 		}else{
 			if (WMTamount.compareTo(new BigDecimal(0)) > 0)
-				priceValue = totalValue.divide(WMTamount, 2, BigDecimal.ROUND_HALF_UP);
+				priceValue = totalValue.divide(WMTamount, 5, BigDecimal.ROUND_HALF_UP);
 		}
 		
-		DecimalFormat decimalFormat = new DecimalFormat("#########0.00");
+		DecimalFormat decimalFormat = new DecimalFormat("#########0.00000");
 		
 		return decimalFormat.format(priceValue.doubleValue());
 	}

@@ -157,10 +157,11 @@ public class CostSearch extends CustomComponent {
 					browseContractCostWindow.initBrowseData(contractCost);
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
-                  //编辑按钮暂时隐藏掉，be-386
-				/*if (costResponse.getCostTypeGroupId() == ItemConstants.GROUP_OTHER_COST_TYPE) {
+
+				if (costResponse.getStatusName().equals("Draft")) {
 					Button editButton = new Button("Edit");
 					operationLayout.addComponent(editButton);
+					editButton.addStyleName("link erp-txt-blue");
 					editButton.addClickListener(e -> {
 						ContractCost contractCost = contractCostService.findById(costResponse.getCostId());
 						AddCostWindow addCostWindow = new AddCostWindow(context, costView);
@@ -168,8 +169,8 @@ public class CostSearch extends CustomComponent {
 						addCostWindow.setWidth("1200");
 						UI.getCurrent().addWindow(addCostWindow);
 					});
-					editButton.addStyleName("link erp-txt-blue");
-				}*/
+				}
+				
                 //不是cancel状态的显示cancel按钮
 				if(!costResponse.getStatusName().equals("Cancel")){
 				costCancel = new Button("Cancel");
