@@ -202,6 +202,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		contractIdBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		contractIdBox.setItemCaptionPropertyId("contractId");
 		contractIdBox.setEnabled(false);
+		contractIdBox.setRequired(true);
 		selectBtn = new Button("Select");
 		contractIdBox.addStyleName("erp-form-control");
 		selectBtn.addStyleName("erp-btn erp-primary");
@@ -258,6 +259,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 			if(modeBox.getValue()!=null){
 				if("TT".equals(modeBox.getValue().toString())){
 					selectBtn.setEnabled(false);
+					contractIdBox.setRequired(false);
 				}else{
 					selectBtn.setEnabled(true);
 				}
@@ -297,9 +299,13 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 
 			contractPayment.setBankAccount((BankAccount) accountBox.getValue());
 			contractPayment.setPaymentDate(paymentDate.getValue());
-			if(!"TT".equals(modeBox.getValue().toString())){
+			if(!"TT".equals(modeBox.getValue().toString()))
+				if(contractIdBox.getValue()==null){
+					NotificationUtil.error("Contract Ref can not be bull");
+					return;
+				}
 				contractPayment.setContractId((Contract) contractIdBox.getValue());
-			}
+			
 			contractPaymentService.save(contractPayment);
 
 			submitAfter();
