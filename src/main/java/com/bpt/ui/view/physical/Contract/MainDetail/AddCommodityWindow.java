@@ -1376,11 +1376,7 @@ public class AddCommodityWindow extends Window {
 	private String checkPrice() {
 		List<ContractResourcePrice> provisionalList = provisionalPriceContainer.getItemIds();
 		List<ContractResourcePrice> finalList = finalPriceContainer.getItemIds();
-		
-		if (ObjectUtils.isEmpty(provisionalList)) {
-			return "Please fill in the Provisional Price.";
-		}
-		
+
 		List<ContractResourcePrice> priceList = provisionalPriceContainer.getItemIds();
 		if (!ObjectUtils.isEmpty(priceList)) {
 			for (ContractResourcePrice price : priceList) {
@@ -1417,7 +1413,7 @@ public class AddCommodityWindow extends Window {
             // 判断是否含有PriceIndex
             boolean hasNo = hasNoPriceIndex(price.getComponentDetail());
             if (ObjectUtils.isEmpty(priceQpList) && !hasNo) 
-               return "Provisional Price : The " + price.getComponentName() + " of QP's Precision is greater than 0, and Type can not be null.";
+               return "Provisional Price : The " + price.getComponentName() + " of QP's Precision is greater than 0, and QP can not be null.";
             
             for (ResourcePriceQp qp : priceQpList) {
                 if (qp.getPrecisionValue().intValue() <= 0)
@@ -1483,7 +1479,9 @@ public class AddCommodityWindow extends Window {
 				if (!pattern.matcher(element).matches()) {
 					PriceIndex component = priceComponentService.findByComponentCode(element);
 					if (component != null) {
-						return false;
+						if (component.getComponentType().getId() == 14) {
+							return false;
+						}
 					}
 				}
 			}
@@ -1963,13 +1961,20 @@ public class AddCommodityWindow extends Window {
 		resourceId = resourceItem.getContract().getContractId();
 		if (resourceItem.getContract().getRoleId().getId() == 1) {
 			EdidCounterparty.setEnabled(false);
+			CloneCounterparty.setEnabled(false);
 			CounterParty.setVisible(false);
 			EdidCounterparty.setVisible(false);
 			CounterpartyResourceValue.setVisible(false);
 			AllcateAmount.setVisible(false);
 			AllcateAmountValue.setVisible(false);
 		} else {
-
+			EdidCounterparty.setEnabled(true);
+			CloneCounterparty.setEnabled(true);
+			CounterParty.setVisible(true);
+			EdidCounterparty.setVisible(true);
+			CounterpartyResourceValue.setVisible(true);
+			AllcateAmount.setVisible(true);
+			AllcateAmountValue.setVisible(true);
 			ResourceOrBatch = "Batch Ref.: ";
 		}
 

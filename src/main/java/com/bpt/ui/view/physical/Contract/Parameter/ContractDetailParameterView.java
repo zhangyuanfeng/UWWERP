@@ -39,7 +39,6 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
-import com.mysql.jdbc.UpdatableResultSet;
 import com.vaadin.data.Property;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -348,7 +347,7 @@ public class ContractDetailParameterView extends CustomComponent {
 									if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
 										oneblTextField.setValue(df.format(resourcecomponentEvent.getValue()));
 									else
-										oneblTextField.setValue(df.format(blDDMap.getDisportDeclaration().getQuantity()));
+										oneblTextField.setValue(df.format(blDDMap.getAmount()));
 									titleListTypical.add(oneblTextField);}
 							}
 						
@@ -362,8 +361,9 @@ public class ContractDetailParameterView extends CustomComponent {
 								if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
 									oneblTextField.setValue(df.format(resourcecomponentEvent.getValue()));
 								else
-									oneblTextField.setValue(df.format(blDDMap.getDisportDeclaration().getQuantity()));
-								titleListTypical.add(oneblTextField);}
+									oneblTextField.setValue(df.format(blDDMap.getAmount()));
+								titleListTypical.add(oneblTextField);
+								}
 						
 					}
 					

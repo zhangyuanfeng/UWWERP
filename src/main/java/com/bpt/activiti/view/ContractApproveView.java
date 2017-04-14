@@ -81,7 +81,7 @@ public class ContractApproveView extends CustomComponent{
 	private ApplicationContext context;
 	
 	private TabSheet tabSheet;
-	private ContractDetailParameterView parameterSheet;
+	private ContractParameterView parameterSheet;
 
 	private Table table;
 
@@ -126,7 +126,7 @@ public class ContractApproveView extends CustomComponent{
 		panel.setContent(mainLayout);
 		tabSheet.addTab(panel, "Main Detail");
 		
-		parameterSheet =context.getBean(ContractDetailParameterView.class);
+		parameterSheet =context.getBean(ContractParameterView.class);
 		tabSheet.addTab(parameterSheet, "Parameter");
 		
 		// 自定义容器
