@@ -1021,8 +1021,10 @@ public class ContractDetailParameterView extends CustomComponent {
 			    	String title = iterator.next();
 			    	updateCol.remove(title);
 			    	
-			    	TextField oneblTextField = (TextField) (item.getItemProperty(title).getValue());
-			    	oneblTextField.setValue(value);
+			    	if (item.getItemProperty(title) != null) {
+			    		TextField oneblTextField = (TextField) (item.getItemProperty(title).getValue());
+				    	oneblTextField.setValue(value);
+			    	}
 			    }
 			    
 			    break ;
