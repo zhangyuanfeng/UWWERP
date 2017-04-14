@@ -137,6 +137,7 @@ public class ContractApproveView extends CustomComponent{
 		GridLayout mainInfo = new GridLayout(6, 10);
 		mainInfo.addStyleName("erp-form-view");
 		mainInfo.setWidth("100%");
+		
 		// mainInfo.setSpacing(true);
 		mainInfoPanel.addBodyContent(mainInfo);
 		// *********************** Line 1 **************************************
