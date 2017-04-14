@@ -95,9 +95,9 @@ public class AddCommodityWindow extends Window {
 	private CheckBox isFloorPriceValue;
 	private TextField turntimeValue;
 	private TextField demurrageRateValue;
-	private DateField latestLcDateValue;
+	//private DateField latestLcDateValue;
 	private TextArea latestLcDateDescValue;
-	private DateField latestCiqDateValue;
+	//private DateField latestCiqDateValue;
 	private TextArea latestCiqDateDescValue;
 
 	private Button EdidCounterparty;
@@ -836,11 +836,11 @@ public class AddCommodityWindow extends Window {
 
 		});
 
-		// latestLcDate
+		/*// latestLcDate
 		Label latestLcDateLabel = new Label(StringConstants.LATEST_LC_DATE);
 		latestLcDateLabel.addStyleName("erp-form-label");
 		latestLcDateValue = new DateField();
-		latestLcDateValue.addStyleName("erp-form-control");
+		latestLcDateValue.addStyleName("erp-form-control");*/
 
 		// latestLcDateDesc
 		Label latestLcDateDescLabel = new Label(StringConstants.LATEST_LC_DATE_DESC);
@@ -850,11 +850,11 @@ public class AddCommodityWindow extends Window {
 		latestLcDateDescValue.setWidth("100%");
 		latestLcDateDescValue.setHeight("60px");
 
-		// latestCiqDate
+		/*// latestCiqDate
 		Label latestCiqDateLabel = new Label(StringConstants.LATEST_CIQ_DATE);
 		latestCiqDateLabel.addStyleName("erp-form-label");
 		latestCiqDateValue = new DateField();
-		latestCiqDateValue.addStyleName("erp-form-control");
+		latestCiqDateValue.addStyleName("erp-form-control");*/
 
 		// latestCiqDateDesc
 		Label latestCiqDateDescLabel = new Label(StringConstants.LATEST_CIQ_DATE_DESC);
@@ -925,14 +925,14 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addComponent(turntimeValue, 1, 16);
 		gridLayout.addComponent(demurrageRateLabel, 2, 16);
 		gridLayout.addComponent(demurrageRateValue, 3, 16);
-		gridLayout.addComponent(latestLcDateLabel, 0, 17);
-		gridLayout.addComponent(latestLcDateValue, 1, 17);
-		gridLayout.addComponent(latestLcDateDescLabel, 0, 18);
-		gridLayout.addComponent(latestLcDateDescValue, 1, 18, 3, 18);
-		gridLayout.addComponent(latestCiqDateLabel, 0, 19);
-		gridLayout.addComponent(latestCiqDateValue, 1, 19);
-		gridLayout.addComponent(latestCiqDateDescLabel, 0, 20);
-		gridLayout.addComponent(latestCiqDateDescValue, 1, 20, 3, 20);
+		/*gridLayout.addComponent(latestLcDateLabel, 0, 17);
+		gridLayout.addComponent(latestLcDateValue, 1, 17);*/
+		gridLayout.addComponent(latestLcDateDescLabel, 0, 17);
+		gridLayout.addComponent(latestLcDateDescValue, 1, 17, 3, 17);
+		/*gridLayout.addComponent(latestCiqDateLabel, 0, 19);
+		gridLayout.addComponent(latestCiqDateValue, 1, 19);*/
+		gridLayout.addComponent(latestCiqDateDescLabel, 0, 18);
+		gridLayout.addComponent(latestCiqDateDescValue, 1, 18, 3, 18);
 
 		provisionalPriceTable = new Table();
 		provisionalPriceTable.addStyleName("erp-table erp-table-striped");
@@ -1592,9 +1592,9 @@ public class AddCommodityWindow extends Window {
 
 		resourceItem.setTurntime(turntimeValue.getValue());
 
-		resourceItem.setLatestLcDate(latestLcDateValue.getValue());
+	    //resourceItem.setLatestLcDate(latestLcDateValue.getValue());
 		resourceItem.setLatestLcDateDesc(latestLcDateDescValue.getValue());
-		resourceItem.setLatestCiqDate(latestCiqDateValue.getValue());
+		//resourceItem.setLatestCiqDate(latestCiqDateValue.getValue());
 		resourceItem.setLatestCiqDateDesc(latestCiqDateDescValue.getValue());
 
 		if (!StringUtils.isTrimEmpty(demurrageRateValue.getValue()))
@@ -1910,10 +1910,10 @@ public class AddCommodityWindow extends Window {
 		else
 			memoValue.setValue(resourceItem.getMemo());
 
-		latestLcDateValue.setValue(resourceItem.getLatestLcDate());
+		//latestLcDateValue.setValue(resourceItem.getLatestLcDate());
 		if (resourceItem.getLatestLcDateDesc() != null)
 			latestLcDateDescValue.setValue(resourceItem.getLatestLcDateDesc());
-		latestCiqDateValue.setValue(resourceItem.getLatestCiqDate());
+		//latestCiqDateValue.setValue(resourceItem.getLatestCiqDate());
 		if (resourceItem.getLatestCiqDateDesc() != null)
 			latestCiqDateDescValue.setValue(resourceItem.getLatestCiqDateDesc());
 
