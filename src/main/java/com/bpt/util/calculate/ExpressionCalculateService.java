@@ -349,27 +349,27 @@ public class ExpressionCalculateService {
 	}
 
 	private Date getEventDate(ResourcePriceQp elementData) {
-		ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+		List<ContractShipmentEvent>  contractShipmentEvent = new Vector();
 		Date LabelValue = new Date();
-		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Load_Port_Nor_date) {
+		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Load_Port_Nor_date){
 			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
-					elementData.getContractResourcePrice().getContractResource(),
-					itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
-			if (contractShipmentEvent != null)
-				LabelValue = contractShipmentEvent.getEventTime();
+					elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
+			if(contractShipmentEvent.size()>0){
+				LabelValue = contractShipmentEvent.get(0).getEventTime();
+			}
 		}
-		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Discharge_Port_Nor_date) {
+		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Discharge_Port_Nor_date){
 			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
-					elementData.getContractResourcePrice().getContractResource(),
-					itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
-			if (contractShipmentEvent != null)
-				LabelValue = contractShipmentEvent.getEventTime();
+					elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
+			if(contractShipmentEvent.size()>0){
+				LabelValue = contractShipmentEvent.get(0).getEventTime();
+			}
 		}
-		if (elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date) {
-			List<Ladingbill> bl = billLadingService
-					.findByResource(elementData.getContractResourcePrice().getContractResource());
-			if (bl.size() > 0)
+		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date){
+			List<Ladingbill> bl = billLadingService.findByResource(elementData.getContractResourcePrice().getContractResource());
+			if(bl.size() > 0){
 				LabelValue = bl.get(0).getIssueDate();
+			}
 		}
 		return LabelValue;
 	}

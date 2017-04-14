@@ -112,7 +112,7 @@ public class ContractShipmentEventService {
 				contractresource, string);
 	}
 
-	public ContractShipmentEvent findByContractresourceAndSubeventType(Contractresource resource, Item subeventType) {
+	public List<ContractShipmentEvent>  findByContractresourceAndSubeventType(Contractresource resource, Item subeventType) {
 		return contractShipmentEventRepository.findByContractresourceAndSubeventType(resource, subeventType);
 	}
 }

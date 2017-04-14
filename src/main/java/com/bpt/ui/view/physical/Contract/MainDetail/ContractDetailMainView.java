@@ -2012,7 +2012,7 @@ public class ContractDetailMainView extends CustomComponent {
 					latestArrivalPeriodDateValue = new Label();
 				latestArrivalPeriodDateValue.addStyleName("erp-form-control");
 
-				// latestLcDate
+				/*// latestLcDate
 				Label latestLcDateLabel = new Label(StringConstants.LATEST_LC_DATE);
 				latestLcDateLabel.addStyleName("erp-control-label");
 				Label latestLcDateValue;
@@ -2021,7 +2021,7 @@ public class ContractDetailMainView extends CustomComponent {
 				} else {
 					latestLcDateValue = new Label(sdfhms.format(resourceItem.getLatestLcDate()));
 				}
-				latestLcDateValue.addStyleName("erp-form-control");
+				latestLcDateValue.addStyleName("erp-form-control");*/
 
 				// latestLcDateDesc
 				Label latestLcDateDescLabel = new Label(StringConstants.LATEST_LC_DATE_DESC);
@@ -2030,7 +2030,7 @@ public class ContractDetailMainView extends CustomComponent {
 						resourceItem.getLatestLcDateDesc() == null ? "" : resourceItem.getLatestLcDateDesc());
 				latestLcDateDescValue.addStyleName("erp-form-control");
 
-				// latestCiqDate
+				/*// latestCiqDate
 				Label latestCiqDateLabel = new Label(StringConstants.LATEST_CIQ_DATE);
 				latestCiqDateLabel.addStyleName("erp-control-label");
 				Label latestCiqDateValue;
@@ -2039,7 +2039,7 @@ public class ContractDetailMainView extends CustomComponent {
 				} else {
 					latestCiqDateValue = new Label(sdfhms.format(resourceItem.getLatestCiqDate()));
 				}
-				latestCiqDateValue.addStyleName("erp-form-control");
+				latestCiqDateValue.addStyleName("erp-form-control");*/
 
 				// latestCiqDateDesc
 				Label latestCiqDateDescLabel = new Label(StringConstants.LATEST_CIQ_DATE_DESC);
@@ -2117,14 +2117,14 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(demurrageRateLabel, 2, 14);
 				commodityInfo.addComponent(demurrageRateValue, 3, 14);
 
-				commodityInfo.addComponent(latestLcDateLabel, 0, 15);
-				commodityInfo.addComponent(latestLcDateValue, 1, 15, 3, 15);
-				commodityInfo.addComponent(latestLcDateDescLabel, 0, 16);
-				commodityInfo.addComponent(latestLcDateDescValue, 1, 16, 3, 16);
-				commodityInfo.addComponent(latestCiqDateLabel, 0, 17);
-				commodityInfo.addComponent(latestCiqDateValue, 1, 17, 3, 17);
-				commodityInfo.addComponent(latestCiqDateDescLabel, 0, 18);
-				commodityInfo.addComponent(latestCiqDateDescValue, 1, 18, 3, 18);
+				/*commodityInfo.addComponent(latestLcDateLabel, 0, 15);
+				commodityInfo.addComponent(latestLcDateValue, 1, 15, 3, 15);*/
+				commodityInfo.addComponent(latestLcDateDescLabel, 0, 15);
+				commodityInfo.addComponent(latestLcDateDescValue, 1, 15, 3, 15);
+			/*	commodityInfo.addComponent(latestCiqDateLabel, 0, 17);
+				commodityInfo.addComponent(latestCiqDateValue, 1, 17, 3, 17);*/
+				commodityInfo.addComponent(latestCiqDateDescLabel, 0, 16);
+				commodityInfo.addComponent(latestCiqDateDescValue, 1, 16, 3, 16);
 				if(resourceItem.getContract().getRoleId().getId()==2){
 					commodityInfo.addComponent(preInsuranceLabel, 0, 19);
 					commodityInfo.addComponent(preInsuranceGroupValue, 1, 19);	
@@ -2594,7 +2594,7 @@ public class ContractDetailMainView extends CustomComponent {
 					latestArrivalPeriodDateValue = new Label();
 				latestArrivalPeriodDateValue.addStyleName("erp-form-control");
 
-				// latestLcDate
+				/*// latestLcDate
 				Label latestLcDateLabel = new Label(StringConstants.LATEST_LC_DATE);
 				latestLcDateLabel.addStyleName("erp-control-label");
 				Label latestLcDateValue;
@@ -2603,7 +2603,7 @@ public class ContractDetailMainView extends CustomComponent {
 				} else {
 					latestLcDateValue = new Label(sdfhms.format(resourceItem.getLatestLcDate()));
 				}
-				latestLcDateValue.addStyleName("erp-form-control");
+				latestLcDateValue.addStyleName("erp-form-control");*/
 
 				// latestLcDateDesc
 				Label latestLcDateDescLabel = new Label(StringConstants.LATEST_LC_DATE_DESC);
@@ -2612,7 +2612,7 @@ public class ContractDetailMainView extends CustomComponent {
 						resourceItem.getLatestLcDateDesc() == null ? "" : resourceItem.getLatestLcDateDesc());
 				latestLcDateDescValue.addStyleName("erp-form-control");
 
-				// latestCiqDate
+				/*// latestCiqDate
 				Label latestCiqDateLabel = new Label(StringConstants.LATEST_CIQ_DATE);
 				latestCiqDateLabel.addStyleName("erp-control-label");
 				Label latestCiqDateValue;
@@ -2621,7 +2621,7 @@ public class ContractDetailMainView extends CustomComponent {
 				} else {
 					latestCiqDateValue = new Label(sdfhms.format(resourceItem.getLatestCiqDate()));
 				}
-				latestCiqDateValue.addStyleName("erp-form-control");
+				latestCiqDateValue.addStyleName("erp-form-control");*/
 
 				// latestCiqDateDesc
 				Label latestCiqDateDescLabel = new Label(StringConstants.LATEST_CIQ_DATE_DESC);
@@ -2698,17 +2698,17 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(turntimeValue, 1, 14);
 				commodityInfo.addComponent(demurrageRateLabel, 2, 14);
 				commodityInfo.addComponent(demurrageRateValue, 3, 14);
-				commodityInfo.addComponent(latestLcDateLabel, 0, 15);
-				commodityInfo.addComponent(latestLcDateValue, 1, 15, 3, 15);
-				commodityInfo.addComponent(latestLcDateDescLabel, 0, 16);
-				commodityInfo.addComponent(latestLcDateDescValue, 1, 16, 3, 16);
-				commodityInfo.addComponent(latestCiqDateLabel, 0, 17);
-				commodityInfo.addComponent(latestCiqDateValue, 1, 17, 3, 17);
-				commodityInfo.addComponent(latestCiqDateDescLabel, 0, 18);
-				commodityInfo.addComponent(latestCiqDateDescValue, 1, 18, 3, 18);
+				/*commodityInfo.addComponent(latestLcDateLabel, 0, 15);
+				commodityInfo.addComponent(latestLcDateValue, 1, 15, 3, 15);*/
+				commodityInfo.addComponent(latestLcDateDescLabel, 0, 15);
+				commodityInfo.addComponent(latestLcDateDescValue, 1, 15, 3, 15);
+				/*commodityInfo.addComponent(latestCiqDateLabel, 0, 17);
+				commodityInfo.addComponent(latestCiqDateValue, 1, 17, 3, 17);*/
+				commodityInfo.addComponent(latestCiqDateDescLabel, 0, 16);
+				commodityInfo.addComponent(latestCiqDateDescValue, 1, 16, 3, 16);
 				if(resourceItem.getContract().getRoleId().getId()==2){
-					commodityInfo.addComponent(preInsuranceLabel, 0, 19);
-					commodityInfo.addComponent(preInsuranceGroupValue, 1, 19);
+					commodityInfo.addComponent(preInsuranceLabel, 0, 17);
+					commodityInfo.addComponent(preInsuranceGroupValue, 1, 17);
 				}
 				Table provisionalPriceTable = new Table();
 				provisionalPriceTable.addStyleName("erp-table erp-table-striped");

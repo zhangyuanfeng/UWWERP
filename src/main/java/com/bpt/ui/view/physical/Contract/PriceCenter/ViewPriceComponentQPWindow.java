@@ -456,22 +456,27 @@ public class ViewPriceComponentQPWindow extends Window {
 	}
 	
 	private Date getEventDate(ResourcePriceQp elementData){
-		ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+		List<ContractShipmentEvent>  contractShipmentEvent = new Vector();
 		Date LabelValue = new Date();
 		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Load_Port_Nor_date){
 			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
 					elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
-			LabelValue = contractShipmentEvent.getEventTime();
+			if(contractShipmentEvent.size()>0){
+				LabelValue = contractShipmentEvent.get(0).getEventTime();
+			}
 		}
 		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Discharge_Port_Nor_date){
 			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
 					elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
-			LabelValue = contractShipmentEvent.getEventTime();
+			if(contractShipmentEvent.size()>0){
+				LabelValue = contractShipmentEvent.get(0).getEventTime();
+			}
 		}
 		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date){
 			List<Ladingbill> bl = billLadingService.findByResource(elementData.getContractResourcePrice().getContractResource());
-			if(bl.size() > 0)
+			if(bl.size() > 0){
 				LabelValue = bl.get(0).getIssueDate();
+			}
 		}
 		return LabelValue;
 	}

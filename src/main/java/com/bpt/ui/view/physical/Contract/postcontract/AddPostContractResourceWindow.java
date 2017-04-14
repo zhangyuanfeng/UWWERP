@@ -98,9 +98,9 @@ public class AddPostContractResourceWindow extends Window{
 	private CheckBox isFloorPriceValue;
 	private TextField turntimeValue;
 	private TextField demurrageRateValue;
-	private DateField latestLcDateValue;
+	//private DateField latestLcDateValue;
 	private TextArea latestLcDateDescValue;
-	private DateField latestCiqDateValue;
+	//private DateField latestCiqDateValue;
 	private TextArea latestCiqDateDescValue;
 	private Label CounterParty;
 	
@@ -976,9 +976,9 @@ public class AddPostContractResourceWindow extends Window{
 
 			resourceItem.setTurntime(turntimeValue.getValue());
 
-			resourceItem.setLatestLcDate(latestLcDateValue.getValue());
+			//resourceItem.setLatestLcDate(latestLcDateValue.getValue());
 			resourceItem.setLatestLcDateDesc(latestLcDateDescValue.getValue());
-			resourceItem.setLatestCiqDate(latestCiqDateValue.getValue());
+			//resourceItem.setLatestCiqDate(latestCiqDateValue.getValue());
 			resourceItem.setLatestCiqDateDesc(latestCiqDateDescValue.getValue());
 
 
@@ -1332,10 +1332,10 @@ public class AddPostContractResourceWindow extends Window{
 		else
 			memoValue.setValue(resourceItem.getMemo());
 
-		latestLcDateValue.setValue(resourceItem.getLatestLcDate());
+		//latestLcDateValue.setValue(resourceItem.getLatestLcDate());
 		if (resourceItem.getLatestLcDateDesc() != null)
 			latestLcDateDescValue.setValue(resourceItem.getLatestLcDateDesc());
-		latestCiqDateValue.setValue(resourceItem.getLatestCiqDate());
+		//latestCiqDateValue.setValue(resourceItem.getLatestCiqDate());
 		if (resourceItem.getLatestCiqDateDesc() != null)
 			latestCiqDateDescValue.setValue(resourceItem.getLatestCiqDateDesc());
 
@@ -1733,11 +1733,11 @@ public class AddPostContractResourceWindow extends Window{
 		latestArrivalPeriodDateValue.setDateFormat("yyyy-MM-dd");
 
 
-		// latestLcDate
+		/*// latestLcDate
 		Label latestLcDateLabel = new Label(StringConstants.LATEST_LC_DATE);
 		latestLcDateLabel.addStyleName("erp-form-label");
 		latestLcDateValue = new DateField();
-		latestLcDateValue.addStyleName("erp-form-control");
+		latestLcDateValue.addStyleName("erp-form-control");*/
 
 		// latestLcDateDesc
 		Label latestLcDateDescLabel = new Label(StringConstants.LATEST_LC_DATE_DESC);
@@ -1747,11 +1747,11 @@ public class AddPostContractResourceWindow extends Window{
 		latestLcDateDescValue.setWidth("100%");
 		latestLcDateDescValue.setHeight("60px");
 
-		// latestCiqDate
+		/*// latestCiqDate
 		Label latestCiqDateLabel = new Label(StringConstants.LATEST_CIQ_DATE);
 		latestCiqDateLabel.addStyleName("erp-form-label");
 		latestCiqDateValue = new DateField();
-		latestCiqDateValue.addStyleName("erp-form-control");
+		latestCiqDateValue.addStyleName("erp-form-control");*/
 
 		// latestCiqDateDesc
 		Label latestCiqDateDescLabel = new Label(StringConstants.LATEST_CIQ_DATE_DESC);
@@ -1817,14 +1817,14 @@ public class AddPostContractResourceWindow extends Window{
 		infoGridLayout.addComponent(turntimeValue, 1, 16);
 		infoGridLayout.addComponent(demurrageRateLabel, 2, 16);
 		infoGridLayout.addComponent(demurrageRateValue, 3, 16);
-		infoGridLayout.addComponent(latestLcDateLabel, 0, 17);
-		infoGridLayout.addComponent(latestLcDateValue, 1, 17);
-		infoGridLayout.addComponent(latestLcDateDescLabel, 0, 18);
-		infoGridLayout.addComponent(latestLcDateDescValue, 1, 18, 3, 18);
-		infoGridLayout.addComponent(latestCiqDateLabel, 0, 19);
-		infoGridLayout.addComponent(latestCiqDateValue, 1, 19);
-		infoGridLayout.addComponent(latestCiqDateDescLabel, 0, 20);
-		infoGridLayout.addComponent(latestCiqDateDescValue, 1, 20, 3, 20);
+		/*infoGridLayout.addComponent(latestLcDateLabel, 0, 17);
+		infoGridLayout.addComponent(latestLcDateValue, 1, 17);*/
+		infoGridLayout.addComponent(latestLcDateDescLabel, 0, 17);
+		infoGridLayout.addComponent(latestLcDateDescValue, 1, 17, 3, 17);
+		/*infoGridLayout.addComponent(latestCiqDateLabel, 0, 19);
+		infoGridLayout.addComponent(latestCiqDateValue, 1, 19);*/
+		infoGridLayout.addComponent(latestCiqDateDescLabel, 0, 18);
+		infoGridLayout.addComponent(latestCiqDateDescValue, 1, 18, 3, 18);
 		return infoGridLayout;
 	}
 	

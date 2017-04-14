@@ -1,5 +1,6 @@
 package com.bpt.activiti.view;
 
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
@@ -272,11 +273,11 @@ public class PaymentApproveView extends CustomComponent {
 	}
 
 	public void initData(ContractPayment contractPayment) {
-
+		DecimalFormat df = new DecimalFormat("##.###");
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
 
-		AmountValue.setValue(contractPayment.getAmount().toString());
+		AmountValue.setValue(df.format(contractPayment.getAmount()));
 
 		if (contractPayment.getCurrency() != null) {
 			CurrencyValue.setValue(contractPayment.getCurrency().getName());

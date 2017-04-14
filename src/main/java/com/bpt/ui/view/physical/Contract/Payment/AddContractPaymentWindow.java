@@ -1255,7 +1255,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 							TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
 							totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());
 						}
-						AmountValue.setValue(totalAmount.toString());
+						AmountValue.setValue(df.format(totalAmount));
 						save.setEnabled(true);
 						submit.setEnabled(true);
 
