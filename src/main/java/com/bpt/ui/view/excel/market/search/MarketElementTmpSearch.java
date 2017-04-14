@@ -101,6 +101,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 
 		// 表格
 		pagedFilterTable = buildPagedFilterTable();
+		pagedFilterTable.setSizeFull();
 		mainLayout.addComponent(pagedFilterTable);
 		mainLayout.addComponent(pagedFilterTable.createControls(new PagedFilterControlConfig()));
 		mainLayout.setExpandRatio(pagedFilterTable, 1);
@@ -267,10 +268,11 @@ public class MarketElementTmpSearch extends CustomComponent {
 			throws ReadOnlyException, UnsupportedEncodingException {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
 		//filterTable.setSizeFull();
+		filterTable.setPageLength(10);
 		filterTable.setWidth("100%");
 		filterTable.addStyleName("erp-table erp-table-striped");
 		
-		filterTable.setPageLength(10);
+		
 		filterTable.setFilterBarVisible(true);
 
 		filterTable.setSelectable(true);
