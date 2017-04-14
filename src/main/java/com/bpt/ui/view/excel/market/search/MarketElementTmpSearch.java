@@ -32,9 +32,6 @@ import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.FieldEvents.FocusEvent;
 import com.vaadin.event.FieldEvents.FocusListener;
-import com.vaadin.server.FileDownloader;
-import com.vaadin.server.StreamResource;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Button.ClickListener;
@@ -269,7 +266,8 @@ public class MarketElementTmpSearch extends CustomComponent {
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable()
 			throws ReadOnlyException, UnsupportedEncodingException {
 		PagedFilterTable<IndexedContainer> filterTable = new PagedFilterTable<IndexedContainer>();
-		filterTable.setSizeFull();
+		//filterTable.setSizeFull();
+		filterTable.setWidth("100%");
 		filterTable.addStyleName("erp-table erp-table-striped");
 		
 		filterTable.setPageLength(10);
@@ -292,7 +290,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 		
 		filterTable.setFilterFieldVisible("Select", false);
 		filterTable.setFilterFieldVisible("Action", false);
-		
+
 		return filterTable;
 	}
 	
