@@ -196,7 +196,7 @@ public class ApprovePriceViewWindow extends Window {
 		mainLayout.addComponent(ParameterPeriodLabel);
 
 		pricetable = new Table();
-
+		pricetable.setWidth("100%");
 		pricetable.setCaption("Price Detail");
 
 		pricetable.addStyleName("erp-table erp-table-striped erp-mb-10");
@@ -287,6 +287,7 @@ public class ApprovePriceViewWindow extends Window {
 			contractCost.setCostType((Item) costTypeValue.getValue());
 			contractCost.setCompany(contractResource.getContract().getCounterpartyId());
 			contractCost.setDate(new Date());
+			// 产生金额
 			contractCost.setAmount(amount);
 			contractCost.setCurrency(contractResource.getCurrency());
 			contractCost.setContractresource(contractResource);
