@@ -35,7 +35,7 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @UIScope
 public class ContractDetailCostView extends CustomComponent implements CostRefresh {
 
-	//private ApplicationContext context;
+	// private ApplicationContext context;
 
 	private Contract contract;
 
@@ -54,7 +54,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 
 	public ContractDetailCostView(@Autowired ApplicationContext context) {
-		//this.context = context;
+		// this.context = context;
 		contract = new Contract();
 
 		contractCostService = context.getBean(ContractCostService.class);
@@ -181,7 +181,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
 
-				if (!(elementData.getStatus()!=null && elementData.getStatus().getId() == ItemConstants.ITEM_COST_CANCEL)) {
+				if (!(elementData.getStatus() != null
+						&& elementData.getStatus().getId() == ItemConstants.ITEM_COST_CANCEL)) {
 					costCancel = new Button("Cancel");
 					costCancel.addStyleName("link erp-txt-blue");
 					operationLayout.addComponent(costCancel);
@@ -309,8 +310,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				if (elementData.getCompany() == null
-						|| elementData.getCompany().getCompanyCode() == null)
+				if (elementData.getCompany() == null || elementData.getCompany().getCompanyCode() == null)
 					return null;
 
 				return new Label(elementData.getCompany().getCompanyCode());
@@ -322,10 +322,10 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
-				if(elementData.getCurrency()==null)
+				if (elementData.getCurrency() == null)
 					return null;
 				else
-				    return new Label(elementData.getCurrency().getName());
+					return new Label(elementData.getCurrency().getName());
 
 			}
 		});
@@ -358,12 +358,12 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				operationLayout.addComponents(BrowseBtn);
 				BrowseBtn.setStyleName("link");
 				BrowseBtn.addClickListener(e -> {
-					BrowseContractCostWindow browseContractCostWindow = new BrowseContractCostWindow();
+					BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
 					browseContractCostWindow.initBrowseData(elementData);
 					browseContractCostWindow.setWidth("500px");
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
-				
+
 				if (elementData.getStatus() != null
 						&& elementData.getStatus().getId() == ItemConstants.ITEM_COST_DRAFT) {
 					Button editButton = new Button("Edit");
@@ -376,9 +376,10 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 						UI.getCurrent().addWindow(addCostWindow);
 					});
 				}
-				
-                //不是cancel状态的显示cancel按钮
-				if (!(elementData.getStatus()!=null && elementData.getStatus().getId() == ItemConstants.ITEM_COST_CANCEL)) {
+
+				// 不是cancel状态的显示cancel按钮
+				if (!(elementData.getStatus() != null
+						&& elementData.getStatus().getId() == ItemConstants.ITEM_COST_CANCEL)) {
 					costCancel = new Button("Cancel");
 					costCancel.addStyleName("link erp-txt-blue");
 					operationLayout.addComponent(costCancel);
