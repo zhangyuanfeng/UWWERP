@@ -3070,9 +3070,6 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 			
 			i += j;
-			
-			Table finalPriceTable = (Table) commodityLayout.getComponent(f);
-			finalList = (List<ContractResourcePrice>) finalPriceTable.getItemIds();
 			//submit 合同时不需验证provisional price BE-493
 			/*if (ObjectUtils.isEmpty(provisionalList)) {
 				NotificationUtil.error("Please fill in "+ resourceRef +" Provisional Price.");

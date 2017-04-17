@@ -102,7 +102,6 @@ public class SelectLaingbillWindow extends Window {
 		totalWeigth.setValue(resource.getQuantity().toString());
 		// 获取买盘资源的所有提单
 		parentLadingbills = bLResourceMappingService.findBLByResource(resource);
-
 		// 计算买盘提单-原始剩余量
 		ladingMap = getLadingbills(parentLadingbills, currentLadingbill);
 		// 调整当前剩余量
