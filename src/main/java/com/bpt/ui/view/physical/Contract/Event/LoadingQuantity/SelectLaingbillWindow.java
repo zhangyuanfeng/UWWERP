@@ -19,6 +19,7 @@ import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.util.NotificationUtil;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.HorizontalLayout;
@@ -246,10 +247,21 @@ public class SelectLaingbillWindow extends Window {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				Ladingbill ladingbill = (Ladingbill) itemId;
 				TextField weightValue = new TextField();
+				weightValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
+						"The weight is a Double and has 1-4 decimal places."));
 				if (tempMap.containsKey(ladingbill))
 					weightValue.setValue(tempMap.get(ladingbill).toString());
 				weightValue.setEnabled(tempMap.containsKey(ladingbill));
 				weightValue.addValueChangeListener(e -> {
+					String val = weightValue.getValue();
+					String newstr = weightValue.getValue().trim().replaceAll(",", "");
+
+					if (!val.equals(newstr)) {
+						weightValue.setValue(newstr);
+						return;
+					}
+					weightValue.validate();
+					
 					Double value = new Double(0);
 					if (!weightValue.getValue().equals("")) {
 						value = Double.valueOf(weightValue.getValue());

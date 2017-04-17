@@ -318,7 +318,7 @@ public class AddLCDetailWindow extends Window {
 			allquantity.setValue(LCDetail.getQunatity().toString());
 			allquantity.setRequired(true);
 			allquantity.setRequiredError("Quantity can not be null.");
-			allquantity.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity must be a decimal up to two places precision"));
+			allquantity.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,2})?$", "Quantity must be a decimal up to two places precision"));
 			
 			Label plus = new Label("+");
 			quantityLayout.addComponent(plus);
@@ -331,7 +331,7 @@ public class AddLCDetailWindow extends Window {
 			positive.setWidth("50px");
 			positive.setRequired(true);
 			positive.setRequiredError("Quantity Positive Tolerance can not be null.");
-			positive.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$", "Quantity Positive Tolerance must be a decimal up to two places precision"));
+			positive.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "Quantity Positive Tolerance must be a decimal up to two places precision"));
 			
 			Label symbol = new Label("% / -");
 			quantityLayout.addComponent(symbol);
@@ -344,7 +344,7 @@ public class AddLCDetailWindow extends Window {
 			negative.setWidth("50px");
 			negative.setRequired(true);
 			negative.setRequiredError("Quantity Negative Tolerance can not be null.");
-			negative.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$", "Quantity Negative Tolerance must be a decimal up to two places precision"));
+			negative.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,2})?$", "Quantity Negative Tolerance must be a decimal up to two places precision"));
 			
 			Label percent = new Label("%");
 			quantityLayout.addComponent(percent);
@@ -354,7 +354,7 @@ public class AddLCDetailWindow extends Window {
 			price.setValue(LCDetail.getAmount().toString());
 			price.setRequired(true);
 			price.setRequiredError("Provisional Price can not be null.");
-			price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,4})?$", "Provisional Price must be a decimal up to four places precision"));
+			price.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$", "Provisional Price must be a decimal up to four places precision"));
 			
 			BigDecimal priceValue = new BigDecimal(0);
 			if (LCDetail.getAmount() != null)
@@ -372,7 +372,7 @@ public class AddLCDetailWindow extends Window {
     		BigDecimal dryPriceValue = priceValue.multiply(new BigDecimal(100)).divide(moisture, 4, BigDecimal.ROUND_HALF_UP);
     		
     		TextField dryPrice = new TextField();
-    		dryPrice.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,4})?$", "Provisional Price must be a decimal up to four places precision"));
+    		dryPrice.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$", "Provisional Price must be a decimal up to four places precision"));
     		dryPrice.setValue(format.format(dryPriceValue));
 			
 			Double totalAmount = LCDetail.getAmount()*LCDetail.getQunatity();
@@ -397,6 +397,14 @@ public class AddLCDetailWindow extends Window {
 			//先判断输入是否合法，再运算
 			price.addValueChangeListener(e -> {
 		        try {
+		        	String value = price.getValue();
+					String newstr = price.getValue().trim().replaceAll(",", "");
+
+					if (!value.equals(newstr)) {
+						price.setValue(newstr);
+						return;
+					}
+		        	
 		        	price.validate();
 		        	submit.setEnabled(true);
 		        	
@@ -435,6 +443,14 @@ public class AddLCDetailWindow extends Window {
 			
 			dryPrice.addValueChangeListener(e -> {
 		        try {
+		        	String value = dryPrice.getValue();
+					String newstr = dryPrice.getValue().trim().replaceAll(",", "");
+
+					if (!value.equals(newstr)) {
+						dryPrice.setValue(newstr);
+						return;
+					}
+					
 		        	dryPrice.validate();
 		        	submit.setEnabled(true);
 		        	
@@ -468,6 +484,13 @@ public class AddLCDetailWindow extends Window {
 						
 			allquantity.addValueChangeListener(e -> {
 				try {
+					String value = allquantity.getValue();
+					String newstr = allquantity.getValue().trim().replaceAll(",", "");
+
+					if (!value.equals(newstr)) {
+						allquantity.setValue(newstr);
+						return;
+					}
 					allquantity.validate();
 					
 					if (allquantity.getValue() != null 
@@ -496,6 +519,13 @@ public class AddLCDetailWindow extends Window {
 			
 			positive.addValueChangeListener(e -> {
 				try {
+					String value = positive.getValue();
+					String newstr = positive.getValue().trim().replaceAll(",", "");
+
+					if (!value.equals(newstr)) {
+						positive.setValue(newstr);
+						return;
+					}
 					positive.validate();
 		        	submit.setEnabled(true);
 		        	
@@ -508,6 +538,13 @@ public class AddLCDetailWindow extends Window {
 			
 			negative.addValueChangeListener(e -> {
 				try {
+					String value = negative.getValue();
+					String newstr = negative.getValue().trim().replaceAll(",", "");
+
+					if (!value.equals(newstr)) {
+						negative.setValue(newstr);
+						return;
+					}
 					negative.validate();
 		        	submit.setEnabled(true);
 		        	
@@ -598,7 +635,7 @@ public class AddLCDetailWindow extends Window {
 		allquantity.setId("quantity");
 		allquantity.setRequired(true);
 		allquantity.setRequiredError("Quantity can not be null.");
-		allquantity.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity must be a decimal up to two places precision"));
+		allquantity.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,2})?$", "Quantity must be a decimal up to two places precision"));
 		
 		allquantity.setValue(format.format(bal));
 		
@@ -612,7 +649,7 @@ public class AddLCDetailWindow extends Window {
 		positive.setWidth("50px");
 		positive.setRequired(true);
 		positive.setRequiredError("Quantity Positive Tolerance can not be null.");
-		positive.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity Positive Tolerance must be a decimal up to two places precision"));
+		positive.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,2})?$", "Quantity Positive Tolerance must be a decimal up to two places precision"));
 		
 		Label symbol = new Label("% / -");
 		quantityLayout.addComponent(symbol);
@@ -624,7 +661,7 @@ public class AddLCDetailWindow extends Window {
 		negative.setWidth("50px");
 		negative.setRequired(true);
 		negative.setRequiredError("Quantity Negative Tolerance can not be null.");
-		negative.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity Negative Tolerance must be a decimal up to two places precision"));
+		negative.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,2})?$", "Quantity Negative Tolerance must be a decimal up to two places precision"));
 		
 		Label percent = new Label("%");
 		quantityLayout.addComponent(percent);
@@ -633,7 +670,7 @@ public class AddLCDetailWindow extends Window {
 		TextField price = new TextField();
 		price.setRequired(true);
 		price.setRequiredError("Personal Price can not be null.");
-		price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,4})?$", "Personal Price must be a decimal up to four places precision"));
+		price.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$", "Personal Price must be a decimal up to four places precision"));
 		
 		BigDecimal priceValue = new BigDecimal(countPrice(contractResource));
 		price.setValue(countPrice(contractResource));
@@ -650,7 +687,7 @@ public class AddLCDetailWindow extends Window {
 		BigDecimal dryPriceValue = priceValue.multiply(new BigDecimal(100)).divide(moisture, 4, BigDecimal.ROUND_HALF_UP);
 		
 		TextField dryPrice = new TextField();
-		dryPrice.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,4})?$", "Personal Price must be a decimal up to four places precision"));
+		dryPrice.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,2})?$", "Personal Price must be a decimal up to four places precision"));
 		dryPrice.setValue(format.format(dryPriceValue.doubleValue()));
 		
 		BigDecimal totalamountValue = priceValue.multiply(new BigDecimal(bal));

@@ -267,12 +267,19 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(Amount, 0, 1);
 		AmountValue = new TextField();
 		AmountValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
 		AmountValue.setEnabled(false);
 		gridLayout.addComponent(AmountValue, 1, 1);
 
 		AmountValue.addValueChangeListener(e1 -> {
 			try {
+				String str = AmountValue.getValue();
+				String newStr = AmountValue.getValue().trim().replaceAll(",", "");
+				
+				if(!str.equals(newStr)){
+					AmountValue.setValue(newStr);
+					return;
+				}
 				AmountValue.validate();
 				save.setEnabled(true);
 				submit.setEnabled(true);

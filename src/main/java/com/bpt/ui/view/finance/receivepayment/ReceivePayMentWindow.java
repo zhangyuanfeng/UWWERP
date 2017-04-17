@@ -135,7 +135,7 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 		amount = new TextField();
 		amount.setRequiredError("Amount Ref can not be null");
 		amount.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
 		amount.addStyleName("erp-form-control");
 		amount.setRequired(true);
 		editGrid.addComponent(amount, 5, 0);
@@ -212,6 +212,14 @@ public class ReceivePayMentWindow extends Window implements SelectContractAfter 
 	public void initEvent() {
 		amount.addValueChangeListener(e1 -> {
 			try {
+				String value = amount.getValue();
+				String newstr = amount.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					amount.setValue(newstr);
+					return;
+				}
+				
 				amount.validate();
 				submitBtn.setEnabled(true);
 			} catch (InvalidValueException e2) {

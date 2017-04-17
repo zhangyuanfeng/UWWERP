@@ -26,7 +26,9 @@ import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentTemplat
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentWordTemplate;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
@@ -35,6 +37,7 @@ import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
@@ -363,6 +366,32 @@ public class UpdatePayMentWindow extends Window {
 		trMixValue.addStyleName("erp-form-control");
 		trMixValue.setVisible(false);
 		grid.addComponent(trMixValue, 5, 1);
+		
+		trMixValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The TR Mix is a Double and has 1-3 decimal places."));
+
+		trMixValue.addValueChangeListener(e -> {
+			try {
+				String value = trMixValue.getValue();
+				String newstr = trMixValue.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					trMixValue.setValue(newstr);
+					return;
+				}
+
+				// 处理前后的值相等的情况下，再验证。
+				trMixValue.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				trMixValue.setValidationVisible(true);
+				
+			}
+		});
+		
+		
+		
 		return grid;
 
 	}

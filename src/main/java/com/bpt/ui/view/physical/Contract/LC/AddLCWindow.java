@@ -460,12 +460,20 @@ public class AddLCWindow extends Window {
 		LCAmountValue.addStyleName("erp-form-control");
 		LCAmountValue.setRequired(true);
 		LCAmountValue.setRequiredError("L/C Amount can not be null.");
-		LCAmountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The L/C Amount is a Double and has 1-3 decimal places."));
+		LCAmountValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$","The L/C Amount is a Double and has 1-3 decimal places."));
 		LCAmountValue.setEnabled(false);
 		LCAmountValue.setValue("0");
 
 		LCAmountValue.addValueChangeListener(e -> {
 			try {
+				String value = LCAmountValue.getValue();
+				String newstr = LCAmountValue.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					LCAmountValue.setValue(newstr);
+					return;
+				}
+				
 				LCAmountValue.validate();
 				save.setEnabled(true);
 				submit.setEnabled(true);
@@ -484,11 +492,18 @@ public class AddLCWindow extends Window {
 		PositiveToleranceValue.addStyleName("erp-form-control");
 		PositiveToleranceValue.setRequired(true);
 		PositiveToleranceValue.setRequiredError("Amount Positive Tolerance can not be null.");
-		PositiveToleranceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Positive Tolerance is a Double and has 1-3 decimal places."));
+		PositiveToleranceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$","The Positive Tolerance is a Double and has 1-3 decimal places."));
 		PositiveToleranceValue.setWidth("50px");
 
 		PositiveToleranceValue.addValueChangeListener(e -> {
 			try {
+				String str = PositiveToleranceValue.getValue();
+				String newStr = PositiveToleranceValue.getValue().trim().replaceAll(",", "");
+				
+				if(!str.equals(newStr)){
+					PositiveToleranceValue.setValue(newStr);
+					return;
+				}
 				PositiveToleranceValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -504,11 +519,18 @@ public class AddLCWindow extends Window {
 		NegativeToleranceValue.addStyleName("erp-form-control");
 		NegativeToleranceValue.setRequired(true);
 		NegativeToleranceValue.setRequiredError("Amount Negative Tolerance can not be null.");
-		NegativeToleranceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Negative Tolerance is a Double and has 1-3 decimal places."));
+		NegativeToleranceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$","The Negative Tolerance is a Double and has 1-3 decimal places."));
 		NegativeToleranceValue.setWidth("50px");
 
 		NegativeToleranceValue.addValueChangeListener(e -> {
 			try {
+				String str = NegativeToleranceValue.getValue();
+				String newStr = NegativeToleranceValue.getValue().trim().replaceAll(",", "");
+				
+				if(!str.equals(newStr)){
+					NegativeToleranceValue.setValue(newStr);
+					return;
+				}
 				NegativeToleranceValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -607,10 +629,17 @@ public class AddLCWindow extends Window {
 		AnnualInterestRateValue = new TextField();
 		AnnualInterestRateValue.addStyleName("erp-form-control");
 		AnnualInterestRateValue.setRequiredError("Usance interest rate per annum can not be null.");
-		AnnualInterestRateValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Usance interest rate per annum is a Double and has 1-3 decimal places."));
+		AnnualInterestRateValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$","The Usance interest rate per annum is a Double and has 1-3 decimal places."));
 
 		AnnualInterestRateValue.addValueChangeListener(e -> {
 			try {
+				String value = AnnualInterestRateValue.getValue();
+				String newstr = AnnualInterestRateValue.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					AnnualInterestRateValue.setValue(newstr);
+					return;
+				}
 				AnnualInterestRateValue.validate();
 				save.setEnabled(true);
 				submit.setEnabled(true);

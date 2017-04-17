@@ -291,10 +291,18 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 				Label balAmount = new Label(bal.toString());
 				Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 				TextField payAmount = new TextField();
-				payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+				payAmount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 						"The Pay Amount Value is a Double and has 1-3 decimal places."));
 				payAmount.addValueChangeListener(e -> {
 					try {
+						String value = payAmount.getValue();
+						String newstr = payAmount.getValue().trim().replaceAll(",", "");
+
+						if (!value.equals(newstr)) {
+							payAmount.setValue(newstr);
+							return;
+						}
+
 						payAmount.validate();
 						Double totalAmount = 0.0;
 						for (Iterator ids = infoTable.getItemIds().iterator(); ids.hasNext();) {

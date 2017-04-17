@@ -217,7 +217,7 @@ public class SelectBLDDMappingWindow extends Window {
 				amount.setValue(existsMap.get(tmp.getId()).toString());
 			}
 			amount.setRequiredError("Qty can not be null.");
-			amount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Qty must be a decimal up to two places precision"));
+			amount.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,2})?$", "Qty must be a decimal up to two places precision"));
 			
 			select.addValueChangeListener(e -> {
 				if(select.getValue()) {
