@@ -10,15 +10,21 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
+import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PaymentSearchService;
+import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.view.physical.Contract.Cost.search.CostResponse;
 import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.BrowsePaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
@@ -36,6 +42,8 @@ import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
+import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Button.ClickListener;
 
 @SuppressWarnings("serial")
 @Component
@@ -166,6 +174,52 @@ public class PaymentSearch extends CustomComponent {
 					editButton.setStyleName("link erp-txt-blue");
 					operationLayout.addComponents(editButton);
 				}
+				
+				if (paymentResponse.getStatusId() != null
+						&& paymentResponse.getStatusId() == ItemConstants.ITEM_APPROVED
+						&& paymentResponse.getPaymentRoleId()==ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
+					Button cancelButton = new Button("Cancel");
+					cancelButton.addClickListener(e -> {
+						// Cancel消息提示框
+						MessageBox box = new MessageBox();
+						box.setBtnConfirmIcon();
+						box.setInfo("Do You Want to Cancel this Payment?");
+						box.setYesBtnEvent(new ClickListener() {
+							@Override
+							public void buttonClick(ClickEvent event) {
+								// 保存的提示确认框
+								box.close();
+								if(paymentResponse.getPaymentId()==null){
+									NotificationUtil
+									.error("PaymentId is null.");
+									return;
+								}
+								ContractPayment payment = contractPaymentService.findById(paymentResponse.getPaymentId());
+								if(payment==null){
+									NotificationUtil
+									.error("The Payment is null or not find.");
+									return;
+								}else{
+									Item item = itemService.findById(ItemConstants.ITEM_PAYMENT_CANCEL);
+									ContractPayment p = contractPaymentService.findById(paymentResponse.getPaymentId());
+									p.setPaymentStatus(item);
+									contractPaymentService.save(p);
+									
+									refresh(item);
+								}
+							}
+						});
+						box.setNoBtnEvent(new ClickListener() {
+							@Override
+							public void buttonClick(ClickEvent event) {
+								box.close();
+							}
+						});
+						UI.getCurrent().addWindow(box);
+					});
+					cancelButton.setStyleName("link erp-txt-blue");
+					operationLayout.addComponents(cancelButton);
+				}
 				return operationLayout;
 			}
 		});
@@ -237,6 +291,22 @@ public class PaymentSearch extends CustomComponent {
 		mainLayout.addComponent(setPaymentRequest);
 
 		return mainLayout;
+	}
+	
+	/**
+	 * 修改状态后
+	 * 
+	 * @param status
+	 */
+	private void refresh(Item status) {
+		for (MenuItem it : statusMenuBar.getItems()) {
+			it.setChecked(false);
+			if (status.getName().equals(it.getText())) {
+				it.setChecked(true);
+				paymentRequest.setStatus(status);
+			}
+		}
+		updateData();
 	}
 
 	// 根据状态搜索payment列表
