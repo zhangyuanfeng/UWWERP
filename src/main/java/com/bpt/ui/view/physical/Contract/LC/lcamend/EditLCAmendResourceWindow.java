@@ -254,14 +254,20 @@ public class EditLCAmendResourceWindow extends Window{
 			Label resourceRef = new Label(LCDetail.getResource().getResourceRef());
 			DecimalFormat format = new DecimalFormat("#.00");
 			Label quantity = new Label(format.format(LCDetail.getResource().getQuantity()));
-			Item staus = new Item();
-			staus.setId(ItemConstants.ITEM_BANK);
+			Item stausBank = new Item();
+			stausBank.setId(ItemConstants.ITEM_LC_BANK_REJECT);
+			Item stausCancel = new Item();
+			stausBank.setId(ItemConstants.ITEM_LC_BANK_Cancel);
+			
+			List<Item> status = new Vector();
+			status.add(stausBank);
+			status.add(stausCancel);
 			Double bal = LCDetail.getResource().getQuantity();
 			Double used ;
 			if(lc!=null){
-				used = lcResourceService.findTotalAmountByLCAndResourceAndLC(staus, LCDetail.getResource(), lc);
+				used = lcResourceService.findTotalAmountByLCAndResourceAndLC(status, LCDetail.getResource(), lc);
 			}else{
-				used = lcResourceService.findTotalAmountByLCAndResource(staus, LCDetail.getResource());
+				used = lcResourceService.findTotalAmountByLCAndResource(status, LCDetail.getResource());
 			}
 			if(used !=null)
 					bal = bal - used;
@@ -311,7 +317,7 @@ public class EditLCAmendResourceWindow extends Window{
 			price.setValue(LCDetail.getAmount().toString());
 			price.setRequired(true);
 			price.setRequiredError("Unit Price can not be null.");
-			price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Unit Price must be a decimal up to two places precision"));
+			price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,4})?$", "Unit Price must be a decimal up to four places precision"));
 			
 			Double totalAmount = LCDetail.getAmount()*LCDetail.getQunatity();
 			Label totalamount = new Label(format.format(totalAmount));
@@ -446,15 +452,21 @@ public class EditLCAmendResourceWindow extends Window{
 		Label LCcontractRef = new Label(contractResource.getContract().getContractId());
 		DecimalFormat format = new DecimalFormat("#.00");
 		Label quantity = new Label(format.format(contractResource.getQuantity()));
-		Item staus = new Item();
-		staus.setId(ItemConstants.ITEM_BANK);
+		Item stausBank = new Item();
+		stausBank.setId(ItemConstants.ITEM_LC_BANK_REJECT);
+		Item stausCancel = new Item();
+		stausBank.setId(ItemConstants.ITEM_LC_BANK_Cancel);
+		
+		List<Item> status = new Vector();
+		status.add(stausBank);
+		status.add(stausCancel);
 		
 		Double bal = contractResource.getQuantity();
 		Double used ;
 		if(lc!=null){
-			used = lcResourceService.findTotalAmountByLCAndResourceAndLC(staus, contractResource, lc);
+			used = lcResourceService.findTotalAmountByLCAndResourceAndLC(status, contractResource, lc);
 		}else{
-			used = lcResourceService.findTotalAmountByLCAndResource(staus, contractResource);
+			used = lcResourceService.findTotalAmountByLCAndResource(status, contractResource);
 		}
 		if(used !=null)
 				bal = bal - used;
@@ -765,7 +777,7 @@ public class EditLCAmendResourceWindow extends Window{
 		}
 		
 		if (resourceItem.getQuantity() != null)
-			priceValue = totalValue.divide(new BigDecimal(resourceItem.getQuantity()), 2, BigDecimal.ROUND_HALF_UP);
+			priceValue = totalValue.divide(new BigDecimal(resourceItem.getQuantity()), 4, BigDecimal.ROUND_HALF_UP);
 		
 		return decimalFormat.format(priceValue.doubleValue());
 	}

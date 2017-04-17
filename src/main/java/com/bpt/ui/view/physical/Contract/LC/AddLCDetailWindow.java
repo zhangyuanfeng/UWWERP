@@ -291,14 +291,20 @@ public class AddLCDetailWindow extends Window {
 			Label resourceRef = new Label(LCDetail.getResource().getResourceRef());
 			DecimalFormat format = new DecimalFormat("0.00");
 			Label quantity = new Label(format.format(LCDetail.getResource().getQuantity()));
-			Item staus = new Item();
-			staus.setId(ItemConstants.ITEM_BANK);
+			Item stausBank = new Item();
+			stausBank.setId(ItemConstants.ITEM_LC_BANK_REJECT);
+			Item stausCancel = new Item();
+			stausBank.setId(ItemConstants.ITEM_LC_BANK_Cancel);
+			
+			List<Item> status = new Vector();
+			status.add(stausBank);
+			status.add(stausCancel);
 			Double bal = LCDetail.getResource().getQuantity() == null ? 0D : LCDetail.getResource().getQuantity();
 			Double used ;
 			if(lc!=null){
-				used = lcResourceService.findTotalAmountByLCAndResourceAndLC(staus, LCDetail.getResource(), lc);
+				used = lcResourceService.findTotalAmountByLCAndResourceAndLC(status, LCDetail.getResource(), lc);
 			}else{
-				used = lcResourceService.findTotalAmountByLCAndResource(staus, LCDetail.getResource());
+				used = lcResourceService.findTotalAmountByLCAndResource(status, LCDetail.getResource());
 			}
 			if(used !=null)
 					bal = bal - used;
@@ -325,7 +331,7 @@ public class AddLCDetailWindow extends Window {
 			positive.setWidth("50px");
 			positive.setRequired(true);
 			positive.setRequiredError("Quantity Positive Tolerance can not be null.");
-			positive.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity Positive Tolerance must be a decimal up to two places precision"));
+			positive.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$", "Quantity Positive Tolerance must be a decimal up to two places precision"));
 			
 			Label symbol = new Label("% / -");
 			quantityLayout.addComponent(symbol);
@@ -338,7 +344,7 @@ public class AddLCDetailWindow extends Window {
 			negative.setWidth("50px");
 			negative.setRequired(true);
 			negative.setRequiredError("Quantity Negative Tolerance can not be null.");
-			negative.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity Negative Tolerance must be a decimal up to two places precision"));
+			negative.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,2})?$", "Quantity Negative Tolerance must be a decimal up to two places precision"));
 			
 			Label percent = new Label("%");
 			quantityLayout.addComponent(percent);
@@ -348,7 +354,7 @@ public class AddLCDetailWindow extends Window {
 			price.setValue(LCDetail.getAmount().toString());
 			price.setRequired(true);
 			price.setRequiredError("Provisional Price can not be null.");
-			price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Provisional Price must be a decimal up to two places precision"));
+			price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,4})?$", "Provisional Price must be a decimal up to four places precision"));
 			
 			BigDecimal priceValue = new BigDecimal(0);
 			if (LCDetail.getAmount() != null)
@@ -363,10 +369,10 @@ public class AddLCDetailWindow extends Window {
     			moisture = new BigDecimal(unitComponent.getValue());
     		
     		moisture = new BigDecimal(100).subtract(moisture);
-    		BigDecimal dryPriceValue = priceValue.multiply(new BigDecimal(100)).divide(moisture, 2, BigDecimal.ROUND_HALF_UP);
+    		BigDecimal dryPriceValue = priceValue.multiply(new BigDecimal(100)).divide(moisture, 4, BigDecimal.ROUND_HALF_UP);
     		
     		TextField dryPrice = new TextField();
-    		dryPrice.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Provisional Price must be a decimal up to two places precision"));
+    		dryPrice.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,4})?$", "Provisional Price must be a decimal up to four places precision"));
     		dryPrice.setValue(format.format(dryPriceValue));
 			
 			Double totalAmount = LCDetail.getAmount()*LCDetail.getQunatity();
@@ -408,7 +414,7 @@ public class AddLCDetailWindow extends Window {
 			        			moistureTmp = new BigDecimal(unitComponent.getValue());
 			        		
 			        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
-			        		BigDecimal dryPriceTmp = priceTmp.multiply(new BigDecimal(100)).divide(moistureTmp, 2, BigDecimal.ROUND_HALF_UP);
+			        		BigDecimal dryPriceTmp = priceTmp.multiply(new BigDecimal(100)).divide(moistureTmp, 4, BigDecimal.ROUND_HALF_UP);
 			        		
 			    			dryPrice.setValue(format.format(dryPriceTmp));
 		        		}
@@ -446,7 +452,7 @@ public class AddLCDetailWindow extends Window {
 			        			moistureTmp = new BigDecimal(unitComponent.getValue());
 			        		
 			        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
-			        		BigDecimal priceTmp = dryPriceTmp.multiply(moistureTmp).divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+			        		BigDecimal priceTmp = dryPriceTmp.multiply(moistureTmp).divide(new BigDecimal(100), 4, BigDecimal.ROUND_HALF_UP);
 			        		
 			        		price.setValue(format.format(priceTmp));
 		        		}
@@ -566,15 +572,20 @@ public class AddLCDetailWindow extends Window {
 		Label LCcontractRef = new Label(contractResource.getContract().getContractId());
 		DecimalFormat format = new DecimalFormat("0.00");
 		Label quantity = new Label(format.format(contractResource.getQuantity()));
-		Item staus = new Item();
-		staus.setId(ItemConstants.ITEM_BANK);
+		Item stausBank = new Item();
+		stausBank.setId(ItemConstants.ITEM_LC_BANK_REJECT);
+		Item stausCancel = new Item();
+		stausBank.setId(ItemConstants.ITEM_LC_BANK_Cancel);
 		
+		List<Item> status = new Vector();
+		status.add(stausBank);
+		status.add(stausCancel);
 		Double bal = contractResource.getQuantity();
 		Double used ;
 		if(lc!=null){
-			used = lcResourceService.findTotalAmountByLCAndResourceAndLC(staus, contractResource, lc);
+			used = lcResourceService.findTotalAmountByLCAndResourceAndLC(status, contractResource, lc);
 		}else{
-			used = lcResourceService.findTotalAmountByLCAndResource(staus, contractResource);
+			used = lcResourceService.findTotalAmountByLCAndResource(status, contractResource);
 		}
 		if(used !=null)
 				bal = bal - used;
@@ -622,7 +633,7 @@ public class AddLCDetailWindow extends Window {
 		TextField price = new TextField();
 		price.setRequired(true);
 		price.setRequiredError("Personal Price can not be null.");
-		price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,5})?$", "Personal Price must be a decimal up to five places precision"));
+		price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,4})?$", "Personal Price must be a decimal up to four places precision"));
 		
 		BigDecimal priceValue = new BigDecimal(countPrice(contractResource));
 		price.setValue(countPrice(contractResource));
@@ -639,7 +650,7 @@ public class AddLCDetailWindow extends Window {
 		BigDecimal dryPriceValue = priceValue.multiply(new BigDecimal(100)).divide(moisture, 4, BigDecimal.ROUND_HALF_UP);
 		
 		TextField dryPrice = new TextField();
-		dryPrice.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,5})?$", "Personal Price must be a decimal up to five places precision"));
+		dryPrice.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,4})?$", "Personal Price must be a decimal up to four places precision"));
 		dryPrice.setValue(format.format(dryPriceValue.doubleValue()));
 		
 		BigDecimal totalamountValue = priceValue.multiply(new BigDecimal(bal));
@@ -678,7 +689,7 @@ public class AddLCDetailWindow extends Window {
 		        			moistureTmp = new BigDecimal(unitComponent.getValue());
 		        		
 		        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
-		        		BigDecimal dryPriceTmp = priceTmp.multiply(new BigDecimal(100)).divide(moistureTmp, 5, BigDecimal.ROUND_HALF_UP);
+		        		BigDecimal dryPriceTmp = priceTmp.multiply(new BigDecimal(100)).divide(moistureTmp, 4, BigDecimal.ROUND_HALF_UP);
 		        		
 		    			dryPrice.setValue(format.format(dryPriceTmp));
 	        		}
@@ -716,7 +727,7 @@ public class AddLCDetailWindow extends Window {
 		        			moistureTmp = new BigDecimal(unitComponent.getValue());
 		        		
 		        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
-		        		BigDecimal priceTmp = dryPriceTmp.multiply(moistureTmp).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
+		        		BigDecimal priceTmp = dryPriceTmp.multiply(moistureTmp).divide(new BigDecimal(100), 4, BigDecimal.ROUND_HALF_UP);
 		        		
 		        		price.setValue(format.format(priceTmp));
 	        		}
@@ -752,8 +763,8 @@ public class AddLCDetailWindow extends Window {
 			
 			if(price!=null && allquantity !=null ){
 				//确保另一个值为合法的，再进行运算
-				if((!price.getValue().matches("[\\d]+\\.[\\d]+"))&&(!price.getValue().matches("[\\d]+"))){
-					NotificationUtil.error("Personal Price must be a decimal up to two places precision");
+				if((!price.getValue().matches("^\\d{1,10}(.\\d{0,4})?$"))&&(!price.getValue().matches("[\\d]+"))){
+					NotificationUtil.error("Personal Price must be a decimal up to four places precision");
 					return;
 				}
 					

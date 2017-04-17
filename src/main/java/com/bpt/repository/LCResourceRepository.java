@@ -44,11 +44,11 @@ public interface LCResourceRepository extends CrudRepository<LcResourceMapping, 
 	@Query("select SUM(amount*qunatity) from LcResourceMapping o where o.letterofcredit = ?1 AND o.resource.contract = ?2")
 	public Double findTotalAmountByLCAndContract(Letterofcredit lc, Contract contract);
 
-	@Query("select SUM(qunatity) from LcResourceMapping o where o.letterofcredit.status != ?1 AND o.resource = ?2")
-	public Double findTotalAmountByLCAndResource(Item lcstatus, Contractresource resource);
+	@Query("select SUM(qunatity) from LcResourceMapping o where o.letterofcredit.status not in ?1 AND o.resource = ?2")
+	public Double findTotalAmountByLCAndResource(List<Item> lcstatus, Contractresource resource);
 
-	@Query("select SUM(qunatity) from LcResourceMapping o where o.letterofcredit.status != ?1 AND o.resource = ?2 AND o.letterofcredit != ?3")
-	public Double findTotalAmountByLCAndResourceAndLC(Item lcstatus, Contractresource resource, Letterofcredit lc);
+	@Query("select SUM(qunatity) from LcResourceMapping o where o.letterofcredit.status not in ?1 AND o.resource = ?2 AND o.letterofcredit != ?3")
+	public Double findTotalAmountByLCAndResourceAndLC(List<Item> lcstatus, Contractresource resource, Letterofcredit lc);
 
 	@Query("select o from LcResourceMapping o where o.letterofcredit.lcReference like ?1 OR o.resource.contract.contractId like ?1")
 	public List<LcResourceMapping> findByLc(String lcRef);

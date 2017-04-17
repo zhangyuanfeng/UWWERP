@@ -64,11 +64,11 @@ public class LCResourceService {
 		lcResourceRepository.deleteByLetterofcredit(lc);
 	}
 
-	public Double findTotalAmountByLCAndResource(Item lcstatus, Contractresource resource) {
+	public Double findTotalAmountByLCAndResource(List<Item> lcstatus, Contractresource resource) {
 		return lcResourceRepository.findTotalAmountByLCAndResource(lcstatus, resource);
 	}
 
-	public Double findTotalAmountByLCAndResourceAndLC(Item lcstatus, Contractresource resource, Letterofcredit lc) {
+	public Double findTotalAmountByLCAndResourceAndLC(List<Item> lcstatus, Contractresource resource, Letterofcredit lc) {
 		return lcResourceRepository.findTotalAmountByLCAndResourceAndLC(lcstatus, resource, lc);
 	}
 

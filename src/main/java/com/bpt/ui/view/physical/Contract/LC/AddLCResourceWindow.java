@@ -3,6 +3,7 @@ package com.bpt.ui.view.physical.Contract.LC;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -205,14 +206,20 @@ public class AddLCResourceWindow extends Window {
 			if (resourceDetail.getCommodity() != null)
 				brand.setValue(resourceDetail.getCommodity().getName());
 			Label quantity = new Label(resourceDetail.getQuantity().toString());
-			Item staus = new Item();
-			staus.setId(ItemConstants.ITEM_BANK);
+			Item stausBank = new Item();
+			stausBank.setId(ItemConstants.ITEM_LC_BANK_REJECT);
+			Item stausCancel = new Item();
+			stausBank.setId(ItemConstants.ITEM_LC_BANK_Cancel);
+			
+			List<Item> status = new Vector();
+			status.add(stausBank);
+			status.add(stausCancel);
 			Double bal = resourceDetail.getQuantity();
 			Double used ;
 			if(lc==null){
-				used = lcResourceService.findTotalAmountByLCAndResource(staus, resourceDetail);
+				used = lcResourceService.findTotalAmountByLCAndResource(status, resourceDetail);
 			}else{
-				used = lcResourceService.findTotalAmountByLCAndResourceAndLC(staus, resourceDetail, lc);
+				used = lcResourceService.findTotalAmountByLCAndResourceAndLC(status, resourceDetail, lc);
 			}
 			if(used !=null)
 					bal = bal - used;

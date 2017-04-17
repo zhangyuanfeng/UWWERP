@@ -169,7 +169,7 @@ public class LCPanel extends CustomComponent {
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
 				if (elementData.getStatus() != null) {
-					if (elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT) {
+					if (elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected) {
 						Button EditBtn = new Button("Edit");
 						horLayout.addComponents(EditBtn);
 						EditBtn.addStyleName("link erp-txt-blue");
