@@ -15,6 +15,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -44,6 +45,8 @@ public class AddLCAmendResourceWindow  extends Window{
 	
 	private LCResourceService lcResourceService;
 	
+	private ItemService itemService;
+	
 	private Table table;
 	
 	private int tableIds;
@@ -64,6 +67,8 @@ public class AddLCAmendResourceWindow  extends Window{
 		contractResourceService = context.getBean(ContractresourceService.class);
 		
 		lcResourceService = context.getBean(LCResourceService.class);
+		
+		itemService = context.getBean(ItemService.class);
 		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -199,10 +204,8 @@ public class AddLCAmendResourceWindow  extends Window{
 			Label resourceRef = new Label(resourceDetail.getResourceRef());
 			Label brand = new Label(resourceDetail.getCommodity().getName());
 			Label quantity = new Label(resourceDetail.getQuantity().toString());
-			Item stausBank = new Item();
-			stausBank.setId(ItemConstants.ITEM_LC_BANK_REJECT);
-			Item stausCancel = new Item();
-			stausBank.setId(ItemConstants.ITEM_LC_BANK_Cancel);
+			Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
+			Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
 			
 			List<Item> status = new Vector();
 			status.add(stausBank);

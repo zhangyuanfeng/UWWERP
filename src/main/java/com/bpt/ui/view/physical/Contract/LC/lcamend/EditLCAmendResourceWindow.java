@@ -22,6 +22,7 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
@@ -59,7 +60,7 @@ public class EditLCAmendResourceWindow extends Window{
 	private ExpressionCalculateService expressionCalculateService;
 	private PriceComponentService priceComponentService;
 	private ResourceComponentService resourceComponentService;
-	
+	private ItemService itemService;
 	private Table table;
 	
 	private int tableIds;
@@ -82,6 +83,7 @@ public class EditLCAmendResourceWindow extends Window{
 		expressionCalculateService = context.getBean(ExpressionCalculateService.class);
 		priceComponentService = context.getBean(PriceComponentService.class);
 		resourceComponentService = context.getBean(ResourceComponentService.class);
+		itemService = context.getBean(ItemService.class);
 		
 		LCDetailList = new Vector();
 		
@@ -254,10 +256,8 @@ public class EditLCAmendResourceWindow extends Window{
 			Label resourceRef = new Label(LCDetail.getResource().getResourceRef());
 			DecimalFormat format = new DecimalFormat("#.00");
 			Label quantity = new Label(format.format(LCDetail.getResource().getQuantity()));
-			Item stausBank = new Item();
-			stausBank.setId(ItemConstants.ITEM_LC_BANK_REJECT);
-			Item stausCancel = new Item();
-			stausBank.setId(ItemConstants.ITEM_LC_BANK_Cancel);
+			Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
+			Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
 			
 			List<Item> status = new Vector();
 			status.add(stausBank);
@@ -452,10 +452,8 @@ public class EditLCAmendResourceWindow extends Window{
 		Label LCcontractRef = new Label(contractResource.getContract().getContractId());
 		DecimalFormat format = new DecimalFormat("#.00");
 		Label quantity = new Label(format.format(contractResource.getQuantity()));
-		Item stausBank = new Item();
-		stausBank.setId(ItemConstants.ITEM_LC_BANK_REJECT);
-		Item stausCancel = new Item();
-		stausBank.setId(ItemConstants.ITEM_LC_BANK_Cancel);
+		Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
+		Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
 		
 		List<Item> status = new Vector();
 		status.add(stausBank);

@@ -291,6 +291,22 @@ public class MarketElementTmpSearch extends CustomComponent {
 		filterTable.setFilterDecorator(new MarketElementTmpDecorator());
 		// filterTable.setFilterGenerator(new MarketElementTmpGenerator());
 
+		selectedMap.clear();
+
+		selectedMap.clear();
+		
+		tabsMap.clear();
+		
+		tabsMap.put("Select", VerticalLayout.class.getName());
+		tabsMap.put("Date", Date.class.getName());
+		tabsMap.put("Index Name", String.class.getName());
+		tabsMap.put("Index Code", String.class.getName());
+		tabsMap.put("Index Value", Double.class.getName());
+		tabsMap.put("Action", HorizontalLayout.class.getName());
+
+		// 查询数据，并显示
+		datas = marketElementTmpSearchService.findMarketElementTmpBySql(marketElementTmpRequest);
+		
 		filterTable.setContainerDataSource(buildContainer());
 
 		filterTable.setVisibleColumns("Select", "Date", "Index Name", "Index Code", "Index Value", "Action");
