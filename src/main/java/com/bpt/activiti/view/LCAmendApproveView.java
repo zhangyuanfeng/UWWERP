@@ -15,6 +15,7 @@ import com.bpt.entity.LetterofcreditHist;
 import com.bpt.service.LCResourceHistService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LetterofcreditHistoryService;
+import com.bpt.util.NumberUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -50,7 +51,7 @@ public class LCAmendApproveView extends CustomComponent {
 	private Label ReImbursementLabel;
 	private Label reimbursementLabelOld;
 	private Label IssuingBankLabel;
-	private Label issuingBankLabelOld; 
+	private Label issuingBankLabelOld;
 	private Label AdvisingBankLabel;
 	private Label advisingbankLabelOld;
 	private Label NegotiatingBankLabel;
@@ -91,18 +92,18 @@ public class LCAmendApproveView extends CustomComponent {
 	private Label lcReferenceLabelOld;
 	private Label LCDescLabel;
 	private Label lcDescLabelOld;
-	//private Label costDetailLabel;
-	//private Label costDetailLabelOld;
+	// private Label costDetailLabel;
+	// private Label costDetailLabelOld;
 	private Label LatestShipmentDateLabel;
 	private Label latestShipmentDatelabelOld;
 	private Table table;
-	
-	private Label plusOld ;
-	private Label symbolOld ;
+
+	private Label plusOld;
+	private Label symbolOld;
 	private Label percentOld;
 	private Label symbolbOld;
 	private Table oldTable;
-	
+
 	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
 	@Autowired
 	private LCResourceService lcResourceService;
@@ -110,15 +111,15 @@ public class LCAmendApproveView extends CustomComponent {
 	private LetterofcreditHistoryService letterofcreditHistoryService;
 	@Autowired
 	private LCResourceHistService lcResourceHistService;
-	
+
 	private BeanItemContainer<LcResourceHistMapping> lcResourceHistMappingContainer;
 
 	public LCAmendApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
-		lcResourceService=context.getBean(LCResourceService.class);
-		letterofcreditHistoryService=context.getBean(LetterofcreditHistoryService.class);
+		lcResourceService = context.getBean(LCResourceService.class);
+		letterofcreditHistoryService = context.getBean(LetterofcreditHistoryService.class);
 
-        initUI();
+		initUI();
 	}
 
 	private void initUI() {
@@ -135,124 +136,121 @@ public class LCAmendApproveView extends CustomComponent {
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 		mainLayout.addComponents(gridLayout);
-		//gridLayout.setSpacing(true);
-
+		// gridLayout.setSpacing(true);
 
 		Label Imported = new Label("Import/Export");
 		Imported.addStyleName("erp-control-label");
 		ImportedLabel = new Label();
-		HorizontalLayout ImportedLabelLayout=new HorizontalLayout();
+		HorizontalLayout ImportedLabelLayout = new HorizontalLayout();
 		ImportedLabelLayout.addStyleName("erp-form-control");
-		importedLabelOld=new Label();
-		ImportedLabelLayout.addComponents(importedLabelOld,ImportedLabel);
-		
+		importedLabelOld = new Label();
+		ImportedLabelLayout.addComponents(importedLabelOld, ImportedLabel);
 
 		Label RequestDate = new Label("Request Date");
 		RequestDate.addStyleName("erp-control-label");
 		RequestDateLabel = new Label();
-		HorizontalLayout RequestDateLabelLayout=new HorizontalLayout();
+		HorizontalLayout RequestDateLabelLayout = new HorizontalLayout();
 		RequestDateLabelLayout.addStyleName("erp-form-control");
-		requestDateLabelOld=new Label();
-		RequestDateLabelLayout.addComponents(requestDateLabelOld,RequestDateLabel);
+		requestDateLabelOld = new Label();
+		RequestDateLabelLayout.addComponents(requestDateLabelOld, RequestDateLabel);
 
 		Label Status = new Label("L/C Status");
 		Status.addStyleName("erp-control-label");
 		StatusLabel = new Label();
-		HorizontalLayout StatusLabelLayout=new HorizontalLayout();
+		HorizontalLayout StatusLabelLayout = new HorizontalLayout();
 		StatusLabelLayout.addStyleName("erp-form-control");
-		statuslabelOld=new Label();
-		StatusLabelLayout.addComponents(statuslabelOld,StatusLabel);
+		statuslabelOld = new Label();
+		StatusLabelLayout.addComponents(statuslabelOld, StatusLabel);
 
 		Label SightUsance = new Label("Sight/Usance");
 		SightUsance.addStyleName("erp-control-label");
 		SightUsanceLabel = new Label();
-		HorizontalLayout SightUsanceLabelLayout=new HorizontalLayout();
+		HorizontalLayout SightUsanceLabelLayout = new HorizontalLayout();
 		SightUsanceLabelLayout.addStyleName("erp-form-control");
-		sightUsanceLabelOld=new Label();
-		SightUsanceLabelLayout.addComponents(sightUsanceLabelOld,SightUsanceLabel);
-		
+		sightUsanceLabelOld = new Label();
+		SightUsanceLabelLayout.addComponents(sightUsanceLabelOld, SightUsanceLabel);
+
 		Label ApplicationRule = new Label("Applicable Rule");
 		ApplicationRule.addStyleName("erp-control-label");
 		ApplicationRuleLabel = new Label();
-		HorizontalLayout ApplicationRuleLabelLayout=new HorizontalLayout();
+		HorizontalLayout ApplicationRuleLabelLayout = new HorizontalLayout();
 		ApplicationRuleLabelLayout.addStyleName("erp-form-control");
-		applicationRuleLabelOld=new Label();
-		ApplicationRuleLabelLayout.addComponents(applicationRuleLabelOld,ApplicationRuleLabel);
-		
+		applicationRuleLabelOld = new Label();
+		ApplicationRuleLabelLayout.addComponents(applicationRuleLabelOld, ApplicationRuleLabel);
+
 		Label Applicant = new Label("Applicant");
 		Applicant.addStyleName("erp-control-label");
 		ApplicantLabel = new Label();
-		HorizontalLayout ApplicantLabelLayout=new HorizontalLayout();
+		HorizontalLayout ApplicantLabelLayout = new HorizontalLayout();
 		ApplicantLabelLayout.addStyleName("erp-form-control");
-		applicantLabelOld=new Label();
-		ApplicantLabelLayout.addComponents(applicantLabelOld,ApplicantLabel);
+		applicantLabelOld = new Label();
+		ApplicantLabelLayout.addComponents(applicantLabelOld, ApplicantLabel);
 
 		Label Beneficiary = new Label("Beneficiary");
 		Beneficiary.addStyleName("erp-control-label");
 		BeneficiaryLabel = new Label();
-        HorizontalLayout BeneficiaryLabelLayout=new HorizontalLayout();
-        BeneficiaryLabelLayout.addStyleName("erp-form-control");
-        beneficiaryLabelOld=new Label();
-        BeneficiaryLabelLayout.addComponents(beneficiaryLabelOld,BeneficiaryLabel);
-		
+		HorizontalLayout BeneficiaryLabelLayout = new HorizontalLayout();
+		BeneficiaryLabelLayout.addStyleName("erp-form-control");
+		beneficiaryLabelOld = new Label();
+		BeneficiaryLabelLayout.addComponents(beneficiaryLabelOld, BeneficiaryLabel);
+
 		Label ReImbursement = new Label("TT Reimbursement Allowed");
 		ReImbursement.addStyleName("erp-control-label");
 		ReImbursementLabel = new Label();
-		HorizontalLayout ReImbursementLabelLayout=new HorizontalLayout();
+		HorizontalLayout ReImbursementLabelLayout = new HorizontalLayout();
 		ReImbursementLabelLayout.addStyleName("erp-form-control");
-		reimbursementLabelOld=new Label();
-		ReImbursementLabelLayout.addComponents(reimbursementLabelOld,ReImbursementLabel);
-		
+		reimbursementLabelOld = new Label();
+		ReImbursementLabelLayout.addComponents(reimbursementLabelOld, ReImbursementLabel);
+
 		Label AdvisingBank = new Label("Advising Bank");
 		AdvisingBank.addStyleName("erp-control-label");
 		AdvisingBankLabel = new Label();
-		HorizontalLayout AdvisingBankLabelLayout=new HorizontalLayout();
+		HorizontalLayout AdvisingBankLabelLayout = new HorizontalLayout();
 		AdvisingBankLabelLayout.addStyleName("erp-form-control");
-		advisingbankLabelOld=new Label();
-		AdvisingBankLabelLayout.addComponents(advisingbankLabelOld,AdvisingBankLabel);
-		
+		advisingbankLabelOld = new Label();
+		AdvisingBankLabelLayout.addComponents(advisingbankLabelOld, AdvisingBankLabel);
+
 		Label NegotiatingBank = new Label("Negotiating Bank");
 		NegotiatingBank.addStyleName("erp-control-label");
 		NegotiatingBankLabel = new Label();
-		HorizontalLayout NegotiatingBankLabelLayout=new HorizontalLayout();
+		HorizontalLayout NegotiatingBankLabelLayout = new HorizontalLayout();
 		NegotiatingBankLabelLayout.addStyleName("erp-form-control");
-		negotiatingBankLabelOld=new Label();
-		NegotiatingBankLabelLayout.addComponents(negotiatingBankLabelOld,NegotiatingBankLabel);
-		
+		negotiatingBankLabelOld = new Label();
+		NegotiatingBankLabelLayout.addComponents(negotiatingBankLabelOld, NegotiatingBankLabel);
+
 		Label AvailableBy = new Label("Available By");
 		AvailableBy.addStyleName("erp-control-label");
 		AvailableByLabel = new Label();
-		HorizontalLayout AvailableByLabelLayout=new HorizontalLayout();
+		HorizontalLayout AvailableByLabelLayout = new HorizontalLayout();
 		AvailableByLabelLayout.addStyleName("erp-form-control");
-		availableByLabelOld=new Label();
-		AvailableByLabelLayout.addComponents(availableByLabelOld,AvailableByLabel);
-		
+		availableByLabelOld = new Label();
+		AvailableByLabelLayout.addComponents(availableByLabelOld, AvailableByLabel);
+
 		Label ExpiryDate = new Label("Date of Expiry");
 		ExpiryDate.addStyleName("erp-control-label");
 		ExpiryDateLabel = new Label();
-        HorizontalLayout ExpiryDateLabelLayout=new HorizontalLayout();
-        ExpiryDateLabelLayout.addStyleName("erp-form-control");
-        expiryDateLabelOld=new Label();
-        ExpiryDateLabelLayout.addComponents(expiryDateLabelOld,ExpiryDateLabel);
-		
+		HorizontalLayout ExpiryDateLabelLayout = new HorizontalLayout();
+		ExpiryDateLabelLayout.addStyleName("erp-form-control");
+		expiryDateLabelOld = new Label();
+		ExpiryDateLabelLayout.addComponents(expiryDateLabelOld, ExpiryDateLabel);
+
 		Label PlaceOfExpiry = new Label("Place of Expiry");
 		PlaceOfExpiry.addStyleName("erp-control-label");
 		PlaceOfExpiryLabel = new Label();
-        HorizontalLayout PlaceOfExpiryLabelLayout=new HorizontalLayout();
-        PlaceOfExpiryLabelLayout.addStyleName("erp-form-control");
-        placeOfExpiryLabelOld=new Label();
-        PlaceOfExpiryLabelLayout.addComponents(placeOfExpiryLabelOld,PlaceOfExpiryLabel);
-        
-           
-        /**------------存放LC当前LCAmount---------------------------**/  
-        HorizontalLayout LCAmountLayout = new HorizontalLayout();    
-       // LCAmountLayout.addStyleName("erp-form-control");
+		HorizontalLayout PlaceOfExpiryLabelLayout = new HorizontalLayout();
+		PlaceOfExpiryLabelLayout.addStyleName("erp-form-control");
+		placeOfExpiryLabelOld = new Label();
+		PlaceOfExpiryLabelLayout.addComponents(placeOfExpiryLabelOld, PlaceOfExpiryLabel);
+
+		/** ------------存放LC当前LCAmount--------------------------- **/
+		HorizontalLayout LCAmountLayout = new HorizontalLayout();
+		// LCAmountLayout.addStyleName("erp-form-control");
 		Label LCAmount = new Label("L/C Amount");
 		LCAmount.addStyleName("erp-control-label");
 		LCAmountLabel = new Label();
-		//Label PositiveTolerance = new Label("Amount Positive Tolerance %");
+		// Label PositiveTolerance = new Label("Amount Positive Tolerance %");
 		PositiveToleranceLabel = new Label();
-		//Label NegativeTolerance = new Label("Amount Negative Tolerance %");
+		// Label NegativeTolerance = new Label("Amount Negative Tolerance %");
 		NegativeToleranceLabel = new Label();
 		LCAmountLayout.addComponent(LCAmountLabel);
 		Label plus = new Label(" +");
@@ -263,114 +261,113 @@ public class LCAmendApproveView extends CustomComponent {
 		LCAmountLayout.addComponent(NegativeToleranceLabel);
 		Label percent = new Label("%");
 		LCAmountLayout.addComponent(percent);
-		/**----------------------------------------------------------**/  
-		
-        /**------------存放以前LCAmount-------------------------------**/  
-        HorizontalLayout LCAmountLayoutOld = new HorizontalLayout(); 
-       // LCAmountLayoutOld.addStyleName("erp-form-control");
-        lcAmountLabelOld=new Label();
+		/** ---------------------------------------------------------- **/
+
+		/** ------------存放以前LCAmount------------------------------- **/
+		HorizontalLayout LCAmountLayoutOld = new HorizontalLayout();
+		// LCAmountLayoutOld.addStyleName("erp-form-control");
+		lcAmountLabelOld = new Label();
 		positiveToleranceLabelOld = new Label();
 		negativeToleranceLabelOld = new Label();
 		LCAmountLayoutOld.addComponent(lcAmountLabelOld);
-		 plusOld = new Label(" +");	
+		plusOld = new Label(" +");
 		plusOld.addStyleName("erp-txt-lineth");
 		LCAmountLayoutOld.addComponent(plusOld);
 		LCAmountLayoutOld.addComponent(positiveToleranceLabelOld);
 		symbolOld = new Label("%/");
-		symbolbOld=new Label("-");
+		symbolbOld = new Label("-");
 		symbolOld.addStyleName("erp-txt-lineth");
 		symbolbOld.addStyleName("erp-txt-lineth");
-		LCAmountLayoutOld.addComponents(symbolOld,symbolbOld);
+		LCAmountLayoutOld.addComponents(symbolOld, symbolbOld);
 		LCAmountLayoutOld.addComponent(negativeToleranceLabelOld);
-		percentOld = new Label("%");	
+		percentOld = new Label("%");
 		percentOld.addStyleName("erp-txt-lineth");
 		LCAmountLayoutOld.addComponent(percentOld);
-		/**-------------------------------------------------------------**/  
-		
-		HorizontalLayout lcAmounttLayout=new HorizontalLayout();
+		/** ------------------------------------------------------------- **/
+
+		HorizontalLayout lcAmounttLayout = new HorizontalLayout();
 		lcAmounttLayout.addStyleName("erp-form-control");
-		lcAmounttLayout.addComponents(LCAmountLayoutOld,LCAmountLayout);
-		
+		lcAmounttLayout.addComponents(LCAmountLayoutOld, LCAmountLayout);
+
 		Label LCAmountCalculation = new Label("L/C Amount Calculation");
 		LCAmountCalculation.addStyleName("erp-control-label");
 		LCAmountCalculationLabel = new Label();
-        HorizontalLayout LCAmountCalculationLabelLayout=new HorizontalLayout();
-        LCAmountCalculationLabelLayout.addStyleName("erp-form-control");
-        lcAmountCalculationLabelOld=new Label();
-        LCAmountCalculationLabelLayout.addComponents(lcAmountCalculationLabelOld,LCAmountCalculationLabel);
-				
+		HorizontalLayout LCAmountCalculationLabelLayout = new HorizontalLayout();
+		LCAmountCalculationLabelLayout.addStyleName("erp-form-control");
+		lcAmountCalculationLabelOld = new Label();
+		LCAmountCalculationLabelLayout.addComponents(lcAmountCalculationLabelOld, LCAmountCalculationLabel);
+
 		Label LCCurrency = new Label("L/C Currency");
 		LCCurrency.addStyleName("erp-control-label");
 		LCCurrencyLabel = new Label();
-		HorizontalLayout LCCurrencyLabelLayout=new HorizontalLayout();
+		HorizontalLayout LCCurrencyLabelLayout = new HorizontalLayout();
 		LCCurrencyLabelLayout.addStyleName("erp-form-control");
-		lcCurrencyLabelOld=new Label();
-		LCCurrencyLabelLayout.addComponents(lcCurrencyLabelOld,LCCurrencyLabel);
+		lcCurrencyLabelOld = new Label();
+		LCCurrencyLabelLayout.addComponents(lcCurrencyLabelOld, LCCurrencyLabel);
 
 		Label UsanceDays = new Label("Usance Days");
 		UsanceDays.addStyleName("erp-control-label");
 		UsanceDaysLabel = new Label();
-		HorizontalLayout UsanceDaysLabelLayout=new HorizontalLayout();
+		HorizontalLayout UsanceDaysLabelLayout = new HorizontalLayout();
 		UsanceDaysLabelLayout.addStyleName("erp-form-control");
-		usancedaysLabelOld=new Label();
-		UsanceDaysLabelLayout.addComponents(usancedaysLabelOld,UsanceDaysLabel);
+		usancedaysLabelOld = new Label();
+		UsanceDaysLabelLayout.addComponents(usancedaysLabelOld, UsanceDaysLabel);
 
 		Label AnnualInterestRate = new Label("Usance interest rate per annum");
 		AnnualInterestRate.addStyleName("erp-control-label");
 		AnnualInterestRateLabel = new Label();
-		HorizontalLayout AnnualInterestRateLabelLayout=new HorizontalLayout();
+		HorizontalLayout AnnualInterestRateLabelLayout = new HorizontalLayout();
 		AnnualInterestRateLabelLayout.addStyleName("erp-form-control");
-		annualInterestRateLabelOld=new Label();
-		AnnualInterestRateLabelLayout.addComponents(annualInterestRateLabelOld,AnnualInterestRateLabel);
+		annualInterestRateLabelOld = new Label();
+		AnnualInterestRateLabelLayout.addComponents(annualInterestRateLabelOld, AnnualInterestRateLabel);
 
 		Label DocPresentationDays = new Label("Presentation");
 		DocPresentationDays.addStyleName("erp-control-label");
 		DocPresentationDaysLabel = new Label();
-		HorizontalLayout DocPresentationDaysLabelLayout=new HorizontalLayout();
+		HorizontalLayout DocPresentationDaysLabelLayout = new HorizontalLayout();
 		DocPresentationDaysLabelLayout.addStyleName("erp-form-control");
-		docPresentationDaysLabelOld=new Label();
-		DocPresentationDaysLabelLayout.addComponents(docPresentationDaysLabelOld,DocPresentationDaysLabel);
-		
+		docPresentationDaysLabelOld = new Label();
+		DocPresentationDaysLabelLayout.addComponents(docPresentationDaysLabelOld, DocPresentationDaysLabel);
+
 		Label Presentation = new Label("Presentation Days");
 		Presentation.addStyleName("erp-control-label");
 		PresentationLabel = new Label();
-		HorizontalLayout PresentationLabelLayout=new HorizontalLayout();
+		HorizontalLayout PresentationLabelLayout = new HorizontalLayout();
 		PresentationLabelLayout.addStyleName("erp-form-control");
-		presentationLabelOld=new Label();
-		PresentationLabelLayout.addComponents(presentationLabelOld,PresentationLabel);
-				
+		presentationLabelOld = new Label();
+		PresentationLabelLayout.addComponents(presentationLabelOld, PresentationLabel);
+
 		Label PresentationBasis = new Label("Presentation Basis");
 		PresentationBasis.addStyleName("erp-control-label");
 		PresentationBasisLabel = new Label();
-		HorizontalLayout PresentationBasisLabelLayout=new HorizontalLayout();
+		HorizontalLayout PresentationBasisLabelLayout = new HorizontalLayout();
 		PresentationBasisLabelLayout.addStyleName("erp-form-control");
-		presentationBasisLabelOld=new Label();
-		PresentationBasisLabelLayout.addComponents(presentationBasisLabelOld,PresentationBasisLabel);
+		presentationBasisLabelOld = new Label();
+		PresentationBasisLabelLayout.addComponents(presentationBasisLabelOld, PresentationBasisLabel);
 
 		Label PartialShipmentAllowed = new Label("Partial Shipment Allowed");
 		PartialShipmentAllowed.addStyleName("erp-control-label");
 		PartialShipmentAllowedLabel = new Label();
-		HorizontalLayout PartialShipmentAllowedLabelLayout=new HorizontalLayout();
+		HorizontalLayout PartialShipmentAllowedLabelLayout = new HorizontalLayout();
 		PartialShipmentAllowedLabelLayout.addStyleName("erp-form-control");
-		partialShipmentAllowedLabelOld=new Label();
-		PartialShipmentAllowedLabelLayout.addComponents(partialShipmentAllowedLabelOld,PartialShipmentAllowedLabel);
+		partialShipmentAllowedLabelOld = new Label();
+		PartialShipmentAllowedLabelLayout.addComponents(partialShipmentAllowedLabelOld, PartialShipmentAllowedLabel);
 
 		Label TranshipmentAllowed = new Label("Transhipment Allowed");
 		TranshipmentAllowed.addStyleName("erp-control-label");
 		TranshipmentAllowedLabel = new Label();
-		HorizontalLayout TranshipmentAllowedLabelLayout=new HorizontalLayout();
+		HorizontalLayout TranshipmentAllowedLabelLayout = new HorizontalLayout();
 		TranshipmentAllowedLabelLayout.addStyleName("erp-form-control");
-		transhipmentAllowedLabelOld=new Label();
-		TranshipmentAllowedLabelLayout.addComponents(transhipmentAllowedLabelOld,TranshipmentAllowedLabel);
+		transhipmentAllowedLabelOld = new Label();
+		TranshipmentAllowedLabelLayout.addComponents(transhipmentAllowedLabelOld, TranshipmentAllowedLabel);
 
 		Label LatestShipmentDate = new Label("Latest Shipment Date");
 		LatestShipmentDate.addStyleName("erp-control-label");
 		LatestShipmentDateLabel = new Label();
-		HorizontalLayout LatestShipmentDateLabelLayout=new HorizontalLayout();
+		HorizontalLayout LatestShipmentDateLabelLayout = new HorizontalLayout();
 		LatestShipmentDateLabelLayout.addStyleName("erp-form-control");
-		latestShipmentDatelabelOld=new Label();
-		LatestShipmentDateLabelLayout.addComponents(latestShipmentDatelabelOld,LatestShipmentDateLabel);
-		
+		latestShipmentDatelabelOld = new Label();
+		LatestShipmentDateLabelLayout.addComponents(latestShipmentDatelabelOld, LatestShipmentDateLabel);
 
 		gridLayout.addComponent(Imported, 0, 0);
 		gridLayout.addComponent(ImportedLabelLayout, 1, 0);
@@ -401,7 +398,7 @@ public class LCAmendApproveView extends CustomComponent {
 		gridLayout.addComponent(ExpiryDate, 0, 4);
 		gridLayout.addComponent(ExpiryDateLabelLayout, 1, 4);
 		gridLayout.addComponent(PlaceOfExpiry, 2, 4);
-		gridLayout.addComponent(PlaceOfExpiryLabelLayout, 3, 4,5,4);
+		gridLayout.addComponent(PlaceOfExpiryLabelLayout, 3, 4, 5, 4);
 
 		gridLayout.addComponent(LCAmount, 0, 5);
 		gridLayout.addComponent(lcAmounttLayout, 1, 5, 5, 5);
@@ -445,7 +442,7 @@ public class LCAmendApproveView extends CustomComponent {
 		detailsLayout.setComponentAlignment(detailLabel, Alignment.MIDDLE_LEFT);
 
 		mainLayout.addComponent(buildTable());
-		
+
 		HorizontalLayout detailsOldLayout = new HorizontalLayout();
 		mainLayout.addComponents(detailsOldLayout);
 
@@ -454,7 +451,7 @@ public class LCAmendApproveView extends CustomComponent {
 		detailsOldLayout.setExpandRatio(detailOldLabel, 1.0f);
 		detailsOldLayout.setComponentAlignment(detailOldLabel, Alignment.MIDDLE_LEFT);
 
-		//历史数据
+		// 历史数据
 		mainLayout.addComponent(buildOldTable());
 
 		HorizontalLayout financeLayout = new HorizontalLayout();
@@ -469,48 +466,48 @@ public class LCAmendApproveView extends CustomComponent {
 		GridLayout financeGrid = new GridLayout(6, 3);
 		financeGrid.addStyleName("erp-form-view");
 		mainLayout.addComponents(financeGrid);
-		//financeGrid.setSpacing(true);
+		// financeGrid.setSpacing(true);
 		financeGrid.setWidth("100%");
 
 		Label LCReference = new Label("L/C Ref.");
 		LCReference.addStyleName("erp-control-label");
 		LCReferenceLabel = new Label();
-		HorizontalLayout LCReferenceLabelLayout=new HorizontalLayout();
+		HorizontalLayout LCReferenceLabelLayout = new HorizontalLayout();
 		LCReferenceLabelLayout.addStyleName("erp-form-control");
-		lcReferenceLabelOld=new Label();
-		LCReferenceLabelLayout.addComponents(lcReferenceLabelOld,LCReferenceLabel);
+		lcReferenceLabelOld = new Label();
+		LCReferenceLabelLayout.addComponents(lcReferenceLabelOld, LCReferenceLabel);
 
 		Label LCDesc = new Label("L/C Short Desc.");
 		LCDesc.addStyleName("erp-control-label");
 		LCDescLabel = new Label();
-		HorizontalLayout LCDescLabelLayout=new HorizontalLayout();
+		HorizontalLayout LCDescLabelLayout = new HorizontalLayout();
 		LCDescLabelLayout.addStyleName("erp-form-control");
-		lcDescLabelOld=new Label();
-		LCDescLabelLayout.addComponents(lcDescLabelOld,LCDescLabel);
+		lcDescLabelOld = new Label();
+		LCDescLabelLayout.addComponents(lcDescLabelOld, LCDescLabel);
 
 		Label LCType = new Label("L/C Type");
 		LCType.addStyleName("erp-control-label");
 		LCTypeLabel = new Label();
-		HorizontalLayout LCTypeLabelLayout=new HorizontalLayout();
+		HorizontalLayout LCTypeLabelLayout = new HorizontalLayout();
 		LCTypeLabelLayout.addStyleName("erp-form-control");
-		lcTypeLabelOld=new Label();
-		LCTypeLabelLayout.addComponents(lcTypeLabelOld,LCTypeLabel);
+		lcTypeLabelOld = new Label();
+		LCTypeLabelLayout.addComponents(lcTypeLabelOld, LCTypeLabel);
 
 		Label IssuingBank = new Label("Issuing Bank");
 		IssuingBank.addStyleName("erp-control-label");
 		IssuingBankLabel = new Label();
-		HorizontalLayout IssuingBankLabelLayout=new HorizontalLayout();
+		HorizontalLayout IssuingBankLabelLayout = new HorizontalLayout();
 		IssuingBankLabelLayout.addStyleName("erp-form-control");
-		issuingBankLabelOld=new Label();
-		IssuingBankLabelLayout.addComponents(issuingBankLabelOld,IssuingBankLabel);
+		issuingBankLabelOld = new Label();
+		IssuingBankLabelLayout.addComponents(issuingBankLabelOld, IssuingBankLabel);
 
 		Label LCDate = new Label("Date of Issue");
 		LCDate.addStyleName("erp-control-label");
 		LCDateLabel = new Label();
-		HorizontalLayout LCDateLabelLayout=new HorizontalLayout();
+		HorizontalLayout LCDateLabelLayout = new HorizontalLayout();
 		LCDateLabelLayout.addStyleName("erp-form-control");
-		lcDateLabelOld=new Label();
-		LCDateLabelLayout.addComponents(lcDateLabelOld,LCDateLabel);
+		lcDateLabelOld = new Label();
+		LCDateLabelLayout.addComponents(lcDateLabelOld, LCDateLabel);
 
 		financeGrid.addComponent(LCReference, 0, 0);
 		financeGrid.addComponent(LCReferenceLabelLayout, 1, 0);
@@ -524,559 +521,633 @@ public class LCAmendApproveView extends CustomComponent {
 		financeGrid.addComponent(LCDate, 4, 1);
 		financeGrid.addComponent(LCDateLabelLayout, 5, 1);
 	}
-	
+
 	private Table buildTable() {
 		table = new Table();
 		table.setWidth("100%");
 		table.addStyleName("erp-table erp-table-striped");
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
-		
-		table.setColumnHeader("contractRef","Contract Ref");
-//		table.setColumnHeader("resourceRef","Resource Ref");
-		table.setColumnHeader("quantity","Total Quantity");
-		table.setColumnHeader("allquantity","Quantity");
-		table.setColumnHeader("price","Provisional Price");
-		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
-//		table.setColumnHeader("totalamount","Total Amount");
-//		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
-				
-		table.addGeneratedColumn("contractRef", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-	    		return new Label(elementData.getResource().getContract().getContractId());
-		    	
-		    }
+
+		table.setColumnHeader("contractRef", "Contract Ref");
+		// table.setColumnHeader("resourceRef","Resource Ref");
+		table.setColumnHeader("quantity", "Total Quantity");
+		table.setColumnHeader("allquantity", "Quantity");
+		table.setColumnHeader("price", "Provisional Price");
+		table.setColumnHeader("ppCalculation", "Provisional Price Calculation");
+		// table.setColumnHeader("totalamount","Total Amount");
+		// table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
+
+		table.addGeneratedColumn("contractRef", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getResource().getContract().getContractId());
+
+			}
 		});
-		
-/*		table.addGeneratedColumn("resourceRef", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-	    		return new Label(elementData.getResource().getResourceRef());
-		    	
-		    }
+
+		/*
+		 * table.addGeneratedColumn("resourceRef", new ColumnGenerator() { // or
+		 * instead of "Action" you can add ""
+		 * 
+		 * @Override public Object generateCell(final Table source, final Object
+		 * itemId, Object columnId) { LcResourceMapping elementData =
+		 * (LcResourceMapping) itemId; return new
+		 * Label(elementData.getResource().getResourceRef());
+		 * 
+		 * } });
+		 */
+		table.addGeneratedColumn("quantity", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
+
+			}
 		});
-*/		
-		table.addGeneratedColumn("quantity", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-	    		return new Label(elementData.getResource().getQuantity().toString());
-		    	
-		    }
+
+		table.addGeneratedColumn("allquantity", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+
+				StringBuffer sb = new StringBuffer();
+				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
+				if (elementData.getPositiveTolerance() != null)
+					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
+							.append("%");
+				if (elementData.getNegativeTolerance() != null)
+					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
+							.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
+
+				return new Label(sb.toString());
+
+			}
 		});
-		
-		table.addGeneratedColumn("allquantity", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    	
-		    	StringBuffer sb = new StringBuffer();
-		    	sb.append(elementData.getQunatity().toString());
-		    	if (elementData.getPositiveTolerance() != null)
-		    		sb.append(" ")
-		    		.append("+").append(elementData.getPositiveTolerance().toString()).append("%");
-		    	if (elementData.getNegativeTolerance() != null)
-		    	sb.append(elementData.getPositiveTolerance() == null ? " " : "/")
-		    	.append("-").append(elementData.getNegativeTolerance().toString()).append("%");
-		    	
-	    		return new Label(sb.toString());
-		    	
-		    }
+
+		table.addGeneratedColumn("price", new ColumnGenerator() { // or instead
+																	// of
+																	// "Action"
+																	// you can
+																	// add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(NumberUtils.doubleToString(elementData.getAmount()));
+
+			}
 		});
-		
-		table.addGeneratedColumn("price", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    		return new Label(elementData.getAmount().toString());
-		    	
-		    }
+
+		table.addGeneratedColumn("ppCalculation", new ColumnGenerator() { // or
+																			// instead
+																			// of
+																			// "Action"
+																			// you
+																			// can
+																			// add
+																			// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getProvisionalPriceCalculation());
+
+			}
 		});
-		
-		table.addGeneratedColumn("ppCalculation", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    		return new Label(elementData.getProvisionalPriceCalculation());
-		    	
-		    }
-		});
-		
-/*		table.addGeneratedColumn("totalamount", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    		Double totalAmount = elementData.getAmount()*elementData.getQunatity();
-		    		DecimalFormat format = new DecimalFormat("#.00");
-		    		return new Label(format.format(totalAmount));
-		    	
-		    }
-		});
-*/		
-//		table.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation", "latestShipmentDate");
-		table.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation");
+
+		/*
+		 * table.addGeneratedColumn("totalamount", new ColumnGenerator() { // or
+		 * instead of "Action" you can add ""
+		 * 
+		 * @Override public Object generateCell(final Table source, final Object
+		 * itemId, Object columnId) { LcResourceMapping elementData =
+		 * (LcResourceMapping) itemId; Double totalAmount =
+		 * elementData.getAmount()*elementData.getQunatity(); DecimalFormat
+		 * format = new DecimalFormat("#.00"); return new
+		 * Label(format.format(totalAmount));
+		 * 
+		 * } });
+		 */
+		// table.setVisibleColumns("contractRef","quantity","allquantity",
+		// "price","ppCalculation", "latestShipmentDate");
+		table.setVisibleColumns("contractRef", "quantity", "allquantity", "price", "ppCalculation");
 		table.setPageLength(table.getItemIds().size());
-		
+
 		return table;
 	}
-	
-	public void initBrowseData(Letterofcredit letterofcredit){
+
+	public void initBrowseData(Letterofcredit letterofcredit) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		DecimalFormat df = new DecimalFormat("#.00");
-		
-		LetterofcreditHist letterofcreditHistory=letterofcreditHistoryService.findByLcAndMaxVersion(letterofcredit);
 
-		if(!letterofcredit.getImported().equals(letterofcreditHistory.getImported())){
+		LetterofcreditHist letterofcreditHistory = letterofcreditHistoryService.findByLcAndMaxVersion(letterofcredit);
+
+		if (!letterofcredit.getImported().equals(letterofcreditHistory.getImported())) {
 			importedLabelOld.addStyleName("erp-txt-lineth");
 			importedLabelOld.setValue(letterofcreditHistory.getImported());
 			ImportedLabel.addStyleName("erp-txt-red");
 			ImportedLabel.setValue(letterofcredit.getImported());
-		}else{
+		} else {
 			ImportedLabel.setValue(letterofcredit.getImported());
 		}
-		
-		if (letterofcredit.getRequestDate() != null){
-			if(letterofcreditHistory.getRequestDate()!=null){
-				if(!sdf.format(letterofcredit.getRequestDate()).equals(sdf.format(letterofcreditHistory.getRequestDate()))){
+
+		if (letterofcredit.getRequestDate() != null) {
+			if (letterofcreditHistory.getRequestDate() != null) {
+				if (!sdf.format(letterofcredit.getRequestDate())
+						.equals(sdf.format(letterofcreditHistory.getRequestDate()))) {
 					requestDateLabelOld.setValue(sdf.format(letterofcreditHistory.getRequestDate()));
 					requestDateLabelOld.addStyleName("erp-txt-lineth");
 					RequestDateLabel.addStyleName("erp-txt-red");
 					RequestDateLabel.setValue(sdf.format(letterofcredit.getRequestDate()));
-				}else
+				} else
 					RequestDateLabel.setValue(sdf.format(letterofcredit.getRequestDate()));
-			}else
-			RequestDateLabel.setValue(sdf.format(letterofcredit.getRequestDate()));
+			} else
+				RequestDateLabel.setValue(sdf.format(letterofcredit.getRequestDate()));
 		}
-		
-		if(!letterofcredit.getStatus().getName().equals(letterofcreditHistory.getStatus().getName())){
+
+		if (!letterofcredit.getStatus().getName().equals(letterofcreditHistory.getStatus().getName())) {
 			statuslabelOld.addStyleName("erp-txt-lineth");
 			statuslabelOld.setValue(letterofcreditHistory.getStatus().getName());
 			StatusLabel.addStyleName("erp-txt-red");
 			StatusLabel.setValue(letterofcredit.getStatus().getName());
-		}else		
-		StatusLabel.setValue(letterofcredit.getStatus().getName());
-		
-		if(!letterofcredit.getSightUsance().equals(letterofcreditHistory.getSightUsance())){
+		} else
+			StatusLabel.setValue(letterofcredit.getStatus().getName());
+
+		if (!letterofcredit.getSightUsance().equals(letterofcreditHistory.getSightUsance())) {
 			sightUsanceLabelOld.addStyleName("erp-txt-lineth");
 			sightUsanceLabelOld.setValue(letterofcreditHistory.getSightUsance());
 			SightUsanceLabel.addStyleName("erp-txt-red");
 			SightUsanceLabel.setValue(letterofcredit.getSightUsance());
-		}else
-		SightUsanceLabel.setValue(letterofcredit.getSightUsance());
-		
-		if (letterofcredit.getLcType() != null){
-			if(letterofcreditHistory.getLcType()!=null){
-				if(!letterofcredit.getLcType().getName().equals(letterofcreditHistory.getLcType().getName())){
-				lcTypeLabelOld.addStyleName("erp-txt-lineth");
-				lcTypeLabelOld.setValue(letterofcreditHistory.getLcType().getName());
-				LCTypeLabel.addStyleName("erp-txt-red");
+		} else
+			SightUsanceLabel.setValue(letterofcredit.getSightUsance());
+
+		if (letterofcredit.getLcType() != null) {
+			if (letterofcreditHistory.getLcType() != null) {
+				if (!letterofcredit.getLcType().getName().equals(letterofcreditHistory.getLcType().getName())) {
+					lcTypeLabelOld.addStyleName("erp-txt-lineth");
+					lcTypeLabelOld.setValue(letterofcreditHistory.getLcType().getName());
+					LCTypeLabel.addStyleName("erp-txt-red");
+					LCTypeLabel.setValue(letterofcredit.getLcType().getName());
+				} else
+					LCTypeLabel.setValue(letterofcredit.getLcType().getName());
+			} else
 				LCTypeLabel.setValue(letterofcredit.getLcType().getName());
-				}else
-					LCTypeLabel.setValue(letterofcredit.getLcType().getName());	
-			}else
-				LCTypeLabel.setValue(letterofcredit.getLcType().getName());	
 		}
-	
-		if (letterofcredit.getApplicationRule() != null){
-			if(letterofcreditHistory.getApplicationRule()!=null){
-				if(!letterofcredit.getApplicationRule().getName().equals(letterofcreditHistory.getApplicationRule().getName())){
+
+		if (letterofcredit.getApplicationRule() != null) {
+			if (letterofcreditHistory.getApplicationRule() != null) {
+				if (!letterofcredit.getApplicationRule().getName()
+						.equals(letterofcreditHistory.getApplicationRule().getName())) {
 					applicationRuleLabelOld.addStyleName("erp-txt-lineth");
 					applicationRuleLabelOld.setValue(letterofcreditHistory.getApplicationRule().getName());
 					ApplicationRuleLabel.addStyleName("erp-txt-red");
 					ApplicationRuleLabel.setValue(letterofcredit.getApplicationRule().getName());
-				}else
-					ApplicationRuleLabel.setValue(letterofcredit.getApplicationRule().getName());				
-			}else
-				ApplicationRuleLabel.setValue(letterofcredit.getApplicationRule().getName());	
+				} else
+					ApplicationRuleLabel.setValue(letterofcredit.getApplicationRule().getName());
+			} else
+				ApplicationRuleLabel.setValue(letterofcredit.getApplicationRule().getName());
 		}
 
-		if (letterofcredit.getApplicant() != null){
-			if(letterofcreditHistory.getApplicant().getCompanyCode()!=null){
-				if(!letterofcredit.getApplicant().getCompanyCode().equals(letterofcreditHistory.getApplicant().getCompanyCode())){
+		if (letterofcredit.getApplicant() != null) {
+			if (letterofcreditHistory.getApplicant().getCompanyCode() != null) {
+				if (!letterofcredit.getApplicant().getCompanyCode()
+						.equals(letterofcreditHistory.getApplicant().getCompanyCode())) {
 					applicantLabelOld.addStyleName("erp-txt-lineth");
 					applicantLabelOld.setValue(letterofcreditHistory.getApplicant().getCompanyCode());
 					ApplicantLabel.addStyleName("erp-txt-red");
 					ApplicantLabel.setValue(letterofcredit.getApplicant().getCompanyCode());
-				}else
+				} else
 					ApplicantLabel.setValue(letterofcredit.getApplicant().getCompanyCode());
-			}else
+			} else
 				ApplicantLabel.setValue(letterofcredit.getApplicant().getCompanyCode());
 		}
-		
-		if (letterofcredit.getCounterparty() != null){
-			if(letterofcreditHistory.getCounterparty().getCompanyCode()!=null){
-				if(!letterofcredit.getCounterparty().getCompanyCode().equals(letterofcreditHistory.getCounterparty().getCompanyCode())){
+
+		if (letterofcredit.getCounterparty() != null) {
+			if (letterofcreditHistory.getCounterparty().getCompanyCode() != null) {
+				if (!letterofcredit.getCounterparty().getCompanyCode()
+						.equals(letterofcreditHistory.getCounterparty().getCompanyCode())) {
 					beneficiaryLabelOld.addStyleName("erp-txt-lineth");
 					beneficiaryLabelOld.setValue(letterofcreditHistory.getCounterparty().getCompanyCode());
 					BeneficiaryLabel.addStyleName("erp-txt-red");
 					BeneficiaryLabel.setValue(letterofcredit.getCounterparty().getCompanyCode());
-				}else
+				} else
 					BeneficiaryLabel.setValue(letterofcredit.getCounterparty().getCompanyCode());
-			}else
+			} else
 				BeneficiaryLabel.setValue(letterofcredit.getCounterparty().getCompanyCode());
 		}
 
-		if(!letterofcredit.getReImbursement().equals(letterofcreditHistory.getReImbursement())){
+		if (!letterofcredit.getReImbursement().equals(letterofcreditHistory.getReImbursement())) {
 			reimbursementLabelOld.addStyleName("erp-txt-lineth");
 			reimbursementLabelOld.setValue(letterofcreditHistory.getReImbursement());
 			ReImbursementLabel.addStyleName("erp-txt-red");
 			ReImbursementLabel.setValue(letterofcredit.getReImbursement());
-		}else		
-		ReImbursementLabel.setValue(letterofcredit.getReImbursement());
-		
-		if (letterofcredit.getIssueBank() != null){
-			if(letterofcreditHistory.getIssueBank()!=null){
-				if(!letterofcredit.getIssueBank().getCompanyCode().equals(letterofcreditHistory.getIssueBank().getCompanyCode())){
+		} else
+			ReImbursementLabel.setValue(letterofcredit.getReImbursement());
+
+		if (letterofcredit.getIssueBank() != null) {
+			if (letterofcreditHistory.getIssueBank() != null) {
+				if (!letterofcredit.getIssueBank().getCompanyCode()
+						.equals(letterofcreditHistory.getIssueBank().getCompanyCode())) {
 					issuingBankLabelOld.addStyleName("erp-txt-lineth");
 					issuingBankLabelOld.setValue(letterofcreditHistory.getIssueBank().getCompanyCode());
 					IssuingBankLabel.addStyleName("erp-txt-red");
 					IssuingBankLabel.setValue(letterofcredit.getIssueBank().getCompanyCode());
-				}else
-					IssuingBankLabel.setValue(letterofcredit.getIssueBank().getCompanyCode());					
-			}
-			else
-				IssuingBankLabel.setValue(letterofcredit.getIssueBank().getCompanyCode());	
+				} else
+					IssuingBankLabel.setValue(letterofcredit.getIssueBank().getCompanyCode());
+			} else
+				IssuingBankLabel.setValue(letterofcredit.getIssueBank().getCompanyCode());
 		}
-		
-		if (letterofcredit.getAdvisingBank() != null){
-			if(letterofcreditHistory.getAdvisingBank()!=null){
-				if(!letterofcredit.getAdvisingBank().getCompanyCode().equals(letterofcreditHistory.getAdvisingBank().getCompanyCode())){
+
+		if (letterofcredit.getAdvisingBank() != null) {
+			if (letterofcreditHistory.getAdvisingBank() != null) {
+				if (!letterofcredit.getAdvisingBank().getCompanyCode()
+						.equals(letterofcreditHistory.getAdvisingBank().getCompanyCode())) {
 					advisingbankLabelOld.addStyleName("erp-txt-lineth");
 					advisingbankLabelOld.setValue(letterofcreditHistory.getAdvisingBank().getCompanyCode());
 					AdvisingBankLabel.addStyleName("erp-txt-red");
 					AdvisingBankLabel.setValue(letterofcredit.getAdvisingBank().getCompanyCode());
-				}else
-					AdvisingBankLabel.setValue(letterofcredit.getAdvisingBank().getCompanyCode());	
-			}else
-			AdvisingBankLabel.setValue(letterofcredit.getAdvisingBank().getCompanyCode());	
+				} else
+					AdvisingBankLabel.setValue(letterofcredit.getAdvisingBank().getCompanyCode());
+			} else
+				AdvisingBankLabel.setValue(letterofcredit.getAdvisingBank().getCompanyCode());
 		}
 
-		if (letterofcredit.getNegotiatingBank() != null){
-			if(letterofcreditHistory.getNegotiatingBank()!=null){
-				if(!letterofcredit.getNegotiatingBank().getCompanyCode().equals(letterofcreditHistory.getNegotiatingBank().getCompanyCode())){
+		if (letterofcredit.getNegotiatingBank() != null) {
+			if (letterofcreditHistory.getNegotiatingBank() != null) {
+				if (!letterofcredit.getNegotiatingBank().getCompanyCode()
+						.equals(letterofcreditHistory.getNegotiatingBank().getCompanyCode())) {
 					negotiatingBankLabelOld.addStyleName("erp-txt-lineth");
 					negotiatingBankLabelOld.setValue(letterofcreditHistory.getNegotiatingBank().getCompanyCode());
 					NegotiatingBankLabel.addStyleName("erp-txt-red");
 					NegotiatingBankLabel.setValue(letterofcredit.getNegotiatingBank().getCompanyCode());
-				}else
+				} else
 					NegotiatingBankLabel.setValue(letterofcredit.getNegotiatingBank().getCompanyCode());
-			}else
-				NegotiatingBankLabel.setValue(letterofcredit.getNegotiatingBank().getCompanyCode());	
+			} else
+				NegotiatingBankLabel.setValue(letterofcredit.getNegotiatingBank().getCompanyCode());
 		}
-		
-		if (letterofcredit.getAvailableBy() != null){
-			if(letterofcreditHistory.getAvailableBy()!=null){
-				if(!letterofcredit.getAvailableBy().getName().equals(letterofcreditHistory.getAvailableBy().getName())){
+
+		if (letterofcredit.getAvailableBy() != null) {
+			if (letterofcreditHistory.getAvailableBy() != null) {
+				if (!letterofcredit.getAvailableBy().getName()
+						.equals(letterofcreditHistory.getAvailableBy().getName())) {
 					availableByLabelOld.addStyleName("erp-txt-lineth");
 					availableByLabelOld.setValue(letterofcreditHistory.getAvailableBy().getName());
 					AvailableByLabel.addStyleName("erp-txt-red");
 					AvailableByLabel.setValue(letterofcredit.getAvailableBy().getName());
-				}else
+				} else
 					AvailableByLabel.setValue(letterofcredit.getAvailableBy().getName());
-			}else
+			} else
 				AvailableByLabel.setValue(letterofcredit.getAvailableBy().getName());
 		}
 
-		if (letterofcredit.getLcDate() != null){
-			if(letterofcreditHistory.getLcDate() != null){
-				if(!sdf.format(letterofcredit.getLcDate()).equals(sdf.format(letterofcreditHistory.getLcDate()))){
+		if (letterofcredit.getLcDate() != null) {
+			if (letterofcreditHistory.getLcDate() != null) {
+				if (!sdf.format(letterofcredit.getLcDate()).equals(sdf.format(letterofcreditHistory.getLcDate()))) {
 					lcDateLabelOld.addStyleName("erp-txt-lineth");
 					lcDateLabelOld.setValue(sdf.format(letterofcreditHistory.getLcDate()));
 					LCDateLabel.addStyleName("erp-txt-red");
 					LCDateLabel.setValue(sdf.format(letterofcredit.getLcDate()));
-				}else
+				} else
 					LCDateLabel.setValue(sdf.format(letterofcredit.getLcDate()));
-			}else
-				LCDateLabel.setValue(sdf.format(letterofcredit.getLcDate()));			
+			} else
+				LCDateLabel.setValue(sdf.format(letterofcredit.getLcDate()));
 		}
-	
-		if (letterofcredit.getExpiryDate() != null){
-			if(letterofcreditHistory.getExpiryDate() != null){
-				if(!sdf.format(letterofcredit.getExpiryDate()).equals(sdf.format(letterofcreditHistory.getExpiryDate()))){
+
+		if (letterofcredit.getExpiryDate() != null) {
+			if (letterofcreditHistory.getExpiryDate() != null) {
+				if (!sdf.format(letterofcredit.getExpiryDate())
+						.equals(sdf.format(letterofcreditHistory.getExpiryDate()))) {
 					expiryDateLabelOld.addStyleName("erp-txt-lineth");
 					expiryDateLabelOld.setValue(sdf.format(letterofcreditHistory.getExpiryDate()));
 					ExpiryDateLabel.addStyleName("erp-txt-red");
 					ExpiryDateLabel.setValue(sdf.format(letterofcredit.getExpiryDate()));
-				}else
+				} else
 					ExpiryDateLabel.setValue(sdf.format(letterofcredit.getExpiryDate()));
-			}else
+			} else
 				ExpiryDateLabel.setValue(sdf.format(letterofcredit.getExpiryDate()));
 		}
-		
-		if (letterofcredit.getPlaceOfExpiry() != null){
-			if(letterofcreditHistory.getPlaceOfExpiry() != null){
-				if(!letterofcredit.getPlaceOfExpiry().getName().equals(letterofcreditHistory.getPlaceOfExpiry().getName())){
+
+		if (letterofcredit.getPlaceOfExpiry() != null) {
+			if (letterofcreditHistory.getPlaceOfExpiry() != null) {
+				if (!letterofcredit.getPlaceOfExpiry().getName()
+						.equals(letterofcreditHistory.getPlaceOfExpiry().getName())) {
 					placeOfExpiryLabelOld.addStyleName("erp-txt-lineth");
 					placeOfExpiryLabelOld.setValue(letterofcreditHistory.getPlaceOfExpiry().getName());
 					PlaceOfExpiryLabel.addStyleName("erp-txt-red");
 					PlaceOfExpiryLabel.setValue(letterofcredit.getPlaceOfExpiry().getName());
-				}else
+				} else
 					PlaceOfExpiryLabel.setValue(letterofcredit.getPlaceOfExpiry().getName());
-			}else
+			} else
 				PlaceOfExpiryLabel.setValue(letterofcredit.getPlaceOfExpiry().getName());
 		}
 
-		if(letterofcredit.getLcAmount()!=null){
-			if(letterofcreditHistory.getLcAmount()!=null){
-				if(!df.format(letterofcredit.getLcAmount()).equals(df.format(letterofcreditHistory.getLcAmount()))){
+		if (letterofcredit.getLcAmount() != null) {
+			if (letterofcreditHistory.getLcAmount() != null) {
+				if (!df.format(letterofcredit.getLcAmount()).equals(df.format(letterofcreditHistory.getLcAmount()))) {
 					lcAmountLabelOld.addStyleName("erp-txt-lineth");
 					lcAmountLabelOld.setValue(df.format(letterofcreditHistory.getLcAmount()));
 					LCAmountLabel.addStyleName("erp-txt-red");
 					LCAmountLabel.setValue(df.format(letterofcredit.getLcAmount()));
-				}else
+				} else
 					LCAmountLabel.setValue(df.format(letterofcredit.getLcAmount()));
-			}else
-			   LCAmountLabel.setValue(df.format(letterofcredit.getLcAmount()));
+			} else
+				LCAmountLabel.setValue(df.format(letterofcredit.getLcAmount()));
 		}
-						
-		if(letterofcredit.getUsanceDays()!=null){
-			if(letterofcreditHistory.getUsanceDays()!=null){
-				if(letterofcredit.getUsanceDays().intValue()!=letterofcreditHistory.getUsanceDays().intValue()){
+
+		if (letterofcredit.getUsanceDays() != null) {
+			if (letterofcreditHistory.getUsanceDays() != null) {
+				if (letterofcredit.getUsanceDays().intValue() != letterofcreditHistory.getUsanceDays().intValue()) {
 					usancedaysLabelOld.addStyleName("erp-txt-lineth");
 					usancedaysLabelOld.setValue(letterofcreditHistory.getUsanceDays().toString());
 					UsanceDaysLabel.addStyleName("erp-txt-red");
 					UsanceDaysLabel.setValue(letterofcredit.getUsanceDays().toString());
-				}else
-					UsanceDaysLabel.setValue(letterofcredit.getUsanceDays().toString());				
-			}else
+				} else
+					UsanceDaysLabel.setValue(letterofcredit.getUsanceDays().toString());
+			} else
 				UsanceDaysLabel.setValue(letterofcredit.getUsanceDays().toString());
 		}
 
-		if(letterofcredit.getPositiveTolerance()!=null){
-			if(letterofcreditHistory.getPositiveTolerance()!=null){
-				if(letterofcredit.getPositiveTolerance().intValue()!=letterofcreditHistory.getPositiveTolerance().intValue()){
+		if (letterofcredit.getPositiveTolerance() != null) {
+			if (letterofcreditHistory.getPositiveTolerance() != null) {
+				if (letterofcredit.getPositiveTolerance().intValue() != letterofcreditHistory.getPositiveTolerance()
+						.intValue()) {
 					positiveToleranceLabelOld.addStyleName("erp-txt-lineth");
-					positiveToleranceLabelOld.setValue(letterofcreditHistory.getPositiveTolerance().toString());
+					positiveToleranceLabelOld
+							.setValue(NumberUtils.doubleToString(letterofcreditHistory.getPositiveTolerance()));
 					PositiveToleranceLabel.addStyleName("erp-txt-red");
-					PositiveToleranceLabel.setValue(letterofcredit.getPositiveTolerance().toString());
-				}else{
-					PositiveToleranceLabel.setValue(letterofcredit.getPositiveTolerance().toString());
+					PositiveToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getPositiveTolerance()));
+				} else {
+					PositiveToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getPositiveTolerance()));
 					plusOld.setVisible(false);
 					symbolOld.setVisible(false);
-					}				
-			}else{
-				PositiveToleranceLabel.setValue(letterofcredit.getPositiveTolerance().toString());
+				}
+			} else {
+				PositiveToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getPositiveTolerance()));
 				plusOld.setVisible(false);
 				symbolOld.setVisible(false);
-				}
+			}
 		}
-		
-		if(letterofcredit.getNegativeTolerance()!=null){
-			if(letterofcreditHistory.getNegativeTolerance()!=null){
-				if(letterofcredit.getNegativeTolerance().intValue()!=letterofcreditHistory.getNegativeTolerance().intValue()){
+
+		if (letterofcredit.getNegativeTolerance() != null) {
+			if (letterofcreditHistory.getNegativeTolerance() != null) {
+				if (letterofcredit.getNegativeTolerance().intValue() != letterofcreditHistory.getNegativeTolerance()
+						.intValue()) {
 					negativeToleranceLabelOld.addStyleName("erp-txt-lineth");
-					negativeToleranceLabelOld.setValue(letterofcreditHistory.getNegativeTolerance().toString());
+					negativeToleranceLabelOld
+							.setValue(NumberUtils.doubleToString(letterofcreditHistory.getNegativeTolerance()));
 					NegativeToleranceLabel.addStyleName("erp-txt-red");
-					NegativeToleranceLabel.setValue(letterofcredit.getNegativeTolerance().toString());
-				}else{
-					NegativeToleranceLabel.setValue(letterofcredit.getNegativeTolerance().toString());
+					NegativeToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getNegativeTolerance()));
+				} else {
+					NegativeToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getNegativeTolerance()));
 					symbolbOld.setVisible(false);
 					percentOld.setVisible(false);
 				}
-			}else{
-				NegativeToleranceLabel.setValue(letterofcredit.getNegativeTolerance().toString());
+			} else {
+				NegativeToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getNegativeTolerance()));
 				symbolbOld.setVisible(false);
 				percentOld.setVisible(false);
 			}
 		}
-									
-		if(letterofcredit.getDocPresentationDays()!=null){		
-			if(letterofcreditHistory.getDocPresentationDays()!=null){
-				if(letterofcredit.getDocPresentationDays().intValue()!=letterofcreditHistory.getDocPresentationDays().intValue()){
+
+		if (letterofcredit.getDocPresentationDays() != null) {
+			if (letterofcreditHistory.getDocPresentationDays() != null) {
+				if (letterofcredit.getDocPresentationDays().intValue() != letterofcreditHistory.getDocPresentationDays()
+						.intValue()) {
 					docPresentationDaysLabelOld.addStyleName("erp-txt-lineth");
 					docPresentationDaysLabelOld.setValue(letterofcreditHistory.getDocPresentationDays().toString());
 					DocPresentationDaysLabel.addStyleName("erp-txt-red");
 					DocPresentationDaysLabel.setValue(letterofcredit.getDocPresentationDays().toString());
-				}else
+				} else
 					DocPresentationDaysLabel.setValue(letterofcredit.getDocPresentationDays().toString());
-			}else
+			} else
 				DocPresentationDaysLabel.setValue(letterofcredit.getDocPresentationDays().toString());
 		}
-			
-		if(letterofcredit.getPresentation()!=null){
-			if(letterofcreditHistory.getPresentation()!=null){
-                 if(!letterofcredit.getPresentation().equals(letterofcreditHistory.getPresentation())){		
-                    presentationLabelOld.addStyleName("erp-txt-lineth");
-        	        presentationLabelOld.setValue(letterofcreditHistory.getPresentation());
-			        PresentationLabel.addStyleName("erp-txt-red");
-			        PresentationLabel.setValue(letterofcredit.getPresentation());
-                 }else
-      		       PresentationLabel.setValue(letterofcredit.getPresentation());
-            }else
-		       PresentationLabel.setValue(letterofcredit.getPresentation());
+
+		if (letterofcredit.getPresentation() != null) {
+			if (letterofcreditHistory.getPresentation() != null) {
+				if (!letterofcredit.getPresentation().equals(letterofcreditHistory.getPresentation())) {
+					presentationLabelOld.addStyleName("erp-txt-lineth");
+					presentationLabelOld.setValue(letterofcreditHistory.getPresentation());
+					PresentationLabel.addStyleName("erp-txt-red");
+					PresentationLabel.setValue(letterofcredit.getPresentation());
+				} else
+					PresentationLabel.setValue(letterofcredit.getPresentation());
+			} else
+				PresentationLabel.setValue(letterofcredit.getPresentation());
 		}
-		
-		if (letterofcredit.getPresentationBasis() != null){
-			if(letterofcreditHistory.getPresentationBasis() != null){
-				if(!letterofcredit.getPresentationBasis().getName().equals(letterofcreditHistory.getPresentationBasis().getName())){
-		        	presentationBasisLabelOld.addStyleName("erp-txt-lineth");
-		        	presentationBasisLabelOld.setValue(letterofcreditHistory.getPresentationBasis().getName());
-		        	PresentationBasisLabel.addStyleName("erp-txt-red");
-					PresentationBasisLabel.setValue(letterofcredit.getPresentationBasis().getName());	
-				}else
+
+		if (letterofcredit.getPresentationBasis() != null) {
+			if (letterofcreditHistory.getPresentationBasis() != null) {
+				if (!letterofcredit.getPresentationBasis().getName()
+						.equals(letterofcreditHistory.getPresentationBasis().getName())) {
+					presentationBasisLabelOld.addStyleName("erp-txt-lineth");
+					presentationBasisLabelOld.setValue(letterofcreditHistory.getPresentationBasis().getName());
+					PresentationBasisLabel.addStyleName("erp-txt-red");
 					PresentationBasisLabel.setValue(letterofcredit.getPresentationBasis().getName());
-			}else
+				} else
+					PresentationBasisLabel.setValue(letterofcredit.getPresentationBasis().getName());
+			} else
 				PresentationBasisLabel.setValue(letterofcredit.getPresentationBasis().getName());
 		}
-		
-        if(!letterofcredit.getPartialShipmentAllowed().equals(letterofcreditHistory.getPartialShipmentAllowed())){	
-        	partialShipmentAllowedLabelOld.addStyleName("erp-txt-lineth");
-        	partialShipmentAllowedLabelOld.setValue(letterofcreditHistory.getPartialShipmentAllowed());
-        	PartialShipmentAllowedLabel.addStyleName("erp-txt-red");
-    		PartialShipmentAllowedLabel.setValue(letterofcredit.getPartialShipmentAllowed());;
-        }else		
-		PartialShipmentAllowedLabel.setValue(letterofcredit.getPartialShipmentAllowed());
-        
-        if(!letterofcredit.getTranshipmentAllowed().equals(letterofcreditHistory.getTranshipmentAllowed())){
-        	transhipmentAllowedLabelOld.addStyleName("erp-txt-lineth");
-        	transhipmentAllowedLabelOld.setValue(letterofcreditHistory.getTranshipmentAllowed());
-        	TranshipmentAllowedLabel.addStyleName("erp-txt-red");
-        	TranshipmentAllowedLabel.setValue(letterofcredit.getTranshipmentAllowed());
-        }else
-        TranshipmentAllowedLabel.setValue(letterofcredit.getTranshipmentAllowed());
-        
-		if(!letterofcredit.getLcAmountCalculation().equals(letterofcreditHistory.getLcAmountCalculation())){
-        	lcAmountCalculationLabelOld.addStyleName("erp-txt-lineth");
-        	lcAmountCalculationLabelOld.setValue(letterofcreditHistory.getLcAmountCalculation());
-        	LCAmountCalculationLabel.addStyleName("erp-txt-red");
-    		LCAmountCalculationLabel.setValue(letterofcredit.getLcAmountCalculation());
-		}else
-		LCAmountCalculationLabel.setValue(letterofcredit.getLcAmountCalculation());
 
-		if(letterofcredit.getAnnualInterestRate().intValue()!=letterofcreditHistory.getAnnualInterestRate().intValue()){
-	       	annualInterestRateLabelOld.addStyleName("erp-txt-lineth");
-	       	annualInterestRateLabelOld.setValue(letterofcreditHistory.getAnnualInterestRate().toString());
-        	AnnualInterestRateLabel.addStyleName("erp-txt-red");
-        	AnnualInterestRateLabel.setValue(letterofcredit.getAnnualInterestRate().toString());
-		}else
-		AnnualInterestRateLabel.setValue(letterofcredit.getAnnualInterestRate().toString());
-		
-        if(!letterofcredit.getLcReference().equals(letterofcredit.getLcReference())){				
-	       	lcReferenceLabelOld.addStyleName("erp-txt-lineth");
-	       	lcReferenceLabelOld.setValue(letterofcreditHistory.getLcReference());
-	       	LCReferenceLabel.addStyleName("erp-txt-red");
-        	LCReferenceLabel.setValue(letterofcredit.getLcReference());
-        }else
-		LCReferenceLabel.setValue(letterofcredit.getLcReference());
-		
-		if(!letterofcredit.getLcShortDesc().equals(letterofcredit.getLcShortDesc())){
-	       	lcDescLabelOld.addStyleName("erp-txt-lineth");
-	       	lcDescLabelOld.setValue(letterofcreditHistory.getLcShortDesc());
-	       	LCDescLabel.addStyleName("erp-txt-red");
-	       	LCDescLabel.setValue(letterofcredit.getLcShortDesc());
-		}else
-		LCDescLabel.setValue(letterofcredit.getLcShortDesc());
-		
-		if (letterofcredit.getLatestShipmentDate() != null){
-			if(letterofcreditHistory.getLatestShipmentDate() != null){
-				if(!sdf.format(letterofcredit.getLatestShipmentDate()).equals(sdf.format(letterofcreditHistory.getLatestShipmentDate()))){
-			       	latestShipmentDatelabelOld.addStyleName("erp-txt-lineth");
-			       	latestShipmentDatelabelOld.setValue(sdf.format(letterofcreditHistory.getLatestShipmentDate()));
-			       	LatestShipmentDateLabel.addStyleName("erp-txt-red");
-			       	LatestShipmentDateLabel.setValue(sdf.format(letterofcredit.getLatestShipmentDate()));
-				}else
+		if (!letterofcredit.getPartialShipmentAllowed().equals(letterofcreditHistory.getPartialShipmentAllowed())) {
+			partialShipmentAllowedLabelOld.addStyleName("erp-txt-lineth");
+			partialShipmentAllowedLabelOld.setValue(letterofcreditHistory.getPartialShipmentAllowed());
+			PartialShipmentAllowedLabel.addStyleName("erp-txt-red");
+			PartialShipmentAllowedLabel.setValue(letterofcredit.getPartialShipmentAllowed());
+			;
+		} else
+			PartialShipmentAllowedLabel.setValue(letterofcredit.getPartialShipmentAllowed());
+
+		if (!letterofcredit.getTranshipmentAllowed().equals(letterofcreditHistory.getTranshipmentAllowed())) {
+			transhipmentAllowedLabelOld.addStyleName("erp-txt-lineth");
+			transhipmentAllowedLabelOld.setValue(letterofcreditHistory.getTranshipmentAllowed());
+			TranshipmentAllowedLabel.addStyleName("erp-txt-red");
+			TranshipmentAllowedLabel.setValue(letterofcredit.getTranshipmentAllowed());
+		} else
+			TranshipmentAllowedLabel.setValue(letterofcredit.getTranshipmentAllowed());
+
+		if (!letterofcredit.getLcAmountCalculation().equals(letterofcreditHistory.getLcAmountCalculation())) {
+			lcAmountCalculationLabelOld.addStyleName("erp-txt-lineth");
+			lcAmountCalculationLabelOld.setValue(letterofcreditHistory.getLcAmountCalculation());
+			LCAmountCalculationLabel.addStyleName("erp-txt-red");
+			LCAmountCalculationLabel.setValue(letterofcredit.getLcAmountCalculation());
+		} else
+			LCAmountCalculationLabel.setValue(letterofcredit.getLcAmountCalculation());
+
+		if (letterofcredit.getAnnualInterestRate().intValue() != letterofcreditHistory.getAnnualInterestRate()
+				.intValue()) {
+			annualInterestRateLabelOld.addStyleName("erp-txt-lineth");
+			annualInterestRateLabelOld
+					.setValue(NumberUtils.doubleToString(letterofcreditHistory.getAnnualInterestRate()));
+			AnnualInterestRateLabel.addStyleName("erp-txt-red");
+			AnnualInterestRateLabel.setValue(NumberUtils.doubleToString(letterofcredit.getAnnualInterestRate()));
+		} else
+			AnnualInterestRateLabel.setValue(NumberUtils.doubleToString(letterofcredit.getAnnualInterestRate()));
+
+		if (!letterofcredit.getLcReference().equals(letterofcredit.getLcReference())) {
+			lcReferenceLabelOld.addStyleName("erp-txt-lineth");
+			lcReferenceLabelOld.setValue(letterofcreditHistory.getLcReference());
+			LCReferenceLabel.addStyleName("erp-txt-red");
+			LCReferenceLabel.setValue(letterofcredit.getLcReference());
+		} else
+			LCReferenceLabel.setValue(letterofcredit.getLcReference());
+
+		if (!letterofcredit.getLcShortDesc().equals(letterofcredit.getLcShortDesc())) {
+			lcDescLabelOld.addStyleName("erp-txt-lineth");
+			lcDescLabelOld.setValue(letterofcreditHistory.getLcShortDesc());
+			LCDescLabel.addStyleName("erp-txt-red");
+			LCDescLabel.setValue(letterofcredit.getLcShortDesc());
+		} else
+			LCDescLabel.setValue(letterofcredit.getLcShortDesc());
+
+		if (letterofcredit.getLatestShipmentDate() != null) {
+			if (letterofcreditHistory.getLatestShipmentDate() != null) {
+				if (!sdf.format(letterofcredit.getLatestShipmentDate())
+						.equals(sdf.format(letterofcreditHistory.getLatestShipmentDate()))) {
+					latestShipmentDatelabelOld.addStyleName("erp-txt-lineth");
+					latestShipmentDatelabelOld.setValue(sdf.format(letterofcreditHistory.getLatestShipmentDate()));
+					LatestShipmentDateLabel.addStyleName("erp-txt-red");
 					LatestShipmentDateLabel.setValue(sdf.format(letterofcredit.getLatestShipmentDate()));
-			}else
+				} else
+					LatestShipmentDateLabel.setValue(sdf.format(letterofcredit.getLatestShipmentDate()));
+			} else
 				LatestShipmentDateLabel.setValue(sdf.format(letterofcredit.getLatestShipmentDate()));
 		}
-						
+
 		List<LcResourceMapping> LcResourceMappingList = lcResourceService.findByLetterofcredit(letterofcredit);
 		LcResourceMappingContainer.removeAllItems();
-		LcResourceMappingContainer.addAll(LcResourceMappingList);	
-		
-		List<LcResourceHistMapping> lcResourceHistMapping= lcResourceHistService.findByLetterofcreditHist(letterofcreditHistory);
+		LcResourceMappingContainer.addAll(LcResourceMappingList);
+
+		List<LcResourceHistMapping> lcResourceHistMapping = lcResourceHistService
+				.findByLetterofcreditHist(letterofcreditHistory);
 		lcResourceHistMappingContainer.removeAllItems();
 		lcResourceHistMappingContainer.addAll(lcResourceHistMapping);
 	}
-	
-	//最近的一次历史数据表格
-	public Table buildOldTable(){
-		oldTable=new Table();
+
+	// 最近的一次历史数据表格
+	public Table buildOldTable() {
+		oldTable = new Table();
 		oldTable.addStyleName("erp-table erp-table-striped");
 		oldTable.setWidth("100%");
 		lcResourceHistMappingContainer = new BeanItemContainer<LcResourceHistMapping>(LcResourceHistMapping.class);
 		oldTable.setContainerDataSource(lcResourceHistMappingContainer);
-		
-		oldTable.setColumnHeader("contractRef","Contract Ref");
-		oldTable.setColumnHeader("quantity","Total Quantity");
-		oldTable.setColumnHeader("allquantity","Quantity");
-		oldTable.setColumnHeader("price","Provisional Price");
-		oldTable.setColumnHeader("ppCalculation","Provisional Price Calculation");
-				
-		oldTable.addGeneratedColumn("contractRef", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceHistMapping elementData = (LcResourceHistMapping) itemId;
-	    		return new Label(elementData.getResource().getContract().getContractId());
-		    	
-		    }
+
+		oldTable.setColumnHeader("contractRef", "Contract Ref");
+		oldTable.setColumnHeader("quantity", "Total Quantity");
+		oldTable.setColumnHeader("allquantity", "Quantity");
+		oldTable.setColumnHeader("price", "Provisional Price");
+		oldTable.setColumnHeader("ppCalculation", "Provisional Price Calculation");
+
+		oldTable.addGeneratedColumn("contractRef", new ColumnGenerator() { // or
+																			// instead
+																			// of
+																			// "Action"
+																			// you
+																			// can
+																			// add
+																			// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceHistMapping elementData = (LcResourceHistMapping) itemId;
+				return new Label(elementData.getResource().getContract().getContractId());
+
+			}
 		});
-		
-		oldTable.addGeneratedColumn("quantity", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceHistMapping elementData = (LcResourceHistMapping) itemId;
-	    		return new Label(elementData.getResource().getQuantity().toString());
-		    	
-		    }
+
+		oldTable.addGeneratedColumn("quantity", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceHistMapping elementData = (LcResourceHistMapping) itemId;
+				return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
+
+			}
 		});
-		
-		oldTable.addGeneratedColumn("allquantity", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceHistMapping elementData = (LcResourceHistMapping) itemId;
-		    	
-		    	StringBuffer sb = new StringBuffer();
-		    	sb.append(elementData.getQunatity().toString());
-		    	if (elementData.getPositiveTolerance() != null)
-		    		sb.append(" ")
-		    		.append("+").append(elementData.getPositiveTolerance().toString()).append("%");
-		    	if (elementData.getNegativeTolerance() != null)
-		    	sb.append(elementData.getPositiveTolerance() == null ? " " : "/")
-		    	.append("-").append(elementData.getNegativeTolerance().toString()).append("%");
-		    	
-	    		return new Label(sb.toString());
-		    	
-		    }
+
+		oldTable.addGeneratedColumn("allquantity", new ColumnGenerator() { // or
+																			// instead
+																			// of
+																			// "Action"
+																			// you
+																			// can
+																			// add
+																			// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceHistMapping elementData = (LcResourceHistMapping) itemId;
+
+				StringBuffer sb = new StringBuffer();
+				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
+				if (elementData.getPositiveTolerance() != null)
+					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
+							.append("%");
+				if (elementData.getNegativeTolerance() != null)
+					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
+							.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
+
+				return new Label(sb.toString());
+
+			}
 		});
-		
-		oldTable.addGeneratedColumn("price", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceHistMapping elementData = (LcResourceHistMapping) itemId;
-		    		return new Label(elementData.getAmount()==null?null:elementData.getAmount().toString());
-		    	
-		    }
+
+		oldTable.addGeneratedColumn("price", new ColumnGenerator() { // or
+																		// instead
+																		// of
+																		// "Action"
+																		// you
+																		// can
+																		// add
+																		// ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceHistMapping elementData = (LcResourceHistMapping) itemId;
+				return new Label(
+						elementData.getAmount() == null ? null : NumberUtils.doubleToString(elementData.getAmount()));
+
+			}
 		});
-		
-		oldTable.addGeneratedColumn("ppCalculation", new ColumnGenerator()
-		{
-		    @Override
-		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
-		    	LcResourceHistMapping elementData = (LcResourceHistMapping) itemId;
-		    		return new Label(elementData.getProvisionalPriceCalculation());
-		    	
-		    }
+
+		oldTable.addGeneratedColumn("ppCalculation", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceHistMapping elementData = (LcResourceHistMapping) itemId;
+				return new Label(elementData.getProvisionalPriceCalculation());
+
+			}
 		});
-		
-		oldTable.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation");
+
+		oldTable.setVisibleColumns("contractRef", "quantity", "allquantity", "price", "ppCalculation");
 		oldTable.setPageLength(table.getItemIds().size());
 		return oldTable;
-		
+
 	}
-	
+
 }

@@ -39,6 +39,7 @@ import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.vaadin.server.StreamResource.StreamSource;
 
@@ -189,7 +190,7 @@ public class PaymentContactTTTemplate implements StreamSource {
 		contractPaymentMap.put("${Currency}",
 				contractPayment.getCurrency() == null ? "" : contractPayment.getCurrency().getName());
 		contractPaymentMap.put("${Amount}",
-				contractPayment.getAmount() == null ? "" : contractPayment.getAmount().toString());
+				contractPayment.getAmount() == null ? "" :  NumberUtils.doubleToString(contractPayment.getAmount()));
 		contractPaymentMap.put("${CounterPartyCode}",
 				contractPayment.getCounterparty() == null ? "" : contractPayment.getCounterparty().getCompanyCode());
 		contractPaymentMap.put("${CounterPartyName}",

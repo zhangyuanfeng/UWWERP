@@ -33,6 +33,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.UserService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -543,7 +544,7 @@ public class AddBLTransferWindow extends Window {
 				if(blTransferMapping.getLadingBillId().getWeight()==null)
 					return null;
 				else
-				    return new Label(blTransferMapping.getLadingBillId().getWeight().toString());
+				    return new Label(NumberUtils.doubleToString(blTransferMapping.getLadingBillId().getWeight()));
 			}
 		});
 		

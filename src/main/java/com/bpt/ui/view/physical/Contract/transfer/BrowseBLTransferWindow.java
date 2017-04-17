@@ -16,6 +16,7 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.User;
 import com.bpt.service.BLTransferDetailService;
 import com.bpt.service.BLTransferMappingService;
+import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -346,7 +347,7 @@ public class BrowseBLTransferWindow extends Window {
 				if(blTransferMapping.getLadingBillId().getWeight()==null)
 					return null;
 				else
-				    return new Label(blTransferMapping.getLadingBillId().getWeight().toString());
+				    return new Label(NumberUtils.doubleToString(blTransferMapping.getLadingBillId().getWeight()));
 			}
 		});
 		

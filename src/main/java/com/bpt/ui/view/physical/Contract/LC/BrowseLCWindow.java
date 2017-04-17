@@ -18,6 +18,7 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
 import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
 import com.bpt.ui.view.physical.Contract.LC.template.LCExcelTemplate;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -447,7 +448,7 @@ public class BrowseLCWindow extends Window {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-	    		return new Label(elementData.getResource().getQuantity().toString());
+	    		return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
 		    	
 		    }
 		});
@@ -459,13 +460,13 @@ public class BrowseLCWindow extends Window {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
 		    	
 		    	StringBuffer sb = new StringBuffer();
-		    	sb.append(elementData.getQunatity().toString());
+		    	sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
 		    	if (elementData.getPositiveTolerance() != null)
 		    		sb.append(" ")
-		    		.append("+").append(elementData.getPositiveTolerance().toString()).append("%");
+		    		.append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance())).append("%");
 		    	if (elementData.getNegativeTolerance() != null)
 		    	sb.append(elementData.getPositiveTolerance() == null ? " " : "/")
-		    	.append("-").append(elementData.getNegativeTolerance().toString()).append("%");
+		    	.append("-").append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
 		    	
 	    		return new Label(sb.toString());
 		    	
@@ -477,7 +478,7 @@ public class BrowseLCWindow extends Window {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    		return new Label(elementData.getAmount().toString());
+		    		return new Label(NumberUtils.doubleToString(elementData.getAmount()));
 		    	
 		    }
 		});
@@ -577,9 +578,9 @@ public class BrowseLCWindow extends Window {
 		if(letterofcredit.getUsanceDays()!=null)
 			UsanceDaysLabel.setValue(letterofcredit.getUsanceDays().toString());;
 		if(letterofcredit.getPositiveTolerance()!=null)	
-			PositiveToleranceLabel.setValue(letterofcredit.getPositiveTolerance().toString());;
+			PositiveToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getPositiveTolerance()));;
 		if(letterofcredit.getNegativeTolerance()!=null)	
-			NegativeToleranceLabel.setValue(letterofcredit.getNegativeTolerance().toString());;
+			NegativeToleranceLabel.setValue(NumberUtils.doubleToString(letterofcredit.getNegativeTolerance()));;
 		if(letterofcredit.getDocPresentationDays()!=null)		
 			DocPresentationDaysLabel.setValue(letterofcredit.getDocPresentationDays().toString());;
 		PresentationLabel.setValue(letterofcredit.getPresentation());;
@@ -588,7 +589,7 @@ public class BrowseLCWindow extends Window {
 		PartialShipmentAllowedLabel.setValue(letterofcredit.getPartialShipmentAllowed());;
 		TranshipmentAllowedLabel.setValue(letterofcredit.getTranshipmentAllowed());;
 		LCAmountCalculationLabel.setValue(letterofcredit.getLcAmountCalculation());
-		AnnualInterestRateLabel.setValue(letterofcredit.getAnnualInterestRate().toString());
+		AnnualInterestRateLabel.setValue(NumberUtils.doubleToString(letterofcredit.getAnnualInterestRate()));
 		LCReferenceLabel.setValue(letterofcredit.getLcReference());
 		LCDescLabel.setValue(letterofcredit.getLcShortDesc());
 		if (letterofcredit.getLatestShipmentDate() != null)

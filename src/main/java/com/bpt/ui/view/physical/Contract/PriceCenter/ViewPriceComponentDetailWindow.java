@@ -26,6 +26,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -195,7 +196,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 			
 			MathematicalElement value = expressionCalculateService.getValue(contractResourcePrice,ParameterPeriod,elements.get(i).toString());
 		
-			Label IndexValueLabel = new Label(new Double(value.getRealValue()).toString());
+			Label IndexValueLabel = new Label(NumberUtils.doubleToString(new Double(value.getRealValue())));
 			
 			Button detail = new Button("Detail");
 			
@@ -211,7 +212,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 			detail.addClickListener(e->{
 				ViewPriceComponentQPWindow viewPriceComponentQPWindow = new ViewPriceComponentQPWindow(context);
 				viewPriceComponentQPWindow.setWidth("1200");
-				viewPriceComponentQPWindow.initData(contractResourcePrice,priceIndex.getComponentCode(),new Double(value.getRealValue()).toString());
+				viewPriceComponentQPWindow.initData(contractResourcePrice,priceIndex.getComponentCode(),NumberUtils.doubleToString(new Double(value.getRealValue())));
 				UI.getCurrent().addWindow(viewPriceComponentQPWindow);
 			});
 			

@@ -13,6 +13,7 @@ import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.DisportDeclaration;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.util.NumberUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
@@ -146,7 +147,7 @@ public class BrowseDisportDeclarationCard extends CustomComponent {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLDDMapping elementData = (BLDDMapping) itemId;
 				
-				return new Label(elementData.getBl().getWeight().toString());
+				return new Label(NumberUtils.doubleToString(elementData.getBl().getWeight()));
 			}
 		});
 

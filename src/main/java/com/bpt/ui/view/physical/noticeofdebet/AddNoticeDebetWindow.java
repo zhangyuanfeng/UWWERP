@@ -27,6 +27,7 @@ import com.bpt.service.NoticeDebetService;
 import com.bpt.service.UserService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -210,7 +211,7 @@ public class AddNoticeDebetWindow extends Window{
 			}
 			Label invoiceDetail = new Label(noticeDebetDetail.getContractInvoice().getDetail());
 			Label counterParty = new Label(noticeDebetDetail.getContractInvoice().getCounterpartyId().getCompanyCode());			
-			Label amount = new Label(noticeDebetDetail.getContractInvoice().getAmount().toString());
+			Label amount = new Label(NumberUtils.doubleToString(noticeDebetDetail.getContractInvoice().getAmount()));
 			Label currency = new Label(noticeDebetDetail.getContractInvoice().getCurrency().getName());
 
 			Button remove = new Button("Remove");
@@ -243,7 +244,7 @@ public class AddNoticeDebetWindow extends Window{
 		}
 		setCounterParty();
 		
-		amountValue.setValue(totalAmount.toString());
+		amountValue.setValue(NumberUtils.doubleToString(totalAmount));
 
 		infoTable.setPageLength(infoTable.getItemIds().size());
 	}
@@ -322,7 +323,7 @@ public class AddNoticeDebetWindow extends Window{
 			}
 		}
 
-		amountValue.setValue(totalAmount.toString());
+		amountValue.setValue(NumberUtils.doubleToString(totalAmount));
 		infoTable.setPageLength(infoTable.getItemIds().size());
 
 

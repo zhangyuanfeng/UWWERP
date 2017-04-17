@@ -684,9 +684,9 @@ public class LCAmendWindow extends Window {
 		if (lc.getUsanceDays() != null)
 			UsanceDaysValue.setValue(lc.getUsanceDays().toString());
 		if (lc.getPositiveTolerance() != null)
-			PositiveToleranceValue.setValue(lc.getPositiveTolerance().toString());
+			PositiveToleranceValue.setValue(NumberUtils.doubleToString(lc.getPositiveTolerance()));
 		if (lc.getNegativeTolerance() != null)
-			NegativeToleranceValue.setValue(lc.getNegativeTolerance().toString());
+			NegativeToleranceValue.setValue(NumberUtils.doubleToString(lc.getNegativeTolerance()));
 		if (lc.getDocPresentationDays() != null)
 			DocPresentationDaysValue.setValue(lc.getDocPresentationDays().toString());
 		PresentationValue.setValue(lc.getPresentation());
@@ -694,7 +694,7 @@ public class LCAmendWindow extends Window {
 		PartialShipmentAllowedValue.setValue(lc.getPartialShipmentAllowed());
 		TranshipmentAllowedValue.setValue(lc.getTranshipmentAllowed());
 		LCAmountCalculationValue.setValue(lc.getLcAmountCalculation());
-		AnnualInterestRateValue.setValue(lc.getAnnualInterestRate().toString());
+		AnnualInterestRateValue.setValue(NumberUtils.doubleToString(lc.getAnnualInterestRate()));
 		LCReferenceValue.setValue(lc.getLcReference());
 		LCDescValue.setValue(lc.getLcShortDesc());
 		LatestShipmentDateValue.setValue(lc.getLatestShipmentDate());
@@ -1114,7 +1114,7 @@ public class LCAmendWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getQuantity().toString());
+				return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
 
 			}
 		});
@@ -1125,12 +1125,12 @@ public class LCAmendWindow extends Window {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
 
 				StringBuffer sb = new StringBuffer();
-				sb.append(elementData.getQunatity().toString());
+				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
-					sb.append(" ").append("+").append(elementData.getPositiveTolerance().toString()).append("%");
+					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance())).append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
-							.append(elementData.getNegativeTolerance().toString()).append("%");
+							.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
 
 				return new Label(sb.toString());
 
@@ -1141,7 +1141,7 @@ public class LCAmendWindow extends Window {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getAmount().toString());
+				return new Label(NumberUtils.doubleToString(elementData.getAmount()));
 
 			}
 		});

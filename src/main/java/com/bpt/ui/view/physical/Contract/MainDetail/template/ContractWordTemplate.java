@@ -26,6 +26,7 @@ import com.bpt.configure.FtpHelper;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractresourceService;
+import com.bpt.util.NumberUtils;
 
 @SuppressWarnings("serial")
 @Component
@@ -73,7 +74,7 @@ public class ContractWordTemplate implements ContractTemplate {
 			commodityList.add(commodity);
 			commodity.put("${ResourceNo}", resource.getResourceRef());
 			commodity.put("${Commodity}", resource.getCommodity().getName());
-			commodity.put("${Quantity}", resource.getQuantity().toString());
+			commodity.put("${Quantity}", NumberUtils.doubleToString(resource.getQuantity()));
 		}
 
 		return contractMap;

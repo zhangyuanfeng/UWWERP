@@ -31,6 +31,7 @@ import com.bpt.service.PortService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -165,7 +166,7 @@ public class DisportDeclarationCard extends CustomComponent {
 				AgentNominatorValue.setValue(disportDeclaration.getAgentNominator());
 			
 			if (disportDeclaration.getQuantity() != null)
-				QtyDeclaredValue.setValue(disportDeclaration.getQuantity().toString());
+				QtyDeclaredValue.setValue(NumberUtils.doubleToString(disportDeclaration.getQuantity()));
 			
 			blDDMappingContainer.addAll(blDDMappingService.findByDisportDeclaration(disportDeclaration));
 		}

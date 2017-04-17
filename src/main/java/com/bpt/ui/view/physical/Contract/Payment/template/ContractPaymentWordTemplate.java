@@ -33,6 +33,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.util.NumberUtils;
 
 @SuppressWarnings("serial")
 @Component
@@ -128,7 +129,7 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 		contractPaymentMap.put("${Currency}",
 				contractPayment.getCurrency() == null ? "" : contractPayment.getCurrency().getName());
 		contractPaymentMap.put("${Amount}",
-				contractPayment.getAmount() == null ? "" : contractPayment.getAmount().toString());
+				contractPayment.getAmount() == null ? "" : NumberUtils.doubleToString(contractPayment.getAmount()));
 /*		contractPaymentMap.put("${CounterPartyCode}",
 				contractPayment.getCounterparty() == null ? "" : contractPayment.getCounterparty().getCompanyCode());
 		contractPaymentMap.put("${CounterPartyName}",

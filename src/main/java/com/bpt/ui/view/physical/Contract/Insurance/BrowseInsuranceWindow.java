@@ -4,6 +4,7 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 
 import com.bpt.entity.Insurance;
+import com.bpt.util.NumberUtils;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
@@ -120,7 +121,7 @@ public class BrowseInsuranceWindow extends Window {
 			resourceCostLabel.setValue(vo.getDesc());
 		}
 		// insuranceCostLabel.setValue(insurance.getInsuranceCost());
-		ratioLabel.setValue(insurance.getRatio().toString());
+		ratioLabel.setValue(NumberUtils.doubleToString(insurance.getRatio()));
 		feeLabel.setValue(df.format(insurance.getFee()));
 		if (insurance.getPaymentDate() != null)
 			paymentDateLabel.setValue(format.format(insurance.getPaymentDate()));

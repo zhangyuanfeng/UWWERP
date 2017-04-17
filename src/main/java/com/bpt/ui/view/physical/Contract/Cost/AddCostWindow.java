@@ -37,6 +37,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.util.FtpFileReceiver;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -790,7 +791,7 @@ public class AddCostWindow extends Window {
 		}
 
 		Double amount = unitPrice * quantity;
-		amountValue.setValue(amount.toString());
+		amountValue.setValue(NumberUtils.doubleToString(amount));
 	}
 
 	public void initNewCost(Contract contract) {
@@ -817,11 +818,11 @@ public class AddCostWindow extends Window {
 		costDateValue.setValue(contractCost.getDate());
 		detailValue.setValue(StringUtils.ObjectToString(contractCost.getDetail()));
 		if (contractCost.getUnit_price() != null)
-			unitPriceValue.setValue(contractCost.getUnit_price().toString());
+			unitPriceValue.setValue(NumberUtils.doubleToString(contractCost.getUnit_price()));
 		if (contractCost.getQuantity() != null)
-			quantityValue.setValue(contractCost.getQuantity().toString());
+			quantityValue.setValue(NumberUtils.doubleToString(contractCost.getQuantity()));
 		if (contractCost.getAmount() != null)
-			amountValue.setValue(contractCost.getAmount().toString());
+			amountValue.setValue(NumberUtils.doubleToString(contractCost.getAmount()));
 		currencyValue.setValue(contractCost.getCurrency());
 		if (contractCost.getPaymentTerm() != null)
 			paymentTermValue.setValue(contractCost.getPaymentTerm());

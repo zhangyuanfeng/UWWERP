@@ -351,7 +351,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				ContractInvoice contractInvoice = ((ContractInvoiceOffset) itemId).getLinkContractInvoice();
 				if (contractInvoice.getCurrency() == null)
 					return null;
-				return new Label(contractInvoice.getAmount().toString());
+				return new Label(NumberUtils.doubleToString(contractInvoice.getAmount()));
 			}
 		});
 		linkInvoiceTable.addGeneratedColumn("currency", new ColumnGenerator() {
@@ -450,14 +450,14 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			Label costType = new Label(invoiceDetail.getContractCost().getCostType().getName());
 			Label costDetail = new Label(invoiceDetail.getContractCost().getDetail());
 			Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
-			Label amount = new Label(invoiceDetail.getContractCost().getAmount().toString());
+			Label amount = new Label(NumberUtils.doubleToString(invoiceDetail.getContractCost().getAmount()));
 
 			Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService
 					.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
-			Label balAmount = new Label(bal.toString());
+			Label balAmount = new Label(NumberUtils.doubleToString(bal));
 			Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
 			TextField payAmount = new TextField();
-			payAmount.setValue(invoiceDetail.getAmount().toString());
+			payAmount.setValue(NumberUtils.doubleToString(invoiceDetail.getAmount()));
 			Label costId = new Label(invoiceDetail.getContractCost().getId().toString());
 
 			Button remove = new Button("Remove");
@@ -575,11 +575,11 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				Label costType = new Label(invoiceDetail.getContractCost().getCostType().getName());
 				Label costDetail = new Label(invoiceDetail.getContractCost().getDetail());
 				Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
-				Label amount = new Label(invoiceDetail.getContractCost().getAmount().toString());
+				Label amount = new Label(NumberUtils.doubleToString(invoiceDetail.getContractCost().getAmount()));
 
 				Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService
 						.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
-				Label balAmount = new Label(bal.toString());
+				Label balAmount = new Label(NumberUtils.doubleToString(bal));
 				Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
 				CurrencyValue.setValue(invoiceDetail.getContractCost().getCurrency());
 				Label id = new Label(invoiceDetail.getContractCost().getId().toString());
@@ -662,7 +662,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				amount = amount - invoice.getAmount();
 			}
 		}
-		AmountValue.setValue(amount.toString());
+		AmountValue.setValue(NumberUtils.doubleToString(amount));
 	}
 
 }

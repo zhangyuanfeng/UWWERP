@@ -479,13 +479,13 @@ public class CompleteInvoiceWindow extends Window {
 			Label costType = new Label(invoiceDetail.getContractCost().getCostType().getName());
 			Label costDetail = new Label(invoiceDetail.getContractCost().getDetail());
 			Label counterParty = new Label(invoiceDetail.getContractCost().getCompany().getCompanyCode());
-			Label amount = new Label(invoiceDetail.getContractCost().getAmount().toString());
+			Label amount = new Label(NumberUtils.doubleToString(invoiceDetail.getContractCost().getAmount()));
 
 			Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService
 					.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
-			Label balAmount = new Label(bal.toString());
+			Label balAmount = new Label(NumberUtils.doubleToString(bal));
 			Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
-			Label payAmount = new Label(invoiceDetail.getAmount().toString());
+			Label payAmount = new Label(NumberUtils.doubleToString(invoiceDetail.getAmount()));
 			Label costId = new Label(invoiceDetail.getContractCost().getId().toString());
 
 			Object[] linesTypical = new Object[10];
