@@ -47,5 +47,7 @@ public interface ContractRepository extends CrudRepository<Contract, Integer> {
 	
 	public List<Contract> findByCounterpartyIdAndRoleId(Company counterpartyId,Item roleId);
 
+	public List<Contract> findByCounterpartyIdAndRoleId(String id, Item roleId);
+
 	
 }

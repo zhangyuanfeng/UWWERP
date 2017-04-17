@@ -102,5 +102,10 @@ public class ContractService {
 		return contractRepository.findByCounterpartyIdAndRoleId(counterpartyId, roleId);
 		
 	}
+	
+	public List<Contract> findByContractIdAndRoleId(String Id,Item roleId){
+		return contractRepository.findByCounterpartyIdAndRoleId(Id, roleId);
+		
+	}
 
 }

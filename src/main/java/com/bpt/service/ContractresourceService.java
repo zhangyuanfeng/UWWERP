@@ -167,4 +167,5 @@ public class ContractresourceService {
 
 		return contractresourceRepository.findByContractAndResourceRef(contractId, resourceRef);
 	}
+
 }

@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
 
+import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -549,19 +550,45 @@ public class ContractDetailMainView extends CustomComponent {
 			 * 出口合同提交审批的时候，需要去查找进口合同CounterParty的报船的Event，如果有的话，复制内容创建一个出口合同的报船Event
 			 * 相反的同样也做
 			 */
-			if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_BUYER){ // 进口
-			/*	  Item item = itemService.findById(ItemConstants.ITEM_ROLE_SELLER);
-                  List<Contract> contractList = contractService.findByCounterpartyIdAndRoleId(contract.getCounterpartyId(), item);
-                  for(Contract contract:contractList){
-                	  contractShipmentEventService.findByContract(contract);
-                  }*/
+			if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER){ // 出口
+				// 报船
+				Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);
 				List <Contractresource> contractResourcelist = contractresourceService.findByContract(contract);
 				for(Contractresource contractResource:contractResourcelist){
-					if(contractResource.getCounterpartyResource()!=null){
-						
+					// 查询已经存在相同对手 且意向相反的合同
+					if(contractResource.getCounterpartyResource()==null){
+						continue;
 					}
+
+					List<ContractShipmentEvent> contractShipmentEvents =contractShipmentEventService.findByContractresourceAndEventId(contractResource.getCounterpartyResource(), item);
+					if(contractShipmentEvents.size()==0){
+						continue;
+					}
+					// 查出对手方的Event
+					ContractShipmentEvent counterpartyEvent =contractShipmentEvents.get(0); 
+					if(counterpartyEvent==null){
+						continue;
+					}
+
+					// 当前合同资源的Event
+					ContractShipmentEvent event =  new ContractShipmentEvent();
+					List<ContractShipmentEvent> events =contractShipmentEventService.findByContractresourceAndEventId(contractResource, item);
+					if(events.size()!=0){
+						event= events.get(0);
+					}
+					event.setContract(contract);
+					event.setContractresource(contractResource);
+					event.setEventId(counterpartyEvent.getEventId());
+					event.setEventName(counterpartyEvent.getEventName());
+					event.setEventTime(new Date());
+					event.setUpdatedTime(new Timestamp(new Date().getTime()));
+					event.setUpdatedBy(getCurrentUser());
+					event.setVessel(counterpartyEvent.getVessel());
+					contractShipmentEventService.save(event);
+
 				}
 			}
+
 			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
