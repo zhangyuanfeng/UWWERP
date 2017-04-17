@@ -31,6 +31,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.UserService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
@@ -39,6 +40,8 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.StreamResource;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -355,10 +358,29 @@ public class AddBLTransferWindow extends Window {
 				delete.addStyleName("link erp-txt-blue");
 				btnLayout.addComponent(delete);
 				delete.addClickListener(e -> {
-					bLTransferDetails.remove(bLTransferDetail);
-					deletedBLTransferDetails.add(bLTransferDetail);
-					container.removeItem(bLTransferDetail);
-
+					MessageBox box = new MessageBox();
+					box.setBtnDeleteIcon();
+					box.setInfo("Do You Want to delete this File?");
+					box.setYesBtnEvent(new ClickListener() {
+						
+						@Override
+						public void buttonClick(ClickEvent event) {
+							// 保存的提示确认框
+							box.close();
+							bLTransferDetails.remove(bLTransferDetail);
+							deletedBLTransferDetails.add(bLTransferDetail);
+							container.removeItem(bLTransferDetail);							
+						}
+					});
+					
+					box.setNoBtnEvent(new ClickListener() {
+						
+						@Override
+						public void buttonClick(ClickEvent event) {
+							box.close();							
+						}						
+					});
+					UI.getCurrent().addWindow(box);
 				});
 
 				Button download = new Button(StringConstants.DOWNLOAD);
@@ -506,9 +528,28 @@ public class AddBLTransferWindow extends Window {
 				delete.addStyleName("link erp-txt-blue");
 				btnLayout.addComponent(delete);
 				delete.addClickListener(e -> {
-					blTransferMappingList.remove(blTransferMapping);
-					deleteBLTransferMappingList.add(blTransferMapping);
-					blTransferMappingContainer.removeItem(blTransferMapping);
+					MessageBox box = new MessageBox();
+					box.setBtnDeleteIcon();
+					box.setInfo("Do You Want to delete this LadingBill?");
+					box.setYesBtnEvent(new ClickListener() {
+						
+						@Override
+						public void buttonClick(ClickEvent event) {
+							// 保存的提示确认框
+							box.close();
+							blTransferMappingList.remove(blTransferMapping);
+							deleteBLTransferMappingList.add(blTransferMapping);
+							blTransferMappingContainer.removeItem(blTransferMapping);
+						}
+					});
+						box.setNoBtnEvent(new ClickListener() {
+							
+							@Override
+							public void buttonClick(ClickEvent event) {
+								box.close();							
+							}						
+						});
+						UI.getCurrent().addWindow(box);
 				});
 				return btnLayout;
 			}

@@ -4,7 +4,6 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -35,8 +34,8 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.util.FtpFileReceiver;
-import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -61,6 +60,7 @@ import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -117,6 +117,7 @@ public class AddContractCostWindow extends Window {
 	public AddContractCostWindow(@Autowired ApplicationContext context, CostRefresh costRefresh) {
 		super(); // Set window caption
 		center();
+		setCaption("New cost");
 
 		itemService = context.getBean(ItemService.class);
 
@@ -460,24 +461,8 @@ public class AddContractCostWindow extends Window {
 				// Delete Button
 				Button deleteBtn = new Button(FontAwesome.TRASH_O);
 				deleteBtn.addClickListener(e -> {
-					// delete
-					if (contractEventFile.getId() == null) {
-						// Delete this file from FTP
-						ftpSource.deleteFile(contractEventFile.getFileLocation());
-					} else {
-						// Delete this file from FTP
-						ftpSource.deleteFile(contractEventFile.getFileLocation());
-						// Delete this file from database
-						contractEventFileService.delete(contractEventFile);
-					}
-					// 从set中删除
-					contractEventFileList.remove(contractEventFile);
-					// 从Map中删除
-					contractEventFileMap.remove(contractEventFile);
-					paymentEventFileContainer.removeAllItems();
-					paymentEventFileContainer.addAll(contractEventFileList);
-					attachmentTable.setPageLength(attachmentTable.getItemIds().size());
-				});
+					//删除前提示框
+					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile)); });
 				operationLayout.addComponents(downloadButton, deleteBtn);
 
 				return operationLayout;
@@ -710,6 +695,41 @@ public class AddContractCostWindow extends Window {
 			amountValue.setValue(amount.toString());
 		}
 	}
+	
+	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete ？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			deleteFile(contractEventFile);
+		});
+		box.setNoBtnEvent(e ->{
+			box.close();
+		});		
+		return box;
+		
+	}
+	private void deleteFile(ContractEventFile contractEventFile) {
+		if (contractEventFile.getId() == null) {
+			// Delete this file from FTP
+			ftpSource.deleteFile(contractEventFile.getFileLocation());
+		} else {
+			// Delete this file from FTP
+			ftpSource.deleteFile(contractEventFile.getFileLocation());
+			// Delete this file from database
+			contractEventFileService.delete(contractEventFile);
+		}
+		// 从set中删除
+		contractEventFileList.remove(contractEventFile);
+		// 从Map中删除
+		contractEventFileMap.remove(contractEventFile);
+		paymentEventFileContainer.removeAllItems();
+		paymentEventFileContainer.addAll(contractEventFileList);
+		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
+			
+	}
+
 
 	// 提交后关闭
 	public void commitAfter() {

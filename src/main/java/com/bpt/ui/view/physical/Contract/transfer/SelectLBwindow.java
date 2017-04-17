@@ -143,8 +143,8 @@ public class SelectLBwindow extends Window {
 		table.setColumnHeader("blRef", StringConstants.LADING_BILL_REF);
 		table.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
 		table.setColumnHeader("weight", StringConstants.BL_WEIGHT);
-		table.setColumnHeader("dischargePort", StringConstants.LOADING_PORT);
-		table.setColumnHeader("loadingPort", "Loading Port");
+		table.setColumnHeader("dischargePort", StringConstants.BL_DISCHARGE_PORT);
+		table.setColumnHeader("loadingPort", StringConstants.LOADING_PORT);
 
 		table.setVisibleColumns("select", "blRef", "issueDate", "weight","dischargePort","loadingPort");
 		return table;

@@ -2197,11 +2197,22 @@ public class ContractDetailMainView extends CustomComponent {
 					public Object generateCell(final Table source, final Object itemId, Object columnId) {
 						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
 						HorizontalLayout operationLayout = new HorizontalLayout();
+						Button editBtn=new Button("Edit");
+						editBtn.setStyleName("link");
+						operationLayout.addComponents(editBtn);
+						editBtn.addClickListener(e->{
+							//confirm状态求privisional price可以修改 BE-493
+							EditPriceComponentWindow editPriceComponentWindow=new EditPriceComponentWindow(context);
+							editPriceComponentWindow.initValue(elementData,resourceItem);
+							editPriceComponentWindow.setWidth("1500px");
+							UI.getCurrent().addWindow(editPriceComponentWindow);							
+						});
+						
 						Button editButton = new Button("View");
 						editButton.addClickListener(e -> {
 							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
 							editPriceComponentWindow.initValue(elementData);
-							editPriceComponentWindow.setWidth("1500");
+							editPriceComponentWindow.setWidth("1500px");
 							UI.getCurrent().addWindow(editPriceComponentWindow);
 						});
 
@@ -2769,17 +2780,17 @@ public class ContractDetailMainView extends CustomComponent {
 					@Override
 					public Object generateCell(final Table source, final Object itemId, Object columnId) {
 						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-						HorizontalLayout operationLayout = new HorizontalLayout();
-						Button editButton = new Button("View");
-						editButton.addClickListener(e -> {
+						HorizontalLayout operationLayout = new HorizontalLayout();						
+						Button viewButton = new Button("View");
+						viewButton.addClickListener(e -> {
 							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
 							editPriceComponentWindow.initValue(elementData);
 							editPriceComponentWindow.setWidth("1500");
 							UI.getCurrent().addWindow(editPriceComponentWindow);
 						});
 
-						editButton.setStyleName("link");
-						operationLayout.addComponents(editButton);
+						viewButton.setStyleName("link");
+						operationLayout.addComponents(viewButton);
 
 						return operationLayout;
 					}
@@ -3029,21 +3040,21 @@ public class ContractDetailMainView extends CustomComponent {
 			
 			Table finalPriceTable = (Table) commodityLayout.getComponent(f);
 			finalList = (List<ContractResourcePrice>) finalPriceTable.getItemIds();
-			
-			if (ObjectUtils.isEmpty(provisionalList)) {
+			//submit 合同时不需验证provisional price BE-493
+			/*if (ObjectUtils.isEmpty(provisionalList)) {
 				NotificationUtil.error("Please fill in "+ resourceRef +" Provisional Price.");
 				return false;
-			}
+			}*/
 			
 			if (ObjectUtils.isEmpty(finalList)) {
 				NotificationUtil.error("Please fill in "+ resourceRef +" Final Price.");
 				return false;
 			}
-			
-			if (!checkPriceDetail(provisionalList)) {
+			//submit 合同时不需验证provisional price BE-493
+			/*if (!checkPriceDetail(provisionalList)) {
 				NotificationUtil.error(resourceRef +" Provisional Price is not complete, please fill in the complete.");
 				return false;
-			}
+			}*/
 			
 			if (!checkPriceDetail(finalList)) {
 				NotificationUtil.error(resourceRef +" Final Price is not complete, please fill in the complete.");
