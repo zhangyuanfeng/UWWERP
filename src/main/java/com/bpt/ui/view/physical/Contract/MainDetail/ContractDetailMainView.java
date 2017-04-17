@@ -463,6 +463,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 			if (lastDate != null) {
 				if (lastDate.compareTo(contract.getUpdateTime()) < 0) {
+					System.out.println("File Date"+lastDate);
+					System.out.println("Contract Date"+contract.getUpdateTime());
 					NotificationUtil.error("Please upload a new file.");
 					return;
 				} else {
@@ -532,7 +534,8 @@ public class ContractDetailMainView extends CustomComponent {
 					return;
 				}
 				for(ContractEventFile contractEventFile:contractEventFileList){
-					if(contractEventFile.getAttachmentType().getId() == ItemConstants.ITWM_ATTACHMENT_Contract_Draft){
+					if(contractEventFile.getAttachmentType()!=null && 
+							contractEventFile.getAttachmentType().getId() == ItemConstants.ITWM_ATTACHMENT_Contract_Draft){
 						count=count+1;
 					}
 				}
