@@ -23,6 +23,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -628,17 +629,17 @@ public class AddIntentionCommodityWindow extends Window {
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getContract().getContractId());
 		}
 		BrandValue.setValue(resourceItem.getCommodity());
-		QuantityValue.setValue(resourceItem.getQuantity().toString());
+		QuantityValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
 		if (resourceItem.getTolerancePlus() != null)
-			TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
+			TolerPlusValue.setValue(NumberUtils.doubleToString(resourceItem.getTolerancePlus()));
 		if (resourceItem.getToleranceMinus() != null)
-			TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
+			TolerMinusValue.setValue(NumberUtils.doubleToString(resourceItem.getToleranceMinus()));
 
 		currencyValue.setValue(resourceItem.getCurrency());
 		unitValue.setValue(resourceItem.getUint());
 		if (resourceItem.getCounterpartyResource() != null) {
 			CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());
-			AllcateAmountValue.setValue(resourceItem.getQuantity().toString());
+			AllcateAmountValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
 		}
 
 		if (resourceItem.getPriceDetail() == null || resourceItem.getPriceDetail().equals(""))
@@ -995,8 +996,8 @@ public class AddIntentionCommodityWindow extends Window {
 		} else {
 			ResourceOrBatch = "Batch Ref.: ";
 		}
-		TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
-		TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
+		TolerPlusValue.setValue(NumberUtils.doubleToString(resourceItem.getTolerancePlus()));
+		TolerMinusValue.setValue(NumberUtils.doubleToString(resourceItem.getToleranceMinus()));
 		ResourceRef.setValue(ResourceOrBatch + resourceItem.getContract().getContractId());
 
 		BrandValue.addValueChangeListener(e -> {

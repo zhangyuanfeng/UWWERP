@@ -19,6 +19,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.vaadin.data.util.BeanItemContainer;
@@ -234,13 +235,13 @@ public class SelectInvoiceWindow extends Window{
 			Label invoiceType = new Label(contractInvoice.getInvoiceType() == null ? null : contractInvoice.getInvoiceType().getName());
 			Label invoiceDetail = new Label(contractInvoice.getDetail());
 			Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyName());
-			Label amount = new Label(contractInvoice.getAmount().toString());
+			Label amount = new Label(NumberUtils.doubleToString(contractInvoice.getAmount()));
 			Double payment = contractPaymentDetailService.findTotalAmountByContractInvoice(contractInvoice);
 			Double bal = contractInvoice.getAmount();
 			if (payment != null) {
 				bal = new BigDecimal(bal).subtract(new BigDecimal(payment)).doubleValue();
 			}
-			Label balAmount = new Label(bal.toString());
+			Label balAmount = new Label(NumberUtils.doubleToString(bal));
 			Label currency = new Label(contractInvoice.getCurrency().getName());
 			Label id = new Label(contractInvoice.getId().toString());
 

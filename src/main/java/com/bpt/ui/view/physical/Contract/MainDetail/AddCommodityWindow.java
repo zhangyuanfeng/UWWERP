@@ -34,6 +34,7 @@ import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -1870,11 +1871,11 @@ public class AddCommodityWindow extends Window {
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getContract().getContractId());
 		}
 		BrandValue.setValue(resourceItem.getCommodity());
-		QuantityValue.setValue(resourceItem.getQuantity().toString());
+		QuantityValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
 		if (resourceItem.getTolerancePlus() != null)
-			TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
+			TolerPlusValue.setValue(NumberUtils.doubleToString(resourceItem.getTolerancePlus()));
 		if (resourceItem.getToleranceMinus() != null)
-			TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
+			TolerMinusValue.setValue(NumberUtils.doubleToString(resourceItem.getToleranceMinus()));
 
 		if (resourceItem.getPriceDetail() != null && !resourceItem.getPriceDetail().equals(""))
 			PriceShortFormValue.setValue(resourceItem.getPriceDetail());
@@ -1910,7 +1911,7 @@ public class AddCommodityWindow extends Window {
 
 		if (resourceItem.getCounterpartyResource() != null) {
 			CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());
-			AllcateAmountValue.setValue(resourceItem.getQuantity().toString());
+			AllcateAmountValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
 		}
 		counterpartyResource = resourceItem.getCounterpartyResource();
 
@@ -1978,8 +1979,8 @@ public class AddCommodityWindow extends Window {
 			ResourceOrBatch = "Batch Ref.: ";
 		}
 
-		TolerPlusValue.setValue(resourceItem.getTolerancePlus().toString());
-		TolerMinusValue.setValue(resourceItem.getToleranceMinus().toString());
+		TolerPlusValue.setValue(NumberUtils.doubleToString(resourceItem.getTolerancePlus()));
+		TolerMinusValue.setValue(NumberUtils.doubleToString(resourceItem.getToleranceMinus()));
 		ResourceRef.setValue(ResourceOrBatch + resourceItem.getContract().getContractId());
 		provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
 		finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());

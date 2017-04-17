@@ -9,6 +9,7 @@ import com.bpt.entity.BankCreditLimit;
 import com.bpt.service.BankCreditLimitService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.ManageView;
+import com.bpt.util.NumberUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -147,7 +148,7 @@ public class CreditManageView extends CustomComponent implements BaseView {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				BankCreditLimit elementData = (BankCreditLimit) itemId;
 				if (elementData.getAmount() != null) {
-					return new Label(elementData.getAmount().toString());
+					return new Label(NumberUtils.doubleToString(elementData.getAmount()));
 				} else
 					return new Label();
 			}

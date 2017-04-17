@@ -13,6 +13,7 @@ import com.bpt.entity.NoticeDebetDetail;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
@@ -225,7 +226,7 @@ public class SelectDebetInvoiceWindow extends Window {
 					contractInvoice.getInvoiceType() == null ? null : contractInvoice.getInvoiceType().getName());
 			Label invoiceDetail = new Label(contractInvoice.getDetail());
 			Label counterParty = new Label(contractInvoice.getCounterpartyId().getCompanyName());
-			Label amount = new Label(contractInvoice.getAmount().toString());
+			Label amount = new Label(NumberUtils.doubleToString(contractInvoice.getAmount()));
 			Label currency = new Label(contractInvoice.getCurrency().getName());
 			Label id = new Label(contractInvoice.getId().toString());
 

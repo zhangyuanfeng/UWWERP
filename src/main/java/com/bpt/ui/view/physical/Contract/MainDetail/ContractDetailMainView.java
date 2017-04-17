@@ -52,6 +52,7 @@ import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -1837,10 +1838,10 @@ public class ContractDetailMainView extends CustomComponent {
 				// ************* Line 2 *****************
 				Label Quantity = new Label("Quantity:");
 				Quantity.addStyleName("erp-control-label");
-				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
+				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
 				QuantityValue.addStyleName("erp-form-control");
-				Label Tolerance = new Label("+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
-						+ new Double(resourceItem.getToleranceMinus()).toString() + "%");
+				Label Tolerance = new Label("+" + NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
+						+ NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus())) + "%");
 				Tolerance.addStyleName("erp-form-control");
 
 				// ************* Line 3 *****************
@@ -2417,12 +2418,12 @@ public class ContractDetailMainView extends CustomComponent {
 				// ************* Line 2 *****************
 				Label Quantity = new Label("Quantity:");
 				Quantity.addStyleName("erp-control-label");
-				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
+				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
 				QuantityValue.addStyleName("erp-form-control");
 				Label Tolerance = new Label("+" + resourceItem.getTolerancePlus() == null ? "0"
-						: new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
+						: NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
 						+ resourceItem.getToleranceMinus() == null ? "0"
-								: new Double(resourceItem.getToleranceMinus()).toString() + "%");
+								: NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus())) + "%");
 				Tolerance.addStyleName("erp-form-control");
 
 				// ************* Line 3 *****************

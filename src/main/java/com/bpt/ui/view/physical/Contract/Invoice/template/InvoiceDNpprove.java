@@ -20,6 +20,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ship;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -102,7 +103,7 @@ public class InvoiceDNpprove {
 				tmp.put("${costType}", StringUtils.ObjectToString(costType));
 				
 				Double amount = datail.getAmount() == null ? 0D : datail.getAmount();
-				tmp.put("${amount}", amount.toString());
+				tmp.put("${amount}", NumberUtils.doubleToString(amount));
 			}
 		}
 		

@@ -18,6 +18,7 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentTemplate;
 import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentWordTemplate;
+import com.bpt.util.NumberUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -316,7 +317,7 @@ public class BrowsePaymentWindow extends Window {
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
 
-		AmountValue.setValue(contractPayment.getAmount().toString());
+		AmountValue.setValue(NumberUtils.doubleToString(contractPayment.getAmount()));
 
 		if (contractPayment.getCurrency() != null) {
 			CurrencyValue.setValue(contractPayment.getCurrency().getName());
@@ -355,12 +356,12 @@ public class BrowsePaymentWindow extends Window {
 			}
 			Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
 			Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());
-			Label amount = new Label(paymentDetail.getContractInvoice().getAmount().toString());
+			Label amount = new Label(NumberUtils.doubleToString(paymentDetail.getContractInvoice().getAmount()));
 
 			/*Double payment = contractPaymentDetailService
 					.findTotalAmountByContractInvoice(paymentDetail.getContractInvoice());*/
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
-			Label payAmount = new Label(paymentDetail.getAmount().toString());
+			Label payAmount = new Label(NumberUtils.doubleToString(paymentDetail.getAmount()));
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
 
 			Object[] linesTypical = new Object[8];

@@ -37,6 +37,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ViewPriceComponentDetailWindow;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -362,7 +363,7 @@ public class ComodityCostWindows  extends Window{
 				 BigDecimal b = new BigDecimal(unitvalue);
 				 unitvalue = b.setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
 				 
-				 value.setValue(unitvalue.toString());
+				 value.setValue(NumberUtils.doubleToString(unitvalue));
 				 
 				Double amount = 0.0;
 				Double totalamount = 0.0;

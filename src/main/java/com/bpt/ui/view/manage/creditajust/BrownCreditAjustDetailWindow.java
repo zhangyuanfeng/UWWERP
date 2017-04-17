@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.BankCreditLimitAjust;
+import com.bpt.util.NumberUtils;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.VerticalLayout;
@@ -105,7 +106,7 @@ public class BrownCreditAjustDetailWindow extends Window {
 		if (bankcreditlimitajust.getBankCreditType() != null)
 			BankCreditTypeLabel.setValue(bankcreditlimitajust.getBankCreditType().getName());
 		if (bankcreditlimitajust.getAmount() != null)
-			AmountLabel.setValue(bankcreditlimitajust.getAmount().toString());
+			AmountLabel.setValue(NumberUtils.doubleToString(bankcreditlimitajust.getAmount()));
 		if (bankcreditlimitajust.getCurrencyId() != null)
 			CurrencyLabel.setValue(bankcreditlimitajust.getCurrencyId().getName());
 		if (bankcreditlimitajust.getEffectiveStartTime() !=null)

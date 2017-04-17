@@ -21,6 +21,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
+import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -564,7 +565,7 @@ public class EditLCWindow extends Window {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-	    		return new Label(elementData.getResource().getQuantity().toString());
+	    		return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
 		    	
 		    }
 		});
@@ -576,13 +577,13 @@ public class EditLCWindow extends Window {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
 		    	
 		    	StringBuffer sb = new StringBuffer();
-		    	sb.append(elementData.getQunatity().toString());
+		    	sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
 		    	if (elementData.getPositiveTolerance() != null)
 		    		sb.append(" ")
-		    		.append("+").append(elementData.getPositiveTolerance().toString()).append("%");
+		    		.append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance())).append("%");
 		    	if (elementData.getNegativeTolerance() != null)
 		    	sb.append(elementData.getPositiveTolerance() == null ? " " : "/")
-		    	.append("-").append(elementData.getNegativeTolerance().toString()).append("%");
+		    	.append("-").append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
 		    	
 	    		return new Label(sb.toString());
 		    	
@@ -594,7 +595,7 @@ public class EditLCWindow extends Window {
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    		return new Label(elementData.getAmount().toString());
+		    		return new Label(NumberUtils.doubleToString(elementData.getAmount()));
 		    	
 		    }
 		});
@@ -662,9 +663,9 @@ public class EditLCWindow extends Window {
 			if(lc.getUsanceDays()!=null)
 				UsanceDaysLabel.setValue(lc.getUsanceDays().toString());;
 			if(lc.getPositiveTolerance()!=null)	
-				PositiveToleranceLabel.setValue(lc.getPositiveTolerance().toString());;
+				PositiveToleranceLabel.setValue(NumberUtils.doubleToString(lc.getPositiveTolerance()));;
 			if(lc.getNegativeTolerance()!=null)	
-				NegativeToleranceLabel.setValue(lc.getNegativeTolerance().toString());;
+				NegativeToleranceLabel.setValue(NumberUtils.doubleToString(lc.getNegativeTolerance()));;
 			if(lc.getDocPresentationDays()!=null)		
 				DocPresentationDaysLabel.setValue(lc.getDocPresentationDays().toString());;
 			PresentationLabel.setValue(lc.getPresentation());;
@@ -673,7 +674,7 @@ public class EditLCWindow extends Window {
 			PartialShipmentAllowedLabel.setValue(lc.getPartialShipmentAllowed());;
 			TranshipmentAllowedLabel.setValue(lc.getTranshipmentAllowed());;
 			LCAmountCalculationLabel.setValue(lc.getLcAmountCalculation());
-			AnnualInterestRateLabel.setValue(lc.getAnnualInterestRate().toString());
+			AnnualInterestRateLabel.setValue(NumberUtils.doubleToString(lc.getAnnualInterestRate()));
 			if (lc.getLatestShipmentDate() != null)
 				LatestShipmentDateLabel.setValue(sdf.format(lc.getLatestShipmentDate()));
 			

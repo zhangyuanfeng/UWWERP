@@ -41,6 +41,7 @@ import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -1024,10 +1025,10 @@ public class IntentionDetailView extends CustomComponent {
 				// ************ Line 2 ******************
 				Label Quantity = new Label("Quantity");
 				Quantity.addStyleName("erp-control-label");
-				Label QuantityValue = new Label(new Double(resourceItem.getQuantity()).toString());
+				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
 				QuantityValue.addStyleName("erp-form-control");
-				Label Tolerance = new Label("+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
-						+ new Double(resourceItem.getToleranceMinus()).toString() + "%");
+				Label Tolerance = new Label("+" + NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
+						+ NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus())) + "%");
 				Tolerance.addStyleName("erp-form-control");
 				commodityInfo.addComponent(Quantity, 0, 1);
 				commodityInfo.addComponent(QuantityValue, 1, 1);

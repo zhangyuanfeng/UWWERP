@@ -11,6 +11,7 @@ import com.bpt.entity.Ship;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.ship.ShipManageView;
+import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -882,7 +883,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		if(ship.getKeelHeight()==null)
 			keelHeight.clear();
 		else
-			keelHeight.setValue(ship.getKeelHeight().toString());
+			keelHeight.setValue(NumberUtils.doubleToString(ship.getKeelHeight()));
 		
 		if(ship.getPreviousName()==null)
 			previousName.clear();
@@ -907,52 +908,52 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		if(ship.getDraught()==null)
 		    draught.clear();
 		else
-			draught.setValue(ship.getDraught().toString());
+			draught.setValue(NumberUtils.doubleToString(ship.getDraught()));
 		
 		if(ship.getLoa()==null)
 		    loa.clear();
 		else
-			loa.setValue(ship.getLoa().toString());
+			loa.setValue(NumberUtils.doubleToString(ship.getLoa()));
 		
 		if(ship.getBeam()==null)
 			beam.clear();
 		else
-			beam.setValue(ship.getBeam().toString());
+			beam.setValue(NumberUtils.doubleToString(ship.getBeam()));
 		
 		if(ship.getMouldedDepth()==null)
 			mouldedDepth.clear();
 		else
-			mouldedDepth.setValue(ship.getMouldedDepth().toString());
+			mouldedDepth.setValue(NumberUtils.doubleToString(ship.getMouldedDepth()));
 		
 		if(ship.getKeelToHatchCoamingDistance()==null)
 			keelToHatchCoamingDistance.clear();
 		else
-			keelToHatchCoamingDistance.setValue(ship.getKeelToHatchCoamingDistance().toString());
+			keelToHatchCoamingDistance.setValue(NumberUtils.doubleToString(ship.getKeelToHatchCoamingDistance()));
 		
 		if(ship.getTpc()==null)
 		 	tpc.clear();
 		else
-			tpc.setValue(ship.getTpc().toString());
+			tpc.setValue(NumberUtils.doubleToString(ship.getTpc()));
 		
 		if(ship.getGrt()==null)
 			grt.clear();
 		else
-			grt.setValue(ship.getGrt().toString());
+			grt.setValue(NumberUtils.doubleToString(ship.getGrt()));
 		
 		if(ship.getNrt()==null)
 			nrt.clear();
 		else
-			nrt.setValue(ship.getNrt().toString());
+			nrt.setValue(NumberUtils.doubleToString(ship.getNrt()));
 		
 		if(ship.getWlthcNormal()==null)
 			wlthcNormal.clear();
 		else
-			wlthcNormal.setValue(ship.getWlthcNormal().toString());
+			wlthcNormal.setValue(NumberUtils.doubleToString(ship.getWlthcNormal()));
 		
 		if(ship.getWlthcFully()==null)
 			wlthcFully.clear();
 		else
-			wlthcFully.setValue(ship.getWlthcFully().toString());
+			wlthcFully.setValue(NumberUtils.doubleToString(ship.getWlthcFully()));
 		
 		strengthenedCheck.setValue(ship.getStrengthened());
 		equippedWithCentrelineCompassCheck.setValue(ship.getEquippedWithCentrelineCompass());
@@ -970,7 +971,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 		if(ship.getHullMachineryValue()==null)
 			hullMachineryValue.clear();
 		else
-			hullMachineryValue.setValue(ship.getHullMachineryValue().toString());
+			hullMachineryValue.setValue(NumberUtils.doubleToString(ship.getHullMachineryValue()));
 		
 		if(ship.getInsurersDetail()==null)
 			insurersDetail.clear();

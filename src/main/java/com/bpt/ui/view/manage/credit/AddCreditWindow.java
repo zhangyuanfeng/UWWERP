@@ -18,6 +18,7 @@ import com.bpt.service.BankCreditLimitService;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -291,7 +292,7 @@ public class AddCreditWindow extends Window {
 			BankCreditTypeValue.setValue(bankCreditLimit.getBankCreditType());
 
 		if (bankCreditLimit.getAmount() != null)
-			AmountValue.setValue(bankCreditLimit.getAmount().toString());
+			AmountValue.setValue(NumberUtils.doubleToString(bankCreditLimit.getAmount()));
 
 		if (bankCreditLimit.getCurrencyId() != null)
 			CurrencyValue.setValue(bankCreditLimit.getCurrencyId());

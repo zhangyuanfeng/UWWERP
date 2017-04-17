@@ -19,6 +19,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -322,7 +323,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 			counterPartyBox.setValue(contractPayment.getCounterparty());
 
 		if (contractPayment.getAmount()!=null)
-			amount.setValue(contractPayment.getAmount().toString());
+			amount.setValue(NumberUtils.doubleToString(contractPayment.getAmount()));
 
 		if (contractPayment.getCurrency() != null)
 			currencyBox.setValue(contractPayment.getCurrency());

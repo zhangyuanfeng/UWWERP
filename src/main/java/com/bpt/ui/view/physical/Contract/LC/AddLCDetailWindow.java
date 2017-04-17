@@ -28,6 +28,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
@@ -315,7 +316,7 @@ public class AddLCDetailWindow extends Window {
 			TextField allquantity = new TextField();
 			quantityLayout.addComponent(allquantity);
 			allquantity.setId("quantity");
-			allquantity.setValue(LCDetail.getQunatity().toString());
+			allquantity.setValue(NumberUtils.doubleToString(LCDetail.getQunatity()));
 			allquantity.setRequired(true);
 			allquantity.setRequiredError("Quantity can not be null.");
 			allquantity.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity must be a decimal up to two places precision"));
@@ -327,7 +328,7 @@ public class AddLCDetailWindow extends Window {
 			TextField positive = new TextField();
 			quantityLayout.addComponent(positive);
 			positive.setId("positive");
-			positive.setValue(LCDetail.getPositiveTolerance() == null ? "0" : LCDetail.getPositiveTolerance().toString());
+			positive.setValue(LCDetail.getPositiveTolerance() == null ? "0" : NumberUtils.doubleToString(LCDetail.getPositiveTolerance()));
 			positive.setWidth("50px");
 			positive.setRequired(true);
 			positive.setRequiredError("Quantity Positive Tolerance can not be null.");
@@ -340,7 +341,7 @@ public class AddLCDetailWindow extends Window {
 			TextField negative = new TextField();
 			quantityLayout.addComponent(negative);
 			negative.setId("negative");
-			negative.setValue(LCDetail.getNegativeTolerance() == null ? "0" : LCDetail.getNegativeTolerance().toString());
+			negative.setValue(LCDetail.getNegativeTolerance() == null ? "0" : NumberUtils.doubleToString(LCDetail.getNegativeTolerance()));
 			negative.setWidth("50px");
 			negative.setRequired(true);
 			negative.setRequiredError("Quantity Negative Tolerance can not be null.");
@@ -351,7 +352,7 @@ public class AddLCDetailWindow extends Window {
 			quantityLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
 			
 			TextField price = new TextField();
-			price.setValue(LCDetail.getAmount().toString());
+			price.setValue(NumberUtils.doubleToString(LCDetail.getAmount()));
 			price.setRequired(true);
 			price.setRequiredError("Provisional Price can not be null.");
 			price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,4})?$", "Provisional Price must be a decimal up to four places precision"));

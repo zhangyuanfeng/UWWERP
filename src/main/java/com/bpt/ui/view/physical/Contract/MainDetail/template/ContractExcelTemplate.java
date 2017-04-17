@@ -30,6 +30,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractresourceService;
 import com.bpt.util.FileUtil;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 
@@ -75,7 +76,7 @@ public class ContractExcelTemplate implements ContractTemplate {
 			commodityList.add(commodity);
 			commodity.put("${ResourceNo}", resource.getResourceRef());
 			commodity.put("${Commodity}", resource.getCommodity().getName());
-			commodity.put("${Quantity}", resource.getQuantity().toString());
+			commodity.put("${Quantity}", NumberUtils.doubleToString(resource.getQuantity()));
 		}
 
 		return contractMap;

@@ -14,6 +14,7 @@ import com.bpt.entity.NoticeDebetDetail;
 import com.bpt.service.NoticeDebetDetailService;
 import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.ui.view.physical.noticeofdebet.template.NoticeDebetFile;
+import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -229,7 +230,7 @@ public class BrowseNoicedebetWindow extends Window{
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				NoticeDebetDetail noticeDebetDetail=(NoticeDebetDetail) itemId;
-				return new Label(noticeDebetDetail.getContractInvoice().getAmount().toString());
+				return new Label(NumberUtils.doubleToString(noticeDebetDetail.getContractInvoice().getAmount()));
 			}
 		});
 
@@ -257,7 +258,7 @@ public class BrowseNoicedebetWindow extends Window{
 		if(noticeDebet.getNoticeType() != null)
 			noticeDebetTypeBox.setValue(noticeDebet.getNoticeType().getName());
 		if(noticeDebet.getAmount() != null)
-		amountValue.setValue(noticeDebet.getAmount().toString());
+		amountValue.setValue(NumberUtils.doubleToString(noticeDebet.getAmount()));
 		if(noticeDebet.getCreateBy()!=null)
 		createByBox.setValue(noticeDebet.getCreateBy().getUserid());
 		if(noticeDebet.getCreateTime() != null)

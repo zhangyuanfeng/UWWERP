@@ -37,6 +37,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -684,11 +685,11 @@ public class AddContractCostWindow extends Window {
 		costDateValue.setValue(contractCost.getDate());
 		detailValue.setValue(contractCost.getDetail());
 		if (contractCost.getUnit_price() != null)
-			unitPriceValue.setValue(contractCost.getUnit_price().toString());
+			unitPriceValue.setValue(NumberUtils.doubleToString(contractCost.getUnit_price()));
 		if (contractCost.getQuantity() != null)
-			quantityValue.setValue(contractCost.getQuantity().toString());
+			quantityValue.setValue(NumberUtils.doubleToString(contractCost.getQuantity()));
 		if (contractCost.getAmount() != null)
-			amountValue.setValue(contractCost.getAmount().toString());
+			amountValue.setValue(NumberUtils.doubleToString(contractCost.getAmount()));
 		currencyValue.setValue(contractCost.getCurrency());
 		paymentTermValue.setValue(contractCost.getPaymentTerm());
 	}
@@ -707,7 +708,7 @@ public class AddContractCostWindow extends Window {
 		if(!unitPriceValue.getValue().equals("")&&!quantityValue.getValue().equals("")){
 			Double amount = unitPrice * quantity;
 			amount = (new BigDecimal(amount)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
-			amountValue.setValue(amount.toString());
+			amountValue.setValue(NumberUtils.doubleToString(amount));
 		}
 	}
 

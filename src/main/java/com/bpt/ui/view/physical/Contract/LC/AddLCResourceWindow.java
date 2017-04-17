@@ -17,6 +17,7 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -210,7 +211,7 @@ public class AddLCResourceWindow extends Window {
 			Label brand = new Label();
 			if (resourceDetail.getCommodity() != null)
 				brand.setValue(resourceDetail.getCommodity().getName());
-			Label quantity = new Label(resourceDetail.getQuantity().toString());
+			Label quantity = new Label(NumberUtils.doubleToString(resourceDetail.getQuantity()));
 			Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
 			Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
 			
@@ -226,7 +227,7 @@ public class AddLCResourceWindow extends Window {
 			}
 			if(used !=null)
 					bal = bal - used;
-			Label balquantity = new Label(bal.toString());
+			Label balquantity = new Label(NumberUtils.doubleToString(bal));
 			
 			Object[] linesTypical = new Object[6] ;
 			linesTypical[0] = select;
