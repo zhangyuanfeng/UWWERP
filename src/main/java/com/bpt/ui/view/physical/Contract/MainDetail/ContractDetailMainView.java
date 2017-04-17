@@ -3005,7 +3005,6 @@ public class ContractDetailMainView extends CustomComponent {
 		List<ContractResourcePrice> provisionalList = null;
 		List<ContractResourcePrice> finalList = null;
 		
-		boolean checking = false;
 		for (int i = 0; i < commodityLayout.getComponentCount(); ) {
 			if(i >= commodityLayout.getComponentCount()){
 				break;
@@ -3033,33 +3032,32 @@ public class ContractDetailMainView extends CustomComponent {
 				else {
 					resourceRef += "'";
 				}
-				
-				checking = true;
 			}
 			
-			int j = 0;
-			while (checking) {
-				 component = commodityLayout.getComponent(i + j + 1);
-				 
-				 if (component instanceof ERPPanel && component.getCaption().equals("Commodity Description")) {
-					 checking = false;
-					 break;
-				 }
-				 
-				 j ++;
-				 
-				 if (component instanceof Table) {
-					 if (component.getCaption().equals("Provisional Price")) {
-						 Table provisionalPriceTable = (Table) component;
-						 provisionalList = (List<ContractResourcePrice>) provisionalPriceTable.getItemIds(); 
-					 }
-					 
-					 if (component.getCaption().equals("Final Price")) {
-						 Table finalPriceTable = (Table) component;
-							finalList = (List<ContractResourcePrice>) finalPriceTable.getItemIds();
-					 }
-				 }
+			int j = 1;
+			while ((i + j) < commodityLayout.getComponentCount()) {
+				component = commodityLayout.getComponent(i + j);
+
+				if (component instanceof ERPPanel && component.getCaption().equals("Commodity Description")) {
+					break;
+				}
+
+				if (component instanceof Table) {
+					if (component.getCaption().equals("Provisional Price")) {
+						Table provisionalPriceTable = (Table) component;
+						provisionalList = (List<ContractResourcePrice>) provisionalPriceTable.getItemIds();
+					}
+
+					if (component.getCaption().equals("Final Price")) {
+						Table finalPriceTable = (Table) component;
+						finalList = (List<ContractResourcePrice>) finalPriceTable.getItemIds();
+					}
+				}
+
+				j++;
 			}
+			
+			i += j;
 			
 			if (ObjectUtils.isEmpty(provisionalList)) {
 				NotificationUtil.error("Please fill in "+ resourceRef +" Provisional Price.");
@@ -3080,8 +3078,6 @@ public class ContractDetailMainView extends CustomComponent {
 				NotificationUtil.error(resourceRef +" Final Price is not complete, please fill in the complete.");
 				return false;
 			}
-			
-			i += j;
 		}
 		
 		return true;
