@@ -27,6 +27,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
@@ -543,8 +544,7 @@ public class AddLCDetailWindow extends Window {
 			});
 			
 			remove.addClickListener(
-					new RowDeleteListener(new Integer(tableIds)));
-			
+					new RowDeleteListener(new Integer(tableIds)));			
 			
 			Object[] linesTypical = new Object[10] ;
 			linesTypical[0] = contractRef;

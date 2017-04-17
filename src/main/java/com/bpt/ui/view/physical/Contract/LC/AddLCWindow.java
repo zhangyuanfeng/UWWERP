@@ -186,7 +186,7 @@ public class AddLCWindow extends Window {
 		setContent(mainLayout);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(6, 11);
+		GridLayout gridLayout = new GridLayout(6, 5);
 		gridLayout.addStyleName("erp-form");
 		mainLayout.addComponents(gridLayout);
 		gridLayout.setSpacing(true);
@@ -452,6 +452,33 @@ public class AddLCWindow extends Window {
 			}
 		});
 
+		HorizontalLayout detailsLayout = new HorizontalLayout();
+		mainLayout.addComponents(detailsLayout);
+		detailsLayout.setWidth("100%");
+
+		Label detailLabel = new Label("L/C Resource Detail:");
+		detailsLayout.addComponent(detailLabel);
+		detailsLayout.setExpandRatio(detailLabel, 1.0f);
+		detailsLayout.setComponentAlignment(detailLabel, Alignment.MIDDLE_LEFT);
+
+		Button editButton = new Button("Edit Details");
+		editButton.addStyleName("erp-btn erp-primary");
+		detailsLayout.addComponent(editButton);
+		detailsLayout.setExpandRatio(editButton, 3.0f);
+		detailsLayout.setComponentAlignment(editButton, Alignment.MIDDLE_CENTER);
+
+		editButton.addClickListener(e -> {
+			addLCDetailWindow = new AddLCDetailWindow(context,this);
+			addLCDetailWindow.setLc(lc, contract);
+			addLCDetailWindow.initData(LcResourceMappingList);
+			//addContractPaymentDetailWindow.initData(contract,PaymentDetailList);
+			addLCDetailWindow.setWidth("1500");
+			UI.getCurrent().addWindow(addLCDetailWindow);
+		});
+
+		mainLayout.addComponent(buildTable());
+		
+		/*------------------------------------------------------------------------------------------*/
 		HorizontalLayout LCAmountLayout = new HorizontalLayout();
 
 		Label LCAmount = new Label("L/C Amount");
@@ -732,59 +759,37 @@ public class AddLCWindow extends Window {
 		gridLayout.addComponent(PlaceOfExpiry, 2, 4);
 		gridLayout.addComponent(PlaceOfExpiryValue, 3, 4);
 
-		gridLayout.addComponent(LCAmount, 0, 5);
-		gridLayout.addComponent(LCAmountLayout, 1, 5, 3, 5);
+		GridLayout gridUnderLayout = new GridLayout(6, 6);
+		gridUnderLayout.addStyleName("erp-form");
+		mainLayout.addComponents(gridUnderLayout);
+		gridUnderLayout.setSpacing(true);
+		gridUnderLayout.setWidth("100%");
+		gridUnderLayout.addComponent(LCAmount, 0, 0);
+		gridUnderLayout.addComponent(LCAmountLayout, 1, 0, 5, 0);
+		
+		gridUnderLayout.addComponent(LCAmountCalculation, 0, 1);
+		gridUnderLayout.addComponent(LCAmountCalculationValue, 1, 1);
+		gridUnderLayout.addComponent(LCCurrency, 2, 1);
+		gridUnderLayout.addComponent(LCCurrencyValue, 3, 1);
 
-		gridLayout.addComponent(LCAmountCalculation, 0, 6);
-		gridLayout.addComponent(LCAmountCalculationValue, 1, 6);
-		gridLayout.addComponent(LCCurrency, 2, 6);
-		gridLayout.addComponent(LCCurrencyValue, 3, 6);
+		gridUnderLayout.addComponent(UsanceDays, 0, 2);
+		gridUnderLayout.addComponent(UsanceDaysValue, 1, 2);
+		gridUnderLayout.addComponent(AnnualInterestRate, 2, 2);
+		gridUnderLayout.addComponent(AnnualInterestRateValue, 3, 2);
 
-		gridLayout.addComponent(UsanceDays, 0, 7);
-		gridLayout.addComponent(UsanceDaysValue, 1, 7);
-		gridLayout.addComponent(AnnualInterestRate, 2, 7);
-		gridLayout.addComponent(AnnualInterestRateValue, 3, 7);
+		gridUnderLayout.addComponent(DocPresentationDays, 0, 3);
+		gridUnderLayout.addComponent(DocPresentationDaysValue, 1, 3);
+		gridUnderLayout.addComponent(Presentation, 2, 3);
+		gridUnderLayout.addComponent(PresentationValue, 3, 3);
+		gridUnderLayout.addComponent(PresentationBasis, 4, 3);
+		gridUnderLayout.addComponent(PresentationBasisValue, 5, 3);
 
-		gridLayout.addComponent(DocPresentationDays, 0, 8);
-		gridLayout.addComponent(DocPresentationDaysValue, 1, 8);
-		gridLayout.addComponent(Presentation, 2, 8);
-		gridLayout.addComponent(PresentationValue, 3, 8);
-		gridLayout.addComponent(PresentationBasis, 4, 8);
-		gridLayout.addComponent(PresentationBasisValue, 5, 8);
-
-		gridLayout.addComponent(PartialShipmentAllowed, 0, 9);
-		gridLayout.addComponent(PartialShipmentAllowedValue, 1, 9);	
-		gridLayout.addComponent(TranshipmentAllowed, 2, 9);
-		gridLayout.addComponent(TranshipmentAllowedValue, 3, 9);
-		gridLayout.addComponent(LatestShipmentDate, 4, 9);
-		gridLayout.addComponent(LatestShipmentDateValue, 5, 9);
-
-
-		HorizontalLayout detailsLayout = new HorizontalLayout();
-		mainLayout.addComponents(detailsLayout);
-		detailsLayout.setWidth("100%");
-
-		Label detailLabel = new Label("L/C Resource Detail:");
-		detailsLayout.addComponent(detailLabel);
-		detailsLayout.setExpandRatio(detailLabel, 1.0f);
-		detailsLayout.setComponentAlignment(detailLabel, Alignment.MIDDLE_LEFT);
-
-		Button editButton = new Button("Edit Details");
-		editButton.addStyleName("erp-btn erp-primary");
-		detailsLayout.addComponent(editButton);
-		detailsLayout.setExpandRatio(editButton, 3.0f);
-		detailsLayout.setComponentAlignment(editButton, Alignment.MIDDLE_CENTER);
-
-		editButton.addClickListener(e -> {
-			addLCDetailWindow = new AddLCDetailWindow(context,this);
-			addLCDetailWindow.setLc(lc, contract);
-			addLCDetailWindow.initData(LcResourceMappingList);
-			//addContractPaymentDetailWindow.initData(contract,PaymentDetailList);
-			addLCDetailWindow.setWidth("1500");
-			UI.getCurrent().addWindow(addLCDetailWindow);
-		});
-
-		mainLayout.addComponent(buildTable());
+		gridUnderLayout.addComponent(PartialShipmentAllowed, 0, 4);
+		gridUnderLayout.addComponent(PartialShipmentAllowedValue, 1, 4);	
+		gridUnderLayout.addComponent(TranshipmentAllowed, 2, 4);
+		gridUnderLayout.addComponent(TranshipmentAllowedValue, 3, 4);
+		gridUnderLayout.addComponent(LatestShipmentDate, 4, 4);
+		gridUnderLayout.addComponent(LatestShipmentDateValue, 5, 4);
 
 		HorizontalLayout financeLayout = new HorizontalLayout();
 		mainLayout.addComponents(financeLayout);
