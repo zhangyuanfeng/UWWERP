@@ -603,6 +603,9 @@ public class AddLCDetailWindow extends Window {
 		positive.setRequiredError("Quantity Positive Tolerance can not be null.");
 		positive.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity Positive Tolerance must be a decimal up to two places precision"));
 		
+		Double tolerancePlus = contractResource.getTolerancePlus() == null ? 0D : contractResource.getTolerancePlus();
+		positive.setValue(format.format(tolerancePlus));
+		
 		Label symbol = new Label("% / -");
 		quantityLayout.addComponent(symbol);
 		quantityLayout.setComponentAlignment(symbol, Alignment.MIDDLE_CENTER);
@@ -614,6 +617,9 @@ public class AddLCDetailWindow extends Window {
 		negative.setRequired(true);
 		negative.setRequiredError("Quantity Negative Tolerance can not be null.");
 		negative.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity Negative Tolerance must be a decimal up to two places precision"));
+		
+		Double toleranceMinus = contractResource.getToleranceMinus() == null ? 0D : contractResource.getToleranceMinus();
+		negative.setValue(format.format(toleranceMinus));
 		
 		Label percent = new Label("%");
 		quantityLayout.addComponent(percent);
