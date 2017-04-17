@@ -3,6 +3,7 @@ package com.bpt.ui.view.report;
 import com.bpt.ui.view.report.BalancePayment.BalancePaymentView;
 import com.bpt.ui.view.report.BalancePaymentSummary.BalancePaymentSummaryView;
 import com.bpt.ui.view.report.Inventory.InventoryView;
+import com.bpt.ui.view.report.Offer.OfferView;
 import com.bpt.ui.view.report.Operation.OperationView;
 import com.bpt.ui.view.report.Resource.ResourceView;
 import com.bpt.ui.view.report.Settlement.SettlementView;
@@ -17,7 +18,8 @@ public enum ReportType {
 	BALANCEPAYMENT_VIEW("BalancePayment", BalancePaymentView.BALANCEPAYMENT_VIEW, "BalancePayment Report"),
 	BALANCE_PAYMENT_SUMMARY_VIEW("BalancePaymentSummary", BalancePaymentSummaryView.BALANCE_PAYMENT_SUMMARY_VIEW, "BalancePaymentSummary Report"),
 	WEEKLY_PAYMENT_VIEW("WeeklyPayment", WeeklyPaymentView.WEEKLY_PAYMENT_VIEW, "WeeklyPayment Report"),
-	OPERATION_VIEW("Operation", OperationView.OPERATION_VIEW, "Operation Report");
+	OPERATION_VIEW("Operation", OperationView.OPERATION_VIEW, "Operation Report"),
+	OFFER_VIEW("Offer", OfferView.OFFER_VIEW, "Offer Report");
 	/**
 	 * 模块
 	 */
