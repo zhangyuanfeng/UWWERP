@@ -229,6 +229,9 @@ public class AddLCResourceWindow extends Window {
 					bal = bal - used;
 			Label balquantity = new Label(NumberUtils.doubleToString(bal));
 			
+			if (bal.doubleValue() <= 0)
+				select.setEnabled(false);
+			
 			Object[] linesTypical = new Object[6] ;
 			linesTypical[0] = select;
 			linesTypical[1] = contractRef;
