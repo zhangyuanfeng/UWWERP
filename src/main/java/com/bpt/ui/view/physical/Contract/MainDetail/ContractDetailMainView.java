@@ -861,8 +861,11 @@ public class ContractDetailMainView extends CustomComponent {
 		contractDateValue = new DateField();
 		contractDateValue.addStyleName("erp-form-control");
 		contractDateValue.setDateFormat("yyyy-MM-dd");
-//		contractDateValue.setValue(contract.getContractDate());
-		contractDateValue.setValue(new Date());
+		if (contract.getContractDate() == null) {
+			contractDateValue.setValue(new Date());
+		} else {
+			contractDateValue.setValue(contract.getContractDate());
+		}
 		mainInfo.addComponent(ContractDate, 0, 3);
 		mainInfo.addComponent(contractDateValue, 1, 3);
 
