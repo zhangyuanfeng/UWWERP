@@ -38,6 +38,7 @@ import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
@@ -52,7 +53,6 @@ import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 @Component
@@ -613,6 +613,7 @@ public class AddPostContractWindow extends Window {
 		contractDateValue = new DateField();
 		contractDateValue.addStyleName("erp-form-control");
 		contractDateValue.setDateFormat("yyyy-MM-dd");
+		contractDateValue.setValue(new Date());
 
 		// Offer Confirmation Date
 		Label offerConfirmationDate = new Label("Offer Confirmation Date:");
