@@ -19,6 +19,7 @@ import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
@@ -418,7 +419,7 @@ public class ContractDetailMainView extends CustomComponent {
 		// 主信息布局
 		commodityLayout = new VerticalLayout();
 		commodityLayout.setWidth("100%");
-		commodityLayout.setCaption("Commodity");
+//		commodityLayout.setCaption("Commodity");
 		commodityLayout.setSpacing(true);
 
 		mainLayout.addComponent(commodityLayout);
@@ -861,8 +862,11 @@ public class ContractDetailMainView extends CustomComponent {
 		contractDateValue = new DateField();
 		contractDateValue.addStyleName("erp-form-control");
 		contractDateValue.setDateFormat("yyyy-MM-dd");
-//		contractDateValue.setValue(contract.getContractDate());
-		contractDateValue.setValue(new Date());
+		if (contract.getContractDate() == null) {
+			contractDateValue.setValue(new Date());
+		} else {
+			contractDateValue.setValue(contract.getContractDate());
+		}
 		mainInfo.addComponent(ContractDate, 0, 3);
 		mainInfo.addComponent(contractDateValue, 1, 3);
 
@@ -1800,7 +1804,10 @@ public class ContractDetailMainView extends CustomComponent {
 				// 自定义容器
 				ERPPanel commodityInfoPanel = new ERPPanel();
 				// commodityInfoPanel.addStyleName("erp-mr-10");
-				if (contract.getRoleId() != null && contract.getRoleId().getName().equals("Seller")) {
+				commodityInfoPanel.setCaption("Commodity Description");
+				
+				if (contract.getRoleId() != null && contract.getRoleId().getId() != null
+						&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
 					StringBuffer sb = new StringBuffer();
 					sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef())
 					.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
@@ -2382,7 +2389,10 @@ public class ContractDetailMainView extends CustomComponent {
 				// 自定义容器
 				ERPPanel commodityInfoPanel = new ERPPanel();
 				// commodityInfoPanel.addStyleName("erp-mr-10");
-				if (contract.getRoleId() != null && contract.getRoleId().getName().equals("Seller")) {
+				commodityInfoPanel.setCaption("Commodity Description");
+				
+				if (contract.getRoleId() != null && contract.getRoleId().getId() != null
+						&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
 					StringBuffer sb = new StringBuffer();
 					sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef())
 					.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
@@ -2995,40 +3005,61 @@ public class ContractDetailMainView extends CustomComponent {
 		List<ContractResourcePrice> provisionalList = null;
 		List<ContractResourcePrice> finalList = null;
 		
-		int p = 1;
-		int f = 2;
-		for (int i = 0; f < commodityLayout.getComponentCount(); i += 3) {
+		boolean checking = false;
+		for (int i = 0; i < commodityLayout.getComponentCount(); ) {
 			if(i >= commodityLayout.getComponentCount()){
 				break;
 			}
-			ERPPanel commodityInfoPanel = (ERPPanel) commodityLayout.getComponent(i);
+			
+			com.vaadin.ui.Component component = commodityLayout.getComponent(i);
 			
 			String resourceRef = "";
-			if (commodityInfoPanel.getComponentCount() > 0) {
-				VerticalLayout panelStyle = (VerticalLayout) commodityInfoPanel.getComponent(0);
-				if (panelStyle.getComponentCount() > 0) {
-					CssLayout panelHeader = (CssLayout) panelStyle.getComponent(0);
-					if (panelHeader.getComponentCount() > 0) {
-						Label phlabel = (Label) panelHeader.getComponent(0);
-						resourceRef = phlabel.getValue().toString();
+			if (component instanceof ERPPanel && component.getCaption().equals("Commodity Description")) {
+				ERPPanel commodityInfoPanel = (ERPPanel) component;
+				
+				if (commodityInfoPanel.getComponentCount() > 0) {
+					VerticalLayout panelStyle = (VerticalLayout) commodityInfoPanel.getComponent(0);
+					if (panelStyle.getComponentCount() > 0) {
+						CssLayout panelHeader = (CssLayout) panelStyle.getComponent(0);
+						if (panelHeader.getComponentCount() > 0) {
+							Label phlabel = (Label) panelHeader.getComponent(0);
+							resourceRef = phlabel.getValue().toString();
+						}
 					}
 				}
+				
+				if (StringUtils.isTrimEmpty(resourceRef))
+					resourceRef = "The";
+				else {
+					resourceRef += "'";
+				}
+				
+				checking = true;
 			}
 			
-			if (StringUtils.isTrimEmpty(resourceRef))
-				resourceRef = "The";
-			else {
-				resourceRef += "'";
+			int j = 0;
+			while (checking) {
+				 component = commodityLayout.getComponent(i + j + 1);
+				 
+				 if (component instanceof ERPPanel && component.getCaption().equals("Commodity Description")) {
+					 checking = false;
+					 break;
+				 }
+				 
+				 j ++;
+				 
+				 if (component instanceof Table) {
+					 if (component.getCaption().equals("Provisional Price")) {
+						 Table provisionalPriceTable = (Table) component;
+						 provisionalList = (List<ContractResourcePrice>) provisionalPriceTable.getItemIds(); 
+					 }
+					 
+					 if (component.getCaption().equals("Final Price")) {
+						 Table finalPriceTable = (Table) component;
+							finalList = (List<ContractResourcePrice>) finalPriceTable.getItemIds();
+					 }
+				 }
 			}
-					
-			p = i + 1;
-			f = i + 2;
-			
-			Table provisionalPriceTable = (Table) commodityLayout.getComponent(p);
-			provisionalList = (List<ContractResourcePrice>) provisionalPriceTable.getItemIds();
-			
-			Table finalPriceTable = (Table) commodityLayout.getComponent(f);
-			finalList = (List<ContractResourcePrice>) finalPriceTable.getItemIds();
 			
 			if (ObjectUtils.isEmpty(provisionalList)) {
 				NotificationUtil.error("Please fill in "+ resourceRef +" Provisional Price.");
@@ -3049,6 +3080,8 @@ public class ContractDetailMainView extends CustomComponent {
 				NotificationUtil.error(resourceRef +" Final Price is not complete, please fill in the complete.");
 				return false;
 			}
+			
+			i += j;
 		}
 		
 		return true;
