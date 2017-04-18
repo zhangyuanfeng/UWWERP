@@ -615,13 +615,11 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				return;
 			}
 */
-/*			if (contractPayment.getId() == null) {
+			if (contractPayment.getId() == null) {
 				contractPayment.setPaymentRef(contractPaymentService.findPaymentRef());
 			} else {
 				contractPayment.setPaymentRef(PaymentRefValue.getValue());
-			}*/
-			
-			contractPayment.setPaymentRef(contractPaymentService.findPaymentRef());
+			}
 			
 			if (CounterpartyValue.getValue() == null)
 				contractPayment.setCounterparty(null);
