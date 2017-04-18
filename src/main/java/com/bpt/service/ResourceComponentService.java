@@ -57,6 +57,12 @@ public class ResourceComponentService {
 			Ladingbill bl, DisportDeclaration disportDeclaration, PriceIndex priceComponent){
 		return resourceComponentRepository.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent(contractresource,null, bl, disportDeclaration, priceComponent);
 	}
+	
+	public ResourceComponent findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(Contractresource contractresource,
+			Ladingbill bl, DisportDeclaration disportDeclaration, PriceIndex priceComponent,ContractShipmentEvent event){
+		return resourceComponentRepository.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent
+				(contractresource,event, bl, disportDeclaration, priceComponent);
+	}
 
 	public List<String> QueryDistinctComponetNameByContractresource(Contractresource contractresource){
 		
