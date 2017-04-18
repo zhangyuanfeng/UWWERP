@@ -1075,7 +1075,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			}
 			Label balAmount = new Label();
 			if (bal != null)
-				balAmount.setValue(df.format(balAmount));
+				balAmount.setValue(df.format(bal));
 
 			Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 			TextField payAmount = new TextField();
