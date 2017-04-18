@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -37,6 +38,7 @@ import com.bpt.service.ItemService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -71,6 +73,7 @@ import com.vaadin.ui.Window;
 public class AddContractCostWindow extends Window {
 
 	private ComboBox costTypeValue;
+	private BeanItemContainer<Item> costValueContainer;
 	private ComboBox counterpartyValue;
 	private DateField costDateValue;
 	private TextField unitPriceValue;
@@ -180,12 +183,8 @@ public class AddContractCostWindow extends Window {
 		costTypeValue = new ComboBox();
 		costTypeValue.setRequired(true);
 		costTypeValue.setRequiredError("Cost Type can not be null.");
-		ItemGroup CommodityValueGroup = new ItemGroup();
-		CommodityValueGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
-		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
-		BeanItemContainer<Item> CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
-		CommodityValueContainer.addAll(CommodityValueList);
-		costTypeValue.setContainerDataSource(CommodityValueContainer);
+		costValueContainer = new BeanItemContainer<Item>(Item.class);
+		costTypeValue.setContainerDataSource(costValueContainer);
 		costTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		costTypeValue.setItemCaptionPropertyId("name");
 		costTypeValue.setNullSelectionAllowed(false);
@@ -791,7 +790,7 @@ public class AddContractCostWindow extends Window {
 		}
 	}
 
-	public void initNewCost(Contract contract) {
+	public void initNewCost(Contract contract, int costTypeId) {
 		this.contract = contract;
 		List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
 		costCenterValue.removeAllItems();
@@ -799,6 +798,22 @@ public class AddContractCostWindow extends Window {
 		for (Contractresource contractresource : ContractresourceList) {
 			costCenterValue.addItem(contractresource.getResourceRef());
 		}
+		
+		List<Item> costTypeValueList = new ArrayList<Item>();
+		if (costTypeId == ItemConstants.GROUP_COMODITY_COST_TYPE) {
+			Item type = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
+			costTypeValueList.add(type);
+		} else {
+			ItemGroup CommodityValueGroup = new ItemGroup();
+			CommodityValueGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
+			List<Item> typeList = itemService.findByItemGroup(CommodityValueGroup);
+			if (!ObjectUtils.isEmpty(typeList)) {
+				costTypeValueList.addAll(typeList);
+			}
+		}
+		
+		costValueContainer.removeAllItems();
+		costValueContainer.addAll(costTypeValueList);
 
 		if (contract != null) {
 			if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
@@ -810,7 +825,7 @@ public class AddContractCostWindow extends Window {
 
 	}
 
-	public void initEditData(ContractCost contractCost) {
+	public void initEditData(ContractCost contractCost, int costTypeId) {
 		this.contractCost = contractCost;
 		this.contract = contractCost.getContract();
 		List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
@@ -836,6 +851,22 @@ public class AddContractCostWindow extends Window {
 			amountValue.setValue(NumberUtils.doubleToString(contractCost.getAmount()));
 		currencyValue.setValue(contractCost.getCurrency());
 		paymentTermValue.setValue(contractCost.getPaymentTerm());
+		
+		List<Item> costTypeValueList = new ArrayList<Item>();
+		if (costTypeId == ItemConstants.GROUP_COMODITY_COST_TYPE) {
+			Item type = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
+			costTypeValueList.add(type);
+		} else {
+			ItemGroup CommodityValueGroup = new ItemGroup();
+			CommodityValueGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
+			List<Item> typeList = itemService.findByItemGroup(CommodityValueGroup);
+			if (!ObjectUtils.isEmpty(typeList)) {
+				costTypeValueList.addAll(typeList);
+			}
+		}
+		
+		costValueContainer.removeAllItems();
+		costValueContainer.addAll(costTypeValueList);
 		
 		if (contractCost.getStatus() != null) {
 			if (contractCost.getStatus().getId().intValue() == ItemConstants.ITEM_COST_DRAFT) {

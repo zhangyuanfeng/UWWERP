@@ -5,9 +5,11 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
@@ -76,6 +78,18 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		panel.setHeight("");
 		panel.setPanelHeight("250px");
 		panel.setHeader("Contract Reference");
+		
+		// 按钮-新增其他费用
+		Button addCost = new Button("New Cost");
+		panel.addHeaderBtns(addCost);
+		addCost.addStyleName("erp-btn erp-primary");
+		addCost.addClickListener(e -> {
+			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context,
+					ContractDetailCostView.this);
+			addContractEventWindow.initNewCost(contract, ItemConstants.GROUP_COMODITY_COST_TYPE);
+			addContractEventWindow.setWidth("900px");
+			UI.getCurrent().addWindow(addContractEventWindow);
+		});
 
 		// Commodity Cost
 		Label commodityCost = new Label("Commodity Cost");
@@ -254,13 +268,13 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherPanel.setHeader("Contract Reference");
 
 		// 按钮-新增其他费用
-		Button addContract = new Button("New Cost");
-		otherPanel.addHeaderBtns(addContract);
-		addContract.addStyleName("erp-btn erp-primary");
-		addContract.addClickListener(e -> {
+		Button addOtherCost = new Button("New Cost");
+		otherPanel.addHeaderBtns(addOtherCost);
+		addOtherCost.addStyleName("erp-btn erp-primary");
+		addOtherCost.addClickListener(e -> {
 			AddContractCostWindow addContractEventWindow = new AddContractCostWindow(context,
 					ContractDetailCostView.this);
-			addContractEventWindow.initNewCost(contract);
+			addContractEventWindow.initNewCost(contract, ItemConstants.GROUP_OTHER_COST_TYPE);
 			addContractEventWindow.setWidth("900px");
 			UI.getCurrent().addWindow(addContractEventWindow);
 		});
@@ -390,7 +404,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 					editButton.addStyleName("link erp-txt-blue");
 					editButton.addClickListener(e -> {
 						AddCostWindow addCostWindow = new AddCostWindow(context, ContractDetailCostView.this);
-						addCostWindow.initEditData(elementData);
+						addCostWindow.initEditData(elementData, ItemConstants.GROUP_OTHER_COST_TYPE);
 						addCostWindow.setWidth("1200");
 						UI.getCurrent().addWindow(addCostWindow);
 					});
@@ -416,13 +430,30 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 								ContractCost cc = new ContractCost();
 								cc.setId(elementData.getId());
-								List<ContractInvoiceDetail> contractInvoiceList = contractInvoiceDetailService
+								List<ContractInvoiceDetail> invoiceDetailList = contractInvoiceDetailService
 										.findByContractCost(cc);
-								if (contractInvoiceList.size() > 0) {
-									NotificationUtil.error(
-											"The cost has been associated with the invoice，it can not be cancelled");
-									return;
-								} else {
+								if (!ObjectUtils.isEmpty(invoiceDetailList)) {
+									StringBuffer sb = new StringBuffer();
+									
+									for (ContractInvoiceDetail detail: invoiceDetailList) {
+										ContractInvoice contractInvoice = detail.getContractInvoice();
+										
+										if (contractInvoice.getInvoiceStatusId() != null
+												&& contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_CANCEL) {
+											continue;
+										} else {
+											sb.append(sb.toString().equals("") ? "" : ",")
+											.append(contractInvoice.getInvoiceRef());
+										}
+									}
+									
+									if (!sb.toString().equals("")) {
+										NotificationUtil.error(
+												"The Cost associated invoice("+ sb.toString() +") is not cancelled and can not be cancelled.");
+										return;
+									} 
+								}
+								else {
 									// 选取
 									Item item = new Item();
 									item.setId(ItemConstants.ITEM_COST_CANCEL);

@@ -8,9 +8,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractCostService;
@@ -165,7 +167,7 @@ public class CostSearch extends CustomComponent {
 					editButton.addClickListener(e -> {
 						ContractCost contractCost = contractCostService.findById(costResponse.getCostId());
 						AddCostWindow addCostWindow = new AddCostWindow(context, costView);
-						addCostWindow.initEditData(contractCost);
+						addCostWindow.initEditData(contractCost, null);
 						addCostWindow.setWidth("1200");
 						UI.getCurrent().addWindow(addCostWindow);
 					});
@@ -190,12 +192,28 @@ public class CostSearch extends CustomComponent {
 
 							ContractCost cc = new ContractCost();
 							cc.setId(costResponse.getCostId());
-							List<ContractInvoiceDetail> contractInvoiceList = contractInvoiceDetailService
+							List<ContractInvoiceDetail> invoiceDetailList = contractInvoiceDetailService
 									.findByContractCost(cc);
-							if (contractInvoiceList.size() > 0) {
-								NotificationUtil
-										.error("The cost has been associated with the invoice，it can not be cancelled");
-								return;
+							if (!ObjectUtils.isEmpty(invoiceDetailList)) {
+								StringBuffer sb = new StringBuffer();
+								
+								for (ContractInvoiceDetail detail: invoiceDetailList) {
+									ContractInvoice contractInvoice = detail.getContractInvoice();
+									
+									if (contractInvoice.getInvoiceStatusId() != null
+											&& contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_CANCEL) {
+										continue;
+									} else {
+										sb.append(sb.toString().equals("") ? "" : ",")
+										.append(contractInvoice.getInvoiceRef());
+									}
+								}
+								
+								if (!sb.toString().equals("")) {
+									NotificationUtil.error(
+											"The Cost associated invoice("+ sb.toString() +") is not cancelled and can not be cancelled.");
+									return;
+								}
 							} else {
 								// 选取
 								Item item = itemService.findById(ItemConstants.ITEM_COST_CANCEL);
