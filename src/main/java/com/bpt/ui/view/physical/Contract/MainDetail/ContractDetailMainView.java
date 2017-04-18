@@ -3118,9 +3118,6 @@ public class ContractDetailMainView extends CustomComponent {
 				j++;
 			}
 
-			p = i + 1;
-			f = i + 2;
-
 			i += j;
 			//submit 合同时不需验证provisional price BE-493
 			/*if (ObjectUtils.isEmpty(provisionalList)) {

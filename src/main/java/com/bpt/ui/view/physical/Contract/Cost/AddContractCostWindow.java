@@ -83,7 +83,6 @@ public class AddContractCostWindow extends Window {
 	private TextField detailValue;
 	private ComboBox paymentTermValue;
 	private ComboBox paymentRoleValue;
-	private Button submit;
 	private ComboBox costCenterValue;
 	private BeanItemContainer<Item> paymentTermContainer;
 	private BeanItemContainer<Item> paymentRoleContainer;
@@ -660,9 +659,6 @@ public class AddContractCostWindow extends Window {
 
 				return;
 			}
-
-				return;
-			}
 			
 			// 存储Cost相关数据
 			saveCost(ItemConstants.ITEM_COST_PENDING_APPROVAL);
@@ -725,14 +721,8 @@ public class AddContractCostWindow extends Window {
 			if (paymentRoleValue.getValue() != null)
 				contractCost.setPaymentRole((Item) paymentRoleValue.getValue());
 
-			// 因不确定哪些必输,暂时这么处理，否则会报空指针错误
-			if (costCenterValue.getValue() != null) {
-				if (!costCenterValue.getValue().toString().equals(contract.getContractId())) {
-					Contractresource contractresource = contractresourceService
-							.findByResourceRef(costCenterValue.getValue().toString());
-					contractCost.setContractresource(contractresource);
-				}
-			}
+
+		contractCost.setContractresource(contractresource);
 
 		if (counterpartyValue.getValue() != null)
 			contractCost.setCompany((Company) counterpartyValue.getValue());
@@ -770,11 +760,8 @@ public class AddContractCostWindow extends Window {
 			contractCost.setContractresource(contractresource);
 		}
 
-		mainLayout.addComponents(gridLayout, attachmentLayout, submit);
-		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
-
 		// 关联当时创建合同 时  事件的event_id
-		ContractShipmentEvent contractShipment = contractShipmentEventService.findByContractAndEventName(contractCost.getContract(), "Contract Create");
+		contractShipment = contractShipmentEventService.findByContractAndEventName(contractCost.getContract(), "Contract Create");
 
 
 		// 3.保存付款及Event之后保存附件

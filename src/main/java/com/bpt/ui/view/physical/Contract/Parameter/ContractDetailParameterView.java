@@ -372,7 +372,7 @@ public class ContractDetailParameterView extends CustomComponent {
 							for(BLDDMapping blDDMap:blDDMapList){
 								resourcecomponentEvent = resourceComponentService
 										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem,
-												sellbl, blDDMap.getDisportDeclaration(), BLsize);
+												bl, blDDMap.getDisportDeclaration(), BLsize);
 								TextField oneblTextField = new TextField();
 								if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
 									oneblTextField.setValue(df.format(resourcecomponentEvent.getValue()));
@@ -407,32 +407,33 @@ public class ContractDetailParameterView extends CustomComponent {
 
 			for (ResourceComponent typicalValue : typicalComponent) {
 				if(typicalValue.getPriceComponent().getId() != ItemConstants.PRICE_COMPONENT_BL){
-				BeanItemContainer<PriceIndex> elementName = new BeanItemContainer<PriceIndex>(PriceIndex.class);
-				elementName.addAll(elementNameList);
-				ComboBox ParameterNameTypical = new ComboBox();
-				ParameterNameTypical.setContainerDataSource(elementName);
-				ParameterNameTypical.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-				ParameterNameTypical.setItemCaptionPropertyId("componentCode");
-				ParameterNameTypical.setValue(typicalValue.getPriceComponent());
-				ParameterNameTypical.setEnabled(false);
+					BeanItemContainer<PriceIndex> elementName = new BeanItemContainer<PriceIndex>(PriceIndex.class);
+					elementName.addAll(elementNameList);
+					ComboBox ParameterNameTypical = new ComboBox();
+					ParameterNameTypical.setContainerDataSource(elementName);
+					ParameterNameTypical.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+					ParameterNameTypical.setItemCaptionPropertyId("componentCode");
+					ParameterNameTypical.setValue(typicalValue.getPriceComponent());
+					ParameterNameTypical.setEnabled(false);
 				
-				if (typicalValue.getPriceComponent() != null && !StringUtils.isTrimEmpty(typicalValue.getPriceComponent().getComponentCode()))
-					if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("moisture")) {
-						Moisture = true;
-						WMT = false;
-						DMT = false;
-					} else if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("wmt")) {
-						Moisture = false;
-						WMT = true;
-						DMT = false;
-					} else if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("dmt")) {
-						Moisture = false;
-						WMT = false;
-						DMT = true;
-					} else {
-						Moisture = false;
-						WMT = false;
-						DMT = false;
+					if (typicalValue.getPriceComponent() != null && !StringUtils.isTrimEmpty(typicalValue.getPriceComponent().getComponentCode())){
+						if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("moisture")) {
+							Moisture = true;
+							WMT = false;
+							DMT = false;
+						} else if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("wmt")) {
+							Moisture = false;
+							WMT = true;
+							DMT = false;
+						} else if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("dmt")) {
+							Moisture = false;
+							WMT = false;
+							DMT = true;
+						} else {
+							Moisture = false;
+							WMT = false;
+							DMT = false;
+						}
 					}
 				
 				TextField TypicalValueTypical = new TextField();
@@ -452,27 +453,18 @@ public class ContractDetailParameterView extends CustomComponent {
 						
 						TypicalValueTypical.validate();
 						save.setEnabled(true);
-
-					if (typicalValue.getPriceComponent() != null
-							&& !StringUtils.isTrimEmpty(typicalValue.getPriceComponent().getComponentCode()))
-						if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("moisture")) {
-							Moisture = true;
-						} else if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("wmt")) {
-							WMT = true;
-						} /*
-							 * else if (typicalValue.getPriceComponent().
-							 * getComponentCode().toLowerCase().equals("dmt")) {
-							 * DMT = true; }
-							 */ else {
-							Moisture = false;
-							WMT = false;
-							DMT = false;
+						}catch (InvalidValueException e2) {
+							Notification.show(e2.getMessage());
+							TypicalValueTypical.setValidationVisible(true);
+							save.setEnabled(false);
 						}
+
+					});
 
 				TextField MaxValueTypical = new TextField();
 				MaxValueTypical.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 						"The Max Value is a Double and has 1-3 decimal places."));
-				MaxValueTypical.addValueChangeListener(e1 -> {
+				MaxValueTypical.addValueChangeListener(e -> {
 					try {
 						String str = MaxValueTypical.getValue();
 						String newStr = MaxValueTypical.getValue().trim().replaceAll(",", "");
@@ -491,71 +483,58 @@ public class ContractDetailParameterView extends CustomComponent {
 						}
 					});
 
+				if (typicalValue != null && typicalValue.getMaxValue() != null){
+						MaxValueTypical.setValue(df.format(typicalValue.getMaxValue()));
+				}
+
 				TextField MinValueTypical = new TextField();
-				MinValueTypical.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-						"The Max Value is a Double and has 1-3 decimal places."));
+				MinValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+							"The Max Value is a Double and has 1-3 decimal places."));
 				MinValueTypical.addValueChangeListener(e1 -> {
 					try {
 						String str = MinValueTypical.getValue();
 						String newStr = MinValueTypical.getValue().trim().replaceAll(",", "");
-						
+							
 						if(!str.equals(newStr)){
 							MinValueTypical.setValue(newStr);
 							return;
 						}
-						
+							
 						MinValueTypical.validate();
 						save.setEnabled(true);
-
-						} catch (InvalidValueException e2) {
-							Notification.show(e2.getMessage());
-							MaxValueTypical.setValidationVisible(true);
-							save.setEnabled(false);
-						}
-					});
-					if (typicalValue != null && typicalValue.getMaxValue() != null)
-						MaxValueTypical.setValue(df.format(typicalValue.getMaxValue()));
-
-					TextField MinValueTypical = new TextField();
-					MinValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-							"The Max Value is a Double and has 1-3 decimal places."));
-					MinValueTypical.addValueChangeListener(e1 -> {
-						try {
-							MinValueTypical.validate();
-							save.setEnabled(true);
-
 						} catch (InvalidValueException e2) {
 							Notification.show(e2.getMessage());
 							MinValueTypical.setValidationVisible(true);
 							save.setEnabled(false);
 						}
+				});
+
+				if (typicalValue != null && typicalValue.getMinValue() != null){
+						MinValueTypical.setValue(df.format(typicalValue.getMinValue()));
+				}
+
+				if (Moisture || WMT) {
+					TypicalValueTypical.addValueChangeListener(e1 -> {
+						CountDWT(table, "TypicalValue");
 					});
 
-					if (typicalValue != null && typicalValue.getMinValue() != null)
-						MinValueTypical.setValue(df.format(typicalValue.getMinValue()));
+					MaxValueTypical.addValueChangeListener(e1 -> {
+						CountDWT(table, "MaxValue");
+					});
 
-					if (Moisture || WMT) {
-						TypicalValueTypical.addValueChangeListener(e1 -> {
-							CountDWT(table, "TypicalValue");
-						});
+					MinValueTypical.addValueChangeListener(e1 -> {
+						CountDWT(table, "MinValue");
+					});
+				}
 
-						MaxValueTypical.addValueChangeListener(e1 -> {
-							CountDWT(table, "MaxValue");
-						});
+				List<Object> titleListTypical = new Vector();
+				titleListTypical.add(ParameterNameTypical);
+				titleListTypical.add(TypicalValueTypical);
+				titleListTypical.add(MaxValueTypical);
+				titleListTypical.add(MinValueTypical);
 
-						MinValueTypical.addValueChangeListener(e1 -> {
-							CountDWT(table, "MinValue");
-						});
-					}
-
-					List<Object> titleListTypical = new Vector();
-					titleListTypical.add(ParameterNameTypical);
-					titleListTypical.add(TypicalValueTypical);
-					titleListTypical.add(MaxValueTypical);
-					titleListTypical.add(MinValueTypical);
-
-					int col = 4;
-					for (Ladingbill bl : blList) {
+				int col = 4;
+				for (Ladingbill bl : blList) {
 						ResourceComponent resourcecomponentEvent = resourceComponentService
 								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, bl,
 										null, typicalValue.getPriceComponent());
@@ -584,7 +563,7 @@ public class ContractDetailParameterView extends CustomComponent {
 										oneTextField.setValue(df.format(resourcecomponentPBuyEvent.getValue()));
 								}
 							}
-					}
+						}
 					titleListTypical.add(oneTextField);
 					
 					if (Moisture) {
@@ -613,16 +592,7 @@ public class ContractDetailParameterView extends CustomComponent {
 				    } else if (DMT) {
 				    	/*自动计算*/
 				    } else {
-				    	oneTextField.addValueChangeListener(e2 -> {
-							String title = bl.getBlRef()+"|Load|"+bl.getLoadingPort().getName();
-							
-							if (updating) {
-								if (updateCol.size() == 0) {
-									updating = false;
-								}
-							});
-						} else {
-							oneTextField.addValueChangeListener(e2 -> {
+						oneTextField.addValueChangeListener(e2 -> {
 								String title = bl.getBlRef() + "|Load|" + bl.getLoadingPort().getName();
 
 								if (updating) {
@@ -757,7 +727,7 @@ public class ContractDetailParameterView extends CustomComponent {
 							}
 						}
 					
-
+				}
 
 					Object[] linesTypical = new Object[titleListTypical.size()];
 
@@ -1086,10 +1056,11 @@ public class ContractDetailParameterView extends CustomComponent {
 				success.setPosition(Position.BOTTOM_CENTER);
 				success.show(Page.getCurrent());
 			});
+			
+			
 			table.setPageLength(table.getItemIds().size());
 			i++;
 		}
-
 	}
 
 	public Contract getContract() {

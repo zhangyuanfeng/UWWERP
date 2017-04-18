@@ -185,22 +185,12 @@ public class ExpressionCalculateService {
 		PriceIndex priceIndex = priceComponentRepository.findByComponentCode(indexName);
 
 		if (priceIndex.getComponentType().getId() == 15) {
-			if (ParameterPeriod.equals("Contract Value")) {
-				CommodityTypicalValue commodityTypicalValue = commodityTypicalValueRepository
-						.findByCommodityAndPriceComponent(contractResourcePrice.getContractResource().getCommodity(),
-								priceIndex);
-				if (commodityTypicalValue != null) {
-					value = new Double(commodityTypicalValue.getStandardValue());
-					;
-				}
-			} else {
 				ResourceComponent resourceComponent = resourceComponentRepository
 						.findByContractresourceAndComponentNameAndPriceComponent(
 								contractResourcePrice.getContractResource(), ParameterPeriod, priceIndex);
 				if (resourceComponent != null) {
 					value = resourceComponent.getValue();
 				}
-			}
 		} else {
 			Date startDay = new Date();
 			Date endDay = new Date();
