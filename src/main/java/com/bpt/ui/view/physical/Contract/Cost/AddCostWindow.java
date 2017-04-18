@@ -875,6 +875,14 @@ public class AddCostWindow extends Window {
 		currencyValue.setValue(contractCost.getCurrency());
 		if (contractCost.getPaymentTerm() != null)
 			paymentTermValue.setValue(contractCost.getPaymentTerm());
+		
+		if (contractCost.getStatus() != null) {
+			if (contractCost.getStatus().getId().intValue() == ItemConstants.ITEM_COST_DRAFT) {
+				save.setVisible(true);
+			} else {
+				save.setVisible(false);
+			}
+		}
 		if (contractCost.getPaymentRole()!= null)
 			paymentRoleValue.setValue(contractCost.getPaymentRole());
 		

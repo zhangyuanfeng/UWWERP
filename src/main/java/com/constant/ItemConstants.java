@@ -158,7 +158,7 @@ public class ItemConstants {
 	public static final int ITEM_CONTRACT = 26;
 	// 付款
 	public static final int ITEM_PAYMENT = 137;
-	// 商品组成
+	// 重量指标
 	public static final int ITEM_QUANTITY_COMPONENT = 13;
 	// 商品组成
 	public static final int ITEM_COMMODITY_COMPONENT = 15;
