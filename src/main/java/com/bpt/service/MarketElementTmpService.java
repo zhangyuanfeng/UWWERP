@@ -79,6 +79,8 @@ public class MarketElementTmpService {
 			marketElement.setDate(marketElementTmp.getDate());
 			marketElement.setElement(marketElementTmp.getElement());
 			marketElement.setValue(marketElementTmp.getValue());
+		} else {
+			marketElement.setValue(marketElementTmp.getValue());
 		}
 		
 		marketElementTmpRepository.delete(marketElementTmp);
@@ -92,9 +94,9 @@ public class MarketElementTmpService {
 		if (ObjectUtils.isEmpty(marketElementTmpList))
 			return list;
 
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-
-		List<MarketElementTmp> tmpList = new ArrayList<MarketElementTmp>();
+//		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+//
+//		List<MarketElementTmp> tmpList = new ArrayList<MarketElementTmp>();
 		
 		for (MarketElementTmp element : marketElementTmpList) {
 			if (element.getId() == null)
@@ -108,6 +110,8 @@ public class MarketElementTmpService {
 				
 				marketElement.setDate(element.getDate());
 				marketElement.setElement(element.getElement());
+				marketElement.setValue(element.getValue());
+			} else {
 				marketElement.setValue(element.getValue());
 			}
 */			

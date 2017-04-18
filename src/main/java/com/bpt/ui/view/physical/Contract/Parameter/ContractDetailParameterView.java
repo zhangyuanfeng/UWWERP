@@ -1023,6 +1023,8 @@ public class ContractDetailParameterView extends CustomComponent {
 		    			 * 装港一般一样，卸港可能有不一样的情况.
 		    			 * 重量不需要更新成一样的值，只需要带化学和物理指标值.
 		    			 */
+		    			
+		    			break;
 		    		}
 		    		else {
 				    	if (priceIndex.getId().intValue() == priceComponent.getId().intValue()) {
