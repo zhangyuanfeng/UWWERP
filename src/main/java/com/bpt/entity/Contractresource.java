@@ -155,6 +155,7 @@ public class Contractresource implements Serializable, BaseEntity {
 	@Column(name = "pre_insurance")
 	private String preInsurance;
 
+	
 	// 用于增加资源单 设置价格信息时 临时存储价格信息
 	@Transient
 	private List<ContractResourcePrice> contractResourcePrices = new ArrayList<ContractResourcePrice>();
@@ -498,6 +499,7 @@ public class Contractresource implements Serializable, BaseEntity {
 	public void setPreInsurance(String preInsurance) {
 		this.preInsurance = preInsurance;
 	}
+
 
 	@Override
 	public int hashCode() {

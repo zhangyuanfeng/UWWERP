@@ -860,6 +860,9 @@
   background: #fff;
   color: $erp-font;
 }
+.erp-table.erp-table-border-red .v-table-header table{
+color:red;
+}
 .erp-table .v-table-header table,
 .erp-table .v-table-footer table,
 .erp-table .v-table-table {
