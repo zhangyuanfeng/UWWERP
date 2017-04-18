@@ -1,6 +1,8 @@
 package com.bpt.ui.view.physical.Contract.Event.VesselNomination;
 
 import java.io.ByteArrayInputStream;
+import java.sql.Timestamp;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -22,6 +24,7 @@ import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ship;
+import com.bpt.entity.User;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
@@ -43,6 +46,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
@@ -121,13 +125,13 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		// 设置资源信息
 		Contractresource resource = contractShipmentEvent.getContractresource();
 		resoruceInfoCard.init(resource);
-		
+
 		if(resource.getDemurrageRate()!=null){
 			demurrageRateValue.setValue(resource.getDemurrageRate());
 		}else{
 			demurrageRateValue.setValue("");
 		}
-		
+
 
 		// 设置附件信息
 		// 初始化附件
@@ -337,7 +341,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		mainInfo.addComponent(demurrageRateLabel, 0, 1);
 
 		demurrageRateValue = new TextField();
-		
+
 		demurrageRateValue.addStyleName("erp-form-control");
 		mainInfo.addComponent(demurrageRateValue, 1, 1);
 
@@ -522,11 +526,49 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		Contractresource resource = contractShipmentEvent.getContractresource();
 		resource.setDemurrageRate(demurrageRateValue.getValue());
 		contractresourceService.save(resource);
+
+		// 进口合同报船信息新增和修改后，自动检索所有CounterParty是该资源的出口资源，新增和修改对应的报船信息
+		updateEvent(contractShipmentEvent);
 	}
 
 	@Override
 	public void sumbit(Ship ship) {
 		initShip();
 		shipValue.setValue(ship);
+	}
+
+	/*  ZCX
+	 *  进口合同报船信息新增和修改后，自动检索所有CounterParty是该资源的出口资源，新增和修改对应的报船信息
+	 */
+	public void updateEvent(ContractShipmentEvent contractShipmentEvent){
+		if(contractShipmentEvent.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_BUYER){ // 进口
+			// 报船
+			Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);
+			List<Contractresource> ContractresourceList = contractresourceService.findByCounterpartyResource(contractShipmentEvent.getContractresource());
+			for(Contractresource resource:ContractresourceList){
+				List<ContractShipmentEvent> eventList = contractShipmentEventService.findByContractresourceAndEventId(resource, item);
+				// 对手的Event
+				for(ContractShipmentEvent event:eventList){
+					if(event==null){
+						event= new ContractShipmentEvent();
+					}
+					event.setContract(contractShipmentEvent.getContract());
+					event.setContractresource(contractShipmentEvent.getContractresource());
+					event.setEventId(contractShipmentEvent.getEventId());
+					event.setEventName(contractShipmentEvent.getEventName());
+					event.setEventTime(new Date());
+					event.setUpdatedTime(new Timestamp(new Date().getTime()));
+					event.setUpdatedBy(getCurrentUser());
+					event.setVessel(contractShipmentEvent.getVessel());
+					contractShipmentEventService.save(event);
+				}
+			}
+
+
+		}
+	}
+
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 }

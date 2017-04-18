@@ -3,11 +3,11 @@ package com.bpt.service;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
@@ -90,6 +90,21 @@ public class ContractService {
 	
 	public List<Contract> findByRoleId(Item roleId){
 		return contractRepository.findByRoleId(roleId);
+		
+	}
+	
+	public List<Contract> findByCounterpartyId(Company counterpartyId){
+		return contractRepository.findByCounterpartyId(counterpartyId);
+		
+	}
+	
+	public List<Contract> findByCounterpartyIdAndRoleId(Company counterpartyId,Item roleId){
+		return contractRepository.findByCounterpartyIdAndRoleId(counterpartyId, roleId);
+		
+	}
+	
+	public List<Contract> findByContractIdAndRoleId(String Id,Item roleId){
+		return contractRepository.findByCounterpartyIdAndRoleId(Id, roleId);
 		
 	}
 
