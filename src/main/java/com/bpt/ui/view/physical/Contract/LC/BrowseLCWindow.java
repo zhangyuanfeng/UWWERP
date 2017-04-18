@@ -41,6 +41,7 @@ public class BrowseLCWindow extends Window {
 	private Label SightUsanceLabel;
 	private Label LCTypeLabel;
 	private Label ApplicationRuleLabel;
+	private Label settlementTimesLabel;
 	private Label ApplicantLabel;
 	private Label BeneficiaryLabel;
 	private Label ReImbursementLabel;
@@ -140,6 +141,11 @@ public class BrowseLCWindow extends Window {
 		ApplicationRuleLabel = new Label();
 		ApplicationRuleLabel.addStyleName("erp-form-control");
 
+		Label settlementTimes = new Label("Settlement Times");
+		settlementTimes.addStyleName("erp-control-label");
+		settlementTimesLabel = new Label();
+		settlementTimesLabel.addStyleName("erp-form-control");
+		
 		Label Applicant = new Label("Applicant");
 		Applicant.addStyleName("erp-control-label");
 		ApplicantLabel = new Label();
@@ -273,7 +279,9 @@ public class BrowseLCWindow extends Window {
 		gridLayout.addComponent(SightUsance, 0, 1);
 		gridLayout.addComponent(SightUsanceLabel, 1, 1);
 		gridLayout.addComponent(ApplicationRule, 2, 1);
-		gridLayout.addComponent(ApplicationRuleLabel, 3, 1, 5,1);
+		gridLayout.addComponent(ApplicationRuleLabel, 3, 1);
+		gridLayout.addComponent(settlementTimes, 4, 1);
+		gridLayout.addComponent(settlementTimesLabel, 5, 1);
 
 		gridLayout.addComponent(Applicant, 0, 2);
 		gridLayout.addComponent(ApplicantLabel, 1, 2);
@@ -551,6 +559,8 @@ public class BrowseLCWindow extends Window {
 		LCTypeLabel.setValue(letterofcredit.getLcType().getName());
 		if (letterofcredit.getApplicationRule() != null)
 		ApplicationRuleLabel.setValue(letterofcredit.getApplicationRule().getName());
+		if(letterofcredit.getSettlementTimes() !=null)
+		settlementTimesLabel.setValue(letterofcredit.getSettlementTimes().getName());
 		if (letterofcredit.getApplicant() != null)
 		ApplicantLabel.setValue(letterofcredit.getApplicant().getCompanyCode());
 		if (letterofcredit.getCounterparty() != null)

@@ -71,6 +71,7 @@ public class AddLCWindow extends Window {
 	private OptionGroup SightUsanceValue;
 	private ComboBox LCTypeValue;
 	private ComboBox ApplicationRuleValue;
+	private ComboBox SettlementTimesValue;
 	private ComboBox ApplicantValue;
 	private BeanItemContainer<Company> ApplicantValueContainer;
 	private ComboBox BeneficiaryValue;
@@ -237,7 +238,23 @@ public class AddLCWindow extends Window {
 		ApplicationRuleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		ApplicationRuleValue.setItemCaptionPropertyId("name");	
 		ApplicationRuleValue.setValue(itemService.findById(ItemConstants.ITEM_UCP));
-
+        // 结算次数
+		Label settlementTimes = new Label("Settlement Times");
+		settlementTimes.addStyleName("erp-form-label");
+		SettlementTimesValue = new ComboBox();
+		SettlementTimesValue.addStyleName("erp-form-control");
+		SettlementTimesValue.setRequired(true);
+		SettlementTimesValue.setRequiredError("Settlement Times can not be null.");
+		ItemGroup itemGroup = new ItemGroup();
+		itemGroup.setId(ItemConstants.GROUP_SETTLEMENT_TIMES);
+		List<Item> settlementTimesList = itemService.findByItemGroup(itemGroup);
+		BeanItemContainer<Item> settlementTimesValueContainer = new BeanItemContainer<Item>(Item.class);
+		settlementTimesValueContainer.addAll(settlementTimesList);
+		SettlementTimesValue.setContainerDataSource(settlementTimesValueContainer);
+		SettlementTimesValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		SettlementTimesValue.setItemCaptionPropertyId("name");	
+		SettlementTimesValue.setNullSelectionItemId("");
+		
 		Label Applicant = new Label("Applicant");
 		Applicant.addStyleName("erp-form-label");
 		ApplicantValue = new ComboBox();
@@ -712,7 +729,9 @@ public class AddLCWindow extends Window {
 		gridLayout.addComponent(SightUsanceValue, 1, 1);
 		gridLayout.addComponent(ApplicationRule, 2, 1);
 		gridLayout.addComponent(ApplicationRuleValue, 3, 1);
-
+		gridLayout.addComponent(settlementTimes, 4, 1);
+		gridLayout.addComponent(SettlementTimesValue, 5, 1);
+		
 		gridLayout.addComponent(Applicant, 0, 2);
 		gridLayout.addComponent(ApplicantValue, 1,2);
 		gridLayout.addComponent(Beneficiary, 2, 2);
@@ -1007,6 +1026,7 @@ public class AddLCWindow extends Window {
 			lc.setSightUsance((String) SightUsanceValue.getValue());
 			lc.setLcType((Item) LCTypeValue.getValue());
 			lc.setApplicationRule((Item) ApplicationRuleValue.getValue());
+			lc.setSettlementTimes((Item) SettlementTimesValue.getValue());
 			lc.setApplicant((Company) ApplicantValue.getValue());
 			lc.setCounterparty((Company) BeneficiaryValue.getValue());
 			lc.setReImbursement((String) ReImbursementValue.getValue());
@@ -1104,6 +1124,7 @@ public class AddLCWindow extends Window {
 			lc.setSightUsance((String) SightUsanceValue.getValue());
 			lc.setLcType((Item) LCTypeValue.getValue());
 			lc.setApplicationRule((Item) ApplicationRuleValue.getValue());
+			lc.setSettlementTimes((Item) SettlementTimesValue.getValue());
 			lc.setApplicant((Company) ApplicantValue.getValue());
 			lc.setCounterparty((Company) BeneficiaryValue.getValue());
 			lc.setReImbursement((String) ReImbursementValue.getValue());
@@ -1392,6 +1413,7 @@ public class AddLCWindow extends Window {
 		SightUsanceValue.setValue(lc.getSightUsance());;
 		LCTypeValue.setValue(lc.getLcType());
 		ApplicationRuleValue.setValue(lc.getApplicationRule());
+		SettlementTimesValue.setValue(lc.getSettlementTimes());
 		ApplicantValue.setValue(lc.getApplicant());
 		BeneficiaryValue.setValue(lc.getCounterparty());
 		ReImbursementValue.setValue(lc.getReImbursement());
@@ -1528,6 +1550,10 @@ public class AddLCWindow extends Window {
 		if(ImportedValue.getValue()== null || ImportedValue.getValue().equals("")){
 			NotificationUtil.error("Import/Export can not be null!");
 			return false;
+		}
+		if(SettlementTimesValue.getValue()==null|| SettlementTimesValue.getValue().equals("")){
+			NotificationUtil.error("Settlement Times can not be null!");
+			return false;			
 		}
 		if(ApplicantValue.getValue()==null|| ApplicantValue.getValue().equals("")){
 			NotificationUtil.error("Applicant can not be null!");

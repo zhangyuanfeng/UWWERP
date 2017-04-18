@@ -9,18 +9,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Vector;
-
 import javax.annotation.PostConstruct;
-
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
-import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.Item;
@@ -39,7 +35,6 @@ import com.bpt.service.LCService;
 import com.bpt.service.LetterofcreditHistoryService;
 import com.bpt.service.PlaceService;
 import com.bpt.ui.view.physical.Contract.LC.LCRefresh;
-import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -77,6 +72,7 @@ public class LCAmendWindow extends Window {
 	private OptionGroup SightUsanceValue;
 	private ComboBox LCTypeValue;
 	private ComboBox ApplicationRuleValue;
+	private ComboBox SettlementTimesValue;
 	private ComboBox ApplicantValue;
 	private BeanItemContainer<Company> ApplicantValueContainer;
 	private ComboBox BeneficiaryValue;
@@ -505,6 +501,7 @@ public class LCAmendWindow extends Window {
 			lc.setSightUsance((String) SightUsanceValue.getValue());
 			lc.setLcType((Item) LCTypeValue.getValue());
 			lc.setApplicationRule((Item) ApplicationRuleValue.getValue());
+			lc.setSettlementTimes((Item) SettlementTimesValue.getValue());
 			lc.setApplicant((Company) ApplicantValue.getValue());
 			lc.setCounterparty((Company) BeneficiaryValue.getValue());
 			lc.setReImbursement((String) ReImbursementValue.getValue());
@@ -633,6 +630,7 @@ public class LCAmendWindow extends Window {
 		;
 		LCTypeValue.setValue(lc.getLcType());
 		ApplicationRuleValue.setValue(lc.getApplicationRule());
+		SettlementTimesValue.setValue(lc.getSettlementTimes());
 		ApplicantValue.setValue(lc.getApplicant());
 		BeneficiaryValue.setValue(lc.getCounterparty());
 		ReImbursementValue.setValue(lc.getReImbursement());
@@ -764,6 +762,22 @@ public class LCAmendWindow extends Window {
 		ApplicationRuleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		ApplicationRuleValue.setItemCaptionPropertyId("name");
 		ApplicationRuleValue.setValue(itemService.findById(ItemConstants.ITEM_UCP));
+		// 结算次数
+		Label settlementTimes = new Label("Settlement Times");
+		settlementTimes.addStyleName("erp-form-label");
+		SettlementTimesValue = new ComboBox();
+		SettlementTimesValue.addStyleName("erp-form-control");
+		SettlementTimesValue.setRequired(true);
+		SettlementTimesValue.setRequiredError("Settlement Times can not be null.");
+		ItemGroup itemGroup = new ItemGroup();
+		itemGroup.setId(ItemConstants.GROUP_SETTLEMENT_TIMES);
+		List<Item> settlementTimesList = itemService.findByItemGroup(itemGroup);
+		BeanItemContainer<Item> settlementTimesValueContainer = new BeanItemContainer<Item>(Item.class);
+		settlementTimesValueContainer.addAll(settlementTimesList);
+		SettlementTimesValue.setContainerDataSource(settlementTimesValueContainer);
+		SettlementTimesValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		SettlementTimesValue.setItemCaptionPropertyId("name");	
+		SettlementTimesValue.setNullSelectionItemId("");
 
 		Label Applicant = new Label("Applicant");
 		Applicant.addStyleName("erp-form-label");
@@ -963,7 +977,7 @@ public class LCAmendWindow extends Window {
 		DocPresentationDaysValue = new TextField();
 		DocPresentationDaysValue.addStyleName("erp-form-control");
 		DocPresentationDaysValue
-				.addValidator(new RegexpValidator("^\\d{1,10}$", "The Presentation Days is a positive integer."));
+		.addValidator(new RegexpValidator("^\\d{1,10}$", "The Presentation Days is a positive integer."));
 
 		Label Presentation = new Label("Presentation Days");
 		Presentation.addStyleName("erp-form-label");
@@ -1023,7 +1037,9 @@ public class LCAmendWindow extends Window {
 		gridLayout.addComponent(SightUsanceValue, 1, 1);
 		gridLayout.addComponent(ApplicationRule, 2, 1);
 		gridLayout.addComponent(ApplicationRuleValue, 3, 1);
-
+		gridLayout.addComponent(settlementTimes, 4, 1);
+		gridLayout.addComponent(SettlementTimesValue, 5, 1);
+		
 		gridLayout.addComponent(Applicant, 0, 2);
 		gridLayout.addComponent(ApplicantValue, 1, 2);
 		gridLayout.addComponent(Beneficiary, 2, 2);
@@ -1130,7 +1146,7 @@ public class LCAmendWindow extends Window {
 					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance())).append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
-							.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
+					.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
 
 				return new Label(sb.toString());
 

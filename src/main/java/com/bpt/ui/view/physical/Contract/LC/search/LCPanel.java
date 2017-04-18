@@ -224,6 +224,7 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("beneficiary", "Beneficiary");
 		table.setColumnHeader("counterCompanyCode", "CounterCompanyCode");
 		table.setColumnHeader("commodity", "Commodity");
+		table.setColumnHeader("settlementTimes", "Settlement Times");
 		table.setColumnHeader("price", "L/C Price");
 		table.setColumnHeader("quantity", "L/C Quantity");
 		table.setColumnHeader("amount", "L/C Amount");
@@ -236,7 +237,7 @@ public class LCPanel extends CustomComponent {
 		table.setColumnHeader("action", "Action");
 
 		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate", "beneficiary",
-				"counterCompanyCode", "commodity", "price", "quantity", "amount", "issuingBank", "expiryDate",
+				"counterCompanyCode", "commodity","settlementTimes", "price", "quantity", "amount", "issuingBank", "expiryDate",
 				"dueDate", "documentsPresentationDate", "finaceOperater", "group", "action");
 		return table;
 	}
