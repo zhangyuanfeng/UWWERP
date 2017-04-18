@@ -240,11 +240,12 @@ public class CostSearch extends CustomComponent {
 		table.setColumnHeader("counterCompanyCode", "Counterpart");
 		table.setColumnHeader("applyDate", "Apply date");
 		table.setColumnHeader("operationUserName", "Operation user");
+		table.setColumnHeader("paymentRoleName", "Payment Role");
 		table.setColumnHeader("action", "Action");
 
 		// 控制排序和字段
 		table.setVisibleColumns("statusName", "costTypeName", "settlementCompanyCode", "price", "amount", "resourceRef",
-				"vesselName", "dischargePort", "contractRef", "counterCompanyCode", "applyDate", "operationUserName",
+				"vesselName", "dischargePort", "contractRef", "counterCompanyCode", "applyDate", "operationUserName","paymentRoleName",
 				"action");
 
 		return table;
