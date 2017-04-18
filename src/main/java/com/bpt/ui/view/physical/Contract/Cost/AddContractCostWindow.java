@@ -609,6 +609,9 @@ public class AddContractCostWindow extends Window {
 				
 				return ;
 			}
+			
+			// 存储Cost相关数据
+			saveCost(ItemConstants.ITEM_COST_PENDING_APPROVAL);
 
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 					.processDefinitionKey("CostConfirm").latestVersion().singleResult();
@@ -624,9 +627,11 @@ public class AddContractCostWindow extends Window {
 
 			commitAfter();
 		});
+		
+		actionLayout.addComponents(save, submit);
 
-		mainLayout.addComponents(gridLayout,attachmentLayout, submit);
-		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+		mainLayout.addComponents(gridLayout,attachmentLayout, actionLayout);
+		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
 
 		Panel panel = new Panel();
 		panel.setContent(mainLayout);
