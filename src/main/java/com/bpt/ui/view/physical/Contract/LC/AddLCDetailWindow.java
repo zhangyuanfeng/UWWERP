@@ -491,12 +491,12 @@ public class AddLCDetailWindow extends Window {
 					}
 					allquantity.validate();
 
-					if (allquantity.getValue() != null 
+					/*if (allquantity.getValue() != null 
 							&& new BigDecimal(allquantity.getValue()).compareTo(new BigDecimal(balquantity.getValue())) > 0) {
 						Notification.show("Quantity can not exceed Bal. Quantity.");
 						submit.setEnabled(false);
 						return;
-					}
+					}*/
 
 					if(price!=null && allquantity !=null ){
 						if(!price.getValue().isEmpty()&&!allquantity.getValue().isEmpty()){
@@ -818,12 +818,12 @@ public class AddLCDetailWindow extends Window {
 				return;
 			}
 
-			if (allquantity.getValue() != null 
+		/*	if (allquantity.getValue() != null 
 					&& new BigDecimal(allquantity.getValue()).compareTo(new BigDecimal(balquantity.getValue())) > 0) {
 				Notification.show("Quantity can not exceed Bal. Quantity.");
 				submit.setEnabled(false);
 				return;
-			}
+			}*/
 
 			if(price!=null && allquantity !=null ){
 				//确保另一个值为合法的，再进行运算
