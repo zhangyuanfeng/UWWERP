@@ -132,6 +132,9 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 		// if (tabs != null && tabs.size() > 0) {
 		// stringTabs = (String[]) tabs.toArray(new String[tabs.size()]);
 		// }
+		
+		
+		//更改字段对应的数据类型2017.4.18
 		tabsMap.put("CUSTOMER", String.class.getName());
 		tabsMap.put("COUNTE_RPARTY", String.class.getName());
 		tabsMap.put("Unpaid_Payment", Double.class.getName());

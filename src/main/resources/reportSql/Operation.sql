@@ -282,7 +282,7 @@ LEFT JOIN (
 	AND contract_cost.cost_type = 144
 	GROUP BY
 		contractresource_id
-) final_payment ON provisional_payment.contractresource_id = contractresource.id
+) final_payment ON final_payment.contractresource_id = contractresource.id
 /*÷ÕÀŸ«≤*/
 LEFT JOIN (
 	SELECT
@@ -670,7 +670,7 @@ LEFT JOIN (
 	AND contract_cost.cost_type = 144
 	GROUP BY
 		contractresource_id
-) final_payment ON provisional_payment.contractresource_id = contractresource.id
+) final_payment ON final_payment.contractresource_id = contractresource.id
 /*÷ÕÀŸ«≤*/
 LEFT JOIN (
 	SELECT
@@ -1720,7 +1720,7 @@ LEFT JOIN (
 	AND contract_cost.cost_type = 144
 	GROUP BY
 		contractresource_id
-) final_payment ON provisional_payment.contractresource_id = contractresource.id
+) final_payment ON final_payment.contractresource_id = contractresource.id
 /*÷ÕÀŸ«≤*/
 LEFT JOIN (
 	SELECT
@@ -2023,7 +2023,7 @@ LEFT JOIN (
 	AND contract_cost.cost_type = 144
 	GROUP BY
 		contractresource_id
-) final_payment ON provisional_payment.contractresource_id = contractresource.id
+) final_payment ON final_payment.contractresource_id = contractresource.id
 /*÷ÕÀŸ«≤*/
 LEFT JOIN (
 	SELECT
