@@ -38,6 +38,7 @@ import com.bpt.service.ItemService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -71,6 +72,7 @@ import com.vaadin.ui.Window;
 public class AddCostWindow extends Window {
 
 	private ComboBox costTypeValue;
+	private BeanItemContainer<Item> costValueContainer;
 	private ComboBox counterpartyValue;
 	private DateField costDateValue;
 	private TextField unitPriceValue;
@@ -213,14 +215,10 @@ public class AddCostWindow extends Window {
 		costTypeValue = new ComboBox();
 		costTypeValue.setRequired(true);
 		costTypeValue.setRequiredError("Cost Type can not be null.");
-		ItemGroup CommodityValueGroup = new ItemGroup();
-		CommodityValueGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
-		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
-		BeanItemContainer<Item> CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
-		CommodityValueContainer.addAll(CommodityValueList);
+		costValueContainer = new BeanItemContainer<Item>(Item.class);
 		costTypeValue.setRequired(true);
 		costTypeValue.setRequiredError("Cost Type can not be null.");
-		costTypeValue.setContainerDataSource(CommodityValueContainer);
+		costTypeValue.setContainerDataSource(costValueContainer);
 		costTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		costTypeValue.setItemCaptionPropertyId("name");
 		costTypeValue.setNullSelectionAllowed(false);
@@ -795,10 +793,43 @@ public class AddCostWindow extends Window {
 	}
 
 	public void initNewCost(Contract contract) {
+		List<Item> costTypeValueList = new ArrayList<Item>();
+		
+		Item type = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
+		costTypeValueList.add(type);
+		
+		ItemGroup typeGroup = new ItemGroup();
+		typeGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
+		List<Item> typeList = itemService.findByItemGroup(typeGroup);
+		if (!ObjectUtils.isEmpty(typeList)) {
+			costTypeValueList.addAll(typeList);
+		}
+		
+		costValueContainer.removeAllItems();
+		costValueContainer.addAll(costTypeValueList);
 	}
 
-	public void initEditData(ContractCost contractCost) {
+	public void initEditData(ContractCost contractCost, Integer costTypeId) {
 		this.contractCost = contractCost;
+		
+		List<Item> costTypeValueList = new ArrayList<Item>();
+		if (costTypeId == null || costTypeId.intValue() == ItemConstants.GROUP_COMODITY_COST_TYPE) {
+			Item type = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
+			costTypeValueList.add(type);
+		}
+		
+		if (costTypeId == null || costTypeId.intValue() == ItemConstants.GROUP_OTHER_COST_TYPE){
+			ItemGroup CommodityValueGroup = new ItemGroup();
+			CommodityValueGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
+			List<Item> typeList = itemService.findByItemGroup(CommodityValueGroup);
+			if (!ObjectUtils.isEmpty(typeList)) {
+				costTypeValueList.addAll(typeList);
+			}
+		}
+		
+		costValueContainer.removeAllItems();
+		costValueContainer.addAll(costTypeValueList);
+		
 		Contract contract = contractCost.getContract();
 		contractValue.setValue(contract);
 		contractValue.setReadOnly(true);
@@ -813,7 +844,7 @@ public class AddCostWindow extends Window {
 		} else {
 			costCenterValue.setValue(contract.getContractId());
 		}
-		costTypeValue.setValue(contractCost.getCostType());
+		costTypeValue.select(contractCost.getCostType());
 		counterpartyValue.setValue(contractCost.getCompany());
 		costDateValue.setValue(contractCost.getDate());
 		detailValue.setValue(StringUtils.ObjectToString(contractCost.getDetail()));

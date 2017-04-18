@@ -165,7 +165,7 @@ public class CostSearch extends CustomComponent {
 					editButton.addClickListener(e -> {
 						ContractCost contractCost = contractCostService.findById(costResponse.getCostId());
 						AddCostWindow addCostWindow = new AddCostWindow(context, costView);
-						addCostWindow.initEditData(contractCost);
+						addCostWindow.initEditData(contractCost, null);
 						addCostWindow.setWidth("1200");
 						UI.getCurrent().addWindow(addCostWindow);
 					});
