@@ -210,7 +210,11 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	
 	@Column(name = "actual_lc_expiry_date")
 	private Date actualLCExpiryDate;
-
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "settlement_times")
+	private Item settlementTimes;
+	
 	public Letterofcredit() {
 	}
 
@@ -669,6 +673,14 @@ public class Letterofcredit implements Serializable, BaseEntity {
 
 	public void setActualLCExpiryDate(Date actualLCExpiryDate) {
 		this.actualLCExpiryDate = actualLCExpiryDate;
+	}
+
+	public Item getSettlementTimes() {
+		return settlementTimes;
+	}
+
+	public void setSettlementTimes(Item settlementTimes) {
+		this.settlementTimes = settlementTimes;
 	}
 
 	@Override

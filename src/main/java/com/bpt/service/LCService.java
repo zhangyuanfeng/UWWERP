@@ -48,6 +48,7 @@ public class LCService {
 		if (request.getOperationUser() != null) {
 			sql += " and ref.operationuser_id=" + request.getOperationUser().getId();
 		}
+		
 		// 客户Counter party
 		if (request.getCounterParty() != null) {
 			sql += " and counterCompanyCodecompany.id=" + request.getCounterParty().getId();

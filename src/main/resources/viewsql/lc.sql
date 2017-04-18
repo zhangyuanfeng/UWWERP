@@ -1,6 +1,7 @@
 SELECT
 letterofcredit.id AS 'lcId',
 	statusitem. NAME AS 'lxStatus',
+	settlementitem. NAME AS 'settlementTimes',
 	ref.resource_ref AS 'resourceRef',
 	ref.contract_id AS 'contractRef',
 	letterofcredit.lc_reference AS 'lcNo',
@@ -23,6 +24,7 @@ letterofcredit.doc_recive_date AS 'documentsPresentationDate',
 FROM
 	letterofcredit
 LEFT JOIN item statusitem ON statusitem.id = letterofcredit.status_id
+LEFT JOIN item settlementitem ON settlementitem.id = letterofcredit.settlement_times
 LEFT JOIN (
 	SELECT
 		lc_resource_mapping.lc_id,

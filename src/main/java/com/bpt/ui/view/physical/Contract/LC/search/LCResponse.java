@@ -2,12 +2,7 @@ package com.bpt.ui.view.physical.Contract.LC.search;
 
 import java.util.Date;
 
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-
 import com.bpt.entity.Item;
-import com.bpt.entity.Letterofcredit;
 
 public class LCResponse{
 
@@ -20,6 +15,8 @@ public class LCResponse{
 	private Item status;
 	// 信用证状态
 	private String lxStatus;
+	// 结算次数
+	private String settlementTimes;
 	// 资源号
 	private String resourceRef;
 	// 合同号
@@ -204,6 +201,14 @@ public class LCResponse{
 
 	public void setLcId(Integer lcId) {
 		this.lcId = lcId;
+	}
+
+	public String getSettlementTimes() {
+		return settlementTimes;
+	}
+
+	public void setSettlementTimes(String settlementTimes) {
+		this.settlementTimes = settlementTimes;
 	}
 
 }

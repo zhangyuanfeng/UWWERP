@@ -87,6 +87,8 @@ public class ItemConstants {
 
 	//银行信用
 	public static final int GROUP_Bank_Credit_Type = 60;
+	
+	public static final int GROUP_SETTLEMENT_TIMES = 69;
 
 	//Movement Type 
 	public static final int Movement_Type = 55;
@@ -189,8 +191,6 @@ public class ItemConstants {
 	public static final int ITEM_LB_PENDING_APPROVE=266;
 	public static final int ITEM_LB_APPROVED=267;
 	
-	
-
 	// 采购费
 	public static final int ITEM_Provisional_Price_Cost = 29;
 
