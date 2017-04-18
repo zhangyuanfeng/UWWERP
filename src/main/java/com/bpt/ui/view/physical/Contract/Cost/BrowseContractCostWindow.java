@@ -43,6 +43,7 @@ public class BrowseContractCostWindow extends Window {
 	private Label CurrencyLabel;
 	private Label detailLabel;
 	private Label paymentTermLabel;
+	private Label paymentRoleLabel;
 	private Table attachmentTable;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
@@ -56,7 +57,6 @@ public class BrowseContractCostWindow extends Window {
 
 	public BrowseContractCostWindow() {
 		super();
-
 	}
 
 	@PostConstruct
@@ -77,7 +77,7 @@ public class BrowseContractCostWindow extends Window {
 		setContent(mainLayout);
 
 		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(4, 5);
+		GridLayout gridLayout = new GridLayout(4, 6);
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 		gridLayout.setSpacing(false);
@@ -152,6 +152,14 @@ public class BrowseContractCostWindow extends Window {
 		paymentTerm.addStyleName("erp-control-label");
 		paymentTermLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(paymentTermLabel, 3, 4);
+		
+		Label paymentRole = new Label("Payment Role");
+		gridLayout.addComponent(paymentRole, 0, 5);
+		paymentRoleLabel = new Label();
+		paymentRole.addStyleName("erp-control-label");
+		paymentRoleLabel.addStyleName("erp-form-control");
+		gridLayout.addComponent(paymentRoleLabel, 1, 5);
+		
 
 		// 附件上传主布局
 		VerticalLayout attachmentLayout = new VerticalLayout();
@@ -259,5 +267,7 @@ public class BrowseContractCostWindow extends Window {
 			detailLabel.setValue(contractCost.getDetail());
 		if (contractCost.getPaymentTerm() != null)
 			paymentTermLabel.setValue(contractCost.getPaymentTerm().getName());
+		if(contractCost.getPaymentRole() !=null)
+			paymentRoleLabel.setValue(contractCost.getPaymentRole().getName());
 	}
 }

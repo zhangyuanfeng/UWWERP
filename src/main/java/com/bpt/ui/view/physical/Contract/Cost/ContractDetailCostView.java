@@ -100,6 +100,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		table.setColumnHeader("currency", "Currency");
 		table.setColumnHeader("detail", "Detail");
 		table.setColumnHeader("paymentTerm", "Payment Term");
+		table.setColumnHeader("paymentRole", "Payment Role");
 		table.setColumnHeader("status", "Status");
 		table.setColumnHeader("Action", "Action");
 
@@ -151,6 +152,15 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
 				return new Label(elementData.getPaymentTerm() == null ? "" : elementData.getPaymentTerm().getName());
+
+			}
+		});
+		
+		table.addGeneratedColumn("paymentRole", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				return new Label(elementData.getPaymentRole() == null ? "" : elementData.getPaymentRole().getName());
 
 			}
 		});
@@ -233,7 +243,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		});
 
 		table.setVisibleColumns("contractResource", "costType", "counterparty", "date", "unit_price", "quantity",
-				"amount", "currency", "detail", "paymentTerm", "status", "Action");
+				"amount", "currency", "detail", "paymentTerm","paymentRole","status", "Action");
 
 		// 2017-02-24 BE-67
 		// 自定义容器
@@ -278,6 +288,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherTable.setColumnHeader("currency", "Currency");
 		otherTable.setColumnHeader("detail", "Detail");
 		otherTable.setColumnHeader("paymentTerm", "Payment Term");
+		otherTable.setColumnHeader("paymentRole", "Payment Role");
 		table.setColumnHeader("status", "Status");
 		otherTable.setColumnHeader("Action", "Action");
 
@@ -339,6 +350,14 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			}
 		});
 
+		otherTable.addGeneratedColumn("paymentRole", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				return new Label(elementData.getPaymentRole() == null ? "" : elementData.getPaymentRole().getName());
+			}
+		});
+		
 		otherTable.addGeneratedColumn("status", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -432,7 +451,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		});
 
 		otherTable.setVisibleColumns("contractResource", "costType", "counterparty", "date", "unit_price", "quantity",
-				"amount", "currency", "detail", "paymentTerm", "status", "Action");
+				"amount", "currency", "detail", "paymentTerm","paymentRole", "status", "Action");
 	}
 
 	public void initDate(Contract contract) {

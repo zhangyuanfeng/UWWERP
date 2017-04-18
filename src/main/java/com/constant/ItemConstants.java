@@ -90,6 +90,9 @@ public class ItemConstants {
 
 	//Movement Type 
 	public static final int Movement_Type = 55;
+	
+	//催款单类型
+	public static final int Group_DN_Type = 62;
 
 	/******************************************************************************/
 
@@ -351,4 +354,9 @@ public class ItemConstants {
 	public static final int ITEM_INVOICE_DEBET_NOTE = 157;
 	// 付款发票
 	public static final int ITEM_INVOICE_CREDIT_NOTE = 158;
+	
+	//AR 催款单类型
+	public static final int ITEM_COST_AR = 260;
+	//AP 催款单类型
+	public static final int ITEM_COST_AP = 261;
 }

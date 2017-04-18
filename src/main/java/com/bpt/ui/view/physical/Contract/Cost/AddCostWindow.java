@@ -81,8 +81,10 @@ public class AddCostWindow extends Window {
 	private ComboBox costCenterValue;
 	private ComboBox contractValue;
 	private ComboBox paymentTermValue;
+	private ComboBox paymentRoleValue;
 	private Table attachmentTable;
 	private BeanItemContainer<Item> paymentTermContainer;
+	private BeanItemContainer<Item> paymentRoleContainer;
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
 	
 	private Button save;
@@ -177,6 +179,18 @@ public class AddCostWindow extends Window {
 					costCenterValue.addItem(contractresource.getResourceRef());
 				}
 			}
+			
+			if(contractValue.getValue() != null){
+				Contract contract = (Contract) contractValue.getValue();
+				if(contract.getRoleId().getId()== ItemConstants.ITEM_ROLE_BUYER){
+					paymentRoleValue.setValue(itemService.findById(ItemConstants.ITEM_COST_AP));
+				}else if(contract.getRoleId().getId()== ItemConstants.ITEM_ROLE_SELLER){
+					paymentRoleValue.setValue(itemService.findById(ItemConstants.ITEM_COST_AR));
+				}
+				
+			}
+			
+			
 
 			try {
 				contractValue.validate();
@@ -420,6 +434,34 @@ public class AddCostWindow extends Window {
 			}
 		});
 		
+		
+		Label paymentRole = new Label("Payment Role");
+		paymentRoleValue = new ComboBox();
+		paymentRoleValue.setRequired(true);
+		paymentRoleValue.setRequiredError("Payment Role can not be null.");
+		List<Item> paymentRoleList = itemService.findByGroup(ItemConstants.Group_DN_Type);
+		paymentRoleContainer = new BeanItemContainer<Item>(Item.class);
+		paymentRoleContainer.addAll(paymentRoleList);
+		paymentRoleValue.setContainerDataSource(paymentRoleContainer);
+		paymentRoleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		paymentRoleValue.setItemCaptionPropertyId("name");
+		paymentRoleValue.setNullSelectionAllowed(false);
+		
+		paymentRoleValue.addValueChangeListener(e -> {
+			try {
+				paymentRoleValue.validate();
+				save.setEnabled(true);
+				submit.setEnabled(true);
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				paymentRoleValue.setValidationVisible(true);
+				save.setEnabled(false);
+				submit.setEnabled(false);
+			}
+		});
+		
+		
+		
 		gridLayout.addComponent(Contract, 0, 0);
 		gridLayout.addComponent(contractValue, 1, 0);
 		gridLayout.addComponent(CostCenter, 2, 0);
@@ -442,6 +484,9 @@ public class AddCostWindow extends Window {
 		gridLayout.addComponent(detailValue, 1, 3);
 		gridLayout.addComponent(paymentTerm, 2, 3);
 		gridLayout.addComponent(paymentTermValue, 3, 3);
+		gridLayout.addComponent(paymentRole, 4, 3);
+		gridLayout.addComponent(paymentRoleValue, 5, 3);
+
 
 
 		/**
@@ -582,6 +627,7 @@ public class AddCostWindow extends Window {
 				currencyValue.validate();
 				detailValue.validate();
 				paymentTermValue.validate();
+				paymentRoleValue.validate();
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				contractValue.setValidationVisible(true);
@@ -593,9 +639,8 @@ public class AddCostWindow extends Window {
 				currencyValue.setValidationVisible(true);
 				detailValue.setValidationVisible(true);
 				paymentTermValue.setValidationVisible(true);
-				
+				paymentRoleValue.setValidationVisible(true);
 				save.setEnabled(true);
-				
 				return ;
 			}
 			
@@ -624,6 +669,7 @@ public class AddCostWindow extends Window {
 				currencyValue.validate();
 				detailValue.validate();
 				paymentTermValue.validate();
+				paymentRoleValue.validate();
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				contractValue.setValidationVisible(true);
@@ -635,9 +681,8 @@ public class AddCostWindow extends Window {
 				currencyValue.setValidationVisible(true);
 				detailValue.setValidationVisible(true);
 				paymentTermValue.setValidationVisible(true);
-				
+				paymentRoleValue.setValidationVisible(true);
 				submit.setEnabled(true);
-				
 				return ;
 			}
 			
@@ -723,6 +768,10 @@ public class AddCostWindow extends Window {
 		if (!costCenter.equals(contract.getContractId())) {
 			contractCost.setContractresource(contractresource);
 		}
+		
+		if(paymentRoleValue.getValue() !=null)
+			contractCost.setPaymentRole((Item)paymentRoleValue.getValue());
+		
 
 		// 1.保存Cost
 		contractCostService.save(contractCost);
@@ -826,6 +875,10 @@ public class AddCostWindow extends Window {
 		currencyValue.setValue(contractCost.getCurrency());
 		if (contractCost.getPaymentTerm() != null)
 			paymentTermValue.setValue(contractCost.getPaymentTerm());
+		if (contractCost.getPaymentRole()!= null)
+			paymentRoleValue.setValue(contractCost.getPaymentRole());
+		
+		
 	}
 
 	// 提交后关闭
