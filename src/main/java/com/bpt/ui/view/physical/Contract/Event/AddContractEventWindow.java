@@ -169,18 +169,22 @@ public class AddContractEventWindow extends Window {
 				Item eventType = (Item) eventTypeValue.getValue();
 				eventNameValue.setValue(eventType.getName());
 
+				if(EventDateValue.getValue()==null){
+					EventDateValue.setValue(new Date());
+				}
+
 				if (eventType.getId().intValue() == ItemConstants.ITEM_DISPORT_DECLARATION) {
 					submit.setCaption("Next");
 					return ;
 				}
 			}
-			// ZCX 录入提单数量和指标这两个事件，EVENT TIME默认录入当天就可以
+			/*// ZCX 录入提单数量和指标这两个事件，EVENT TIME默认录入当天就可以
 			Item item = (Item) eventTypeValue.getValue();
 			if (item.getId()==ItemConstants.LOADING_QUANTITY || item.getId()==ItemConstants.ITEM_LOADING_QUALITY ){
 				if(EventDateValue.getValue()==null){
 					EventDateValue.setValue(new Date());
 				}
-			}
+			}*/
 			submit.setCaption("Submit");
 		});
 
@@ -661,7 +665,7 @@ public class AddContractEventWindow extends Window {
 			box.close();
 		});		
 		return box;
-		
+
 	}
 	private void deleteFile(ContractEventFile contractEventFile) {
 		// 删除
@@ -677,7 +681,7 @@ public class AddContractEventWindow extends Window {
 		contractEventFileList.remove(contractEventFile);
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
-	
+
 	}
 	private boolean checkSubmit(Item eventType, Contractresource contractresource) {
 		if (eventType == null || eventType.getId() == null || eventType.getId() == 0) {
