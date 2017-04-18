@@ -405,11 +405,17 @@ public class ContractDetailParameterView extends CustomComponent {
 				if (typicalValue.getPriceComponent() != null && !StringUtils.isTrimEmpty(typicalValue.getPriceComponent().getComponentCode()))
 					if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("moisture")) {
 						Moisture = true;
+						WMT = false;
+						DMT = false;
 					} else if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("wmt")) {
+						Moisture = false;
 						WMT = true;
-					} /*else if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("dmt")) {
+						DMT = false;
+					} else if (typicalValue.getPriceComponent().getComponentCode().toLowerCase().equals("dmt")) {
+						Moisture = false;
+						WMT = false;
 						DMT = true;
-					}*/ else {
+					} else {
 						Moisture = false;
 						WMT = false;
 						DMT = false;
@@ -517,7 +523,7 @@ public class ContractDetailParameterView extends CustomComponent {
 					}
 					titleListTypical.add(oneTextField);
 					
-					if (Moisture || WMT) {
+					if (Moisture) {
 						String itemProperty = (String) visableList.get(col);
 						oneTextField.addValueChangeListener(e1 -> {
 							if (updating) {
@@ -533,10 +539,15 @@ public class ContractDetailParameterView extends CustomComponent {
 								updateLoadParameter(table, 0, typicalValue.getPriceComponent(), oneTextField.getValue());
 							}
 							
-							if (!updating && updateCol.size() == 0) {
-								CountDWT(table, itemProperty);
-							}
-				    	});
+							CountDWT(table, itemProperty);
+						});
+				    } else if (WMT) {
+				    	String itemProperty = (String) visableList.get(col);
+				    	oneTextField.addValueChangeListener(e1 -> {
+							CountDWT(table, itemProperty);
+						});
+				    } else if (DMT) {
+				    	/*自动计算*/
 				    } else {
 				    	oneTextField.addValueChangeListener(e2 -> {
 							String title = bl.getBlRef()+"|Load|"+bl.getLoadingPort().getName();
@@ -726,7 +737,11 @@ public class ContractDetailParameterView extends CustomComponent {
 							updateCol.addAll(loadCol);
 							updateCol.remove(bl.getBlRef()+"|Load|"+bl.getLoadingPort().getName());
 							
-							updateLoadParameter(table, new Integer(table.getItemIds().size()) + 1, null, oneTextField.getValue());
+							PriceIndex priceIndex = null;
+							if (ParameterNameTypical.getValue() != null) {
+								priceIndex = (PriceIndex) ParameterNameTypical.getValue();
+							}
+							updateLoadParameter(table, new Integer(table.getItemIds().size()) + 1, priceIndex, oneTextField.getValue());
 						}
 					});
 					
@@ -997,6 +1012,18 @@ public class ContractDetailParameterView extends CustomComponent {
 		if (col == 0 
 				&& (priceIndex == null || priceIndex.getId() == null))
 			return ;
+		
+		PriceIndex tmp = priceComponentService.findById(priceIndex.getId());
+		if (tmp.getComponentType() != null 
+				&& tmp.getComponentType().getId().intValue() == ItemConstants.ITEM_QUANTITY_COMPONENT) {
+			/*
+			 * 添加事件时，同一个资源拆分多张提单的情况下，如果更新其中一张提单的指标，那么默认其他提单的指标同时更新成一样的值.
+			 * 装港一般一样，卸港可能有不一样的情况.
+			 * 重量不需要更新成一样的值，只需要带化学和物理指标值.
+			 */
+			
+			return;
+		}
 		
 		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
