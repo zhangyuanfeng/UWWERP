@@ -46,12 +46,29 @@ public class MarketElementPdfHandler {
 
 		// 读取文件中的文本内容
 		String text = getText(new ByteArrayInputStream(receiver.getFos().toByteArray()));
-
 		// 提取日期
-		Date date = getDate(text);
+		Date date = null;
+
+		// 提取指数
+		List<PriceIndex> priceIndexs = new ArrayList<>();
+
+		// 文件中特定字符串，以此来区分不同日报文件
+		String metalBulletin = "METAL BULLETIN IRON ORE INDICES  - DAILY MARKET REPORT";
+		String plattsTsi = "SBB STEEL MARKETS DAILY";
+
+		if (text.contains(metalBulletin)) {
+			date = getMetalBulletinDate(text);
+			priceIndexs.addAll(priceComponentService.findByComponentDesc("Metal Bulletin"));
+		} else if (text.contains(plattsTsi)) {
+			date = getPlattsTsiDate(text);
+			priceIndexs.addAll(priceComponentService.findByComponentDesc("PLATTS"));
+			priceIndexs.addAll(priceComponentService.findByComponentDesc("TSI"));
+		} else {
+
+		}
 
 		// 获取路径描述
-		List<PdfPathDescription> pdfPathDescriptions = buildPdfPathDescriptions();
+		List<PdfPathDescription> pdfPathDescriptions = buildPdfPathDescriptions(priceIndexs);
 
 		// 根据路径描述到文本内容中找到所有匹配的参数
 		for (PdfPathDescription pdfPathDescription : pdfPathDescriptions) {
@@ -119,14 +136,12 @@ public class MarketElementPdfHandler {
 		return text.toUpperCase();
 	}
 
-	private List<PdfPathDescription> buildPdfPathDescriptions() {
+	private List<PdfPathDescription> buildPdfPathDescriptions(List<PriceIndex> priceIndexs) {
 		List<PdfPathDescription> pdfPathDescriptions = new ArrayList<>();
-		List<PriceIndex> priceIndexs = priceComponentService.findAll();
 		for (PriceIndex priceIndex : priceIndexs) {
 			if (priceIndex.getPdfPathDescription() == null || priceIndex.getPdfPathDescription().isEmpty()) {
 				continue;
 			}
-
 			// 获取指标在pdf文件中的路径
 			String path = priceIndex.getPdfPathDescription();
 
@@ -142,7 +157,7 @@ public class MarketElementPdfHandler {
 		return pdfPathDescriptions;
 	}
 
-	private Date getDate(String text) {
+	private Date getPlattsTsiDate(String text) {
 
 		int index = text.indexOf("/");
 		text = text.substring(index + 1);
@@ -153,7 +168,32 @@ public class MarketElementPdfHandler {
 		index = text.indexOf("\n");
 		text = text.substring(1, index);
 
+		text = text.trim();
+
 		SimpleDateFormat formater = new SimpleDateFormat("MMM dd, yyyy", Locale.US);
+		Date date = null;
+		try {
+			date = formater.parse(text);
+		} catch (ParseException e) {
+			date = new Date();
+		}
+		return date;
+
+	}
+
+	private Date getMetalBulletinDate(String text) {
+		int index = text.indexOf("MARKET COMMENTARY");
+		text = text.substring(0, index);
+
+		index = text.lastIndexOf("\n");
+		text = text.substring(0, index);
+
+		index = text.lastIndexOf("\n");
+		text = text.substring(index, text.length());
+
+		text = text.trim();
+
+		SimpleDateFormat formater = new SimpleDateFormat("dd MMM yyyy", Locale.US);
 		Date date = null;
 		try {
 			date = formater.parse(text);

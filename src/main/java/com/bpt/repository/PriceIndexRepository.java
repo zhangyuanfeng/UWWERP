@@ -14,13 +14,15 @@ import com.bpt.entity.PriceIndex;
 public interface PriceIndexRepository extends CrudRepository<PriceIndex, Integer> {
 
 	public PriceIndex findById(Integer id);
-	
+
 	public PriceIndex findByComponentCode(String componentCode);
-	
+
 	@Query("select t from PriceIndex t where lower(t.componentCode)= lower(:code)")
-    public PriceIndex findByCode(@Param("code") String code);
-	
+	public PriceIndex findByCode(@Param("code") String code);
+
 	public List<PriceIndex> findByComponentType(Item type);
 
 	public List<PriceIndex> findAll();
+
+	public List<PriceIndex> findByComponentDesc(String componentDesc);
 }
