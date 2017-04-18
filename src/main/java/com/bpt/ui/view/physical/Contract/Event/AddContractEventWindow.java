@@ -174,8 +174,13 @@ public class AddContractEventWindow extends Window {
 					return ;
 				}
 			}
-
-	
+			// ZCX 录入提单数量和指标这两个事件，EVENT TIME默认录入当天就可以
+			Item item = (Item) eventTypeValue.getValue();
+			if (item.getId()==ItemConstants.LOADING_QUANTITY || item.getId()==ItemConstants.ITEM_LOADING_QUALITY ){
+				if(EventDateValue.getValue()==null){
+					EventDateValue.setValue(new Date());
+				}
+			}
 			submit.setCaption("Submit");
 		});
 

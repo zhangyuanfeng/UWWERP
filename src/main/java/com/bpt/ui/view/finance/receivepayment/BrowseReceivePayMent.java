@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.ContractPayment;
+import com.bpt.util.NumberUtils;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
@@ -127,7 +128,7 @@ public class BrowseReceivePayMent extends Window{
 			counterPartyValue.setValue(contractPayment.getCounterparty().getCompanyName());
 
 		if (contractPayment.getAmount()!=null)
-			amountValue.setValue(contractPayment.getAmount().toString());
+			amountValue.setValue(NumberUtils.doubleToString(contractPayment.getAmount()));
 
 		if (contractPayment.getCurrency() != null)
 			currencyValue.setValue(contractPayment.getCurrency().getName());

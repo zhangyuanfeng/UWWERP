@@ -27,6 +27,7 @@ import com.vaadin.ui.Table;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 import com.vaadin.ui.Table.ColumnGenerator;
+
 @Component
 @Scope("prototype")
 @SuppressWarnings("serial")
@@ -45,25 +46,29 @@ public class BrowseContractCostWindow extends Window {
 	private Table attachmentTable;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
-	@Autowired 
+	@Autowired
 	ApplicationContext context;
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
-//	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
-//	private Map<ContractEventFile,byte[]> contractEventFileMap = new HashMap<>();
+	// private Set<ContractEventFile> contractEventFileList = new
+	// HashSet<ContractEventFile>();
+	// private Map<ContractEventFile,byte[]> contractEventFileMap = new
+	// HashMap<>();
 
 	public BrowseContractCostWindow() {
-		super(); 
-		
+		super();
 
 	}
+
 	@PostConstruct
-    private void initMethod(){
+	private void initMethod() {
 		center();
 		initUI();
-    }
-	private void initUI() {
+	}
 
+	private void initUI() {
+		setWidth("1000px");
 		setModal(true);
+		center();
 		// 垂直布局放在Panel中
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoWidth erp-scrollable-y");
@@ -74,7 +79,7 @@ public class BrowseContractCostWindow extends Window {
 		// 表单布局放在垂直布局中
 		GridLayout gridLayout = new GridLayout(4, 5);
 		gridLayout.addStyleName("erp-form-view");
-		gridLayout.setWidth("900px");
+		gridLayout.setWidth("100%");
 		gridLayout.setSpacing(false);
 		mainLayout.addComponent(gridLayout);
 
@@ -167,26 +172,26 @@ public class BrowseContractCostWindow extends Window {
 		attachmentTable.setContainerDataSource(paymentEventFileContainer);
 		attachmentTable.setColumnHeader("fileName", "File Name");
 		attachmentTable.setColumnHeader("upLoadUser", "UpLoad User");
-		attachmentTable.setColumnHeader("uploadTime", "File Upload Time");		
+		attachmentTable.setColumnHeader("uploadTime", "File Upload Time");
 		attachmentTable.setColumnHeader("action", "Action");
 
 		// 文件列表
-		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUpLoadUser()==null)
+				if (contractEventFile.getUpLoadUser() == null)
 					return null;
 				else
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {			
+		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUploadTime()==null)
+				if (contractEventFile.getUploadTime() == null)
 					return null;
 				else
 					return new Label(sdf.format(contractEventFile.getUploadTime()));
@@ -214,21 +219,23 @@ public class BrowseContractCostWindow extends Window {
 			}
 		});
 
-		attachmentTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+		attachmentTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "action");
 
-		attachmentLayout.addComponents(name,attachmentTable);
+		attachmentLayout.addComponents(name, attachmentTable);
 		mainLayout.addComponent(attachmentLayout);
 	}
 
 	public void initBrowseData(ContractCost contractCost) {
 
 		// 显示该cost的附件
-		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
-		paymentEventFileContainer.removeAllItems();
+		// attachmentTable.setPageLength(attachmentTable.size());
+		// paymentEventFileContainer.removeAllItems();
 		// 查询该cost的附件
-		List<ContractEventFile> list= contractEventFileService.findByEventLinkTypeAndEventLinkId("Cost",contractCost.getId());
+		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Cost",
+				contractCost.getId());
 		paymentEventFileContainer.addAll(list);
-		
+		attachmentTable.setPageLength(paymentEventFileContainer.size());
+
 		DecimalFormat df = new DecimalFormat("##,###.00");
 		if (contractCost.getContractresource() != null)
 			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());

@@ -146,10 +146,10 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		sumbit.addClickListener(e -> {
 			if (!checkSubmit())
 				return ;
-			
+
 			submit();
 		});
-		// 新增提单
+		// 新增提单 zcx
 		addLadingbill.addClickListener(e -> {
 			if (portOfLoadingValue.getValue() == null) {
 				NotificationUtil.error("Port Of Loading can not be null");
@@ -163,14 +163,27 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				UI.getCurrent().addWindow(window);
 			} else {
 				// 买盘
-				BLResourceMapping mapping = new BLResourceMapping();
-				Ladingbill ladingbill = new Ladingbill();
-				ladingbill.setIssueDate(new Date());
-				ladingbill.setLoadingPort((Port) portOfLoadingValue.getValue());
-				mapping.setBl(ladingbill);
-				mapping.setContractResource(resource);
+				if(bLResourceMappings.size() > 0){ // 如果之前有提单 则取出第一次提单的日期赋值给当前提单
+					BLResourceMapping bm = bLResourceMappings.get(0);
 
-				bLResourceMappings.add(mapping);
+					BLResourceMapping mapping = new BLResourceMapping();
+					Ladingbill ladingbill = new Ladingbill();
+					ladingbill.setIssueDate(bm.getBl().getIssueDate());
+					ladingbill.setLoadingPort((Port) portOfLoadingValue.getValue());
+					mapping.setBl(ladingbill);
+					mapping.setContractResource(resource);
+					bLResourceMappings.add(mapping);
+
+				}else{ // 如果之前没有提单 则取出第一次提单的日期赋值给当前提单
+					BLResourceMapping mapping = new BLResourceMapping();
+					Ladingbill ladingbill = new Ladingbill();
+					ladingbill.setIssueDate(new Date());
+					ladingbill.setLoadingPort((Port) portOfLoadingValue.getValue());
+					mapping.setBl(ladingbill);
+					mapping.setContractResource(resource);
+					bLResourceMappings.add(mapping);
+				}
+
 				mappingContainer.removeAllItems();
 				mappingContainer.addAll(bLResourceMappings);
 			}
@@ -345,7 +358,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		table.setContainerDataSource(mappingContainer);
 
 		DecimalFormat df = new DecimalFormat("######################.###");
-		
+
 		// 在表格中的序列号，从1开始
 		table.addGeneratedColumn("lotNo", new ColumnGenerator() {
 			@Override
@@ -443,27 +456,27 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLResourceMapping mapping = (BLResourceMapping) itemId;
-//				if(mapping.getBl().getStatus()==null){
-					Button deleteLadingbill = new Button("Delete");
-					deleteLadingbill.setEnabled(checkLadingbill(mapping.getBl()));
-					deleteLadingbill.addClickListener(e -> {
-						UI.getCurrent().addWindow(buildDeleteMessageBox(mapping));
-					});
-					return deleteLadingbill;
-//				}else{
-//					if(mapping.getBl().getStatus()==277){
-//						return null;
-//					}else{
-//						Button deleteLadingbill = new Button("Delete");
-//						
-//						deleteLadingbill.setEnabled(checkLadingbill(mapping.getBl()));
-//						
-//						deleteLadingbill.addClickListener(e -> {
-//							deleteLadingbill(mapping);
-//						});
-//						return deleteLadingbill;
-//					}
-//				}
+				//				if(mapping.getBl().getStatus()==null){
+				Button deleteLadingbill = new Button("Delete");
+				deleteLadingbill.setEnabled(checkLadingbill(mapping.getBl()));
+				deleteLadingbill.addClickListener(e -> {
+					deleteLadingbill(mapping);
+				});
+				return deleteLadingbill;
+				//				}else{
+				//					if(mapping.getBl().getStatus()==277){
+				//						return null;
+				//					}else{
+				//						Button deleteLadingbill = new Button("Delete");
+				//						
+				//						deleteLadingbill.setEnabled(checkLadingbill(mapping.getBl()));
+				//						
+				//						deleteLadingbill.addClickListener(e -> {
+				//							deleteLadingbill(mapping);
+				//						});
+				//						return deleteLadingbill;
+				//					}
+				//				}
 			}
 		});
 		table.setVisibleColumns("lotNo", "sourceBLRef", "blRef", "issueDate", "weight", "action");
@@ -534,7 +547,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				it.remove();
 			}
 		}
-		
+
 		if (mapping.getId() != null) {
 			deleteBLResourceMappings.add(mapping);
 		}
@@ -853,7 +866,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 
 			billLadingService.save(bill);
 			bLResourceMappingService.save(mapping);
-			
+
 			ResourceComponent newresourcecomponentEvent = new ResourceComponent();
 			newresourcecomponentEvent.setContractresource(mapping.getContractResource());
 			PriceIndex priceComponent = new PriceIndex();
@@ -863,7 +876,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			newresourcecomponentEvent.setComponentName(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
 			newresourcecomponentEvent.setValue(bill.getWeight());
 			resourceComponentService.save(newresourcecomponentEvent);
-			
+
 		}
 
 		// 卖盘
@@ -895,11 +908,18 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		for (Entry<Ladingbill, Double> entry : entrys) {
 			Ladingbill parent = entry.getKey();
 			Double value = entry.getValue();
-
-			// 新建
+			// ZCX
 			Ladingbill child = new Ladingbill();
-			child.setWeight(value);
-			child.setIssueDate(new Date());
+			if(bLResourceMappings.size() > 0){ // 如果之前有提单 则取出第一次提单的日期赋值给当前提单
+				BLResourceMapping bm = bLResourceMappings.get(0);
+				// 新建
+				child.setWeight(value);
+				child.setIssueDate(bm.getBl().getIssueDate());
+			}else{
+				// 新建
+				child.setWeight(value);
+				child.setIssueDate(new Date());
+			}
 
 			BLMapping newBLMapping = new BLMapping();
 			newBLMapping.setChildBL(child);
@@ -925,40 +945,40 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			NotificationUtil.error("Please Add BillLading!");
 			return false;
 		}
-		
+
 		BigDecimal quantityTotal = new BigDecimal(0);
 		for (BLResourceMapping mapping : bLResourceMappings) {
 			if (mapping.getBl() == null)
 				continue;
-			
+
 			Double weight = 0D;
 			if (mapping.getBl().getWeight() != null)
 				weight = mapping.getBl().getWeight();
-			
+
 			quantityTotal = quantityTotal.add(new BigDecimal(weight));
 		}
-		
+
 		Double quantity = resource.getQuantity() == null ? 0D : resource.getQuantity();
-		
+
 		Double toleranceMinus = resource.getToleranceMinus() == null ? 0D : resource.getToleranceMinus();
 		toleranceMinus =  new BigDecimal(100).subtract(new BigDecimal(toleranceMinus)).doubleValue();
-		
+
 		Double tolerancePlus = resource.getTolerancePlus() == null ? 0D : resource.getTolerancePlus();
 		tolerancePlus =  new BigDecimal(100).add(new BigDecimal(tolerancePlus)).doubleValue();
-		
+
 		BigDecimal quantityMinus = new BigDecimal(quantity).multiply(new BigDecimal(toleranceMinus)).divide(new BigDecimal(100));
 		BigDecimal quantityPlus = new BigDecimal(quantity).multiply(new BigDecimal(tolerancePlus)).divide(new BigDecimal(100));
-		
+
 		if (quantityMinus.compareTo(quantityTotal) > 0) {
 			NotificationUtil.error("The total Qty must be greater than " + toleranceMinus + "% of the " + resource.getResourceRef() + "'s Qty.");
 			return false;
 		}
-		
+
 		if (quantityTotal.compareTo(quantityPlus) > 0) {
 			NotificationUtil.error("The total Qty must be less than " + tolerancePlus + "% of the " + resource.getResourceRef() + "'s Qty.");
 			return false;
 		}
-		
+
 		return true;
 	}
 }

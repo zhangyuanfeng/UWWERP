@@ -253,7 +253,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 	        if (contractPayment.getCounterparty() != null) 
 	            counterPartyValue.setValue(contractPayment.getCounterparty().getCompanyCode()); 
 	        if (contractPayment.getAmount()!=null) 
-	            amountValue.setValue(contractPayment.getAmount().toString()); 
+	            amountValue.setValue(NumberUtils.doubleToString(contractPayment.getAmount())); 
 	        if (contractPayment.getCurrency() != null) 
 	            currencyValue.setValue(contractPayment.getCurrency().getName()); 
 	        if (contractPayment.getBankAccount() != null) { 
@@ -285,10 +285,10 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 				}
 				Label invoiceDetail = new Label(paymentDetail.getContractInvoice().getDetail());
 				Label counterParty = new Label(paymentDetail.getContractInvoice().getCounterpartyId().getCompanyCode());			
-				Label amount = new Label(paymentDetail.getContractInvoice().getAmount().toString());
+				Label amount = new Label(NumberUtils.doubleToString(paymentDetail.getContractInvoice().getAmount()));
 
 				Double bal = paymentDetail.getContractInvoice().getAmount();
-				Label balAmount = new Label(bal.toString());
+				Label balAmount = new Label(NumberUtils.doubleToString(bal));
 				Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 				TextField payAmount = new TextField();
 				payAmount.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",

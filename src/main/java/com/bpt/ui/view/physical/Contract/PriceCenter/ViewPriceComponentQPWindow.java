@@ -368,6 +368,7 @@ public class ViewPriceComponentQPWindow extends Window {
 	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
 	        startDay = gcLast.getTime();
 	        gcLast.add(Calendar.MONTH, 1);  
+	        gcLast.add(Calendar.DATE, -1);  
 	        endDay = gcLast.getTime();
 	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
 		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1){
@@ -378,6 +379,7 @@ public class ViewPriceComponentQPWindow extends Window {
 	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
 	        startDay = gcLast.getTime();
 	        gcLast.add(Calendar.MONTH, 1);  
+	        gcLast.add(Calendar.DATE, -1);  
 	        endDay = gcLast.getTime();
 	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
 		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus2){
@@ -388,6 +390,7 @@ public class ViewPriceComponentQPWindow extends Window {
 	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
 	        startDay = gcLast.getTime();
 	        gcLast.add(Calendar.MONTH, 1);  
+	        gcLast.add(Calendar.DATE, -1);  
 	        endDay = gcLast.getTime();
 	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
 		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus3){
@@ -398,6 +401,7 @@ public class ViewPriceComponentQPWindow extends Window {
 	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
 	        startDay = gcLast.getTime();
 	        gcLast.add(Calendar.MONTH, 1);  
+	        gcLast.add(Calendar.DATE, -1);  
 	        endDay = gcLast.getTime();
 	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
 		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus4){
@@ -408,6 +412,7 @@ public class ViewPriceComponentQPWindow extends Window {
 	        gcLast.set(Calendar.DAY_OF_MONTH, 1);
 	        startDay = gcLast.getTime();
 	        gcLast.add(Calendar.MONTH, 1);  
+	        gcLast.add(Calendar.DATE, -1);  
 	        endDay = gcLast.getTime();
 	        QPValuecontainer.addAll(marketElementService.findListByElementAndPeriod(priceIndex, startDay, endDay));
 		}else if(resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period || resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period){

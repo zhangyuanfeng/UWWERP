@@ -107,7 +107,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Letterofcredit elementData = (Letterofcredit) itemId;
-				DecimalFormat format = new DecimalFormat("#.00");
+				DecimalFormat format = new DecimalFormat("0.00");
 				String sMoney = format.format(elementData.getLcAmount());
 				return new Label(sMoney);
 

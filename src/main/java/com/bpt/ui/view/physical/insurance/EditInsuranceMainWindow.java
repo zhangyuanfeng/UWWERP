@@ -29,6 +29,7 @@ import com.bpt.service.InsuranceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.Insurance.ContractCostVo;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -388,8 +389,8 @@ public class EditInsuranceMainWindow extends Window {
 		issueDateValue.setValue(insurance.getIssueDate());
 		companyValue.setValue(insurance.getCompany());
 		resourceCostValue.setValue(new ContractCostVo(insurance.getResourceCost()));
-		ratioValue.setValue(insurance.getRatio().toString());
-		feeValue.setValue(insurance.getFee().toString());
+		ratioValue.setValue(NumberUtils.doubleToString(insurance.getRatio()));
+		feeValue.setValue(NumberUtils.doubleToString(insurance.getFee()));
 		paymentDateValue.setValue(insurance.getPaymentDate());
 		statusValue.setValue(insurance.getStatus());
 	}

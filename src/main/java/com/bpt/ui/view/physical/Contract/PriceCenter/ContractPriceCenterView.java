@@ -39,6 +39,7 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
@@ -693,7 +694,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			BigDecimal b = new BigDecimal(unitvalue);
 			unitvalue = b.setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
 
-			value.setValue(unitvalue.toString());
+			value.setValue(NumberUtils.doubleToString(unitvalue));
 
 			Double amount = 0.0;
 			Double totalamount = 0.0;

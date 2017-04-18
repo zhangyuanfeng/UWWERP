@@ -23,10 +23,12 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
@@ -63,7 +65,7 @@ public class AddLCDetailWindow extends Window {
 	private ExpressionCalculateService expressionCalculateService;
 	private PriceComponentService priceComponentService;
 	private ResourceComponentService resourceComponentService;
-	
+	private ItemService itemService;
 	private ApplicationContext context;
 
 	private Label ResourceRef;
@@ -93,6 +95,7 @@ public class AddLCDetailWindow extends Window {
 		expressionCalculateService = context.getBean(ExpressionCalculateService.class);
 		priceComponentService = context.getBean(PriceComponentService.class);
 		resourceComponentService = context.getBean(ResourceComponentService.class);
+		itemService = context.getBean(ItemService.class);
 		
 		LCDetailList = new Vector();
 		
@@ -291,10 +294,8 @@ public class AddLCDetailWindow extends Window {
 			Label resourceRef = new Label(LCDetail.getResource().getResourceRef());
 			DecimalFormat format = new DecimalFormat("0.00");
 			Label quantity = new Label(format.format(LCDetail.getResource().getQuantity()));
-			Item stausBank = new Item();
-			stausBank.setId(ItemConstants.ITEM_LC_BANK_REJECT);
-			Item stausCancel = new Item();
-			stausBank.setId(ItemConstants.ITEM_LC_BANK_Cancel);
+			Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
+			Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
 			
 			List<Item> status = new Vector();
 			status.add(stausBank);
@@ -315,7 +316,7 @@ public class AddLCDetailWindow extends Window {
 			TextField allquantity = new TextField();
 			quantityLayout.addComponent(allquantity);
 			allquantity.setId("quantity");
-			allquantity.setValue(LCDetail.getQunatity().toString());
+			allquantity.setValue(NumberUtils.doubleToString(LCDetail.getQunatity()));
 			allquantity.setRequired(true);
 			allquantity.setRequiredError("Quantity can not be null.");
 			allquantity.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity must be a decimal up to two places precision"));
@@ -327,7 +328,7 @@ public class AddLCDetailWindow extends Window {
 			TextField positive = new TextField();
 			quantityLayout.addComponent(positive);
 			positive.setId("positive");
-			positive.setValue(LCDetail.getPositiveTolerance() == null ? "0" : LCDetail.getPositiveTolerance().toString());
+			positive.setValue(LCDetail.getPositiveTolerance() == null ? "0" : NumberUtils.doubleToString(LCDetail.getPositiveTolerance()));
 			positive.setWidth("50px");
 			positive.setRequired(true);
 			positive.setRequiredError("Quantity Positive Tolerance can not be null.");
@@ -340,7 +341,7 @@ public class AddLCDetailWindow extends Window {
 			TextField negative = new TextField();
 			quantityLayout.addComponent(negative);
 			negative.setId("negative");
-			negative.setValue(LCDetail.getNegativeTolerance() == null ? "0" : LCDetail.getNegativeTolerance().toString());
+			negative.setValue(LCDetail.getNegativeTolerance() == null ? "0" : NumberUtils.doubleToString(LCDetail.getNegativeTolerance()));
 			negative.setWidth("50px");
 			negative.setRequired(true);
 			negative.setRequiredError("Quantity Negative Tolerance can not be null.");
@@ -351,7 +352,7 @@ public class AddLCDetailWindow extends Window {
 			quantityLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
 			
 			TextField price = new TextField();
-			price.setValue(LCDetail.getAmount().toString());
+			price.setValue(NumberUtils.doubleToString(LCDetail.getAmount()));
 			price.setRequired(true);
 			price.setRequiredError("Provisional Price can not be null.");
 			price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,4})?$", "Provisional Price must be a decimal up to four places precision"));
@@ -572,10 +573,8 @@ public class AddLCDetailWindow extends Window {
 		Label LCcontractRef = new Label(contractResource.getContract().getContractId());
 		DecimalFormat format = new DecimalFormat("0.00");
 		Label quantity = new Label(format.format(contractResource.getQuantity()));
-		Item stausBank = new Item();
-		stausBank.setId(ItemConstants.ITEM_LC_BANK_REJECT);
-		Item stausCancel = new Item();
-		stausBank.setId(ItemConstants.ITEM_LC_BANK_Cancel);
+		Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
+		Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
 		
 		List<Item> status = new Vector();
 		status.add(stausBank);
@@ -614,6 +613,9 @@ public class AddLCDetailWindow extends Window {
 		positive.setRequiredError("Quantity Positive Tolerance can not be null.");
 		positive.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity Positive Tolerance must be a decimal up to two places precision"));
 		
+		Double tolerancePlus = contractResource.getTolerancePlus() == null ? 0D : contractResource.getTolerancePlus();
+		positive.setValue(format.format(tolerancePlus));
+		
 		Label symbol = new Label("% / -");
 		quantityLayout.addComponent(symbol);
 		quantityLayout.setComponentAlignment(symbol, Alignment.MIDDLE_CENTER);
@@ -625,6 +627,9 @@ public class AddLCDetailWindow extends Window {
 		negative.setRequired(true);
 		negative.setRequiredError("Quantity Negative Tolerance can not be null.");
 		negative.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity Negative Tolerance must be a decimal up to two places precision"));
+		
+		Double toleranceMinus = contractResource.getToleranceMinus() == null ? 0D : contractResource.getToleranceMinus();
+		negative.setValue(format.format(toleranceMinus));
 		
 		Label percent = new Label("%");
 		quantityLayout.addComponent(percent);

@@ -22,9 +22,11 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
@@ -59,7 +61,7 @@ public class EditLCAmendResourceWindow extends Window{
 	private ExpressionCalculateService expressionCalculateService;
 	private PriceComponentService priceComponentService;
 	private ResourceComponentService resourceComponentService;
-	
+	private ItemService itemService;
 	private Table table;
 	
 	private int tableIds;
@@ -82,6 +84,7 @@ public class EditLCAmendResourceWindow extends Window{
 		expressionCalculateService = context.getBean(ExpressionCalculateService.class);
 		priceComponentService = context.getBean(PriceComponentService.class);
 		resourceComponentService = context.getBean(ResourceComponentService.class);
+		itemService = context.getBean(ItemService.class);
 		
 		LCDetailList = new Vector();
 		
@@ -254,10 +257,8 @@ public class EditLCAmendResourceWindow extends Window{
 			Label resourceRef = new Label(LCDetail.getResource().getResourceRef());
 			DecimalFormat format = new DecimalFormat("#.00");
 			Label quantity = new Label(format.format(LCDetail.getResource().getQuantity()));
-			Item stausBank = new Item();
-			stausBank.setId(ItemConstants.ITEM_LC_BANK_REJECT);
-			Item stausCancel = new Item();
-			stausBank.setId(ItemConstants.ITEM_LC_BANK_Cancel);
+			Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
+			Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
 			
 			List<Item> status = new Vector();
 			status.add(stausBank);
@@ -278,7 +279,7 @@ public class EditLCAmendResourceWindow extends Window{
 			TextField allquantity = new TextField();
 			quantityLayout.addComponent(allquantity);
 			allquantity.setId("quantity");
-			allquantity.setValue(LCDetail.getQunatity().toString());
+			allquantity.setValue(NumberUtils.doubleToString(LCDetail.getQunatity()));
 			allquantity.setRequired(true);
 			allquantity.setRequiredError("Quantity can not be null.");
 			allquantity.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "Quantity must be a decimal up to two places precision"));
@@ -290,7 +291,7 @@ public class EditLCAmendResourceWindow extends Window{
 			TextField positive = new TextField();
 			quantityLayout.addComponent(positive);
 			positive.setId("positive");
-			positive.setValue(LCDetail.getPositiveTolerance() == null ? "0" : LCDetail.getPositiveTolerance().toString());
+			positive.setValue(LCDetail.getPositiveTolerance() == null ? "0" : NumberUtils.doubleToString(LCDetail.getPositiveTolerance()));
 			positive.setWidth("50px");
 			positive.setRequired(true);
 			positive.setRequiredError("Quantity Positive Tolerance can not be null.");
@@ -303,7 +304,7 @@ public class EditLCAmendResourceWindow extends Window{
 			TextField negative = new TextField();
 			quantityLayout.addComponent(negative);
 			negative.setId("negative");
-			negative.setValue(LCDetail.getNegativeTolerance() == null ? "0" : LCDetail.getNegativeTolerance().toString());
+			negative.setValue(LCDetail.getNegativeTolerance() == null ? "0" : NumberUtils.doubleToString(LCDetail.getNegativeTolerance()));
 			negative.setWidth("50px");
 			negative.setRequired(true);
 			negative.setRequiredError("Quantity Negative Tolerance can not be null.");
@@ -314,7 +315,7 @@ public class EditLCAmendResourceWindow extends Window{
 			quantityLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
 			
 			TextField price = new TextField();
-			price.setValue(LCDetail.getAmount().toString());
+			price.setValue(NumberUtils.doubleToString(LCDetail.getAmount()));
 			price.setRequired(true);
 			price.setRequiredError("Unit Price can not be null.");
 			price.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,4})?$", "Unit Price must be a decimal up to four places precision"));
@@ -452,10 +453,8 @@ public class EditLCAmendResourceWindow extends Window{
 		Label LCcontractRef = new Label(contractResource.getContract().getContractId());
 		DecimalFormat format = new DecimalFormat("#.00");
 		Label quantity = new Label(format.format(contractResource.getQuantity()));
-		Item stausBank = new Item();
-		stausBank.setId(ItemConstants.ITEM_LC_BANK_REJECT);
-		Item stausCancel = new Item();
-		stausBank.setId(ItemConstants.ITEM_LC_BANK_Cancel);
+		Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
+		Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
 		
 		List<Item> status = new Vector();
 		status.add(stausBank);

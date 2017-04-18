@@ -185,6 +185,9 @@ public class MarketElementExcelHandler {
 
 		Row row = sheet.getRow(COLUMN_ROW_NUM);
 
+		if(row == null){
+			return null;
+		}
 		int firstColumnNum = row.getFirstCellNum();
 		int lastColumnNum = row.getLastCellNum();
 

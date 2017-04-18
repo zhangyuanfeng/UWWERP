@@ -20,6 +20,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -250,7 +251,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 						element.setValue(tmp.getElement().getComponentCode());
 
 					if (tmp.getValue() != null)
-						value.setValue(tmp.getValue().toString());
+						value.setValue(NumberUtils.doubleToString(tmp.getValue()));
 
 					String msgArr = promptList.get(j);
 					if (StringUtils.isTrimEmpty(msgArr)) {

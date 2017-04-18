@@ -1017,7 +1017,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
 
-		AmountValue.setValue(contractPayment.getAmount().toString());
+		AmountValue.setValue(NumberUtils.doubleToString(contractPayment.getAmount()));
 		table.setPageLength(table.getItemIds().size());
 		if (contractPayment.getCurrency() != null) {
 			CurrencyValue.setValue(contractPayment.getCurrency().getName());
@@ -1112,7 +1112,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
 						totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());
 					}
-					AmountValue.setValue(totalAmount.toString());
+					AmountValue.setValue(NumberUtils.doubleToString(totalAmount));
 					save.setEnabled(true);
 					submit.setEnabled(true);
 
@@ -1179,7 +1179,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			amount = amount + paymentDetail.getAmount();
 			contractInvoiceContainer.addBean(paymentDetail);
 		}
-		AmountValue.setValue(amount.toString());
+		AmountValue.setValue(NumberUtils.doubleToString(amount));
 		table.setPageLength(PaymentDetailList.size());
 	}
 
@@ -1219,7 +1219,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					amount.setValue(df.format(paymentDetail.getContractInvoice().getAmount()));
 
 				Double bal = paymentDetail.getContractInvoice().getAmount();
-				Label balAmount = new Label(bal.toString());
+				Label balAmount = new Label(NumberUtils.doubleToString(bal));
 				if (bal != null)
 					amount.setValue(df.format(bal));
 
@@ -1375,7 +1375,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				break;
 			}
 		}
-		AmountValue.setValue(totalAmount.toString());
+		AmountValue.setValue(NumberUtils.doubleToString(totalAmount));
 		table.setPageLength(table.getItemIds().size());
 
 	}
