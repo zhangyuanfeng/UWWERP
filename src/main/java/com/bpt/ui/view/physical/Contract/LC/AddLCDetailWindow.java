@@ -540,9 +540,9 @@ public class AddLCDetailWindow extends Window {
 				}
 			});
 			
-			remove.addClickListener(new RowDeleteListener(new Integer(tableIds)));
-
-
+			remove.addClickListener(
+					new RowDeleteListener(new Integer(tableIds)));			
+			
 			Object[] linesTypical = new Object[10] ;
 			linesTypical[0] = contractRef;
 			linesTypical[1] = resourceRef;
