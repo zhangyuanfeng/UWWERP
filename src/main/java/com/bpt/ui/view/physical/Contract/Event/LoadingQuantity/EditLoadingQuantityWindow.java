@@ -914,11 +914,15 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 				BLResourceMapping bm = bLResourceMappings.get(0);
 				// 新建
 				child.setWeight(value);
-				child.setIssueDate(bm.getBl().getIssueDate());
+//				child.setIssueDate(bm.getBl().getIssueDate());
+				// BE-518 出口合同 分提单界面 提单日期 可以从进口提单代出
+				child.setIssueDate(parent.getIssueDate());
 			}else{
 				// 新建
 				child.setWeight(value);
-				child.setIssueDate(new Date());
+//				child.setIssueDate(new Date());
+				// BE-518 出口合同 分提单界面 提单日期 可以从进口提单代出
+				child.setIssueDate(parent.getIssueDate());
 			}
 
 			BLMapping newBLMapping = new BLMapping();
