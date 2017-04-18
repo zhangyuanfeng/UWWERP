@@ -160,7 +160,21 @@ public class InvoiceSearch extends CustomComponent {
 						addContractInvoiceWindow.setContract(null);
 						UI.getCurrent().addWindow(addContractInvoiceWindow);
 					});
+					
+					//cancle按钮
+					Button cancelButton = new Button("Cancel");
+					cancelButton.addStyleName("link erp-txt-blue");
+					operationLayout.addComponents(cancelButton);
+
+					cancelButton.addClickListener(e -> {
+						CancelOperation(invoiceResponse);
+					});
 				}
+				
+				
+				
+				
+				
 				/**
 				 *  ZCX
 				 *  1.当处于approved,completed,rejected状态下添加Cancel按钮。

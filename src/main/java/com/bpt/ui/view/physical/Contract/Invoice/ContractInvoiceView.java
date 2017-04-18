@@ -191,6 +191,15 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 						UI.getCurrent().addWindow(addContractInvoiceWindow);
 					});
 					operationLayout.addComponents(editButton);
+					
+					//cancle按钮
+					Button cancelButton = new Button("Cancel");
+					cancelButton.addStyleName("link erp-txt-blue");
+					operationLayout.addComponents(cancelButton);
+					cancelButton.addClickListener(e -> {
+						CancelOperation(elementData);
+					});
+					operationLayout.addComponents(cancelButton);
 				}
 
 				/**
