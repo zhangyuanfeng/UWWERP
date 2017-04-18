@@ -44,6 +44,8 @@ import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
+import com.vaadin.server.Page;
+import com.vaadin.shared.Position;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
@@ -916,7 +918,11 @@ public class ContractParameterView extends CustomComponent {
 					}
 					
 				}
-
+				Notification success = new Notification("数据保存成功！");
+				success.setDelayMsec(1000);
+				success.setStyleName("bar success small");
+				success.setPosition(Position.BOTTOM_CENTER);
+				success.show(Page.getCurrent());
 			});
 			table.setPageLength(table.getItemIds().size());
 			i++;
