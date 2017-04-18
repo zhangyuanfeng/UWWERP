@@ -509,7 +509,7 @@ public class AddCommodityWindow extends Window {
 
 				if (latestArrivalPeriodDateValue.getValue() != null) {
 					if (laycanStartDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
-						Notification.show("Laycan Start Date must be less than Latest Arrival Period Date.");
+						Notification.show("Laycan Start Date must be less than Latest Arrival Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -548,7 +548,7 @@ public class AddCommodityWindow extends Window {
 
 				if (latestArrivalPeriodDateValue.getValue() != null) {
 					if (laycanEndDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
-						Notification.show("Laycan End Date must be less than Latest Arrival Period Date.");
+						Notification.show("Laycan End Date must be less than Latest Arrival Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -821,7 +821,7 @@ public class AddCommodityWindow extends Window {
 
 				if (latestArrivalPeriodDateValue.getValue() != null) {
 					if (latestShipmentDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
-						Notification.show("Latest Shipment Date must be less than Latest Arrival Period Date.");
+						Notification.show("Latest Shipment Date must be less than Latest Arrival Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -833,7 +833,7 @@ public class AddCommodityWindow extends Window {
 		});
 
 		// Latest Arrival Period
-		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period Date");
+		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Date");
 		latestArrivalPeriodDateValue = new DateField();
 		latestArrivalPeriodDateValue.setDateFormat("yyyy-MM-dd");
 
@@ -841,7 +841,7 @@ public class AddCommodityWindow extends Window {
 			if (latestArrivalPeriodDateValue.getValue() != null) {
 				if (laycanStartDateValue.getValue() != null) {
 					if (laycanStartDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
-						Notification.show("Latest Arrival Period Date must be greater than Laycan Start Date.");
+						Notification.show("Latest Arrival Date must be greater than Laycan Start Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -851,7 +851,7 @@ public class AddCommodityWindow extends Window {
 
 				if (laycanEndDateValue.getValue() != null) {
 					if (laycanEndDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
-						Notification.show("Latest Arrival Period Date must be greater than Laycan End Date.");
+						Notification.show("Latest Arrival Date must be greater than Laycan End Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -861,7 +861,7 @@ public class AddCommodityWindow extends Window {
 
 				if (latestShipmentDateValue.getValue() != null) {
 					if (latestShipmentDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
-						Notification.show("Latest Arrival Period Date must be greater than Latest Shipment Date.");
+						Notification.show("Latest Arrival Date must be greater than Latest Shipment Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -1388,7 +1388,7 @@ public class AddCommodityWindow extends Window {
 
 		if (latestArrivalPeriodDateValue.getValue() != null) {
 			dateList.add(latestArrivalPeriodDateValue.getValue());
-			dateNameList.add("Latest Arrival Period Date");
+			dateNameList.add("Latest Arrival Date");
 		}
 
 		if (dateList.size() <= 1)
