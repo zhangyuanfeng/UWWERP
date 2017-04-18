@@ -27,4 +27,6 @@ public interface ContractPaymentRepository extends CrudRepository<ContractPaymen
 	@Query("select SUM(amount) from ContractPayment o where o.lc = ?1")
 	public Double findTotalAmountByLC(Letterofcredit lc);
 
+	@Query("select count(d.id) from ContractPayment d where DATE_FORMAT(d.createTime, '%Y-%m-%d')=DATE_FORMAT(NOW(), '%Y-%m-%d')")
+	public Integer findforPaymentRef();
 }

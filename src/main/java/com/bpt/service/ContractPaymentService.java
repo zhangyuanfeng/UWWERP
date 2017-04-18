@@ -1,16 +1,23 @@
 package com.bpt.service;
 
+import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
+import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.repository.ContractPaymentDetailRepository;
 import com.bpt.repository.ContractPaymentRepository;
+import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 
 @Service
 public class ContractPaymentService {
@@ -52,5 +59,21 @@ public class ContractPaymentService {
 
 	public void delete(ContractPayment contract) {
 		contractPaymentRepository.delete(contract);
+	}
+	
+	/**
+	 * PaymentRef自动生成
+	 * 生成规则如下
+		日期+流水号
+	 * @return
+	 */
+	public String findPaymentRef() {
+		int number = contractPaymentRepository.findforPaymentRef();
+		number += 1;
+		
+		DecimalFormat df = new DecimalFormat("000"); 
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+		
+		return sdf.format(new Date()) + df.format(number);
 	}
 }
