@@ -220,12 +220,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(PaymentRef, 0, 0);
 
 		PaymentRefValue = new TextField();
-		PaymentRefValue.setRequired(true);
+		gridLayout.addComponent(PaymentRefValue, 1, 0);
+		PaymentRefValue.setEnabled(false);
+/*		PaymentRefValue.setRequired(true);
 		PaymentRefValue.setRequiredError("Payment Ref can not be null");
 		PaymentRefValue
 		.addValidator(new StringLengthValidator("The Payment Ref must be 1-50 characters.", 1, 50, false));
 		PaymentRefValue.setImmediate(true);
-		gridLayout.addComponent(PaymentRefValue, 1, 0);
 
 		PaymentRefValue.addValueChangeListener(e1 -> {
 			try {
@@ -239,7 +240,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				submit.setEnabled(true);
 			}
 		});
-
+*/
 		Label CounterParty = new Label("Counter Party");
 		gridLayout.addComponent(CounterParty, 2, 0);
 
@@ -607,13 +608,19 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setUpdateBy(getCurrentUser());
 			contractPayment.setUpdateTime(new Date());
 
-			if (!PaymentRefValue.getValue().equals("")) {
+/*			if (!PaymentRefValue.getValue().equals("")) {
 				contractPayment.setPaymentRef(PaymentRefValue.getValue());
 			} else {
 				NotificationUtil.error("Payment Ref can not be null.");
 				return;
 			}
-
+*/
+			if (contractPayment.getId() == null) {
+				contractPayment.setPaymentRef(contractPaymentService.findPaymentRef());
+			} else {
+				contractPayment.setPaymentRef(PaymentRefValue.getValue());
+			}
+			
 			if (CounterpartyValue.getValue() == null)
 				contractPayment.setCounterparty(null);
 			else
@@ -679,10 +686,13 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
 
 				byte[] contractMap = contractEventFileMap.get(contractEventFile);
-				// 上传到FTP
-				ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
-				// 保存到库
-				contractEventFileService.save(contractEventFile);
+				
+				if (contractMap != null) {
+					// 上传到FTP
+					ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+					// 保存到库
+					contractEventFileService.save(contractEventFile);
+				}
 			}
 			commitAfter();
 		});
@@ -740,7 +750,12 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setUpdateBy(getCurrentUser());
 			contractPayment.setUpdateTime(new Date());
 
-			contractPayment.setPaymentRef(PaymentRefValue.getValue());
+//			contractPayment.setPaymentRef(PaymentRefValue.getValue());
+			if (contractPayment.getId() == null) {
+				contractPayment.setPaymentRef(contractPaymentService.findPaymentRef());
+			} else {
+				contractPayment.setPaymentRef(PaymentRefValue.getValue());
+			}
 
 			if (CounterpartyValue.getValue() == null)
 				contractPayment.setCounterparty(null);
