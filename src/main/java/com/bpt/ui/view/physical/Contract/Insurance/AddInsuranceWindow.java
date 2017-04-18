@@ -156,7 +156,7 @@ public class AddInsuranceWindow extends Window {
 		ratioLayout.addComponent(ratioValue);
 		ratioValue.setRequired(true);
 		ratioValue.setRequiredError("Ratio can not be null.");
-		ratioValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$","The Amount is a Double and has 1-3 decimal places."));
+		ratioValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$","The Amount is a Double and has 1-3 decimal places."));
 		Label symbol = new Label("%");
 		ratioLayout.addComponent(symbol);
 		ratioLayout.setComponentAlignment(symbol, Alignment.MIDDLE_LEFT);
@@ -222,6 +222,15 @@ public class AddInsuranceWindow extends Window {
 		
 		ratioValue.addValueChangeListener(e -> {
 			try {
+				String value = ratioValue.getValue();
+				String newstr = ratioValue.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					ratioValue.setValue(newstr);
+					return;
+				}
+
+				
 				ratioValue.validate();
 				
 				if (new BigDecimal(ratioValue.getValue()).compareTo(new BigDecimal(0)) <= 0) {

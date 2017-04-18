@@ -135,6 +135,14 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 
 		dwt.addValueChangeListener(e -> {
 			try {
+				String value = dwt.getValue();
+				String newstr = dwt.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					dwt.setValue(newstr);
+					return;
+				}
+
 				dwt.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -146,6 +154,14 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 
 		keelHeight.addValueChangeListener(e -> {
 			try {
+				String value = keelHeight.getValue();
+				String newstr = keelHeight.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					keelHeight.setValue(newstr);
+					return;
+				}
+
 				keelHeight.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -190,6 +206,14 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 
 		draught.addValueChangeListener(e -> {
 			try {
+				String value = draught.getValue();
+				String newstr = draught.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					draught.setValue(newstr);
+					return;
+				}
+
 				draught.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -201,6 +225,14 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 
 		loa.addValueChangeListener(e -> {
 			try {
+				String value = loa.getValue();
+				String newstr = loa.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					loa.setValue(newstr);
+					return;
+				}
+
 				loa.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -212,6 +244,13 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 
 		beam.addValueChangeListener(e -> {
 			try {
+				String value = beam.getValue();
+				String newstr = beam.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					beam.setValue(newstr);
+					return;
+				}
 				beam.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -223,6 +262,13 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 
 		mouldedDepth.addValueChangeListener(e -> {
 			try {
+				String value = mouldedDepth.getValue();
+				String newstr = mouldedDepth.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					mouldedDepth.setValue(newstr);
+					return;
+				}
 				mouldedDepth.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -234,6 +280,14 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 
 		keelToHatchCoamingDistance.addValueChangeListener(e -> {
 			try {
+				String value = keelToHatchCoamingDistance.getValue();
+				String newstr = keelToHatchCoamingDistance.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					keelToHatchCoamingDistance.setValue(newstr);
+					return;
+				}
+
 				keelToHatchCoamingDistance.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -245,6 +299,14 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 
 		tpc.addValueChangeListener(e -> {
 			try {
+				String value = tpc.getValue();
+				String newstr = tpc.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					tpc.setValue(newstr);
+					return;
+				}
+
 				tpc.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -256,6 +318,14 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 
 		grt.addValueChangeListener(e -> {
 			try {
+				String value = grt.getValue();
+				String newstr = grt.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					grt.setValue(newstr);
+					return;
+				}
+				
 				grt.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -267,6 +337,14 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 
 		nrt.addValueChangeListener(e -> {
 			try {
+				String value = nrt.getValue();
+				String newstr = nrt.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					nrt.setValue(newstr);
+					return;
+				}
+				
 				nrt.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -278,6 +356,13 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 
 		wlthcNormal.addValueChangeListener(e -> {
 			try {
+				String value = wlthcNormal.getValue();
+				String newstr = wlthcNormal.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					wlthcNormal.setValue(newstr);
+					return;
+				}
 				wlthcNormal.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -289,6 +374,13 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 
 		wlthcFully.addValueChangeListener(e -> {
 			try {
+				String value = wlthcFully.getValue();
+				String newstr = wlthcFully.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					wlthcFully.setValue(newstr);
+					return;
+				}
 				wlthcFully.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -311,6 +403,14 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 
 		hullMachineryValue.addValueChangeListener(e -> {
 			try {
+				String value = hullMachineryValue.getValue();
+				String newstr = hullMachineryValue.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					hullMachineryValue.setValue(newstr);
+					return;
+				}
+				
 				hullMachineryValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -430,12 +530,12 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 	}
 
 	private void initUI() {
-		
+
 		setCaption("Add Ship");
 		center();
 		setModal(true);
 		setWidth("1050px");
-		
+
 		// panel上放垂直布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -531,7 +631,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		dwtLayout.addComponent(dwtLabel);
 		dwt = new TextField();
 		dwt.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Dwt is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Dwt is a Double and has 1-3 decimal places."));
 		dwtLayout.addComponent(dwt);
 
 		// keel height布局
@@ -541,7 +641,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		Label keelHeightLabel = new Label(StringConstants.KEEL_HEIGHT);
 		keelHeightLayout.addComponent(keelHeightLabel);
 		keelHeight = new TextField();
-		keelHeight.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+		keelHeight.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The Keel Height is a Double and has 1-3 decimal places."));
 		keelHeightLayout.addComponent(keelHeight);
 
@@ -594,8 +694,8 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		Label draughtLabel = new Label(StringConstants.DRAUGHT);
 		draughtLayout.addComponent(draughtLabel);
 		draught = new TextField();
-		draught.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Draught is a Double and has 1-3 decimal places."));
+		draught.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The Draught is a Double and has 1-3 decimal places."));
 		draughtLayout.addComponent(draught);
 
 		// loa布局
@@ -606,7 +706,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		loaLayout.addComponent(loaLabel);
 		loa = new TextField();
 		loa.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Loa is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Loa is a Double and has 1-3 decimal places."));
 		loaLayout.addComponent(loa);
 
 		// beam布局
@@ -617,7 +717,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		beamLayout.addComponent(beamLabel);
 		beam = new TextField();
 		beam.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Beam is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Beam is a Double and has 1-3 decimal places."));
 		beamLayout.addComponent(beam);
 
 		// mouldedDepth布局
@@ -627,7 +727,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		Label mouldedDepthLabel = new Label(StringConstants.MOULDED_DEPTH);
 		mouldedDepthLayout.addComponent(mouldedDepthLabel);
 		mouldedDepth = new TextField();
-		mouldedDepth.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+		mouldedDepth.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The Moulded Depth is a Double and has 1-3 decimal places."));
 		mouldedDepthLayout.addComponent(mouldedDepth);
 
@@ -638,7 +738,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		Label keelToHatchCoamingDistanceLabel = new Label(StringConstants.KEEL_TO_HATCH_COAMING_DISTANCE);
 		keelToHatchCoamingDistanceLayout.addComponent(keelToHatchCoamingDistanceLabel);
 		keelToHatchCoamingDistance = new TextField();
-		mouldedDepth.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+		mouldedDepth.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The Moulded Depth is a Double and has 1-3 decimal places."));
 		keelToHatchCoamingDistanceLayout.addComponent(keelToHatchCoamingDistance);
 
@@ -650,7 +750,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		tpcLayout.addComponent(tpcLabel);
 		tpc = new TextField();
 		tpc.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Tpc is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Tpc is a Double and has 1-3 decimal places."));
 		tpcLayout.addComponent(tpc);
 
 		// grt布局
@@ -661,7 +761,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		grtLayout.addComponent(grtLabel);
 		grt = new TextField();
 		grt.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Grt is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Grt is a Double and has 1-3 decimal places."));
 		grtLayout.addComponent(grt);
 
 		// nrt布局
@@ -672,7 +772,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		nrtLayout.addComponent(nrtLabel);
 		nrt = new TextField();
 		nrt.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Nrt is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Nrt is a Double and has 1-3 decimal places."));
 		nrtLayout.addComponent(nrt);
 
 		// wlthcNormal布局
@@ -682,7 +782,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		Label wlthcNormalLabel = new Label(StringConstants.WLTHC_NORMAL);
 		wlthcNormalLayout.addComponent(wlthcNormalLabel);
 		wlthcNormal = new TextField();
-		wlthcNormal.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+		wlthcNormal.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The Wlthc Normal is a Double and has 1-3 decimal places."));
 		wlthcNormalLayout.addComponent(wlthcNormal);
 
@@ -693,7 +793,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		Label wlthcFullyLabel = new Label(StringConstants.WLTHC_FULLY);
 		wlthcFullyLayout.addComponent(wlthcFullyLabel);
 		wlthcFully = new TextField();
-		wlthcFully.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+		wlthcFully.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The Wlthc Fully is a Double and has 1-3 decimal places."));
 		wlthcFullyLayout.addComponent(wlthcFully);
 
@@ -743,7 +843,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		Label hullMachineryValueLabel = new Label(StringConstants.HULL_MACHINERY_VALUE);
 		hullMachineryValuelayout.addComponent(hullMachineryValueLabel);
 		hullMachineryValue = new TextField();
-		hullMachineryValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+		hullMachineryValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The Hull Machinery Value is a Double and has 1-3 decimal places."));
 		hullMachineryValuelayout.addComponent(hullMachineryValue);
 
@@ -764,7 +864,6 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-		
 	}
 
 	@Override

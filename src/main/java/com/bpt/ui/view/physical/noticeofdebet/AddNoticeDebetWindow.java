@@ -32,6 +32,7 @@ import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
@@ -473,11 +474,32 @@ public class AddNoticeDebetWindow extends Window{
 		amountLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(amountLabel,2,1);
 		amountValue=new TextField();
+		amountValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The Amount is a Double and has 1-3 decimal places."));
 		amountValue.setRequired(true);
 		amountValue.setRequiredError(StringConstants.AMOUNT_CAN_NOT_BE_NULL);
 		amountValue.setEnabled(false);
 		amountValue.addStyleName("erp-form-control");
 		infoGrid.addComponent(amountValue,3,1);
+		
+		amountValue.addValueChangeListener(e -> {
+			try {
+				String str = amountValue.getValue();
+				String newStr = amountValue.getValue().trim().replaceAll(",", "");
+				
+				if(!str.equals(newStr)){
+					amountValue.setValue(newStr);
+					return;
+				}
+				
+				amountValue.validate();
+				// updateAmount();
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				amountValue.setValidationVisible(true);
+			}
+		});
+		
 
 		//notice_date
 		Label noticeDateLabel=new Label(StringConstants.NOTICE_DATE);

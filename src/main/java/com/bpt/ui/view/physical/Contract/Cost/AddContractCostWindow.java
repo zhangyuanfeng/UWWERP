@@ -256,11 +256,21 @@ public class AddContractCostWindow extends Window {
 		Label UnitPrice = new Label("Unit Price");
 		gridLayout.addComponent(UnitPrice, 2, 1);
 		unitPriceValue = new TextField();
-		unitPriceValue.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,4})?$",
+		unitPriceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
 				"The Unit Price is a Double and has 1-4 decimal places."));
 		gridLayout.addComponent(unitPriceValue, 3, 1);
+		
 		unitPriceValue.addValueChangeListener(e -> {
 			try {
+				String value = unitPriceValue.getValue();
+				String newstr = unitPriceValue.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					unitPriceValue.setValue(newstr);
+					return;
+				}
+
+				// 处理前后的值相等的情况下，再验证。
 				unitPriceValue.validate();
 				if (!unitPriceValue.getValue().equals("") && !quantityValue.getValue().equals("")) {
 					updateAmount();
@@ -283,11 +293,19 @@ public class AddContractCostWindow extends Window {
 		gridLayout.addComponent(Quantity, 4, 1);
 		quantityValue = new TextField();
 		quantityValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quality is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quality is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(quantityValue, 5, 1);
 
 		quantityValue.addValueChangeListener(e -> {
 			try {
+				String str = quantityValue.getValue();
+				String newStr = quantityValue.getValue().trim().replaceAll(",", "");
+				
+				if(!str.equals(newStr)){
+					quantityValue.setValue(newStr);
+					return;
+				}
+				
 				quantityValue.validate();
 				if (!unitPriceValue.getValue().equals("") && !quantityValue.getValue().equals("")) {
 					updateAmount();
@@ -317,10 +335,16 @@ public class AddContractCostWindow extends Window {
 
 		amountValue.addValueChangeListener(e -> {
 			try {
-
+				String str = amountValue.getValue();
+				String newStr = amountValue.getValue().trim().replaceAll(",", "");
+				
+				if(!str.equals(newStr)){
+					amountValue.setValue(newStr);
+					return;
+				}
+				
 				amountValue.validate();
 				// updateAmount();
-				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
@@ -634,6 +658,9 @@ public class AddContractCostWindow extends Window {
 				paymentTermValue.setValidationVisible(true);
 				paymentRoleValue.setValidationVisible(true);
 				submit.setEnabled(true);
+
+				return;
+			}
 
 				return;
 			}

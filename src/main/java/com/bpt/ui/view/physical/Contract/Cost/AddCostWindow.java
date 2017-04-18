@@ -297,11 +297,19 @@ public class AddCostWindow extends Window {
 
 		Label UnitPrice = new Label("Unit Price");
 		unitPriceValue = new TextField();
-		unitPriceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+		unitPriceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The Unit Price is a Double and has 1-3 decimal places."));
 
 		unitPriceValue.addValueChangeListener(e -> {
 			try {
+				String value = unitPriceValue.getValue();
+				String newstr = unitPriceValue.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					unitPriceValue.setValue(newstr);
+					return;
+				}
+				
 				unitPriceValue.validate();
 				if(!(unitPriceValue.getValue().equals("") || quantityValue.getValue().equals(""))){
 					updateAmount();
@@ -323,10 +331,17 @@ public class AddCostWindow extends Window {
 		Label Quantity = new Label("Quantity");
 		quantityValue = new TextField();
 		quantityValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quality is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quality is a Double and has 1-3 decimal places."));
 
 		quantityValue.addValueChangeListener(e -> {
 			try {
+				String str = quantityValue.getValue();
+				String newStr = quantityValue.getValue().trim().replaceAll(",", "");
+				
+				if(!str.equals(newStr)){
+					quantityValue.setValue(newStr);
+					return;
+				}
 				quantityValue.validate();
 				if(!(unitPriceValue.getValue().equals("") || quantityValue.getValue().equals(""))){
 					updateAmount();
@@ -350,10 +365,17 @@ public class AddCostWindow extends Window {
 		amountValue.setRequired(true);
 		amountValue.setRequiredError("Amount can not be null.");
 		amountValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
 
 		amountValue.addValueChangeListener(e -> {
 			try {
+				String str = amountValue.getValue();
+				String newStr = amountValue.getValue().trim().replaceAll(",", "");
+				
+				if(!str.equals(newStr)){
+					amountValue.setValue(newStr);
+					return;
+				}
 				amountValue.validate();
 				save.setEnabled(true);
 				submit.setEnabled(true);

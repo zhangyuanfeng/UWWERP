@@ -3,21 +3,14 @@ package com.bpt.activiti.view;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.Vector;
 
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
-import org.activiti.engine.repository.ProcessDefinition;
-import org.activiti.engine.runtime.ProcessInstance;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.poi.ss.formula.functions.Count;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -31,7 +24,6 @@ import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
-import com.bpt.entity.PriceTemplate;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
@@ -42,8 +34,6 @@ import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.Invoice.LinkInvoiceSelect;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
-import com.vaadin.data.Property.ValueChangeEvent;
-import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -53,7 +43,6 @@ import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.ComboBox;
@@ -66,9 +55,7 @@ import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
 @Component
@@ -188,8 +175,28 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		AmountValue = new TextField();
 		AmountValue.setEnabled(false);
 		AmountValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(AmountValue, 1, 1);
+		
+		AmountValue.addValueChangeListener(e -> {
+			try {
+				String value = AmountValue.getValue();
+				String newstr = AmountValue.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					AmountValue.setValue(newstr);
+					return;
+				}
+
+				// 处理前后的值相等的情况下，再验证。
+				AmountValue.validate();
+				
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				AmountValue.setValidationVisible(true);
+			}
+		});
+		
 
 
 		Label Currency = new Label("Currency");

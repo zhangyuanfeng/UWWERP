@@ -53,6 +53,7 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -398,11 +399,22 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				BLResourceMapping mapping = (BLResourceMapping) itemId;
 				Ladingbill ladingbill = mapping.getBl();
 				TextField weightValue = new TextField();
+				weightValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
+						"The weight is a Double and has 1-4 decimal places."));
 				weightValue.setWidth("150px");
 				if (ladingbill.getWeight() != null) {
 					weightValue.setValue(df.format(ladingbill.getWeight()));
 				}
 				weightValue.addValueChangeListener(e -> {
+					String val = weightValue.getValue();
+					String newstr = weightValue.getValue().trim().replaceAll(",", "");
+
+					if (!val.equals(newstr)) {
+						weightValue.setValue(newstr);
+						return;
+					}
+					weightValue.validate();
+					
 					Double value = (double) 0;
 					if (!weightValue.getValue().equals(""))
 						value = Double.valueOf(weightValue.getValue());

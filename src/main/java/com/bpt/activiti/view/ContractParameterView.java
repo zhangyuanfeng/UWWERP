@@ -418,12 +418,20 @@ public class ContractParameterView extends CustomComponent {
 					}
 				
 				TextField TypicalValueTypical = new TextField();
-				TypicalValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+				TypicalValueTypical.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 						"The Max Value is a Double and has 1-3 decimal places."));
 				if (typicalValue.getValue() != null)
 					TypicalValueTypical.setValue(df.format(typicalValue.getValue()));
 				TypicalValueTypical.addValueChangeListener(e1 -> {
 					try {
+						String value = TypicalValueTypical.getValue();
+						String newstr = TypicalValueTypical.getValue().trim().replaceAll(",", "");
+
+						if (!value.equals(newstr)) {
+							TypicalValueTypical.setValue(newstr);
+							return;
+						}
+						
 						TypicalValueTypical.validate();
 						save.setEnabled(true);
 
@@ -435,10 +443,18 @@ public class ContractParameterView extends CustomComponent {
 				});
 
 				TextField MaxValueTypical = new TextField();
-				MaxValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+				MaxValueTypical.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 						"The Max Value is a Double and has 1-3 decimal places."));
 				MaxValueTypical.addValueChangeListener(e1 -> {
 					try {
+						String value = MaxValueTypical.getValue();
+						String newVal = MaxValueTypical.getValue().trim().replaceAll(",", "");
+
+						if (!value.equals(newVal)) {
+							MaxValueTypical.setValue(newVal);
+							return;
+						}
+						
 						MaxValueTypical.validate();
 						save.setEnabled(true);
 
@@ -452,10 +468,19 @@ public class ContractParameterView extends CustomComponent {
 					MaxValueTypical.setValue(df.format(typicalValue.getMaxValue()));
 
 				TextField MinValueTypical = new TextField();
-				MinValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+				MinValueTypical.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 						"The Max Value is a Double and has 1-3 decimal places."));
 				MinValueTypical.addValueChangeListener(e1 -> {
 					try {
+						String value = MinValueTypical.getValue();
+						String newstr = MinValueTypical.getValue().trim().replaceAll(",", "");
+
+						if (!value.equals(newstr)) {
+							MinValueTypical.setValue(newstr);
+							return;
+						}
+
+						
 						MinValueTypical.validate();
 						save.setEnabled(true);
 
@@ -672,12 +697,20 @@ public class ContractParameterView extends CustomComponent {
 				TextField TypicalValueTypical = new TextField();
 				TextField MaxValueTypical = new TextField();
 
-				MaxValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+				MaxValueTypical.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 						"The Max Value is a Double and has 1-3 decimal places."));
 
 				MaxValueTypical.addValueChangeListener(new Property.ValueChangeListener() {
 					public void valueChange(ValueChangeEvent event) {
 						try {
+							String value = MaxValueTypical.getValue();
+							String newstr = MaxValueTypical.getValue().trim().replaceAll(",", "");
+
+							if (!value.equals(newstr)) {
+								MaxValueTypical.setValue(newstr);
+								return;
+							}
+							
 							MaxValueTypical.validate();
 							save.setEnabled(true);
 
@@ -689,11 +722,20 @@ public class ContractParameterView extends CustomComponent {
 					}
 				});
 				TextField MinValueTypical = new TextField();
-				MinValueTypical.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+				MinValueTypical.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 						"The Min Value is a Double and has 1-3 decimal places."));
 				MinValueTypical.addValueChangeListener(new Property.ValueChangeListener() {
 					public void valueChange(ValueChangeEvent event) {
 						try {
+							String value = MinValueTypical.getValue();
+							String newstr = MinValueTypical.getValue().trim().replaceAll(",", "");
+
+							if (!value.equals(newstr)) {
+								MinValueTypical.setValue(newstr);
+								return;
+							}
+
+							
 							MinValueTypical.validate();
 							save.setEnabled(true);
 

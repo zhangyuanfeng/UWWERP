@@ -279,6 +279,14 @@ public class LCAmendWindow extends Window {
 		});
 		LCAmountValue.addValueChangeListener(e -> {
 			try {
+				String value = LCAmountValue.getValue();
+				String newstr = LCAmountValue.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					LCAmountValue.setValue(newstr);
+					return;
+				}
+				
 				LCAmountValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -290,6 +298,13 @@ public class LCAmendWindow extends Window {
 
 		PositiveToleranceValue.addValueChangeListener(e -> {
 			try {
+				String value = PositiveToleranceValue.getValue();
+				String newstr = PositiveToleranceValue.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					PositiveToleranceValue.setValue(newstr);
+					return;
+				}
 				PositiveToleranceValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -301,6 +316,14 @@ public class LCAmendWindow extends Window {
 
 		NegativeToleranceValue.addValueChangeListener(e -> {
 			try {
+				String value = NegativeToleranceValue.getValue();
+				String newstr = NegativeToleranceValue.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					NegativeToleranceValue.setValue(newstr);
+					return;
+				}
+
 				NegativeToleranceValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -345,6 +368,13 @@ public class LCAmendWindow extends Window {
 
 		AnnualInterestRateValue.addValueChangeListener(e -> {
 			try {
+				String value = AnnualInterestRateValue.getValue();
+				String newstr = AnnualInterestRateValue.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					AnnualInterestRateValue.setValue(newstr);
+					return;
+				}
 				AnnualInterestRateValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -890,7 +920,7 @@ public class LCAmendWindow extends Window {
 		LCAmountValue.addStyleName("erp-form-control");
 		LCAmountValue.setRequired(true);
 		LCAmountValue.setRequiredError("L/C Amount can not be null.");
-		LCAmountValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+		LCAmountValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The L/C Amount is a Double and has 1-3 decimal places."));
 		LCAmountValue.setEnabled(false);
 		LCAmountValue.setValue("0");
@@ -903,7 +933,7 @@ public class LCAmendWindow extends Window {
 		PositiveToleranceValue.addStyleName("erp-form-control");
 		PositiveToleranceValue.setRequired(true);
 		PositiveToleranceValue.setRequiredError("Amount Positive Tolerance can not be null.");
-		PositiveToleranceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+		PositiveToleranceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The Positive Tolerance is a Double and has 1-3 decimal places."));
 		PositiveToleranceValue.setWidth("50px");
 
@@ -969,7 +999,7 @@ public class LCAmendWindow extends Window {
 		AnnualInterestRateValue = new TextField();
 		AnnualInterestRateValue.addStyleName("erp-form-control");
 		AnnualInterestRateValue.setRequiredError("Usance interest rate per annum can not be null.");
-		AnnualInterestRateValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+		AnnualInterestRateValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The Usance interest rate per annum is a Double and has 1-3 decimal places."));
 
 		Label DocPresentationDays = new Label("Presentation");

@@ -82,7 +82,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		standardValue.addStyleName("erp-form-control");
 		standardValue.setRequired(true);
 		standardValue.setRequiredError(StringConstants.TYPICALVALUE_STANDARDVALUE_CANNOT_BE_NULL);
-		standardValue.addValidator(new RegexpValidator("^\\d{1,2}(.\\d{0,3})?$","The Standard Value is a Double and has 1-3 decimal places."));
+		standardValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$","The Standard Value is a Double and has 1-3 decimal places."));
 		standardValue.setImmediate(true);
 		
 		gridLayout.addComponent(priceComponentComboBox);
@@ -114,6 +114,14 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 		
 		standardValue.addValueChangeListener(e -> {
 			try {
+				String value = standardValue.getValue();
+				String newstr = standardValue.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					standardValue.setValue(newstr);
+					return;
+				}
+				
 				standardValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {

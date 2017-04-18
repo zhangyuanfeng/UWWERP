@@ -270,10 +270,18 @@ public class AddCommodityWindow extends Window {
 		AllcateAmountValue = new TextField();
 
 		AllcateAmountValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
 
 		AllcateAmountValue.addValueChangeListener(e -> {
 			try {
+				String str = AllcateAmountValue.getValue();
+				String newStr = AllcateAmountValue.getValue().trim().replaceAll(",", "");
+				
+				if(!str.equals(newStr)){
+					AllcateAmountValue.setValue(newStr);
+					return;
+				}
+				
 				AllcateAmountValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -289,10 +297,18 @@ public class AddCommodityWindow extends Window {
 		QuantityValue.setRequired(true);
 		QuantityValue.setRequiredError("Quantity can not be null.");
 		QuantityValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
 
 		QuantityValue.addValueChangeListener(e -> {
 			try {
+				String str = QuantityValue.getValue();
+				String newStr = QuantityValue.getValue().trim().replaceAll(",", "");
+				
+				if(!str.equals(newStr)){
+					QuantityValue.setValue(newStr);
+					return;
+				}
+				
 				QuantityValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -309,11 +325,19 @@ public class AddCommodityWindow extends Window {
 		TolerPlusValue.setRequired(true);
 		TolerPlusValue.setRequiredError("Plus can not be null.");
 		TolerPlusValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Plus is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Plus is a Double and has 1-3 decimal places."));
 		TolerPlusValue.setWidth("100");
 
 		TolerPlusValue.addValueChangeListener(e -> {
 			try {
+				String str = TolerPlusValue.getValue();
+				String newStr = TolerPlusValue.getValue().trim().replaceAll(",", "");
+				
+				if(!str.equals(newStr)){
+					TolerPlusValue.setValue(newStr);
+					return;
+				}
+				
 				TolerPlusValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -328,12 +352,19 @@ public class AddCommodityWindow extends Window {
 		TolerMinusValue.setRequired(true);
 		TolerMinusValue.setRequiredError("Minus can not be null.");
 		TolerMinusValue.addValidator(
-				new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Minus is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Minus is a Double and has 1-3 decimal places."));
 		TolerMinusValue.setWidth("100");
 		Label TolerEnd = new Label("%");
 
 		TolerMinusValue.addValueChangeListener(e -> {
 			try {
+				String str = TolerMinusValue.getValue();
+				String newStr = TolerMinusValue.getValue().trim().replaceAll(",", "");
+				
+				if(!str.equals(newStr)){
+					TolerMinusValue.setValue(newStr);
+					return;
+				}
 				TolerMinusValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {

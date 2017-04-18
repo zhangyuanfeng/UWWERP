@@ -35,7 +35,9 @@ import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
@@ -43,6 +45,7 @@ import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
@@ -236,6 +239,26 @@ public class DisportDeclarationCard extends CustomComponent {
 		QtyDeclaredValue = new TextField();
 		QtyDeclaredValue.setEnabled(false);
 		QtyDeclaredValue.addStyleName("erp-form-control");
+		QtyDeclaredValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$",
+				"The Qty Declared is a Double and has 1-4 decimal places."));
+		QtyDeclaredValue.addValueChangeListener(e -> {
+			try {
+				String value = QtyDeclaredValue.getValue();
+				String newstr = QtyDeclaredValue.getValue().trim().replaceAll(",", "");
+
+				if (!value.equals(newstr)) {
+					QtyDeclaredValue.setValue(newstr);
+					return;
+				}
+
+				// 处理前后的值相等的情况下，再验证。
+				QtyDeclaredValue.validate();
+			} catch (InvalidValueException invalidValueException) {
+				Notification.show(invalidValueException.getMessage());
+				QtyDeclaredValue.setValidationVisible(true);
+			}
+		});
+		
 		
 		Button SelectBill = new Button("Select Bill");
 		SelectBill.addStyleName("erp-btn erp-primary");
