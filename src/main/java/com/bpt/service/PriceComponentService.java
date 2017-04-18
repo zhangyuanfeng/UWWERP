@@ -16,6 +16,10 @@ public class PriceComponentService {
 	@Autowired
 	private PriceIndexRepository priceComponentRepository;
 
+	public List<PriceIndex> findByComponentDesc(String componentDesc) {
+		return priceComponentRepository.findByComponentDesc(componentDesc);
+	}
+
 	public PriceIndex findById(int id) {
 		return priceComponentRepository.findById(id);
 	}
@@ -39,12 +43,12 @@ public class PriceComponentService {
 	public PriceIndex findByComponentCode(String componentCode) {
 		return priceComponentRepository.findByComponentCode(componentCode);
 	}
-	
+
 	public PriceIndex findByCode(String code) {
 		if (StringUtils.isTrimEmpty(code)) {
 			return null;
 		}
-		
+
 		return priceComponentRepository.findByCode(code);
 	}
 }
