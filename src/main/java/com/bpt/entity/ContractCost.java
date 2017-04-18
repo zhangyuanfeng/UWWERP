@@ -98,6 +98,12 @@ public class ContractCost implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "bl_id")
 	private Ladingbill bl;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "payment_role")
+	private Item paymentRole;
+	
+	
 
 	public ContractCost() {
 	}
@@ -292,6 +298,14 @@ public class ContractCost implements Serializable, BaseEntity {
 
 	public void setBl(Ladingbill bl) {
 		this.bl = bl;
+	}
+	
+	public Item getPaymentRole() {
+		return paymentRole;
+	}
+
+	public void setPaymentRole(Item paymentRole) {
+		this.paymentRole = paymentRole;
 	}
 
 	@Override

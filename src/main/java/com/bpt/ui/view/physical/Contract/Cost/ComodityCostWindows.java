@@ -61,251 +61,268 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import fr.expression4j.basic.MathematicalElement;
 
 @SuppressWarnings("serial")
-public class ComodityCostWindows  extends Window{
-	
+public class ComodityCostWindows extends Window {
+
 	private ApplicationContext context;
-	
+
 	private ComboBox costTypeValue;
-	
+
 	private Label PriceDetailLayer;
-	
+
 	private OptionGroup costType;
-	
+
 	private ItemService itemService;
-	
+
 	private Table componenttable;
-	
+
 	private Table pricetable;
-	
+
 	private Label QuantityPeriodLabel;
-	
-	private Label ParameterPeriodLabel ;
-	
+
+	private Label ParameterPeriodLabel;
+
 	private Label TotalPrice;
-	
+
 	private Button apply;
-	
+
 	private Double amount;
-	
+
 	private ContractresourceService contractresourceService;
-	
+
 	private CommodityTypicalValueService commodityTypicalValueService;
-	
+
 	private ContractShipmentEventService contractShipmentEventService;
-	
+
 	private ResourceComponentService resourceComponentService;
-	
+
 	private PriceComponentService priceComponentService;
-	
+
 	private ContractresourcePriceService contractresourcePriceService;
-	
+
 	private ExpressionCalculateService expressionCalculateService;
-	
+
 	private ContractCostService contractCostService;
-	
+
 	@Autowired
 	private RepositoryService repositoryService;
 
 	@Autowired
 	private FormService formService;
-	
-	 private Label CostCenterLabel;
-	    private Label CommodityLabel;
-	    private Label CounterpartyLabel;
-	    private Label ChargeTimeLabel ;
-	    private Label AmountLabel;
-	    private Label CurrencyLabel;
-	    private Label detailLabel;
-	    private Label paymentModeLabel;
-	
-	public ComodityCostWindows(@Autowired ApplicationContext context)  {  
-		super(); // Set window caption			
+
+	private Label CostCenterLabel;
+	private Label CommodityLabel;
+	private Label CounterpartyLabel;
+	private Label ChargeTimeLabel;
+	private Label AmountLabel;
+	private Label CurrencyLabel;
+	private Label detailLabel;
+	private Label paymentModeLabel;
+	private Label paymentRoleLabel;
+
+	public ComodityCostWindows(@Autowired ApplicationContext context) {
+		super(); // Set window caption
 		this.context = context;
-		
+
 		contractresourceService = context.getBean(ContractresourceService.class);
-		
+
 		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
-		
+
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-		
+
 		priceComponentService = context.getBean(PriceComponentService.class);
-		
+
 		resourceComponentService = context.getBean(ResourceComponentService.class);
-		
+
 		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
-		
+
 		expressionCalculateService = context.getBean(ExpressionCalculateService.class);
-		
+
 		contractCostService = context.getBean(ContractCostService.class);
-		
+
 		repositoryService = context.getBean(RepositoryService.class);
-		
+
 		repositoryService = context.getBean(RepositoryService.class);
-		
+
 		formService = context.getBean(FormService.class);
-		
+
 		itemService = context.getBean(ItemService.class);
-		
+
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		
+
 		PriceDetailLayer = new Label("Commodity Cost Detail");
 		mainLayout.addComponent(PriceDetailLayer);
 		mainLayout.setComponentAlignment(PriceDetailLayer, Alignment.BOTTOM_CENTER);
-		
+
 		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(4, 4);
+		GridLayout gridLayout = new GridLayout(4, 5);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("90%");
 		mainLayout.addComponent(gridLayout);
-		
+
 		Label CostCenter = new Label("Commodity Ref");
 		CostCenter.addStyleName("erp-form-label");
 		gridLayout.addComponent(CostCenter, 0, 0);
-		CostCenterLabel=new Label();
+		CostCenterLabel = new Label();
 		CostCenterLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(CostCenterLabel, 1, 0);
-		
+
 		Label Commodity = new Label("Cost Type");
 		Commodity.addStyleName("erp-form-label");
 		gridLayout.addComponent(Commodity, 2, 0);
-		CommodityLabel=new Label();
+		CommodityLabel = new Label();
 		CommodityLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(CommodityLabel, 3, 0);
-		
+
 		Label Counterparty = new Label("Counterparty");
 		gridLayout.addComponent(Counterparty, 0, 1);
 		Counterparty.addStyleName("erp-form-label");
 		CounterpartyLabel = new Label();
 		CounterpartyLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(CounterpartyLabel, 1, 1);
-		
+
 		Label ChargeTime = new Label("Charge Time");
 		gridLayout.addComponent(ChargeTime, 2, 1);
 		ChargeTimeLabel = new Label();
 		ChargeTime.addStyleName("erp-form-label");
 		ChargeTimeLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(ChargeTimeLabel, 3, 1);
-		
-		Label Amount = new Label("Amount"); 
+
+		Label Amount = new Label("Amount");
 		gridLayout.addComponent(Amount, 0, 2);
-		AmountLabel = new Label(); 
+		AmountLabel = new Label();
 		Amount.addStyleName("erp-form-label");
 		AmountLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(AmountLabel, 1, 2);
-		
-		Label Currency = new Label("Currency"); 
+
+		Label Currency = new Label("Currency");
 		gridLayout.addComponent(Currency, 2, 2);
-		CurrencyLabel = new Label(); 
+		CurrencyLabel = new Label();
 		Currency.addStyleName("erp-form-label");
 		CurrencyLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(CurrencyLabel, 3, 2);
-		
+
 		Label detail = new Label("Detail");
 		gridLayout.addComponent(detail, 0, 3);
 		detailLabel = new Label();
 		detail.addStyleName("erp-form-label");
 		detailLabel.addStyleName("erp-form-label");
-		gridLayout.addComponent(detailLabel, 1, 3);		
-		
+		gridLayout.addComponent(detailLabel, 1, 3);
+
 		Label paymentMode = new Label("Payment Mode");
 		gridLayout.addComponent(paymentMode, 2, 3);
 		paymentModeLabel = new Label();
 		paymentModeLabel.addStyleName("erp-form-label");
 		paymentModeLabel.addStyleName("erp-form-label");
-		gridLayout.addComponent(paymentModeLabel, 3, 3);	
+		gridLayout.addComponent(paymentModeLabel, 3, 3);
+
+		Label paymentRole = new Label("Payment Role");
+		gridLayout.addComponent(paymentRole, 0, 4);
+		paymentRoleLabel = new Label();
+		paymentRole.addStyleName("erp-form-label");
+		paymentRoleLabel.addStyleName("erp-form-label");
+		gridLayout.addComponent(paymentRoleLabel, 1, 4);
 		
+		
+		
+
 		ParameterPeriodLabel = new Label();
-		
+
 		ParameterPeriodLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
-		
+
 		QuantityPeriodLabel = new Label();
-		
+
 		QuantityPeriodLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
-		
+
 		mainLayout.addComponent(QuantityPeriodLabel);
-		
+
 		mainLayout.addComponent(ParameterPeriodLabel);
 
 		pricetable = new Table();
-		
+
 		pricetable.setCaption("Price Detail");
-		
+
 		pricetable.addStyleName("erp-table erp-table-striped erp-mb-10");
-		pricetable.setColumnHeader("componentName","Component Name");
-		pricetable.setColumnHeader("componentDetail","Formula");
-		pricetable.setColumnHeader("uom","UOM");
-		pricetable.setColumnHeader("precision","Precision");
-		pricetable.setColumnHeader("value","Unit Value");
-		pricetable.setColumnHeader("totalValue","Total Value");
+		pricetable.setColumnHeader("componentName", "Component Name");
+		pricetable.setColumnHeader("componentDetail", "Formula");
+		pricetable.setColumnHeader("uom", "UOM");
+		pricetable.setColumnHeader("precision", "Precision");
+		pricetable.setColumnHeader("value", "Unit Value");
+		pricetable.setColumnHeader("totalValue", "Total Value");
 
 		pricetable.addStyleName("components-inside");
-		
-		pricetable.addContainerProperty("componentName", Label.class,  null);
-		pricetable.addContainerProperty("componentDetail", Label.class,  null);
-		pricetable.addContainerProperty("uom",       Label.class, null);
-		pricetable.addContainerProperty("precision",        Label.class,    null);
-		pricetable.addContainerProperty("value",       Label.class, null);
-		pricetable.addContainerProperty("totalValue",       Label.class, null);
-		pricetable.addContainerProperty("action",        Button.class,    null);
-		
+
+		pricetable.addContainerProperty("componentName", Label.class, null);
+		pricetable.addContainerProperty("componentDetail", Label.class, null);
+		pricetable.addContainerProperty("uom", Label.class, null);
+		pricetable.addContainerProperty("precision", Label.class, null);
+		pricetable.addContainerProperty("value", Label.class, null);
+		pricetable.addContainerProperty("totalValue", Label.class, null);
+		pricetable.addContainerProperty("action", Button.class, null);
+
 		mainLayout.addComponent(pricetable);
-		
+
 		TotalPrice = new Label();
 		mainLayout.addComponent(TotalPrice);
-				
+
 		setContent(mainLayout);
 	}
-	
-	public void initData(ContractCost contractCost){
+
+	public void initData(ContractCost contractCost) {
+
+		DecimalFormat df = new DecimalFormat("##,###.00");
+		if (contractCost.getContractresource() != null)
+			CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
+		else if (contractCost.getContract() != null)
+			CostCenterLabel.setValue(contractCost.getContract().getContractId());
+		if (contractCost.getCostType() != null)
+			CommodityLabel.setValue(contractCost.getCostType().getName());
+		if (contractCost.getCompany() != null)
+			CounterpartyLabel.setValue(contractCost.getCompany().getCompanyName());
+		if (contractCost.getDate() != null)
+			ChargeTimeLabel.setValue(contractCost.getDate().toString());
+		if (contractCost.getAmount() != null)
+			AmountLabel.setValue(df.format(contractCost.getAmount()));
+		if (contractCost.getCurrency() != null)
+			CurrencyLabel.setValue(contractCost.getCurrency().getName());
+		if (contractCost.getDetail() != null)
+			detailLabel.setValue(contractCost.getDetail());
+		if (contractCost.getPaymentTerm() != null)
+			paymentModeLabel.setValue(contractCost.getPaymentTerm().getName());
+
+		if (contractCost.getPaymentRole() != null)
+			paymentRoleLabel.setValue(contractCost.getPaymentRole().getName());
+
 		
-  	  DecimalFormat df = new DecimalFormat("##,###.00"); 
-  	  if(contractCost.getContractresource()!=null)
-  		  CostCenterLabel.setValue(contractCost.getContractresource().getResourceRef());
-  	  else if (contractCost.getContract()!=null)
-  		  CostCenterLabel.setValue(contractCost.getContract().getContractId());
-  	  if(contractCost.getCostType()!=null)
-  		  CommodityLabel.setValue(contractCost.getCostType().getName());
-  	  if(contractCost.getCompany()!=null)
-  		  CounterpartyLabel.setValue(contractCost.getCompany().getCompanyName());
-  	  if(contractCost.getDate()!=null)
-  		  ChargeTimeLabel.setValue(contractCost.getDate().toString());
-  	  if(contractCost.getAmount()!=null)
-  		  AmountLabel.setValue(df.format(contractCost.getAmount()));
-  	  if(contractCost.getCurrency()!=null)
-  		  CurrencyLabel.setValue(contractCost.getCurrency().getName());
-  	  if(contractCost.getDetail()!=null)
-  		  detailLabel.setValue(contractCost.getDetail());
-  	  if(contractCost.getPaymentTerm()!=null)
-  		  paymentModeLabel.setValue(contractCost.getPaymentTerm().getName());
-  	  
+		
 		Contractresource contractResource = contractCost.getContractresource();
-		
-		String ParameterPeriod =contractCost.getParameterPeriodName();
-		
+
+		String ParameterPeriod = contractCost.getParameterPeriodName();
+
 		String QuantityPeriod = contractCost.getQuantityPeriodName();
-		
+
 		Item CostType = contractCost.getCostType();
-		
+
 		Item PriceType;
-		
-		if(CostType.getId() == ItemConstants.ITEM_Provisional_Price_Cost){
+
+		if (CostType.getId() == ItemConstants.ITEM_Provisional_Price_Cost) {
 			PriceType = itemService.findById(ItemConstants.ITEM_PROVISIONAL_PRICE);
-		}else{
+		} else {
 			PriceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
 		}
-		
-		List<ContractResourcePrice> provisionaltypicalValueList = contractresourcePriceService.findByContractResourceAndPriceType(contractResource, PriceType);
-			
+
+		List<ContractResourcePrice> provisionaltypicalValueList = contractresourcePriceService
+				.findByContractResourceAndPriceType(contractResource, PriceType);
+
 		int k = 1;
-	
-		QuantityPeriodLabel.setValue("Quantity Period:"+QuantityPeriod);
-		
-		ParameterPeriodLabel.setValue("Parameter Period:"+ParameterPeriod);
-		
-		for(ContractResourcePrice typicalValue:provisionaltypicalValueList){
-			Object[] linesTypical = new Object[7] ;
+
+		QuantityPeriodLabel.setValue("Quantity Period:" + QuantityPeriod);
+
+		ParameterPeriodLabel.setValue("Parameter Period:" + ParameterPeriod);
+
+		for (ContractResourcePrice typicalValue : provisionaltypicalValueList) {
+			Object[] linesTypical = new Object[7];
 
 			linesTypical[0] = new Label(typicalValue.getComponentName());
 			linesTypical[1] = new Label(typicalValue.getComponentDetail());
@@ -315,99 +332,115 @@ public class ComodityCostWindows  extends Window{
 			linesTypical[5] = new Label();
 			Button componentDetail = new Button("Detail");
 			componentDetail.setEnabled(false);
-			componentDetail.addClickListener(e->{
-				ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(context);
+			componentDetail.addClickListener(e -> {
+				ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
+						context);
 				viewPriceComponentDetailWindow.setWidth("1000");
-				viewPriceComponentDetailWindow.initData(typicalValue,ParameterPeriod,QuantityPeriod);
+				viewPriceComponentDetailWindow.initData(typicalValue, ParameterPeriod, QuantityPeriod);
 				UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
 			});
 			linesTypical[6] = componentDetail;
 
-			pricetable.addItem(linesTypical , new Integer(k));
-    		k++;
-    		
+			pricetable.addItem(linesTypical, new Integer(k));
+			k++;
+
 		}
-		
-		UpdatePirce(QuantityPeriod, pricetable, contractResource , ParameterPeriod, TotalPrice,PriceType);
-			
+
+		UpdatePirce(QuantityPeriod, pricetable, contractResource, ParameterPeriod, TotalPrice, PriceType);
+
 		pricetable.setPageLength(pricetable.getItemIds().size());
 	}
-	
-	private void UpdatePirce(String provisionalQuantityPeriod, Table provisionalPriceTable, Contractresource resourceItem,String provisionalparameterPeriod, Label provisionaltotalValueLabel,Item priceType){
+
+	private void UpdatePirce(String provisionalQuantityPeriod, Table provisionalPriceTable,
+			Contractresource resourceItem, String provisionalparameterPeriod, Label provisionaltotalValueLabel,
+			Item priceType) {
 
 		Double totalValue = 0.0;
-		
+
 		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
-			
+
 		for (Iterator ids = provisionalPriceTable.getItemIds().iterator(); ids.hasNext();) {
-			    int iid = (Integer) ids.next();
-			    
-			    com.vaadin.data.Item item = provisionalPriceTable.getItem(iid);
-			    
-			    Label ComponentDetail = (Label) (item.getItemProperty("componentDetail").getValue());
-			    Label ComponentName = (Label) (item.getItemProperty("componentName").getValue());
-			    Label value = (Label) (item.getItemProperty("value").getValue());
-			    Label totalvalue = (Label) (item.getItemProperty("totalValue").getValue());
-			    Label precision = (Label) (item.getItemProperty("precision").getValue());
-			    Label uom = (Label) (item.getItemProperty("uom").getValue());
-			    Button componentDetail = (Button) (item.getItemProperty("action").getValue());
-			    
-			    componentDetail.setEnabled(true);
-			    
-			    ContractResourcePrice contractResourcePrice = 
-			    		contractresourcePriceService.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(resourceItem, ComponentName.getValue(), ComponentDetail.getValue(),priceType);
-			    
-			    Double unitvalue =  
-			    		expressionCalculateService.getPrice(contractResourcePrice, provisionalparameterPeriod);
-			    
-				 BigDecimal b = new BigDecimal(unitvalue);
-				 unitvalue = b.setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
-				 
-				 value.setValue(NumberUtils.doubleToString(unitvalue));
-				 
-				Double amount = 0.0;
-				Double totalamount = 0.0;
-				Double unit = 1.0;
-				if(uom.getValue().toString().equals("Total")){
-					amount = 1.0;
-				}else{
-					PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
-				    ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(), (String) provisionalQuantityPeriod,priceIndex);
-				    if(resourceComponent!=null){
-				    	if(uom.getValue().toString().startsWith("WMT")){
-				    		if(ComponentName.getValue().contains("Freight")||!provisionalQuantityPeriod.equals("Contract Value")){
-				    			amount = resourceComponent.getBl().getWeight();
-				    		}else{
-				    			amount = resourceComponent.getValue();
-				    		}
-				    	}else{
-				    		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
-				    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),  (String) provisionalparameterPeriod,unitIndex);
-				    		amount =(new BigDecimal(resourceComponent.getValue() * ((100 - unitComponent.getValue())/100))).setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue(); 
-					    	}
-				    }
-				    
-				    //DMTU or WMTU
-				    if(uom.getValue().toString().length() == 4){
-				    	PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
-			    		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),  (String) provisionalparameterPeriod ,unitIndex);
-			    		if(unitComponent!=null){
-			    			unit = unitComponent.getValue();
-			    		}
-				    }
+			int iid = (Integer) ids.next();
+
+			com.vaadin.data.Item item = provisionalPriceTable.getItem(iid);
+
+			Label ComponentDetail = (Label) (item.getItemProperty("componentDetail").getValue());
+			Label ComponentName = (Label) (item.getItemProperty("componentName").getValue());
+			Label value = (Label) (item.getItemProperty("value").getValue());
+			Label totalvalue = (Label) (item.getItemProperty("totalValue").getValue());
+			Label precision = (Label) (item.getItemProperty("precision").getValue());
+			Label uom = (Label) (item.getItemProperty("uom").getValue());
+			Button componentDetail = (Button) (item.getItemProperty("action").getValue());
+
+			componentDetail.setEnabled(true);
+
+			ContractResourcePrice contractResourcePrice = contractresourcePriceService
+					.findByContractResourceAndComponentNameAndComponentDetailAndPriceType(resourceItem,
+							ComponentName.getValue(), ComponentDetail.getValue(), priceType);
+
+			Double unitvalue = expressionCalculateService.getPrice(contractResourcePrice, provisionalparameterPeriod);
+
+			BigDecimal b = new BigDecimal(unitvalue);
+			unitvalue = b.setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
+
+			value.setValue(NumberUtils.doubleToString(unitvalue));
+
+			Double amount = 0.0;
+			Double totalamount = 0.0;
+			Double unit = 1.0;
+			if (uom.getValue().toString().equals("Total")) {
+				amount = 1.0;
+			} else {
+				PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
+				ResourceComponent resourceComponent = resourceComponentService
+						.findByContractresourceAndComponentNameAndPriceComponent(
+								contractResourcePrice.getContractResource(), (String) provisionalQuantityPeriod,
+								priceIndex);
+				if (resourceComponent != null) {
+					if (uom.getValue().toString().startsWith("WMT")) {
+						if (ComponentName.getValue().contains("Freight")
+								|| !provisionalQuantityPeriod.equals("Contract Value")) {
+							amount = resourceComponent.getBl().getWeight();
+						} else {
+							amount = resourceComponent.getValue();
+						}
+					} else {
+						PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+						ResourceComponent unitComponent = resourceComponentService
+								.findByContractresourceAndComponentNameAndPriceComponent(
+										contractResourcePrice.getContractResource(),
+										(String) provisionalparameterPeriod, unitIndex);
+						amount = (new BigDecimal(
+								resourceComponent.getValue() * ((100 - unitComponent.getValue()) / 100)))
+										.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
+					}
 				}
-			    
-				totalamount = (new BigDecimal(unitvalue*amount*unit)).setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
-				totalValue = totalValue + totalamount;
-				totalvalue.setValue(decimalFormat.format(totalamount));	
-				
+
+				// DMTU or WMTU
+				if (uom.getValue().toString().length() == 4) {
+					PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
+					ResourceComponent unitComponent = resourceComponentService
+							.findByContractresourceAndComponentNameAndPriceComponent(
+									contractResourcePrice.getContractResource(), (String) provisionalparameterPeriod,
+									unitIndex);
+					if (unitComponent != null) {
+						unit = unitComponent.getValue();
+					}
+				}
 			}
-			totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();	 
-			provisionaltotalValueLabel.setValue(decimalFormat.format(totalValue));  
+
+			totalamount = (new BigDecimal(unitvalue * amount * unit))
+					.setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
+			totalValue = totalValue + totalamount;
+			totalvalue.setValue(decimalFormat.format(totalamount));
+
+		}
+		totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+		provisionaltotalValueLabel.setValue(decimalFormat.format(totalValue));
 	}
-	
+
 	private User getCurrentUser() {
-        return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
-    }
-	
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+
 }

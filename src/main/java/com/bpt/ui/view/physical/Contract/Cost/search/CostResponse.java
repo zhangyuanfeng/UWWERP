@@ -45,6 +45,8 @@ public class CostResponse {
 
 	// 业务人员
 	private String operationUserName;
+	
+	private String paymentRoleName;
 
 	public Integer getCostId() {
 		return costId;
@@ -158,4 +160,13 @@ public class CostResponse {
 		this.operationUserName = operationUserName;
 	}
 
+	public String getPaymentRoleName() {
+		return paymentRoleName;
+	}
+
+	public void setPaymentRoleName(String paymentRoleName) {
+		this.paymentRoleName = paymentRoleName;
+	}
+
+	
 }
