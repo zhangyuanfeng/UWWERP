@@ -237,7 +237,7 @@ public class CostSearch extends CustomComponent {
 		table.setColumnHeader("vesselName", "Name of vessel");
 		table.setColumnHeader("dischargePort", "Discharge port");
 		table.setColumnHeader("contractRef", "Ctr No.");
-		table.setColumnHeader("counterCompanyCode", "Counterpart");
+		table.setColumnHeader("counterCompanyCode", "Counterparty");
 		table.setColumnHeader("applyDate", "Apply date");
 		table.setColumnHeader("operationUserName", "Operation user");
 		table.setColumnHeader("paymentRoleName", "Payment Role");
