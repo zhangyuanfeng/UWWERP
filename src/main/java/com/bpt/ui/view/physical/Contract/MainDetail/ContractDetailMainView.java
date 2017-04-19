@@ -648,7 +648,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 		//amend状态下 修改的是 amenContract 
 		//用于临时存储
-		Contract tmpContract = this.contract;
+		Contract tmpContract = new Contract();
+		BeanUtils.copyProperties(this.contract, tmpContract);
 		
 		if (this.contract.getStatusId().getId()== ItemConstants.CONTRACT_STATUS_ContractAmend){
 			amendContract = contractAmendService.findOne(this.contract.getId());
@@ -1138,9 +1139,11 @@ public class ContractDetailMainView extends CustomComponent {
 		// operation.setComponentAlignment(Submit, Alignment.MIDDLE_LEFT);
 		// operation.setComponentAlignment(Cancel, Alignment.MIDDLE_LEFT);
 		mainInfoPanel.addBottomComponents(commAdd, "left");
-		initEvent();
 		//恢复
-		this.contract = tmpContract;
+		BeanUtils.copyProperties(tmpContract, this.contract);
+	
+		initEvent();
+		
 	}
 
 	private void initEvent() {
@@ -1549,14 +1552,15 @@ public class ContractDetailMainView extends CustomComponent {
 
 	// 初始化数据
 	@SuppressWarnings("unchecked")
-	public void initDate(Contract contract) {
-		this.contract = contract;
+	public void initDate(Contract initContract) {
+		this.contract = initContract;
 		this.amendContract = null;
 		
 		//Amend状态的合同 需要从数据库中重新取得最新的信息,防止修改后 直接显示修改效果
 		
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend){
 			this.amendContract = contractAmendService.findOne(contract.getId());
+			this.contract = contractService.findById(contract.getId());
 		}
 
 		
@@ -2388,7 +2392,7 @@ public class ContractDetailMainView extends CustomComponent {
 				latestLcDateValue.setContentMode(ContentMode.HTML);
 				txt = "";
 				amendTxt = "";
-				if (resourceItem.getLatestLcDate() == null) {
+				if (resourceItem.getLatestLcDate() != null) {
 					txt = sdfhms.format(resourceItem.getLatestLcDate());
 				}
 				if (amendResource!=null){
