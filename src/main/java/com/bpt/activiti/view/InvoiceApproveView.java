@@ -445,6 +445,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		linkInvoiceContainer.addAll(InvoiceOffsetList);
 
 		j = 1;
+		//Remove table里的item
+		table.removeAllItems();
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
 			Label contractRef = new Label(invoiceDetail.getContractCost().getContract().getContractId());
 			Contractresource contractresource = invoiceDetail.getContractCost().getContractresource();
