@@ -11677,6 +11677,10 @@ div.v-layout.v-horizontal.v-widget {
 	color: #2a2f41;
 }
 
+.steward .erp-table.erp-table-border-red .v-table-header table {
+	color: red;
+}
+
 .steward .erp-table .v-table-header table, .steward .erp-table .v-table-footer table, .steward .erp-table .v-table-table {
 	-webkit-box-shadow: 0 0 0 1px #dddddd;
 	box-shadow: 0 0 0 1px #ddd;

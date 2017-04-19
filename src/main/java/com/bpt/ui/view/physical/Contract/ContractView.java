@@ -2,9 +2,13 @@ package com.bpt.ui.view.physical.Contract;
 
 import java.text.SimpleDateFormat;
 import java.util.List;
+
+import org.activiti.engine.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterTable;
+
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractStatus;
 import com.bpt.entity.User;
 import com.bpt.service.ContractService;
@@ -15,6 +19,8 @@ import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractReque
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.SearchContractWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
+import com.bpt.ui.view.physical.Contract.amend.AmendContractEditWindow;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -26,6 +32,8 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
+import com.vaadin.ui.CustomTable.ColumnGenerator;
+import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
@@ -33,8 +41,6 @@ import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.CustomTable.ColumnGenerator;
-import com.vaadin.ui.CustomTable.RowHeaderMode;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -233,21 +239,23 @@ public class ContractView extends CustomComponent implements BaseView {
 					window.setWidth("1200px");
 					UI.getCurrent().addWindow(window);
 				});
-				/*
-				 * if (contractRespond.getStatusId()==ItemConstants.
-				 * CONTRACT_STATUS_ContractConfirmed||contractRespond.
-				 * getStatusId()==ItemConstants.CONTRACT_STATUS_ContractSigned){
-				 * 
-				 * Button AmendBtn=new Button("Amend");
-				 * horLayout.addComponent(AmendBtn);
-				 * AmendBtn.addStyleName("link erp-txt-blue");
-				 * AmendBtn.addClickListener(e->{ AddAmendContractWindow window
-				 * = context.getBean(AddAmendContractWindow.class);
-				 * window.setWidth("1200px"); UI.getCurrent().addWindow(window);
-				 * });
-				 * 
-				 * }
-				 */
+				
+				if (contractRespond.getStatusId()==ItemConstants.CONTRACT_STATUS_ContractConfirmed||contractRespond.getStatusId()==ItemConstants.CONTRACT_STATUS_ContractSigned){
+
+					Button AmendBtn=new Button("Amend");
+					horLayout.addComponent(AmendBtn);
+					AmendBtn.addStyleName("link erp-txt-blue");
+					AmendBtn.addClickListener(e->{
+						AmendContractEditWindow window = context.getBean(AmendContractEditWindow.class);
+						
+						Contract contract = contractService.findById(contractRespond.getContractId());
+						window.initData(contract);
+						window.setWidth("1200px");
+						UI.getCurrent().addWindow(window);
+					});
+					
+				}
+				
 				return horLayout;
 			}
 		});
