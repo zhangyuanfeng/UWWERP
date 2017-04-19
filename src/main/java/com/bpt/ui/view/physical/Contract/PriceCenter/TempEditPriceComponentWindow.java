@@ -186,10 +186,11 @@ public class TempEditPriceComponentWindow extends Window {
 
 				periodTypeValue.addValueChangeListener(e -> {
 					resourcePriceQp.setPeriodTypeId((Item) periodTypeValue.getValue());
-					// resourcePriceQp.setDayAfter(null);
-					// resourcePriceQp.setDayBefore(null);
-					// resourcePriceQp.setEndDay(null);
-					// resourcePriceQp.setStartDay(null);
+					resourcePriceQp.setReferenceEventId(null);
+					resourcePriceQp.setDayAfter(null);
+					resourcePriceQp.setDayBefore(null);
+					resourcePriceQp.setEndDay(null);
+					resourcePriceQp.setStartDay(null);
 					// 刷新表格，刷新时会根据类型控制组件的输入控制
 					refreshTable();
 				});
