@@ -97,8 +97,8 @@ public class ResourceInfoCard extends CustomComponent {
 		latestShipmentDateValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(latestShipmentDateValue, 1, 4);
 
-		// Latest Arrival Period
-		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period:");
+		// Latest Arrival Date
+		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Date:");
 		latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
 		commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 4);
 		latestArrivalPeriodDateValue = new Label();

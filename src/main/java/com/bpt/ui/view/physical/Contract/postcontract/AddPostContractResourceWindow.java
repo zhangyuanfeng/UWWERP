@@ -1757,7 +1757,7 @@ public class AddPostContractResourceWindow extends Window{
 		latestShipmentDateValue.setDateFormat("yyyy-MM-dd");
 
 
-		// Latest Arrival Period
+		// Latest Arrival Date
 		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Date");
 		latestArrivalPeriodDateValue = new DateField();
 		latestArrivalPeriodDateValue.setDateFormat("yyyy-MM-dd");

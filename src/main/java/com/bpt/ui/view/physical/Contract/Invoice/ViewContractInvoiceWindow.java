@@ -356,7 +356,7 @@ public class ViewContractInvoiceWindow extends Window {
 				"detail");
 		return linkInvoiceTable;
 	}
-
+    // liulan
 	public void initEditData(ContractInvoice contractInvoice) {
 		InvoiceDetailList = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
 		InvoiceOffsetList = contractInvoiceOffsetService.findByContractInvoice(contractInvoice);

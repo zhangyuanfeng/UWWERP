@@ -2086,8 +2086,8 @@ public class ContractDetailMainView extends CustomComponent {
 					latestShipmentDateValue = new Label();
 				latestShipmentDateValue.addStyleName("erp-form-control");
 
-				// Latest Arrival Period
-				Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period:");
+				// Latest Arrival Date
+				Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Date:");
 				latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
 				Label latestArrivalPeriodDateValue;
 				if (resourceItem.getLatestArrivalPeriodDate() != null)
@@ -2682,8 +2682,8 @@ public class ContractDetailMainView extends CustomComponent {
 					latestShipmentDateValue = new Label();
 				latestShipmentDateValue.addStyleName("erp-form-control");
 
-				// Latest Arrival Period
-				Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period:");
+				// Latest Arrival Date
+				Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Date:");
 				latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
 				Label latestArrivalPeriodDateValue;
 				if (resourceItem.getLatestArrivalPeriodDate() != null)
