@@ -797,10 +797,14 @@ public class ContractDetailMainView extends CustomComponent {
 		Contract tmpContract = new Contract();
 		BeanUtils.copyProperties(this.contract, tmpContract);
 		
+
 		if (this.contract.getStatusId().getId()== ItemConstants.CONTRACT_STATUS_ContractAmend){
 			amendContract = contractAmendService.findOne(this.contract.getId());
-			BeanUtils.copyProperties(amendContract, contract);
+			if(amendContract!=null){
+				BeanUtils.copyProperties(amendContract, contract);
+			}
 		}
+
 		
 		mainInfoLayout.removeAllComponents();
 
@@ -2317,8 +2321,7 @@ public class ContractDetailMainView extends CustomComponent {
 				}
 				Tolerance.setValue(this.getAmend(txt, amendTxt));
 				
-				Label Tolerance = new Label("+" + NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
-						+ NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus())) + "%");
+				
 				Tolerance.addStyleName("erp-form-control");
 
 				// ************* Line 3 *****************
@@ -2683,7 +2686,7 @@ public class ContractDetailMainView extends CustomComponent {
 				
 				latestArrivalPeriodDateValue.addStyleName("erp-form-control");
 
-				/*// latestLcDate
+				// latestLcDate
 				Label latestLcDateLabel = new Label(StringConstants.LATEST_LC_DATE);
 				latestLcDateLabel.addStyleName("erp-control-label");
 				Label latestLcDateValue = new Label();
@@ -2719,7 +2722,7 @@ public class ContractDetailMainView extends CustomComponent {
 				
 				latestLcDateDescValue.addStyleName("erp-form-control");
 
-				/*// latestCiqDate
+				// latestCiqDate
 				Label latestCiqDateLabel = new Label(StringConstants.LATEST_CIQ_DATE);
 				latestCiqDateLabel.addStyleName("erp-control-label");
 				Label latestCiqDateValue= new Label();
@@ -2823,12 +2826,9 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(demurrageRateLabel, 2, 14);
 				commodityInfo.addComponent(demurrageRateValue, 3, 14);
 
-				/*commodityInfo.addComponent(latestLcDateLabel, 0, 15);
-				commodityInfo.addComponent(latestLcDateValue, 1, 15, 3, 15);*/
+
 				commodityInfo.addComponent(latestLcDateDescLabel, 0, 15);
 				commodityInfo.addComponent(latestLcDateDescValue, 1, 15, 3, 15);
-				/*	commodityInfo.addComponent(latestCiqDateLabel, 0, 17);
-				commodityInfo.addComponent(latestCiqDateValue, 1, 17, 3, 17);*/
 				commodityInfo.addComponent(latestCiqDateDescLabel, 0, 16);
 				commodityInfo.addComponent(latestCiqDateDescValue, 1, 16, 3, 16);
 				if(resourceItem.getContract().getRoleId().getId()==2){

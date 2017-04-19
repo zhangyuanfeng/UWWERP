@@ -20,7 +20,6 @@ import com.bpt.service.ContractService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
-import com.bpt.ui.view.physical.Contract.amendcontract.AmendContractDetailView;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -235,9 +234,6 @@ public class AmendContractEditWindow extends Window{
 	
 	public void saveAfter(){
 		close();		
-		AmendContractDetailView view =(AmendContractDetailView) UI.getCurrent().getNavigator().getCurrentView();
-		view.initData(contract);
-		
 	}
 	
 	public GridLayout buildGrid(){
