@@ -289,7 +289,6 @@ public class AddLCWindow extends Window {
 		BeneficiaryValue.setContainerDataSource(BeneficiaryValueContainer);
 		BeneficiaryValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		BeneficiaryValue.setItemCaptionPropertyId("companyCode");	
-
 		BeneficiaryValue.addValueChangeListener(e -> {
 			try {
 				BeneficiaryValue.validate();
