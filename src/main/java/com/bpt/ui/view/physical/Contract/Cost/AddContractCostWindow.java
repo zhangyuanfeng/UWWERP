@@ -853,21 +853,7 @@ public class AddContractCostWindow extends Window {
 				save.setVisible(false);
 			}
 		}
-		List<Item> costTypeValueList = new ArrayList<Item>();
-		if (costTypeId == ItemConstants.GROUP_COMODITY_COST_TYPE) {
-			Item type = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
-			costTypeValueList.add(type);
-		} else {
-			ItemGroup CommodityValueGroup = new ItemGroup();
-			CommodityValueGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
-			List<Item> typeList = itemService.findByItemGroup(CommodityValueGroup);
-			if (!ObjectUtils.isEmpty(typeList)) {
-				costTypeValueList.addAll(typeList);
-			}
-		}
 		
-		costValueContainer.removeAllItems();
-		costValueContainer.addAll(costTypeValueList);
 		
 		if (contractCost.getStatus() != null) {
 			if (contractCost.getStatus().getId().intValue() == ItemConstants.ITEM_COST_DRAFT) {
