@@ -359,4 +359,7 @@ public class ItemConstants {
 	public static final int ITEM_COST_AR = 260;
 	//AP 催款单类型
 	public static final int ITEM_COST_AP = 261;
+	
+	//BL TRANSFER
+	public static final int ITEM_BL_TRANSFER =183;
 }
