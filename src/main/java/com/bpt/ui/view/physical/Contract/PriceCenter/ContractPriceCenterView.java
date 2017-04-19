@@ -299,9 +299,10 @@ public class ContractPriceCenterView extends CustomComponent {
 				linesTypical[7] = MTDtotalValue;
 
 				String currency = resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName();
+				String priceUint = resourceItem.getPriceUint() == null ? "" : "/" + resourceItem.getPriceUint().getName();
 
 				// 如果当前日期晚于QP最后的时间，FinalUnit和FinalTotal的值跟MTD一样，否者FinalUnit和FinalTotal的值为0
-				Label finalpriceValue = new Label(currency + " 0.00");
+				Label finalpriceValue = new Label(currency + " 0.00" + priceUint);
 				Label finaltotalValue = new Label(currency + " 0.00");
 
 				if (later) {
@@ -406,6 +407,14 @@ public class ContractPriceCenterView extends CustomComponent {
 				j++;
 			}
 			provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
+			
+			HorizontalLayout sumPlLayout = new HorizontalLayout();
+			
+			Label UOM = new Label();
+			String priceUint = resourceItem.getPriceUint() == null ? "" : resourceItem.getPriceUint().getName();
+			UOM.setValue(priceUint);
+			
+			
 
 			// 底部布局
 			VerticalLayout provisionalsummaryLayout = new VerticalLayout();
@@ -417,7 +426,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			ptsLayout.setWidth("100%");
 			provisionalsummaryLayout.addComponent(ptsLayout);
 
-			Label provisionaltotalValueLabel = new Label("0.0");
+			Label provisionaltotalValueLabel = new Label("0.00");
 			provisionaltotalValueLabel.setWidth("");
 			provisionaltotalValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
 			ptsLayout.addComponent(provisionaltotalValueLabel);
@@ -425,6 +434,26 @@ public class ContractPriceCenterView extends CustomComponent {
 			provisionaltotalLabel.setWidth("");
 			provisionaltotalLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 			ptsLayout.addComponent(provisionaltotalLabel);
+			
+			Label provisionalunitValueLabel = new Label("0.00");
+			provisionalunitValueLabel.setWidth("");
+			provisionalunitValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
+			ptsLayout.addComponent(provisionalunitValueLabel);
+			Label provisionalunitLabel = new Label("Unit Price: ");
+			provisionalunitLabel.setWidth("");
+			provisionalunitLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
+			ptsLayout.addComponent(provisionalunitLabel);
+			
+			String UOMValue = resourceItem.getPriceUint() == null ? "" : resourceItem.getPriceUint().getName();
+			
+			Label provisionalUOMValueLabel = new Label(UOMValue);
+			provisionalUOMValueLabel.setWidth("");
+			provisionalUOMValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
+			ptsLayout.addComponent(provisionalUOMValueLabel);
+			Label provisionalUOMLabel = new Label("UOM: ");
+			provisionalUOMLabel.setWidth("");
+			provisionalUOMLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
+			ptsLayout.addComponent(provisionalUOMLabel);
 
 			// 按钮
 			HorizontalLayout paLayout = new HorizontalLayout();
@@ -459,7 +488,8 @@ public class ContractPriceCenterView extends CustomComponent {
 				if (provisionalQuantityPeriod.getValue() == null || provisionalparameterPeriod.getValue() == null) {
 				} else {
 					UpdatePirce(provisionalQuantityPeriod, provisionalPriceTable, resourceItem,
-							provisionalparameterPeriod, provisionaltotalValueLabel, provisionalPriceType);
+							provisionalparameterPeriod, provisionaltotalValueLabel,
+							provisionalunitValueLabel, provisionalPriceType);
 				}
 			});
 
@@ -469,7 +499,8 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				} else {
 					UpdatePirce(provisionalQuantityPeriod, provisionalPriceTable, resourceItem,
-							provisionalparameterPeriod, provisionaltotalValueLabel, provisionalPriceType);
+							provisionalparameterPeriod, provisionaltotalValueLabel,
+							provisionalunitValueLabel, provisionalPriceType);
 				}
 			});
 
@@ -581,7 +612,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			finalPriceTable.setWidth("80%");
 			finalPriceTable.setPageLength(finalPriceTable.getItemIds().size());
 
-			Label finaltotalValueLabel = new Label("0.0");
+			Label finaltotalValueLabel = new Label("0.00");
 			finaltotalValueLabel.setWidth("");
 			finaltotalValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
 			fptsLayout.addComponent(finaltotalValueLabel);
@@ -589,6 +620,24 @@ public class ContractPriceCenterView extends CustomComponent {
 			finaltotalLabel.setWidth("");
 			finaltotalLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 			fptsLayout.addComponent(finaltotalLabel);
+			
+			Label finalunitValueLabel = new Label("0.00");
+			finalunitValueLabel.setWidth("");
+			finalunitValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
+			fptsLayout.addComponent(finalunitValueLabel);
+			Label finalunitLabel = new Label("Unit Price: ");
+			finalunitLabel.setWidth("");
+			finalunitLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
+			fptsLayout.addComponent(finalunitLabel);
+			
+			Label finalUOMValueLabel = new Label(UOMValue);
+			finalUOMValueLabel.setWidth("");
+			finalUOMValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
+			fptsLayout.addComponent(finalUOMValueLabel);
+			Label finalUOMLabel = new Label("UOM: ");
+			finalUOMLabel.setWidth("");
+			finalUOMLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
+			fptsLayout.addComponent(finalUOMLabel);
 
 			finalapprove.addClickListener(e -> {
 				if (finalparameterPeriod.getValue() == null) {
@@ -612,7 +661,7 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				} else {
 					UpdatePirce(finalQuantityPeriod, finalPriceTable, resourceItem, finalparameterPeriod,
-							finaltotalValueLabel, finalPriceType);
+							finaltotalValueLabel, finalunitValueLabel, finalPriceType);
 				}
 			});
 
@@ -621,7 +670,7 @@ public class ContractPriceCenterView extends CustomComponent {
 
 				} else {
 					UpdatePirce(finalQuantityPeriod, finalPriceTable, resourceItem, finalparameterPeriod,
-							finaltotalValueLabel, finalPriceType);
+							finaltotalValueLabel, finalunitValueLabel, finalPriceType);
 				}
 			});
 
@@ -643,10 +692,12 @@ public class ContractPriceCenterView extends CustomComponent {
 	}
 
 	private void UpdatePirce(ComboBox provisionalQuantityPeriod, Table provisionalPriceTable,
-			Contractresource resourceItem, ComboBox provisionalparameterPeriod, Label provisionaltotalValueLabel,
-			Item priceType) {
+			Contractresource resourceItem, ComboBox provisionalparameterPeriod,
+			Label provisionaltotalValueLabel, Label provisionalunitValueLabel, Item priceType) {
 
 		Double totalValue = 0.0;
+		Double totalQty = 0.0;
+		Double unitPrice = 0.0;
 
 		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
 
@@ -731,12 +782,20 @@ public class ContractPriceCenterView extends CustomComponent {
 
 			totalamount = (new BigDecimal(unitvalue * amount * unit))
 					.setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
-			totalValue = totalValue + totalamount;
 			totalvalue.setValue(decimalFormat.format(totalamount));
-
+			
+			totalQty = new BigDecimal(totalQty).add(new BigDecimal(amount)).doubleValue();
+			
+			totalValue = new BigDecimal(totalValue).add(new BigDecimal(totalamount)).doubleValue();
 		}
+		
 		totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+		
+		if (totalQty > 0)
+			unitPrice = (new BigDecimal(totalValue).divide(new BigDecimal(totalQty),2, BigDecimal.ROUND_HALF_UP)).doubleValue();
+		
 		provisionaltotalValueLabel.setValue(decimalFormat.format(totalValue));
+		provisionalunitValueLabel.setValue(decimalFormat.format(unitPrice));
 	}
 
 	private void countPrice(Contractresource resourceItem, String parameterPeriod, Label totalValueLabel,
