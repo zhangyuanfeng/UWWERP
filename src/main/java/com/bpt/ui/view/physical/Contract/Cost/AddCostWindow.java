@@ -279,6 +279,9 @@ public class AddCostWindow extends Window {
 		costDateValue = new DateField();
 		costDateValue.setRequired(true);
 		costDateValue.setRequiredError("Charge Time can not be null.");
+		costDateValue.setDateFormat("yyyy-MM-dd");
+		
+		costDateValue.setValue(new Date());
 		
 		costDateValue.addValueChangeListener(e -> {
 			try {

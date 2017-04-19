@@ -39,7 +39,6 @@ import com.bpt.ui.component.MessageBox;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
-import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -50,9 +49,6 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Upload.SucceededEvent;
-import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -63,9 +59,12 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -236,7 +235,10 @@ public class AddContractCostWindow extends Window {
 		costDateValue = new DateField();
 		costDateValue.setRequired(true);
 		costDateValue.setRequiredError("Charge Time can not be null.");
+		costDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(costDateValue, 1, 1);
+		
+		costDateValue.setValue(new Date());
 
 		costDateValue.addValueChangeListener(e -> {
 			try {
