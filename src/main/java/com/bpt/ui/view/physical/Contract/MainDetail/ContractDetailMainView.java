@@ -1765,20 +1765,41 @@ public class ContractDetailMainView extends CustomComponent {
 //			operationUser.setValue(contract.getOperationUserId().getUserid());
 		}
 
-		//FIXME 显示不正确
 		paymentDueDate.setValue(null);
+		paymentDueDate.setContentMode(ContentMode.HTML);
+		txt ="";
+		amendTxt = "";
 		if (contract.getPaymentDueDate() != null) {
 			String name = contract.getPaymentDueDate();
 			String preName = name.substring(0, 2);
 			String lastName = name.substring(2, name.length());;
 			if (preName.equals("LD")) {
-				paymentDueDate.setValue(lastName + " days after B/L Issue Date");
+				txt = lastName + " days after B/L Issue Date";
 			} else if (preName.equals("CD")) {
-				paymentDueDate.setValue(lastName + " days after Contract Date");
+				txt = lastName + " days after Contract Date";
 			} else if (preName.equals("DD")) {
-				paymentDueDate.setValue("Determine the date " + lastName);
+				txt = "Determine the date " + lastName;
 			}
 		}
+		if (amendContract!=null){
+			if (amendContract.getPaymentDueDate() != null) {
+				String name = amendContract.getPaymentDueDate();
+				String preName = name.substring(0, 2);
+				String lastName = name.substring(2, name.length());;
+				if (preName.equals("LD")) {
+					amendTxt = lastName + " days after B/L Issue Date";
+				} else if (preName.equals("CD")) {
+					amendTxt = lastName + " days after Contract Date";
+				} else if (preName.equals("DD")) {
+					amendTxt = "Determine the date " + lastName;
+				}
+			}else{
+				amendTxt=" ";
+			}
+		}
+		
+		
+		paymentDueDate.setValue(this.getAmend(txt, amendTxt));
 
 		paymentTerm.setValue(null);
 		paymentTerm.setContentMode(ContentMode.HTML);
@@ -1956,8 +1977,16 @@ public class ContractDetailMainView extends CustomComponent {
 				Label Brand = new Label("Brand:");
 				Brand.addStyleName("erp-control-label");
 				Label BrandValue = new Label();
-				if (resourceItem.getCommodity() != null)
-					BrandValue.setValue(resourceItem.getCommodity().getName());
+				BrandValue.setContentMode(ContentMode.HTML);
+
+				if (resourceItem.getCommodity() != null){
+					txt = resourceItem.getCommodity().getName();
+					amendTxt="";
+					if (amendResource!=null&&amendResource.getCommodity()!=null){
+						amendTxt = amendResource.getCommodity().getName();
+					}
+					BrandValue.setValue(this.getAmend(txt, amendTxt));
+				}
 				BrandValue.addStyleName("erp-form-control");
 
 				// ************* Line 2 *****************
@@ -1976,33 +2005,76 @@ public class ContractDetailMainView extends CustomComponent {
 				}
 				
 				
-				Label Tolerance = new Label("+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
-						+ new Double(resourceItem.getToleranceMinus()).toString() + "%");
+				Label Tolerance = new Label();
+				Tolerance.setContentMode(ContentMode.HTML);
+				
+				txt = "+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
+						+ new Double(resourceItem.getToleranceMinus()).toString() + "%";
+				amendTxt = "";
+				if (amendResource!=null){
+					amendTxt =  "+" + new Double(amendResource.getTolerancePlus()).toString() + "%/-"
+							+ new Double(amendResource.getToleranceMinus()).toString() + "%";
+				}
+				Tolerance.setValue(this.getAmend(txt, amendTxt));
+				
 				Tolerance.addStyleName("erp-form-control");
 
 				// ************* Line 3 *****************
 				Label unitform = new Label("Unit:");
 				unitform.addStyleName("erp-control-label");
-				Label unit = new Label(resourceItem.getUint() == null ? "" : resourceItem.getUint().getName());
+				Label unit = new Label();
+				unit.setContentMode(ContentMode.HTML);
+				txt = resourceItem.getUint() == null ? "" : resourceItem.getUint().getName();
+				amendTxt  ="";
+				
+				if (amendResource!=null){
+					amendTxt = amendResource.getUint() == null ? " " : amendResource.getUint().getName();
+				}
+				unit.setValue(this.getAmend(txt, amendTxt));
+				
 				unit.addStyleName("erp-form-control");
 
 				Label currency = new Label("Currency:");
 				currency.addStyleName("erp-control-label");
-				Label cuurencyValue = new Label(
-						resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName());
+				Label cuurencyValue = new Label();
+				cuurencyValue.setContentMode(ContentMode.HTML);
+				
+				txt = resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName();
+				amendTxt ="";
+				if (amendResource!=null){
+					amendTxt = amendResource.getCurrency() == null ? " " : amendResource.getCurrency().getName();
+				}
+				cuurencyValue.setValue(this.getAmend(txt, amendTxt));
+				
 				cuurencyValue.addStyleName("erp-form-control");
 
 				// ************* Line 4 *****************
 
 				Label priceshortform = new Label("Price Short Form:");
 				priceshortform.addStyleName("erp-control-label");
-				Label priceshortformValue = new Label(resourceItem.getPriceDetail());
+				Label priceshortformValue = new Label();
+				priceshortformValue.setContentMode(ContentMode.HTML);
+				txt = resourceItem.getPriceDetail();
+				amendTxt = "";
+				if (amendResource!=null){
+					amendTxt = amendResource.getPriceDetail();
+				}
+				priceshortformValue.setValue(this.getAmend(txt, amendTxt));
+				
 				priceshortformValue.addStyleName("erp-form-control");
 
 				// ************* Line 5 *****************
 				Label priceformula = new Label("Price Detail:");
 				priceformula.addStyleName("erp-control-label");
-				Label priceformulaValue = new Label(resourceItem.getPriceFormula());
+				Label priceformulaValue = new Label();
+				amendTxt = "";
+				txt = resourceItem.getPriceFormula();
+				if (amendResource!=null){
+					amendTxt = amendResource.getPriceFormula();
+				}
+				priceformulaValue.setContentMode(ContentMode.HTML);
+				priceformulaValue.setValue(this.getAmend(txt, amendTxt));
+				
 				priceformulaValue.addStyleName("erp-form-control");
 
 				// ************* Line 6 *****************
@@ -2010,29 +2082,61 @@ public class ContractDetailMainView extends CustomComponent {
 				Label laycanStartDateLabel = new Label("Laycan Start Date:");
 				laycanStartDateLabel.addStyleName("erp-control-label");
 
-				Label laycanStartDateValue;
-				if (resourceItem.getLaycanStartDate() != null)
-					laycanStartDateValue = new Label(sdfhms.format(resourceItem.getLaycanStartDate()));
-				else
-					laycanStartDateValue = new Label();
+				Label laycanStartDateValue = new Label();
+				laycanStartDateValue.setContentMode(ContentMode.HTML);
+				txt = "";
+				amendTxt = "";
+				if (resourceItem.getLaycanStartDate() != null){
+					txt = sdfhms.format(resourceItem.getLaycanStartDate());
+				}
+				if (amendResource!=null){
+					if (amendResource.getLaycanStartDate()!=null){
+						amendTxt = sdfhms.format(amendResource.getLaycanStartDate());
+					}else{
+						amendTxt=" ";
+					}
+				}
+				laycanStartDateValue.setValue(this.getAmend(txt, amendTxt));
+				
 				laycanStartDateValue.addStyleName("erp-form-control");
 
 				// Laycan End Date
 				Label laycanEndDateLabel = new Label("Laycan End Date:");
 				laycanEndDateLabel.addStyleName("erp-control-label");
-				Label laycanEndDateValue;
-				if (resourceItem.getLaycanEndDate() != null)
-					laycanEndDateValue = new Label(sdfhms.format(resourceItem.getLaycanEndDate()));
-				else
-					laycanEndDateValue = new Label();
+				Label laycanEndDateValue =  new Label();
+				laycanEndDateValue.setContentMode(ContentMode.HTML);
+				txt = "";
+				amendTxt = "";
+				if (resourceItem.getLaycanEndDate() != null){
+					txt = sdfhms.format(resourceItem.getLaycanEndDate());
+				}
+				if (amendResource!=null){
+					if (amendResource.getLaycanEndDate()!=null){
+						amendTxt =  sdfhms.format(amendResource.getLaycanEndDate());
+					}else{
+						amendTxt=" ";
+					}
+				}
+				laycanEndDateValue.setValue(this.getAmend(txt, amendTxt));
+				
 				laycanEndDateValue.addStyleName("erp-form-control");
 
 				// ************* Line 7 *****************
 				// Load Port
 				Label loadPortLabel = new Label("Load Port:");
 				loadPortLabel.addStyleName("erp-control-label");
-				Label loadPortValue = new Label(
-						resourceItem.getLoadPort() == null ? "" : resourceItem.getLoadPort().getName());
+				Label loadPortValue = new Label();
+				
+				loadPortValue.setContentMode(ContentMode.HTML);
+				
+				txt = resourceItem.getLoadPort() == null ? "" : resourceItem.getLoadPort().getName();
+				amendTxt = "";
+				if (amendResource!=null){
+					amendTxt =  resourceItem.getLoadPort() == null ? " " : resourceItem.getLoadPort().getName();
+				}
+				
+				loadPortValue.setValue(this.getAmend(txt , amendTxt));
+				
 				loadPortValue.addStyleName("erp-form-control");
 
 				// Load Start Date
@@ -2061,8 +2165,17 @@ public class ContractDetailMainView extends CustomComponent {
 				// Discharging Port
 				Label dischargingPortLabel = new Label("Discharging Port:");
 				dischargingPortLabel.addStyleName("erp-control-label");
-				Label dischargingPortValue = new Label(
-						resourceItem.getDischargingPort() == null ? "" : resourceItem.getDischargingPort().getName());
+				Label dischargingPortValue = new Label();
+				dischargingPortValue.setContentMode(ContentMode.HTML);
+				
+				txt = resourceItem.getDischargingPort() == null ? "" : resourceItem.getDischargingPort().getName();
+				amendTxt = "";
+				
+				if (amendResource!=null){
+					amendTxt = amendResource.getDischargingPort() == null ? " " : amendResource.getDischargingPort().getName();
+				}
+				dischargingPortValue.setValue(this.getAmend(txt, amendTxt));
+				
 				dischargingPortValue.addStyleName("erp-form-control");
 
 				// Discharge End Date
@@ -2081,37 +2194,77 @@ public class ContractDetailMainView extends CustomComponent {
 				// Incoterms
 				Label incotermsLabel = new Label("Incoterms:");
 				incotermsLabel.addStyleName("erp-control-label");
-				Label incotermsValue = new Label(
-						resourceItem.getIncoterms() == null ? "" : resourceItem.getIncoterms().getName());
+				Label incotermsValue = new Label();
+				incotermsValue.setContentMode(ContentMode.HTML);
+				txt = resourceItem.getIncoterms() == null ? "" : resourceItem.getIncoterms().getName();
+				amendTxt = "";
+				
+				if (amendResource!=null){
+					amendTxt = amendResource.getIncoterms() == null ? " " : amendResource.getIncoterms().getName();
+				}
+				incotermsValue.setValue(this.getAmend(txt, amendTxt));
+				
 				incotermsValue.addStyleName("erp-form-control");
 				incotermsValue.setWidth("100%");
 
 				// Settlement
 				Label settlementLabel = new Label("Weight Settlement:");
 				settlementLabel.addStyleName("erp-control-label");
-				Label settlementValue = new Label(
-						resourceItem.getSettlement() == null ? "" : resourceItem.getSettlement().getName());
+				Label settlementValue = new Label();
+				settlementValue.setContentMode(ContentMode.HTML);
+				
+				txt = resourceItem.getSettlement() == null ? "" : resourceItem.getSettlement().getName();
+				amendTxt = "";
+				
+				if (amendResource!=null){
+					amendTxt = amendResource.getSettlement() == null ? " " : amendResource.getSettlement().getName();
+				}
+				settlementValue.setValue(this.getAmend(txt, amendTxt));
+				
 				settlementValue.addStyleName("erp-form-control");
 				settlementValue.setWidth("100%");
 
 				Label priceUintLabel = new Label("Uint Settlement:");
 				priceUintLabel.addStyleName("erp-control-label");
-				Label priceUintValue = new Label(
-						resourceItem.getPriceUint() == null ? "" : resourceItem.getPriceUint().getName());
+				Label priceUintValue = new Label();
+				priceUintValue.setContentMode(ContentMode.HTML);
+				txt = resourceItem.getPriceUint() == null ? "" : resourceItem.getPriceUint().getName();
+				amendTxt = "";
+				
+				if (amendResource!=null){
+					amendTxt =  amendResource.getPriceUint() == null ? " " : amendResource.getPriceUint().getName();
+				}
+				priceUintValue.setValue(this.getAmend(txt, amendTxt));
+				
 				priceUintValue.addStyleName("erp-form-control");
 				priceUintValue.setWidth("100%");
 
 				Label feSettlementLabel = new Label("Fe Settlement:");
 				feSettlementLabel.addStyleName("erp-control-label");
-				Label feSettlementValue = new Label(
-						resourceItem.getFeSettlement() == null ? "" : resourceItem.getFeSettlement().getName());
+				Label feSettlementValue = new Label();
+				feSettlementValue.setContentMode(ContentMode.HTML);
+				txt = resourceItem.getFeSettlement() == null ? "" : resourceItem.getFeSettlement().getName();
+				amendTxt = "";
+				if (amendResource!=null){
+					amendTxt = amendResource.getFeSettlement() == null ? " " : amendResource.getFeSettlement().getName();
+				}
+				feSettlementValue.setValue(this.getAmend(txt, amendTxt));
+				
 				feSettlementValue.addStyleName("erp-form-control");
 				feSettlementValue.setWidth("100%");
 
 				Label chemicalSettlementLabel = new Label("Chemical Settlement:");
 				chemicalSettlementLabel.addStyleName("erp-control-label");
-				Label chemicalSettlementValue = new Label(resourceItem.getChemicalSettlement() == null ? ""
-						: resourceItem.getChemicalSettlement().getName());
+				Label chemicalSettlementValue = new Label();
+				chemicalSettlementValue.setContentMode(ContentMode.HTML);
+				txt = resourceItem.getChemicalSettlement() == null ? "": resourceItem.getChemicalSettlement().getName();
+				amendTxt = "";
+				if (amendResource!=null){
+					amendTxt = amendResource.getChemicalSettlement() == null ? " ": amendResource.getChemicalSettlement().getName();
+				}
+				
+				chemicalSettlementValue.setValue(this.getAmend(txt, amendTxt));
+				
 				chemicalSettlementValue.addStyleName("erp-form-control");
 				chemicalSettlementValue.setWidth("100%");
 
@@ -2130,8 +2283,14 @@ public class ContractDetailMainView extends CustomComponent {
 				// Floor Price Details
 				Label floorPriceDetailsLabel = new Label("Floor Price Details:");
 				floorPriceDetailsLabel.addStyleName("erp-control-label");
-				Label floorPriceDetailsValue = new Label(
-						resourceItem.getFloorPriceDetails() == null ? "" : resourceItem.getFloorPriceDetails());
+				Label floorPriceDetailsValue = new Label();
+				floorPriceDetailsValue.setContentMode(ContentMode.HTML);
+				txt = resourceItem.getFloorPriceDetails() == null ? "" : resourceItem.getFloorPriceDetails();
+				amendTxt = "";
+				if (amendResource!=null){
+					amendTxt = amendResource.getFloorPriceDetails() == null ? " " : amendResource.getFloorPriceDetails();
+				}
+				floorPriceDetailsValue.setValue(this.getAmend(txt, amendTxt));
 				floorPriceDetailsValue.addStyleName("erp-form-control");
 				floorPriceDetailsValue.setWidth("100%");
 
@@ -2139,77 +2298,158 @@ public class ContractDetailMainView extends CustomComponent {
 				// Notes
 				Label memoLabel = new Label("Notes:");
 				memoLabel.addStyleName("erp-control-label");
-				Label memoValue = new Label(resourceItem.getMemo() == null ? "" : resourceItem.getMemo());
+				Label memoValue = new Label();
+				memoValue.setContentMode(ContentMode.HTML);
+				txt = resourceItem.getMemo() == null ? "" : resourceItem.getMemo();
+				amendTxt = "";
+				
+				if (amendResource!=null){
+					amendTxt = amendResource.getMemo() == null ? " " : amendResource.getMemo();
+				}
+				memoValue.setValue(this.getAmend(txt, amendTxt));
+				
 				memoValue.addStyleName("erp-form-control");
 				memoValue.setWidth("100%");
 
 				// Turntime
 				Label turntimeLabel = new Label("Turntime:");
 				turntimeLabel.addStyleName("erp-control-label");
-				Label turntimeValue = new Label(resourceItem.getTurntime() == null ? "" : resourceItem.getTurntime());
+				Label turntimeValue = new Label();
+				turntimeValue.setContentMode(ContentMode.HTML);
+				txt = resourceItem.getTurntime() == null ? "" : resourceItem.getTurntime();
+				amendTxt = "";
+
+				if (amendResource!=null){
+					amendTxt =  amendResource.getTurntime() == null ? " " : amendResource.getTurntime();
+				}
+				turntimeValue.setValue(this.getAmend(txt, amendTxt));
+				
 				turntimeLabel.addStyleName("erp-form-control");
 
 				// Demurrage Rate
 				Label demurrageRateLabel = new Label("Demurrage Rate:");
 				demurrageRateLabel.addStyleName("erp-control-label");
-				Label demurrageRateValue = new Label(
-						resourceItem.getDemurrageRate() == null ? "" : resourceItem.getDemurrageRate().toString());
+				Label demurrageRateValue = new Label();
+				demurrageRateValue.setContentMode(ContentMode.HTML);
+				txt = resourceItem.getDemurrageRate() == null ? "" : resourceItem.getDemurrageRate().toString();
+				amendTxt = "";
+				if (amendResource!=null){
+					amendTxt =  amendResource.getDemurrageRate() == null ? " " : amendResource.getDemurrageRate().toString();
+				}
+				demurrageRateValue.setValue(this.getAmend(txt, amendTxt));
 				demurrageRateLabel.addStyleName("erp-form-control");
 
 				// Latest shipment Date
 				Label latestShipmentDateLabel = new Label("Latest shipment Date:");
 				latestShipmentDateLabel.addStyleName("erp-control-label");
-				Label latestShipmentDateValue;
-				if (resourceItem.getLatestShipmentDate() != null)
-					latestShipmentDateValue = new Label(sdfhms.format(resourceItem.getLatestShipmentDate()));
-				else
-					latestShipmentDateValue = new Label();
+				Label latestShipmentDateValue = new Label();
+				latestShipmentDateValue.setContentMode(ContentMode.HTML);
+				txt = "";
+				amendTxt = "";
+				if (resourceItem.getLatestShipmentDate() != null){
+					txt = sdfhms.format(resourceItem.getLatestShipmentDate());
+				}
+				if (amendResource!=null){
+					if (amendResource.getLatestShipmentDate() != null){
+						amendTxt =  sdfhms.format(amendResource.getLatestShipmentDate());
+					}else{
+						amendTxt=" ";
+					}
+				}
+				latestShipmentDateValue.setValue(this.getAmend(txt, amendTxt));
+
 				latestShipmentDateValue.addStyleName("erp-form-control");
 
 				// Latest Arrival Period
 				Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period:");
 				latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
-				Label latestArrivalPeriodDateValue;
-				if (resourceItem.getLatestArrivalPeriodDate() != null)
-					latestArrivalPeriodDateValue = new Label(sdfhms.format(resourceItem.getLatestArrivalPeriodDate()));
-				else
-					latestArrivalPeriodDateValue = new Label();
+				Label latestArrivalPeriodDateValue=new Label();
+				latestArrivalPeriodDateValue.setContentMode(ContentMode.HTML);
+				txt = "";
+				amendTxt = "";
+				if (resourceItem.getLatestArrivalPeriodDate() != null){
+					txt = sdfhms.format(resourceItem.getLatestArrivalPeriodDate());
+				}
+				if (amendResource!=null){
+					if (amendResource.getLatestArrivalPeriodDate() != null){
+						amendTxt =  sdfhms.format(amendResource.getLatestArrivalPeriodDate());
+					}else{
+						amendTxt=" ";
+					}
+				}
+				latestArrivalPeriodDateValue.setValue(this.getAmend(txt, amendTxt));
+				
 				latestArrivalPeriodDateValue.addStyleName("erp-form-control");
 
 				// latestLcDate
 				Label latestLcDateLabel = new Label(StringConstants.LATEST_LC_DATE);
 				latestLcDateLabel.addStyleName("erp-control-label");
-				Label latestLcDateValue;
+				Label latestLcDateValue = new Label();
+				latestLcDateValue.setContentMode(ContentMode.HTML);
+				txt = "";
+				amendTxt = "";
 				if (resourceItem.getLatestLcDate() == null) {
-					latestLcDateValue = new Label();
-				} else {
-					latestLcDateValue = new Label(sdfhms.format(resourceItem.getLatestLcDate()));
+					txt = sdfhms.format(resourceItem.getLatestLcDate());
 				}
+				if (amendResource!=null){
+					if (amendResource.getLatestLcDate() != null){
+						amendTxt =  sdfhms.format(amendResource.getLatestLcDate());
+					}else{
+						amendTxt=" ";
+					}
+				}
+				latestLcDateValue.setValue(this.getAmend(txt, amendTxt));
+				
 				latestLcDateValue.addStyleName("erp-form-control");
 
 				// latestLcDateDesc
 				Label latestLcDateDescLabel = new Label(StringConstants.LATEST_LC_DATE_DESC);
 				latestLcDateDescLabel.addStyleName("erp-control-label");
-				Label latestLcDateDescValue = new Label(
-						resourceItem.getLatestLcDateDesc() == null ? "" : resourceItem.getLatestLcDateDesc());
+				Label latestLcDateDescValue = new Label();
+				latestLcDateDescValue.setContentMode(ContentMode.HTML);
+				
+				txt = resourceItem.getLatestLcDateDesc() == null ? "" : resourceItem.getLatestLcDateDesc();
+				amendTxt = "";
+				if (amendResource!=null){
+					amendTxt = amendResource.getLatestLcDateDesc() == null ? " " : amendResource.getLatestLcDateDesc();
+				}
+				latestLcDateDescValue.setValue(this.getAmend(txt, amendTxt));
+				
 				latestLcDateDescValue.addStyleName("erp-form-control");
 
 				// latestCiqDate
 				Label latestCiqDateLabel = new Label(StringConstants.LATEST_CIQ_DATE);
 				latestCiqDateLabel.addStyleName("erp-control-label");
-				Label latestCiqDateValue;
-				if (resourceItem.getLatestCiqDate() == null) {
-					latestCiqDateValue = new Label();
-				} else {
-					latestCiqDateValue = new Label(sdfhms.format(resourceItem.getLatestCiqDate()));
+				Label latestCiqDateValue= new Label();
+				latestCiqDateValue.setContentMode(ContentMode.HTML);
+				txt = "";
+				amendTxt = "";
+				if (resourceItem.getLatestCiqDate() != null) {
+					txt = sdfhms.format(resourceItem.getLatestCiqDate());
 				}
+				if (amendResource!=null){
+					if (amendResource.getLatestCiqDate() != null){
+						amendTxt =  sdfhms.format(amendResource.getLatestCiqDate());
+					}else{
+						amendTxt=" ";
+					}
+				}
+				latestCiqDateValue.setValue(this.getAmend(txt, amendTxt));
+				
 				latestCiqDateValue.addStyleName("erp-form-control");
 
 				// latestCiqDateDesc
 				Label latestCiqDateDescLabel = new Label(StringConstants.LATEST_CIQ_DATE_DESC);
 				latestCiqDateDescLabel.addStyleName("erp-control-label");
-				Label latestCiqDateDescValue = new Label(
-						resourceItem.getLatestCiqDateDesc() == null ? "" : resourceItem.getLatestCiqDateDesc());
+				Label latestCiqDateDescValue = new Label();
+				latestCiqDateDescValue.setContentMode(ContentMode.HTML);
+				txt = resourceItem.getLatestCiqDateDesc() == null ? "" : resourceItem.getLatestCiqDateDesc();
+				amendTxt = "";
+				if (amendResource!=null){
+					amendTxt = amendResource.getLatestLcDateDesc() == null ? " " : amendResource.getLatestLcDateDesc();
+				}
+				latestCiqDateDescValue.setValue(this.getAmend(txt, amendTxt));
+				
 				latestCiqDateDescValue.addStyleName("erp-form-control");
 
 				// preInsurance
@@ -3299,7 +3539,7 @@ public class ContractDetailMainView extends CustomComponent {
 //	}
 	
 	private String getAmend(String txt,String amendTxt){
-		if (amendTxt != null&&!amendTxt.trim().equals("")&&!amendTxt.equals(txt)){
+		if (amendTxt != null&&!amendTxt.equals("")&&!amendTxt.equals(txt)){
 			return "<span class=\"erp-txt-lineth erp-txt-red\">"+txt+"</span>"+amendTxt;
 		}
 		else {
