@@ -697,84 +697,69 @@ public class AddContractCostWindow extends Window {
 
 		Contractresource contractresource = contractresourceService.findByResourceRef(costCenter);
 
-		if (contractCost == null) {
-			contractCost = new ContractCost();
+        if (contractCost == null) {
+            contractCost = new ContractCost();
+            contractCost.setContract(contract);
+            contractCost.setPayedAmount(0.0);
+            contractCost.setRequestedAmount(0.0);
+        }
+        
+        contractCost.setContractresource(contractresource);
 
-			contractCost.setContract(contract);
-			contractCost.setPayedAmount(0.0);
-			contractCost.setRequestedAmount(0.0);
-		}
-		
-		Item status = new Item();
+        if (contractCost.getId() == null) {
+            contractCost.setCreateBy(getCurrentUser());
+            contractCost.setCreateTime(new Date());
+        }
+        
+        contractCost.setUpdateBy(getCurrentUser());
+        contractCost.setUpdateTime(new Date());
+        
+        Item status = new Item();
 		status.setId(statusId);
 		contractCost.setStatus(status);
-
-		if (contractCost.getId() == null) {
-			contractCost.setCreateBy(getCurrentUser());
-			contractCost.setCreateTime(new Date());
-		}
-
-		contractCost.setUpdateBy(getCurrentUser());
-		contractCost.setUpdateTime(new Date());
-		contractCost.setDate(costDateValue.getValue());
-
-			if (paymentRoleValue.getValue() != null)
-				contractCost.setPaymentRole((Item) paymentRoleValue.getValue());
-
-
-		contractCost.setContractresource(contractresource);
-
-		if (counterpartyValue.getValue() != null)
-			contractCost.setCompany((Company) counterpartyValue.getValue());
-
-			contractCost = contractCostService.save(contractCost);
-			// 1.保存Cost
-			// contractCostService.save(contractCost);
-
-			// 关联当时创建合同 时 事件的event_id
-			ContractShipmentEvent contractShipment = contractShipmentEventService
-					.findByContractAndEventName(contractCost.getContract(), "Contract Create");
-
-			// 3.保存付款及Event之后保存附件
-			for (ContractEventFile contractEventFile : contractEventFileList) {
-				contractEventFile.setEventLinkId(contractCost.getId());
-				contractEventFile.setContractShipmentEvent(contractShipment);
-
-				byte[] contractMap = contractEventFileMap.get(contractEventFile);
-				// 上传到FTP
-				ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
-				// 保存到库
-				contractEventFileService.save(contractEventFile);
-			}
-
-		if (!StringUtils.isTrimEmpty(unitPriceValue.getValue()))
-			contractCost.setUnit_price(new Double(unitPriceValue.getValue()));
-
-		if (quantityValue.getValue() != null && (!quantityValue.getValue().equals("")))
-			contractCost.setQuantity(new Double(quantityValue.getValue()));
-
-		if (amountValue.getValue() != null && (!amountValue.getValue().equals("")))
-			contractCost.setAmount(new Double(amountValue.getValue()));
-
-		if (!costCenter.equals(contract.getContractId())) {
-			contractCost.setContractresource(contractresource);
-		}
-
-		// 关联当时创建合同 时  事件的event_id
-		contractShipment = contractShipmentEventService.findByContractAndEventName(contractCost.getContract(), "Contract Create");
-
-
-		// 3.保存付款及Event之后保存附件
-		for(ContractEventFile contractEventFile:contractEventFileList){
-			contractEventFile.setEventLinkId(contractCost.getId());
-			contractEventFile.setContractShipmentEvent(contractShipment);
-
-			byte[] contractMap = contractEventFileMap.get(contractEventFile);
-			// 上传到FTP
-			ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
-			// 保存到库
-			contractEventFileService.save(contractEventFile);
-		}
+        
+        if (costTypeValue.getValue() != null)
+            contractCost.setCostType((Item) costTypeValue.getValue());
+        
+        if (counterpartyValue.getValue() != null)
+            contractCost.setCompany((Company) counterpartyValue.getValue());
+        
+        contractCost.setDate(costDateValue.getValue());
+        
+        if (unitPriceValue.getValue() != null && (!unitPriceValue.getValue().equals("")))
+            contractCost.setUnit_price(new Double(unitPriceValue.getValue()));
+        
+        if (quantityValue.getValue() != null && (!quantityValue.getValue().equals("")))
+            contractCost.setQuantity(new Double(quantityValue.getValue()));
+        
+        if (amountValue.getValue() != null && (!amountValue.getValue().equals("")))
+            contractCost.setAmount(new Double(amountValue.getValue()));
+        
+        if (currencyValue.getValue() != null)
+            contractCost.setCurrency((Item) currencyValue.getValue());
+        
+        if (!detailValue.getValue().trim().equals(""))
+            contractCost.setDetail(detailValue.getValue());
+        
+        if (paymentTermValue.getValue() != null)
+            contractCost.setPaymentTerm((Item) paymentTermValue.getValue());
+        
+        // 1.保存Cost
+        contractCost = contractCostService.save(contractCost);
+          
+        // 关联当时创建合同 时  事件的event_id
+        ContractShipmentEvent contractShipment = contractShipmentEventService.findByContractAndEventName(contractCost.getContract(), "Contract Create");
+		
+        // 3.保存付款及Event之后保存附件
+        for(ContractEventFile contractEventFile:contractEventFileList){
+            contractEventFile.setEventLinkId(contractCost.getId());
+            contractEventFile.setContractShipmentEvent(contractShipment);
+            byte[] contractMap = contractEventFileMap.get(contractEventFile);
+            // 上传到FTP
+            ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
+            // 保存到库
+            contractEventFileService.save(contractEventFile);
+        }
 	}
 
 	public void initNewCost(Contract contract, int costTypeId) {

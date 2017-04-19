@@ -791,10 +791,9 @@ public class AddCostWindow extends Window {
 		
 		if(paymentRoleValue.getValue() !=null)
 			contractCost.setPaymentRole((Item)paymentRoleValue.getValue());
-		
 
 		// 1.保存Cost
-		contractCostService.save(contractCost);
+		contractCost = contractCostService.save(contractCost);
 
 		// 关联当时创建合同 时  事件的event_id
 		ContractShipmentEvent contractShipment = contractShipmentEventService.findByContractAndEventName(contractCost.getContract(), "Contract Create");
