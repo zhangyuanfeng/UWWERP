@@ -46,7 +46,7 @@ public class ItemConstants {
 	// 合同附件类型
 	public static final int GROUP_ATTACHMENT_TYPE = 66;
 	// 附件草稿类型
-	public static final int ITWM_ATTACHMENT_Contract_Draft  = 278;
+	public static final int ITWM_ATTACHMENT_Contract_Draft = 278;
 	// 附件签订类型
 	public static final int ITWM_ATTACHMENT_Signed_Contract = 279;
 	// 贸易术语
@@ -85,15 +85,15 @@ public class ItemConstants {
 
 	public static final int GROUP_QP_EVENT_TYPE = 54;
 
-	//银行信用
+	// 银行信用
 	public static final int GROUP_Bank_Credit_Type = 60;
-	
+
 	public static final int GROUP_SETTLEMENT_TIMES = 69;
 
-	//Movement Type 
+	// Movement Type
 	public static final int Movement_Type = 55;
-	
-	//催款单类型
+
+	// 催款单类型
 	public static final int Group_DN_Type = 62;
 
 	/******************************************************************************/
@@ -127,16 +127,16 @@ public class ItemConstants {
 	// 信用证申请中
 	public static final int ITEM_LC_Submited = 148;
 	// 信用证申请中
-	public static final int ITEM_LC_BANK_REJECT= 151;
+	public static final int ITEM_LC_BANK_REJECT = 151;
 	// 信用证申请中
-	public static final int ITEM_LC_BANK_Cancel= 123;
+	public static final int ITEM_LC_BANK_Cancel = 123;
 
-	//信用证改证申请
-	public static final int ITEM_LC_AMEND=254;
-	//信用证改证申请
-	public static final int ITEM_LC_IMPORT=272;
-	//信用证改证申请
-	public static final int ITEM_LC_EXPORT=273;
+	// 信用证改证申请
+	public static final int ITEM_LC_AMEND = 254;
+	// 信用证改证申请
+	public static final int ITEM_LC_IMPORT = 272;
+	// 信用证改证申请
+	public static final int ITEM_LC_EXPORT = 273;
 
 	// 信用证银行拒绝
 	public static final int ITEM_Bank_Rejected = 151;
@@ -171,29 +171,29 @@ public class ItemConstants {
 	// 取消付款
 	public static final int ITEM_PAYMENT_CANCEL = 68;
 	// 申请付款
-	public static final int ITEM_PAYMENT_REQUEST = 36;	
+	public static final int ITEM_PAYMENT_REQUEST = 36;
 	// 待付款
-	public static final int ITEM_APPROVED=37;
+	public static final int ITEM_APPROVED = 37;
 	// 付款Reject
 	public static final int ITEM_PAYMENT_REJECT = 40;
 	// 收到付款
-	public static final int ITEM_PAYMENT_RECEIEVED=246;	
-	//收款
-	public static final int ITEM_PAYMENT_ROLE_DEBET=192;
-	//付款
-	public static final int ITEM_PAYMENT_ROLE_CREDIT=191;
+	public static final int ITEM_PAYMENT_RECEIEVED = 246;
+	// 收款
+	public static final int ITEM_PAYMENT_ROLE_DEBET = 192;
+	// 付款
+	public static final int ITEM_PAYMENT_ROLE_CREDIT = 191;
 
-	//payment term
-	//payment term TT
-	public static final int ITEM_PAYMENT_TERM_TT=167;
-	//payment term TR
-	public static final int ITEM_PAYMENT_TERM_TR=169;
-	//payment term MIX
-	public static final int ITEM_PAYMENT_TERM_MIX=276;
-	
-	public static final int ITEM_LB_PENDING_APPROVE=266;
-	public static final int ITEM_LB_APPROVED=267;
-	
+	// payment term
+	// payment term TT
+	public static final int ITEM_PAYMENT_TERM_TT = 167;
+	// payment term TR
+	public static final int ITEM_PAYMENT_TERM_TR = 169;
+	// payment term MIX
+	public static final int ITEM_PAYMENT_TERM_MIX = 276;
+
+	public static final int ITEM_LB_PENDING_APPROVE = 266;
+	public static final int ITEM_LB_APPROVED = 267;
+
 	// 采购费
 	public static final int ITEM_Provisional_Price_Cost = 29;
 
@@ -225,7 +225,7 @@ public class ItemConstants {
 
 	public static final int CONTRACT_STATUS_ContractCancel = 8;
 
-	public static final int CONTRACT_STATUS_OLDDRAFT=16;
+	public static final int CONTRACT_STATUS_OLDDRAFT = 16;
 
 	public static final int PRICE_INDEX_WMT = 4;
 
@@ -278,11 +278,11 @@ public class ItemConstants {
 	public static final int ITEM_LOI = 174;
 	// 合同事件-装货
 	public static final int ITEM_DISPORT_RESULTS = 20;
-	//装船	
-	public static final int  LOADING_QUANTITY=18;
+	// 装船
+	public static final int LOADING_QUANTITY = 18;
 
-	//合同创建
-	public static final int CONTRACT_CREATE=26;
+	// 合同创建
+	public static final int CONTRACT_CREATE = 26;
 
 	// 合同事件-报船
 	public static final int ITEM_VESSEL_MOVEMENT = 224;
@@ -290,8 +290,8 @@ public class ItemConstants {
 	// 装船
 	public static final int ITEM_LOADING_QUANTITY = 18;
 
-	//信用证到单Notice of Arrival
-	public static final int  ITEM_NOTICE_OF_ARRIVAL=253;
+	// 信用证到单Notice of Arrival
+	public static final int ITEM_NOTICE_OF_ARRIVAL = 253;
 
 	// ***************************************************************
 
@@ -333,12 +333,12 @@ public class ItemConstants {
 
 	public static final int COMPANY_PSU = 1;
 
-	//审批组中对应的manager
-	public static final int ITEM_MANAGER=126;
-	//审批组中对应的Number
-	public static final int ITEM_MEMBER=51;
-	//审批组中对应的Admin
-	public static final int ITEM_ADMIN=52;
+	// 审批组中对应的manager
+	public static final int ITEM_MANAGER = 126;
+	// 审批组中对应的Number
+	public static final int ITEM_MEMBER = 51;
+	// 审批组中对应的Admin
+	public static final int ITEM_ADMIN = 52;
 
 	public static final int ITEM_Market_Index = 14;
 
@@ -354,9 +354,9 @@ public class ItemConstants {
 	public static final int ITEM_INVOICE_DEBET_NOTE = 157;
 	// 付款发票
 	public static final int ITEM_INVOICE_CREDIT_NOTE = 158;
-	
-	//AR 催款单类型
+
+	// AR 催款单类型
 	public static final int ITEM_COST_AR = 260;
-	//AP 催款单类型
+	// AP 催款单类型
 	public static final int ITEM_COST_AP = 261;
 }
