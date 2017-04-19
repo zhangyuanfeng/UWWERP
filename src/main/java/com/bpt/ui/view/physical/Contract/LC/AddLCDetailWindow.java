@@ -266,9 +266,9 @@ public class AddLCDetailWindow extends Window {
 		table.setColumnHeader("allquantity","Quantity");
 		table.setColumnHeader("price","Provisional Price");
 		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
-		table.setColumnHeader("dryPrice","Dry Metric Ton Price");
+//		table.setColumnHeader("dryPrice","Dry Metric Ton Price");
+		table.setColumnHeader("priceUint","Uint Settlement");
 		table.setColumnHeader("totalamount","Total Amount");
-		//		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 		table.setColumnHeader("action","Action");
 
 		table.addContainerProperty("contractRef", Label.class, null);
@@ -278,23 +278,26 @@ public class AddLCDetailWindow extends Window {
 		table.addContainerProperty("allquantity",HorizontalLayout.class, null);
 		table.addContainerProperty("price",TextField.class, null);
 		table.addContainerProperty("ppCalculation",TextField.class, null);
-		table.addContainerProperty("dryPrice",TextField.class, null);
+		table.addContainerProperty("priceUint",Label.class, null);
 		table.addContainerProperty("totalamount",Label.class, null);
-		//		table.addContainerProperty("latestShipmentDate",DateField.class, null);
 		table.addContainerProperty("action", Button.class, null);
 
-		//		table.setVisibleColumns("contractRef","resourceRef","quantity","balquantity", "allquantity","price","ppCalculation","totalamount","latestShipmentDate","action");
-		table.setVisibleColumns("contractRef","resourceRef","quantity","balquantity", "allquantity","price","ppCalculation","dryPrice","totalamount","action");
+		table.setVisibleColumns("contractRef","resourceRef","quantity","balquantity", "allquantity","price","ppCalculation","priceUint","totalamount","action");
 
 		for(LcResourceMapping LCDetail:LCDetailList){
 			Label contractRef = new Label(LCDetail.getResource().getContract().getContractId());
 			Label resourceRef = new Label(LCDetail.getResource().getResourceRef());
-			DecimalFormat format = new DecimalFormat("0.00");
-			Label quantity = new Label(format.format(LCDetail.getResource().getQuantity()));
+			
+			DecimalFormat qtyFormat = new DecimalFormat("############0.000");
+			DecimalFormat format = new DecimalFormat("############0.00");
+			DecimalFormat priceFormat = new DecimalFormat("############0.00000");
+			
+			Double quantityValue = LCDetail.getResource().getQuantity() == null ? 0D : LCDetail.getResource().getQuantity();
+			Label quantity = new Label(qtyFormat.format(quantityValue));
+			
 			Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
 			Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
-
-			List<Item> status = new Vector();
+			List<Item> status = new Vector<>();
 			status.add(stausBank);
 			status.add(stausCancel);
 			Double bal = LCDetail.getResource().getQuantity() == null ? 0D : LCDetail.getResource().getQuantity();
@@ -306,18 +309,20 @@ public class AddLCDetailWindow extends Window {
 			}
 			if(used !=null)
 				bal = bal - used;
-			Label balquantity = new Label(format.format(bal));
+			Label balquantity = new Label(qtyFormat.format(bal));
 
 			HorizontalLayout quantityLayout = new HorizontalLayout();
 
 			TextField allquantity = new TextField();
 			quantityLayout.addComponent(allquantity);
 			allquantity.setId("quantity");
-			allquantity.setValue(NumberUtils.doubleToString(LCDetail.getQunatity()));
 			allquantity.setRequired(true);
 			allquantity.setRequiredError("Quantity can not be null.");
-			allquantity.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,2})?$", "Quantity must be a decimal up to two places precision"));
+			allquantity.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$", "Quantity must be a decimal up to five places precision"));
 
+			Double qunatity = LCDetail.getQunatity() == null ? 0D : LCDetail.getQunatity();
+			allquantity.setValue(qtyFormat.format(qunatity));
+			
 			Label plus = new Label("+");
 			quantityLayout.addComponent(plus);
 			quantityLayout.setComponentAlignment(plus, Alignment.MIDDLE_RIGHT);
@@ -325,12 +330,14 @@ public class AddLCDetailWindow extends Window {
 			TextField positive = new TextField();
 			quantityLayout.addComponent(positive);
 			positive.setId("positive");
-			positive.setValue(LCDetail.getPositiveTolerance() == null ? "0" : NumberUtils.doubleToString(LCDetail.getPositiveTolerance()));
 			positive.setWidth("50px");
 			positive.setRequired(true);
 			positive.setRequiredError("Quantity Positive Tolerance can not be null.");
 			positive.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "Quantity Positive Tolerance must be a decimal up to two places precision"));
-
+			
+			Double PositiveTolerance = LCDetail.getPositiveTolerance() == null ? 0D : LCDetail.getPositiveTolerance();
+			positive.setValue(format.format(PositiveTolerance));
+			
 			Label symbol = new Label("% / -");
 			quantityLayout.addComponent(symbol);
 			quantityLayout.setComponentAlignment(symbol, Alignment.MIDDLE_CENTER);
@@ -338,43 +345,33 @@ public class AddLCDetailWindow extends Window {
 			TextField negative = new TextField();
 			quantityLayout.addComponent(negative);
 			negative.setId("negative");
-			negative.setValue(LCDetail.getNegativeTolerance() == null ? "0" : NumberUtils.doubleToString(LCDetail.getNegativeTolerance()));
 			negative.setWidth("50px");
 			negative.setRequired(true);
 			negative.setRequiredError("Quantity Negative Tolerance can not be null.");
 			negative.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,2})?$", "Quantity Negative Tolerance must be a decimal up to two places precision"));
 
+			Double NegativeTolerance = LCDetail.getNegativeTolerance() == null ? 0D : LCDetail.getNegativeTolerance();
+			negative.setValue(format.format(NegativeTolerance));
+			
 			Label percent = new Label("%");
 			quantityLayout.addComponent(percent);
 			quantityLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
 
 			TextField price = new TextField();
-			price.setValue(NumberUtils.doubleToString(LCDetail.getAmount()));
 			price.setRequired(true);
 			price.setRequiredError("Provisional Price can not be null.");
-			price.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$", "Provisional Price must be a decimal up to four places precision"));
+			price.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$", "Provisional Price must be a decimal up to five places precision"));
 
-			BigDecimal priceValue = new BigDecimal(0);
-			if (LCDetail.getAmount() != null)
-				priceValue = new BigDecimal(LCDetail.getAmount());
-
-			PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
-    		ResourceComponent unitComponent = 
-    				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(LCDetail.getResource(), "Contract Value", unitIndex);
-    		
-    		BigDecimal moisture = new BigDecimal(0);
-    		if (unitComponent != null && unitComponent.getValue() != null)
-    			moisture = new BigDecimal(unitComponent.getValue());
-    		
-    		moisture = new BigDecimal(100).subtract(moisture);
-    		BigDecimal dryPriceValue = priceValue.multiply(new BigDecimal(100)).divide(moisture, 4, BigDecimal.ROUND_HALF_UP);
-    		
-    		TextField dryPrice = new TextField();
-    		dryPrice.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$", "Provisional Price must be a decimal up to four places precision"));
-    		dryPrice.setValue(format.format(dryPriceValue));
+			Double priceValue = LCDetail.getAmount() == null ? 0D : LCDetail.getAmount();
+			price.setValue(priceFormat.format(priceValue));
 			
-			Double totalAmount = LCDetail.getAmount()*LCDetail.getQunatity();
-			Label totalamount = new Label(format.format(totalAmount));
+    		Label priceUint = new Label();
+    		if (LCDetail.getResource().getPriceUint() != null)
+    			priceUint.setValue(LCDetail.getResource().getPriceUint().getName());
+    		
+			Double totalAmount = new BigDecimal(priceValue).multiply(new BigDecimal(qunatity))
+					.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
+			Label totalamount = new Label(qtyFormat.format(totalAmount));
 
 			TextField ppCalculation = new TextField();
 			ppCalculation.setRequired(true);
@@ -391,7 +388,6 @@ public class AddLCDetailWindow extends Window {
 
 			Button remove = new Button("Remove");
 
-			TextField flag = new TextField();
 			//先判断输入是否合法，再运算
 			price.addValueChangeListener(e -> {
 		        try {
@@ -406,75 +402,21 @@ public class AddLCDetailWindow extends Window {
 		        	price.validate();
 		        	submit.setEnabled(true);
 		        	
-		        	if(!StringUtils.isTrimEmpty(price.getValue())){
-		        		
-		        		BigDecimal priceTmp = new BigDecimal(price.getValue());
-		        		
-		        		if (flag.isReadOnly()) {
-		        			flag.setReadOnly(false);
-		        		} else {
-		        			flag.setReadOnly(true);
-		        			
-		        			BigDecimal moistureTmp = new BigDecimal(0);
-			        		if (unitComponent != null && unitComponent.getValue() != null)
-			        			moistureTmp = new BigDecimal(unitComponent.getValue());
-			        		
-			        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
-			        		BigDecimal dryPriceTmp = priceTmp.multiply(new BigDecimal(100)).divide(moistureTmp, 4, BigDecimal.ROUND_HALF_UP);
-			        		
-			    			dryPrice.setValue(format.format(dryPriceTmp));
-		        		}
-		    			
-		    			if (!StringUtils.isTrimEmpty(allquantity.getValue())) {
-		    				Double newtotalAmount = priceTmp.multiply(new BigDecimal(allquantity.getValue())).doubleValue();
-							totalamount.setValue(format.format(newtotalAmount));
+		        	if (!StringUtils.isTrimEmpty(allquantity.getValue()) && !StringUtils.isTrimEmpty(price.getValue())) {
+						if((allquantity.getValue().matches("^[-+]?[0-9]+(.\\d{0,5})?"))){
+							BigDecimal priceTmp = new BigDecimal(price.getValue());
+							Double newtotalAmount = priceTmp.multiply(new BigDecimal(allquantity.getValue()))
+									.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
+							totalamount.setValue(qtyFormat.format(newtotalAmount));
+						} else {
+							NotificationUtil.error("Quantity must be a decimal up to five places precision");
+							return;
 						}
 					}
 
 				} catch (InvalidValueException e2) {
 					NotificationUtil.error(e2.getMessage());
 					price.setValidationVisible(true);
-					submit.setEnabled(false);
-					return;
-				}
-			});
-
-			dryPrice.addValueChangeListener(e -> {
-		        try {
-		        	String value = dryPrice.getValue();
-					String newstr = dryPrice.getValue().trim().replaceAll(",", "");
-
-					if (!value.equals(newstr)) {
-						dryPrice.setValue(newstr);
-						return;
-					}
-					
-		        	dryPrice.validate();
-		        	submit.setEnabled(true);
-		        	
-		        	if(!StringUtils.isTrimEmpty(dryPrice.getValue())){
-		        		
-		        		if (flag.isReadOnly()) {
-		        			flag.setReadOnly(false);
-		        		} else {
-		        			flag.setReadOnly(true);
-		        			
-		        			BigDecimal dryPriceTmp = new BigDecimal(dryPrice.getValue());
-			    			
-			    			BigDecimal moistureTmp = new BigDecimal(0);
-			        		if (unitComponent != null && unitComponent.getValue() != null)
-			        			moistureTmp = new BigDecimal(unitComponent.getValue());
-			        		
-			        		moistureTmp = new BigDecimal(100).subtract(moistureTmp);
-			        		BigDecimal priceTmp = dryPriceTmp.multiply(moistureTmp).divide(new BigDecimal(100), 4, BigDecimal.ROUND_HALF_UP);
-			        		
-			        		price.setValue(format.format(priceTmp));
-		        		}
-					}
-
-				} catch (InvalidValueException e2) {
-					NotificationUtil.error(e2.getMessage());
-					dryPrice.setValidationVisible(true);
 					submit.setEnabled(false);
 					return;
 				}
@@ -489,25 +431,21 @@ public class AddLCDetailWindow extends Window {
 						allquantity.setValue(newstr);
 						return;
 					}
+					
 					allquantity.validate();
-
-					/*if (allquantity.getValue() != null 
-							&& new BigDecimal(allquantity.getValue()).compareTo(new BigDecimal(balquantity.getValue())) > 0) {
-						Notification.show("Quantity can not exceed Bal. Quantity.");
-						submit.setEnabled(false);
-						return;
-					}*/
-
-					if(price!=null && allquantity !=null ){
-						if(!price.getValue().isEmpty()&&!allquantity.getValue().isEmpty()){
-							Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
-							String sMoney = format.format(newtotalAmount);
-							totalamount.setValue(sMoney);
-						}
-					}	
-
 					submit.setEnabled(true);
-
+					
+					if (!StringUtils.isTrimEmpty(price.getValue()) && !StringUtils.isTrimEmpty(allquantity.getValue())) {
+						if((price.getValue().matches("^[-+]?[0-9]+(.\\d{0,5})?"))){
+							BigDecimal priceTmp = new BigDecimal(price.getValue());
+							Double newtotalAmount = priceTmp.multiply(new BigDecimal(allquantity.getValue()))
+									.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
+							totalamount.setValue(qtyFormat.format(newtotalAmount));
+						} else {
+							NotificationUtil.error("Provisional Price must be a decimal up to five places precision");
+							return;
+						}
+					}
 				} catch (InvalidValueException e2) {
 					Notification.show(e2.getMessage());
 					allquantity.setValidationVisible(true);
@@ -588,9 +526,8 @@ public class AddLCDetailWindow extends Window {
 			linesTypical[4] = quantityLayout;
 			linesTypical[5] = price;
 			linesTypical[6] = ppCalculation;
-			linesTypical[7] = dryPrice;
+			linesTypical[7] = priceUint;// dryPrice;
 			linesTypical[8] = totalamount;
-			//			linesTypical[8] = latestShipmentDate;
 			linesTypical[9] = remove;
 
 			table.addItem(linesTypical , new Integer(tableIds));
@@ -630,12 +567,18 @@ public class AddLCDetailWindow extends Window {
 		Contractresource contractResource = contractResourceService.findByResourceRef(resourceRef);
 		Label LCresourceRef = new Label(resourceRef);
 		Label LCcontractRef = new Label(contractResource.getContract().getContractId());
-		DecimalFormat format = new DecimalFormat("0.00");
-		Label quantity = new Label(format.format(contractResource.getQuantity()));
+		
+		DecimalFormat qtyFormat = new DecimalFormat("############0.000");
+		DecimalFormat format = new DecimalFormat("############0.00");
+		DecimalFormat priceFormat = new DecimalFormat("############0.00000");
+		
+		Double quantityValue = contractResource.getQuantity() == null ? 0D : contractResource.getQuantity();
+		Label quantity = new Label(qtyFormat.format(quantityValue));
+
 		Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
 		Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
-
-		List<Item> status = new Vector();
+		
+		List<Item> status = new Vector<>();
 		status.add(stausBank);
 		status.add(stausCancel);
 		Double bal = contractResource.getQuantity();
@@ -647,7 +590,7 @@ public class AddLCDetailWindow extends Window {
 		}
 		if(used !=null)
 			bal = bal - used;
-		Label balquantity = new Label(format.format(bal));
+		Label balquantity = new Label(qtyFormat.format(bal));
 
 		HorizontalLayout quantityLayout = new HorizontalLayout();
 
@@ -656,9 +599,9 @@ public class AddLCDetailWindow extends Window {
 		allquantity.setId("quantity");
 		allquantity.setRequired(true);
 		allquantity.setRequiredError("Quantity can not be null.");
-		allquantity.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,2})?$", "Quantity must be a decimal up to two places precision"));
+		allquantity.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$", "Quantity must be a decimal up to five places precision"));
 
-		allquantity.setValue(format.format(bal));
+		allquantity.setValue(qtyFormat.format(bal));
 
 		Label plus = new Label("+");
 		quantityLayout.addComponent(plus);
@@ -697,28 +640,18 @@ public class AddLCDetailWindow extends Window {
 		TextField price = new TextField();
 		price.setRequired(true);
 		price.setRequiredError("Personal Price can not be null.");
-		price.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,4})?$", "Personal Price must be a decimal up to four places precision"));
+		price.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$", "Personal Price must be a decimal up to five places precision"));
 
 		BigDecimal priceValue = new BigDecimal(countPrice(contractResource));
-		price.setValue(countPrice(contractResource));
+		price.setValue(priceFormat .format(priceValue.doubleValue()));
 
-		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
-		ResourceComponent unitComponent = 
-				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(contractResource, "Contract Value", unitIndex);
-
-		BigDecimal moisture = new BigDecimal(0);
-		if (unitComponent != null && unitComponent.getValue() != null)
-			moisture = new BigDecimal(unitComponent.getValue());
-
-		moisture = new BigDecimal(100).subtract(moisture);
-		BigDecimal dryPriceValue = priceValue.multiply(new BigDecimal(100)).divide(moisture, 4, BigDecimal.ROUND_HALF_UP);
-
-		TextField dryPrice = new TextField();
-		dryPrice.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,2})?$", "Personal Price must be a decimal up to four places precision"));
-		dryPrice.setValue(format.format(dryPriceValue.doubleValue()));
-
-		BigDecimal totalamountValue = priceValue.multiply(new BigDecimal(bal));
-		Label totalamount = new Label(format.format(totalamountValue.doubleValue()));
+		Label priceUint = new Label();
+		if (contractResource.getPriceUint() != null)
+			priceUint.setValue(contractResource.getPriceUint().getName());
+		
+		BigDecimal totalamountValue = priceValue.multiply(new BigDecimal(bal))
+				.setScale(3, BigDecimal.ROUND_HALF_UP);
+		Label totalamount = new Label(qtyFormat.format(totalamountValue.doubleValue()));
 
 		TextField ppCalculation = new TextField();
 		ppCalculation.setRequired(true);
@@ -732,74 +665,26 @@ public class AddLCDetailWindow extends Window {
 
 		Button remove = new Button("Remove");
 
-		TextField flag = new TextField();
 		//先判断输入是否合法，再运算
 		price.addValueChangeListener(e -> {
 			try {
 				price.validate();
 				submit.setEnabled(true);
 
-				if(!StringUtils.isTrimEmpty(price.getValue())){
-
-					BigDecimal priceTmp = new BigDecimal(price.getValue());
-
-					if (flag.isReadOnly()) {
-						flag.setReadOnly(false);
+				if (!StringUtils.isTrimEmpty(allquantity.getValue()) && !StringUtils.isTrimEmpty(price.getValue())) {
+					if((allquantity.getValue().matches("^[-+]?[0-9]+(.\\d{0,5})?"))){
+						BigDecimal priceTmp = new BigDecimal(price.getValue());
+						Double newtotalAmount = priceTmp.multiply(new BigDecimal(allquantity.getValue()))
+								.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
+						totalamount.setValue(qtyFormat.format(newtotalAmount));
 					} else {
-						flag.setReadOnly(true);
-
-						BigDecimal moistureTmp = new BigDecimal(0);
-						if (unitComponent != null && unitComponent.getValue() != null)
-							moistureTmp = new BigDecimal(unitComponent.getValue());
-
-						moistureTmp = new BigDecimal(100).subtract(moistureTmp);
-						BigDecimal dryPriceTmp = priceTmp.multiply(new BigDecimal(100)).divide(moistureTmp, 4, BigDecimal.ROUND_HALF_UP);
-
-						dryPrice.setValue(format.format(dryPriceTmp));
-					}
-
-					if (!StringUtils.isTrimEmpty(allquantity.getValue())) {
-						Double newtotalAmount = priceTmp.multiply(new BigDecimal(allquantity.getValue())).doubleValue();
-						totalamount.setValue(format.format(newtotalAmount));
+						NotificationUtil.error("Quantity must be a decimal up to five places precision");
+						return;
 					}
 				}
-
 			} catch (InvalidValueException e2) {
 				NotificationUtil.error(e2.getMessage());
 				price.setValidationVisible(true);
-				submit.setEnabled(false);
-				return;
-			}
-		});
-
-		dryPrice.addValueChangeListener(e -> {
-			try {
-				dryPrice.validate();
-				submit.setEnabled(true);
-
-				if(!StringUtils.isTrimEmpty(dryPrice.getValue())){
-
-					if (flag.isReadOnly()) {
-						flag.setReadOnly(false);
-					} else {
-						flag.setReadOnly(true);
-
-						BigDecimal dryPriceTmp = new BigDecimal(dryPrice.getValue());
-
-						BigDecimal moistureTmp = new BigDecimal(0);
-						if (unitComponent != null && unitComponent.getValue() != null)
-							moistureTmp = new BigDecimal(unitComponent.getValue());
-
-						moistureTmp = new BigDecimal(100).subtract(moistureTmp);
-						BigDecimal priceTmp = dryPriceTmp.multiply(moistureTmp).divide(new BigDecimal(100), 4, BigDecimal.ROUND_HALF_UP);
-
-						price.setValue(format.format(priceTmp));
-					}
-				}
-
-			} catch (InvalidValueException e2) {
-				NotificationUtil.error(e2.getMessage());
-				dryPrice.setValidationVisible(true);
 				submit.setEnabled(false);
 				return;
 			}
@@ -818,27 +703,17 @@ public class AddLCDetailWindow extends Window {
 				return;
 			}
 
-		/*	if (allquantity.getValue() != null 
-					&& new BigDecimal(allquantity.getValue()).compareTo(new BigDecimal(balquantity.getValue())) > 0) {
-				Notification.show("Quantity can not exceed Bal. Quantity.");
-				submit.setEnabled(false);
-				return;
-			}*/
-
-			if(price!=null && allquantity !=null ){
-				//确保另一个值为合法的，再进行运算
-				if((!price.getValue().matches("^\\d{1,10}(.\\d{0,4})?$"))&&(!price.getValue().matches("[\\d]+"))){
-					NotificationUtil.error("Personal Price must be a decimal up to four places precision");
+			if (!StringUtils.isTrimEmpty(price.getValue()) && !StringUtils.isTrimEmpty(allquantity.getValue())) {
+				if((price.getValue().matches("^[-+]?[0-9]+(.\\d{0,5})?"))){
+					BigDecimal priceTmp = new BigDecimal(price.getValue());
+					Double newtotalAmount = priceTmp.multiply(new BigDecimal(allquantity.getValue()))
+							.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
+					totalamount.setValue(qtyFormat.format(newtotalAmount));
+				} else {
+					NotificationUtil.error("Provisional Price must be a decimal up to five places precision");
 					return;
 				}
-
-				if(!price.getValue().isEmpty()&&!allquantity.getValue().isEmpty()){
-					Double newtotalAmount = new Double(price.getValue()) * new Double(allquantity.getValue());
-					String sMoney = format.format(newtotalAmount);
-					totalamount.setValue(sMoney);
-				}
 			}
-
 		});
 
 		positive.addValueChangeListener(e -> {
@@ -899,7 +774,7 @@ public class AddLCDetailWindow extends Window {
 		linesTypical[4] = quantityLayout;
 		linesTypical[5] = price;
 		linesTypical[6] = ppCalculation;
-		linesTypical[7] = dryPrice;
+		linesTypical[7] = priceUint;// dryPrice;
 		linesTypical[8] = totalamount;
 		//		linesTypical[8] = latestShipmentDate;
 		linesTypical[9] = remove;

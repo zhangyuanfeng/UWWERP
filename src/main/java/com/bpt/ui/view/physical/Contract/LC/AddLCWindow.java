@@ -1254,26 +1254,13 @@ public class AddLCWindow extends Window {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-//		table.setColumnHeader("contractRef","Contract Ref");
 		table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("quantity","Total Quantity");
 		table.setColumnHeader("allquantity","Quantity");
 		table.setColumnHeader("price","Provisional Price");
 		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
-		table.setColumnHeader("dryPrice","Dry Metric Ton Price");
-		//		table.setColumnHeader("totalamount","Total Amount");
-		//		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
+		table.setColumnHeader("priceUint","Uint Settlement");
 
-/*		table.addGeneratedColumn("contractRef", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getResourceRef());
-
-			}
-		});
-*/
 		table.addGeneratedColumn("resourceRef", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
@@ -1334,46 +1321,19 @@ public class AddLCWindow extends Window {
 			}
 		});
 		
-		table.addGeneratedColumn("dryPrice", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				
-				BigDecimal priceValue = new BigDecimal(0);
-				if (elementData.getAmount() != null)
-					priceValue = new BigDecimal(elementData.getAmount());
-				
-				PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
-	    		ResourceComponent unitComponent = 
-	    				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(elementData.getResource(), "Contract Value", unitIndex);
-	    		
-	    		BigDecimal moisture = new BigDecimal(0);
-	    		if (unitComponent != null && unitComponent.getValue() != null)
-	    			moisture = new BigDecimal(unitComponent.getValue());
-	    		
-	    		moisture = new BigDecimal(100).subtract(moisture);
-	    		BigDecimal dryPriceValue = priceValue.multiply(new BigDecimal(100)).divide(moisture, 2, BigDecimal.ROUND_HALF_UP);
-	    		
-				return new Label(dryPriceValue.toString());
-
-			}
-		});
-
-		/*		table.addGeneratedColumn("totalamount", new ColumnGenerator()
+		table.addGeneratedColumn("priceUint", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    		Double totalAmount = elementData.getAmount()*elementData.getQunatity();
-		    		DecimalFormat format = new DecimalFormat("#.00");
-		    		return new Label(format.format(totalAmount));
-
+		    	if (elementData.getResource().getPriceUint() != null)
+		    		return new Label();
+		    	else 
+		    		return new Label(elementData.getResource().getPriceUint().getName());
 		    }
 		});
-		 */		
-		//		table.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation", "latestShipmentDate");
-		table.setVisibleColumns("resourceRef","quantity","allquantity", "price","ppCalculation","dryPrice");
+	
+		table.setVisibleColumns("resourceRef","quantity","allquantity", "price","ppCalculation","priceUint");
 		table.setPageLength(table.getItemIds().size());
 
 		return table;

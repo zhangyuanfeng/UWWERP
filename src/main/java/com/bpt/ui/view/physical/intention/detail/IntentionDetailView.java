@@ -226,6 +226,7 @@ public class IntentionDetailView extends CustomComponent {
 				return;
 			}
 			contract.setOfferConfirmationDate(new Date());
+			contract.setContractDate(new Date());
 			contractService.save(contract);
 
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
