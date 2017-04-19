@@ -65,7 +65,8 @@ public class AddLoiWindow extends Window {
 	private BeanItemContainer<Company> deliverContainer;
 	private BeanItemContainer<Item> statusContainer;
 	private Loi loi;
-
+	
+	@Autowired
 	private ApplicationContext context;
 
 	@PostConstruct

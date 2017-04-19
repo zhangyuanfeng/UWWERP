@@ -743,7 +743,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			// 设置value
 			contractResourcePrice.setValue(unitvalue);
 
-			value.setValue(NumberUtils.doubleToString(unitvalue));
+			//value.setValue(NumberUtils.doubleToString(unitvalue));
 
 			Double amount = 0.0;
 			Double totalamount = 0.0;

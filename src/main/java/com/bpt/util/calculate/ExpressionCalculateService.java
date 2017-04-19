@@ -199,18 +199,17 @@ public class ExpressionCalculateService {
 			Date startDay = new Date();
 			Date endDay = new Date();
 			Integer precisionValue = 0;
-			Date eventDate = getEventDate(resourcePriceQp);
-			if(eventDate == null){
-				MathematicalElement me = NumberFactory.createReal(value);
-				return me;
-			}
 			// ResourcePriceQp resourcePriceQp = resourcePriceQPRepository
 			// .findByContractResourcePriceAndPriceIndexName(contractResourcePrice,
 			// indexName);
 			ResourcePriceQp resourcePriceQp = getResourcePriceQp(contractResourcePrice, indexName);
-
+			Date eventDate = getEventDate(resourcePriceQp);
 			if (resourcePriceQp != null) {
 				if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month) {
+					if(eventDate == null){
+						MathematicalElement me = NumberFactory.createReal(value);
+						return me;
+					}
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.add(Calendar.MONTH, 0);
@@ -221,6 +220,10 @@ public class ExpressionCalculateService {
 					endDay = gcLast.getTime();
 					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1) {
+					if(eventDate == null){
+						MathematicalElement me = NumberFactory.createReal(value);
+						return me;
+					}
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.add(Calendar.MONTH, 1);
@@ -231,6 +234,10 @@ public class ExpressionCalculateService {
 					endDay = gcLast.getTime();
 					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus2) {
+					if(eventDate == null){
+						MathematicalElement me = NumberFactory.createReal(value);
+						return me;
+					}
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.add(Calendar.MONTH, 2);
@@ -241,6 +248,10 @@ public class ExpressionCalculateService {
 					endDay = gcLast.getTime();
 					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus3) {
+					if(eventDate == null){
+						MathematicalElement me = NumberFactory.createReal(value);
+						return me;
+					}
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.add(Calendar.MONTH, 3);
@@ -251,6 +262,10 @@ public class ExpressionCalculateService {
 					endDay = gcLast.getTime();
 					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus4) {
+					if(eventDate == null){
+						MathematicalElement me = NumberFactory.createReal(value);
+						return me;
+					}
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.add(Calendar.MONTH, 4);
@@ -261,6 +276,10 @@ public class ExpressionCalculateService {
 					endDay = gcLast.getTime();
 					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Index) {
+					if(eventDate == null){
+						MathematicalElement me = NumberFactory.createReal(value);
+						return me;
+					}
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() + 1);
@@ -281,6 +300,10 @@ public class ExpressionCalculateService {
 						value = totalValue / elementLists.size();
 					}
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Index) {
+					if(eventDate == null){
+						MathematicalElement me = NumberFactory.createReal(value);
+						return me;
+					}
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() + 1);
@@ -300,6 +323,10 @@ public class ExpressionCalculateService {
 						value = totalValue / elementLists.size();
 					}
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period) {
+					if(eventDate == null){
+						MathematicalElement me = NumberFactory.createReal(value);
+						return me;
+					}
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());
@@ -315,6 +342,10 @@ public class ExpressionCalculateService {
 						endDay = resourcePriceQp.getEndDay();
 					value = marketElementRepository.findByElementAndLEPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period) {
+					if(eventDate == null){
+						MathematicalElement me = NumberFactory.createReal(value);
+						return me;
+					}
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());
