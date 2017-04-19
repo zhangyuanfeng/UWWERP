@@ -39,6 +39,7 @@ import com.bpt.ui.component.MessageBox;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
@@ -802,6 +803,23 @@ public class AddContractCostWindow extends Window {
 	public void initEditData(ContractCost contractCost, int costTypeId) {
 		this.contractCost = contractCost;
 		this.contract = contractCost.getContract();
+		
+		List<Item> costTypeValueList = new ArrayList<Item>();
+		if (costTypeId == ItemConstants.GROUP_COMODITY_COST_TYPE) {
+			Item type = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
+			costTypeValueList.add(type);
+		} else {
+			ItemGroup CommodityValueGroup = new ItemGroup();
+			CommodityValueGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
+			List<Item> typeList = itemService.findByItemGroup(CommodityValueGroup);
+			if (!ObjectUtils.isEmpty(typeList)) {
+				costTypeValueList.addAll(typeList);
+			}
+		}
+		
+		costValueContainer.removeAllItems();
+		costValueContainer.addAll(costTypeValueList);
+		
 		List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
 		costCenterValue.removeAllItems();
 		costCenterValue.addItem(contract.getContractId());
@@ -813,7 +831,9 @@ public class AddContractCostWindow extends Window {
 		} else {
 			costCenterValue.setValue(contract.getContractId());
 		}
-		costTypeValue.setValue(contractCost.getCostType());
+		
+		costTypeValue.select(contractCost.getCostType());
+		
 		counterpartyValue.setValue(contractCost.getCompany());
 		costDateValue.setValue(contractCost.getDate());
 		detailValue.setValue(contractCost.getDetail());
@@ -826,6 +846,13 @@ public class AddContractCostWindow extends Window {
 		currencyValue.setValue(contractCost.getCurrency());
 		paymentTermValue.setValue(contractCost.getPaymentTerm());
 		
+		if (contractCost.getStatus() != null) {
+			if (contractCost.getStatus().getId().intValue() == ItemConstants.ITEM_COST_DRAFT) {
+				save.setVisible(true);
+			} else {
+				save.setVisible(false);
+			}
+		}
 		List<Item> costTypeValueList = new ArrayList<Item>();
 		if (costTypeId == ItemConstants.GROUP_COMODITY_COST_TYPE) {
 			Item type = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
