@@ -197,6 +197,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
+		mainLayout.setHeight("680");
 		// mainLayout.setMargin(true);
 
 		// 表单布局
@@ -565,6 +566,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
+		ActionLayout.addStyleName("erp-pb-20");
 		mainLayout.addComponent(ActionLayout);
 		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 
