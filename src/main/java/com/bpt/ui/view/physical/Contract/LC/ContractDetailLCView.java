@@ -159,7 +159,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 				Letterofcredit elementData = (Letterofcredit) itemId;
 				Double currValue = lcResourceService.findTotalAmountByLCAndContract(elementData, contract);
 				if (currValue != null) {
-					DecimalFormat format = new DecimalFormat("#.00");
+					DecimalFormat format = new DecimalFormat("0.00");
 					String sMoney = format
 							.format(lcResourceService.findTotalAmountByLCAndContract(elementData, contract));
 					return new Label(sMoney);
