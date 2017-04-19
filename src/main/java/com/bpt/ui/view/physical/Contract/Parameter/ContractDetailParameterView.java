@@ -349,14 +349,10 @@ public class ContractDetailParameterView extends CustomComponent {
 							for(Ladingbill sellbl:sellblList){
 								List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(sellbl);
 								for(BLDDMapping blDDMap:blDDMapList){
-									resourcecomponentEvent = resourceComponentService
-											.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem, sellbl, blDDMap.getDisportDeclaration() ,
-													BLsize);
+									
 									TextField oneblTextField = new TextField();
-									if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
-										oneblTextField.setValue(df.format(resourcecomponentEvent.getValue()));
-									else
-										oneblTextField.setValue(df.format(blDDMap.getAmount()));
+									oneblTextField.setValue(df.format(blDDMap.getAmount()));
+									oneblTextField.setEnabled(false);
 									titleListTypical.add(oneblTextField);
 									
 									for(ContractShipmentEvent resultevent : resulteventList){
@@ -370,15 +366,10 @@ public class ContractDetailParameterView extends CustomComponent {
 					} else {
 							List<BLDDMapping> blDDMapList = blDDMappingService.findByBl(bl);
 							for(BLDDMapping blDDMap:blDDMapList){
-								resourcecomponentEvent = resourceComponentService
-										.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resourceItem,
-												bl, blDDMap.getDisportDeclaration(), BLsize);
 								TextField oneblTextField = new TextField();
-								if (resourcecomponentEvent != null && resourcecomponentEvent.getValue() != null)
-									oneblTextField.setValue(df.format(resourcecomponentEvent.getValue()));
-								else
-									oneblTextField.setValue(df.format(blDDMap.getAmount()));
+								oneblTextField.setValue(df.format(blDDMap.getAmount()));
 								titleListTypical.add(oneblTextField);
+								oneblTextField.setEnabled(false);
 								
 								for(ContractShipmentEvent resultevent : resulteventList){
 									TextField oneResultTextField = new TextField();
