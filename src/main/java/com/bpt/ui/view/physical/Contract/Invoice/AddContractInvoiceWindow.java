@@ -75,6 +75,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private DateField InvoiceDateValue;
 	private TextField detailValue;
 	private ComboBox LCValue;
+	private ComboBox paymentRoleValue;
 	private Button save;
 	private Button submit;
 
@@ -265,6 +266,25 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 		});
 
+		Label paymentRole = new Label("Payment Role");
+		paymentRoleValue = new ComboBox();
+		ItemGroup Group = new ItemGroup();
+		Group.setId(ItemConstants.GROUP_PAYMENT_ROLE);
+		List<Item> paymentRoleList = itemService.findByItemGroup(Group);
+		BeanItemContainer<Item> paymentRoleContainer = new BeanItemContainer<Item>(Item.class);
+		paymentRoleContainer.addAll(paymentRoleList);
+		paymentRoleValue.setContainerDataSource(paymentRoleContainer);
+		paymentRoleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		paymentRoleValue.setItemCaptionPropertyId("name");
+		paymentRoleValue.setNullSelectionItemId("");
+		paymentRoleValue.setRequired(true);
+		paymentRoleValue.setRequiredError("Payment Role can not be null.");
+		// ZCX 当前发票的的值改变事件
+		paymentRoleValue.addValueChangeListener(e ->{
+			calculateAmount();
+		});
+
+
 		gridLayout.addComponent(InvoiceRef, 0, 0);
 		gridLayout.addComponent(InvoiceRefValue, 1, 0);
 		gridLayout.addComponent(CounterParty, 2, 0);
@@ -284,329 +304,343 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		gridLayout.addComponent(InvoiceDate, 2, 2);
 		gridLayout.addComponent(InvoiceDateValue, 3, 2);
 		gridLayout.addComponent(detail, 0, 3);
-		detailValue.setWidth("300");
-		gridLayout.addComponent(detailValue, 1, 3, 3, 3);
+		gridLayout.addComponent(detailValue, 1, 3);
+		gridLayout.addComponent(paymentRole, 4, 3);
+		gridLayout.addComponent(paymentRoleValue, 5, 3);
 
 		Label LCNo = new Label("L/C No:");
 		LCValue = new ComboBox();
-/*		BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(
+		/*		BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(
 				Letterofcredit.class);
 		LCValue.setContainerDataSource(LCValueContainer);
 		LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		LCValue.setItemCaptionPropertyId("lcReference");
-*/		gridLayout.addComponent(LCNo, 4, 2);
-		gridLayout.addComponent(LCValue, 5, 2);
+		 */		gridLayout.addComponent(LCNo, 4, 2);
+		 gridLayout.addComponent(LCValue, 5, 2);
 
-		// 关联费用
-		GridLayout costDetailGridLayout = new GridLayout(6, 1);
-		mainLayout.addComponents(costDetailGridLayout);
-		costDetailGridLayout.setSpacing(true);
-		costDetailGridLayout.setWidth("100%");
+		 // 关联费用
+		 GridLayout costDetailGridLayout = new GridLayout(6, 1);
+		 mainLayout.addComponents(costDetailGridLayout);
+		 costDetailGridLayout.setSpacing(true);
+		 costDetailGridLayout.setWidth("100%");
 
-		Label costDetail = new Label("Cost Detail:");
-		costDetailGridLayout.addComponent(costDetail, 0, 0);
+		 Label costDetail = new Label("Cost Detail:");
+		 costDetailGridLayout.addComponent(costDetail, 0, 0);
 
-		Button addCost = new Button("Add Cost");
-		costDetailGridLayout.addComponent(addCost, 3, 0);
+		 Button addCost = new Button("Add Cost");
+		 costDetailGridLayout.addComponent(addCost, 3, 0);
+		 
+		 // zcx
+		 addCost.addClickListener(e -> {
+			 
+			 if(paymentRoleValue.getValue() ==null){
+				 NotificationUtil.error("Please select Payment Role");
+				 return;
 
-		addCost.addClickListener(e -> {
-			AddContractInvoiceDetailWindow addContractInvoiceDetailWindow = new AddContractInvoiceDetailWindow(context,
-					this, companyService.findAll());
-			addContractInvoiceDetailWindow.initData((Company) CounterpartyValue.getValue(), contract,
-					InvoiceDetailList);
-			UI.getCurrent().addWindow(addContractInvoiceDetailWindow);
-		});
+			 }
+			 AddContractInvoiceDetailWindow addContractInvoiceDetailWindow = new AddContractInvoiceDetailWindow(context,
+					 this, companyService.findAll());
+			 addContractInvoiceDetailWindow.initData((Company) CounterpartyValue.getValue(), contract,
+					 InvoiceDetailList);
+			 UI.getCurrent().addWindow(addContractInvoiceDetailWindow);
+		 });
 
-		table = buildAddCostTable();
-		mainLayout.addComponent(table);
+		 table = buildAddCostTable();
+		 mainLayout.addComponent(table);
 
-		// 关联发票
-		GridLayout linkInvoiceGridLayout = new GridLayout(6, 1);
-		mainLayout.addComponents(linkInvoiceGridLayout);
-		linkInvoiceGridLayout.setSpacing(true);
-		linkInvoiceGridLayout.setWidth("100%");
+		 // 关联发票
+		 GridLayout linkInvoiceGridLayout = new GridLayout(6, 1);
+		 mainLayout.addComponents(linkInvoiceGridLayout);
+		 linkInvoiceGridLayout.setSpacing(true);
+		 linkInvoiceGridLayout.setWidth("100%");
 
-		Label linkVoice = new Label("Offset Invoice:");
-		linkInvoiceGridLayout.addComponent(linkVoice, 0, 0);
+		 Label linkVoice = new Label("Offset Invoice:");
+		 linkInvoiceGridLayout.addComponent(linkVoice, 0, 0);
 
-		Button addLinkVoice = new Button("Add Offset Invoice");
-		linkInvoiceGridLayout.addComponent(addLinkVoice, 3, 0);
+		 Button addLinkVoice = new Button("Add Offset Invoice");
+		 linkInvoiceGridLayout.addComponent(addLinkVoice, 3, 0);
 
-		addLinkVoice.addClickListener(e -> {
-			AddContractInvoiceOffsetWindow addContractInvoiceOffsetWindow = context
-					.getBean(AddContractInvoiceOffsetWindow.class, this);
-			addContractInvoiceOffsetWindow.initData(this.contractInvoice, (Company) CounterpartyValue.getValue(),
-					contract, InvoiceOffsetList);
-			UI.getCurrent().addWindow(addContractInvoiceOffsetWindow);
-		});
-		// 关联发票的表格
-		linkInvoiceTable = buildLinkInvoiceTable();
-		mainLayout.addComponent(linkInvoiceTable);
+		 addLinkVoice.addClickListener(e -> {
+			 if(paymentRoleValue.getValue() ==null){
+				 NotificationUtil.error("Please select Payment Role");
+				 return;
 
-		// 提交
-		HorizontalLayout ActionLayout = new HorizontalLayout();
-		mainLayout.addComponent(ActionLayout);
-		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
+			 }
+			 AddContractInvoiceOffsetWindow addContractInvoiceOffsetWindow = context
+					 .getBean(AddContractInvoiceOffsetWindow.class, this);
+			 addContractInvoiceOffsetWindow.initData(this.contractInvoice, (Company) CounterpartyValue.getValue(),
+					 contract, InvoiceOffsetList);
+			 UI.getCurrent().addWindow(addContractInvoiceOffsetWindow);
+		 });
+		 // 关联发票的表格
+		 linkInvoiceTable = buildLinkInvoiceTable();
+		 mainLayout.addComponent(linkInvoiceTable);
 
-		save = new Button("Save Draft");
-		save.addStyleName("erp-btn erp-primary erp-mr-5");
-		save.addClickListener(e -> {
-			save.setEnabled(false);
+		 // 提交
+		 HorizontalLayout ActionLayout = new HorizontalLayout();
+		 mainLayout.addComponent(ActionLayout);
+		 mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 
-			try {
-				InvoiceTypeValue.validate();
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				InvoiceTypeValue.setValidationVisible(true);
-				save.setEnabled(true);
-				return;
-			}
+		 save = new Button("Save Draft");
+		 save.addStyleName("erp-btn erp-primary erp-mr-5");
+		 save.addClickListener(e -> {
+			 save.setEnabled(false);
 
-			if (InvoiceDetailList.size() == 0) {
-				NotificationUtil.error("Cost Detail can not be null.");
-				return;
-			}
-			// 验证是否选择同一Company
-			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
-			List<ContractInvoiceOffset> contractInvoiceOffsetDetails = new ArrayList<ContractInvoiceOffset>();
+			 try {
+				 InvoiceTypeValue.validate();
+			 } catch (InvalidValueException invalidValueException) {
+				 Notification.show(invalidValueException.getMessage());
+				 InvoiceTypeValue.setValidationVisible(true);
+				 save.setEnabled(true);
+				 return;
+			 }
 
-			String msg = checkDetailTable(contractInvoiceDetails);
-			if (!StringUtils.isTrimEmpty(msg)) {
-				Notification.show(msg);
-				return;
-			}
+			 if (InvoiceDetailList.size() == 0) {
+				 NotificationUtil.error("Cost Detail can not be null.");
+				 return;
+			 }
+			 // 验证是否选择同一Company
+			 List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
+			 List<ContractInvoiceOffset> contractInvoiceOffsetDetails = new ArrayList<ContractInvoiceOffset>();
 
-			if (contractInvoice == null) {
-				contractInvoice = new ContractInvoice();
-			}
+			 String msg = checkDetailTable(contractInvoiceDetails);
+			 if (!StringUtils.isTrimEmpty(msg)) {
+				 Notification.show(msg);
+				 return;
+			 }
 
-			// 2017-02-14 BE-34
-			if (contractInvoice.getId() == null) {
-				contractInvoice.setCreateBy(getCurrentUser());
-				contractInvoice.setCreateTime(new Date());
-			}
+			 if (contractInvoice == null) {
+				 contractInvoice = new ContractInvoice();
+			 }
 
-			contractInvoice.setUpdateBy(getCurrentUser());
-			contractInvoice.setUpdateTime(new Date());
-			
-			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
+			 // 2017-02-14 BE-34
+			 if (contractInvoice.getId() == null) {
+				 contractInvoice.setCreateBy(getCurrentUser());
+				 contractInvoice.setCreateTime(new Date());
+			 }
 
-			if (contractInvoice.getId() == null) {
-				Contractresource resource = null;
-				Contract contractTmp = null;
-				if (!ObjectUtils.isEmpty(contractInvoiceDetails)) {
-/*					ContractInvoiceDetail ciDetail = contractInvoiceDetails.get(0);
+			 contractInvoice.setUpdateBy(getCurrentUser());
+			 contractInvoice.setUpdateTime(new Date());
+
+			 contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
+
+			 if (contractInvoice.getId() == null) {
+				 Contractresource resource = null;
+				 Contract contractTmp = null;
+				 if (!ObjectUtils.isEmpty(contractInvoiceDetails)) {
+					 /*					ContractInvoiceDetail ciDetail = contractInvoiceDetails.get(0);
 					if (ciDetail.getContractCost() != null) {
 						resource = ciDetail.getContractCost().getContractresource();
 						contractTmp = ciDetail.getContractCost().getContract();
 					}
-*/					
-					for (ContractInvoiceDetail ciDetail : contractInvoiceDetails) {
-						if (resource == null && ciDetail.getContractCost() != null) {
-							resource = ciDetail.getContractCost().getContractresource();
-						}
-						
-						if (contractTmp == null && ciDetail.getContractCost() != null) {
-							contractTmp = ciDetail.getContractCost().getContract();
-						}
-					}
-				}
+					  */					
+					 for (ContractInvoiceDetail ciDetail : contractInvoiceDetails) {
+						 if (resource == null && ciDetail.getContractCost() != null) {
+							 resource = ciDetail.getContractCost().getContractresource();
+						 }
 
-				if (contractTmp == null)
-					contractTmp = contract;
-					
-/*				int invoiceTypeId = 0;
+						 if (contractTmp == null && ciDetail.getContractCost() != null) {
+							 contractTmp = ciDetail.getContractCost().getContract();
+						 }
+					 }
+				 }
+
+				 if (contractTmp == null)
+					 contractTmp = contract;
+
+				 /*				int invoiceTypeId = 0;
 				if (InvoiceTypeValue.getValue() != null) {
 					Item invoiceType = (Item) InvoiceTypeValue.getValue();
 					invoiceTypeId = invoiceType.getId().intValue();
 				}
-*/
-				contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
-			} else
-				contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
+				  */
+				 contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
+			 } else
+				 contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
 
-			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
-			contractInvoice.setCounterpartyRef(CounterpartyRefValue.getValue());
-			contractInvoice.setAmount(new Double(AmountValue.getValue().equals("") ? "0" : AmountValue.getValue()));
-			contractInvoice.setCurrency((Item) CurrencyValue.getValue());
-			contractInvoice.setCreateDate(InvoiceDateValue.getValue());
-			
-			contractInvoice.setDetail(detailValue.getValue());
-			contractInvoice.setLc((Letterofcredit) LCValue.getValue());
-			Item invoiceStatus = new Item();
-			invoiceStatus.setId(ItemConstants.ITEM_INVOICE_DRAFT);
-			contractInvoice.setInvoiceStatusId(invoiceStatus);
+			 contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
+			 contractInvoice.setCounterpartyRef(CounterpartyRefValue.getValue());
+			 contractInvoice.setAmount(new Double(AmountValue.getValue().equals("") ? "0" : AmountValue.getValue()));
+			 contractInvoice.setCurrency((Item) CurrencyValue.getValue());
+			 contractInvoice.setCreateDate(InvoiceDateValue.getValue());
+			 contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
 
-			contractInvoice = contractInvoiceService.save(contractInvoice);
+			 contractInvoice.setDetail(detailValue.getValue());
+			 contractInvoice.setLc((Letterofcredit) LCValue.getValue());
+			 Item invoiceStatus = new Item();
+			 invoiceStatus.setId(ItemConstants.ITEM_INVOICE_DRAFT);
+			 contractInvoice.setInvoiceStatusId(invoiceStatus);
 
-			// Detail集赋予contractInvoice
-			for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
-				tmp.setContractInvoice(contractInvoice);
-			}
-			// 批量新增Details
-			contractInvoiceDetailService.save(contractInvoiceDetails);
+			 contractInvoice = contractInvoiceService.save(contractInvoice);
 
-			checkOffsetDetailTable(contractInvoiceOffsetDetails);
+			 // Detail集赋予contractInvoice
+			 for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
+				 tmp.setContractInvoice(contractInvoice);
+			 }
+			 // 批量新增Details
+			 contractInvoiceDetailService.save(contractInvoiceDetails);
 
-			for (ContractInvoiceOffset offset : contractInvoiceOffsetDetails) {
-				offset.setContractInvoice(contractInvoice);
-			}
-			contractInvoiceOffsetService.save(contractInvoiceOffsetDetails);
+			 checkOffsetDetailTable(contractInvoiceOffsetDetails);
 
-			commitAfter();
-		});
+			 for (ContractInvoiceOffset offset : contractInvoiceOffsetDetails) {
+				 offset.setContractInvoice(contractInvoice);
+			 }
+			 contractInvoiceOffsetService.save(contractInvoiceOffsetDetails);
 
-		submit = new Button("Submit to Approve");
-		submit.addStyleName("erp-btn erp-dark");
-		// submit.setWidth("100px");
+			 commitAfter();
+		 });
 
-		submit.addClickListener(e -> {
-			submit.setEnabled(false);
+		 submit = new Button("Submit to Approve");
+		 submit.addStyleName("erp-btn erp-dark");
+		 // submit.setWidth("100px");
 
-			try {
-				InvoiceTypeValue.validate();
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				InvoiceTypeValue.setValidationVisible(true);
-				submit.setEnabled(true);
-				return;
-			}
+		 submit.addClickListener(e -> {
+			 submit.setEnabled(false);
 
-			// 验证是否选择同一Company
-			List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
+			 try {
+				 InvoiceTypeValue.validate();
+			 } catch (InvalidValueException invalidValueException) {
+				 Notification.show(invalidValueException.getMessage());
+				 InvoiceTypeValue.setValidationVisible(true);
+				 submit.setEnabled(true);
+				 return;
+			 }
 
-			List<ContractInvoiceOffset> contractInvoiceOffsetDetails = new ArrayList<ContractInvoiceOffset>();
+			 // 验证是否选择同一Company
+			 List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
 
-			String msg = checkDetailTable(contractInvoiceDetails);
-			if (!StringUtils.isTrimEmpty(msg)) {
-				Notification.show(msg);
-				return;
-			}
-			if (contractInvoiceDetails.size() == 0) {
-				NotificationUtil.error("Cost Detail can not be null.");
-				return;
-			}
+			 List<ContractInvoiceOffset> contractInvoiceOffsetDetails = new ArrayList<ContractInvoiceOffset>();
 
-			if (contractInvoice == null) {
-				contractInvoice = new ContractInvoice();
-			}
+			 String msg = checkDetailTable(contractInvoiceDetails);
+			 if (!StringUtils.isTrimEmpty(msg)) {
+				 Notification.show(msg);
+				 return;
+			 }
+			 if (contractInvoiceDetails.size() == 0) {
+				 NotificationUtil.error("Cost Detail can not be null.");
+				 return;
+			 }
 
-			// 2017-02-14 BE-34
-			if (contractInvoice.getId() == null) {
-				contractInvoice.setCreateBy(getCurrentUser());
-				contractInvoice.setCreateTime(new Date());
-			}
+			 if (contractInvoice == null) {
+				 contractInvoice = new ContractInvoice();
+			 }
 
-			contractInvoice.setUpdateBy(getCurrentUser());
-			contractInvoice.setUpdateTime(new Date());
-			contractInvoice.setLc((Letterofcredit) LCValue.getValue());
-			contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
-			
-			if (contractInvoice.getId() == null) {
-				Contractresource resource = null;
-				Contract contractTmp = null;
-				if (!ObjectUtils.isEmpty(contractInvoiceDetails)) {
-/*					ContractInvoiceDetail ciDetail = contractInvoiceDetails.get(0);
+			 // 2017-02-14 BE-34
+			 if (contractInvoice.getId() == null) {
+				 contractInvoice.setCreateBy(getCurrentUser());
+				 contractInvoice.setCreateTime(new Date());
+			 }
+
+			 contractInvoice.setUpdateBy(getCurrentUser());
+			 contractInvoice.setUpdateTime(new Date());
+			 contractInvoice.setLc((Letterofcredit) LCValue.getValue());
+			 contractInvoice.setInvoiceType((Item) InvoiceTypeValue.getValue());
+
+			 if (contractInvoice.getId() == null) {
+				 Contractresource resource = null;
+				 Contract contractTmp = null;
+				 if (!ObjectUtils.isEmpty(contractInvoiceDetails)) {
+					 /*					ContractInvoiceDetail ciDetail = contractInvoiceDetails.get(0);
 					if (ciDetail.getContractCost() != null) {
 						resource = ciDetail.getContractCost().getContractresource();
 						contractTmp = ciDetail.getContractCost().getContract();
 					}
-*/
-					for (ContractInvoiceDetail ciDetail : contractInvoiceDetails) {
-						if (resource == null && ciDetail.getContractCost() != null) {
-							resource = ciDetail.getContractCost().getContractresource();
-						}
+					  */
+					 for (ContractInvoiceDetail ciDetail : contractInvoiceDetails) {
+						 if (resource == null && ciDetail.getContractCost() != null) {
+							 resource = ciDetail.getContractCost().getContractresource();
+						 }
 
-						if (contractTmp == null && ciDetail.getContractCost() != null) {
-							contractTmp = ciDetail.getContractCost().getContract();
-						}
-					}
-				}
+						 if (contractTmp == null && ciDetail.getContractCost() != null) {
+							 contractTmp = ciDetail.getContractCost().getContract();
+						 }
+					 }
+				 }
 
-				if (contractTmp == null)
-					contractTmp = contract;
+				 if (contractTmp == null)
+					 contractTmp = contract;
 
-/*				int invoiceTypeId = 0;
+				 /*				int invoiceTypeId = 0;
 				if (InvoiceTypeValue.getValue() != null) {
 					Item invoiceType = (Item) InvoiceTypeValue.getValue();
 					invoiceTypeId = invoiceType.getId().intValue();
 				}
-*/
-				contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
-			} else
-				contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
+				  */
+				 contractInvoice.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
+			 } else
+				 contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
 
-			contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
-			contractInvoice.setCounterpartyRef(CounterpartyRefValue.getValue());
-			contractInvoice.setAmount(new Double(AmountValue.getValue()));
-			contractInvoice.setCurrency((Item) CurrencyValue.getValue());
-			contractInvoice.setCreateDate(InvoiceDateValue.getValue());
-			
-			contractInvoice.setDetail(detailValue.getValue());
+			 contractInvoice.setCounterpartyId((Company) CounterpartyValue.getValue());
+			 contractInvoice.setCounterpartyRef(CounterpartyRefValue.getValue());
+			 contractInvoice.setAmount(new Double(AmountValue.getValue()));
+			 contractInvoice.setCurrency((Item) CurrencyValue.getValue());
+			 contractInvoice.setCreateDate(InvoiceDateValue.getValue());
 
-			Item invoiceStatus = new Item();
-			invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
-			contractInvoice.setInvoiceStatusId(invoiceStatus);
+			 contractInvoice.setDetail(detailValue.getValue());
+			 contractInvoice.setPaymentRole((Item) paymentRoleValue.getValue());
+			 Item invoiceStatus = new Item();
+			 invoiceStatus.setId(ItemConstants.ITEM_INVOICE_REQUEST);
+			 contractInvoice.setInvoiceStatusId(invoiceStatus);
 
-			contractInvoice = contractInvoiceService.save(contractInvoice);
+			 contractInvoice = contractInvoiceService.save(contractInvoice);
 
-			if (contractInvoiceDetails.size() > 0) {
-				ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
-				ContractCost contractCost = contractInvoiceDetail.getContractCost();
-				ProcessDefinition processDefintition;
-				if (contractCost.getContract().getRoleId().getId() == ItemConstants.ITEM_BUYER) {
-					if (contractCost.getPaymentTerm().getId() == ItemConstants.ITEM_PAYMENT_LC) {
-						processDefintition = repositoryService.createProcessDefinitionQuery()
-								.processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
-					} else {
-						processDefintition = repositoryService.createProcessDefinitionQuery()
-								.processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
-					}
-				} else {
-					processDefintition = repositoryService.createProcessDefinitionQuery()
-							.processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
-				}
+			 if (contractInvoiceDetails.size() > 0) {
+				 ContractInvoiceDetail contractInvoiceDetail = contractInvoiceDetails.get(0);
+				 ContractCost contractCost = contractInvoiceDetail.getContractCost();
+				 ProcessDefinition processDefintition;
+				 if (contractCost.getContract().getRoleId().getId() == ItemConstants.ITEM_BUYER) {
+					 if (contractCost.getPaymentTerm().getId() == ItemConstants.ITEM_PAYMENT_LC) {
+						 processDefintition = repositoryService.createProcessDefinitionQuery()
+								 .processDefinitionKey("LCInvoiceConfirm").latestVersion().singleResult();
+					 } else {
+						 processDefintition = repositoryService.createProcessDefinitionQuery()
+								 .processDefinitionKey("FinalInvoiceConfirm").latestVersion().singleResult();
+					 }
+				 } else {
+					 processDefintition = repositoryService.createProcessDefinitionQuery()
+							 .processDefinitionKey("ExportInvoiceConfirm").latestVersion().singleResult();
+				 }
 
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
-				variables.put("eventType", "Invoice");
-				variables.put("eventAction", "Submit");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(contractInvoice.getId()).toString());
+				 Map<String, String> variables = new HashMap<String, String>();
+				 variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
+				 variables.put("eventType", "Invoice");
+				 variables.put("eventAction", "Submit");
+				 variables.put("eventUser", getCurrentUser().getUserid());
+				 variables.put("eventId", new Integer(contractInvoice.getId()).toString());
 
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-						variables);
+				 ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+						 variables);
 
-			}
+			 }
 
-			// Detail集赋予contractInvoice
-			for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
-				tmp.setContractInvoice(contractInvoice);
-			}
+			 // Detail集赋予contractInvoice
+			 for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
+				 tmp.setContractInvoice(contractInvoice);
+			 }
 
-			// 批量新增Details
-			contractInvoiceDetailService.save(contractInvoiceDetails);
+			 // 批量新增Details
+			 contractInvoiceDetailService.save(contractInvoiceDetails);
 
-			checkOffsetDetailTable(contractInvoiceOffsetDetails);
+			 checkOffsetDetailTable(contractInvoiceOffsetDetails);
 
-			for (ContractInvoiceOffset offset : contractInvoiceOffsetDetails) {
-				offset.setContractInvoice(contractInvoice);
-			}
-			contractInvoiceOffsetService.save(contractInvoiceOffsetDetails);
+			 for (ContractInvoiceOffset offset : contractInvoiceOffsetDetails) {
+				 offset.setContractInvoice(contractInvoice);
+			 }
+			 contractInvoiceOffsetService.save(contractInvoiceOffsetDetails);
 
-			commitAfter();
-		});
+			 commitAfter();
+		 });
 
-		ActionLayout.addComponent(save);
-		ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
-		ActionLayout.addComponent(submit);
-		ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
+		 ActionLayout.addComponent(save);
+		 ActionLayout.setComponentAlignment(save, Alignment.MIDDLE_CENTER);
+		 ActionLayout.addComponent(submit);
+		 ActionLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-		// Panel panel = new Panel();
-		// panel.setContent(mainLayout);
-		setContent(mainLayout);
-		setModal(true);
-		setCaption("Browse");
+		 // Panel panel = new Panel();
+		 // panel.setContent(mainLayout);
+		 setContent(mainLayout);
+		 setModal(true);
+		 setCaption("Browse");
 	}
 
 	private Table buildAddCostTable() {
@@ -616,6 +650,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		table.setColumnHeader("resrouceRef", "Resource Ref");
 		table.setColumnHeader("costId", "Cost Id");
 		table.setColumnHeader("costType", "Cost Type");
+		table.setColumnHeader("paymentRole", "Payment Role");
 		table.setColumnHeader("counterParty", "Counterparty");
 		table.setColumnHeader("costDetail", "Cost Detail");
 		table.setColumnHeader("amount", "Total Amount");
@@ -626,17 +661,19 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		table.addContainerProperty("contractRef", Label.class, null);
 		table.addContainerProperty("resrouceRef", Label.class, null);
+		table.addContainerProperty("costId", Label.class, null);
 		table.addContainerProperty("costType", Label.class, null);
+		table.addContainerProperty("paymentRole", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
 		table.addContainerProperty("costDetail", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class, null);
 		table.addContainerProperty("amount", Label.class, null);
 		table.addContainerProperty("payAmount", TextField.class, null);
 		table.addContainerProperty("currency", Label.class, null);
-		table.addContainerProperty("costId", Label.class, null);
+
 		table.addContainerProperty("action", Button.class, null);
 
-		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "costDetail",
+		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType","paymentRole", "counterParty", "costDetail",
 				"amount", "balAmount", "payAmount", "currency", "action");
 		table.setWidth("100%");
 
@@ -808,7 +845,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		linkInvoiceTable.setPageLength(linkInvoiceTable.size());
 		j = 1;
 	}
-
+	// 初始化
 	public void initEditData(ContractInvoice contractInvoice) {
 		this.contractInvoice = contractInvoice;
 
@@ -872,7 +909,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		DecimalFormat df = new DecimalFormat("0.00");
 
 		j = 1;
-		  Contract lcContract=new Contract();
+		Contract lcContract=new Contract();
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
 			ContractCost contractCost = invoiceDetail.getContractCost();
 			lcContract=contractCost.getContract();
@@ -888,6 +925,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Label costType = new Label();
 			if (contractCost.getCostType() != null)
 				costType.setValue(contractCost.getCostType().getName());
+
+			Label paymentRole = new Label();
+			if(contractCost.getPaymentRole() !=null){
+				paymentRole.setValue(contractCost.getPaymentRole().getName());
+				System.out.println("000000000000000000"+contractCost.getPaymentRole().getName());
+			}
 
 			Label costDetail = new Label(contractCost.getDetail());
 
@@ -905,7 +948,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Label currency = new Label();
 			if (contractCost.getCurrency() != null)
 				currency.setValue(contractCost.getCurrency().getName());
-
+			// ZCX Table中payment Role值改变
 			TextField payAmount = new TextField();
 			Double payAmountValue = invoiceDetail.getAmount() == null ? bal : invoiceDetail.getAmount();
 			payAmount.setValue(payAmountValue.toString());
@@ -914,8 +957,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			payAmount.addValueChangeListener(e -> {
 				Double payAmountTmp = 0D;
 				if (!StringUtils.isTrimEmpty(payAmount.getValue())) {
-					payAmountTmp = new Double(payAmount.getValue());
-				}
+					payAmountTmp = new Double(payAmount.getValue());					
+				}				// 将值取出放入invoiceDetail对象中
+				invoiceDetail.setAmount(payAmountTmp);
+				calculateAmount();
 				try {
 					payAmount.validate();
 
@@ -924,9 +969,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						submit.setEnabled(false);
 						return;
 					}
-
-					calculateAmount();
-
+					
+					System.out.println("调用结算,Table中payment Role值改变");
 					save.setEnabled(true);
 					submit.setEnabled(true);
 
@@ -942,18 +986,20 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Button remove = new Button("Remove");
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
-			Object[] linesTypical = new Object[11];
+			Object[] linesTypical = new Object[12];
 			linesTypical[0] = contractRef;
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = costId;
 			linesTypical[3] = costType;
+			linesTypical[4] = paymentRole;
 			linesTypical[5] = costDetail;
-			linesTypical[4] = counterParty;
-			linesTypical[6] = amount;
-			linesTypical[7] = balAmount;
-			linesTypical[8] = payAmount;
-			linesTypical[9] = currency;
-			linesTypical[10] = remove;
+			linesTypical[6] = counterParty;
+			linesTypical[7] = amount;
+			linesTypical[8] = balAmount;
+			linesTypical[9] = payAmount;
+			linesTypical[10] = currency;
+			linesTypical[11] = remove;
+
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
@@ -991,7 +1037,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
 		}
-
+		if(contractInvoice.getPaymentRole() != null){
+			paymentRoleValue.setValue(contractInvoice.getPaymentRole());
+		}
 		if (contractInvoice.getCounterpartyId() != null) {
 			setCounterParty();
 		}
@@ -1036,7 +1084,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		box.setNoBtnEvent(e->{box.close();});
 		return box;
 	}
-	
+	// 删除Cost
 	public void deleteCost(Object rowId){
 
 		com.vaadin.data.Item item = table.getItem(rowId);
@@ -1048,20 +1096,24 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoiceDetailService.delete(InvoiceDetail);
 		}
 		table.removeItem(rowId);
+		//InvoiceDetailList.remove(InvoiceDetail);
 
 		for (ContractInvoiceDetail InvoiceDetailOld : InvoiceDetailList) {
-			if (InvoiceDetailOld.getContractCost().getId() == new Integer(contractCostid.getValue()).intValue()) {
+			if (InvoiceDetailOld.getContractCost().getId().equals(new Integer(contractCostid.getValue()).intValue())) {
+				System.out.println("删除"+InvoiceDetailOld.getContractCost().getCostType().getName());
 				InvoiceDetailList.remove(InvoiceDetailOld);
+				System.out.println("删除成功");
+				calculateAmount();
 				break;
 			}
 		}
 		// AmountValue.setValue(totalAmount.toString());
 		table.setPageLength(table.getItemIds().size());
 		setCounterParty();
-		calculateAmount();
+		
 
 	}
-	
+
 	public class offsetRowDeleteListener implements Button.ClickListener {
 		Object rowId;
 
@@ -1073,7 +1125,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			com.vaadin.data.Item item = linkInvoiceTable.getItem(rowId);
 			Label invoiceRef = (Label) (item.getItemProperty("invoiceRef").getValue());
 			ContractInvoice linkInvoice = contractInvoiceService.findByInvoiceRef(invoiceRef.getValue());
-			 
+
 			if (contractInvoice.getId() != null) {
 				ContractInvoiceOffset InvoiceDetail = contractInvoiceOffsetService
 						.findByContractInvoiceAndLinkContractInvoice(contractInvoice, linkInvoice);
@@ -1085,7 +1137,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 		}
 	}
-	
+
 	public MessageBox deleteOffSetMessageBox(Object rowId){
 		// Offset删除提示框
 		MessageBox box = new MessageBox();
@@ -1114,7 +1166,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 		linkInvoiceTable.removeItem(rowId);
 		for (ContractInvoiceOffset InvoiceDetailOld : InvoiceOffsetList) {
-			if (InvoiceDetailOld.getLinkContractInvoice().getId() == linkInvoice.getId()) {
+			if (InvoiceDetailOld.getLinkContractInvoice().getId().equals(linkInvoice.getId()) ){
 				InvoiceOffsetList.remove(InvoiceDetailOld);
 				break;
 			}
@@ -1134,12 +1186,15 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		DecimalFormat df = new DecimalFormat("0.00");
 
+		Double count= 0.0 ;
 		for (ContractInvoiceDetail invoiceDetail : newInvoiceDetailList) {
 			if (invoiceDetail.getContractCost() != null && invoiceDetail.getContractCost().getPaymentTerm() != null) {
 				if (invoiceDetail.getContractCost().getPaymentTerm().getId() == ItemConstants.ITEM_PAYMENT_LC) {
 					lcFlag = true;
 					lccontract = invoiceDetail.getContractCost().getContract();
 				}
+
+
 			}
 
 			ContractCost contractCost = invoiceDetail.getContractCost();
@@ -1158,6 +1213,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Label costType = new Label();
 			if (contractCost.getCostType() != null)
 				costType.setValue(contractCost.getCostType().getName());
+
+			Label paymentRole = new Label();
+			if(contractCost.getPaymentRole() !=null){
+				paymentRole.setValue(contractCost.getPaymentRole().getName());
+			}
 
 			Label costDetail = new Label(contractCost.getDetail());
 
@@ -1180,7 +1240,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			Label id = new Label(contractCost.getId().toString());
 
-			TextField payAmount = new TextField();
+		    TextField payAmount = new TextField();
 			payAmount.setRequired(true);
 			payAmount.setRequiredError("The Pay Amount can not be null.");
 			payAmount.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
@@ -1188,8 +1248,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			payAmount.addValueChangeListener(e -> {
 				Double payAmountValue = 0D;
 				if (!StringUtils.isTrimEmpty(payAmount.getValue())) {
-					payAmountValue = new Double(payAmount.getValue());
+					payAmountValue = new Double(payAmount.getValue());					
 				}
+				// 将值取出放入invoiceDetail对象中
+				invoiceDetail.setAmount(payAmountValue);
+				// 调用结算
+				calculateAmount();
 				try {
 					payAmount.validate();
 
@@ -1199,8 +1263,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						submit.setEnabled(false);
 						return;
 					}
-
-					calculateAmount();
+					
+					System.out.println("调用结算");
 
 					save.setEnabled(true);
 					submit.setEnabled(true);
@@ -1218,18 +1282,19 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			Button remove = new Button("Remove");
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
-			Object[] linesTypical = new Object[11];
+			Object[] linesTypical = new Object[12];
 			linesTypical[0] = contractRef;
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = costId;
 			linesTypical[3] = costType;
+			linesTypical[4] = paymentRole;
 			linesTypical[5] = costDetail;
-			linesTypical[4] = counterParty;
-			linesTypical[6] = amount;
-			linesTypical[7] = balAmount;
-			linesTypical[8] = payAmount;
-			linesTypical[9] = currency;
-			linesTypical[10] = remove;
+			linesTypical[6] = counterParty;
+			linesTypical[7] = amount;
+			linesTypical[8] = balAmount;
+			linesTypical[9] = payAmount;
+			linesTypical[10] = currency;
+			linesTypical[11] = remove;
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 
@@ -1333,16 +1398,37 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 		CounterpartyValue.setValue(company);
 	}
-
+	// 结算金额
 	private void calculateAmount() {
+		for(ContractInvoiceDetail invoiceDetail:InvoiceDetailList){
+			System.out.println("Test Amount:"+invoiceDetail.getAmount());
+			System.out.println("剩余对象："+invoiceDetail.getContractCost().getCostType().getName());
+		}
+		
+		
 		Double amount = 0.0;
-		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+		/*for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 			int id = (Integer) ids.next();
 			com.vaadin.data.Item item = table.getItem(id);
 			TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
 			amount += NumberUtils.parseDouble(payAmountSelect.getValue());
+		}*/
+		System.out.println("InvoiceDetailList"+InvoiceDetailList.size());
+		Item ss=(Item) paymentRoleValue.getValue();
+		for(ContractInvoiceDetail invoiceDetail:InvoiceDetailList){
+			if(invoiceDetail.getAmount()==null || invoiceDetail.getAmount().equals("")){
+				continue;
+			}
+			/*
+			 * 当 当前发票PaymentRole选中值的和列表中Cost的PaymentRole值一致 相加 
+			 */
+			System.out.println("invoiceDetail.getAmount():"+invoiceDetail.getAmount());
+			if(ss.getName().equals(invoiceDetail.getContractCost().getPaymentRole().getName())){          
+				amount += invoiceDetail.getAmount(); 
+			}else{				
+				amount -= invoiceDetail.getAmount();
+			}
 		}
-
 		for (Iterator ids = linkInvoiceTable.getItemIds().iterator(); ids.hasNext();) {
 			int id = (Integer) ids.next();
 			com.vaadin.data.Item item = linkInvoiceTable.getItem(id);
@@ -1350,6 +1436,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			amount -= NumberUtils.parseDouble(offsetAmountSelect.getValue());
 		}
 		DecimalFormat df = new DecimalFormat("######0.00");
+		System.out.println("Amount:"+df.format(amount));
 		AmountValue.setValue(df.format(amount));
 	}
 
