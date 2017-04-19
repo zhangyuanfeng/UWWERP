@@ -13,10 +13,8 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.PriceComponentDetail;
 import com.bpt.entity.ResourcePriceQp;
-import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentDetailService;
-import com.bpt.service.ResourcePriceQPService;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -24,7 +22,6 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
@@ -52,10 +49,6 @@ public class TempEditPriceComponentWindow extends Window {
 	private PriceComponentDetailService priceComponentDetailService;
 	@Autowired
 	private ItemService itemService;
-	@Autowired
-	private ResourcePriceQPService resourcePriceQPService;
-	@Autowired
-	private ContractresourcePriceService contractresourcePriceService;
 
 	private Table priceTable;
 
@@ -104,6 +97,7 @@ public class TempEditPriceComponentWindow extends Window {
 	private void initUI() {
 		setCaption("Temp edit price compnent");
 		setHeight("500px");
+		setWidth("1800px");
 		center();
 		setModal(true);
 
@@ -118,13 +112,8 @@ public class TempEditPriceComponentWindow extends Window {
 		table = buildTable();
 		mainLayout.addComponent(table);
 
-		HorizontalLayout btnLayout = new HorizontalLayout();
-		btnLayout.setSpacing(true);
 		Button close = buildCloseBtn();
-		btnLayout.addComponent(close);
-		Button closeAndSave = buildCloseAndSaveBtn();
-		btnLayout.addComponent(closeAndSave);
-		mainLayout.addComponent(btnLayout);
+		mainLayout.addComponent(close);
 
 	}
 
@@ -440,24 +429,5 @@ public class TempEditPriceComponentWindow extends Window {
 			close();
 		});
 		return submit;
-	}
-
-	private Button buildCloseAndSaveBtn() {
-		Button submit = new Button("CloseAndSave");
-		submit.addStyleName("erp-btn erp-dark");
-		submit.addClickListener(e -> {
-			saveContractResourcePrice(this.contractResourcePrice);
-			priceTable.refreshRowCache();
-			close();
-		});
-		return submit;
-	}
-
-	private void saveContractResourcePrice(ContractResourcePrice contractResourcePrice) {
-		contractresourcePriceService.save(contractResourcePrice);
-		List<ResourcePriceQp> resourcePriceQps = contractResourcePrice.getResourcePriceQps();
-		for (ResourcePriceQp resourcePriceQp : resourcePriceQps) {
-			resourcePriceQPService.save(resourcePriceQp);
-		}
 	}
 }

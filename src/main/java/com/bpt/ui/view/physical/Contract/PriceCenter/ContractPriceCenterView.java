@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,16 +22,10 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
-import com.bpt.service.BLDDMappingService;
-import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
-import com.bpt.service.BillLadingService;
-import com.bpt.service.CommodityTypicalValueService;
-import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
-import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceComponentService;
@@ -51,12 +44,12 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.TextField;
+import com.vaadin.ui.Window.CloseEvent;
+import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
@@ -65,15 +58,11 @@ import com.vaadin.ui.VerticalLayout;
 @UIScope
 public class ContractPriceCenterView extends CustomComponent {
 
-	private GridLayout grid;
 	private ApplicationContext context;
-	private TextField searchText;
 
 	private Contract contract;
 
 	private ContractresourceService contractresourceService;
-
-	private CommodityTypicalValueService commodityTypicalValueService;
 
 	private ContractShipmentEventService contractShipmentEventService;
 
@@ -84,16 +73,6 @@ public class ContractPriceCenterView extends CustomComponent {
 	private ContractresourcePriceService contractresourcePriceService;
 
 	private ExpressionCalculateService expressionCalculateService;
-
-	private ContractCostService contractCostService;
-
-	private BLDDMappingService blDDMappingService;
-
-	private BillLadingService billLadingService;
-
-	private DisportDeclarationService disportDeclarationService;
-
-	private BLMappingService blMappingService;
 
 	private BLResourceMappingService blResourceMappingService;
 
@@ -112,8 +91,6 @@ public class ContractPriceCenterView extends CustomComponent {
 
 		contractresourceService = context.getBean(ContractresourceService.class);
 
-		commodityTypicalValueService = context.getBean(CommodityTypicalValueService.class);
-
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 
 		priceComponentService = context.getBean(PriceComponentService.class);
@@ -124,13 +101,7 @@ public class ContractPriceCenterView extends CustomComponent {
 
 		expressionCalculateService = context.getBean(ExpressionCalculateService.class);
 
-		contractCostService = context.getBean(ContractCostService.class);
-
 		blResourceMappingService = context.getBean(BLResourceMappingService.class);
-
-		blDDMappingService = context.getBean(BLDDMappingService.class);
-
-		blMappingService = context.getBean(BLMappingService.class);
 
 		itemService = context.getBean(ItemService.class);
 
@@ -166,8 +137,6 @@ public class ContractPriceCenterView extends CustomComponent {
 
 		ContractShipmentEvent contractShipEvent = contractShipmentEventService.findByContractAndEventId(contract,
 				contractEvent);
-
-		int i = 1;
 
 		// -----------------------显示所有资源的提单以及LC的汇总-----------------------
 		ERPPanel forcastpanel = new ERPPanel();
@@ -353,32 +322,6 @@ public class ContractPriceCenterView extends CustomComponent {
 			Label provisionalPrice = new Label("Provisional Price");
 			panel.addBodyContent(provisionalPrice);
 
-			// 表格
-
-			Table provisionalPriceTable = buildProvisionalPriceTable(resourceItem, provisionalparameterPeriod,
-					provisionalQuantityPeriod);
-			panel.addBodyContent(provisionalPriceTable);
-
-			// 数据
-			Item provisionalPriceType = new Item();
-			provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
-			List<ContractResourcePrice> provisionaltypicalValueList = contractresourcePriceService
-					.findByContractResourceAndPriceType(resourceItem, provisionalPriceType);
-			// 查询出价格的qp,并临时存起来
-			for (ContractResourcePrice contractResourcePrice : provisionaltypicalValueList) {
-				contractResourcePrice
-						.setResourcePriceQps(resourcePriceQPService.findByContractResourcePrice(contractResourcePrice));
-			}
-
-			BeanItemContainer<ContractResourcePrice> provisionalPriceContainer = (BeanItemContainer<ContractResourcePrice>) provisionalPriceTable
-					.getContainerDataSource();
-			provisionalPriceContainer.addAll(provisionaltypicalValueList);
-
-			// 设置表格高度
-			provisionalPriceTable.setPageLength(provisionalPriceContainer.size());
-
-			DecimalFormat decimalFormat1 = new DecimalFormat("#,##0.00");
-
 			// 底部布局
 			VerticalLayout provisionalsummaryLayout = new VerticalLayout();
 			provisionalsummaryLayout.setWidth("100%");
@@ -398,15 +341,56 @@ public class ContractPriceCenterView extends CustomComponent {
 			provisionaltotalLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 			ptsLayout.addComponent(provisionaltotalLabel);
 
-			// 按钮
+			// 按钮布局
 			HorizontalLayout paLayout = new HorizontalLayout();
-			paLayout.setWidth("100%");
+			paLayout.setSpacing(true);
 			provisionalsummaryLayout.addComponent(paLayout);
-			// 按钮
+			provisionalsummaryLayout.setComponentAlignment(paLayout, Alignment.MIDDLE_RIGHT);
+			// 保存按钮
+			Button provisionalSave = new Button("Save the changes");
+			provisionalSave.addStyleName("erp-btn erp-primary");
+			paLayout.addComponent(provisionalSave);
+
+			// 费用按钮
 			Button provisionalapprove = new Button("Approve Price");
 			provisionalapprove.addStyleName("erp-btn erp-primary");
 			paLayout.addComponent(provisionalapprove);
-			paLayout.setComponentAlignment(provisionalapprove, Alignment.MIDDLE_RIGHT);
+
+			// 数据
+			Item provisionalPriceType = new Item();
+			provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
+			List<ContractResourcePrice> provisionaltypicalValueList = contractresourcePriceService
+					.findByContractResourceAndPriceType(resourceItem, provisionalPriceType);
+			// 查询出价格的qp,并临时存起来
+			for (ContractResourcePrice contractResourcePrice : provisionaltypicalValueList) {
+				contractResourcePrice
+						.setResourcePriceQps(resourcePriceQPService.findByContractResourcePrice(contractResourcePrice));
+			}
+
+			// 表格
+			Table provisionalPriceTable = buildProvisionalPriceTable(resourceItem, provisionalparameterPeriod,
+					provisionalQuantityPeriod, provisionaltypicalValueList, provisionaltotalValueLabel,
+					provisionalPriceType);
+			panel.addBodyContent(provisionalPriceTable);
+
+			BeanItemContainer<ContractResourcePrice> provisionalPriceContainer = (BeanItemContainer<ContractResourcePrice>) provisionalPriceTable
+					.getContainerDataSource();
+			provisionalPriceContainer.addAll(provisionaltypicalValueList);
+
+			// 设置表格高度
+			provisionalPriceTable.setPageLength(provisionalPriceContainer.size());
+
+			DecimalFormat decimalFormat1 = new DecimalFormat("#,##0.00");
+
+			provisionalSave.addClickListener(e -> {
+				if (provisionaltypicalValueList.size() == 0) {
+					return;
+				}
+				for (ContractResourcePrice contractResourcePrice : provisionaltypicalValueList) {
+					saveContractResourcePrice(contractResourcePrice);
+				}
+				NotificationUtil.success("Save OK");
+			});
 
 			provisionalapprove.addClickListener(e -> {
 				if (provisionalparameterPeriod.getValue() == null) {
@@ -428,21 +412,14 @@ public class ContractPriceCenterView extends CustomComponent {
 
 			// 下拉选择事件
 			provisionalparameterPeriod.addValueChangeListener(e -> {
-				if (provisionalQuantityPeriod.getValue() == null || provisionalparameterPeriod.getValue() == null) {
-				} else {
-					UpdatePirce(provisionalQuantityPeriod, provisionalPriceContainer, provisionaltypicalValueList,
-							resourceItem, provisionalparameterPeriod, provisionaltotalValueLabel, provisionalPriceType);
-				}
+				UpdatePirce(provisionalQuantityPeriod, provisionalPriceContainer, provisionaltypicalValueList,
+						resourceItem, provisionalparameterPeriod, provisionaltotalValueLabel, provisionalPriceType);
 			});
 
 			// 下拉选择事件
 			provisionalQuantityPeriod.addValueChangeListener(e -> {
-				if (provisionalQuantityPeriod.getValue() == null || provisionalparameterPeriod.getValue() == null) {
-
-				} else {
-					UpdatePirce(provisionalQuantityPeriod, provisionalPriceContainer, provisionaltypicalValueList,
-							resourceItem, provisionalparameterPeriod, provisionaltotalValueLabel, provisionalPriceType);
-				}
+				UpdatePirce(provisionalQuantityPeriod, provisionalPriceContainer, provisionaltypicalValueList,
+						resourceItem, provisionalparameterPeriod, provisionaltotalValueLabel, provisionalPriceType);
 			});
 
 			// 自定义容器
@@ -474,25 +451,32 @@ public class ContractPriceCenterView extends CustomComponent {
 			VerticalLayout finalsummaryLayout = new VerticalLayout();
 			finalsummaryLayout.setWidth("100%");
 			Fppanel.addBottomComponents(finalsummaryLayout, "right");
+
 			// 总价
 			CssLayout fptsLayout = new CssLayout();
 			fptsLayout.addStyleName("erp-pr-100");
 			fptsLayout.setWidth("100%");
 			finalsummaryLayout.addComponent(fptsLayout);
 
-			// 按钮
-			HorizontalLayout faLayout = new HorizontalLayout();
-			faLayout.setWidth("100%");
-			finalsummaryLayout.addComponent(faLayout);
-			// 按钮
-			Button finalapprove = new Button("Approve Price");
-			finalapprove.addStyleName("erp-btn erp-primary");
-			faLayout.addComponent(finalapprove);
-			faLayout.setComponentAlignment(finalapprove, Alignment.MIDDLE_RIGHT);
+			Label finaltotalValueLabel = new Label("0.0");
+			finaltotalValueLabel.setWidth("");
+			finaltotalValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
+			fptsLayout.addComponent(finaltotalValueLabel);
+			Label finaltotalLabel = new Label("Total Price: ");
+			finaltotalLabel.setWidth("");
+			finaltotalLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
+			fptsLayout.addComponent(finaltotalLabel);
 
-			// 表格
-			Table finalPriceTable = buildProvisionalPriceTable(resourceItem, finalparameterPeriod, finalQuantityPeriod);
-			Fppanel.addBodyContent(finalPriceTable);
+			// 按钮布局
+			HorizontalLayout faLayout = new HorizontalLayout();
+			faLayout.setSpacing(true);
+			finalsummaryLayout.addComponent(faLayout);
+			finalsummaryLayout.setComponentAlignment(faLayout, Alignment.MIDDLE_RIGHT);
+
+			// 保存按钮
+			Button finalSave = new Button("Save the changes");
+			finalSave.addStyleName("erp-btn erp-primary");
+			faLayout.addComponent(finalSave);
 
 			// 数据
 			Item finalPriceType = new Item();
@@ -506,20 +490,31 @@ public class ContractPriceCenterView extends CustomComponent {
 						.setResourcePriceQps(resourcePriceQPService.findByContractResourcePrice(contractResourcePrice));
 			}
 
+			// 表格
+			Table finalPriceTable = buildProvisionalPriceTable(resourceItem, finalparameterPeriod, finalQuantityPeriod,
+					finaltypicalValueList, finaltotalValueLabel, finalPriceType);
+			Fppanel.addBodyContent(finalPriceTable);
+
 			BeanItemContainer<ContractResourcePrice> finalPriceContainer = (BeanItemContainer<ContractResourcePrice>) finalPriceTable
 					.getContainerDataSource();
 			finalPriceContainer.addAll(finaltypicalValueList);
 			// 设置表格高度
 			finalPriceTable.setPageLength(finalPriceContainer.size());
 
-			Label finaltotalValueLabel = new Label("0.0");
-			finaltotalValueLabel.setWidth("");
-			finaltotalValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
-			fptsLayout.addComponent(finaltotalValueLabel);
-			Label finaltotalLabel = new Label("Total Price: ");
-			finaltotalLabel.setWidth("");
-			finaltotalLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
-			fptsLayout.addComponent(finaltotalLabel);
+			finalSave.addClickListener(e -> {
+				if (finaltypicalValueList.size() == 0) {
+					return;
+				}
+				for (ContractResourcePrice contractResourcePrice : finaltypicalValueList) {
+					saveContractResourcePrice(contractResourcePrice);
+				}
+				NotificationUtil.success("Save OK");
+			});
+
+			// 费用 按钮
+			Button finalapprove = new Button("Approve Price");
+			finalapprove.addStyleName("erp-btn erp-primary");
+			faLayout.addComponent(finalapprove);
 
 			finalapprove.addClickListener(e -> {
 				if (finalparameterPeriod.getValue() == null) {
@@ -539,21 +534,13 @@ public class ContractPriceCenterView extends CustomComponent {
 			});
 
 			finalparameterPeriod.addValueChangeListener(e -> {
-				if (finalQuantityPeriod.getValue() == null || finalparameterPeriod.getValue() == null) {
-
-				} else {
-					UpdatePirce(finalQuantityPeriod, finalPriceContainer, finaltypicalValueList, resourceItem,
-							finalparameterPeriod, finaltotalValueLabel, finalPriceType);
-				}
+				UpdatePirce(finalQuantityPeriod, finalPriceContainer, finaltypicalValueList, resourceItem,
+						finalparameterPeriod, finaltotalValueLabel, finalPriceType);
 			});
 
 			finalQuantityPeriod.addValueChangeListener(e -> {
-				if (finalQuantityPeriod.getValue() == null || finalparameterPeriod.getValue() == null) {
-
-				} else {
-					UpdatePirce(finalQuantityPeriod, finalPriceContainer, finaltypicalValueList, resourceItem,
-							finalparameterPeriod, finaltotalValueLabel, finalPriceType);
-				}
+				UpdatePirce(finalQuantityPeriod, finalPriceContainer, finaltypicalValueList, resourceItem,
+						finalparameterPeriod, finaltotalValueLabel, finalPriceType);
 			});
 
 		}
@@ -562,7 +549,8 @@ public class ContractPriceCenterView extends CustomComponent {
 	}
 
 	private Table buildProvisionalPriceTable(Contractresource resource, ComboBox parameterPeriod,
-			ComboBox quantityPeriod) {
+			ComboBox quantityPeriod, List<ContractResourcePrice> contractResourcePrices, Label totalValueLabel,
+			Item priceType) {
 
 		Table table = new Table();
 		table.setWidth("100%");
@@ -674,12 +662,18 @@ public class ContractPriceCenterView extends CustomComponent {
 				editButton.addStyleName("link");
 				operationLayout.addComponent(editButton);
 				editButton.addClickListener(e -> {
-					TempEditPriceComponentWindow window = context.getBean(TempEditPriceComponentWindow.class,
-							table);
+					TempEditPriceComponentWindow window = context.getBean(TempEditPriceComponentWindow.class, table);
 					// window.setHeight("800px");
 					window.initData(contractResourcePrice);
 					UI.getCurrent().addWindow(window);
-					
+					window.addCloseListener(new CloseListener() {
+						@Override
+						public void windowClose(CloseEvent e) {
+							UpdatePirce(quantityPeriod, container, contractResourcePrices, resource, parameterPeriod,
+									totalValueLabel, priceType);
+						}
+					});
+
 				});
 				return operationLayout;
 			}
@@ -706,6 +700,11 @@ public class ContractPriceCenterView extends CustomComponent {
 	private void UpdatePirce(ComboBox provisionalQuantityPeriod, BeanItemContainer<ContractResourcePrice> container,
 			List<ContractResourcePrice> contractResourcePrices, Contractresource resourceItem,
 			ComboBox provisionalparameterPeriod, Label provisionaltotalValueLabel, Item priceType) {
+		// 空判断
+		if (provisionalQuantityPeriod.getValue() == null || provisionalparameterPeriod.getValue() == null) {
+			return;
+		}
+
 		// -----------------------计算WMTamount、DMTamount-----------------
 		Double totalValue = 0.0;
 
@@ -886,5 +885,13 @@ public class ContractPriceCenterView extends CustomComponent {
 		totalValueLabel.setValue(resourceItem.getCurrency().getName() + " " + decimalFormat.format(totalValue));
 		priceValueLabel.setValue(resourceItem.getCurrency().getName() + " " + decimalFormat.format(priceValue) + "/"
 				+ resourceItem.getPriceUint().getName());
+	}
+
+	private void saveContractResourcePrice(ContractResourcePrice contractResourcePrice) {
+		contractresourcePriceService.save(contractResourcePrice);
+		List<ResourcePriceQp> resourcePriceQps = contractResourcePrice.getResourcePriceQps();
+		for (ResourcePriceQp resourcePriceQp : resourcePriceQps) {
+			resourcePriceQPService.save(resourcePriceQp);
+		}
 	}
 }
