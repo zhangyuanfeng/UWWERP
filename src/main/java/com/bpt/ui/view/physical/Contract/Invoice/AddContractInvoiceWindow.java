@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Vector;
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
@@ -25,6 +26,7 @@ import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
@@ -59,6 +61,8 @@ import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
+
+import scala.collection.immutable.HashSet;
 
 @SuppressWarnings("serial")
 public class AddContractInvoiceWindow extends Window implements InvoiceSelect, LinkInvoiceSelect {
@@ -817,7 +821,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		linkInvoiceTable.setPageLength(linkInvoiceTable.size());
 		j = 1;
 	}
-    // bianji
+
+	// bianji
 	public void initEditData(ContractInvoice contractInvoice) {
 		this.contractInvoice = contractInvoice;
 
@@ -982,25 +987,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate());
 		CurrencyValue.setValue(contractInvoice.getCurrency());
 		InvoiceTypeValue.setValue(contractInvoice.getInvoiceType());
-		List<Letterofcredit> LCValueList = lcResourceService.findLCByContract(lcContract);
-		// 过滤信用证，选出issued状态的信用证
-		List<Letterofcredit> lcList = new Vector<Letterofcredit>();
-		for (Letterofcredit letterofcredit : LCValueList) {
-			if (letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued) {
-				lcList.add(letterofcredit);
-			}
-		}
-		/*BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(
-				Letterofcredit.class);
-		LCValueContainer.addAll(lcList);
-		LCValue.setContainerDataSource(LCValueContainer);
-		Letterofcredit lc = lcList.get(0);
-		LCValue.select(lc.getLcReference());
-		LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		LCValue.setItemCaptionPropertyId("lcReference");
-		LCValue.setValue(contractInvoice.getLc());
-		LCValue.setNullSelectionItemId("");*/
 		
+		
+
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
 		}
@@ -1010,8 +999,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 
 		calculateAmount();
+		
+		initLC();
+		LCValue.setValue(contractInvoice.getLc());
 	}
-
 
 	// 提交后关闭
 	public void commitAfter() {
@@ -1053,7 +1044,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		});
 		return box;
 	}
-    // 删除Cost
+
+	// 删除Cost
 	public void deleteCost(Object rowId) {
 
 		com.vaadin.data.Item item = table.getItem(rowId);
@@ -1076,30 +1068,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		table.setPageLength(table.getItemIds().size());
 		setCounterParty();
 		calculateAmount();
-		if (InvoiceDetailList.size() >= 1) {
-			Contract contractt = null;
-			for (ContractInvoiceDetail InvoiceDetailOld : InvoiceDetailList) {
-				contractt = InvoiceDetailOld.getContractCost().getContract();
-			}
-			List<Letterofcredit> LCValueList = lcResourceService.findLCByContract(contractt);
-			// 过滤信用证，选出issued状态的信用证
-			List<Letterofcredit> lcList = new Vector<Letterofcredit>();
-			for (Letterofcredit letterofcredit : LCValueList) {
-				if (letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued) {
-					lcList.add(letterofcredit);
-				}
-			}
-			
-			BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(
-					Letterofcredit.class);
-			LCValueContainer.addAll(lcList);
-			LCValue.setContainerDataSource(LCValueContainer);
-			LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			LCValue.setItemCaptionPropertyId("lcReference");
-		} else {
-			LCValue.removeAllItems();
-
-		}
+		
+		initLC();
+		
 	}
 
 	public class offsetRowDeleteListener implements Button.ClickListener {
@@ -1164,7 +1135,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 		linkInvoiceTable.setPageLength(linkInvoiceTable.getItemIds().size());
 		calculateAmount();
-
 	}
 
 	private User getCurrentUser() {
@@ -1172,19 +1142,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	}
 
 	public void initEditInvoiceData(List<ContractInvoiceDetail> newInvoiceDetailList) {
-
-		Boolean lcFlag = false;
-		Contract lccontract = new Contract();
-
 		DecimalFormat df = new DecimalFormat("0.00");
 
 		for (ContractInvoiceDetail invoiceDetail : newInvoiceDetailList) {
-			if (invoiceDetail.getContractCost() != null && invoiceDetail.getContractCost().getPaymentTerm() != null) {
-				if (invoiceDetail.getContractCost().getPaymentTerm().getId() == ItemConstants.ITEM_PAYMENT_LC) {
-					lcFlag = true;
-					lccontract = invoiceDetail.getContractCost().getContract();
-				}
-			}
 
 			ContractCost contractCost = invoiceDetail.getContractCost();
 			if (contractCost == null)
@@ -1282,33 +1242,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		table.setPageLength(table.getItemIds().size());
 		setCounterParty();
 
-		if (lcFlag) {
-			System.out.println("000000000000000000000");
-			LCValue.setEnabled(true);
-			List<Letterofcredit> LCValueList = lcResourceService.findLCByContract(lccontract);
-			// 过滤信用证，选出issued状态的信用证
-			List<Letterofcredit> lcList = new Vector<Letterofcredit>();
-			for (Letterofcredit letterofcredit : LCValueList) {
-				if (letterofcredit.getStatus().getId() == ItemConstants.ITEM_Bank_Issued) {
-					lcList.add(letterofcredit);
-				}
-			}
-			// zcx
-			BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(
-					Letterofcredit.class);
-			LCValueContainer.addAll(lcList);
-			Letterofcredit lc = lcList.get(0);
-			System.out.println(lcList.get(0).getLcReference()+"hh");
-			LCValue.setNullSelectionItemId("");
-			LCValue.setContainerDataSource(LCValueContainer);
-			LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-			LCValue.setItemCaptionPropertyId("lcReference");
-			LCValue.select(lc.getLcReference());
-			//LCValue.setValue(lc.getLcReference());
-		} else {
-			LCValue.setValue(null);
-			LCValue.setEnabled(false);
-		}
+		initLC();	
+
+		
 	}
 
 	@Override
@@ -1402,6 +1338,51 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 		DecimalFormat df = new DecimalFormat("######0.00");
 		AmountValue.setValue(df.format(amount));
+	}
+
+	// 获取cost对应的contractresource对应的LC
+	private void initLC() {
+		Set<Letterofcredit> letterofcredits = new java.util.HashSet();
+		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
+			// 取费用
+			ContractCost contractCost = invoiceDetail.getContractCost();
+			if (!contractCost.getPaymentTerm().getId().equals(ItemConstants.ITEM_PAYMENT_LC)) {
+				continue;
+			}
+
+			Contractresource contractresource = invoiceDetail.getContractCost().getContractresource();
+			// 暂不考虑针对合同开的费用，只针对资源开的费用，才去查询资源的lc
+			if (contractresource == null) {
+				continue;
+			}
+
+			List<LcResourceMapping> lcResourceMappings = lcResourceService.findByResource(contractresource);
+			for(LcResourceMapping lcResourceMapping:lcResourceMappings){
+				letterofcredits.add(lcResourceMapping.getLetterofcredit());
+			}
+		}
+		
+		BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(
+				Letterofcredit.class);
+		LCValueContainer.addAll(letterofcredits);
+		
+		//LCValue.setNullSelectionItemId("");
+		LCValue.setNullSelectionAllowed(false);
+		LCValue.setContainerDataSource(LCValueContainer);
+		LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		LCValue.setItemCaptionPropertyId("lcReference");
+		if(LCValue.getValue() == null){
+			LCValue.setValue(LCValueContainer.getIdByIndex(0));
+		}else{
+			for(Letterofcredit letterofcredit:letterofcredits){
+				if(letterofcredit.equals((Letterofcredit)LCValue.getValue())){
+					LCValue.setValue(LCValue.getValue());
+					return;
+				}
+			}
+			LCValue.setValue(LCValueContainer.getIdByIndex(0));
+		}
+	
 	}
 
 }
