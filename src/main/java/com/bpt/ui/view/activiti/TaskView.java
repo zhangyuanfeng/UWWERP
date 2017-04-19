@@ -32,6 +32,7 @@ import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.image.ProcessInstanceImage;
 import com.bpt.ui.view.activiti.operation.ApproveOperation;
+import com.bpt.ui.view.home.HomeView;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailView;
 import com.bpt.util.NumberUtils;
 import com.vaadin.data.util.BeanItemContainer;
@@ -66,16 +67,16 @@ public class TaskView extends CustomComponent implements BaseView,View {
 	private TaskService taskService;
 	@Autowired
 	private FormService formService;
-    @Autowired
+	@Autowired
 	public ContractService contractService;
-    @Autowired
+	@Autowired
 	public ContractCostService contractCostService;
-    @Autowired
-    public LCService lcService;
-    @Autowired
-    public ContractInvoiceService contractInvoiceService;
-    @Autowired
-    public ContractPaymentService contractPaymentService;
+	@Autowired
+	public LCService lcService;
+	@Autowired
+	public ContractInvoiceService contractInvoiceService;
+	@Autowired
+	public ContractPaymentService contractPaymentService;
 	@Autowired
 	private ApplicationContext context;
 	private Label titleLabel;
@@ -86,7 +87,7 @@ public class TaskView extends CustomComponent implements BaseView,View {
 	// 当前的任务
 	private Task task;
 
-	
+
 	public TaskView(@Autowired ApplicationContext context) {
 		this.context = context;
 		historyService = context.getBean(HistoryService.class);
@@ -201,77 +202,77 @@ public class TaskView extends CustomComponent implements BaseView,View {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		mainLayout.removeAllComponents();
-    	String costId = (String) taskService.getVariable(task.getId(), "eventId");
-    	
-    	String costType = (String) taskService.getVariable(task.getId(), "eventType");    	
-    	if(costType.equals("Contract")){
-    		
-    		Contract contract = contractService.findById(NumberUtils.parseInt(costId));
-	        if(contract !=null){
-	        	if(contract.getStatusId().getStatusName().startsWith("Offer")){
+		String costId = (String) taskService.getVariable(task.getId(), "eventId");
+
+		String costType = (String) taskService.getVariable(task.getId(), "eventType");    	
+		if(costType.equals("Contract")){
+
+			Contract contract = contractService.findById(NumberUtils.parseInt(costId));
+			if(contract !=null){
+				if(contract.getStatusId().getStatusName().startsWith("Offer")){
 					IntentionDetailView mainView =context.getBean(IntentionDetailView.class);
 					mainView.initDate(contract);
 					mainLayout.addComponent(mainView);
-	        	}else{
-	        		ContractApproveView mainView =context.getBean(ContractApproveView.class);
+				}else{
+					ContractApproveView mainView =context.getBean(ContractApproveView.class);
 					mainView.initBrowseData(contract);
 					mainLayout.addComponent(mainView);
-	        	}
-	        }
-    	}
-    	
-    	if(costType.equals("ComodityCost")){
-    		
-    		ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
-	        if(contractCost !=null){
-	        		ComodityCostConfirmView mainView =context.getBean(ComodityCostConfirmView.class);
-					mainView.initData(contractCost);
-					mainLayout.addComponent(mainView);
-	        }
-    	}
-    	
-    	if(costType.equals("Invoice")){
-    		
-    		ContractInvoice contractInvoice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
-	        if(contractInvoice !=null){
-	        	InvoiceApproveView mainView =context.getBean(InvoiceApproveView.class);
-				mainView.initEditData(contractInvoice);
-				mainLayout.addComponent(mainView);
-	        }
-    	}
-    	
-    	
-    	if(costType.equals("Cost")){
-    		
-    		ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
-	        if(contractCost !=null){
-	        	CostConfirmView mainView =context.getBean(CostConfirmView.class);
+				}
+			}
+		}
+
+		if(costType.equals("ComodityCost")){
+
+			ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
+			if(contractCost !=null){
+				ComodityCostConfirmView mainView =context.getBean(ComodityCostConfirmView.class);
 				mainView.initData(contractCost);
 				mainLayout.addComponent(mainView);
-	        }
-    	}
-    	
-    	if(costType.equals("LC")){
-    		
-    		Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
-	        if(contractCost !=null){
-	        	LCApproveView mainView =context.getBean(LCApproveView.class);
-					mainView.initBrowseData(contractCost);
-					mainLayout.addComponent(mainView);
-	        }
-    	}
+			}
+		}
 
-    	if(costType.equals("Payment")){
-    		ContractPayment payment = contractPaymentService
+		if(costType.equals("Invoice")){
+
+			ContractInvoice contractInvoice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
+			if(contractInvoice !=null){
+				InvoiceApproveView mainView =context.getBean(InvoiceApproveView.class);
+				mainView.initEditData(contractInvoice);
+				mainLayout.addComponent(mainView);
+			}
+		}
+
+
+		if(costType.equals("Cost")){
+
+			ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
+			if(contractCost !=null){
+				CostConfirmView mainView =context.getBean(CostConfirmView.class);
+				mainView.initData(contractCost);
+				mainLayout.addComponent(mainView);
+			}
+		}
+
+		if(costType.equals("LC")){
+
+			Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
+			if(contractCost !=null){
+				LCApproveView mainView =context.getBean(LCApproveView.class);
+				mainView.initBrowseData(contractCost);
+				mainLayout.addComponent(mainView);
+			}
+		}
+
+		if(costType.equals("Payment")){
+			ContractPayment payment = contractPaymentService
 					.findById(NumberUtils.parseInt(costId));
-	        if(payment !=null){
-	        	PaymentApproveView mainView =context.getBean(PaymentApproveView.class);
-					mainView.initData(payment);
-					mainLayout.addComponent(mainView);
-	        }
-    	}
+			if(payment !=null){
+				PaymentApproveView mainView =context.getBean(PaymentApproveView.class);
+				mainView.initData(payment);
+				mainLayout.addComponent(mainView);
+			}
+		}
 
-    	
+
 		return mainLayout;
 	}
 
@@ -291,7 +292,7 @@ public class TaskView extends CustomComponent implements BaseView,View {
 		Image image = buildProcessInstanceImage(processInstanceId);
 		image.setWidth("100%");
 		imageContainer.addComponent(image);
-		
+
 		// 审批信息
 		VerticalLayout tableContainer = new VerticalLayout();
 		tableContainer.setSizeFull();
@@ -319,7 +320,7 @@ public class TaskView extends CustomComponent implements BaseView,View {
 		table.setColumnHeader("memo", "Comment");
 		table.setColumnHeader("userName", "User Name");
 		table.setColumnHeader("operationDate", "Date");
-			
+
 		table.setVisibleColumns("taskId", "taskName", "result", "memo", "userName", "operationDate");
 		table.setPageLength(5);
 
@@ -370,31 +371,31 @@ public class TaskView extends CustomComponent implements BaseView,View {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		
+
 	}
 
 
 	@Override
 	public String getPathName() {
-		return null;
+		return "My Task Detail";
 	}
 
 
 	@Override
 	public FontAwesome getPathIcon() {
-		return null;
+		return FontAwesome.FILE_WORD_O;
 	}
 
 
 	@Override
 	public String getViewName() {
-		return null;
+		return TASK_VIEW;
 	}
 
 
 	@Override
 	public String getParentViewName() {
-		return null;
+		return HomeView.HOME_VIEW;
 	}
 
 }
