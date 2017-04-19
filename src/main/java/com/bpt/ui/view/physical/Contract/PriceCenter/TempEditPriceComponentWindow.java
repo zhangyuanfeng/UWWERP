@@ -97,7 +97,7 @@ public class TempEditPriceComponentWindow extends Window {
 	private void initUI() {
 		setCaption("Temp edit price compnent");
 		setHeight("500px");
-		setWidth("1800px");
+		setWidth("1600px");
 		center();
 		setModal(true);
 
