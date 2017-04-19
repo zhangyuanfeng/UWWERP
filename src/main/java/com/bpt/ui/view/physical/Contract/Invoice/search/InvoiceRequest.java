@@ -40,6 +40,18 @@ public class InvoiceRequest {
 
 	// 业务经办
 	private User operationUser;
+	// 分组参数
+	private String groupParam;
+	
+	
+
+	public String getGroupParam() {
+		return groupParam;
+	}
+
+	public void setGroupParam(String groupParam) {
+		this.groupParam = groupParam;
+	}
 
 	public Item getRole() {
 		return role;

@@ -3,6 +3,7 @@ package com.bpt.service;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -39,7 +40,7 @@ public class InvoiceSearchService {
 				+ " LEFT JOIN commodity cm on cm.id = r.commodity_id"
 				+ "	LEFT JOIN `user` cu on cu.id = c.operation_user_id "
 				+ "	LEFT JOIN contract_shipment_event e on e.contractresource_id= r.id and e.event_id = 170"
-				+ "	LEFT JOIN ship s on s.id = e.vessel_id where 1= 1";
+				+ "	LEFT JOIN ship s on s.id = e.vessel_id where 1= 1 ";
 
 		// 根据参数来添加查询条件
 		if (request.getRole() != null)
@@ -62,7 +63,8 @@ public class InvoiceSearchService {
 			sql += " and ci.create_date >= '" + formater.format(request.getEffectiveDateFrom()) + "'";
 		if (request.getEffectiveDateTo() != null)
 			sql += " and ci.create_date <= '" + formater.format(request.getEffectiveDateTo()) + "'";
-
+		if (StringUtils.isNotEmpty(request.getGroupParam()))
+			sql += request.getGroupParam();
 		return jdbcTemplate.query(sql, rowMappernew);
 	}
 }

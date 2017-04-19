@@ -323,8 +323,8 @@ public class InvoiceSearch extends CustomComponent {
 	}
 
 	public void updateData() {
+		invoiceRequest.setGroupParam(" group by ci.id ");
 		List<InvoiceResponse> invoiceResponses = invoiceSearchService.findInvoiceBySql(invoiceRequest);
-
 		container.removeAllItems();
 		container.addAll(invoiceResponses);
 	}
