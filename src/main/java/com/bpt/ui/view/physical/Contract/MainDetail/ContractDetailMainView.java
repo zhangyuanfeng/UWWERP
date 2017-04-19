@@ -2347,22 +2347,22 @@ public class ContractDetailMainView extends CustomComponent {
 						operationLayout.addComponents(editBtn);
 						editBtn.addClickListener(e->{
 							//confirm状态求privisional price可以修改 BE-493
-							EditPriceComponentWindow editPriceComponentWindow=new EditPriceComponentWindow(context);
+							AmendPriceComponentWindow editPriceComponentWindow=new AmendPriceComponentWindow(context);
 							editPriceComponentWindow.initValue(elementData,resourceItem);
 							editPriceComponentWindow.setWidth("1500px");
 							UI.getCurrent().addWindow(editPriceComponentWindow);							
 						});
 
-						Button editButton = new Button("View");
-						editButton.addClickListener(e -> {
+						Button viewButton = new Button("View");
+						viewButton.addClickListener(e -> {
 							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
 							editPriceComponentWindow.initValue(elementData);
 							editPriceComponentWindow.setWidth("1500px");
 							UI.getCurrent().addWindow(editPriceComponentWindow);
 						});
 
-						editButton.setStyleName("link");
-						operationLayout.addComponents(editButton);
+						viewButton.setStyleName("link");
+						operationLayout.addComponents(viewButton);
 
 						return operationLayout;
 					}
@@ -2928,7 +2928,19 @@ public class ContractDetailMainView extends CustomComponent {
 					@Override
 					public Object generateCell(final Table source, final Object itemId, Object columnId) {
 						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-						HorizontalLayout operationLayout = new HorizontalLayout();						
+						HorizontalLayout operationLayout = new HorizontalLayout();		
+						
+						Button editBtn=new Button("Edit");
+						editBtn.setStyleName("link");
+						operationLayout.addComponents(editBtn);
+						editBtn.addClickListener(e->{
+							//confirm状态求privisional price可以修改 BE-493
+							AmendPriceComponentWindow editPriceComponentWindow=new AmendPriceComponentWindow(context);
+							editPriceComponentWindow.initValue(elementData,resourceItem);
+							editPriceComponentWindow.setWidth("1500px");
+							UI.getCurrent().addWindow(editPriceComponentWindow);							
+						});
+						
 						Button viewButton = new Button("View");
 						viewButton.addClickListener(e -> {
 							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);

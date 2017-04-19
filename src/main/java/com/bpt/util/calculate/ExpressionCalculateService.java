@@ -201,10 +201,13 @@ public class ExpressionCalculateService {
 			Integer precisionValue=0;
 			ResourcePriceQp resourcePriceQp = resourcePriceQPRepository
 					.findByContractResourcePriceAndPriceIndexName(contractResourcePrice, indexName);
-
+			Date eventDate = getEventDate(resourcePriceQp);
+			if(eventDate == null){
+				MathematicalElement me = NumberFactory.createReal(value);
+				return me;
+			}
 			if (resourcePriceQp != null) {
 				if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month) {
-					Date eventDate = getEventDate(resourcePriceQp);
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.add(Calendar.MONTH, 0);
@@ -215,7 +218,6 @@ public class ExpressionCalculateService {
 					endDay = gcLast.getTime();
 					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus1) {
-					Date eventDate = getEventDate(resourcePriceQp);
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.add(Calendar.MONTH, 1);
@@ -226,7 +228,6 @@ public class ExpressionCalculateService {
 					endDay = gcLast.getTime();
 					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus2) {
-					Date eventDate = getEventDate(resourcePriceQp);
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.add(Calendar.MONTH, 2);
@@ -237,7 +238,6 @@ public class ExpressionCalculateService {
 					endDay = gcLast.getTime();
 					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus3) {
-					Date eventDate = getEventDate(resourcePriceQp);
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.add(Calendar.MONTH, 3);
@@ -248,7 +248,6 @@ public class ExpressionCalculateService {
 					endDay = gcLast.getTime();
 					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_MonthPlus4) {
-					Date eventDate = getEventDate(resourcePriceQp);
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.add(Calendar.MONTH, 4);
@@ -259,7 +258,6 @@ public class ExpressionCalculateService {
 					endDay = gcLast.getTime();
 					value = marketElementRepository.findByElementAndPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Index) {
-					Date eventDate = getEventDate(resourcePriceQp);
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() + 1);
@@ -278,7 +276,6 @@ public class ExpressionCalculateService {
 						value = totalValue/elementLists.size();
 					}
 				}else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Index) {
-					Date eventDate = getEventDate(resourcePriceQp);
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() + 1);
@@ -297,7 +294,6 @@ public class ExpressionCalculateService {
 					}
 				}
 				else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Continue_Period) {
-					Date eventDate = getEventDate(resourcePriceQp);
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());
@@ -313,7 +309,6 @@ public class ExpressionCalculateService {
 						endDay = resourcePriceQp.getEndDay();
 					value = marketElementRepository.findByElementAndLEPeriod(priceIndex, startDay, endDay);
 				} else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_UnContinue_Period) {
-					Date eventDate = getEventDate(resourcePriceQp);
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
 					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore());
@@ -350,11 +345,16 @@ public class ExpressionCalculateService {
 	private Date getEventDate(ResourcePriceQp elementData) {
 		List<ContractShipmentEvent>  contractShipmentEvent = new Vector();
 		Date LabelValue = new Date();
+		if(elementData.getReferenceEventId()==null){
+			return null;
+		}
 		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Load_Port_Nor_date){
 			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
 					elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
 			if(contractShipmentEvent.size()>0){
 				LabelValue = contractShipmentEvent.get(0).getEventTime();
+			}else{
+				LabelValue = null;
 			}
 		}
 		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Discharge_Port_Nor_date){
@@ -362,12 +362,16 @@ public class ExpressionCalculateService {
 					elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
 			if(contractShipmentEvent.size()>0){
 				LabelValue = contractShipmentEvent.get(0).getEventTime();
+			}else{
+				LabelValue = null;
 			}
 		}
 		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date){
 			List<Ladingbill> bl = billLadingService.findByResource(elementData.getContractResourcePrice().getContractResource());
 			if(bl.size() > 0){
 				LabelValue = bl.get(0).getIssueDate();
+			}else{
+				LabelValue = null;
 			}
 		}
 		return LabelValue;
