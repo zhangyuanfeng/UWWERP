@@ -184,6 +184,10 @@ public class ExpressionCalculateService {
 
 		PriceIndex priceIndex = priceComponentRepository.findByComponentCode(indexName);
 
+		if(priceIndex == null){
+			MathematicalElement me = NumberFactory.createReal(value);
+			return me;
+		}
 		if (priceIndex.getComponentType().getId() == 15) {
 				ResourceComponent resourceComponent = resourceComponentRepository
 						.findByContractresourceAndComponentNameAndPriceComponent(
