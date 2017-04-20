@@ -223,7 +223,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		PaymentRefValue = new TextField();
 		gridLayout.addComponent(PaymentRefValue, 1, 0);
 		PaymentRefValue.setEnabled(false);
-/*		PaymentRefValue.setRequired(true);
+		/*		PaymentRefValue.setRequired(true);
 		PaymentRefValue.setRequiredError("Payment Ref can not be null");
 		PaymentRefValue
 		.addValidator(new StringLengthValidator("The Payment Ref must be 1-50 characters.", 1, 50, false));
@@ -241,7 +241,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				submit.setEnabled(true);
 			}
 		});
-*/
+		 */
 		Label CounterParty = new Label("Counter Party");
 		gridLayout.addComponent(CounterParty, 2, 0);
 
@@ -277,7 +277,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			try {
 				String str = AmountValue.getValue();
 				String newStr = AmountValue.getValue().trim().replaceAll(",", "");
-				
+
 				if(!str.equals(newStr)){
 					AmountValue.setValue(newStr);
 					return;
@@ -389,15 +389,27 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		payRoleBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		payRoleBox.setItemCaptionPropertyId("name");
 		itemContainer.addAll(payRoleList);
+		payRoleBox.setNullSelectionItemId("");
 		gridLayout.addComponent(payRoleBox, 5, 4);
-
+		// ZCX payRoleBox的值改变事件
+		payRoleBox.addValueChangeListener(e ->{
+			// 获取当前paymentRole的值付给当前对象
+			Item pay= (Item) payRoleBox.getValue();
+			contractPayment.setPayRole(pay);
+			// 重新结算费用
+			calculateAmount();
+		});
 		Label invoiceDetail = new Label("Invoice Detail:");
 		gridLayout.addComponent(invoiceDetail, 0, 5);
 
-		Button edit = new Button("Add Invoice");
-		gridLayout.addComponent(edit, 3, 5);
+		Button Add = new Button("Add Invoice");
+		gridLayout.addComponent(Add, 3, 5);
 
-		edit.addClickListener(e -> {
+		Add.addClickListener(e -> {
+			if(payRoleBox.getValue()==null){
+				NotificationUtil.error("Please select Payment Role");
+				return;
+			}
 			AddContractPaymentDetailWindow addContractPaymentDetailWindow = context
 					.getBean(AddContractPaymentDetailWindow.class, AddContractPaymentWindow.this);
 			Company company = null;
@@ -617,19 +629,19 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setUpdateBy(getCurrentUser());
 			contractPayment.setUpdateTime(new Date());
 
-/*			if (!PaymentRefValue.getValue().equals("")) {
+			/*			if (!PaymentRefValue.getValue().equals("")) {
 				contractPayment.setPaymentRef(PaymentRefValue.getValue());
 			} else {
 				NotificationUtil.error("Payment Ref can not be null.");
 				return;
 			}
-*/
+			 */
 			if (contractPayment.getId() == null) {
 				contractPayment.setPaymentRef(contractPaymentService.findPaymentRef());
 			} else {
 				contractPayment.setPaymentRef(PaymentRefValue.getValue());
 			}
-			
+
 			if (CounterpartyValue.getValue() == null)
 				contractPayment.setCounterparty(null);
 			else
@@ -695,7 +707,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				contractEventFile.setContractShipmentEvent(contractShipmentEvent);
 
 				byte[] contractMap = contractEventFileMap.get(contractEventFile);
-				
+
 				if (contractMap != null) {
 					// 上传到FTP
 					ftpSource.storeFile(contractEventFile.getFileLocation(), new ByteArrayInputStream(contractMap));
@@ -759,7 +771,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			contractPayment.setUpdateBy(getCurrentUser());
 			contractPayment.setUpdateTime(new Date());
 
-//			contractPayment.setPaymentRef(PaymentRefValue.getValue());
+			//			contractPayment.setPaymentRef(PaymentRefValue.getValue());
 			if (contractPayment.getId() == null) {
 				contractPayment.setPaymentRef(contractPaymentService.findPaymentRef());
 			} else {
@@ -974,6 +986,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		contractEventFileMap.remove(contractEventFile);
 		paymentEventFileContainer.removeAllItems();
 		paymentEventFileContainer.addAll(contractEventFileList);
+		// 重新结算
+		//calculateAmount();
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 
 	}
@@ -1242,10 +1256,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				if (paymentDetail.getContractInvoice().getAmount() != null)
 					amount.setValue(df.format(paymentDetail.getContractInvoice().getAmount()));
 
-				Double bal = paymentDetail.getContractInvoice().getAmount();
+				Double bal = paymentDetail.getContractInvoice().getBalAmount();
 				Label balAmount = new Label(NumberUtils.doubleToString(bal));
 				if (bal != null)
-					amount.setValue(df.format(bal));
+					balAmount.setValue(df.format(bal));
 
 				Label currency = new Label(paymentDetail.getContractInvoice().getCurrency().getName());
 				TextField payAmount = new TextField();
@@ -1259,7 +1273,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						if (!StringUtils.isTrimEmpty(payAmount.getValue())) {
 							payAmountTmp = new Double(payAmount.getValue());
 						}
-
+						// 将值取出放入invoiceDetail对象中
+						paymentDetail.setAmount(payAmountTmp);
+                        // 调用计算方法
+						calculateAmount();
 						Double balAmountTmp = 0D;
 						if (!StringUtils.isTrimEmpty(balAmount.getValue())) {
 							balAmountTmp = new Double(balAmount.getValue());
@@ -1366,7 +1383,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		});
 		return box;
 	}
-
+    // remove方法
 	public void delete(Object rowId) {
 
 		com.vaadin.data.Item item = table.getItem(rowId);
@@ -1396,6 +1413,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		for (ContractPaymentDetail PaymentDetailOld : PaymentDetailList) {
 			if (PaymentDetailOld.getContractInvoice().getId() == new Integer(contractInvoiceid.getValue()).intValue()) {
 				PaymentDetailList.remove(PaymentDetailOld);
+				// 重新结算
+				calculateAmount();
 				break;
 			}
 		}
@@ -1411,6 +1430,47 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	public void setContract(Contract contract) {
 		this.contract = contract;
 	}
+	private void calculateAmount() {/*
+	        Double amount = 0.0;
+
+	        Item ss=(Item) paymentRoleValue.getValue();
+	        for(ContractInvoiceDetail invoiceDetail:InvoiceDetailList){
+	            if(invoiceDetail.getAmount()==null || invoiceDetail.getAmount().equals("")){
+	                continue;
+	            }
+
+	 * 当 当前发票PaymentRole选中值的和列表中Cost的PaymentRole值一致 相加 / 相反时相减
+
+	            if(ss.getName().equals(invoiceDetail.getContractCost().getPaymentRole().getName())){          
+	                amount += invoiceDetail.getAmount(); 
+	            }else{                
+	                amount -= invoiceDetail.getAmount();
+	            }
+	        }
+
+	        DecimalFormat df = new DecimalFormat("######0.00");
+	        AmountValue.setValue(df.format(amount));
+	 */
+		Double amount = 0.0;
+
+		Item ss=(Item) payRoleBox.getValue();
+		for(ContractPaymentDetail patmentDetail:PaymentDetailList){
+			if(patmentDetail.getAmount()==null || patmentDetail.getAmount().equals("")){
+				continue;
+			}
+			// 当 当前付款PaymentRole选中值的和列表中Invoice的PaymentRole值一致 相加 / 相反时相减
+
+			if(ss.getName().equals(patmentDetail.getContractInvoice().getPaymentRole().getName())){          
+				amount += patmentDetail.getAmount(); 
+			}else{                
+				amount -= patmentDetail.getAmount();
+			}
+		}
+
+		DecimalFormat df = new DecimalFormat("######0.00");
+		AmountValue.setValue(df.format(amount));
+	}
+
 
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
