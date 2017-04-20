@@ -27,4 +27,7 @@ public interface ContractResourcePriceAmendRepository extends JpaRepository<Cont
 
 	@Query(value="select * from contractresource_price_amend where contractresource_id=?1 and price_type=?2",nativeQuery=true)
 	public List<ContractResourcePriceAmend> findByResourceIdType(int resourceId,int priceType);
+
+	@Query(value="select * from contractresource_price_amend where contractresource_id=?1",nativeQuery=true)
+	public List<ContractResourcePriceAmend> findByResourceId(int resourceId);
 }

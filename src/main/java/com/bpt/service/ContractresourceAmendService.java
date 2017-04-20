@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.bpt.entity.ContractAmend;
 import com.bpt.entity.ContractresourceAmend;
 import com.bpt.repository.ContractresourceAmendRepository;
 
@@ -26,5 +27,8 @@ public class ContractresourceAmendService {
 		contractresourceAmendRepository.delete(id);
 	}
 	
+	public List<ContractresourceAmend> findByContractId(ContractAmend contract){
+		return contractresourceAmendRepository.findByContractId(contract);
+	}
 
 }

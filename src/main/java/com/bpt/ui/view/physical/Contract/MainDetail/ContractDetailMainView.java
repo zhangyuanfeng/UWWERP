@@ -1,6 +1,6 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
-import java.text.DateFormat;
 import java.sql.Timestamp;
+import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.regex.Pattern;
+
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
@@ -21,6 +22,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
@@ -180,7 +182,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label paymentDueDate;
 	private Button Edit;
 	
-	private Button Amend;
+	private Button amend;
+	private Button overRide;
 	private Button Cancel;
 	private Button ConSubmit;
 	private Button ConCancel;
@@ -473,11 +476,16 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addHeaderComponents(Edit);
 
 		// Amend主信息
-		Amend = new Button("Amend Contract Detail");
-		Amend.addStyleName("erp-btn erp-primary");
+		amend = new Button("Amend Contract Detail");
+		amend.addStyleName("erp-btn erp-primary");
 		// operation.addComponent(Edit);
 		// operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
-		mainInfoPanel.addHeaderComponents(Amend);
+		mainInfoPanel.addHeaderComponents(amend);
+		
+		//override 合同
+		overRide = new Button("OverRide Contract");
+		overRide.addStyleName("erp-btn erp-primary");
+		mainInfoPanel.addHeaderComponents(overRide);
 		
 		// 提交主信息
 		ConSubmit = new Button("Submit Contract");
@@ -503,12 +511,16 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 		
 		//Amend操作处理为标准的修改按钮
-		Amend.addClickListener(e->{
+		amend.addClickListener(e->{
 			//把当前合同的状态修改 Amend 状态
 			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractAmend);
 			contract.setStatusId(status);
 			contractService.save(contract);
 			buildEditMainInfo();
+		});
+		
+		overRide.addClickListener(e->{
+			orverRideContract(contract);
 		});
 
 		StatusSigned.addClickListener(e -> {
@@ -709,6 +721,10 @@ public class ContractDetailMainView extends CustomComponent {
 
 		setCompositionRoot(panel);
 	}
+	
+	
+
+
 	/*  ZCX
 	 *  删除按钮的提示框
 	 */
@@ -1408,7 +1424,7 @@ public class ContractDetailMainView extends CustomComponent {
 		// operation.setComponentAlignment(Cancel, Alignment.MIDDLE_LEFT);
 		mainInfoPanel.addBottomComponents(commAdd, "left");
 		//恢复
-		BeanUtils.copyProperties(tmpContract, this.contract);
+//		BeanUtils.copyProperties(tmpContract, this.contract);
 	
 		initEvent();
 		
@@ -1429,7 +1445,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 			mainInfoPanel.addHeaderComponents(Edit);
 			
-			mainInfoPanel.addHeaderComponents(Amend);
+			mainInfoPanel.addHeaderComponents(amend);
 
 			mainInfoPanel.addHeaderComponents(ConSubmit);
 
@@ -1450,7 +1466,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.removeAllHeaderComponents();
 
 			mainInfoPanel.addHeaderComponents(Edit);
-			mainInfoPanel.addHeaderComponents(Amend);
+			mainInfoPanel.addHeaderComponents(amend);
 
 			mainInfoPanel.addHeaderComponents(ConSubmit);
 
@@ -1529,6 +1545,8 @@ public class ContractDetailMainView extends CustomComponent {
 		contract.setUpdateBy(getCurrentUser());
 		contract.setUpdateTime(new Date());
 
+		contract.setOfferConfirmationDate(offerConfirmationDateValue.getValue());
+		
 		if (ICounterpartyValue.getValue() == null)
 			contract.setShipCounterpartyId(null);
 		else
@@ -2153,7 +2171,7 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
 			Edit.setVisible(true);
-			Amend.setVisible(false);
+			amend.setVisible(false);
 			ConSubmit.setVisible(true);
 			commAdd.setVisible(true);
 			upload.setEnabled(true);
@@ -2162,7 +2180,7 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusFulfilled.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
 			Edit.setVisible(true);
-			Amend.setVisible(true);
+			amend.setVisible(true);
 			upload.setEnabled(true);
 			StatusSigned.setVisible(true);
 			StatusFulfilled.setVisible(false);
@@ -2171,7 +2189,7 @@ public class ContractDetailMainView extends CustomComponent {
 			commAdd.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractSigned) {
 			Edit.setVisible(false);
-			Amend.setVisible(true);
+			amend.setVisible(true);
 			upload.setEnabled(true);
 			StatusSigned.setVisible(false);
 			ConCancel.setVisible(false);
@@ -2180,7 +2198,7 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusFulfilled.setVisible(true);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
 			Edit.setVisible(false);
-			Amend.setVisible(true);
+			amend.setVisible(true);
 			upload.setEnabled(true);
 			StatusSigned.setVisible(false);
 			ConCancel.setVisible(false);
@@ -2189,7 +2207,7 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusFulfilled.setVisible(false);
 		}else {
 			Edit.setVisible(false);
-			Amend.setVisible(false);
+			amend.setVisible(false);
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
 			upload.setEnabled(false);
@@ -2885,13 +2903,18 @@ public class ContractDetailMainView extends CustomComponent {
 						
 						
 						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
+						
 						HorizontalLayout operationLayout = new HorizontalLayout();
 						Button editBtn=new Button("Edit");
 						editBtn.setStyleName("link");
-						operationLayout.addComponents(editBtn);
+						//amend状态下 价格不允许直接修改
+						if (contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmend){
+							operationLayout.addComponents(editBtn);
+						}
 						editBtn.addClickListener(e->{
 							//confirm状态求privisional price可以修改 BE-493
 							EditPriceComponentWindow editPriceComponentWindow=new EditPriceComponentWindow(context);
+							elementData.setResourcePriceQps(resourcePriceQPService.findByContractResourcePrice(elementData));
 							editPriceComponentWindow.initValue(elementData,resourceItem);
 							editPriceComponentWindow.setWidth("1500px");
 							UI.getCurrent().addWindow(editPriceComponentWindow);							
@@ -2900,6 +2923,8 @@ public class ContractDetailMainView extends CustomComponent {
 						Button editButton = new Button("View");
 						editButton.addClickListener(e -> {
 							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
+							List<ResourcePriceQp> qps = resourcePriceQPService.findByContractResourcePrice(elementData);
+							elementData.setResourcePriceQps(qps);
 							editPriceComponentWindow.initValue(elementData);
 							editPriceComponentWindow.setWidth("1500px");
 							UI.getCurrent().addWindow(editPriceComponentWindow);
@@ -2965,6 +2990,14 @@ public class ContractDetailMainView extends CustomComponent {
 							Button editButton = new Button("View");
 							editButton.addClickListener(e -> {
 								ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
+								List<ResourcePriceQpAmend> amendQps = resourcePriceQpAmendService.findByPriceId(elementData.getId());
+								List<ResourcePriceQp> qps = new ArrayList<ResourcePriceQp>();
+								for (ResourcePriceQpAmend amendQp:amendQps){
+									ResourcePriceQp qp = new ResourcePriceQp();
+									BeanUtils.copyProperties(amendQp, qp);
+									qps.add(qp);
+								}
+								element.setResourcePriceQps(qps);
 								editPriceComponentWindow.initValue(element);
 								editPriceComponentWindow.setWidth("1500");
 								UI.getCurrent().addWindow(editPriceComponentWindow);
@@ -3024,17 +3057,19 @@ public class ContractDetailMainView extends CustomComponent {
 						Button editButton = new Button("View");
 						editButton.addClickListener(e -> {
 							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
-							List<ResourcePriceQpAmend> amendpriceQpList = resourcePriceQpAmendService.findByPriceId(elementData.getId());
+							
+							List<ResourcePriceQp> qps = resourcePriceQPService.findByContractResourcePrice(elementData);
+							elementData.setResourcePriceQps(qps);
+							
+//							List<ResourcePriceQpAmend> amendpriceQpList = resourcePriceQpAmendService.findByPriceId(elementData.getId());
+//							List<ResourcePriceQp> resourcePriceQps = new ArrayList<ResourcePriceQp>();
+//							for (ResourcePriceQpAmend priceQpAmend:amendpriceQpList){
+//								ResourcePriceQp priceQp = new ResourcePriceQp();
+//								BeanUtils.copyProperties(priceQpAmend, priceQp);
+//								resourcePriceQps.add(priceQp);
+//							}
+//							elementData.setResourcePriceQps(resourcePriceQps );
 
-							List<ResourcePriceQp> resourcePriceQps = new ArrayList<ResourcePriceQp>();
-							
-							for (ResourcePriceQpAmend priceQpAmend:amendpriceQpList){
-								ResourcePriceQp priceQp = new ResourcePriceQp();
-								BeanUtils.copyProperties(priceQpAmend, priceQp);
-								resourcePriceQps.add(priceQp);
-							}
-							
-							elementData.setResourcePriceQps(resourcePriceQps );
 							editPriceComponentWindow.initValue(elementData);
 							editPriceComponentWindow.setWidth("1500");
 							UI.getCurrent().addWindow(editPriceComponentWindow);
@@ -3097,7 +3132,6 @@ public class ContractDetailMainView extends CustomComponent {
 								List<ResourcePriceQpAmend> amendpriceQpList = resourcePriceQpAmendService.findByPriceId(elementData.getId());
 
 								List<ResourcePriceQp> resourcePriceQps = new ArrayList<ResourcePriceQp>();
-								
 								for (ResourcePriceQpAmend priceQpAmend:amendpriceQpList){
 									ResourcePriceQp priceQp = new ResourcePriceQp();
 									BeanUtils.copyProperties(priceQpAmend, priceQp);
@@ -4053,5 +4087,67 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		return true;
+	}
+	
+	/**
+	 * BE-342 amend以后 覆盖原有的合同
+	 * @param contract
+	 */
+	@Transactional
+	private void orverRideContract(Contract contract) {
+	
+		int contractId =contract.getId(); 
+
+		ContractAmend contractAmend = this.contractAmendService.findOne(contractId);
+		if ( contractAmend == null){
+			return;
+		}
+
+		//删除原合同中所有的价格 价格QP信息
+		
+		List<Contractresource> list = this.contractresourceService.findByContract(contract);
+		for (Contractresource resource:list){
+			List<ContractResourcePrice> prices = this.contractresourcePriceService.findByContractRresource(resource);
+			for (ContractResourcePrice price:prices){
+				this.resourcePriceQPService.deleteByContractResourcePrice(price);
+				this.contractresourcePriceService.delete(price);
+			}
+//			this.contractresourceService.delete(resource);
+		}
+		
+		
+		//覆盖主合同信息
+		BeanUtils.copyProperties(contractAmend, contract);
+		this.contractService.save(contract);
+		
+		List<Contractresource> resources = this.contractresourceService.findByContract(contract);
+		
+//	覆盖资源价格 价格QP信息
+		for (Contractresource resource:resources){
+			ContractresourceAmend amendResource = this.contractresourceAmendService.findOne(resource.getId());
+			BeanUtils.copyProperties(amendResource, resource);
+			resource = this.contractresourceService.save(resource);
+			List<ContractResourcePriceAmend> amendPrices = this.contractResourcePriceAmendService.findByResourceId(amendResource.getId());
+			for (ContractResourcePriceAmend amendPrice:amendPrices){
+				ContractResourcePrice price = new ContractResourcePrice();
+				BeanUtils.copyProperties(amendPrice, price);
+				price.setContractResource(resource);
+				price = this.contractresourcePriceService.save(price);
+				List<ResourcePriceQpAmend> amendQpPrices = this.resourcePriceQpAmendService.findByPriceId(amendPrice.getId());
+				for (ResourcePriceQpAmend amendPriceQp : amendQpPrices){
+					ResourcePriceQp priceQp = new ResourcePriceQp();
+					BeanUtils.copyProperties(amendPriceQp, priceQp);
+					priceQp.setContractResourcePrice(price);
+					this.resourcePriceQPService.save(priceQp );
+				}
+				this.resourcePriceQpAmendService.delete(amendQpPrices);
+			}
+			this.contractResourcePriceAmendService.deleteByResourceId(resource.getId());
+			this.contractresourceAmendService.delete(resource.getId());
+			
+		}
+		
+		this.initDate(contract);
+		
 	}
 }

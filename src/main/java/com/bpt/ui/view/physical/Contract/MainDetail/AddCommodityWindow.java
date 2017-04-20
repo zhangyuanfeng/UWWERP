@@ -1017,22 +1017,26 @@ public class AddCommodityWindow extends Window {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
 				
-				//组装qp数据
-				if (AddCommodityWindow.this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend){
-					List<ResourcePriceQpAmend> list = resourcePriceQpAmendService.findByPriceId(elementData.getId());
-					List<ResourcePriceQp> qpList = new ArrayList<ResourcePriceQp>();
-					for (ResourcePriceQpAmend qpAmend : list){
-						ResourcePriceQp priceQp = new ResourcePriceQp();
-						BeanUtils.copyProperties(qpAmend, priceQp);
-						qpList.add(priceQp);
-					}
-					elementData.setResourcePriceQps(qpList);
-				}
+
 				
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editButton = new Button("Edit");
 				editButton.addClickListener(e -> {
 					editPriceComponentWindow = new EditPriceComponentWindow(context);
+					//组装qp数据
+					if (AddCommodityWindow.this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend&&elementData.getId()!=null){
+						//第一次点击时 缓存中没有数据
+						if (elementData.getResourcePriceQps().size()==0){
+							List<ResourcePriceQpAmend> list = resourcePriceQpAmendService.findByPriceId(elementData.getId());
+							List<ResourcePriceQp> qpList = new ArrayList<ResourcePriceQp>();
+							for (ResourcePriceQpAmend qpAmend : list){
+								ResourcePriceQp priceQp = new ResourcePriceQp();
+								BeanUtils.copyProperties(qpAmend, priceQp);
+								qpList.add(priceQp);
+							}
+							elementData.setResourcePriceQps(qpList);
+						}
+					}
 					editPriceComponentWindow.initValue(elementData, AddCommodityWindow.this.resourceItem);
 					editPriceComponentWindow.setWidth("1500");
 					UI.getCurrent().addWindow(editPriceComponentWindow);
@@ -1124,7 +1128,7 @@ public class AddCommodityWindow extends Window {
 				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
 				
 				//组装qp数据
-				if (AddCommodityWindow.this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend){
+				if (AddCommodityWindow.this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend&&elementData.getId()!=null){
 					List<ResourcePriceQpAmend> list = resourcePriceQpAmendService.findByPriceId(elementData.getId());
 					List<ResourcePriceQp> qpList = new ArrayList<ResourcePriceQp>();
 					for (ResourcePriceQpAmend qpAmend : list){
@@ -1968,10 +1972,9 @@ public class AddCommodityWindow extends Window {
 			ContractresourceAmend amendResouce = this.contractresourceAmendService.findOne(resourceItem.getId());
 			if (amendResouce!=null){
 				BeanUtils.copyProperties(amendResouce, resourceItem);
+				amendProvisionalPriceList = this.contractResourcePriceAmendService.findByResourceIdType(resourceItem.getId(), ItemConstants.ITEM_PROVISIONAL_PRICE);
+				amendFinalPriceList = this.contractResourcePriceAmendService.findByResourceIdType(resourceItem.getId(), ItemConstants.ITEM_FINAL_PRICE);
 			}
-			
-			amendProvisionalPriceList = this.contractResourcePriceAmendService.findByResourceIdType(resourceItem.getId(), ItemConstants.ITEM_PROVISIONAL_PRICE);
-			amendFinalPriceList = this.contractResourcePriceAmendService.findByResourceIdType(resourceItem.getId(), ItemConstants.ITEM_FINAL_PRICE);
 		}
 		
 		resourceId = resourceItem.getResourceRef();
@@ -2080,9 +2083,21 @@ public class AddCommodityWindow extends Window {
 		if (this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend&&amendProvisionalPriceList!=null&&amendProvisionalPriceList.size()>0){
 			
 			provisionalPriceList = new ArrayList<ContractResourcePrice>();
-			for (ContractResourcePriceAmend amendResource:amendProvisionalPriceList){
+			for (ContractResourcePriceAmend amendResourcePrice:amendProvisionalPriceList){
 				ContractResourcePrice resourcePrice = new ContractResourcePrice();
-				BeanUtils.copyProperties(amendResource, resourcePrice);
+				BeanUtils.copyProperties(amendResourcePrice, resourcePrice);
+				
+
+				List<ResourcePriceQpAmend> amendQps = resourcePriceQpAmendService.findByPriceId(amendResourcePrice.getId());
+				List<ResourcePriceQp> qps = new ArrayList<ResourcePriceQp>();
+				for (ResourcePriceQpAmend amendQp:amendQps){
+					ResourcePriceQp qp = new ResourcePriceQp();
+					BeanUtils.copyProperties(amendQp, qp);
+					qp.setContractResourcePrice(resourcePrice);
+					qps.add(qp);
+				}
+				resourcePrice.setResourcePriceQps(qps);
+				
 				provisionalPriceList.add(resourcePrice);
 			}
 		}

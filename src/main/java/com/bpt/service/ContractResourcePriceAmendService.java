@@ -48,4 +48,8 @@ public class ContractResourcePriceAmendService {
 	public List<ContractResourcePriceAmend> findByResourceIdType(int resourceId,int priceType){
 		return contractResourcePriceAmendRepository.findByResourceIdType(resourceId,priceType);
 	}
+	
+	public List<ContractResourcePriceAmend> findByResourceId(int resourceId){
+		return contractResourcePriceAmendRepository.findByResourceId(resourceId);
+	}
 }
