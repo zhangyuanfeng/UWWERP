@@ -165,7 +165,8 @@ public class ViewPriceComponentDetailWindow extends Window {
 		ResourceComponent FeComponent = resourceComponentService
 				.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
 						ParameterPeriod, FeIndex);
-		Double Fe = FeComponent.getValue();
+		
+		Double Fe = FeComponent==null?0:FeComponent.getValue();
 
 		Object[] linesTypicalFe = new Object[4];
 		linesTypicalFe[0] = new Label("Fe");

@@ -15,12 +15,15 @@ import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.runtime.ProcessInstance;
+import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
@@ -36,6 +39,8 @@ import com.bpt.service.LCService;
 import com.bpt.service.PlaceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -599,13 +604,13 @@ public class AddLCWindow extends Window {
 		LCAmountLayout.addComponent(percent);
 		LCAmountLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
 
-		Label LCAmountCalculation = new Label("L/C Amount Calculation");
+		Label LCAmountCalculation = new Label("L/C Amount Remark");
 		LCAmountCalculation.addStyleName("erp-form-label");
 		LCAmountCalculationValue = new TextField();
 		LCAmountCalculationValue.addStyleName("erp-form-control");
 		LCAmountCalculationValue.setRequired(true);
-		LCAmountCalculationValue.setRequiredError("L/C Amount Calculation can not be null.");
-		LCAmountCalculationValue.addValidator(new StringLengthValidator("The L/C Amount Calculation must be 1-255 characters.", 1, 255, false));
+		LCAmountCalculationValue.setRequiredError("L/C Amount Rmeark can not be null.");
+		LCAmountCalculationValue.addValidator(new StringLengthValidator("The L/C Amount Remark must be 1-255 characters.", 1, 255, false));
 
 		LCAmountCalculationValue.addValueChangeListener(e -> {
 			try {
@@ -1245,8 +1250,68 @@ public class AddLCWindow extends Window {
 
 			commitAfter();						
 		});
+		
+		resubmit.addClickListener(e->{
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
+					.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list();
+			for (Task task : taskList) {
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "ReSubmit");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
+
+			commitAfter();	
+		});
+		
+		cancel.addClickListener(e->{
+				LCCancelMessagBox();
+		});
 	}
 
+	public void LCCancelMessagBox() {
+		// 消息提示框
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Do You Want to Cancel this LC?");
+		box.setYesBtnEvent(e -> {
+			// 保存的提示确认框
+			box.close();
+
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
+					.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list();
+			for (Task task : taskList) {
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "Delete");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
+
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("LCConfirm").latestVersion().singleResult();
+			if (taskList.size() == 0) {
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+				variables.put("eventType", "LC");
+				variables.put("eventAction", "Delete");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(lc.getId()).toString());
+
+				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+						variables);
+			}
+			
+			commitAfter();	
+
+		});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
+		UI.getCurrent().addWindow(box);
+	}
+	
 	private Table buildTable() {
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
@@ -1258,7 +1323,7 @@ public class AddLCWindow extends Window {
 		table.setColumnHeader("quantity","Total Quantity");
 		table.setColumnHeader("allquantity","Quantity");
 		table.setColumnHeader("price","Provisional Price");
-		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
+		table.setColumnHeader("ppCalculation","Provisional Price Remark");
 		table.setColumnHeader("priceUint","Uint Settlement");
 
 		table.addGeneratedColumn("resourceRef", new ColumnGenerator()
@@ -1589,7 +1654,7 @@ public class AddLCWindow extends Window {
 			return false;
 		}
 		if(LCAmountCalculationValue.getValue().equals("")){
-			NotificationUtil.error("LCAmount Calculation can not be null!");
+			NotificationUtil.error("LCAmount Remark can not be null!");
 			return false;
 		}
 		if(LCCurrencyValue.getValue()==null|| LCCurrencyValue.getValue().equals("")){

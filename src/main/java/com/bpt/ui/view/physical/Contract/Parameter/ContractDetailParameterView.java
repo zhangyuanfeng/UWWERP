@@ -741,13 +741,6 @@ public class ContractDetailParameterView extends CustomComponent {
 			table.setVisibleColumns(title);
 			panel.addBodyContent(table);
 
-			if (isSell) {
-				addOneRow.setVisible(false);
-			}
-
-			// 临时关闭增加新Component的功能
-			addOneRow.setVisible(false);
-
 			addOneRow.addClickListener(e -> {
 				ComboBox ParameterNameTypical = new ComboBox();
 				BeanItemContainer<PriceIndex> elementName = new BeanItemContainer<PriceIndex>(PriceIndex.class);

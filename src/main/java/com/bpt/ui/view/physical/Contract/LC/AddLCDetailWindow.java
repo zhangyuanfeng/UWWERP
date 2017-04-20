@@ -31,6 +31,7 @@ import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
@@ -265,7 +266,7 @@ public class AddLCDetailWindow extends Window {
 		table.setColumnHeader("balquantity","Balance Quantity");
 		table.setColumnHeader("allquantity","Quantity");
 		table.setColumnHeader("price","Provisional Price");
-		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
+		table.setColumnHeader("ppCalculation","Provisional Price Remark");
 //		table.setColumnHeader("dryPrice","Dry Metric Ton Price");
 		table.setColumnHeader("priceUint","Uint Settlement");
 		table.setColumnHeader("totalamount","Total Amount");
@@ -572,7 +573,8 @@ public class AddLCDetailWindow extends Window {
 		DecimalFormat format = new DecimalFormat("############0.00");
 		DecimalFormat priceFormat = new DecimalFormat("############0.00000");
 		
-		Double quantityValue = contractResource.getQuantity() == null ? 0D : contractResource.getQuantity();
+		Double quantityValue = CountQuantity(contractResource);
+		quantityValue = quantityValue == null ? 0D : quantityValue;
 		Label quantity = new Label(qtyFormat.format(quantityValue));
 
 		Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
@@ -581,7 +583,9 @@ public class AddLCDetailWindow extends Window {
 		List<Item> status = new Vector<>();
 		status.add(stausBank);
 		status.add(stausCancel);
-		Double bal = contractResource.getQuantity();
+		
+		Double bal = quantityValue;
+		
 		Double used ;
 		if(lc!=null){
 			used = lcResourceService.findTotalAmountByLCAndResourceAndLC(status, contractResource, lc);
@@ -789,6 +793,34 @@ public class AddLCDetailWindow extends Window {
 		}
 	}
 
+	private Double CountQuantity(Contractresource resourceItem) {
+		BigDecimal WMTamount = new BigDecimal(0);
+		BigDecimal DMTamount = new BigDecimal(0);
+		
+		PriceIndex priceIndex = priceComponentService.findByComponentCode(StringConstants.WMT);	
+		ResourceComponent resourceComponent = null;
+		if (priceIndex != null){
+			resourceComponent = 
+			resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", priceIndex);
+		}
+		
+		WMTamount = new BigDecimal(resourceComponent.getValue());
+		PriceIndex unitIndex = priceComponentService.findByComponentCode(StringConstants.WATER);
+		ResourceComponent unitComponent = 
+				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", unitIndex);
+		if(unitComponent !=null && unitComponent.getValue() != null){
+			BigDecimal moisture = new BigDecimal(100).subtract(new BigDecimal(unitComponent.getValue()));
+			DMTamount = moisture.multiply(WMTamount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+		}
+		
+		if(resourceItem.getPriceUint().getId() == ItemConstants.ITEM_WMT){
+			return WMTamount.doubleValue();
+		}else{
+			return DMTamount.doubleValue();
+		}
+	}
+
+
 	public List<LcResourceMapping> getLCDetailList() {
 		return LCDetailList;
 	}
@@ -842,15 +874,16 @@ public class AddLCDetailWindow extends Window {
 		BigDecimal WMTamount = new BigDecimal(0);
 		BigDecimal DMTamount = new BigDecimal(0);
 
-		PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");	
+		PriceIndex priceIndex = priceComponentService.findByComponentCode(StringConstants.WMT);	
 		ResourceComponent resourceComponent = null;
-		if (priceIndex != null)
+		if (priceIndex != null){
 			resourceComponent = 
 			resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", priceIndex);
-
+		}
+		
 		if(resourceComponent != null && resourceComponent.getValue() != null){
 			WMTamount = new BigDecimal(resourceComponent.getValue());
-			PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+			PriceIndex unitIndex = priceComponentService.findByComponentCode(StringConstants.WATER);
 			ResourceComponent unitComponent = 
 					resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", unitIndex);
 			if(unitComponent !=null && unitComponent.getValue() != null){

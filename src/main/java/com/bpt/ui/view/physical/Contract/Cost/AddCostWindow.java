@@ -332,7 +332,7 @@ public class AddCostWindow extends Window {
 		Label Quantity = new Label("Quantity");
 		quantityValue = new TextField();
 		quantityValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quality is a Double and has 1-3 decimal places."));
+				new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$", "The Quality is a Double and has 1-2 decimal places."));
 
 		quantityValue.addValueChangeListener(e -> {
 			try {

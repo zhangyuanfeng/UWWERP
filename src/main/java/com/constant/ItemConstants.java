@@ -93,8 +93,8 @@ public class ItemConstants {
 	//Movement Type 
 	public static final int Movement_Type = 55;
 	
-	//催款单类型
-	public static final int Group_DN_Type = 62;
+	//收款类型
+	public static final int Group_DN_Type = 51;
 
 	/******************************************************************************/
 

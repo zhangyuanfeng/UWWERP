@@ -713,4 +713,9 @@ public class StringConstants {
 	public static final String BALANCE_PAYMENT_SUMMARY_Query = "reportSql" + File.separator
 			+ "BALANCE_PAYMENT_SUMMARY.sql";
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
+	
+	public static final String WMT = "WMT";
+	public static final String DMT = "DMT";
+	public static final String WATER = "Moisture";
+	
 }
