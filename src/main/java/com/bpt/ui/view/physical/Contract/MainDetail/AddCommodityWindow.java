@@ -832,7 +832,7 @@ public class AddCommodityWindow extends Window {
 
 		});
 
-		// Latest Arrival Period
+		// Latest Arrival Date
 		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Date");
 		latestArrivalPeriodDateValue = new DateField();
 		latestArrivalPeriodDateValue.setDateFormat("yyyy-MM-dd");
