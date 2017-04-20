@@ -52,6 +52,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	private ERPPanel otherPanel;
 	private BeanItemContainer<ContractCost> otherContainer;
 	private Table otherTable;
+	private Button addCost;
+	private Button addOtherCost;
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 
@@ -80,7 +82,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		panel.setHeader("Contract Reference");
 		
 		// 按钮-新增其他费用
-		Button addCost = new Button("New Cost");
+		addCost = new Button("New Cost");
 		panel.addHeaderBtns(addCost);
 		addCost.addStyleName("erp-btn erp-primary");
 		addCost.addClickListener(e -> {
@@ -268,7 +270,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherPanel.setHeader("Contract Reference");
 
 		// 按钮-新增其他费用
-		Button addOtherCost = new Button("New Cost");
+		addOtherCost = new Button("New Cost");
 		otherPanel.addHeaderBtns(addOtherCost);
 		addOtherCost.addStyleName("erp-btn erp-primary");
 		addOtherCost.addClickListener(e -> {
@@ -487,6 +489,27 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 	public void initDate(Contract contract) {
 		this.contract = contract;
+		//隐藏addCost按钮
+		if(this.contract!=null){
+			switch (this.contract.getStatusId().getId()) {
+			case ItemConstants.CONTRACT_STATUS_ContractConfirmed:
+				addCost.setVisible(true);
+				addOtherCost.setVisible(true);
+				break;
+			case ItemConstants.CONTRACT_STATUS_ContractSigned:
+				addCost.setVisible(true);
+				addOtherCost.setVisible(true);
+				break;
+			case ItemConstants.CONTRACT_STATUS_ContractFulfill:
+				addCost.setVisible(true);
+				addOtherCost.setVisible(true);
+				break;
+			default:
+				addCost.setVisible(false);
+				addOtherCost.setVisible(false);
+				break;
+			}
+		}
 
 		ItemGroup group = new ItemGroup();
 		group.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
