@@ -174,6 +174,8 @@ public class ItemConstants {
 	public static final int ITEM_PAYMENT_CANCEL = 68;
 	// 申请付款
 	public static final int ITEM_PAYMENT_REQUEST = 36;	
+	// 已付款
+	public static final int ITEM_PAYMENT_COMPLETED = 38;	
 	// 待付款
 	public static final int ITEM_APPROVED=37;
 	// 付款Reject
@@ -223,6 +225,8 @@ public class ItemConstants {
 	public static final int CONTRACT_STATUS_ContractSigned = 5;
 
 	public static final int CONTRACT_STATUS_ContractFulfill = 6;
+	
+	public static final int CONTRACT_STATUS_ContractClose = 7;
 
 	public static final int CONTRACT_STATUS_ContractCancel = 8;
 
