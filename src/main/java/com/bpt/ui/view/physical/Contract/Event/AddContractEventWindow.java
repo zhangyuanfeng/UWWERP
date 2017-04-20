@@ -1,7 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Event;
 
 import java.io.ByteArrayInputStream;
-import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -26,7 +25,6 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Ship;
-import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
@@ -58,7 +56,6 @@ import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
-import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -509,6 +506,7 @@ public class AddContractEventWindow extends Window {
 					switch ((int) eventType.getId()) {
 					case ItemConstants.LOADING_QUANTITY:
 					case ItemConstants.ITEM_VESSEL_NOMINATION:
+					case ItemConstants.ITEM_LOADING_QUALITY:	
 					case ItemConstants.ITEM_DISPORT_DECLARATION:
 						List<ContractShipmentEvent> list = contractShipmentEventService
 								.findByContractresourceAndEventId(contractresource, eventType);
@@ -689,9 +687,9 @@ public class AddContractEventWindow extends Window {
 
 	}
 
-	private User getCurrentUser() {
+	/*private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
-	}
+	}*/
 
 	private boolean checkSubmit(Item eventType, Contractresource contractresource) {
 		if (eventType == null || eventType.getId() == null || eventType.getId() == 0) {
