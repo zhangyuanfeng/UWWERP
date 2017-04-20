@@ -184,7 +184,6 @@ public class ItemConstants {
 	public static final int ITEM_PAYMENT_ROLE_DEBET=192;
 	//付款
 	public static final int ITEM_PAYMENT_ROLE_CREDIT=191;
-
 	//payment term
 	//payment term TT
 	public static final int ITEM_PAYMENT_TERM_TT=167;

@@ -3,7 +3,6 @@ package com.bpt.ui.view.physical.Contract.Invoice;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -17,9 +16,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
-import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
-import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceOffsetService;
@@ -113,11 +110,12 @@ public class AddContractInvoiceOffsetWindow extends Window {
 				// 自己不再关联自己
 				if (contractInvo.getId().equals(this.contractInvoice.getId()))
 					continue;
-				invoiceContainer.addItem(contractInvo);
 				// Offset发票只能选择相同Payment_Role的发票Offset
-				/*if(!contractInvoice.getPaymentRole().getName().equals(contractInvo.getPaymentRole().getName())){
-					invoiceContainer.removeItem(contractInvo);
-				}*/
+				if(contractInvoice.getPaymentRole().getName().equals(contractInvo.getPaymentRole().getName())){
+					invoiceContainer.addItem(contractInvo);
+				}
+				
+				
 			}
 		});
 		submit.addClickListener(e -> {
