@@ -531,13 +531,13 @@ public class ContractDetailMainView extends CustomComponent {
 //						sb.append(sb.toString().equals("") ? "" : ",")
 //						.append(contractInvoice.getInvoiceRef());
 						
-						invoiceMsg = "Some of The Invoice associated with The Contract is not cancelled or completed and can not be cancelled.";
+						invoiceMsg = "Some of invoices related to the Contract have not been canceled or have not been completed and can not be closed.";
 						break;
 					}
 				}
 				
 //				if (!sb.toString().equals("")) {
-//					invoiceMsg = "The Invoice("+ sb.toString() +") associated with The Contract is not cancelled or completed and can not be cancelled.";
+//					invoiceMsg = "The Invoice("+ sb.toString() +") associated with The Contract have not been canceled or have not been completed and can not be closed.";
 //				}
 			}
 			
@@ -555,24 +555,29 @@ public class ContractDetailMainView extends CustomComponent {
 //						sb.append(sb.toString().equals("") ? "" : ",")
 //						.append(contractPayment.getPaymentRef());
 						
-						paymentMsg = "Some of The Payment associated with The Contract is not cancelled or completed and can not be cancelled.";
+						paymentMsg = "Some of payments related to the Contract have not been canceled or have not been completed and can not be closed.";
 						
 						break;
 					}
 				}
 				
 //				if (!sb.toString().equals("")) {
-//					paymentMsg = "The Payment("+ sb.toString() +") associated with The Contract is not cancelled or completed and can not be cancelled.";
+//					paymentMsg = "The Payment("+ sb.toString() +") associated with The Contract have not been canceled or have not been completed and can not be closed.";
 //				}
 			}
 			
 			if (!invoiceMsg.equals("") || !paymentMsg.equals("")) {
-				if (!invoiceMsg.equals("")) {
-					NotificationUtil.error(invoiceMsg);
-				}
-				
-				if (!paymentMsg.equals("")) {
-					NotificationUtil.error(paymentMsg);
+				if (!invoiceMsg.equals("") && !paymentMsg.equals("")) {
+					NotificationUtil.error(
+							"Some of payments and invoices related to the Contract have not been canceled or have not been completed and can not be closed.");
+				} else {
+					if (!invoiceMsg.equals("")) {
+						NotificationUtil.error(invoiceMsg);
+					}
+					
+					if (!paymentMsg.equals("")) {
+						NotificationUtil.error(paymentMsg);
+					}
 				}
 				
 				return;
