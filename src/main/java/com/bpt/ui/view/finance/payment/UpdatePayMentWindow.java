@@ -1,6 +1,8 @@
 package com.bpt.ui.view.finance.payment;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -33,10 +35,13 @@ import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
@@ -45,8 +50,6 @@ import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Alignment;
 
 @SuppressWarnings("serial")
 @Component
@@ -74,6 +77,7 @@ public class UpdatePayMentWindow extends Window {
 	private Table table;
 	private Button downloadFile;
 	private ComboBox paymentTermsBox;
+	private ComboBox daysBox;
 	private ComboBox BankBox;
 	private ComboBox accountBox;
 	private DateField paymentDateField;
@@ -309,8 +313,13 @@ public class UpdatePayMentWindow extends Window {
 		Label paymentTermsLabel = new Label("Payment Terms:");
 		paymentTermsLabel.addStyleName("erp-form-label");
 		grid.addComponent(paymentTermsLabel, 0, 0);
+		
+		HorizontalLayout paymentTermsLayout = new HorizontalLayout();
+		grid.addComponent(paymentTermsLayout, 1, 0);
+		
 		paymentTermsBox = new ComboBox();
-		paymentTermsBox.addStyleName("erp-form-control");
+		paymentTermsLayout.addComponent(paymentTermsBox);
+		paymentTermsBox.setWidth("100px");
 		ItemGroup PaymentTermsValueGroup = new ItemGroup();
 		PaymentTermsValueGroup.setId(ItemConstants.GROUP_REAL_PAYMENT_TERM);
 		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
@@ -319,7 +328,23 @@ public class UpdatePayMentWindow extends Window {
 		paymentTermsBox.setContainerDataSource(PaymentTermsValueContainer);
 		paymentTermsBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		paymentTermsBox.setItemCaptionPropertyId("name");
-		grid.addComponent(paymentTermsBox, 1, 0);
+		
+		daysBox = new ComboBox();
+		paymentTermsLayout.addComponent(daysBox);
+		daysBox.setWidth("100px");
+		daysBox.setVisible(false);
+		daysBox.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		
+		List<Integer> days = new ArrayList<Integer>();
+		days.add(new Integer(30));
+		days.add(new Integer(45));
+		days.add(new Integer(60));
+		days.add(new Integer(90));
+		
+		for (Integer day : days) {
+			daysBox.addItem(day);
+			daysBox.setItemCaption(day, day.toString() + "days");
+		}
 
 		Label bankLabel = new Label("Bank:");
 		bankLabel.addStyleName("erp-form-label");
@@ -403,26 +428,50 @@ public class UpdatePayMentWindow extends Window {
 			if (e.getProperty().getValue() != null) {
 				Item item = (Item) e.getProperty().getValue();
 					if (item.getId().equals(ItemConstants.ITEM_PAYMENT_TERM_TR)) {
+						daysBox.setVisible(true);
 						trExpriedDateLabel.setVisible(true);
 						trExpriedDate.setVisible(true);
 						trMixLabel.setVisible(false);
 						trMixValue.setVisible(false);
 					} else if(item.getId().equals(ItemConstants.ITEM_PAYMENT_TERM_MIX)){
+						daysBox.setVisible(true);
 						trExpriedDateLabel.setVisible(true);
 						trExpriedDate.setVisible(true);
 						trMixLabel.setVisible(true);
 						trMixValue.setVisible(true);
 					}else{
+						daysBox.setVisible(false);
 						trExpriedDateLabel.setVisible(false);
 						trExpriedDate.setVisible(false);
 						trMixLabel.setVisible(false);
 						trMixValue.setVisible(false);
 					}
 			}else{
+				daysBox.setVisible(false);
 				trExpriedDateLabel.setVisible(false);
 				trExpriedDate.setVisible(false);
 				trMixLabel.setVisible(false);
 				trMixValue.setVisible(false);
+			}
+		});
+		
+		paymentDateField.addValueChangeListener(e -> {
+			if (e.getProperty().getValue() != null && daysBox.getValue() != null) {
+				int day = (int) daysBox.getValue();
+				Calendar c = Calendar.getInstance();
+				c.setTime(paymentDateField.getValue());
+				c.set(Calendar.DAY_OF_YEAR, c.get(Calendar.DAY_OF_YEAR) + day);
+				trExpriedDate.setValue(c.getTime());
+			}
+		});
+		
+		daysBox.addValueChangeListener(e -> {
+			if (paymentDateField.getValue() != null && daysBox.getValue() != null) {
+				int day = (int) daysBox.getValue();
+				Calendar c = Calendar.getInstance();
+				c.setTime(paymentDateField.getValue());
+				c.set(Calendar.DAY_OF_YEAR, c.get(Calendar.DAY_OF_YEAR) + day);
+				trExpriedDate.setValue(c.getTime());
 			}
 		});
 
