@@ -1,6 +1,6 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
-import java.text.DateFormat;
 import java.sql.Timestamp;
+import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.regex.Pattern;
+
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
@@ -19,11 +20,14 @@ import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.ContractStatus;
@@ -35,6 +39,8 @@ import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractStatusService;
@@ -162,6 +168,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Button restoreSubmit;
 	private Button StatusSigned;
 	private Button StatusFulfilled;
+	private Button StatusClosed;
 	private Upload upload;
 	private OptionGroup roleValue;
 	private DateField contractDateValue;
@@ -203,6 +210,11 @@ public class ContractDetailMainView extends CustomComponent {
 
 	@Autowired
 	private ContractStatusService contractStatusService;
+	
+	@Autowired
+	private ContractInvoiceService contractInvoiceService;
+	@Autowired
+	private ContractPaymentService contractPaymentService;
 
 	// 主信息容器
 	private ERPPanel mainInfoPanel;
@@ -235,7 +247,8 @@ public class ContractDetailMainView extends CustomComponent {
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		taskService = context.getBean(TaskService.class);
 		priceComponentService = context.getBean(PriceComponentService.class);
-		// setSizeFull();
+		contractInvoiceService = context.getBean(ContractInvoiceService.class);
+		contractPaymentService = context.getBean(ContractPaymentService.class);
 
 		setCaption("Main");
 
@@ -453,9 +466,13 @@ public class ContractDetailMainView extends CustomComponent {
 		StatusSigned.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(StatusSigned);
 
-		StatusFulfilled = new Button("Contract Fullfill");
+		StatusFulfilled = new Button("Contract Deliver");
 		StatusFulfilled.setStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(StatusFulfilled);
+		
+		StatusClosed = new Button("Contract Close");
+		StatusClosed.setStyleName("erp-btn erp-primary");
+		mainInfoPanel.addHeaderComponents(StatusClosed);
 
 		Edit.addClickListener(e -> {
 			buildEditMainInfo();
@@ -488,6 +505,80 @@ public class ContractDetailMainView extends CustomComponent {
 
 		StatusFulfilled.addClickListener(e -> {
 			ContractStatus cs = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractFulfill);
+			contract.setStatusId(cs);
+			contractService.save(contract);
+
+			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+			view.updateData(cs);
+		});
+		
+		StatusClosed.addClickListener(e -> {
+			String invoiceMsg = "";
+			String paymentMsg = "";
+			
+			List<ContractInvoice> invoiceList = contractInvoiceService.findByContract(contract);
+			if (!ObjectUtils.isEmpty(invoiceList)) {
+//				StringBuffer sb = new StringBuffer();
+				
+				for (ContractInvoice contractInvoice: invoiceList) {
+					
+					if (contractInvoice.getInvoiceStatusId() != null &&
+							(contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_CANCEL
+							|| contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED)) {
+						continue;
+					} else {
+//						sb.append(sb.toString().equals("") ? "" : ",")
+//						.append(contractInvoice.getInvoiceRef());
+						
+						invoiceMsg = "Some of The Invoice associated with The Contract is not cancelled or completed and can not be cancelled.";
+						break;
+					}
+				}
+				
+//				if (!sb.toString().equals("")) {
+//					invoiceMsg = "The Invoice("+ sb.toString() +") associated with The Contract is not cancelled or completed and can not be cancelled.";
+//				}
+			}
+			
+			List<ContractPayment> paymentList = contractPaymentService.findByContract(contract);
+			if (!ObjectUtils.isEmpty(paymentList)) {
+//				StringBuffer sb = new StringBuffer();
+				
+				for (ContractPayment contractPayment: paymentList) {
+					
+					if (contractPayment.getPaymentStatus() != null &&
+							(contractPayment.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_CANCEL
+							|| contractPayment.getPaymentStatus().getId() == ItemConstants.ITEM_INVOICE_CANCEL)) {
+						continue;
+					} else {
+//						sb.append(sb.toString().equals("") ? "" : ",")
+//						.append(contractPayment.getPaymentRef());
+						
+						paymentMsg = "Some of The Payment associated with The Contract is not cancelled or completed and can not be cancelled.";
+						
+						break;
+					}
+				}
+				
+//				if (!sb.toString().equals("")) {
+//					paymentMsg = "The Payment("+ sb.toString() +") associated with The Contract is not cancelled or completed and can not be cancelled.";
+//				}
+			}
+			
+			if (!invoiceMsg.equals("") || !paymentMsg.equals("")) {
+				if (!invoiceMsg.equals("")) {
+					NotificationUtil.error(invoiceMsg);
+				}
+				
+				if (!paymentMsg.equals("")) {
+					NotificationUtil.error(paymentMsg);
+				}
+				
+				return;
+			}
+			
+			ContractStatus cs = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractClose);
 			contract.setStatusId(cs);
 			contractService.save(contract);
 
@@ -1886,11 +1977,13 @@ public class ContractDetailMainView extends CustomComponent {
 			ConCancel.setVisible(true);
 			StatusSigned.setVisible(false);
 			StatusFulfilled.setVisible(false);
+			StatusClosed.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
 			Edit.setVisible(true);
 			upload.setEnabled(true);
 			StatusSigned.setVisible(true);
 			StatusFulfilled.setVisible(false);
+			StatusClosed.setVisible(false);
 			ConCancel.setVisible(false);
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
@@ -1902,6 +1995,16 @@ public class ContractDetailMainView extends CustomComponent {
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
 			StatusFulfilled.setVisible(true);
+			StatusClosed.setVisible(false);
+		}  else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
+			Edit.setVisible(false);
+			upload.setEnabled(false);
+			StatusSigned.setVisible(false);
+			ConCancel.setVisible(false);
+			ConSubmit.setVisible(false);
+			commAdd.setVisible(false);
+			StatusFulfilled.setVisible(false);
+			StatusClosed.setVisible(true);
 		} else {
 			Edit.setVisible(false);
 			ConSubmit.setVisible(false);
@@ -1910,6 +2013,7 @@ public class ContractDetailMainView extends CustomComponent {
 			ConCancel.setVisible(false);
 			StatusSigned.setVisible(false);
 			StatusFulfilled.setVisible(false);
+			StatusClosed.setVisible(false);
 		}
 
 		Item contractEvent = new Item();
