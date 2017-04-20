@@ -322,7 +322,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		Label LCNo = new Label("L/C No:");
 		LCValue = new ComboBox();
 		gridLayout.addComponent(LCNo, 4, 2);
-		LCValue.setNullSelectionItemId("")
+		LCValue.setNullSelectionItemId("");
 		gridLayout.addComponent(LCValue, 5, 2);
 
 		// 关联费用
@@ -1098,8 +1098,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		});
 		return box;
 	}
-	// 删除Cost
-	public void deleteCost(Object rowId){
 
 	// 删除Cost
 	public void deleteCost(Object rowId) {
@@ -1130,8 +1128,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		
 	}
 
-
-	}
 
 	public class offsetRowDeleteListener implements Button.ClickListener {
 		Object rowId;
@@ -1201,9 +1197,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
+	
 	public void initEditInvoiceData(List<ContractInvoiceDetail> newInvoiceDetailList) {
 		DecimalFormat df = new DecimalFormat("0.00");
 
+        Boolean lcFlag = false;
+        Contract lccontract = new Contract();
+        
 		Double count= 0.0 ;
 		for (ContractInvoiceDetail invoiceDetail : newInvoiceDetailList) {
 			if (invoiceDetail.getContractCost() != null && invoiceDetail.getContractCost().getPaymentTerm() != null) {
@@ -1211,8 +1211,6 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					lcFlag = true;
 					lccontract = invoiceDetail.getContractCost().getContract();
 				}
-
-
 			}
 
 			ContractCost contractCost = invoiceDetail.getContractCost();

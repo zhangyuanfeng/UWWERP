@@ -449,11 +449,20 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 										}
 									}
 									
-									if (!sb.toString().equals("")) {
+									if (sb.toString().equals("")) {
+										// 选取
+										Item item = new Item();
+										item.setId(ItemConstants.ITEM_COST_CANCEL);
+										ContractCost cost = contractCostService.findById(elementData.getId());
+										cost.setStatus(item);
+										contractCostService.save(cost);
+
+										initDate(contract);
+									} else {
 										NotificationUtil.error(
 												"The Cost associated invoice("+ sb.toString() +") is not cancelled and can not be cancelled.");
 										return;
-									} 
+									}
 								}
 								else {
 									// 选取

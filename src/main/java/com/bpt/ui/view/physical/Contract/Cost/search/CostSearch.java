@@ -209,7 +209,15 @@ public class CostSearch extends CustomComponent {
 									}
 								}
 								
-								if (!sb.toString().equals("")) {
+								if (sb.toString().equals("")) {
+									// 选取
+									Item item = itemService.findById(ItemConstants.ITEM_COST_CANCEL);
+									ContractCost cost = contractCostService.findById(costResponse.getCostId());
+									cost.setStatus(item);
+									contractCostService.save(cost);
+
+									refresh(item);
+								} else {
 									NotificationUtil.error(
 											"The Cost associated invoice("+ sb.toString() +") is not cancelled and can not be cancelled.");
 									return;
@@ -222,7 +230,6 @@ public class CostSearch extends CustomComponent {
 								contractCostService.save(cost);
 
 								refresh(item);
-
 							}
 						}
 					});
