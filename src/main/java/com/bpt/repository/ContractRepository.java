@@ -37,6 +37,9 @@ public interface ContractRepository extends CrudRepository<Contract, Integer> {
 
 	@Query("select c from Contract c where c.statusId.id != :statusId")
 	public List<Contract> findByNotStatusId(@Param("statusId") Integer statusId);
+	
+	@Query("select c from Contract c where c.statusId.id in (:statusIds)")
+	public List<Contract> findByStatusIds(@Param("statusIds") List<Integer> statusIds);
 
 	@Query("select c,cr from Contract c,Contractresource cr where c.id=cr.contract ")
 	public List<Contract> findByContractId();

@@ -160,8 +160,14 @@ public class AddCostWindow extends Window {
 		contractValue.setRequired(true);
 		contractValue.setRequiredError("Contract can not be null.");
 		// List<Contract> contractValueList = contractService.findAll();
-		List<Contract> contractValueList = contractService
-				.findByNotStatusId(ItemConstants.CONTRACT_STATUS_ContractPosted);
+//		List<Contract> contractValueList = contractService
+//				.findByNotStatusId(ItemConstants.CONTRACT_STATUS_ContractPosted);
+		//可以新增Cost的合同状态
+		List<Integer> statusIds=new ArrayList<Integer>();
+		statusIds.add(ItemConstants.CONTRACT_STATUS_ContractConfirmed);
+		statusIds.add(ItemConstants.CONTRACT_STATUS_ContractSigned);
+		statusIds.add(ItemConstants.CONTRACT_STATUS_ContractFulfill);
+		List<Contract> contractValueList = contractService.findByStatusIds(statusIds);
 		BeanItemContainer<Contract> contractValueContainer = new BeanItemContainer<Contract>(Contract.class);
 		contractValueContainer.addAll(contractValueList);
 		contractValue.setContainerDataSource(contractValueContainer);
