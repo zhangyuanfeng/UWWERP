@@ -102,7 +102,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 	public void initData(ContractResourcePrice contractResourcePrice, String ParameterPeriod, String QuantityPeriod) {
 		int j = 1;
 
-		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
+		DecimalFormat decimalFormat = new DecimalFormat("#,##0.000");
 
 		table.setColumnHeader("IndexName", "Index Name");
 		table.setColumnHeader("IndexType", "Index Type");

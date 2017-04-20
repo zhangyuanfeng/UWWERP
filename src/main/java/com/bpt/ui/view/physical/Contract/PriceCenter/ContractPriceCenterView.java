@@ -123,7 +123,7 @@ public class ContractPriceCenterView extends CustomComponent {
 	@SuppressWarnings("unchecked")
 	public void initDate(Contract contract) {
 
-		DecimalFormat df = new DecimalFormat("#.000");
+		DecimalFormat df = new DecimalFormat("#.0000");
 
 		this.contract = contract;
 
@@ -390,7 +390,7 @@ public class ContractPriceCenterView extends CustomComponent {
 
 			// 琛ㄦ牸
 			Table provisionalPriceTable = buildProvisionalPriceTable(resourceItem, provisionalparameterPeriod,
-					provisionalQuantityPeriod, provisionaltypicalValueList, provisionalunitValueLabel, provisionaltotalValueLabel,
+					provisionalQuantityPeriod, provisionaltypicalValueList, provisionaltotalValueLabel,provisionalunitValueLabel, 
 					provisionalPriceType);
 			panel.addBodyContent(provisionalPriceTable);
 
@@ -661,12 +661,14 @@ public class ContractPriceCenterView extends CustomComponent {
 		table.addGeneratedColumn("value", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
-				DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
+				DecimalFormat decimalFormat = new DecimalFormat("#,##0.0000");
 				ContractResourcePrice contractResourcePrice = (ContractResourcePrice) itemId;
 				if (contractResourcePrice.getValue() == null) {
 					return null;
 				}
-				return new Label(decimalFormat.format(contractResourcePrice.getValue()));
+				
+				BigDecimal price = new BigDecimal(contractResourcePrice.getValue()).setScale(contractResourcePrice.getPrecision(), BigDecimal.ROUND_HALF_UP);
+				return new Label(price.toString());
 			}
 		});
 
@@ -833,7 +835,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		totalValueLabel.setValue(decimalFormat.format(totalValue));
 		
 		if (totalQty > 0)
-			unitPrice = (new BigDecimal(totalValue).divide(new BigDecimal(totalQty), 2, BigDecimal.ROUND_HALF_UP)).doubleValue();
+			unitPrice = (new BigDecimal(totalValue).divide(new BigDecimal(totalQty), 4, BigDecimal.ROUND_HALF_UP)).doubleValue();
 		unitValueLabel.setValue(decimalFormat.format(unitPrice));
 		
 		container.removeAllItems();
@@ -920,6 +922,8 @@ public class ContractPriceCenterView extends CustomComponent {
 						}
 					}
 				}
+				
+				System.out.println(price.toString());
 
 				totalamount = price.multiply(amount).multiply(unit).setScale(precision, BigDecimal.ROUND_HALF_UP);
 				totalValue = totalValue.add(totalamount);
@@ -927,10 +931,10 @@ public class ContractPriceCenterView extends CustomComponent {
 
 		if (resourceItem.getPriceUint().getId() == ItemConstants.ITEM_DMT) {
 			if (DMTamount.compareTo(new BigDecimal(0)) > 0)
-				priceValue = totalValue.divide(DMTamount, 2, BigDecimal.ROUND_HALF_UP);
+				priceValue = totalValue.divide(DMTamount, 4, BigDecimal.ROUND_HALF_UP);
 		} else {
 			if (WMTamount.compareTo(new BigDecimal(0)) > 0)
-				priceValue = totalValue.divide(WMTamount, 2, BigDecimal.ROUND_HALF_UP);
+				priceValue = totalValue.divide(WMTamount, 4, BigDecimal.ROUND_HALF_UP);
 		}
 
 		totalValue = totalValue.setScale(2, BigDecimal.ROUND_HALF_UP);

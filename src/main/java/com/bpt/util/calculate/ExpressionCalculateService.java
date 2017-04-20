@@ -120,10 +120,10 @@ public class ExpressionCalculateService {
 			supOperatorManager.addOperatorImpl(new OperatorTimeRealReal());
 			supOperatorManager.addOperatorImpl(new OperatorMaxRealReal());
 
-			Expression expression = ExpressionFactory.createExpression("Round(x,y)=x#y", ExpressionFactory.getCatalog(),
+			Expression expression = ExpressionFactory.createExpression("ROUND(x,y)=x#y", ExpressionFactory.getCatalog(),
 					customOperatorExpressionModel);
 
-			Expression expression3 = ExpressionFactory.createExpression("Max(x,y)=x$y", ExpressionFactory.getCatalog(),
+			Expression expression3 = ExpressionFactory.createExpression("MAX(x,y)=x$y", ExpressionFactory.getCatalog(),
 					customOperatorExpressionModel);
 
 			String userexpression = contractResourcePrice.getComponentDetail();
@@ -131,13 +131,15 @@ public class ExpressionCalculateService {
 			if (userexpression != null && userexpression.startsWith("-")) {
 				userexpression = "0" + userexpression;
 			}
+			
+			userexpression = userexpression.toUpperCase();
 
 			StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
 
 			Vector elements = new Vector();
 			while (st.hasMoreElements()) {
 				String element = st.nextToken().trim();
-				if (!element.equals("Round") && !element.equals("Max")) {
+				if (!element.equals("ROUND") && !element.equals("MAX")) {
 					Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
 					if (!pattern.matcher(element).matches()) {
 						elements.addElement(element);
@@ -182,7 +184,7 @@ public class ExpressionCalculateService {
 			String indexName) {
 		Double value = 0.0;
 
-		PriceIndex priceIndex = priceComponentRepository.findByComponentCode(indexName);
+		PriceIndex priceIndex = priceComponentRepository.findByCode(indexName);
 
 		if(priceIndex == null){
 			MathematicalElement me = NumberFactory.createReal(value);
@@ -195,14 +197,15 @@ public class ExpressionCalculateService {
 				if (resourceComponent != null) {
 					value = resourceComponent.getValue();
 				}
-		} else {
+		} else if(priceIndex.getComponentType().getId() == 14) {
 			Date startDay = new Date();
 			Date endDay = new Date();
 			Integer precisionValue = 0;
-			// ResourcePriceQp resourcePriceQp = resourcePriceQPRepository
-			// .findByContractResourcePriceAndPriceIndexName(contractResourcePrice,
-			// indexName);
-			ResourcePriceQp resourcePriceQp = getResourcePriceQp(contractResourcePrice, indexName);
+			ResourcePriceQp resourcePriceQp = resourcePriceQPRepository.findByContractResourcePriceAndPriceIndexName(contractResourcePrice,indexName);
+			if(resourcePriceQp==null){
+				MathematicalElement me = NumberFactory.createReal(value);
+				return me;
+			}
 			Date eventDate = getEventDate(resourcePriceQp);
 			if (resourcePriceQp != null) {
 				if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month) {

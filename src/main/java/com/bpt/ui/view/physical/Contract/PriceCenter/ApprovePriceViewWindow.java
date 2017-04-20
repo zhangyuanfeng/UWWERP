@@ -302,6 +302,15 @@ public class ApprovePriceViewWindow extends Window {
 
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());
 
+			if(contractResource.getContract().getRoleId().getId() == ItemConstants.ITEM_BUYER){
+				Item AP = new Item();
+				AP.setId(ItemConstants.ITEM_COST_AP);
+				contractCost.setPaymentRole(AP);
+			}else{
+				Item AR = new Item();
+				AR.setId(ItemConstants.ITEM_COST_AP);
+				contractCost.setPaymentRole(AR);
+			}
 			contractCost.setBl(bl);
 			contractCost.setQuantityPeriodName(QuantityPeriod);
 			contractCost.setParameterPeriodName(ParameterPeriod);

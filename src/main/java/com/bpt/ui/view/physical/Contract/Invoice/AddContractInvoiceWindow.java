@@ -1414,6 +1414,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			/*
 			 * 当 当前发票PaymentRole选中值的和列表中Cost的PaymentRole值一致 相加 / 相反时相减
 			 */
+			if(ss.getName()==null||invoiceDetail.getContractCost().getPaymentRole()==null){
+				amount += invoiceDetail.getAmount(); 
+			}
 			if(ss.getName().equals(invoiceDetail.getContractCost().getPaymentRole().getName())){          
 				amount += invoiceDetail.getAmount(); 
 			}else{				
@@ -1461,16 +1464,18 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		LCValue.setContainerDataSource(LCValueContainer);
 		LCValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		LCValue.setItemCaptionPropertyId("lcReference");
-		if(LCValue.getValue() == null){
-			LCValue.setValue(LCValueContainer.getIdByIndex(0));
-		}else{
-			for(Letterofcredit letterofcredit:letterofcredits){
-				if(letterofcredit.equals((Letterofcredit)LCValue.getValue())){
-					LCValue.setValue(LCValue.getValue());
-					return;
+		if(LCValueContainer.size()>0){
+			if(LCValue.getValue() == null){
+				LCValue.setValue(LCValueContainer.getIdByIndex(0));
+			}else{
+				for(Letterofcredit letterofcredit:letterofcredits){
+					if(letterofcredit.equals((Letterofcredit)LCValue.getValue())){
+						LCValue.setValue(LCValue.getValue());
+						return;
+					}
 				}
+				LCValue.setValue(LCValueContainer.getIdByIndex(0));
 			}
-			LCValue.setValue(LCValueContainer.getIdByIndex(0));
 		}
 	
 	}

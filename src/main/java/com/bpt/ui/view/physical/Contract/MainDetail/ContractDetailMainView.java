@@ -3280,7 +3280,7 @@ public class ContractDetailMainView extends CustomComponent {
 				Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");                 
 				if(!pattern.matcher(element).matches()) {
 					PriceIndex component = priceComponentService.findByComponentCode(element);
-					if(component != null) {
+					if(component != null && component.getComponentType().getId() == ItemConstants.ITEM_Market_Index) {
 						return false;
 					}
 				}
