@@ -230,11 +230,7 @@ public class BrowseVesselNominationView extends Window {
 		table.setColumnHeader("action", "Action");
 
 		table.setWidth("100%");
-		table.addGeneratedColumn("action", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("action", new ColumnGenerator() { // or instead of "Action" you can add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;

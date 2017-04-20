@@ -547,21 +547,23 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 			List<Contractresource> ContractresourceList = contractresourceService.findByCounterpartyResource(contractShipmentEvent.getContractresource());
 			for(Contractresource resource:ContractresourceList){
 				List<ContractShipmentEvent> eventList = contractShipmentEventService.findByContractresourceAndEventId(resource, item);
+				ContractShipmentEvent event;
 				// 对手的Event
-				for(ContractShipmentEvent event:eventList){
-					if(event==null){
-						event= new ContractShipmentEvent();
-					}
-					event.setContract(contractShipmentEvent.getContract());
-					event.setContractresource(contractShipmentEvent.getContractresource());
-					event.setEventId(contractShipmentEvent.getEventId());
-					event.setEventName(contractShipmentEvent.getEventName());
-					event.setEventTime(new Date());
-					event.setUpdatedTime(new Timestamp(new Date().getTime()));
-					event.setUpdatedBy(getCurrentUser());
-					event.setVessel(contractShipmentEvent.getVessel());
-					contractShipmentEventService.save(event);
+				if(eventList.size()==0){
+					event= new ContractShipmentEvent();
+				}else{
+					event= eventList.get(0);
 				}
+				event.setContract(contractShipmentEvent.getContract());
+				event.setContractresource(contractShipmentEvent.getContractresource());
+				event.setEventId(contractShipmentEvent.getEventId());
+				event.setEventName(contractShipmentEvent.getEventName());
+				event.setEventTime(new Date());
+				event.setUpdatedTime(new Timestamp(new Date().getTime()));
+				event.setUpdatedBy(getCurrentUser());
+				event.setVessel(contractShipmentEvent.getVessel());
+				contractShipmentEventService.save(event);
+
 			}
 
 
