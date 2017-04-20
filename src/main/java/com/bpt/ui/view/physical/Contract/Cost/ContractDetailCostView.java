@@ -121,7 +121,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		table.setColumnHeader("Action", "Action");
 
 		table.addStyleName("components-inside");
-		table.setPageLength(3);
+		table.setPageLength(5);
 
 		table.addGeneratedColumn("contractResource", new ColumnGenerator() {
 			@Override
@@ -309,7 +309,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherTable.setColumnHeader("Action", "Action");
 
 		otherTable.addStyleName("components-inside");
-		otherTable.setPageLength(3);
+		otherTable.setPageLength(5);
 
 		otherTable.addGeneratedColumn("contractResource", new ColumnGenerator() {
 			@Override
