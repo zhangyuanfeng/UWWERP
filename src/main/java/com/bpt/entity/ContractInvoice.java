@@ -70,6 +70,11 @@ public class ContractInvoice implements Serializable, BaseEntity {
 	@Column(name = "counterparty_ref")
 	private String counterpartyRef;
 
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "Payment_Role")
+	private Item paymentRole;
+	
 	public ContractInvoice() {
 	}
 
@@ -191,6 +196,14 @@ public class ContractInvoice implements Serializable, BaseEntity {
 
 	public void setLc(Letterofcredit lc) {
 		this.lc = lc;
+	}
+
+	public Item getPaymentRole() {
+		return paymentRole;
+	}
+
+	public void setPaymentRole(Item paymentRole) {
+		this.paymentRole = paymentRole;
 	}
 
 	@Override

@@ -73,6 +73,8 @@ public class ItemConstants {
 	public static final int GROUP_LOI_STATUS = 49;
 	// 报盘类型
 	public static final int GROUP_OFFER_TYPE = 50;
+	// 付款类型
+	public static final int GROUP_PAYMENT_ROLE = 51;
 	// 结算指标
 	public static final int GROUP_WEIGHTP_SETTLEMENT = 53;
 	// 结算指标
@@ -182,7 +184,6 @@ public class ItemConstants {
 	public static final int ITEM_PAYMENT_ROLE_DEBET=192;
 	//付款
 	public static final int ITEM_PAYMENT_ROLE_CREDIT=191;
-
 	//payment term
 	//payment term TT
 	public static final int ITEM_PAYMENT_TERM_TT=167;

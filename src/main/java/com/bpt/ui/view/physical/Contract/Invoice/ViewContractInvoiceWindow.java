@@ -53,7 +53,7 @@ public class ViewContractInvoiceWindow extends Window {
 	private Label StatusValue;
 	private Label InvoiceDateValue;
 	private Label detailValue;
-
+	private Label paymentRoleValue;
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
 	private ContractEventFileService contractEventFileService;
@@ -143,6 +143,11 @@ public class ViewContractInvoiceWindow extends Window {
 		detail.addStyleName("erp-control-label");
 		detailValue = new Label();
 		detailValue.addStyleName("erp-form-control");
+		
+		Label paymentRole = new Label("Payment Role");
+		paymentRole.addStyleName("erp-control-label");
+		paymentRoleValue = new Label();
+		paymentRoleValue.addStyleName("erp-form-control");
 
 		gridLayout.addComponent(InvoiceRef, 0, 0);
 		gridLayout.addComponent(InvoiceRefValue, 1, 0);
@@ -159,8 +164,9 @@ public class ViewContractInvoiceWindow extends Window {
 		gridLayout.addComponent(InvoiceDate, 0, 2);
 		gridLayout.addComponent(InvoiceDateValue, 1, 2);
 		gridLayout.addComponent(detail, 2, 2);
-		gridLayout.addComponent(detailValue, 3, 2, 5, 2);
-
+		gridLayout.addComponent(detailValue, 3, 2);
+		gridLayout.addComponent(paymentRole, 4, 2);
+		gridLayout.addComponent(paymentRoleValue, 5, 2);
 		// 关联发票
 		GridLayout costGridLayout = new GridLayout(6, 1);
 		mainLayout.addComponents(costGridLayout);
@@ -424,6 +430,9 @@ public class ViewContractInvoiceWindow extends Window {
 			CurrencyValue.setValue(contractInvoice.getCurrency().getName());
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
+		}
+		if(contractInvoice.getPaymentRole()!=null){
+			paymentRoleValue.setValue(contractInvoice.getPaymentRole().getName());
 		}
 
 		if (contractInvoice.getCounterpartyId() != null) {
