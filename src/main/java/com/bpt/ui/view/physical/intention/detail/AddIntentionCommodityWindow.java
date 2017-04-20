@@ -85,8 +85,8 @@ public class AddIntentionCommodityWindow extends Window {
 	private Button CloneCounterparty;
 	private Button submit;
 	private Label ResourceRef;
-	private Label AllcateAmount;
-	private TextField AllcateAmountValue;
+	//private Label AllcateAmount;
+	//private TextField AllcateAmountValue;
 	private String ResourceOrBatch;
 	private Label CounterParty;
 	private ComboBox loadPortValue;
@@ -112,7 +112,7 @@ public class AddIntentionCommodityWindow extends Window {
 		Panel panel = new Panel();
 		setContent(panel);
 
-		//
+		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
@@ -207,6 +207,7 @@ public class AddIntentionCommodityWindow extends Window {
 			}
 		});
 
+		/**去掉此字段
 		// 设置选择资源的分配量
 		AllcateAmount = new Label("Allocate Amount");
 		AllcateAmount.addStyleName("erp-control-label");
@@ -217,6 +218,7 @@ public class AddIntentionCommodityWindow extends Window {
 		AllcateAmountValue.addValidator(
 				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(AllcateAmountValue, 3, 1);
+		**/
 
 		// ******************** Line 3 ****************
 		// 数量
@@ -609,8 +611,8 @@ public class AddIntentionCommodityWindow extends Window {
 			EdidCounterparty.setVisible(false);
 			CloneCounterparty.setVisible(false);
 			CounterpartyResourceValue.setVisible(false);
-			AllcateAmount.setVisible(false);
-			AllcateAmountValue.setVisible(false);
+			//AllcateAmount.setVisible(false);
+			//AllcateAmountValue.setVisible(false);
 		} else {
 			ResourceOrBatch = "Batch Ref.: ";
 			EdidCounterparty.setEnabled(true);
@@ -618,8 +620,8 @@ public class AddIntentionCommodityWindow extends Window {
 			EdidCounterparty.setVisible(true);
 			CloneCounterparty.setVisible(true);
 			CounterpartyResourceValue.setVisible(true);
-			AllcateAmount.setVisible(true);
-			AllcateAmountValue.setVisible(true);
+			//AllcateAmount.setVisible(true);
+			//AllcateAmountValue.setVisible(true);
 		}
 		if (resourceItem.getCommodity() != null)
 			CommodityValue.setValue(resourceItem.getCommodity().getGroup());
@@ -639,7 +641,7 @@ public class AddIntentionCommodityWindow extends Window {
 		unitValue.setValue(resourceItem.getUint());
 		if (resourceItem.getCounterpartyResource() != null) {
 			CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());
-			AllcateAmountValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
+			//AllcateAmountValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
 		}
 
 		if (resourceItem.getPriceDetail() == null || resourceItem.getPriceDetail().equals(""))
@@ -687,7 +689,7 @@ public class AddIntentionCommodityWindow extends Window {
 			editIntentionCounterpartyResourceWindow.setTextField(CounterpartyResourceValue);
 		});
 
-		AllcateAmountValue.addValueChangeListener(e -> {
+		/*AllcateAmountValue.addValueChangeListener(e -> {
 			try {
 				String str = AllcateAmountValue.getValue();
 				String newStr = AllcateAmountValue.getValue().trim().replaceAll(",", "");
@@ -703,7 +705,7 @@ public class AddIntentionCommodityWindow extends Window {
 				AllcateAmountValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
-		});
+		});*/
 
 		QuantityValue.addValueChangeListener(e -> {
 			try {
@@ -794,59 +796,63 @@ public class AddIntentionCommodityWindow extends Window {
 				return;
 			}
 			
-
-			if (resourceItem.getContract().getRoleId().getId() != 1) {
+			save();
+			
+			/*if (resourceItem.getContract().getRoleId().getId() != 1) {
 				if (contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()) != null) {
 					Double allocateValue = new Double(
-							AllcateAmountValue.getValue() == null || AllcateAmountValue.getValue().equals("") ? "0"
-									: AllcateAmountValue.getValue());
-					Double amount = new Double(QuantityValue.getValue() == null || QuantityValue.getValue().equals("")
-							? "0" : QuantityValue.getValue());
-					if (allocateValue > amount) {
-						Notification.show("Allocate Amount Cannot Greater Than Batch Amount");
-					} else if (allocateValue < amount) {
-						Notification
-								.show("Allocate Amount Less Than Batch Amount, Balance Amount will create a new Batch");
-						/*
-						 * QuantityValue.setValue(AllcateAmountValue.getValue())
-						 * ; save(); Contractresource newbatch = new
-						 * Contractresource();
-						 * newbatch.setCommodity(resourceItem.getCommodity());
-						 * newbatch.setQuantity(amount - allocateValue);
-						 * newbatch.setUint(resourceItem.getUint());
-						 * newbatch.setTolerancePlus(resourceItem.
-						 * getTolerancePlus());
-						 * newbatch.setToleranceMinus(resourceItem.
-						 * getToleranceMinus());
-						 * newbatch.setPriceDetail(resourceItem.getPriceDetail()
-						 * );
-						 * newbatch.setPriceFormula(resourceItem.getPriceFormula
-						 * ());
-						 * newbatch.setCurrency(resourceItem.getCurrency());
-						 * newbatch.setUint(resourceItem.getUint());
-						 * newbatch.setContract(resourceItem.getContract());
-						 * newbatch.setIncoterms(resourceItem.getIncoterms());
-						 * newbatch.setLoadPort(resourceItem.getLoadPort());
-						 * newbatch.setDischargingPort(resourceItem.
-						 * getDischargingPort());
-						 * newbatch.setLatestArrivalPeriodDate(resourceItem.
-						 * getLatestArrivalPeriodDate());
-						 * newbatch.setLatestShipmentDate(resourceItem.
-						 * getLatestShipmentDate());
-						 * newbatch.setMemo(resourceItem.getMemo()); newbatch =
-						 * contractresourceService.save(newbatch);
-						 * contractresourcePriceService.copyPrice(resourceItem,
-						 * newbatch);
-						 */
-					} else {
-						save();
-					}
+					AllcateAmountValue.getValue() == null || AllcateAmountValue.getValue().equals("") ? "0"
+							: AllcateAmountValue.getValue());
+			Double amount = new Double(QuantityValue.getValue() == null || QuantityValue.getValue().equals("")
+					? "0" : QuantityValue.getValue());
+			if (allocateValue > amount) {
+				Notification.show("Allocate Amount Cannot Greater Than Batch Amount");
+			} else if (allocateValue < amount) {
+				Notification
+						.show("Allocate Amount Less Than Batch Amount, Balance Amount will create a new Batch");
+				
+				 * QuantityValue.setValue(AllcateAmountValue.getValue());
+				 * save();
+				 * Contractresource newbatch = new
+				 * Contractresource();
+				 * newbatch.setCommodity(resourceItem.getCommodity());
+				 * newbatch.setQuantity(amount - allocateValue);
+				 * newbatch.setUint(resourceItem.getUint());
+				 * newbatch.setTolerancePlus(resourceItem.
+				 * getTolerancePlus());
+				 * newbatch.setToleranceMinus(resourceItem.
+				 * getToleranceMinus());
+				 * newbatch.setPriceDetail(resourceItem.getPriceDetail()
+				 * );
+				 * newbatch.setPriceFormula(resourceItem.getPriceFormula
+				 * ());
+				 * newbatch.setCurrency(resourceItem.getCurrency());
+				 * newbatch.setUint(resourceItem.getUint());
+				 * newbatch.setContract(resourceItem.getContract());
+				 * newbatch.setIncoterms(resourceItem.getIncoterms());
+				 * newbatch.setLoadPort(resourceItem.getLoadPort());
+				 * newbatch.setDischargingPort(resourceItem.
+				 * getDischargingPort());
+				 * newbatch.setLatestArrivalPeriodDate(resourceItem.
+				 * getLatestArrivalPeriodDate());
+				 * newbatch.setLatestShipmentDate(resourceItem.
+				 * getLatestShipmentDate());
+				 * newbatch.setMemo(resourceItem.getMemo()); newbatch =
+				 * contractresourceService.save(newbatch);
+				 * contractresourcePriceService.copyPrice(resourceItem,
+				 * newbatch);
+				 
+			} else {
+				save();
+			}
 				} else {
 					save();
 				}
 			} else {
 				save();
-			}
+			}*/
+			
+			
 		});
 
 		CommodityValue.addValueChangeListener(e -> {
@@ -986,23 +992,33 @@ public class AddIntentionCommodityWindow extends Window {
 
 		refreshCounterPartyResourceBal(resourceItem);
 
+		int flag = 1;
 		if (resourceItem.getCounterpartyResource() != null) {
-			refreshCounterPartyResourceBal(resourceItem.getCounterpartyResource());
+			flag = refreshCounterPartyResourceBal(resourceItem.getCounterpartyResource());
+			
 		}
-		if (counterpartyResource != null) {
-			refreshCounterPartyResourceBal(counterpartyResource);
+		if(flag == 1){
+			if (counterpartyResource != null) {
+				refreshCounterPartyResourceBal(counterpartyResource);
+			}
+			commitAfter();
 		}
-		commitAfter();
-	}
+		
+		}
 
-	public void refreshCounterPartyResourceBal(Contractresource resource) {
+	public int refreshCounterPartyResourceBal(Contractresource resource) {
 		Double useAmount = contractresourceService.findCounterPartyAmnout(resource);
 		if (useAmount != null) {
 			resource.setBalQty(resource.getQuantity() - useAmount);
 		} else {
 			resource.setBalQty(resource.getQuantity());
 		}
+		if(resource.getBalQty() < 0){
+			NotificationUtil.error("The Quantity cannot be greater than the Bal Qty");
+			return 0;
+		}
 		contractresourceService.save(resource);
+		return 1;
 	}
 
 	public void commitAfter() {
@@ -1019,8 +1035,9 @@ public class AddIntentionCommodityWindow extends Window {
 			CounterParty.setVisible(false);
 			EdidCounterparty.setVisible(false);
 			CounterpartyResourceValue.setVisible(false);
-			AllcateAmount.setVisible(false);
-			AllcateAmountValue.setVisible(false);
+			CloneCounterparty.setVisible(false);
+			//AllcateAmount.setVisible(false);
+			//AllcateAmountValue.setVisible(false);
 		} else {
 			ResourceOrBatch = "Batch Ref.: ";
 		}
