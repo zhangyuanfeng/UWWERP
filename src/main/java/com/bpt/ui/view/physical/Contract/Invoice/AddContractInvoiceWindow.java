@@ -1416,11 +1416,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			 */
 			if(ss.getName()==null||invoiceDetail.getContractCost().getPaymentRole()==null){
 				amount += invoiceDetail.getAmount(); 
-			}
-			if(ss.getName().equals(invoiceDetail.getContractCost().getPaymentRole().getName())){          
-				amount += invoiceDetail.getAmount(); 
-			}else{				
-				amount -= invoiceDetail.getAmount();
+			}else{
+				if(ss.getName().equals(invoiceDetail.getContractCost().getPaymentRole().getName())){          
+					amount += invoiceDetail.getAmount(); 
+				}else{				
+					amount -= invoiceDetail.getAmount();
+				}
 			}
 		}
 		for (Iterator ids = linkInvoiceTable.getItemIds().iterator(); ids.hasNext();) {

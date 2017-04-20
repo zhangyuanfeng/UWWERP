@@ -154,7 +154,7 @@ public class EditPriceComponentWindow extends Window {
 		gridLayout.addComponent(EdidFormula, 2, 1);
 
 		EdidFormula.addClickListener(e -> {
-			EditPriceFormulaWindow addShipPartyWindow = new EditPriceFormulaWindow(context);
+			EditPriceFormulaWindow addShipPartyWindow = new EditPriceFormulaWindow(context,PriceFormulaValue);
 			addShipPartyWindow.initValue(PriceFormulaValue.getValue());
 			addShipPartyWindow.setWidth("800");
 			UI.getCurrent().addWindow(addShipPartyWindow);

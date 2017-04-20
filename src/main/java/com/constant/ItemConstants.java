@@ -357,9 +357,9 @@ public class ItemConstants {
 	public static final int ITEM_INVOICE_CREDIT_NOTE = 158;
 	
 	//AR 催款单类型
-	public static final int ITEM_COST_AR = 260;
+	public static final int ITEM_COST_AR = 192;
 	//AP 催款单类型
-	public static final int ITEM_COST_AP = 261;
+	public static final int ITEM_COST_AP = 191;
 	
 	//BL TRANSFER
 	public static final int ITEM_BL_TRANSFER =183;

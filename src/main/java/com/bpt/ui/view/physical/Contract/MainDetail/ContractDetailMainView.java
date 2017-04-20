@@ -2407,6 +2407,18 @@ public class ContractDetailMainView extends CustomComponent {
 					public Object generateCell(final Table source, final Object itemId, Object columnId) {
 						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
 						HorizontalLayout operationLayout = new HorizontalLayout();
+						
+						Button editBtn=new Button("Edit");
+						editBtn.setStyleName("link");
+						operationLayout.addComponents(editBtn);
+						editBtn.addClickListener(e->{
+							//confirm状态求privisional price可以修改 BE-493
+							AmendPriceComponentWindow editPriceComponentWindow=new AmendPriceComponentWindow(context);
+							editPriceComponentWindow.initValue(elementData,resourceItem);
+							editPriceComponentWindow.setWidth("1500px");
+							UI.getCurrent().addWindow(editPriceComponentWindow);							
+						});
+						
 						Button editButton = new Button("View");
 						editButton.addClickListener(e -> {
 							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
@@ -2992,6 +3004,19 @@ public class ContractDetailMainView extends CustomComponent {
 					public Object generateCell(final Table source, final Object itemId, Object columnId) {
 						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
 						HorizontalLayout operationLayout = new HorizontalLayout();
+						
+						Button editBtn=new Button("Edit");
+						editBtn.setStyleName("link");
+						operationLayout.addComponents(editBtn);
+						editBtn.addClickListener(e->{
+							//confirm状态求privisional price可以修改 BE-493
+							AmendPriceComponentWindow editPriceComponentWindow=new AmendPriceComponentWindow(context);
+							editPriceComponentWindow.initValue(elementData,resourceItem);
+							editPriceComponentWindow.setWidth("1500px");
+							UI.getCurrent().addWindow(editPriceComponentWindow);							
+						});
+						
+						
 						Button editButton = new Button("View");
 						editButton.addClickListener(e -> {
 							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);

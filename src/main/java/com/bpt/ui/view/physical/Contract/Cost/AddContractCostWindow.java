@@ -747,6 +747,8 @@ public class AddContractCostWindow extends Window {
         if (paymentTermValue.getValue() != null)
             contractCost.setPaymentTerm((Item) paymentTermValue.getValue());
         
+        contractCost.setPaymentRole((Item) paymentRoleValue.getValue());
+        
         // 1.保存Cost
         contractCost = contractCostService.save(contractCost);
           
