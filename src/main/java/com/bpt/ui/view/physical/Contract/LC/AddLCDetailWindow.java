@@ -639,8 +639,8 @@ public class AddLCDetailWindow extends Window {
 
 		TextField price = new TextField();
 		price.setRequired(true);
-		price.setRequiredError("Personal Price can not be null.");
-		price.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$", "Personal Price must be a decimal up to five places precision"));
+		price.setRequiredError("Provisional Price can not be null.");
+		price.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$", "Provisional Price must be a decimal up to five places precision"));
 
 		BigDecimal priceValue = new BigDecimal(countPrice(contractResource));
 		price.setValue(priceFormat .format(priceValue.doubleValue()));
