@@ -91,7 +91,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	private ComboBox OperationUserValue;
 	private TextField AmountValue;
 	private Item currencyItem;
-	private TextField CurrencyValue;
+	private ComboBox CurrencyValue;
 	private ComboBox PaymentTermsValue;
 	private ComboBox BankValue;
 	private ComboBox AccountValue;
@@ -295,10 +295,19 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		Label Currency = new Label("Currency");
 		gridLayout.addComponent(Currency, 2, 1);
-		CurrencyValue = new TextField();
-		CurrencyValue.setEnabled(false);
+		CurrencyValue = new ComboBox();
+		ItemGroup currencyValueGroup = new ItemGroup();
+		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
+		List<Item> currencyValueList = itemService.findByItemGroup(currencyValueGroup);
+		BeanItemContainer<Item> currencyValueContainer = new BeanItemContainer<Item>(Item.class);
+		currencyValueContainer.addAll(currencyValueList);
+		CurrencyValue.setContainerDataSource(currencyValueContainer);
+		CurrencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		CurrencyValue.setEnabled(true);
+		CurrencyValue.setItemCaptionPropertyId("name");
 		gridLayout.addComponent(CurrencyValue, 3, 1);
 
+		
 		Label PaymentTerms = new Label("Payment Terms");
 		PaymentTerms.setVisible(false);
 		PaymentTermsValue = new ComboBox();
@@ -401,11 +410,6 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			AddContractPaymentDetailWindow addContractPaymentDetailWindow = context
 					.getBean(AddContractPaymentDetailWindow.class, AddContractPaymentWindow.this);
 			Company company = null;
-			/*
-			 * if (table.size() > 0) { String companyCode =
-			 * table.getItem(1).getItemProperty("counterParty").toString();
-			 * company = companyService.findByCode(companyCode); }
-			 */
 			if (CounterpartyValue.getValue() != null)
 				company = (Company) CounterpartyValue.getValue();
 
@@ -1044,7 +1048,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		AmountValue.setValue(NumberUtils.doubleToString(contractPayment.getAmount()));
 		table.setPageLength(table.getItemIds().size());
 		if (contractPayment.getCurrency() != null) {
-			CurrencyValue.setValue(contractPayment.getCurrency().getName());
+			CurrencyValue.setValue(contractPayment.getCurrency());
 			currencyItem = contractPayment.getCurrency();
 		}
 
@@ -1198,7 +1202,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		// contractInvoiceContainer.addAll(PaymentDetailList);
 		Double amount = 0.0;
 		for (ContractPaymentDetail paymentDetail : PaymentDetailList) {
-			CurrencyValue.setValue(paymentDetail.getCurrency().getName());
+			CurrencyValue.setValue(paymentDetail.getCurrency());
 			currencyItem = paymentDetail.getCurrency();
 			amount = amount + paymentDetail.getAmount();
 			contractInvoiceContainer.addBean(paymentDetail);
@@ -1222,7 +1226,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				continue;
 
 			if (CurrencyValue.getValue() == null && paymentDetail.getCurrency() != null)
-				CurrencyValue.setValue(paymentDetail.getCurrency().getName());
+				CurrencyValue.setValue(paymentDetail.getCurrency());
 			if (CounterpartyValue.getValue() == null && paymentDetail.getContractInvoice().getCounterpartyId() != null)
 				CounterpartyValue.setValue(paymentDetail.getContractInvoice().getCounterpartyId());
 
