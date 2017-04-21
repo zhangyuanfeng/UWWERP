@@ -141,14 +141,15 @@ public class ApprovePriceViewWindow extends Window {
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 
-		PriceDetailLayer = new Label("Commodity Cost Detail");
+		PriceDetailLayer = new Label("Commodity Cost Detail: ");
 		mainLayout.addComponent(PriceDetailLayer);
 		mainLayout.setComponentAlignment(PriceDetailLayer, Alignment.BOTTOM_CENTER);
 
 		HorizontalLayout actionLayout = new HorizontalLayout();
 		mainLayout.addComponent(actionLayout);
 
-		Label newCost = new Label("Create a new  ");
+		Label newCost = new Label("Create a new: ");
+		newCost.addStyleName("erp-form-label");
 		
 		actionLayout.addComponent(newCost);
 
@@ -169,7 +170,8 @@ public class ApprovePriceViewWindow extends Window {
 		HorizontalLayout paymentModeLayout = new HorizontalLayout();
 		mainLayout.addComponent(paymentModeLayout);
 
-		Label paymentMode = new Label("Payment Mode  ");
+		Label paymentMode = new Label("Payment Mode: ");
+		paymentMode.addStyleName("erp-form-label");
 		paymentModeLayout.addComponent(paymentMode);
 
 		paymentModeValue = new ComboBox();
