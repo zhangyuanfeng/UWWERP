@@ -537,8 +537,9 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		shipValue.setValue(ship);
 	}
 
-	/*  ZCX
+	/**
 	 *  进口合同报船信息新增和修改后，自动检索所有CounterParty是该资源的出口资源，新增和修改对应的报船信息
+	 *  ZCX
 	 */
 	public void updateEvent(ContractShipmentEvent contractShipmentEvent){
 		if(contractShipmentEvent.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_BUYER){ // 进口
@@ -549,24 +550,53 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 				List<ContractShipmentEvent> eventList = contractShipmentEventService.findByContractresourceAndEventId(resource, item);
 				ContractShipmentEvent event;
 				// 对手的Event
-				if(eventList.size()==0){
-					event= new ContractShipmentEvent();
+				if(eventList.size() == 0){
+					event = new ContractShipmentEvent();
+					
 				}else{
 					event= eventList.get(0);
 				}
-				event.setContract(contractShipmentEvent.getContract());
-				event.setContractresource(contractShipmentEvent.getContractresource());
+				event.setContract(resource.getContract());
+				event.setContractresource(resource);
 				event.setEventId(contractShipmentEvent.getEventId());
 				event.setEventName(contractShipmentEvent.getEventName());
 				event.setEventTime(new Date());
 				event.setUpdatedTime(new Timestamp(new Date().getTime()));
 				event.setUpdatedBy(getCurrentUser());
 				event.setVessel(contractShipmentEvent.getVessel());
+				event.setDemurrageRate(contractShipmentEvent.getDemurrageRate());
+				event.setInsuredAmount(contractShipmentEvent.getInsuredAmount());
+				event.setInsuranceCover(contractShipmentEvent.getInsuranceCover());
+				event.setUponObl(contractShipmentEvent.getUponObl());
+				
 				contractShipmentEventService.save(event);
-
+				/** 
+				 *  处理附件
+				 */
+				// 清空出口资源事件的所有附件
+				Set<ContractEventFile> sellList = contractEventFileService.findByContractShipmentEvent(event);
+				sellList.clear();
+				// 当前进口资源事件的所有附件
+				Set<ContractEventFile> buyList = contractEventFileService.findByContractShipmentEvent(contractShipmentEvent);
+				for(ContractEventFile oneFile:buyList){
+					ContractEventFile copyFile = new ContractEventFile();
+					copyFile.setAttachmentType(oneFile.getAttachmentType());
+					copyFile.setEventLinkId(oneFile.getEventLinkId());
+					copyFile.setEventLinkType(oneFile.getEventLinkType());
+					copyFile.setFileDescription(oneFile.getFileDescription());
+					copyFile.setFileLocation(oneFile.getFileLocation());
+					copyFile.setFileName(oneFile.getFileName());
+					copyFile.setUploadTime(oneFile.getUploadTime());
+					copyFile.setUpLoadUser(oneFile.getUpLoadUser());
+					copyFile.setContractShipmentEvent(event);
+					
+					contractEventFileService.save(oneFile);
+				}
+				
 			}
 
-
+		}else{// 出口
+			
 		}
 	}
 
