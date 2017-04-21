@@ -2,7 +2,13 @@ package com.bpt.ui.view.physical.Contract.LC;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.StringTokenizer;
+import java.util.Vector;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -14,14 +20,17 @@ import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
+import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
@@ -49,6 +58,8 @@ public class LcResourceCard extends CustomComponent {
 	private PriceComponentService priceComponentService;
 	@Autowired
 	private ExpressionCalculateService expressionCalculateService;
+	@Autowired
+	private BLResourceMappingService bLResourceMappingService;
 	
 	private Item provisionalPriceType;
 	private List<ContractResourcePrice> provisionaltypicalValueList;
@@ -78,10 +89,14 @@ public class LcResourceCard extends CustomComponent {
 		cardHeaderComponentContainer.addComponent(cppLayout);
 		cppLayout.addStyleName("erp-form-group erp-mb-0");
 		cppLayout.addStyleName("erp-pull-right");
+		
 		provisionalQuantityPeriod = new ComboBox("Choose Quantity Period: ");
 		cppLayout.addComponent(provisionalQuantityPeriod);
+		provisionalQuantityPeriod.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		
 		provisionalparameterPeriod = new ComboBox("Choose Parameter Period: ");
 		cppLayout.addComponent(provisionalparameterPeriod);
+		provisionalparameterPeriod.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 		
 		// 身体
 		CssLayout cardBody = new CssLayout();
@@ -99,7 +114,6 @@ public class LcResourceCard extends CustomComponent {
 		cardStyle.addComponent(cardBottom);
 		cardBottom.addStyleName("erp-card-footer");
 		cardBottom.setWidth("100%");
-		
 		
 		VerticalLayout provisionalsummaryLayout = new VerticalLayout();
 		cardBottom.addComponent(provisionalsummaryLayout);
@@ -121,7 +135,7 @@ public class LcResourceCard extends CustomComponent {
 		provisionaltotalLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 		ptsLayout.addComponent(provisionaltotalLabel);
 		
-		Label provisionalunitValueLabel = new Label("0.00");
+		Label provisionalunitValueLabel = new Label("0.00000");
 		provisionalunitValueLabel.setWidth("");
 		provisionalunitValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
 		ptsLayout.addComponent(provisionalunitValueLabel);
@@ -130,7 +144,7 @@ public class LcResourceCard extends CustomComponent {
 		provisionalunitLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 		ptsLayout.addComponent(provisionalunitLabel);
 		
-		Label provisionalqtyValueLabel = new Label("0.00");
+		Label provisionalqtyValueLabel = new Label("0.000");
 		provisionalqtyValueLabel.setWidth("");
 		provisionalqtyValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
 		ptsLayout.addComponent(provisionalqtyValueLabel);
@@ -240,10 +254,49 @@ public class LcResourceCard extends CustomComponent {
 
 		List<String> ComponentNamelist = resourceComponentService
 				.QueryDistinctComponetNameByContractresource(resource);
-		for (String name : ComponentNamelist) {
-			provisionalQuantityPeriod.addItem(name);
-			provisionalparameterPeriod.addItem(name);
+		
+		Map<String, String> nameMap = new HashMap<String, String>();
+	
+		for (String componentName : ComponentNamelist) {
+			StringTokenizer st = new StringTokenizer(componentName, "|"); 	
+    		Vector<String> elements = new Vector<>();
+    		while( st.hasMoreElements() ){
+    		    elements.addElement(st.nextToken().trim());
+    		}
+			
+			String tmp = "Contract Value";
+			
+			if(elements.size() >= 3) {
+				String flag = (String) elements.get(1);
+				if(flag.equals("Load")){
+					tmp = "Load";
+				}
+				
+//				if(flag.equals("Disport")){	
+//					tmp = "Disport";
+//				}
+			}
+			
+			if (nameMap.containsKey(tmp)) {
+				continue ;
+			} else {
+				nameMap.put(tmp, componentName);
+			}
 		}
+		
+		Iterator<Entry<String,String>> iterator = nameMap.entrySet().iterator();
+		while (iterator.hasNext()) {
+			Entry<String,String> entry = iterator.next();
+			
+			provisionalQuantityPeriod.addItem(entry.getValue());
+			provisionalQuantityPeriod.setItemCaption(entry.getValue(), entry.getKey());
+			
+			provisionalparameterPeriod.addItem(entry.getValue());
+			provisionalparameterPeriod.setItemCaption(entry.getValue(), entry.getKey());
+		}
+		
+		provisionalQuantityPeriod.select("Contract Value");
+		provisionalparameterPeriod.select("Contract Value");
 		
 		LcResourceMappingContainer.addItem(lcResourceMapping);
 		
@@ -266,7 +319,9 @@ public class LcResourceCard extends CustomComponent {
 		Double totalQty = 0.0;
 		Double unitPrice = 0.0;
 
-		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
+		DecimalFormat qtyFormat = new DecimalFormat("############0.000");
+		DecimalFormat format = new DecimalFormat("############0.00");
+		DecimalFormat priceFormat = new DecimalFormat("############0.00000");
 
 		PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
 		ResourceComponent resourceComponent = resourceComponentService
@@ -289,66 +344,68 @@ public class LcResourceCard extends CustomComponent {
 		}
 		// -----------------------
 
-		for (ContractResourcePrice contractResourcePrice : contractResourcePrices) {
+		if (!ObjectUtils.isEmpty(contractResourcePrices)) {
+			for (ContractResourcePrice contractResourcePrice : contractResourcePrices) {
 
-			// 鏍规嵁浠锋牸鍏紡璁＄畻value
-			Double unitvalue = expressionCalculateService.getPrice(contractResourcePrice,
-					provisionalparameterPeriod.getValue().toString());
+				// 鏍规嵁浠锋牸鍏紡璁＄畻value
+				Double unitvalue = expressionCalculateService.getPrice(contractResourcePrice,
+						provisionalparameterPeriod.getValue().toString());
 
-			BigDecimal b = new BigDecimal(unitvalue);
-			unitvalue = b.setScale(contractResourcePrice.getPrecision(), BigDecimal.ROUND_HALF_UP).doubleValue();
-			// 璁剧疆value
-			contractResourcePrice.setValue(unitvalue);
+				BigDecimal b = new BigDecimal(unitvalue);
+				unitvalue = b.setScale(contractResourcePrice.getPrecision(), BigDecimal.ROUND_HALF_UP).doubleValue();
+				// 璁剧疆value
+				contractResourcePrice.setValue(unitvalue);
 
-			Double amount = 0.0;
-			Double totalamount = 0.0;
-			Double unit = 1.0;
-			if (contractResourcePrice.getUomType().getName().equals("Total")) {
-				amount = 1.0;
-			} else {
-				if (resourceComponent != null) {
-					if (contractResourcePrice.getUomType().getName().startsWith("WMT")) {
-						// Freight 閲嶉噺濮嬬粓鍙栬娓垨鍚堝悓鍊�
-						if (contractResourcePrice.getComponentName().contains("Freight")
-								&& !provisionalQuantityPeriod.getValue().equals("Contract Value")) {
-							amount = resourceComponent.getBl().getWeight();
+				Double amount = 0.0;
+				Double totalamount = 0.0;
+				Double unit = 1.0;
+				if (contractResourcePrice.getUomType().getName().equals("Total")) {
+					amount = 1.0;
+				} else {
+					if (resourceComponent != null) {
+						if (contractResourcePrice.getUomType().getName().startsWith("WMT")) {
+							// Freight 閲嶉噺濮嬬粓鍙栬娓垨鍚堝悓鍊�
+							if (contractResourcePrice.getComponentName().contains("Freight")
+									&& !provisionalQuantityPeriod.getValue().equals("Contract Value")) {
+								amount = bLResourceMappingService.getLoadTotalQty(resourceItem);
+							} else {
+								amount = resourceComponent.getValue();
+							}
 						} else {
-							amount = resourceComponent.getValue();
+							amount = DMTamount.doubleValue();
 						}
-					} else {
-						amount = DMTamount.doubleValue();
+					}
+
+					// DMTU or WMTU
+					if (contractResourcePrice.getUomType().getName().length() == 4) {
+						PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
+						ResourceComponent unitComponent = resourceComponentService
+								.findByContractresourceAndComponentNameAndPriceComponent(
+										contractResourcePrice.getContractResource(),
+										(String) provisionalparameterPeriod.getValue(), unitIndex);
+						if (unitComponent != null) {
+							unit = unitComponent.getValue();
+						}
 					}
 				}
 
-				// DMTU or WMTU
-				if (contractResourcePrice.getUomType().getName().length() == 4) {
-					PriceIndex unitIndex = priceComponentService.findByComponentCode("Fe");
-					ResourceComponent unitComponent = resourceComponentService
-							.findByContractresourceAndComponentNameAndPriceComponent(
-									contractResourcePrice.getContractResource(),
-									(String) provisionalparameterPeriod.getValue(), unitIndex);
-					if (unitComponent != null) {
-						unit = unitComponent.getValue();
-					}
-				}
+				totalamount = (new BigDecimal(unitvalue * amount * unit))
+						.setScale(contractResourcePrice.getPrecision(), BigDecimal.ROUND_HALF_UP).doubleValue();
+				contractResourcePrice.setTotalValue(totalamount);
+				
+				totalQty = new BigDecimal(totalQty).add(new BigDecimal(amount)).doubleValue();
+				
+				totalValue = totalValue + totalamount;
 			}
-
-			totalamount = (new BigDecimal(unitvalue * amount * unit))
-					.setScale(contractResourcePrice.getPrecision(), BigDecimal.ROUND_HALF_UP).doubleValue();
-			contractResourcePrice.setTotalValue(totalamount);
-			
-			totalQty = new BigDecimal(totalQty).add(new BigDecimal(amount)).doubleValue();
-			
-			totalValue = totalValue + totalamount;
 		}
 		
 		totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
-		totalValueLabel.setValue(decimalFormat.format(totalValue));
+		totalValueLabel.setValue(format.format(totalValue));
 		
 		if (totalQty > 0)
-			unitPrice = (new BigDecimal(totalValue).divide(new BigDecimal(totalQty), 4, BigDecimal.ROUND_HALF_UP)).doubleValue();
-		unitValueLabel.setValue(decimalFormat.format(unitPrice));
+			unitPrice = (new BigDecimal(totalValue).divide(new BigDecimal(totalQty), 5, BigDecimal.ROUND_HALF_UP)).doubleValue();
+		unitValueLabel.setValue(priceFormat.format(unitPrice));
 		
-		qtyValueLabel.setValue(decimalFormat.format(totalQty));
+		qtyValueLabel.setValue(qtyFormat.format(totalQty));
 	}
 }
