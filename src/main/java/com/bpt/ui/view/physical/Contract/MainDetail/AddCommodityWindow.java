@@ -68,6 +68,7 @@ public class AddCommodityWindow extends Window {
 	private ComboBox BrandValue;
 	private ComboBox unitValue;
 	private TextField QuantityValue;
+	private TextField commodityNameCnValue;
 	private TextField TolerPlusValue;
 	private TextField TolerMinusValue;
 	private TextField PriceShortFormValue;
@@ -182,7 +183,7 @@ public class AddCommodityWindow extends Window {
 		ResourceOrBatch = "Resource Ref.:";
 		ResourceRef.setValue(ResourceOrBatch);
 		// è¡¨å•å¸ƒå±€
-		GridLayout gridLayout = new GridLayout(4, 22);
+		GridLayout gridLayout = new GridLayout(4, 23);
 		gridLayout.addStyleName("erp-form");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
@@ -291,6 +292,15 @@ public class AddCommodityWindow extends Window {
 			}
 		});*/
 
+		
+		//资源中文名
+		Label commodityNameCn = new Label("Commodity(CN)");
+		commodityNameCn.addStyleName("erp-control-label");
+		commodityNameCnValue = new TextField();
+		commodityNameCnValue.addStyleName("erp-form-control");
+		commodityNameCnValue.setEnabled(false);
+		
+		
 		// ******************** Line 3 ****************
 		Label Quantity = new Label("Quantity");
 		QuantityValue = new TextField();
@@ -908,67 +918,69 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addComponent(resouceLayout, 1, 1);
 		//gridLayout.addComponent(AllcateAmount, 2, 1);
 		//gridLayout.addComponent(AllcateAmountValue, 3, 1);
-		gridLayout.addComponent(Quantity, 0, 2);
-		gridLayout.addComponent(QuantityValue, 1, 2);
-		gridLayout.addComponent(ToleranceLayout, 2, 2, 3, 2);
-		gridLayout.addComponent(unitForm, 0, 3);
-		gridLayout.addComponent(unitValue, 1, 3);
-		gridLayout.addComponent(Currency, 2, 3);
-		gridLayout.addComponent(currencyValue, 3, 3);
-		gridLayout.addComponent(PriceShortForm, 0, 4);
-		gridLayout.addComponent(PriceShortFormValue, 1, 4, 3, 4);
-		gridLayout.addComponent(priceFormulaLabel, 0, 5);
-		gridLayout.addComponent(priceFormulaValue, 1, 5, 3, 5);
-		gridLayout.addComponent(laycanStartDateLabel, 0, 6);
-		gridLayout.addComponent(laycanStartDateValue, 1, 6);
-		gridLayout.addComponent(laycanEndDateLabel, 2, 6);
-		gridLayout.addComponent(laycanEndDateValue, 3, 6);
-		gridLayout.addComponent(loadPortLabel, 0, 7);
-		gridLayout.addComponent(loadPortValue, 1, 7);
-		gridLayout.addComponent(latestShipmentDateLabel, 2, 7);
-		gridLayout.addComponent(latestShipmentDateValue, 3, 7);
+		gridLayout.addComponent(commodityNameCn, 0, 2);
+		gridLayout.addComponent(commodityNameCnValue, 1, 2 , 3 ,2);
+		gridLayout.addComponent(Quantity, 0, 3);
+		gridLayout.addComponent(QuantityValue, 1, 3);
+		gridLayout.addComponent(ToleranceLayout, 2, 3, 3, 3);
+		gridLayout.addComponent(unitForm, 0, 4);
+		gridLayout.addComponent(unitValue, 1, 4);
+		gridLayout.addComponent(Currency, 2, 4);
+		gridLayout.addComponent(currencyValue, 3, 4);
+		gridLayout.addComponent(PriceShortForm, 0, 5);
+		gridLayout.addComponent(PriceShortFormValue, 1, 5, 3, 5);
+		gridLayout.addComponent(priceFormulaLabel, 0, 6);
+		gridLayout.addComponent(priceFormulaValue, 1, 6, 3, 6);
+		gridLayout.addComponent(laycanStartDateLabel, 0, 7);
+		gridLayout.addComponent(laycanStartDateValue, 1, 7);
+		gridLayout.addComponent(laycanEndDateLabel, 2, 7);
+		gridLayout.addComponent(laycanEndDateValue, 3, 7);
+		gridLayout.addComponent(loadPortLabel, 0, 8);
+		gridLayout.addComponent(loadPortValue, 1, 8);
+		gridLayout.addComponent(latestShipmentDateLabel, 2, 8);
+		gridLayout.addComponent(latestShipmentDateValue, 3, 8);
 		// gridLayout.addComponent(loadStartDateValueLabel, 0, 8);
 		// gridLayout.addComponent(loadStartDateValue, 1, 8);
 		// gridLayout.addComponent(loadEndDateValueLabel, 2, 8);
 		// gridLayout.addComponent(loadEndDateValue, 3, 8);
-		gridLayout.addComponent(dischargingPortLabel, 0, 8);
-		gridLayout.addComponent(dischargingPortValue, 1, 8);
+		gridLayout.addComponent(dischargingPortLabel, 0, 9);
+		gridLayout.addComponent(dischargingPortValue, 1, 9);
 		// gridLayout.addComponent(dischargeEndDateValueLabel, 2, 9);
 		// gridLayout.addComponent(dischargeEndDateValue, 3, 9);
-		gridLayout.addComponent(latestArrivalPeriodDateLabel, 2, 8);
-		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 8);
-		gridLayout.addComponent(incotermsLabel, 0, 9);
-		gridLayout.addComponent(incotermsValue, 1, 9);
-		gridLayout.addComponent(settlementLabel, 0, 10);
-		gridLayout.addComponent(settlementValue, 1, 10);
-		gridLayout.addComponent(priceUintLabel, 2, 10);
-		gridLayout.addComponent(priceUintValue, 3, 10);
-		gridLayout.addComponent(feSettlementLabel, 0, 11);
-		gridLayout.addComponent(feSettlementValue, 1, 11);
-		gridLayout.addComponent(chemicalSettlementLabel, 2, 11);
-		gridLayout.addComponent(chemicalSettlementValue, 3, 11);
-		gridLayout.addComponent(isFloorPriceLabel, 0, 12);
-		gridLayout.addComponent(isFloorPriceValue, 1, 12);
-		gridLayout.addComponent(floorPriceDetailsLabel, 0, 13);
-		gridLayout.addComponent(floorPriceDetailsValue, 1, 13, 3, 13);
-		gridLayout.addComponent(ProvisionalQPRemarks, 0, 14);
-		gridLayout.addComponent(ProvisionalQPRemarksValue, 1, 14);
-		gridLayout.addComponent(FinalQPRemarks, 2, 14);
-		gridLayout.addComponent(FinalQPRemarksValue, 3, 14);
-		gridLayout.addComponent(memoLabel, 0, 15);
-		gridLayout.addComponent(memoValue, 1, 15, 3, 15);
-		gridLayout.addComponent(turntimeLabel, 0, 16);
-		gridLayout.addComponent(turntimeValue, 1, 16);
-		gridLayout.addComponent(demurrageRateLabel, 2, 16);
-		gridLayout.addComponent(demurrageRateValue, 3, 16);
+		gridLayout.addComponent(latestArrivalPeriodDateLabel, 2, 9);
+		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 9);
+		gridLayout.addComponent(incotermsLabel, 0, 10);
+		gridLayout.addComponent(incotermsValue, 1, 10);
+		gridLayout.addComponent(settlementLabel, 0, 11);
+		gridLayout.addComponent(settlementValue, 1, 11);
+		gridLayout.addComponent(priceUintLabel, 2, 11);
+		gridLayout.addComponent(priceUintValue, 3, 11);
+		gridLayout.addComponent(feSettlementLabel, 0, 12);
+		gridLayout.addComponent(feSettlementValue, 1, 12);
+		gridLayout.addComponent(chemicalSettlementLabel, 2, 12);
+		gridLayout.addComponent(chemicalSettlementValue, 3, 12);
+		gridLayout.addComponent(isFloorPriceLabel, 0, 13);
+		gridLayout.addComponent(isFloorPriceValue, 1, 13);
+		gridLayout.addComponent(floorPriceDetailsLabel, 0, 14);
+		gridLayout.addComponent(floorPriceDetailsValue, 1, 14, 3, 14);
+		gridLayout.addComponent(ProvisionalQPRemarks, 0, 15);
+		gridLayout.addComponent(ProvisionalQPRemarksValue, 1, 15);
+		gridLayout.addComponent(FinalQPRemarks, 2, 15);
+		gridLayout.addComponent(FinalQPRemarksValue, 3, 15);
+		gridLayout.addComponent(memoLabel, 0, 16);
+		gridLayout.addComponent(memoValue, 1, 16, 3, 16);
+		gridLayout.addComponent(turntimeLabel, 0, 17);
+		gridLayout.addComponent(turntimeValue, 1, 17);
+		gridLayout.addComponent(demurrageRateLabel, 2, 17);
+		gridLayout.addComponent(demurrageRateValue, 3, 17);
 		/*gridLayout.addComponent(latestLcDateLabel, 0, 17);
 		gridLayout.addComponent(latestLcDateValue, 1, 17);*/
-		gridLayout.addComponent(latestLcDateDescLabel, 0, 17);
-		gridLayout.addComponent(latestLcDateDescValue, 1, 17, 3, 17);
+		gridLayout.addComponent(latestLcDateDescLabel, 0, 18);
+		gridLayout.addComponent(latestLcDateDescValue, 1, 18, 3, 18);
 		/*gridLayout.addComponent(latestCiqDateLabel, 0, 19);
 		gridLayout.addComponent(latestCiqDateValue, 1, 19);*/
-		gridLayout.addComponent(latestCiqDateDescLabel, 0, 18);
-		gridLayout.addComponent(latestCiqDateDescValue, 1, 18, 3, 18);
+		gridLayout.addComponent(latestCiqDateDescLabel, 0, 19);
+		gridLayout.addComponent(latestCiqDateDescValue, 1, 19, 3, 19);
 
 		provisionalPriceTable = new Table();
 		provisionalPriceTable.addStyleName("erp-table erp-table-striped");
@@ -1358,6 +1370,10 @@ public class AddCommodityWindow extends Window {
 			BrandValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			BrandValue.setItemCaptionPropertyId("name");
 
+			//得到资源的中文名
+			Item it = (Item)CommodityValue.getValue();
+			commodityNameCnValue.setValue(it.getDescription());
+			
 			try {
 				CommodityValue.validate();
 				submit.setEnabled(true);
@@ -1900,6 +1916,7 @@ public class AddCommodityWindow extends Window {
 
 		if (resourceItem.getCommodity() != null)
 			CommodityValue.setValue(resourceItem.getCommodity().getGroup());
+			commodityNameCnValue.setValue(resourceItem.getCommodity().getGroup().getDescription());
 		if (resourceItem.getResourceRef() != null) {
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getResourceRef());
 		} else {
