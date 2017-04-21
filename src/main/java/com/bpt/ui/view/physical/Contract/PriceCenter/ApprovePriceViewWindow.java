@@ -149,10 +149,11 @@ public class ApprovePriceViewWindow extends Window {
 		mainLayout.addComponent(actionLayout);
 
 		Label newCost = new Label("Create a new  ");
-
+		
 		actionLayout.addComponent(newCost);
 
 		costTypeValue = new ComboBox();
+		costTypeValue.setRequired(true);
 		ItemGroup CommodityValueGroup = new ItemGroup();
 		CommodityValueGroup.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
 		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
@@ -172,6 +173,7 @@ public class ApprovePriceViewWindow extends Window {
 		paymentModeLayout.addComponent(paymentMode);
 
 		paymentModeValue = new ComboBox();
+		paymentModeValue.setRequired(true);
 		ItemGroup paymentModeGroup = new ItemGroup();
 		paymentModeGroup.setId(ItemConstants.GROUP_PAYMENT_TERM);
 		List<Item> paymentModeList = itemService.findByItemGroup(paymentModeGroup);
@@ -280,6 +282,10 @@ public class ApprovePriceViewWindow extends Window {
 
 			if (costTypeValue.getValue() == null) {
 				NotificationUtil.errorrYellowCenter("Please select a cost");
+				return;
+			}
+			if (paymentModeValue.getValue() == null) {
+				NotificationUtil.errorrYellowCenter("Please select a Payment Mode");
 				return;
 			}
 
