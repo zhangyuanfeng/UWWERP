@@ -1296,7 +1296,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 							TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
 							totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());
 						}
-						AmountValue.setValue(df.format(totalAmount));
+						//AmountValue.setValue(df.format(totalAmount));
 						save.setEnabled(true);
 						submit.setEnabled(true);
 
@@ -1418,7 +1418,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				break;
 			}
 		}
-		AmountValue.setValue(NumberUtils.doubleToString(totalAmount));
+		//AmountValue.setValue(NumberUtils.doubleToString(totalAmount));
 		table.setPageLength(table.getItemIds().size());
 
 	}
@@ -1430,36 +1430,15 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 	public void setContract(Contract contract) {
 		this.contract = contract;
 	}
-	private void calculateAmount() {/*
-	        Double amount = 0.0;
-
-	        Item ss=(Item) paymentRoleValue.getValue();
-	        for(ContractInvoiceDetail invoiceDetail:InvoiceDetailList){
-	            if(invoiceDetail.getAmount()==null || invoiceDetail.getAmount().equals("")){
-	                continue;
-	            }
-
-	 * 当 当前发票PaymentRole选中值的和列表中Cost的PaymentRole值一致 相加 / 相反时相减
-
-	            if(ss.getName().equals(invoiceDetail.getContractCost().getPaymentRole().getName())){          
-	                amount += invoiceDetail.getAmount(); 
-	            }else{                
-	                amount -= invoiceDetail.getAmount();
-	            }
-	        }
-
-	        DecimalFormat df = new DecimalFormat("######0.00");
-	        AmountValue.setValue(df.format(amount));
-	 */
+	private void calculateAmount() {
+		
 		Double amount = 0.0;
-
 		Item ss=(Item) payRoleBox.getValue();
 		for(ContractPaymentDetail patmentDetail:PaymentDetailList){
 			if(patmentDetail.getAmount()==null || patmentDetail.getAmount().equals("")){
 				continue;
 			}
 			// 当 当前付款PaymentRole选中值的和列表中Invoice的PaymentRole值一致 相加 / 相反时相减
-
 			if(ss.getName().equals(patmentDetail.getContractInvoice().getPaymentRole().getName())){          
 				amount += patmentDetail.getAmount(); 
 			}else{                
@@ -1468,6 +1447,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		}
 
 		DecimalFormat df = new DecimalFormat("######0.00");
+		
 		AmountValue.setValue(df.format(amount));
 	}
 

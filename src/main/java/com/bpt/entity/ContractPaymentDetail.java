@@ -84,7 +84,7 @@ public class ContractPaymentDetail implements Serializable, BaseEntity {
 		return result;
 	}
 
-	@Override
+/*	@Override
 	public boolean equals(Object obj) {
 		if (this == obj)
 			return true;
@@ -99,7 +99,7 @@ public class ContractPaymentDetail implements Serializable, BaseEntity {
 		} else if (!id.equals(other.id))
 			return false;
 		return true;
-	}
+	}*/
 
 	@Override
 	public boolean entityEqual(Object obj) {
