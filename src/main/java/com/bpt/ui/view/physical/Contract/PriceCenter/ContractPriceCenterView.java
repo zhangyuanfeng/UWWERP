@@ -863,6 +863,9 @@ public class ContractPriceCenterView extends CustomComponent {
 					.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, parameterPeriod, priceIndex);
 
 		if (resourceComponent != null) {
+			if(resourceComponent.getValue() == null){
+				return;
+			}
 			WMTamount = new BigDecimal(resourceComponent.getValue());
 			PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
 			ResourceComponent unitComponent = resourceComponentService
@@ -923,8 +926,6 @@ public class ContractPriceCenterView extends CustomComponent {
 					}
 				}
 				
-				System.out.println(price.toString());
-
 				totalamount = price.multiply(amount).multiply(unit).setScale(precision, BigDecimal.ROUND_HALF_UP);
 				totalValue = totalValue.add(totalamount);
 			}

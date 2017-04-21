@@ -308,7 +308,7 @@ public class ApprovePriceViewWindow extends Window {
 				contractCost.setPaymentRole(AP);
 			}else{
 				Item AR = new Item();
-				AR.setId(ItemConstants.ITEM_COST_AP);
+				AR.setId(ItemConstants.ITEM_COST_AR);
 				contractCost.setPaymentRole(AR);
 			}
 			contractCost.setBl(bl);

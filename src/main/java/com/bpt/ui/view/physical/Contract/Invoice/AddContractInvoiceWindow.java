@@ -1440,6 +1440,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
 			// 取费用
 			ContractCost contractCost = invoiceDetail.getContractCost();
+			if(contractCost.getPaymentTerm() == null){
+				continue;
+			}
+			
 			if (!contractCost.getPaymentTerm().getId().equals(ItemConstants.ITEM_PAYMENT_LC)) {
 				continue;
 			}
