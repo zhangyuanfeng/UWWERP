@@ -16,7 +16,9 @@ import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
+import com.bpt.util.EnumUtil;
 import com.constant.ItemConstants;
+import com.constant.LCStatus;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -52,14 +54,17 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 	private LCService lcService;
 
 	private TaskService taskService;
+	
 
+	private EnumUtil eu;
+	
 	public LCFinanceView(@Autowired ApplicationContext context) {
 		this.context = context;
 
 		itemService = context.getBean(ItemService.class);
 		lcService = context.getBean(LCService.class);
 		taskService = context.getBean(TaskService.class);
-
+		eu = context.getBean(EnumUtil.class);
 		setSizeFull();
 
 		// 主布局
@@ -294,8 +299,12 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		lcstatusSubmit.setId(ItemConstants.ITEM_LC_Submited);
 		container.addAll(lcService.findByStatus(lcstatusSubmit));
 
-	}
+		Item lcstatusIssued = new Item();
 
+		lcstatusIssued.setId(eu.getId(LCStatus.issued));
+		container.addAll(lcService.findByStatus(lcstatusIssued));
+	}
+	
 	public EditLCWindow getEditLCWindow() {
 		return editLCWindow;
 	}
