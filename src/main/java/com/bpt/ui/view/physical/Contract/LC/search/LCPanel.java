@@ -1,6 +1,5 @@
 package com.bpt.ui.view.physical.Contract.LC.search;
 
-import java.text.DecimalFormat;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -11,27 +10,17 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
-import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
-import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Letterofcredit;
-import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCService;
-import com.bpt.service.PaymentSearchService;
 import com.bpt.ui.view.physical.Contract.LC.AddLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.IssueLCWindow;
 import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
-import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
-import com.bpt.ui.view.physical.Contract.Payment.BrowsePaymentWindow;
-import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
-import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
-import com.bpt.util.ERPPanel;
 import com.constant.ItemConstants;
-import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.server.FontAwesome;
@@ -42,7 +31,6 @@ import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
@@ -67,6 +55,8 @@ public class LCPanel extends CustomComponent {
 	private Button addLC;
 	private LCView lcView;
 	private MenuBar statusMenuBar;
+	
+	private PagedFilterTable<IndexedContainer> table;
 
 	public LCPanel(Item lcRole, LCView lcView) {
 		if (lcRole != null) {
@@ -96,6 +86,7 @@ public class LCPanel extends CustomComponent {
 
 		container.removeAllItems();
 		container.addAll(lcResponses);
+		table.setPageLength(container.size());
 	}
 
 	@PostConstruct
@@ -136,7 +127,7 @@ public class LCPanel extends CustomComponent {
 	}
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
+		table = new PagedFilterTable<IndexedContainer>();
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");

@@ -23,24 +23,18 @@ import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
-import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Place;
-import com.bpt.entity.PriceIndex;
-import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.PlaceService;
-import com.bpt.service.PriceComponentService;
-import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.MessageBox;
-import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -124,8 +118,8 @@ public class AddLCWindow extends Window {
 
 	private LCResourceService lcResourceService;
 	
-	private PriceComponentService priceComponentService;
-	private ResourceComponentService resourceComponentService;
+	//private PriceComponentService priceComponentService;
+	//private ResourceComponentService resourceComponentService;
 
 	private Table table;
 
@@ -166,7 +160,7 @@ public class AddLCWindow extends Window {
 
 		lcResourceService = context.getBean(LCResourceService.class);
 
-		LcResourceMappingList = new Vector(); 
+		LcResourceMappingList = new Vector<LcResourceMapping>(); 
 
 		repositoryService = context.getBean(RepositoryService.class);
 
@@ -174,8 +168,8 @@ public class AddLCWindow extends Window {
 
 		taskService = context.getBean(TaskService.class);
 		
-		priceComponentService = context.getBean(PriceComponentService.class);
-		resourceComponentService = context.getBean(ResourceComponentService.class);
+		//priceComponentService = context.getBean(PriceComponentService.class);
+		//resourceComponentService = context.getBean(ResourceComponentService.class);
 		
 		//Panel panel = new Panel();
 		//panel.setContent(mainLayout);
@@ -206,6 +200,7 @@ public class AddLCWindow extends Window {
 		ImportedValue.setRequiredError("Import/Export can not be null.");
 		ImportedValue.addItem("Import");
 		ImportedValue.addItem("Export");
+		ImportedValue.setValue("Import");
 		ImportedValue.addStyleName("horizontal");
 
 		Label RequestDate = new Label("Request Date");
@@ -1030,12 +1025,12 @@ public class AddLCWindow extends Window {
 		// 保存
 		save.addClickListener(e -> {
 			save.setEnabled(false);
-			//判断必输项
+/*			//判断必输项  保存draft时不必输项验证 BE-560
 			if(!judgment()){
 				save.setEnabled(true);
 				return;
 			}
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+*/			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 			if(lc == null){
 				lc = new Letterofcredit();
@@ -1520,6 +1515,7 @@ public class AddLCWindow extends Window {
 		}
 		
 		PlaceOfExpiryValue.setValue(lc.getPlaceOfExpiry());
+		System.out.println(lc.getLcAmount());
 		if(lc.getLcAmount()!=null){
 			DecimalFormat format = new DecimalFormat("#.00");
 			LCAmountValue.setValue(format.format(lc.getLcAmount()));
