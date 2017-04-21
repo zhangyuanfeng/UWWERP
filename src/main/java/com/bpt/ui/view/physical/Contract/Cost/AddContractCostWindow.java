@@ -369,6 +369,7 @@ public class AddContractCostWindow extends Window {
 		currencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		currencyValue.setItemCaptionPropertyId("name");
 		currencyValue.setNullSelectionAllowed(false);
+		
 		gridLayout.addComponent(currencyValue, 3, 2);
 
 		currencyValue.addValueChangeListener(e -> {
@@ -775,6 +776,10 @@ public class AddContractCostWindow extends Window {
 		for (Contractresource contractresource : ContractresourceList) {
 			costCenterValue.addItem(contractresource.getResourceRef());
 		}
+		
+		counterpartyValue.setValue(contract.getCounterpartyId());
+		Item it = itemService.findById(ItemConstants.ITEM_USD);
+		currencyValue.setValue(it);
 		
 		List<Item> costTypeValueList = new ArrayList<Item>();
 		if (costTypeId == ItemConstants.GROUP_COMODITY_COST_TYPE) {
