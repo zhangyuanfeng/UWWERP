@@ -25,6 +25,11 @@ public class ResourcePriceQPService {
 		return resourcePriceQPRepository.findByContractResourcePrice(contractid);
 	}
 
+	
+	public List<ResourcePriceQp> findByPriceId(ContractResourcePrice contractid) {
+		return resourcePriceQPRepository.findByPriceId(contractid);
+	}
+	
 	public List<ResourcePriceQp> findAll() {
 		return resourcePriceQPRepository.findAll();
 	}

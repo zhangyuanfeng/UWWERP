@@ -1026,15 +1026,22 @@ public class AddCommodityWindow extends Window {
 					//组装qp数据
 					if (AddCommodityWindow.this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend&&elementData.getId()!=null){
 						//第一次点击时 缓存中没有数据
-						if (elementData.getResourcePriceQps().size()==0){
-							List<ResourcePriceQpAmend> list = resourcePriceQpAmendService.findByPriceId(elementData.getId());
-							List<ResourcePriceQp> qpList = new ArrayList<ResourcePriceQp>();
-							for (ResourcePriceQpAmend qpAmend : list){
-								ResourcePriceQp priceQp = new ResourcePriceQp();
-								BeanUtils.copyProperties(qpAmend, priceQp);
-								qpList.add(priceQp);
-							}
-							elementData.setResourcePriceQps(qpList);
+						//不存在 第一次显示时 应取原始数据表中的数据
+
+							if (elementData.getResourcePriceQps().size()==0){
+								if (contractresourceAmendService.findOne(AddCommodityWindow.this.resourceItem.getId())==null){
+									List<ResourcePriceQp> qps = resourcePriceQPService.findByPriceId(elementData);
+									elementData.setResourcePriceQps(qps);
+								}else{
+									List<ResourcePriceQpAmend> list = resourcePriceQpAmendService.findByPriceId(elementData.getId());
+									List<ResourcePriceQp> qpList = new ArrayList<ResourcePriceQp>();
+									for (ResourcePriceQpAmend qpAmend : list){
+										ResourcePriceQp priceQp = new ResourcePriceQp();
+										BeanUtils.copyProperties(qpAmend, priceQp);
+										qpList.add(priceQp);
+									}
+									elementData.setResourcePriceQps(qpList);
+								}
 						}
 					}
 					editPriceComponentWindow.initValue(elementData, AddCommodityWindow.this.resourceItem);
@@ -1127,17 +1134,7 @@ public class AddCommodityWindow extends Window {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractResourcePrice elementData = (ContractResourcePrice) itemId;
 				
-				//组装qp数据
-				if (AddCommodityWindow.this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend&&elementData.getId()!=null){
-					List<ResourcePriceQpAmend> list = resourcePriceQpAmendService.findByPriceId(elementData.getId());
-					List<ResourcePriceQp> qpList = new ArrayList<ResourcePriceQp>();
-					for (ResourcePriceQpAmend qpAmend : list){
-						ResourcePriceQp priceQp = new ResourcePriceQp();
-						BeanUtils.copyProperties(qpAmend, priceQp);
-						qpList.add(priceQp);
-					}
-					elementData.setResourcePriceQps(qpList);
-				}
+
 				
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				Button editButton = new Button("Edit");
@@ -1146,6 +1143,31 @@ public class AddCommodityWindow extends Window {
 					// resourceItem =
 					// contractresourceService.save(resourceItem);
 					// }
+					//组装qp数据
+					
+					if (AddCommodityWindow.this.resourceItem.getContract().getStatusId().getId()==ItemConstants.CONTRACT_STATUS_ContractAmend&&elementData.getId()!=null){
+						//第一次点击时 缓存中没有数据
+						if (elementData.getResourcePriceQps().size()==0){
+							
+							//判断resource是否存在
+							
+							//不存在 第一次显示时 应取原始数据表中的数据
+							if (contractresourceAmendService.findOne(AddCommodityWindow.this.resourceItem.getId())==null){
+								List<ResourcePriceQp> qps = resourcePriceQPService.findByPriceId(elementData);
+								elementData.setResourcePriceQps(qps);
+							}else{
+							
+								List<ResourcePriceQpAmend> list = resourcePriceQpAmendService.findByPriceId(elementData.getId());
+								List<ResourcePriceQp> qpList = new ArrayList<ResourcePriceQp>();
+								for (ResourcePriceQpAmend qpAmend : list){
+									ResourcePriceQp priceQp = new ResourcePriceQp();
+									BeanUtils.copyProperties(qpAmend, priceQp);
+									qpList.add(priceQp);
+								}
+								elementData.setResourcePriceQps(qpList);
+							}
+						}
+					}
 					editPriceComponentWindow = new EditPriceComponentWindow(context);
 					editPriceComponentWindow.initValue(elementData, resourceItem);
 					editPriceComponentWindow.setWidth("1500");

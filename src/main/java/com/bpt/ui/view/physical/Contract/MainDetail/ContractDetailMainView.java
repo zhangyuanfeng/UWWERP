@@ -516,6 +516,9 @@ public class ContractDetailMainView extends CustomComponent {
 			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractAmend);
 			contract.setStatusId(status);
 			contractService.save(contract);
+			ContractAmend contractAmend = new ContractAmend();
+			BeanUtils.copyProperties(contract, contractAmend);
+			contractAmendService.save(contractAmend );
 			buildEditMainInfo();
 		});
 		
@@ -1447,6 +1450,8 @@ public class ContractDetailMainView extends CustomComponent {
 			
 			mainInfoPanel.addHeaderComponents(amend);
 
+			mainInfoPanel.addHeaderComponents(overRide);
+			
 			mainInfoPanel.addHeaderComponents(ConSubmit);
 
 			mainInfoPanel.addHeaderComponents(ConCancel);
@@ -1467,7 +1472,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 			mainInfoPanel.addHeaderComponents(Edit);
 			mainInfoPanel.addHeaderComponents(amend);
-
+			mainInfoPanel.addHeaderComponents(overRide);
+			
 			mainInfoPanel.addHeaderComponents(ConSubmit);
 
 			mainInfoPanel.addHeaderComponents(ConCancel);
@@ -2199,6 +2205,7 @@ public class ContractDetailMainView extends CustomComponent {
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
 			Edit.setVisible(false);
 			amend.setVisible(true);
+			overRide.setVisible(true);
 			upload.setEnabled(true);
 			StatusSigned.setVisible(false);
 			ConCancel.setVisible(false);
@@ -4125,6 +4132,9 @@ public class ContractDetailMainView extends CustomComponent {
 //	覆盖资源价格 价格QP信息
 		for (Contractresource resource:resources){
 			ContractresourceAmend amendResource = this.contractresourceAmendService.findOne(resource.getId());
+			if (amendResource==null){
+				continue;
+			}
 			BeanUtils.copyProperties(amendResource, resource);
 			resource = this.contractresourceService.save(resource);
 			List<ContractResourcePriceAmend> amendPrices = this.contractResourcePriceAmendService.findByResourceId(amendResource.getId());
@@ -4146,6 +4156,8 @@ public class ContractDetailMainView extends CustomComponent {
 			this.contractresourceAmendService.delete(resource.getId());
 			
 		}
+		
+		this.contractAmendService.delete(contract.getId());
 		
 		this.initDate(contract);
 		
