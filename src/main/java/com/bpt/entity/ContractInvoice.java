@@ -69,7 +69,14 @@ public class ContractInvoice implements Serializable, BaseEntity {
 
 	@Column(name = "counterparty_ref")
 	private String counterpartyRef;
-
+    
+	@Transient
+	private Double balAmount;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "Payment_Role")
+	private Item paymentRole;
+	
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "Payment_Role")
@@ -204,6 +211,14 @@ public class ContractInvoice implements Serializable, BaseEntity {
 
 	public void setPaymentRole(Item paymentRole) {
 		this.paymentRole = paymentRole;
+	}
+
+	public Double getBalAmount() {
+		return balAmount;
+	}
+
+	public void setBalAmount(Double balAmount) {
+		this.balAmount = balAmount;
 	}
 
 	@Override

@@ -224,8 +224,8 @@ public class AddContractPaymentDetailWindow extends Window {
 		table.addContainerProperty("invoiceType", Label.class, null);
 		table.addContainerProperty("counterParty", Label.class, null);
 		table.addContainerProperty("invoiceDetail", Label.class, null);
-		table.addContainerProperty("balAmount", Label.class, null);
 		table.addContainerProperty("amount", Label.class, null);
+		table.addContainerProperty("balAmount", Label.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("id", Label.class, null);
 
@@ -256,7 +256,7 @@ public class AddContractPaymentDetailWindow extends Window {
 					
 					// 暂时记录balAmount
 					Label balAmount = (Label) (item.getItemProperty("balAmount").getValue());
-					contractInvoice.setAmount(new Double(balAmount.getValue()));
+					contractInvoice.setBalAmount(new Double(balAmount.getValue()));
 					
 					PaymentDetail.setContractInvoice(contractInvoice);
 					PaymentDetail.setCurrency(contractInvoice.getCurrency());
@@ -302,7 +302,6 @@ public class AddContractPaymentDetailWindow extends Window {
 			Label invoiceType = new Label(contractInvoice.getInvoiceType() == null ? "" : contractInvoice.getInvoiceType().getName());
 			Label invoiceDetail = new Label(contractInvoice.getDetail());
 			Label counterParty = new Label(contractInvoice.getCounterpartyId() == null ? "" : contractInvoice.getCounterpartyId().getCompanyName());
-			
 			Double amountValue = contractInvoice.getAmount() == null ? 0D : contractInvoice.getAmount();
 			Label amount = new Label(decimalFormat.format(amountValue));
 			
