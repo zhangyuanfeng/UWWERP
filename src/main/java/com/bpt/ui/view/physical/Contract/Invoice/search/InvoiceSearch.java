@@ -63,6 +63,8 @@ public class InvoiceSearch extends CustomComponent {
 	private BeanItemContainer<InvoiceResponse> container;
 	private InvoiceRequest invoiceRequest = new InvoiceRequest();
 	private InvoiceView invoiceView;
+	
+	private PagedFilterTable<IndexedContainer> table;
 
 	public InvoiceSearch(Item role,InvoiceView invoiceView) {
 		invoiceRequest.setRole(role);
@@ -114,7 +116,7 @@ public class InvoiceSearch extends CustomComponent {
 	}
 
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
+		table = new PagedFilterTable<IndexedContainer>();
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
@@ -327,6 +329,7 @@ public class InvoiceSearch extends CustomComponent {
 		List<InvoiceResponse> invoiceResponses = invoiceSearchService.findInvoiceBySql(invoiceRequest);
 		container.removeAllItems();
 		container.addAll(invoiceResponses);
+		table.setPageLength(container.size());
 	}
 
 }

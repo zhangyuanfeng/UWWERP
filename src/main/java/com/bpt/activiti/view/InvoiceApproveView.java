@@ -2,22 +2,20 @@ package com.bpt.activiti.view;
 
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
-import org.activiti.engine.FormService;
-import org.activiti.engine.RepositoryService;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
@@ -27,9 +25,9 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
-import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.Invoice.LinkInvoiceSelect;
 import com.bpt.util.NumberUtils;
@@ -38,6 +36,9 @@ import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
@@ -66,7 +67,6 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private ComboBox CounterpartyValue;
 	private ComboBox InvoiceTypeValue;
 	private TextField AmountValue;
-	private Item currencyItem;
 	private ComboBox CurrencyValue;
 	private Label StatusValue;
 	private DateField InvoiceDateValue;
@@ -76,22 +76,18 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 	private CompanyService companyService;
 
-	private ContractInvoiceService contractInvoiceService;
-
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
+	private ContractEventFileService contractEventFileService;
 
 	private ContractCostService contractCostService;
 
 	private ApplicationContext context;
 
-	private Label ResourceRef;
-
 	private Contract contract;
 
 	private ContractInvoice contractInvoice;
 
-	private BeanItemContainer<ContractInvoiceDetail> contractInvoiceContainer;
 	private BeanItemContainer<ContractInvoiceOffset> linkInvoiceContainer;
 
 	private List<ContractInvoiceDetail> InvoiceDetailList;
@@ -99,33 +95,23 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 	private Table table;
 	private Table linkInvoiceTable;
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+	private Table upLoadTable ;
 
 	private int j;
 	
-	@Autowired
-	private RepositoryService repositoryService;
-
-	@Autowired
-	private FormService formService;
-
 	public InvoiceApproveView(@Autowired ApplicationContext context) {
 		super(); // Set window caption
+		this.context=context;
 		itemService = context.getBean(ItemService.class);
 
 		companyService = context.getBean(CompanyService.class);
 
-		contractInvoiceService = context.getBean(ContractInvoiceService.class);
-
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
-
+		contractEventFileService=context.getBean(ContractEventFileService.class);
 		contractCostService = context.getBean(ContractCostService.class);
-		
-        
-		repositoryService = context.getBean(RepositoryService.class);
-		
-		formService = context.getBean(FormService.class);
-
+	   
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
@@ -141,6 +127,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		gridLayout.addComponent(InvoiceRef, 0, 0);
 
 		InvoiceRefValue = new TextField();
+		InvoiceRefValue.setEnabled(false);
 		InvoiceRefValue
 				.addValidator(new StringLengthValidator("The Invoice Ref must be 0-100 characters.", 0, 100, true));
 		gridLayout.addComponent(InvoiceRefValue, 1, 0);
@@ -159,6 +146,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 		Label InvoiceType = new Label("Invoice Type");
 		InvoiceTypeValue = new ComboBox();
+		InvoiceTypeValue.setEnabled(false);
 		ItemGroup InvoiceTypeValueGroup = new ItemGroup();
 		InvoiceTypeValueGroup.setId(ItemConstants.GROUP_INVOICE_TYPE);
 		List<Item> InvoiceTypeValueList = itemService.findByItemGroup(InvoiceTypeValueGroup);
@@ -221,6 +209,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 		Label InvoiceDate = new Label("Invoice Date");
 		InvoiceDateValue = new DateField();
+		InvoiceDateValue.setEnabled(false);
 		InvoiceDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(InvoiceDate, 0, 2);
 		gridLayout.addComponent(InvoiceDateValue, 1, 2);
@@ -229,15 +218,16 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		gridLayout.addComponent(detail, 2, 2);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
+		detailValue.setEnabled(false);
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 characters.", 0, 255, true));
 		gridLayout.addComponent(detailValue, 3, 2, 5, 2);
 
 		Label costDetail = new Label("Cost Detail:");
 		gridLayout.addComponent(costDetail, 0, 3);
 
-		Button edit = new Button("Add Cost");
+/*		Button edit = new Button("Add Cost");
 		gridLayout.addComponent(edit, 3, 3);
-
+*/
 		mainLayout.addComponents(gridLayout);
 
 		table = new Table();
@@ -282,12 +272,17 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		linkInvoiceTable = buildLinkInvoiceTable();
 		mainLayout.addComponent(linkInvoiceTable);
 
+		// 关联附件的表格
+		VerticalLayout upLoadLayout=buildFileTable();
+		upLoadLayout.setEnabled(true);
+		mainLayout.addComponent(upLoadLayout);
+		
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
 		mainLayout.addComponent(ActionLayout);
 		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 
-		mainLayout.setEnabled(false);
+		//mainLayout.setEnabled(false);
 		Panel panel = new Panel();
 		panel.setContent(mainLayout);
 		setCompositionRoot(panel);
@@ -387,7 +382,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		return linkInvoiceTable;
 	}
 
-	private List<ContractInvoiceDetail> checkDetailTable() {
+/*	private List<ContractInvoiceDetail> checkDetailTable() {
 		List<ContractInvoiceDetail> contractInvoiceDetails = new ArrayList<ContractInvoiceDetail>();
 
 		int count = 0;
@@ -433,7 +428,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 		return contractInvoiceDetails;
 	}
-
+*/
 
 	public void initEditData(ContractInvoice contractInvoice) {
 		this.contractInvoice = contractInvoice;
@@ -466,6 +461,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			Label balAmount = new Label(NumberUtils.doubleToString(bal));
 			Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
 			TextField payAmount = new TextField();
+			payAmount.setEnabled(false);
 			payAmount.setValue(NumberUtils.doubleToString(invoiceDetail.getAmount()));
 			Label costId = new Label(invoiceDetail.getContractCost().getId().toString());
 
@@ -488,8 +484,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		}
 		table.setPageLength(table.getItemIds().size());
 
-		Double amount = contractInvoice.getAmount();
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+	//	Double amount = contractInvoice.getAmount();
 		// AmountValue.setValue(amount.toString());
 		InvoiceRefValue.setValue(contractInvoice.getInvoiceRef());
 		// CounterpartyValue.setValue(contractInvoice.getCounterpartyId());
@@ -503,6 +498,10 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			setCounterParty();
 		}
 		calculateAmount();
+		
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice", contractInvoice.getId()));
+
 	}
 
 
@@ -559,10 +558,6 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			setCounterParty();
 			calculateAmount();
 		}
-	}
-
-	private User getCurrentUser() {
-		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
 	public void initEditInvoiceData(List<ContractInvoiceDetail> InvoiceDetailList) {
@@ -658,6 +653,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	}
 
 	private void calculateAmount() {
+		DecimalFormat df = new DecimalFormat("##,###.00");
 		Double amount = 0.0;
 		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 			int id = (Integer) ids.next();
@@ -671,7 +667,69 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				amount = amount - invoice.getAmount();
 			}
 		}
-		AmountValue.setValue(NumberUtils.doubleToString(amount));
+		AmountValue.setValue(df.format(amount));
 	}
+	
+	private VerticalLayout buildFileTable(){
+		VerticalLayout fileLayout=new VerticalLayout();
+		Label name = new Label("Attachment Upload:");
+
+		upLoadTable=new Table();
+		upLoadTable.addStyleName("erp-table erp-table-striped");
+		upLoadTable.setPageLength(3);
+		upLoadTable.setWidth("100%");
+		
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		upLoadTable.setContainerDataSource(contractEventFileContainer);
+		upLoadTable.setColumnHeader("fileName", "File Name");
+		upLoadTable.setColumnHeader("upLoadUser", "UpLoad User");
+		upLoadTable.setColumnHeader("uploadTime", "File Upload Time");		
+		upLoadTable.setColumnHeader("action", "Action");
+		
+		upLoadTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUpLoadUser()==null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		upLoadTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUploadTime()==null)
+					return null;
+				else
+					return new Label(sdf.format(contractEventFile.getUploadTime()));
+			}
+		});
+		upLoadTable.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
+				operationLayout.addComponents(downloadButton);
+				return operationLayout;
+			}
+		});
+		upLoadTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+		fileLayout.addComponents(name, upLoadTable);
+		
+		return fileLayout;		
+	}	
+
 
 }
