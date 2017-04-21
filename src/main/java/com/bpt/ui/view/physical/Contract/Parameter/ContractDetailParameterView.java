@@ -958,12 +958,12 @@ public class ContractDetailParameterView extends CustomComponent {
 									if (!isSell) {
 										bl = billLadingService.findByResourceCounterpartyResourceAndBlRef(resourceItem,
 												(String) elements.get(0));
-										dd = disportDeclarationService.findByResourceCounterpartyResourceAndPortName(
-												resourceItem, (String) elements.get(2));
+										dd = disportDeclarationService.findByLadingAndPortName(
+												bl, (String) elements.get(2));
 									} else {
 										bl = billLadingService.findByResourceAndBlRef(resourceItem,
 												(String) elements.get(0));
-										dd = disportDeclarationService.findByResourceAndPortName(resourceItem,
+										dd = disportDeclarationService.findByLadingAndPortName(bl,
 												(String) elements.get(2));
 									}
 
@@ -998,10 +998,10 @@ public class ContractDetailParameterView extends CustomComponent {
 									DisportDeclaration dd ;
 									if (!isSell) {
 										 bl = billLadingService.findByResourceCounterpartyResourceAndBlRef(resourceItem, (String) elements.get(0));
-										 dd = disportDeclarationService.findByResourceCounterpartyResourceAndPortName(resourceItem, (String) elements.get(2));
+										 dd = disportDeclarationService.findByLadingAndPortName(bl, (String) elements.get(2));
 									} else {
 										 bl = billLadingService.findByResourceAndBlRef(resourceItem, (String) elements.get(0));
-										 dd = disportDeclarationService.findByResourceAndPortName(resourceItem, (String) elements.get(2));
+										 dd = disportDeclarationService.findByLadingAndPortName(bl, (String) elements.get(2));
 									}
 										
 									ResourceComponent resourcecomponentEvent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resourceItem, bl,dd, priceComponent,resultEvent);

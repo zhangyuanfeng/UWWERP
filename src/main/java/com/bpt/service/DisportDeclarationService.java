@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
+import com.bpt.entity.Ladingbill;
 import com.bpt.repository.BLDDMappingRepository;
 import com.bpt.repository.DisportDeclarationRepository;
 import com.bpt.util.ObjectUtils;
@@ -30,13 +31,25 @@ public class DisportDeclarationService {
 		return disportDeclarationRepository.findByResource(contractresource);
 	}
 
-	public DisportDeclaration findByResourceAndPortName(Contractresource contractresource, String portName) {
+	public List<DisportDeclaration> findByResourceAndPortName(Contractresource contractresource, String portName) {
 		return disportDeclarationRepository.findByResourceAndPortName(contractresource, portName);
 	}
 
-	public DisportDeclaration findByResourceCounterpartyResourceAndPortName(Contractresource contractresource,
+	public List<DisportDeclaration> findByResourceCounterpartyResourceAndPortName(Contractresource contractresource,
 			String portName) {
 		return disportDeclarationRepository.findByResourceCounterpartyResourceAndPortName(contractresource, portName);
+	}
+	
+	
+	public DisportDeclaration findByLadingAndPortName(Ladingbill bl,
+			String portName) {
+		List<DisportDeclaration> ddList = disportDeclarationRepository.findByResourceAndPortName(bl.getResource(), portName);
+		for(DisportDeclaration dd:ddList){
+			if(dd.getPort().getName().equals(portName)){
+				return dd;
+			}
+		}
+		return null;
 	}
 
 	public void save(DisportDeclaration blm) {
