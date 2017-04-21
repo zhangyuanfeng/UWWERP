@@ -62,8 +62,6 @@ import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
-import scala.collection.immutable.HashSet;
-
 @SuppressWarnings("serial")
 public class AddContractInvoiceWindow extends Window implements InvoiceSelect, LinkInvoiceSelect {
 
@@ -82,6 +80,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private ComboBox paymentRoleValue;
 	private Button save;
 	private Button submit;
+
+	private Label totalAmountLab;
+
+	private Label payAmountLab;
 
 	private ItemService itemService;
 
@@ -338,7 +340,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		costDetailGridLayout.addComponent(addCost, 3, 0);
 
 		addCost.addClickListener(e -> {
-            // ZCX paymentRoleValue不为空时方可添加Cost
+			// ZCX paymentRoleValue不为空时方可添加Cost
 			if(paymentRoleValue.getValue() ==null){
 				NotificationUtil.error("Please select Payment Role");
 				return;
@@ -462,7 +464,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				 * invoiceType.getId().intValue(); }
 				 */
 				contractInvoice
-						.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
+				.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
 			} else
 				contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
 
@@ -576,7 +578,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				 * invoiceType.getId().intValue(); }
 				 */
 				contractInvoice
-						.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
+				.setInvoiceRef(contractInvoiceService.findInvoiceRef(resource, contractTmp, contractInvoice));
 			} else
 				contractInvoice.setInvoiceRef(InvoiceRefValue.getValue());
 
@@ -683,6 +685,17 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		table.addContainerProperty("action", Button.class, null);
 
+
+		//		totalAmountLab = new Label();
+		//		totalAmountLab.addStyleName("erp-txt-red");
+		//		payAmountLab = new Label();
+		//		payAmountLab.addStyleName("erp-txt-red");
+
+		table.setFooterVisible(true);
+		table.setColumnFooter("contractRef", "Summary");
+		//		table.setColumnFooter("amount", totalAmountLab.getValue());
+		//		table.setColumnFooter("payAmount", payAmountLab.getValue());
+		//		
 		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType","paymentRole", "counterParty", "costDetail",
 				"amount", "balAmount", "payAmount", "currency", "action");
 		table.setWidth("100%");
@@ -1039,8 +1052,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate());
 		CurrencyValue.setValue(contractInvoice.getCurrency());
 		InvoiceTypeValue.setValue(contractInvoice.getInvoiceType());
-		
-		
+
+
 
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
@@ -1053,7 +1066,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 
 		calculateAmount();
-		
+
 		initLC();
 		LCValue.setValue(contractInvoice.getLc());
 	}
@@ -1123,9 +1136,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		// AmountValue.setValue(totalAmount.toString());
 		table.setPageLength(table.getItemIds().size());
 		setCounterParty();
-		
+
 		initLC();
-		
+
 	}
 
 
@@ -1197,13 +1210,13 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
-	
+
 	public void initEditInvoiceData(List<ContractInvoiceDetail> newInvoiceDetailList) {
 		DecimalFormat df = new DecimalFormat("0.00");
 
-        Boolean lcFlag = false;
-        Contract lccontract = new Contract();
-        
+		Boolean lcFlag = false;
+		Contract lccontract = new Contract();
+
 		Double count= 0.0 ;
 		for (ContractInvoiceDetail invoiceDetail : newInvoiceDetailList) {
 			if (invoiceDetail.getContractCost() != null && invoiceDetail.getContractCost().getPaymentTerm() != null) {
@@ -1318,10 +1331,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 		table.setPageLength(table.getItemIds().size());
 		setCounterParty();
-
+		// 调用结算
+		calculateAmount();
 		initLC();	
 
-		
+
 	}
 
 	@Override
@@ -1400,6 +1414,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	// 结算金额
 	private void calculateAmount() {
 		Double amount = 0.0;
+		Double totalAmount = 0.0;
+		Double payAmount = 0.0;
 		/*for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 			int id = (Integer) ids.next();
 			com.vaadin.data.Item item = table.getItem(id);
@@ -1408,6 +1424,17 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}*/
 		Item ss=(Item) paymentRoleValue.getValue();
 		for(ContractInvoiceDetail invoiceDetail:InvoiceDetailList){
+
+			// 结算总金额(列脚)
+			totalAmount += invoiceDetail.getContractCost().getAmount(); 
+			// 结算付款总金额(列脚)
+			if(invoiceDetail.getAmount()==null || invoiceDetail.getAmount().equals("")){
+				payAmount += 0; 
+			}else{
+				payAmount += invoiceDetail.getAmount(); 
+			}
+			
+			
 			if(invoiceDetail.getAmount()==null || invoiceDetail.getAmount().equals("")){
 				continue;
 			}
@@ -1423,6 +1450,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					amount -= invoiceDetail.getAmount();
 				}
 			}
+
 		}
 		for (Iterator ids = linkInvoiceTable.getItemIds().iterator(); ids.hasNext();) {
 			int id = (Integer) ids.next();
@@ -1431,7 +1459,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			amount -= NumberUtils.parseDouble(offsetAmountSelect.getValue());
 		}
 		DecimalFormat df = new DecimalFormat("######0.00");
+
 		AmountValue.setValue(df.format(amount));
+
+		table.setColumnFooter("amount", df.format(totalAmount));
+		table.setColumnFooter("payAmount", df.format(payAmount));
 	}
 
 	// 获取cost对应的contractresource对应的LC
@@ -1455,11 +1487,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				letterofcredits.add(lcResourceMapping.getLetterofcredit());
 			}
 		}
-		
+
 		BeanItemContainer<Letterofcredit> LCValueContainer = new BeanItemContainer<Letterofcredit>(
 				Letterofcredit.class);
 		LCValueContainer.addAll(letterofcredits);
-		
+
 		//LCValue.setNullSelectionItemId("");
 		LCValue.setNullSelectionAllowed(false);
 		LCValue.setContainerDataSource(LCValueContainer);
@@ -1478,7 +1510,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				LCValue.setValue(LCValueContainer.getIdByIndex(0));
 			}
 		}
-	
+
 	}
 
 }
