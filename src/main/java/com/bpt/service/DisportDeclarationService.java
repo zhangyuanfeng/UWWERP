@@ -22,6 +22,7 @@ public class DisportDeclarationService {
 
 	@Autowired
 	private BLDDMappingRepository blDDMappingRepository;
+	
 
 	public DisportDeclaration findById(Integer id) {
 		return disportDeclarationRepository.findById(id);
@@ -43,10 +44,10 @@ public class DisportDeclarationService {
 	
 	public DisportDeclaration findByLadingAndPortName(Ladingbill bl,
 			String portName) {
-		List<DisportDeclaration> ddList = disportDeclarationRepository.findByResourceAndPortName(bl.getResource(), portName);
-		for(DisportDeclaration dd:ddList){
-			if(dd.getPort().getName().equals(portName)){
-				return dd;
+		List<BLDDMapping> blddList = blDDMappingRepository.findByBl(bl);
+		for(BLDDMapping bldd:blddList){
+			if(bldd.getDisportDeclaration()!=null&&bldd.getDisportDeclaration().getPort()!=null&&bldd.getDisportDeclaration().getPort().getName().equals(portName)){
+				return bldd.getDisportDeclaration();
 			}
 		}
 		return null;
