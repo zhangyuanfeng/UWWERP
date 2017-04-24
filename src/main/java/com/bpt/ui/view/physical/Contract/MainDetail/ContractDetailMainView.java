@@ -549,7 +549,7 @@ public class ContractDetailMainView extends CustomComponent {
 					
 					if (contractPayment.getPaymentStatus() != null &&
 							(contractPayment.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_CANCEL
-							|| contractPayment.getPaymentStatus().getId() == ItemConstants.ITEM_INVOICE_CANCEL)) {
+							|| contractPayment.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_COMPLETED)) {
 						continue;
 					} else {
 //						sb.append(sb.toString().equals("") ? "" : ",")
