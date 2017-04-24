@@ -1,8 +1,11 @@
 package com.bpt.util.calculate;
 
 import java.math.BigDecimal;
+import java.text.Collator;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
@@ -82,6 +85,47 @@ public class ExpressionCalculateService {
 
 	@Autowired
 	private BillLadingRepository billLadingService;
+	
+	public String getCalculateExpreession(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
+		
+		String userexpression = contractResourcePrice.getComponentDetail();
+		
+		userexpression = userexpression.toUpperCase();
+
+		StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
+
+		Vector elements = new Vector();
+		while (st.hasMoreElements()) {
+			String element = st.nextToken().trim();
+			if (!element.equals("ROUND") && !element.equals("MAX")) {
+				Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
+				if (!pattern.matcher(element).matches()) {
+					elements.addElement(element);
+				}
+			}
+		}
+		
+		//按照字符串长度倒序排序
+		Collections.sort(elements,new Comparator<String>() { 
+	        public int compare(String a, String b) { 
+	        	a.compareTo(b);
+	            	if(a.length() >= b.length()){
+	            		return 1;
+	            	}else{
+	            		return -1;
+	            	}
+	            } 
+	           });
+		
+		String calculateExpreession =  contractResourcePrice.getComponentDetail().toUpperCase();
+		for (int i = 0; i < elements.size(); i++) {
+			MathematicalElement elementValue = getValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());	
+			calculateExpreession = calculateExpreession.replace(elements.get(i).toString(), elementValue.toString());
+		}
+		
+		return calculateExpreession;
+
+	}
 
 	public Double getPrice(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
 
@@ -146,6 +190,10 @@ public class ExpressionCalculateService {
 					}
 				}
 			}
+			
+			
+			String calculateExpreession =  contractResourcePrice.getComponentDetail();
+			
 			String expreessionString = "f(";
 			Parameters parameters = ExpressionFactory.createParameters();
 
@@ -156,8 +204,10 @@ public class ExpressionCalculateService {
 					expreessionString = expreessionString + "," + elements.get(i);
 				}
 
-				parameters.addParameter((String) elements.get(i),
-						getValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString()));
+				MathematicalElement elementValue = getValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
+				parameters.addParameter((String) elements.get(i),elementValue);
+				
+				calculateExpreession.replaceAll((String) elements.get(i), elementValue.toString());
 			}
 
 			expreessionString = expreessionString + ")=" + userexpression;

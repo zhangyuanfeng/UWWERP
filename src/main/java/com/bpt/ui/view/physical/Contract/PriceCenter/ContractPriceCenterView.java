@@ -604,6 +604,7 @@ public class ContractPriceCenterView extends CustomComponent {
 		table.setColumnHeader("componentDetail", "Formula");
 		table.setColumnHeader("precision", "Precision");
 		table.setColumnHeader("uom", "UOM");
+		table.setColumnHeader("calculate", "Calculate");
 		table.setColumnHeader("value", "Unit Value");
 		table.setColumnHeader("totalValue", "Total Value");
 		table.setColumnHeader("action", "Action");
@@ -655,6 +656,14 @@ public class ContractPriceCenterView extends CustomComponent {
 				if (contractResourcePrice.getUomType() == null)
 					return null;
 				return new Label(contractResourcePrice.getUomType().getName());
+			}
+		});
+		
+		table.addGeneratedColumn("calculate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractResourcePrice contractResourcePrice = (ContractResourcePrice) itemId;
+				return new Label(contractResourcePrice.getCalculateExpress());
 			}
 		});
 
@@ -724,7 +733,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("componentName", "componentDetail", "precision", "uom", "value", "totalValue",
+		table.setVisibleColumns("componentName", "componentDetail", "precision", "uom","calculate", "value", "totalValue",
 				"action");
 		return table;
 	}
@@ -825,6 +834,9 @@ public class ContractPriceCenterView extends CustomComponent {
 			totalamount = (new BigDecimal(unitvalue * amount * unit))
 					.setScale(contractResourcePrice.getPrecision(), BigDecimal.ROUND_HALF_UP).doubleValue();
 			contractResourcePrice.setTotalValue(totalamount);
+			
+			contractResourcePrice.setCalculateExpress(expressionCalculateService.getCalculateExpreession(contractResourcePrice,
+					provisionalparameterPeriod.getValue().toString()));
 			
 			totalQty = new BigDecimal(totalQty).add(new BigDecimal(amount)).doubleValue();
 			
