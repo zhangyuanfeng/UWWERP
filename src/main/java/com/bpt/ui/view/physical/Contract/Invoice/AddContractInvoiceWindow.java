@@ -5,6 +5,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -17,12 +18,16 @@ import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
+
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
@@ -31,12 +36,15 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.ui.component.MessageBox;
+import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -45,11 +53,17 @@ import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.server.FileDownloader;
+import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.Upload.SucceededEvent;
+import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
@@ -59,6 +73,7 @@ import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
+import com.vaadin.ui.Upload;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -71,7 +86,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	private TextField CounterpartyRefValue;
 	private ComboBox InvoiceTypeValue;
 	private TextField AmountValue;
-	private Item currencyItem;
+	//private Item currencyItem;
 	private ComboBox CurrencyValue;
 	private Label StatusValue;
 	private DateField InvoiceDateValue;
@@ -93,6 +108,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
+	private ContractShipmentEventService contractShipmentEventService;
 
 	private LCResourceService lcResourceService;
 
@@ -108,9 +124,18 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 	private List<ContractInvoiceDetail> InvoiceDetailList;
 	private List<ContractInvoiceOffset> InvoiceOffsetList;
-
+	
 	private Table table;
 	private Table linkInvoiceTable;
+	
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+	private Upload upload;
+	private FtpFileReceiver receiver;
+	private FtpSource ftpSource;	
+	private Table upLoadTable ;
+	private ContractEventFileService contractEventFileService;
+	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
+
 
 	private int j;
 
@@ -128,7 +153,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		super(); // Set window caption
 		center();
 		setWidth("1500px");
-
+		this.context=context;
 		this.invoiceRefresh = invoiceRefresh;
 		itemService = context.getBean(ItemService.class);
 
@@ -138,9 +163,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractInvoiceOffsetService = context.getBean(ContractInvoiceOffsetService.class);
-
+		contractEventFileService=context.getBean(ContractEventFileService.class);
 		contractCostService = context.getBean(ContractCostService.class);
-
+		contractShipmentEventService=context.getBean(ContractShipmentEventService.class);
 		lcResourceService = context.getBean(LCResourceService.class);
 
 		repositoryService = context.getBean(RepositoryService.class);
@@ -383,6 +408,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		// 关联发票的表格
 		linkInvoiceTable = buildLinkInvoiceTable();
 		mainLayout.addComponent(linkInvoiceTable);
+		
+		//附件的表格
+		VerticalLayout filelayout=buildFileTable();
+		mainLayout.addComponent(filelayout);
 
 		// 提交
 		HorizontalLayout ActionLayout = new HorizontalLayout();
@@ -482,6 +511,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setInvoiceStatusId(invoiceStatus);
 
 			contractInvoice = contractInvoiceService.save(contractInvoice);
+			
 
 			// Detail集赋予contractInvoice
 			for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
@@ -497,6 +527,36 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 			contractInvoiceOffsetService.save(contractInvoiceOffsetDetails);
 
+			List<Contract> contractList = new Vector<Contract>();
+
+			for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
+				Contract costContract = invoiceDetail.getContractCost().getContract();
+				if (!contractList.contains(costContract)) {
+					contractList.add(costContract);
+				}
+			}
+			//通过ContractEventFile来到找到shipevent,并判断是否存在，不存在则增加，存在则继续用
+			ContractShipmentEvent contractShipmentEventt=null;
+			for(ContractEventFile contractEventFile:contractEventFileList){
+				contractEventFile.setEventLinkId(contractInvoice.getId());
+				contractShipmentEventt=contractEventFile.getContractShipmentEvent();
+				contractEventFileList.add(contractEventFile);
+			}
+			
+			for (Contract contract : contractList) {
+				if(contractShipmentEventt==null){
+				   ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+					contractShipmentEvent.setContract(contract);
+					Item docGenerate = new Item();
+					docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
+					contractShipmentEvent.setEventId(docGenerate);
+					contractShipmentEvent.setEventName("Invoice " + contractInvoice.getInvoiceRef() + " File Upload");
+					contractShipmentEvent.setEventTime(new Date());
+					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+				}else{
+					contractShipmentEventService.save(contractShipmentEventt, contractEventFileList);
+				}
+			}
 			commitAfter();
 		});
 
@@ -639,7 +699,36 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				offset.setContractInvoice(contractInvoice);
 			}
 			contractInvoiceOffsetService.save(contractInvoiceOffsetDetails);
+			
+			List<Contract> contractList = new Vector<Contract>();
 
+			for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
+				Contract costContract = invoiceDetail.getContractCost().getContract();
+				if (!contractList.contains(costContract)) {
+					contractList.add(costContract);
+				}
+			}
+			ContractShipmentEvent contractShipmentEventt=null;
+			for(ContractEventFile contractEventFile:contractEventFileList){
+				contractEventFile.setEventLinkId(contractInvoice.getId());
+				contractShipmentEventt=contractEventFile.getContractShipmentEvent();
+				contractEventFileList.add(contractEventFile);
+			}
+			
+			for (Contract contract : contractList) {
+				if(contractShipmentEventt==null){
+					   ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+						contractShipmentEvent.setContract(contract);
+						Item docGenerate = new Item();
+						docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
+						contractShipmentEvent.setEventId(docGenerate);
+						contractShipmentEvent.setEventName("Invoice " + contractInvoice.getInvoiceRef() + " File Upload");
+						contractShipmentEvent.setEventTime(new Date());
+						contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+					}else{
+						contractShipmentEventService.save(contractShipmentEventt, contractEventFileList);
+					}
+			}
 			commitAfter();
 		});
 
@@ -737,7 +826,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		int count = 0;
 		String companyName_cd = "";
 
-		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
+		for (Iterator<?> ids = table.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
 			com.vaadin.data.Item item = table.getItem(iid);
 
@@ -835,7 +924,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 	private void checkOffsetDetailTable(List<ContractInvoiceOffset> contractInvoiceOffsets) {
 
-		for (Iterator ids = linkInvoiceTable.getItemIds().iterator(); ids.hasNext();) {
+		for (Iterator<?> ids = linkInvoiceTable.getItemIds().iterator(); ids.hasNext();) {
 			int iid = (Integer) ids.next();
 			com.vaadin.data.Item item = linkInvoiceTable.getItem(iid);
 			TextField offsetAmount = (TextField) (item.getItemProperty("offsetAmount").getValue());
@@ -868,7 +957,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		Item itemAP = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
 		Item itemAR = itemService.findById(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
 		contractInvoice = new ContractInvoice();
-		InvoiceDetailList = new Vector();
+		InvoiceDetailList = new Vector<ContractInvoiceDetail>();
 		InvoiceOffsetList = new ArrayList<>();
 		table.setPageLength(table.getItemIds().size());
 		linkInvoiceTable.setPageLength(linkInvoiceTable.size());
@@ -1091,8 +1180,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		StatusValue.setValue(contractInvoice.getInvoiceStatusId().getName());
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate());
 		CurrencyValue.setValue(contractInvoice.getCurrency());
-		InvoiceTypeValue.setValue(contractInvoice.getInvoiceType());
-
+		InvoiceTypeValue.setValue(contractInvoice.getInvoiceType());		
+		
 
 
 		if (contractInvoice.getDetail() != null) {
@@ -1109,6 +1198,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		initLC();
 		LCValue.setValue(contractInvoice.getLc());
+		contractEventFileList.clear();
+		contractEventFileContainer.removeAllItems();
+		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice", contractInvoice.getId());
+		contractEventFileList.addAll(list);
+		contractEventFileContainer.addAll(contractEventFileList);
+ 	    
 		AmountValue.setValue(NumberUtils.doubleToString(contractInvoice.getAmount()));
 	}
 
@@ -1528,7 +1623,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 
 		}
-		for (Iterator ids = linkInvoiceTable.getItemIds().iterator(); ids.hasNext();) {
+		for (Iterator<?> ids = linkInvoiceTable.getItemIds().iterator(); ids.hasNext();) {
 			int id = (Integer) ids.next();
 			com.vaadin.data.Item item = linkInvoiceTable.getItem(id);
 			TextField offsetAmountSelect = (TextField) (item.getItemProperty("offsetAmount").getValue());
@@ -1592,5 +1687,131 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 
 	}
+
+	private VerticalLayout buildFileTable(){
+		VerticalLayout fileLayout=new VerticalLayout();
+		Label name = new Label("Attachment Upload");
+
+		receiver = new FtpFileReceiver();
+
+		upload = new Upload(null, receiver);
+		upload.addStyleName("erp-primary");
+		upLoadTable=new Table();
+		upLoadTable.addStyleName("erp-table erp-table-striped");
+		upLoadTable.setPageLength(3);
+		upLoadTable.setWidth("100%");
+		
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		upLoadTable.setContainerDataSource(contractEventFileContainer);
+		upLoadTable.setColumnHeader("fileName", "File Name");
+		upLoadTable.setColumnHeader("upLoadUser", "UpLoad User");
+		upLoadTable.setColumnHeader("uploadTime", "File Upload Time");		
+		upLoadTable.setColumnHeader("action", "Action");
+		
+		upLoadTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUpLoadUser()==null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		upLoadTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUploadTime()==null)
+					return null;
+				else
+					return new Label(sdf.format(contractEventFile.getUploadTime()));
+			}
+		});
+		upLoadTable.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
+				// Delete Button
+				Button deleteBtn = new Button(FontAwesome.TRASH_O);
+				deleteBtn.addClickListener(e -> {
+					UI.getCurrent().addWindow(buildDeleteFileMessageBox(contractEventFile));});
+				operationLayout.addComponents(downloadButton, deleteBtn);
+				return operationLayout;
+			}
+		});
+		upLoadTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+		fileLayout.addComponents(name, upload, upLoadTable);
+		
+		ftpSource = context.getBean(FtpSource.class, receiver);
+		upload.addSucceededListener(new SucceededListener() {
+
+			@Override
+			public void uploadSucceeded(SucceededEvent event) {
+				// create object
+				ContractEventFile contractEventFile = new ContractEventFile();
+				contractEventFile.setFileName(receiver.getOldName());
+				contractEventFile.setFileLocation(receiver.getNewName());
+				contractEventFile.setEventLinkType("Invoice");
+				contractEventFile.setUpLoadUser(getCurrentUser());
+				contractEventFile.setUploadTime(new Date());
+				if (!contractEventFile.getFileName().equals("") && contractEventFile.getFileName() != null) {
+					ftpSource.uploadFileFtp();
+					contractEventFileList.add(contractEventFile);
+					contractEventFileContainer.removeAllItems();
+					contractEventFileContainer.addAll(contractEventFileList);
+				} else {
+					NotificationUtil.error("Please select the correct file upload ");
+				}
+			}
+		});
+
+		return fileLayout;		
+	}	
+	
+	 //  删除按钮的提示框	 
+	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
+		MessageBox box = new MessageBox();
+		box.setBtnDeleteIcon();
+		box.setInfo("Are you sure you want to delete ？");
+		box.setYesBtnEvent(e ->{
+			box.close();
+			deleteFile(contractEventFile);
+		});
+		box.setNoBtnEvent(e ->{
+			box.close();
+		});		
+		return box;		
+	}
+	
+	private void deleteFile(ContractEventFile contractEventFile) {
+		if (contractEventFile.getId() == null) {
+			// Delete this file from FTP
+			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+		} else {
+			// Delete this file from FTP
+			ftpSource.deleteFileFtp(contractEventFile.getFileLocation());
+			// Delete this file from database
+			contractEventFileService.delete(contractEventFile);
+		}
+		// 从set中删除
+		contractEventFileList.remove(contractEventFile);
+		
+		contractEventFileContainer.removeAllItems();
+		contractEventFileContainer.addAll(contractEventFileList);
+		upLoadTable.setPageLength(upLoadTable.getItemIds().size());			
+	}
+
 
 }

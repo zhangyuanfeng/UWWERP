@@ -241,7 +241,8 @@ public class ViewContractInvoiceWindow extends Window {
 		fileTable.setContainerDataSource(contractEventFileContainer);
 
 		fileTable.setColumnHeader("fileName", "File Name");
-		fileTable.setColumnHeader("fileDescription", "File Description");
+		fileTable.setColumnHeader("upLoadUser", "UpLoad User");
+		fileTable.setColumnHeader("uploadTime", "File Upload Time");		
 		fileTable.setColumnHeader("action", "Action");
 
 		fileTable.setWidth("100%");
@@ -263,7 +264,7 @@ public class ViewContractInvoiceWindow extends Window {
 				return operationLayout;
 			}
 		});
-		fileTable.setVisibleColumns("fileName", "fileDescription", "action");
+		fileTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
 		return fileTable;
 	}
 
