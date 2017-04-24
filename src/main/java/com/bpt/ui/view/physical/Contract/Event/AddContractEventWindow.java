@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import org.apache.commons.collections4.bag.SynchronizedSortedBag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -178,14 +179,7 @@ public class AddContractEventWindow extends Window {
 					return;
 				}
 			}
-			/*
-			 * // ZCX 录入提单数量和指标这两个事件，EVENT TIME默认录入当天就可以 Item item = (Item)
-			 * eventTypeValue.getValue(); if
-			 * (item.getId()==ItemConstants.LOADING_QUANTITY ||
-			 * item.getId()==ItemConstants.ITEM_LOADING_QUALITY ){
-			 * if(EventDateValue.getValue()==null){ EventDateValue.setValue(new
-			 * Date()); } }
-			 */
+
 			submit.setCaption("Submit");
 		});
 
@@ -507,7 +501,7 @@ public class AddContractEventWindow extends Window {
 					case ItemConstants.ITEM_LOADING_QUALITY:	
 					case ItemConstants.ITEM_DISPORT_DECLARATION:
 						List<ContractShipmentEvent> list = contractShipmentEventService
-								.findByContractresourceAndEventId(contractresource, eventType);
+						.findByContractresourceAndEventId(contractresource, eventType);
 						if (list.size() > 0) {
 							NotificationUtil.error(StringConstants.THIS_EVENT_TYPE_HAS_EXIST);
 							submit.setEnabled(true);
@@ -516,7 +510,7 @@ public class AddContractEventWindow extends Window {
 						break;
 					case ItemConstants.ITEM_ACTUAL_RESULTS:
 						List<ContractShipmentEvent> actualList = contractShipmentEventService
-								.findByContractresourceAndEventId(contractresource, eventType);
+						.findByContractresourceAndEventId(contractresource, eventType);
 						for (ContractShipmentEvent actualEvent : actualList) {
 							if (actualEvent.getEventName().equals(eventName)) {
 								NotificationUtil.error("Resource:" + actualEvent.getContractresource().getResourceRef()
@@ -537,13 +531,13 @@ public class AddContractEventWindow extends Window {
 							Contractresource buyRes = contractresource.getCounterpartyResource();
 							if (buyRes == null) {
 								NotificationUtil.error("Resource：" + contractresource.getResourceRef()
-										+ " has not the Counterparty Resouce!");
+								+ " has not the Counterparty Resouce!");
 								submit.setEnabled(true);
 								return;
 							}
 							if (blResourceMappingService.findBLByResource(buyRes).size() == 0) {
 								NotificationUtil.error("Resource：" + contractresource.getResourceRef()
-										+ " it`s Counterparty Resouce has not any one BillLading!");
+								+ " it`s Counterparty Resouce has not any one BillLading!");
 								submit.setEnabled(true);
 								return;
 							}
@@ -553,14 +547,25 @@ public class AddContractEventWindow extends Window {
 						break;
 					}
 				}
-
+				// ZCX  出口合同 新增 Vessel Nomination 和 Vessel Movement 两种状态的 Event 的时候，contract 和 resource 使用 进口合同和资源 的 信息 
+				Item item = (Item) eventTypeValue.getValue();
 				for (Contractresource contractresource : contractresources) {
-
+                  
 					ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-					contractShipmentEvent.setContract(contract);
+					if(contractresource.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER && (
+                    		item.getId()==ItemConstants.ITEM_VESSEL_NOMINATION || item.getId()==ItemConstants.ITEM_VESSEL_MOVEMENT)){
+						// 使用 进口合同
+						contractShipmentEvent.setContract(contractresource.getCounterpartyResource().getContract());
+						// 使用 进口资源
+						contractShipmentEvent.setContractresource(contractresource.getCounterpartyResource());
+                    }else{
+                    	contractShipmentEvent.setContract(contract);
+    					contractShipmentEvent.setContractresource(contractresource);
+                    }
+					
 					contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
 					contractShipmentEvent.setEventTime(EventDateValue.getValue());
-					contractShipmentEvent.setContractresource(contractresource);
+					
 					if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
 						contractShipmentEvent.setEventName(eventNameValue.getValue());
 
@@ -620,7 +625,7 @@ public class AddContractEventWindow extends Window {
 						}
 					}
 				}
-
+			
 				contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
 				contractShipmentEvent.setEventTime(EventDateValue.getValue());
 				if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
@@ -731,10 +736,10 @@ public class AddContractEventWindow extends Window {
 				&& contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_BUYER)) {
 			Item item = itemService.findById(ItemConstants.ITEM_DISPORT_DECLARATION);
 			CommodityValueContainer.removeItem(item);
-			
+
 			Item it = itemService.findById(ItemConstants.ITEM_BL_TRANSFER);
 			CommodityValueContainer.removeItem(it);
-			
+
 		}
 
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
@@ -815,7 +820,7 @@ public class AddContractEventWindow extends Window {
 					.getCurrentView();
 			NominationView.init(contractShipmentEvents);
 			break;
-		// 跳转
+			// 跳转
 		case ItemConstants.ITEM_VESSEL_MOVEMENT:
 			// 跳转到Vessel Movement处理界面
 			UI.getCurrent().getNavigator().navigateTo(VesselMovementView.VESSEL_MOVEMENT_VIEW);
@@ -858,7 +863,7 @@ public class AddContractEventWindow extends Window {
 					.getNavigator().getCurrentView();
 			DisportDeclarationview.init(contractShipmentEvents);
 			break;
-		// 跳转
+			// 跳转
 		default:
 			// 刷新当前界面
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
