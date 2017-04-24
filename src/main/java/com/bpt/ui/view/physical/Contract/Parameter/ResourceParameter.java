@@ -49,9 +49,9 @@ public class ResourceParameter extends CustomComponent {
 	}
 
 	public void initData(Contractresource resource) {
-
+		mainLayout.removeAllComponents();
 		initCaption(resource);
-		ContractParameter contractParameter = context.getBean(ContractParameter.class);
+		ContractParameter contractParameter = context.getBean(ContractParameter.class, this);
 		contractParameter.initData(resource);
 		mainLayout.addComponent(contractParameter);
 

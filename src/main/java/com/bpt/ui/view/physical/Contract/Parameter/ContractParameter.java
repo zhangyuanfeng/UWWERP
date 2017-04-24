@@ -18,6 +18,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
@@ -37,6 +38,8 @@ public class ContractParameter extends CustomComponent {
 	private Button save;
 	private Button addOneRow;
 	private Table table;
+	// 资源参数界面
+	private ResourceParameter resourceParameter;
 
 	@Autowired
 	private PriceComponentService priceIndexService;
@@ -50,13 +53,46 @@ public class ContractParameter extends CustomComponent {
 	private List<ResourceComponent> resourceComponents = new ArrayList<>();
 
 	// 指标元素
-	List<PriceIndex> priceIndexList = new ArrayList<>();
+	private List<PriceIndex> priceIndexList = new ArrayList<>();
+	// 当前资源
+	private Contractresource resource;
+	// 合同事件
+	private ContractShipmentEvent contractShipEvent;
+
+	public ContractParameter(ResourceParameter resourceParameter) {
+		this.resourceParameter = resourceParameter;
+	}
 
 	@PostConstruct
 	private void init() {
 		initData();
 		initUI();
+		initEvent();
+	}
 
+	private void initEvent() {
+		// 保存
+		save.addClickListener(e -> {
+			for (ResourceComponent rresourceComponent : resourceComponents) {
+				if (rresourceComponent.getValue() == null) {
+					rresourceComponent.setValue(0D);
+				}
+				resourceComponentService.save(rresourceComponent);
+			}
+			NotificationUtil.success("Contract Parameter has saved!");
+			resourceParameter.initData(resource);
+		});
+		// 新增
+		addOneRow.addClickListener(e -> {
+			ResourceComponent resourceComponent = new ResourceComponent();
+			resourceComponent.setComponentName("Contract Value");
+			resourceComponent.setEvent(contractShipEvent);
+			resourceComponent.setContractresource(resource);
+			resourceComponents.add(resourceComponent);
+			container.removeAllItems();
+			container.addAll(resourceComponents);
+			table.setPageLength(container.size());
+		});
 	}
 
 	private void initData() {
@@ -120,6 +156,11 @@ public class ContractParameter extends CustomComponent {
 				priceIndexComboBox.setItemCaptionPropertyId("componentCode");
 
 				priceIndexComboBox.setValue(resourceComponent.getPriceComponent());
+				priceIndexComboBox.addValueChangeListener(e -> {
+					if ((PriceIndex) priceIndexComboBox.getValue() != null) {
+						resourceComponent.setPriceComponent((PriceIndex) priceIndexComboBox.getValue());
+					}
+				});
 				return priceIndexComboBox;
 			}
 		});
@@ -191,6 +232,7 @@ public class ContractParameter extends CustomComponent {
 	}
 
 	public void initData(Contractresource resource) {
+		this.resource = resource;
 		setPanelCaption(resource);
 		controlBtn(resource);
 		initTableData(resource);
@@ -204,8 +246,8 @@ public class ContractParameter extends CustomComponent {
 		// 获取合同事件
 		Item contractEvent = new Item();
 		contractEvent.setId(ItemConstants.ITEM_CONTRACT);
-		ContractShipmentEvent contractShipEvent = contractShipmentEventService
-				.findByContractAndEventId(resource.getContract(), contractEvent);
+		contractShipEvent = contractShipmentEventService.findByContractAndEventId(resource.getContract(),
+				contractEvent);
 
 		// 根据合同事件，查询出合同事件的资源组成
 		List<ResourceComponent> resourceComponents = resourceComponentService.findByContractresourceAndEvent(resource,
