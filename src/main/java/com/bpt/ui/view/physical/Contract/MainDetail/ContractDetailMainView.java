@@ -711,8 +711,8 @@ public class ContractDetailMainView extends CustomComponent {
 
 			}
 			/*
-			 * 出口合同提交审批的时候，需要去查找进口合同CounterParty的报船的Event，如果有的话，复制内容创建一个出口合同的报船Event
-			 * 相反的同样也做
+			 *  ZCX
+			 *  出口合同提交审批的时候，需要去查找进口合同CounterParty的报船的Event，如果有的话，复制内容创建一个出口合同的报船Event
 			 */
 			if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER){ // 出口
 				// 报船
@@ -748,6 +748,11 @@ public class ContractDetailMainView extends CustomComponent {
 					event.setUpdatedTime(new Timestamp(new Date().getTime()));
 					event.setUpdatedBy(getCurrentUser());
 					event.setVessel(counterpartyEvent.getVessel());
+					event.setDemurrageRate(counterpartyEvent.getDemurrageRate());
+					event.setInsuredAmount(counterpartyEvent.getInsuredAmount());
+					event.setInsuranceCover(counterpartyEvent.getInsuranceCover());
+					event.setUponObl(counterpartyEvent.getUponObl());
+					
 					contractShipmentEventService.save(event);
 
 				}

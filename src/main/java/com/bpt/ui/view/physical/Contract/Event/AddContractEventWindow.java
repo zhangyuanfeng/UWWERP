@@ -373,8 +373,6 @@ public class AddContractEventWindow extends Window {
 			contractEventFileList.add(contractEventFile);
 			contractEventFileContainer.removeAllItems();
 			contractEventFileContainer.addAll(contractEventFileList);
-			// System.out.println(contractEventFile.getFileName() +
-			// "上传成功！更名为:->" + contractEventFile.getFileLocation());
 
 		});
 
