@@ -1,5 +1,8 @@
 package com.bpt.ui.view.physical.Contract.Event;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,8 +11,11 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.Item;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
+import com.bpt.service.ItemService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.physical.Contract.ContractTabRefresh;
 import com.bpt.ui.view.physical.Contract.Event.LoadingQuantity.BrowseLoadingQuantityWindow;
@@ -41,7 +47,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 	private Contract contract;
 	private Table table;
 	private ERPPanel panel;
-	private Button addEvent;
+	private Button addContract;
 	private BeanItemContainer<ContractShipmentEvent> container;
 	@Autowired
 	private ApplicationContext context;
@@ -49,6 +55,10 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 	private ContractresourceService contractresourceService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private ItemService itemService;
+
+	private List<ContractShipmentEvent> list = new ArrayList<>();
 
 	@PostConstruct
 	private void init() {
@@ -57,7 +67,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 	}
 
 	private void initEvent() {
-		addEvent.addClickListener(e -> {
+		addContract.addClickListener(e -> {
 			// 如果当前合同没有资源的话，则不允许添加任何事件
 			if (contractresourceService.findByContract(contract).size() == 0) {
 				NotificationUtil.error("Current contract have not add any one resource!");
@@ -88,11 +98,10 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		mainLayout.addComponent(panel);
 
 		// 按钮
-		addEvent = new Button("New Event");
-		addEvent.addStyleName("erp-btn erp-primary");
-		// addContract.addStyleName(ValoTheme.BUTTON_PRIMARY);
+		addContract = new Button("New Event");
+		addContract.addStyleName("erp-btn erp-primary");
 
-		panel.addHeaderComponents(addEvent);
+		panel.addHeaderComponents(addContract);
 
 		// 表格
 		table = new Table();
@@ -241,7 +250,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			break;
 		}
 	}
-	
+
 	public void editWindow(ContractShipmentEvent elementData){
 		switch ((int) elementData.getEventId().getId()) {
 		case ItemConstants.ITEM_VESSEL_NOMINATION:
@@ -278,14 +287,15 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			UI.getCurrent().addWindow(addContractEventWindow);
 			break;
 		}
-		
+
 	}
 
 	public void initDate(Contract contract) {
 		this.contract = contract;
 		panel.setHeader("Contract Reference: " + contract.getContractId());
-		container.removeAllItems();
-		container.addAll(contractShipmentEventService.findByContract(contract));
+		// 更新Event列表
+		updateTable();
+
 	}
 
 	public Contract getContract() {
@@ -298,8 +308,45 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 
 	@Override
 	public void refresh() {
-		container.removeAllItems();
-		container.addAll(contractShipmentEventService.findByContract(contract));
+		updateTable();
 	}
+	// ZCX 修改出口合同Event显示列表。 关于 Vessel Nomination 和 Vessel Movement 两种状态的 Event 直接显示 资源 对应的进口合同资源的 Event
+	public void updateTable(){
+		// 报船
+		Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);
+		// 船动
+		Item itemMove = itemService.findById(ItemConstants.ITEM_VESSEL_MOVEMENT);
 
+		if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER){ // 出口
+
+			List<ContractShipmentEvent> contractShipmentEventList = contractShipmentEventService.findByContract(contract);
+
+			for(ContractShipmentEvent event:contractShipmentEventList){
+				// 如果是Vessel Nomination 和 Vessel Movement两种状态
+				if(event.getEventId().getId()!=ItemConstants.ITEM_VESSEL_NOMINATION && event.getEventId().getId()!=ItemConstants.ITEM_VESSEL_MOVEMENT){
+					list.add(event);
+				}
+			}
+			// 当前出口合同的所有资源
+			List <Contractresource> contractResourcelist = contractresourceService.findByContract(contract);
+			for(Contractresource contractResource:contractResourcelist){
+				// 查询已经存在相同对手 且意向相反的合同
+				if(contractResource.getCounterpartyResource()==null){
+					continue;
+				}
+				// 添加进口的报船事件
+				List<ContractShipmentEvent> contractShipmentEvents =contractShipmentEventService.findByContractresourceAndEventId(contractResource.getCounterpartyResource(), item);
+				list.addAll(contractShipmentEvents);
+				// 添加进口的船动事件
+				List<ContractShipmentEvent> MoveEvents =contractShipmentEventService.findByContractresourceAndEventId(contractResource.getCounterpartyResource(), itemMove);
+				list.addAll(MoveEvents);
+			}
+			container.removeAllItems();
+			container.addAll(list);
+
+		}else{ // 进口
+			container.removeAllItems();
+			container.addAll(contractShipmentEventService.findByContract(contract));
+		}
+	}
 }
