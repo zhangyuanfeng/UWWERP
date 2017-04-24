@@ -409,6 +409,9 @@
     width: auto;
     height: auto;
   }
+  .erp-form-view .v-gridlayout-slot{
+    height: auto!important;
+  }
 
   /*日期*/
   .erp-form-control.erp-form-control-date{
