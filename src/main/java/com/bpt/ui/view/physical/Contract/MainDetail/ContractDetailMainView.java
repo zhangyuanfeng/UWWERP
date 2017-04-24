@@ -2,6 +2,7 @@ package com.bpt.ui.view.physical.Contract.MainDetail;
 import java.sql.Timestamp;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -66,6 +67,8 @@ import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
+import com.vaadin.event.ItemClickEvent;
+import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -1071,11 +1074,15 @@ public class ContractDetailMainView extends CustomComponent {
 		ciqDueDateLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(ciqDueDateLabel, 4, 4);
 
+		HorizontalLayout ciqLayout = new HorizontalLayout();
 		ciqDueDateValue = new TextField();
 		if (contract.getCiqDueDate() != null && !contract.getCiqDueDate().equals(""))
 			ciqDueDateValue.setValue(contract.getCiqDueDate().toString());
 		ciqDueDateValue.addStyleName("erp-form-control");
-		mainInfo.addComponent(ciqDueDateValue, 5, 4);
+		Label daysLabel = new Label("days");
+		daysLabel.addStyleName("erp-form-label");
+		ciqLayout.addComponents(ciqDueDateValue,daysLabel);
+		mainInfo.addComponent(ciqLayout, 5, 4);
 
 		// ****************************** Line 6 *****************************
 		// Trader
@@ -1203,6 +1210,7 @@ public class ContractDetailMainView extends CustomComponent {
 		Label paymentDueDate = new Label("paymentDueDate:");
 		paymentDueDate.addStyleName("erp-form-label");
 		mainInfo.addComponent(paymentDueDate, 0, 6);
+		
 		HorizontalLayout paymentDueDateLayout = new HorizontalLayout();
 		paymentDueDateLayout.setWidth("200px");
 		paymentDueDatePre = new ComboBox();
@@ -1236,14 +1244,19 @@ public class ContractDetailMainView extends CustomComponent {
 		VerticalLayout varyLayout = new VerticalLayout();
 		paymentDueDateLayout.addComponents(paymentDueDatePre, varyLayout);
 
+		
+		HorizontalLayout dueDateTxtLayout = new HorizontalLayout();
+		
 		paymentDueDateTxt = new TextField();
 		paymentDueDateTxt.setVisible(false);
 		paymentDueDateTxt.setWidth("90px");
 		paymentDueDateTxt.setValue(lastName);
 		paymentDueDateTxt.setRequired(true);
 		paymentDueDateTxt.addValidator(new RegexpValidator("^\\d{1,10}$", "The Days is a positive Integer."));
-		varyLayout.addComponent(paymentDueDateTxt);
-		varyLayout.setComponentAlignment(paymentDueDateTxt, Alignment.MIDDLE_LEFT);
+		Label dayLabel = new Label("days");
+		dueDateTxtLayout.addComponents(paymentDueDateTxt,dayLabel);
+		varyLayout.addComponent(dueDateTxtLayout);
+		//varyLayout.setComponentAlignment(paymentDueDateTxt, Alignment.MIDDLE_LEFT);
 		
 		paymentDueDateDte = new DateField();
 		varyLayout.addComponent(paymentDueDateDte);
@@ -1301,6 +1314,7 @@ public class ContractDetailMainView extends CustomComponent {
 					paymentDueDateDte.setVisible(true);
 					paymentDueDateDte.setRequired(true);
 
+					dayLabel.setVisible(false);
 					paymentDueDateTxt.setVisible(false);
 					paymentDueDateTxt.setRequired(false);
 				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD")){
@@ -1309,6 +1323,7 @@ public class ContractDetailMainView extends CustomComponent {
 					paymentDueDateDte.setRequired(false);
 					
 					paymentDueDateTxt.setValue("");
+					dayLabel.setVisible(true);
 					paymentDueDateTxt.setVisible(true);
 					paymentDueDateTxt.setRequired(true);
 				}
@@ -1773,9 +1788,15 @@ public class ContractDetailMainView extends CustomComponent {
 		Label CiqDueDateLabel = new Label("CIQ Due Date(After NOR):");
 		CiqDueDateLabel.addStyleName("erp-control-label");
 		mainInfo.addComponent(CiqDueDateLabel, 4, 4);
+		
+		/*水平布局*/
+		HorizontalLayout horizonLayout = new HorizontalLayout();
 		ciqDueDateLabel = new Label();
 		ciqDueDateLabel.addStyleName("erp-form-control");
-		mainInfo.addComponent(ciqDueDateLabel, 5, 4);
+		Label ciqDaysLabel = new Label("days");
+		ciqDueDateLabel.addStyleName("erp-form-control");
+		horizonLayout.addComponents(ciqDueDateLabel,ciqDaysLabel);
+		mainInfo.addComponent(horizonLayout, 5, 4);
 
 		// *********************** Line 6 **************************************
 		// Trader
@@ -2040,6 +2061,8 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		table.setPageLength(table.getItemIds().size());
+		
+		
 
 		// 初始化子项资源
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
@@ -2067,7 +2090,7 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityLayout.addComponent(commodityInfoPanel);
 
 				// gridview
-				GridLayout commodityInfo = new GridLayout(4, 20);
+				GridLayout commodityInfo = new GridLayout(4, 21);
 				commodityInfo.addStyleName("erp-form-view");
 				commodityInfo.setWidth("100%");
 				// commodityInfo.setSpacing(true);
@@ -2089,6 +2112,13 @@ public class ContractDetailMainView extends CustomComponent {
 				BrandValue.addStyleName("erp-form-control");
 
 				// ************* Line 2 *****************
+				Label commodityNameCn = new Label("Commodity(CN)");
+				commodityNameCn.addStyleName("erp-control-label");
+				Label commodityNameCnValue = new Label(resourceItem.getCommodity().getGroup().getDescription());
+				commodityNameCnValue.addStyleName("erp-form-control");
+				
+				
+				
 				Label Quantity = new Label("Quantity:");
 				Quantity.addStyleName("erp-control-label");
 				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
@@ -2347,68 +2377,70 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(CommodityValue, 1, 0);
 				commodityInfo.addComponent(Brand, 2, 0);
 				commodityInfo.addComponent(BrandValue, 3, 0);
-				commodityInfo.addComponent(Quantity, 0, 1);
-				commodityInfo.addComponent(QuantityValue, 1, 1);
-				commodityInfo.addComponent(Tolerance, 2, 1, 3, 1);
-				commodityInfo.addComponent(unitform, 0, 2);
-				commodityInfo.addComponent(unit, 1, 2);
-				commodityInfo.addComponent(currency, 2, 2);
-				commodityInfo.addComponent(cuurencyValue, 3, 2);
-				commodityInfo.addComponent(priceshortform, 0, 3);
-				commodityInfo.addComponent(priceshortformValue, 1, 3, 3, 3);
-				commodityInfo.addComponent(priceformula, 0, 4);
-				commodityInfo.addComponent(priceformulaValue, 1, 4, 3, 4);
-				commodityInfo.addComponent(laycanStartDateLabel, 0, 5);
-				commodityInfo.addComponent(laycanStartDateValue, 1, 5);
-				commodityInfo.addComponent(laycanEndDateLabel, 2, 5);
-				commodityInfo.addComponent(laycanEndDateValue, 3, 5);
-				commodityInfo.addComponent(loadPortLabel, 0, 6);
-				commodityInfo.addComponent(loadPortValue, 1, 6);
-				commodityInfo.addComponent(latestShipmentDateLabel, 2, 6);
-				commodityInfo.addComponent(latestShipmentDateValue, 3, 6);
+				commodityInfo.addComponent(commodityNameCn, 0, 1);
+				commodityInfo.addComponent(commodityNameCnValue, 1, 1, 3, 1);
+				commodityInfo.addComponent(Quantity, 0, 2);
+				commodityInfo.addComponent(QuantityValue, 1, 2);
+				commodityInfo.addComponent(Tolerance, 2, 2, 3, 2);
+				commodityInfo.addComponent(unitform, 0, 3);
+				commodityInfo.addComponent(unit, 1, 3);
+				commodityInfo.addComponent(currency, 2, 3);
+				commodityInfo.addComponent(cuurencyValue, 3, 3);
+				commodityInfo.addComponent(priceshortform, 0, 4);
+				commodityInfo.addComponent(priceshortformValue, 1, 4, 3, 4);
+				commodityInfo.addComponent(priceformula, 0, 5);
+				commodityInfo.addComponent(priceformulaValue, 1, 5, 3, 5);
+				commodityInfo.addComponent(laycanStartDateLabel, 0, 6);
+				commodityInfo.addComponent(laycanStartDateValue, 1, 6);
+				commodityInfo.addComponent(laycanEndDateLabel, 2, 6);
+				commodityInfo.addComponent(laycanEndDateValue, 3, 6);
+				commodityInfo.addComponent(loadPortLabel, 0, 7);
+				commodityInfo.addComponent(loadPortValue, 1, 7);
+				commodityInfo.addComponent(latestShipmentDateLabel, 2, 7);
+				commodityInfo.addComponent(latestShipmentDateValue, 3, 7);
 				// commodityInfo.addComponent(loadStartDateValueLabel, 0, 9);
 				// commodityInfo.addComponent(loadStartDateValue, 1, 9);
 				// commodityInfo.addComponent(loadEndDateValueLabel, 2, 9);
 				// commodityInfo.addComponent(loadEndDateValue, 3, 9);
-				commodityInfo.addComponent(dischargingPortLabel, 0, 7);
-				commodityInfo.addComponent(dischargingPortValue, 1, 7);
+				commodityInfo.addComponent(dischargingPortLabel, 0, 8);
+				commodityInfo.addComponent(dischargingPortValue, 1, 8);
 				// commodityInfo.addComponent(dischargeEndDateValueLabel, 2,
 				// 10);
 				// commodityInfo.addComponent(dischargeEndDateValue, 3, 10);
-				commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 7);
-				commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 7);
-				commodityInfo.addComponent(incotermsLabel, 0, 8);
-				commodityInfo.addComponent(incotermsValue, 1, 8);
-				commodityInfo.addComponent(settlementLabel, 0, 9);
-				commodityInfo.addComponent(settlementValue, 1, 9);
-				commodityInfo.addComponent(priceUintLabel, 2, 9);
-				commodityInfo.addComponent(priceUintValue, 3, 9);
-				commodityInfo.addComponent(feSettlementLabel, 0, 10);
-				commodityInfo.addComponent(feSettlementValue, 1, 10);
-				commodityInfo.addComponent(chemicalSettlementLabel, 2, 10);
-				commodityInfo.addComponent(chemicalSettlementValue, 3, 10);
-				commodityInfo.addComponent(isFloorPriceLabel, 0, 11);
-				commodityInfo.addComponent(isFloorPriceValue, 1, 11, 3, 11);
-				commodityInfo.addComponent(floorPriceDetailsLabel, 0, 12);
-				commodityInfo.addComponent(floorPriceDetailsValue, 1, 12, 3, 12);
-				commodityInfo.addComponent(memoLabel, 0, 13);
-				commodityInfo.addComponent(memoValue, 1, 13, 3, 13);
-				commodityInfo.addComponent(turntimeLabel, 0, 14);
-				commodityInfo.addComponent(turntimeValue, 1, 14);
-				commodityInfo.addComponent(demurrageRateLabel, 2, 14);
-				commodityInfo.addComponent(demurrageRateValue, 3, 14);
+				commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 8);
+				commodityInfo.addComponent(latestArrivalPeriodDateValue, 3, 8);
+				commodityInfo.addComponent(incotermsLabel, 0, 9);
+				commodityInfo.addComponent(incotermsValue, 1, 9);
+				commodityInfo.addComponent(settlementLabel, 0, 10);
+				commodityInfo.addComponent(settlementValue, 1, 10);
+				commodityInfo.addComponent(priceUintLabel, 2, 10);
+				commodityInfo.addComponent(priceUintValue, 3, 10);
+				commodityInfo.addComponent(feSettlementLabel, 0, 11);
+				commodityInfo.addComponent(feSettlementValue, 1, 11);
+				commodityInfo.addComponent(chemicalSettlementLabel, 2, 11);
+				commodityInfo.addComponent(chemicalSettlementValue, 3, 11);
+				commodityInfo.addComponent(isFloorPriceLabel, 0, 12);
+				commodityInfo.addComponent(isFloorPriceValue, 1, 12, 3, 12);
+				commodityInfo.addComponent(floorPriceDetailsLabel, 0, 13);
+				commodityInfo.addComponent(floorPriceDetailsValue, 1, 13, 3, 13);
+				commodityInfo.addComponent(memoLabel, 0, 14);
+				commodityInfo.addComponent(memoValue, 1, 14, 3, 14);
+				commodityInfo.addComponent(turntimeLabel, 0, 15);
+				commodityInfo.addComponent(turntimeValue, 1, 15);
+				commodityInfo.addComponent(demurrageRateLabel, 2, 15);
+				commodityInfo.addComponent(demurrageRateValue, 3, 15);
 
 				/*commodityInfo.addComponent(latestLcDateLabel, 0, 15);
 				commodityInfo.addComponent(latestLcDateValue, 1, 15, 3, 15);*/
-				commodityInfo.addComponent(latestLcDateDescLabel, 0, 15);
-				commodityInfo.addComponent(latestLcDateDescValue, 1, 15, 3, 15);
+				commodityInfo.addComponent(latestLcDateDescLabel, 0, 16);
+				commodityInfo.addComponent(latestLcDateDescValue, 1, 16, 3, 16);
 				/*	commodityInfo.addComponent(latestCiqDateLabel, 0, 17);
 				commodityInfo.addComponent(latestCiqDateValue, 1, 17, 3, 17);*/
-				commodityInfo.addComponent(latestCiqDateDescLabel, 0, 16);
-				commodityInfo.addComponent(latestCiqDateDescValue, 1, 16, 3, 16);
+				commodityInfo.addComponent(latestCiqDateDescLabel, 0, 17);
+				commodityInfo.addComponent(latestCiqDateDescValue, 1, 17, 3, 17);
 				if(resourceItem.getContract().getRoleId().getId()==2){
-					commodityInfo.addComponent(preInsuranceLabel, 0, 19);
-					commodityInfo.addComponent(preInsuranceGroupValue, 1, 19);	
+					commodityInfo.addComponent(preInsuranceLabel, 0, 18);
+					commodityInfo.addComponent(preInsuranceGroupValue, 1, 18);	
 				}
 				// commodityLayout.addComponent(commodityInfo);
 				// HorizontalLayout commoperation = new HorizontalLayout();

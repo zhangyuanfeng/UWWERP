@@ -21,6 +21,8 @@ import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.event.ItemClickEvent;
+import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
@@ -131,6 +133,23 @@ public class ContractView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 		filterTable.addStyleName("erp-table erp-table-striped");
+		
+		filterTable.addItemClickListener(new ItemClickListener() {
+			
+			@Override
+			public void itemClick(ItemClickEvent event) {
+				if(event.isDoubleClick()){
+					ContractRespond contractRespond = (ContractRespond)event.getItemId();
+					
+					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+					view.initData(contractService.findByContractId(contractRespond.getContractRef()));
+					
+				}
+				
+			}
+		});
+		
 
 		filterTable.setSelectable(true);
 		filterTable.setImmediate(true);

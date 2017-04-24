@@ -380,7 +380,6 @@ public class AmendPriceComponentWindow extends Window {
 		ComponentNameValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		ComponentNameValue.setItemCaptionPropertyId("componentName");
 		ComponentNameValue.setNullSelectionAllowed(false);
-		ComponentNameValue.setEnabled(false);
 
 		ComponentNameValue.addValueChangeListener(e -> {
 			PriceComponentDetail priceComponentDetail = (PriceComponentDetail) ComponentNameValue.getValue();

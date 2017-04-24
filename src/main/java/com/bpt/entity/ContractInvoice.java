@@ -76,12 +76,7 @@ public class ContractInvoice implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "Payment_Role")
 	private Item paymentRole;
-	
-	
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "Payment_Role")
-	private Item paymentRole;
-	
+
 	public ContractInvoice() {
 	}
 

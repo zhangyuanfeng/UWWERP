@@ -290,6 +290,7 @@ public class ContractApproveView extends CustomComponent{
 		PaymentDueDate.addStyleName("erp-control-label");
 		paymentDueDate = new Label();
 		paymentDueDate.addStyleName("erp-form-control");
+		
 		mainInfo.addComponent(PaymentDueDate, 0, 6);
 		mainInfo.addComponent(paymentDueDate, 1, 6);
 

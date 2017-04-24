@@ -195,7 +195,12 @@ public class ViewPriceComponentDetailWindow extends Window {
 			String element = (String) elements.get(i);
 			PriceIndex priceIndex = priceComponentService.findByComponentCode(element);
 
+			if(priceIndex == null){
+				break;
+			}
+			
 			Label IndexNameLabel = new Label(priceIndex.getComponentCode());
+			
 			Label IndexTypeLabel = new Label(priceIndex.getComponentType().getName());
 
 			MathematicalElement value = expressionCalculateService.getValue(contractResourcePrice, ParameterPeriod,
