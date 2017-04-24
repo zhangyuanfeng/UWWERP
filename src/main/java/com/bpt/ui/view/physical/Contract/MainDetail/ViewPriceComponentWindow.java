@@ -208,7 +208,15 @@ public class ViewPriceComponentWindow extends Window {
 		PriceFormulaValue.setValue(contractResourcePrice.getComponentDetail());
 		PrecisionValue.setEnabled(false);
 		PriceFormulaValue.setEnabled(false);
+		
 		container = resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
+		
+		List<ResourcePriceQp> qps = contractResourcePrice.getResourcePriceQps();
+		
+		if (qps !=null && !qps.isEmpty()){
+			container = contractResourcePrice.getResourcePriceQps();
+		}
+		
 		refreshQPTable();
 	}
 

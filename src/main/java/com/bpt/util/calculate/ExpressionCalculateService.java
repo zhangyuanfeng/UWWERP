@@ -208,6 +208,11 @@ public class ExpressionCalculateService {
 			}
 			Date eventDate = getEventDate(resourcePriceQp);
 			if (resourcePriceQp != null) {
+				Date eventDate = getEventDate(resourcePriceQp);
+				if(eventDate == null){
+					MathematicalElement me = NumberFactory.createReal(value);
+					return me;
+				}
 				if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month) {
 					if(eventDate == null){
 						MathematicalElement me = NumberFactory.createReal(value);
@@ -427,7 +432,7 @@ public class ExpressionCalculateService {
 				LabelValue = null;
 			}
 		}
-		return LabelValue;
+		return null;
 	}
 
 	private ResourcePriceQp getResourcePriceQp(ContractResourcePrice contractResourcePrice, String indexName) {
