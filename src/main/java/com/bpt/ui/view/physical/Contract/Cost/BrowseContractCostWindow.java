@@ -66,7 +66,7 @@ public class BrowseContractCostWindow extends Window {
 	}
 
 	private void initUI() {
-		setWidth("1000px");
+		//setWidth("1000px");
 		setModal(true);
 		center();
 		// 垂直布局放在Panel中

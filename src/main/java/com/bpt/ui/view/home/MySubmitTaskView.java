@@ -163,6 +163,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 		    	TaskRespond taskRespond = (TaskRespond) itemId;	  		    	
 		    	Button approve = new Button("View"); 
+		    	approve.addStyleName("erp-txt-blue link");
 		    	approve.addClickListener(e->{
 		    		Task elementData=taskService.createTaskQuery().taskId(taskRespond.getTaskId()).orderByTaskId().desc().singleResult();
 			    		UI.getCurrent().getNavigator().navigateTo(TaskView.TASK_VIEW);

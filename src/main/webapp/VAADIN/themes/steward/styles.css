@@ -11192,6 +11192,7 @@ div.v-layout.v-horizontal.v-widget {
 	background: #f6f5f5;
 	background: #f0f0f0;
 	padding: 6px 12px;
+	height: 100%;
 	border-top: 1px solid #ddd;
 	color: #2a2f41;
 	position: relative !important;
@@ -12041,6 +12042,21 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-messageBox-btnbar .erp-btn.erp-secondary {
 	background: #dcdcdc;
+}
+
+.steward .v-popupbutton-popup {
+	background: #fff;
+	-moz-box-shadow: 0px 3px 5px 0px #ccc;
+	-webkit-box-shadow: 0px 3px 5px 0px #ccc;
+	box-shadow: 0px 3px 5px 0px #ccc;
+}
+
+.steward .filters-panel {
+	background-color: #f0f0f0;
+}
+
+.steward .filters-panel .v-textfield {
+	border: 1px solid #ccc;
 }
 
 .steward .erp-clearfix:before, .steward .erp-clearfix:after {

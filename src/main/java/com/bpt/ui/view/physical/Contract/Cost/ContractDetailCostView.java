@@ -199,11 +199,11 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 				Button BrowseBtn = new Button("Browse");
 				operationLayout.addComponent(BrowseBtn);
-				BrowseBtn.setStyleName("link");
+				BrowseBtn.setStyleName("erp-txt-blue link");
 				BrowseBtn.addClickListener(e -> {
 					ComodityCostWindows browseContractCostWindow = new ComodityCostWindows(context);
 					browseContractCostWindow.initData(elementData);
-					browseContractCostWindow.setWidth("500px");
+					browseContractCostWindow.setWidth("800px");
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
 
@@ -391,7 +391,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 				Button BrowseBtn = new Button("Browse");
 				operationLayout.addComponents(BrowseBtn);
-				BrowseBtn.setStyleName("link");
+				BrowseBtn.setStyleName("erp-txt-blue link");
 				BrowseBtn.addClickListener(e -> {
 					BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
 					browseContractCostWindow.initBrowseData(elementData);
