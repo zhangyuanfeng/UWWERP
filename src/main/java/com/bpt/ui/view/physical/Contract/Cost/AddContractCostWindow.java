@@ -588,7 +588,7 @@ public class AddContractCostWindow extends Window {
 
 		// 操作Layout
 		HorizontalLayout actionLayout = new HorizontalLayout();
-		actionLayout.addStyleName("erp-mb-15");
+		actionLayout.addStyleName("erp-mb-15 erp-mr-5");
 
 		save = new Button("Save");
 		save.addStyleName("erp-btn erp-dark");

@@ -309,6 +309,7 @@ public class TaskView extends CustomComponent implements BaseView,View {
 		BeanItemContainer<ApprovalInfo> container = new BeanItemContainer<>(ApprovalInfo.class);
 
 		Table table = new Table();
+		table.setWidth("100%");
 		table.removeAllItems();
 		table.setSizeFull();
 		table.addStyleName("erp-table erp-table-striped");
