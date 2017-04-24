@@ -1446,7 +1446,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 				try {
 					percentage.validate();
-					payAmount.setValue(df.format(NumberUtils.doubleToString(amountValue*percentageTmp))) ;
+					payAmount.setValue(df.format(amountValue*percentageTmp/100)) ;
 					save.setEnabled(true);
 					submit.setEnabled(true);
 
