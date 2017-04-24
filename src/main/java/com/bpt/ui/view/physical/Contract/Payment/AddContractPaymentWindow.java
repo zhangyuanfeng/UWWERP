@@ -576,19 +576,19 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			// 验证是否选择同一Company
 			List<ContractPaymentDetail> contractPaymentDetails = checkDetailTable();
 
-			if (contractPaymentDetails.size() == 0) {
+			/*if (contractPaymentDetails.size() == 0) {
 				NotificationUtil.error("Invoice Detail can not be null.");
 				submit.setEnabled(true);
 				return;
-			}
+			}*/
 
 			for (ContractPaymentDetail contractPaymentDetail : contractPaymentDetails) {
-				if (contractPaymentDetail.getAmount() == 0) {
+				/*if (contractPaymentDetail.getAmount() == 0) {
 					NotificationUtil.error("Pay Amount can not be null.");
 					submit.setEnabled(true);
 					return;
-				}
-
+				}*/
+				
 				Double payment = contractPaymentDetailService
 						.findTotalAmountByContractInvoice(contractPaymentDetail.getContractInvoice());
 				Double bal = contractPaymentDetail.getContractInvoice().getAmount();

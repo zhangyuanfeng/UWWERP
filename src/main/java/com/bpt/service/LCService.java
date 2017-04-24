@@ -117,6 +117,10 @@ public class LCService {
 	public Letterofcredit findById(Integer id) {
 		return lcRepository.findById(id);
 	}
+	
+	public  Letterofcredit findByLcReference(String lcReference){
+		return lcRepository.findByLcReference(lcReference);
+	}
 
 	public String findLcReferenceById(Integer id) {
 		// return lcRepository.findLcReferenceById(id);

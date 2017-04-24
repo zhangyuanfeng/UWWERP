@@ -259,5 +259,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 	public void refresh() {
 		initDate(this.contract);
 	}
+	
+	
 
 }

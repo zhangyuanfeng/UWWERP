@@ -28,6 +28,7 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractShipmentEvent;
+import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.User;
 import com.bpt.service.ContractCostService;
@@ -35,13 +36,16 @@ import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.ItemService;
 import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.image.ProcessInstanceImage;
 import com.bpt.ui.view.activiti.operation.ApproveOperation;
 import com.bpt.ui.view.home.HomeView;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailView;
 import com.bpt.util.NumberUtils;
+import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -67,7 +71,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = NoticeView.NOTICE_VIEW)
-public class NoticeView extends CustomComponent implements BaseView,View {
+public class NoticeView extends CustomComponent implements BaseView, View {
 	public final static String NOTICE_VIEW = "noticeView";
 	@Autowired
 	private HistoryService historyService;
@@ -77,18 +81,20 @@ public class NoticeView extends CustomComponent implements BaseView,View {
 	private TaskService taskService;
 	@Autowired
 	private FormService formService;
-    @Autowired
+	@Autowired
 	public ContractService contractService;
-    @Autowired
+	@Autowired
 	public ContractCostService contractCostService;
-    @Autowired
-    public LCService lcService;
-    @Autowired
-    public ContractInvoiceService contractInvoiceService;
-    @Autowired
-    public ContractPaymentService contractPaymentService;
+	@Autowired
+	public LCService lcService;
+	@Autowired
+	public ContractInvoiceService contractInvoiceService;
+	@Autowired
+	public ContractPaymentService contractPaymentService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private ItemService itemService;
 	@Autowired
 	private ApplicationContext context;
 	private Label titleLabel;
@@ -100,23 +106,23 @@ public class NoticeView extends CustomComponent implements BaseView,View {
 	private TabSheet tabSheet;
 	// 当前的任务
 	private Task task;
+	private String costId;
+	private String costType;
 
-	
 	public NoticeView(@Autowired ApplicationContext context) {
 		this.context = context;
 		historyService = context.getBean(HistoryService.class);
 		managementService = context.getBean(ManagementService.class);
 		taskService = context.getBean(TaskService.class);
 		formService = context.getBean(FormService.class);
-		contractService =  context.getBean(ContractService.class);
-		contractCostService =  context.getBean(ContractCostService.class);
-		lcService =  context.getBean(LCService.class);
+		contractService = context.getBean(ContractService.class);
+		contractCostService = context.getBean(ContractCostService.class);
+		lcService = context.getBean(LCService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		initUI();
 	}
-
 
 	private void initUI() {
 		setSizeFull();
@@ -144,11 +150,11 @@ public class NoticeView extends CustomComponent implements BaseView,View {
 		tabSheet = new TabSheet();
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
-		
 
 		// 文档信息
 		documentInfoLayout = new VerticalLayout();
-		documentInfoLayout.addStyleName("123 erp-box-block erp-scrollable-y erp-p-0 erp-nobackground erp-noshadow erp-noborder");
+		documentInfoLayout
+				.addStyleName("123 erp-box-block erp-scrollable-y erp-p-0 erp-nobackground erp-noshadow erp-noborder");
 		documentInfoLayout.setCaption("Document Info");
 		documentInfoLayout.setSizeFull();
 		tabSheet.addTab(documentInfoLayout);
@@ -195,37 +201,69 @@ public class NoticeView extends CustomComponent implements BaseView,View {
 
 		tabSheet.setSelectedTab(documentInfoLayout);
 		// 操作
-		noticeBtn.addClickListener(e->{
+		noticeBtn.addClickListener(e -> {
 			taskService.claim(task.getId(), getCurrentUser().getUserid());
 			taskService.complete(task.getId());
-			
-			UI.getCurrent().getNavigator().navigateTo(HomeView.HOME_VIEW);
-			HomeView view = (HomeView) UI.getCurrent().getNavigator().getCurrentView();
-			view.getPendingApproveSheet().refreshPendingList();
+
+			// 根据costType进行处理
+			if (costType.equals("Event")) {
+				//查询绑定事件
+				ContractShipmentEvent payment = contractShipmentEventService.findById(NumberUtils.parseInt(costId));
+				
+				ContractPayment contractPayment = new ContractPayment();
+				contractPayment.setPaymentRef(contractPaymentService.findPaymentRef());
+				contractPayment.setContractId(payment.getContract());
+				contractPayment.setCounterparty(payment.getContract().getCounterpartyId());
+				contractPayment.setRequester(payment.getContract().getOperationUserId());
+				//payment的状态
+				Item item = itemService.findById(ItemConstants.ITEM_PAYMENT_DRAFT);
+				contractPayment.setPaymentStatus(item);
+				//截取LCNO
+				String lcNo = payment.getEventName().substring(22);
+				Letterofcredit lc = lcService.findByLcReference(lcNo);
+				contractPayment.setLc(lc);
+				//进口合同paymentrole 进口默认为AP   出口默认是AR
+				if(payment.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER){
+					Item it = itemService.findById(ItemConstants.ITEM_COST_AP);
+					contractPayment.setPayRole(it);
+				}else{
+					Item it = itemService.findById(ItemConstants.ITEM_COST_AR);
+					contractPayment.setPayRole(it);
+				}
+				contractPaymentService.save(contractPayment);
+				
+				UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+				ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+				view.initData(payment.getContract());
+				view.setSelectedTab(view.getContractPaymentView());
+				
+			} else {
+				UI.getCurrent().getNavigator().navigateTo(HomeView.HOME_VIEW);
+				HomeView view = (HomeView) UI.getCurrent().getNavigator().getCurrentView();
+				view.getPendingApproveSheet().refreshPendingList();
+			}
 		});
 	}
 
 	private CustomComponent buildOperationLayout() {
-		//VerticalLayout mainLayout = new VerticalLayout();
+		// VerticalLayout mainLayout = new VerticalLayout();
 
-		//Label line = new Label("<HR style=\"height:1px;border:none;border-top:1px solid #BFBFBF;\">", ContentMode.HTML);
-		//mainLayout.addComponent(line);
+		// Label line = new Label("<HR
+		// style=\"height:1px;border:none;border-top:1px solid #BFBFBF;\">",
+		// ContentMode.HTML);
+		// mainLayout.addComponent(line);
 		CustomComponent component = null;
 		/*
-		String formKey = formService.getTaskFormData(task.getId()).getFormKey();
-		switch (formKey) {
-		case "approve":
-			component = (CustomComponent) context.getBean(ApproveOperation.class, task);
-			break;
-		case "rejected":
-			component = (CustomComponent) context.getBean(RejectedOperation.class, task);
-			break;
-		default:
-			break;
-		}
+		 * String formKey =
+		 * formService.getTaskFormData(task.getId()).getFormKey(); switch
+		 * (formKey) { case "approve": component = (CustomComponent)
+		 * context.getBean(ApproveOperation.class, task); break; case
+		 * "rejected": component = (CustomComponent)
+		 * context.getBean(RejectedOperation.class, task); break; default:
+		 * break; }
 		 */
 		component = (CustomComponent) context.getBean(ApproveOperation.class, task);
-		//mainLayout.addComponent(component);
+		// mainLayout.addComponent(component);
 
 		return component;
 	}
@@ -234,107 +272,103 @@ public class NoticeView extends CustomComponent implements BaseView,View {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		mainLayout.removeAllComponents();
-    	String costId = (String) taskService.getVariable(task.getId(), "eventId");
-    	
-    	String costType = (String) taskService.getVariable(task.getId(), "eventType");    	
-    	if(costType.equals("Contract")){
-    		
-    		Contract contract = contractService.findById(NumberUtils.parseInt(costId));
-	        if(contract !=null){
-	        	if(contract.getStatusId().getStatusName().startsWith("Offer")){
-					IntentionDetailView mainView =context.getBean(IntentionDetailView.class);
+		costId = (String) taskService.getVariable(task.getId(), "eventId");
+
+		costType = (String) taskService.getVariable(task.getId(), "eventType");
+		if (costType.equals("Contract")) {
+
+			Contract contract = contractService.findById(NumberUtils.parseInt(costId));
+			if (contract != null) {
+				if (contract.getStatusId().getStatusName().startsWith("Offer")) {
+					IntentionDetailView mainView = context.getBean(IntentionDetailView.class);
 					mainView.initDate(contract);
 					mainLayout.addComponent(mainView);
-	        	}else{
-	        		ContractApproveView mainView =context.getBean(ContractApproveView.class);
+				} else {
+					ContractApproveView mainView = context.getBean(ContractApproveView.class);
 					mainView.initBrowseData(contract);
 					mainLayout.addComponent(mainView);
-	        	}
-	        }
-    	}
-    	
-    	if(costType.equals("ComodityCost")){
-    		
-    		ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
-	        if(contractCost !=null){
-	        		ComodityCostConfirmView mainView =context.getBean(ComodityCostConfirmView.class);
-					mainView.initData(contractCost);
-					mainLayout.addComponent(mainView);
-	        }
-    	}
-    	
-    	if(costType.equals("Invoice")){
-    		
-    		ContractInvoice contractInvoice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
-	        if(contractInvoice !=null){
-	        	InvoiceApproveView mainView =context.getBean(InvoiceApproveView.class);
-				mainView.initEditData(contractInvoice);
-				mainLayout.addComponent(mainView);
-	        }
-    	}
-    	
-    	
-    	if(costType.equals("Cost")){
-    		
-    		ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
-	        if(contractCost !=null){
-	        	CostConfirmView mainView =context.getBean(CostConfirmView.class);
+				}
+			}
+		}
+
+		if (costType.equals("ComodityCost")) {
+
+			ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
+			if (contractCost != null) {
+				ComodityCostConfirmView mainView = context.getBean(ComodityCostConfirmView.class);
 				mainView.initData(contractCost);
 				mainLayout.addComponent(mainView);
-	        }
-    	}
-    	
-    	if(costType.equals("LC")){
-    		
-    		Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
-	        if(contractCost !=null){
-	        	LCApproveView mainView =context.getBean(LCApproveView.class);
-					mainView.initBrowseData(contractCost);
-					mainLayout.addComponent(mainView);
-	        }
-    	}
+			}
+		}
 
-    	if(costType.equals("Payment")){
-    		ContractPayment payment = contractPaymentService
-					.findById(NumberUtils.parseInt(costId));
-	        if(payment !=null){
-	        	PaymentApproveView mainView =context.getBean(PaymentApproveView.class);
-					mainView.initData(payment);
-					mainLayout.addComponent(mainView);
-	        }
-    	}
-    	
-    	if(costType.equals("Event")){
-    		ContractShipmentEvent payment = contractShipmentEventService
-					.findById(NumberUtils.parseInt(costId));
-	        if(payment !=null){
-	        	NoticeOfArrivalView mainView =context.getBean(NoticeOfArrivalView.class);
-					mainView.initBrowseData(payment);
-					mainLayout.addComponent(mainView);
-	        }
-    	}
+		if (costType.equals("Invoice")) {
 
-    	
+			ContractInvoice contractInvoice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
+			if (contractInvoice != null) {
+				InvoiceApproveView mainView = context.getBean(InvoiceApproveView.class);
+				mainView.initEditData(contractInvoice);
+				mainLayout.addComponent(mainView);
+			}
+		}
+
+		if (costType.equals("Cost")) {
+
+			ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
+			if (contractCost != null) {
+				CostConfirmView mainView = context.getBean(CostConfirmView.class);
+				mainView.initData(contractCost);
+				mainLayout.addComponent(mainView);
+			}
+		}
+
+		if (costType.equals("LC")) {
+
+			Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
+			if (contractCost != null) {
+				LCApproveView mainView = context.getBean(LCApproveView.class);
+				mainView.initBrowseData(contractCost);
+				mainLayout.addComponent(mainView);
+			}
+		}
+
+		if (costType.equals("Payment")) {
+			ContractPayment payment = contractPaymentService.findById(NumberUtils.parseInt(costId));
+			if (payment != null) {
+				PaymentApproveView mainView = context.getBean(PaymentApproveView.class);
+				mainView.initData(payment);
+				mainLayout.addComponent(mainView);
+			}
+		}
+
+		if (costType.equals("Event")) {
+			ContractShipmentEvent payment = contractShipmentEventService.findById(NumberUtils.parseInt(costId));
+			if (payment != null) {
+				NoticeOfArrivalView mainView = context.getBean(NoticeOfArrivalView.class);
+				mainView.initBrowseData(payment);
+				mainLayout.addComponent(mainView);
+			}
+		}
+
 		return mainLayout;
 	}
 
 	// 审批历史
 	private HorizontalLayout buildApprovalInfo(String processInstanceId) {
 		HorizontalLayout mainLayout = new HorizontalLayout();
-		//mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
+		// mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		mainLayout.removeAllComponents();
 		// 执行流程图
 		VerticalLayout imageContainer = new VerticalLayout();
 		imageContainer.setWidth("600");
-		//imageContainer.setHeight("500");
-		//imageContainer.addStyleName("erp-scrollable-y");
+		// imageContainer.setHeight("500");
+		// imageContainer.addStyleName("erp-scrollable-y");
 		mainLayout.addComponent(imageContainer);
 		Image image = buildProcessInstanceImage(processInstanceId);
 		image.setWidth("100%");
 		imageContainer.addComponent(image);
-		
+
 		// 审批信息
 		VerticalLayout tableContainer = new VerticalLayout();
 		tableContainer.setSizeFull();
@@ -362,7 +396,7 @@ public class NoticeView extends CustomComponent implements BaseView,View {
 		table.setColumnHeader("memo", "Comment");
 		table.setColumnHeader("userName", "User Name");
 		table.setColumnHeader("operationDate", "Date");
-			
+
 		table.setVisibleColumns("taskId", "taskName", "result", "memo", "userName", "operationDate");
 		table.setPageLength(5);
 
@@ -410,13 +444,11 @@ public class NoticeView extends CustomComponent implements BaseView,View {
 		return image;
 	}
 
-
 	@Override
 	public void enter(ViewChangeEvent event) {
 		// TODO Auto-generated method stub
-		
-	}
 
+	}
 
 	@Override
 	public String getPathName() {
@@ -424,20 +456,17 @@ public class NoticeView extends CustomComponent implements BaseView,View {
 		return null;
 	}
 
-
 	@Override
 	public FontAwesome getPathIcon() {
 		// TODO Auto-generated method stub
 		return null;
 	}
 
-
 	@Override
 	public String getViewName() {
 		// TODO Auto-generated method stub
 		return null;
 	}
-
 
 	@Override
 	public String getParentViewName() {
