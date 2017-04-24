@@ -167,6 +167,7 @@ public class AddCostWindow extends Window {
 		statusIds.add(ItemConstants.CONTRACT_STATUS_ContractConfirmed);
 		statusIds.add(ItemConstants.CONTRACT_STATUS_ContractSigned);
 		statusIds.add(ItemConstants.CONTRACT_STATUS_ContractFulfill);
+		statusIds.add(ItemConstants.CONTRACT_STATUS_AMEND);
 		List<Contract> contractValueList = contractService.findByStatusIds(statusIds);
 		BeanItemContainer<Contract> contractValueContainer = new BeanItemContainer<Contract>(Contract.class);
 		contractValueContainer.addAll(contractValueList);

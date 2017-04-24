@@ -234,6 +234,8 @@ public class ItemConstants {
 	public static final int CONTRACT_STATUS_ContractCancel = 8;
 
 	public static final int CONTRACT_STATUS_OLDDRAFT = 16;
+	
+	public static final int CONTRACT_STATUS_AMEND=15;
 
 	public static final int PRICE_INDEX_WMT = 4;
 
