@@ -1443,10 +1443,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 				// 将值取出放入invoiceDetail对象中
 				invoiceDetail.setPercentage(percentageTmp);
-				calculateAmount();
 
 				try {
 					percentage.validate();
+					payAmount.setValue(df.format(NumberUtils.doubleToString(amountValue*percentageTmp))) ;
 					save.setEnabled(true);
 					submit.setEnabled(true);
 

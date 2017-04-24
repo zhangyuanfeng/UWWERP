@@ -4282,6 +4282,9 @@ public class ContractDetailMainView extends CustomComponent {
 			return;
 		}
 
+		//getPrev Status;
+		ContractStatus prevStatus = contract.getStatusId();
+				
 		//删除原合同中所有的价格 价格QP信息
 		
 		List<Contractresource> list = this.contractresourceService.findByContract(contract);
@@ -4297,6 +4300,7 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		//覆盖主合同信息
 		BeanUtils.copyProperties(contractAmend, contract);
+		contract.setStatusId(prevStatus);
 		this.contractService.save(contract);
 		
 		List<Contractresource> resources = this.contractresourceService.findByContract(contract);

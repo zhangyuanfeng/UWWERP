@@ -11231,6 +11231,10 @@ div.v-layout.v-horizontal.v-widget {
 	height: auto;
 }
 
+.steward .erp-form-view .v-gridlayout-slot {
+	height: auto !important;
+}
+
 .steward .erp-form-control.erp-form-control-date {
 	display: inline-block;
 	width: auto;
@@ -12057,6 +12061,10 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .filters-panel .v-textfield {
 	border: 1px solid #ccc;
+}
+
+.steward .erp-sidebar-toggle.erp-btn.erp-dark {
+	background: transparent;
 }
 
 .steward .erp-clearfix:before, .steward .erp-clearfix:after {
