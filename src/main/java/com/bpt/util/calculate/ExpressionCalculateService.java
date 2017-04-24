@@ -208,7 +208,6 @@ public class ExpressionCalculateService {
 			}
 			Date eventDate = getEventDate(resourcePriceQp);
 			if (resourcePriceQp != null) {
-				Date eventDate = getEventDate(resourcePriceQp);
 				if(eventDate == null){
 					MathematicalElement me = NumberFactory.createReal(value);
 					return me;

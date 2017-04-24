@@ -2337,16 +2337,6 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusClosed.setVisible(true);
 		} else {
 			Edit.setVisible(false);
-			amend.setVisible(true);
-			overRide.setVisible(true);
-			upload.setEnabled(true);
-			StatusSigned.setVisible(false);
-			ConCancel.setVisible(false);
-			ConSubmit.setVisible(false);
-			commAdd.setVisible(false);
-			StatusFulfilled.setVisible(false);
-		}else {
-			Edit.setVisible(false);
 			amend.setVisible(false);
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
