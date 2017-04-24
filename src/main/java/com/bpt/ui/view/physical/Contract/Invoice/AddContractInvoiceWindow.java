@@ -1573,43 +1573,9 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		Double amount = 0.0;
 		Item ss = (Item) paymentRoleValue.getValue();
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
-			// 百分比
-			Double percentageVal = 0.0;
-			if(invoiceDetail.getPercentage()!=null){
-				percentageVal = invoiceDetail.getPercentage() / 100;
-			}
+			
 			Double totalVal = invoiceDetail.getContractCost().getAmount();
-			//计算出百分比乘total amount的值，赋给paymount
-			if (percentageVal != 0.0) {
-				Double amountVal = totalVal * percentageVal;
-				invoiceDetail.setAmount(amountVal);
-				payAmount.setValue(NumberUtils.doubleToString(amountVal));
-			} else {
-				invoiceDetail.setAmount(NumberUtils.parseDouble(payAmount.getValue()));
-			}
-			//如果价格不为空，继续执行
-			if (invoiceDetail.getAmount() == null) {
-		Double totalAmount = 0.0;
-		Double payAmount = 0.0;
-		/*for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
-			int id = (Integer) ids.next();
-			com.vaadin.data.Item item = table.getItem(id);
-			TextField payAmountSelect = (TextField) (item.getItemProperty("payAmount").getValue());
-			amount += NumberUtils.parseDouble(payAmountSelect.getValue());
-		}*/
-		Item ss=(Item) paymentRoleValue.getValue();
-		for(ContractInvoiceDetail invoiceDetail:InvoiceDetailList){
-
-			// 结算总金额(列脚)
-			totalAmount += invoiceDetail.getContractCost().getAmount(); 
-			// 结算付款总金额(列脚)
-			if(invoiceDetail.getAmount()==null || invoiceDetail.getAmount().equals("")){
-				payAmount += 0; 
-			}else{
-				payAmount += invoiceDetail.getAmount(); 
-			}
-			
-			
+		
 			if(invoiceDetail.getAmount()==null || invoiceDetail.getAmount().equals("")){
 				continue;
 			}
@@ -1626,18 +1592,17 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 
 		}
+		
 		for (Iterator<?> ids = linkInvoiceTable.getItemIds().iterator(); ids.hasNext();) {
 			int id = (Integer) ids.next();
 			com.vaadin.data.Item item = linkInvoiceTable.getItem(id);
 			TextField offsetAmountSelect = (TextField) (item.getItemProperty("offsetAmount").getValue());
 			amount -= NumberUtils.parseDouble(offsetAmountSelect.getValue());
 		}
+		
 		DecimalFormat df = new DecimalFormat("######0.00");
 
 		AmountValue.setValue(df.format(amount));
-
-		table.setColumnFooter("amount", df.format(totalAmount));
-		table.setColumnFooter("payAmount", df.format(payAmount));
 	}
 
 	// 获取cost对应的contractresource对应的LC
