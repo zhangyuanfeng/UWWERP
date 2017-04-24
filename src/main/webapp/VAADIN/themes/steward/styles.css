@@ -11192,6 +11192,7 @@ div.v-layout.v-horizontal.v-widget {
 	background: #f6f5f5;
 	background: #f0f0f0;
 	padding: 6px 12px;
+	height: 100%;
 	border-top: 1px solid #ddd;
 	color: #2a2f41;
 	position: relative !important;
