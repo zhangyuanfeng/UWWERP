@@ -2226,10 +2226,6 @@ public class AddCommodityWindow extends Window {
 		} else {
 			resource.setBalQty(resource.getQuantity());
 		}
-		if(resource.getBalQty() < 0){
-			NotificationUtil.error("The Quantity cannot be greater than the Bal Qty");
-			return 0;
-		}
 		contractresourceService.save(resource);
 		return 1;
 	}
