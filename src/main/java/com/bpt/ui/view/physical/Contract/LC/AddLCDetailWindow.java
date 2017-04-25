@@ -7,6 +7,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.Vector;
+import java.util.regex.Pattern;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
@@ -192,6 +194,7 @@ public class AddLCDetailWindow extends Window {
 								NotificationUtil.error("quantity can  not be null!"); 
 								return;
 							}
+							tmp.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$", "Quantity must be a decimal up to five places precision"));
 							quantity = d;
 							break;
 						case "negative":
@@ -213,10 +216,13 @@ public class AddLCDetailWindow extends Window {
 						}
 					}
 				}
-
+				
+				
 				TextField price = (TextField) (item.getItemProperty("price").getValue());
 
 				TextField ppCalculation = (TextField) (item.getItemProperty("ppCalculation").getValue());
+				
+				
 
 				if(ppCalculation.getValue().equals("")){
 					NotificationUtil.error("Provisional Price Calculation can not be null");
@@ -227,6 +233,8 @@ public class AddLCDetailWindow extends Window {
 
 				LcResourceMapping LCDetail = new LcResourceMapping();
 				LCDetail.setAmount(new Double(price.getValue()));
+				
+		
 				LCDetail.setQunatity(quantity);
 				LCDetail.setPositiveTolerance(positive);
 				LCDetail.setNegativeTolerance(negative);
