@@ -45,6 +45,7 @@ public class BLParameter extends CustomComponent {
 
 	private ERPPanel panel;
 	private Button save;
+	private Button scale;
 	private Table table;
 
 	@Autowired
@@ -72,6 +73,8 @@ public class BLParameter extends CustomComponent {
 	List<ContractShipmentEvent> actualEvents = new ArrayList<>();
 	List<String> columnNames = new ArrayList<>();
 
+	private boolean isVisible = true;
+
 	@PostConstruct
 	private void init() {
 		initData();
@@ -80,6 +83,15 @@ public class BLParameter extends CustomComponent {
 	}
 
 	private void initEvent() {
+		scale.addClickListener(e -> {
+			if (isVisible) {
+				panel.getPanelBody().addStyleName("erp-hidden");
+			} else {
+				panel.getPanelBody().removeStyleName("erp-hidden");
+			}
+			isVisible = !isVisible;
+		});
+
 		// 保存
 		save.addClickListener(e -> {
 			for (ResourceComponent resourceComponent : resourceComponents) {
@@ -103,6 +115,11 @@ public class BLParameter extends CustomComponent {
 		save = new Button("Save");
 		save.addStyleName("erp-btn erp-dark erp-mr-5");
 		panel.addHeaderComponents(save);
+
+		// scale按钮
+		scale = new Button("Scale");
+		scale.addStyleName("erp-btn erp-dark erp-mr-5");
+		panel.addHeaderComponents(scale);
 
 	}
 
