@@ -910,7 +910,7 @@ public class ContractDetailMainView extends CustomComponent {
 		UI.getCurrent().addWindow(box);
 	}
 
-	// 编辑主信息
+	// 编辑合同主信息
 	private void buildEditMainInfo() {
 
 		//amend状态下 修改的是 amenContract 
@@ -1298,7 +1298,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(paymentDueDate, 0, 6);
 		
 		HorizontalLayout paymentDueDateLayout = new HorizontalLayout();
-		paymentDueDateLayout.setWidth("200px");
+		paymentDueDateLayout.setWidth("250px");
 		paymentDueDatePre = new ComboBox();
 		paymentDueDatePre.addStyleName("erp-form-control");
 		paymentDueDatePre.setNullSelectionItemId("");
@@ -1328,24 +1328,26 @@ public class ContractDetailMainView extends CustomComponent {
 			lastName = name.substring(2, name.length());
 		}
 		VerticalLayout varyLayout = new VerticalLayout();
-		paymentDueDateLayout.addComponents(paymentDueDatePre, varyLayout);
-
+		Label dayLabel = new Label("days");
 		
-		HorizontalLayout dueDateTxtLayout = new HorizontalLayout();
+		paymentDueDateLayout.addComponents(paymentDueDatePre, varyLayout,dayLabel);
 		
 		paymentDueDateTxt = new TextField();
 		paymentDueDateTxt.setVisible(false);
-		paymentDueDateTxt.setWidth("90px");
+		paymentDueDateTxt.setWidth("80px");
 		paymentDueDateTxt.setValue(lastName);
 		paymentDueDateTxt.setRequired(true);
 		paymentDueDateTxt.addValidator(new RegexpValidator("^\\d{1,10}$", "The Days is a positive Integer."));
-		Label dayLabel = new Label("days");
-		dueDateTxtLayout.addComponents(paymentDueDateTxt,dayLabel);
-		varyLayout.addComponent(dueDateTxtLayout);
-		//varyLayout.setComponentAlignment(paymentDueDateTxt, Alignment.MIDDLE_LEFT);
+		
+		
+		//mainInfo.addComponent(dayLabel, 2 , 6);
+		
+		varyLayout.addComponent(paymentDueDateTxt);
+		varyLayout.setComponentAlignment(paymentDueDateTxt, Alignment.MIDDLE_LEFT);
 		
 		paymentDueDateDte = new DateField();
 		varyLayout.addComponent(paymentDueDateDte);
+		varyLayout.setComponentAlignment(paymentDueDateDte, Alignment.MIDDLE_LEFT);
 		paymentDueDateDte.setVisible(true);
 		paymentDueDateDte.setRequired(true);
 		paymentDueDateDte.setWidth("120px");
@@ -1367,7 +1369,7 @@ public class ContractDetailMainView extends CustomComponent {
 					} catch (java.text.ParseException e1) {
 						e1.printStackTrace();
 					} 
-
+					dayLabel.setVisible(false);
 					paymentDueDateDte.setValue(date);
 					paymentDueDateDte.setVisible(true);
 					paymentDueDateDte.setRequired(true);
@@ -1384,7 +1386,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 					paymentDueDateDte.setVisible(false);
 					paymentDueDateDte.setRequired(false);
-
+					dayLabel.setVisible(true);
 					paymentDueDateTxt.setValue(paymentDueDatevalue.substring(2, paymentDueDatevalue.length()));
 					paymentDueDateTxt.setVisible(true);
 					paymentDueDateTxt.setRequired(true);
@@ -1432,8 +1434,8 @@ public class ContractDetailMainView extends CustomComponent {
 		PaymentTermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		PaymentTermsValue.setItemCaptionPropertyId("name");
 		PaymentTermsValue.setValue(contract.getPaymentTermId());
-		mainInfo.addComponent(PaymentTerms, 2, 6);
-		mainInfo.addComponent(PaymentTermsValue, 3, 6);
+		mainInfo.addComponent(PaymentTerms, 4, 6);
+		mainInfo.addComponent(PaymentTermsValue, 5, 6);
 
 		// ****************************** Line 8 *****************************
 		// Payment Terms Remarks
@@ -1546,7 +1548,8 @@ public class ContractDetailMainView extends CustomComponent {
 		initEvent();
 		
 	}
-	// 1
+	
+	
 	private void initEvent() {
 		Submit.addClickListener(e -> {
 			if (!check())
@@ -2160,12 +2163,12 @@ public class ContractDetailMainView extends CustomComponent {
 		ciqDueDateLabel.setValue(null);
 		
 		if (contract.getCiqDueDate() != null){
-			txt = sdf.format(contract.getCiqDueDate());
+			txt = contract.getCiqDueDate().toString();
 //			ciqDueDateLabel.setValue(contract.getCiqDueDate().toString());
 		}
 		
 		if (amendContract != null && amendContract.getCiqDueDate()!=null){
-			amendTxt = sdf.format(amendContract.getCiqDueDate());
+			amendTxt = amendContract.getCiqDueDate().toString();
 		}
 		ciqDueDateLabel.setValue(this.getAmend(txt, amendTxt));
 		
