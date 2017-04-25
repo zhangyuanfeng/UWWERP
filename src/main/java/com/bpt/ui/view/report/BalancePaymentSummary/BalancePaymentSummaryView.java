@@ -138,7 +138,7 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 		tabsMap.put("CUSTOMER", String.class.getName());
 		tabsMap.put("COUNTE_RPARTY", String.class.getName());
 		tabsMap.put("Unpaid_Payment", Double.class.getName());
-		tabsMap.put("Last_Friday", String.class.getName());
+		tabsMap.put("Last_Friday", Double.class.getName());
 		tabsMap.put("BALANCE", Double.class.getName());
 		tabsMap.put("RESOURCE_REFS", String.class.getName());
 	}
