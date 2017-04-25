@@ -136,4 +136,8 @@ public class ERPPanel extends VerticalLayout {
 		panelBottom.addComponent(component);
 	}
 
+	public CssLayout getPanelBody() {
+		return panelBody;
+	}
+
 }
