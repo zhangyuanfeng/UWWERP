@@ -25,6 +25,8 @@ public class HomeView extends TabSheet implements BaseView {
     
     private MySubmitTaskView mySubmitTaskView;
     
+    private MyRejectTaskView myRejectTaskView;
+    
 	public HomeView(@Autowired ApplicationContext context) {
 		//this.context = context;
 		setSizeFull();
@@ -36,7 +38,10 @@ public class HomeView extends TabSheet implements BaseView {
 		
 		mySubmitTaskView = context.getBean(MySubmitTaskView.class);
 		addTab(mySubmitTaskView);
-		
+
+		myRejectTaskView = context.getBean(MyRejectTaskView.class);
+		addTab(myRejectTaskView);
+
 
 		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {
