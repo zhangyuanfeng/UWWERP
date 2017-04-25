@@ -329,8 +329,15 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLResourceMapping mapping = (BLResourceMapping) itemId;
-				int index = bLResourceMappings.indexOf(mapping) + 1;
-				return new Label("" + index);
+				int index =0;
+				for(BLResourceMapping bLResourceMapping:bLResourceMappings){
+					if(mapping==bLResourceMapping){
+						break;
+					}
+					index++;
+				}
+				
+				return new Label("" + (index+1));
 			}
 		});
 
@@ -472,29 +479,41 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 	private void deleteLadingbill(BLResourceMapping mapping) {
 		// 删除提单资源
-		for(Iterator<BLResourceMapping> it=bLResourceMappings.iterator();it.hasNext();){
+		/*for(Iterator<BLResourceMapping> it=bLResourceMappings.iterator();it.hasNext();){
 			BLResourceMapping ii=it.next();
 			if(ii==mapping){
 				it.remove();
 			}
+		}*/
+		int index = 0;
+		for(BLResourceMapping bLResourceMapping :bLResourceMappings){			
+			if(bLResourceMapping==mapping){
+				break;
+			}
+			index++;
 		}
+		bLResourceMappings.remove(index);
+		
 
 		// 删除提单提单-----针对与卖盘
 		Ladingbill child = mapping.getBl();
 		BLMapping deleteBLMapping = null;
+		index = 0;
 		for (BLMapping bLMapping : allBLMappings) {
 			if (bLMapping.getChildBL() == child) {
-				// System.out.println("==");
 				deleteBLMapping = bLMapping;
 				break;
 			}
-			// System.out.println("!=");
+			index ++;
 		}
 		if (deleteBLMapping != null) {
 			Ladingbill parent = deleteBLMapping.getParentBL();
 			Double tempValue = sourceMap.get(parent);
 			sourceMap.put(parent, tempValue - child.getWeight());
-			allBLMappings.remove(deleteBLMapping);
+			allBLMappings.remove(index);
+			
+			System.out.println(parent.getBlRef());
+			System.out.println(sourceMap.get(parent));
 		}
 
 		// 直接从容器中删除，是否也行？能同步吗？
@@ -787,6 +806,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			if (sourceMap.containsKey(parent))
 				tempValue = sourceMap.get(parent);
 			sourceMap.put(parent, tempValue + value);
+			
 		}
 		mappingContainer.removeAllItems();
 		mappingContainer.addAll(bLResourceMappings);

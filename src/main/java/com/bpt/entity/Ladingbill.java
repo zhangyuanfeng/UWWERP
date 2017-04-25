@@ -153,7 +153,7 @@ public class Ladingbill implements Serializable, BaseEntity {
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		return result;
 	}
-
+//不能随便动，可能会影响到提单
 	@Override
 	public boolean equals(Object obj) {
 		if (this == obj)

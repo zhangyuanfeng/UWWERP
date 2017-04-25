@@ -365,8 +365,15 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLResourceMapping mapping = (BLResourceMapping) itemId;
-				int index = bLResourceMappings.indexOf(mapping) + 1;
-				return new Label("" + index);
+				int index =0;
+				for(BLResourceMapping bLResourceMapping:bLResourceMappings){
+					if(mapping==bLResourceMapping){
+						break;
+					}
+					index++;
+				}
+				
+				return new Label("" + (index+1));
 			}
 		});
 
@@ -553,12 +560,16 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	}
 	private void deleteLadingbill(BLResourceMapping mapping) {
 		// 删除提单资源	
-		for(Iterator<BLResourceMapping> it=bLResourceMappings.iterator();it.hasNext();){
-			BLResourceMapping ii=it.next();
-			if(ii==mapping){
-				it.remove();
+
+		int index = 0;
+		for(BLResourceMapping bLResourceMapping :bLResourceMappings){			
+			if(bLResourceMapping==mapping){
+				break;
 			}
+			index++;
 		}
+		bLResourceMappings.remove(index);
+		
 
 		if (mapping.getId() != null) {
 			deleteBLResourceMappings.add(mapping);
@@ -566,23 +577,29 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		// 删除提单提单
 		Ladingbill child = mapping.getBl();
 		BLMapping deleteBLMapping = null;
-		for (BLMapping bLMapping : allBLMappings) {
+		index = 0;
+		for (BLMapping bLMapping : allBLMappings) {			
 			if (bLMapping.getChildBL() == child) {
 				deleteBLMapping = bLMapping;
 				break;
 			}
+			index ++;
 		}
+		// System.out.println(deleteBLMapping);
 		// System.out.println("deleteBLMapping>edit>" + deleteBLMapping);
-		if (deleteBLMapping != null) {
-			allBLMappings.remove(deleteBLMapping);
+		if (deleteBLMapping != null) {			
 			Ladingbill parent = deleteBLMapping.getParentBL();
 			Double tempValue = sourceMap.get(parent);
 			sourceMap.put(parent, tempValue - child.getWeight());
+			allBLMappings.remove(index);
+			System.out.println(parent.getBlRef());
+			System.out.println(sourceMap.get(parent));
 		}
 
 		// 直接从容器中删除，是否也行？能同步吗？
 		mappingContainer.removeAllItems();
 		mappingContainer.addAll(bLResourceMappings);
+		
 	}
 
 	private GridLayout buildFormLayout() {
