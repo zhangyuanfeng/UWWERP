@@ -166,7 +166,7 @@ public class AddContractEventWindow extends Window {
 
 		eventTypeValue.addValueChangeListener(e -> {
 			// 当选择值之后，如果Event Name为空，将Event Name的值设置为Event Type的名称
-			if (eventTypeValue.getValue() != null && eventNameValue.getValue().equals("")) {
+			if (eventTypeValue.getValue() != null ) {
 				Item eventType = (Item) eventTypeValue.getValue();
 				eventNameValue.setValue(eventType.getName());
 
