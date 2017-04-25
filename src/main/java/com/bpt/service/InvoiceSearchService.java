@@ -40,11 +40,17 @@ public class InvoiceSearchService {
 				+ " LEFT JOIN commodity cm on cm.id = r.commodity_id"
 				+ "	LEFT JOIN `user` cu on cu.id = c.operation_user_id "
 				+ "	LEFT JOIN contract_shipment_event e on e.contractresource_id= r.id and e.event_id = 170"
+				+ " LEFT JOIN ("
+				+ "		SELECT contract_payment_detail.contract_invoice_id AS 'invoiceid',contract_payment.id,contract_payment.payment_role_id"
+				+ "		FROM contract_payment"
+				+ "		INNER JOIN contract_payment_detail ON contract_payment_detail.payment_id=contract_payment.id"
+				+ " ) AS invoice ON invoice.invoiceid = ci.id"
 				+ "	LEFT JOIN ship s on s.id = e.vessel_id where 1= 1 ";
 
 		// 根据参数来添加查询条件
 		if (request.getRole() != null)
-			sql += " and c.role_id = " + request.getRole().getId();
+			sql += " and invoice.payment_role_id = " + request.getRole().getId();
+//			sql += " and c.role_id = " + request.getRole().getId();
 		if (request.getStatus() != null)
 			sql += " and ci.invoice_status_id = " + request.getStatus().getId();
 		if (request.getResourceRef() != null)
