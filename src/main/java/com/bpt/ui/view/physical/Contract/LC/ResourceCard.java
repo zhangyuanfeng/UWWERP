@@ -135,16 +135,18 @@ public class ResourceCard extends CustomComponent {
 		provisionalQuantityPeriod = new ComboBox("Choose Quantity Period: ");
 		cppLayout.addComponent(provisionalQuantityPeriod);
 		provisionalQuantityPeriod.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		provisionalQuantityPeriod.setNullSelectionAllowed(false);
 		
 		provisionalparameterPeriod = new ComboBox("Choose Parameter Period: ");
 		cppLayout.addComponent(provisionalparameterPeriod);
 		provisionalparameterPeriod.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
+		provisionalparameterPeriod.setNullSelectionAllowed(false);
 		
 		// 身体
 		CssLayout cardBody = new CssLayout();
 		cardStyle.addComponent(cardBody);
 		cardStyle.setExpandRatio(cardBody, 1.0f);
-		cardBody.addStyleName("erp-card-body");
+		cardBody.addStyleName("erp-card-body erp-p-15 erp-componentAutoHeight");
 		cardBody.setWidth("100%");
 		
 		VerticalLayout body = new VerticalLayout();
@@ -157,19 +159,13 @@ public class ResourceCard extends CustomComponent {
 		cardBottom.addStyleName("erp-card-footer");
 		cardBottom.setWidth("100%");
 		
-		VerticalLayout provisionalsummaryLayout = new VerticalLayout();
-		cardBottom.addComponent(provisionalsummaryLayout);
-		provisionalsummaryLayout.setWidth("100%");
-		provisionalsummaryLayout.addStyleName("erp-pull-right");
-
-		// 鎬讳环
-		CssLayout ptsLayout = new CssLayout();
-		ptsLayout.addStyleName("erp-pr-100");
-		ptsLayout.setWidth("100%");
-		provisionalsummaryLayout.addComponent(ptsLayout);
+		CssLayout btLayout = new CssLayout();
+		cardBottom.addComponent(btLayout);
+		btLayout.setWidth("100%");
+		btLayout.addStyleName("erp-pull-right");
 
 		Button RemoveButton = new Button("Remove");
-		ptsLayout.addComponent(RemoveButton);
+		btLayout.addComponent(RemoveButton);
 		RemoveButton.addStyleName("erp-btn erp-primary");
 		RemoveButton.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 		RemoveButton.addClickListener(e -> {
@@ -194,20 +190,20 @@ public class ResourceCard extends CustomComponent {
 	}
 	
 	private GridLayout buildGridLayout() {
-		Label totalQty = new Label("Total Quantity");
-		totalQty.addStyleName("erp-control-label");
+		Label totalQty = new Label("Total Quantity : ");
+//		totalQty.addStyleName("erp-control-label");
 		totalQtyValue = new Label();
-		totalQtyValue.addStyleName("erp-form-control");
+//		totalQtyValue.addStyleName("erp-form-control");
 		
-		Label balQty = new Label("Balance Quantity");
-		balQty.addStyleName("erp-control-label");
+		Label balQty = new Label("Balance Quantity : ");
+//		balQty.addStyleName("erp-control-label");
 		balQtyValue = new Label();
-		balQtyValue.addStyleName("erp-form-control");
+//		balQtyValue.addStyleName("erp-form-control");
 		
-		Label qty = new Label("Quantity");
-		qty.addStyleName("erp-control-label");
+		Label qty = new Label("Quantity : ");
+//		qty.addStyleName("erp-control-label");
 		HorizontalLayout quantityLayout = new HorizontalLayout();
-		quantityLayout.addStyleName("erp-form-control");
+//		quantityLayout.setWidth("100%");
 		
 		qtyValue = new TextField();
 		quantityLayout.addComponent(qtyValue);
@@ -223,7 +219,7 @@ public class ResourceCard extends CustomComponent {
 		positive = new TextField();
 		quantityLayout.addComponent(positive);
 		positive.setId("positive");
-		positive.setWidth("50px");
+		positive.setWidth("60px");
 		positive.setRequired(true);
 		positive.setRequiredError("Quantity Positive Tolerance can not be null.");
 		positive.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,2})?$", "Quantity Positive Tolerance must be a decimal up to two places precision"));
@@ -235,7 +231,7 @@ public class ResourceCard extends CustomComponent {
 		negative = new TextField();
 		quantityLayout.addComponent(negative);
 		negative.setId("negative");
-		negative.setWidth("50px");
+		negative.setWidth("60px");
 		negative.setRequired(true);
 		negative.setRequiredError("Quantity Negative Tolerance can not be null.");
 		negative.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,2})?$", "Quantity Negative Tolerance must be a decimal up to two places precision"));
@@ -244,15 +240,16 @@ public class ResourceCard extends CustomComponent {
 		quantityLayout.addComponent(percent);
 		quantityLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
 		
-		Label provisionalqty = new Label("Reference Quantity (WMT)");
-		provisionalqty.addStyleName("erp-control-label");
+		Label provisionalqty = new Label("Reference Quantity (WMT) : ");
+//		provisionalqty.addStyleName("erp-control-label");
 		provisionalqtyValue = new Label();
-		provisionalqtyValue.addStyleName("erp-form-control");
+//		provisionalqtyValue.addStyleName("erp-form-control");
 		
-		Label ppCalculation = new Label("Provisional Price Remark");
-		ppCalculation.addStyleName("erp-control-label");
+		Label ppCalculation = new Label("Provisional Price Remark : ");
+//		ppCalculation.addStyleName("erp-control-label");
+		ppCalculation.setWidthUndefined();
 		HorizontalLayout ppCalculationLayout = new HorizontalLayout();
-		ppCalculationLayout.addStyleName("erp-form-control");
+//		ppCalculationLayout.setWidth("100%");
 		
 		ppCalculationValue = new TextField();
 		ppCalculationLayout.addComponent(ppCalculationValue);
@@ -260,10 +257,10 @@ public class ResourceCard extends CustomComponent {
 		ppCalculationValue.setRequiredError("Provisional Price Remark can not be null.");
 		ppCalculationValue.addValidator(new StringLengthValidator("Provisional Price Remark must be 1-250 characters.", 1, 250, false));
 
-		Label price = new Label("Provisional Price");
-		price.addStyleName("erp-control-label");
+		Label price = new Label("Provisional Price : ");
+//		price.addStyleName("erp-control-label");
 		HorizontalLayout priceLayout = new HorizontalLayout();
-		priceLayout.addStyleName("erp-form-control");
+//		priceLayout.setWidth("100%");
 		
 		priceValue = new TextField();
 		priceLayout.addComponent(priceValue);
@@ -271,30 +268,30 @@ public class ResourceCard extends CustomComponent {
 		priceValue.setRequiredError("Provisional Price can not be null.");
 		priceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$", "Provisional Price must be a decimal up to five places precision"));
 
-		Label provisionalunit = new Label("Reference Price");
-		provisionalunit.addStyleName("erp-control-label");
+		Label provisionalunit = new Label("Reference Price : ");
+//		provisionalunit.addStyleName("erp-control-label");
 		provisionalunitValue = new Label();
-		provisionalunitValue.addStyleName("erp-form-control");
+//		provisionalunitValue.addStyleName("erp-form-control");
 		
-		Label contractRef = new Label("Contract Ref.");
-		contractRef.addStyleName("erp-control-label");
+		Label contractRef = new Label("Contract Ref. : ");
+//		contractRef.addStyleName("erp-control-label");
 		contractRefValue = new Label();
-		contractRefValue.addStyleName("erp-form-control");
+//		contractRefValue.addStyleName("erp-form-control");
 		
-		Label priceUint = new Label("Uint Settlement");
-		priceUint.addStyleName("erp-control-label");
+		Label priceUint = new Label("Uint Settlement : ");
+//		priceUint.addStyleName("erp-control-label");
 		priceUintValue = new Label();
-		priceUintValue.addStyleName("erp-form-control");
+//		priceUintValue.addStyleName("erp-form-control");
 		
-		Label totalamount = new Label("Total Amount");
-		totalamount.addStyleName("erp-control-label");
+		Label totalamount = new Label("Total Amount : ");
+//		totalamount.addStyleName("erp-control-label");
 		totalamountValue = new Label();
-		totalamountValue.addStyleName("erp-form-control");
+//		totalamountValue.addStyleName("erp-form-control");
 		
-		Label provisionalamount = new Label("Reference Amount");
-		provisionalamount.addStyleName("erp-control-label");
+		Label provisionalamount = new Label("Reference Amount : ");
+//		provisionalamount.addStyleName("erp-control-label");
 		provisionalamountValue = new Label();
-		provisionalamountValue.addStyleName("erp-form-control");
+//		provisionalamountValue.addStyleName("erp-form-control");
 		
 		DecimalFormat qtyFormat = new DecimalFormat("############0.000");
 		DecimalFormat format = new DecimalFormat("############0.00");
@@ -376,13 +373,16 @@ public class ResourceCard extends CustomComponent {
 		});
 		
 		GridLayout gridLayout = new GridLayout(6, 3);
-		gridLayout.addStyleName("erp-form-view");
+		gridLayout.addStyleName("erp-form");
+		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 		
-//		gridLayout.setRowExpandRatio(0, 2.0f);
-//		gridLayout.setRowExpandRatio(1, 1.0f);
-//		gridLayout.setRowExpandRatio(2, 3.0f);
-//		gridLayout.setRowExpandRatio(3, 2.0f);
+		gridLayout.setColumnExpandRatio(0, 1.0f);
+		gridLayout.setColumnExpandRatio(1, 2.0f);
+		gridLayout.setColumnExpandRatio(2, 1.5f);
+		gridLayout.setColumnExpandRatio(3, 2.0f);
+		gridLayout.setColumnExpandRatio(4, 1.5f);
+		gridLayout.setColumnExpandRatio(5, 2.0f);
 		
 		gridLayout.addComponent(totalQty, 0, 0);
 		gridLayout.addComponent(totalQtyValue, 1,0);
@@ -397,18 +397,12 @@ public class ResourceCard extends CustomComponent {
 //		gridLayout.addComponent(provisionalqtyValue, 1, 1);
 		
 		gridLayout.addComponent(ppCalculation, 0, 1);
-		gridLayout.addComponent(ppCalculationLayout, 1, 1);
-		
-		Label space2 = new Label();
-		space2.addStyleName("erp-control-label");
-		Label space3 = new Label();
-		space3.addStyleName("erp-form-control");
-		
-		gridLayout.addComponent(space2, 2, 1);
-		gridLayout.addComponent(space3, 3, 1);
+//		gridLayout.addComponent(ppCalculationLayout, 1, 1);
+		gridLayout.addComponent(ppCalculationValue, 1, 1);
 		
 		gridLayout.addComponent(price, 4, 1);
-		gridLayout.addComponent(priceLayout, 5, 1);
+//		gridLayout.addComponent(priceLayout, 5, 1);
+		gridLayout.addComponent(priceValue, 5, 1);
 		
 //		gridLayout.addComponent(provisionalunit, 3, 2);
 //		gridLayout.addComponent(provisionalunitValue, 3, 3);
@@ -443,31 +437,38 @@ public class ResourceCard extends CustomComponent {
 				.QueryDistinctComponetNameByContractresource(resource);
 		
 		Map<String, String> nameMap = new HashMap<String, String>();
+		nameMap.put("Contract Value", "Contract Value");
 	
-		for (String componentName : ComponentNamelist) {
-			StringTokenizer st = new StringTokenizer(componentName, "|"); 	
-    		Vector<String> elements = new Vector<>();
-    		while( st.hasMoreElements() ){
-    		    elements.addElement(st.nextToken().trim());
-    		}
-			
-			String tmp = "Contract Value";
-			
-			if(elements.size() >= 3) {
-				String flag = (String) elements.get(1);
-				if(flag.equals("Load")){
-					tmp = "Load";
+		if (!ObjectUtils.isEmpty(ComponentNamelist)) {
+			for (String componentName : ComponentNamelist) {
+				if (StringUtils.isTrimEmpty(componentName)) {
+					continue;
 				}
 				
-//				if(flag.equals("Disport")){	
-//					tmp = "Disport";
-//				}
-			}
-			
-			if (nameMap.containsKey(tmp)) {
-				continue ;
-			} else {
-				nameMap.put(tmp, componentName);
+				StringTokenizer st = new StringTokenizer(componentName, "|"); 	
+	    		Vector<String> elements = new Vector<>();
+	    		while( st.hasMoreElements() ){
+	    		    elements.addElement(st.nextToken().trim());
+	    		}
+				
+				String tmp = "Contract Value";
+				
+				if(elements.size() >= 3) {
+					String flag = (String) elements.get(1);
+					if(flag.equals("Load")){
+						tmp = "Load";
+					}
+					
+//					if(flag.equals("Disport")){	
+//						tmp = "Disport";
+//					}
+				}
+				
+				if (nameMap.containsKey(tmp)) {
+					continue ;
+				} else {
+					nameMap.put(tmp, componentName);
+				}
 			}
 		}
 		
@@ -545,7 +546,6 @@ public class ResourceCard extends CustomComponent {
 	
 	private Double CountQuantity(Contractresource resourceItem) {
 		BigDecimal WMTamount = new BigDecimal(0);
-		BigDecimal DMTamount = new BigDecimal(0);
 		
 		PriceIndex priceIndex = priceComponentService.findByComponentCode(StringConstants.WMT);	
 		ResourceComponent resourceComponent = null;
@@ -554,16 +554,24 @@ public class ResourceCard extends CustomComponent {
 			resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", priceIndex);
 		}
 		
-		WMTamount = new BigDecimal(resourceComponent.getValue());
-		PriceIndex unitIndex = priceComponentService.findByComponentCode(StringConstants.WATER);
-		ResourceComponent unitComponent = 
-				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", unitIndex);
-		if(unitComponent !=null && unitComponent.getValue() != null){
-			BigDecimal moisture = new BigDecimal(100).subtract(new BigDecimal(unitComponent.getValue()));
-			DMTamount = moisture.multiply(WMTamount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+		if (resourceComponent != null && resourceComponent.getValue() != null) {
+			WMTamount = new BigDecimal(resourceComponent.getValue());
+		} else {
+			Double quantity = resourceItem.getQuantity() == null ? 0D : resourceItem.getQuantity();
+			WMTamount = new BigDecimal(quantity);
 		}
-		
+	
 		if(resourceItem.getPriceUint().getId() == ItemConstants.ITEM_DMT){
+			BigDecimal DMTamount = new BigDecimal(0);
+			
+			PriceIndex moistureIndex = priceComponentService.findByComponentCode(StringConstants.WATER);
+			ResourceComponent moistureComponent = 
+					resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, "Contract Value", moistureIndex);
+			if(moistureComponent !=null && moistureComponent.getValue() != null){
+				BigDecimal moisture = new BigDecimal(100).subtract(new BigDecimal(moistureComponent.getValue()));
+				DMTamount = moisture.multiply(WMTamount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+			}
+			
 			return DMTamount.doubleValue();
 		}else{
 			return WMTamount.doubleValue();
