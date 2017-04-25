@@ -165,12 +165,20 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		bankLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(bankLabel, 2, 1);
 		bankBox = new ComboBox();
-		bankValueContainer = new BeanItemContainer<Company>(Company.class);
-		bankBox.setContainerDataSource(bankValueContainer);
-		bankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		bankBox.setItemCaptionPropertyId("companyCode");
+//		bankValueContainer = new BeanItemContainer<Company>(Company.class);
+//		bankBox.setContainerDataSource(bankValueContainer);
+//		bankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+//		bankBox.setItemCaptionPropertyId("companyCode");
 		bankBox.addStyleName("erp-form-control");
 		editGrid.addComponent(bankBox, 3, 1);
+		
+		Company PSU = companyService.findByCode("PSU");
+		List<Company> BankValueList = bankAccountService.findCompanyBank(PSU);
+		BeanItemContainer<Company> BankValueContainer = new BeanItemContainer<Company>(Company.class);
+		BankValueContainer.addAll(BankValueList);
+		bankBox.setContainerDataSource(BankValueContainer);
+		bankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		bankBox.setItemCaptionPropertyId("companyCode");
 
 		Label accountLabel = new Label("Account");
 		accountLabel.addStyleName("erp-form-label");
@@ -245,13 +253,13 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 			}
 		});
 
-		counterPartyBox.addValueChangeListener(e -> {
+/*		counterPartyBox.addValueChangeListener(e -> {
 			bankValueContainer.removeAllItems();				
 			List<Company> bankValueList = bankAccountService.findCompanyBank((Company) counterPartyBox.getValue());
 			bankValueContainer.addAll(bankValueList);
 			
 		});
-
+*/
 		bankBox.addValueChangeListener(e -> {
 			accountValueContainer.removeAllItems();
 			List<BankAccount> accountValueList = bankAccountService
