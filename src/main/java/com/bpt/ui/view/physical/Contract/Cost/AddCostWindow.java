@@ -88,7 +88,7 @@ public class AddCostWindow extends Window {
 	private BeanItemContainer<Item> paymentTermContainer;
 	private BeanItemContainer<Item> paymentRoleContainer;
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
-	
+
 	private Button save;
 	private Button submit;
 
@@ -160,8 +160,8 @@ public class AddCostWindow extends Window {
 		contractValue.setRequired(true);
 		contractValue.setRequiredError("Contract can not be null.");
 		// List<Contract> contractValueList = contractService.findAll();
-//		List<Contract> contractValueList = contractService
-//				.findByNotStatusId(ItemConstants.CONTRACT_STATUS_ContractPosted);
+		//		List<Contract> contractValueList = contractService
+		//				.findByNotStatusId(ItemConstants.CONTRACT_STATUS_ContractPosted);
 		//可以新增Cost的合同状态
 		List<Integer> statusIds=new ArrayList<Integer>();
 		statusIds.add(ItemConstants.CONTRACT_STATUS_ContractConfirmed);
@@ -183,12 +183,12 @@ public class AddCostWindow extends Window {
 				List<Contractresource> ContractresourceList = new ArrayList<>();
 				costCenterValue.removeAllItems();
 				ContractresourceList = contractresourceService.findByContract(contract);
-				costCenterValue.addItem(contract.getContractId());
+				//costCenterValue.addItem(contract.getContractId());
 				for (Contractresource contractresource : ContractresourceList) {
 					costCenterValue.addItem(contractresource.getResourceRef());
 				}
 			}
-			
+
 			if(contractValue.getValue() != null){
 				Contract contract = (Contract) contractValue.getValue();
 				if(contract.getRoleId().getId()== ItemConstants.ITEM_ROLE_BUYER){
@@ -196,10 +196,10 @@ public class AddCostWindow extends Window {
 				}else if(contract.getRoleId().getId()== ItemConstants.ITEM_ROLE_SELLER){
 					paymentRoleValue.setValue(itemService.findById(ItemConstants.ITEM_COST_AR));
 				}
-				
+
 			}
-			
-			
+
+
 
 			try {
 				contractValue.validate();
@@ -218,7 +218,7 @@ public class AddCostWindow extends Window {
 		costCenterValue.setRequired(true);
 		costCenterValue.setRequiredError("Cost Center can not be null.");
 		costCenterValue.setNullSelectionAllowed(false);
-		
+
 		costCenterValue.addValueChangeListener(e -> {
 			try {
 				costCenterValue.validate();
@@ -243,7 +243,7 @@ public class AddCostWindow extends Window {
 		costTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		costTypeValue.setItemCaptionPropertyId("name");
 		costTypeValue.setNullSelectionAllowed(false);
-		
+
 		costTypeValue.addValueChangeListener(e -> {
 			try {
 				costTypeValue.validate();
@@ -268,7 +268,7 @@ public class AddCostWindow extends Window {
 		counterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		counterpartyValue.setItemCaptionPropertyId("companyCode");
 		counterpartyValue.setNullSelectionAllowed(false);
-		
+
 		counterpartyValue.addValueChangeListener(e -> {
 			try {
 				counterpartyValue.validate();
@@ -287,9 +287,9 @@ public class AddCostWindow extends Window {
 		costDateValue.setRequired(true);
 		costDateValue.setRequiredError("Charge Time can not be null.");
 		costDateValue.setDateFormat("yyyy-MM-dd");
-		
+
 		costDateValue.setValue(new Date());
-		
+
 		costDateValue.addValueChangeListener(e -> {
 			try {
 				costDateValue.validate();
@@ -317,7 +317,7 @@ public class AddCostWindow extends Window {
 					unitPriceValue.setValue(newstr);
 					return;
 				}
-				
+
 				unitPriceValue.validate();
 				if(!(unitPriceValue.getValue().equals("") || quantityValue.getValue().equals(""))){
 					updateAmount();
@@ -345,7 +345,7 @@ public class AddCostWindow extends Window {
 			try {
 				String str = quantityValue.getValue();
 				String newStr = quantityValue.getValue().trim().replaceAll(",", "");
-				
+
 				if(!str.equals(newStr)){
 					quantityValue.setValue(newStr);
 					return;
@@ -379,7 +379,7 @@ public class AddCostWindow extends Window {
 			try {
 				String str = amountValue.getValue();
 				String newStr = amountValue.getValue().trim().replaceAll(",", "");
-				
+
 				if(!str.equals(newStr)){
 					amountValue.setValue(newStr);
 					return;
@@ -408,7 +408,7 @@ public class AddCostWindow extends Window {
 		currencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		currencyValue.setItemCaptionPropertyId("name");
 		currencyValue.setNullSelectionAllowed(false);
-		
+
 		currencyValue.addValueChangeListener(e -> {
 			try {
 				currencyValue.validate();
@@ -450,7 +450,7 @@ public class AddCostWindow extends Window {
 		paymentTermValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		paymentTermValue.setItemCaptionPropertyId("name");
 		paymentTermValue.setNullSelectionAllowed(false);
-		
+
 		paymentTermValue.addValueChangeListener(e -> {
 			try {
 				paymentTermValue.validate();
@@ -463,8 +463,8 @@ public class AddCostWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
-		
-		
+
+
 		Label paymentRole = new Label("Payment Role");
 		paymentRoleValue = new ComboBox();
 		paymentRoleValue.setRequired(true);
@@ -476,7 +476,7 @@ public class AddCostWindow extends Window {
 		paymentRoleValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		paymentRoleValue.setItemCaptionPropertyId("name");
 		paymentRoleValue.setNullSelectionAllowed(false);
-		
+
 		paymentRoleValue.addValueChangeListener(e -> {
 			try {
 				paymentRoleValue.validate();
@@ -489,9 +489,9 @@ public class AddCostWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
-		
-		
-		
+
+
+
 		gridLayout.addComponent(Contract, 0, 0);
 		gridLayout.addComponent(contractValue, 1, 0);
 		gridLayout.addComponent(CostCenter, 2, 0);
@@ -635,17 +635,17 @@ public class AddCostWindow extends Window {
 				paymentEventFileContainer.addAll(contractEventFileList);
 			}
 		});
-		
+
 		// 操作Layout
 		HorizontalLayout actionLayout = new HorizontalLayout();
 		actionLayout.addStyleName("erp-mb-15");
 
 		save = new Button("Save");
 		save.addStyleName("erp-btn erp-dark");
-		
+
 		save.addClickListener(e -> {
 			save.setEnabled(false);
-			
+
 			try {
 				contractValue.validate();
 				costCenterValue.validate();
@@ -673,13 +673,13 @@ public class AddCostWindow extends Window {
 				save.setEnabled(true);
 				return ;
 			}
-			
+
 			// 存储Cost相关数据
 			saveCost(ItemConstants.ITEM_COST_DRAFT);
 
 			commitAfter();
 		});
-		
+
 		// 提交
 		submit = new Button("Submit");
 		submit.addStyleName("erp-btn erp-dark");
@@ -687,7 +687,7 @@ public class AddCostWindow extends Window {
 
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
-			
+
 			try {
 				contractValue.validate();
 				costCenterValue.validate();
@@ -715,7 +715,7 @@ public class AddCostWindow extends Window {
 				submit.setEnabled(true);
 				return ;
 			}
-			
+
 			// 存储Cost相关数据
 			saveCost(ItemConstants.ITEM_COST_PENDING_APPROVAL);
 
@@ -735,13 +735,13 @@ public class AddCostWindow extends Window {
 		});
 
 		actionLayout.addComponents(save, submit);
-		
+
 		mainLayout.addComponents(gridLayout,attachmentLayout, actionLayout);
 		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
 
 		setModal(true);
 	}
-	
+
 	private void saveCost(int statusId) {
 		String costCenter = "";
 		if (costCenterValue.getValue() != null)
@@ -757,7 +757,7 @@ public class AddCostWindow extends Window {
 			contractCost.setPayedAmount(0.0);
 			contractCost.setRequestedAmount(0.0);
 		}
-		
+
 		Item status = new Item();
 		status.setId(statusId);
 		contractCost.setStatus(status);
@@ -798,7 +798,7 @@ public class AddCostWindow extends Window {
 		if (!costCenter.equals(contract.getContractId())) {
 			contractCost.setContractresource(contractresource);
 		}
-		
+
 		if(paymentRoleValue.getValue() !=null)
 			contractCost.setPaymentRole((Item)paymentRoleValue.getValue());
 
@@ -836,7 +836,7 @@ public class AddCostWindow extends Window {
 			box.close();
 		});		
 		return box;
-		
+
 	}
 	private void deleteFile(ContractEventFile contractEventFile) {
 		if (contractEventFile.getId() == null) {
@@ -855,7 +855,7 @@ public class AddCostWindow extends Window {
 		paymentEventFileContainer.removeAllItems();
 		paymentEventFileContainer.addAll(contractEventFileList);
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
-			
+
 	}
 	private void updateAmount() {
 		Double unitPrice = (double) 0;
@@ -874,30 +874,30 @@ public class AddCostWindow extends Window {
 
 	public void initNewCost(Contract contract) {
 		List<Item> costTypeValueList = new ArrayList<Item>();
-		
+
 		Item type = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
 		costTypeValueList.add(type);
-		
+
 		ItemGroup typeGroup = new ItemGroup();
 		typeGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
 		List<Item> typeList = itemService.findByItemGroup(typeGroup);
 		if (!ObjectUtils.isEmpty(typeList)) {
 			costTypeValueList.addAll(typeList);
 		}
-		
+
 		costValueContainer.removeAllItems();
 		costValueContainer.addAll(costTypeValueList);
 	}
 
 	public void initEditData(ContractCost contractCost, Integer costTypeId) {
 		this.contractCost = contractCost;
-		
+
 		List<Item> costTypeValueList = new ArrayList<Item>();
 		if (costTypeId == null || costTypeId.intValue() == ItemConstants.GROUP_COMODITY_COST_TYPE) {
 			Item type = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
 			costTypeValueList.add(type);
 		}
-		
+
 		if (costTypeId == null || costTypeId.intValue() == ItemConstants.GROUP_OTHER_COST_TYPE){
 			ItemGroup CommodityValueGroup = new ItemGroup();
 			CommodityValueGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
@@ -906,24 +906,26 @@ public class AddCostWindow extends Window {
 				costTypeValueList.addAll(typeList);
 			}
 		}
-		
+
 		costValueContainer.removeAllItems();
 		costValueContainer.addAll(costTypeValueList);
-		
+
 		Contract contract = contractCost.getContract();
 		contractValue.setValue(contract);
 		contractValue.setReadOnly(true);
+
 		List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
-		costCenterValue.removeAllItems();
+		//costCenterValue.removeAllItems();
 		costCenterValue.addItem(contract.getContractId());
 		for (Contractresource contractresource : ContractresourceList) {
 			costCenterValue.addItem(contractresource.getResourceRef());
 		}
-		if (contractCost.getContractresource() != null) {
-			costCenterValue.setValue(contractCost.getContractresource().getResourceRef());
-		} else {
-			costCenterValue.setValue(contract.getContractId());
-		}
+		//if (contractCost.getContractresource() != null) {
+		costCenterValue.setValue(contractCost.getContractresource().getResourceRef());
+		//		} else {
+		//			costCenterValue.setValue(contract.getContractId());
+		//		}
+
 		costTypeValue.select(contractCost.getCostType());
 		counterpartyValue.setValue(contractCost.getCompany());
 		costDateValue.setValue(contractCost.getDate());
@@ -937,7 +939,7 @@ public class AddCostWindow extends Window {
 		currencyValue.setValue(contractCost.getCurrency());
 		if (contractCost.getPaymentTerm() != null)
 			paymentTermValue.setValue(contractCost.getPaymentTerm());
-		
+
 		if (contractCost.getStatus() != null) {
 			if (contractCost.getStatus().getId().intValue() == ItemConstants.ITEM_COST_DRAFT) {
 				save.setVisible(true);
@@ -947,8 +949,8 @@ public class AddCostWindow extends Window {
 		}
 		if (contractCost.getPaymentRole()!= null)
 			paymentRoleValue.setValue(contractCost.getPaymentRole());
-		
-		
+
+
 	}
 
 	// 提交后关闭
