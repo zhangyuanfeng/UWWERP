@@ -154,14 +154,26 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				UI.getCurrent().addWindow(window);
 			} else {
 				// 买盘
-				BLResourceMapping mapping = new BLResourceMapping();
-				Ladingbill ladingbill = new Ladingbill();
-				ladingbill.setIssueDate(new Date());
-				ladingbill.setLoadingPort((Port) portOfLoadingValue.getValue());
-				mapping.setBl(ladingbill);
-				mapping.setContractResource(resource);
+				if(bLResourceMappings.size() > 0){ // 如果之前有提单 则取出第一次提单的日期赋值给当前提单
+					BLResourceMapping bm = bLResourceMappings.get(0);
 
-				bLResourceMappings.add(mapping);
+					BLResourceMapping mapping = new BLResourceMapping();
+					Ladingbill ladingbill = new Ladingbill();
+					ladingbill.setIssueDate(bm.getBl().getIssueDate());
+					ladingbill.setLoadingPort((Port) portOfLoadingValue.getValue());
+					mapping.setBl(ladingbill);
+					mapping.setContractResource(resource);
+					bLResourceMappings.add(mapping);
+
+				}else{ // 如果之前没有提单 则取出第一次提单的日期赋值给当前提单
+					BLResourceMapping mapping = new BLResourceMapping();
+					Ladingbill ladingbill = new Ladingbill();
+					ladingbill.setIssueDate(new Date());
+					ladingbill.setLoadingPort((Port) portOfLoadingValue.getValue());
+					mapping.setBl(ladingbill);
+					mapping.setContractResource(resource);
+					bLResourceMappings.add(mapping);
+				}
 				mappingContainer.removeAllItems();
 				mappingContainer.addAll(bLResourceMappings);
 			}
