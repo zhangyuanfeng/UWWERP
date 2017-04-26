@@ -25,6 +25,7 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -54,6 +55,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	private Table otherTable;
 	private Button addCost;
 	private Button addOtherCost;
+	private TabSheet tabSheet;
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 
@@ -69,16 +71,19 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		setCompositionRoot(mainLayout);
-		mainLayout.addStyleName("erp-box-block erp-gridLayout v-scrollable erp-componentAutoHeight");
+		// mainLayout的样式不适用，需要修改。
+		// mainLayout.addStyleName("erp-box-block erp-gridLayout v-scrollable erp-componentAutoHeight");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-
+		
+		tabSheet = new TabSheet();
+		tabSheet.setSizeFull();
+		mainLayout.addComponent(tabSheet);
 		// 2017-02-24 BE-67
 		// 自定义容器
 		panel = new ERPPanel();
-		mainLayout.addComponent(panel);
+		//mainLayout.addComponent(panel);
 		panel.setHeight("");
-		panel.setPanelHeight("250px");
 		panel.setHeader("Contract Reference");
 		
 		// 按钮-新增其他费用
@@ -121,7 +126,6 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		table.setColumnHeader("Action", "Action");
 
 		table.addStyleName("components-inside");
-		table.setPageLength(5);
 
 		table.addGeneratedColumn("contractResource", new ColumnGenerator() {
 			@Override
@@ -264,9 +268,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		// 2017-02-24 BE-67
 		// 自定义容器
 		otherPanel = new ERPPanel();
-		mainLayout.addComponent(otherPanel);
 		otherPanel.setHeight("");
-		otherPanel.setPanelHeight("300px");
 		otherPanel.setHeader("Contract Reference");
 
 		// 按钮-新增其他费用
@@ -307,9 +309,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherTable.setColumnHeader("paymentRole", "Payment Role");
 		table.setColumnHeader("status", "Status");
 		otherTable.setColumnHeader("Action", "Action");
-
 		otherTable.addStyleName("components-inside");
-		otherTable.setPageLength(5);
 
 		otherTable.addGeneratedColumn("contractResource", new ColumnGenerator() {
 			@Override
@@ -494,6 +494,9 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 		otherTable.setVisibleColumns("contractResource", "costType", "counterparty", "date", "unit_price", "quantity",
 				"amount", "currency", "detail", "paymentTerm","paymentRole", "status", "Action");
+		
+		tabSheet.addTab(panel).setCaption("Commodity Cost");
+		tabSheet.addTab(otherPanel).setCaption("Other Cost");
 	}
 
 	public void initDate(Contract contract) {

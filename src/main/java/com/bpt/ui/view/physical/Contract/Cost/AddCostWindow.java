@@ -84,10 +84,12 @@ public class AddCostWindow extends Window {
 	private ComboBox contractValue;
 	private ComboBox paymentTermValue;
 	private ComboBox paymentRoleValue;
+	private ComboBox costStageValue;
 	private Table attachmentTable;
 	private BeanItemContainer<Item> paymentTermContainer;
 	private BeanItemContainer<Item> paymentRoleContainer;
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
+	private BeanItemContainer<Item> costStageContainer;
 
 	private Button save;
 	private Button submit;
@@ -150,7 +152,7 @@ public class AddCostWindow extends Window {
 		setContent(mainLayout);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(6, 4);
+		GridLayout gridLayout = new GridLayout(6, 5);
 		gridLayout.addStyleName("erp-form");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
@@ -198,8 +200,6 @@ public class AddCostWindow extends Window {
 				}
 
 			}
-
-
 
 			try {
 				contractValue.validate();
@@ -489,9 +489,20 @@ public class AddCostWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
-
-
-
+		// 费用阶段
+		Label costStage = new Label("Cost Stage");
+		
+		costStageValue = new ComboBox();
+		costStageValue.setRequired(true);
+		costStageValue.setRequiredError("Cost Stage can not be null.");
+		List<Item> costStageList = itemService.findByGroup(ItemConstants.Group_COST_STAGE);
+		costStageContainer = new BeanItemContainer<Item>(Item.class);
+		costStageContainer.addAll(costStageList);
+		costStageValue.setContainerDataSource(costStageContainer);
+		costStageValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		costStageValue.setItemCaptionPropertyId("name");
+		costStageValue.setNullSelectionItemId("");
+		
 		gridLayout.addComponent(Contract, 0, 0);
 		gridLayout.addComponent(contractValue, 1, 0);
 		gridLayout.addComponent(CostCenter, 2, 0);
@@ -516,6 +527,8 @@ public class AddCostWindow extends Window {
 		gridLayout.addComponent(paymentTermValue, 3, 3);
 		gridLayout.addComponent(paymentRole, 4, 3);
 		gridLayout.addComponent(paymentRoleValue, 5, 3);
+		gridLayout.addComponent(costStage, 0, 4);
+		gridLayout.addComponent(costStageValue, 1, 4);
 
 
 
@@ -801,7 +814,10 @@ public class AddCostWindow extends Window {
 
 		if(paymentRoleValue.getValue() !=null)
 			contractCost.setPaymentRole((Item)paymentRoleValue.getValue());
-
+		
+		if(costStageValue.getValue() !=null)
+			contractCost.setCostStage((Item) costStageValue.getValue());
+		
 		// 1.保存Cost
 		contractCost = contractCostService.save(contractCost);
 
@@ -947,8 +963,13 @@ public class AddCostWindow extends Window {
 				save.setVisible(false);
 			}
 		}
-		if (contractCost.getPaymentRole()!= null)
+		if (contractCost.getPaymentRole()!= null){
 			paymentRoleValue.setValue(contractCost.getPaymentRole());
+		}
+			
+		if(contractCost.getCostStage()!=null){
+			costStageValue.setValue(contractCost.getCostStage());
+		}
 
 
 	}

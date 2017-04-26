@@ -97,6 +97,9 @@ public class ItemConstants {
 	
 	//收款类型
 	public static final int Group_DN_Type = 51;
+	
+	// 费用阶段
+	public static final int Group_COST_STAGE = 70;
 
 	/******************************************************************************/
 

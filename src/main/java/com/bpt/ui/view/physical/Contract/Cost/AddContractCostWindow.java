@@ -83,9 +83,11 @@ public class AddContractCostWindow extends Window {
 	private TextField detailValue;
 	private ComboBox paymentTermValue;
 	private ComboBox paymentRoleValue;
+	private ComboBox costStageValue;
 	private ComboBox costCenterValue;
 	private BeanItemContainer<Item> paymentTermContainer;
 	private BeanItemContainer<Item> paymentRoleContainer;
+	private BeanItemContainer<Item> costStageContainer;
 
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
 
@@ -149,7 +151,6 @@ public class AddContractCostWindow extends Window {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		// 表单布局
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 4);
 		gridLayout.setSpacing(true);
@@ -457,9 +458,22 @@ public class AddContractCostWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
-
+        // 费用阶段
+		Label costStage = new Label("Cost Stage");
+		gridLayout.addComponent(costStage, 4, 3);
+		costStageValue = new ComboBox();
+		costStageValue.setRequired(true);
+		costStageValue.setRequiredError("Cost Stage can not be null.");
+		List<Item> costStageList = itemService.findByGroup(ItemConstants.Group_COST_STAGE);
+		costStageContainer = new BeanItemContainer<Item>(Item.class);
+		costStageContainer.addAll(costStageList);
+		costStageValue.setContainerDataSource(costStageContainer);
+		costStageValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		costStageValue.setItemCaptionPropertyId("name");
+		costStageValue.setNullSelectionItemId("");
+		gridLayout.addComponent(costStageValue, 5, 3);
 		/**
-		 * zcx 新增Payment时的文件上传功能
+		 * ZCX 新增Payment时的文件上传功能
 		 */
 		// 附件上传主布局
 		VerticalLayout attachmentLayout = new VerticalLayout();
@@ -607,6 +621,7 @@ public class AddContractCostWindow extends Window {
 				currencyValue.validate();
 				detailValue.validate();
 				paymentTermValue.validate();
+				costStageValue.validate();
 			} catch (InvalidValueException invalidValueException) {
 				Notification.show(invalidValueException.getMessage());
 				costCenterValue.setValidationVisible(true);
@@ -617,6 +632,7 @@ public class AddContractCostWindow extends Window {
 				currencyValue.setValidationVisible(true);
 				detailValue.setValidationVisible(true);
 				paymentTermValue.setValidationVisible(true);
+				costStageValue.setValidationVisible(true);
 
 				save.setEnabled(true);
 
@@ -747,6 +763,9 @@ public class AddContractCostWindow extends Window {
 
 		if (paymentTermValue.getValue() != null)
 			contractCost.setPaymentTerm((Item) paymentTermValue.getValue());
+		
+		if (costStageValue.getValue() != null)
+			contractCost.setCostStage((Item) costStageValue.getValue());
 
 		contractCost.setPaymentRole((Item) paymentRoleValue.getValue());
 
@@ -783,8 +802,10 @@ public class AddContractCostWindow extends Window {
 
 		List<Item> costTypeValueList = new ArrayList<Item>();
 		if (costTypeId == ItemConstants.GROUP_COMODITY_COST_TYPE) {
-			Item type = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
-			costTypeValueList.add(type);
+			ItemGroup CommodityValueGroup = new ItemGroup();
+			CommodityValueGroup.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
+			List<Item> types = itemService.findByItemGroup(CommodityValueGroup);
+			costTypeValueList.addAll(types);
 		} else {
 			ItemGroup CommodityValueGroup = new ItemGroup();
 			CommodityValueGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
@@ -852,6 +873,7 @@ public class AddContractCostWindow extends Window {
 			amountValue.setValue(NumberUtils.doubleToString(contractCost.getAmount()));
 		currencyValue.setValue(contractCost.getCurrency());
 		paymentTermValue.setValue(contractCost.getPaymentTerm());
+		costStageValue.setValue(contractCost.getCostStage());
 
 		if (contractCost.getStatus() != null) {
 			if (contractCost.getStatus().getId().intValue() == ItemConstants.ITEM_COST_DRAFT) {
