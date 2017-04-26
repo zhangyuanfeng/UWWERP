@@ -312,17 +312,19 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 	}
 	// ZCX 修改出口合同Event显示列表。 关于 Vessel Nomination 和 Vessel Movement 两种状态的 Event 直接显示 资源 对应的进口合同资源的 Event
 	public void updateTable(){
+		container.removeAllItems();
 		// 报船
 		Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);
 		// 船动
 		Item itemMove = itemService.findById(ItemConstants.ITEM_VESSEL_MOVEMENT);
 
 		if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER){ // 出口
+			System.out.println("当前为出口………………………………");
 
 			List<ContractShipmentEvent> contractShipmentEventList = contractShipmentEventService.findByContract(contract);
 
 			for(ContractShipmentEvent event:contractShipmentEventList){
-				// 如果是Vessel Nomination 和 Vessel Movement两种状态
+				// 如果不是Vessel Nomination 和 Vessel Movement这两种状态 
 				if(event.getEventId().getId()!=ItemConstants.ITEM_VESSEL_NOMINATION && event.getEventId().getId()!=ItemConstants.ITEM_VESSEL_MOVEMENT){
 					list.add(event);
 				}
@@ -343,8 +345,13 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			}
 			container.removeAllItems();
 			container.addAll(list);
+			for(ContractShipmentEvent e:list){
+				
+				System.out.println("EventName==="+e.getEventName());
+			}
 
 		}else{ // 进口
+			System.out.println("当前为进口………………………………");
 			container.removeAllItems();
 			container.addAll(contractShipmentEventService.findByContract(contract));
 		}

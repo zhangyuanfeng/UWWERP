@@ -104,6 +104,9 @@ public class ContractCost implements Serializable, BaseEntity {
 	private Item paymentRole;
 	
 	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "cost_stage_id")
+	private Item costStage;
 
 	public ContractCost() {
 	}
@@ -306,6 +309,14 @@ public class ContractCost implements Serializable, BaseEntity {
 
 	public void setPaymentRole(Item paymentRole) {
 		this.paymentRole = paymentRole;
+	}
+
+	public Item getCostStage() {
+		return costStage;
+	}
+
+	public void setCostStage(Item costStage) {
+		this.costStage = costStage;
 	}
 
 	@Override
