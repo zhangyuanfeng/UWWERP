@@ -23,6 +23,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.PreInsurance;
 import com.bpt.entity.Ship;
 import com.bpt.entity.User;
 import com.bpt.service.ContractEventFileService;
@@ -30,6 +31,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
+import com.bpt.service.PreInsuranceService;
 import com.bpt.service.ShipService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.MessageBox;
@@ -92,6 +94,8 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 	private ItemService itemService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private PreInsuranceService preInsuranceService;
 	@Autowired
 	private FileTemplateService fileTemplateService;
 	@Autowired
@@ -555,6 +559,31 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		Contractresource resource = contractShipmentEvent.getContractresource();
 		resource.setDemurrageRate(demurrageRateValue.getValue());
 		contractresourceService.save(resource);
+		
+		// BE-596 phyiscal项目下insurance增加一个pre-insurance的sheet
+		Item insuranceCover = contractShipmentEvent.getInsuranceCover();
+		Double insuredAmount = contractShipmentEvent.getInsuredAmount();
+		
+		if ((insuranceCover != null && insuranceCover.getId() != null)
+				|| insuredAmount != null) {
+			PreInsurance preInsurance = 
+					preInsuranceService.findByResourceAndVessel(resource, contractShipmentEvent.getVessel());
+			
+			if (preInsurance == null) {
+				preInsurance = new PreInsurance();
+				
+				preInsurance.setCreateDate(new Date());
+				preInsurance.setResource(resource);
+				preInsurance.setVessel(contractShipmentEvent.getVessel());
+				preInsurance.setCreateBy(getCurrentUser());
+			}
+			
+			preInsurance.setInsuranceCover(insuranceCover);
+			preInsurance.setInsuredAmount(insuredAmount);
+			preInsurance.setUpdateBy(getCurrentUser());
+			
+			preInsuranceService.save(preInsurance);
+		}
 
 		// 进口合同报船信息新增和修改后，自动检索所有CounterParty是该资源的出口资源，新增和修改对应的报船信息
 		updateEvent(contractShipmentEvent);

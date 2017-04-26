@@ -23,6 +23,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.FileTemplate;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
+import com.bpt.entity.PreInsurance;
 import com.bpt.entity.Ship;
 import com.bpt.entity.User;
 import com.bpt.service.ContractEventFileService;
@@ -30,6 +31,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.FileTemplateService;
 import com.bpt.service.ItemService;
+import com.bpt.service.PreInsuranceService;
 import com.bpt.service.ShipService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.manage.ship.ship.create.CreateShipWindow;
@@ -47,6 +49,7 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
@@ -54,15 +57,14 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
-import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
+import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
 @Component
@@ -90,6 +92,8 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 	private ItemService itemService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private PreInsuranceService preInsuranceService;
 	@Autowired
 	private FileTemplateService fileTemplateService;
 	@Autowired
@@ -526,6 +530,31 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		Contractresource resource = contractShipmentEvent.getContractresource();
 		resource.setDemurrageRate(demurrageRateValue.getValue());
 		contractresourceService.save(resource);
+		
+		// BE-596 phyiscal项目下insurance增加一个pre-insurance的sheet
+		Item insuranceCover = contractShipmentEvent.getInsuranceCover();
+		Double insuredAmount = contractShipmentEvent.getInsuredAmount();
+		
+		if ((insuranceCover != null && insuranceCover.getId() != null)
+				|| insuredAmount != null) {
+			PreInsurance preInsurance = 
+					preInsuranceService.findByResourceAndVessel(resource, contractShipmentEvent.getVessel());
+			
+			if (preInsurance == null) {
+				preInsurance = new PreInsurance();
+				
+				preInsurance.setCreateDate(new Date());
+				preInsurance.setResource(resource);
+				preInsurance.setVessel(contractShipmentEvent.getVessel());
+				preInsurance.setCreateBy(getCurrentUser());
+			}
+			
+			preInsurance.setInsuranceCover(insuranceCover);
+			preInsurance.setInsuredAmount(insuredAmount);
+			preInsurance.setUpdateBy(getCurrentUser());
+			
+			preInsuranceService.save(preInsurance);
+		}
 
 		// 进口合同报船信息新增和修改后，自动检索所有CounterParty是该资源的出口资源，新增和修改对应的报船信息
 		updateEvent(contractShipmentEvent);
