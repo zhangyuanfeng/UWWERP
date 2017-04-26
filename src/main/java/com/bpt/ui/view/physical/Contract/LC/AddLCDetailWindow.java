@@ -145,124 +145,51 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 		submit.addStyleName("erp-btn erp-primary");
 		submit.setWidth("100px");
 
-		submit.addClickListener(e -> {
-			submit.setEnabled(false);
-			LCDetailList.clear();
-
-			if (cards.size() < 1) {
-				NotificationUtil.error("Please select a resource at least");
-				submit.setEnabled(true);
-				return;
-			}
-			
-			for (ResourceCard card :cards) {
-				if (!card.checkCard()) {
-					submit.setEnabled(true);
-					return ;
-				}
-			}
-
-			int count = 0;
-			String contract = "";
-			
-			for (ResourceCard card : cards) {
-				if (count == 0) {
-					contract = card.getResource().getContract().getContractId();
-				} else {
-					String tmp = card.getResource().getContract().getContractId();
-
-					if (!StringUtils.equals(contract, tmp)) {
-						count += 1;
-						Notification.show("Please select the same Contract, error in line "+count+".");
-						return;
-					}
-				}
-
-				Label resourceRef = (Label) (item.getItemProperty("resourceRef").getValue());
-
-				HorizontalLayout quantityLayout = (HorizontalLayout) (item.getItemProperty("allquantity").getValue());
-
-				Double quantity = 0D;
-				Double negative = 0D;
-				Double positive = 0D;
-
-				Iterator<Component> iterator = quantityLayout.getComponentIterator();
-				while (iterator.hasNext()) {
-					Component component = iterator.next();
-					if (component instanceof TextField) {
-						TextField tmp = (TextField) component;
-
-						Double d = StringUtils.isEmpty(tmp.getValue()) ? 0D : new Double(tmp.getValue());
-
-						switch (component.getId()) {
-						case "quantity":
-							if(tmp.getValue().equals("")){
-								NotificationUtil.error("quantity can  not be null!"); 
-								return;
-							}
-							tmp.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$", "Quantity must be a decimal up to five places precision"));
-							quantity = d;
-							break;
-						case "negative":
-							if(tmp.getValue().equals("")){
-								NotificationUtil.error("Negative of quantity can  not be null!"); 
-								return;
-							}
-							negative = d;
-							break;
-						case "positive":
-							if(tmp.getValue().equals("")){
-								NotificationUtil.error("Positive of quantity can not be null!"); 
-								return;
-							}
-							positive = d;
-							break;
-						default:
-							break;
-						}
-					}
-				}
-				
-				
-				TextField price = (TextField) (item.getItemProperty("price").getValue());
-
-				TextField ppCalculation = (TextField) (item.getItemProperty("ppCalculation").getValue());
-				
-				
-
-				if(ppCalculation.getValue().equals("")){
-					NotificationUtil.error("Provisional Price Calculation can not be null");
-					return;
-				}
-
-				//DateField latestShipmentDate = (DateField) (item.getItemProperty("latestShipmentDate").getValue());
-
-				LcResourceMapping LCDetail = new LcResourceMapping();
-				LCDetail.setAmount(new Double(price.getValue()));
-				
-		
-				LCDetail.setQunatity(quantity);
-				LCDetail.setPositiveTolerance(positive);
-				LCDetail.setNegativeTolerance(negative);
-				LCDetail.setResource(contractResourceService.findByResourceRef(resourceRef.getValue()));
-				LCDetail.setProvisionalPriceCalculation(ppCalculation.getValue());
-				//LCDetail.setLatestShipmentDate(latestShipmentDate.getValue());
-
-				//LCDetail.setLatestShipmentDate(LCDetail.getResource().getLatestShipmentDate());
-				LCDetailList.add(LCDetail);
-				
-				LCDetailList.add(card.getLcResourceMapping());
-				
-				count ++;
-			}
-
-			if (window != null) {
-				window.setLcResourceMappingList(LCDetailList);
-				window.refreshEditData();
-			}
-
-			close();
-		});
+        submit.addClickListener(e -> {
+            submit.setEnabled(false);
+            LCDetailList.clear();
+ 
+            if (cards.size() < 1) {
+                NotificationUtil.error("Please select a resource at least");
+                submit.setEnabled(true);
+                return;
+            }
+            
+            for (ResourceCard card :cards) {
+                if (!card.checkCard()) {
+                    submit.setEnabled(true);
+                    return ;
+                }
+            }
+ 
+            int count = 0;
+            String contract = "";
+            
+            for (ResourceCard card : cards) {
+                if (count == 0) {
+                    contract = card.getResource().getContract().getContractId();
+                } else {
+                    String tmp = card.getResource().getContract().getContractId();
+ 
+                    if (!StringUtils.equals(contract, tmp)) {
+                        count += 1;
+                        Notification.show("Please select the same Contract, error in line "+count+".");
+                        return;
+                    }
+                }
+                
+                LCDetailList.add(card.getLcResourceMapping());
+                
+                count ++;
+            }
+ 
+            if (window != null) {
+                window.setLcResourceMappingList(LCDetailList);
+                window.refreshEditData();
+            }
+ 
+            close();
+        });
 
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
