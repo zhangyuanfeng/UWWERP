@@ -361,8 +361,8 @@ public class ResourceCard extends CustomComponent {
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 		
-		gridLayout.setColumnExpandRatio(0, 1.0f);
-		gridLayout.setColumnExpandRatio(1, 2.0f);
+		gridLayout.setColumnExpandRatio(0, 1.5f);
+		gridLayout.setColumnExpandRatio(1, 1.5f);
 		gridLayout.setColumnExpandRatio(2, 1.5f);
 		gridLayout.setColumnExpandRatio(3, 2.0f);
 		gridLayout.setColumnExpandRatio(4, 1.5f);
@@ -378,18 +378,13 @@ public class ResourceCard extends CustomComponent {
 		gridLayout.addComponent(quantityLayout, 5, 0);
 		
 		gridLayout.addComponent(ppCalculation, 0, 1);
-//		gridLayout.addComponent(ppCalculationLayout, 1, 1);
 		gridLayout.addComponent(ppCalculationValue, 1, 1);
 		
 		gridLayout.addComponent(moistureLabel, 2, 1);
 		gridLayout.addComponent(moistureValue, 3, 1);
 		
 		gridLayout.addComponent(price, 4, 1);
-//		gridLayout.addComponent(priceLayout, 5, 1);
 		gridLayout.addComponent(priceValue, 5, 1);
-		
-//		gridLayout.addComponent(provisionalunit, 3, 2);
-//		gridLayout.addComponent(provisionalunitValue, 3, 3);
 		
 		gridLayout.addComponent(contractRef, 0, 2);
 		gridLayout.addComponent(contractRefValue, 1, 2);
@@ -400,9 +395,6 @@ public class ResourceCard extends CustomComponent {
 		gridLayout.addComponent(totalamount, 4, 2);
 		gridLayout.addComponent(totalamountValue, 5, 2);
 		
-//		gridLayout.addComponent(provisionalamount, 3, 4);
-//		gridLayout.addComponent(provisionalamountValue, 3, 5);
-		
 		return gridLayout;
 	}
 
@@ -410,6 +402,10 @@ public class ResourceCard extends CustomComponent {
 		this.resource = lcResourceMapping.getResource();
 		this.lc = lcResourceMapping.getLetterofcredit();
 		this.resourceCardRefresh = resourceCardRefresh;
+		this.uint = "WMT";
+		
+		if (resource.getUint() != null && resource.getUint().getName().startsWith("DMT"))
+			this.uint = "DMT";
 		
 		resourceRefValue.setValue("Resource Ref.: " + resource.getResourceRef());
 		
@@ -421,15 +417,6 @@ public class ResourceCard extends CustomComponent {
 
 		provisionalQuantityPeriod.removeAllItems();
 		provisionalQuantityPeriod.removeAllItems();
-		
-		PriceIndex moistureIndex = priceComponentService.findByComponentCode("Moisture");
-		ResourceComponent moistureComponent = resourceComponentService
-				.findByContractresourceAndComponentNameAndPriceComponent(resource,
-						(String) provisionalparameterPeriod.getValue(), moistureIndex);
-		
-		moisture = new BigDecimal(0);
-		if (moistureComponent != null && moistureComponent.getValue() != null)
-			moisture = new BigDecimal(moistureComponent.getValue());
 		
 		List<String> ComponentNamelist = resourceComponentService
 				.QueryDistinctComponetNameByContractresource(resource);
@@ -499,8 +486,6 @@ public class ResourceCard extends CustomComponent {
 		if (lcResourceMapping.getProvisionalPriceCalculation() != null)
 		ppCalculationValue.setValue(lcResourceMapping.getProvisionalPriceCalculation());
 		
-		moistureValue.setValue(priceFormat.format(moisture.doubleValue()));
-		
 		contractRefValue.setValue(resource.getContract().getContractId());
 		
 		if (resource.getPriceUint() != null) {
@@ -522,14 +507,25 @@ public class ResourceCard extends CustomComponent {
 		if (provisionalQuantityPeriod.getValue() == null || provisionalparameterPeriod.getValue() == null) {
 			return;
 		}
+		
+		DecimalFormat qtyFormat = new DecimalFormat("############0.000");
+		DecimalFormat format = new DecimalFormat("############0.00");
+		DecimalFormat priceFormat = new DecimalFormat("############0.00000");
+		
+		PriceIndex moistureIndex = priceComponentService.findByComponentCode("Moisture");
+		ResourceComponent moistureComponent = resourceComponentService
+				.findByContractresourceAndComponentNameAndPriceComponent(resource,
+						(String) provisionalparameterPeriod.getValue(), moistureIndex);
+		
+		moisture = new BigDecimal(0);
+		if (moistureComponent != null && moistureComponent.getValue() != null)
+			moisture = new BigDecimal(moistureComponent.getValue());
+		
+		moistureValue.setValue(priceFormat.format(moisture.doubleValue()));
 
 		Double totalValue = 0.0;
 		Double totalQty = 0.0;
 		Double unitPrice = 0.0;
-
-		DecimalFormat qtyFormat = new DecimalFormat("############0.000");
-		DecimalFormat format = new DecimalFormat("############0.00");
-		DecimalFormat priceFormat = new DecimalFormat("############0.00000");
 
 		BigDecimal noMoisture = new BigDecimal(100);
 		if (moisture.compareTo(new BigDecimal(0)) > 0)
@@ -575,14 +571,11 @@ public class ResourceCard extends CustomComponent {
 							//Freight 重量始终取装港或合同值
 							if (componentName.contains("Freight")
 									&& !provisionalQuantityPeriod.getValue().equals("Contract Value")) {
-								uint = "WMT";
-								
 								amount = bLResourceMappingService.getLoadTotalQty(resourceItem);
 							} else {
 								amount = WMTamount.doubleValue();
 							}
 						} else {
-							uint = "DMT";
 							amount = DMTamount.doubleValue();
 						}
 					}
