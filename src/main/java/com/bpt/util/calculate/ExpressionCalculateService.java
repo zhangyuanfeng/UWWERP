@@ -256,13 +256,8 @@ public class ExpressionCalculateService {
 				MathematicalElement me = NumberFactory.createReal(value);
 				return me;
 			}
-			System.out.println(resourcePriceQp.getPriceIndexName());
 			Date eventDate = getEventDate(resourcePriceQp);
 			if (resourcePriceQp != null) {
-				if(eventDate == null){
-					MathematicalElement me = NumberFactory.createReal(value);
-					return me;
-				}
 				if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_Event_Month) {
 					if(eventDate == null){
 						MathematicalElement me = NumberFactory.createReal(value);

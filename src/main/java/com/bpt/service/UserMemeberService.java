@@ -77,10 +77,10 @@ public class UserMemeberService {
 		String groupId = userMemeber.getTeam().getCostCenterCode();
 		int id = userMemeber.getRole().getId();
 		if (id == ItemConstants.ITEM_ADMIN) {
-			groupId = groupId + "01";
+			groupId = groupId + "03";
 		}
 		if (id == ItemConstants.ITEM_MEMBER) {
-			groupId = groupId + "03";
+			groupId = groupId + "01";
 		}
 		if (id == ItemConstants.ITEM_MANAGER) {
 			groupId = groupId + "02";

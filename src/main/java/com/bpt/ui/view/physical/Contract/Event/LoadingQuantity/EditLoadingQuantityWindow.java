@@ -618,6 +618,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		portOfLoadingContainer = new BeanItemContainer<Port>(Port.class);
 		portOfLoadingValue = new ComboBox();
 		portOfLoadingValue.addStyleName("erp-form-control");
+		portOfLoadingValue.setRequired(true);
+		portOfLoadingValue.setRequiredError("Port Of Loading can not be null.");
 		portOfLoadingValue.setContainerDataSource(portOfLoadingContainer);
 		portOfLoadingValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		portOfLoadingValue.setItemCaptionPropertyId("name");
