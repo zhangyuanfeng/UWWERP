@@ -407,6 +407,12 @@ public class ResourceCard extends CustomComponent {
 		if (resource.getUint() != null && resource.getUint().getName().startsWith("DMT"))
 			this.uint = "DMT";
 		
+		uintSettlement = "WMT";
+		if (resource.getPriceUint() != null) {
+			uintSettlement = resource.getPriceUint().getName();
+			priceUintValue.setValue(resource.getPriceUint().getName());
+		}
+		
 		resourceRefValue.setValue("Resource Ref.: " + resource.getResourceRef());
 		
 		provisionalPriceType = new Item();
@@ -488,11 +494,6 @@ public class ResourceCard extends CustomComponent {
 		
 		contractRefValue.setValue(resource.getContract().getContractId());
 		
-		if (resource.getPriceUint() != null) {
-			uintSettlement = resource.getPriceUint().getName();
-			priceUintValue.setValue(resource.getPriceUint().getName());
-		}
-		
 		BigDecimal price = new BigDecimal(priceValue.getValue());
 		BigDecimal bal = new BigDecimal(balQtyValue.getValue());
 		
@@ -531,19 +532,27 @@ public class ResourceCard extends CustomComponent {
 		if (moisture.compareTo(new BigDecimal(0)) > 0)
 			noMoisture = new BigDecimal(100).subtract(moisture);
 		
+		BigDecimal WMTamount = new BigDecimal(0);
+		BigDecimal DMTamount = new BigDecimal(0);
+		
 		PriceIndex priceIndex = priceComponentService.findByComponentCode("WMT");
 		ResourceComponent resourceComponent = resourceComponentService
 				.findByContractresourceAndComponentNameAndPriceComponent(resourceItem,
 						(String) provisionalQuantityPeriod.getValue(), priceIndex);
 		
-		BigDecimal WMTamount = new BigDecimal(0);
-		BigDecimal DMTamount = new BigDecimal(0);
-
 		if (resourceComponent != null) {
 			WMTamount = new BigDecimal(resourceComponent.getValue());
-
-			DMTamount = noMoisture.multiply(WMTamount).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
 		}
+		
+		if (uint.startsWith("WMT")) {
+			if (!provisionalQuantityPeriod.getValue().equals("Contract Value")) {
+				Double totalBLQty = bLResourceMappingService.getLoadTotalQty(resourceItem);
+				
+				WMTamount = new BigDecimal(totalBLQty == null ? 0D : totalBLQty);
+			}
+		}
+		
+		DMTamount = noMoisture.multiply(WMTamount).divide(new BigDecimal(100), 5, BigDecimal.ROUND_HALF_UP);
 
 		if (ObjectUtils.isEmpty(contractResourcePrices)) {
 			totalQty = resourceItem.getQuantity() == null ? 0D : resourceItem.getQuantity();
@@ -596,6 +605,7 @@ public class ResourceCard extends CustomComponent {
 
 				totalamount =  price.multiply(new BigDecimal(amount)).multiply(new BigDecimal(unit))
 						.setScale(precision, BigDecimal.ROUND_HALF_UP).doubleValue();
+				contractResourcePrice.setTotalValue(totalamount);
 				
 				totalQty = new BigDecimal(totalQty).add(new BigDecimal(amount)).doubleValue();
 				
@@ -603,12 +613,16 @@ public class ResourceCard extends CustomComponent {
 			}
 		}
 		
-		if (totalValue != null && totalQty != null)
-			unitPrice = (new BigDecimal(totalValue).divide(new BigDecimal(totalQty), 5, BigDecimal.ROUND_HALF_UP)).doubleValue();
+		if (totalValue != null && totalQty != null && totalQty > 0 ) {
+			unitPrice = new BigDecimal(totalValue).divide(new BigDecimal(totalQty), 5, BigDecimal.ROUND_HALF_UP).doubleValue();
+		}
 		priceValue.setValue(priceFormat.format(unitPrice));
 		
-		totalQty = (new BigDecimal(totalQty)).setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
-		totalQtyValue.setValue(qtyFormat.format(totalQty));
+//		totalQty = (new BigDecimal(totalQty)).setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
+		if (uint.startsWith("WMT"))
+			totalQtyValue.setValue(qtyFormat.format(WMTamount));
+		else 
+			totalQtyValue.setValue(qtyFormat.format(DMTamount));
 		
 		Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
 		Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
@@ -639,32 +653,17 @@ public class ResourceCard extends CustomComponent {
 		
 		BigDecimal moistureTmp = new BigDecimal(100);
 		
-		if (uintSettlement.equals("WMT")) {
-			if (uintSettlement.equals(uint))
-				return amount;
-			else {
-				// qty 转WMT 计算
-				if (moisture.compareTo(new BigDecimal(0)) > 0)
-					moistureTmp = new BigDecimal(100).add(moisture);
-				
-				amount = price.multiply(qty).multiply(new BigDecimal(100))
-						.divide(moistureTmp, 2 ,BigDecimal.ROUND_HALF_UP);
-			}
-		} else {
-			if (uintSettlement.equals(uint))
-				return amount;
-			else {
+		if (moisture.compareTo(new BigDecimal(0)) > 0)
+			moistureTmp = new BigDecimal(100).subtract(moisture);
+		
+		if (uintSettlement.equals("DMT")) {
 				// qty 转DWT 计算
-				if (moisture.compareTo(new BigDecimal(0)) > 0)
-					moistureTmp = new BigDecimal(100).subtract(moisture);
-				
 				amount = price.multiply(qty).multiply(moistureTmp)
 						.divide(new BigDecimal(100), 2 ,BigDecimal.ROUND_HALF_UP);
-			}
 		}
 			
-	return amount;
-}
+		return amount;
+	}
 	
 	private MessageBox buildCommitMessageBox(){
 		MessageBox box = new MessageBox();
