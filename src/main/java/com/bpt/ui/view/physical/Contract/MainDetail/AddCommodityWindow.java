@@ -1433,6 +1433,7 @@ public class AddCommodityWindow extends Window {
 			}*/
 		});
 		
+		//2222
 		CommodityValue.addValueChangeListener(e -> {
 			List<Commodity> CommodityValueList = commodityService.findByGroupId((Item) CommodityValue.getValue());
 			BeanItemContainer<Commodity> CommodityValueContainer = new BeanItemContainer<Commodity>(Commodity.class);
@@ -1440,6 +1441,7 @@ public class AddCommodityWindow extends Window {
 			BrandValue.setContainerDataSource(CommodityValueContainer);
 			BrandValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			BrandValue.setItemCaptionPropertyId("name");
+			
 			
 			try {
 				CommodityValue.validate();
@@ -2037,13 +2039,20 @@ public class AddCommodityWindow extends Window {
 
 		if (resourceItem.getCommodity() != null)
 			CommodityValue.setValue(resourceItem.getCommodity().getGroup());
-			commodityNameCnValue.setValue(resourceItem.getCommodity().getGroup().getDescription());
 		if (resourceItem.getResourceRef() != null) {
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getResourceRef());
 		} else {
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getContract().getContractId());
 		}
 		BrandValue.setValue(resourceItem.getCommodity());
+		if(resourceItem.getCommodity()!=null){
+			Commodity comm = (Commodity)BrandValue.getValue();
+			commodityNameCnValue.setValue(comm.getCnName());
+		}else{
+			commodityNameCnValue.setValue("");
+		}
+		
+		
 		QuantityValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
 		if (resourceItem.getTolerancePlus() != null)
 			TolerPlusValue.setValue(NumberUtils.doubleToString(resourceItem.getTolerancePlus()));
@@ -2207,6 +2216,8 @@ public class AddCommodityWindow extends Window {
 				resourceId = contractresourceService.findResourceRef(resourceItem.getContract(),
 						(Commodity) BrandValue.getValue());
 				ResourceRef.setValue(ResourceOrBatch + resourceId);
+				
+				commodityNameCnValue.setValue(((Commodity)BrandValue.getValue()).getCnName());
 			}
 		});
 	}
