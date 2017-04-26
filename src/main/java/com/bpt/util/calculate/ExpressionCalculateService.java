@@ -241,21 +241,22 @@ public class ExpressionCalculateService {
 			return me;
 		}
 		if (priceIndex.getComponentType().getId() == 15) {
-				ResourceComponent resourceComponent = resourceComponentRepository
+				List<ResourceComponent> resourceComponentlist = resourceComponentRepository
 						.findByContractresourceAndComponentNameAndPriceComponent(
 								contractResourcePrice.getContractResource(), ParameterPeriod, priceIndex);
-				if (resourceComponent != null) {
-					value = resourceComponent.getValue();
+				if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
+					value = resourceComponentlist.get(0).getValue();
 				}
 		} else if(priceIndex.getComponentType().getId() == 14) {
 			Date startDay = new Date();
 			Date endDay = new Date();
 			Integer precisionValue = 0;
-			ResourcePriceQp resourcePriceQp = resourcePriceQPRepository.findByContractResourcePriceAndPriceIndexName(contractResourcePrice,indexName);
+			ResourcePriceQp resourcePriceQp = resourcePriceQPRepository.findByContractResourcePriceAndPriceIndexName(contractResourcePrice,priceIndex.getComponentCode());
 			if(resourcePriceQp==null){
 				MathematicalElement me = NumberFactory.createReal(value);
 				return me;
 			}
+			System.out.println(resourcePriceQp.getPriceIndexName());
 			Date eventDate = getEventDate(resourcePriceQp);
 			if (resourcePriceQp != null) {
 				if(eventDate == null){
@@ -422,15 +423,17 @@ public class ExpressionCalculateService {
 				}
 				precisionValue = resourcePriceQp.getPrecisionValue();
 			}
-			if (value == null)
+			if (value == null){
 				value = 0.0;
+			}
 			BigDecimal b = new BigDecimal(value);
 			value = b.setScale(precisionValue, BigDecimal.ROUND_HALF_UP).doubleValue();
 
 		}
 
-		if (value == null)
+		if (value == null){
 			value = 0.0;
+		}		
 
 		MathematicalElement me = NumberFactory.createReal(value);
 		return me;
@@ -481,14 +484,14 @@ public class ExpressionCalculateService {
 				LabelValue = null;
 			}
 		}
-		return null;
+		return LabelValue;
 	}
 
 	private ResourcePriceQp getResourcePriceQp(ContractResourcePrice contractResourcePrice, String indexName) {
 
 		List<ResourcePriceQp> resourcePriceQps = contractResourcePrice.getResourcePriceQps();
 		for (ResourcePriceQp resourcePriceQp : resourcePriceQps) {
-			if (resourcePriceQp.getPriceIndexName().equals(indexName)) {
+			if (resourcePriceQp.getPriceIndexName().equalsIgnoreCase(indexName)) {
 				return resourcePriceQp;
 			}
 		}

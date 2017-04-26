@@ -394,7 +394,7 @@ public class ApprovePriceViewWindow extends Window {
 				if (resourceComponent != null) {
 					if (uom.getValue().toString().startsWith("WMT")) {
 						if (ComponentName.getValue().contains("Freight")
-								|| !provisionalQuantityPeriod.equals("Contract Value")) {
+								&& !provisionalQuantityPeriod.equals("Contract Value")) {
 							amount = resourceComponent.getBl().getWeight();
 						} else {
 							amount = resourceComponent.getValue();

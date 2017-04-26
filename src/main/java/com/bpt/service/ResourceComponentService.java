@@ -45,7 +45,12 @@ public class ResourceComponentService {
 	
 	public ResourceComponent findByContractresourceAndComponentNameAndPriceComponent(Contractresource contractresource,String componentName, PriceIndex priceComponent)
 	{
-		return resourceComponentRepository.findByContractresourceAndComponentNameAndPriceComponent(contractresource, componentName, priceComponent);
+		List<ResourceComponent> result = resourceComponentRepository.findByContractresourceAndComponentNameAndPriceComponent(contractresource, componentName, priceComponent);
+		if(result.size() > 0){
+			return result.get(0);
+		}else{
+			return null;
+		}
 	}
 	
 	public ResourceComponent findByContractresourceAndBlAndEventAndPriceComponent(Contractresource contractresource,

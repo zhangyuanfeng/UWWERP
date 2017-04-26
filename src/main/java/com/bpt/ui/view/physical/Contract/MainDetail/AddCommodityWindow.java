@@ -1432,7 +1432,7 @@ public class AddCommodityWindow extends Window {
 				save();
 			}*/
 		});
-
+		
 		CommodityValue.addValueChangeListener(e -> {
 			List<Commodity> CommodityValueList = commodityService.findByGroupId((Item) CommodityValue.getValue());
 			BeanItemContainer<Commodity> CommodityValueContainer = new BeanItemContainer<Commodity>(Commodity.class);
@@ -1440,10 +1440,6 @@ public class AddCommodityWindow extends Window {
 			BrandValue.setContainerDataSource(CommodityValueContainer);
 			BrandValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			BrandValue.setItemCaptionPropertyId("name");
-
-			//得到资源的中文名
-			Item it = (Item)CommodityValue.getValue();
-			commodityNameCnValue.setValue(it.getDescription());
 			
 			try {
 				CommodityValue.validate();
@@ -2097,6 +2093,8 @@ public class AddCommodityWindow extends Window {
 				resourceId = contractresourceService.findResourceRef(resourceItem.getContract(),
 						(Commodity) BrandValue.getValue());
 				ResourceRef.setValue(ResourceOrBatch + resourceId);
+				
+				commodityNameCnValue.setValue(((Commodity)BrandValue.getValue()).getCnName());
 			}
 		});
 

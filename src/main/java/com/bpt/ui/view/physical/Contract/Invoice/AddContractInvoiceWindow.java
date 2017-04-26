@@ -1115,13 +1115,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				if (!StringUtils.isTrimEmpty(percentage.getValue())) {
 					percentageTmp = new Double(percentage.getValue());
 				}
-
+				
 				// 将值取出放入invoiceDetail对象中
 				invoiceDetail.setPercentage(percentageTmp);
 				calculateAmount();
 
 				try {
 					percentage.validate();
+					payAmount.setValue(df.format(amountValue*percentageTmp/100)) ;
 					save.setEnabled(true);
 					submit.setEnabled(true);
 
@@ -1394,7 +1395,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			Label id = new Label(contractCost.getId().toString());
 
-			payAmount = new TextField();
+			TextField payAmount = new TextField();
 			payAmount.setRequired(true);
 			payAmount.setRequiredError("The Pay Amount can not be null.");
 			payAmount.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",

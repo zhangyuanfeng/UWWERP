@@ -2305,6 +2305,7 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusSigned.setVisible(false);
 			StatusFulfilled.setVisible(false);
 			StatusClosed.setVisible(false);
+			overRide.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
 			Edit.setVisible(true);
 			amend.setVisible(true);
@@ -2315,6 +2316,7 @@ public class ContractDetailMainView extends CustomComponent {
 			ConCancel.setVisible(false);
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
+			overRide.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractSigned) {
 			Edit.setVisible(false);
 			amend.setVisible(true);
@@ -2324,8 +2326,11 @@ public class ContractDetailMainView extends CustomComponent {
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
 			StatusFulfilled.setVisible(true);
+			overRide.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
 			StatusClosed.setVisible(false);
+			overRide.setVisible(true);
+			amend.setVisible(false);
 		}  else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
 			Edit.setVisible(false);
 			upload.setEnabled(false);
@@ -2335,6 +2340,7 @@ public class ContractDetailMainView extends CustomComponent {
 			commAdd.setVisible(false);
 			StatusFulfilled.setVisible(false);
 			StatusClosed.setVisible(true);
+			overRide.setVisible(false);
 		} else {
 			Edit.setVisible(false);
 			amend.setVisible(false);
@@ -2345,6 +2351,7 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusSigned.setVisible(false);
 			StatusFulfilled.setVisible(false);
 			StatusClosed.setVisible(false);
+			overRide.setVisible(false);
 		}
 
 		Item contractEvent = new Item();
@@ -2447,7 +2454,7 @@ public class ContractDetailMainView extends CustomComponent {
 				// ************* Line 2 *****************
 				Label commodityNameCn = new Label("Commodity(CN)");
 				commodityNameCn.addStyleName("erp-control-label");
-				Label commodityNameCnValue = new Label(resourceItem.getCommodity().getGroup().getDescription());
+				Label commodityNameCnValue = new Label(resourceItem.getCommodity()==null?"":resourceItem.getCommodity().getCnName());
 				commodityNameCnValue.addStyleName("erp-form-control");
 				
 				

@@ -877,8 +877,6 @@ public class AddIntentionCommodityWindow extends Window {
 			BrandValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			BrandValue.setItemCaptionPropertyId("name");
 			
-			Item it = (Item)CommodityValue.getValue();
-			commodityNameCnValue.setValue(it.getDescription());
 		});
 
 	}
@@ -1063,6 +1061,8 @@ public class AddIntentionCommodityWindow extends Window {
 				resourceId = contractresourceService.findResourceRef(resourceItem.getContract(),
 						(Commodity) BrandValue.getValue());
 				ResourceRef.setValue(ResourceOrBatch + resourceId);
+				
+				commodityNameCnValue.setValue(((Commodity)BrandValue.getValue()).getCnName());
 			}
 		});
 	}
