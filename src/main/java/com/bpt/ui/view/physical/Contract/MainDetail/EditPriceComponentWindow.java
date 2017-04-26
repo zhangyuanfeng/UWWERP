@@ -151,6 +151,7 @@ public class EditPriceComponentWindow extends Window {
 		});
 
 		Button EdidFormula = new Button("Edit");
+		EdidFormula.addStyleName("erp-btn erp-dark erp-mb-15");
 		gridLayout.addComponent(EdidFormula, 2, 1);
 
 		EdidFormula.addClickListener(e -> {
