@@ -402,15 +402,14 @@ public class ResourceCard extends CustomComponent {
 		this.resource = lcResourceMapping.getResource();
 		this.lc = lcResourceMapping.getLetterofcredit();
 		this.resourceCardRefresh = resourceCardRefresh;
-		this.uint = "WMT";
 		
+		this.uint = "WMT";
 		if (resource.getUint() != null && resource.getUint().getName().startsWith("DMT"))
 			this.uint = "DMT";
 		
-		uintSettlement = "WMT";
-		if (resource.getPriceUint() != null) {
-			uintSettlement = resource.getPriceUint().getName();
-			priceUintValue.setValue(resource.getPriceUint().getName());
+		this.uintSettlement = "WMT";
+		if (resource.getPriceUint() != null && resource.getPriceUint().getName().startsWith("DMT")) {
+			this.uintSettlement = "DMT";
 		}
 		
 		resourceRefValue.setValue("Resource Ref.: " + resource.getResourceRef());
@@ -493,6 +492,8 @@ public class ResourceCard extends CustomComponent {
 		ppCalculationValue.setValue(lcResourceMapping.getProvisionalPriceCalculation());
 		
 		contractRefValue.setValue(resource.getContract().getContractId());
+		
+		priceUintValue.setValue(uintSettlement);
 		
 		BigDecimal price = new BigDecimal(priceValue.getValue());
 		BigDecimal bal = new BigDecimal(balQtyValue.getValue());
@@ -605,24 +606,30 @@ public class ResourceCard extends CustomComponent {
 
 				totalamount =  price.multiply(new BigDecimal(amount)).multiply(new BigDecimal(unit))
 						.setScale(precision, BigDecimal.ROUND_HALF_UP).doubleValue();
-				contractResourcePrice.setTotalValue(totalamount);
 				
-				totalQty = new BigDecimal(totalQty).add(new BigDecimal(amount)).doubleValue();
+//				totalQty = new BigDecimal(totalQty).add(new BigDecimal(amount)).doubleValue();
 				
 				totalValue = totalValue + totalamount;
 			}
 		}
 		
-		if (totalValue != null && totalQty != null && totalQty > 0 ) {
-			unitPrice = new BigDecimal(totalValue).divide(new BigDecimal(totalQty), 5, BigDecimal.ROUND_HALF_UP).doubleValue();
+		if (totalValue != null) {
+//			unitPrice = new BigDecimal(totalValue).divide(new BigDecimal(totalQty), 5, BigDecimal.ROUND_HALF_UP).doubleValue();
+			if (uintSettlement.equals("DMT")) {
+				if (DMTamount.compareTo(new BigDecimal(0)) > 0)
+						unitPrice = new BigDecimal(totalValue).divide(DMTamount, 5, BigDecimal.ROUND_HALF_UP).doubleValue();
+			}else{
+				if (WMTamount.compareTo(new BigDecimal(0)) > 0)
+					unitPrice = new BigDecimal(totalValue).divide(WMTamount, 5, BigDecimal.ROUND_HALF_UP).doubleValue();
+			}
 		}
 		priceValue.setValue(priceFormat.format(unitPrice));
 		
 //		totalQty = (new BigDecimal(totalQty)).setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
-		if (uint.startsWith("WMT"))
-			totalQtyValue.setValue(qtyFormat.format(WMTamount));
-		else 
+		if (uint.startsWith("DMT"))
 			totalQtyValue.setValue(qtyFormat.format(DMTamount));
+		else 
+			totalQtyValue.setValue(qtyFormat.format(WMTamount));
 		
 		Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
 		Item stausCancel = itemService.findById(ItemConstants.ITEM_LC_BANK_Cancel);
@@ -631,7 +638,9 @@ public class ResourceCard extends CustomComponent {
 		status.add(stausBank);
 		status.add(stausCancel);
 		
-		BigDecimal bal = new BigDecimal(totalQty);
+		BigDecimal bal = WMTamount;
+		if (uint.startsWith("DMT"))
+			bal = DMTamount;
 		
 		Double used = 0D;
 		if(lc != null){
