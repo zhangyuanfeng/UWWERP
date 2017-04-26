@@ -22,6 +22,7 @@ import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
@@ -70,14 +71,18 @@ public class InsuranceSearch extends CustomComponent {
 		HorizontalLayout btnLayout = new HorizontalLayout();
 		mainLayout.addComponent(btnLayout);
 		btnLayout.setWidth("100%");
+		btnLayout.addStyleName("erp-pull-right");
+		
+		CssLayout cppLayout = new CssLayout();
+		btnLayout.addComponent(cppLayout);
+		cppLayout.addStyleName("erp-form-group erp-mb-0");
+		cppLayout.addStyleName("erp-pull-right");
 		
 		addBtn=new Button(StringConstants.ADD_INSURANCE);
-		addBtn.addStyleName("erp-btn erp-primary erp-pull-right");
+		addBtn.addStyleName("erp-btn erp-primary");
 		searchBtn=new Button(StringConstants.SRAHCR_BY_CONDITION);
-		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
-		btnLayout.addComponents(searchBtn, addBtn);
-//		btnLayout.setComponentAlignment(searchBtn, Alignment.MIDDLE_LEFT);
-//		btnLayout.setComponentAlignment(addBtn, Alignment.MIDDLE_RIGHT);
+		searchBtn.addStyleName("erp-btn erp-primary");
+		cppLayout.addComponents(searchBtn, addBtn);
 		
 		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
