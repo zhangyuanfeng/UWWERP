@@ -643,23 +643,23 @@ public class ResourceCard extends CustomComponent {
 			if (uintSettlement.equals(uint))
 				return amount;
 			else {
+				// qty 转WMT 计算
 				if (moisture.compareTo(new BigDecimal(0)) > 0)
 					moistureTmp = new BigDecimal(100).add(moisture);
 				
-				amount = price.multiply(new BigDecimal(100))
-						.multiply(qty).multiply(new BigDecimal(100))
-						.divide(moistureTmp).divide(moistureTmp, 2 ,BigDecimal.ROUND_HALF_UP);
+				amount = price.multiply(qty).multiply(new BigDecimal(100))
+						.divide(moistureTmp, 2 ,BigDecimal.ROUND_HALF_UP);
 			}
 		} else {
 			if (uintSettlement.equals(uint))
 				return amount;
 			else {
+				// qty 转DWT 计算
 				if (moisture.compareTo(new BigDecimal(0)) > 0)
 					moistureTmp = new BigDecimal(100).subtract(moisture);
 				
-				amount = price.multiply(moistureTmp)
-						.multiply(qty).multiply(moistureTmp)
-						.divide(new BigDecimal(100)).divide(new BigDecimal(100), 2 ,BigDecimal.ROUND_HALF_UP);
+				amount = price.multiply(qty).multiply(moistureTmp)
+						.divide(new BigDecimal(100), 2 ,BigDecimal.ROUND_HALF_UP);
 			}
 		}
 			
