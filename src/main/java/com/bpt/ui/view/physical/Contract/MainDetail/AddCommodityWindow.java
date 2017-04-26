@@ -1081,6 +1081,7 @@ public class AddCommodityWindow extends Window {
 		proBtnLayout.setSpacing(true);
 
 		Button addProvisional = new Button("Add New Component");
+		addProvisional.addStyleName("erp-btn erp-secondary erp-mb-15");
 		proBtnLayout.addComponent(addProvisional);
 		addProvisional.addClickListener(e -> {
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
@@ -1097,6 +1098,7 @@ public class AddCommodityWindow extends Window {
 		});
 
 		Button selectProvisional = new Button("Select Price Temple");
+		selectProvisional.addStyleName("erp-btn erp-dark erp-mb-15");
 		proBtnLayout.addComponent(selectProvisional);
 		selectProvisional.addClickListener(e -> {
 			AfterSelectPriceTemplate prvAfter = new AfterSelectPriceTemplate() {
@@ -1205,6 +1207,7 @@ public class AddCommodityWindow extends Window {
 		finalBtnLayout.setSpacing(true);
 
 		Button addFinal = new Button("Add New Component");
+		addFinal.addStyleName("erp-btn erp-secondary erp-mb-15");
 		finalBtnLayout.addComponent(addFinal);
 		addFinal.addClickListener(e -> {
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
@@ -1220,6 +1223,7 @@ public class AddCommodityWindow extends Window {
 		});
 
 		Button selectFinal = new Button("Select Price Temple");
+		selectFinal.addStyleName("erp-btn erp-dark erp-mb-15");
 		finalBtnLayout.addComponent(selectFinal);
 
 		selectFinal.addClickListener(e -> {

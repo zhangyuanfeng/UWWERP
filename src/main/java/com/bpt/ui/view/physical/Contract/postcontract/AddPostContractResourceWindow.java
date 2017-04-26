@@ -261,7 +261,7 @@ public class AddPostContractResourceWindow extends Window{
 		HorizontalLayout btnLayout=new HorizontalLayout();
 		btnLayout.setSpacing(true);
 		Button addProvisional = new Button("Add New Component");
-		addProvisional.addStyleName("erp-btn erp-primary");
+		addProvisional.addStyleName("erp-btn erp-secondary erp-mb-15");
 		btnLayout.addComponent(addProvisional);
 		addProvisional.addClickListener(e -> {
 			editPriceWindowForAmend = new EditPriceWindowForPostContract(context);
@@ -272,6 +272,7 @@ public class AddPostContractResourceWindow extends Window{
 		});
 		
 		Button selectProvisional = new Button("Select Price Temple");
+		selectProvisional.addStyleName("erp-btn erp-dark erp-mb-15");
 		selectProvisional.addStyleName("erp-btn erp-primary");
 		btnLayout.addComponent(selectProvisional);
 		selectProvisional.addClickListener(e -> {
@@ -355,7 +356,7 @@ public class AddPostContractResourceWindow extends Window{
 		finalBtnLayout.setSpacing(true);
 
 		Button addFinal = new Button("Add New Component");
-		addFinal.addStyleName("erp-btn erp-primary");
+		addFinal.addStyleName("erp-btn erp-secondary erp-mb-15");
 		finalBtnLayout.addComponent(addFinal);
 		addFinal.addClickListener(e -> {
 			editPriceWindowForAmend = new EditPriceWindowForPostContract(context);
@@ -366,7 +367,7 @@ public class AddPostContractResourceWindow extends Window{
 		});
 
 		Button selectFinal = new Button("Select Price Temple");
-		selectFinal.addStyleName("erp-btn erp-primary");
+		selectFinal.addStyleName("erp-btn erp-dark erp-mb-15");
 		finalBtnLayout.addComponent(selectFinal);
 
 		selectFinal.addClickListener(e -> {
