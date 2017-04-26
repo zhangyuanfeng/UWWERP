@@ -137,7 +137,7 @@ public class SelectLaingbillWindow extends Window {
 		HorizontalLayout totalWeightLayout = new HorizontalLayout();
 		mainLayout.addComponent(totalWeightLayout);
 
-		Label totalWeightLabel = new Label("Resource Total Wight:");
+		Label totalWeightLabel = new Label("Resource Total Weight:");
 		totalWeightLayout.addComponent(totalWeightLabel);
 		totalWeigth = new Label();
 		totalWeightLayout.addComponent(totalWeigth);
@@ -229,6 +229,7 @@ public class SelectLaingbillWindow extends Window {
 				return new Label(ladingbill.getWeight().toString());
 			}
 		});
+		
 		// 剩余量
 		templeTable.addGeneratedColumn("remainingWeight", new ColumnGenerator() {
 

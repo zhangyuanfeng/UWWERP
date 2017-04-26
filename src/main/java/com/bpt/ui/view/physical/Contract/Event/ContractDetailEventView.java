@@ -47,7 +47,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 	private Contract contract;
 	private Table table;
 	private ERPPanel panel;
-	private Button addContract;
+	private Button addEvent;
 	private BeanItemContainer<ContractShipmentEvent> container;
 	@Autowired
 	private ApplicationContext context;
@@ -67,7 +67,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 	}
 
 	private void initEvent() {
-		addContract.addClickListener(e -> {
+		addEvent.addClickListener(e -> {
 			// 如果当前合同没有资源的话，则不允许添加任何事件
 			if (contractresourceService.findByContract(contract).size() == 0) {
 				NotificationUtil.error("Current contract have not add any one resource!");
@@ -98,10 +98,10 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		mainLayout.addComponent(panel);
 
 		// 按钮
-		addContract = new Button("New Event");
-		addContract.addStyleName("erp-btn erp-primary");
+		addEvent = new Button("New Event");
+		addEvent.addStyleName("erp-btn erp-primary");
 
-		panel.addHeaderComponents(addContract);
+		panel.addHeaderComponents(addEvent);
 
 		// 表格
 		table = new Table();

@@ -200,7 +200,6 @@ public class AddLCWindow extends Window {
 		ImportedValue.setRequiredError("Import/Export can not be null.");
 		ImportedValue.addItem("Import");
 		ImportedValue.addItem("Export");
-		ImportedValue.setValue("Import");
 		ImportedValue.addStyleName("horizontal");
 
 		Label RequestDate = new Label("Request Date");
@@ -1010,7 +1009,7 @@ public class AddLCWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
-
+		ImportedValue.setValue("Import");
 		SightUsanceValue.addValueChangeListener(e -> {
 			if (SightUsanceValue.getValue() != null 
 					&& StringUtils.equals((String) SightUsanceValue.getValue(), "Usance")) {
