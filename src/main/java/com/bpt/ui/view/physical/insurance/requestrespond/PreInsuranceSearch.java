@@ -59,7 +59,7 @@ public class PreInsuranceSearch extends CustomComponent {
 
 	private void initEvent() {
 		searchBtn.addClickListener(e -> {
-			Window window = context.getBean(InvoiceRequestWindow.class, this);
+			Window window = context.getBean(PreInsuranceRequestWindow.class, this);
 			UI.getCurrent().addWindow(window);
 		});
 	}
@@ -145,25 +145,17 @@ public class PreInsuranceSearch extends CustomComponent {
 		container = new BeanItemContainer<>(PreInsuranceResponse.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("statusName", StringConstants.INVOICE_STATUS);
-		table.setColumnHeader("invoiceRef", StringConstants.INVOICE_REF);
-		table.setColumnHeader("invoicePartyCode", StringConstants.INVOICE_TO);
-		table.setColumnHeader("typeName", StringConstants.INVOICE_TYPE);
-		table.setColumnHeader("counterPartyCode", StringConstants.COUNTER_PARTY);
-		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
-		table.setColumnHeader("commodityName", StringConstants.COMMODITY);
-		table.setColumnHeader("vesselName", StringConstants.NAMEA_OF_VESSEL);
-		table.setColumnHeader("price", StringConstants.PRICE);
-		table.setColumnHeader("quantity", StringConstants.QUANTITY);
-		table.setColumnHeader("amount", StringConstants.AMOUNT);
-		table.setColumnHeader("createDate", StringConstants.INVOICE_DATE);
-		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
+		table.setColumnHeader("resourceRef", "Resource Ref.");
+		table.setColumnHeader("vesselName", "Vessel Name");
+		table.setColumnHeader("insuranceCover", "Insurance Cover");
+		table.setColumnHeader("insuredAmount", "Insured Amount");
+		table.setColumnHeader("preInsuranced", "Pre-Insuranced");
+		table.setColumnHeader("createDate", "Create Date");
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序，与字段
-		table.setVisibleColumns("statusName", "invoiceRef", "invoicePartyCode", "typeName", "counterPartyCode",
-				"resourceRef", "commodityName", "vesselName", "price", "quantity", "amount", "createDate",
-				"operationUserName", "action");
+		table.setVisibleColumns("resourceRef", "vesselName", "insuranceCover", "insuredAmount", "preInsuranced",
+				"createDate", "action");
 
 		return table;
 	}

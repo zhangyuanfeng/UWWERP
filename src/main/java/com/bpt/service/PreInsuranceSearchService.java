@@ -29,7 +29,7 @@ public class PreInsuranceSearchService {
 				+ "from pre_insurance p "
 				+ "left outer join contractresource cr on cr.id = p.resource_id "
 				+ "left outer join ship s on s.id = p.vessel_id "
-				+ "left outer join item s on c.id = p.insurance_cover_id "
+				+ "left outer join item c on c.id = p.insurance_cover_id "
 //				+ "left outer join user uc on uc.id = p.create_by "
 				+ "where 1=1 ";
 
@@ -49,10 +49,12 @@ public class PreInsuranceSearchService {
 			if (request.getInsuredAmountTo() != null) {
 				sql += " and p.insured_amount <= " + request.getInsuredAmountTo() + " ";
 			}
-			if (StringUtils.isTrimEmpty(request.getPreInsuranced())) {
-				sql += "and (p.pre_insuranced is null or p.pre_insuranced='') ";
-			} else {
+			if (!StringUtils.isTrimEmpty(request.getPreInsuranced())) {
 				sql += "and p.pre_insuranced = '" + StringUtils.trimSpaces(request.getPreInsuranced()) + "' ";
+			} else {
+				if (request.getPreInsuranced() != null) {
+					sql += "and (p.pre_insuranced is null or p.pre_insuranced='') ";
+				}
 			}
 			if (request.getCreateDateFrom() != null) {
 				sql += "and p.create_date >='" + sdf.format(request.getCreateDateFrom()) + "' ";

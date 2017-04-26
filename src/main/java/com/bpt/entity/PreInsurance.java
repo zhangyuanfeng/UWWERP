@@ -42,7 +42,7 @@ public class PreInsurance implements Serializable, BaseEntity {
 	private Double insuredAmount;
 
 	@Column(name = "pre_insuranced")
-	private String PreInsuranced;
+	private String preInsuranced;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "create_by")
@@ -99,11 +99,11 @@ public class PreInsurance implements Serializable, BaseEntity {
 	}
 
 	public String getPreInsuranced() {
-		return PreInsuranced;
+		return preInsuranced;
 	}
 
 	public void setPreInsuranced(String preInsuranced) {
-		PreInsuranced = preInsuranced;
+		this.preInsuranced = preInsuranced;
 	}
 
 	public User getCreateBy() {

@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.insurance.requestrespond;
 
+import java.text.DecimalFormat;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -57,8 +58,8 @@ public class PreInsuranceRequestWindow extends Window {
 	private PreInsuranceRequest request;
 	private PreInsuranceSearch preInsuranceSearch;
 
-	public PreInsuranceRequestWindow(PreInsuranceRequest preInsuranceRequest) {
-		this.request = preInsuranceRequest;
+	public PreInsuranceRequestWindow(PreInsuranceSearch preInsuranceSearch) {
+		this.preInsuranceSearch = preInsuranceSearch;
 	}
 
 	@PostConstruct
@@ -78,6 +79,32 @@ public class PreInsuranceRequestWindow extends Window {
 		List<Item> insuranceCoverList = itemService.findByItemGroup(contractTypeGroup);
 		insuranceCoverContainer.removeAllItems();
 		insuranceCoverContainer.addAll(insuranceCoverList);
+		
+		request = preInsuranceSearch.getPreInsuranceRequest();
+		
+		if (!StringUtils.isTrimEmpty(request.getResourceRef()))
+			resourceRefValue.setValue(request.getResourceRef());
+		
+		if (request.getVessel() != null)
+			vesselValue.setValue(request.getVessel());
+		
+		if (request.getInsuranceCover() != null)
+			insuranceCoverValue.setValue(request.getInsuranceCover());
+		
+		if (request.getInsuredAmountFrom() != null)
+			insuredAmountFromValue.setValue(request.getInsuredAmountFrom().toString());
+		
+		if (request.getInsuredAmountTo() != null)
+			insuredAmountToValue.setValue(request.getInsuredAmountTo().toString());
+		
+		if (!StringUtils.isTrimEmpty(request.getPreInsuranced()))
+			preInsurancedValue.setValue(request.getPreInsuranced());
+		
+		if (request.getCreateDateFrom() != null)
+			createDateFromValue.setValue(request.getCreateDateFrom());
+		
+		if (request.getCreateDateTo() != null)
+			createDateToValue.setValue(request.getCreateDateTo());
 	}
 
 	private void initEvent() {
@@ -109,8 +136,14 @@ public class PreInsuranceRequestWindow extends Window {
 				request.setInsuredAmountTo(null);
 			
 
-			if (preInsurancedValue.getValue() != null)
-				request.setPreInsuranced(preInsurancedValue.getValue().toString());
+			if (preInsurancedValue.getValue() != null) {
+				String preInsuranced = preInsurancedValue.getValue().toString();
+				if (preInsuranced.equals("Yes")) {
+					request.setPreInsuranced("Yes");
+				} else {
+					request.setPreInsuranced("");
+				}
+			}
 			else
 				request.setPreInsuranced(null);
 
@@ -183,7 +216,7 @@ public class PreInsuranceRequestWindow extends Window {
 		Label insuredAmountLabel = new Label("Insured Amount");
 		gridLayout.addComponent(insuredAmountLabel, 2, 1);
 		HorizontalLayout insuredAmountLayout = new HorizontalLayout();
-		gridLayout.addComponent(insuredAmountFromValue, 3, 1, 4, 1);
+		gridLayout.addComponent(insuredAmountLayout, 3, 1, 4, 1);
 		
 		// From
 		insuredAmountFromValue = new TextField();
@@ -200,15 +233,15 @@ public class PreInsuranceRequestWindow extends Window {
 		Label preInsurancedLabel = new Label("Pre-Insuranced");
 		gridLayout.addComponent(preInsurancedLabel, 0, 2);
 		preInsurancedValue = new ComboBox();
-		preInsurancedValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		gridLayout.addComponent(preInsurancedValue, 1, 2);
 		
 		preInsurancedValue.addItem("Yes");
+		preInsurancedValue.addItem("NULL");
 
 		Label createDateLabel = new Label("Create Date");
 		gridLayout.addComponent(createDateLabel, 2, 2);
 		HorizontalLayout createDateLayout = new HorizontalLayout();
-		gridLayout.addComponent(insuredAmountFromValue, 3, 2, 4, 2);
+		gridLayout.addComponent(createDateLayout, 3, 2, 4, 2);
 		
 		createDateFromValue = new DateField();
 		createDateFromValue.setDateFormat("yyyy-MM-dd");

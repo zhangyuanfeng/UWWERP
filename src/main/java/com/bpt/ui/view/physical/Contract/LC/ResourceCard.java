@@ -496,8 +496,10 @@ public class ResourceCard extends CustomComponent {
 		DecimalFormat format = new DecimalFormat("############0.00");
 		DecimalFormat priceFormat = new DecimalFormat("############0.00000");
 		
-		Double quantityValue = CountQuantity(resource);
-		quantityValue = quantityValue == null ? 0D : quantityValue;
+//		Double quantityValue = CountQuantity(resource);
+//		quantityValue = quantityValue == null ? 0D : quantityValue;
+		
+		Double quantityValue = resource.getQuantity() == null ? 0D : resource.getQuantity();
 		totalQtyValue.setValue(qtyFormat.format(quantityValue));
 		
 		Item stausBank = itemService.findById(ItemConstants.ITEM_LC_BANK_REJECT);
