@@ -1,0 +1,71 @@
+package com.bpt.ui.view.physical.Contract.Parameter;
+
+import java.util.List;
+
+import javax.annotation.PostConstruct;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+import com.bpt.entity.BLResourceMapping;
+import com.bpt.entity.Contractresource;
+import com.bpt.service.BLResourceMappingService;
+import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.VerticalLayout;
+
+/**
+ * 显示资源Parameter界面，每笔资源一个
+ * 
+ * @author 宋永
+ *
+ */
+@SuppressWarnings("serial")
+@Component
+@Scope("prototype")
+public class ResourceParameter extends CustomComponent {
+
+	@Autowired
+	private ApplicationContext context;
+	@Autowired
+	private BLResourceMappingService blResourceMappingService;
+
+	private VerticalLayout mainLayout;
+
+	@PostConstruct
+	private void initInit() {
+		initUI();
+	}
+
+	private void initUI() {
+		setSizeFull();
+
+		mainLayout = new VerticalLayout();
+		mainLayout.addStyleName("erp-box-block erp-gridLayout v-scrollable erp-componentAutoHeight");
+		mainLayout.setSizeFull();
+		mainLayout.setSpacing(true);
+		setCompositionRoot(mainLayout);
+	}
+
+	public void initData(Contractresource resource) {
+		mainLayout.removeAllComponents();
+		initCaption(resource);
+		ContractParameter contractParameter = context.getBean(ContractParameter.class, this);
+		contractParameter.initData(resource);
+		mainLayout.addComponent(contractParameter);
+
+		// 找到资源的所有提单
+		List<BLResourceMapping> mappings = blResourceMappingService.findByContractResource(resource);
+		for (BLResourceMapping mapping : mappings) {
+			BLParameter bLParameter = context.getBean(BLParameter.class);
+			bLParameter.initData(mapping);
+			mainLayout.addComponent(bLParameter);
+		}
+	}
+
+	private void initCaption(Contractresource resource) {
+		setCaption(resource.getCommodity().getGroup().getName());
+	}
+
+}

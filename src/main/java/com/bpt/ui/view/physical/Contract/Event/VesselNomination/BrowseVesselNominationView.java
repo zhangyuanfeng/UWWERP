@@ -140,7 +140,7 @@ public class BrowseVesselNominationView extends Window {
 		shipLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(shipLabel, 1, 4);
 
-		Label demurrageRate = new Label("DemurrageRate:");
+		Label demurrageRate = new Label("Demurrage Rate:");
 		demurrageRate.addStyleName("erp-control-label");
 		gridLayout.addComponent(demurrageRate, 0, 5);
 		gridLayout.setComponentAlignment(demurrageRate, Alignment.MIDDLE_CENTER);
@@ -148,7 +148,7 @@ public class BrowseVesselNominationView extends Window {
 		demurrageRateLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(demurrageRateLabel, 1, 5);
 
-		Label insuredAmoun = new Label("DemurrageRate:");
+		Label insuredAmoun = new Label("Insured Amount:");
 		insuredAmoun.addStyleName("erp-control-label");
 		gridLayout.addComponent(insuredAmoun, 0, 6);
 		gridLayout.setComponentAlignment(insuredAmoun, Alignment.MIDDLE_CENTER);
@@ -156,7 +156,7 @@ public class BrowseVesselNominationView extends Window {
 		insuredAmountLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(insuredAmountLabel, 1, 6);
 
-		Label insuredAmount = new Label("DemurrageRate:");
+		Label insuredAmount = new Label("Insurance Cover:");
 		insuredAmount.addStyleName("erp-control-label");
 		gridLayout.addComponent(insuredAmount, 0, 7);
 		gridLayout.setComponentAlignment(insuredAmount, Alignment.MIDDLE_CENTER);
@@ -164,7 +164,7 @@ public class BrowseVesselNominationView extends Window {
 		insuranceCoverLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(insuranceCoverLabel, 1, 7);
 
-		Label uponOBL = new Label("DemurrageRate:");
+		Label uponOBL = new Label("Upon OBL:");
 		uponOBL.addStyleName("erp-control-label");
 		gridLayout.addComponent(uponOBL, 0, 8);
 		gridLayout.setComponentAlignment(uponOBL, Alignment.MIDDLE_CENTER);
@@ -230,11 +230,7 @@ public class BrowseVesselNominationView extends Window {
 		table.setColumnHeader("action", "Action");
 
 		table.setWidth("100%");
-		table.addGeneratedColumn("action", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("action", new ColumnGenerator() { // or instead of "Action" you can add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;

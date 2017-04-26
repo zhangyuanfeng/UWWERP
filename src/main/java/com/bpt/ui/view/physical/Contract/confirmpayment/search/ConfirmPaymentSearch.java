@@ -102,7 +102,7 @@ public class ConfirmPaymentSearch extends CustomComponent {
 
 				ConfirmPaymentResponse confirmPaymentResponse = (ConfirmPaymentResponse) itemId;
 				Button confirmBtn = new Button("Confirm");
-				confirmBtn.addStyleName("link");
+				confirmBtn.addStyleName("erp-txt-blue link");
 				horLayout.addComponent(confirmBtn);
 				confirmBtn.addClickListener(e -> {
 					ContractPayment contractPayment = contractPaymentService

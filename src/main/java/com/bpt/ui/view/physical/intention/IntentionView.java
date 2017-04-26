@@ -1,6 +1,8 @@
 package com.bpt.ui.view.physical.intention;
 
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -21,6 +23,8 @@ import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
 import com.bpt.ui.view.physical.intention.queryrespond.SearchOfferWindow;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.event.ItemClickEvent;
+import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
@@ -69,7 +73,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 		initEvent();
 
 		// 设置当前登录人员，用于查询出当前登录人的Draf状态下的单据
-		
+
 	}
 
 	private User getCurrentUser() {
@@ -124,6 +128,20 @@ public class IntentionView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 		filterTable.addStyleName("erp-table erp-table-striped");
+
+		filterTable.addItemClickListener(new ItemClickListener() {
+
+			@Override
+			public void itemClick(ItemClickEvent event) {
+				if(event.isDoubleClick()){
+					OfferRespond contractRespond = (OfferRespond) event.getItemId();
+					UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
+					IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
+					view.initData(contractService.findByContractId(contractRespond.getContractRef()));
+					
+				}
+			}
+		});
 
 		filterTable.setSelectable(true);
 		filterTable.setImmediate(true);

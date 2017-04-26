@@ -1,7 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Event;
 
 import java.io.ByteArrayInputStream;
-import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -11,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import org.apache.commons.collections4.bag.SynchronizedSortedBag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -26,7 +26,6 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Ship;
-import com.bpt.entity.User;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractShipmentEventService;
@@ -58,7 +57,6 @@ import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
-import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -172,22 +170,16 @@ public class AddContractEventWindow extends Window {
 				Item eventType = (Item) eventTypeValue.getValue();
 				eventNameValue.setValue(eventType.getName());
 
-				if(EventDateValue.getValue()==null){
+				if (EventDateValue.getValue() == null) {
 					EventDateValue.setValue(new Date());
 				}
 
 				if (eventType.getId().intValue() == ItemConstants.ITEM_DISPORT_DECLARATION) {
 					submit.setCaption("Next");
-					return ;
+					return;
 				}
 			}
-			/*// ZCX 录入提单数量和指标这两个事件，EVENT TIME默认录入当天就可以
-			Item item = (Item) eventTypeValue.getValue();
-			if (item.getId()==ItemConstants.LOADING_QUANTITY || item.getId()==ItemConstants.ITEM_LOADING_QUALITY ){
-				if(EventDateValue.getValue()==null){
-					EventDateValue.setValue(new Date());
-				}
-			}*/
+
 			submit.setCaption("Submit");
 		});
 
@@ -215,7 +207,6 @@ public class AddContractEventWindow extends Window {
 		gridLayout.setComponentAlignment(EventTime, Alignment.MIDDLE_CENTER);
 		EventDateValue = new DateField();
 		gridLayout.addComponent(EventDateValue, 1, 2);
-
 
 		// 资源
 		Label resource = new Label("Contract Resource");
@@ -276,8 +267,7 @@ public class AddContractEventWindow extends Window {
 				contractTemplate = context.getBean(ContractWordTemplate.class);
 			} else if (filename.equals("Contract.xlsx")) {
 				contractTemplate = context.getBean(ContractExcelTemplate.class);
-			} else if (filename.equals("Cert_Of_Analysis.xlsx")
-					|| filename.equals("Cert_Of_Origin.xlsx")
+			} else if (filename.equals("Cert_Of_Analysis.xlsx") || filename.equals("Cert_Of_Origin.xlsx")
 					|| filename.equals("Cert_Of_Weight.xlsx")) {
 				List<Contractresource> contractresourceList = resourceValueContainer.getItemIds();
 				if (ObjectUtils.isEmpty(contractresourceList)) {
@@ -286,15 +276,16 @@ public class AddContractEventWindow extends Window {
 				}
 
 				for (Contractresource contractresource : contractresourceList) {
-					List<BLResourceMapping> blResourceMappingList = blResourceMappingService.findByContractResource(contractresource);
+					List<BLResourceMapping> blResourceMappingList = blResourceMappingService
+							.findByContractResource(contractresource);
 					if (ObjectUtils.isEmpty(blResourceMappingList))
-						continue ;
+						continue;
 
 					// 设置船信息
 					Item eventType = new Item();
 					eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
-					List<ContractShipmentEvent> events = 
-							contractShipmentEventService.findByContractresourceAndEventId(contractresource, eventType);
+					List<ContractShipmentEvent> events = contractShipmentEventService
+							.findByContractresourceAndEventId(contractresource, eventType);
 					Ship ship = null;
 					for (ContractShipmentEvent event : events) {
 						if (event.getVessel() != null) {
@@ -344,8 +335,8 @@ public class AddContractEventWindow extends Window {
 
 						ContractEventFile contractEventFile = new ContractEventFile();
 						contractEventFile.setFileLocation(newFilename);
-						contractEventFile.setFileDescription("模版生成文件"+filename);
-						contractEventFile.setFileName("BL"+blResourceMapping.getBl().getBlRef()+filename);
+						contractEventFile.setFileDescription("模版生成文件" + filename);
+						contractEventFile.setFileName("BL" + blResourceMapping.getBl().getBlRef() + filename);
 						contractEventFileList.add(contractEventFile);
 						contractEventFileContainer.removeAllItems();
 						contractEventFileContainer.addAll(contractEventFileList);
@@ -376,8 +367,6 @@ public class AddContractEventWindow extends Window {
 			contractEventFileList.add(contractEventFile);
 			contractEventFileContainer.removeAllItems();
 			contractEventFileContainer.addAll(contractEventFileList);
-			// System.out.println(contractEventFile.getFileName() +
-			// "上传成功！更名为:->" + contractEventFile.getFileLocation());
 
 		});
 
@@ -509,6 +498,7 @@ public class AddContractEventWindow extends Window {
 					switch ((int) eventType.getId()) {
 					case ItemConstants.LOADING_QUANTITY:
 					case ItemConstants.ITEM_VESSEL_NOMINATION:
+					case ItemConstants.ITEM_LOADING_QUALITY:	
 					case ItemConstants.ITEM_DISPORT_DECLARATION:
 						List<ContractShipmentEvent> list = contractShipmentEventService
 						.findByContractresourceAndEventId(contractresource, eventType);
@@ -557,14 +547,25 @@ public class AddContractEventWindow extends Window {
 						break;
 					}
 				}
-
+				// ZCX  出口合同 新增 Vessel Nomination 和 Vessel Movement 两种状态的 Event 的时候，contract 和 resource 使用 进口合同和资源 的 信息 
+				Item item = (Item) eventTypeValue.getValue();
 				for (Contractresource contractresource : contractresources) {
-
+                  
 					ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-					contractShipmentEvent.setContract(contract);
+					if(contractresource.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER && (
+                    		item.getId()==ItemConstants.ITEM_VESSEL_NOMINATION || item.getId()==ItemConstants.ITEM_VESSEL_MOVEMENT)){
+						// 使用 进口合同
+						contractShipmentEvent.setContract(contractresource.getCounterpartyResource().getContract());
+						// 使用 进口资源
+						contractShipmentEvent.setContractresource(contractresource.getCounterpartyResource());
+                    }else{
+                    	contractShipmentEvent.setContract(contract);
+    					contractShipmentEvent.setContractresource(contractresource);
+                    }
+					
 					contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
 					contractShipmentEvent.setEventTime(EventDateValue.getValue());
-					contractShipmentEvent.setContractresource(contractresource);
+					
 					if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
 						contractShipmentEvent.setEventName(eventNameValue.getValue());
 
@@ -576,9 +577,8 @@ public class AddContractEventWindow extends Window {
 					if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
 						contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 					contractShipmentEvents.add(contractShipmentEvent);
-					
+
 				}
-				
 
 			} else {// 修改
 				// 修改时，资源不允许为空
@@ -625,7 +625,7 @@ public class AddContractEventWindow extends Window {
 						}
 					}
 				}
-
+			
 				contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
 				contractShipmentEvent.setEventTime(EventDateValue.getValue());
 				if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
@@ -654,23 +654,25 @@ public class AddContractEventWindow extends Window {
 		setContent(panel);
 		setModal(true);
 	}
-	/*  ZCX
-	 *  删除按钮的提示框
+
+	/*
+	 * ZCX 删除按钮的提示框
 	 */
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
+	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile) {
 		MessageBox box = new MessageBox();
 		box.setBtnDeleteIcon();
 		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e ->{
+		box.setYesBtnEvent(e -> {
 			box.close();
 			deleteFile(contractEventFile);
 		});
-		box.setNoBtnEvent(e ->{
+		box.setNoBtnEvent(e -> {
 			box.close();
-		});		
+		});
 		return box;
 
 	}
+
 	private void deleteFile(ContractEventFile contractEventFile) {
 		// 删除
 		if (contractEventFile.getId() == null) {
@@ -687,11 +689,11 @@ public class AddContractEventWindow extends Window {
 		contractEventFileContainer.addAll(contractEventFileList);
 
 	}
-	private User getCurrentUser() {
-		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
-	}
 
-	
+	/*private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}*/
+
 	private boolean checkSubmit(Item eventType, Contractresource contractresource) {
 		if (eventType == null || eventType.getId() == null || eventType.getId() == 0) {
 			NotificationUtil.error("Event Type can not be null.");
@@ -729,19 +731,22 @@ public class AddContractEventWindow extends Window {
 		resourceValueContainer.removeAllItems();
 		resourceValueContainer.addAll(resourceList);
 
-		// 进口合同不可以新增Disport Declaration Event
+		// 进口合同不可以新增Disport Declaration Event,BL Transfer Evnet
 		if (contract != null && contract.getRoleId() != null
 				&& contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_BUYER)) {
 			Item item = itemService.findById(ItemConstants.ITEM_DISPORT_DECLARATION);
 			CommodityValueContainer.removeItem(item);
+
+			Item it = itemService.findById(ItemConstants.ITEM_BL_TRANSFER);
+			CommodityValueContainer.removeItem(it);
+
 		}
 
 		List<FileTemplate> fileTemplateList = fileTemplateService.findAll();
 		int count = blResourceMappingService.countBLByContract(contract).intValue();
 		if (!org.springframework.util.ObjectUtils.isEmpty(fileTemplateList) && count == 0) {
 			for (FileTemplate tmp : fileTemplateList) {
-				if (tmp.getPath().equals("Cert_Of_Analysis.xlsx")
-						|| tmp.getPath().equals("Cert_Of_Origin.xlsx")
+				if (tmp.getPath().equals("Cert_Of_Analysis.xlsx") || tmp.getPath().equals("Cert_Of_Origin.xlsx")
 						|| tmp.getPath().equals("Cert_Of_Weight.xlsx")) {
 					fileTemplateContainer.removeItem(tmp);
 				}
@@ -782,8 +787,7 @@ public class AddContractEventWindow extends Window {
 		int count = blResourceMappingService.countBLByContract(contract).intValue();
 		if (!org.springframework.util.ObjectUtils.isEmpty(fileTemplateList) && count == 0) {
 			for (FileTemplate tmp : fileTemplateList) {
-				if (tmp.getPath().equals("Cert_Of_Analysis.xlsx")
-						|| tmp.getPath().equals("Cert_Of_Origin.xlsx")
+				if (tmp.getPath().equals("Cert_Of_Analysis.xlsx") || tmp.getPath().equals("Cert_Of_Origin.xlsx")
 						|| tmp.getPath().equals("Cert_Of_Weight.xlsx")) {
 					fileTemplateContainer.removeItem(tmp);
 				}
@@ -827,6 +831,11 @@ public class AddContractEventWindow extends Window {
 			// 装港指标
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 			view.setSelectedTab(view.getLoiView());
+			break;
+		case ItemConstants.ITEM_BL_TRANSFER:
+			// 装港指标
+			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+			view.setSelectedTab(view.getTransferView());
 			break;
 		case ItemConstants.ITEM_LOADING_QUALITY:
 			view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();

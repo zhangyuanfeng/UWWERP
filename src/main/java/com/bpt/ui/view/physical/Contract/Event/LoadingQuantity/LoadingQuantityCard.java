@@ -766,7 +766,12 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			newChild.setWeight(value);
 //			newChild.setIssueDate(new Date());
 			// BE-518 出口合同 分提单界面 提单日期 可以从进口提单代出
-			newChild.setIssueDate(parent.getIssueDate());
+			if(bLResourceMappings.size() > 0){ // 如果之前有提单 则取出第一次提单的日期赋值给当前提单
+				BLResourceMapping bm = bLResourceMappings.get(0);
+				newChild.setIssueDate(bm.getBl().getIssueDate());
+			}else{
+				newChild.setIssueDate(parent.getIssueDate());
+			}
 
 			BLMapping newBLMapping = new BLMapping();
 			newBLMapping.setChildBL(newChild);

@@ -52,6 +52,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	private ERPPanel otherPanel;
 	private BeanItemContainer<ContractCost> otherContainer;
 	private Table otherTable;
+	private Button addCost;
+	private Button addOtherCost;
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 
@@ -80,7 +82,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		panel.setHeader("Contract Reference");
 		
 		// 按钮-新增其他费用
-		Button addCost = new Button("New Cost");
+		addCost = new Button("New Cost");
 		panel.addHeaderBtns(addCost);
 		addCost.addStyleName("erp-btn erp-primary");
 		addCost.addClickListener(e -> {
@@ -119,7 +121,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		table.setColumnHeader("Action", "Action");
 
 		table.addStyleName("components-inside");
-		table.setPageLength(3);
+		table.setPageLength(5);
 
 		table.addGeneratedColumn("contractResource", new ColumnGenerator() {
 			@Override
@@ -197,11 +199,11 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 				Button BrowseBtn = new Button("Browse");
 				operationLayout.addComponent(BrowseBtn);
-				BrowseBtn.setStyleName("link");
+				BrowseBtn.setStyleName("erp-txt-blue link");
 				BrowseBtn.addClickListener(e -> {
 					ComodityCostWindows browseContractCostWindow = new ComodityCostWindows(context);
 					browseContractCostWindow.initData(elementData);
-					browseContractCostWindow.setWidth("500px");
+					browseContractCostWindow.setWidth("800px");
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
 
@@ -268,7 +270,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherPanel.setHeader("Contract Reference");
 
 		// 按钮-新增其他费用
-		Button addOtherCost = new Button("New Cost");
+		addOtherCost = new Button("New Cost");
 		otherPanel.addHeaderBtns(addOtherCost);
 		addOtherCost.addStyleName("erp-btn erp-primary");
 		addOtherCost.addClickListener(e -> {
@@ -307,7 +309,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherTable.setColumnHeader("Action", "Action");
 
 		otherTable.addStyleName("components-inside");
-		otherTable.setPageLength(3);
+		otherTable.setPageLength(5);
 
 		otherTable.addGeneratedColumn("contractResource", new ColumnGenerator() {
 			@Override
@@ -389,7 +391,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 				Button BrowseBtn = new Button("Browse");
 				operationLayout.addComponents(BrowseBtn);
-				BrowseBtn.setStyleName("link");
+				BrowseBtn.setStyleName("erp-txt-blue link");
 				BrowseBtn.addClickListener(e -> {
 					BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
 					browseContractCostWindow.initBrowseData(elementData);
@@ -447,11 +449,20 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 										}
 									}
 									
-									if (!sb.toString().equals("")) {
+									if (sb.toString().equals("")) {
+										// 选取
+										Item item = new Item();
+										item.setId(ItemConstants.ITEM_COST_CANCEL);
+										ContractCost cost = contractCostService.findById(elementData.getId());
+										cost.setStatus(item);
+										contractCostService.save(cost);
+
+										initDate(contract);
+									} else {
 										NotificationUtil.error(
 												"The Cost associated invoice("+ sb.toString() +") is not cancelled and can not be cancelled.");
 										return;
-									} 
+									}
 								}
 								else {
 									// 选取
@@ -487,6 +498,31 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 	public void initDate(Contract contract) {
 		this.contract = contract;
+		//隐藏addCost按钮
+		if(this.contract!=null){
+			switch (this.contract.getStatusId().getId()) {
+			case ItemConstants.CONTRACT_STATUS_ContractConfirmed:
+				addCost.setVisible(true);
+				addOtherCost.setVisible(true);
+				break;
+			case ItemConstants.CONTRACT_STATUS_ContractSigned:
+				addCost.setVisible(true);
+				addOtherCost.setVisible(true);
+				break;
+			case ItemConstants.CONTRACT_STATUS_ContractFulfill:
+				addCost.setVisible(true);
+				addOtherCost.setVisible(true);
+				break;
+			case ItemConstants.CONTRACT_STATUS_AMEND:
+				addCost.setVisible(true);
+				addOtherCost.setVisible(true);
+				break;
+			default:
+				addCost.setVisible(false);
+				addOtherCost.setVisible(false);
+				break;
+			}
+		}
 
 		ItemGroup group = new ItemGroup();
 		group.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);

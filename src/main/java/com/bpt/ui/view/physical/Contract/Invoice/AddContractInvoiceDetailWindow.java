@@ -65,6 +65,8 @@ public class AddContractInvoiceDetailWindow extends Window {
 	private ComboBox companyComboBox;
 	private List<Company> companyList;
 	private Company counterparty;
+	@Autowired
+	private AddContractInvoiceWindow addContractInvoiceWindow;
 
 	public AddContractInvoiceDetailWindow(@Autowired ApplicationContext context, InvoiceSelect invoiceSelect,
 			List<Company> companyList) {
@@ -269,6 +271,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		panel.setContent(mainLayout);
 		setContent(panel);
 		setModal(true);
+		
 	}
 
 	public void initData() {

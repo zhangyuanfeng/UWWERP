@@ -113,12 +113,12 @@ public class AddPostContractResourceWindow extends Window{
 	
 	private EditPriceWindowForPostContract editPriceWindowForAmend;
 
-	private Label AllcateAmount;
+	//private Label AllcateAmount;
 	
 	private Table provisionalPriceTable;
 	private Table finalPriceTable;
 
-	private TextField AllcateAmountValue;
+	//private TextField AllcateAmountValue;
 
 	private String ResourceOrBatch;
 
@@ -460,7 +460,8 @@ public class AddPostContractResourceWindow extends Window{
 				Notification.show("Incoterms can not be null.");
 				return;
 			}
-
+			save();
+/*
 			if (resourceItem.getContract().getRoleId().getId() != 1) {
 				if (contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()) != null) {
 					if (AllcateAmountValue.getValue().equals("")) {
@@ -492,7 +493,7 @@ public class AddPostContractResourceWindow extends Window{
 				}
 			} else {
 				save();
-			}
+			}*/
 		});
 		
 		CommodityValue.addValueChangeListener(e -> {
@@ -538,7 +539,7 @@ public class AddPostContractResourceWindow extends Window{
 			window.setTextField(CounterpartyResourceValue);
 		});
 
-		AllcateAmountValue.addValidator(
+		/*AllcateAmountValue.addValidator(
 				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
 
 		AllcateAmountValue.addValueChangeListener(e -> {
@@ -557,7 +558,7 @@ public class AddPostContractResourceWindow extends Window{
 				AllcateAmountValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
-		});
+		});*/
 
 		QuantityValue.addValueChangeListener(e -> {
 			try {
@@ -1218,16 +1219,19 @@ public class AddPostContractResourceWindow extends Window{
 			}
 
 			refreshCounterPartyResourceBal(resourceItem);
-
+			
+			int flag = 1;
 			if (resourceItem.getCounterpartyResource() != null) {
 				refreshCounterPartyResourceBal(resourceItem.getCounterpartyResource());
 			}
+			if(flag == 1){
+				if (counterpartyResource != null) {
+					refreshCounterPartyResourceBal(counterpartyResource);
+				}
 
-			if (counterpartyResource != null) {
-				refreshCounterPartyResourceBal(counterpartyResource);
+				commitAfter();
 			}
-
-			commitAfter();
+			
 	}
 	
 	public void commitAfter() {
@@ -1237,7 +1241,7 @@ public class AddPostContractResourceWindow extends Window{
 	}
 
 	
-	public void refreshCounterPartyResourceBal(Contractresource resource) {
+	public int refreshCounterPartyResourceBal(Contractresource resource) {
 		Double useAmount = contractresourceService.findCounterPartyAmnout(resource);
 		if (useAmount != null) {
 			resource.setBalQty(resource.getQuantity() - useAmount);
@@ -1245,6 +1249,12 @@ public class AddPostContractResourceWindow extends Window{
 			resource.setBalQty(resource.getQuantity());
 		}
 		contractresourceService.save(resource);
+		if(resource.getBalQty() < 0){
+			NotificationUtil.error("The Quantity cannot be greater than the Bal Qty");
+			return 0;
+		}
+		contractresourceService.save(resource);
+		return 1;
 	}
 
 	
@@ -1257,8 +1267,8 @@ public class AddPostContractResourceWindow extends Window{
 			CounterParty.setVisible(false);
 			EdidCounterparty.setVisible(false);
 			CounterpartyResourceValue.setVisible(false);
-			AllcateAmount.setVisible(false);
-			AllcateAmountValue.setVisible(false);
+			//AllcateAmount.setVisible(false);
+			//AllcateAmountValue.setVisible(false);
 		} else {
 
 			ResourceOrBatch = "Batch Ref.: ";
@@ -1287,8 +1297,8 @@ public class AddPostContractResourceWindow extends Window{
 			CounterParty.setVisible(false);
 			EdidCounterparty.setVisible(false);
 			CounterpartyResourceValue.setVisible(false);
-			AllcateAmount.setVisible(false);
-			AllcateAmountValue.setVisible(false);
+			//AllcateAmount.setVisible(false);
+			//AllcateAmountValue.setVisible(false);
 		}
 
 		if (resourceItem.getCommodity() != null)
@@ -1339,7 +1349,7 @@ public class AddPostContractResourceWindow extends Window{
 
 		if (resourceItem.getCounterpartyResource() != null) {
 			CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());
-			AllcateAmountValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
+			//AllcateAmountValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
 		}
 		counterpartyResource = resourceItem.getCounterpartyResource();
 
@@ -1498,8 +1508,8 @@ public class AddPostContractResourceWindow extends Window{
 		resouceLayout.addComponent(EdidCounterparty);
 
 
-		AllcateAmount = new Label("Allocate Amount");
-		AllcateAmountValue = new TextField();
+		//AllcateAmount = new Label("Allocate Amount");
+		//AllcateAmountValue = new TextField();
 
 
 		// ******************** Line 3 ****************
@@ -1757,7 +1767,7 @@ public class AddPostContractResourceWindow extends Window{
 		latestShipmentDateValue.setDateFormat("yyyy-MM-dd");
 
 
-		// Latest Arrival Period
+		// Latest Arrival Date
 		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Date");
 		latestArrivalPeriodDateValue = new DateField();
 		latestArrivalPeriodDateValue.setDateFormat("yyyy-MM-dd");
@@ -1798,8 +1808,8 @@ public class AddPostContractResourceWindow extends Window{
 		infoGridLayout.addComponent(BrandValue, 3, 0);
 		infoGridLayout.addComponent(CounterParty, 0, 1);
 		infoGridLayout.addComponent(resouceLayout, 1, 1);
-		infoGridLayout.addComponent(AllcateAmount, 2, 1);
-		infoGridLayout.addComponent(AllcateAmountValue, 3, 1);
+		//infoGridLayout.addComponent(AllcateAmount, 2, 1);
+		//infoGridLayout.addComponent(AllcateAmountValue, 3, 1);
 		infoGridLayout.addComponent(Quantity, 0, 2);
 		infoGridLayout.addComponent(QuantityValue, 1, 2);
 		infoGridLayout.addComponent(ToleranceLayout, 2, 2, 3, 2);

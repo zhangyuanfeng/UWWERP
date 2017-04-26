@@ -73,6 +73,7 @@ public class AddIntentionCommodityWindow extends Window {
 	private ComboBox CommodityValue;
 	private ComboBox BrandValue;
 	private TextField QuantityValue;
+	private TextField commodityNameCnValue;
 	private ComboBox unitValue;
 	private TextField TolerPlusValue;
 	private TextField TolerMinusValue;
@@ -85,8 +86,8 @@ public class AddIntentionCommodityWindow extends Window {
 	private Button CloneCounterparty;
 	private Button submit;
 	private Label ResourceRef;
-	private Label AllcateAmount;
-	private TextField AllcateAmountValue;
+	//private Label AllcateAmount;
+	//private TextField AllcateAmountValue;
 	private String ResourceOrBatch;
 	private Label CounterParty;
 	private ComboBox loadPortValue;
@@ -112,7 +113,7 @@ public class AddIntentionCommodityWindow extends Window {
 		Panel panel = new Panel();
 		setContent(panel);
 
-		//
+		
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
@@ -125,7 +126,7 @@ public class AddIntentionCommodityWindow extends Window {
 		mainLayout.addComponent(ResourceRef);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(4, 11);
+		GridLayout gridLayout = new GridLayout(4, 12);
 		gridLayout.addStyleName("erp-form");
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
@@ -207,6 +208,7 @@ public class AddIntentionCommodityWindow extends Window {
 			}
 		});
 
+		/**去掉此字段
 		// 设置选择资源的分配量
 		AllcateAmount = new Label("Allocate Amount");
 		AllcateAmount.addStyleName("erp-control-label");
@@ -217,12 +219,25 @@ public class AddIntentionCommodityWindow extends Window {
 		AllcateAmountValue.addValidator(
 				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
 		gridLayout.addComponent(AllcateAmountValue, 3, 1);
+		**/
 
+		
+		//资源中文名
+		Label commodityNameCn = new Label("Commodity(CN)");
+		commodityNameCn.addStyleName("erp-control-label");
+		gridLayout.addComponent(commodityNameCn, 0, 2);
+		gridLayout.setComponentAlignment(commodityNameCn, Alignment.MIDDLE_CENTER);
+		commodityNameCnValue = new TextField();
+		commodityNameCnValue.addStyleName("erp-form-control");
+		commodityNameCnValue.setEnabled(false);
+		gridLayout.addComponent(commodityNameCnValue, 1, 2 , 3 ,2);
+		
+		
 		// ******************** Line 3 ****************
 		// 数量
 		Label Quantity = new Label("Quantity");
 		Quantity.addStyleName("erp-control-label");
-		gridLayout.addComponent(Quantity, 0, 2);
+		gridLayout.addComponent(Quantity, 0, 3);
 		gridLayout.setComponentAlignment(Quantity, Alignment.MIDDLE_CENTER);
 		QuantityValue = new TextField();
 		QuantityValue.addStyleName("erp-form-control");
@@ -230,12 +245,12 @@ public class AddIntentionCommodityWindow extends Window {
 		QuantityValue.setRequiredError("Quantity can not be null.");
 		QuantityValue.addValidator(
 				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Quantity is a Double and has 1-3 decimal places."));
-		gridLayout.addComponent(QuantityValue, 1, 2);
+		gridLayout.addComponent(QuantityValue, 1, 3);
 
 		// 浮动
 		CssLayout ToleranceLayout = new CssLayout();
 		ToleranceLayout.addStyleName("erp-form-group erp-form-control-required erp-clearfix");
-		gridLayout.addComponent(ToleranceLayout, 2, 2, 3, 2);
+		gridLayout.addComponent(ToleranceLayout, 2, 3, 3, 3);
 		Label Tolerplus = new Label("+");
 		Tolerplus.setWidth("");
 		Tolerplus.addStyleName("erp-form-label erp-pull-left");
@@ -271,7 +286,7 @@ public class AddIntentionCommodityWindow extends Window {
 		// 重量单位
 		Label unitForm = new Label("Unit");
 		unitForm.addStyleName("erp-control-label");
-		gridLayout.addComponent(unitForm, 0, 3);
+		gridLayout.addComponent(unitForm, 0, 4);
 		gridLayout.setComponentAlignment(unitForm, Alignment.MIDDLE_CENTER);
 		unitValue = new ComboBox();
 		unitValue.addStyleName("erp-form-control");
@@ -287,13 +302,13 @@ public class AddIntentionCommodityWindow extends Window {
 		unitValue.setItemCaptionPropertyId("name");
 		unitValue.setNullSelectionAllowed(false);
 		unitValue.setValue(itemService.findById(ItemConstants.ITEM_WMT));
-		gridLayout.addComponent(unitValue, 1, 3);
+		gridLayout.addComponent(unitValue, 1, 4);
 		
 
 		// Currency
 		Label Currency = new Label("Currency");
 		Currency.addStyleName("erp-control-label");
-		gridLayout.addComponent(Currency, 2, 3);
+		gridLayout.addComponent(Currency, 2, 4);
 		gridLayout.setComponentAlignment(Currency, Alignment.MIDDLE_CENTER);
 		currencyValue = new ComboBox();
 		currencyValue.addStyleName("erp-form-control");
@@ -309,13 +324,13 @@ public class AddIntentionCommodityWindow extends Window {
 		currencyValue.setItemCaptionPropertyId("name");
 		currencyValue.setNullSelectionAllowed(false);
 		currencyValue.setValue(itemService.findById(ItemConstants.ITEM_USD));
-		gridLayout.addComponent(currencyValue, 3, 3);
+		gridLayout.addComponent(currencyValue, 3, 4);
 
 		// ******************** Line 5 ****************
 		// Price Short
 		Label PriceShortForm = new Label("Price Short Form:");
 		PriceShortForm.addStyleName("erp-control-label");
-		gridLayout.addComponent(PriceShortForm, 0, 4);
+		gridLayout.addComponent(PriceShortForm, 0, 5);
 		gridLayout.setComponentAlignment(PriceShortForm, Alignment.MIDDLE_CENTER);
 		PriceShortFormValue = new TextField();
 		PriceShortFormValue.addStyleName("erp-form-control");
@@ -323,25 +338,25 @@ public class AddIntentionCommodityWindow extends Window {
 		PriceShortFormValue.setRequiredError("Price Short Form can not be null.");
 		PriceShortFormValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
-		gridLayout.addComponent(PriceShortFormValue, 1, 4, 3, 4);
+		gridLayout.addComponent(PriceShortFormValue, 1, 5, 3, 5);
 
 		// ******************** Line 6 ****************
 		// Price Details
 		Label priceFormulaLabel = new Label("Price Details");
 		priceFormulaLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(priceFormulaLabel, 0, 5);
+		gridLayout.addComponent(priceFormulaLabel, 0, 6);
 		gridLayout.setComponentAlignment(priceFormulaLabel, Alignment.MIDDLE_CENTER);
 		priceFormulaValue = new TextArea();
 		priceFormulaValue.setWidth("100%");
 		priceFormulaValue.setHeight("60px");
 		priceFormulaValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
-		gridLayout.addComponent(priceFormulaValue, 1, 5, 3, 5);
+		gridLayout.addComponent(priceFormulaValue, 1, 6, 3, 6);
 
 		// Load Port
 		Label loadPortLabel = new Label("Load Port");
 		loadPortLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(loadPortLabel, 0, 6);
+		gridLayout.addComponent(loadPortLabel, 0, 7);
 		gridLayout.setComponentAlignment(loadPortLabel, Alignment.MIDDLE_CENTER);
 		loadPortValue = new ComboBox();
 		loadPortValue.addStyleName("erp-form-control");
@@ -354,12 +369,12 @@ public class AddIntentionCommodityWindow extends Window {
 		loadPortValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		loadPortValue.setItemCaptionPropertyId("name");
 		loadPortValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(loadPortValue, 1, 6);
+		gridLayout.addComponent(loadPortValue, 1, 7);
 
 		// Discharging Port
 		Label dischargingPortLabel = new Label("Discharging Port");
 		dischargingPortLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(dischargingPortLabel, 2, 6);
+		gridLayout.addComponent(dischargingPortLabel, 2, 7);
 		gridLayout.setComponentAlignment(dischargingPortLabel, Alignment.MIDDLE_CENTER);
 		dischargingPortValue = new ComboBox();
 		dischargingPortValue.addStyleName("erp-form-control");
@@ -372,17 +387,17 @@ public class AddIntentionCommodityWindow extends Window {
 		dischargingPortValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		dischargingPortValue.setItemCaptionPropertyId("name");
 		dischargingPortValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(dischargingPortValue, 3, 6);
+		gridLayout.addComponent(dischargingPortValue, 3, 7);
 
 		// Load port Laycan Start
 		Label laycanStartDateLabel = new Label("Laycan Start Date");
 		laycanStartDateLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(laycanStartDateLabel, 0, 7);
+		gridLayout.addComponent(laycanStartDateLabel, 0, 8);
 		gridLayout.setComponentAlignment(laycanStartDateLabel, Alignment.MIDDLE_CENTER);
 		laycanStartDateValue = new DateField();
 		laycanStartDateValue.addStyleName("erp-form-control");
 		laycanStartDateValue.setDateFormat("yyyy-MM-dd");
-		gridLayout.addComponent(laycanStartDateValue, 1, 7);
+		gridLayout.addComponent(laycanStartDateValue, 1, 8);
 
 		laycanStartDateValue.addValueChangeListener(e -> {
 			if (laycanStartDateValue.getValue() != null) {
@@ -426,12 +441,12 @@ public class AddIntentionCommodityWindow extends Window {
 		// Load port Laycan End
 		Label laycanEndDateLabel = new Label("Laycan End Date");
 		laycanEndDateLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(laycanEndDateLabel, 2, 7);
+		gridLayout.addComponent(laycanEndDateLabel, 2, 8);
 		gridLayout.setComponentAlignment(laycanEndDateLabel, Alignment.MIDDLE_CENTER);
 		laycanEndDateValue = new DateField();
 		laycanEndDateValue.addStyleName("erp-form-control");
 		laycanEndDateValue.setDateFormat("yyyy-MM-dd");
-		gridLayout.addComponent(laycanEndDateValue, 3, 7);
+		gridLayout.addComponent(laycanEndDateValue, 3, 8);
 
 		laycanEndDateValue.addValueChangeListener(e -> {
 			if (laycanEndDateValue.getValue() != null) {
@@ -471,12 +486,12 @@ public class AddIntentionCommodityWindow extends Window {
 		// Latest shipment Date
 		Label latestShipmentDateLabel = new Label("Latest Shipment Date");
 		latestShipmentDateLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(latestShipmentDateLabel, 0, 8);
+		gridLayout.addComponent(latestShipmentDateLabel, 0, 9);
 		gridLayout.setComponentAlignment(latestShipmentDateLabel, Alignment.MIDDLE_CENTER);
 		latestShipmentDateValue = new DateField();
 		latestShipmentDateValue.addStyleName("erp-form-control");
 		latestShipmentDateValue.setDateFormat("yyyy-MM-dd");
-		gridLayout.addComponent(latestShipmentDateValue, 1, 8);
+		gridLayout.addComponent(latestShipmentDateValue, 1, 9);
 
 		latestShipmentDateValue.addValueChangeListener(e -> {
 			if (latestShipmentDateValue.getValue() != null) {
@@ -513,15 +528,15 @@ public class AddIntentionCommodityWindow extends Window {
 
 		});
 
-		// Latest Arrival Period
+		// Latest Arrival Date
 		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Date");
 		latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(latestArrivalPeriodDateLabel, 2, 8);
+		gridLayout.addComponent(latestArrivalPeriodDateLabel, 2, 9);
 		gridLayout.setComponentAlignment(latestArrivalPeriodDateLabel, Alignment.MIDDLE_CENTER);
 		latestArrivalPeriodDateValue = new DateField();
 		latestArrivalPeriodDateValue.addStyleName("erp-form-control");
 		latestArrivalPeriodDateValue.setDateFormat("yyyy-MM-dd");
-		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 8);
+		gridLayout.addComponent(latestArrivalPeriodDateValue, 3, 9);
 
 		latestArrivalPeriodDateValue.addValueChangeListener(e -> {
 			if (latestArrivalPeriodDateValue.getValue() != null) {
@@ -561,7 +576,7 @@ public class AddIntentionCommodityWindow extends Window {
 		// Incoterms
 		Label incotermsLabel = new Label("Incoterms");
 		incotermsLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(incotermsLabel, 0, 9);
+		gridLayout.addComponent(incotermsLabel, 0, 10);
 		gridLayout.setComponentAlignment(incotermsLabel, Alignment.MIDDLE_CENTER);
 		incotermsValue = new ComboBox();
 		incotermsValue.setRequired(true);
@@ -576,17 +591,17 @@ public class AddIntentionCommodityWindow extends Window {
 		incotermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		incotermsValue.setItemCaptionPropertyId("name");
 		incotermsValue.setNullSelectionAllowed(false);
-		gridLayout.addComponent(incotermsValue, 1, 9);
+		gridLayout.addComponent(incotermsValue, 1, 10);
 
 		// Notes
 		Label memoLabel = new Label("Notes");
 		memoLabel.addStyleName("erp-control-label");
-		gridLayout.addComponent(memoLabel, 0, 10);
+		gridLayout.addComponent(memoLabel, 0, 11);
 		gridLayout.setComponentAlignment(memoLabel, Alignment.MIDDLE_CENTER);
 		memoValue = new TextArea();
 		memoValue.setWidth("100%");
 		memoValue.setHeight("60px");
-		gridLayout.addComponent(memoValue, 1, 10, 3, 10);
+		gridLayout.addComponent(memoValue, 1, 11, 3, 11);
 
 		// 提交
 		submit = new Button("Submit");
@@ -609,8 +624,8 @@ public class AddIntentionCommodityWindow extends Window {
 			EdidCounterparty.setVisible(false);
 			CloneCounterparty.setVisible(false);
 			CounterpartyResourceValue.setVisible(false);
-			AllcateAmount.setVisible(false);
-			AllcateAmountValue.setVisible(false);
+			//AllcateAmount.setVisible(false);
+			//AllcateAmountValue.setVisible(false);
 		} else {
 			ResourceOrBatch = "Batch Ref.: ";
 			EdidCounterparty.setEnabled(true);
@@ -618,11 +633,12 @@ public class AddIntentionCommodityWindow extends Window {
 			EdidCounterparty.setVisible(true);
 			CloneCounterparty.setVisible(true);
 			CounterpartyResourceValue.setVisible(true);
-			AllcateAmount.setVisible(true);
-			AllcateAmountValue.setVisible(true);
+			//AllcateAmount.setVisible(true);
+			//AllcateAmountValue.setVisible(true);
 		}
 		if (resourceItem.getCommodity() != null)
 			CommodityValue.setValue(resourceItem.getCommodity().getGroup());
+			commodityNameCnValue.setValue(resourceItem.getCommodity().getGroup().getDescription());
 		if (resourceItem.getResourceRef() != null) {
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getResourceRef());
 		} else {
@@ -639,7 +655,7 @@ public class AddIntentionCommodityWindow extends Window {
 		unitValue.setValue(resourceItem.getUint());
 		if (resourceItem.getCounterpartyResource() != null) {
 			CounterpartyResourceValue.setValue(resourceItem.getCounterpartyResource().getResourceRef());
-			AllcateAmountValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
+			//AllcateAmountValue.setValue(NumberUtils.doubleToString(resourceItem.getQuantity()));
 		}
 
 		if (resourceItem.getPriceDetail() == null || resourceItem.getPriceDetail().equals(""))
@@ -687,7 +703,7 @@ public class AddIntentionCommodityWindow extends Window {
 			editIntentionCounterpartyResourceWindow.setTextField(CounterpartyResourceValue);
 		});
 
-		AllcateAmountValue.addValueChangeListener(e -> {
+		/*AllcateAmountValue.addValueChangeListener(e -> {
 			try {
 				String str = AllcateAmountValue.getValue();
 				String newStr = AllcateAmountValue.getValue().trim().replaceAll(",", "");
@@ -703,7 +719,7 @@ public class AddIntentionCommodityWindow extends Window {
 				AllcateAmountValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
-		});
+		});*/
 
 		QuantityValue.addValueChangeListener(e -> {
 			try {
@@ -794,59 +810,63 @@ public class AddIntentionCommodityWindow extends Window {
 				return;
 			}
 			
-
-			if (resourceItem.getContract().getRoleId().getId() != 1) {
+			save();
+			
+			/*if (resourceItem.getContract().getRoleId().getId() != 1) {
 				if (contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()) != null) {
 					Double allocateValue = new Double(
-							AllcateAmountValue.getValue() == null || AllcateAmountValue.getValue().equals("") ? "0"
-									: AllcateAmountValue.getValue());
-					Double amount = new Double(QuantityValue.getValue() == null || QuantityValue.getValue().equals("")
-							? "0" : QuantityValue.getValue());
-					if (allocateValue > amount) {
-						Notification.show("Allocate Amount Cannot Greater Than Batch Amount");
-					} else if (allocateValue < amount) {
-						Notification
-								.show("Allocate Amount Less Than Batch Amount, Balance Amount will create a new Batch");
-						/*
-						 * QuantityValue.setValue(AllcateAmountValue.getValue())
-						 * ; save(); Contractresource newbatch = new
-						 * Contractresource();
-						 * newbatch.setCommodity(resourceItem.getCommodity());
-						 * newbatch.setQuantity(amount - allocateValue);
-						 * newbatch.setUint(resourceItem.getUint());
-						 * newbatch.setTolerancePlus(resourceItem.
-						 * getTolerancePlus());
-						 * newbatch.setToleranceMinus(resourceItem.
-						 * getToleranceMinus());
-						 * newbatch.setPriceDetail(resourceItem.getPriceDetail()
-						 * );
-						 * newbatch.setPriceFormula(resourceItem.getPriceFormula
-						 * ());
-						 * newbatch.setCurrency(resourceItem.getCurrency());
-						 * newbatch.setUint(resourceItem.getUint());
-						 * newbatch.setContract(resourceItem.getContract());
-						 * newbatch.setIncoterms(resourceItem.getIncoterms());
-						 * newbatch.setLoadPort(resourceItem.getLoadPort());
-						 * newbatch.setDischargingPort(resourceItem.
-						 * getDischargingPort());
-						 * newbatch.setLatestArrivalPeriodDate(resourceItem.
-						 * getLatestArrivalPeriodDate());
-						 * newbatch.setLatestShipmentDate(resourceItem.
-						 * getLatestShipmentDate());
-						 * newbatch.setMemo(resourceItem.getMemo()); newbatch =
-						 * contractresourceService.save(newbatch);
-						 * contractresourcePriceService.copyPrice(resourceItem,
-						 * newbatch);
-						 */
-					} else {
-						save();
-					}
+					AllcateAmountValue.getValue() == null || AllcateAmountValue.getValue().equals("") ? "0"
+							: AllcateAmountValue.getValue());
+			Double amount = new Double(QuantityValue.getValue() == null || QuantityValue.getValue().equals("")
+					? "0" : QuantityValue.getValue());
+			if (allocateValue > amount) {
+				Notification.show("Allocate Amount Cannot Greater Than Batch Amount");
+			} else if (allocateValue < amount) {
+				Notification
+						.show("Allocate Amount Less Than Batch Amount, Balance Amount will create a new Batch");
+				
+				 * QuantityValue.setValue(AllcateAmountValue.getValue());
+				 * save();
+				 * Contractresource newbatch = new
+				 * Contractresource();
+				 * newbatch.setCommodity(resourceItem.getCommodity());
+				 * newbatch.setQuantity(amount - allocateValue);
+				 * newbatch.setUint(resourceItem.getUint());
+				 * newbatch.setTolerancePlus(resourceItem.
+				 * getTolerancePlus());
+				 * newbatch.setToleranceMinus(resourceItem.
+				 * getToleranceMinus());
+				 * newbatch.setPriceDetail(resourceItem.getPriceDetail()
+				 * );
+				 * newbatch.setPriceFormula(resourceItem.getPriceFormula
+				 * ());
+				 * newbatch.setCurrency(resourceItem.getCurrency());
+				 * newbatch.setUint(resourceItem.getUint());
+				 * newbatch.setContract(resourceItem.getContract());
+				 * newbatch.setIncoterms(resourceItem.getIncoterms());
+				 * newbatch.setLoadPort(resourceItem.getLoadPort());
+				 * newbatch.setDischargingPort(resourceItem.
+				 * getDischargingPort());
+				 * newbatch.setLatestArrivalPeriodDate(resourceItem.
+				 * getLatestArrivalPeriodDate());
+				 * newbatch.setLatestShipmentDate(resourceItem.
+				 * getLatestShipmentDate());
+				 * newbatch.setMemo(resourceItem.getMemo()); newbatch =
+				 * contractresourceService.save(newbatch);
+				 * contractresourcePriceService.copyPrice(resourceItem,
+				 * newbatch);
+				 
+			} else {
+				save();
+			}
 				} else {
 					save();
 				}
 			} else {
 				save();
-			}
+			}*/
+			
+			
 		});
 
 		CommodityValue.addValueChangeListener(e -> {
@@ -856,6 +876,9 @@ public class AddIntentionCommodityWindow extends Window {
 			BrandValue.setContainerDataSource(CommodityValueContainer);
 			BrandValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			BrandValue.setItemCaptionPropertyId("name");
+			
+			Item it = (Item)CommodityValue.getValue();
+			commodityNameCnValue.setValue(it.getDescription());
 		});
 
 	}
@@ -986,16 +1009,21 @@ public class AddIntentionCommodityWindow extends Window {
 
 		refreshCounterPartyResourceBal(resourceItem);
 
+		int flag = 1;
 		if (resourceItem.getCounterpartyResource() != null) {
-			refreshCounterPartyResourceBal(resourceItem.getCounterpartyResource());
+			flag = refreshCounterPartyResourceBal(resourceItem.getCounterpartyResource());
+			
 		}
-		if (counterpartyResource != null) {
-			refreshCounterPartyResourceBal(counterpartyResource);
+		if(flag == 1){
+			if (counterpartyResource != null) {
+				refreshCounterPartyResourceBal(counterpartyResource);
+			}
+			commitAfter();
 		}
-		commitAfter();
-	}
+		
+		}
 
-	public void refreshCounterPartyResourceBal(Contractresource resource) {
+	public int refreshCounterPartyResourceBal(Contractresource resource) {
 		Double useAmount = contractresourceService.findCounterPartyAmnout(resource);
 		if (useAmount != null) {
 			resource.setBalQty(resource.getQuantity() - useAmount);
@@ -1003,6 +1031,7 @@ public class AddIntentionCommodityWindow extends Window {
 			resource.setBalQty(resource.getQuantity());
 		}
 		contractresourceService.save(resource);
+		return 1;
 	}
 
 	public void commitAfter() {
@@ -1019,8 +1048,9 @@ public class AddIntentionCommodityWindow extends Window {
 			CounterParty.setVisible(false);
 			EdidCounterparty.setVisible(false);
 			CounterpartyResourceValue.setVisible(false);
-			AllcateAmount.setVisible(false);
-			AllcateAmountValue.setVisible(false);
+			CloneCounterparty.setVisible(false);
+			//AllcateAmount.setVisible(false);
+			//AllcateAmountValue.setVisible(false);
 		} else {
 			ResourceOrBatch = "Batch Ref.: ";
 		}

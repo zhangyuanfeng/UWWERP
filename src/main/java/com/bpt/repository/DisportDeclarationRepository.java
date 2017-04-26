@@ -2,6 +2,7 @@ package com.bpt.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
@@ -20,8 +21,8 @@ public interface DisportDeclarationRepository extends CrudRepository<DisportDecl
 
 	public List<DisportDeclaration> findByResource(Contractresource contractresource);
 
-	public DisportDeclaration findByResourceAndPortName(Contractresource contractresource, String portName);
+	public List<DisportDeclaration> findByResourceAndPortName(Contractresource contractresource, String portName);
 
-	public DisportDeclaration findByResourceCounterpartyResourceAndPortName(Contractresource contractresource,
+	public List<DisportDeclaration> findByResourceCounterpartyResourceAndPortName(Contractresource contractresource,
 			String portName);
 }

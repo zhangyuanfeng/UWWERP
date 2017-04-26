@@ -879,15 +879,26 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			billLadingService.save(bill);
 			bLResourceMappingService.save(mapping);
 
-			ResourceComponent newresourcecomponentEvent = new ResourceComponent();
-			newresourcecomponentEvent.setContractresource(mapping.getContractResource());
+
 			PriceIndex priceComponent = new PriceIndex();
-			priceComponent.setId(ItemConstants.PRICE_INDEX_WMT);
-			newresourcecomponentEvent.setPriceComponent(priceComponent);
-			newresourcecomponentEvent.setBl(bill);
-			newresourcecomponentEvent.setComponentName(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
-			newresourcecomponentEvent.setValue(bill.getWeight());
-			resourceComponentService.save(newresourcecomponentEvent);
+					priceComponent.setId(ItemConstants.PRICE_INDEX_WMT);
+			
+			ResourceComponent resourcecomponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent
+					(mapping.getContractResource(), bill, null, priceComponent);
+			
+			if(resourcecomponent!=null){
+				resourcecomponent.setComponentName(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
+				resourcecomponent.setValue(bill.getWeight());
+				resourceComponentService.save(resourcecomponent);
+			}else{
+				ResourceComponent newresourcecomponentEvent = new ResourceComponent();
+				newresourcecomponentEvent.setContractresource(mapping.getContractResource());
+				newresourcecomponentEvent.setPriceComponent(priceComponent);
+				newresourcecomponentEvent.setBl(bill);
+				newresourcecomponentEvent.setComponentName(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());
+				newresourcecomponentEvent.setValue(bill.getWeight());
+				resourceComponentService.save(newresourcecomponentEvent);
+			}
 
 		}
 

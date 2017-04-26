@@ -51,11 +51,14 @@ public class EditPriceFormulaWindow extends Window  {
 	private Button back;
 	
 	private ApplicationContext context;
+	
+	private TextField PriceFormula;
 
-	public EditPriceFormulaWindow(@Autowired ApplicationContext context) {
+	public EditPriceFormulaWindow(@Autowired ApplicationContext context,TextField PriceFormula) {
 		super(); // Set window caption			
 		center();
 		
+		this.PriceFormula = PriceFormula;
 		this.context = context;
 		priceComponentService = context.getBean(PriceComponentService.class);
 		itemService =  context.getBean(ItemService.class);
@@ -191,12 +194,9 @@ public class EditPriceFormulaWindow extends Window  {
 		mainLayout.addComponents(submitButton);
 		mainLayout.setComponentAlignment(submitButton, Alignment.MIDDLE_CENTER);
 		
-		submitButton.addClickListener(e -> {
-			
+		submitButton.addClickListener(e -> {		
 			submitButton.setEnabled(false);
-			
-			ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-			view.getMainSheet().getAddShipPartyWindow().getEditPriceComponentWindow().refreshPriceFormula(newExpression.getValue());
+			PriceFormula.setValue(newExpression.getValue());
 			close();
 		});
 		

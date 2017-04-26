@@ -465,9 +465,17 @@ public class ViewPriceComponentQPWindow extends Window {
 		Date LabelValue = new Date();
 		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Load_Port_Nor_date){
 			contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
-					elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
+						elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
 			if(contractShipmentEvent.size()>0){
 				LabelValue = contractShipmentEvent.get(0).getEventTime();
+			}else{
+				contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
+						elementData.getContractResourcePrice().getContractResource().getCounterpartyResource(), itemService.findById(ItemConstants.ITEM_Load_Port_Nor));
+				if(contractShipmentEvent.size()>0){	
+					LabelValue = contractShipmentEvent.get(0).getEventTime();
+				}else{
+					LabelValue = null;
+				}
 			}
 		}
 		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_Discharge_Port_Nor_date){
@@ -475,6 +483,14 @@ public class ViewPriceComponentQPWindow extends Window {
 					elementData.getContractResourcePrice().getContractResource(), itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
 			if(contractShipmentEvent.size()>0){
 				LabelValue = contractShipmentEvent.get(0).getEventTime();
+			}else{
+				contractShipmentEvent = contractShipmentEventService.findByContractresourceAndSubeventType(
+					elementData.getContractResourcePrice().getContractResource().getCounterpartyResource(), itemService.findById(ItemConstants.ITEM_Discharge_Port_Nor));
+				if(contractShipmentEvent.size()>0){	
+					LabelValue = contractShipmentEvent.get(0).getEventTime();
+				}else{
+					LabelValue = null;
+				}
 			}
 		}
 		if(elementData.getReferenceEventId().getId() == ItemConstants.ITEM_BL_date){

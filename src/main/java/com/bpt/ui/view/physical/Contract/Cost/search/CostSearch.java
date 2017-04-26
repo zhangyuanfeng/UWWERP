@@ -67,6 +67,7 @@ public class CostSearch extends CustomComponent {
 	private Button setCostRequest;
 	private Button addCost;
 	private Button costCancel;
+	private PagedFilterTable<IndexedContainer> table ;
 
 	private CostRequest costRequest = new CostRequest();
 
@@ -84,6 +85,7 @@ public class CostSearch extends CustomComponent {
 
 		container.removeAllItems();
 		container.addAll(costResponses);
+		table.setPageLength(container.size());
 	}
 
 	@PostConstruct
@@ -128,7 +130,7 @@ public class CostSearch extends CustomComponent {
 
 	// 可过滤表格
 	private PagedFilterTable<IndexedContainer> buildPagedFilterTable() {
-		PagedFilterTable<IndexedContainer> table = new PagedFilterTable<IndexedContainer>();
+		table = new PagedFilterTable<IndexedContainer>();
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
@@ -209,7 +211,15 @@ public class CostSearch extends CustomComponent {
 									}
 								}
 								
-								if (!sb.toString().equals("")) {
+								if (sb.toString().equals("")) {
+									// 选取
+									Item item = itemService.findById(ItemConstants.ITEM_COST_CANCEL);
+									ContractCost cost = contractCostService.findById(costResponse.getCostId());
+									cost.setStatus(item);
+									contractCostService.save(cost);
+
+									refresh(item);
+								} else {
 									NotificationUtil.error(
 											"The Cost associated invoice("+ sb.toString() +") is not cancelled and can not be cancelled.");
 									return;
@@ -222,7 +232,6 @@ public class CostSearch extends CustomComponent {
 								contractCostService.save(cost);
 
 								refresh(item);
-
 							}
 						}
 					});
@@ -260,7 +269,7 @@ public class CostSearch extends CustomComponent {
 		table.setColumnHeader("operationUserName", "Operation user");
 		table.setColumnHeader("paymentRoleName", "Payment Role");
 		table.setColumnHeader("action", "Action");
-
+		
 		// 控制排序和字段
 		table.setVisibleColumns("statusName", "costTypeName", "settlementCompanyCode", "price", "amount", "resourceRef",
 				"vesselName", "dischargePort", "contractRef", "counterCompanyCode", "applyDate", "operationUserName","paymentRoleName",

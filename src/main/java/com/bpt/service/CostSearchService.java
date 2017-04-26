@@ -29,12 +29,21 @@ public class CostSearchService {
 				+ " FROM contract_cost AS cc" + " LEFT JOIN item AS si ON cc.cost_status = si.id"
 				+ " LEFT JOIN item AS ti ON cc.cost_type = ti.id" + " LEFT JOIN item AS pi ON cc.payment_role = pi.id"
 				+ " LEFT JOIN contractresource AS r ON cc.contractresource_id = r.id"
-				+ " LEFT JOIN contract AS c ON c.id = r.contract_id" + " LEFT JOIN item AS ri ON ri.id = c.role_id"
+				+ " LEFT JOIN contract AS c ON c.id = cc.contract_id" + " LEFT JOIN item AS ri ON ri.id = c.role_id"
 				+ " LEFT JOIN company AS cp ON cp.id = c.counterparty_id"
 				+ " LEFT JOIN company AS sp ON sp.id = c.ship_counterparty_id"
 				+ " LEFT JOIN contract_shipment_event AS cse ON cse.contractresource_id = r.id AND cse.event_id = 170"
 				+ " LEFT JOIN ship AS vs ON vs.id = cse.vessel_id"
 				+ " LEFT JOIN `port` AS pt ON pt.id = r.discharging_port_id"
+				+ " LEFT JOIN ("
+				+ " SELECT DISTINCT(contract_invoice_detail.cost_id) AS 'costid',invoice.invoiceid,invoice.payment_role_id"
+				+ " FROM contract_invoice_detail"
+				+ " LEFT JOIN ("
+				+ "		SELECT contract_payment_detail.contract_invoice_id AS 'invoiceid',contract_payment.id,contract_payment.payment_role_id"
+				+ "		FROM contract_payment"
+				+ "		INNER JOIN contract_payment_detail ON contract_payment_detail.payment_id=contract_payment.id"
+				+ " ) invoice ON invoice.invoiceid = contract_invoice_detail.invoice_id"
+				+ " ) AS payment ON payment.costid=cc.id"
 				+ " LEFT JOIN `user` AS us ON us.id = cc.create_by " + "WHERE 1 = 1";
 
 		// 添加搜索条件
@@ -62,7 +71,8 @@ public class CostSearchService {
 		if (request.getVesselName() != null)
 			sql += " and vs.name = '" + request.getVesselName().getName() + "'";
 		if (request.getCostRole() != null)
-			sql += " and c.role_id = " + request.getCostRole().getId();
+			sql += " and payment.payment_role_id = " + request.getCostRole().getId();
+//			sql += " and c.role_id = " + request.getCostRole().getId();
 
 		if (request.getInvoiceRef() != null)
 			sql += " and cc.id in (SELECT DISTINCT(cid.cost_id) FROM contract_invoice as ci"

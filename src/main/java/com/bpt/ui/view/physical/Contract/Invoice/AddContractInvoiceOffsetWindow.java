@@ -3,7 +3,6 @@ package com.bpt.ui.view.physical.Contract.Invoice;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -17,9 +16,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
-import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
-import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceOffsetService;
@@ -86,7 +83,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 		if (contract != null)
 			contractRefValue.setValue(contract.getContractId());
 		if (counterparty != null) {
-//			companyComboBox.setEnabled(false);
+			//			companyComboBox.setEnabled(false);
 			companyComboBox.setValue(counterparty);
 		}
 
@@ -109,11 +106,16 @@ public class AddContractInvoiceOffsetWindow extends Window {
 			List<ContractInvoice> contractInvoices = contractInvoiceService
 					.findByInvoiceByCompanyAndContract(companyCode, contractId);
 
-			for (ContractInvoice contractInvoice : contractInvoices) {
+			for (ContractInvoice contractInvo : contractInvoices) {
 				// 自己不再关联自己
-				if (contractInvoice.getId().equals(this.contractInvoice.getId()))
+				if (contractInvo.getId().equals(this.contractInvoice.getId()))
 					continue;
-				invoiceContainer.addItem(contractInvoice);
+				// Offset发票只能选择相同Payment_Role的发票Offset
+				if(contractInvoice.getPaymentRole().getName().equals(contractInvo.getPaymentRole().getName())){
+					invoiceContainer.addItem(contractInvo);
+				}
+				
+				
 			}
 		});
 		submit.addClickListener(e -> {
@@ -124,7 +126,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 				int line = 1;
 				for (ContractInvoice invoice : invoiceContainer.getItemIds()) {
 					Company counterParty = invoice.getCounterpartyId();
-					
+
 					if (tempMap.containsKey(invoice.getId())) {
 						if (count == 0) {
 							if (counterParty != null)
@@ -140,27 +142,27 @@ public class AddContractInvoiceOffsetWindow extends Window {
 								return ;
 							}
 						}
-						
+
 						count ++;
 					}
-					
+
 					line ++;
 				}
-				
+
 				if (!StringUtils.isTrimEmpty(companyName) && counterparty != null && counterparty.getId() != null
 						&& !StringUtils.equals(companyName, counterparty.getCompanyCode())) {
 					submit.setEnabled(true);
 					Notification.show("The selected company is not the same as the invoice Counterparty.");
 					return ;
 				}
-				
+
 				List<ContractInvoiceOffset> contractInvoiceOffsets = new ArrayList<>();
-				
+
 				Set<ContractInvoice> existSet = new HashSet<ContractInvoice>();
 				for (ContractInvoiceOffset selectInvoiceOffset : this.selectInvoiceOffsetList) {
 					existSet.add(selectInvoiceOffset.getLinkContractInvoice());
 				}
-				
+
 				Set<Entry<Integer, ContractInvoice>> entrys = tempMap.entrySet();
 				for (Entry<Integer, ContractInvoice> entry : entrys) {
 					count ++;
@@ -171,7 +173,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 						contractInvoiceOffsets.add(contractInvoiceOffset);
 					}
 				}
-				
+
 				linkInvoiceSelect.initLinkInvoiceData(contractInvoiceOffsets);
 			} catch (Exception se) {
 				se.printStackTrace();
@@ -277,7 +279,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 				return new Label(contractInvoice.getInvoiceStatusId().getName());
 			}
 		});
-		
+
 		invoiceTable.addGeneratedColumn("currency", new ColumnGenerator() {
 
 			@Override

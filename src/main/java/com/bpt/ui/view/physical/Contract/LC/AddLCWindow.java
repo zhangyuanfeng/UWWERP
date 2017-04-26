@@ -15,6 +15,8 @@ import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.activiti.engine.TaskService;
 import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.runtime.ProcessInstance;
+import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
@@ -26,16 +28,13 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Place;
-import com.bpt.entity.PriceIndex;
-import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.PlaceService;
-import com.bpt.service.PriceComponentService;
-import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -119,8 +118,8 @@ public class AddLCWindow extends Window {
 
 	private LCResourceService lcResourceService;
 	
-	private PriceComponentService priceComponentService;
-	private ResourceComponentService resourceComponentService;
+	//private PriceComponentService priceComponentService;
+	//private ResourceComponentService resourceComponentService;
 
 	private Table table;
 
@@ -161,7 +160,7 @@ public class AddLCWindow extends Window {
 
 		lcResourceService = context.getBean(LCResourceService.class);
 
-		LcResourceMappingList = new Vector(); 
+		LcResourceMappingList = new Vector<LcResourceMapping>(); 
 
 		repositoryService = context.getBean(RepositoryService.class);
 
@@ -169,8 +168,8 @@ public class AddLCWindow extends Window {
 
 		taskService = context.getBean(TaskService.class);
 		
-		priceComponentService = context.getBean(PriceComponentService.class);
-		resourceComponentService = context.getBean(ResourceComponentService.class);
+		//priceComponentService = context.getBean(PriceComponentService.class);
+		//resourceComponentService = context.getBean(ResourceComponentService.class);
 		
 		//Panel panel = new Panel();
 		//panel.setContent(mainLayout);
@@ -201,6 +200,7 @@ public class AddLCWindow extends Window {
 		ImportedValue.setRequiredError("Import/Export can not be null.");
 		ImportedValue.addItem("Import");
 		ImportedValue.addItem("Export");
+		ImportedValue.setValue("Import");
 		ImportedValue.addStyleName("horizontal");
 
 		Label RequestDate = new Label("Request Date");
@@ -289,7 +289,6 @@ public class AddLCWindow extends Window {
 		BeneficiaryValue.setContainerDataSource(BeneficiaryValueContainer);
 		BeneficiaryValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		BeneficiaryValue.setItemCaptionPropertyId("companyCode");	
-
 		BeneficiaryValue.addValueChangeListener(e -> {
 			try {
 				BeneficiaryValue.validate();
@@ -600,13 +599,13 @@ public class AddLCWindow extends Window {
 		LCAmountLayout.addComponent(percent);
 		LCAmountLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
 
-		Label LCAmountCalculation = new Label("L/C Amount Calculation");
+		Label LCAmountCalculation = new Label("L/C Amount Remark");
 		LCAmountCalculation.addStyleName("erp-form-label");
 		LCAmountCalculationValue = new TextField();
 		LCAmountCalculationValue.addStyleName("erp-form-control");
 		LCAmountCalculationValue.setRequired(true);
-		LCAmountCalculationValue.setRequiredError("L/C Amount Calculation can not be null.");
-		LCAmountCalculationValue.addValidator(new StringLengthValidator("The L/C Amount Calculation must be 1-255 characters.", 1, 255, false));
+		LCAmountCalculationValue.setRequiredError("L/C Amount Rmeark can not be null.");
+		LCAmountCalculationValue.addValidator(new StringLengthValidator("The L/C Amount Remark must be 1-255 characters.", 1, 255, false));
 
 		LCAmountCalculationValue.addValueChangeListener(e -> {
 			try {
@@ -1026,12 +1025,12 @@ public class AddLCWindow extends Window {
 		// 保存
 		save.addClickListener(e -> {
 			save.setEnabled(false);
-			//判断必输项
+/*			//判断必输项  保存draft时不必输项验证 BE-560
 			if(!judgment()){
 				save.setEnabled(true);
 				return;
 			}
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+*/			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 			if(lc == null){
 				lc = new Letterofcredit();
@@ -1246,8 +1245,68 @@ public class AddLCWindow extends Window {
 
 			commitAfter();						
 		});
+		
+		resubmit.addClickListener(e->{
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
+					.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list();
+			for (Task task : taskList) {
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "ReSubmit");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
+
+			commitAfter();	
+		});
+		
+		cancel.addClickListener(e->{
+				LCCancelMessagBox();
+		});
 	}
 
+	public void LCCancelMessagBox() {
+		// 消息提示框
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Do You Want to Cancel this LC?");
+		box.setYesBtnEvent(e -> {
+			// 保存的提示确认框
+			box.close();
+
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
+					.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list();
+			for (Task task : taskList) {
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "Delete");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
+
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("LCConfirm").latestVersion().singleResult();
+			if (taskList.size() == 0) {
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+				variables.put("eventType", "LC");
+				variables.put("eventAction", "Delete");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(lc.getId()).toString());
+
+				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+						variables);
+			}
+			
+			commitAfter();	
+
+		});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
+		UI.getCurrent().addWindow(box);
+	}
+	
 	private Table buildTable() {
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
@@ -1255,26 +1314,13 @@ public class AddLCWindow extends Window {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-//		table.setColumnHeader("contractRef","Contract Ref");
 		table.setColumnHeader("resourceRef","Resource Ref");
 		table.setColumnHeader("quantity","Total Quantity");
 		table.setColumnHeader("allquantity","Quantity");
 		table.setColumnHeader("price","Provisional Price");
-		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
-		table.setColumnHeader("dryPrice","Dry Metric Ton Price");
-		//		table.setColumnHeader("totalamount","Total Amount");
-		//		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
+		table.setColumnHeader("ppCalculation","Provisional Price Remark");
+		table.setColumnHeader("priceUint","Uint Settlement");
 
-/*		table.addGeneratedColumn("contractRef", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				return new Label(elementData.getResource().getResourceRef());
-
-			}
-		});
-*/
 		table.addGeneratedColumn("resourceRef", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
@@ -1335,46 +1381,19 @@ public class AddLCWindow extends Window {
 			}
 		});
 		
-		table.addGeneratedColumn("dryPrice", new ColumnGenerator()
-		{ // or instead of "Action" you can add ""
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				
-				BigDecimal priceValue = new BigDecimal(0);
-				if (elementData.getAmount() != null)
-					priceValue = new BigDecimal(elementData.getAmount());
-				
-				PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
-	    		ResourceComponent unitComponent = 
-	    				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(elementData.getResource(), "Contract Value", unitIndex);
-	    		
-	    		BigDecimal moisture = new BigDecimal(0);
-	    		if (unitComponent != null && unitComponent.getValue() != null)
-	    			moisture = new BigDecimal(unitComponent.getValue());
-	    		
-	    		moisture = new BigDecimal(100).subtract(moisture);
-	    		BigDecimal dryPriceValue = priceValue.multiply(new BigDecimal(100)).divide(moisture, 2, BigDecimal.ROUND_HALF_UP);
-	    		
-				return new Label(dryPriceValue.toString());
-
-			}
-		});
-
-		/*		table.addGeneratedColumn("totalamount", new ColumnGenerator()
+		table.addGeneratedColumn("priceUint", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
 		    @Override
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
-		    		Double totalAmount = elementData.getAmount()*elementData.getQunatity();
-		    		DecimalFormat format = new DecimalFormat("#.00");
-		    		return new Label(format.format(totalAmount));
-
+		    	if (elementData.getResource().getPriceUint() != null)
+		    		return new Label();
+		    	else 
+		    		return new Label(elementData.getResource().getPriceUint().getName());
 		    }
 		});
-		 */		
-		//		table.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation", "latestShipmentDate");
-		table.setVisibleColumns("resourceRef","quantity","allquantity", "price","ppCalculation","dryPrice");
+	
+		table.setVisibleColumns("resourceRef","quantity","allquantity", "price","ppCalculation","priceUint");
 		table.setPageLength(table.getItemIds().size());
 
 		return table;
@@ -1496,6 +1515,7 @@ public class AddLCWindow extends Window {
 		}
 		
 		PlaceOfExpiryValue.setValue(lc.getPlaceOfExpiry());
+		System.out.println(lc.getLcAmount());
 		if(lc.getLcAmount()!=null){
 			DecimalFormat format = new DecimalFormat("#.00");
 			LCAmountValue.setValue(format.format(lc.getLcAmount()));
@@ -1630,7 +1650,7 @@ public class AddLCWindow extends Window {
 			return false;
 		}
 		if(LCAmountCalculationValue.getValue().equals("")){
-			NotificationUtil.error("LCAmount Calculation can not be null!");
+			NotificationUtil.error("LCAmount Remark can not be null!");
 			return false;
 		}
 		if(LCCurrencyValue.getValue()==null|| LCCurrencyValue.getValue().equals("")){

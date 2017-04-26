@@ -290,6 +290,7 @@ public class ContractApproveView extends CustomComponent{
 		PaymentDueDate.addStyleName("erp-control-label");
 		paymentDueDate = new Label();
 		paymentDueDate.addStyleName("erp-form-control");
+		
 		mainInfo.addComponent(PaymentDueDate, 0, 6);
 		mainInfo.addComponent(paymentDueDate, 1, 6);
 
@@ -703,8 +704,8 @@ public class ContractApproveView extends CustomComponent{
 					latestShipmentDateValue = new Label();
 				latestShipmentDateValue.addStyleName("erp-form-control");
 
-				// Latest Arrival Period
-				Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Period:");
+				// Latest Arrival Date
+				Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Date:");
 				latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
 				Label latestArrivalPeriodDateValue;
 				if (resourceItem.getLatestArrivalPeriodDate() != null)

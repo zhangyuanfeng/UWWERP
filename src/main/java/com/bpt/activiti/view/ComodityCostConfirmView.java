@@ -36,6 +36,7 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
@@ -101,6 +102,8 @@ public class ComodityCostConfirmView extends CustomComponent {
 	private Label AmountLabel;
 	private Label CurrencyLabel;
 	private Label detailLabel;
+	private Label unitPriceLabel;
+	private Label quantityLabel;
 	private Label paymentModeLabel;
 
 	public ComodityCostConfirmView(@Autowired ApplicationContext context) {
@@ -140,83 +143,103 @@ public class ComodityCostConfirmView extends CustomComponent {
 		mainLayout.setComponentAlignment(PriceDetailLayer, Alignment.BOTTOM_CENTER);
 
 		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(4, 4);
-		gridLayout.setSpacing(true);
+		GridLayout gridLayout = new GridLayout(4, 5);
+		gridLayout.addStyleName("erp-form-view");
+		gridLayout.setSpacing(false);
 		gridLayout.setWidth("90%");
 		mainLayout.addComponent(gridLayout);
 
 		Label CostCenter = new Label("Commodity Ref");
-		CostCenter.addStyleName("erp-form-label");
+		CostCenter.addStyleName("erp-control-label");
 		gridLayout.addComponent(CostCenter, 0, 0);
 		CostCenterLabel = new Label();
-		CostCenterLabel.addStyleName("erp-form-label");
+		CostCenterLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(CostCenterLabel, 1, 0);
 
 		Label Commodity = new Label("Cost Type");
-		Commodity.addStyleName("erp-form-label");
+		Commodity.addStyleName("erp-control-label");
 		gridLayout.addComponent(Commodity, 2, 0);
 		CommodityLabel = new Label();
-		CommodityLabel.addStyleName("erp-form-label");
+		CommodityLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(CommodityLabel, 3, 0);
 
 		Label Counterparty = new Label("Counterparty");
 		gridLayout.addComponent(Counterparty, 0, 1);
-		Counterparty.addStyleName("erp-form-label");
+		Counterparty.addStyleName("erp-control-label");
 		CounterpartyLabel = new Label();
-		CounterpartyLabel.addStyleName("erp-form-label");
+		CounterpartyLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(CounterpartyLabel, 1, 1);
 
 		Label ChargeTime = new Label("Charge Time");
+		ChargeTime.addStyleName("erp-control-label");
 		gridLayout.addComponent(ChargeTime, 2, 1);
 		ChargeTimeLabel = new Label();
-		ChargeTime.addStyleName("erp-form-label");
-		ChargeTimeLabel.addStyleName("erp-form-label");
+		ChargeTimeLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(ChargeTimeLabel, 3, 1);
 
 		Label Amount = new Label("Amount");
+		Amount.addStyleName("erp-control-label");
 		gridLayout.addComponent(Amount, 0, 2);
 		AmountLabel = new Label();
-		Amount.addStyleName("erp-form-label");
-		AmountLabel.addStyleName("erp-form-label");
+		AmountLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(AmountLabel, 1, 2);
 
 		Label Currency = new Label("Currency");
+		Currency.addStyleName("erp-control-label");
 		gridLayout.addComponent(Currency, 2, 2);
 		CurrencyLabel = new Label();
-		Currency.addStyleName("erp-form-label");
-		CurrencyLabel.addStyleName("erp-form-label");
+		CurrencyLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(CurrencyLabel, 3, 2);
 
+		
+		Label unitPrice = new Label("Unit Price");
+		unitPrice.addStyleName("erp-control-label");
+		gridLayout.addComponent(unitPrice, 0, 3);
+		unitPriceLabel = new Label();
+		unitPriceLabel.addStyleName("erp-form-control");
+		gridLayout.addComponent(unitPriceLabel, 1, 3);
+
+		Label quantity = new Label("Quantity");
+		quantity.addStyleName("erp-control-label");
+		gridLayout.addComponent(quantity, 2, 3);
+		quantityLabel = new Label();
+		quantityLabel.addStyleName("erp-form-control");
+		gridLayout.addComponent(quantityLabel, 3, 3);
+		
+		
+		
 		Label detail = new Label("Detail");
-		gridLayout.addComponent(detail, 0, 3);
+		detail.addStyleName("erp-control-label");
+		gridLayout.addComponent(detail, 0, 4);
 		detailLabel = new Label();
-		detail.addStyleName("erp-form-label");
-		detailLabel.addStyleName("erp-form-label");
-		gridLayout.addComponent(detailLabel, 1, 3);
+		detailLabel.addStyleName("erp-form-control");
+		gridLayout.addComponent(detailLabel, 1, 4);
 
 		Label paymentMode = new Label("Payment Mode");
-		gridLayout.addComponent(paymentMode, 2, 3);
+		paymentMode.addStyleName("erp-control-label");
+		gridLayout.addComponent(paymentMode, 2, 4);
 		paymentModeLabel = new Label();
-		paymentModeLabel.addStyleName("erp-form-label");
-		paymentModeLabel.addStyleName("erp-form-label");
-		gridLayout.addComponent(paymentModeLabel, 3, 3);
-
+		paymentModeLabel.addStyleName("erp-form-control");
+		gridLayout.addComponent(paymentModeLabel, 3, 4);
+		
+		
+		
+		
+		HorizontalLayout periodLayout = new HorizontalLayout();
+		periodLayout.setWidth("100%");
+		mainLayout.addComponent(periodLayout);
+		
 		ParameterPeriodLabel = new Label();
-
-		ParameterPeriodLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
-
+		ParameterPeriodLabel.addStyleName("erp-fs-14");
+		periodLayout.addComponent(ParameterPeriodLabel);
+		
 		QuantityPeriodLabel = new Label();
-
-		QuantityPeriodLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
-
-		mainLayout.addComponent(QuantityPeriodLabel);
-
-		mainLayout.addComponent(ParameterPeriodLabel);
+		QuantityPeriodLabel.addStyleName("erp-fs-14");
+		periodLayout.addComponent(QuantityPeriodLabel);
 
 		pricetable = new Table();
-
+		pricetable.setWidth("100%");
 		pricetable.setCaption("Price Detail");
-
 		pricetable.addStyleName("erp-table erp-table-striped erp-mb-10");
 		pricetable.setColumnHeader("componentName", "Component Name");
 		pricetable.setColumnHeader("componentDetail", "Formula");
@@ -238,6 +261,8 @@ public class ComodityCostConfirmView extends CustomComponent {
 		mainLayout.addComponent(pricetable);
 
 		TotalPrice = new Label();
+		TotalPrice.setWidth("100%");
+		TotalPrice.addStyleName("erp-txt-red erp-fs-22 txt-right");
 		mainLayout.addComponent(TotalPrice);
 
 		Panel panel = new Panel();
@@ -262,6 +287,12 @@ public class ComodityCostConfirmView extends CustomComponent {
 			AmountLabel.setValue(df.format(contractCost.getAmount()));
 		if (contractCost.getCurrency() != null)
 			CurrencyLabel.setValue(contractCost.getCurrency().getName());
+		if(contractCost.getUnit_price() !=null)
+			unitPriceLabel.setValue(NumberUtils.doubleToString(contractCost.getUnit_price()));
+		if(contractCost.getQuantity() !=null)
+			quantityLabel.setValue(NumberUtils.doubleToString(contractCost.getQuantity()));
+		
+		
 		if (contractCost.getDetail() != null)
 			detailLabel.setValue(contractCost.getDetail());
 		if (contractCost.getPaymentTerm() != null)
@@ -302,6 +333,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 			linesTypical[4] = new Label();
 			linesTypical[5] = new Label();
 			Button componentDetail = new Button("Detail");
+			componentDetail.addStyleName("erp-txt-blue link");
 			componentDetail.setEnabled(false);
 			componentDetail.addClickListener(e -> {
 				ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(

@@ -371,7 +371,7 @@
     background: #f0f0f0;
     padding: 6px 12px;
     //line-height:36px;
-    //height: 100%;
+    height: 100%;
     border-top: 1px solid #ddd;
     color: $erp-font;
     //line-height:normal;
@@ -408,6 +408,9 @@
   .erp-form-view .erp-form-control.erp-form-combobox > .v-filterselect {
     width: auto;
     height: auto;
+  }
+  .erp-form-view .v-gridlayout-slot{
+    height: auto!important;
   }
 
   /*日期*/
@@ -862,6 +865,9 @@
   background: #fff;
   color: $erp-font;
 }
+.erp-table.erp-table-border-red .v-table-header table{
+color:red;
+}
 .erp-table .v-table-header table,
 .erp-table .v-table-footer table,
 .erp-table .v-table-table {
@@ -1232,5 +1238,24 @@
   }
   .erp-messageBox-btnbar .erp-btn.erp-secondary{
     background:#dcdcdc;
+  }
+
+
+
+  .v-popupbutton-popup {
+    background: #fff;
+    -moz-box-shadow: 0px 3px 5px 0px #ccc;
+    -webkit-box-shadow: 0px 3px 5px 0px #ccc;
+    box-shadow: 0px 3px 5px 0px #ccc;
+  }
+  .filters-panel{
+    background-color:#f0f0f0;
+  }
+  .filters-panel .v-textfield{
+    border:1px solid #ccc;
+  }
+
+  .erp-sidebar-toggle.erp-btn.erp-dark{
+    background: transparent;
   }
 }

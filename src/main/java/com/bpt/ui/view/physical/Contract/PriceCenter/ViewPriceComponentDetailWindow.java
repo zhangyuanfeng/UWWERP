@@ -47,180 +47,189 @@ import fr.expression4j.factory.ExpressionFactory;
 
 @SuppressWarnings("serial")
 public class ViewPriceComponentDetailWindow extends Window {
-	
+
 	private Button close;
-	
+
 	private ContractCostService contractCostService;
-	
+
 	private ApplicationContext context;
-	
+
 	private Table table;
-	
+
 	private PriceComponentService priceComponentService;
-	
+
 	private ExpressionCalculateService expressionCalculateService;
-	
+
 	private ContractShipmentEventService contractShipmentEventService;
-	
+
 	private ResourceComponentService resourceComponentService;
-	
-	public ViewPriceComponentDetailWindow(@Autowired ApplicationContext context)  {  
-		super(); // Set window caption			
+
+	public ViewPriceComponentDetailWindow(@Autowired ApplicationContext context) {
+		super(); // Set window caption
 		center();
+		setWidth("800px");
 		this.context = context;
 		expressionCalculateService = context.getBean(ExpressionCalculateService.class);
-		
+
 		priceComponentService = context.getBean(PriceComponentService.class);
-		
+
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
-		
+
 		resourceComponentService = context.getBean(ResourceComponentService.class);
-		
+
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		
+
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		mainLayout.addComponent(table);	
-		
+		mainLayout.addComponent(table);
+
 		close = new Button("Close");
-		close.addClickListener(e->{
-			close();	
+		close.addClickListener(e -> {
+			close();
 		});
-		
+
 		mainLayout.addComponent(close);
 		mainLayout.setComponentAlignment(close, Alignment.MIDDLE_CENTER);
-		
+
 		Panel panel = new Panel();
 		panel.setContent(mainLayout);
 		setContent(panel);
 		setModal(true);
 	}
 
-
-	public void initData(ContractResourcePrice contractResourcePrice,String ParameterPeriod,String QuantityPeriod){
+	public void initData(ContractResourcePrice contractResourcePrice, String ParameterPeriod, String QuantityPeriod) {
 		int j = 1;
-			
-		DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
-		
-		table.setColumnHeader("IndexName","Index Name");
-		table.setColumnHeader("IndexType","Index Type");
-		table.setColumnHeader("IndexValue","Index Value");
-		table.setColumnHeader("Detail","Detail");
-		
+
+		DecimalFormat decimalFormat = new DecimalFormat("#,##0.000");
+
+		table.setColumnHeader("IndexName", "Index Name");
+		table.setColumnHeader("IndexType", "Index Type");
+		table.setColumnHeader("IndexValue", "Index Value");
+		table.setColumnHeader("Detail", "Detail");
+
 		table.addContainerProperty("IndexName", Label.class, null);
-		table.addContainerProperty("IndexType", Label.class,  null);
-		table.addContainerProperty("IndexValue",Label.class,  null);
+		table.addContainerProperty("IndexType", Label.class, null);
+		table.addContainerProperty("IndexValue", Label.class, null);
 		table.addContainerProperty("Detail", Button.class, null);
-		
-		table.setVisibleColumns("IndexName","IndexType","IndexValue","Detail");
-		
+
+		table.setVisibleColumns("IndexName", "IndexType", "IndexValue", "Detail");
+
 		String userexpression = contractResourcePrice.getComponentDetail();
-		
-		StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/"); 
-		
+
+		StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
+
 		PriceIndex priceIndexWMT = priceComponentService.findByComponentCode("WMT");
-		ResourceComponent resourceComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(
-	    		contractResourcePrice.getContractResource(),QuantityPeriod,priceIndexWMT);
-	   
-	    Double WMT = resourceComponent.getValue();
-	    
-		if(contractResourcePrice.getComponentName().contains("Freight")&&resourceComponent.getBl()!=null){
+		ResourceComponent resourceComponent = resourceComponentService
+				.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
+						QuantityPeriod, priceIndexWMT);
+
+		Double WMT = resourceComponent.getValue();
+
+		if (contractResourcePrice.getComponentName().contains("Freight") && resourceComponent.getBl() != null) {
 			WMT = resourceComponent.getBl().getWeight();
-		}else{
+		} else {
 			WMT = resourceComponent.getValue();
 		}
-		
-		Object[] linesTypicalWMT = new Object[4] ;
+
+		Object[] linesTypicalWMT = new Object[4];
 		linesTypicalWMT[0] = new Label("WMT");
 		linesTypicalWMT[1] = new Label("Commodity Component");
 		linesTypicalWMT[2] = new Label(decimalFormat.format(WMT));
-		
-		table.addItem(linesTypicalWMT , new Integer(j));
-		
-		j ++ ;
-		
+
+		table.addItem(linesTypicalWMT, new Integer(j));
+
+		j++;
+
 		PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
-		ResourceComponent unitComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(
-	    		contractResourcePrice.getContractResource(),ParameterPeriod,unitIndex);
+		ResourceComponent unitComponent = resourceComponentService
+				.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
+						ParameterPeriod, unitIndex);
 		Double DMT = 0D;
-		if(unitComponent!=null){
-			DMT  =(new BigDecimal(resourceComponent.getValue() * ((100 - unitComponent.getValue())/100))).setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
+		if (unitComponent != null) {
+			DMT = (new BigDecimal(resourceComponent.getValue() * ((100 - unitComponent.getValue()) / 100)))
+					.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
 		}
-	    
-		Object[] linesTypicalDMT = new Object[4] ;
+
+		Object[] linesTypicalDMT = new Object[4];
 		linesTypicalDMT[0] = new Label("DMT");
 		linesTypicalDMT[1] = new Label("Commodity Component");
 		linesTypicalDMT[2] = new Label(decimalFormat.format(DMT));
-		
-		table.addItem(linesTypicalDMT , new Integer(j));
-		
-		j ++ ;
-	    
+
+		table.addItem(linesTypicalDMT, new Integer(j));
+
+		j++;
 
 		PriceIndex FeIndex = priceComponentService.findByComponentCode("Fe");
-		ResourceComponent FeComponent = resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(
-	    		contractResourcePrice.getContractResource(),ParameterPeriod,FeIndex);
-		Double Fe = FeComponent.getValue();
+		ResourceComponent FeComponent = resourceComponentService
+				.findByContractresourceAndComponentNameAndPriceComponent(contractResourcePrice.getContractResource(),
+						ParameterPeriod, FeIndex);
 		
-		Object[] linesTypicalFe = new Object[4] ;
+		Double Fe = FeComponent==null?0:FeComponent.getValue();
+
+		Object[] linesTypicalFe = new Object[4];
 		linesTypicalFe[0] = new Label("Fe");
 		linesTypicalFe[1] = new Label("Commodity Component");
 		linesTypicalFe[2] = new Label(decimalFormat.format(Fe));
-		
-		table.addItem(linesTypicalFe , new Integer(j));
-		
-		j ++ ;
-		
-		
+
+		table.addItem(linesTypicalFe, new Integer(j));
+
+		j++;
+
 		Vector elements = new Vector();
-		while( st.hasMoreElements() ){
-		    String element = st.nextToken().trim();
-		    if(!element.equals("Round")){
-		    	Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?"); 		    	
-		    	if(!pattern.matcher(element).matches()){
-		    		if(!elements.contains(element)&&!elements.equals("WMT")&&!elements.equals("DMT")&&!elements.equals("Fe")){
-		    			elements.addElement(element);
-		    		}
-		    	}
-		    }
+		while (st.hasMoreElements()) {
+			String element = st.nextToken().trim();
+			if (!element.equals("Round")) {
+				Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
+				if (!pattern.matcher(element).matches()) {
+					if (!elements.contains(element) && !elements.equals("WMT") && !elements.equals("DMT")
+							&& !elements.equals("Fe")) {
+						elements.addElement(element);
+					}
+				}
+			}
 		}
 
-		for(int i = 0;i<elements.size();i++){
+		for (int i = 0; i < elements.size(); i++) {
 			String element = (String) elements.get(i);
 			PriceIndex priceIndex = priceComponentService.findByComponentCode(element);
+
+			if(priceIndex == null){
+				break;
+			}
 			
 			Label IndexNameLabel = new Label(priceIndex.getComponentCode());
+			
 			Label IndexTypeLabel = new Label(priceIndex.getComponentType().getName());
-			
-			MathematicalElement value = expressionCalculateService.getValue(contractResourcePrice,ParameterPeriod,elements.get(i).toString());
-		
+
+			MathematicalElement value = expressionCalculateService.getValue(contractResourcePrice, ParameterPeriod,
+					elements.get(i).toString());
+
 			Label IndexValueLabel = new Label(NumberUtils.doubleToString(new Double(value.getRealValue())));
-			
+
 			Button detail = new Button("Detail");
-			
-			Object[] linesTypical = new Object[4] ;
+
+			Object[] linesTypical = new Object[4];
 			linesTypical[0] = IndexNameLabel;
 			linesTypical[1] = IndexTypeLabel;
 			linesTypical[2] = IndexValueLabel;
-			
-			if(priceIndex.getComponentType().getId() != ItemConstants.ITEM_COMMODITY_COMPONENT){
+
+			if (priceIndex.getComponentType().getId() != ItemConstants.ITEM_COMMODITY_COMPONENT) {
 				linesTypical[3] = detail;
 			}
-			
-			detail.addClickListener(e->{
+
+			detail.addClickListener(e -> {
 				ViewPriceComponentQPWindow viewPriceComponentQPWindow = new ViewPriceComponentQPWindow(context);
 				viewPriceComponentQPWindow.setWidth("1200");
 				viewPriceComponentQPWindow.initData(contractResourcePrice,priceIndex.getComponentCode(),NumberUtils.doubleToString(new Double(value.getRealValue())));
 				UI.getCurrent().addWindow(viewPriceComponentQPWindow);
 			});
-			
-			
-    		table.addItem(linesTypical , new Integer(j));
-    		j++;
+
+			table.addItem(linesTypical, new Integer(j));
+			j++;
 		}
 		table.setPageLength(table.getItemIds().size());
 	}
-	
+
 }

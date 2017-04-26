@@ -122,6 +122,9 @@ public class ComodityCostWindows extends Window {
 	public ComodityCostWindows(@Autowired ApplicationContext context) {
 		super(); // Set window caption
 		this.context = context;
+		
+		setModal(true);
+		center();
 
 		contractresourceService = context.getBean(ContractresourceService.class);
 
@@ -157,90 +160,89 @@ public class ComodityCostWindows extends Window {
 
 		// 表单布局放在垂直布局中
 		GridLayout gridLayout = new GridLayout(4, 5);
-		gridLayout.setSpacing(true);
-		gridLayout.setWidth("90%");
+		gridLayout.addStyleName("erp-form-view");
+		gridLayout.setWidth("100%");
+		gridLayout.setSpacing(false);
 		mainLayout.addComponent(gridLayout);
 
 		Label CostCenter = new Label("Commodity Ref");
-		CostCenter.addStyleName("erp-form-label");
+		CostCenter.addStyleName("erp-control-label");
 		gridLayout.addComponent(CostCenter, 0, 0);
 		CostCenterLabel = new Label();
-		CostCenterLabel.addStyleName("erp-form-label");
+		CostCenterLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(CostCenterLabel, 1, 0);
 
 		Label Commodity = new Label("Cost Type");
-		Commodity.addStyleName("erp-form-label");
+		Commodity.addStyleName("erp-control-label");
 		gridLayout.addComponent(Commodity, 2, 0);
 		CommodityLabel = new Label();
-		CommodityLabel.addStyleName("erp-form-label");
+		CommodityLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(CommodityLabel, 3, 0);
 
 		Label Counterparty = new Label("Counterparty");
 		gridLayout.addComponent(Counterparty, 0, 1);
-		Counterparty.addStyleName("erp-form-label");
+		Counterparty.addStyleName("erp-control-label");
 		CounterpartyLabel = new Label();
-		CounterpartyLabel.addStyleName("erp-form-label");
+		CounterpartyLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(CounterpartyLabel, 1, 1);
 
 		Label ChargeTime = new Label("Charge Time");
+		ChargeTime.addStyleName("erp-control-label");
 		gridLayout.addComponent(ChargeTime, 2, 1);
 		ChargeTimeLabel = new Label();
-		ChargeTime.addStyleName("erp-form-label");
-		ChargeTimeLabel.addStyleName("erp-form-label");
+		ChargeTimeLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(ChargeTimeLabel, 3, 1);
 
 		Label Amount = new Label("Amount");
+		Amount.addStyleName("erp-control-label");
 		gridLayout.addComponent(Amount, 0, 2);
 		AmountLabel = new Label();
-		Amount.addStyleName("erp-form-label");
-		AmountLabel.addStyleName("erp-form-label");
+		AmountLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(AmountLabel, 1, 2);
 
 		Label Currency = new Label("Currency");
+		Currency.addStyleName("erp-control-label");
 		gridLayout.addComponent(Currency, 2, 2);
 		CurrencyLabel = new Label();
-		Currency.addStyleName("erp-form-label");
-		CurrencyLabel.addStyleName("erp-form-label");
+		CurrencyLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(CurrencyLabel, 3, 2);
 
 		Label detail = new Label("Detail");
+		detail.addStyleName("erp-control-label");
 		gridLayout.addComponent(detail, 0, 3);
 		detailLabel = new Label();
-		detail.addStyleName("erp-form-label");
-		detailLabel.addStyleName("erp-form-label");
+		detailLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(detailLabel, 1, 3);
 
 		Label paymentMode = new Label("Payment Mode");
+		paymentMode.addStyleName("erp-control-label");
 		gridLayout.addComponent(paymentMode, 2, 3);
 		paymentModeLabel = new Label();
-		paymentModeLabel.addStyleName("erp-form-label");
-		paymentModeLabel.addStyleName("erp-form-label");
+		paymentModeLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(paymentModeLabel, 3, 3);
 
 		Label paymentRole = new Label("Payment Role");
+		paymentRole.addStyleName("erp-control-label");
 		gridLayout.addComponent(paymentRole, 0, 4);
 		paymentRoleLabel = new Label();
-		paymentRole.addStyleName("erp-form-label");
-		paymentRoleLabel.addStyleName("erp-form-label");
-		gridLayout.addComponent(paymentRoleLabel, 1, 4);
+		paymentRoleLabel.addStyleName("erp-form-control");
+		gridLayout.addComponent(paymentRoleLabel, 1, 4,3,4);
 		
 		
+		HorizontalLayout periodLayout = new HorizontalLayout();
+		periodLayout.setWidth("100%");
+		mainLayout.addComponent(periodLayout);
 		
-
 		ParameterPeriodLabel = new Label();
-
-		ParameterPeriodLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
-
+		ParameterPeriodLabel.addStyleName("erp-fs-14");
+		periodLayout.addComponent(ParameterPeriodLabel);
+		
 		QuantityPeriodLabel = new Label();
-
-		QuantityPeriodLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
-
-		mainLayout.addComponent(QuantityPeriodLabel);
-
-		mainLayout.addComponent(ParameterPeriodLabel);
+		QuantityPeriodLabel.addStyleName("erp-fs-14");
+		periodLayout.addComponent(QuantityPeriodLabel);
 
 		pricetable = new Table();
-
+		pricetable.setWidth("100%");
 		pricetable.setCaption("Price Detail");
 
 		pricetable.addStyleName("erp-table erp-table-striped erp-mb-10");
@@ -264,6 +266,8 @@ public class ComodityCostWindows extends Window {
 		mainLayout.addComponent(pricetable);
 
 		TotalPrice = new Label();
+		TotalPrice.setWidth("100%");
+		TotalPrice.addStyleName("erp-txt-red erp-fs-22 txt-right");
 		mainLayout.addComponent(TotalPrice);
 
 		setContent(mainLayout);
@@ -331,6 +335,7 @@ public class ComodityCostWindows extends Window {
 			linesTypical[4] = new Label();
 			linesTypical[5] = new Label();
 			Button componentDetail = new Button("Detail");
+			componentDetail.addStyleName("erp-txt-blue link");
 			componentDetail.setEnabled(false);
 			componentDetail.addClickListener(e -> {
 				ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(

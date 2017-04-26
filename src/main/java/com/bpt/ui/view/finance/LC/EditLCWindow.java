@@ -21,8 +21,10 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
+import com.bpt.util.EnumUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.LCStatus;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
@@ -102,6 +104,7 @@ public class EditLCWindow extends Window {
 	private LCFinanceRefresh lcRefresh;
 		
 	private TaskService taskService;
+	private EnumUtil eu;
 	
 	public EditLCWindow(@Autowired ApplicationContext context, LCFinanceRefresh lcRefresh)  {  
 		super(); // Set window caption			
@@ -121,6 +124,7 @@ public class EditLCWindow extends Window {
 				
 		taskService = context.getBean(TaskService.class);
 		
+		eu = context.getBean(EnumUtil.class);
 		//Panel panel = new Panel();
 		//panel.setContent(mainLayout);
 		//setContent(panel);
@@ -510,6 +514,11 @@ public class EditLCWindow extends Window {
 				lcBankReject.setId(ItemConstants.ITEM_Bank_Issued);
 				lc.setStatus(lcBankReject);
 				lc = lcService.save(lc);
+			}else if (lc.getStatus().getId() == eu.getId(LCStatus.issued)){
+				Item updateToStatus = new Item();
+				updateToStatus.setId(eu.getId(LCStatus.completed));
+				lc.setStatus(updateToStatus);
+				lc = lcService.save(lc);
 			}
 			
 		    commitAfter();						
@@ -701,6 +710,9 @@ public class EditLCWindow extends Window {
 			}else if(lc.getStatus().getId() == ItemConstants.ITEM_LC_Submited){
 				save.setCaption("LC Issued");
 				rejected.setVisible(true);
+			}else if(lc.getStatus().getId() == eu.getId(LCStatus.issued)){
+				save.setCaption(LCStatus.completed.getName());
+				rejected.setVisible(false);
 			}
 			
 	}

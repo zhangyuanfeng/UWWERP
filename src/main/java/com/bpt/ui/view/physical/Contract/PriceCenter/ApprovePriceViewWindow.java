@@ -141,18 +141,20 @@ public class ApprovePriceViewWindow extends Window {
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 
-		PriceDetailLayer = new Label("Commodity Cost Detail");
+		PriceDetailLayer = new Label("Commodity Cost Detail: ");
 		mainLayout.addComponent(PriceDetailLayer);
 		mainLayout.setComponentAlignment(PriceDetailLayer, Alignment.BOTTOM_CENTER);
 
 		HorizontalLayout actionLayout = new HorizontalLayout();
 		mainLayout.addComponent(actionLayout);
 
-		Label newCost = new Label("Create a new  ");
-
+		Label newCost = new Label("Create a new: ");
+		newCost.addStyleName("erp-form-label");
+		
 		actionLayout.addComponent(newCost);
 
 		costTypeValue = new ComboBox();
+		costTypeValue.setRequired(true);
 		ItemGroup CommodityValueGroup = new ItemGroup();
 		CommodityValueGroup.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
 		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
@@ -168,10 +170,12 @@ public class ApprovePriceViewWindow extends Window {
 		HorizontalLayout paymentModeLayout = new HorizontalLayout();
 		mainLayout.addComponent(paymentModeLayout);
 
-		Label paymentMode = new Label("Payment Mode  ");
+		Label paymentMode = new Label("Payment Mode: ");
+		paymentMode.addStyleName("erp-form-label");
 		paymentModeLayout.addComponent(paymentMode);
 
 		paymentModeValue = new ComboBox();
+		paymentModeValue.setRequired(true);
 		ItemGroup paymentModeGroup = new ItemGroup();
 		paymentModeGroup.setId(ItemConstants.GROUP_PAYMENT_TERM);
 		List<Item> paymentModeList = itemService.findByItemGroup(paymentModeGroup);
@@ -197,7 +201,7 @@ public class ApprovePriceViewWindow extends Window {
 		mainLayout.addComponent(ParameterPeriodLabel);
 
 		pricetable = new Table();
-
+		pricetable.setWidth("100%");
 		pricetable.setCaption("Price Detail");
 
 		pricetable.addStyleName("erp-table erp-table-striped erp-mb-10");
@@ -282,12 +286,17 @@ public class ApprovePriceViewWindow extends Window {
 				NotificationUtil.errorrYellowCenter("Please select a cost");
 				return;
 			}
+			if (paymentModeValue.getValue() == null) {
+				NotificationUtil.errorrYellowCenter("Please select a Payment Mode");
+				return;
+			}
 
 			ContractCost contractCost = new ContractCost();
 			contractCost.setContract(contractResource.getContract());
 			contractCost.setCostType((Item) costTypeValue.getValue());
 			contractCost.setCompany(contractResource.getContract().getCounterpartyId());
 			contractCost.setDate(new Date());
+			// 产生金额
 			contractCost.setAmount(amount);
 			contractCost.setCurrency(contractResource.getCurrency());
 			contractCost.setContractresource(contractResource);
@@ -301,6 +310,15 @@ public class ApprovePriceViewWindow extends Window {
 
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());
 
+			if(contractResource.getContract().getRoleId().getId() == ItemConstants.ITEM_BUYER){
+				Item AP = new Item();
+				AP.setId(ItemConstants.ITEM_COST_AP);
+				contractCost.setPaymentRole(AP);
+			}else{
+				Item AR = new Item();
+				AR.setId(ItemConstants.ITEM_COST_AR);
+				contractCost.setPaymentRole(AR);
+			}
 			contractCost.setBl(bl);
 			contractCost.setQuantityPeriodName(QuantityPeriod);
 			contractCost.setParameterPeriodName(ParameterPeriod);

@@ -11,6 +11,7 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.User;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.util.NumberUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -45,6 +46,8 @@ public class CostConfirmView  extends CustomComponent{
 	private Label detailLabel;
 	private Label paymentModeLabel;
 	private Table attachmentTable;
+	private Label unitPriceLabel;
+	private Label quantityLabel;
 	private BeanItemContainer<ContractEventFile> paymentEventFileContainer;
 	@Autowired
 	private ContractEventFileService contractEventFileService;
@@ -61,7 +64,7 @@ public class CostConfirmView  extends CustomComponent{
 		mainLayout.setComponentAlignment(PriceDetailLayer, Alignment.BOTTOM_CENTER);
 
 		// 表单布局放在垂直布局中
-		GridLayout gridLayout = new GridLayout(4, 4);
+		GridLayout gridLayout = new GridLayout(4, 5);
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("90%");
 		mainLayout.addComponent(gridLayout);
@@ -108,19 +111,36 @@ public class CostConfirmView  extends CustomComponent{
 		CurrencyLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(CurrencyLabel, 3, 2);
 
+		
+		Label unitPrice = new Label("Unit Price");
+		gridLayout.addComponent(unitPrice, 0, 3);
+		unitPriceLabel = new Label();
+		unitPrice.addStyleName("erp-form-label");
+		unitPriceLabel.addStyleName("erp-form-label");
+		gridLayout.addComponent(unitPriceLabel, 1, 3);
+
+		Label quantity = new Label("Quantity");
+		gridLayout.addComponent(quantity, 2, 3);
+		quantityLabel = new Label();
+		quantity.addStyleName("erp-form-label");
+		quantityLabel.addStyleName("erp-form-label");
+		gridLayout.addComponent(quantityLabel, 3, 3);
+		
+		
+		
 		Label detail = new Label("Detail");
-		gridLayout.addComponent(detail, 0, 3);
+		gridLayout.addComponent(detail, 0, 4);
 		detailLabel = new Label();
 		detail.addStyleName("erp-form-label");
 		detailLabel.addStyleName("erp-form-label");
-		gridLayout.addComponent(detailLabel, 1, 3);		
+		gridLayout.addComponent(detailLabel, 1, 4);		
 
 		Label paymentMode = new Label("Payment Mode");
-		gridLayout.addComponent(paymentMode, 2, 3);
+		gridLayout.addComponent(paymentMode, 2, 4);
 		paymentModeLabel = new Label();
 		paymentModeLabel.addStyleName("erp-form-label");
 		paymentModeLabel.addStyleName("erp-form-label");
-		gridLayout.addComponent(paymentModeLabel, 3, 3);	
+		gridLayout.addComponent(paymentModeLabel, 3, 4);	
 
 		// 附件上传主布局
 		VerticalLayout attachmentLayout = new VerticalLayout();
@@ -218,6 +238,12 @@ public class CostConfirmView  extends CustomComponent{
 			detailLabel.setValue(contractCost.getDetail());
 		if(contractCost.getPaymentTerm()!=null)
 			paymentModeLabel.setValue(contractCost.getPaymentTerm().getName());
+		if(contractCost.getUnit_price() !=null)
+			unitPriceLabel.setValue(NumberUtils.doubleToString(contractCost.getUnit_price()));
+		if(contractCost.getQuantity() !=null)
+			quantityLabel.setValue(NumberUtils.doubleToString(contractCost.getQuantity()));
+		
+		
 
 		// 显示该cost的附件
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());

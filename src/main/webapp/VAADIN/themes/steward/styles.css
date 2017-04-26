@@ -11192,6 +11192,7 @@ div.v-layout.v-horizontal.v-widget {
 	background: #f6f5f5;
 	background: #f0f0f0;
 	padding: 6px 12px;
+	height: 100%;
 	border-top: 1px solid #ddd;
 	color: #2a2f41;
 	position: relative !important;
@@ -11228,6 +11229,10 @@ div.v-layout.v-horizontal.v-widget {
 .steward .erp-form-view .erp-form-control.erp-form-combobox > .v-filterselect {
 	width: auto;
 	height: auto;
+}
+
+.steward .erp-form-view .v-gridlayout-slot {
+	height: auto !important;
 }
 
 .steward .erp-form-control.erp-form-control-date {
@@ -11677,6 +11682,10 @@ div.v-layout.v-horizontal.v-widget {
 	color: #2a2f41;
 }
 
+.steward .erp-table.erp-table-border-red .v-table-header table {
+	color: red;
+}
+
 .steward .erp-table .v-table-header table, .steward .erp-table .v-table-footer table, .steward .erp-table .v-table-table {
 	-webkit-box-shadow: 0 0 0 1px #dddddd;
 	box-shadow: 0 0 0 1px #ddd;
@@ -12037,6 +12046,25 @@ div.v-layout.v-horizontal.v-widget {
 
 .steward .erp-messageBox-btnbar .erp-btn.erp-secondary {
 	background: #dcdcdc;
+}
+
+.steward .v-popupbutton-popup {
+	background: #fff;
+	-moz-box-shadow: 0px 3px 5px 0px #ccc;
+	-webkit-box-shadow: 0px 3px 5px 0px #ccc;
+	box-shadow: 0px 3px 5px 0px #ccc;
+}
+
+.steward .filters-panel {
+	background-color: #f0f0f0;
+}
+
+.steward .filters-panel .v-textfield {
+	border: 1px solid #ccc;
+}
+
+.steward .erp-sidebar-toggle.erp-btn.erp-dark {
+	background: transparent;
 }
 
 .steward .erp-clearfix:before, .steward .erp-clearfix:after {
