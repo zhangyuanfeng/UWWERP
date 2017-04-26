@@ -653,7 +653,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	}
 
 	private void calculateAmount() {
-		DecimalFormat df = new DecimalFormat("##,###.00");
+		DecimalFormat df = new DecimalFormat("##,###.##");
 		Double amount = 0.0;
 		for (Iterator ids = table.getItemIds().iterator(); ids.hasNext();) {
 			int id = (Integer) ids.next();
