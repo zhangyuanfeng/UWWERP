@@ -5,7 +5,6 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.User;
 import com.bpt.entity.UserMemeber;
 import com.bpt.ui.component.MessageBox;
