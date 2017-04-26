@@ -545,6 +545,18 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		StatusSigned.addClickListener(e -> {
+			//判断是否有上传sign状态下的合同文件
+			int count=0;
+			for(ContractEventFile contractEventFile:contractEventFileList){
+				if(contractEventFile.getAttachmentType()!=null && contractEventFile.getAttachmentType().getId() == ItemConstants.ITWM_ATTACHMENT_Signed_Contract){
+					count=count+1;
+				}
+			}
+			if(count < 1){
+				NotificationUtil.error("Upload attachments must have a Signed Contract type.");
+				return;
+			}
+			
 			// 最近上传附件时间
 			Date lastDate = contractEventFileService.findLastUploadTimeByContract(contract);
 
@@ -567,6 +579,8 @@ public class ContractDetailMainView extends CustomComponent {
 				NotificationUtil.error("Please upload the file.");
 				return;
 			}
+			
+			
 		});
 
 		StatusFulfilled.addClickListener(e -> {
