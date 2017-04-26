@@ -26,9 +26,6 @@ public class PreInsurance implements Serializable, BaseEntity {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 	
-	@Column(name = "create_date")
-	private Date createDate;
-	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "resource_id")
 	private Contractresource resource;
@@ -51,9 +48,15 @@ public class PreInsurance implements Serializable, BaseEntity {
 	@JoinColumn(name = "create_by")
 	private User createBy;
 
+	@Column(name = "create_date")
+	private Date createDate;
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "update_by")
 	private User updateBy;
+
+	@Column(name = "update_date")
+	private Date updateDate;
 
 	public Integer getId() {
 		return id;
@@ -61,14 +64,6 @@ public class PreInsurance implements Serializable, BaseEntity {
 
 	public void setId(Integer id) {
 		this.id = id;
-	}
-
-	public Date getCreateDate() {
-		return createDate;
-	}
-
-	public void setCreateDate(Date createDate) {
-		this.createDate = createDate;
 	}
 
 	public Contractresource getResource() {
@@ -125,6 +120,22 @@ public class PreInsurance implements Serializable, BaseEntity {
 
 	public void setUpdateBy(User updateBy) {
 		this.updateBy = updateBy;
+	}
+
+	public Date getCreateDate() {
+		return createDate;
+	}
+
+	public void setCreateDate(Date createDate) {
+		this.createDate = createDate;
+	}
+
+	public Date getUpdateDate() {
+		return updateDate;
+	}
+
+	public void setUpdateDate(Date updateDate) {
+		this.updateDate = updateDate;
 	}
 
 	@Override

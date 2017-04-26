@@ -572,15 +572,16 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 			if (preInsurance == null) {
 				preInsurance = new PreInsurance();
 				
-				preInsurance.setCreateDate(new Date());
 				preInsurance.setResource(resource);
 				preInsurance.setVessel(contractShipmentEvent.getVessel());
 				preInsurance.setCreateBy(getCurrentUser());
+				preInsurance.setCreateDate(new Date());
 			}
 			
 			preInsurance.setInsuranceCover(insuranceCover);
 			preInsurance.setInsuredAmount(insuredAmount);
 			preInsurance.setUpdateBy(getCurrentUser());
+			preInsurance.setUpdateDate(new Date());
 			
 			preInsuranceService.save(preInsurance);
 		}

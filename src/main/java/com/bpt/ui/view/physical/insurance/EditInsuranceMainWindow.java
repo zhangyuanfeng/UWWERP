@@ -28,6 +28,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.InsuranceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.Insurance.ContractCostVo;
+import com.bpt.ui.view.physical.insurance.requestrespond.InsuranceSearch;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -37,6 +38,7 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.VaadinSession;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -50,7 +52,6 @@ import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 
 @SuppressWarnings("serial")
 @Component
@@ -404,7 +405,7 @@ public class EditInsuranceMainWindow extends Window {
 
 	public void submitAfter() {
 		close();
-		InsuranceMainView view = (InsuranceMainView) UI.getCurrent().getNavigator().getCurrentView();
+		InsuranceSearch view = (InsuranceSearch) UI.getCurrent().getNavigator().getCurrentView();
 		view.refresh();
 	}
 
