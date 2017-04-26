@@ -88,6 +88,7 @@ public class ContractParameter extends CustomComponent {
 			resourceComponent.setComponentName("Contract Value");
 			resourceComponent.setEvent(contractShipEvent);
 			resourceComponent.setContractresource(resource);
+			resourceComponent.setValue(0D);
 			resourceComponents.add(resourceComponent);
 			container.removeAllItems();
 			container.addAll(resourceComponents);
@@ -156,11 +157,18 @@ public class ContractParameter extends CustomComponent {
 				priceIndexComboBox.setItemCaptionPropertyId("componentCode");
 
 				priceIndexComboBox.setValue(resourceComponent.getPriceComponent());
-				priceIndexComboBox.addValueChangeListener(e -> {
-					if ((PriceIndex) priceIndexComboBox.getValue() != null) {
-						resourceComponent.setPriceComponent((PriceIndex) priceIndexComboBox.getValue());
-					}
-				});
+
+				// 如果新增，则id为空，因为未持久化
+				if (resourceComponent.getId() == null) {
+					priceIndexComboBox.addValueChangeListener(e -> {
+						if ((PriceIndex) priceIndexComboBox.getValue() != null) {
+							resourceComponent.setPriceComponent((PriceIndex) priceIndexComboBox.getValue());
+						}
+					});
+				} else {
+					// 已经持久化的不可以修改
+					priceIndexComboBox.setEnabled(false);
+				}
 				return priceIndexComboBox;
 			}
 		});
@@ -177,7 +185,7 @@ public class ContractParameter extends CustomComponent {
 				valueTextField.addValueChangeListener(e -> {
 					String text = valueTextField.getValue().trim();
 					if (text.isEmpty()) {
-						resourceComponent.setValue(null);
+						resourceComponent.setValue(0D);
 					} else {
 						resourceComponent.setValue(Double.parseDouble(text));
 					}

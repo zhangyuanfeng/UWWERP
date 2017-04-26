@@ -10,8 +10,10 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.BLResourceMapping;
+import com.bpt.entity.Contract;
 import com.bpt.entity.Contractresource;
 import com.bpt.service.BLResourceMappingService;
+import com.constant.ItemConstants;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.VerticalLayout;
 
@@ -65,7 +67,18 @@ public class ResourceParameter extends CustomComponent {
 	}
 
 	private void initCaption(Contractresource resource) {
-		setCaption(resource.getCommodity().getGroup().getName());
+		Contract contract = resource.getContract();
+		boolean isSell = contract.getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER);
+		String caption = "";
+		// Panel的标题
+		if (isSell) {
+			if (resource.getCounterpartyResource() != null) {
+				caption = "Resource Id:" + resource.getCounterpartyResource().getResourceRef();
+			}
+		} else {
+			caption = "Resource Id:" + resource.getResourceRef();
+		}
+		setCaption(caption);
 	}
 
 }

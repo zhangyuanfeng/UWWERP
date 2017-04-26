@@ -14,14 +14,12 @@ import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
-import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
-import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentService;
@@ -45,7 +43,6 @@ public class BLParameter extends CustomComponent {
 
 	private ERPPanel panel;
 	private Button save;
-	private Button scale;
 	private Table table;
 
 	@Autowired
@@ -56,8 +53,6 @@ public class BLParameter extends CustomComponent {
 	private ResourceComponentService resourceComponentService;
 	@Autowired
 	private BLMappingService blMappingService;
-	@Autowired
-	private BLResourceMappingService blResourceMappingService;
 	@Autowired
 	private BLDDMappingService blDDMappingService;
 	@Autowired
@@ -72,8 +67,7 @@ public class BLParameter extends CustomComponent {
 	List<PriceIndex> priceIndexList = new ArrayList<>();
 	List<ContractShipmentEvent> actualEvents = new ArrayList<>();
 	List<String> columnNames = new ArrayList<>();
-
-	private boolean isVisible = true;
+	private boolean isSell;
 
 	@PostConstruct
 	private void init() {
@@ -83,15 +77,6 @@ public class BLParameter extends CustomComponent {
 	}
 
 	private void initEvent() {
-		scale.addClickListener(e -> {
-			if (isVisible) {
-				panel.getPanelBody().addStyleName("erp-hidden");
-			} else {
-				panel.getPanelBody().removeStyleName("erp-hidden");
-			}
-			isVisible = !isVisible;
-		});
-
 		// 保存
 		save.addClickListener(e -> {
 			for (ResourceComponent resourceComponent : resourceComponents) {
@@ -115,11 +100,6 @@ public class BLParameter extends CustomComponent {
 		save = new Button("Save");
 		save.addStyleName("erp-btn erp-dark erp-mr-5");
 		panel.addHeaderComponents(save);
-
-		// scale按钮
-		scale = new Button("Scale");
-		scale.addStyleName("erp-btn erp-dark erp-mr-5");
-		panel.addHeaderComponents(scale);
 
 	}
 
@@ -166,30 +146,8 @@ public class BLParameter extends CustomComponent {
 		initTableData(resource, ladingbill);
 	}
 
-	private TextField buildTextField(String propertyName, Contractresource resource, Ladingbill ladingbill,
-			DisportDeclaration disportDeclaration, PriceIndex priceIndex, ContractShipmentEvent actualEvent) {
-		ResourceComponent resourceComponent = null;
-		// 如果actualEvent不等于null，说明是结算指标
-		if (actualEvent == null) {
-			resourceComponent = resourceComponentService
-					.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resource, ladingbill,
-							disportDeclaration, priceIndex);
-		} else {
-			resourceComponent = resourceComponentService
-					.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource, ladingbill,
-							disportDeclaration, priceIndex, actualEvent);
-		}
-		if (resourceComponent == null) {
-			resourceComponent = new ResourceComponent();
-			resourceComponent.setContractresource(resource);
-			resourceComponent.setBl(ladingbill);
-			resourceComponent.setDisportDeclaration(disportDeclaration);
-			resourceComponent.setPriceComponent(priceIndex);
-			resourceComponent.setComponentName(propertyName);
-			if (actualEvent != null) {
-				resourceComponent.setEvent(actualEvent);
-			}
-		}
+	// 创建输入框
+	private TextField buildTextField(ResourceComponent resourceComponent) {
 		resourceComponents.add(resourceComponent);
 		TextField textField = new TextField();
 		if (resourceComponent.getValue() != null) {
@@ -208,6 +166,15 @@ public class BLParameter extends CustomComponent {
 		return textField;
 	}
 
+	private TextField buildTextField(Double value) {
+		TextField textField = new TextField();
+		textField.setEnabled(false);
+		if (value != null) {
+			textField.setValue(value.toString());
+		}
+		return textField;
+	}
+
 	// 创建装港列
 	private void createLoadColumn(Contractresource resource, Ladingbill ladingbill) {
 		String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
@@ -217,14 +184,62 @@ public class BLParameter extends CustomComponent {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				PriceIndex priceIndex = (PriceIndex) itemId;
-				TextField textField = buildTextField(propertyName, resource, ladingbill, null, priceIndex, null);
-				return textField;
+
+				ResourceComponent resourceComponent = resourceComponentService
+						.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resource, ladingbill, null,
+								priceIndex);
+
+				if (resourceComponent == null) {
+					resourceComponent = new ResourceComponent();
+					resourceComponent.setContractresource(resource);
+					resourceComponent.setBl(ladingbill);
+					resourceComponent.setDisportDeclaration(null);
+					resourceComponent.setPriceComponent(priceIndex);
+					resourceComponent.setComponentName(propertyName);
+				}
+
+				// 根据PriceIndex是否是第一种做特殊处理
+				if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
+					if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
+						// 取提单值
+						resourceComponent.setValue(ladingbill.getWeight());
+					}
+				} else {
+					if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
+						if (priceIndex.getId().equals(ItemConstants.PRICE_INDEX_WMT)) {
+							resourceComponent.setValue(ladingbill.getWeight());
+						} else if (isSell) {
+							ResourceComponent component = resourceComponentService
+									.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(
+											resource.getCounterpartyResource(), ladingbill, null, priceIndex);
+							if (component != null && component.getValue() != null) {
+								resourceComponent.setValue(component.getValue());
+							} else {
+								Ladingbill pBLlist = blMappingService.findParentByChildBL(ladingbill);
+								if (pBLlist != null) {
+									ResourceComponent resourcecomponentPBuyEvent = resourceComponentService
+											.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(
+													resource.getCounterpartyResource(), pBLlist, null, priceIndex);
+									if (resourcecomponentPBuyEvent != null
+											&& resourcecomponentPBuyEvent.getValue() != null)
+										resourceComponent.setValue(resourcecomponentPBuyEvent.getValue());
+								}
+							}
+						}
+
+					}
+				}
+
+				return buildTextField(resourceComponent);
 			}
 		});
 	}
 
 	// 创建宣港列、结算列
 	private void createDisportColumn(Contractresource resource, Ladingbill ladingbill) {
+		// 这里使用提单中的资源
+		// Contractresource contractResource =
+		// blResourceMappingService.findByLadingbill(ladingbill).getContractResource();
 		// 根据出口提单获取相应的宣港
 		List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(ladingbill);
 		String propertyName = "";
@@ -238,10 +253,24 @@ public class BLParameter extends CustomComponent {
 				@Override
 				public Object generateCell(Table source, Object itemId, Object columnId) {
 					PriceIndex priceIndex = (PriceIndex) itemId;
+					if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
+						return buildTextField(bLDDMapping.getAmount());
+					}
+					ResourceComponent resourceComponent = resourceComponentService
+							.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resource, ladingbill,
+									bLDDMapping.getDisportDeclaration(), priceIndex);
 
-					TextField textField = buildTextField(pName, resource, ladingbill,
-							bLDDMapping.getDisportDeclaration(), priceIndex, null);
-					return textField;
+					if (resourceComponent == null) {
+						resourceComponent = new ResourceComponent();
+						resourceComponent.setContractresource(resource);
+						resourceComponent.setBl(ladingbill);
+						resourceComponent.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
+						resourceComponent.setPriceComponent(priceIndex);
+						resourceComponent.setComponentName(pName);
+
+					}
+
+					return buildTextField(resourceComponent);
 				}
 			});
 
@@ -254,9 +283,33 @@ public class BLParameter extends CustomComponent {
 					@Override
 					public Object generateCell(Table source, Object itemId, Object columnId) {
 						PriceIndex priceIndex = (PriceIndex) itemId;
-						TextField textField = buildTextField(ppName, resource, ladingbill,
-								bLDDMapping.getDisportDeclaration(), priceIndex, actualEvent);
-						return textField;
+
+						if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
+							buildTextField(bLDDMapping.getAmount());
+						}
+						ResourceComponent resourceComponent = resourceComponentService
+								.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(resource,
+										ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex, actualEvent);
+						if (resourceComponent == null) {
+							resourceComponent = new ResourceComponent();
+							resourceComponent.setContractresource(resource);
+							resourceComponent.setBl(ladingbill);
+							resourceComponent.setDisportDeclaration(bLDDMapping.getDisportDeclaration());
+							resourceComponent.setPriceComponent(priceIndex);
+							resourceComponent.setComponentName(ppName);
+							resourceComponent.setEvent(actualEvent);
+						}
+
+						if (resourceComponent.getId() == null || resourceComponent.getValue() == null) {
+							ResourceComponent resourcecomponentEventCIQ = resourceComponentService
+									.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent(resource,
+											ladingbill, bLDDMapping.getDisportDeclaration(), priceIndex);
+							if (resourcecomponentEventCIQ != null && resourcecomponentEventCIQ.getValue() != null) {
+								resourceComponent.setValue(resourcecomponentEventCIQ.getValue());
+							}
+						}
+
+						return buildTextField(resourceComponent);
 					}
 				});
 			}
@@ -279,7 +332,6 @@ public class BLParameter extends CustomComponent {
 				priceIndexComboBox.setContainerDataSource(priceIndexContainer);
 				priceIndexComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 				priceIndexComboBox.setItemCaptionPropertyId("componentCode");
-
 				priceIndexComboBox.setValue(priceIndex);
 				return priceIndexComboBox;
 			}
@@ -294,17 +346,15 @@ public class BLParameter extends CustomComponent {
 		createLoadColumn(resource, ladingbill);
 
 		// 合同类型：买盘、卖盘
-		boolean isSell = resource.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER);
+		isSell = resource.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER);
 		if (isSell) {// 卖盘
 			createDisportColumn(resource, ladingbill);
 		} else {// 买盘
 			// 获取买盘提单对应的出口提单
 			List<Ladingbill> ladingbills = blMappingService.findByParentBL(ladingbill);
 			for (Ladingbill templadingbill : ladingbills) {
-				// 这里使用提单中的资源
-				Contractresource contractResource = blResourceMappingService.findByLadingbill(templadingbill)
-						.getContractResource();
-				createDisportColumn(contractResource, templadingbill);
+
+				createDisportColumn(resource, templadingbill);
 			}
 		}
 		table.setVisibleColumns(columnNames.toArray());

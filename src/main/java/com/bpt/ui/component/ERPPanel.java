@@ -62,6 +62,21 @@ public class ERPPanel extends VerticalLayout {
 
 		addComponent(panelStyle);
 		setSizeFull();
+
+		initEvent();
+	}
+
+	private void initEvent() {
+		// 为标题区域添加点击事件，控制body内容是否显示
+		panelHeader.addLayoutClickListener(e -> {
+			if (isHidden) {
+				panelBody.removeStyleName("erp-hidden");
+				isHidden = false;
+			} else {
+				panelBody.addStyleName("erp-hidden");
+				isHidden = true;
+			}
+		});
 	}
 
 	// 设置高度
@@ -139,5 +154,11 @@ public class ERPPanel extends VerticalLayout {
 	public CssLayout getPanelBody() {
 		return panelBody;
 	}
+
+	public CssLayout getPanelHeader() {
+		return panelHeader;
+	}
+
+	private boolean isHidden = false;
 
 }
