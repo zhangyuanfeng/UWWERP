@@ -35,8 +35,6 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.PlaceService;
 import com.bpt.ui.component.MessageBox;
-import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.DisportDeclarationCard;
-import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.DisportDeclarationEventCard;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -123,11 +121,13 @@ public class AddLCWindow extends Window {
 	//private PriceComponentService priceComponentService;
 	//private ResourceComponentService resourceComponentService;
 
-	private VerticalLayout cardLayout;
+	private Table table;
 
 	private Contract contract;
 
 	private Letterofcredit lc;
+
+	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
 
 	private List<LcResourceMapping> LcResourceMappingList;
 
@@ -143,15 +143,11 @@ public class AddLCWindow extends Window {
 
 	@Autowired
 	private TaskService taskService;
-	
-	@Autowired
-	private ApplicationContext context;
 
 	public AddLCWindow(@Autowired ApplicationContext context, LCRefresh lcRefresh)  {  
 		super(); // Set window caption			
 		center();
-		
-		this.context = context;
+
 		this.lcRefresh = lcRefresh;
 
 		itemService = context.getBean(ItemService.class);
@@ -204,6 +200,7 @@ public class AddLCWindow extends Window {
 		ImportedValue.setRequiredError("Import/Export can not be null.");
 		ImportedValue.addItem("Import");
 		ImportedValue.addItem("Export");
+		ImportedValue.setValue("Import");
 		ImportedValue.addStyleName("horizontal");
 
 		Label RequestDate = new Label("Request Date");
@@ -495,11 +492,7 @@ public class AddLCWindow extends Window {
 			UI.getCurrent().addWindow(addLCDetailWindow);
 		});
 
-		// 选中资源
-		cardLayout = new VerticalLayout();
-		mainLayout.addComponent(cardLayout);
-		cardLayout.setWidth("100%");
-		cardLayout.setSpacing(true);
+		mainLayout.addComponent(buildTable());
 		
 		/*------------------------------------------------------------------------------------------*/
 		HorizontalLayout LCAmountLayout = new HorizontalLayout();
@@ -1017,7 +1010,7 @@ public class AddLCWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
-		ImportedValue.setValue("Import");
+
 		SightUsanceValue.addValueChangeListener(e -> {
 			if (SightUsanceValue.getValue() != null 
 					&& StringUtils.equals((String) SightUsanceValue.getValue(), "Usance")) {
@@ -1314,7 +1307,103 @@ public class AddLCWindow extends Window {
 		UI.getCurrent().addWindow(box);
 	}
 	
+	private Table buildTable() {
+		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setWidth("100%");
+		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
+		table.setContainerDataSource(LcResourceMappingContainer);
+
+		table.setColumnHeader("resourceRef","Resource Ref");
+		table.setColumnHeader("quantity","Total Quantity");
+		table.setColumnHeader("allquantity","Quantity");
+		table.setColumnHeader("price","Provisional Price");
+		table.setColumnHeader("ppCalculation","Provisional Price Remark");
+		table.setColumnHeader("priceUint","Uint Settlement");
+
+		table.addGeneratedColumn("resourceRef", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
+	    		return new Label(elementData.getResource().getResourceRef());
+
+		    }
+		});
+				
+		table.addGeneratedColumn("quantity", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
+
+			}
+		});
+
+		table.addGeneratedColumn("allquantity", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+
+				StringBuffer sb = new StringBuffer();
+				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
+				if (elementData.getPositiveTolerance() != null)
+					sb.append(" ")
+					.append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance())).append("%");
+				if (elementData.getNegativeTolerance() != null)
+					sb.append(elementData.getPositiveTolerance() == null ? " " : "/")
+					.append("-").append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
+
+				return new Label(sb.toString());
+
+			}
+		});
+
+		table.addGeneratedColumn("price", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(NumberUtils.doubleToString(elementData.getAmount()));
+
+			}
+		});
+
+		table.addGeneratedColumn("ppCalculation", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(elementData.getProvisionalPriceCalculation());
+
+			}
+		});
+		
+		table.addGeneratedColumn("priceUint", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
+		    	if (elementData.getResource().getPriceUint() != null)
+		    		return new Label();
+		    	else 
+		    		return new Label(elementData.getResource().getPriceUint().getName());
+		    }
+		});
+	
+		table.setVisibleColumns("resourceRef","quantity","allquantity", "price","ppCalculation","priceUint");
+		table.setPageLength(table.getItemIds().size());
+
+		return table;
+	}
+
 	public void refreshEditData(){
+		LcResourceMappingContainer.removeAllItems();
+		LcResourceMappingContainer.addAll(LcResourceMappingList);
+		
+		table.setPageLength(table.getItemIds().size());
 		BigDecimal totalAmount = new BigDecimal(0);
 		// 创建Calendar对象
 		Calendar calendar = Calendar.getInstance();
@@ -1351,15 +1440,6 @@ public class AddLCWindow extends Window {
 		DecimalFormat format = new DecimalFormat("0.00");
 		String sMoney = format.format(totalAmount.doubleValue());
 		LCAmountValue.setValue(sMoney);
-		
-		cardLayout.removeAllComponents();
-		if (!ObjectUtils.isEmpty(LcResourceMappingList)) {
-			for (LcResourceMapping lcResourceMapping : LcResourceMappingList) {
-				LcResourceCard card = context.getBean(LcResourceCard.class);
-				card.init(lcResourceMapping);
-				cardLayout.addComponent(card);
-			}
-		}
 	}
 	// 初始化数据
 	public void initDate(Contract contract){
@@ -1460,14 +1540,11 @@ public class AddLCWindow extends Window {
 		LatestOpenDateValue.setValue(lc.getLatestOpenDate());
 
 		LcResourceMappingList = lcResourceService.findByLetterofcredit(lc);
-		cardLayout.removeAllComponents();
-		if (!ObjectUtils.isEmpty(LcResourceMappingList)) {
-			for (LcResourceMapping lcResourceMapping : LcResourceMappingList) {
-				LcResourceCard card = context.getBean(LcResourceCard.class);
-				card.init(lcResourceMapping);
-				cardLayout.addComponent(card);
-			}
-		}
+
+		LcResourceMappingContainer.removeAllItems();
+		LcResourceMappingContainer.addAll(LcResourceMappingList);
+
+		table.setPageLength(table.getItemIds().size());
 
 		if(lc.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT){
 			save.setVisible(true);
@@ -1492,6 +1569,14 @@ public class AddLCWindow extends Window {
 	public void commitAfter() {		
 		close();
 		lcRefresh.refresh(contract);
+	}
+
+	public BeanItemContainer<LcResourceMapping> getLcResourceMappingContainer() {
+		return LcResourceMappingContainer;
+	}
+
+	public void setLcResourceMappingContainer(BeanItemContainer<LcResourceMapping> lcResourceMappingContainer) {
+		LcResourceMappingContainer = lcResourceMappingContainer;
 	}
 
 	public List<LcResourceMapping> getLcResourceMappingList() {

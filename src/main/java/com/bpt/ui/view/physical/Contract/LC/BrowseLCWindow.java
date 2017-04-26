@@ -7,7 +7,6 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
@@ -71,7 +70,8 @@ public class BrowseLCWindow extends Window {
 	private Label LatestShipmentDateLabel;
 	private Label LatestOpenDateLabel;
 	private Label ActualLCExpiryDateValue;
-	private VerticalLayout cardLayout;
+	private Table table;
+	private BeanItemContainer<LcResourceMapping> LcResourceMappingContainer;
 	private Button lcApplicationDownload;
 	private Button importApprovalDownload;	
 
@@ -337,11 +337,7 @@ public class BrowseLCWindow extends Window {
 		detailsLayout.setExpandRatio(detailLabel, 1.0f);
 		detailsLayout.setComponentAlignment(detailLabel, Alignment.MIDDLE_LEFT);
 
-		// 选中资源
-		cardLayout = new VerticalLayout();
-		mainLayout.addComponent(cardLayout);
-		cardLayout.setWidth("100%");
-		cardLayout.setSpacing(true);
+		mainLayout.addComponent(buildTable());
 
 		HorizontalLayout financeLayout = new HorizontalLayout();
 		mainLayout.addComponents(financeLayout);
@@ -418,6 +414,137 @@ public class BrowseLCWindow extends Window {
 		importApprovalDownload.addStyleName("erp-btn erp-primary erp-ml-5");
 	}
 	
+	private Table buildTable() {
+		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
+		table.setWidth("100%");
+		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
+		table.setContainerDataSource(LcResourceMappingContainer);
+		
+//		table.setColumnHeader("contractRef","Contract Ref");
+		table.setColumnHeader("resourceRef","Resource Ref");
+		table.setColumnHeader("quantity","Total Quantity");
+		table.setColumnHeader("allquantity","Quantity");
+		table.setColumnHeader("price","Provisional Price");
+		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
+		table.setColumnHeader("dryPrice","Dry Metric Ton Price");
+//		table.setColumnHeader("totalamount","Total Amount");
+//		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
+				
+/*		table.addGeneratedColumn("contractRef", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
+	    		return new Label(elementData.getResource().getContract().getContractId());
+		    	
+		    }
+		});
+*/		
+		table.addGeneratedColumn("resourceRef", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
+	    		return new Label(elementData.getResource().getResourceRef());
+		    	
+		    }
+		});
+		
+		table.addGeneratedColumn("quantity", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
+	    		return new Label(NumberUtils.doubleToString(elementData.getResource().getQuantity()));
+		    	
+		    }
+		});
+		
+		table.addGeneratedColumn("allquantity", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
+		    	
+		    	StringBuffer sb = new StringBuffer();
+		    	sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
+		    	if (elementData.getPositiveTolerance() != null)
+		    		sb.append(" ")
+		    		.append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance())).append("%");
+		    	if (elementData.getNegativeTolerance() != null)
+		    	sb.append(elementData.getPositiveTolerance() == null ? " " : "/")
+		    	.append("-").append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
+		    	
+	    		return new Label(sb.toString());
+		    	
+		    }
+		});
+		
+		table.addGeneratedColumn("price", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
+		    		return new Label(NumberUtils.doubleToString(elementData.getAmount()));
+		    	
+		    }
+		});
+		
+		table.addGeneratedColumn("ppCalculation", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
+		    		return new Label(elementData.getProvisionalPriceCalculation());
+		    	
+		    }
+		});
+		
+		table.addGeneratedColumn("dryPrice", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				
+				BigDecimal priceValue = new BigDecimal(0);
+				if (elementData.getAmount() != null)
+					priceValue = new BigDecimal(elementData.getAmount());
+				
+				PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
+	    		ResourceComponent unitComponent = 
+	    				resourceComponentService.findByContractresourceAndComponentNameAndPriceComponent(elementData.getResource(), "Contract Value", unitIndex);
+	    		
+	    		BigDecimal moisture = new BigDecimal(0);
+	    		if (unitComponent != null && unitComponent.getValue() != null)
+	    			moisture = new BigDecimal(unitComponent.getValue());
+	    		
+	    		moisture = new BigDecimal(100).subtract(moisture);
+	    		BigDecimal dryPriceValue = priceValue.multiply(new BigDecimal(100)).divide(moisture, 2, BigDecimal.ROUND_HALF_UP);
+	    		
+				return new Label(dryPriceValue.toString());
+
+			}
+		});
+		
+/*		table.addGeneratedColumn("totalamount", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	LcResourceMapping elementData = (LcResourceMapping) itemId;
+		    		Double totalAmount = elementData.getAmount()*elementData.getQunatity();
+		    		DecimalFormat format = new DecimalFormat("#.00");
+		    		return new Label(format.format(totalAmount));
+		    	
+		    }
+		});
+*/		
+//		table.setVisibleColumns("contractRef","quantity","allquantity", "price","ppCalculation", "latestShipmentDate");
+		table.setVisibleColumns("resourceRef","quantity","allquantity", "price","ppCalculation","dryPrice");
+		table.setPageLength(table.getItemIds().size());
+		
+		return table;
+	}
 	
 	public void initBrowseData(Letterofcredit letterofcredit){
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -481,14 +608,8 @@ public class BrowseLCWindow extends Window {
 		ActualLCExpiryDateValue.setValue(sdf.format(letterofcredit.getActualLCExpiryDate()));
 			
 		List<LcResourceMapping> LcResourceMappingList = lcResourceService.findByLetterofcredit(letterofcredit);
-		cardLayout.removeAllComponents();
-		if (!ObjectUtils.isEmpty(LcResourceMappingList)) {
-			for (LcResourceMapping lcResourceMapping : LcResourceMappingList) {
-				LcResourceCard card = context.getBean(LcResourceCard.class);
-				card.init(lcResourceMapping);
-				cardLayout.addComponent(card);
-			}
-		}
+		LcResourceMappingContainer.removeAllItems();
+		LcResourceMappingContainer.addAll(LcResourceMappingList);
 	
 		LCApplication lcApplication = context.getBean(LCApplication.class);
 		
@@ -510,4 +631,5 @@ public class BrowseLCWindow extends Window {
 		FileDownloader importApprovalDownloader = new FileDownloader(importApprovalResource); 
 		importApprovalDownloader.extend(importApprovalDownload);
 	}
+	
 }
