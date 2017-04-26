@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -204,9 +203,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 					contractEventFileList.add(contractEventFile);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileContainer.addAll(contractEventFileList);
-					// System.out.println(
-					// contractEventFile.getFileName() + "上传成功！更名为:->" +
-					// contractEventFile.getFileLocation());
+					
 				} else {
 					NotificationUtil.error("Please select the correct file upload ");
 				}
