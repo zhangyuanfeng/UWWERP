@@ -2,11 +2,7 @@ package com.bpt.entity;
 
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
-
 import javax.persistence.*;
-
-import com.bpt.aop.history.BaseEntity;
 
 /**
  * The persistent class for the user database table.
