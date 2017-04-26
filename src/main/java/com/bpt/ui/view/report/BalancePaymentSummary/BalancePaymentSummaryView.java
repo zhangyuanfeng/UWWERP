@@ -68,12 +68,7 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 	/**
 	 * 列名
 	 */
-	// private List<String> tabs = null;
 	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
-	/**
-	 * 需要传给filterTable.setVisibleColumns的数组
-	 */
-	private String[] stringTabs = null;
 
 	/**
 	 * 数据集合
@@ -110,35 +105,14 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 	/**
 	 * 查询和处理数据
 	 */
-	@SuppressWarnings("rawtypes")
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
-		// 处理数据 获得所有列名
-		// tabs = new ArrayList<String>();
-		// if (datas != null) {
-		// for (Map<String, Object> map : datas) {
-		// Iterator<?> iter = map.entrySet().iterator();
-		// while (iter.hasNext()) {
-		// Map.Entry entry = (Map.Entry) iter.next();
-		// Object key = entry.getKey();
-		// Object val = entry.getValue();
-		// tabs.add(key.toString());
-		// }
-		// break;
-		// }
-		// }
-		// 需要传给filterTable.setVisibleColumns的数组
-		// if (tabs != null && tabs.size() > 0) {
-		// stringTabs = (String[]) tabs.toArray(new String[tabs.size()]);
-		// }
 		
-		
-		//更改字段对应的数据类型2017.4.18
 		tabsMap.put("CUSTOMER", String.class.getName());
 		tabsMap.put("COUNTE_RPARTY", String.class.getName());
 		tabsMap.put("Unpaid_Payment", Double.class.getName());
-		tabsMap.put("Last_Friday", String.class.getName());
+		tabsMap.put("Last_Friday", Double.class.getName());
 		tabsMap.put("BALANCE", Double.class.getName());
 		tabsMap.put("RESOURCE_REFS", String.class.getName());
 	}
@@ -227,214 +201,7 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 		return filterTable;
 	}
 
-	private Component buildButtons(final FilterTable relatedFilterTable) {
-		HorizontalLayout buttonLayout = new HorizontalLayout();
-		buttonLayout.setHeight(null);
-		buttonLayout.setWidth("100%");
-		buttonLayout.setSpacing(true);
 
-		Label hideFilters = new Label("Show Filters:");
-		hideFilters.setSizeUndefined();
-		buttonLayout.addComponent(hideFilters);
-		buttonLayout.setComponentAlignment(hideFilters, Alignment.MIDDLE_LEFT);
-
-		for (Object propId : relatedFilterTable.getContainerPropertyIds()) {
-			Component t = createToggle(relatedFilterTable, propId);
-			buttonLayout.addComponent(t);
-			buttonLayout.setComponentAlignment(t, Alignment.MIDDLE_LEFT);
-		}
-
-		CheckBox showFilters = new CheckBox("Toggle Filter Bar visibility");
-		showFilters.setValue(relatedFilterTable.isFilterBarVisible());
-		showFilters.setImmediate(true);
-		showFilters.addValueChangeListener(new Property.ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				relatedFilterTable.setFilterBarVisible((Boolean) event.getProperty().getValue());
-
-			}
-		});
-		buttonLayout.addComponent(showFilters);
-		buttonLayout.setComponentAlignment(showFilters, Alignment.MIDDLE_RIGHT);
-		buttonLayout.setExpandRatio(showFilters, 1);
-
-		CheckBox wrapFilters = new CheckBox("Wrap Filter Fields");
-		wrapFilters.setValue(relatedFilterTable.isWrapFilters());
-		wrapFilters.setImmediate(true);
-		wrapFilters.addValueChangeListener(new Property.ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				relatedFilterTable.setWrapFilters((Boolean) event.getProperty().getValue());
-			}
-		});
-		buttonLayout.addComponent(wrapFilters);
-		buttonLayout.setComponentAlignment(wrapFilters, Alignment.MIDDLE_RIGHT);
-
-		final Button runNow = new Button("Filter now");
-		runNow.addClickListener(new Button.ClickListener() {
-
-			@Override
-			public void buttonClick(ClickEvent event) {
-				relatedFilterTable.runFilters();
-			}
-		});
-
-		CheckBox runOnDemand = new CheckBox("Filter lazily");
-		runOnDemand.setValue(relatedFilterTable.isFilterOnDemand());
-		runNow.setEnabled(relatedFilterTable.isFilterOnDemand());
-		runOnDemand.setImmediate(true);
-		runOnDemand.addValueChangeListener(new ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				boolean value = (Boolean) event.getProperty().getValue();
-				relatedFilterTable.setFilterOnDemand(value);
-				runNow.setEnabled(value);
-			}
-		});
-		buttonLayout.addComponent(runOnDemand);
-		buttonLayout.setComponentAlignment(runOnDemand, Alignment.MIDDLE_RIGHT);
-		buttonLayout.addComponent(runNow);
-
-		Button setVal = new Button("Set the State filter to 'Processed'");
-		setVal.addClickListener(new Button.ClickListener() {
-
-			@Override
-			public void buttonClick(ClickEvent event) {
-				// relatedFilterTable.setFilterFieldValue("state",
-				// State.PROCESSED);
-			}
-		});
-		buttonLayout.addComponent(setVal);
-
-		Button reset = new Button("Reset");
-		reset.addClickListener(new Button.ClickListener() {
-
-			@Override
-			public void buttonClick(ClickEvent event) {
-				relatedFilterTable.resetFilters();
-			}
-		});
-		buttonLayout.addComponent(reset);
-
-		Button clear = new Button("Clear");
-		clear.addClickListener(new Button.ClickListener() {
-
-			@Override
-			public void buttonClick(ClickEvent event) {
-				relatedFilterTable.clearFilters();
-			}
-		});
-		buttonLayout.addComponent(clear);
-
-		return buttonLayout;
-	}
-
-	private Component buildButtons(final FilterTreeTable relatedFilterTable) {
-		HorizontalLayout buttonLayout = new HorizontalLayout();
-		buttonLayout.setHeight(null);
-		buttonLayout.setWidth("100%");
-		buttonLayout.setSpacing(true);
-
-		Label hideFilters = new Label("Show Filters:");
-		hideFilters.setSizeUndefined();
-		buttonLayout.addComponent(hideFilters);
-		buttonLayout.setComponentAlignment(hideFilters, Alignment.MIDDLE_LEFT);
-
-		for (Object propId : relatedFilterTable.getContainerPropertyIds()) {
-			Component t = createToggle(relatedFilterTable, propId);
-			buttonLayout.addComponent(t);
-			buttonLayout.setComponentAlignment(t, Alignment.MIDDLE_LEFT);
-		}
-
-		CheckBox showFilters = new CheckBox("Toggle Filter Bar visibility");
-		showFilters.setValue(relatedFilterTable.isFilterBarVisible());
-		showFilters.setImmediate(true);
-		showFilters.addValueChangeListener(new Property.ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				relatedFilterTable.setFilterBarVisible((Boolean) event.getProperty().getValue());
-			}
-		});
-		buttonLayout.addComponent(showFilters);
-		buttonLayout.setComponentAlignment(showFilters, Alignment.MIDDLE_RIGHT);
-		buttonLayout.setExpandRatio(showFilters, 1);
-
-		CheckBox wrapFilters = new CheckBox("Wrap Filter Fields");
-		wrapFilters.setValue(relatedFilterTable.isWrapFilters());
-		wrapFilters.setImmediate(true);
-		wrapFilters.addValueChangeListener(new Property.ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				relatedFilterTable.setWrapFilters((Boolean) event.getProperty().getValue());
-			}
-		});
-		buttonLayout.addComponent(wrapFilters);
-		buttonLayout.setComponentAlignment(wrapFilters, Alignment.MIDDLE_RIGHT);
-
-		final Button runNow = new Button("Filter now");
-		runNow.addClickListener(new Button.ClickListener() {
-
-			@Override
-			public void buttonClick(ClickEvent event) {
-				relatedFilterTable.runFilters();
-			}
-		});
-
-		CheckBox runOnDemand = new CheckBox("Filter lazily");
-		runOnDemand.setValue(relatedFilterTable.isFilterOnDemand());
-		runNow.setEnabled(relatedFilterTable.isFilterOnDemand());
-		runOnDemand.setImmediate(true);
-		runOnDemand.addValueChangeListener(new ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				boolean value = (Boolean) event.getProperty().getValue();
-				relatedFilterTable.setFilterOnDemand(value);
-				runNow.setEnabled(value);
-			}
-		});
-		buttonLayout.addComponent(runOnDemand);
-		buttonLayout.setComponentAlignment(runOnDemand, Alignment.MIDDLE_RIGHT);
-		buttonLayout.addComponent(runNow);
-
-		Button setVal = new Button("Set the State filter to 'Processed'");
-		setVal.addClickListener(new Button.ClickListener() {
-
-			@Override
-			public void buttonClick(ClickEvent event) {
-				// relatedFilterTable.setFilterFieldValue("state",
-				// State.PROCESSED);
-			}
-		});
-		buttonLayout.addComponent(setVal);
-
-		Button reset = new Button("Reset");
-		reset.addClickListener(new Button.ClickListener() {
-
-			@Override
-			public void buttonClick(ClickEvent event) {
-				relatedFilterTable.resetFilters();
-			}
-		});
-		buttonLayout.addComponent(reset);
-
-		Button clear = new Button("Clear");
-		clear.addClickListener(new Button.ClickListener() {
-
-			@Override
-			public void buttonClick(ClickEvent event) {
-				relatedFilterTable.clearFilters();
-			}
-		});
-		buttonLayout.addComponent(clear);
-
-		return buttonLayout;
-	}
 
 	/**
 	 * 处理页面数据部分
@@ -484,76 +251,9 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 				i++;
 			}
 		}
-
-		// if (datas != null && datas.size() > 0) {
-		// int i = 0;
-		// for (Map dMap : datas) {
-		// cont.addItem(i);
-		// if (tabs != null && tabs.size() > 0) {
-		// for (String cp : tabs) {
-		// if (dMap.get(cp) != null) {
-		// if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof
-		// BigDecimal|| dMap.get(cp) instanceof Double) {
-		// if (cont.getContainerProperty(0, cp) == null) {
-		// cont.addContainerProperty(cp, Double.class, null);
-		// cont.getContainerProperty(i,
-		// cp).setValue(Double.valueOf(dMap.get(cp).toString()));
-		// } else {
-		// cont.getContainerProperty(i,
-		// cp).setValue(Double.valueOf(dMap.get(cp).toString()));
-		// }
-		// } else if (dMap.get(cp) instanceof Timestamp || dMap.get(cp)
-		// instanceof java.sql.Date) {
-		// if (cont.getContainerProperty(0, cp) == null) {
-		// cont.addContainerProperty(cp, Date.class, null);
-		// cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-		// } else {
-		// cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-		// }
-		// } else {
-		// if (cont.getContainerProperty(0, cp) == null) {
-		// cont.addContainerProperty(cp, String.class, null);
-		// cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-		// } else {
-		// cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-		// }
-		// }
-		// }
-		// }
-		// }
-		// i++;
-		// }
-		// }
 		return cont;
 	}
 
-	private Component createToggle(final FilterTable relatedFilterTable, final Object propId) {
-		CheckBox toggle = new CheckBox(propId.toString());
-		toggle.setValue(relatedFilterTable.isFilterFieldVisible(propId));
-		toggle.setImmediate(true);
-		toggle.addValueChangeListener(new Property.ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				relatedFilterTable.setFilterFieldVisible(propId, !relatedFilterTable.isFilterFieldVisible(propId));
-			}
-		});
-		return toggle;
-	}
-
-	private Component createToggle(final FilterTreeTable relatedFilterTable, final Object propId) {
-		CheckBox toggle = new CheckBox(propId.toString());
-		toggle.setValue(relatedFilterTable.isFilterFieldVisible(propId));
-		toggle.setImmediate(true);
-		toggle.addValueChangeListener(new Property.ValueChangeListener() {
-
-			@Override
-			public void valueChange(ValueChangeEvent event) {
-				relatedFilterTable.setFilterFieldVisible(propId, !relatedFilterTable.isFilterFieldVisible(propId));
-			}
-		});
-		return toggle;
-	}
 
 	@Override
 	public void enter(ViewChangeEvent event) {
