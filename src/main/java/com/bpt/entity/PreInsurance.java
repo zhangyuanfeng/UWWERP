@@ -14,12 +14,10 @@ import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
 
-import com.bpt.aop.history.BaseEntity;
-
 @Entity
 @Table(name = "pre_insurance")
 @NamedQuery(name = "PreInsurance.findAll", query = "SELECT t FROM PreInsurance t")
-public class PreInsurance implements Serializable, BaseEntity {
+public class PreInsurance implements Serializable{
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -163,7 +161,7 @@ public class PreInsurance implements Serializable, BaseEntity {
 		return true;
 	}
 
-	@Override
+/*	@Override
 	public boolean entityEqual(Object obj) {
 		if (this == obj)
 			return true;
@@ -178,5 +176,5 @@ public class PreInsurance implements Serializable, BaseEntity {
 		} else if (!id.equals(other.id))
 			return false;
 		return true;
-	}
+	}*/
 }
