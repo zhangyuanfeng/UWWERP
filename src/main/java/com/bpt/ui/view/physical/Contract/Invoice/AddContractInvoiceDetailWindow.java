@@ -17,6 +17,7 @@ import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.vaadin.data.util.BeanItemContainer;
@@ -128,8 +129,8 @@ public class AddContractInvoiceDetailWindow extends Window {
 			}
 
 			/*
-			 * if (companyComboBox.getValue() == null) {
-			 * Notification.show("Please select a Company."); return; }
+			 * if (companyComboBox.getValue() == null) { Notification.show(
+			 * "Please select a Company."); return; }
 			 */
 			contractCostList.clear();
 
@@ -271,7 +272,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		panel.setContent(mainLayout);
 		setContent(panel);
 		setModal(true);
-		
+
 	}
 
 	public void initData() {
@@ -288,10 +289,15 @@ public class AddContractInvoiceDetailWindow extends Window {
 			CheckBox select = new CheckBox();
 			select.addStyleName("erp-checkbox");
 			for (ContractInvoiceDetail selectinvoice : selectInvoiceDetailList) {
-				if (selectinvoice.getContractCost().getId() == contractCost.getId()) {
+				if (selectinvoice.getContractCost().getId().compareTo(contractCost.getId()) == 0) {
 					select.setValue(true);
 					select.setEnabled(false);
 				}
+				if(selectinvoice.getContractCost().getContractresource().getId().compareTo(contractCost.getContractresource().getId())!=0){
+					select.setEnabled(false);
+					select.setVisible(false);
+				}
+				
 			}
 
 			Label resourceRef = new Label();
