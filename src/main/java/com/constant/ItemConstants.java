@@ -223,6 +223,10 @@ public class ItemConstants {
 	public static final int CONTRACT_STATUS_ContractRejected = 14;
 	
 	public static final int CONTRACT_STATUS_ContractAmend = 15;
+	
+	public static final int CONTRACT_STATUS_ContractAmendPost = 17;
+	
+	public static final int CONTRACT_STATUS_ContractAmendReject = 18;
 
 	public static final int CONTRACT_STATUS_ContractPosted = 3;
 

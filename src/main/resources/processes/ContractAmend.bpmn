@@ -34,11 +34,7 @@
     </userTask>
     <endEvent id="endevent1" name="End">
       <extensionElements>
-        <activiti:executionListener event="start" delegateExpression="${updateStatusListinerImpl}">
-          <activiti:field name="statusUpdate">
-            <activiti:string><![CDATA[Contract Confirmed]]></activiti:string>
-          </activiti:field>
-        </activiti:executionListener>
+        <activiti:executionListener event="start" delegateExpression="${amendApproveListener}"></activiti:executionListener>
       </extensionElements>
     </endEvent>
     <userTask id="Rejected" name="Rejected Amend">
@@ -53,11 +49,7 @@
     </userTask>
     <endEvent id="endevent2" name="End">
       <extensionElements>
-        <activiti:executionListener event="start" delegateExpression="${updateStatusListinerImpl}">
-          <activiti:field name="statusUpdate">
-            <activiti:string><![CDATA[Contract Cancel]]></activiti:string>
-          </activiti:field>
-        </activiti:executionListener>
+        <activiti:executionListener event="start" delegateExpression="${amendCancelListener}"></activiti:executionListener>
       </extensionElements>
     </endEvent>
     <userTask id="Approve3" name="Fin Dept Mgr Approve">
