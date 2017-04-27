@@ -232,9 +232,9 @@ public class PaymentSearch extends CustomComponent {
 		table.setColumnHeader("dnRef", "DN No.");
 		table.setColumnHeader("statusName", "Status");
 		table.setColumnHeader("resourceRef", "Resource reference");
-		table.setColumnHeader("contractRef", "Cre No.");
+		table.setColumnHeader("contractRef", "Ctr NO.");
 		table.setColumnHeader("roleName", "ROLE");
-		table.setColumnHeader("counterCompanyCode", "Cpunter party");
+		table.setColumnHeader("counterCompanyCode", "Countparty");
 		table.setColumnHeader("settlementCompanyCode", "Settlememt party");
 		table.setColumnHeader("amount", "Amount");
 		table.setColumnHeader("operationUserName", "Operation user");
