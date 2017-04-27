@@ -319,7 +319,6 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		Item itemMove = itemService.findById(ItemConstants.ITEM_VESSEL_MOVEMENT);
 
 		if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER){ // 出口
-			System.out.println("当前为出口………………………………");
 
 			List<ContractShipmentEvent> contractShipmentEventList = contractShipmentEventService.findByContract(contract);
 
@@ -345,13 +344,8 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			}
 			container.removeAllItems();
 			container.addAll(list);
-			for(ContractShipmentEvent e:list){
-				
-				System.out.println("EventName==="+e.getEventName());
-			}
 
 		}else{ // 进口
-			System.out.println("当前为进口………………………………");
 			container.removeAllItems();
 			container.addAll(contractShipmentEventService.findByContract(contract));
 		}

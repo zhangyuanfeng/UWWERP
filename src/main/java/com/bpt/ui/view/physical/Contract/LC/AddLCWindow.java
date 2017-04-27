@@ -1010,7 +1010,8 @@ public class AddLCWindow extends Window {
 				submit.setEnabled(false);
 			}
 		});
-
+		ImportedValue.setValue("Import");
+		
 		SightUsanceValue.addValueChangeListener(e -> {
 			if (SightUsanceValue.getValue() != null 
 					&& StringUtils.equals((String) SightUsanceValue.getValue(), "Usance")) {

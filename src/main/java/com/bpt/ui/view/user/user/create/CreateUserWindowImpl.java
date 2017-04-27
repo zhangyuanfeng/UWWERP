@@ -332,7 +332,6 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 	public Table bulidTeamsTable() {
 		teamsTable = new Table();
 		teamsTable.addStyleName("erp-table erp-table-striped");
-//		teamsTable.setCaption("User Teams");
 		teamsTable.setWidth("100%");
 		
 		teamsContainer = new BeanItemContainer<UserMemeber>(UserMemeber.class);
@@ -476,7 +475,7 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 	public void submitAfter() {
 		close();
 		QueryUserViewImpl view = (QueryUserViewImpl) UI.getCurrent().getNavigator().getCurrentView();
-		view.search();
+		view.buttonSearch();
 	}
 	
 	@Override
