@@ -206,6 +206,8 @@ public class DisportDeclarationCard extends CustomComponent {
 		DisportDeclaration.addStyleName("erp-control-label");
 		DisportDeclarationValue = new ComboBox();
 		DisportDeclarationValue.addStyleName("erp-form-control");
+		DisportDeclarationValue.setRequired(true);
+		DisportDeclarationValue.setRequiredError("Disport Declaration can not be null.");
 		DisportDeclarationContainer = new BeanItemContainer<Port>(Port.class); 
 		DisportDeclarationValue.setContainerDataSource(DisportDeclarationContainer);
 		DisportDeclarationValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
@@ -453,6 +455,10 @@ public class DisportDeclarationCard extends CustomComponent {
 	}
 	
 	public void submit() {
+		if(DisportDeclarationValue.getValue() == null){
+			NotificationUtil.error("Disport Declaration can not be null.");
+			return;
+		}
 		DisportDeclaration disportDeclaration = getDisportDeclaration();
 		
 		if (disportDeclaration != null && disportDeclaration.getId() != null) {
