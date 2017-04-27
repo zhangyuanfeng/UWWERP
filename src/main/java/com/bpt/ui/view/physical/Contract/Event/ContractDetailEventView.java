@@ -349,7 +349,6 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			container.addAll(list);
 			
 		}else{ // 进口
-			System.out.println("当前为进口………………………………");
 			container.removeAllItems();
 			container.addAll(contractShipmentEventService.findByContract(contract));
 			
