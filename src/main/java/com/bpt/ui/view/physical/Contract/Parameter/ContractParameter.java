@@ -1,7 +1,13 @@
 package com.bpt.ui.view.physical.Contract.Parameter;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,11 +27,11 @@ import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Table;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
 
@@ -52,12 +58,17 @@ public class ContractParameter extends CustomComponent {
 	// 资源组成
 	private List<ResourceComponent> resourceComponents = new ArrayList<>();
 
-	// 指标元素
-	private List<PriceIndex> priceIndexList = new ArrayList<>();
+	// 新增时可能的指标元素
+	private List<PriceIndex> priceIndexList = new CopyOnWriteArrayList<>();
+	// 新增时已选的指标元素
+	private List<PriceIndex> seletedPriceIndexList = new CopyOnWriteArrayList<>();
 	// 当前资源
 	private Contractresource resource;
 	// 合同事件
 	private ContractShipmentEvent contractShipEvent;
+
+	private Map<ComboBox, BeanItemContainer<PriceIndex>> componts = new HashMap<>();
+	private boolean isUpdating = false;
 
 	public ContractParameter(ResourceParameter resourceParameter) {
 		this.resourceParameter = resourceParameter;
@@ -84,6 +95,7 @@ public class ContractParameter extends CustomComponent {
 		});
 		// 新增
 		addOneRow.addClickListener(e -> {
+			isUpdating = true;
 			ResourceComponent resourceComponent = new ResourceComponent();
 			resourceComponent.setComponentName("Contract Value");
 			resourceComponent.setEvent(contractShipEvent);
@@ -93,6 +105,7 @@ public class ContractParameter extends CustomComponent {
 			container.removeAllItems();
 			container.addAll(resourceComponents);
 			table.setPageLength(container.size());
+			isUpdating = false;
 		});
 	}
 
@@ -104,6 +117,9 @@ public class ContractParameter extends CustomComponent {
 		priceIndexList.addAll(priceIndexService.findByComponentType(componentGroup));
 		componentGroup.setId(ItemConstants.ITEM_PHYSICAL_COMPONENT);
 		priceIndexList.addAll(priceIndexService.findByComponentType(componentGroup));
+		// 去掉提单指标
+		PriceIndex blPriceIndex = priceIndexService.findById(ItemConstants.PRICE_COMPONENT_BL);
+		priceIndexList.remove(blPriceIndex);
 	}
 
 	private void initUI() {
@@ -129,6 +145,45 @@ public class ContractParameter extends CustomComponent {
 
 	}
 
+	private void deletExistPriceIndex(PriceIndex priceIndex) {
+		for (PriceIndex pi : priceIndexList) {
+			// 去掉已经存在的
+			if (pi.getId().equals(priceIndex.getId())) {
+				priceIndexList.remove(pi);
+				break;
+			}
+		}
+	}
+
+	// 会在新增的时候调用
+	private List<PriceIndex> getCanSeleteList() {
+		List<PriceIndex> pis = new ArrayList<>();
+		pis.addAll(priceIndexList);
+		pis.removeAll(seletedPriceIndexList);
+		return pis;
+	}
+
+	private void updateCombox() {
+		isUpdating = true;
+		List<PriceIndex> pis = getCanSeleteList();
+		Set<Entry<ComboBox, BeanItemContainer<PriceIndex>>> entrys = componts.entrySet();
+		for (Entry<ComboBox, BeanItemContainer<PriceIndex>> entry : entrys) {
+			ComboBox comboBox = entry.getKey();
+			PriceIndex pi = null;
+			if (comboBox.getValue() != null) {
+				pi = (PriceIndex) comboBox.getValue();
+			}
+
+			BeanItemContainer<PriceIndex> container = entry.getValue();
+			container.removeAllItems();
+			// 需要添加自己
+			container.addBean(pi);
+			container.addAll(pis);
+			comboBox.setValue(pi);
+		}
+		isUpdating = false;
+	}
+
 	private Table buildTable() {
 		// 表格
 		Table table = new Table();
@@ -150,24 +205,43 @@ public class ContractParameter extends CustomComponent {
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ResourceComponent resourceComponent = (ResourceComponent) itemId;
 				BeanItemContainer<PriceIndex> priceIndexContainer = new BeanItemContainer<PriceIndex>(PriceIndex.class);
-				priceIndexContainer.addAll(priceIndexList);
 				ComboBox priceIndexComboBox = new ComboBox();
 				priceIndexComboBox.setContainerDataSource(priceIndexContainer);
 				priceIndexComboBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 				priceIndexComboBox.setItemCaptionPropertyId("componentCode");
-
-				priceIndexComboBox.setValue(resourceComponent.getPriceComponent());
+				priceIndexComboBox.setNullSelectionAllowed(false);
 
 				// 如果新增，则id为空，因为未持久化
 				if (resourceComponent.getId() == null) {
+					componts.put(priceIndexComboBox, priceIndexContainer);
+					// 新增的时候根据已经选择的筛选出剩余的，以及自己的
+					if (resourceComponent.getPriceComponent() != null) {
+						priceIndexContainer.addBean(resourceComponent.getPriceComponent());
+					}
+					priceIndexContainer.addAll(getCanSeleteList());
+					// 然后再设置值
+					priceIndexComboBox.setValue(resourceComponent.getPriceComponent());
 					priceIndexComboBox.addValueChangeListener(e -> {
-						if ((PriceIndex) priceIndexComboBox.getValue() != null) {
-							resourceComponent.setPriceComponent((PriceIndex) priceIndexComboBox.getValue());
+						// 肯定有值，已经禁用了空选项
+						if (isUpdating == false && priceIndexComboBox.getValue() != null) {
+							PriceIndex priceIndex = (PriceIndex) priceIndexComboBox.getValue();
+							// 先移除之前添加的，然后添加现在添加的
+							if (resourceComponent.getPriceComponent() != null) {
+								seletedPriceIndexList.remove(resourceComponent.getPriceComponent());
+							}
+							seletedPriceIndexList.add(priceIndex);
+							resourceComponent.setPriceComponent(priceIndex);
+							// 重新控制所有新增的选项
+							updateCombox();
 						}
 					});
+
 				} else {
 					// 已经持久化的不可以修改
 					priceIndexComboBox.setEnabled(false);
+					priceIndexContainer.addBean(resourceComponent.getPriceComponent());
+					deletExistPriceIndex(resourceComponent.getPriceComponent());
+					priceIndexComboBox.setValue(resourceComponent.getPriceComponent());
 				}
 				return priceIndexComboBox;
 			}
