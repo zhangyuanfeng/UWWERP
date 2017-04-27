@@ -110,7 +110,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		space2.setWidth("20px");
 
 		Button search = new Button("Search");
-
+		search.addStyleName("erp-btn erp-secondary");
 		serachLayout.addComponent(company);
 		serachLayout.setComponentAlignment(company, Alignment.MIDDLE_RIGHT);
 		serachLayout.addComponent(companyComboBox);

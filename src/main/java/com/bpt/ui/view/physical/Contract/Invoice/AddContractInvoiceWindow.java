@@ -365,6 +365,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		costDetailGridLayout.addComponent(costDetail, 0, 0);
 
 		Button addCost = new Button("Add Cost");
+		addCost.setIcon(FontAwesome.PLUS);
+		addCost.addStyleName("erp-btn erp-primary erp-pull-left");
 		costDetailGridLayout.addComponent(addCost, 3, 0);
 
 		addCost.addClickListener(e -> {
@@ -394,6 +396,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		linkInvoiceGridLayout.addComponent(linkVoice, 0, 0);
 
 		Button addLinkVoice = new Button("Add Offset Invoice");
+		addLinkVoice.setIcon(FontAwesome.PLUS);
+		addLinkVoice.addStyleName("erp-btn erp-primary erp-pull-left");
 		linkInvoiceGridLayout.addComponent(addLinkVoice, 3, 0);
 
 		addLinkVoice.addClickListener(e -> {
