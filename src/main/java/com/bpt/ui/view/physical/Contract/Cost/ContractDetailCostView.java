@@ -228,15 +228,35 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 								// 保存的提示确认框
 								box.close();
 
+								String msg = "";
+								
 								ContractCost cc = new ContractCost();
 								cc.setId(elementData.getId());
 								List<ContractInvoiceDetail> contractInvoiceList = contractInvoiceDetailService
 										.findByContractCost(cc);
-								if (contractInvoiceList.size() > 0) {
-									NotificationUtil.error(
-											"The cost has been associated with the invoice，it can not be cancelled");
-									return;
-								} else {
+
+								if (!ObjectUtils.isEmpty(contractInvoiceList)) {
+									StringBuffer sb = new StringBuffer();
+									
+									for (ContractInvoiceDetail detail: contractInvoiceList) {
+										ContractInvoice contractInvoice = detail.getContractInvoice();
+										
+										if (contractInvoice.getInvoiceStatusId() != null
+												&& contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_CANCEL) {
+											continue;
+										} else {
+											sb.append(sb.toString().equals("") ? "" : ",")
+											.append(contractInvoice.getInvoiceRef());
+										}
+									}
+									
+									if (!sb.toString().equals("")) {
+										
+										msg = "The Cost associated invoice("+ sb.toString() +") is not cancelled and can not be cancelled.";
+									}
+								}
+								
+								if (msg.equals("")) {
 									// 选取
 									Item item = new Item();
 									item.setId(ItemConstants.ITEM_COST_CANCEL);
@@ -245,6 +265,9 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 									contractCostService.save(cost);
 
 									initDate(contract);
+								} else {
+									NotificationUtil.error(msg);
+									return;
 								}
 							}
 						});

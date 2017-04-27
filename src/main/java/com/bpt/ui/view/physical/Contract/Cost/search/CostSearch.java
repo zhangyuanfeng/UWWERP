@@ -191,6 +191,8 @@ public class CostSearch extends CustomComponent {
 						public void buttonClick(ClickEvent event) {
 							// 保存的提示确认框
 							box.close();
+							
+							String msg = "";
 
 							ContractCost cc = new ContractCost();
 							cc.setId(costResponse.getCostId());
@@ -211,27 +213,22 @@ public class CostSearch extends CustomComponent {
 									}
 								}
 								
-								if (sb.toString().equals("")) {
-									// 选取
-									Item item = itemService.findById(ItemConstants.ITEM_COST_CANCEL);
-									ContractCost cost = contractCostService.findById(costResponse.getCostId());
-									cost.setStatus(item);
-									contractCostService.save(cost);
-
-									refresh(item);
-								} else {
-									NotificationUtil.error(
-											"The Cost associated invoice("+ sb.toString() +") is not cancelled and can not be cancelled.");
-									return;
+								if (!sb.toString().equals("")) {
+									
+									msg = "The Cost associated invoice("+ sb.toString() +") is not cancelled and can not be cancelled.";
 								}
-							} else {
-								// 选取
+							}
+							
+							if (msg.equals("")) {
 								Item item = itemService.findById(ItemConstants.ITEM_COST_CANCEL);
 								ContractCost cost = contractCostService.findById(costResponse.getCostId());
 								cost.setStatus(item);
 								contractCostService.save(cost);
 
 								refresh(item);
+							} else {
+								NotificationUtil.error(msg);
+								return;
 							}
 						}
 					});
