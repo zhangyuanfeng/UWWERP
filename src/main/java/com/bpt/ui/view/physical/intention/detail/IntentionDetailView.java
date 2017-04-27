@@ -289,7 +289,7 @@ public class IntentionDetailView extends CustomComponent {
 		setSizeFull();
 		// 水平主布局
 		mainLayout = new VerticalLayout();
-		mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
+		mainLayout.addStyleName("erp-box-block erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		setCompositionRoot(mainLayout);
