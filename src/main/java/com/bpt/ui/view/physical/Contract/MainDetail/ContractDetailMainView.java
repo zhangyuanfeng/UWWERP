@@ -190,6 +190,8 @@ public class ContractDetailMainView extends CustomComponent {
 	private Button Edit;
 	
 	private Button amend;
+	//提交amend以后的合同
+	private Button amendPost;
 	private Button overRide;
 	private Button Cancel;
 	private Button ConSubmit;
@@ -496,6 +498,11 @@ public class ContractDetailMainView extends CustomComponent {
 		// operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
 		mainInfoPanel.addHeaderComponents(amend);
 		
+		//Amend合同提交审批
+		amendPost = new Button("Amend Post");
+		amendPost.addStyleName("erp-btn erp-primary");
+		mainInfoPanel.addHeaderComponents(amendPost);
+		
 		//override 合同
 		overRide = new Button("OverRide Contract");
 		overRide.addStyleName("erp-btn erp-primary");
@@ -532,13 +539,38 @@ public class ContractDetailMainView extends CustomComponent {
 		amend.addClickListener(e->{
 			//把当前合同的状态修改 Amend 状态
 			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractAmend);
-			contract.setStatusId(status);
-			contractService.save(contract);
 			ContractAmend contractAmend = new ContractAmend();
 			BeanUtils.copyProperties(contract, contractAmend);
 			contractAmendService.save(contractAmend );
+			contract.setStatusId(status);
+			contractService.save(contract);
 			buildEditMainInfo();
 		});
+		
+		//amendPost操作处理 启动审批流程
+		
+		amendPost.addClickListener(e->{
+
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("ContractAmend").latestVersion().singleResult();
+
+			Map<String, String> variables = new HashMap<String, String>();
+			variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+			variables.put("eventType", "Contract");
+			variables.put("eventAction", "Submit");
+			variables.put("eventUser", getCurrentUser().getUserid());
+			variables.put("eventId", new Integer(contract.getId()).toString());
+
+			formService.submitStartFormData(processDefintition.getId(), variables);
+
+			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+			ContractView view =(ContractView)UI.getCurrent().getNavigator().getCurrentView();
+			ContractStatus cs = new ContractStatus();
+			cs.setStatusName("Contract Amend Posted");
+			view.updateData(cs);
+		
+		});
+		
 		
 		overRide.addClickListener(e->{
 			orverRideContract(contract);
@@ -1580,6 +1612,8 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(Edit);
 			
 			mainInfoPanel.addHeaderComponents(amend);
+			
+			mainInfoPanel.addHeaderComponents(amendPost);
 
 			mainInfoPanel.addHeaderComponents(overRide);
 			
@@ -1603,6 +1637,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 			mainInfoPanel.addHeaderComponents(Edit);
 			mainInfoPanel.addHeaderComponents(amend);
+			mainInfoPanel.addHeaderComponents(amendPost);
 			mainInfoPanel.addHeaderComponents(overRide);
 			
 			mainInfoPanel.addHeaderComponents(ConSubmit);
@@ -2009,7 +2044,9 @@ public class ContractDetailMainView extends CustomComponent {
 		
 		//Amend状态的合同 需要从数据库中重新取得最新的信息,防止修改后 直接显示修改效果
 		
-		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend){
+		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject){
 			this.amendContract = contractAmendService.findOne(contract.getId());
 			this.contract = contractService.findById(contract.getId());
 		}
@@ -2315,6 +2352,7 @@ public class ContractDetailMainView extends CustomComponent {
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
 			Edit.setVisible(true);
 			amend.setVisible(false);
+			amendPost.setVisible(false);
 			ConSubmit.setVisible(true);
 			commAdd.setVisible(true);
 			upload.setEnabled(true);
@@ -2326,6 +2364,7 @@ public class ContractDetailMainView extends CustomComponent {
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
 			Edit.setVisible(true);
 			amend.setVisible(true);
+			amendPost.setVisible(true);
 			upload.setEnabled(true);
 			StatusSigned.setVisible(true);
 			StatusFulfilled.setVisible(false);
@@ -2337,6 +2376,7 @@ public class ContractDetailMainView extends CustomComponent {
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractSigned) {
 			Edit.setVisible(false);
 			amend.setVisible(true);
+			amendPost.setVisible(true);
 			upload.setEnabled(true);
 			StatusSigned.setVisible(false);
 			ConCancel.setVisible(false);
@@ -2344,10 +2384,13 @@ public class ContractDetailMainView extends CustomComponent {
 			commAdd.setVisible(false);
 			StatusFulfilled.setVisible(true);
 			overRide.setVisible(false);
-		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
+		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendPost
+				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject) {
 			StatusClosed.setVisible(false);
 			overRide.setVisible(true);
-			amend.setVisible(false);
+			amend.setVisible(true);
+			amendPost.setVisible(true);
 		}  else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
 			Edit.setVisible(false);
 			upload.setEnabled(false);
@@ -2358,9 +2401,12 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusFulfilled.setVisible(false);
 			StatusClosed.setVisible(true);
 			overRide.setVisible(false);
+			amend.setVisible(false);
+			amendPost.setVisible(false);
 		} else {
 			Edit.setVisible(false);
 			amend.setVisible(false);
+			amendPost.setVisible(false);
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
 			upload.setEnabled(false);
@@ -4298,68 +4344,7 @@ public class ContractDetailMainView extends CustomComponent {
 	 */
 	@Transactional
 	private void orverRideContract(Contract contract) {
-	
-		int contractId =contract.getId(); 
-
-		ContractAmend contractAmend = this.contractAmendService.findOne(contractId);
-		if ( contractAmend == null){
-			return;
-		}
-
-		//getPrev Status;
-		ContractStatus prevStatus = contract.getStatusId();
-				
-		//删除原合同中所有的价格 价格QP信息
-		
-		List<Contractresource> list = this.contractresourceService.findByContract(contract);
-		for (Contractresource resource:list){
-			List<ContractResourcePrice> prices = this.contractresourcePriceService.findByContractRresource(resource);
-			for (ContractResourcePrice price:prices){
-				this.resourcePriceQPService.deleteByContractResourcePrice(price);
-				this.contractresourcePriceService.delete(price);
-			}
-//			this.contractresourceService.delete(resource);
-		}
-		
-		
-		//覆盖主合同信息
-		BeanUtils.copyProperties(contractAmend, contract);
-		contract.setStatusId(prevStatus);
-		this.contractService.save(contract);
-		
-		List<Contractresource> resources = this.contractresourceService.findByContract(contract);
-		
-//	覆盖资源价格 价格QP信息
-		for (Contractresource resource:resources){
-			ContractresourceAmend amendResource = this.contractresourceAmendService.findOne(resource.getId());
-			if (amendResource==null){
-				continue;
-			}
-			BeanUtils.copyProperties(amendResource, resource);
-			resource = this.contractresourceService.save(resource);
-			List<ContractResourcePriceAmend> amendPrices = this.contractResourcePriceAmendService.findByResourceId(amendResource.getId());
-			for (ContractResourcePriceAmend amendPrice:amendPrices){
-				ContractResourcePrice price = new ContractResourcePrice();
-				BeanUtils.copyProperties(amendPrice, price);
-				price.setContractResource(resource);
-				price = this.contractresourcePriceService.save(price);
-				List<ResourcePriceQpAmend> amendQpPrices = this.resourcePriceQpAmendService.findByPriceId(amendPrice.getId());
-				for (ResourcePriceQpAmend amendPriceQp : amendQpPrices){
-					ResourcePriceQp priceQp = new ResourcePriceQp();
-					BeanUtils.copyProperties(amendPriceQp, priceQp);
-					priceQp.setContractResourcePrice(price);
-					this.resourcePriceQPService.save(priceQp );
-				}
-				this.resourcePriceQpAmendService.delete(amendQpPrices);
-			}
-			this.contractResourcePriceAmendService.deleteByResourceId(resource.getId());
-			this.contractresourceAmendService.delete(resource.getId());
-			
-		}
-		
-		this.contractAmendService.delete(contract.getId());
-		
+		this.contractAmendService.orverRideContract(contract.getId());
 		this.initDate(contract);
-		
 	}
 }
