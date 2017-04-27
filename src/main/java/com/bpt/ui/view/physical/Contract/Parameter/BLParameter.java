@@ -1,6 +1,8 @@
 package com.bpt.ui.view.physical.Contract.Parameter;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -26,6 +28,7 @@ import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
@@ -68,6 +71,10 @@ public class BLParameter extends CustomComponent {
 	List<ContractShipmentEvent> actualEvents = new ArrayList<>();
 	List<String> columnNames = new ArrayList<>();
 	private boolean isSell;
+
+	private List<TextField> dmtTextFields = new ArrayList<>();
+	private List<TextField> wmtTextFields = new ArrayList<>();
+	private List<TextField> moistureTextFields = new ArrayList<>();
 
 	@PostConstruct
 	private void init() {
@@ -147,23 +154,41 @@ public class BLParameter extends CustomComponent {
 	}
 
 	// 创建输入框
-	private TextField buildTextField(ResourceComponent resourceComponent) {
+	private TextField buildTextField(ResourceComponent resourceComponent, String itemProperty) {
 		resourceComponents.add(resourceComponent);
 		TextField textField = new TextField();
 		if (resourceComponent.getValue() != null) {
 			textField.setValue(resourceComponent.getValue().toString());
 		}
-		ResourceComponent component = resourceComponents.get(resourceComponents.size() - 1);
+
+		//
+
+		PriceIndex priceIndex = resourceComponent.getPriceComponent();
+		switch (priceIndex.getId()) {
+		case ItemConstants.PRICE_INDEX_WMT:
+			wmtTextFields.add(textField);
+			break;
+		case ItemConstants.PRICE_INDEX_DMT:
+			dmtTextFields.add(textField);
+			break;
+		case ItemConstants.PRICE_INDEX_Moisture:
+			moistureTextFields.add(textField);
+			break;
+		}
+
 		textField.addValueChangeListener(e -> {
 
 			String text = textField.getValue().trim();
 			if (text.isEmpty()) {
-				component.setValue(null);
+				resourceComponent.setValue(null);
 			} else {
-				component.setValue(Double.parseDouble(text));
+				resourceComponent.setValue(Double.parseDouble(text));
 			}
+			updateDmt(priceIndex, textField);
+
 		});
 		return textField;
+
 	}
 
 	private TextField buildTextField(Double value) {
@@ -230,7 +255,7 @@ public class BLParameter extends CustomComponent {
 					}
 				}
 
-				return buildTextField(resourceComponent);
+				return buildTextField(resourceComponent, propertyName);
 			}
 		});
 	}
@@ -270,7 +295,7 @@ public class BLParameter extends CustomComponent {
 
 					}
 
-					return buildTextField(resourceComponent);
+					return buildTextField(resourceComponent, pName);
 				}
 			});
 
@@ -309,7 +334,7 @@ public class BLParameter extends CustomComponent {
 							}
 						}
 
-						return buildTextField(resourceComponent);
+						return buildTextField(resourceComponent, ppName);
 					}
 				});
 			}
@@ -362,6 +387,7 @@ public class BLParameter extends CustomComponent {
 
 	// 初始化数据
 	private void initTableData(Contractresource resource, Ladingbill ladingbill) {
+
 		columnNames.clear();
 		priceIndexs.clear();
 		container.removeAllItems();
@@ -376,7 +402,8 @@ public class BLParameter extends CustomComponent {
 
 		// 将提单类型的去掉
 		for (ResourceComponent resourceComponent : resourceComponents) {
-			if (resourceComponent.getPriceComponent().getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
+			PriceIndex priceIndex = resourceComponent.getPriceComponent();
+			if (priceIndex.getId().equals(ItemConstants.PRICE_COMPONENT_BL)) {
 				continue;
 			}
 			priceIndexs.add(resourceComponent.getPriceComponent());
@@ -399,5 +426,47 @@ public class BLParameter extends CustomComponent {
 	// 根据合同类型显示标题
 	private void setPanelCaption(Ladingbill ladingbill) {
 		panel.setHeader("LadingBill:" + ladingbill.getBlRef());
+	}
+
+	// 当湿吨、水份发生变化时，动态计算干吨；而干吨发生变化时，不会反过来影响湿吨、水份
+	private void updateDmt(PriceIndex priceIndex, TextField textField) {
+		int index = 0;
+		switch (priceIndex.getId()) {
+		case ItemConstants.PRICE_INDEX_WMT:
+			index = wmtTextFields.indexOf(textField);
+			break;
+		case ItemConstants.PRICE_INDEX_Moisture:
+			index = moistureTextFields.indexOf(textField);
+			break;
+		default:
+			// 干吨给排除掉
+			return;
+		}
+
+		TextField dmtTextField = dmtTextFields.get(index);
+		TextField wmtTextField = wmtTextFields.get(index);
+		TextField moistureTextField = moistureTextFields.get(index);
+
+		if (moistureTextField != null) {
+			BigDecimal moistureValue = new BigDecimal(0);
+			BigDecimal wmtValue = new BigDecimal(0);
+			BigDecimal dmtValue = new BigDecimal(0);
+
+			if (!StringUtils.isTrimEmpty(wmtTextField.getValue()) && wmtTextField.getValue().matches("^\\d+(.\\d*)?$"))
+				wmtValue = new BigDecimal(wmtTextField.getValue().replaceAll(",", ""));
+
+			// 获取水份组件
+
+			if (!StringUtils.isTrimEmpty(moistureTextField.getValue())
+					&& moistureTextField.getValue().matches("^\\d+(.\\d*)?$"))
+				moistureValue = new BigDecimal(moistureTextField.getValue().replaceAll(",", ""));
+
+			dmtValue = new BigDecimal(100).subtract(moistureValue);
+			dmtValue = wmtValue.multiply(dmtValue).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+
+			dmtTextField.setValue(dmtValue.toString());
+
+		}
+
 	}
 }
