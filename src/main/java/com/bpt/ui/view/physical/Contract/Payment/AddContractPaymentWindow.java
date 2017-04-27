@@ -412,6 +412,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(invoiceDetail, 0, 5);
 
 		Button Add = new Button("Add Invoice");
+		Add.addStyleName("erp-btn erp-primary");
 		gridLayout.addComponent(Add, 3, 5);
 
 		Add.addClickListener(e -> {
