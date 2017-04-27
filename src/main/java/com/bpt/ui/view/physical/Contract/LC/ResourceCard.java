@@ -279,6 +279,15 @@ public class ResourceCard extends CustomComponent {
 		DecimalFormat format = new DecimalFormat("############0.00");
 		DecimalFormat priceFormat = new DecimalFormat("############0.00000");
 		
+		moistureValue.addValueChangeListener(e -> {
+			if (!StringUtils.isTrimEmpty(priceValue.getValue()) && !StringUtils.isTrimEmpty(qtyValue.getValue())) {
+				if(priceValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,5})?") && qtyValue.getValue().matches("^[-+]?[0-9]+(.\\d{0,5})?")){
+					BigDecimal newtotalAmount = CountAmount(new BigDecimal(priceValue.getValue()), new BigDecimal(qtyValue.getValue()), uintSettlement);
+					totalamountValue.setValue(qtyFormat.format(newtotalAmount.doubleValue()));
+				}
+			}
+		});
+		
 		priceValue.addValueChangeListener(e -> {
 	        try {
 				priceValue.validate();
