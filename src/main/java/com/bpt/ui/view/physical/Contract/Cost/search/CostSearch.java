@@ -20,14 +20,18 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.CostSearchService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.MessageBox;
+import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Cost.AddCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
 import com.bpt.ui.view.physical.Contract.Cost.CostDecorator;
 import com.bpt.ui.view.physical.Contract.Cost.CostView;
+import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.event.ItemClickEvent;
+import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
@@ -134,6 +138,20 @@ public class CostSearch extends CustomComponent {
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
+		//双击事件
+		table.addItemClickListener(new ItemClickListener() {
+			@Override
+			public void itemClick(ItemClickEvent event) {
+				if(event.isDoubleClick()){
+					CostResponse costResponse = (CostResponse) event.getItemId();
+					ContractCost contractCost = contractCostService.findById(costResponse.getCostId());
+					BrowseContractCostWindow browseContractCostWindow = context.getBean(BrowseContractCostWindow.class);
+					browseContractCostWindow.initBrowseData(contractCost);
+					browseContractCostWindow.setWidth("1500");
+					UI.getCurrent().addWindow(browseContractCostWindow);
+				}
+			}
+		});
 
 		table.setSelectable(true);
 		table.setImmediate(true);

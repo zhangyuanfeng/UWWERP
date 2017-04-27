@@ -9,6 +9,8 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
+
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
@@ -16,6 +18,8 @@ import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.InvoiceSearchService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.view.physical.Contract.Cost.BrowseContractCostWindow;
+import com.bpt.ui.view.physical.Contract.Cost.search.CostResponse;
 import com.bpt.ui.view.physical.Contract.Invoice.AddContractInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.CompleteInvoiceWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.InvoiceView;
@@ -26,6 +30,8 @@ import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.event.ItemClickEvent;
+import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
@@ -120,6 +126,22 @@ public class InvoiceSearch extends CustomComponent {
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
+		
+		//双击事件
+		table.addItemClickListener(new ItemClickListener() {
+			@Override
+			public void itemClick(ItemClickEvent event) {
+				if(event.isDoubleClick()){
+					InvoiceResponse invoiceResponse = (InvoiceResponse) event.getItemId();
+					ContractInvoice contractInvoice = contractInvoiceService.findById(invoiceResponse.getInvoiceId());
+					ViewContractInvoiceWindow viewContractInvoiceWindow = new ViewContractInvoiceWindow(context,
+							invoiceView);
+					viewContractInvoiceWindow.initEditData(contractInvoice);
+					viewContractInvoiceWindow.setWidth("1500");
+					UI.getCurrent().addWindow(viewContractInvoiceWindow);
+				}
+			}
+		});
 
 		table.setSelectable(true);
 		table.setImmediate(true);

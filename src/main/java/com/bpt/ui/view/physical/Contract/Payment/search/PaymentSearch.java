@@ -12,6 +12,7 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
@@ -20,6 +21,8 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PaymentSearchService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.physical.Contract.Cost.search.CostResponse;
+import com.bpt.ui.view.physical.Contract.Invoice.ViewContractInvoiceWindow;
+import com.bpt.ui.view.physical.Contract.Invoice.search.InvoiceResponse;
 import com.bpt.ui.view.physical.Contract.Payment.AddContractPaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.BrowsePaymentWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
@@ -28,6 +31,8 @@ import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
+import com.vaadin.event.ItemClickEvent;
+import com.vaadin.event.ItemClickEvent.ItemClickListener;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
@@ -129,6 +134,21 @@ public class PaymentSearch extends CustomComponent {
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
+		
+		//双击事件
+		table.addItemClickListener(new ItemClickListener() {
+			@Override
+			public void itemClick(ItemClickEvent event) {
+				if(event.isDoubleClick()){
+					PaymentResponse paymentResponse = (PaymentResponse) event.getItemId();
+					ContractPayment contractPayment = contractPaymentService.findById(paymentResponse.getPaymentId());
+					BrowsePaymentWindow browsePaymentWindow = context.getBean(BrowsePaymentWindow.class);
+					browsePaymentWindow.initData(contractPayment);
+					browsePaymentWindow.setWidth("1500");
+					UI.getCurrent().addWindow(browsePaymentWindow);
+				}
+			}
+		});
 
 		table.setSelectable(true);
 		table.setImmediate(true);
