@@ -346,20 +346,11 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			}
 			container.removeAllItems();
 			container.addAll(list);
-			System.err.println("当前为出口,共有"+list.size()+"个事件");
-			for(ContractShipmentEvent e:list){
-				System.out.println(e.getEventName());
-			}
-			System.err.println("----------------------------------");
+			
 		}else{ // 进口
 			container.removeAllItems();
 			container.addAll(contractShipmentEventService.findByContract(contract));
-			List<ContractShipmentEvent> lists =contractShipmentEventService.findByContract(contract);
-			System.err.println("当前为进口"+lists.size()+"个事件");
-			for(ContractShipmentEvent e:lists){
-				System.out.println(e.getEventName());
-			}
-			System.err.println("----------------------------------");
+			
 		}
 	}
 }
