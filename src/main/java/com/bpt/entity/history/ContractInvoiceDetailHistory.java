@@ -43,6 +43,8 @@ public class ContractInvoiceDetailHistory implements BaseEntityHistory {
 
 	@Column(name = "operation_type")
 	private Integer operationType;
+	
+	private Double percentage;
 
 	public ContractInvoiceDetailHistory() {
 	}
@@ -127,6 +129,14 @@ public class ContractInvoiceDetailHistory implements BaseEntityHistory {
 		this.operationType = operationType;
 	}
 
+	public Double getPercentage() {
+		return percentage;
+	}
+
+	public void setPercentage(Double percentage) {
+		this.percentage = percentage;
+	}
+
 	@Override
 	public void paste(Object obj) {
 		ContractInvoiceDetail contractInvoiceDetail = (ContractInvoiceDetail) obj;
@@ -147,6 +157,7 @@ public class ContractInvoiceDetailHistory implements BaseEntityHistory {
 		} else {
 			this.currencyId = null;
 		}
+		this.percentage = contractInvoiceDetail.getPercentage();
 	}
 
 }

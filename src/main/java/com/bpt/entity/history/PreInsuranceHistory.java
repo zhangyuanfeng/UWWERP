@@ -21,13 +21,13 @@ public class PreInsuranceHistory implements BaseEntityHistory {
 	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Integer id;
 	
-	@JoinColumn(name = "resource_id")
+	@Column(name = "resource_id")
 	private Integer resourceId;
 	
-	@JoinColumn(name = "vessel_id")
+	@Column(name = "vessel_id")
 	private Integer vesselId;
 	
-	@JoinColumn(name = "insurance_cover_id")
+	@Column(name = "insurance_cover_id")
 	private Integer insuranceCoverId;
 	
 	@Column(name = "insured_amount")
@@ -36,13 +36,13 @@ public class PreInsuranceHistory implements BaseEntityHistory {
 	@Column(name = "pre_insuranced")
 	private String preInsuranced;
 
-	@JoinColumn(name = "create_by")
+	@Column(name = "create_by")
 	private Integer createBy;
 
 	@Column(name = "create_date")
 	private Date createDate;
 
-	@JoinColumn(name = "update_by")
+	@Column(name = "update_by")
 	private Integer updateBy;
 
 	@Column(name = "update_date")
