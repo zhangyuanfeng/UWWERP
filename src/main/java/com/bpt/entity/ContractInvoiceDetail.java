@@ -33,7 +33,6 @@ public class ContractInvoiceDetail implements Serializable, BaseEntity {
 	@JoinColumn(name = "currency")
 	private Item currency;
 	
-	@Transient
 	private Double percentage;
 
 	public ContractInvoiceDetail() {
