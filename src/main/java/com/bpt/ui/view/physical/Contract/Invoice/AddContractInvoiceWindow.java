@@ -128,10 +128,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 	private List<ContractInvoiceDetail> InvoiceDetailList;
 	private List<ContractInvoiceOffset> InvoiceOffsetList;
-	
+
 	private Table table;
 	private Table linkInvoiceTable;
-	
+
 	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 	private Upload upload;
 	private FtpFileReceiver receiver;
@@ -411,7 +411,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		// 关联发票的表格
 		linkInvoiceTable = buildLinkInvoiceTable();
 		mainLayout.addComponent(linkInvoiceTable);
-		
+
 		//附件的表格
 		VerticalLayout filelayout=buildFileTable();
 		mainLayout.addComponent(filelayout);
@@ -514,7 +514,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			contractInvoice.setInvoiceStatusId(invoiceStatus);
 
 			contractInvoice = contractInvoiceService.save(contractInvoice);
-			
+
 
 			// Detail集赋予contractInvoice
 			for (ContractInvoiceDetail tmp : contractInvoiceDetails) {
@@ -545,10 +545,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				contractShipmentEventt=contractEventFile.getContractShipmentEvent();
 				contractEventFileList.add(contractEventFile);
 			}
-			
+
 			for (Contract contract : contractList) {
 				if(contractShipmentEventt==null){
-				   ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+					ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
 					contractShipmentEvent.setContract(contract);
 					Item docGenerate = new Item();
 					docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
@@ -702,7 +702,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				offset.setContractInvoice(contractInvoice);
 			}
 			contractInvoiceOffsetService.save(contractInvoiceOffsetDetails);
-			
+
 			List<Contract> contractList = new Vector<Contract>();
 
 			for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
@@ -717,20 +717,20 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				contractShipmentEventt=contractEventFile.getContractShipmentEvent();
 				contractEventFileList.add(contractEventFile);
 			}
-			
+
 			for (Contract contract : contractList) {
 				if(contractShipmentEventt==null){
-					   ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
-						contractShipmentEvent.setContract(contract);
-						Item docGenerate = new Item();
-						docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
-						contractShipmentEvent.setEventId(docGenerate);
-						contractShipmentEvent.setEventName("Invoice " + contractInvoice.getInvoiceRef() + " File Upload");
-						contractShipmentEvent.setEventTime(new Date());
-						contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-					}else{
-						contractShipmentEventService.save(contractShipmentEventt, contractEventFileList);
-					}
+					ContractShipmentEvent contractShipmentEvent = new ContractShipmentEvent();
+					contractShipmentEvent.setContract(contract);
+					Item docGenerate = new Item();
+					docGenerate.setId(ItemConstants.ITEM_DOC_GENERATE);
+					contractShipmentEvent.setEventId(docGenerate);
+					contractShipmentEvent.setEventName("Invoice " + contractInvoice.getInvoiceRef() + " File Upload");
+					contractShipmentEvent.setEventTime(new Date());
+					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+				}else{
+					contractShipmentEventService.save(contractShipmentEventt, contractEventFileList);
+				}
 			}
 			commitAfter();
 		});
@@ -1087,6 +1087,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			
 			percentage.addValueChangeListener(e -> {
 				Double percentageTmp = 0D;
+				if (!StringUtils.isTrimEmpty(percentage.getValue())) {
+					percentageTmp = new Double(percentage.getValue());
+				}
+
 				// 将值取出放入invoiceDetail对象中
 				invoiceDetail.setPercentage(percentageTmp);
 
@@ -1208,7 +1212,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		InvoiceDateValue.setValue(contractInvoice.getCreateDate());
 		CurrencyValue.setValue(contractInvoice.getCurrency());
 		InvoiceTypeValue.setValue(contractInvoice.getInvoiceType());		
-		
+
 
 
 		if (contractInvoice.getDetail() != null) {
@@ -1230,7 +1234,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice", contractInvoice.getId());
 		contractEventFileList.addAll(list);
 		contractEventFileContainer.addAll(contractEventFileList);
- 	    
+
 		AmountValue.setValue(NumberUtils.doubleToString(contractInvoice.getAmount()));
 	}
 
@@ -1248,7 +1252,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		this.contract = contract;
 	}
 
-	public class RowDeleteListener implements Button.ClickListener {
+	 class RowDeleteListener implements Button.ClickListener {
 		Object rowId;
 
 		public RowDeleteListener(Object rowId) {
@@ -1644,11 +1648,20 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 	// 结算金额
 	private void calculateAmount() {
 		Double amount = 0.0;
+		Double totalAmount = 0.0;
+		Double payAmount = 0.0;
 		Item ss = (Item) paymentRoleValue.getValue();
 		for (ContractInvoiceDetail invoiceDetail : InvoiceDetailList) {
-			
-			Double totalVal = invoiceDetail.getContractCost().getAmount();
-		
+
+			// 结算总金额(列脚)
+			totalAmount += invoiceDetail.getContractCost().getAmount(); 
+			// 结算付款总金额(列脚)
+			if(invoiceDetail.getAmount()==null || invoiceDetail.getAmount().equals("")){
+				payAmount += 0; 
+			}else{
+				payAmount += invoiceDetail.getAmount(); 
+			}
+
 			if(invoiceDetail.getAmount()==null || invoiceDetail.getAmount().equals("")){
 				continue;
 			}
@@ -1665,17 +1678,20 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 
 		}
-		
+
 		for (Iterator<?> ids = linkInvoiceTable.getItemIds().iterator(); ids.hasNext();) {
 			int id = (Integer) ids.next();
 			com.vaadin.data.Item item = linkInvoiceTable.getItem(id);
 			TextField offsetAmountSelect = (TextField) (item.getItemProperty("offsetAmount").getValue());
 			amount -= NumberUtils.parseDouble(offsetAmountSelect.getValue());
 		}
-		
+
 		DecimalFormat df = new DecimalFormat("######0.00");
 
 		AmountValue.setValue(df.format(amount));
+		
+		table.setColumnFooter("amount", df.format(totalAmount));
+		table.setColumnFooter("payAmount", df.format(payAmount));
 	}
 
 	// 获取cost对应的contractresource对应的LC
@@ -1687,7 +1703,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			if(contractCost.getPaymentTerm() == null){
 				continue;
 			}
-			
+
 			if (!contractCost.getPaymentTerm().getId().equals(ItemConstants.ITEM_PAYMENT_LC)) {
 				continue;
 			}
@@ -1741,14 +1757,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		upLoadTable.addStyleName("erp-table erp-table-striped");
 		upLoadTable.setPageLength(3);
 		upLoadTable.setWidth("100%");
-		
+
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		upLoadTable.setContainerDataSource(contractEventFileContainer);
 		upLoadTable.setColumnHeader("fileName", "File Name");
 		upLoadTable.setColumnHeader("upLoadUser", "UpLoad User");
 		upLoadTable.setColumnHeader("uploadTime", "File Upload Time");		
 		upLoadTable.setColumnHeader("action", "Action");
-		
+
 		upLoadTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
@@ -1794,7 +1810,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		});
 		upLoadTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
 		fileLayout.addComponents(name, upload, upLoadTable);
-		
+
 		ftpSource = context.getBean(FtpSource.class, receiver);
 		upload.addSucceededListener(new SucceededListener() {
 
@@ -1820,8 +1836,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		return fileLayout;		
 	}	
-	
-	 //  删除按钮的提示框	 
+
+	//  删除按钮的提示框	 
 	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
 		MessageBox box = new MessageBox();
 		box.setBtnDeleteIcon();
@@ -1835,7 +1851,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		});		
 		return box;		
 	}
-	
+
 	private void deleteFile(ContractEventFile contractEventFile) {
 		if (contractEventFile.getId() == null) {
 			// Delete this file from FTP
@@ -1848,7 +1864,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		}
 		// 从set中删除
 		contractEventFileList.remove(contractEventFile);
-		
+
 		contractEventFileContainer.removeAllItems();
 		contractEventFileContainer.addAll(contractEventFileList);
 		upLoadTable.setPageLength(upLoadTable.getItemIds().size());			

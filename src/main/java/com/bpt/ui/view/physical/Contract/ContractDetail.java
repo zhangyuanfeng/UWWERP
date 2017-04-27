@@ -127,6 +127,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 
 		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {
+
 				TabSheet tabsheet = event.getTabSheet();
 				String caption = tabsheet.getSelectedTab().getCaption();
 				if (caption.equals("Main")) {
