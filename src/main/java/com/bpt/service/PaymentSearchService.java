@@ -20,7 +20,7 @@ public class PaymentSearchService {
 
 	public List<PaymentResponse> findPaymentBySql(PaymentRequest request) {
 		RowMapper<PaymentResponse> rowMappernew = new BeanPropertyRowMapper<PaymentResponse>(PaymentResponse.class);
-		String sql = "SELECT p.id as paymentId, p.payment_ref as paymentRef, si.id as statusId, "
+		String sql = "SELECT DISTINCT p.id as paymentId, p.payment_ref as paymentRef, si.id as statusId, "
 				+ " si.`name` as statusName, r.resource_ref as resourceRef,c.contract_id as contractRef,"
 				+ " ri.`name` as roleName,cp.company_code as counterCompanyCode,"
 				+ " sp.company_code as settlementCompanyCode,	pi.`name` as paymentTermsName,"
@@ -34,7 +34,8 @@ public class PaymentSearchService {
 				+ "	LEFT JOIN contract_invoice_detail as d on d.invoice_id = i.id"
 				+ "	LEFT JOIN contract_cost as co on co.id = d.cost_id"
 				+ "	LEFT JOIN contractresource as r on r.id = co.contractresource_id"
-				+ "	LEFT JOIN contract as c on c.id = r.contract_id" + "	LEFT JOIN item as ri on ri.id = c.role_id"
+				+ "	LEFT JOIN contract as c on CASE when r.contract_id is NULL then c.id = p.contract_id else c.id = r.contract_id end"
+				+ "	LEFT JOIN item as ri on ri.id = c.role_id"
 				+ "	LEFT JOIN company as cp on cp.id = c.counterparty_id"
 				+ "	LEFT JOIN company as sp on sp.id = c.ship_counterparty_id"
 				+ "	LEFT JOIN bank_account ba on ba.id = p.bank_account" + "	LEFT JOIN company b on b.id = ba.bank"
