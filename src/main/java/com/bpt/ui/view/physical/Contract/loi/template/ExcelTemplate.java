@@ -204,7 +204,7 @@ public class ExcelTemplate implements Template {
 			} // end 遍历每一行数据
 			
 			// 合并单元格
-			changeCombineCell(sheet);
+//			changeCombineCell(sheet);
 		} // end 遍历每个一个工作表
 
 		try {
