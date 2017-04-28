@@ -1081,7 +1081,7 @@ public class AddCommodityWindow extends Window {
 		proBtnLayout.setSpacing(true);
 
 		Button addProvisional = new Button("Add New Component");
-		addProvisional.addStyleName("erp-btn erp-secondary erp-mb-15");
+		addProvisional.addStyleName("erp-btn erp-primary erp-mb-15");
 		proBtnLayout.addComponent(addProvisional);
 		addProvisional.addClickListener(e -> {
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
@@ -1207,17 +1207,12 @@ public class AddCommodityWindow extends Window {
 		finalBtnLayout.setSpacing(true);
 
 		Button addFinal = new Button("Add New Component");
-		addFinal.addStyleName("erp-btn erp-secondary erp-mb-15");
+		addFinal.addStyleName("erp-btn erp-primary erp-mb-15");
 		finalBtnLayout.addComponent(addFinal);
 		addFinal.addClickListener(e -> {
 			editPriceComponentWindow = new EditPriceComponentWindow(context);
 			editPriceComponentWindow.setWidth("1500");
 			Item priceType = itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
-			// EB-252 æ•°æ®ä¸å†ç›´æŽ¥å­˜å‚¨å…¥åº“
-			// if(resourceItem.getId() == null){
-			// resourceItem = contractresourceService.save(resourceItem);
-			// }
-			//
 			editPriceComponentWindow.initNewValue(priceType, resourceItem);
 			UI.getCurrent().addWindow(editPriceComponentWindow);
 		});
@@ -1247,17 +1242,12 @@ public class AddCommodityWindow extends Window {
 		mainLayout.addComponents(finalPriceTable);
 		mainLayout.addComponent(finalBtnLayout);
 
-		// æäº¤
 		submit = new Button("Submit");
 		submit.addStyleName("erp-btn erp-dark erp-mb-15");
-		// submit.setWidth("100px");
 
 		mainLayout.addComponents(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-		// Panel panel = new Panel();
-		// panel.setContent(mainLayout);
-		// setContent(panel);
 		setCaption("Browse view");
 		setContent(mainLayout);
 		setModal(true);
@@ -1368,13 +1358,6 @@ public class AddCommodityWindow extends Window {
 				return;
 			}
 
-/*			msg = checkPrice();
-			if (!StringUtils.isTrimEmpty(msg)) {
-				Notification.show(msg);
-				submit.setEnabled(true);
-				return;
-			}
-*/			
 			if (laycanStartDateValue.getValue() == null && latestShipmentDateValue.getValue() == null
 					&& latestArrivalPeriodDateValue.getValue() == null) {
 				NotificationUtil.error("Laycan Dates, Latest Shipment Date, Lastest Arrival Date must have at least one set.");
