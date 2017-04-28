@@ -63,14 +63,14 @@ import com.vaadin.ui.VerticalLayout;
 @UIScope
 public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSelect {
 
-	private TextField InvoiceRefValue;
-	private ComboBox CounterpartyValue;
-	private ComboBox InvoiceTypeValue;
-	private TextField AmountValue;
-	private ComboBox CurrencyValue;
+	private Label InvoiceRefValue;
+	private Label CounterpartyValue;
+	private Label InvoiceTypeValue;
+	private Label AmountValue;
+	private Label CurrencyValue;
 	private Label StatusValue;
-	private DateField InvoiceDateValue;
-	private TextField detailValue;
+	private Label InvoiceDateValue;
+	private Label detailValue;
 
 	private ItemService itemService;
 
@@ -116,118 +116,79 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
 		//mainLayout.setMargin(true);
+		HorizontalLayout headerLayout = new HorizontalLayout();
+		headerLayout.setSizeFull();
+		Label PriceDetailLayer = new Label("Detail");
+		Button btnChain = new Button("Contract Information");
+		btnChain.addStyleName("erp-btn erp-primary");
+		btnChain.setIcon(FontAwesome.CHAIN);
+		headerLayout.addComponents(PriceDetailLayer,btnChain);
+		headerLayout.setComponentAlignment(PriceDetailLayer, Alignment.MIDDLE_LEFT);
+		headerLayout.setComponentAlignment(btnChain, Alignment.MIDDLE_RIGHT);
+		mainLayout.addComponent(headerLayout);
 		
 		// 表单布局
-		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 4);
-		gridLayout.setSpacing(true);
+		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 
 		Label InvoiceRef = new Label("Invoice Ref");
+		InvoiceRef.addStyleName("erp-control-label");
 		gridLayout.addComponent(InvoiceRef, 0, 0);
-
-		InvoiceRefValue = new TextField();
-		InvoiceRefValue.setEnabled(false);
-		InvoiceRefValue
-				.addValidator(new StringLengthValidator("The Invoice Ref must be 0-100 characters.", 0, 100, true));
+		InvoiceRefValue = new Label();
+		InvoiceRefValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(InvoiceRefValue, 1, 0);
 
 		Label CounterParty = new Label("Counter Party");
+		CounterParty.addStyleName("erp-control-label");
 		gridLayout.addComponent(CounterParty, 2, 0);
-
-		CounterpartyValue = new ComboBox();
-		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
-		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
-		CounterpartyValueContainer.addAll(CounterpartyValueList);
-		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
-		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		CounterpartyValue.setItemCaptionPropertyId("companyCode");
+		CounterpartyValue = new Label();
+		CounterpartyValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(CounterpartyValue, 3, 0);
 
 		Label InvoiceType = new Label("Invoice Type");
-		InvoiceTypeValue = new ComboBox();
-		InvoiceTypeValue.setEnabled(false);
-		ItemGroup InvoiceTypeValueGroup = new ItemGroup();
-		InvoiceTypeValueGroup.setId(ItemConstants.GROUP_INVOICE_TYPE);
-		List<Item> InvoiceTypeValueList = itemService.findByItemGroup(InvoiceTypeValueGroup);
-		BeanItemContainer<Item> InvoiceTypeValueContainer = new BeanItemContainer<Item>(Item.class);
-		InvoiceTypeValueContainer.addAll(InvoiceTypeValueList);
-		InvoiceTypeValue.setContainerDataSource(InvoiceTypeValueContainer);
-		InvoiceTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		InvoiceTypeValue.setItemCaptionPropertyId("name");
+		InvoiceType.addStyleName("erp-control-label");
+		InvoiceTypeValue = new Label();
+		InvoiceTypeValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(InvoiceType, 4, 0);
 		gridLayout.addComponent(InvoiceTypeValue, 5, 0);
 
 		Label Amount = new Label("Amount");
+		Amount.addStyleName("erp-control-label");
 		gridLayout.addComponent(Amount, 0, 1);
-		AmountValue = new TextField();
-		AmountValue.setEnabled(false);
-		AmountValue.addValidator(
-				new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$", "The Amount is a Double and has 1-3 decimal places."));
+		AmountValue = new Label();
+		AmountValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(AmountValue, 1, 1);
 		
-		AmountValue.addValueChangeListener(e -> {
-			try {
-				String value = AmountValue.getValue();
-				String newstr = AmountValue.getValue().trim().replaceAll(",", "");
-
-				if (!value.equals(newstr)) {
-					AmountValue.setValue(newstr);
-					return;
-				}
-
-				// 处理前后的值相等的情况下，再验证。
-				AmountValue.validate();
-				
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				AmountValue.setValidationVisible(true);
-			}
-		});
-		
-
-
 		Label Currency = new Label("Currency");
+		Currency.addStyleName("erp-control-label");
 		gridLayout.addComponent(Currency, 2, 1);
-		CurrencyValue = new ComboBox();
-		ItemGroup currencyValueGroup = new ItemGroup();
-		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
-		List<Item> currencyValueList = itemService.findByItemGroup(currencyValueGroup);
-		BeanItemContainer<Item> currencyValueContainer = new BeanItemContainer<Item>(Item.class);
-		currencyValueContainer.addAll(currencyValueList);
-		CurrencyValue.setContainerDataSource(currencyValueContainer);
-		CurrencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		CurrencyValue.setEnabled(false);
-		CurrencyValue.setItemCaptionPropertyId("name");
-
+		CurrencyValue = new Label();
+		CurrencyValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(CurrencyValue, 3, 1);
 
 		Label Status = new Label("Status");
+		Status.addStyleName("erp-control-label");
 		gridLayout.addComponent(Status, 4, 1);
 		StatusValue = new Label();
+		StatusValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(StatusValue, 5, 1);
 
 		Label InvoiceDate = new Label("Invoice Date");
-		InvoiceDateValue = new DateField();
-		InvoiceDateValue.setEnabled(false);
-		InvoiceDateValue.setDateFormat("yyyy-MM-dd");
+		InvoiceDate.addStyleName("erp-control-label");
+		InvoiceDateValue = new Label();
+		InvoiceDateValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(InvoiceDate, 0, 2);
 		gridLayout.addComponent(InvoiceDateValue, 1, 2);
 
 		Label detail = new Label("Detail");
+		detail.addStyleName("erp-control-label");
 		gridLayout.addComponent(detail, 2, 2);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
-		detailValue = new TextField();
-		detailValue.setEnabled(false);
-		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 characters.", 0, 255, true));
+		detailValue = new Label();
+		detailValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(detailValue, 3, 2, 5, 2);
 
-		Label costDetail = new Label("Cost Detail:");
-		gridLayout.addComponent(costDetail, 0, 3);
-
-/*		Button edit = new Button("Add Cost");
-		gridLayout.addComponent(edit, 3, 3);
-*/
 		mainLayout.addComponents(gridLayout);
 
 		table = new Table();
@@ -256,7 +217,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "costDetail",
 				"amount", "balAmount", "payAmount", "currency");
-		table.setWidth("90%");
+		table.setWidth("100%");
 		mainLayout.addComponent(table);
 
 		// 关联发票
@@ -291,7 +252,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	private Table buildLinkInvoiceTable() {
 		linkInvoiceTable = new Table();
 		linkInvoiceTable.addStyleName("erp-table erp-table-striped");
-		linkInvoiceTable.setWidth("90%");
+		linkInvoiceTable.setWidth("100%");
 
 		linkInvoiceContainer = new BeanItemContainer<ContractInvoiceOffset>(ContractInvoiceOffset.class);
 		linkInvoiceTable.setContainerDataSource(linkInvoiceContainer);
@@ -489,8 +450,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		InvoiceRefValue.setValue(contractInvoice.getInvoiceRef());
 		// CounterpartyValue.setValue(contractInvoice.getCounterpartyId());
 		StatusValue.setValue(contractInvoice.getInvoiceStatusId().getName());
-		InvoiceDateValue.setValue(contractInvoice.getCreateDate());
-		CurrencyValue.setValue(contractInvoice.getCurrency());
+		InvoiceDateValue.setValue(contractInvoice.getCreateDate().toString());
+		CurrencyValue.setValue(contractInvoice.getCurrency().getName());
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
 		}
@@ -585,7 +546,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 						.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
 				Label balAmount = new Label(NumberUtils.doubleToString(bal));
 				Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
-				CurrencyValue.setValue(invoiceDetail.getContractCost().getCurrency());
+				CurrencyValue.setValue(invoiceDetail.getContractCost().getCurrency().getName());
 				Label id = new Label(invoiceDetail.getContractCost().getId().toString());
 				TextField payAmount = new TextField();
 				Label costId = new Label(invoiceDetail.getContractCost().getId().toString());
@@ -649,7 +610,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				company = offset.getLinkContractInvoice().getCounterpartyId();
 			}
 		}
-		CounterpartyValue.setValue(company);
+		CounterpartyValue.setValue(company.getCompanyName());
 	}
 
 	private void calculateAmount() {

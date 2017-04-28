@@ -83,103 +83,160 @@ public class LCApproveView extends CustomComponent {
 		mainLayout.setMargin(true);
 
 		// 表单布局
-		GridLayout gridLayout = new GridLayout(6, 11);
+		GridLayout gridLayout = new GridLayout(6, 10);
 		mainLayout.addComponents(gridLayout);
-		gridLayout.setSpacing(true);
+		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 
 		Label Imported = new Label("Import/Export");
+		Imported.addStyleName("erp-control-label");
 		ImportedLabel = new Label();
-
+		ImportedLabel.addStyleName("erp-form-control");
+		
 		Label RequestDate = new Label("Request Date");
+		RequestDate.addStyleName("erp-control-label");
 		RequestDateLabel = new Label();
+		RequestDateLabel.addStyleName("erp-form-control");
 
 		Label Status = new Label("L/C Status");
+		Status.addStyleName("erp-control-label");
 		StatusLabel = new Label();
+		StatusLabel.addStyleName("erp-form-control");
 
 		Label SightUsance = new Label("Sight/Usance");
+		SightUsance.addStyleName("erp-control-label");
 		SightUsanceLabel = new Label();
+		SightUsanceLabel.addStyleName("erp-form-control");
 
 		Label ApplicationRule = new Label("Applicable Rule");
+		ApplicationRule.addStyleName("erp-control-label");
 		ApplicationRuleLabel = new Label();
+		ApplicationRuleLabel.addStyleName("erp-form-control");
 
 		Label settlementTimes = new Label("Settlement Times");
+		settlementTimes.addStyleName("erp-control-label");
 		settlementTimesLabel = new Label();
+		settlementTimesLabel.addStyleName("erp-form-control");
 
 		Label Applicant = new Label("Applicant");
+		Applicant.addStyleName("erp-control-label");
 		ApplicantLabel = new Label();
+		ApplicantLabel.addStyleName("erp-form-control");
 
 		Label Beneficiary = new Label("Beneficiary");
+		Beneficiary.addStyleName("erp-control-label");
 		BeneficiaryLabel = new Label();
+		BeneficiaryLabel.addStyleName("erp-form-control");
 
 		Label ReImbursement = new Label("TT Reimbursement Allowed");
+		ReImbursement.addStyleName("erp-control-label");
 		ReImbursementLabel = new Label();
+		ReImbursementLabel.addStyleName("erp-form-control");
 
 		Label AdvisingBank = new Label("Advising Bank");
+		AdvisingBank.addStyleName("erp-control-label");
 		AdvisingBankLabel = new Label();
+		AdvisingBankLabel.addStyleName("erp-form-control");
 
 		Label NegotiatingBank = new Label("Negotiating Bank");
+		NegotiatingBank.addStyleName("erp-control-label");
 		NegotiatingBankLabel = new Label();
+		NegotiatingBankLabel.addStyleName("erp-form-control");
 
 		Label AvailableBy = new Label("Available By");
+		AvailableBy.addStyleName("erp-control-label");
 		AvailableByLabel = new Label();
+		AvailableByLabel.addStyleName("erp-form-control");
 
 		Label ExpiryDate = new Label("Date of Expiry");
+		ExpiryDate.addStyleName("erp-control-label");
 		ExpiryDateLabel = new Label();
+		ExpiryDateLabel.addStyleName("erp-form-control");
 
 		Label PlaceOfExpiry = new Label("Place of Expiry");
+		PlaceOfExpiry.addStyleName("erp-control-label");
 		PlaceOfExpiryLabel = new Label();
+		PlaceOfExpiryLabel.addStyleName("erp-form-control");
 
 		HorizontalLayout LCAmountLayout = new HorizontalLayout();
 
 		Label LCAmount = new Label("L/C Amount");
+		LCAmount.addStyleName("erp-control-label");
 		LCAmountLabel = new Label();
+		LCAmountLabel.addStyleName("erp-form-control");
 
 		Label PositiveTolerance = new Label("Amount Positive Tolerance %");
+		PositiveTolerance.addStyleName("erp-control-label");
 		PositiveToleranceLabel = new Label();
+		PositiveToleranceLabel.addStyleName("erp-form-control");
 
 		Label NegativeTolerance = new Label("Amount Negative Tolerance %");
+		NegativeTolerance.addStyleName("erp-control-label");
 		NegativeToleranceLabel = new Label();
+		NegativeToleranceLabel.addStyleName("erp-form-control");
 
 		LCAmountLayout.addComponent(LCAmountLabel);
 		Label plus = new Label(" +");
+		plus.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(plus);
 		LCAmountLayout.addComponent(PositiveToleranceLabel);
 		Label symbol = new Label("%/-");
+		symbol.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(symbol);
 		LCAmountLayout.addComponent(NegativeToleranceLabel);
 		Label percent = new Label("%");
+		percent.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(percent);
 
 		Label LCAmountCalculation = new Label("L/C Amount Calculation");
+		LCAmountCalculation.addStyleName("erp-control-label");
 		LCAmountCalculationLabel = new Label();
+		LCAmountCalculationLabel.addStyleName("erp-form-control");
 
 		Label LCCurrency = new Label("L/C Currency");
+		LCCurrency.addStyleName("erp-control-label");
 		LCCurrencyLabel = new Label();
+		LCCurrencyLabel.addStyleName("erp-form-control");
 
 		Label UsanceDays = new Label("Usance Days");
+		UsanceDays.addStyleName("erp-control-label");
 		UsanceDaysLabel = new Label();
+		UsanceDaysLabel.addStyleName("erp-form-control");
 
 		Label AnnualInterestRate = new Label("Usance interest rate per annum");
+		AnnualInterestRate.addStyleName("erp-control-label");
 		AnnualInterestRateLabel = new Label();
+		AnnualInterestRateLabel.addStyleName("erp-form-control");
 
 		Label DocPresentationDays = new Label("Presentation");
+		DocPresentationDays.addStyleName("erp-control-label");
 		DocPresentationDaysLabel = new Label();
+		DocPresentationDaysLabel.addStyleName("erp-form-control");
 
 		Label Presentation = new Label("Presentation Days");
+		Presentation.addStyleName("erp-control-label");
 		PresentationLabel = new Label();
+		PresentationLabel.addStyleName("erp-form-control");
 
 		Label PresentationBasis = new Label("Presentation Basis");
+		PresentationBasis.addStyleName("erp-control-label");
 		PresentationBasisLabel = new Label();
+		PresentationBasisLabel.addStyleName("erp-form-control");
 
 		Label PartialShipmentAllowed = new Label("Partial Shipment Allowed");
+		PartialShipmentAllowed.addStyleName("erp-control-label");
 		PartialShipmentAllowedLabel = new Label();
+		PartialShipmentAllowedLabel.addStyleName("erp-form-control");
 
 		Label TranshipmentAllowed = new Label("Transhipment Allowed");
+		TranshipmentAllowed.addStyleName("erp-control-label");
 		TranshipmentAllowedLabel = new Label();
+		TranshipmentAllowedLabel.addStyleName("erp-form-control");
 
 		Label LatestShipmentDate = new Label("Latest Shipment Date");
+		LatestShipmentDate.addStyleName("erp-control-label");
 		LatestShipmentDateLabel = new Label();
+		LatestShipmentDateLabel.addStyleName("erp-form-control");
 
 		gridLayout.addComponent(Imported, 0, 0);
 		gridLayout.addComponent(ImportedLabel, 1, 0);
@@ -213,33 +270,32 @@ public class LCApproveView extends CustomComponent {
 		gridLayout.addComponent(ExpiryDateLabel, 1, 4);
 		gridLayout.addComponent(PlaceOfExpiry, 2, 4);
 		gridLayout.addComponent(PlaceOfExpiryLabel, 3, 4);
+		gridLayout.addComponent(LCAmount, 4, 4);
+		gridLayout.addComponent(LCAmountLayout, 5,4);
 
-		gridLayout.addComponent(LCAmount, 0, 5);
-		gridLayout.addComponent(LCAmountLayout, 1, 5, 3, 5);
-
-		gridLayout.addComponent(LCAmountCalculation, 0, 6);
-		gridLayout.addComponent(LCAmountCalculationLabel, 1, 6);
-		gridLayout.addComponent(LCCurrency, 2, 6);
-		gridLayout.addComponent(LCCurrencyLabel, 3, 6);
-
-		gridLayout.addComponent(UsanceDays, 0, 7);
-		gridLayout.addComponent(UsanceDaysLabel, 1, 7);
-		gridLayout.addComponent(AnnualInterestRate, 2, 7);
-		gridLayout.addComponent(AnnualInterestRateLabel, 3, 7);
-
-		gridLayout.addComponent(DocPresentationDays, 0, 8);
-		gridLayout.addComponent(DocPresentationDaysLabel, 1, 8);
-		gridLayout.addComponent(Presentation, 2, 8);
-		gridLayout.addComponent(PresentationLabel, 3, 8);
-		gridLayout.addComponent(PresentationBasis, 4, 8);
-		gridLayout.addComponent(PresentationBasisLabel, 5, 8);
-
-		gridLayout.addComponent(PartialShipmentAllowed, 0, 9);
-		gridLayout.addComponent(PartialShipmentAllowedLabel, 1, 9);
-		gridLayout.addComponent(TranshipmentAllowed, 2, 9);
-		gridLayout.addComponent(TranshipmentAllowedLabel, 3, 9);
-		gridLayout.addComponent(LatestShipmentDate, 4, 9);
-		gridLayout.addComponent(LatestShipmentDateLabel, 5, 9);
+		gridLayout.addComponent(LCAmountCalculation, 0, 5);
+		gridLayout.addComponent(LCAmountCalculationLabel, 1, 5);
+		gridLayout.addComponent(LCCurrency, 2, 5);
+		gridLayout.addComponent(LCCurrencyLabel, 3, 5);
+		gridLayout.addComponent(UsanceDays, 4, 5);
+		gridLayout.addComponent(UsanceDaysLabel, 5, 5);
+		
+		gridLayout.addComponent(AnnualInterestRate, 0, 6);
+		gridLayout.addComponent(AnnualInterestRateLabel, 1, 6);
+		gridLayout.addComponent(DocPresentationDays, 2, 6);
+		gridLayout.addComponent(DocPresentationDaysLabel, 3, 6);
+		gridLayout.addComponent(Presentation, 4, 6);
+		gridLayout.addComponent(PresentationLabel, 5, 6);
+		
+		gridLayout.addComponent(PresentationBasis, 0, 7);
+		gridLayout.addComponent(PresentationBasisLabel, 1, 7);
+		gridLayout.addComponent(PartialShipmentAllowed, 2, 7);
+		gridLayout.addComponent(PartialShipmentAllowedLabel, 3, 7);
+		gridLayout.addComponent(TranshipmentAllowed, 4, 7);
+		gridLayout.addComponent(TranshipmentAllowedLabel, 5, 7);
+		
+		gridLayout.addComponent(LatestShipmentDate, 0, 8);
+		gridLayout.addComponent(LatestShipmentDateLabel, 1, 8);
 
 		HorizontalLayout detailsLayout = new HorizontalLayout();
 		mainLayout.addComponents(detailsLayout);
@@ -261,40 +317,51 @@ public class LCApproveView extends CustomComponent {
 
 		// 表单布局
 		GridLayout financeGrid = new GridLayout(6, 3);
+		financeGrid.addStyleName("erp-form-view");
 		mainLayout.addComponents(financeGrid);
-		financeGrid.setSpacing(true);
 		financeGrid.setWidth("100%");
 
 		Label LCReference = new Label("L/C Ref.");
+		LCReference.addStyleName("erp-control-label");
 		LCReferenceLabel = new Label();
-
+		LCReferenceLabel.addStyleName("erp-form-control");
+		
 		Label LCDesc = new Label("L/C Short Desc.");
+		LCDesc.addStyleName("erp-control-label");
 		LCDescLabel = new Label();
+		LCDescLabel.addStyleName("erp-form-control");
 
 		Label LCType = new Label("L/C Type");
+		LCType.addStyleName("erp-control-label");
 		LCTypeLabel = new Label();
-
+		LCTypeLabel.addStyleName("erp-form-control");
+		
 		Label IssuingBank = new Label("Issuing Bank");
+		IssuingBank.addStyleName("erp-control-label");
 		IssuingBankLabel = new Label();
+		IssuingBankLabel.addStyleName("erp-form-control");
 
 		Label LCDate = new Label("Date of Issue");
+		LCDate.addStyleName("erp-control-label");
 		LCDateLabel = new Label();
+		LCDateLabel.addStyleName("erp-form-control");
 
 		financeGrid.addComponent(LCReference, 0, 0);
 		financeGrid.addComponent(LCReferenceLabel, 1, 0);
 		financeGrid.addComponent(LCDesc, 2, 0);
 		financeGrid.addComponent(LCDescLabel, 3, 0);
-
-		financeGrid.addComponent(LCType, 0, 1);
-		financeGrid.addComponent(LCTypeLabel, 1, 1);
-		financeGrid.addComponent(IssuingBank, 2, 1);
-		financeGrid.addComponent(IssuingBankLabel, 3, 1);
-		financeGrid.addComponent(LCDate, 4, 1);
-		financeGrid.addComponent(LCDateLabel, 5, 1);
+		financeGrid.addComponent(LCType, 4, 0);
+		financeGrid.addComponent(LCTypeLabel, 5, 0);
+		
+		financeGrid.addComponent(IssuingBank, 0, 1);
+		financeGrid.addComponent(IssuingBankLabel, 1, 1);
+		financeGrid.addComponent(LCDate, 2, 1);
+		financeGrid.addComponent(LCDateLabel, 3, 1);
 	}
 
 	private Table buildTable() {
 		table = new Table();
+		table.addStyleName("erp-table erp-table-striped");
 		table.setWidth("100%");
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
