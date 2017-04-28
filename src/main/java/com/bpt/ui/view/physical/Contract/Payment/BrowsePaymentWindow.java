@@ -59,6 +59,7 @@ public class BrowsePaymentWindow extends Window {
 	private Label PaymentDateValue;
 	private Label requestDateValue;
 	private Label detailValue;
+	private Label paymentRoleValue;
 	private Table table;
 	private Table attachmentTable;
 	private BeanItemContainer <ContractEventFile> paymentEventFileContainer;
@@ -185,7 +186,16 @@ public class BrowsePaymentWindow extends Window {
 		Label invoiceDetail = new Label("Invoice Detail:");
 		invoiceDetail.addStyleName("erp-control-label");
 		gridLayout.addComponent(invoiceDetail, 0, 5);
-
+		
+		
+		// Payment Role
+		Label paymentRole = new Label("Payment Role");
+		paymentRole.addStyleName("erp-control-label");
+		paymentRoleValue = new Label();
+		paymentRoleValue.addStyleName("erp-form-control");
+		gridLayout.addComponent(paymentRole, 4, 5);
+		gridLayout.addComponent(paymentRoleValue, 5, 5);
+		
 		mainLayout.addComponents(gridLayout);
 
 		table = new Table();
@@ -343,6 +353,9 @@ public class BrowsePaymentWindow extends Window {
 			requestDateValue.setValue(sdf.format(contractPayment.getRequestPaymentDate()));
 		if (contractPayment.getDetail() != null) {
 			detailValue.setValue(contractPayment.getDetail());
+		}
+		if (contractPayment.getPayRole() != null) {
+			paymentRoleValue.setValue(contractPayment.getPayRole().getName());
 		}
 		if (contractPayment.getLc() != null)
 			LCValue.setValue(contractPayment.getLc().getLcReference());
