@@ -3,6 +3,7 @@ package com.bpt.ui.view.physical.Contract.PriceCenter;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -11,6 +12,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
+import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
@@ -22,6 +24,8 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
+import com.bpt.service.BLDDMappingService;
+import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
@@ -36,6 +40,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
@@ -50,6 +55,9 @@ import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.Window.CloseEvent;
 import com.vaadin.ui.Window.CloseListener;
+
+import antlr.collections.impl.Vector;
+
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
@@ -81,6 +89,10 @@ public class ContractPriceCenterView extends CustomComponent {
 	private LCResourceService lcResourceService;
 
 	private ResourcePriceQPService resourcePriceQPService;
+	
+	private BLDDMappingService blDDMappingService;
+	
+	private BLMappingService blMappingService;
 
 	// 涓诲竷灞€
 	private VerticalLayout mainLayout;
@@ -108,6 +120,10 @@ public class ContractPriceCenterView extends CustomComponent {
 		lcResourceService = context.getBean(LCResourceService.class);
 
 		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
+		
+		blDDMappingService = context.getBean(BLDDMappingService.class);
+		
+		blMappingService  = context.getBean(BLMappingService.class);
 
 		setCaption("Price Center");
 		setSizeFull();
@@ -303,8 +319,8 @@ public class ContractPriceCenterView extends CustomComponent {
 			panel.setHeader("Commodity:" + resourceItem.getResourceRef());
 			mainLayout.addComponent(panel);
 
-			List<String> ComponentNamelist = resourceComponentService
-					.QueryDistinctComponetNameByContractresource(resourceItem);
+			List<String> ComponentNamelist = buildComponentList(resourceItem);
+				
 			// 閫夋嫨
 			CssLayout pppLayout = new CssLayout();
 			pppLayout.addStyleName("erp-form-group erp-mb-0");
@@ -589,6 +605,70 @@ public class ContractPriceCenterView extends CustomComponent {
 		}
 
 		forecasPriceTable.setPageLength(forecasPriceTable.getItemIds().size());
+	}
+
+	private List<String> buildComponentList(Contractresource resourceItem) {
+		List<String> componentNameList = new ArrayList<>();
+		componentNameList.add(StringConstants.CONTRACT_CREATE);
+		
+		List<Ladingbill> bllist = blResourceMappingService.findBLByResource(resourceItem);
+		List<ContractShipmentEvent> actualEvents = new ArrayList<>();
+		
+		Item SGSItem = itemService.findById(ItemConstants.ITEM_SGS_RESULTS);
+		actualEvents.addAll(contractShipmentEventService.findByContractresourceAndEventId(resourceItem, SGSItem));
+		Item actualItem = itemService.findById(ItemConstants.ITEM_ACTUAL_RESULTS);
+		actualEvents.addAll(contractShipmentEventService.findByContractresourceAndEventId(resourceItem, actualItem));
+		
+		
+		for(Ladingbill ladingbill:bllist){
+			String propertyName = ladingbill.getBlRef() + "|Load|" + ladingbill.getLoadingPort().getName();
+			componentNameList.add(propertyName);
+			
+			// 合同类型：买盘、卖盘
+			Boolean isSell = resourceItem.getContract().getRoleId().getId().equals(ItemConstants.ITEM_ROLE_SELLER);
+			if (isSell) {// 卖盘
+				List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(ladingbill);
+
+				for (BLDDMapping bLDDMapping : bLDDMappings) {
+					String DDpropertyName = ladingbill.getBlRef() + "|Disport|"
+							+ bLDDMapping.getDisportDeclaration().getPort().getName();
+					//卸港CIQ
+					componentNameList.add(DDpropertyName);
+					
+					//卸港SGS和结算
+					for (ContractShipmentEvent actualEvent : actualEvents) {
+						String EventpropertyName = ladingbill.getBlRef() + "|" + actualEvent.getEventName() + "|"
+							+ bLDDMapping.getDisportDeclaration().getPort().getName();
+						
+						componentNameList.add(EventpropertyName);
+					}
+				}
+			} else {// 买盘
+				// 获取买盘提单对应的出口提单
+				List<Ladingbill> ladingbills = blMappingService.findByParentBL(ladingbill);
+				for (Ladingbill templadingbill : ladingbills) {
+					List<BLDDMapping> bLDDMappings = blDDMappingService.findByBl(templadingbill);
+
+					for (BLDDMapping bLDDMapping : bLDDMappings) {
+						String DDpropertyName = ladingbill.getBlRef() + "|Disport|"
+								+ bLDDMapping.getDisportDeclaration().getPort().getName();
+						//卸港CIQ
+						componentNameList.add(DDpropertyName);
+						
+						//卸港SGS和结算
+						for (ContractShipmentEvent actualEvent : actualEvents) {
+							String EventpropertyName = ladingbill.getBlRef() + "|" + actualEvent.getEventName() + "|"
+								+ bLDDMapping.getDisportDeclaration().getPort().getName();
+							
+							componentNameList.add(EventpropertyName);
+						}
+					}
+				}
+			}
+			
+		}
+		
+		return componentNameList;
 	}
 
 	private Table buildProvisionalPriceTable(Contractresource resource, ComboBox parameterPeriod,

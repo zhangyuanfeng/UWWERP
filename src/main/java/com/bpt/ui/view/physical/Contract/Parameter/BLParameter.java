@@ -137,6 +137,8 @@ public class BLParameter extends CustomComponent {
 
 	private void initData(Contractresource resource) {
 		actualEvents.clear();
+		Item SGSItem = itemService.findById(ItemConstants.ITEM_SGS_RESULTS);
+		actualEvents.addAll(contractShipmentEventService.findByContractresourceAndEventId(resource, SGSItem));
 		Item actualItem = itemService.findById(ItemConstants.ITEM_ACTUAL_RESULTS);
 		actualEvents.addAll(contractShipmentEventService.findByContractresourceAndEventId(resource, actualItem));
 	}

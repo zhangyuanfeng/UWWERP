@@ -291,6 +291,8 @@ public class ItemConstants {
 	public static final int ITEM_LOADING_QUALITY = 132;
 	// 合同事件-结算
 	public static final int ITEM_ACTUAL_RESULTS = 136;
+	// 合同事件-结算
+	public static final int ITEM_SGS_RESULTS = 312;
 	// 合同事件-出卸货保函
 	public static final int ITEM_LOI = 174;
 	// 合同事件-装货

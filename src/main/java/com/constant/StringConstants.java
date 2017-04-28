@@ -720,4 +720,6 @@ public class StringConstants {
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
 	
+	public static final String CONTRACT_CREATE = "Contract Value";
+	
 }
