@@ -867,8 +867,6 @@ public class ContractApproveView extends CustomComponent {
 					QuantityValue.setValue(this.getAmend(quantityTxt, amendResource.getQuantity().toString()));
 				}
 				
-				
-				Label Tolerance = new Label();
 				Tolerance.setContentMode(ContentMode.HTML);
 				
 				txt = "+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"

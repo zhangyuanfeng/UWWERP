@@ -1515,24 +1515,6 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 		});
-		// Payment Terms
-		Label PaymentTerms = new Label("Payment Terms:");
-		PaymentTerms.addStyleName("erp-form-label");
-		PaymentTermsValue = new ComboBox();
-		PaymentTermsValue.setRequired(true);
-		PaymentTermsValue.setRequiredError("Payment Terms can not be null.");
-		PaymentTermsValue.addStyleName("erp-form-control");
-		ItemGroup PaymentTermsValueGroup = new ItemGroup();
-		PaymentTermsValueGroup.setId(ItemConstants.GROUP_PAYMENT_TERM);
-		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
-		BeanItemContainer<Item> PaymentTermsValueContainer = new BeanItemContainer<Item>(Item.class);
-		PaymentTermsValueContainer.addAll(PaymentTermsValueList);
-		PaymentTermsValue.setContainerDataSource(PaymentTermsValueContainer);
-		PaymentTermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		PaymentTermsValue.setItemCaptionPropertyId("name");
-		PaymentTermsValue.setValue(contract.getPaymentTermId());
-		mainInfo.addComponent(PaymentTerms, 4, 6);
-		mainInfo.addComponent(PaymentTermsValue, 5, 6);
 
 		// ****************************** Line 8 *****************************
 		// Payment Terms Remarks
