@@ -62,7 +62,7 @@ import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
 @SuppressWarnings("serial")
-public class AddLCWindow extends Window {
+public class AddLCWindow extends Window implements AddLC {
 
 	private OptionGroup ImportedValue;
 	private DateField RequestDateValue;
