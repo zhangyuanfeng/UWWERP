@@ -835,7 +835,13 @@ LEFT JOIN (
 		contract_shipment_event.event_id = 224
 ) ship_dynamic ON ship_dynamic.contract_id = contract.id
 WHERE
-	contract.role_id = 1
+	contract.role_id = 1 
+/*只显示Active_Resource_Flag 大于 0 的 合同*/
+AND	contract.status_id IN (
+	SELECT contract_status.id
+	FROM contract_status
+	WHERE contract_status.active_resource_flag>0
+)
 ORDER BY
 	BUY_REF,
 	GRADE
