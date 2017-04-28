@@ -9,6 +9,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.confirmpayment.search.ConfirmPaymentSearch;
+import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -54,7 +55,7 @@ public class ConfirmPaymentView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(tabSheet);
 
 		confirmPaymentSearch = context.getBean(ConfirmPaymentSearch.class,ConfirmPaymentView.this);
-		tabSheet.addTab(confirmPaymentSearch, "Confirm Payment Book");
+		tabSheet.addTab(confirmPaymentSearch, StringConstants.Confirm_Payment_Book);
 		
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -77,7 +78,7 @@ public class ConfirmPaymentView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Confirm Payment Book";
+		return StringConstants.Confirm_Payment_Book;
 	}
 
 	@Override

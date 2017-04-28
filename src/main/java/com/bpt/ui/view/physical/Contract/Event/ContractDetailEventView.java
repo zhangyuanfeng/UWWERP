@@ -28,6 +28,7 @@ import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.BrowseDisportD
 import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.EditDisportDeclarationEvent;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -74,7 +75,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 				return;
 			}
 			AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);
-			addContractEventWindow.setCaption("New Event");
+			addContractEventWindow.setCaption(StringConstants.New_Event);
 			addContractEventWindow.initNewEvent(contract);
 			UI.getCurrent().addWindow(addContractEventWindow);
 		});
@@ -82,7 +83,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 
 	public void initUI() {
 		contract = new Contract();
-		setCaption("Contract Event");
+		setCaption(StringConstants.Contract_Event);
 
 		setSizeFull();
 
@@ -98,7 +99,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		mainLayout.addComponent(panel);
 
 		// 按钮
-		addEvent = new Button("New Event");
+		addEvent = new Button(StringConstants.New_Event);
 		addEvent.addStyleName("erp-btn erp-primary");
 
 		panel.addHeaderComponents(addEvent);
@@ -111,14 +112,14 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		table.setContainerDataSource(container);
 		table.setPageLength(12);
 
-		table.setColumnHeader("eventType", "Event Type");
-		table.setColumnHeader("eventName", "Event Name");
-		table.setColumnHeader("eventTime", "Event Time");
-		table.setColumnHeader("locationName", "Location");
-		table.setColumnHeader("Vessel", "Vessel");
-		table.setColumnHeader("Resource", "Resource");
-		table.setColumnHeader("Detail", "Detail");
-		table.setColumnHeader("Action", "Action");
+		table.setColumnHeader("eventType", StringConstants.Event_Type);
+		table.setColumnHeader("eventName", StringConstants.Event_Name);
+		table.setColumnHeader("eventTime", StringConstants.Event_Time);
+		table.setColumnHeader("locationName", StringConstants.Location);
+		table.setColumnHeader("Vessel", StringConstants.Vessel);
+		table.setColumnHeader("Resource", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("Detail", StringConstants.Detail);
+		table.setColumnHeader("Action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("eventType", new ColumnGenerator() {
 			@Override
@@ -190,7 +191,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
 
-				Button editButton = new Button("Edit");
+				Button editButton = new Button(StringConstants.EDIT);
 				editButton.setStyleName("link");
 				editButton.addClickListener(e -> {
 					editWindow(elementData);
@@ -199,7 +200,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 				if (elementData.getEventId().getId().equals(ItemConstants.CONTRACT_CREATE))
 					editButton.setEnabled(false);
 
-				Button BrowseBtn = new Button("Browse");
+				Button BrowseBtn = new Button(StringConstants.Browse);
 				BrowseBtn.addStyleName("link");
 				BrowseBtn.addClickListener(e -> {
 					browseWindow(elementData);
@@ -256,14 +257,14 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		case ItemConstants.ITEM_VESSEL_NOMINATION:
 			EditVesselNominationWindow editVesselNominationWindow = new EditVesselNominationWindow(context);
 			editVesselNominationWindow.setWidth("900px");
-			editVesselNominationWindow.setCaption("Edit VesselNomination Event");
+			editVesselNominationWindow.setCaption(StringConstants.Edit_VesselNomination_Event);
 			editVesselNominationWindow.initEditData(elementData);
 			UI.getCurrent().addWindow(editVesselNominationWindow);
 			break;
 		case ItemConstants.ITEM_VESSEL_MOVEMENT:
 			EditVesselMoveMentWindow editVesselMoveMentWindow = context.getBean(EditVesselMoveMentWindow.class);
 			editVesselMoveMentWindow.setWidth("900px");
-			editVesselMoveMentWindow.setCaption("Edit VesselMoveMent Event");
+			editVesselMoveMentWindow.setCaption(StringConstants.Edit_VesselMoveMent_Event);
 			editVesselMoveMentWindow.initEditData(elementData);
 			UI.getCurrent().addWindow(editVesselMoveMentWindow);
 			break;
@@ -271,7 +272,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 		case ItemConstants.ITEM_DISPORT_DECLARATION:
 			EditDisportDeclarationEvent editWindow = new EditDisportDeclarationEvent(context);
 			editWindow.setWidth("1000px");
-			editWindow.setCaption("Edit Disport Declaration Event");
+			editWindow.setCaption(StringConstants.Edit_Disport_Declaration_Event);
 			editWindow.init(elementData);
 			UI.getCurrent().addWindow(editWindow);
 			break;
@@ -282,7 +283,7 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 			break;
 		default:
 			AddContractEventWindow addContractEventWindow = new AddContractEventWindow(context);
-			addContractEventWindow.setCaption("Edit Event");
+			addContractEventWindow.setCaption(StringConstants.Edit_Event);
 			addContractEventWindow.initEditData(elementData);
 			UI.getCurrent().addWindow(addContractEventWindow);
 			break;

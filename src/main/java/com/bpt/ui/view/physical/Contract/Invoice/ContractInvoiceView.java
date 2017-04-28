@@ -17,6 +17,7 @@ import com.bpt.service.ItemService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -58,7 +59,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 
 	public ContractInvoiceView(@Autowired ApplicationContext context) {
 		contract = new Contract();
-		setCaption("Invoice");
+		setCaption(StringConstants.Invoice);
 
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 
@@ -71,7 +72,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 
 		//自定义容器
 		panel = new ERPPanel();
-		panel.setHeader("Contract Reference:");
+		panel.setHeader(StringConstants.CONTRACT_REFERENCE);
 		mainLayout.addComponent(panel);
 
 		//表格
@@ -80,7 +81,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 		panel.addBodyContent(table);
 
 		//按钮
-		Button addContract = new Button("New Invoice");
+		Button addContract = new Button(StringConstants.New_Invoice);
 		addContract.addStyleName("erp-btn erp-primary");
 		addContract.addClickListener(e -> {
 			addContractInvoiceWindow = new AddContractInvoiceWindow(context, ContractInvoiceView.this);
@@ -95,15 +96,15 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 		container = new BeanItemContainer<ContractInvoice>(ContractInvoice.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("invoiceRef","Invoice Ref");
-		table.setColumnHeader("invoiceType","Invoice Type");
-		table.setColumnHeader("counterParty","Counterparty");
-		table.setColumnHeader("amount","Amount");
-		table.setColumnHeader("currency","Currency");
-		table.setColumnHeader("status","Status");
-		table.setColumnHeader("createDate","Invoice Date");
-		table.setColumnHeader("detail","Detail");
-		table.setColumnHeader("Action","Action");
+		table.setColumnHeader("invoiceRef",StringConstants.Invoice_Ref);
+		table.setColumnHeader("invoiceType",StringConstants.Invoice_Type);
+		table.setColumnHeader("counterParty",StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("amount",StringConstants.AMOUNT);
+		table.setColumnHeader("currency",StringConstants.Currency);
+		table.setColumnHeader("status",StringConstants.STATUS);
+		table.setColumnHeader("createDate",StringConstants.INVOICE_DATE);
+		table.setColumnHeader("detail",StringConstants.Detail);
+		table.setColumnHeader("Action",StringConstants.ACTION);
 
 		table.addGeneratedColumn("invoiceType", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""
@@ -168,7 +169,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 				ContractInvoice elementData = (ContractInvoice) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				// 浏览按钮
-				Button browseButton = new Button("Browse");
+				Button browseButton = new Button(StringConstants.Browse);
 				browseButton.setStyleName("link");
 				browseButton.addClickListener(e -> {
 					ViewContractInvoiceWindow viewContractInvoiceWindow = new ViewContractInvoiceWindow(context, ContractInvoiceView.this);
@@ -179,7 +180,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 				operationLayout.addComponents(browseButton);
 				// 编辑按钮
 				if(elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_DRAFT){
-					Button editButton = new Button("Edit");
+					Button editButton = new Button(StringConstants.EDIT);
 					editButton.setStyleName("link");
 					editButton.addClickListener(e -> {
 						addContractInvoiceWindow = new AddContractInvoiceWindow(context, ContractInvoiceView.this);
@@ -191,7 +192,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 					operationLayout.addComponents(editButton);
 					
 					//cancle按钮
-					Button cancelButton = new Button("Cancel");
+					Button cancelButton = new Button(StringConstants.Cancel);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
 					cancelButton.addClickListener(e -> {
@@ -207,7 +208,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 				 */
 				// Complete按钮及Cancel按钮
 				if(elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_APPROVED){
-					Button completeButton = new Button("Complete");
+					Button completeButton = new Button(StringConstants.Complete);
 					completeButton.addStyleName("link erp-txt-blue");
 					completeButton.addClickListener(e -> {
 						CompleteInvoiceWindow viewContractInvoiceWindow = new CompleteInvoiceWindow(context, ContractInvoiceView.this);
@@ -216,7 +217,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 						UI.getCurrent().addWindow(viewContractInvoiceWindow);
 					});
 					// cancel按钮
-					Button cancelButton = new Button("Cancel");
+					Button cancelButton = new Button(StringConstants.Cancel);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
 
@@ -228,7 +229,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 				// cancel按钮
 				if (elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED || 
 						elementData.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_REJECTED) {
-					Button cancelButton = new Button("Cancel");
+					Button cancelButton = new Button(StringConstants.Cancel);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
 					cancelButton.addClickListener(e -> {

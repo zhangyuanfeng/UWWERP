@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
+import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Panel;
@@ -47,7 +48,7 @@ public class EditVesselMoveMentWindow extends Window{
 		cardLayout = new VerticalLayout();
 		mainLayout.addComponent(cardLayout);
 		
-		submit=new Button("Submit");
+		submit=new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);

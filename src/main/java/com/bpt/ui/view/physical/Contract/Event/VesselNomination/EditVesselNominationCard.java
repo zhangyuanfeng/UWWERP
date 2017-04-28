@@ -46,6 +46,7 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -325,7 +326,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 
 		// ****************************** Line 1 *****************************
 		// Ship
-		Label shipLabel = new Label("Ship:");
+		Label shipLabel = new Label(StringConstants.SHIP_NAME);
 		shipLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(shipLabel, 0, 0);
 
@@ -344,12 +345,12 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		shipLayout.addComponent(shipValue);
 
 		// Add Ship
-		addShip = new Button("Add Ship");
+		addShip = new Button(StringConstants.Add_Ship);
 		addShip.addStyleName("link");
 		shipLayout.addComponent(addShip);
 
 		// Demurrage Rate
-		Label demurrageRateLabel = new Label("Demurrage Rate:");
+		Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate);
 		demurrageRateLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(demurrageRateLabel, 0, 1);
 
@@ -359,7 +360,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 
 		// ****************************** Line 2 *****************************
 		// insured amount
-		Label insuredAmountLabel = new Label("Insured Amount:");
+		Label insuredAmountLabel = new Label(StringConstants.Insured_Amount);
 		insuredAmountLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(insuredAmountLabel, 0, 2);
 
@@ -368,7 +369,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		mainInfo.addComponent(insuredAmountValue, 1, 2);
 
 		// insurance Cover
-		Label insuranceCoverLabel = new Label("Insurance Cover:");
+		Label insuranceCoverLabel = new Label(StringConstants.Insurance_Cover);
 		insuranceCoverLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(insuranceCoverLabel, 0, 3);
 
@@ -382,7 +383,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 
 		// ****************************** Line 3 *****************************
 		// Upon OBL
-		Label uponOBLLabel = new Label("Upon OBL:");
+		Label uponOBLLabel = new Label(StringConstants.Upon_OBL);
 		uponOBLLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(uponOBLLabel, 0, 4);
 
@@ -399,7 +400,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		mainLayout.setSpacing(true);
 
 		// 标题
-		Label caption = new Label("Attachment upload");
+		Label caption = new Label(StringConstants.Attachment_upload);
 		mainLayout.addComponent(caption);
 
 		// 上传附件
@@ -436,7 +437,7 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		fileTemplateLayout.addComponent(fileTemplateComboBox);
 
 		// 生成模版文件
-		createFileBtn = new Button("Create Template File");
+		createFileBtn = new Button(StringConstants.Create_Template_File);
 		createFileBtn.addStyleName("erp-btn erp-primary");
 		fileTemplateLayout.addComponent(createFileBtn);
 
@@ -450,9 +451,9 @@ public class EditVesselNominationCard extends CustomComponent implements ShipSub
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(3);
 		table.setWidth("100%");
-		table.setColumnHeader("fileName", "File Name");
-		table.setColumnHeader("fileDescription", "File Description");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);

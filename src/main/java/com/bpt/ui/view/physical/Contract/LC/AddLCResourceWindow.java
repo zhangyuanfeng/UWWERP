@@ -20,6 +20,7 @@ import com.bpt.service.LCResourceService;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
@@ -83,7 +84,7 @@ public class AddLCResourceWindow extends Window {
 		HorizontalLayout serachLayout = new HorizontalLayout();
 		mainLayout.addComponent(serachLayout);	
 		
-		Label contractRef = new Label("Contract Ref　");
+		Label contractRef = new Label(StringConstants.CONTRACT_REFERENCE);
 		contractComboBox = new ComboBox();
 		BeanItemContainer<Contract> contractContainer = new BeanItemContainer<Contract>(Contract.class);
 		List<Contract> list = contractService.findAll();
@@ -102,7 +103,7 @@ public class AddLCResourceWindow extends Window {
 		Label space1 = new Label("");
 		space1.setWidth("20px");
 		
-		Label resourceRef = new Label("Resource Ref　");
+		Label resourceRef = new Label(StringConstants.RESOURCE_REF);
 		TextField resourceRefValue = new TextField();
 		Button search = new Button("Search");
 		search.addStyleName("erp-btn erp-primary");
@@ -144,12 +145,12 @@ public class AddLCResourceWindow extends Window {
 		
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setColumnHeader("select","Select");	
-		table.setColumnHeader("contractRef","Contract Ref");
-		table.setColumnHeader("resourceRef","Resource Ref");
-		table.setColumnHeader("band","Commodity");
-		table.setColumnHeader("quantity","Total Quantity");
-		table.setColumnHeader("balquantity","Balance Quantity");
+		table.setColumnHeader("select",StringConstants.Select);	
+		table.setColumnHeader("contractRef",StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("resourceRef",StringConstants.RESOURCE_REF);
+		table.setColumnHeader("band",StringConstants.COMMODITY);
+		table.setColumnHeader("quantity",StringConstants.Total_Quantity);
+		table.setColumnHeader("balquantity",StringConstants.BAL_Quantity);
 		
 		table.setPageLength(3);
 		

@@ -28,6 +28,7 @@ import com.bpt.ui.view.physical.Contract.loi.template.ExcelTemplate;
 import com.bpt.ui.view.physical.Contract.loi.template.IssueContactSheet;
 import com.bpt.util.FileUtil;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
@@ -176,7 +177,7 @@ public class AddLoiWindow extends Window {
 		GridLayout gridLayout = buildGridLayout();
 
 		// 提交
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		// submit.setWidth("100px");
 		submit.addStyleName("erp-btn erp-dark");
 
@@ -190,7 +191,7 @@ public class AddLoiWindow extends Window {
 		gridLayout.setSpacing(true);
 
 		// 编号
-		Label idLabel = new Label("ID");
+		Label idLabel = new Label(StringConstants.Id);
 		gridLayout.addComponent(idLabel, 0, 0);
 
 		idValue = new TextField();
@@ -198,7 +199,7 @@ public class AddLoiWindow extends Window {
 		gridLayout.addComponent(idValue, 1, 0);
 
 		// 代理
-		Label agentLabel = new Label("Agent");
+		Label agentLabel = new Label(StringConstants.Agent);
 		gridLayout.addComponent(agentLabel, 0, 1);
 
 		agentContainer = new BeanItemContainer<Company>(Company.class);
@@ -210,7 +211,7 @@ public class AddLoiWindow extends Window {
 		gridLayout.addComponent(agentValue, 1, 1);
 
 		// 代理
-		Label deliverLabel = new Label("Deliver");
+		Label deliverLabel = new Label(StringConstants.Deliver);
 		gridLayout.addComponent(deliverLabel, 0, 2);
 
 		deliverContainer = new BeanItemContainer<Company>(Company.class);
@@ -222,7 +223,7 @@ public class AddLoiWindow extends Window {
 		gridLayout.addComponent(deliverValue, 1, 2);
 
 		// 状态
-		Label statusLabel = new Label("Status");
+		Label statusLabel = new Label(StringConstants.STATUS);
 		gridLayout.addComponent(statusLabel, 0, 3);
 
 		statusContainer = new BeanItemContainer<Item>(Item.class);
@@ -234,7 +235,7 @@ public class AddLoiWindow extends Window {
 		gridLayout.addComponent(statusValue, 1, 3);
 
 		// 状态
-		Label remarkLabel = new Label("Remark");
+		Label remarkLabel = new Label(StringConstants.Remark);
 		gridLayout.addComponent(remarkLabel, 0, 4);
 
 		remarkValue = new TextField();

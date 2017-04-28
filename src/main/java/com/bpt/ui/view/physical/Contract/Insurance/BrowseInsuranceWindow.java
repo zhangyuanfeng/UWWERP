@@ -5,6 +5,7 @@ import java.text.SimpleDateFormat;
 
 import com.bpt.entity.Insurance;
 import com.bpt.util.NumberUtils;
+import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
@@ -49,25 +50,25 @@ public class BrowseInsuranceWindow extends Window {
 		gridLayout.setWidth("80%");
 		mainLayout.addComponent(gridLayout);
 		
-		Label insuranceRef = new Label("Insurance Ref."); 
+		Label insuranceRef = new Label(StringConstants.Insurance_Ref); 
 		insuranceRefLabel = new Label();
 
-		Label resource = new Label("Resource");
+		Label resource = new Label(StringConstants.RESOURCE_REF);
 		resourceLabel = new Label();
 		
-		Label issueDate = new Label("Issue Date");
+		Label issueDate = new Label(StringConstants.ISSUE_DATE);
 		issueDateLabel = new Label();
 		
-		Label company = new Label("Company");
+		Label company = new Label(StringConstants.DEPARTMENT_COMPANY);
 		companyLabel = new Label();
 		
-		Label resourceCost = new Label("Resource Cost");
+		Label resourceCost = new Label(StringConstants.Resource_Cost);
 		resourceCostLabel = new Label();
 		
 //		Label insuranceCost = new Label("Insurance Cost");
 //		insuranceCostLabel = new ComboBox();
 
-		Label ratio = new Label("Ratio"); 
+		Label ratio = new Label(StringConstants.Ratio); 
 		
 		HorizontalLayout ratioLayout = new HorizontalLayout();
 		ratioLabel = new Label();
@@ -76,13 +77,13 @@ public class BrowseInsuranceWindow extends Window {
 		ratioLayout.addComponent(symbol);
 		ratioLayout.setComponentAlignment(symbol, Alignment.MIDDLE_LEFT);
 		
-		Label fee = new Label("Fee"); 
+		Label fee = new Label(StringConstants.Fee); 
 		feeLabel = new Label();
 		
-		Label paymentDate = new Label("Payment Date");
+		Label paymentDate = new Label(StringConstants.Payment_Date);
 		paymentDateLabel = new Label();
 		
-		Label status = new Label("Insurance Status");
+		Label status = new Label(StringConstants.Insurance_Status);
 		statusLabel = new Label();
 		
 		gridLayout.addComponent(insuranceRef, 0, 0);

@@ -30,6 +30,7 @@ import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
@@ -92,7 +93,7 @@ public class EditLCAmendResourceWindow extends Window {
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 
-		Button add = new Button("Add New Resource");
+		Button add = new Button(StringConstants.Add_New_Resource);
 		add.addStyleName("erp-btn erp-primary");
 
 		add.addClickListener(e -> {
@@ -126,7 +127,7 @@ public class EditLCAmendResourceWindow extends Window {
 		table.setWidth("100%");
 
 		// 提交
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-primary");
 		submit.setWidth("100px");
 
@@ -227,16 +228,16 @@ public class EditLCAmendResourceWindow extends Window {
 
 		tableIds = 1;
 
-		table.setColumnHeader("contractRef", "Contract Ref");
-		table.setColumnHeader("resourceRef", "Resource Ref");
-		table.setColumnHeader("quantity", "Total Quantity");
-		table.setColumnHeader("balquantity", "Balance Quantity");
-		table.setColumnHeader("allquantity", "Quantity");
-		table.setColumnHeader("price", "Provisional Price");
-		table.setColumnHeader("ppCalculation", "Provisional Price Calculation");
-		table.setColumnHeader("totalamount", "Total Amount");
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("quantity", StringConstants.Total_Quantity);
+		table.setColumnHeader("balquantity", StringConstants.BAL_Quantity);
+		table.setColumnHeader("allquantity", StringConstants.QUANTITY);
+		table.setColumnHeader("price", StringConstants.Provisional_Price);
+		table.setColumnHeader("ppCalculation", StringConstants.PPC);
+		table.setColumnHeader("totalamount", StringConstants.Total_Amount);
 		// table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addContainerProperty("contractRef", Label.class, null);
 		table.addContainerProperty("resourceRef", Label.class, null);
@@ -346,7 +347,7 @@ public class EditLCAmendResourceWindow extends Window {
 			latestShipmentDate.setDateFormat("yyyy-MM-dd");
 			latestShipmentDate.setValue(LCDetail.getLatestShipmentDate());
 
-			Button remove = new Button("Remove");
+			Button remove = new Button(StringConstants.Remove);
 
 			price.addValueChangeListener(e -> {
 				if (price != null && allquantity != null) {
@@ -567,7 +568,7 @@ public class EditLCAmendResourceWindow extends Window {
 		latestShipmentDate.setRequiredError("Latest Shipment Date can not be null.");
 		latestShipmentDate.setDateFormat("yyyy-MM-dd");
 
-		Button remove = new Button("Remove");
+		Button remove = new Button(StringConstants.Remove);
 
 		price.addValueChangeListener(e -> {
 			if (price != null && allquantity != null) {

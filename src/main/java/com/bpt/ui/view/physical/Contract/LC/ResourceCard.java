@@ -167,7 +167,7 @@ public class ResourceCard extends CustomComponent {
 		btLayout.setWidth("100%");
 		btLayout.addStyleName("erp-pull-right");
 
-		Button RemoveButton = new Button("Remove");
+		Button RemoveButton = new Button(StringConstants.Remove);
 		btLayout.addComponent(RemoveButton);
 		RemoveButton.addStyleName("erp-btn erp-primary");
 		RemoveButton.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
@@ -191,17 +191,17 @@ public class ResourceCard extends CustomComponent {
 	}
 	
 	private GridLayout buildGridLayout() {
-		Label totalQty = new Label("Total Quantity : ");
+		Label totalQty = new Label(StringConstants.Total_Quantity);
 //		totalQty.addStyleName("erp-control-label");
 		totalQtyValue = new Label();
 //		totalQtyValue.addStyleName("erp-form-control");
 		
-		Label balQty = new Label("Balance Quantity : ");
+		Label balQty = new Label(StringConstants.BAL_Quantity);
 //		balQty.addStyleName("erp-control-label");
 		balQtyValue = new Label();
 //		balQtyValue.addStyleName("erp-form-control");
 		
-		Label qty = new Label("Quantity : ");
+		Label qty = new Label(StringConstants.QUANTITY);
 //		qty.addStyleName("erp-control-label");
 		HorizontalLayout quantityLayout = new HorizontalLayout();
 //		quantityLayout.setWidth("100%");
@@ -241,36 +241,36 @@ public class ResourceCard extends CustomComponent {
 		quantityLayout.addComponent(percent);
 		quantityLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
 		
-		Label ppCalculation = new Label("Provisional Price Remark : ");
+		Label ppCalculation = new Label(StringConstants.Provisional_Price_Remark);
 //		ppCalculation.addStyleName("erp-control-label");
 		ppCalculationValue = new TextField();
 		ppCalculationValue.setRequired(true);
 		ppCalculationValue.setRequiredError("Provisional Price Remark can not be null.");
 		ppCalculationValue.addValidator(new StringLengthValidator("Provisional Price Remark must be 1-250 characters.", 1, 250, false));
 
-		Label moistureLabel = new Label("Moisture : ");
+		Label moistureLabel = new Label(StringConstants.WATER);
 //		moisture.addStyleName("erp-control-label");
 		moistureValue = new Label();
 //		moistureValue.addStyleName("erp-form-control");
 		
-		Label price = new Label("Provisional Price : ");
+		Label price = new Label(StringConstants.Provisional_Price);
 //		price.addStyleName("erp-control-label");
 		priceValue = new TextField();
 		priceValue.setRequired(true);
 		priceValue.setRequiredError("Provisional Price can not be null.");
 		priceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$", "Provisional Price must be a decimal up to five places precision"));
 
-		Label contractRef = new Label("Contract Ref. : ");
+		Label contractRef = new Label(StringConstants.CONTRACT_REFERENCE);
 //		contractRef.addStyleName("erp-control-label");
 		contractRefValue = new Label();
 //		contractRefValue.addStyleName("erp-form-control");
 		
-		Label priceUint = new Label("Uint Settlement : ");
+		Label priceUint = new Label(StringConstants.Uint_Settlement);
 //		priceUint.addStyleName("erp-control-label");
 		priceUintValue = new Label();
 //		priceUintValue.addStyleName("erp-form-control");
 		
-		Label totalamount = new Label("Total Amount : ");
+		Label totalamount = new Label(StringConstants.Total_Amount);
 //		totalamount.addStyleName("erp-control-label");
 		totalamountValue = new Label();
 //		totalamountValue.addStyleName("erp-form-control");

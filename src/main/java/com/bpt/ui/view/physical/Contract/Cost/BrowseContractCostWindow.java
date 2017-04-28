@@ -15,6 +15,7 @@ import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.service.ContractEventFileService;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -83,77 +84,77 @@ public class BrowseContractCostWindow extends Window {
 		gridLayout.setSpacing(false);
 		mainLayout.addComponent(gridLayout);
 
-		Label CostCenter = new Label("Cost Center");
+		Label CostCenter = new Label(StringConstants.Cost_Center);
 		CostCenter.addStyleName("erp-control-label");
 		gridLayout.addComponent(CostCenter, 0, 0);
 		CostCenterLabel = new Label();
 		CostCenterLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(CostCenterLabel, 1, 0);
 
-		Label Commodity = new Label("Cost Type");
+		Label Commodity = new Label(StringConstants.Cost_Type);
 		gridLayout.addComponent(Commodity, 2, 0);
 		Commodity.addStyleName("erp-control-label");
 		CommodityLabel = new Label();
 		CommodityLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(CommodityLabel, 3, 0);
 
-		Label Counterparty = new Label("Counterparty");
+		Label Counterparty = new Label(StringConstants.COUNTER_PARTY);
 		gridLayout.addComponent(Counterparty, 0, 1);
 		Counterparty.addStyleName("erp-control-label");
 		CounterpartyLabel = new Label();
 		CounterpartyLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(CounterpartyLabel, 1, 1);
 
-		Label ChargeTime = new Label("Charge Time");
+		Label ChargeTime = new Label(StringConstants.Charge_Time);
 		gridLayout.addComponent(ChargeTime, 2, 1);
 		ChargeTimeLabel = new Label();
 		ChargeTime.addStyleName("erp-control-label");
 		ChargeTimeLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(ChargeTimeLabel, 3, 1);
 
-		Label UnitPrice = new Label("Unit Price");
+		Label UnitPrice = new Label(StringConstants.Unit_Price);
 		gridLayout.addComponent(UnitPrice, 0, 2);
 		UnitPriceLabel = new Label();
 		UnitPrice.addStyleName("erp-control-label");
 		UnitPriceLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(UnitPriceLabel, 1, 2);
 
-		Label Quantity = new Label("Quantity");
+		Label Quantity = new Label(StringConstants.QUANTITY);
 		gridLayout.addComponent(Quantity, 2, 2);
 		QuantityLabel = new Label();
 		Quantity.addStyleName("erp-control-label");
 		QuantityLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(QuantityLabel, 3, 2);
 
-		Label Amount = new Label("Amount");
+		Label Amount = new Label(StringConstants.AMOUNT);
 		gridLayout.addComponent(Amount, 0, 3);
 		AmountLabel = new Label();
 		Amount.addStyleName("erp-control-label");
 		AmountLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(AmountLabel, 1, 3);
 
-		Label Currency = new Label("Currency");
+		Label Currency = new Label(StringConstants.Currency);
 		gridLayout.addComponent(Currency, 2, 3);
 		CurrencyLabel = new Label();
 		Currency.addStyleName("erp-control-label");
 		CurrencyLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(CurrencyLabel, 3, 3);
 
-		Label detail = new Label("Detail");
+		Label detail = new Label(StringConstants.Detail);
 		gridLayout.addComponent(detail, 0, 4);
 		detailLabel = new Label();
 		detail.addStyleName("erp-control-label");
 		detailLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(detailLabel, 1, 4);
 
-		Label paymentTerm = new Label("Payment Term");
+		Label paymentTerm = new Label(StringConstants.Payment_Terms);
 		gridLayout.addComponent(paymentTerm, 2, 4);
 		paymentTermLabel = new Label();
 		paymentTerm.addStyleName("erp-control-label");
 		paymentTermLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(paymentTermLabel, 3, 4);
 		
-		Label paymentRole = new Label("Payment Role");
+		Label paymentRole = new Label(StringConstants.Payment_Role);
 		gridLayout.addComponent(paymentRole, 0, 5);
 		paymentRoleLabel = new Label();
 		paymentRole.addStyleName("erp-control-label");
@@ -165,7 +166,7 @@ public class BrowseContractCostWindow extends Window {
 		VerticalLayout attachmentLayout = new VerticalLayout();
 		attachmentLayout.setSpacing(true);
 
-		Label name = new Label("Attachment");
+		Label name = new Label(StringConstants.Attachment_upload);
 
 		/**
 		 * 文件表格展示
@@ -178,10 +179,10 @@ public class BrowseContractCostWindow extends Window {
 		// 配置文件列表
 		paymentEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		attachmentTable.setContainerDataSource(paymentEventFileContainer);
-		attachmentTable.setColumnHeader("fileName", "File Name");
-		attachmentTable.setColumnHeader("upLoadUser", "UpLoad User");
-		attachmentTable.setColumnHeader("uploadTime", "File Upload Time");
-		attachmentTable.setColumnHeader("action", "Action");
+		attachmentTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		attachmentTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
+		attachmentTable.setColumnHeader("action", StringConstants.ACTION);
 
 		// 文件列表
 		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {

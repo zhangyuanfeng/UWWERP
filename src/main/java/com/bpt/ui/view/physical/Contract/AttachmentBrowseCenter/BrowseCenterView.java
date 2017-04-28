@@ -10,6 +10,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.service.ContractShipmentEventService;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -40,7 +41,7 @@ public class BrowseCenterView extends CustomComponent {
 
 	public BrowseCenterView(@Autowired ApplicationContext context) {
 		this.context = context;
-		setCaption("Attachment Center");
+		setCaption(StringConstants.Attachment_Center);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		
 		setSizeFull();
@@ -62,11 +63,11 @@ public class BrowseCenterView extends CustomComponent {
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
-		table.setColumnHeader("fileName","File Name");
-		table.setColumnHeader("upLoadUser","UpLoad User");
-		table.setColumnHeader("uploadTime","File Upload Time");
-		table.setColumnHeader("fileDescription","File Description");
-		table.setColumnHeader("action","Action");
+		table.setColumnHeader("fileName",StringConstants.FILE_NAME);
+		table.setColumnHeader("upLoadUser",StringConstants.UpLoad_User);
+		table.setColumnHeader("uploadTime",StringConstants.File_Upload_Time);
+		table.setColumnHeader("fileDescription",StringConstants.DESCRIPTION);
+		table.setColumnHeader("action",StringConstants.ACTION);
 		table.setWidth("100%");
 		
 		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {		

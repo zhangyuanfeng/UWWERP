@@ -14,6 +14,7 @@ import com.bpt.entity.DisportDeclaration;
 import com.bpt.service.BLDDMappingService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NumberUtils;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
@@ -80,20 +81,20 @@ public class BrowseDisportDeclarationCard extends CustomComponent {
 		mainInfo.setSpacing(true);
 
 		// ****************************** Line 1 *****************************
-		Label DisportDeclaration = new Label("Disport Declaration");
+		Label DisportDeclaration = new Label(StringConstants.Disport_Declaration);
 		DisportDeclaration.addStyleName("erp-control-label");
 		DisportDeclarationValue = new Label();
 		
-		Label DisportAgent = new Label("Disport Agent");
+		Label DisportAgent = new Label(StringConstants.Disport_Agent);
 		DisportAgent.addStyleName("erp-control-label");
 		DisportAgentValue = new Label();
 		
-		Label AgentNominator = new Label("Agent Nominator");
+		Label AgentNominator = new Label(StringConstants.Agent_Nominator);
 		AgentNominator.addStyleName("erp-control-label");
 		AgentNominatorValue = new Label();
 
 		// ****************************** Line 2 *****************************
-		Label QtyDeclared = new Label("Qty Declared");
+		Label QtyDeclared = new Label(StringConstants.Qty_Declared);
 		QtyDeclared.addStyleName("erp-control-label");
 		QtyDeclaredValue = new Label();
 		
@@ -116,10 +117,10 @@ public class BrowseDisportDeclarationCard extends CustomComponent {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(3);
 		table.setWidth("100%");
-		table.setColumnHeader("blId", "Bill ID");
-		table.setColumnHeader("blRef", "Bill Ref.");
-		table.setColumnHeader("weight", "Bill Qty");
-		table.setColumnHeader("amount", "Qty");
+		table.setColumnHeader("blId", StringConstants.Bill_ID);
+		table.setColumnHeader("blRef", StringConstants.Bill_Ref);
+		table.setColumnHeader("weight", StringConstants.Bill_Qty);
+		table.setColumnHeader("amount", StringConstants.Qty);
 
 		table.addGeneratedColumn("blId", new ColumnGenerator() {
 

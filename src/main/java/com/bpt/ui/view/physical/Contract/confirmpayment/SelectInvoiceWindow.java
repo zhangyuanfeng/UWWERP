@@ -22,6 +22,7 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -82,7 +83,7 @@ public class SelectInvoiceWindow extends Window{
 		HorizontalLayout serachLayout = new HorizontalLayout();
 		mainLayout.addComponent(serachLayout);
 
-		Label Counterparty = new Label("Counterparty　");
+		Label Counterparty = new Label(StringConstants.COUNTER_PARTY);
 		CounterpartyValue = new ComboBox();
 		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
@@ -94,16 +95,16 @@ public class SelectInvoiceWindow extends Window{
 		Label space1 = new Label("");
 		space1.setWidth("10px");
 		
-		Label invoiceRef = new Label("Invoice Ref　");
+		Label invoiceRef = new Label(StringConstants.Invoice_Ref);
 		invoiceRefValue = new TextField();
 		
 		Label space2 = new Label("");
 		space2.setWidth("10px");
 		
-		Label noticeDebetRef = new Label("Notice Debet Ref　");
+		Label noticeDebetRef = new Label(StringConstants.NOTICE_DEBET_REF);
 		noticeDebetRefValue = new TextField();
 		
-		search = new Button("Search");
+		search = new Button(StringConstants.Search);
 		search.addStyleName("erp-btn erp-primary");
 		
 		serachLayout.addComponent(Counterparty);
@@ -123,13 +124,13 @@ public class SelectInvoiceWindow extends Window{
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("select", " ");
-		table.setColumnHeader("id", "id");
-		table.setColumnHeader("invoiceType", "Invoice Type");
-		table.setColumnHeader("counterParty", "Counterparty");
-		table.setColumnHeader("invoiceDetail", "Invoice Detail");
-		table.setColumnHeader("amount", "Total Amount");
-		table.setColumnHeader("balAmount", "Bal. Amount");
-		table.setColumnHeader("currency", "Currency");
+		table.setColumnHeader("id", StringConstants.Id);
+		table.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
+		table.setColumnHeader("amount", StringConstants.Total_Amount);
+		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
+		table.setColumnHeader("currency", StringConstants.Currency);
 		
 		table.setPageLength(3);
 
@@ -148,7 +149,7 @@ public class SelectInvoiceWindow extends Window{
 		mainLayout.addComponent(table);
 
 		// 提交
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
 
 		mainLayout.addComponent(submit);
@@ -157,7 +158,7 @@ public class SelectInvoiceWindow extends Window{
 		panel.setContent(mainLayout);
 		setContent(panel);
 		setModal(true);
-		setCaption("Select Invoice");
+		setCaption(StringConstants.Select_Invoice);
 	}
 	public void initEvent(){
 		//搜索按钮

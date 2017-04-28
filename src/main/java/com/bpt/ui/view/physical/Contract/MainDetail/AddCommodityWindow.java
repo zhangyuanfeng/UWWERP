@@ -209,7 +209,7 @@ public class AddCommodityWindow extends Window {
 
 		// ******************** Line 1 ****************
 		// Commodity
-		Label Commodity = new Label("Commodity");
+		Label Commodity = new Label(StringConstants.COMMODITY);
 		CommodityValue = new ComboBox();
 		CommodityValue.setRequired(true);
 		CommodityValue.setRequiredError("Commodity can not be null.");
@@ -224,7 +224,7 @@ public class AddCommodityWindow extends Window {
 		CommodityValue.setNullSelectionAllowed(false);
 
 		// å•†å“
-		Label Brand = new Label("Brand");
+		Label Brand = new Label(StringConstants.Brand);
 		BrandValue = new ComboBox();
 		BrandValue.setRequired(true);
 		BrandValue.setRequiredError("Brand can not be null.");
@@ -242,11 +242,11 @@ public class AddCommodityWindow extends Window {
 		});
 
 		// ******************** Line 2 ****************
-		CounterParty = new Label("Resource:");
+		CounterParty = new Label(StringConstants.RESOURCE_REF);
 		CounterpartyResourceValue = new TextField();
 		CounterpartyResourceValue.setEnabled(false);
 
-		EdidCounterparty = new Button("Allocate");
+		EdidCounterparty = new Button(StringConstants.Allocate);
 		HorizontalLayout resouceLayout = new HorizontalLayout();
 		resouceLayout.addComponent(CounterpartyResourceValue);
 		resouceLayout.addComponent(EdidCounterparty);
@@ -263,7 +263,7 @@ public class AddCommodityWindow extends Window {
 			editCounterpartyResourceWindow.inint((com.bpt.entity.Commodity) BrandValue.getValue());
 		});
 
-		CloneCounterparty = new Button("Copy Data");
+		CloneCounterparty = new Button(StringConstants.Copy_Data);
 		CloneCounterparty.addStyleName("erp-btn erp-secondary");
 		resouceLayout.addComponent(CloneCounterparty);
 
@@ -313,7 +313,7 @@ public class AddCommodityWindow extends Window {
 
 		
 		//资源中文名
-		Label commodityNameCn = new Label("Commodity(CN)");
+		Label commodityNameCn = new Label(StringConstants.Commodity_CN);
 		commodityNameCn.addStyleName("erp-control-label");
 		commodityNameCnValue = new TextField();
 		commodityNameCnValue.addStyleName("erp-form-control");
@@ -321,7 +321,7 @@ public class AddCommodityWindow extends Window {
 		
 		
 		// ******************** Line 3 ****************
-		Label Quantity = new Label("Quantity");
+		Label Quantity = new Label(StringConstants.QUANTITY);
 		QuantityValue = new TextField();
 		QuantityValue.setRequired(true);
 		QuantityValue.setRequiredError("Quantity can not be null.");
@@ -411,7 +411,7 @@ public class AddCommodityWindow extends Window {
 
 		// ******************** Line 4 ****************
 		// Unit
-		Label unitForm = new Label("Unit");
+		Label unitForm = new Label(StringConstants.Unit);
 		unitValue = new ComboBox();
 		unitValue.setRequired(true);
 		unitValue.setRequiredError("Unit can not be null.");
@@ -439,7 +439,7 @@ public class AddCommodityWindow extends Window {
 
 
 		// Currency
-		Label Currency = new Label("Currency");
+		Label Currency = new Label(StringConstants.Currency);
 		currencyValue = new ComboBox();
 		currencyValue.setRequired(true);
 		currencyValue.setRequiredError("Currency can not be null.");
@@ -467,7 +467,7 @@ public class AddCommodityWindow extends Window {
 		});
 
 		// ******************** Line 5 ****************
-		Label PriceShortForm = new Label("Price Short Form:");
+		Label PriceShortForm = new Label(StringConstants.Price_Short_Form);
 		PriceShortFormValue = new TextField();
 		PriceShortFormValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
@@ -486,7 +486,7 @@ public class AddCommodityWindow extends Window {
 
 		// ******************** Line 6 ****************
 		// Price Details
-		Label priceFormulaLabel = new Label("Price Details");
+		Label priceFormulaLabel = new Label(StringConstants.Price_Details);
 		priceFormulaValue = new TextArea();
 		priceFormulaValue.setWidth("100%");
 		priceFormulaValue.setHeight("60px");
@@ -505,7 +505,7 @@ public class AddCommodityWindow extends Window {
 		});
 
 		// Load port Laycan Start
-		Label laycanStartDateLabel = new Label("Laycan Start Date");
+		Label laycanStartDateLabel = new Label(StringConstants.Laycan_Start_Date);
 		laycanStartDateValue = new DateField();
 		laycanStartDateValue.setDateFormat("yyyy-MM-dd");
 
@@ -549,7 +549,7 @@ public class AddCommodityWindow extends Window {
 		});
 
 		// Load port Laycan End
-		Label laycanEndDateLabel = new Label("Laycan End Date");
+		Label laycanEndDateLabel = new Label(StringConstants.Laycan_End_Date);
 		laycanEndDateValue = new DateField();
 		laycanEndDateValue.setDateFormat("yyyy-MM-dd");
 
@@ -589,7 +589,7 @@ public class AddCommodityWindow extends Window {
 		});
 
 		// Load Port
-		Label loadPortLabel = new Label("Load Port");
+		Label loadPortLabel = new Label(StringConstants.LOADING_PORT);
 		loadPortValue = new ComboBox();
 		loadPortValue.setRequired(true);
 		loadPortValue.setRequiredError("Load Port can not be null.");
@@ -623,7 +623,7 @@ public class AddCommodityWindow extends Window {
 		// loadEndDateValue.setDateFormat("yyyy-MM-dd");
 
 		// Discharging Port
-		Label dischargingPortLabel = new Label("Discharging Port");
+		Label dischargingPortLabel = new Label(StringConstants.BL_DISCHARGE_PORT);
 		dischargingPortValue = new ComboBox();
 		dischargingPortValue.setRequired(true);
 		dischargingPortValue.setRequiredError("Discharging Port can not be null.");
@@ -652,7 +652,7 @@ public class AddCommodityWindow extends Window {
 		// dischargeEndDateValue.setDateFormat("yyyy-MM-dd");
 
 		// Incoterms
-		Label incotermsLabel = new Label("Incoterms");
+		Label incotermsLabel = new Label(StringConstants.Incoterms);
 		incotermsValue = new ComboBox();
 		incotermsValue.setRequired(true);
 		incotermsValue.setRequiredError("Incoterms can not be null.");
@@ -667,7 +667,7 @@ public class AddCommodityWindow extends Window {
 		incotermsValue.setNullSelectionAllowed(false);
 
 		// Settlement
-		Label settlementLabel = new Label("Weight Settlement");
+		Label settlementLabel = new Label(StringConstants.Weight_Settlement);
 		settlementValue = new ComboBox();
 		settlementValue.setRequired(true);
 		settlementValue.setRequiredError("Weight Settlement can not be null.");
@@ -693,7 +693,7 @@ public class AddCommodityWindow extends Window {
 		});
 
 		// Unit Settlement
-		Label priceUintLabel = new Label("Unit Settlement");
+		Label priceUintLabel = new Label(StringConstants.Unit_Settlement);
 		priceUintValue = new ComboBox();
 		priceUintValue.setRequired(true);
 		priceUintValue.setRequiredError("Unit Settlement can not be null.");
@@ -718,7 +718,7 @@ public class AddCommodityWindow extends Window {
 			}
 		});
 
-		Label feSettlementLabel = new Label("Fe Settlement");
+		Label feSettlementLabel = new Label(StringConstants.Fe_Settlement);
 		feSettlementValue = new ComboBox();
 		ItemGroup feSettlementValueGroup = new ItemGroup();
 		feSettlementValueGroup.setId(ItemConstants.GROUP_FE_SETTLEMENT);
@@ -730,7 +730,7 @@ public class AddCommodityWindow extends Window {
 		feSettlementValue.setItemCaptionPropertyId("name");
 		feSettlementValue.setNullSelectionAllowed(false);
 
-		Label chemicalSettlementLabel = new Label("Chemical Settlement");
+		Label chemicalSettlementLabel = new Label(StringConstants.Chemical_Settlement);
 		chemicalSettlementValue = new ComboBox();
 		ItemGroup chemicalSettlementValueGroup = new ItemGroup();
 		chemicalSettlementValueGroup.setId(ItemConstants.GROUP_CHEMICAL_SETTLEMENT);
@@ -743,19 +743,19 @@ public class AddCommodityWindow extends Window {
 		chemicalSettlementValue.setNullSelectionAllowed(false);
 
 		// Floor Price Applicable
-		Label isFloorPriceLabel = new Label("Floor Price Applicable:");
+		Label isFloorPriceLabel = new Label(StringConstants.Floor_Price_Applicable);
 		isFloorPriceLabel.addStyleName("erp-form-label");
 		isFloorPriceValue = new CheckBox();
 		isFloorPriceValue.addStyleName("erp-checkbox");
 
 		// Floor Price Details
-		Label floorPriceDetailsLabel = new Label("Floor Price Details");
+		Label floorPriceDetailsLabel = new Label(StringConstants.Floor_Price_Details);
 		floorPriceDetailsValue = new TextArea();
 		floorPriceDetailsValue.setWidth("100%");
 		floorPriceDetailsValue.setHeight("60px");
 
 		// 2017-02-12 BE-63
-		Label ProvisionalQPRemarks = new Label("Provisional QP Remarks:");
+		Label ProvisionalQPRemarks = new Label(StringConstants.Provisional_QP_Remarks);
 		ProvisionalQPRemarksValue = new TextField();
 		ProvisionalQPRemarksValue.addValidator(
 				new StringLengthValidator("The Provisional QP Remarks must be 0-250 characters.", 0, 250, true));
@@ -773,7 +773,7 @@ public class AddCommodityWindow extends Window {
 		});
 
 		// 2017-02-12 BE-63
-		Label FinalQPRemarks = new Label("Final QP Remarks:");
+		Label FinalQPRemarks = new Label(StringConstants.Final_QP_Remarks);
 		FinalQPRemarksValue = new TextField();
 		FinalQPRemarksValue.addValidator(
 				new StringLengthValidator("The Final QP Remarks must be 0-250 characters.", 0, 250, true));
@@ -791,18 +791,18 @@ public class AddCommodityWindow extends Window {
 		});
 
 		// Notes
-		Label memoLabel = new Label("Notes");
+		Label memoLabel = new Label(StringConstants.Notes);
 		memoValue = new TextArea();
 		memoValue.setWidth("100%");
 		memoValue.setHeight("60px");
 
-		Label turntimeLabel = new Label("Turntime");
+		Label turntimeLabel = new Label(StringConstants.Turntime);
 		turntimeLabel.addStyleName("erp-form-label");
 		turntimeValue = new TextField();
 		turntimeValue.addStyleName("erp-form-control");
 
 		// Demurrage Rate
-		Label demurrageRateLabel = new Label("Demurrage Rate");
+		Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate);
 		demurrageRateLabel.addStyleName("erp-form-label");
 		demurrageRateValue = new TextField();
 		demurrageRateValue.addStyleName("erp-form-control");
@@ -822,7 +822,7 @@ public class AddCommodityWindow extends Window {
 		});
 
 		// Latest shipment Date
-		Label latestShipmentDateLabel = new Label("Latest Shipment Date");
+		Label latestShipmentDateLabel = new Label(StringConstants.Latest_shipment_Date);
 		latestShipmentDateValue = new DateField();
 		latestShipmentDateValue.setDateFormat("yyyy-MM-dd");
 
@@ -862,7 +862,7 @@ public class AddCommodityWindow extends Window {
 		});
 
 		// Latest Arrival Date
-		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Date");
+		Label latestArrivalPeriodDateLabel = new Label(StringConstants.Latest_Arrival_Date);
 		latestArrivalPeriodDateValue = new DateField();
 		latestArrivalPeriodDateValue.setDateFormat("yyyy-MM-dd");
 
@@ -1007,11 +1007,11 @@ public class AddCommodityWindow extends Window {
 		provisionalPriceTable.setWidth("90%");
 		provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
 		provisionalPriceTable.setContainerDataSource(provisionalPriceContainer);
-		provisionalPriceTable.setColumnHeader("componentName", "Component Name");
-		provisionalPriceTable.setColumnHeader("componentDetail", "Detail");
-		provisionalPriceTable.setColumnHeader("uom", "UOM");
-		provisionalPriceTable.setColumnHeader("precision", "Precision");
-		provisionalPriceTable.setColumnHeader("action", "Action");
+		provisionalPriceTable.setColumnHeader("componentName", StringConstants.COMPONENT_NAME);
+		provisionalPriceTable.setColumnHeader("componentDetail", StringConstants.Detail);
+		provisionalPriceTable.setColumnHeader("uom", StringConstants.UOM);
+		provisionalPriceTable.setColumnHeader("precision", StringConstants.PRECISION);
+		provisionalPriceTable.setColumnHeader("action", StringConstants.ACTION);
 
 		provisionalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
 			@Override
@@ -1032,7 +1032,7 @@ public class AddCommodityWindow extends Window {
 
 				
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				Button editButton = new Button("Edit");
+				Button editButton = new Button(StringConstants.EDIT);
 				editButton.addClickListener(e -> {
 					editPriceComponentWindow = new EditPriceComponentWindow(context);
 					//组装qp数据
@@ -1064,7 +1064,7 @@ public class AddCommodityWindow extends Window {
 				editButton.setStyleName("link");
 				operationLayout.addComponents(editButton);
 				// 首款价table的delete按钮
-				Button deleteButton = new Button("Delete");
+				Button deleteButton = new Button(StringConstants.DELETE);
 				deleteButton.addClickListener(e -> {
 					UI.getCurrent().addWindow(buildDeleteProvisionalPriceMessageBox(elementData));
 
@@ -1080,7 +1080,7 @@ public class AddCommodityWindow extends Window {
 		HorizontalLayout proBtnLayout = new HorizontalLayout();
 		proBtnLayout.setSpacing(true);
 
-		Button addProvisional = new Button("Add New Component");
+		Button addProvisional = new Button(StringConstants.Add_New_Component);
 		addProvisional.addStyleName("erp-btn erp-secondary erp-mb-15");
 		proBtnLayout.addComponent(addProvisional);
 		addProvisional.addClickListener(e -> {
@@ -1097,7 +1097,7 @@ public class AddCommodityWindow extends Window {
 			UI.getCurrent().addWindow(editPriceComponentWindow);
 		});
 
-		Button selectProvisional = new Button("Select Price Temple");
+		Button selectProvisional = new Button(StringConstants.Select_Price_Temple);
 		selectProvisional.addStyleName("erp-btn erp-dark erp-mb-15");
 		proBtnLayout.addComponent(selectProvisional);
 		selectProvisional.addClickListener(e -> {
@@ -1122,15 +1122,15 @@ public class AddCommodityWindow extends Window {
 
 		finalPriceTable = new Table();
 		finalPriceTable.addStyleName("erp-table erp-table-striped");
-		finalPriceTable.setCaption("Final Price");
+		finalPriceTable.setCaption(StringConstants.Final_Price);
 		finalPriceTable.setWidth("90%");
 		finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
 		finalPriceTable.setContainerDataSource(finalPriceContainer);
-		finalPriceTable.setColumnHeader("componentName", "Component Name");
-		finalPriceTable.setColumnHeader("componentDetail", "Detail");
-		finalPriceTable.setColumnHeader("uom", "UOM");
-		finalPriceTable.setColumnHeader("precision", "Precision");
-		finalPriceTable.setColumnHeader("action", "Action");
+		finalPriceTable.setColumnHeader("componentName", StringConstants.COMPONENT_NAME);
+		finalPriceTable.setColumnHeader("componentDetail", StringConstants.Detail);
+		finalPriceTable.setColumnHeader("uom", StringConstants.UOM);
+		finalPriceTable.setColumnHeader("precision", StringConstants.PRECISION);
+		finalPriceTable.setColumnHeader("action", StringConstants.ACTION);
 
 		finalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
 			@Override
@@ -1191,7 +1191,7 @@ public class AddCommodityWindow extends Window {
 				editButton.setStyleName("link");
 				operationLayout.addComponents(editButton);
 				// 尾款价table的delete按钮
-				Button deleteButton = new Button("Delete");
+				Button deleteButton = new Button(StringConstants.DELETE);
 				deleteButton.addClickListener(e -> {
 					UI.getCurrent().addWindow(buildDeleteFinalPriceMessageBox(elementData));
 				});
@@ -1206,7 +1206,7 @@ public class AddCommodityWindow extends Window {
 		HorizontalLayout finalBtnLayout = new HorizontalLayout();
 		finalBtnLayout.setSpacing(true);
 
-		Button addFinal = new Button("Add New Component");
+		Button addFinal = new Button(StringConstants.Add_New_Component);
 		addFinal.addStyleName("erp-btn erp-secondary erp-mb-15");
 		finalBtnLayout.addComponent(addFinal);
 		addFinal.addClickListener(e -> {
@@ -1222,7 +1222,7 @@ public class AddCommodityWindow extends Window {
 			UI.getCurrent().addWindow(editPriceComponentWindow);
 		});
 
-		Button selectFinal = new Button("Select Price Temple");
+		Button selectFinal = new Button(StringConstants.Select_Price_Temple);
 		selectFinal.addStyleName("erp-btn erp-dark erp-mb-15");
 		finalBtnLayout.addComponent(selectFinal);
 
@@ -1248,7 +1248,7 @@ public class AddCommodityWindow extends Window {
 		mainLayout.addComponent(finalBtnLayout);
 
 		// æäº¤
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark erp-mb-15");
 		// submit.setWidth("100px");
 
@@ -1258,7 +1258,7 @@ public class AddCommodityWindow extends Window {
 		// Panel panel = new Panel();
 		// panel.setContent(mainLayout);
 		// setContent(panel);
-		setCaption("Browse view");
+		setCaption(StringConstants.Browse_view);
 		setContent(mainLayout);
 		setModal(true);
 

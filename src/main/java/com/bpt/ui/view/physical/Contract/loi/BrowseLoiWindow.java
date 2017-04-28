@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Loi;
+import com.constant.StringConstants;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
@@ -66,7 +67,7 @@ public class BrowseLoiWindow extends Window {
 		gridLayout.setSpacing(true);
 
 		// 编号
-		Label idLabel = new Label("ID");
+		Label idLabel = new Label(StringConstants.Id);
 		gridLayout.addComponent(idLabel, 0, 0);
 
 		idValue = new Label();
@@ -74,28 +75,28 @@ public class BrowseLoiWindow extends Window {
 		gridLayout.addComponent(idValue, 1, 0);
 
 		// 代理
-		Label agentLabel = new Label("Agent");
+		Label agentLabel = new Label(StringConstants.Agent);
 		gridLayout.addComponent(agentLabel, 0, 1);
 
 		agentValue = new Label();
 		gridLayout.addComponent(agentValue, 1, 1);
 
 		// 代理
-		Label deliverLabel = new Label("Deliver");
+		Label deliverLabel = new Label(StringConstants.Deliver);
 		gridLayout.addComponent(deliverLabel, 0, 2);
 
 		deliverValue = new Label();
 		gridLayout.addComponent(deliverValue, 1, 2);
 
 		// 状态
-		Label statusLabel = new Label("Status");
+		Label statusLabel = new Label(StringConstants.STATUS);
 		gridLayout.addComponent(statusLabel, 0, 3);
 
 		statusValue = new Label();
 		gridLayout.addComponent(statusValue, 1, 3);
 
 		// 状态
-		Label remarkLabel = new Label("Remark");
+		Label remarkLabel = new Label(StringConstants.Remark);
 		gridLayout.addComponent(remarkLabel, 0, 4);
 
 		remarkValue = new Label();

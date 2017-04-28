@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Event.VesselNomination;
 
 import com.bpt.entity.Ship;
+import com.constant.StringConstants;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
@@ -45,14 +46,14 @@ public class ShipInfoCard extends CustomComponent {
 		commodityInfo.setWidth("100%");
 
 		// ************* Line 1 *****************
-		Label imoLabel = new Label("IMO Number:");
+		Label imoLabel = new Label(StringConstants.SHIP_IMO);
 		imoLabel.addStyleName("erp-control-label");
 		imoValue = new Label();
 		imoValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(imoLabel, 0, 0);
 		commodityInfo.addComponent(imoValue, 1, 0);
 
-		Label dwtLabel = new Label("DWT:");
+		Label dwtLabel = new Label(StringConstants.DWT);
 		dwtLabel.addStyleName("erp-control-label");
 		dwtValue = new Label();
 		dwtValue.addStyleName("erp-form-control");
@@ -60,7 +61,7 @@ public class ShipInfoCard extends CustomComponent {
 		commodityInfo.addComponent(dwtValue, 3, 0);
 
 		// ************* Line 2 *****************
-		Label kellHeightLabel = new Label("keel height:");
+		Label kellHeightLabel = new Label(StringConstants.KEEL_HEIGHT);
 		kellHeightLabel.addStyleName("erp-control-label");
 		kellHeightValue = new Label();
 		kellHeightValue.addStyleName("erp-form-control");

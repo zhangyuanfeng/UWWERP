@@ -21,6 +21,7 @@ import com.bpt.ui.view.physical.Contract.LC.LCDecorator;
 import com.bpt.ui.view.physical.Contract.LC.LCView;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.server.FontAwesome;
@@ -150,7 +151,7 @@ public class LCPanel extends CustomComponent {
 
 				HorizontalLayout horLayout = new HorizontalLayout();
 
-				Button BrowseBtn = new Button("Browse");
+				Button BrowseBtn = new Button(StringConstants.Browse);
 				horLayout.addComponents(BrowseBtn);
 				BrowseBtn.addStyleName("link erp-txt-blue");
 				BrowseBtn.addClickListener(e -> {
@@ -161,7 +162,7 @@ public class LCPanel extends CustomComponent {
 				});
 				if (elementData.getStatus() != null) {
 					if (elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected) {
-						Button EditBtn = new Button("Edit");
+						Button EditBtn = new Button(StringConstants.EDIT);
 						horLayout.addComponents(EditBtn);
 						EditBtn.addStyleName("link erp-txt-blue");
 						EditBtn.addClickListener(e -> {
@@ -172,7 +173,7 @@ public class LCPanel extends CustomComponent {
 						});
 					}
 					if (elementData.getStatus().getId() == ItemConstants.ITEM_Bank_Issued) {
-						Button amendBtn = new Button("Amend");
+						Button amendBtn = new Button(StringConstants.Amend);
 						amendBtn.addStyleName("link erp-txt-blue");
 						horLayout.addComponents(amendBtn);
 						if (elementData.getStatus() != null) {
@@ -207,25 +208,25 @@ public class LCPanel extends CustomComponent {
 		container = new BeanItemContainer<>(LCResponse.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("lxStatus", "Status");
-		table.setColumnHeader("resourceRef", "ResourceRef");
-		table.setColumnHeader("contractRef", "ContractRef");
-		table.setColumnHeader("lcNo", "L/C No.");
-		table.setColumnHeader("lcDate", "L/C Date");
-		table.setColumnHeader("beneficiary", "Beneficiary");
-		table.setColumnHeader("counterCompanyCode", "CounterCompanyCode");
-		table.setColumnHeader("commodity", "Commodity");
-		table.setColumnHeader("settlementTimes", "Settlement Times");
-		table.setColumnHeader("price", "L/C Price");
-		table.setColumnHeader("quantity", "L/C Quantity");
-		table.setColumnHeader("amount", "L/C Amount");
-		table.setColumnHeader("issuingBank", "Issuing Bank");
-		table.setColumnHeader("expiryDate", "Expiry Date");
-		table.setColumnHeader("dueDate", "Due Date");
-		table.setColumnHeader("documentsPresentationDate", "Documents presentation date");
-		table.setColumnHeader("finaceOperater", "FinanceOperater");
-		table.setColumnHeader("group", "Group");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("lxStatus", StringConstants.STATUS);
+		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("lcNo", StringConstants.LC_No);
+		table.setColumnHeader("lcDate", StringConstants.LC_Date);
+		table.setColumnHeader("beneficiary", StringConstants.Beneficiary);
+		table.setColumnHeader("counterCompanyCode", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("commodity", StringConstants.COMMODITY);
+		table.setColumnHeader("settlementTimes", StringConstants.Settlement_Times);
+		table.setColumnHeader("price", StringConstants.LC_Price);
+		table.setColumnHeader("quantity", StringConstants.LC_Quantity);
+		table.setColumnHeader("amount", StringConstants.LC_Amount);
+		table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
+		table.setColumnHeader("expiryDate", StringConstants.Expiry_Date);
+		table.setColumnHeader("dueDate", StringConstants.Due_Date);
+		table.setColumnHeader("documentsPresentationDate", StringConstants.Documents_presentation_date);
+		table.setColumnHeader("finaceOperater", StringConstants.FinanceOperater);
+		table.setColumnHeader("group", StringConstants.Group);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setVisibleColumns("lxStatus", "resourceRef", "contractRef", "lcNo", "lcDate", "beneficiary",
 				"counterCompanyCode", "commodity","settlementTimes", "price", "quantity", "amount", "issuingBank", "expiryDate",
@@ -244,12 +245,12 @@ public class LCPanel extends CustomComponent {
 		for (Item lcStatus : lcStatusList) {
 			statusMenuBar.addItem(lcStatus.getName(), new SearchCommand(lcStatus)).setCheckable(true);
 		}
-		addLC = new Button("New L/C");
+		addLC = new Button(StringConstants.New_LC);
 		addLC.setIcon(FontAwesome.PLUS);
 		addLC.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(addLC);
 
-		setLCRequest = new Button("Set Condition");
+		setLCRequest = new Button(StringConstants.Set_Condition);
 		setLCRequest.setIcon(FontAwesome.SEARCH);
 		setLCRequest.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(setLCRequest);

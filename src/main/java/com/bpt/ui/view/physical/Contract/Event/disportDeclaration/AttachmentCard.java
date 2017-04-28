@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -33,9 +34,9 @@ public class AttachmentCard extends CustomComponent {
 		table.setPageLength(5);
 		table.setWidth("100%");
 		
-		table.setColumnHeader("fileName","File Name");
-		table.setColumnHeader("fileDescription","File Description");
-		table.setColumnHeader("action","Action");
+		table.setColumnHeader("fileName",StringConstants.FILE_NAME);
+		table.setColumnHeader("fileDescription",StringConstants.File_Description);
+		table.setColumnHeader("action",StringConstants.ACTION);
 		
 		table.addGeneratedColumn("action", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""

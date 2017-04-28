@@ -16,6 +16,7 @@ import com.bpt.entity.Ship;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -62,7 +63,7 @@ public class BrowseVesselMovementView extends Window {
 		setContent(panel);
 		setModal(true);
 		setWidth("800px");
-		setCaption("Browse");
+		setCaption(StringConstants.Browse);
 
 		// 垂直布局放在Panel中
 		VerticalLayout main = new VerticalLayout();
@@ -90,7 +91,7 @@ public class BrowseVesselMovementView extends Window {
 		horLayout.addComponent(table);
 
 		// 关闭按钮
-		Button btnClose = new Button("Close");
+		Button btnClose = new Button(StringConstants.Close);
 		btnClose.setWidth("100px");
 		main.addComponent(btnClose);
 		main.setComponentAlignment(btnClose, Alignment.MIDDLE_CENTER);
@@ -105,7 +106,7 @@ public class BrowseVesselMovementView extends Window {
 		gridLayout.setWidth("100%");
 		gridLayout.addStyleName("erp-form-view");
 
-		Label eventType = new Label("Event Type:");
+		Label eventType = new Label(StringConstants.Event_Type);
 		eventType.addStyleName("erp-control-label");
 		gridLayout.addComponent(eventType, 0, 0);
 		gridLayout.setComponentAlignment(eventType, Alignment.MIDDLE_CENTER);
@@ -113,7 +114,7 @@ public class BrowseVesselMovementView extends Window {
 		eventTypeLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(eventTypeLabel, 1, 0);
 
-		Label EventName = new Label("Event Name:");
+		Label EventName = new Label(StringConstants.Event_Name);
 		EventName.addStyleName("erp-control-label");
 		gridLayout.addComponent(EventName, 0, 1);
 		gridLayout.setComponentAlignment(EventName, Alignment.MIDDLE_CENTER);
@@ -121,7 +122,7 @@ public class BrowseVesselMovementView extends Window {
 		EventNameLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(EventNameLabel, 1, 1);
 
-		Label EventTime = new Label("Event Time:");
+		Label EventTime = new Label(StringConstants.Event_Time);
 		EventTime.addStyleName("erp-control-label");
 		gridLayout.addComponent(EventTime, 0, 2);
 		gridLayout.setComponentAlignment(EventTime, Alignment.MIDDLE_CENTER);
@@ -129,7 +130,7 @@ public class BrowseVesselMovementView extends Window {
 		EventTimeLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(EventTimeLabel, 1, 2);
 
-		Label resource = new Label("Resource:");
+		Label resource = new Label(StringConstants.RESOURCE_REF);
 		resource.addStyleName("erp-control-label");
 		gridLayout.addComponent(resource, 0, 3);
 		gridLayout.setComponentAlignment(resource, Alignment.MIDDLE_CENTER);
@@ -137,7 +138,7 @@ public class BrowseVesselMovementView extends Window {
 		resourceLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(resourceLabel, 1, 3);
 
-		Label movementType = new Label("Movement Type:");
+		Label movementType = new Label(StringConstants.Movement_Type);
 		movementType.addStyleName("erp-control-label");
 		gridLayout.addComponent(movementType, 0, 4);
 		gridLayout.setComponentAlignment(movementType, Alignment.MIDDLE_CENTER);
@@ -145,7 +146,7 @@ public class BrowseVesselMovementView extends Window {
 		movementTypeLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(movementTypeLabel, 1, 4);
 
-		Label port = new Label("Port：");
+		Label port = new Label(StringConstants.PORT_NAME);
 		port.addStyleName("erp-control-label");
 		gridLayout.addComponent(port, 0, 5);
 		gridLayout.setComponentAlignment(port, Alignment.MIDDLE_CENTER);
@@ -217,9 +218,9 @@ public class BrowseVesselMovementView extends Window {
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
-		table.setColumnHeader("fileName", "File Name");
-		table.setColumnHeader("fileDescription", "File Description");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setWidth("100%");
 		table.addGeneratedColumn("action", new ColumnGenerator() { // or instead

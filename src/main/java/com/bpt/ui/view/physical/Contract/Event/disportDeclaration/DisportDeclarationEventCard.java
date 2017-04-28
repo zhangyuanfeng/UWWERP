@@ -43,6 +43,7 @@ import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -215,7 +216,7 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		panel.addBodyContent(operateLayout);
 		operateLayout.setWidth("100%");
 		
-		Button addDisportDeclaration = new Button("New Disport Declaration");
+		Button addDisportDeclaration = new Button(StringConstants.New_Disport_Declaration);
 		operateLayout.addComponent(addDisportDeclaration);
 		operateLayout.setComponentAlignment(addDisportDeclaration, Alignment.BOTTOM_RIGHT);
 		addDisportDeclaration.addStyleName("erp-btn erp-primary");
@@ -332,7 +333,7 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		mainLayout.setSpacing(true);
 
 		// 标题
-		Label caption = new Label("Attachment upload");
+		Label caption = new Label(StringConstants.Attachment_upload);
 		mainLayout.addComponent(caption);
 
 		// 上传附件
@@ -369,7 +370,7 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		fileTemplateLayout.addComponent(fileTemplateComboBox);
 
 		// 生成模版文件
-		createFileBtn = new Button("Create Template File");
+		createFileBtn = new Button(StringConstants.Create_Template_File);
 		createFileBtn.addStyleName("erp-btn erp-primary");
 		fileTemplateLayout.addComponent(createFileBtn);
 
@@ -383,9 +384,9 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(3);
 		table.setWidth("100%");
-		table.setColumnHeader("fileName", "File Name");
-		table.setColumnHeader("fileDescription", "File Description");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
@@ -483,11 +484,11 @@ public class DisportDeclarationEventCard extends CustomComponent implements Disp
 		
 		eventInfoCard = new EventInfoCard();
 		leftLayout.addComponent(eventInfoCard);
-		eventInfoCard.setCaption("Event Info");
+		eventInfoCard.setCaption(StringConstants.Event_Info);
 		
 		resoruceInfoCard = new ResourceInfoCard();
 		leftLayout.addComponent(resoruceInfoCard);
-		resoruceInfoCard.setCaption("ResourceLayout Info");
+		resoruceInfoCard.setCaption(StringConstants.ResourceLayout_Info);
 
 		// 右侧附件信息
 		VerticalLayout fileLayout = buildFileLayout();

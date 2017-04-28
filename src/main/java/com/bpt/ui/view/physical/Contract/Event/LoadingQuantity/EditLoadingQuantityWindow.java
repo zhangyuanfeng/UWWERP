@@ -52,6 +52,7 @@ import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.server.FileDownloader;
@@ -275,7 +276,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 	private void initUI() {
 		center();
 		setModal(true);
-		setCaption("Edit");
+		setCaption(StringConstants.EDIT);
 		setWidth("1200px");
 
 		// 面板
@@ -301,7 +302,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		HorizontalLayout inputLayout = buildMainLayout();
 		mainLayout.addComponent(inputLayout);
 
-		sumbit = new Button("Submit");
+		sumbit = new Button(StringConstants.SUBMIT);
 		sumbit.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(sumbit);
 	}
@@ -332,7 +333,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		GridLayout formLayout = buildFormLayout();
 		mainLayout.addComponent(formLayout);
 
-		addLadingbill = new Button("Add BillLading");
+		addLadingbill = new Button(StringConstants.Add_BillLading);
 		addLadingbill.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(addLadingbill);
 
@@ -348,12 +349,12 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(3);
 		table.setWidth("100%");
-		table.setColumnHeader("lotNo", "Lot No");
-		table.setColumnHeader("sourceBLRef", "Source BL NO");
-		table.setColumnHeader("blRef", "BL NO");
-		table.setColumnHeader("issueDate", "BL Date");
-		table.setColumnHeader("weight", "Load Qty");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("lotNo", StringConstants.Lot_No);
+		table.setColumnHeader("sourceBLRef", StringConstants.Source_BL_NO);
+		table.setColumnHeader("blRef", StringConstants.BL_NO);
+		table.setColumnHeader("issueDate", StringConstants.BL_Date);
+		table.setColumnHeader("weight", StringConstants.Load_Qty);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		mappingContainer = new BeanItemContainer<BLResourceMapping>(BLResourceMapping.class);
 		table.setContainerDataSource(mappingContainer);
@@ -611,7 +612,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 
 		// ****************************** Line 1 *****************************
 		// Port of Loading
-		Label portOfLoadingLabel = new Label("Port of Loading:");
+		Label portOfLoadingLabel = new Label(StringConstants.Port_of_Loading);
 		portOfLoadingLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(portOfLoadingLabel, 0, 0);
 
@@ -627,7 +628,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 
 		// ****************************** Line 2 *****************************
 		// Port of Discharge
-		Label portOfDischargeLabel = new Label("Port of Discharge:");
+		Label portOfDischargeLabel = new Label(StringConstants.Port_of_Discharge);
 		portOfDischargeLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(portOfDischargeLabel, 0, 1);
 
@@ -648,7 +649,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		mainLayout.setSpacing(true);
 
 		// 标题
-		Label caption = new Label("Attachment upload");
+		Label caption = new Label(StringConstants.Attachment_upload);
 		mainLayout.addComponent(caption);
 
 		// 上传附件
@@ -685,7 +686,7 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		fileTemplateLayout.addComponent(fileTemplateComboBox);
 
 		// 生成模版文件
-		createFileBtn = new Button("Create Template File");
+		createFileBtn = new Button(StringConstants.Create_Template_File);
 		createFileBtn.addStyleName("erp-btn erp-primary");
 		fileTemplateLayout.addComponent(createFileBtn);
 
@@ -699,9 +700,9 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(3);
 		table.setWidth("100%");
-		table.setColumnHeader("fileName", "File Name");
-		table.setColumnHeader("fileDescription", "File Description");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);

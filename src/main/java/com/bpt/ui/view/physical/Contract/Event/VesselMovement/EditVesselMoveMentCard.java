@@ -276,7 +276,7 @@ public class EditVesselMoveMentCard  extends CustomComponent implements ShipSubm
 		mainInfo.setSpacing(true);
 
 		// Movement Type
-		Label movementTypeLabel = new Label("Movement Type :");
+		Label movementTypeLabel = new Label(StringConstants.Movement_Type);
 		movementTypeLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(movementTypeLabel, 0, 0);
 
@@ -293,7 +293,7 @@ public class EditVesselMoveMentCard  extends CustomComponent implements ShipSubm
 
 		// ****************************** Line 2 *****************************
 		// port
-		Label portLabel = new Label("Port:");
+		Label portLabel = new Label(StringConstants.PORT_NAME);
 		portLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(portLabel, 0, 1);
 
@@ -309,7 +309,7 @@ public class EditVesselMoveMentCard  extends CustomComponent implements ShipSubm
 		mainInfo.addComponent(portValue, 1, 1);
 
 		// Movement Time
-		Label movementTimeLabel = new Label("Movement Time :");
+		Label movementTimeLabel = new Label(StringConstants.Movement_Time);
 		movementTimeLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(movementTimeLabel, 0, 2);
 
@@ -325,7 +325,7 @@ public class EditVesselMoveMentCard  extends CustomComponent implements ShipSubm
 		mainLayout.setSpacing(true);
 
 		// 标题
-		Label caption = new Label("Attachment upload");
+		Label caption = new Label(StringConstants.Attachment_upload);
 		mainLayout.addComponent(caption);
 
 		// 上传附件
@@ -362,7 +362,7 @@ public class EditVesselMoveMentCard  extends CustomComponent implements ShipSubm
 		fileTemplateLayout.addComponent(fileTemplateComboBox);
 
 		// 生成模版文件
-		createFileBtn = new Button("Create Template File");
+		createFileBtn = new Button(StringConstants.Create_Template_File);
 		createFileBtn.addStyleName("erp-btn erp-primary");
 		fileTemplateLayout.addComponent(createFileBtn);
 
@@ -376,9 +376,9 @@ public class EditVesselMoveMentCard  extends CustomComponent implements ShipSubm
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(3);
 		table.setWidth("100%");
-		table.setColumnHeader("fileName", "File Name");
-		table.setColumnHeader("fileDescription", "File Description");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);

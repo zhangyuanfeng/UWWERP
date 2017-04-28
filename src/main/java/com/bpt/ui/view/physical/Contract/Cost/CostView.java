@@ -11,6 +11,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.Contract.Cost.search.CostSearch;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -54,13 +55,13 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 		Item importCost = new Item();
 		importCost.setId(ItemConstants.ITEM_PAYMENT_ROLE_CREDIT);
 		importCostSearch = context.getBean(CostSearch.class, importCost,CostView.this);
-		tabSheet.addTab(importCostSearch, "Import Cost List");
+		tabSheet.addTab(importCostSearch, StringConstants.Import_Cost_List);
 
 		// 出口费用
 		Item exportCost = new Item();
 		exportCost.setId(ItemConstants.ITEM_PAYMENT_ROLE_DEBET);
 		exportCostSearch = context.getBean(CostSearch.class, exportCost,CostView.this);
-		tabSheet.addTab(exportCostSearch, "Export Cost List");
+		tabSheet.addTab(exportCostSearch, StringConstants.Export_Cost_List);
 		
 		setSizeFull();
 		setCompositionRoot(mainLayout);
@@ -83,7 +84,7 @@ public class CostView extends CustomComponent implements BaseView, CostRefresh {
 
 	@Override
 	public String getPathName() {
-		return "Cost Book";
+		return StringConstants.Cost_Book;
 	}
 
 	@Override

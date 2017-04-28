@@ -22,6 +22,7 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.util.StringUtils;
+import com.constant.StringConstants;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.BeanItemContainer;
@@ -199,13 +200,13 @@ public class AddContractInvoiceOffsetWindow extends Window {
 		mainLayout.addComponent(table);
 
 		// 提交
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		//submit.setWidth("100px");
 		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-		setCaption("Add Offset Invoice");
+		setCaption(StringConstants.Add_Offset_Invoice);
 		center();
 		setModal(true);
 		setContent(mainLayout);
@@ -221,12 +222,12 @@ public class AddContractInvoiceOffsetWindow extends Window {
 		invoiceTable.setContainerDataSource(invoiceContainer);
 
 		invoiceTable.setColumnHeader("select", "");
-		invoiceTable.setColumnHeader("invoiceRef", "Invoice Ref");
-		invoiceTable.setColumnHeader("counterParty", "Counterparty");
-		invoiceTable.setColumnHeader("status", "Status");
-		invoiceTable.setColumnHeader("amount", "Amount");
-		invoiceTable.setColumnHeader("currency", "Currency");
-		invoiceTable.setColumnHeader("detail", "Detail");
+		invoiceTable.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
+		invoiceTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		invoiceTable.setColumnHeader("status",  StringConstants.STATUS);
+		invoiceTable.setColumnHeader("amount",  StringConstants.AMOUNT);
+		invoiceTable.setColumnHeader("currency",  StringConstants.Currency);
+		invoiceTable.setColumnHeader("detail",  StringConstants.Detail);
 
 		invoiceTable.addGeneratedColumn("select", new ColumnGenerator() {
 
@@ -301,7 +302,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 		HorizontalLayout mainLayout = new HorizontalLayout();
 
 		// 公司
-		Label company = new Label("Company:");
+		Label company = new Label(StringConstants.DEPARTMENT_COMPANY);
 		mainLayout.addComponent(company);
 		mainLayout.setComponentAlignment(company, Alignment.MIDDLE_RIGHT);
 
@@ -319,7 +320,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 		mainLayout.addComponent(space1);
 
 		// 合同编号
-		Label contractRef = new Label("Contract Ref:");
+		Label contractRef = new Label(StringConstants.CONTRACT_REFERENCE);
 		mainLayout.addComponent(contractRef);
 
 		contractRefValue = new TextField();
@@ -331,7 +332,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 		mainLayout.addComponent(space2);
 
 		// 搜索按钮
-		search = new Button("Search");
+		search = new Button(StringConstants.Search);
 		search.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(search);
 

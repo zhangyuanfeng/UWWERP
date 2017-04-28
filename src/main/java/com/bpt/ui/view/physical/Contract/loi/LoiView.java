@@ -10,6 +10,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.Loi;
 import com.bpt.service.LoiService;
 import com.bpt.util.ERPPanel;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -72,7 +73,7 @@ public class LoiView extends CustomComponent {
 		panel.setHeader("Contract Reference");
 
 		// 按钮
-		addLoi = new Button("New LOI");
+		addLoi = new Button(StringConstants.New_LOI);
 		panel.addHeaderBtns(addLoi);
 		addLoi.addStyleName("erp-btn erp-primary");
 
@@ -91,13 +92,13 @@ public class LoiView extends CustomComponent {
 		container = new BeanItemContainer<Loi>(Loi.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("id", "ID");
-		table.setColumnHeader("contractRef", "Contract Ref");
-		table.setColumnHeader("agent", "Agent Name");
-		table.setColumnHeader("deliver", "Deliver Name");
-		table.setColumnHeader("status", "Status");
-		table.setColumnHeader("remark", "Remark");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("id", StringConstants.Id);
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("agent", StringConstants.Agent);
+		table.setColumnHeader("deliver", StringConstants.Deliver);
+		table.setColumnHeader("status", StringConstants.STATUS);
+		table.setColumnHeader("remark", StringConstants.Remark);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("contractRef", new ColumnGenerator() {
 			@Override

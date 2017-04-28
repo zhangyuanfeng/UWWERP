@@ -16,6 +16,7 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentView;
 import com.bpt.ui.view.physical.Contract.confirmpayment.ConfirmPaymentWindow;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.ui.Button;
@@ -101,7 +102,7 @@ public class ConfirmPaymentSearch extends CustomComponent {
 				HorizontalLayout horLayout = new HorizontalLayout();
 
 				ConfirmPaymentResponse confirmPaymentResponse = (ConfirmPaymentResponse) itemId;
-				Button confirmBtn = new Button("Confirm");
+				Button confirmBtn = new Button(StringConstants.Confirm);
 				confirmBtn.addStyleName("erp-txt-blue link");
 				horLayout.addComponent(confirmBtn);
 				confirmBtn.addClickListener(e -> {
@@ -120,19 +121,19 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		table.setContainerDataSource(container);
 
 		// 控制标题
-		table.setColumnHeader("paymentRef", "Payment Ref");
-		table.setColumnHeader("counterParty", "Counterparty");
-		table.setColumnHeader("paymentTerm", "Payment Term");
-		table.setColumnHeader("amount", "Amount");
-		table.setColumnHeader("currency", "Currency");
-		table.setColumnHeader("paymentRole", "payment Role");
-		table.setColumnHeader("bank", "Bank");
-		table.setColumnHeader("accountNo", "Account");
-		table.setColumnHeader("contractRef", "Contract Ref");
-		table.setColumnHeader("paymentDate", "Payment Date");
-		table.setColumnHeader("creatDate", "Creat Date");
-		table.setColumnHeader("creatBy", "Creat By");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("paymentRef", StringConstants.Payment_Ref);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("paymentTerm", StringConstants.Payment_Terms);
+		table.setColumnHeader("amount", StringConstants.AMOUNT);
+		table.setColumnHeader("currency", StringConstants.Currency);
+		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
+		table.setColumnHeader("bank", StringConstants.Bank);
+		table.setColumnHeader("accountNo", StringConstants.USER_ACCOUNT);
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
+		table.setColumnHeader("creatDate", StringConstants.Creat_Date);
+		table.setColumnHeader("creatBy", StringConstants.Creat_By);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序和字段
 		table.setVisibleColumns("paymentRef", "counterParty", "paymentTerm", "amount", "currency", "paymentRole",

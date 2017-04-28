@@ -39,6 +39,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -174,7 +175,7 @@ public class AddLCWindow extends Window {
 		//Panel panel = new Panel();
 		//panel.setContent(mainLayout);
 		//setContent(panel);
-		setCaption("Browse view");
+		setCaption(StringConstants.Browse_view);
 		setModal(true);
 
 
@@ -192,7 +193,7 @@ public class AddLCWindow extends Window {
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
-		Label Imported = new Label("Import/Export");
+		Label Imported = new Label(StringConstants.Import_Export);
 		Imported.addStyleName("erp-form-label");
 		ImportedValue = new OptionGroup();
 		ImportedValue.addStyleName("erp-radio");
@@ -203,20 +204,20 @@ public class AddLCWindow extends Window {
 		ImportedValue.setValue("Import");
 		ImportedValue.addStyleName("horizontal");
 
-		Label RequestDate = new Label("Request Date");
+		Label RequestDate = new Label(StringConstants.Request_Date);
 		RequestDate.addStyleName("erp-form-label");
 		RequestDateValue = new DateField();
 		RequestDateValue.addStyleName("erp-form-control");
 		RequestDateValue.setDateFormat("yyyy-MM-dd");
 		RequestDateValue.setValue(new Date());
 
-		Label Status = new Label("L/C Status");
+		Label Status = new Label(StringConstants.Lc_status);
 		Status.addStyleName("erp-form-label");
 		StatusValue = new TextField();
 		StatusValue.addStyleName("erp-form-control");
 		StatusValue.setEnabled(false);
 
-		Label SightUsance = new Label("Sight/Usance");
+		Label SightUsance = new Label(StringConstants.Sight_Usance);
 		SightUsance.addStyleName("erp-form-label");
 		SightUsanceValue = new OptionGroup();
 		SightUsanceValue.addStyleName("erp-radio");
@@ -225,7 +226,7 @@ public class AddLCWindow extends Window {
 		SightUsanceValue.setValue("Sight");
 		SightUsanceValue.addStyleName("horizontal");
 
-		Label ApplicationRule = new Label("Applicable Rule");
+		Label ApplicationRule = new Label(StringConstants.Applicable_Rule);
 		ApplicationRule.addStyleName("erp-form-label");
 		ApplicationRuleValue = new ComboBox();
 		ApplicationRuleValue.addStyleName("erp-form-control");
@@ -239,7 +240,7 @@ public class AddLCWindow extends Window {
 		ApplicationRuleValue.setItemCaptionPropertyId("name");	
 		ApplicationRuleValue.setValue(itemService.findById(ItemConstants.ITEM_UCP));
         // 结算次数
-		Label settlementTimes = new Label("Settlement Times");
+		Label settlementTimes = new Label(StringConstants.Settlement_Times);
 		settlementTimes.addStyleName("erp-form-label");
 		SettlementTimesValue = new ComboBox();
 		SettlementTimesValue.addStyleName("erp-form-control");
@@ -255,7 +256,7 @@ public class AddLCWindow extends Window {
 		SettlementTimesValue.setItemCaptionPropertyId("name");	
 		SettlementTimesValue.setNullSelectionItemId("");
 		
-		Label Applicant = new Label("Applicant");
+		Label Applicant = new Label(StringConstants.Applicant);
 		Applicant.addStyleName("erp-form-label");
 		ApplicantValue = new ComboBox();
 		ApplicantValue.addStyleName("erp-form-control");
@@ -279,7 +280,7 @@ public class AddLCWindow extends Window {
 			}
 		});
 
-		Label Beneficiary = new Label("Beneficiary");
+		Label Beneficiary = new Label(StringConstants.Beneficiary);
 		Beneficiary.addStyleName("erp-form-label");
 		BeneficiaryValue = new ComboBox();
 		BeneficiaryValue.addStyleName("erp-form-control");
@@ -302,7 +303,7 @@ public class AddLCWindow extends Window {
 			}
 		});
 
-		Label ReImbursement = new Label("TT Reimbursement Allowed");
+		Label ReImbursement = new Label(StringConstants.TT_Reimbursement_Allowed);
 		ReImbursement.addStyleName("erp-form-label");
 		ReImbursementValue = new OptionGroup();
 		ReImbursementValue.addStyleName("erp-radio");
@@ -311,7 +312,7 @@ public class AddLCWindow extends Window {
 		ReImbursementValue.setValue("No");
 		ReImbursementValue.addStyleName("horizontal");
 
-		Label AdvisingBank = new Label("Advising Bank");
+		Label AdvisingBank = new Label(StringConstants.Advising_Bank);
 		AdvisingBank.addStyleName("erp-form-label");
 		AdvisingBankValue = new ComboBox();
 		AdvisingBankValue.addStyleName("erp-form-control");
@@ -344,7 +345,7 @@ public class AddLCWindow extends Window {
 			}
 		});
 
-		Label NegotiatingBank = new Label("Negotiating Bank");
+		Label NegotiatingBank = new Label(StringConstants.Negotiating_Bank);
 		NegotiatingBank.addStyleName("erp-form-label");
 		NegotiatingBankValue = new ComboBox();
 		NegotiatingBankValue.addStyleName("erp-form-control");
@@ -355,7 +356,7 @@ public class AddLCWindow extends Window {
 		NegotiatingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		NegotiatingBankValue.setItemCaptionPropertyId("companyCode");	
 
-		Label AvailableBy = new Label("Available By");
+		Label AvailableBy = new Label(StringConstants.Available_By);
 		AvailableBy.addStyleName("erp-form-label");
 		//		AvailableByValue = new ComboBox();
 		//		AvailableByValue.addStyleName("erp-form-control");
@@ -371,7 +372,7 @@ public class AddLCWindow extends Window {
 		LatestOpenDateValue.addStyleName("erp-form-control");
 		LatestOpenDateValue.setDateFormat("yyyy-MM-dd");
 
-		Label ExpiryDate = new Label("Date of Expiry");
+		Label ExpiryDate = new Label(StringConstants.Date_of_Expiry);
 		ExpiryDate.addStyleName("erp-form-label");
 		HorizontalLayout ExpiryDateLayout = new HorizontalLayout();
 		ExpiryDateLayout.setWidth("200px");
@@ -441,7 +442,7 @@ public class AddLCWindow extends Window {
 			}
 		});
 		
-		Label PlaceOfExpiry = new Label("Place of Expiry");
+		Label PlaceOfExpiry = new Label(StringConstants.Place_of_Expiry);
 		PlaceOfExpiry.addStyleName("erp-form-label");
 		PlaceOfExpiryValue = new ComboBox();
 		PlaceOfExpiryValue.addStyleName("erp-form-control");
@@ -472,12 +473,12 @@ public class AddLCWindow extends Window {
 		mainLayout.addComponents(detailsLayout);
 		detailsLayout.setWidth("100%");
 
-		Label detailLabel = new Label("L/C Resource Detail:");
+		Label detailLabel = new Label(StringConstants.LC_Resource_Detail);
 		detailsLayout.addComponent(detailLabel);
 		detailsLayout.setExpandRatio(detailLabel, 1.0f);
 		detailsLayout.setComponentAlignment(detailLabel, Alignment.MIDDLE_LEFT);
 
-		Button editButton = new Button("Edit Details");
+		Button editButton = new Button(StringConstants.Edit_Details);
 		editButton.addStyleName("erp-btn erp-primary");
 		detailsLayout.addComponent(editButton);
 		detailsLayout.setExpandRatio(editButton, 3.0f);
@@ -497,7 +498,7 @@ public class AddLCWindow extends Window {
 		/*------------------------------------------------------------------------------------------*/
 		HorizontalLayout LCAmountLayout = new HorizontalLayout();
 
-		Label LCAmount = new Label("L/C Amount");
+		Label LCAmount = new Label(StringConstants.LC_Amount);
 		LCAmount.addStyleName("erp-form-label");
 		LCAmountValue = new TextField();
 		LCAmountValue.addStyleName("erp-form-control");
@@ -529,7 +530,7 @@ public class AddLCWindow extends Window {
 		});
 		LCAmountLayout.addComponent(LCAmountValue);
 
-		Label PositiveTolerance = new Label("Amount Positive Tolerance %");
+		Label PositiveTolerance = new Label(StringConstants.APT);
 		PositiveTolerance.addStyleName("erp-form-label");
 		PositiveToleranceValue = new TextField();
 		PositiveToleranceValue.addStyleName("erp-form-control");
@@ -556,7 +557,7 @@ public class AddLCWindow extends Window {
 			}
 		});
 
-		Label NegativeTolerance = new Label("Amount Negative Tolerance %");
+		Label NegativeTolerance = new Label(StringConstants.ANT);
 		NegativeTolerance.addStyleName("erp-form-label");
 		NegativeToleranceValue = new TextField();
 		NegativeToleranceValue.addStyleName("erp-form-control");
@@ -599,7 +600,7 @@ public class AddLCWindow extends Window {
 		LCAmountLayout.addComponent(percent);
 		LCAmountLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
 
-		Label LCAmountCalculation = new Label("L/C Amount Remark");
+		Label LCAmountCalculation = new Label(StringConstants.LC_Amount_Remark);
 		LCAmountCalculation.addStyleName("erp-form-label");
 		LCAmountCalculationValue = new TextField();
 		LCAmountCalculationValue.addStyleName("erp-form-control");
@@ -618,7 +619,7 @@ public class AddLCWindow extends Window {
 			}
 		});
 
-		Label LCCurrency = new Label("L/C Currency");
+		Label LCCurrency = new Label(StringConstants.LC_Currency);
 		LCCurrency.addStyleName("erp-form-label");
 		LCCurrencyValue = new ComboBox();
 		LCCurrencyValue.addStyleName("erp-form-control");
@@ -647,7 +648,7 @@ public class AddLCWindow extends Window {
 			}
 		});
 
-		Label UsanceDays = new Label("Usance Days");
+		Label UsanceDays = new Label(StringConstants.Usance_Days);
 		UsanceDays.addStyleName("erp-form-label");
 		UsanceDaysValue = new TextField();
 		UsanceDaysValue.addStyleName("erp-form-control");
@@ -667,7 +668,7 @@ public class AddLCWindow extends Window {
 			}
 		});
 
-		Label AnnualInterestRate = new Label("Usance interest rate per annum");
+		Label AnnualInterestRate = new Label(StringConstants.UIRPA);
 		AnnualInterestRate.addStyleName("erp-form-label");
 		AnnualInterestRateValue = new TextField();
 		AnnualInterestRateValue.addStyleName("erp-form-control");
@@ -694,7 +695,7 @@ public class AddLCWindow extends Window {
 			}
 		});
 
-		Label DocPresentationDays = new Label("Presentation");
+		Label DocPresentationDays = new Label(StringConstants.Presentation);
 		DocPresentationDays.addStyleName("erp-form-label");
 		DocPresentationDaysValue = new TextField();
 		DocPresentationDaysValue.addStyleName("erp-form-control");
@@ -713,7 +714,7 @@ public class AddLCWindow extends Window {
 			}
 		});
 
-		Label Presentation = new Label("Presentation Days");
+		Label Presentation = new Label(StringConstants.Presentation_Days);
 		Presentation.addStyleName("erp-form-label");
 		PresentationValue = new OptionGroup();
 		PresentationValue.addStyleName("erp-radio");
@@ -721,7 +722,7 @@ public class AddLCWindow extends Window {
 		PresentationValue.addItem("After");
 		PresentationValue.addStyleName("horizontal");
 
-		Label PresentationBasis = new Label("Presentation Basis");
+		Label PresentationBasis = new Label(StringConstants.Presentation_Basis);
 		PresentationBasis.addStyleName("erp-form-label");
 		PresentationBasisValue = new ComboBox();
 		PresentationBasisValue.addStyleName("erp-form-control");
@@ -734,7 +735,7 @@ public class AddLCWindow extends Window {
 		PresentationBasisValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		PresentationBasisValue.setItemCaptionPropertyId("name");	
 
-		Label PartialShipmentAllowed = new Label("Partial Shipment Allowed");
+		Label PartialShipmentAllowed = new Label(StringConstants.Partial_Shipment_Allowed);
 		PartialShipmentAllowed.addStyleName("erp-form-label");
 		PartialShipmentAllowedValue = new OptionGroup();
 		PartialShipmentAllowedValue.addStyleName("erp-radio");
@@ -743,7 +744,7 @@ public class AddLCWindow extends Window {
 		PartialShipmentAllowedValue.setValue("No");
 		PartialShipmentAllowedValue.addStyleName("horizontal");
 
-		Label TranshipmentAllowed = new Label("Transhipment Allowed");
+		Label TranshipmentAllowed = new Label(StringConstants.Transhipment_Allowed);
 		TranshipmentAllowed.addStyleName("erp-form-label");
 		TranshipmentAllowedValue = new OptionGroup();
 		TranshipmentAllowedValue.addStyleName("erp-radio");
@@ -752,7 +753,7 @@ public class AddLCWindow extends Window {
 		TranshipmentAllowedValue.setValue("No");
 		TranshipmentAllowedValue.addStyleName("horizontal");
 
-		Label LatestShipmentDate = new Label("Latest Shipment Date");
+		Label LatestShipmentDate = new Label(StringConstants.Latest_Shipment_Date);
 		LatestShipmentDate.addStyleName("erp-form-label");
 		LatestShipmentDateValue = new DateField();
 		LatestShipmentDateValue.addStyleName("erp-form-control");
@@ -841,7 +842,7 @@ public class AddLCWindow extends Window {
 		HorizontalLayout financeLayout = new HorizontalLayout();
 		mainLayout.addComponents(financeLayout);
 
-		Label financeLabel = new Label("Finance:");
+		Label financeLabel = new Label(StringConstants.Finance);
 		financeLayout.addComponent(financeLabel);
 		financeLayout.setExpandRatio(financeLabel, 1.0f);
 		financeLayout.setComponentAlignment(financeLabel, Alignment.MIDDLE_LEFT);
@@ -853,7 +854,7 @@ public class AddLCWindow extends Window {
 		financeGrid.setSpacing(true);
 		financeGrid.setWidth("100%");
 
-		Label LCReference = new Label("L/C Ref.");
+		Label LCReference = new Label(StringConstants.LC_No);
 		LCReference.addStyleName("erp-form-label");
 		LCReferenceValue = new TextField();
 		LCReferenceValue.addStyleName("erp-form-control");
@@ -872,7 +873,7 @@ public class AddLCWindow extends Window {
 			}
 		});
 
-		Label LCDesc = new Label("L/C Short Desc.");
+		Label LCDesc = new Label(StringConstants.LC_SHORT_DESC);
 		LCDesc.addStyleName("erp-form-label");
 		LCDescValue = new TextField();
 		LCDescValue.addStyleName("erp-form-control");
@@ -891,7 +892,7 @@ public class AddLCWindow extends Window {
 			}
 		});
 
-		Label LCType = new Label("L/C Type");
+		Label LCType = new Label(StringConstants.LC_Type);
 		LCType.addStyleName("erp-form-label");
 		LCTypeValue = new ComboBox();
 		LCTypeValue.addStyleName("erp-form-control");
@@ -904,7 +905,7 @@ public class AddLCWindow extends Window {
 		LCTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		LCTypeValue.setItemCaptionPropertyId("name");	
 
-		Label IssuingBank = new Label("Issuing Bank");
+		Label IssuingBank = new Label(StringConstants.Issuing_Bank);
 		IssuingBank.addStyleName("erp-form-label");
 		IssuingBankValue = new ComboBox();
 		IssuingBankValue.addStyleName("erp-form-control");
@@ -915,7 +916,7 @@ public class AddLCWindow extends Window {
 		IssuingBankValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		IssuingBankValue.setItemCaptionPropertyId("companyCode");	
 
-		Label LCDate = new Label("Date of Issue");
+		Label LCDate = new Label(StringConstants.Date_of_Issue);
 		LCDate.addStyleName("erp-form-label");
 		LCDateValue = new DateField();
 		LCDateValue.addStyleName("erp-form-control");
@@ -939,16 +940,16 @@ public class AddLCWindow extends Window {
 		mainLayout.addComponent(ActionLayout);
 		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 
-		save = new Button("Save Draft");
+		save = new Button(StringConstants.Save_Draft);
 		save.addStyleName("erp-btn erp-primary erp-mr-5");
 
-		submit = new Button("Submit LC");
+		submit = new Button(StringConstants.Submit_LC);
 		submit.addStyleName("erp-btn erp-dark erp-mr-5");
 
-		resubmit = new Button("Resubmit LC");
+		resubmit = new Button(StringConstants.Resubmit_LC);
 		resubmit.addStyleName("erp-btn erp-dark erp-mr-5");
 
-		cancel = new Button("Delete LC");
+		cancel = new Button(StringConstants.Delete_LC);
 		cancel.addStyleName("erp-btn erp-secondary");
 
 		ActionLayout.addComponent(save);
@@ -1314,12 +1315,12 @@ public class AddLCWindow extends Window {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-		table.setColumnHeader("resourceRef","Resource Ref");
-		table.setColumnHeader("quantity","Total Quantity");
-		table.setColumnHeader("allquantity","Quantity");
-		table.setColumnHeader("price","Provisional Price");
-		table.setColumnHeader("ppCalculation","Provisional Price Remark");
-		table.setColumnHeader("priceUint","Uint Settlement");
+		table.setColumnHeader("resourceRef",StringConstants.RESOURCE_REF);
+		table.setColumnHeader("quantity",StringConstants.Total_Quantity);
+		table.setColumnHeader("allquantity",StringConstants.QUANTITY);
+		table.setColumnHeader("price",StringConstants.Provisional_Price);
+		table.setColumnHeader("ppCalculation",StringConstants.Provisional_Price_Remark);
+		table.setColumnHeader("priceUint",StringConstants.Uint_Settlement);
 
 		table.addGeneratedColumn("resourceRef", new ColumnGenerator()
 		{ // or instead of "Action" you can add ""

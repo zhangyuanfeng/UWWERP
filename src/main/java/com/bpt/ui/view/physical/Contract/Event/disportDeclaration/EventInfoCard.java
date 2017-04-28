@@ -3,6 +3,7 @@ package com.bpt.ui.view.physical.Contract.Event.disportDeclaration;
 import java.text.SimpleDateFormat;
 
 import com.bpt.entity.ContractShipmentEvent;
+import com.constant.StringConstants;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
@@ -24,14 +25,14 @@ public class EventInfoCard extends CustomComponent {
 		eventInfo.setColumnExpandRatio(1, 2 * 1.0f);
 
 		// ************* Line 1 *****************
-		Label EventType = new Label("Event Type:");
+		Label EventType = new Label(StringConstants.Event_Type);
 		EventType.addStyleName("erp-control-label");
 		EventTypeLabel = new Label();
 		EventTypeLabel.addStyleName("erp-form-control");
 		eventInfo.addComponent(EventType, 0, 0);
 		eventInfo.addComponent(EventTypeLabel, 1, 0);
 
-		Label EventName = new Label("Event Name:");
+		Label EventName = new Label(StringConstants.Event_Name);
 		EventName.addStyleName("erp-control-label");
 		EventNameLabel = new Label();
 		EventNameLabel.addStyleName("erp-form-control");
@@ -39,7 +40,7 @@ public class EventInfoCard extends CustomComponent {
 		eventInfo.addComponent(EventNameLabel, 1, 1);
 
 		// ************* Line 2 *****************
-		Label EventTime = new Label("Event Time:");
+		Label EventTime = new Label(StringConstants.Event_Time);
 		EventTime.addStyleName("erp-control-label");
 		EventTimeLabel = new Label();
 		EventTimeLabel.addStyleName("erp-form-control");

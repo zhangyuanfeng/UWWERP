@@ -41,6 +41,7 @@ import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -157,7 +158,7 @@ public class AddCostWindow extends Window {
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
-		Label Contract = new Label("Contract");
+		Label Contract = new Label(StringConstants.Contract);
 		contractValue = new ComboBox();
 		contractValue.setRequired(true);
 		contractValue.setRequiredError("Contract can not be null.");
@@ -213,7 +214,7 @@ public class AddCostWindow extends Window {
 			}
 		});
 
-		Label CostCenter = new Label("Cost Center");
+		Label CostCenter = new Label(StringConstants.Cost_Center);
 		costCenterValue = new ComboBox();
 		costCenterValue.setRequired(true);
 		costCenterValue.setRequiredError("Cost Center can not be null.");
@@ -232,7 +233,7 @@ public class AddCostWindow extends Window {
 			}
 		});
 
-		Label Commodity = new Label("Cost Type");
+		Label Commodity = new Label(StringConstants.Cost_Type);
 		costTypeValue = new ComboBox();
 		costTypeValue.setRequired(true);
 		costTypeValue.setRequiredError("Cost Type can not be null.");
@@ -257,7 +258,7 @@ public class AddCostWindow extends Window {
 			}
 		});
 
-		Label Counterparty = new Label("Counterparty");
+		Label Counterparty = new Label(StringConstants.COUNTER_PARTY);
 		counterpartyValue = new ComboBox();
 		counterpartyValue.setRequired(true);
 		counterpartyValue.setRequiredError("Counterparty can not be null.");
@@ -282,7 +283,7 @@ public class AddCostWindow extends Window {
 			}
 		});
 
-		Label ChargeTime = new Label("Charge Time");
+		Label ChargeTime = new Label(StringConstants.Charge_Time);
 		costDateValue = new DateField();
 		costDateValue.setRequired(true);
 		costDateValue.setRequiredError("Charge Time can not be null.");
@@ -303,7 +304,7 @@ public class AddCostWindow extends Window {
 			}
 		});
 
-		Label UnitPrice = new Label("Unit Price");
+		Label UnitPrice = new Label(StringConstants.Unit_Price);
 		unitPriceValue = new TextField();
 		unitPriceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 				"The Unit Price is a Double and has 1-3 decimal places."));
@@ -336,7 +337,7 @@ public class AddCostWindow extends Window {
 
 		});
 
-		Label Quantity = new Label("Quantity");
+		Label Quantity = new Label(StringConstants.QUANTITY);
 		quantityValue = new TextField();
 		quantityValue.addValidator(
 				new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$", "The Quality is a Double and has 1-2 decimal places."));
@@ -368,7 +369,7 @@ public class AddCostWindow extends Window {
 
 		});
 
-		Label Amount = new Label("Amount");
+		Label Amount = new Label(StringConstants.AMOUNT);
 		amountValue = new TextField();
 		amountValue.setRequired(true);
 		amountValue.setRequiredError("Amount can not be null.");
@@ -395,7 +396,7 @@ public class AddCostWindow extends Window {
 			}
 		});
 
-		Label Currency = new Label("Currency");
+		Label Currency = new Label(StringConstants.Currency);
 		currencyValue = new ComboBox();
 		currencyValue.setRequired(true);
 		currencyValue.setRequiredError("Currency can not be null.");
@@ -422,7 +423,7 @@ public class AddCostWindow extends Window {
 			}
 		});
 
-		Label detail = new Label("Detail");
+		Label detail = new Label(StringConstants.Detail);
 		detailValue = new TextField();
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 characters.", 0, 255, true));
 
@@ -439,7 +440,7 @@ public class AddCostWindow extends Window {
 			}
 		});
 
-		Label paymentTerm = new Label("Payment Term");
+		Label paymentTerm = new Label(StringConstants.Payment_Terms);
 		paymentTermValue = new ComboBox();
 		paymentTermValue.setRequired(true);
 		paymentTermValue.setRequiredError("Payment Term can not be null.");
@@ -465,7 +466,7 @@ public class AddCostWindow extends Window {
 		});
 
 
-		Label paymentRole = new Label("Payment Role");
+		Label paymentRole = new Label(StringConstants.Payment_Role);
 		paymentRoleValue = new ComboBox();
 		paymentRoleValue.setRequired(true);
 		paymentRoleValue.setRequiredError("Payment Role can not be null.");
@@ -490,7 +491,7 @@ public class AddCostWindow extends Window {
 			}
 		});
 		// 费用阶段
-		Label costStage = new Label("Cost Stage");
+		Label costStage = new Label(StringConstants.Cost_Stage);
 		
 		costStageValue = new ComboBox();
 		costStageValue.setRequired(true);
@@ -539,7 +540,7 @@ public class AddCostWindow extends Window {
 		VerticalLayout attachmentLayout = new VerticalLayout();
 		attachmentLayout.setSpacing(true);
 
-		Label name = new Label("Attachment upload");
+		Label name = new Label(StringConstants.Attachment_upload);
 
 		FtpFileReceiver receiver = new FtpFileReceiver();
 
@@ -557,10 +558,10 @@ public class AddCostWindow extends Window {
 		// 配置文件列表
 		paymentEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		attachmentTable.setContainerDataSource(paymentEventFileContainer);
-		attachmentTable.setColumnHeader("fileName", "File Name");
-		attachmentTable.setColumnHeader("upLoadUser", "UpLoad User");
-		attachmentTable.setColumnHeader("uploadTime", "File Upload Time");		
-		attachmentTable.setColumnHeader("action", "Action");
+		attachmentTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		attachmentTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		attachmentTable.setColumnHeader("action", StringConstants.ACTION);
 
 		// 文件列表
 		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
@@ -653,7 +654,7 @@ public class AddCostWindow extends Window {
 		HorizontalLayout actionLayout = new HorizontalLayout();
 		actionLayout.addStyleName("erp-mb-15");
 
-		save = new Button("Save");
+		save = new Button(StringConstants.SAVE);
 		save.addStyleName("erp-btn erp-dark");
 
 		save.addClickListener(e -> {
@@ -694,7 +695,7 @@ public class AddCostWindow extends Window {
 		});
 
 		// 提交
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
 		// submit.setWidth("100px");
 
@@ -737,8 +738,8 @@ public class AddCostWindow extends Window {
 
 			Map<String, String> variables = new HashMap<String, String>();
 			variables.put("costCenter", contractCost.getContract().getCostCenter().getCostCenterCode());
-			variables.put("eventType", "Cost");
-			variables.put("eventAction", "Submit");
+			variables.put("eventType", StringConstants.Cost);
+			variables.put("eventAction", StringConstants.SUBMIT);
 			variables.put("eventUser", getCurrentUser().getUserid());
 			variables.put("eventId", new Integer(contractCost.getId()).toString());
 
