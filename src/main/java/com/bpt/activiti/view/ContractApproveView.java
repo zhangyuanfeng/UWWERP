@@ -67,7 +67,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @Component
 @UIScope
-public class ContractApproveView extends CustomComponent{
+public class ContractApproveView extends CustomComponent {
 
 	private Label refName;
 	private Label additionalRemarksLabel;
@@ -91,6 +91,7 @@ public class ContractApproveView extends CustomComponent{
 	private Label paymentTerm;
 	private Label regardCounterparty;
 	private Label paymentDueDate;
+	private Label PaymentDueDate;
 
 	private HorizontalLayout layoutConfirmationDate;
 	private Label createDate;
@@ -118,7 +119,7 @@ public class ContractApproveView extends CustomComponent{
 	private ERPPanel mainInfoPanel;
 
 	private ApplicationContext context;
-	
+
 	private TabSheet tabSheet;
 	private ContractParameterView parameterSheet;
 
@@ -154,9 +155,9 @@ public class ContractApproveView extends CustomComponent{
 		tabSheet = new TabSheet();
 		tabSheet.setSizeFull();
 		addStyleName("erp-tabs2");
-	
+
 		setCompositionRoot(tabSheet);
-		
+
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(true);
 		mainLayout.setSpacing(true);
@@ -164,10 +165,10 @@ public class ContractApproveView extends CustomComponent{
 		Panel panel = new Panel();
 		panel.setContent(mainLayout);
 		tabSheet.addTab(panel, "Main Detail");
-		
-		parameterSheet =context.getBean(ContractParameterView.class);
+
+		parameterSheet = context.getBean(ContractParameterView.class);
 		tabSheet.addTab(parameterSheet, "Parameter");
-		
+
 
 		// 自定义容器
 		mainInfoPanel = new ERPPanel();
@@ -178,6 +179,7 @@ public class ContractApproveView extends CustomComponent{
 		GridLayout mainInfo = new GridLayout(6, 10);
 		mainInfo.addStyleName("erp-form-view");
 		mainInfo.setWidth("100%");
+
 		// mainInfo.setSpacing(true);
 		mainInfoPanel.addBodyContent(mainInfo);
 		// *********************** Line 1 **************************************
@@ -346,10 +348,11 @@ public class ContractApproveView extends CustomComponent{
 
 		// *********************** Line 7 **************************************
 		// PaymentDueDate
-		Label PaymentDueDate = new Label("paymentDueDate:");
+		PaymentDueDate = new Label();
 		PaymentDueDate.addStyleName("erp-control-label");
 		paymentDueDate = new Label();
 		paymentDueDate.addStyleName("erp-form-control");
+
 		mainInfo.addComponent(PaymentDueDate, 0, 6);
 		mainInfo.addComponent(paymentDueDate, 1, 6);
 
@@ -686,6 +689,17 @@ public class ContractApproveView extends CustomComponent{
 		paymentTerm.setContentMode(ContentMode.HTML);
 		if (contract.getPaymentTermId() != null){
 
+		// 根据paymentterm的值来定义label的值sj
+		if (!paymentTerm.getValue().equals("")) {
+			if (paymentTerm.getValue().equals("L/C")) {
+				PaymentDueDate.setValue("latest LC issue date:");
+			} else {
+				PaymentDueDate.setValue("latest payment due date:");
+			}
+		} else {
+			PaymentDueDate.setValue("latest LC issue date:");
+		}
+
 			txt = contract.getPaymentTermId().getName();
 			if (amendContract!=null){
 				amendTxt = amendContract.getPaymentTermId().getName();
@@ -777,13 +791,14 @@ public class ContractApproveView extends CustomComponent{
 						&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
 					StringBuffer sb = new StringBuffer();
 					sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef())
-					.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
-							: resourceItem.getCounterpartyResource().getResourceRef())
-					.append(">");
+							.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
+									: resourceItem.getCounterpartyResource().getResourceRef())
+							.append(">");
 
 					commodityInfoPanel.setHeader(sb.toString());
-				} else
+				} else {
 					commodityInfoPanel.setHeader("Resource" + i + ": " + resourceItem.getResourceRef());
+				}
 				commodityLayout.addComponent(commodityInfoPanel);
 
 				// gridview
@@ -839,6 +854,9 @@ public class ContractApproveView extends CustomComponent{
 				Quantity.addStyleName("erp-control-label");
 				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
 				QuantityValue.addStyleName("erp-form-control");
+				Label Tolerance = new Label(
+						"+" + NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
+								+ NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus())) + "%");
 				
 				String quantityTxt = resourceItem.getQuantity().toString();
 				QuantityValue.setContentMode(ContentMode.HTML);
@@ -1263,27 +1281,16 @@ public class ContractApproveView extends CustomComponent{
 				
 				latestLcDateDescValue.addStyleName("erp-form-control");
 
-				// latestCiqDate
-				Label latestCiqDateLabel = new Label(StringConstants.LATEST_CIQ_DATE);
-				latestCiqDateLabel.addStyleName("erp-control-label");
-				Label latestCiqDateValue= new Label();
-				latestCiqDateValue.setContentMode(ContentMode.HTML);
-				txt = "";
-				amendTxt = "";
-				if (resourceItem.getLatestCiqDate() != null) {
-					txt = sdfhms.format(resourceItem.getLatestCiqDate());
-				}
-				if (amendResource!=null){
-					if (amendResource.getLatestCiqDate() != null){
-						amendTxt =  sdfhms.format(amendResource.getLatestCiqDate());
-					}else{
-						amendTxt=" ";
-					}
-				}
-				latestCiqDateValue.setValue(this.getAmend(txt, amendTxt));
-				
-				latestCiqDateValue.addStyleName("erp-form-control");
-
+				/*
+				 * // latestCiqDate Label latestCiqDateLabel = new
+				 * Label(StringConstants.LATEST_CIQ_DATE);
+				 * latestCiqDateLabel.addStyleName("erp-control-label"); Label
+				 * latestCiqDateValue; if (resourceItem.getLatestCiqDate() ==
+				 * null) { latestCiqDateValue = new Label(); } else {
+				 * latestCiqDateValue = new
+				 * Label(sdfhms.format(resourceItem.getLatestCiqDate())); }
+				 * latestCiqDateValue.addStyleName("erp-form-control");
+				 */
 				// latestCiqDateDesc
 				Label latestCiqDateDescLabel = new Label(StringConstants.LATEST_CIQ_DATE_DESC);
 				latestCiqDateDescLabel.addStyleName("erp-control-label");
@@ -1369,6 +1376,18 @@ public class ContractApproveView extends CustomComponent{
 				commodityInfo.addComponent(demurrageRateLabel, 2, 15);
 				commodityInfo.addComponent(demurrageRateValue, 3, 15);
 
+				/*
+				 * commodityInfo.addComponent(latestLcDateLabel, 0, 17);
+				 * commodityInfo.addComponent(latestLcDateValue, 1, 17, 3, 17);
+				 */
+				commodityInfo.addComponent(latestLcDateDescLabel, 0, 17);
+				commodityInfo.addComponent(latestLcDateDescValue, 1, 17, 3, 17);
+				/*
+				 * commodityInfo.addComponent(latestCiqDateLabel, 0, 19);
+				 * commodityInfo.addComponent(latestCiqDateValue, 1, 19, 3, 19);
+				 */
+				commodityInfo.addComponent(latestCiqDateDescLabel, 0, 18);
+				commodityInfo.addComponent(latestCiqDateDescValue, 1, 18, 3, 18);
 
 				commodityInfo.addComponent(latestLcDateDescLabel, 0, 16);
 				commodityInfo.addComponent(latestLcDateDescValue, 1, 16, 3, 16);
@@ -1414,10 +1433,10 @@ public class ContractApproveView extends CustomComponent{
 					@Override
 					public Object generateCell(final Table source, final Object itemId, Object columnId) {
 						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-						if (elementData.getUomType() == null)
-							return new Label();
-						else
+						if (elementData.getUomType() != null)
 							return new Label(elementData.getUomType().getName());
+						else
+							return new Label("");
 					}
 				});
 
@@ -1676,7 +1695,7 @@ public class ContractApproveView extends CustomComponent{
 
 	}
 
-	public void initDate(Contract contract){
+	public void initDate(Contract contract) {
 		parameterSheet.initDate(contract);
 	}
 	

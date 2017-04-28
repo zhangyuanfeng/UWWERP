@@ -1,4 +1,5 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
+
 import java.sql.Timestamp;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -120,13 +121,13 @@ public class ContractDetailMainView extends CustomComponent {
 	private ApplicationContext context;
 
 	private Contract contract;
-	
-	//Amend的合同
+
+	// Amend的合同
 	private ContractAmend amendContract;
-	
-	//amend的操作服务类
-	private  ContractAmendService contractAmendService;
-	
+
+	// amend的操作服务类
+	private ContractAmendService contractAmendService;
+
 	private ContractService contractService;
 
 	private ItemService itemService;
@@ -140,17 +141,17 @@ public class ContractDetailMainView extends CustomComponent {
 	private TaskService taskService;
 
 	private ContractresourceService contractresourceService;
-	
+
 	private ContractresourceAmendService contractresourceAmendService;
 
 	private ResourcePriceQPService resourcePriceQPService;
-	
+
 	private ContractresourcePriceService contractresourcePriceService;
-	
+
 	private ContractResourcePriceAmendService contractResourcePriceAmendService;
 
 	private ResourcePriceQpAmendService resourcePriceQpAmendService;
-	
+
 	private ResourceComponentService resourceComponentService;
 
 	private ContractShipmentEventService contractShipmentEventService;
@@ -188,7 +189,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Label regardCounterparty;
 	private Label paymentDueDate;
 	private Button Edit;
-	
+
 	private Button amend;
 	//提交amend以后的合同
 	private Button amendPost;
@@ -227,6 +228,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private TextArea paymentTermsRemarksValue;
 	private TextArea strategyValue;
 	private TextArea additionalRemarksValue;
+	private Label PaymentDueDate;
 
 	private AddCommodityWindow addShipPartyWindow;
 	private UserMemeberService userMemeberService;
@@ -243,7 +245,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 	@Autowired
 	private ContractStatusService contractStatusService;
-	
+
 	@Autowired
 	private ContractInvoiceService contractInvoiceService;
 	@Autowired
@@ -257,7 +259,6 @@ public class ContractDetailMainView extends CustomComponent {
 	private ContractEventFileService contractEventFileService;
 
 	private BeanItemContainer contractEventFileContainer;
-
 
 	private Table table;
 
@@ -279,12 +280,12 @@ public class ContractDetailMainView extends CustomComponent {
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 		taskService = context.getBean(TaskService.class);
-		
+
 		contractAmendService = context.getBean(ContractAmendService.class);
 		contractresourceAmendService = context.getBean(ContractresourceAmendService.class);
-		
+
 		contractResourcePriceAmendService = context.getBean(ContractResourcePriceAmendService.class);
-		
+
 		resourcePriceQpAmendService = context.getBean(ResourcePriceQpAmendService.class);
 		priceComponentService = context.getBean(PriceComponentService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
@@ -333,8 +334,7 @@ public class ContractDetailMainView extends CustomComponent {
 		upload.setEnabled(false);
 
 		/*
-		 * ZCX
-		 * 文件表格展示
+		 * ZCX 文件表格展示
 		 */
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
@@ -346,10 +346,10 @@ public class ContractDetailMainView extends CustomComponent {
 		table.setColumnHeader("fileName", "File Name");
 		table.setColumnHeader("attachmentType", "Attachment Type");
 		table.setColumnHeader("upLoadUser", "UpLoad User");
-		table.setColumnHeader("uploadTime", "File Upload Time");		
+		table.setColumnHeader("uploadTime", "File Upload Time");
 		table.setColumnHeader("action", "Action");
 		// 附件类型
-		table.addGeneratedColumn("attachmentType", new ColumnGenerator() {			
+		table.addGeneratedColumn("attachmentType", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
@@ -372,11 +372,11 @@ public class ContractDetailMainView extends CustomComponent {
 
 			}
 		});
-		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUpLoadUser()==null)
+				if (contractEventFile.getUpLoadUser() == null)
 					return null;
 				else
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
@@ -408,7 +408,7 @@ public class ContractDetailMainView extends CustomComponent {
 				if (contractEventFile.getContractShipmentEvent().getContract().getStatusId()
 						.getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
 						|| contractEventFile.getContractShipmentEvent().getContract().getStatusId()
-						.getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
+								.getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
 					deleteBtn.setVisible(true);
 				} else {
 					deleteBtn.setVisible(false);
@@ -422,7 +422,7 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("fileName","attachmentType","upLoadUser", "uploadTime", "action");
+		table.setVisibleColumns("fileName", "attachmentType", "upLoadUser", "uploadTime", "action");
 
 		rightlayout.addComponents(filename, upload, table);
 
@@ -452,7 +452,7 @@ public class ContractDetailMainView extends CustomComponent {
 					contractShipmentEventService.save(contractShipEvent, contractEventFileList);
 					contractEventFileContainer.removeAllItems();
 					contractEventFileList.clear();
-					contractEventFileList=contractEventFileService.findByContractShipmentEvent(contractShipEvent);
+					contractEventFileList = contractEventFileService.findByContractShipmentEvent(contractShipEvent);
 					contractEventFileContainer.addAll(contractEventFileList);
 					table.setPageLength(table.getItemIds().size());
 				} else {
@@ -475,7 +475,7 @@ public class ContractDetailMainView extends CustomComponent {
 		// 主信息布局
 		commodityLayout = new VerticalLayout();
 		commodityLayout.setWidth("100%");
-		//		commodityLayout.setCaption("Commodity");
+		// commodityLayout.setCaption("Commodity");
 		commodityLayout.setSpacing(true);
 
 		mainLayout.addComponent(commodityLayout);
@@ -507,7 +507,7 @@ public class ContractDetailMainView extends CustomComponent {
 		overRide = new Button("OverRide Contract");
 		overRide.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(overRide);
-		
+
 		// 提交主信息
 		ConSubmit = new Button("Submit Contract");
 		ConSubmit.addStyleName("erp-btn erp-primary");
@@ -526,7 +526,7 @@ public class ContractDetailMainView extends CustomComponent {
 		StatusFulfilled = new Button("Contract Deliver");
 		StatusFulfilled.setStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(StatusFulfilled);
-		
+
 		StatusClosed = new Button("Contract Close");
 		StatusClosed.setStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(StatusClosed);
@@ -534,14 +534,14 @@ public class ContractDetailMainView extends CustomComponent {
 		Edit.addClickListener(e -> {
 			buildEditMainInfo();
 		});
-		
-		//Amend操作处理为标准的修改按钮
-		amend.addClickListener(e->{
-			//把当前合同的状态修改 Amend 状态
+
+		// Amend操作处理为标准的修改按钮
+		amend.addClickListener(e -> {
+			// 把当前合同的状态修改 Amend 状态
 			ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractAmend);
 			ContractAmend contractAmend = new ContractAmend();
 			BeanUtils.copyProperties(contract, contractAmend);
-			contractAmendService.save(contractAmend );
+			contractAmendService.save(contractAmend);
 			contract.setStatusId(status);
 			contractService.save(contract);
 			buildEditMainInfo();
@@ -594,12 +594,13 @@ public class ContractDetailMainView extends CustomComponent {
 
 			if (lastDate != null) {
 				if (lastDate.compareTo(contract.getUpdateTime()) < 0) {
-					System.out.println("File Date"+lastDate);
-					System.out.println("Contract Date"+contract.getUpdateTime());
+					System.out.println("File Date" + lastDate);
+					System.out.println("Contract Date" + contract.getUpdateTime());
 					NotificationUtil.error("Please upload a new file.");
 					return;
 				} else {
-					ContractStatus status = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractSigned);
+					ContractStatus status = contractStatusService
+							.findById(ItemConstants.CONTRACT_STATUS_ContractSigned);
 					contract.setStatusId(status);
 					contractService.save(contract);
 
@@ -624,60 +625,64 @@ public class ContractDetailMainView extends CustomComponent {
 			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 			view.updateData(cs);
 		});
-		
+
 		StatusClosed.addClickListener(e -> {
 			String invoiceMsg = "";
 			String paymentMsg = "";
-			
+
 			List<ContractInvoice> invoiceList = contractInvoiceService.findByContract(contract);
 			if (!ObjectUtils.isEmpty(invoiceList)) {
-//				StringBuffer sb = new StringBuffer();
-				
-				for (ContractInvoice contractInvoice: invoiceList) {
-					
-					if (contractInvoice.getInvoiceStatusId() != null &&
-							(contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_CANCEL
+				// StringBuffer sb = new StringBuffer();
+
+				for (ContractInvoice contractInvoice : invoiceList) {
+
+					if (contractInvoice.getInvoiceStatusId() != null && (contractInvoice.getInvoiceStatusId()
+							.getId() == ItemConstants.ITEM_INVOICE_CANCEL
 							|| contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED)) {
 						continue;
 					} else {
-//						sb.append(sb.toString().equals("") ? "" : ",")
-//						.append(contractInvoice.getInvoiceRef());
-						
+						// sb.append(sb.toString().equals("") ? "" : ",")
+						// .append(contractInvoice.getInvoiceRef());
+
 						invoiceMsg = "Some of invoices related to the Contract have not been canceled or have not been completed and can not be closed.";
 						break;
 					}
 				}
-				
-//				if (!sb.toString().equals("")) {
-//					invoiceMsg = "The Invoice("+ sb.toString() +") associated with The Contract have not been canceled or have not been completed and can not be closed.";
-//				}
+
+				// if (!sb.toString().equals("")) {
+				// invoiceMsg = "The Invoice("+ sb.toString() +") associated
+				// with The Contract have not been canceled or have not been
+				// completed and can not be closed.";
+				// }
 			}
-			
+
 			List<ContractPayment> paymentList = contractPaymentService.findByContract(contract);
 			if (!ObjectUtils.isEmpty(paymentList)) {
-//				StringBuffer sb = new StringBuffer();
-				
-				for (ContractPayment contractPayment: paymentList) {
-					
-					if (contractPayment.getPaymentStatus() != null &&
-							(contractPayment.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_CANCEL
+				// StringBuffer sb = new StringBuffer();
+
+				for (ContractPayment contractPayment : paymentList) {
+
+					if (contractPayment.getPaymentStatus() != null && (contractPayment.getPaymentStatus()
+							.getId() == ItemConstants.ITEM_PAYMENT_CANCEL
 							|| contractPayment.getPaymentStatus().getId() == ItemConstants.ITEM_PAYMENT_COMPLETED)) {
 						continue;
 					} else {
-//						sb.append(sb.toString().equals("") ? "" : ",")
-//						.append(contractPayment.getPaymentRef());
-						
+						// sb.append(sb.toString().equals("") ? "" : ",")
+						// .append(contractPayment.getPaymentRef());
+
 						paymentMsg = "Some of payments related to the Contract have not been canceled or have not been completed and can not be closed.";
-						
+
 						break;
 					}
 				}
-				
-//				if (!sb.toString().equals("")) {
-//					paymentMsg = "The Payment("+ sb.toString() +") associated with The Contract have not been canceled or have not been completed and can not be closed.";
-//				}
+
+				// if (!sb.toString().equals("")) {
+				// paymentMsg = "The Payment("+ sb.toString() +") associated
+				// with The Contract have not been canceled or have not been
+				// completed and can not be closed.";
+				// }
 			}
-			
+
 			if (!invoiceMsg.equals("") || !paymentMsg.equals("")) {
 				if (!invoiceMsg.equals("") && !paymentMsg.equals("")) {
 					NotificationUtil.error(
@@ -686,15 +691,15 @@ public class ContractDetailMainView extends CustomComponent {
 					if (!invoiceMsg.equals("")) {
 						NotificationUtil.error(invoiceMsg);
 					}
-					
+
 					if (!paymentMsg.equals("")) {
 						NotificationUtil.error(paymentMsg);
 					}
 				}
-				
+
 				return;
 			}
-			
+
 			ContractStatus cs = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_ContractClose);
 			contract.setStatusId(cs);
 			contractService.save(contract);
@@ -716,7 +721,7 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 			if (!checkPrice())
-				return ;
+				return;
 
 			if (contractType.getValue() == null) {
 				NotificationUtil.error("Contract Type can not be null.");
@@ -733,58 +738,59 @@ public class ContractDetailMainView extends CustomComponent {
 				return;
 			}
 			/*
-			 *  ZCX
-			 *  提交前判断附件
-			 *  1.如果当前合同的状态为草稿状态那么上传附件后才能提交，
-			 *  2.上传的附件最少要有一个的类型为 Contract Draft类型
+			 * ZCX 提交前判断附件 1.如果当前合同的状态为草稿状态那么上传附件后才能提交， 2.上传的附件最少要有一个的类型为
+			 * Contract Draft类型
 			 */
-			int count=0;
-			if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft){
-				if(contractEventFileList.size() < 1){
+			int count = 0;
+			if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
+				if (contractEventFileList.size() < 1) {
 					// 提示
 					NotificationUtil.error("Please upload attachment.");
 					return;
 				}
-				for(ContractEventFile contractEventFile:contractEventFileList){
-					if(contractEventFile.getAttachmentType()!=null && contractEventFile.getAttachmentType().getId() == ItemConstants.ITWM_ATTACHMENT_Contract_Draft){
-						count=count+1;
+				for (ContractEventFile contractEventFile : contractEventFileList) {
+					if (contractEventFile.getAttachmentType() != null && contractEventFile.getAttachmentType()
+							.getId() == ItemConstants.ITWM_ATTACHMENT_Contract_Draft) {
+						count = count + 1;
 					}
 				}
-				if(count < 1){
+				if (count < 1) {
 					NotificationUtil.error("Upload attachments must have a Contract Draft type.");
 					return;
 				}
 
 			}
 			/*
-			 *  ZCX
-			 *  出口合同提交审批的时候，需要去查找进口合同CounterParty的报船的Event，如果有的话，复制内容创建一个出口合同的报船Event
+			 * ZCX 出口合同提交审批的时候，需要去查找进口合同CounterParty的报船的Event，如果有的话，
+			 * 复制内容创建一个出口合同的报船Event
 			 */
-			if(contract.getRoleId().getId()==ItemConstants.ITEM_ROLE_SELLER){ // 出口
+			if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) { // 出口
 				// 报船
 				Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);
-				List <Contractresource> contractResourcelist = contractresourceService.findByContract(contract);
-				for(Contractresource contractResource:contractResourcelist){
+				List<Contractresource> contractResourcelist = contractresourceService.findByContract(contract);
+				for (Contractresource contractResource : contractResourcelist) {
 					// 查询已经存在相同对手 且意向相反的合同
-					if(contractResource.getCounterpartyResource()==null){
+					if (contractResource.getCounterpartyResource() == null) {
 						continue;
 					}
 
-					List<ContractShipmentEvent> contractShipmentEvents =contractShipmentEventService.findByContractresourceAndEventId(contractResource.getCounterpartyResource(), item);
-					if(contractShipmentEvents.size()==0){
+					List<ContractShipmentEvent> contractShipmentEvents = contractShipmentEventService
+							.findByContractresourceAndEventId(contractResource.getCounterpartyResource(), item);
+					if (contractShipmentEvents.size() == 0) {
 						continue;
 					}
 					// 查出对手方的Event
-					ContractShipmentEvent counterpartyEvent =contractShipmentEvents.get(0); 
-					if(counterpartyEvent==null){
+					ContractShipmentEvent counterpartyEvent = contractShipmentEvents.get(0);
+					if (counterpartyEvent == null) {
 						continue;
 					}
 
 					// 当前合同资源的Event
-					ContractShipmentEvent event =  new ContractShipmentEvent();
-					List<ContractShipmentEvent> events =contractShipmentEventService.findByContractresourceAndEventId(contractResource, item);
-					if(events.size()!=0){
-						event= events.get(0);
+					ContractShipmentEvent event = new ContractShipmentEvent();
+					List<ContractShipmentEvent> events = contractShipmentEventService
+							.findByContractresourceAndEventId(contractResource, item);
+					if (events.size() != 0) {
+						event = events.get(0);
 					}
 					event.setContract(contract);
 					event.setContractresource(contractResource);
@@ -798,7 +804,7 @@ public class ContractDetailMainView extends CustomComponent {
 					event.setInsuredAmount(counterpartyEvent.getInsuredAmount());
 					event.setInsuranceCover(counterpartyEvent.getInsuranceCover());
 					event.setUponObl(counterpartyEvent.getUponObl());
-					
+
 					contractShipmentEventService.save(event);
 
 				}
@@ -818,7 +824,7 @@ public class ContractDetailMainView extends CustomComponent {
 				formService.submitStartFormData(processDefintition.getId(), variables);
 
 				UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-				ContractView view =(ContractView)UI.getCurrent().getNavigator().getCurrentView();
+				ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 				ContractStatus cs = new ContractStatus();
 				cs.setStatusName("Contract Posted");
 				view.updateData(cs);
@@ -836,13 +842,11 @@ public class ContractDetailMainView extends CustomComponent {
 				}
 
 				UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-				ContractView view =(ContractView)UI.getCurrent().getNavigator().getCurrentView();
+				ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 				ContractStatus cs = new ContractStatus();
 				cs.setStatusName("Contract Posted");
 				view.updateData(cs);
 			}
-
-
 
 		});
 
@@ -872,27 +876,25 @@ public class ContractDetailMainView extends CustomComponent {
 
 		setCompositionRoot(panel);
 	}
-	
-	
 
-
-	/*  ZCX
-	 *  删除按钮的提示框
+	/*
+	 * ZCX 删除按钮的提示框
 	 */
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
+	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile) {
 		MessageBox box = new MessageBox();
 		box.setBtnDeleteIcon();
 		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e ->{
+		box.setYesBtnEvent(e -> {
 			box.close();
 			deleteFile(contractEventFile);
 		});
-		box.setNoBtnEvent(e ->{
+		box.setNoBtnEvent(e -> {
 			box.close();
-		});		
+		});
 		return box;
 
 	}
+
 	private void deleteFile(ContractEventFile contractEventFile) {
 		if (contractEventFile.getId() == null) {
 			// Delete this file from FTP
@@ -909,6 +911,7 @@ public class ContractDetailMainView extends CustomComponent {
 		table.setPageLength(table.getItemIds().size());
 
 	}
+
 	public void ContactCancelMessagBox() {
 		// 消息提示框
 		MessageBox box = new MessageBox();
@@ -943,7 +946,7 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-			ContractView view =(ContractView) UI.getCurrent().getNavigator().getCurrentView();
+			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
 			ContractStatus cs = new ContractStatus();
 			cs.setId(8);
 			cs.setStatusName("Contract Cancel");
@@ -959,20 +962,18 @@ public class ContractDetailMainView extends CustomComponent {
 	// 编辑合同主信息
 	private void buildEditMainInfo() {
 
-		//amend状态下 修改的是 amenContract 
-		//用于临时存储
+		// amend状态下 修改的是 amenContract
+		// 用于临时存储
 		Contract tmpContract = new Contract();
 		BeanUtils.copyProperties(this.contract, tmpContract);
-		
 
-		if (this.contract.getStatusId().getId()== ItemConstants.CONTRACT_STATUS_ContractAmend){
+		if (this.contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
 			amendContract = contractAmendService.findOne(this.contract.getId());
-			if(amendContract!=null){
+			if (amendContract != null) {
 				BeanUtils.copyProperties(amendContract, contract);
 			}
 		}
 
-		
 		mainInfoLayout.removeAllComponents();
 
 		// 自定义容器
@@ -1059,7 +1060,7 @@ public class ContractDetailMainView extends CustomComponent {
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);
 		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
-		if(contract.getCounterpartyId()!=null)
+		if (contract.getCounterpartyId() != null)
 			CounterpartyValue.setValue(contract.getCounterpartyId());
 		else
 			CounterpartyValue.setValue(contract.getOfferCounterparty());
@@ -1111,7 +1112,8 @@ public class ContractDetailMainView extends CustomComponent {
 		// 设置标题
 		List<Company> companys = regardCounterpartyValueContainer.getItemIds();
 		for (Company company : companys) {
-			String caption = StringUtils.isTrimEmpty(company.getCompanyNameCn()) ? company.getCompanyName() : company.getCompanyNameCn();
+			String caption = StringUtils.isTrimEmpty(company.getCompanyNameCn()) ? company.getCompanyName()
+					: company.getCompanyNameCn();
 			regardCounterpartyValue.setItemCaption(company, caption);
 		}
 
@@ -1159,11 +1161,11 @@ public class ContractDetailMainView extends CustomComponent {
 		offerConfirmationDateValue.setValue(contract.getOfferConfirmationDate());
 		mainInfo.addComponent(offerConfirmationDateValue, 3, 3);
 
-		//录入日期，BE-482
-		Label createDateLabel=new Label("Create Date");		
+		// 录入日期，BE-482
+		Label createDateLabel = new Label("Create Date");
 		createDateLabel.addStyleName("erp-form-label");
 		mainInfo.addComponent(createDateLabel, 4, 3);
-		createDateValue=new DateField();
+		createDateValue = new DateField();
 		createDateValue.addStyleName("erp-form-control");
 		createDateValue.setDateFormat("yyyy-MM-dd");
 		createDateValue.setValue(contract.getCreateTime());
@@ -1197,7 +1199,7 @@ public class ContractDetailMainView extends CustomComponent {
 		if (contract.getCounterpartyRef() != null && !contract.getCounterpartyRef().equals(""))
 			CounterpartyRefValue.setValue(contract.getCounterpartyRef());
 		CounterpartyRefValue
-		.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
+				.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
 		mainInfo.addComponent(CounterpartyRef, 2, 4);
 		mainInfo.addComponent(CounterpartyRefValue, 3, 4);
 
@@ -1213,7 +1215,7 @@ public class ContractDetailMainView extends CustomComponent {
 		ciqDueDateValue.addStyleName("erp-form-control");
 		Label daysLabel = new Label("days");
 		daysLabel.addStyleName("erp-form-label");
-		ciqLayout.addComponents(ciqDueDateValue,daysLabel);
+		ciqLayout.addComponents(ciqDueDateValue, daysLabel);
 		mainInfo.addComponent(ciqLayout, 5, 4);
 
 		// ****************************** Line 6 *****************************
@@ -1283,9 +1285,11 @@ public class ContractDetailMainView extends CustomComponent {
 					TeamValue.setValue(null);
 					TeamContainer.removeAllItems();
 				} else {
-					int i=0;
-					int j=0;
-					//遍历trader所在的组，如果Int. BU的当前值包含在组中，则不作修改，否则制空，同时重新添加traderlist到Int. BU的container中
+					int i = 0;
+					int j = 0;
+					// 遍历trader所在的组，如果Int.
+					// BU的当前值包含在组中，则不作修改，否则制空，同时重新添加traderlist到Int.
+					// BU的container中
 					for (CompanyTeam companyTeam : teams) {
 						if (TeamValue.getValue() != null) {
 							CompanyTeam ccompanyTeam = (com.bpt.entity.CompanyTeam) TeamValue.getValue();
@@ -1293,19 +1297,18 @@ public class ContractDetailMainView extends CustomComponent {
 
 								j++;
 								continue;
-							}else
+							} else
 								i++;
 						}
 					}
-					//j大于零且i等于零，说名当前Int. BU值没有包含在trader所在的组中，需重新添加
-					if(j>0 && i==0){
+					// j大于零且i等于零，说名当前Int. BU值没有包含在trader所在的组中，需重新添加
+					if (j > 0 && i == 0) {
 						TeamValue.setValue(null);
 						TeamContainer.removeAllItems();
 						TeamContainer.addAll(teams);
 					}
 
 				}
-
 
 				// 设置标题
 				for (CompanyTeam team : teams) {
@@ -1338,11 +1341,57 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(OperationUserValue, 5, 5);
 
 		// ****************************** Line 7 *****************************
-		// zcx最后付款日期 
-		Label paymentDueDate = new Label("paymentDueDate:");
+		// Payment Terms
+		Label PaymentTerms = new Label("Payment Terms:");
+		PaymentTerms.addStyleName("erp-form-label");
+		PaymentTermsValue = new ComboBox();
+		PaymentTermsValue.setRequired(true);
+		PaymentTermsValue.setRequiredError("Payment Terms can not be null.");
+		PaymentTermsValue.addStyleName("erp-form-control");
+		ItemGroup PaymentTermsValueGroup = new ItemGroup();
+		PaymentTermsValueGroup.setId(ItemConstants.GROUP_PAYMENT_TERM);
+		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
+		BeanItemContainer<Item> PaymentTermsValueContainer = new BeanItemContainer<Item>(Item.class);
+		PaymentTermsValueContainer.addAll(PaymentTermsValueList);
+		PaymentTermsValue.setContainerDataSource(PaymentTermsValueContainer);
+		PaymentTermsValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		PaymentTermsValue.setItemCaptionPropertyId("name");
+		PaymentTermsValue.setValue(contract.getPaymentTermId());
+		mainInfo.addComponent(PaymentTerms, 0, 6);
+		mainInfo.addComponent(PaymentTermsValue, 1, 6);
+
+		Label paymentDueDate = new Label();
+
+		Item its = (Item) PaymentTermsValue.getValue();
+		if (its != null) {
+			if (its.getName().equals("L/C")) {
+				paymentDueDate.setValue("latest LC issue date:");
+			} else {
+				paymentDueDate.setValue("latest payment due date:");
+			}
+		} else {
+			paymentDueDate.setValue("latest LC issue date:");
+		}
+
+		PaymentTermsValue.addValueChangeListener(e -> {
+			Item it = (Item) PaymentTermsValue.getValue();
+			if (it != null) {
+				if (it.getName().equals("L/C")) {
+					paymentDueDate.setValue("latest LC issue date:");
+				} else {
+					paymentDueDate.setValue("latest payment due date:");
+				}
+			} else {
+				paymentDueDate.setValue("latest LC issue date:");
+			}
+
+		});
+
+		// zcx最后付款日期
+
 		paymentDueDate.addStyleName("erp-form-label");
-		mainInfo.addComponent(paymentDueDate, 0, 6);
-		
+		mainInfo.addComponent(paymentDueDate, 2, 6);
+
 		HorizontalLayout paymentDueDateLayout = new HorizontalLayout();
 		paymentDueDateLayout.setWidth("250px");
 		paymentDueDatePre = new ComboBox();
@@ -1375,16 +1424,18 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 		VerticalLayout varyLayout = new VerticalLayout();
 		Label dayLabel = new Label("days");
-		
-		paymentDueDateLayout.addComponents(paymentDueDatePre, varyLayout,dayLabel);
-		
+		paymentDueDateLayout.addComponents(paymentDueDatePre, varyLayout, dayLabel);
+
 		paymentDueDateTxt = new TextField();
 		paymentDueDateTxt.setVisible(false);
 		paymentDueDateTxt.setWidth("80px");
 		paymentDueDateTxt.setValue(lastName);
 		paymentDueDateTxt.setRequired(true);
 		paymentDueDateTxt.addValidator(new RegexpValidator("^\\d{1,10}$", "The Days is a positive Integer."));
-		
+
+		varyLayout.addComponent(paymentDueDateTxt);
+		varyLayout.setComponentAlignment(paymentDueDateTxt, Alignment.MIDDLE_LEFT);
+
 		
 		//mainInfo.addComponent(dayLabel, 2 , 6);
 		
@@ -1414,7 +1465,7 @@ public class ContractDetailMainView extends CustomComponent {
 							date = df.parse(str);
 					} catch (java.text.ParseException e1) {
 						e1.printStackTrace();
-					} 
+					}
 					dayLabel.setVisible(false);
 					paymentDueDateDte.setValue(date);
 					paymentDueDateDte.setVisible(true);
@@ -1439,10 +1490,10 @@ public class ContractDetailMainView extends CustomComponent {
 				}
 			}
 		}
-		
-		varyLayout.addComponents( paymentDueDateTxt,paymentDueDateDte);
-		mainInfo.addComponent(paymentDueDateLayout, 1, 6);
-		paymentDueDatePre.addValueChangeListener(e ->{
+
+		varyLayout.addComponents(paymentDueDateTxt, paymentDueDateDte);
+		mainInfo.addComponent(paymentDueDateLayout, 3, 6);
+		paymentDueDatePre.addValueChangeListener(e -> {
 			if (paymentDueDatePre.getValue() != null) {
 				if (paymentDueDatePre.getValue().equals("DD")) {
 					paymentDueDateDte.setVisible(true);
@@ -1451,18 +1502,18 @@ public class ContractDetailMainView extends CustomComponent {
 					dayLabel.setVisible(false);
 					paymentDueDateTxt.setVisible(false);
 					paymentDueDateTxt.setRequired(false);
-				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD")){
+				} else if (paymentDueDatePre.getValue().equals("LD") || paymentDueDatePre.getValue().equals("CD")) {
 					System.out.println("CD/LD");
 					paymentDueDateDte.setVisible(false);
 					paymentDueDateDte.setRequired(false);
-					
+
 					paymentDueDateTxt.setValue("");
 					dayLabel.setVisible(true);
 					paymentDueDateTxt.setVisible(true);
 					paymentDueDateTxt.setRequired(true);
 				}
 			}
-			
+
 		});
 		// Payment Terms
 		Label PaymentTerms = new Label("Payment Terms:");
@@ -1588,11 +1639,11 @@ public class ContractDetailMainView extends CustomComponent {
 		// operation.setComponentAlignment(Submit, Alignment.MIDDLE_LEFT);
 		// operation.setComponentAlignment(Cancel, Alignment.MIDDLE_LEFT);
 		mainInfoPanel.addBottomComponents(commAdd, "left");
-		//恢复
-//		BeanUtils.copyProperties(tmpContract, this.contract);
-	
+		// 恢复
+		// BeanUtils.copyProperties(tmpContract, this.contract);
+
 		initEvent();
-		
+
 	}
 	
 	
@@ -1604,19 +1655,19 @@ public class ContractDetailMainView extends CustomComponent {
 			UpdateMainInfo();
 			mainInfoLayout.removeAllComponents();
 			buildMainInfo();
-			
+
 			initDate(contract);
 
 			mainInfoPanel.removeAllHeaderComponents();
 
 			mainInfoPanel.addHeaderComponents(Edit);
-			
+
 			mainInfoPanel.addHeaderComponents(amend);
 			
 			mainInfoPanel.addHeaderComponents(amendPost);
 
 			mainInfoPanel.addHeaderComponents(overRide);
-			
+
 			mainInfoPanel.addHeaderComponents(ConSubmit);
 
 			mainInfoPanel.addHeaderComponents(ConCancel);
@@ -1639,7 +1690,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(amend);
 			mainInfoPanel.addHeaderComponents(amendPost);
 			mainInfoPanel.addHeaderComponents(overRide);
-			
+
 			mainInfoPanel.addHeaderComponents(ConSubmit);
 
 			mainInfoPanel.addHeaderComponents(ConCancel);
@@ -1718,7 +1769,7 @@ public class ContractDetailMainView extends CustomComponent {
 		contract.setUpdateTime(new Date());
 
 		contract.setOfferConfirmationDate(offerConfirmationDateValue.getValue());
-		
+
 		if (ICounterpartyValue.getValue() == null)
 			contract.setShipCounterpartyId(null);
 		else
@@ -1739,10 +1790,13 @@ public class ContractDetailMainView extends CustomComponent {
 		else
 			contract.setCounterpartyRef(CounterpartyRefValue.getValue());
 		// zcx
-		/*if (paymentDueDatePre.getValue() == null && paymentDueDateTxt.getValue().equals(""))
-			contract.setPaymentDueDate(null);
-		else
-			contract.setPaymentDueDate(paymentDueDatePre.getValue() + paymentDueDateTxt.getValue());*/
+		/*
+		 * if (paymentDueDatePre.getValue() == null &&
+		 * paymentDueDateTxt.getValue().equals(""))
+		 * contract.setPaymentDueDate(null); else
+		 * contract.setPaymentDueDate(paymentDueDatePre.getValue() +
+		 * paymentDueDateTxt.getValue());
+		 */
 		if (paymentDueDatePre.getValue() == null && paymentDueDatePre.getValue().equals(""))
 			contract.setPaymentDueDate(null);
 		else {
@@ -1769,11 +1823,12 @@ public class ContractDetailMainView extends CustomComponent {
 		else
 			contract.setOfferCounterparty((Company) offerCounterpartyValue.getValue());
 
-		/*		if (offerConfirmationDateValue.getValue() == null)
-			contract.setOfferConfirmationDate(null);
-		else
-			contract.setOfferConfirmationDate(offerConfirmationDateValue.getValue());
-		 */		
+		/*
+		 * if (offerConfirmationDateValue.getValue() == null)
+		 * contract.setOfferConfirmationDate(null); else
+		 * contract.setOfferConfirmationDate(offerConfirmationDateValue.getValue
+		 * ());
+		 */
 
 		if (ciqDueDateValue.getValue() != null && !ciqDueDateValue.getValue().equals(""))
 			contract.setCiqDueDate(Integer.parseInt(ciqDueDateValue.getValue()));
@@ -1795,16 +1850,15 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setCostCenter((CompanyTeam) TeamValue.getValue());
 		}
 
-		//如果合同在标注状态 则合同修改时 保存到合同表的amendxml字段中
-		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend){
+		// 如果合同在标注状态 则合同修改时 保存到合同表的amendxml字段中
+		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
 
 			ContractAmend contractAmend = new ContractAmend();
-			BeanUtils.copyProperties(contract, contractAmend );
+			BeanUtils.copyProperties(contract, contractAmend);
 			contractAmendService.save(contractAmend);
-			
-			
-		}else{
-		
+
+		} else {
+
 			contractService.save(contract);
 		}
 
@@ -1912,25 +1966,24 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(contractDate, 1, 3);
 
 		Label OfferConfirmationDate = new Label("Offer Confirmation Date:");
-		//		OfferConfirmationDate.setVisible(false);
+		// OfferConfirmationDate.setVisible(false);
 		OfferConfirmationDate.addStyleName("erp-control-label");
 		mainInfo.addComponent(OfferConfirmationDate, 2, 3);
 		offerConfirmationDate = new Label();
-		//		offerConfirmationDate.setVisible(false);
+		// offerConfirmationDate.setVisible(false);
 		offerConfirmationDate.addStyleName("erp-form-control");
-		
+
 		layoutConfirmationDate = new HorizontalLayout();
-		
+
 		mainInfo.addComponent(layoutConfirmationDate, 3, 3);
 
 		layoutConfirmationDate.addComponent(offerConfirmationDate);
 
-		
-		//录入日期，BE-482
-		Label createDateLabel=new Label("Create Date:");		
+		// 录入日期，BE-482
+		Label createDateLabel = new Label("Create Date:");
 		createDateLabel.addStyleName("erp-control-label");
 		mainInfo.addComponent(createDateLabel, 4, 3);
-		createDate=new Label();
+		createDate = new Label();
 		createDate.addStyleName("erp-form-control");
 		mainInfo.addComponent(createDate, 5, 3);
 
@@ -1955,14 +2008,14 @@ public class ContractDetailMainView extends CustomComponent {
 		Label CiqDueDateLabel = new Label("CIQ Due Date(After NOR):");
 		CiqDueDateLabel.addStyleName("erp-control-label");
 		mainInfo.addComponent(CiqDueDateLabel, 4, 4);
-		
-		/*水平布局*/
+
+		/* 水平布局 */
 		HorizontalLayout horizonLayout = new HorizontalLayout();
 		ciqDueDateLabel = new Label();
 		ciqDueDateLabel.addStyleName("erp-form-control");
 		Label ciqDaysLabel = new Label("days");
 		ciqDueDateLabel.addStyleName("erp-form-control");
-		horizonLayout.addComponents(ciqDueDateLabel,ciqDaysLabel);
+		horizonLayout.addComponents(ciqDueDateLabel, ciqDaysLabel);
 		mainInfo.addComponent(horizonLayout, 5, 4);
 
 		// *********************** Line 6 **************************************
@@ -1991,21 +2044,22 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfo.addComponent(operationUser, 5, 5);
 
 		// *********************** Line 7 **************************************
-		// PaymentDueDate
-		Label PaymentDueDate = new Label("paymentDueDate:");
-		PaymentDueDate.addStyleName("erp-control-label");
-		paymentDueDate = new Label();
-		paymentDueDate.addStyleName("erp-form-control");
-		mainInfo.addComponent(PaymentDueDate, 0, 6);
-		mainInfo.addComponent(paymentDueDate, 1, 6);
-
 		// Payment Terms
 		Label PaymentTerms = new Label("Payment Terms:");
 		PaymentTerms.addStyleName("erp-control-label");
 		paymentTerm = new Label();
 		paymentTerm.addStyleName("erp-form-control");
-		mainInfo.addComponent(PaymentTerms, 2, 6);
-		mainInfo.addComponent(paymentTerm, 3, 6);
+		mainInfo.addComponent(PaymentTerms, 0, 6);
+		mainInfo.addComponent(paymentTerm, 1, 6);
+		
+		
+		// PaymentDueDate
+		PaymentDueDate = new Label();
+		PaymentDueDate.addStyleName("erp-control-label");
+		paymentDueDate = new Label();
+		paymentDueDate.addStyleName("erp-form-control");
+		mainInfo.addComponent(PaymentDueDate, 2, 6);
+		mainInfo.addComponent(paymentDueDate, 3, 6);
 
 		// *********************** Line 8 **************************************
 		// Payment Terms Remarks
@@ -2051,15 +2105,14 @@ public class ContractDetailMainView extends CustomComponent {
 			this.contract = contractService.findById(contract.getId());
 		}
 
-		
-		// 
+		//
 		updateTable();
 		// 初始化主项信息
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 		refName.setValue(contract.getContractId());
 
-		if(contract.getRoleId()!=null)
+		if (contract.getRoleId() != null)
 			role.setValue(contract.getRoleId().getName());
 
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractCancel) {
@@ -2084,194 +2137,193 @@ public class ContractDetailMainView extends CustomComponent {
 
 		offerCounterparty.setContentMode(ContentMode.HTML);
 		offerCounterparty.setValue(null);
-		
-		if (contract.getOfferCounterparty() != null){
+
+		if (contract.getOfferCounterparty() != null) {
 			String txt = contract.getOfferCounterparty().getCompanyCode();
-			if (amendContract!=null){
+			if (amendContract != null) {
 				String amendTxt = amendContract.getOfferCounterparty().getCompanyCode();
 				offerCounterparty.setValue(this.getAmend(txt, amendTxt));
-			}else{
+			} else {
 				offerCounterparty.setValue(txt);
 			}
 		}
 
 		counterparty.setContentMode(ContentMode.HTML);
 		counterparty.setValue(null);
-		if (contract.getCounterpartyId() != null){
+		if (contract.getCounterpartyId() != null) {
 			String txt = contract.getCounterpartyId().getCompanyCode();
-			if (amendContract!=null){
+			if (amendContract != null) {
 				String amendTxt = amendContract.getCounterpartyId().getCompanyCode();
 				counterparty.setValue(this.getAmend(txt, amendTxt));
-			}else{
+			} else {
 				counterparty.setValue(txt);
 			}
 		}
-//			counterparty.setValue(contract.getCounterpartyId().getCompanyCode());
+		// counterparty.setValue(contract.getCounterpartyId().getCompanyCode());
 
 		scounterparty.setContentMode(ContentMode.HTML);
 		scounterparty.setValue(null);
-		if (contract.getShipCounterpartyId() != null){
+		if (contract.getShipCounterpartyId() != null) {
 			String txt = contract.getShipCounterpartyId().getCompanyCode();
-			if (amendContract!=null){
+			if (amendContract != null) {
 				String amendTxt = amendContract.getShipCounterpartyId().getCompanyCode();
 				scounterparty.setValue(this.getAmend(txt, amendTxt));
-			}else{
+			} else {
 				scounterparty.setValue(txt);
 			}
 		}
-//			scounterparty.setValue(contract.getShipCounterpartyId().getCompanyCode());
+		// scounterparty.setValue(contract.getShipCounterpartyId().getCompanyCode());
 
 		icounterparty.setContentMode(ContentMode.HTML);
 		icounterparty.setValue(null);
-		if (contract.getInvoiceCounterpartyId() != null){
+		if (contract.getInvoiceCounterpartyId() != null) {
 			String txt = contract.getInvoiceCounterpartyId().getCompanyCode();
-			if (amendContract!=null){
+			if (amendContract != null) {
 				String amendTxt = amendContract.getInvoiceCounterpartyId().getCompanyCode();
 				icounterparty.setValue(this.getAmend(txt, amendTxt));
-			}else{
+			} else {
 				icounterparty.setValue(txt);
 			}
 		}
-//			icounterparty.setValue(contract.getInvoiceCounterpartyId().getCompanyCode());
+		// icounterparty.setValue(contract.getInvoiceCounterpartyId().getCompanyCode());
 
 		regardCounterparty.setContentMode(ContentMode.HTML);
 		regardCounterparty.setValue(null);
 		if (contract.getRegardCounterpartyId() != null) {
 			String txt = contract.getRegardCounterpartyId().getCompanyNameCn();
-			if (amendContract!=null){
+			if (amendContract != null) {
 				String amendTxt = amendContract.getRegardCounterpartyId().getCompanyNameCn();
 				regardCounterparty.setValue(this.getAmend(txt, amendTxt));
-				
-			}else{
+
+			} else {
 				regardCounterparty.setValue(txt);
-				if (StringUtils.isTrimEmpty(txt)){
+				if (StringUtils.isTrimEmpty(txt)) {
 					regardCounterparty.setValue(contract.getRegardCounterpartyId().getCompanyName());
 				}
 			}
-			//regardCounterparty.setValue(contract.getRegardCounterpartyId().getCompanyNameCn());
+			// regardCounterparty.setValue(contract.getRegardCounterpartyId().getCompanyNameCn());
 
 		}
 
 		broker.setContentMode(ContentMode.HTML);
 		broker.setValue(null);
-		if (contract.getBroker() != null){
+		if (contract.getBroker() != null) {
 
 			String txt = contract.getBroker().getCompanyCode();
-			if (amendContract!=null){
+			if (amendContract != null) {
 				String amendTxt = amendContract.getBroker().getCompanyCode();
 				broker.setValue(this.getAmend(txt, amendTxt));
-			}else{
+			} else {
 				broker.setValue(txt);
 			}
-		
-//			broker.setValue(contract.getBroker().getCompanyCode());
+
+			// broker.setValue(contract.getBroker().getCompanyCode());
 		}
 
 		contractDate.setContentMode(ContentMode.HTML);
 		contractDate.setValue(null);
-		String txt="";
-		String amendTxt="";
-		if (contract.getContractDate() != null){
+		String txt = "";
+		String amendTxt = "";
+		if (contract.getContractDate() != null) {
 			txt = sdf.format(contract.getContractDate());
 		}
-		if (amendContract != null && amendContract.getContractDate()!=null){
+		if (amendContract != null && amendContract.getContractDate() != null) {
 			amendTxt = sdf.format(amendContract.getContractDate());
 		}
-		contractDate.setValue(getAmend(txt,amendTxt));
+		contractDate.setValue(getAmend(txt, amendTxt));
 
-		
 		offerConfirmationDate.setContentMode(ContentMode.HTML);
-		
-		if (contract.getOfferConfirmationDate() != null){
+
+		if (contract.getOfferConfirmationDate() != null) {
 			txt = sdf.format(contract.getOfferConfirmationDate());
 		}
-		if (amendContract != null && amendContract.getOfferConfirmationDate()!=null){
+		if (amendContract != null && amendContract.getOfferConfirmationDate() != null) {
 			amendTxt = sdf.format(amendContract.getOfferConfirmationDate());
 		}
-		offerConfirmationDate.setValue(getAmend(txt,amendTxt));
-		
-	
+		offerConfirmationDate.setValue(getAmend(txt, amendTxt));
+
 		contractType.setContentMode(ContentMode.HTML);
 		createDate.setValue(null);
-		if(contract.getCreateTime()!=null){
+		if (contract.getCreateTime() != null) {
 			createDate.setValue(sdf.format(contract.getCreateTime()));
 		}
 
 		contractType.setValue(null);
-		if (contract.getContractTypeId() != null){
+		if (contract.getContractTypeId() != null) {
 
 			txt = contract.getContractTypeId().getName();
-			if (amendContract!=null){
+			if (amendContract != null) {
 				amendTxt = amendContract.getContractTypeId().getName();
 				contractType.setValue(this.getAmend(txt, amendTxt));
-			}else{
+			} else {
 				contractType.setValue(txt);
 			}
 		}
-//			contractType.setValue(contract.getContractTypeId().getName());
+		// contractType.setValue(contract.getContractTypeId().getName());
 
 		ciqDueDateLabel.setContentMode(ContentMode.HTML);
 		ciqDueDateLabel.setValue(null);
-		
-		if (contract.getCiqDueDate() != null){
+
+		if (contract.getCiqDueDate() != null) {
 			txt = contract.getCiqDueDate().toString();
-//			ciqDueDateLabel.setValue(contract.getCiqDueDate().toString());
+			// ciqDueDateLabel.setValue(contract.getCiqDueDate().toString());
 		}
-		
-		if (amendContract != null && amendContract.getCiqDueDate()!=null){
+
+		if (amendContract != null && amendContract.getCiqDueDate() != null) {
 			amendTxt = amendContract.getCiqDueDate().toString();
 		}
 		ciqDueDateLabel.setValue(this.getAmend(txt, amendTxt));
-		
+
 		trader.setValue(null);
 		trader.setContentMode(ContentMode.HTML);
-		if (contract.getTraderId() != null){
+		if (contract.getTraderId() != null) {
 			txt = contract.getTraderId().getUserid();
-			if (amendContract!=null){
+			if (amendContract != null) {
 				amendTxt = amendContract.getTraderId().getUserid();
 				trader.setValue(this.getAmend(txt, amendTxt));
-			}else{
+			} else {
 				trader.setValue(txt);
 			}
-			
-//			trader.setValue(contract.getTraderId().getUserid());
+
+			// trader.setValue(contract.getTraderId().getUserid());
 		}
 
 		costCenter.setValue(null);
 		costCenter.setContentMode(ContentMode.HTML);
-		
-		if (contract.getCostCenter() != null){
+
+		if (contract.getCostCenter() != null) {
 			txt = contract.getCostCenter().getName();
-			if (amendContract!=null){
+			if (amendContract != null) {
 				amendTxt = amendContract.getCostCenter().getName();
 				costCenter.setValue(this.getAmend(txt, amendTxt));
-			}else{
+			} else {
 				costCenter.setValue(txt);
 			}
-//			costCenter.setValue(contract.getCostCenter().getName());
+			// costCenter.setValue(contract.getCostCenter().getName());
 		}
 
 		operationUser.setValue(null);
 		operationUser.setContentMode(ContentMode.HTML);
-		if (contract.getOperationUserId() != null){
+		if (contract.getOperationUserId() != null) {
 			txt = contract.getOperationUserId().getUserid();
-			if (amendContract!=null){
+			if (amendContract != null) {
 				amendTxt = amendContract.getOperationUserId().getUserid();
 				operationUser.setValue(this.getAmend(txt, amendTxt));
-			}else{
+			} else {
 				operationUser.setValue(txt);
 			}
-//			operationUser.setValue(contract.getOperationUserId().getUserid());
+			// operationUser.setValue(contract.getOperationUserId().getUserid());
 		}
-        // zcx 初始化显示
+		// zcx 初始化显示
 		paymentDueDate.setValue(null);
 		paymentDueDate.setContentMode(ContentMode.HTML);
-		txt ="";
+		txt = "";
 		amendTxt = "";
 		if (contract.getPaymentDueDate() != null) {
 			String name = contract.getPaymentDueDate();
 			String preName = name.substring(0, 2);
-			String lastName = name.substring(2, name.length());;
+			String lastName = name.substring(2, name.length());
+			;
 			if (preName.equals("LD")) {
 				txt = lastName + " days after B/L Issue Date";
 			} else if (preName.equals("CD")) {
@@ -2280,11 +2332,12 @@ public class ContractDetailMainView extends CustomComponent {
 				txt = "Determine the date " + lastName;
 			}
 		}
-		if (amendContract!=null){
+		if (amendContract != null) {
 			if (amendContract.getPaymentDueDate() != null) {
 				String name = amendContract.getPaymentDueDate();
 				String preName = name.substring(0, 2);
-				String lastName = name.substring(2, name.length());;
+				String lastName = name.substring(2, name.length());
+				;
 				if (preName.equals("LD")) {
 					amendTxt = lastName + " days after B/L Issue Date";
 				} else if (preName.equals("CD")) {
@@ -2292,61 +2345,69 @@ public class ContractDetailMainView extends CustomComponent {
 				} else if (preName.equals("DD")) {
 					amendTxt = "Determine the date " + lastName;
 				}
-			}else{
-				amendTxt=" ";
+			} else {
+				amendTxt = " ";
 			}
 		}
-		
-		
 		paymentDueDate.setValue(this.getAmend(txt, amendTxt));
 
+		
 		paymentTerm.setValue(null);
 		paymentTerm.setContentMode(ContentMode.HTML);
-		if (contract.getPaymentTermId() != null){
+		if (contract.getPaymentTermId() != null) {
 
 			txt = contract.getPaymentTermId().getName();
-			if (amendContract!=null){
+			if (amendContract != null) {
 				amendTxt = amendContract.getPaymentTermId().getName();
 				paymentTerm.setValue(this.getAmend(txt, amendTxt));
-			}else{
+			} else {
 				paymentTerm.setValue(txt);
 			}
-		
-//			paymentTerm.setValue(contract.getPaymentTermId().getName());
-			
+
 		}
+		//根据paymentterm的值来定义label的值sj
+		if (!paymentTerm.getValue().equals("")) {
+			if (paymentTerm.getValue().equals("L/C")) {
+				PaymentDueDate.setValue("latest LC issue date:");
+			} else {
+				PaymentDueDate.setValue("latest payment due date:");
+			}
+		} else {
+			PaymentDueDate.setValue("latest LC issue date:");
+		}
+		
+		
 		paymentTermsRemarksLabel.setValue(null);
 		paymentTermsRemarksLabel.setContentMode(ContentMode.HTML);
-		if (contract.getPaymentTermsRemarks() != null){
+		if (contract.getPaymentTermsRemarks() != null) {
 			txt = contract.getPaymentTermsRemarks();
 		}
-		if (amendContract != null && amendContract.getPaymentTermsRemarks()!=null){
+		if (amendContract != null && amendContract.getPaymentTermsRemarks() != null) {
 			amendTxt = amendContract.getPaymentTermsRemarks();
 		}
 		paymentTermsRemarksLabel.setValue(this.getAmend(txt, amendTxt));
 
 		strategyLabel.setValue(null);
 		strategyLabel.setContentMode(ContentMode.HTML);
-		if (contract.getStrategy() != null){
+		if (contract.getStrategy() != null) {
 			txt = contract.getStrategy();
 		}
-		if (amendContract != null && amendContract.getStrategy()!=null){
+		if (amendContract != null && amendContract.getStrategy() != null) {
 			amendTxt = amendContract.getStrategy();
 		}
 		strategyLabel.setValue(this.getAmend(txt, amendTxt));
-		
 
 		additionalRemarksLabel.setValue(null);
 		additionalRemarksLabel.setContentMode(ContentMode.HTML);
-		if (contract.getAdditionalRemarks() != null){
+		if (contract.getAdditionalRemarks() != null) {
 			txt = contract.getAdditionalRemarks();
 		}
-		if (amendContract != null && amendContract.getAdditionalRemarks()!=null){
+		if (amendContract != null && amendContract.getAdditionalRemarks() != null) {
 			amendTxt = amendContract.getAdditionalRemarks();
 		}
 
 		additionalRemarksLabel.setValue(this.getAmend(txt, amendTxt));
-		
+
 		// 根据合同的状态控制可操作的功能
 		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
@@ -2436,8 +2497,6 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		table.setPageLength(table.getItemIds().size());
-		
-		
 
 		// 初始化子项资源
 		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
@@ -2447,13 +2506,15 @@ public class ContractDetailMainView extends CustomComponent {
 			for (Contractresource resourceItem : resourceList) {
 				List<ContractResourcePriceAmend> amendProvisionalPriceList = null;
 				List<ContractResourcePriceAmend> amendFinalPriceList = null;
-				 ContractresourceAmend amendResource = contractresourceAmendService.findOne(resourceItem.getId());
-				
-				 if (amendResource!=null){
-					 amendProvisionalPriceList = contractResourcePriceAmendService.findByResourceIdType(resourceItem.getId(),ItemConstants.ITEM_PROVISIONAL_PRICE);
-					 amendFinalPriceList = contractResourcePriceAmendService.findByResourceIdType(resourceItem.getId(),ItemConstants.ITEM_FINAL_PRICE);
-				 }
-				
+				ContractresourceAmend amendResource = contractresourceAmendService.findOne(resourceItem.getId());
+
+				if (amendResource != null) {
+					amendProvisionalPriceList = contractResourcePriceAmendService
+							.findByResourceIdType(resourceItem.getId(), ItemConstants.ITEM_PROVISIONAL_PRICE);
+					amendFinalPriceList = contractResourcePriceAmendService.findByResourceIdType(resourceItem.getId(),
+							ItemConstants.ITEM_FINAL_PRICE);
+				}
+
 				SimpleDateFormat sdfhms = new SimpleDateFormat("yyyy-MM-dd");
 				// 自定义容器
 				ERPPanel commodityInfoPanel = new ERPPanel();
@@ -2464,9 +2525,9 @@ public class ContractDetailMainView extends CustomComponent {
 						&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
 					StringBuffer sb = new StringBuffer();
 					sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef())
-					.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
-							: resourceItem.getCounterpartyResource().getResourceRef())
-					.append(">");
+							.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
+									: resourceItem.getCounterpartyResource().getResourceRef())
+							.append(">");
 
 					commodityInfoPanel.setHeader(sb.toString());
 				} else
@@ -2486,17 +2547,18 @@ public class ContractDetailMainView extends CustomComponent {
 				Label CommodityValue = new Label();
 				CommodityValue.setContentMode(ContentMode.HTML);
 				String commodityTxt = "";
-				if (resourceItem.getCommodity() != null && resourceItem.getCommodity().getGroup() != null){
+				if (resourceItem.getCommodity() != null && resourceItem.getCommodity().getGroup() != null) {
 					commodityTxt = resourceItem.getCommodity().getGroup().getName();
-//					CommodityValue.setValue(resourceItem.getCommodity().getGroup().getName());
+					// CommodityValue.setValue(resourceItem.getCommodity().getGroup().getName());
 				}
-				
-				if (amendResource!=null&&amendResource.getCommodity()!=null&&amendResource.getCommodity().getGroup()!=null&&!commodityTxt.equals("")){
+
+				if (amendResource != null && amendResource.getCommodity() != null
+						&& amendResource.getCommodity().getGroup() != null && !commodityTxt.equals("")) {
 					commodityTxt = this.getAmend(commodityTxt, amendResource.getCommodity().getGroup().getName());
 				}
-				
+
 				CommodityValue.setValue(commodityTxt);
-				
+
 				CommodityValue.addStyleName("erp-form-control");
 
 				Label Brand = new Label("Brand:");
@@ -2504,10 +2566,10 @@ public class ContractDetailMainView extends CustomComponent {
 				Label BrandValue = new Label();
 				BrandValue.setContentMode(ContentMode.HTML);
 
-				if (resourceItem.getCommodity() != null){
+				if (resourceItem.getCommodity() != null) {
 					txt = resourceItem.getCommodity().getName();
-					amendTxt="";
-					if (amendResource!=null&&amendResource.getCommodity()!=null){
+					amendTxt = "";
+					if (amendResource != null && amendResource.getCommodity() != null) {
 						amendTxt = amendResource.getCommodity().getName();
 					}
 					BrandValue.setValue(this.getAmend(txt, amendTxt));
@@ -2519,37 +2581,34 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityNameCn.addStyleName("erp-control-label");
 				Label commodityNameCnValue = new Label(resourceItem.getCommodity()==null?"":resourceItem.getCommodity().getCnName());
 				commodityNameCnValue.addStyleName("erp-form-control");
-				
-				
-				
+
 				Label Quantity = new Label("Quantity:");
 				Quantity.addStyleName("erp-control-label");
 				Label QuantityValue = new Label(NumberUtils.doubleToString(new Double(resourceItem.getQuantity())));
 				QuantityValue.addStyleName("erp-form-control");
-				
+
 				String quantityTxt = resourceItem.getQuantity().toString();
 				QuantityValue.setContentMode(ContentMode.HTML);
-				
+
 				QuantityValue.setValue(quantityTxt);
-				
-				if (amendResource!=null&&amendResource.getQuantity()!=null&&!amendResource.getQuantity().equals(resourceItem.getQuantity())){
+
+				if (amendResource != null && amendResource.getQuantity() != null
+						&& !amendResource.getQuantity().equals(resourceItem.getQuantity())) {
 					QuantityValue.setValue(this.getAmend(quantityTxt, amendResource.getQuantity().toString()));
 				}
-				
-				
+
 				Label Tolerance = new Label();
 				Tolerance.setContentMode(ContentMode.HTML);
-				
+
 				txt = "+" + new Double(resourceItem.getTolerancePlus()).toString() + "%/-"
 						+ new Double(resourceItem.getToleranceMinus()).toString() + "%";
 				amendTxt = "";
-				if (amendResource!=null){
-					amendTxt =  "+" + new Double(amendResource.getTolerancePlus()).toString() + "%/-"
+				if (amendResource != null) {
+					amendTxt = "+" + new Double(amendResource.getTolerancePlus()).toString() + "%/-"
 							+ new Double(amendResource.getToleranceMinus()).toString() + "%";
 				}
 				Tolerance.setValue(this.getAmend(txt, amendTxt));
-				
-				
+
 				Tolerance.addStyleName("erp-form-control");
 
 				// ************* Line 3 *****************
@@ -2558,27 +2617,27 @@ public class ContractDetailMainView extends CustomComponent {
 				Label unit = new Label();
 				unit.setContentMode(ContentMode.HTML);
 				txt = resourceItem.getUint() == null ? "" : resourceItem.getUint().getName();
-				amendTxt  ="";
-				
-				if (amendResource!=null){
+				amendTxt = "";
+
+				if (amendResource != null) {
 					amendTxt = amendResource.getUint() == null ? " " : amendResource.getUint().getName();
 				}
 				unit.setValue(this.getAmend(txt, amendTxt));
-				
+
 				unit.addStyleName("erp-form-control");
 
 				Label currency = new Label("Currency:");
 				currency.addStyleName("erp-control-label");
 				Label cuurencyValue = new Label();
 				cuurencyValue.setContentMode(ContentMode.HTML);
-				
+
 				txt = resourceItem.getCurrency() == null ? "" : resourceItem.getCurrency().getName();
-				amendTxt ="";
-				if (amendResource!=null){
+				amendTxt = "";
+				if (amendResource != null) {
 					amendTxt = amendResource.getCurrency() == null ? " " : amendResource.getCurrency().getName();
 				}
 				cuurencyValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				cuurencyValue.addStyleName("erp-form-control");
 
 				// ************* Line 4 *****************
@@ -2589,11 +2648,11 @@ public class ContractDetailMainView extends CustomComponent {
 				priceshortformValue.setContentMode(ContentMode.HTML);
 				txt = resourceItem.getPriceDetail();
 				amendTxt = "";
-				if (amendResource!=null){
+				if (amendResource != null) {
 					amendTxt = amendResource.getPriceDetail();
 				}
 				priceshortformValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				priceshortformValue.addStyleName("erp-form-control");
 
 				// ************* Line 5 *****************
@@ -2602,12 +2661,12 @@ public class ContractDetailMainView extends CustomComponent {
 				Label priceformulaValue = new Label();
 				amendTxt = "";
 				txt = resourceItem.getPriceFormula();
-				if (amendResource!=null){
+				if (amendResource != null) {
 					amendTxt = amendResource.getPriceFormula();
 				}
 				priceformulaValue.setContentMode(ContentMode.HTML);
 				priceformulaValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				priceformulaValue.addStyleName("erp-form-control");
 
 				// ************* Line 6 *****************
@@ -2619,39 +2678,39 @@ public class ContractDetailMainView extends CustomComponent {
 				laycanStartDateValue.setContentMode(ContentMode.HTML);
 				txt = "";
 				amendTxt = "";
-				if (resourceItem.getLaycanStartDate() != null){
+				if (resourceItem.getLaycanStartDate() != null) {
 					txt = sdfhms.format(resourceItem.getLaycanStartDate());
 				}
-				if (amendResource!=null){
-					if (amendResource.getLaycanStartDate()!=null){
+				if (amendResource != null) {
+					if (amendResource.getLaycanStartDate() != null) {
 						amendTxt = sdfhms.format(amendResource.getLaycanStartDate());
-					}else{
-						amendTxt=" ";
+					} else {
+						amendTxt = " ";
 					}
 				}
 				laycanStartDateValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				laycanStartDateValue.addStyleName("erp-form-control");
 
 				// Laycan End Date
 				Label laycanEndDateLabel = new Label("Laycan End Date:");
 				laycanEndDateLabel.addStyleName("erp-control-label");
-				Label laycanEndDateValue =  new Label();
+				Label laycanEndDateValue = new Label();
 				laycanEndDateValue.setContentMode(ContentMode.HTML);
 				txt = "";
 				amendTxt = "";
-				if (resourceItem.getLaycanEndDate() != null){
+				if (resourceItem.getLaycanEndDate() != null) {
 					txt = sdfhms.format(resourceItem.getLaycanEndDate());
 				}
-				if (amendResource!=null){
-					if (amendResource.getLaycanEndDate()!=null){
-						amendTxt =  sdfhms.format(amendResource.getLaycanEndDate());
-					}else{
-						amendTxt=" ";
+				if (amendResource != null) {
+					if (amendResource.getLaycanEndDate() != null) {
+						amendTxt = sdfhms.format(amendResource.getLaycanEndDate());
+					} else {
+						amendTxt = " ";
 					}
 				}
 				laycanEndDateValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				laycanEndDateValue.addStyleName("erp-form-control");
 
 				// ************* Line 7 *****************
@@ -2659,17 +2718,17 @@ public class ContractDetailMainView extends CustomComponent {
 				Label loadPortLabel = new Label("Load Port:");
 				loadPortLabel.addStyleName("erp-control-label");
 				Label loadPortValue = new Label();
-				
+
 				loadPortValue.setContentMode(ContentMode.HTML);
-				
+
 				txt = resourceItem.getLoadPort() == null ? "" : resourceItem.getLoadPort().getName();
 				amendTxt = "";
-				if (amendResource!=null){
-					amendTxt =  resourceItem.getLoadPort() == null ? " " : resourceItem.getLoadPort().getName();
+				if (amendResource != null) {
+					amendTxt = resourceItem.getLoadPort() == null ? " " : resourceItem.getLoadPort().getName();
 				}
-				
-				loadPortValue.setValue(this.getAmend(txt , amendTxt));
-				
+
+				loadPortValue.setValue(this.getAmend(txt, amendTxt));
+
 				loadPortValue.addStyleName("erp-form-control");
 
 				// Load Start Date
@@ -2700,15 +2759,16 @@ public class ContractDetailMainView extends CustomComponent {
 				dischargingPortLabel.addStyleName("erp-control-label");
 				Label dischargingPortValue = new Label();
 				dischargingPortValue.setContentMode(ContentMode.HTML);
-				
+
 				txt = resourceItem.getDischargingPort() == null ? "" : resourceItem.getDischargingPort().getName();
 				amendTxt = "";
-				
-				if (amendResource!=null){
-					amendTxt = amendResource.getDischargingPort() == null ? " " : amendResource.getDischargingPort().getName();
+
+				if (amendResource != null) {
+					amendTxt = amendResource.getDischargingPort() == null ? " "
+							: amendResource.getDischargingPort().getName();
 				}
 				dischargingPortValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				dischargingPortValue.addStyleName("erp-form-control");
 
 				// Discharge End Date
@@ -2731,12 +2791,12 @@ public class ContractDetailMainView extends CustomComponent {
 				incotermsValue.setContentMode(ContentMode.HTML);
 				txt = resourceItem.getIncoterms() == null ? "" : resourceItem.getIncoterms().getName();
 				amendTxt = "";
-				
-				if (amendResource!=null){
+
+				if (amendResource != null) {
 					amendTxt = amendResource.getIncoterms() == null ? " " : amendResource.getIncoterms().getName();
 				}
 				incotermsValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				incotermsValue.addStyleName("erp-form-control");
 				incotermsValue.setWidth("100%");
 
@@ -2745,15 +2805,15 @@ public class ContractDetailMainView extends CustomComponent {
 				settlementLabel.addStyleName("erp-control-label");
 				Label settlementValue = new Label();
 				settlementValue.setContentMode(ContentMode.HTML);
-				
+
 				txt = resourceItem.getSettlement() == null ? "" : resourceItem.getSettlement().getName();
 				amendTxt = "";
-				
-				if (amendResource!=null){
+
+				if (amendResource != null) {
 					amendTxt = amendResource.getSettlement() == null ? " " : amendResource.getSettlement().getName();
 				}
 				settlementValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				settlementValue.addStyleName("erp-form-control");
 				settlementValue.setWidth("100%");
 
@@ -2763,12 +2823,12 @@ public class ContractDetailMainView extends CustomComponent {
 				priceUintValue.setContentMode(ContentMode.HTML);
 				txt = resourceItem.getPriceUint() == null ? "" : resourceItem.getPriceUint().getName();
 				amendTxt = "";
-				
-				if (amendResource!=null){
-					amendTxt =  amendResource.getPriceUint() == null ? " " : amendResource.getPriceUint().getName();
+
+				if (amendResource != null) {
+					amendTxt = amendResource.getPriceUint() == null ? " " : amendResource.getPriceUint().getName();
 				}
 				priceUintValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				priceUintValue.addStyleName("erp-form-control");
 				priceUintValue.setWidth("100%");
 
@@ -2778,11 +2838,12 @@ public class ContractDetailMainView extends CustomComponent {
 				feSettlementValue.setContentMode(ContentMode.HTML);
 				txt = resourceItem.getFeSettlement() == null ? "" : resourceItem.getFeSettlement().getName();
 				amendTxt = "";
-				if (amendResource!=null){
-					amendTxt = amendResource.getFeSettlement() == null ? " " : amendResource.getFeSettlement().getName();
+				if (amendResource != null) {
+					amendTxt = amendResource.getFeSettlement() == null ? " "
+							: amendResource.getFeSettlement().getName();
 				}
 				feSettlementValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				feSettlementValue.addStyleName("erp-form-control");
 				feSettlementValue.setWidth("100%");
 
@@ -2790,14 +2851,16 @@ public class ContractDetailMainView extends CustomComponent {
 				chemicalSettlementLabel.addStyleName("erp-control-label");
 				Label chemicalSettlementValue = new Label();
 				chemicalSettlementValue.setContentMode(ContentMode.HTML);
-				txt = resourceItem.getChemicalSettlement() == null ? "": resourceItem.getChemicalSettlement().getName();
+				txt = resourceItem.getChemicalSettlement() == null ? ""
+						: resourceItem.getChemicalSettlement().getName();
 				amendTxt = "";
-				if (amendResource!=null){
-					amendTxt = amendResource.getChemicalSettlement() == null ? " ": amendResource.getChemicalSettlement().getName();
+				if (amendResource != null) {
+					amendTxt = amendResource.getChemicalSettlement() == null ? " "
+							: amendResource.getChemicalSettlement().getName();
 				}
-				
+
 				chemicalSettlementValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				chemicalSettlementValue.addStyleName("erp-form-control");
 				chemicalSettlementValue.setWidth("100%");
 
@@ -2810,7 +2873,7 @@ public class ContractDetailMainView extends CustomComponent {
 				isFloorPriceValue.addStyleName("erp-checkbox");
 				isFloorPriceValue.setWidth("100%");
 				isFloorPriceValue
-				.setValue(resourceItem.getIsFloorPrice() == null ? false : resourceItem.getIsFloorPrice());
+						.setValue(resourceItem.getIsFloorPrice() == null ? false : resourceItem.getIsFloorPrice());
 
 				// ************* Line 11 *****************
 				// Floor Price Details
@@ -2820,8 +2883,9 @@ public class ContractDetailMainView extends CustomComponent {
 				floorPriceDetailsValue.setContentMode(ContentMode.HTML);
 				txt = resourceItem.getFloorPriceDetails() == null ? "" : resourceItem.getFloorPriceDetails();
 				amendTxt = "";
-				if (amendResource!=null){
-					amendTxt = amendResource.getFloorPriceDetails() == null ? " " : amendResource.getFloorPriceDetails();
+				if (amendResource != null) {
+					amendTxt = amendResource.getFloorPriceDetails() == null ? " "
+							: amendResource.getFloorPriceDetails();
 				}
 				floorPriceDetailsValue.setValue(this.getAmend(txt, amendTxt));
 				floorPriceDetailsValue.addStyleName("erp-form-control");
@@ -2835,12 +2899,12 @@ public class ContractDetailMainView extends CustomComponent {
 				memoValue.setContentMode(ContentMode.HTML);
 				txt = resourceItem.getMemo() == null ? "" : resourceItem.getMemo();
 				amendTxt = "";
-				
-				if (amendResource!=null){
+
+				if (amendResource != null) {
 					amendTxt = amendResource.getMemo() == null ? " " : amendResource.getMemo();
 				}
 				memoValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				memoValue.addStyleName("erp-form-control");
 				memoValue.setWidth("100%");
 
@@ -2852,11 +2916,11 @@ public class ContractDetailMainView extends CustomComponent {
 				txt = resourceItem.getTurntime() == null ? "" : resourceItem.getTurntime();
 				amendTxt = "";
 
-				if (amendResource!=null){
-					amendTxt =  amendResource.getTurntime() == null ? " " : amendResource.getTurntime();
+				if (amendResource != null) {
+					amendTxt = amendResource.getTurntime() == null ? " " : amendResource.getTurntime();
 				}
 				turntimeValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				turntimeLabel.addStyleName("erp-form-control");
 
 				// Demurrage Rate
@@ -2866,8 +2930,9 @@ public class ContractDetailMainView extends CustomComponent {
 				demurrageRateValue.setContentMode(ContentMode.HTML);
 				txt = resourceItem.getDemurrageRate() == null ? "" : resourceItem.getDemurrageRate().toString();
 				amendTxt = "";
-				if (amendResource!=null){
-					amendTxt =  amendResource.getDemurrageRate() == null ? " " : amendResource.getDemurrageRate().toString();
+				if (amendResource != null) {
+					amendTxt = amendResource.getDemurrageRate() == null ? " "
+							: amendResource.getDemurrageRate().toString();
 				}
 				demurrageRateValue.setValue(this.getAmend(txt, amendTxt));
 				demurrageRateLabel.addStyleName("erp-form-control");
@@ -2879,14 +2944,14 @@ public class ContractDetailMainView extends CustomComponent {
 				latestShipmentDateValue.setContentMode(ContentMode.HTML);
 				txt = "";
 				amendTxt = "";
-				if (resourceItem.getLatestShipmentDate() != null){
+				if (resourceItem.getLatestShipmentDate() != null) {
 					txt = sdfhms.format(resourceItem.getLatestShipmentDate());
 				}
-				if (amendResource!=null){
-					if (amendResource.getLatestShipmentDate() != null){
-						amendTxt =  sdfhms.format(amendResource.getLatestShipmentDate());
-					}else{
-						amendTxt=" ";
+				if (amendResource != null) {
+					if (amendResource.getLatestShipmentDate() != null) {
+						amendTxt = sdfhms.format(amendResource.getLatestShipmentDate());
+					} else {
+						amendTxt = " ";
 					}
 				}
 				latestShipmentDateValue.setValue(this.getAmend(txt, amendTxt));
@@ -2896,22 +2961,22 @@ public class ContractDetailMainView extends CustomComponent {
 				// Latest Arrival Date
 				Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Date:");
 				latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
-				Label latestArrivalPeriodDateValue=new Label();
+				Label latestArrivalPeriodDateValue = new Label();
 				latestArrivalPeriodDateValue.setContentMode(ContentMode.HTML);
 				txt = "";
 				amendTxt = "";
-				if (resourceItem.getLatestArrivalPeriodDate() != null){
+				if (resourceItem.getLatestArrivalPeriodDate() != null) {
 					txt = sdfhms.format(resourceItem.getLatestArrivalPeriodDate());
 				}
-				if (amendResource!=null){
-					if (amendResource.getLatestArrivalPeriodDate() != null){
-						amendTxt =  sdfhms.format(amendResource.getLatestArrivalPeriodDate());
-					}else{
-						amendTxt=" ";
+				if (amendResource != null) {
+					if (amendResource.getLatestArrivalPeriodDate() != null) {
+						amendTxt = sdfhms.format(amendResource.getLatestArrivalPeriodDate());
+					} else {
+						amendTxt = " ";
 					}
 				}
 				latestArrivalPeriodDateValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				latestArrivalPeriodDateValue.addStyleName("erp-form-control");
 
 				// latestLcDate
@@ -2924,15 +2989,15 @@ public class ContractDetailMainView extends CustomComponent {
 				if (resourceItem.getLatestLcDate() != null) {
 					txt = sdfhms.format(resourceItem.getLatestLcDate());
 				}
-				if (amendResource!=null){
-					if (amendResource.getLatestLcDate() != null){
-						amendTxt =  sdfhms.format(amendResource.getLatestLcDate());
-					}else{
-						amendTxt=" ";
+				if (amendResource != null) {
+					if (amendResource.getLatestLcDate() != null) {
+						amendTxt = sdfhms.format(amendResource.getLatestLcDate());
+					} else {
+						amendTxt = " ";
 					}
 				}
 				latestLcDateValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				latestLcDateValue.addStyleName("erp-form-control");
 
 				// latestLcDateDesc
@@ -2940,35 +3005,35 @@ public class ContractDetailMainView extends CustomComponent {
 				latestLcDateDescLabel.addStyleName("erp-control-label");
 				Label latestLcDateDescValue = new Label();
 				latestLcDateDescValue.setContentMode(ContentMode.HTML);
-				
+
 				txt = resourceItem.getLatestLcDateDesc() == null ? "" : resourceItem.getLatestLcDateDesc();
 				amendTxt = "";
-				if (amendResource!=null){
+				if (amendResource != null) {
 					amendTxt = amendResource.getLatestLcDateDesc() == null ? " " : amendResource.getLatestLcDateDesc();
 				}
 				latestLcDateDescValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				latestLcDateDescValue.addStyleName("erp-form-control");
 
 				// latestCiqDate
 				Label latestCiqDateLabel = new Label(StringConstants.LATEST_CIQ_DATE);
 				latestCiqDateLabel.addStyleName("erp-control-label");
-				Label latestCiqDateValue= new Label();
+				Label latestCiqDateValue = new Label();
 				latestCiqDateValue.setContentMode(ContentMode.HTML);
 				txt = "";
 				amendTxt = "";
 				if (resourceItem.getLatestCiqDate() != null) {
 					txt = sdfhms.format(resourceItem.getLatestCiqDate());
 				}
-				if (amendResource!=null){
-					if (amendResource.getLatestCiqDate() != null){
-						amendTxt =  sdfhms.format(amendResource.getLatestCiqDate());
-					}else{
-						amendTxt=" ";
+				if (amendResource != null) {
+					if (amendResource.getLatestCiqDate() != null) {
+						amendTxt = sdfhms.format(amendResource.getLatestCiqDate());
+					} else {
+						amendTxt = " ";
 					}
 				}
 				latestCiqDateValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				latestCiqDateValue.addStyleName("erp-form-control");
 
 				// latestCiqDateDesc
@@ -2978,11 +3043,11 @@ public class ContractDetailMainView extends CustomComponent {
 				latestCiqDateDescValue.setContentMode(ContentMode.HTML);
 				txt = resourceItem.getLatestCiqDateDesc() == null ? "" : resourceItem.getLatestCiqDateDesc();
 				amendTxt = "";
-				if (amendResource!=null){
+				if (amendResource != null) {
 					amendTxt = amendResource.getLatestLcDateDesc() == null ? " " : amendResource.getLatestLcDateDesc();
 				}
 				latestCiqDateDescValue.setValue(this.getAmend(txt, amendTxt));
-				
+
 				latestCiqDateDescValue.addStyleName("erp-form-control");
 
 				// preInsurance
@@ -2991,10 +3056,10 @@ public class ContractDetailMainView extends CustomComponent {
 
 				Label preInsuranceGroupValue = new Label();
 				preInsuranceGroupValue.addStyleName("erp-form-control");
-				if(resourceItem.getPreInsurance()!=null && !resourceItem.getPreInsurance().equals("")){
-					if(resourceItem.getPreInsurance().equals("Yes")){
+				if (resourceItem.getPreInsurance() != null && !resourceItem.getPreInsurance().equals("")) {
+					if (resourceItem.getPreInsurance().equals("Yes")) {
 						preInsuranceGroupValue.setValue("Yes");
-					}else if(resourceItem.getPreInsurance().equals("No")){
+					} else if (resourceItem.getPreInsurance().equals("No")) {
 						preInsuranceGroupValue.setValue("No");
 					}
 				}
@@ -3056,14 +3121,13 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(demurrageRateLabel, 2, 15);
 				commodityInfo.addComponent(demurrageRateValue, 3, 15);
 
-
 				commodityInfo.addComponent(latestLcDateDescLabel, 0, 16);
 				commodityInfo.addComponent(latestLcDateDescValue, 1, 16, 3, 16);
 				commodityInfo.addComponent(latestCiqDateDescLabel, 0, 17);
 				commodityInfo.addComponent(latestCiqDateDescValue, 1, 17, 3, 17);
-				if(resourceItem.getContract().getRoleId().getId()==2){
+				if (resourceItem.getContract().getRoleId().getId() == 2) {
 					commodityInfo.addComponent(preInsuranceLabel, 0, 18);
-					commodityInfo.addComponent(preInsuranceGroupValue, 1, 18);	
+					commodityInfo.addComponent(preInsuranceGroupValue, 1, 18);
 				}
 				// commodityLayout.addComponent(commodityInfo);
 				// HorizontalLayout commoperation = new HorizontalLayout();
@@ -3071,9 +3135,10 @@ public class ContractDetailMainView extends CustomComponent {
 				// commoperation.setWidth("100%");
 
 				Table provisionalPriceTable = new Table();
-				
+
 				provisionalPriceTable.addStyleName("erp-table erp-table-striped");
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend&&amendResource!=null&&amendProvisionalPriceList!=null){
+				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+						&& amendResource != null && amendProvisionalPriceList != null) {
 					provisionalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
 				}
 				provisionalPriceTable.setCaption("Provisional Price");
@@ -3086,9 +3151,7 @@ public class ContractDetailMainView extends CustomComponent {
 				provisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
 				provisionalPriceContainer.addAll(contractresourcePriceService
 						.findByContractResourceAndPriceType(resourceItem, provisionalPriceType));
-				
-			
-				
+
 				provisionalPriceTable.setPageLength(provisionalPriceTable.getItemIds().size());
 
 				provisionalPriceTable.setColumnHeader("componentName", "Component Name");
@@ -3111,25 +3174,24 @@ public class ContractDetailMainView extends CustomComponent {
 				provisionalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
 					@Override
 					public Object generateCell(final Table source, final Object itemId, Object columnId) {
-						
-						
-						
+
 						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-						
+
 						HorizontalLayout operationLayout = new HorizontalLayout();
-						Button editBtn=new Button("Edit");
+						Button editBtn = new Button("Edit");
 						editBtn.setStyleName("link");
-						//amend状态下 价格不允许直接修改
-						if (contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmend){
+						// amend状态下 价格不允许直接修改
+						if (contract.getStatusId().getId() != ItemConstants.CONTRACT_STATUS_ContractAmend) {
 							operationLayout.addComponents(editBtn);
 						}
-						editBtn.addClickListener(e->{
-							//confirm状态求privisional price可以修改 BE-493
-							AmendPriceComponentWindow editPriceComponentWindow=new AmendPriceComponentWindow(context);
-							elementData.setResourcePriceQps(resourcePriceQPService.findByContractResourcePrice(elementData));
-							editPriceComponentWindow.initValue(elementData,resourceItem);
+						editBtn.addClickListener(e -> {
+							// confirm状态求privisional price可以修改 BE-493
+							AmendPriceComponentWindow editPriceComponentWindow = new AmendPriceComponentWindow(context);
+							elementData.setResourcePriceQps(
+									resourcePriceQPService.findByContractResourcePrice(elementData));
+							editPriceComponentWindow.initValue(elementData, resourceItem);
 							editPriceComponentWindow.setWidth("1500px");
-							UI.getCurrent().addWindow(editPriceComponentWindow);							
+							UI.getCurrent().addWindow(editPriceComponentWindow);
 						});
 
 						Button viewButton = new Button("View");
@@ -3153,8 +3215,10 @@ public class ContractDetailMainView extends CustomComponent {
 
 				commodityLayout.addComponents(provisionalPriceTable);
 
-				//增加amend以后的数据
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend&&amendResource!=null&&amendProvisionalPriceList!=null&&amendProvisionalPriceList.size()>0){
+				// 增加amend以后的数据
+				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+						&& amendResource != null && amendProvisionalPriceList != null
+						&& amendProvisionalPriceList.size() > 0) {
 					Table amendProvisionalPriceTable = new Table();
 					amendProvisionalPriceTable.addStyleName("erp-table erp-table-striped");
 					amendProvisionalPriceTable.setCaption("Provisional Price");
@@ -3162,22 +3226,21 @@ public class ContractDetailMainView extends CustomComponent {
 					BeanItemContainer<ContractResourcePriceAmend> amendProvisionalPriceContainer = new BeanItemContainer<ContractResourcePriceAmend>(
 							ContractResourcePriceAmend.class);
 					amendProvisionalPriceTable.setContainerDataSource(amendProvisionalPriceContainer);
-	
+
 					Item amendProvisionalPriceType = new Item();
 					amendProvisionalPriceType.setId(ItemConstants.ITEM_PROVISIONAL_PRICE);
-	
-					
-					//在amend状态下 增加显示新的价格信息
+
+					// 在amend状态下 增加显示新的价格信息
 					amendProvisionalPriceContainer.addAll(amendProvisionalPriceList);
-					
+
 					amendProvisionalPriceTable.setPageLength(amendProvisionalPriceTable.getItemIds().size());
-	
+
 					amendProvisionalPriceTable.setColumnHeader("componentName", "Component Name");
 					amendProvisionalPriceTable.setColumnHeader("componentDetail", "Detail");
 					amendProvisionalPriceTable.setColumnHeader("uom", "UOM");
 					amendProvisionalPriceTable.setColumnHeader("precision", "Precision");
 					amendProvisionalPriceTable.setColumnHeader("action", "Action");
-	
+
 					amendProvisionalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
 						@Override
 						public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -3188,23 +3251,23 @@ public class ContractDetailMainView extends CustomComponent {
 								return new Label(elementData.getUomType().getName());
 						}
 					});
-	
+
 					amendProvisionalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
 						@Override
 						public Object generateCell(final Table source, final Object itemId, Object columnId) {
-							
-							
-							
+
 							ContractResourcePriceAmend elementData = (ContractResourcePriceAmend) itemId;
 							ContractResourcePrice element = new ContractResourcePrice();
 							BeanUtils.copyProperties(elementData, element);
 							HorizontalLayout operationLayout = new HorizontalLayout();
 							Button editButton = new Button("View");
 							editButton.addClickListener(e -> {
-								ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
-								List<ResourcePriceQpAmend> amendQps = resourcePriceQpAmendService.findByPriceId(elementData.getId());
+								ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(
+										context);
+								List<ResourcePriceQpAmend> amendQps = resourcePriceQpAmendService
+										.findByPriceId(elementData.getId());
 								List<ResourcePriceQp> qps = new ArrayList<ResourcePriceQp>();
-								for (ResourcePriceQpAmend amendQp:amendQps){
+								for (ResourcePriceQpAmend amendQp : amendQps) {
 									ResourcePriceQp qp = new ResourcePriceQp();
 									BeanUtils.copyProperties(amendQp, qp);
 									qps.add(qp);
@@ -3214,23 +3277,24 @@ public class ContractDetailMainView extends CustomComponent {
 								editPriceComponentWindow.setWidth("1500");
 								UI.getCurrent().addWindow(editPriceComponentWindow);
 							});
-	
+
 							editButton.setStyleName("link");
 							operationLayout.addComponents(editButton);
-	
+
 							return operationLayout;
 						}
 					});
 					amendProvisionalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
 							"action");
-	
+
 					commodityLayout.addComponents(amendProvisionalPriceTable);
-					
-					}
-				
+
+				}
+
 				Table finalPriceTable = new Table();
 				finalPriceTable.addStyleName("erp-table erp-table-striped");
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend&&amendResource!=null&&amendFinalPriceList!=null&&amendFinalPriceList.size()>0){
+				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+						&& amendResource != null && amendFinalPriceList != null && amendFinalPriceList.size() > 0) {
 					finalPriceTable.addStyleName("erp-table erp-table-striped erp-table-border-red");
 				}
 				finalPriceTable.setCaption("Final Price");
@@ -3266,33 +3330,37 @@ public class ContractDetailMainView extends CustomComponent {
 					public Object generateCell(final Table source, final Object itemId, Object columnId) {
 						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
 						HorizontalLayout operationLayout = new HorizontalLayout();
-						
-						Button editBtn=new Button("Edit");
+
+						Button editBtn = new Button("Edit");
 						editBtn.setStyleName("link");
 						operationLayout.addComponents(editBtn);
-						editBtn.addClickListener(e->{
-							//confirm状态求privisional price可以修改 BE-493
-							AmendPriceComponentWindow editPriceComponentWindow=new AmendPriceComponentWindow(context);
-							editPriceComponentWindow.initValue(elementData,resourceItem);
+						editBtn.addClickListener(e -> {
+							// confirm状态求privisional price可以修改 BE-493
+							AmendPriceComponentWindow editPriceComponentWindow = new AmendPriceComponentWindow(context);
+							editPriceComponentWindow.initValue(elementData, resourceItem);
 							editPriceComponentWindow.setWidth("1500px");
-							UI.getCurrent().addWindow(editPriceComponentWindow);							
+							UI.getCurrent().addWindow(editPriceComponentWindow);
 						});
-						
+
 						Button editButton = new Button("View");
 						editButton.addClickListener(e -> {
 							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
-							
+
 							List<ResourcePriceQp> qps = resourcePriceQPService.findByContractResourcePrice(elementData);
 							elementData.setResourcePriceQps(qps);
-							
-//							List<ResourcePriceQpAmend> amendpriceQpList = resourcePriceQpAmendService.findByPriceId(elementData.getId());
-//							List<ResourcePriceQp> resourcePriceQps = new ArrayList<ResourcePriceQp>();
-//							for (ResourcePriceQpAmend priceQpAmend:amendpriceQpList){
-//								ResourcePriceQp priceQp = new ResourcePriceQp();
-//								BeanUtils.copyProperties(priceQpAmend, priceQp);
-//								resourcePriceQps.add(priceQp);
-//							}
-//							elementData.setResourcePriceQps(resourcePriceQps );
+
+							// List<ResourcePriceQpAmend> amendpriceQpList =
+							// resourcePriceQpAmendService.findByPriceId(elementData.getId());
+							// List<ResourcePriceQp> resourcePriceQps = new
+							// ArrayList<ResourcePriceQp>();
+							// for (ResourcePriceQpAmend
+							// priceQpAmend:amendpriceQpList){
+							// ResourcePriceQp priceQp = new ResourcePriceQp();
+							// BeanUtils.copyProperties(priceQpAmend, priceQp);
+							// resourcePriceQps.add(priceQp);
+							// }
+							// elementData.setResourcePriceQps(resourcePriceQps
+							// );
 
 							editPriceComponentWindow.initValue(elementData);
 							editPriceComponentWindow.setWidth("1500");
@@ -3309,9 +3377,10 @@ public class ContractDetailMainView extends CustomComponent {
 
 				commodityLayout.addComponents(finalPriceTable);
 
-				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend&&amendResource!=null&&amendFinalPriceList!=null&&amendFinalPriceList.size()>0){
-					
-					//amend以后的数据展示
+				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend
+						&& amendResource != null && amendFinalPriceList != null && amendFinalPriceList.size() > 0) {
+
+					// amend以后的数据展示
 					Table amendFinalPriceTable = new Table();
 					amendFinalPriceTable.addStyleName("erp-table erp-table-striped");
 					amendFinalPriceTable.setCaption("Final Price");
@@ -3324,13 +3393,13 @@ public class ContractDetailMainView extends CustomComponent {
 					amendFinalPriceTable.setColumnHeader("uom", "UOM");
 					amendFinalPriceTable.setColumnHeader("precision", "Precision");
 					amendFinalPriceTable.setColumnHeader("action", "Action");
-	
+
 					amendFinalPriceContainer.addAll(amendFinalPriceList);
-					
+
 					Item amendFinalPriceType = new Item();
 					amendFinalPriceType.setId(ItemConstants.ITEM_FINAL_PRICE);
 					amendFinalPriceTable.setPageLength(amendFinalPriceTable.getItemIds().size());
-	
+
 					amendFinalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
 						@Override
 						public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -3341,51 +3410,55 @@ public class ContractDetailMainView extends CustomComponent {
 								return new Label();
 						}
 					});
-	
+
 					amendFinalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
 						@Override
 						public Object generateCell(final Table source, final Object itemId, Object columnId) {
 							ContractResourcePriceAmend amendElementData = (ContractResourcePriceAmend) itemId;
 							ContractResourcePrice elementData = new ContractResourcePrice();
 							BeanUtils.copyProperties(amendElementData, elementData);
-							
+
 							HorizontalLayout operationLayout = new HorizontalLayout();
 							Button editButton = new Button("View");
 							editButton.addClickListener(e -> {
-								ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
-								List<ResourcePriceQpAmend> amendpriceQpList = resourcePriceQpAmendService.findByPriceId(elementData.getId());
+								ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(
+										context);
+								List<ResourcePriceQpAmend> amendpriceQpList = resourcePriceQpAmendService
+										.findByPriceId(elementData.getId());
 
 								List<ResourcePriceQp> resourcePriceQps = new ArrayList<ResourcePriceQp>();
-								for (ResourcePriceQpAmend priceQpAmend:amendpriceQpList){
+								for (ResourcePriceQpAmend priceQpAmend : amendpriceQpList) {
 									ResourcePriceQp priceQp = new ResourcePriceQp();
 									BeanUtils.copyProperties(priceQpAmend, priceQp);
 									resourcePriceQps.add(priceQp);
 								}
-								
-								elementData.setResourcePriceQps(resourcePriceQps );
+
+								elementData.setResourcePriceQps(resourcePriceQps);
 								editPriceComponentWindow.initValue(elementData);
 								editPriceComponentWindow.setWidth("1500");
 								UI.getCurrent().addWindow(editPriceComponentWindow);
 							});
-	
+
 							editButton.setStyleName("link");
 							operationLayout.addComponents(editButton);
-	
+
 							return operationLayout;
 						}
 					});
-					amendFinalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision", "action");
-	
+					amendFinalPriceTable.setVisibleColumns("componentName", "componentDetail", "uom", "precision",
+							"action");
+
 					commodityLayout.addComponents(amendFinalPriceTable);
 				}
-				
+
 				// 草稿状态的 合同/意向 下的资源增加 clone按钮、(草稿状态下clone按钮出现、其余状态下不出现)
-				if(contract.getStatusId().getId()== ItemConstants.CONTRACT_STATUS_ContractDraft||contract.getStatusId().getId()== ItemConstants.CONTRACT_STATUS_ContractAmend){
+				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft
+						|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
 					Button btnClone = new Button("Clone");
 					commodityInfoPanel.addHeaderComponents(btnClone);
 					btnClone.addStyleName("erp-btn erp-primary");
 					// Clone按钮的点击事件、
-					btnClone.addClickListener(e ->{
+					btnClone.addClickListener(e -> {
 						UI.getCurrent().addWindow(buildSaveMessageBox(resourceItem));
 					});
 				}
@@ -3398,16 +3471,14 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfoPanel.addHeaderComponents(commEdit);
 				// 子项的编辑按钮
 
-					commEdit.addClickListener(e -> {
-						addShipPartyWindow = new AddCommodityWindow(context);
-						addShipPartyWindow.setWidth("1000");
+				commEdit.addClickListener(e -> {
+					addShipPartyWindow = new AddCommodityWindow(context);
+					addShipPartyWindow.setWidth("1000");
 
-						addShipPartyWindow.initData(resourceItem);
+					addShipPartyWindow.initData(resourceItem);
 
-						UI.getCurrent().addWindow(addShipPartyWindow);
-					});
-
-
+					UI.getCurrent().addWindow(addShipPartyWindow);
+				});
 
 				Button commDel = new Button("Delete");
 				commDel.addStyleName("erp-btn erp-secondary");
@@ -3434,16 +3505,17 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 	}
+
 	// 刷新附件表格
 	private List<Item> updateTable() {
-		List<Item> list =itemService.findByGroup(ItemConstants.GROUP_ATTACHMENT_TYPE);
+		List<Item> list = itemService.findByGroup(ItemConstants.GROUP_ATTACHMENT_TYPE);
 		return list;
 	}
 
 	// zcx 克隆资源
 	private void cloneResource(Contractresource resourceItem) {
 		// 查询出当前资源
-		Contractresource contractresource =	(Contractresource) contractresourceService.findById(resourceItem.getId());
+		Contractresource contractresource = (Contractresource) contractresourceService.findById(resourceItem.getId());
 		contractresource.setId(null);
 		// 生成资源编号
 		String contractResourceCode = contractresourceService.findResourceRef(contract, resourceItem.getCommodity());
@@ -3452,37 +3524,42 @@ public class ContractDetailMainView extends CustomComponent {
 		contractresourceService.save(contractresource);
 
 		// 克隆首款价、尾款价、
-		List<ContractResourcePrice> contractResourcePriceList = contractresourcePriceService.findByContractRresource(resourceItem);
-		for(ContractResourcePrice contractResourcePrice:contractResourcePriceList){
+		List<ContractResourcePrice> contractResourcePriceList = contractresourcePriceService
+				.findByContractRresource(resourceItem);
+		for (ContractResourcePrice contractResourcePrice : contractResourcePriceList) {
 			// 需要先查詢 ResourcePriceQp
-			List<ResourcePriceQp> resourcePriceQpList = resourcePriceQPService.findByContractResourcePrice(contractResourcePrice);
+			List<ResourcePriceQp> resourcePriceQpList = resourcePriceQPService
+					.findByContractResourcePrice(contractResourcePrice);
 
 			contractResourcePrice.setId(null);
 			contractResourcePrice.setContractResource(contractresource);
 			contractresourcePriceService.save(contractResourcePrice);
 
 			// 克隆priceQP、
-			for(ResourcePriceQp resourcePriceQp:resourcePriceQpList){
+			for (ResourcePriceQp resourcePriceQp : resourcePriceQpList) {
 				resourcePriceQp.setId(null);
 				resourcePriceQp.setContractResourcePrice(contractResourcePrice);
-				resourcePriceQPService.save(resourcePriceQp);							
+				resourcePriceQPService.save(resourcePriceQp);
 			}
 
 		}
 		// 克隆后刷新页面
 		refreshCommodity();
 	}
-	public MessageBox buildSaveMessageBox(Contractresource resourceItem){
+
+	public MessageBox buildSaveMessageBox(Contractresource resourceItem) {
 		// 消息提示框
 		MessageBox box = new MessageBox();
 		box.setBtnConfirmIcon();
 		box.setInfo("Are you sure you want to clone the current resource？");
-		box.setYesBtnEvent(e ->{
+		box.setYesBtnEvent(e -> {
 			cloneResource(resourceItem);
 			box.close();
 			NotificationUtil.success("Cloning success!");
 		});
-		box.setNoBtnEvent(e->{box.close();});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
 		return box;
 	}
 
@@ -3504,9 +3581,9 @@ public class ContractDetailMainView extends CustomComponent {
 						&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
 					StringBuffer sb = new StringBuffer();
 					sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef())
-					.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
-							: resourceItem.getCounterpartyResource().getResourceRef())
-					.append(">");
+							.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
+									: resourceItem.getCounterpartyResource().getResourceRef())
+							.append(">");
 
 					commodityInfoPanel.setHeader(sb.toString());
 				} else
@@ -3540,8 +3617,9 @@ public class ContractDetailMainView extends CustomComponent {
 				QuantityValue.addStyleName("erp-form-control");
 				Label Tolerance = new Label("+" + resourceItem.getTolerancePlus() == null ? "0"
 						: NumberUtils.doubleToString(new Double(resourceItem.getTolerancePlus())) + "%/-"
-						+ resourceItem.getToleranceMinus() == null ? "0"
-								: NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus())) + "%");
+								+ resourceItem.getToleranceMinus() == null ? "0"
+										: NumberUtils.doubleToString(new Double(resourceItem.getToleranceMinus()))
+												+ "%");
 				Tolerance.addStyleName("erp-form-control");
 
 				// ************* Line 3 *****************
@@ -3688,7 +3766,7 @@ public class ContractDetailMainView extends CustomComponent {
 				isFloorPriceValue.addStyleName("erp-checkbox");
 				isFloorPriceValue.setWidth("100%");
 				isFloorPriceValue
-				.setValue(resourceItem.getIsFloorPrice() == null ? false : resourceItem.getIsFloorPrice());
+						.setValue(resourceItem.getIsFloorPrice() == null ? false : resourceItem.getIsFloorPrice());
 
 				// ************* Line 11 *****************
 				// Floor Price Details
@@ -3740,16 +3818,16 @@ public class ContractDetailMainView extends CustomComponent {
 					latestArrivalPeriodDateValue = new Label();
 				latestArrivalPeriodDateValue.addStyleName("erp-form-control");
 
-				/*// latestLcDate
-				Label latestLcDateLabel = new Label(StringConstants.LATEST_LC_DATE);
-				latestLcDateLabel.addStyleName("erp-control-label");
-				Label latestLcDateValue;
-				if (resourceItem.getLatestLcDate() == null) {
-					latestLcDateValue = new Label();
-				} else {
-					latestLcDateValue = new Label(sdfhms.format(resourceItem.getLatestLcDate()));
-				}
-				latestLcDateValue.addStyleName("erp-form-control");*/
+				/*
+				 * // latestLcDate Label latestLcDateLabel = new
+				 * Label(StringConstants.LATEST_LC_DATE);
+				 * latestLcDateLabel.addStyleName("erp-control-label"); Label
+				 * latestLcDateValue; if (resourceItem.getLatestLcDate() ==
+				 * null) { latestLcDateValue = new Label(); } else {
+				 * latestLcDateValue = new
+				 * Label(sdfhms.format(resourceItem.getLatestLcDate())); }
+				 * latestLcDateValue.addStyleName("erp-form-control");
+				 */
 
 				// latestLcDateDesc
 				Label latestLcDateDescLabel = new Label(StringConstants.LATEST_LC_DATE_DESC);
@@ -3758,16 +3836,16 @@ public class ContractDetailMainView extends CustomComponent {
 						resourceItem.getLatestLcDateDesc() == null ? "" : resourceItem.getLatestLcDateDesc());
 				latestLcDateDescValue.addStyleName("erp-form-control");
 
-				/*// latestCiqDate
-				Label latestCiqDateLabel = new Label(StringConstants.LATEST_CIQ_DATE);
-				latestCiqDateLabel.addStyleName("erp-control-label");
-				Label latestCiqDateValue;
-				if (resourceItem.getLatestCiqDate() == null) {
-					latestCiqDateValue = new Label();
-				} else {
-					latestCiqDateValue = new Label(sdfhms.format(resourceItem.getLatestCiqDate()));
-				}
-				latestCiqDateValue.addStyleName("erp-form-control");*/
+				/*
+				 * // latestCiqDate Label latestCiqDateLabel = new
+				 * Label(StringConstants.LATEST_CIQ_DATE);
+				 * latestCiqDateLabel.addStyleName("erp-control-label"); Label
+				 * latestCiqDateValue; if (resourceItem.getLatestCiqDate() ==
+				 * null) { latestCiqDateValue = new Label(); } else {
+				 * latestCiqDateValue = new
+				 * Label(sdfhms.format(resourceItem.getLatestCiqDate())); }
+				 * latestCiqDateValue.addStyleName("erp-form-control");
+				 */
 
 				// latestCiqDateDesc
 				Label latestCiqDateDescLabel = new Label(StringConstants.LATEST_CIQ_DATE_DESC);
@@ -3782,10 +3860,10 @@ public class ContractDetailMainView extends CustomComponent {
 
 				Label preInsuranceGroupValue = new Label();
 				preInsuranceGroupValue.addStyleName("erp-form-control");
-				if(resourceItem.getPreInsurance()!=null && !resourceItem.getPreInsurance().equals("")){
-					if(resourceItem.getPreInsurance().equals("Yes")){
+				if (resourceItem.getPreInsurance() != null && !resourceItem.getPreInsurance().equals("")) {
+					if (resourceItem.getPreInsurance().equals("Yes")) {
 						preInsuranceGroupValue.setValue("Yes");
-					}else if(resourceItem.getPreInsurance().equals("No")){
+					} else if (resourceItem.getPreInsurance().equals("No")) {
 						preInsuranceGroupValue.setValue("No");
 					}
 				}
@@ -3844,15 +3922,19 @@ public class ContractDetailMainView extends CustomComponent {
 				commodityInfo.addComponent(turntimeValue, 1, 14);
 				commodityInfo.addComponent(demurrageRateLabel, 2, 14);
 				commodityInfo.addComponent(demurrageRateValue, 3, 14);
-				/*commodityInfo.addComponent(latestLcDateLabel, 0, 15);
-				commodityInfo.addComponent(latestLcDateValue, 1, 15, 3, 15);*/
+				/*
+				 * commodityInfo.addComponent(latestLcDateLabel, 0, 15);
+				 * commodityInfo.addComponent(latestLcDateValue, 1, 15, 3, 15);
+				 */
 				commodityInfo.addComponent(latestLcDateDescLabel, 0, 15);
 				commodityInfo.addComponent(latestLcDateDescValue, 1, 15, 3, 15);
-				/*commodityInfo.addComponent(latestCiqDateLabel, 0, 17);
-				commodityInfo.addComponent(latestCiqDateValue, 1, 17, 3, 17);*/
+				/*
+				 * commodityInfo.addComponent(latestCiqDateLabel, 0, 17);
+				 * commodityInfo.addComponent(latestCiqDateValue, 1, 17, 3, 17);
+				 */
 				commodityInfo.addComponent(latestCiqDateDescLabel, 0, 16);
 				commodityInfo.addComponent(latestCiqDateDescValue, 1, 16, 3, 16);
-				if(resourceItem.getContract().getRoleId().getId()==2){
+				if (resourceItem.getContract().getRoleId().getId() == 2) {
 					commodityInfo.addComponent(preInsuranceLabel, 0, 17);
 					commodityInfo.addComponent(preInsuranceGroupValue, 1, 17);
 				}
@@ -3888,19 +3970,19 @@ public class ContractDetailMainView extends CustomComponent {
 					@Override
 					public Object generateCell(final Table source, final Object itemId, Object columnId) {
 						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
-						HorizontalLayout operationLayout = new HorizontalLayout();		
-						
-						Button editBtn=new Button("Edit");
+						HorizontalLayout operationLayout = new HorizontalLayout();
+
+						Button editBtn = new Button("Edit");
 						editBtn.setStyleName("link");
 						operationLayout.addComponents(editBtn);
-						editBtn.addClickListener(e->{
-							//confirm状态求privisional price可以修改 BE-493
-							AmendPriceComponentWindow editPriceComponentWindow=new AmendPriceComponentWindow(context);
-							editPriceComponentWindow.initValue(elementData,resourceItem);
+						editBtn.addClickListener(e -> {
+							// confirm状态求privisional price可以修改 BE-493
+							AmendPriceComponentWindow editPriceComponentWindow = new AmendPriceComponentWindow(context);
+							editPriceComponentWindow.initValue(elementData, resourceItem);
 							editPriceComponentWindow.setWidth("1500px");
-							UI.getCurrent().addWindow(editPriceComponentWindow);							
+							UI.getCurrent().addWindow(editPriceComponentWindow);
 						});
-						
+
 						Button viewButton = new Button("View");
 						viewButton.addClickListener(e -> {
 							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
@@ -3952,19 +4034,18 @@ public class ContractDetailMainView extends CustomComponent {
 					public Object generateCell(final Table source, final Object itemId, Object columnId) {
 						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
 						HorizontalLayout operationLayout = new HorizontalLayout();
-						
-						Button editBtn=new Button("Edit");
+
+						Button editBtn = new Button("Edit");
 						editBtn.setStyleName("link");
 						operationLayout.addComponents(editBtn);
-						editBtn.addClickListener(e->{
-							//confirm状态求privisional price可以修改 BE-493
-							AmendPriceComponentWindow editPriceComponentWindow=new AmendPriceComponentWindow(context);
-							editPriceComponentWindow.initValue(elementData,resourceItem);
+						editBtn.addClickListener(e -> {
+							// confirm状态求privisional price可以修改 BE-493
+							AmendPriceComponentWindow editPriceComponentWindow = new AmendPriceComponentWindow(context);
+							editPriceComponentWindow.initValue(elementData, resourceItem);
 							editPriceComponentWindow.setWidth("1500px");
-							UI.getCurrent().addWindow(editPriceComponentWindow);							
+							UI.getCurrent().addWindow(editPriceComponentWindow);
 						});
-						
-						
+
 						Button editButton = new Button("View");
 						editButton.addClickListener(e -> {
 							ViewPriceComponentWindow editPriceComponentWindow = new ViewPriceComponentWindow(context);
@@ -3983,12 +4064,12 @@ public class ContractDetailMainView extends CustomComponent {
 
 				commodityLayout.addComponents(finalPriceTable);
 				// zcx 草稿状态的 合同/意向 下的资源增加 clone按钮、(草稿状态下clone按钮出现、其余状态下不出现)
-				if(contract.getStatusId().getId()== ItemConstants.CONTRACT_STATUS_ContractDraft){
+				if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractDraft) {
 					Button btnClone = new Button("Clone");
 					commodityInfoPanel.addHeaderComponents(btnClone);
 					btnClone.addStyleName("erp-btn erp-primary");
 					// Clone按钮的点击事件、
-					btnClone.addClickListener(e ->{
+					btnClone.addClickListener(e -> {
 						UI.getCurrent().addWindow(buildSaveMessageBox(resourceItem));
 					});
 				}
@@ -4014,22 +4095,25 @@ public class ContractDetailMainView extends CustomComponent {
 
 		}
 	}
-	public MessageBox buildDeleteMessageBox(Contractresource resourceItem){
+
+	public MessageBox buildDeleteMessageBox(Contractresource resourceItem) {
 		// 消息删除提示框
 		MessageBox box = new MessageBox();
 		box.setBtnDeleteIcon();
 		box.setInfo("Are you sure you want to delete？");
-		box.setYesBtnEvent(e ->{
+		box.setYesBtnEvent(e -> {
 			box.close();
 			deleteContractResource(resourceItem);
 		});
-		box.setNoBtnEvent(e->{box.close();});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
 		return box;
 	}
-	public void deleteContractResource(Contractresource resourceItem){
 
-		Double useAmount = contractresourceService
-				.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
+	public void deleteContractResource(Contractresource resourceItem) {
+
+		Double useAmount = contractresourceService.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 		if (useAmount != null) {
 			Notification.show("This Resouce has been allocated, Cannot be delete!");
 		} else {
@@ -4042,10 +4126,10 @@ public class ContractDetailMainView extends CustomComponent {
 						.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 				if (CTuseAmount != null) {
 					resourceItem.getCounterpartyResource()
-					.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
+							.setBalQty(resourceItem.getCounterpartyResource().getQuantity() - CTuseAmount);
 				} else {
 					resourceItem.getCounterpartyResource()
-					.setBalQty(resourceItem.getCounterpartyResource().getQuantity());
+							.setBalQty(resourceItem.getCounterpartyResource().getQuantity());
 				}
 				contractresourceService.save(resourceItem.getCounterpartyResource());
 			}
@@ -4054,6 +4138,7 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 	}
+
 	public Contract getContract() {
 		return contract;
 	}
@@ -4084,12 +4169,12 @@ public class ContractDetailMainView extends CustomComponent {
 			for (Contractresource contractresource : contractresourceList) {
 				if (contractresource.getCommodity() == null) {
 					NotificationUtil.error("Commodity of the resource  number " + contractresource.getResourceRef()
-					+ " can not be null");
+							+ " can not be null");
 					return cheResource = false;
 				}
 				if (contractresource.getQuantity() == null || contractresource.getQuantity().equals("")) {
 					NotificationUtil.error("Quantity of the resource  number " + contractresource.getResourceRef()
-					+ " can not be null");
+							+ " can not be null");
 					return cheResource = false;
 				}
 				if (contractresource.getUint() == null) {
@@ -4099,12 +4184,12 @@ public class ContractDetailMainView extends CustomComponent {
 				}
 				if (contractresource.getCurrency() == null) {
 					NotificationUtil.error("Currency of the resource  number " + contractresource.getResourceRef()
-					+ " can not be null");
+							+ " can not be null");
 					return cheResource = false;
 				}
 				if (contractresource.getLoadPort() == null) {
 					NotificationUtil.error("Load Port of the resource  number " + contractresource.getResourceRef()
-					+ "  can not be null");
+							+ "  can not be null");
 					return cheResource = false;
 				}
 				if (contractresource.getDischargingPort() == null) {
@@ -4115,95 +4200,98 @@ public class ContractDetailMainView extends CustomComponent {
 				if (contractresource.getSettlement() == null) {
 
 					NotificationUtil.error("Settlement of the resource  number " + contractresource.getResourceRef()
-					+ " can not be null");
+							+ " can not be null");
 					return cheResource = false;
 				}
-				/*if (contractresource.getDemurrageRate().equals("")) {
-					NotificationUtil.error("DemurrageRate of the resource  number " + contractresource.getResourceRef()
-					+ " can not be null");
-					return cheResource = false;
-				}*/
+				/*
+				 * if (contractresource.getDemurrageRate().equals("")) {
+				 * NotificationUtil.error(
+				 * "DemurrageRate of the resource  number " +
+				 * contractresource.getResourceRef() + " can not be null");
+				 * return cheResource = false; }
+				 */
 			}
 		}
 		return cheResource;
 
 	}
-	
 
-//	/**
-//	 * 获得amend的字符串
-//	 * @param propertyName
-//	 * @return
-//	 */
-//	private String amend(String propertyName){
-////		String amendTxt = getTxtValue(amendContract,propertyName);
-//		String txt = getTxtValue(contract,propertyName);
-//		
-//		return getAmend(txt,"");
-//	}
-	
-	private String getAmend(String txt,String amendTxt){
-		if (amendTxt != null&&!amendTxt.equals("")&&!amendTxt.equals(txt)){
-			return "<span class=\"erp-txt-lineth erp-txt-red\">"+txt+"</span>"+amendTxt;
-		}
-		else {
+	// /**
+	// * 获得amend的字符串
+	// * @param propertyName
+	// * @return
+	// */
+	// private String amend(String propertyName){
+	//// String amendTxt = getTxtValue(amendContract,propertyName);
+	// String txt = getTxtValue(contract,propertyName);
+	//
+	// return getAmend(txt,"");
+	// }
+
+	private String getAmend(String txt, String amendTxt) {
+		if (amendTxt != null && !amendTxt.equals("") && !amendTxt.equals(txt)) {
+			return "<span class=\"erp-txt-lineth erp-txt-red\">" + txt + "</span>" + amendTxt;
+		} else {
 			return txt;
 		}
 	}
-	
+
 	/**
 	 * 获得对象的属性值
+	 * 
 	 * @param contract
 	 * @param property
 	 * @return
 	 */
-//	private String getTxtValue(Contract contract,String property){
-//		if (contract==null){
-//			return "";
-//		}
-//		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-//		PropertyDescriptor descriptor = BeanUtils.getPropertyDescriptor(Contract.class, property);
-//		try {
-//			Object value = descriptor.getReadMethod().invoke(contract);
-//			Class<?> type = descriptor.getPropertyType();
-//			if (value!=null){
-//			
-//				switch (type.getSimpleName()) {
-//				case "String": {
-//					return (String)value;
-//				}
-//				case "int":{
-//					return ""+(int)value;
-//				}
-//				case "Integer": {
-//					return ((Integer)value).toString();
-//				}
-//				case "double":{
-//					return ""+(double)value;
-//				}
-//				case "Double": {
-//					return ((Double)value).toString();
-//				}
-//				case "long":{
-//					return ""+(long)value;
-//				}
-//				case "Long": {
-//					return ((Long)value).toString();
-//				}
-//				case "Date": {
-//					return sdf.format((Date)value);
-//				}
-//				default:{
-//					return  value.toString();
-//				}
-//				}
-//			}
-//			
-//		} catch (IllegalAccessException | IllegalArgumentException | InvocationTargetException e) {
-//			e.printStackTrace();
-//		}
-//		return "";
-//	}
+	// private String getTxtValue(Contract contract,String property){
+	// if (contract==null){
+	// return "";
+	// }
+	// SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+	// PropertyDescriptor descriptor =
+	// BeanUtils.getPropertyDescriptor(Contract.class, property);
+	// try {
+	// Object value = descriptor.getReadMethod().invoke(contract);
+	// Class<?> type = descriptor.getPropertyType();
+	// if (value!=null){
+	//
+	// switch (type.getSimpleName()) {
+	// case "String": {
+	// return (String)value;
+	// }
+	// case "int":{
+	// return ""+(int)value;
+	// }
+	// case "Integer": {
+	// return ((Integer)value).toString();
+	// }
+	// case "double":{
+	// return ""+(double)value;
+	// }
+	// case "Double": {
+	// return ((Double)value).toString();
+	// }
+	// case "long":{
+	// return ""+(long)value;
+	// }
+	// case "Long": {
+	// return ((Long)value).toString();
+	// }
+	// case "Date": {
+	// return sdf.format((Date)value);
+	// }
+	// default:{
+	// return value.toString();
+	// }
+	// }
+	// }
+	//
+	// } catch (IllegalAccessException | IllegalArgumentException |
+	// InvocationTargetException e) {
+	// e.printStackTrace();
+	// }
+	// return "";
+	// }
 	@SuppressWarnings("unchecked")
 	public Boolean checkPrice() {
 		if (commodityLayout == null || commodityLayout.getComponentCount() == 0) {
@@ -4214,8 +4302,8 @@ public class ContractDetailMainView extends CustomComponent {
 		List<ContractResourcePrice> provisionalList = null;
 		List<ContractResourcePrice> finalList = null;
 
-		for (int i = 0; i < commodityLayout.getComponentCount(); ) {
-			if(i >= commodityLayout.getComponentCount()){
+		for (int i = 0; i < commodityLayout.getComponentCount();) {
+			if (i >= commodityLayout.getComponentCount()) {
 				break;
 			}
 
@@ -4267,24 +4355,27 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 			i += j;
-			//submit 合同时不需验证provisional price BE-493
-			/*if (ObjectUtils.isEmpty(provisionalList)) {
-				NotificationUtil.error("Please fill in "+ resourceRef +" Provisional Price.");
-				return false;
-			}*/
+			// submit 合同时不需验证provisional price BE-493
+			/*
+			 * if (ObjectUtils.isEmpty(provisionalList)) {
+			 * NotificationUtil.error("Please fill in "+ resourceRef +
+			 * " Provisional Price."); return false; }
+			 */
 
 			if (ObjectUtils.isEmpty(finalList)) {
-				NotificationUtil.error("Please fill in "+ resourceRef +" Final Price.");
+				NotificationUtil.error("Please fill in " + resourceRef + " Final Price.");
 				return false;
 			}
-			//submit 合同时不需验证provisional price BE-493
-			/*if (!checkPriceDetail(provisionalList)) {
-				NotificationUtil.error(resourceRef +" Provisional Price is not complete, please fill in the complete.");
-				return false;
-			}*/
+			// submit 合同时不需验证provisional price BE-493
+			/*
+			 * if (!checkPriceDetail(provisionalList)) {
+			 * NotificationUtil.error(resourceRef +
+			 * " Provisional Price is not complete, please fill in the complete."
+			 * ); return false; }
+			 */
 
 			if (!checkPriceDetail(finalList)) {
-				NotificationUtil.error(resourceRef +" Final Price is not complete, please fill in the complete.");
+				NotificationUtil.error(resourceRef + " Final Price is not complete, please fill in the complete.");
 				return false;
 			}
 		}
@@ -4305,7 +4396,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 			// 判断是否含有PriceIndex
 			boolean hasNo = hasNoPriceIndex(price.getComponentDetail());
-			if (ObjectUtils.isEmpty(priceQpList) && !hasNo) 
+			if (ObjectUtils.isEmpty(priceQpList) && !hasNo)
 				return false;
 
 			for (ResourcePriceQp qp : priceQpList) {
@@ -4321,14 +4412,14 @@ public class ContractDetailMainView extends CustomComponent {
 	}
 
 	private boolean hasNoPriceIndex(String componentDetail) {
-		StringTokenizer st = new StringTokenizer(componentDetail, "(,)+-*/"); 
-		while(st.hasMoreElements()) {
+		StringTokenizer st = new StringTokenizer(componentDetail, "(,)+-*/");
+		while (st.hasMoreElements()) {
 			String element = st.nextToken().trim();
-			if(!element.equals("Round")&&!element.equals("Max")) {
-				Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");                 
-				if(!pattern.matcher(element).matches()) {
+			if (!element.equals("Round") && !element.equals("Max")) {
+				Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
+				if (!pattern.matcher(element).matches()) {
 					PriceIndex component = priceComponentService.findByComponentCode(element);
-					if(component != null && component.getComponentType().getId() == ItemConstants.ITEM_Market_Index) {
+					if (component != null && component.getComponentType().getId() == ItemConstants.ITEM_Market_Index) {
 						return false;
 					}
 				}
@@ -4337,14 +4428,78 @@ public class ContractDetailMainView extends CustomComponent {
 
 		return true;
 	}
-	
+
 	/**
 	 * BE-342 amend以后 覆盖原有的合同
+	 * 
 	 * @param contract
 	 */
 	@Transactional
 	private void orverRideContract(Contract contract) {
 		this.contractAmendService.orverRideContract(contract.getId());
+
+		int contractId = contract.getId();
+
+		ContractAmend contractAmend = this.contractAmendService.findOne(contractId);
+		if (contractAmend == null) {
+			return;
+		}
+
+		// getPrev Status;
+		ContractStatus prevStatus = contract.getStatusId();
+
+		// 删除原合同中所有的价格 价格QP信息
+
+		List<Contractresource> list = this.contractresourceService.findByContract(contract);
+		for (Contractresource resource : list) {
+			List<ContractResourcePrice> prices = this.contractresourcePriceService.findByContractRresource(resource);
+			for (ContractResourcePrice price : prices) {
+				this.resourcePriceQPService.deleteByContractResourcePrice(price);
+				this.contractresourcePriceService.delete(price);
+			}
+			// this.contractresourceService.delete(resource);
+		}
+
+		// 覆盖主合同信息
+		BeanUtils.copyProperties(contractAmend, contract);
+		contract.setStatusId(prevStatus);
+		this.contractService.save(contract);
+
+		List<Contractresource> resources = this.contractresourceService.findByContract(contract);
+
+		// 覆盖资源价格 价格QP信息
+		for (Contractresource resource : resources) {
+			ContractresourceAmend amendResource = this.contractresourceAmendService.findOne(resource.getId());
+			if (amendResource == null) {
+				continue;
+			}
+			BeanUtils.copyProperties(amendResource, resource);
+			resource = this.contractresourceService.save(resource);
+			List<ContractResourcePriceAmend> amendPrices = this.contractResourcePriceAmendService
+					.findByResourceId(amendResource.getId());
+			for (ContractResourcePriceAmend amendPrice : amendPrices) {
+				ContractResourcePrice price = new ContractResourcePrice();
+				BeanUtils.copyProperties(amendPrice, price);
+				price.setContractResource(resource);
+				price = this.contractresourcePriceService.save(price);
+				List<ResourcePriceQpAmend> amendQpPrices = this.resourcePriceQpAmendService
+						.findByPriceId(amendPrice.getId());
+				for (ResourcePriceQpAmend amendPriceQp : amendQpPrices) {
+					ResourcePriceQp priceQp = new ResourcePriceQp();
+					BeanUtils.copyProperties(amendPriceQp, priceQp);
+					priceQp.setContractResourcePrice(price);
+					this.resourcePriceQPService.save(priceQp);
+				}
+				this.resourcePriceQpAmendService.delete(amendQpPrices);
+			}
+			this.contractResourcePriceAmendService.deleteByResourceId(resource.getId());
+			this.contractresourceAmendService.delete(resource.getId());
+
+		}
+
+		this.contractAmendService.delete(contract.getId());
+
 		this.initDate(contract);
+
 	}
 }
