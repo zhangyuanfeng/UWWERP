@@ -687,18 +687,8 @@ public class ContractApproveView extends CustomComponent {
 
 		paymentTerm.setValue(null);
 		paymentTerm.setContentMode(ContentMode.HTML);
+		
 		if (contract.getPaymentTermId() != null){
-
-		// 根据paymentterm的值来定义label的值sj
-		if (!paymentTerm.getValue().equals("")) {
-			if (paymentTerm.getValue().equals("L/C")) {
-				PaymentDueDate.setValue("latest LC issue date:");
-			} else {
-				PaymentDueDate.setValue("latest payment due date:");
-			}
-		} else {
-			PaymentDueDate.setValue("latest LC issue date:");
-		}
 
 			txt = contract.getPaymentTermId().getName();
 			if (amendContract!=null){
@@ -707,10 +697,20 @@ public class ContractApproveView extends CustomComponent {
 			}else{
 				paymentTerm.setValue(txt);
 			}
-		
-//			paymentTerm.setValue(contract.getPaymentTermId().getName());
 			
+			// 根据paymentterm的值来定义label的值sj
+			if (!paymentTerm.getValue().equals("")) {
+				if (paymentTerm.getValue().equals("L/C")) {
+					PaymentDueDate.setValue("latest LC issue date:");
+				} else {
+				PaymentDueDate.setValue("latest payment due date:");
+				}
+			} else {
+				PaymentDueDate.setValue("latest LC issue date:");
+			}
+//			paymentTerm.setValue(contract.getPaymentTermId().getName());		
 		}
+		
 		paymentTermsRemarksLabel.setValue(null);
 		paymentTermsRemarksLabel.setContentMode(ContentMode.HTML);
 		if (contract.getPaymentTermsRemarks() != null){
@@ -1373,20 +1373,6 @@ public class ContractApproveView extends CustomComponent {
 				commodityInfo.addComponent(turntimeValue, 1, 15);
 				commodityInfo.addComponent(demurrageRateLabel, 2, 15);
 				commodityInfo.addComponent(demurrageRateValue, 3, 15);
-
-				/*
-				 * commodityInfo.addComponent(latestLcDateLabel, 0, 17);
-				 * commodityInfo.addComponent(latestLcDateValue, 1, 17, 3, 17);
-				 */
-				commodityInfo.addComponent(latestLcDateDescLabel, 0, 17);
-				commodityInfo.addComponent(latestLcDateDescValue, 1, 17, 3, 17);
-				/*
-				 * commodityInfo.addComponent(latestCiqDateLabel, 0, 19);
-				 * commodityInfo.addComponent(latestCiqDateValue, 1, 19, 3, 19);
-				 */
-				commodityInfo.addComponent(latestCiqDateDescLabel, 0, 18);
-				commodityInfo.addComponent(latestCiqDateDescValue, 1, 18, 3, 18);
-
 				commodityInfo.addComponent(latestLcDateDescLabel, 0, 16);
 				commodityInfo.addComponent(latestLcDateDescValue, 1, 16, 3, 16);
 				commodityInfo.addComponent(latestCiqDateDescLabel, 0, 17);

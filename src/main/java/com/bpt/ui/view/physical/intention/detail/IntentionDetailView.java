@@ -134,7 +134,7 @@ public class IntentionDetailView extends CustomComponent {
 	// 意向容器
 	private ERPPanel infoPanel;
 
-	private ComboBox offerTypeBox;
+	//private ComboBox offerTypeBox;
 	private DateField offerDateDateField;
 
 	private Label paymentTermLLabel;
@@ -500,7 +500,7 @@ public class IntentionDetailView extends CustomComponent {
 			}
 		});
 
-		// Offer Type
+		/*// Offer Type
 		Label offerTypeLabel = new Label("Offer Type");
 		offerTypeLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(offerTypeLabel, 0, 2);
@@ -514,22 +514,22 @@ public class IntentionDetailView extends CustomComponent {
 		offerTypeBox.setContainerDataSource(offerTypeContainer);
 		offerTypeBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		offerTypeBox.setItemCaptionPropertyId("name");
-		infoGrid.addComponent(offerTypeBox, 1, 2);
+		infoGrid.addComponent(offerTypeBox, 1, 2);*/
 
 		// Offer Date
 		Label offerDateLabel = new Label("Offer Date");
 		offerDateLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(offerDateLabel, 2, 2);
+		infoGrid.addComponent(offerDateLabel, 0, 2);
 		offerDateDateField = new DateField();
 		offerDateDateField.addStyleName("erp-form-control");
 		offerDateDateField.setRequired(true);
 		offerDateDateField.setRequiredError("Offer Date can not be null.");
-		infoGrid.addComponent(offerDateDateField, 3, 2);
+		infoGrid.addComponent(offerDateDateField, 1, 2);
 
 		// Operation User
 		Label operationUserLabel = new Label("Operation User");
 		operationUserLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(operationUserLabel, 4, 2);
+		infoGrid.addComponent(operationUserLabel, 2, 2);
 		operationUserBox = new ComboBox();
 		operationUserBox.addStyleName("erp-form-control");
 		operationUserBox.setRequired(true);
@@ -541,12 +541,12 @@ public class IntentionDetailView extends CustomComponent {
 		operationUserBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		operationUserBox.setItemCaptionPropertyId("userid");
 		operationUserBox.setEnabled(false);
-		infoGrid.addComponent(operationUserBox, 5, 2);
+		infoGrid.addComponent(operationUserBox, 3, 2);
 
 		// Payment Type
 		Label paymentTermLabel = new Label("Payment Type");
 		paymentTermLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(paymentTermLabel, 0, 3);
+		infoGrid.addComponent(paymentTermLabel, 4, 2);
 		paymentTermBox = new ComboBox();
 		paymentTermBox.addStyleName("erp-form-control");
 		List<Item> paymentTermList = itemService.findAll();
@@ -555,12 +555,12 @@ public class IntentionDetailView extends CustomComponent {
 		paymentTermBox.setContainerDataSource(paymentTermContainer);
 		paymentTermBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		paymentTermBox.setItemCaptionPropertyId("name");
-		infoGrid.addComponent(paymentTermBox, 1, 3);
+		infoGrid.addComponent(paymentTermBox, 5, 2);
 
 		// Broker
 		Label brokerLabel = new Label("Broker");
 		brokerLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(brokerLabel, 2, 3);
+		infoGrid.addComponent(brokerLabel, 0, 3);
 		brokerBox = new ComboBox();
 		brokerBox.addStyleName("erp-form-control");
 		List<Company> BrokerValueList = companyService.findByCompanyTypeId(19);
@@ -568,7 +568,7 @@ public class IntentionDetailView extends CustomComponent {
 		BrokerValueContainer.addAll(BrokerValueList);
 		brokerBox.setContainerDataSource(BrokerValueContainer);
 		brokerBox.setItemCaptionPropertyId("companyCode");
-		infoGrid.addComponent(brokerBox, 3, 3);
+		infoGrid.addComponent(brokerBox, 1, 3);
 
 		traderBox.addValueChangeListener(e -> {
 			if (operationUserBox.getValue() == null && traderBox.getValue() != null) {
@@ -662,45 +662,45 @@ public class IntentionDetailView extends CustomComponent {
 		traderLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(traderLLabel, 5, 1);
 
-		// Offer Type
+/*		// Offer Type
 		Label offerTypeLabel = new Label("Offer Type");
 		offerTypeLabel.addStyleName("erp-control-label");
 		infoGrid.addComponent(offerTypeLabel, 0, 2);
 		offerTypeLLabel = new Label();
 		offerTypeLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(offerTypeLLabel, 1, 2);
+		infoGrid.addComponent(offerTypeLLabel, 1, 2);*/
 
 		// Offer Date
 		Label offerDateLabel = new Label("Offer Date");
 		offerDateLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(offerDateLabel, 2, 2);
+		infoGrid.addComponent(offerDateLabel, 0, 2);
 		offerDateLLabel = new Label();
 		offerDateLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(offerDateLLabel, 3, 2);
+		infoGrid.addComponent(offerDateLLabel, 1, 2);
 
 		// Operation User
 		Label operationUserLabel = new Label("Operation User");
 		operationUserLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(operationUserLabel, 4, 2);
+		infoGrid.addComponent(operationUserLabel, 2, 2);
 		operationUserLLabel = new Label();
 		operationUserLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(operationUserLLabel, 5, 2);
+		infoGrid.addComponent(operationUserLLabel, 3, 2);
 
 		// Payment Type
 		Label paymentTermLabel = new Label("Payment Type");
 		paymentTermLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(paymentTermLabel, 0, 3);
+		infoGrid.addComponent(paymentTermLabel, 4, 2);
 		paymentTermLLabel = new Label();
 		paymentTermLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(paymentTermLLabel, 1, 3);
+		infoGrid.addComponent(paymentTermLLabel, 5, 2);
 
 		// Broker
 		Label brokerLabel = new Label("Broker");
 		brokerLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(brokerLabel, 2, 3);
+		infoGrid.addComponent(brokerLabel, 0, 3);
 		brokerLLabel = new Label();
 		brokerLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(brokerLLabel, 3, 3);
+		infoGrid.addComponent(brokerLLabel, 1, 3);
 
 	}
 
@@ -823,7 +823,7 @@ public class IntentionDetailView extends CustomComponent {
 
 		costCenterBox.setValue(contract.getCostCenter());
 
-		offerTypeBox.setValue(contract.getOfferType());
+		//offerTypeBox.setValue(contract.getOfferType());
 		offerDateDateField.setValue(contract.getOfferDate());
 		operationUserBox.setValue(contract.getOperationUserId());
 
@@ -845,12 +845,11 @@ public class IntentionDetailView extends CustomComponent {
 		contract.setContractId(intentionRef.getValue());
 		contract.setRoleId((Item) roleValueBox.getValue());
 		// 状态不修改
-
 		contract.setOfferCounterparty((Company) counterpartyBox.getValue());
 		contract.setCostCenter((CompanyTeam) costCenterBox.getValue());
 		contract.setTraderId((User) traderBox.getValue());
 
-		contract.setOfferType((Item) offerTypeBox.getValue());
+		//contract.setOfferType((Item) offerTypeBox.getValue());
 		contract.setOfferDate(offerDateDateField.getValue());
 		contract.setOperationUserId((User) operationUserBox.getValue());
 
