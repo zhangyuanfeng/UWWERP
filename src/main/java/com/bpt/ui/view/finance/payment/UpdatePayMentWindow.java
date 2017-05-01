@@ -485,7 +485,9 @@ public class UpdatePayMentWindow extends Window {
 			contractPayment = getContractPayment();
 			contractPayment.setPaymentTerm((Item) paymentTermsBox.getValue());
 			contractPayment.setPaymentDate(paymentDateField.getValue());
-			Item status = itemService.findById(38);
+			contractPayment.setUpdateBy(getCurrentUser());
+			contractPayment.setUpdateTime(new Date());
+			Item status = itemService.findById(ItemConstants.ITEM_PAYMENT_COMPLETED);
 			contractPayment.setPaymentStatus(status);
 			contractPaymentService.save(contractPayment);
 
@@ -496,6 +498,12 @@ public class UpdatePayMentWindow extends Window {
 				trustReceipt.setExpireDate(trExpriedDate.getValue());
 				trustReceipt.setCreateUser(getCurrentUser());
 				trustReceipt.setCreateDate(new Date());
+				trustReceipt.setCurrency(contractPayment.getCurrency());
+				trustReceipt.setUsageDate(contractPayment.getPaymentDate());
+				trustReceipt.setUpdateDate(new Date());
+				trustReceipt.setCreateDate(new Date());
+				trustReceipt.setUpdateUser(getCurrentUser());
+				trustReceipt.setCreateUser(getCurrentUser());
 				Item trStatus = itemService.findById(165);
 				trustReceipt.setStatus(trStatus);
 				trustReceipt.setAmount(contractPayment.getAmount());

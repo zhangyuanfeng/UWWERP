@@ -41,6 +41,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
@@ -103,6 +104,10 @@ public class ApprovePriceViewWindow extends Window {
 	private ContractCostService contractCostService;
 
 	private Ladingbill bl;
+	
+	private Double unitPrice;
+	
+	private Double unitAmount;
 
 	@Autowired
 	private RepositoryService repositoryService;
@@ -156,7 +161,7 @@ public class ApprovePriceViewWindow extends Window {
 		costTypeValue = new ComboBox();
 		costTypeValue.setRequired(true);
 		ItemGroup CommodityValueGroup = new ItemGroup();
-		CommodityValueGroup.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
+		CommodityValueGroup.setId(ItemConstants.Group_COST_STAGE);
 		List<Item> CommodityValueList = itemService.findByItemGroup(CommodityValueGroup);
 		BeanItemContainer<Item> CommodityValueContainer = new BeanItemContainer<Item>(Item.class);
 		CommodityValueContainer.addAll(CommodityValueList);
@@ -293,20 +298,38 @@ public class ApprovePriceViewWindow extends Window {
 
 			ContractCost contractCost = new ContractCost();
 			contractCost.setContract(contractResource.getContract());
-			contractCost.setCostType((Item) costTypeValue.getValue());
+			Item costStage = (Item) costTypeValue.getValue();
+			contractCost.setCostStage(costStage);
+			if(costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Provisional){
+				Item costType = itemService.findById(ItemConstants.ITEM_Provisional_Price_Cost);
+				contractCost.setCostType(costType);
+			}else if(costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Advance){
+				Item costType = itemService.findById(ItemConstants.ITEM_Advance_Price_Cost);
+				contractCost.setCostType(costType);
+			}else if(costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Adjustment){
+				Item costType = itemService.findById(ItemConstants.ITEM_Adjustment_Price_Cost);
+				contractCost.setCostType(costType);
+			}else if(costStage.getId() == ItemConstants.ITEM_COSTSTAGE_Final){
+				Item costType = itemService.findById(ItemConstants.ITEM_Final_Price_Cost);
+				contractCost.setCostType(costType);
+			}
+			
 			contractCost.setCompany(contractResource.getContract().getCounterpartyId());
 			contractCost.setDate(new Date());
 			// 产生金额
 			contractCost.setAmount(amount);
 			contractCost.setCurrency(contractResource.getCurrency());
 			contractCost.setContractresource(contractResource);
-			contractCost.setDetail(((Item) costTypeValue.getValue()).getName() + " base on " + QuantityPeriod
+			contractCost.setDetail(contractCost.getCostType().getName() + " base on " + QuantityPeriod
 					+ " quantity and " + ParameterPeriod + " parameter");
 
 			contractCost.setCreateBy(getCurrentUser());
 			contractCost.setCreateTime(new Date());
 			contractCost.setUpdateBy(getCurrentUser());
 			contractCost.setUpdateTime(new Date());
+			
+			contractCost.setUnit_price(unitPrice);
+			contractCost.setQuantity(unitAmount);
 
 			contractCost.setPaymentTerm((Item) paymentModeValue.getValue());
 
@@ -388,6 +411,13 @@ public class ApprovePriceViewWindow extends Window {
 			Double amount = 0.0;
 			Double totalamount = 0.0;
 			Double unit = 1.0;
+			
+			PriceIndex unitWater = priceComponentService.findByComponentCode(StringConstants.WATER);
+			ResourceComponent waterComponent = resourceComponentService
+					.findByContractresourceAndComponentNameAndPriceComponent(
+							contractResourcePrice.getContractResource(),
+							(String) provisionalparameterPeriod, unitWater);
+			
 			if (uom.getValue().toString().equals("Total")) {
 				amount = 1.0;
 			} else {
@@ -400,13 +430,8 @@ public class ApprovePriceViewWindow extends Window {
 							amount = resourceComponent.getValue();
 						}
 					} else {
-						PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
-						ResourceComponent unitComponent = resourceComponentService
-								.findByContractresourceAndComponentNameAndPriceComponent(
-										contractResourcePrice.getContractResource(),
-										(String) provisionalparameterPeriod, unitIndex);
 						amount = (new BigDecimal(
-								resourceComponent.getValue() * ((100 - unitComponent.getValue()) / 100)))
+								resourceComponent.getValue() * ((100 - waterComponent.getValue()) / 100)))
 										.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
 					}
 				}
@@ -423,15 +448,29 @@ public class ApprovePriceViewWindow extends Window {
 					}
 				}
 			}
+			
+			if(resourceItem.getPriceUint().getId()==ItemConstants.ITEM_WMT){
+				unitAmount = resourceComponent.getValue();
+			}else if(resourceItem.getPriceUint().getId()==ItemConstants.ITEM_DMT){
+				unitAmount = (new BigDecimal(
+						resourceComponent.getValue() * ((100 - waterComponent.getValue()) / 100)))
+								.setScale(3, BigDecimal.ROUND_HALF_UP).doubleValue();
+			}
 
 			totalamount = (new BigDecimal(unitvalue * amount * unit))
 					.setScale(new Integer(precision.getValue()), BigDecimal.ROUND_HALF_UP).doubleValue();
 			totalvalue.setValue(decimalFormat.format(totalamount));
 			totalValue = totalValue + totalamount;
 		}
+		
 		totalValue = (new BigDecimal(totalValue)).setScale(2, BigDecimal.ROUND_HALF_UP).doubleValue();
+		
 		amount = totalValue;
+		
+		unitPrice = (new BigDecimal(totalValue/unitAmount)).setScale(4, BigDecimal.ROUND_HALF_UP).doubleValue();
+		
 		provisionaltotalValueLabel.setValue("Total Cost: " + decimalFormat.format(totalValue));
+		
 	}
 
 	private User getCurrentUser() {

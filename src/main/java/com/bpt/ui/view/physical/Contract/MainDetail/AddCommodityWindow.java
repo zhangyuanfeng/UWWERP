@@ -90,9 +90,6 @@ public class AddCommodityWindow extends Window {
 	private ComboBox chemicalSettlementValue;
 	private DateField laycanStartDateValue;
 	private DateField laycanEndDateValue;
-	// private DateField loadStartDateValue;
-	// private DateField loadEndDateValue;
-	// private DateField dischargeEndDateValue;
 	private DateField latestShipmentDateValue;
 	private DateField latestArrivalPeriodDateValue;
 	private TextArea memoValue;
@@ -104,9 +101,7 @@ public class AddCommodityWindow extends Window {
 	private CheckBox isFloorPriceValue;
 	private TextField turntimeValue;
 	private TextField demurrageRateValue;
-	//private DateField latestLcDateValue;
 	private TextArea latestLcDateDescValue;
-	//private DateField latestCiqDateValue;
 	private TextArea latestCiqDateDescValue;
 
 	private Button EdidCounterparty;
@@ -154,10 +149,6 @@ public class AddCommodityWindow extends Window {
 	private PortService portService;
 
 	private Label ResourceRef;
-
-	//private Label AllcateAmount;
-
-	//private TextField AllcateAmountValue;
 
 	private String ResourceOrBatch;
 
@@ -1321,11 +1312,6 @@ public class AddCommodityWindow extends Window {
 		provisionalPriceContainer.removeAllItems();
 		provisionalPriceContainer.addAll(getContractResourcePriceBy(resourceItem, priceType));
 		provisionalPriceTable.setPageLength(provisionalPriceContainer.size());
-		// provisionalPriceContainer.removeItem(elementData);
-		// provisionalPriceTable.setPageLength(provisionalPriceContainer.size());
-		// resourceItem.clearContractResourcePrice();
-		// resourceItem.addContractResourcePrice(provisionalPriceContainer.getItemIds());
-		// resourceItem.addContractResourcePrice(finalPriceContainer.getItemIds());
 	}
 
 	private void initEvent() {
@@ -1340,17 +1326,7 @@ public class AddCommodityWindow extends Window {
 
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
-
-			try {
-				demurrageRateValue.validate();
-			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
-				demurrageRateValue.setValidationVisible(true);
-				submit.setEnabled(true);
-
-				return;
-			}
-
+			
 			String msg = checkDate();
 			if (!StringUtils.isTrimEmpty(msg)) {
 				Notification.show(msg);
@@ -1386,38 +1362,6 @@ public class AddCommodityWindow extends Window {
 			}
 
 			save();
-			/*if (resourceItem.getContract().getRoleId().getId() != 1) {
-				if (contractresourceService.findByResourceRef(CounterpartyResourceValue.getValue()) != null) {
-					if (AllcateAmountValue.getValue().equals("")) {
-						Notification.show("Allocate Amount can not be null.");
-					} else {
-						Double allocateValue = new Double(AllcateAmountValue.getValue());
-						if (allocateValue < 0) {
-							Notification.show("Allocate Amount Cannot Less Than 0");
-							return;
-						} else {
-							Double amount = new Double(
-									QuantityValue.getValue() == null ? "0" : QuantityValue.getValue());
-							if (allocateValue > amount) {
-								Notification.show("Allocate Amount Cannot Greater Than Batch Amount");
-								return;
-							} else if (allocateValue < amount) {
-								Notification.show(
-										"Allocate Amount Less Than Batch Amount, Balance Amount will create a new Batch");
-								QuantityValue.setValue(AllcateAmountValue.getValue());
-								save();
-							} else {
-								save();
-							}
-						}
-					}
-
-				} else {
-					save();
-				}
-			} else {
-				save();
-			}*/
 		});
 		
 		//2222
@@ -1748,6 +1692,8 @@ public class AddCommodityWindow extends Window {
 				resourcecomponent.setEvent(contractShipEvent);
 				resourcecomponent.setPriceComponent(typicalValue.getPriceComponent());
 				resourcecomponent.setValue(new Double(typicalValue.getStandardValue()));
+				resourcecomponent.setMaxValue(new Double(typicalValue.getMaxValue()));
+				resourcecomponent.setMinValue(new Double(typicalValue.getMinValue()));
 				resourcecomponent.setComponentName("Contract Value");
 				resourceComponentService.save(resourcecomponent);
 				if (typicalValue.getPriceComponent().getId() == ItemConstants.PRICE_INDEX_Moisture) {
@@ -2272,14 +2218,6 @@ public class AddCommodityWindow extends Window {
 
 	public void refreshFinalPriceTable(List<ContractResourcePrice> contractResourcePrices) {
 		finalPriceContainer.removeAllItems();
-		// Item finalPriceType =
-		// itemService.findById(ItemConstants.ITEM_FINAL_PRICE);
-		/*
-		 * if (resourceItem != null && resourceItem.getId() == null)
-		 * finalPriceContainer.addAll(contractresourcePriceService
-		 * .findByContractResourceAndPriceType(null, finalPriceType)); else
-		 */
-
 		for (ContractResourcePrice price : contractResourcePrices) {
 			if (price.getPriceType().getId() == ItemConstants.ITEM_FINAL_PRICE) {
 				finalPriceContainer.addItem(price);

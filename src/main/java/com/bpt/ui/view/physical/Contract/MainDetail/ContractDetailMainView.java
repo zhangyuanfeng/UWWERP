@@ -2420,7 +2420,7 @@ public class ContractDetailMainView extends CustomComponent {
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
 			Edit.setVisible(true);
 			amend.setVisible(true);
-			amendPost.setVisible(true);
+			amendPost.setVisible(false);
 			upload.setEnabled(true);
 			StatusSigned.setVisible(true);
 			StatusFulfilled.setVisible(false);
@@ -2432,7 +2432,7 @@ public class ContractDetailMainView extends CustomComponent {
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractSigned) {
 			Edit.setVisible(false);
 			amend.setVisible(true);
-			amendPost.setVisible(true);
+			amendPost.setVisible(false);
 			upload.setEnabled(true);
 			StatusSigned.setVisible(false);
 			ConCancel.setVisible(false);

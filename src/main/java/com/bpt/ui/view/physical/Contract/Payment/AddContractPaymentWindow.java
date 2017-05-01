@@ -659,7 +659,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 			contractPayment.setAmount(
 					new Double(StringUtils.isTrimEmpty(AmountValue.getValue()) ? "0" : AmountValue.getValue()));
-			contractPayment.setCurrency(currencyItem);
+			
+			contractPayment.setCurrency((Item) CurrencyValue.getValue());
 
 			if (PaymentTermsValue.getValue() == null)
 				contractPayment.setPaymentTerm(null);

@@ -203,6 +203,12 @@ public class ItemConstants {
 
 	// 采购费
 	public static final int ITEM_Provisional_Price_Cost = 29;
+	
+	public static final int ITEM_Advance_Price_Cost = 252;
+	
+	public static final int ITEM_Adjustment_Price_Cost = 142;
+	
+	public static final int ITEM_Final_Price_Cost = 144;
 
 	public static final int ITEM_COST_REQUEST = 128;
 
@@ -381,4 +387,9 @@ public class ItemConstants {
 	
 	//BL TRANSFER
 	public static final int ITEM_BL_TRANSFER =183;
+	
+	public static final int ITEM_COSTSTAGE_Advance =307;
+	public static final int ITEM_COSTSTAGE_Provisional =308;
+	public static final int ITEM_COSTSTAGE_Adjustment =309;
+	public static final int ITEM_COSTSTAGE_Final =310;
 }
