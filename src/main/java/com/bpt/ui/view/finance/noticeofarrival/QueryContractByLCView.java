@@ -175,7 +175,18 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				CheckBox chkbox = new CheckBox();
 				chkbox.addValueChangeListener(e -> {
 					if (chkbox.getValue()) {
+						Iterator<LcResourceMapping> stuIter = contractList.iterator();
+						if (stuIter.hasNext()) {
+							LcResourceMapping contract = stuIter.next();
+							if(!contract.getResource().getContract().getId().equals(elementData.getResource().getContract().getId())){
+
+								NotificationUtil.error("Please select the same contract.");
+								chkbox.setValue(false);
+								return;
+							}
+						}
 						contractList.add(elementData);
+
 					} else {
 						Iterator<LcResourceMapping> stuIter = contractList.iterator();
 						while (stuIter.hasNext()) {
@@ -188,7 +199,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				return chkbox;
 			}
 		});
-		
+
 		table.addGeneratedColumn("LCRef", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -432,13 +443,13 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				contractShipmentEvent.setContract(lcResourceMapping.getResource().getContract());
 
 				contractShipmentEvent.setEventTime(new Date());
-				
+
 				Letterofcredit lc = lcResourceMapping.getLetterofcredit();
 
 				contractShipmentEvent.setEventName("Notice of Arrival L/C:"+lc.getLcReference());
-				
+
 				lc.setDocReciveDate(new Date());
-				
+
 				lcService.save(lc);
 
 				// 为每个合同都追加附件
@@ -453,7 +464,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				}
 
 				contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-				
+
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
 						.processDefinitionKey("NoticeOfArrival").latestVersion().singleResult();
 
