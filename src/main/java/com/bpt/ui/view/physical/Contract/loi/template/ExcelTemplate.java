@@ -142,11 +142,13 @@ public class ExcelTemplate implements Template {
 							String iteratorName = matcherStrat.group().split("#")[2];
 							
 							Map<String, List<Map<String, String>>> iteratorMap = (Map<String, List<Map<String, String>>>) map.get(iteratorName);
-							
 							if (!ObjectUtils.isEmpty(iteratorMap)) {
-								List<Map<String, String>> iteratorList = new ArrayList<Map<String, String>>();
-								value = replaceIterator(book, sheet, r, lastRowNum, c, iteratorName, iteratorList);
-								cell.setCellValue(value);
+								List<Map<String, String>> iteratorList = (List<Map<String, String>>) iteratorMap.get(iteratorName);
+								
+								if (!ObjectUtils.isEmpty(iteratorList)) {
+									value = replaceIterator(book, sheet, r, lastRowNum, c, iteratorName, iteratorList);
+									cell.setCellValue(value);
+								}
 							}
 							
 							// 变更 可用的最后一行
@@ -756,22 +758,16 @@ public class ExcelTemplate implements Template {
 			lastR = cra.getLastRow();
 			firstC = cra.getFirstColumn();
 			lastC = cra.getLastColumn();
-
-			int r = firstR;
-			for (;r <= lastR; r ++) {
-				List<Integer[]> rangeCellList = rowForCombineCellList.get(r);
-				
-				Integer[] range = new Integer[]{firstC, lastC};
-				rangeCellList.add(range);
-			}
 			
-			int c = firstC;
-			for (;c <= lastC; c ++) {
-				List<Integer[]> rangeCellList = columnForCombineCellList.get(c);
-				
-				Integer[] range = new Integer[]{firstR, lastR};
-				rangeCellList.add(range);
-			}
+			List<Integer[]> rangeColumnList = rowForCombineCellList.get(firstR);
+			
+			Integer[] range = new Integer[]{firstC, lastC};
+			rangeColumnList.add(range);
+			
+			List<Integer[]> rangeRowList = columnForCombineCellList.get(firstC);
+			
+			range = new Integer[]{firstR, lastR};
+			rangeRowList.add(range);
 		}
 	}
 	
@@ -788,10 +784,9 @@ public class ExcelTemplate implements Template {
 		if (hasSpaceRow)
 			interval += 1;
 		
-		/****************************行变更开始**************************************/
 		// 被复制行
 		List<List<Integer[]>> copy = new ArrayList<List<Integer[]>>();
-		for (int r = copyRowStrat; r <= copyRowEnd; r ++) {
+		for (int r = copyRowStrat; r <= copyRowEnd && r < rowForCombineCellList.size(); r ++) {
 			copy.add(rowForCombineCellList.get(r));
 		}
 		
@@ -805,10 +800,12 @@ public class ExcelTemplate implements Template {
 		rowForCombineCellList.removeAll(move);
 		
 		// 插入复制行
-		for (int i = 0; i<= copyNum; i ++) {
+		for (int i = 0; i< copyNum; i ++) {
 			if (hasSpaceRow)
 				rowForCombineCellList.add(new ArrayList<Integer[]>());
 			rowForCombineCellList.addAll(copy);
+			
+			List<Integer[]> rangeTmpList = null;
 			
 			// 记录复制中 和并行
 			for (List<Integer[]> rangeCellList : columnForCombineCellList) {
@@ -816,47 +813,64 @@ public class ExcelTemplate implements Template {
 					continue ;
 				}
 				
-				for (Integer[] rangeRow : rangeCellList) {
+				rangeTmpList = new ArrayList<Integer[]>();
+				rangeTmpList.addAll(rangeCellList);
+				
+				int r = 0;
+				for (Integer[] rangeRow : rangeTmpList) {
 					if (rangeRow.length < 2) {
+						r ++;
 						continue ;
 					}
 					
-					if (rangeRow[0] < copyRowStrat || rangeRow[1] > copyRowEnd) {
-						rangeRow[1] += interval;
-					} else {
+					if (rangeRow[0] >= copyRowStrat && rangeRow[1] <= copyRowEnd) {
 						Integer[] copyRangeRow = new Integer[2];
+						rangeCellList.add(copyRangeRow);
 						
-						copyRangeRow[0] = rangeRow[0] + interval;
-						copyRangeRow[1] = rangeRow[1] + interval;
+						copyRangeRow[0] = rangeRow[0] + interval * (i + 1);
+						copyRangeRow[1] = rangeRow[1] + interval * (i + 1);
+						
+						if (rangeRow[0] == copyRowStrat && rangeRow[1] == copyRowEnd) {
+							Integer[] rangeRowTmp = rangeCellList.get(r);
+							rangeRowTmp[1] += interval;
+						}
+					} else {
+						Integer[] rangeRowTmp = rangeCellList.get(r);
+						
+						if (rangeRow[0] == copyRowStrat) {
+							if (rangeRow[1] > copyRowEnd) {
+								rangeRowTmp[1] += interval;
+							}
+						} else 
+						if (rangeRow[0] < copyRowStrat) {
+							if (rangeRow[1] <= copyRowStrat) {
+								// 保持不变
+							} else 
+							if (rangeRow[1] < copyRowEnd) {
+								rangeRowTmp[0] = -1;
+								rangeRowTmp[1] += -1;
+							} else {
+								rangeRowTmp[1] += interval;
+							}
+						} else 
+						if (rangeRow[0] >= copyRowEnd) {
+							if (rangeRow[0] == rangeRow[1])
+								rangeRowTmp[0] += interval;
+								
+							rangeRowTmp[1] += interval;
+						} else {
+							rangeRowTmp[0] = -1;
+							rangeRowTmp[1] += -1;
+						}
 					}
+					
+					r ++;
 				}
 			}
 		}
 		
 		// 插入被移动行
 		rowForCombineCellList.addAll(move);
-		/****************************行变更结束**************************************/
-		
-		/****************************列变更开始**************************************/
-		// 新增行数
-		int moveRowNum = interval * copyNum;
-		for (List<Integer[]> rangeCellList : columnForCombineCellList) {
-			if (ObjectUtils.isEmpty(rangeCellList)) {
-				continue ;
-			}
-			
-			for (Integer[] rangeRow : rangeCellList) {
-				if (rangeRow.length < 2) {
-					continue ;
-				}
-				
-				if (rangeRow[0] < changeRowStart) {
-					rangeRow[0] += moveRowNum;
-					rangeRow[1] += moveRowNum;
-				}
-			}
-		}
-		/****************************列变更结束**************************************/
 	}
 	
 	/**
@@ -865,15 +879,9 @@ public class ExcelTemplate implements Template {
 	 * @param changeRowStart
 	 */
 	private void changeCombineCell(Sheet sheet) {
-		// 获取合并单元格集合
-		List<CellRangeAddress> combineCellList = getCombineCellList(sheet);
-		
-		if (ObjectUtils.isEmpty(combineCellList))
-			return ;
-		
-		// 拆分合并单元格
-		for (int i = 0; i < combineCellList.size(); i ++) {
-			 sheet.removeMergedRegion(i) ;
+		// 拆分所有原有合并单元格
+		while (sheet.getNumMergedRegions() > 0) {
+			sheet.removeMergedRegion(0) ;
 		}
 		
 		// 合并单元格
@@ -904,6 +912,10 @@ public class ExcelTemplate implements Template {
 					int firstR = rangeRow[0];
 					int lastR = rangeRow[1];
 					
+					if (firstR == -1 || r != firstR) {
+						continue ;
+					}
+					
 					sheet.addMergedRegion(new CellRangeAddress(firstR, lastR, firstC, lastC));
 				}
 			}
@@ -917,29 +929,33 @@ public class ExcelTemplate implements Template {
 	 * @param combineCellList
 	 * @return
 	 */
-	private CellRangeAddress getCellRangeAddress(Cell cell, List<CellRangeAddress> combineCellList) {
-		if (ObjectUtils.isEmpty(combineCellList))
+	private CellRangeAddress getCellRangeAddress(Sheet sheet, int row, int column) {// 获得一个 sheet 中合并单元格的数量
+		int sheetmergerCount = sheet.getNumMergedRegions();
+		if (sheetmergerCount == 0)
 			return null;
 		
 		int firstC = 0;
 		int lastC = 0;
 		int firstR = 0;
 		int lastR = 0;
-
-		for (CellRangeAddress cra : combineCellList) {
-			// 获得合并单元格的起始行, 结束行, 起始列, 结束列
+		
+		// 遍历合并单元格
+		for (int i = 0; i < sheetmergerCount; i++) {
+			// 获得合并单元格加入list中
+			CellRangeAddress cra = sheet.getMergedRegion(i);
+			
 			firstC = cra.getFirstColumn();
 			lastC = cra.getLastColumn();
 			firstR = cra.getFirstRow();
 			lastR = cra.getLastRow();
 
-			if (cell.getColumnIndex() <= lastC && cell.getColumnIndex() >= firstC) {
-				if (cell.getRowIndex() <= lastR && cell.getRowIndex() >= firstR) {
+			if (row <= lastC && row >= firstC) {
+				if (column <= lastR && column >= firstR) {
 					return cra;
 				}
 			}
 		}
-		
+
 		return null;
 	}
 }

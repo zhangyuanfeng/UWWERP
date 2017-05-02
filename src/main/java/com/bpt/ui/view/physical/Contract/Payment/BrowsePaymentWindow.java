@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Payment;
 
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -29,9 +30,9 @@ import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
-import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @Component
@@ -303,12 +304,13 @@ public class BrowsePaymentWindow extends Window {
 
 	private void download(ContractPayment contractPayment) {
 		// 模版名称
-		String templateName = "PaymentWordTest.docx";
+		String templateName = "PaymentWord20170501.docx";
 		// 模版
 		ContractPaymentTemplate template = (ContractPaymentTemplate) context.getBean(ContractPaymentWordTemplate.class);
 		template.initData(contractPayment, templateName);
 		// 下载源
-		StreamResource contractPaymentResource = new StreamResource(template, templateName);
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+		StreamResource contractPaymentResource = new StreamResource(template, "PaymentWord"+ sdf.format(new Date()) +".docx");
 		FileDownloader downloader = new FileDownloader(contractPaymentResource);
 		downloader.extend(downloadFile);
 	}

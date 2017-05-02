@@ -5,6 +5,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -20,20 +23,32 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 
 import com.bpt.configure.FtpHelper;
 import com.bpt.entity.Company;
+import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
+import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.Item;
+import com.bpt.entity.Ladingbill;
+import com.bpt.entity.Ship;
+import com.bpt.entity.User;
+import com.bpt.entity.UserMemeber;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.service.ContractShipmentEventService;
+import com.bpt.service.UserMemeberService;
 import com.bpt.util.NumberUtils;
+import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 
 @SuppressWarnings("serial")
 @Component
@@ -51,6 +66,10 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 	private ContractInvoiceDetailService contractInvoiceDetailService;
 	@Autowired
 	private CompanyService companyService;
+	@Autowired
+	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private UserMemeberService userMemberService;
 
 	public void initData(ContractPayment contractPayment, String templateName) {
 		this.contractPayment = contractPayment;
@@ -60,7 +79,7 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 	private Map<String, String> buildData() {
 
 		// 重量
-		StringBuffer quantity = new StringBuffer();
+		BigDecimal quantity = new BigDecimal(0);
 		// 商品名称
 		StringBuffer commodityName = new StringBuffer();
 		// 资源编号
@@ -69,6 +88,13 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 		StringBuffer countractRef = new StringBuffer();
 		// 发票编号
 		StringBuffer invoiceRef = new StringBuffer();
+		
+		// 设置船信息
+		Item eventType = new Item();
+		eventType.setId(ItemConstants.ITEM_VESSEL_NOMINATION);
+		Ship ship = null;
+		
+		Date issueDate = null;
 
 		// 获取付款所针对的付款明细
 		List<ContractPaymentDetail> contractPaymentDetails = contractPaymentDetailService
@@ -86,9 +112,25 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 			for (ContractInvoiceDetail contractInvoiceDetail : contractInvoiceDetails) {
 				// 从发票明细中获取费用
 				ContractCost contractCost = contractInvoiceDetail.getContractCost();
+				if (contractCost == null) 
+					continue;
+				
 				// 从费用中获取合同
 				Contract contract = contractCost.getContract();
 				countractRef.append(contract == null ? "" : contract.getContractId()).append("/");
+				
+				if (contractCost.getBl() != null) {
+					Ladingbill bl = contractCost.getBl();
+					if (bl != null) {
+						if (issueDate == null && 
+								bl.getIssueDate() != null)
+							issueDate = bl.getIssueDate();
+						
+						Double weight = bl.getWeight() == null ? 0D : bl.getWeight();
+						
+						quantity = quantity.add(new BigDecimal(weight));
+					}
+				}
 
 				// 从费用中获取资源
 				Contractresource contractresource = contractCost.getContractresource();
@@ -97,21 +139,36 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 					resourceRef.append(contractresource == null ? "" : contractresource.getResourceRef()).append("/");
 					commodityName.append(contractresource == null ? "" : contractresource.getCommodity().getName())
 							.append("/");
+					
+					if (ship == null) {
+						List<ContractShipmentEvent> events = 
+								contractShipmentEventService.findByContractresourceAndEventId(contractresource, eventType);
+						
+						if (!ObjectUtils.isEmpty(events)) {
+							for (ContractShipmentEvent event : events) {
+								if (event.getVessel() != null) {
+									ship = event.getVessel();
+									break;
+								}
+							}
+						}
+					}
 				}
 			}
 		}
 
-		deleteChar(quantity);
 		deleteChar(countractRef);
 		deleteChar(resourceRef);
 		deleteChar(commodityName);
 		deleteChar(invoiceRef);
+		
+		DecimalFormat df = new DecimalFormat("#############0.00####");
 
 		// 将信息转换称Map
 		Map<String, String> contractPaymentMap = new HashMap<>();
 
 		// 生成的子项信息
-		contractPaymentMap.put("${Quantity}", quantity.toString());
+		contractPaymentMap.put("${Quantity}", df.format(quantity));
 		contractPaymentMap.put("${ContractRef}", countractRef.toString());
 		contractPaymentMap.put("${ResourceRef}", resourceRef.toString());
 		contractPaymentMap.put("${CommodityName}", commodityName.toString());
@@ -130,21 +187,39 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 				contractPayment.getCurrency() == null ? "" : contractPayment.getCurrency().getName());
 		contractPaymentMap.put("${Amount}",
 				contractPayment.getAmount() == null ? "" : NumberUtils.doubleToString(contractPayment.getAmount()));
-/*		contractPaymentMap.put("${CounterPartyCode}",
-				contractPayment.getCounterparty() == null ? "" : contractPayment.getCounterparty().getCompanyCode());
-		contractPaymentMap.put("${CounterPartyName}",
-				contractPayment.getCounterparty() == null ? "" : contractPayment.getCounterparty().getCompanyName());
-*/		
+		
 		// BE-349 公司名称统一为 PSU付款联系单
-		contractPaymentMap.put("${CounterPartyCode}", "PSU");
+		contractPaymentMap.put("${CompanyCode}", "PSU");
 		
 		Company PSU = companyService.findByCode("PSU");
-		contractPaymentMap.put("${CounterPartyName}", PSU == null ? "PSU" : PSU.getCompanyName());
+		contractPaymentMap.put("${CompanyName}", PSU == null ? "PSU" : PSU.getCompanyName());
 		
-		// 取值尚未明确的字段
-		contractPaymentMap.put("${Department}", "");
-		contractPaymentMap.put("${ShipName}", "");
-		contractPaymentMap.put("${LadingDate}", "");
+		CompanyDepartment department = null;
+		User requester = contractPayment.getRequester();
+		if (requester != null) {
+			List<UserMemeber> mList = userMemberService.findByUser(requester);
+			
+			if (!ObjectUtils.isEmpty(mList)) {
+				for (UserMemeber memeber : mList) {
+					if (department == null &&
+							memeber.getTeam() != null && memeber.getTeam().getDepartment() != null) {
+						String name = memeber.getTeam().getDepartment().getName();
+						if (name != null && name.toLowerCase().equals("business department")) {
+							department = memeber.getTeam().getDepartment();
+						}
+					}
+				}
+			}
+		}
+		
+		contractPaymentMap.put("${CounterPartyName}",
+				contractPayment.getCounterparty() == null ? "" : contractPayment.getCounterparty().getCompanyName());
+		contractPaymentMap.put("${DueDate}",
+				contractPayment.getPaymentDueDate() == null ? "" : contractPayment.getPaymentDueDate().toString());
+		
+		contractPaymentMap.put("${DepartmentName}", department == null ? "" : StringUtils.ObjectToString(department.getName()));
+		contractPaymentMap.put("${ShipName}", ship == null ? "" : StringUtils.ObjectToString(ship.getName()));
+		contractPaymentMap.put("${LadingDate}", issueDate == null ? "" : issueDate.toString());
 
 		return contractPaymentMap;
 	}
@@ -154,7 +229,6 @@ public class ContractPaymentWordTemplate implements ContractPaymentTemplate {
 			buffer.deleteCharAt(buffer.length() - 1);
 	}
 
-	@SuppressWarnings("unchecked")
 	public void fillDoc(InputStream soruce, OutputStream target, Map<String, String> map) throws IOException {
 		// 通过流来创建文件，扩展型高些
 		@SuppressWarnings("resource")
