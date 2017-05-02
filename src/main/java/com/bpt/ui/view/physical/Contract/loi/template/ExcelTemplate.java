@@ -21,7 +21,6 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
-import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -43,6 +42,11 @@ public class ExcelTemplate implements Template {
 	private String templateName;
 	@Autowired
 	private ApplicationContext context;
+	
+	// 记录行中 和并列
+	private List<List<Integer[]>> rowForCombineCellList = new ArrayList<List<Integer[]>>();
+	// 记录列中 和并行
+	private List<List<Integer[]>> columnForCombineCellList = new ArrayList<List<Integer[]>>();
 
 	public void initData(Map<String, Object> map, String templateName) {
 		this.map = map;
@@ -97,20 +101,13 @@ public class ExcelTemplate implements Template {
 			NotificationUtil.error("模版解析失败");
 		}
 		
-		// 获取文档的第一个工作表
+		// 遍历每个一个工作表
 		for (int s = 0; s < book.getNumberOfSheets(); s++) {
 			Sheet sheet = book.getSheetAt(s);
 			
-			List<Cell> blockStartCellList = new ArrayList<Cell>();
-			List<Cell> blockEndCellList = new ArrayList<Cell>();
-			List<List<Map<String, String>>> list = new ArrayList<List<Map<String, String>>>();
+			// 获取初始合并单元格Range
+			initCombineCellRangeList(sheet);
 			
-			Cell blockStartCell = null;
-			Cell blockEndCell = null;
-			boolean isBlock = false;
-			String listMapName = "";
-			List<Map<String, String>> listMap = new ArrayList<Map<String, String>>();
-
 			// 可用的最后一行
 			int lastRowNum = sheet.getLastRowNum();
 			// 遍历每一行数据
@@ -138,66 +135,27 @@ public class ExcelTemplate implements Template {
 					// 替换单元格内容
 					String value = cell.getStringCellValue();
 					
-					boolean mark = false;
-					
 					Matcher matcherStrat = Pattern.compile("#iterator_start#[a-zA-Z0-9_]+#").matcher(value);
 					int count = 0;
 					while (matcherStrat.find()) {
 						if (count == 0) {
-							listMapName = matcherStrat.group().split("#")[2];
-							mark = true;
-						}
-						else 
-							break;
-						
-						count ++;
-					}
-					
-					if (!isBlock && mark) {
-						isBlock = true;
-						
-						value = matcherStrat.replaceAll("");
-						cell.setCellValue(value);
-						
-						listMap = (List<Map<String, String>>) map.get(listMapName);
-						blockStartCell = cell;
-						
-						mark = false;
-					}
-					
-					Matcher matcherEnd = Pattern.compile("#iterator_end#" + listMapName + "#").matcher(value);
-					count = 0;
-					while (matcherEnd.find()) {
-						if (count == 0) {
-							mark = true;
-						}
-						else 
-							break;
-						
-						count ++;
-					}
-					
-					if (isBlock && mark) {
-						isBlock = false;
-						
-						Matcher matcher = Pattern.compile("#iterator_end#[a-zA-Z0-9_]+#").matcher(value);
-						value = matcher.replaceAll("");
-						cell.setCellValue(value);
-						
-						blockEndCell = cell;
-						
-						listMapName = "";
-						mark = false;
-						
-						if (blockStartCell != null && blockEndCell != null) {
-							blockStartCellList.add(blockStartCell);
-							blockEndCellList.add(blockEndCell);
-							list.add(listMap);
+							String iteratorName = matcherStrat.group().split("#")[2];
 							
-							blockStartCell = null;
-							blockEndCell = null;
+							Map<String, List<Map<String, String>>> iteratorMap = (Map<String, List<Map<String, String>>>) map.get(iteratorName);
+							
+							if (!ObjectUtils.isEmpty(iteratorMap)) {
+								List<Map<String, String>> iteratorList = new ArrayList<Map<String, String>>();
+								value = replaceIterator(book, sheet, r, lastRowNum, c, iteratorName, iteratorList);
+								cell.setCellValue(value);
+							}
+							
+							// 变更 可用的最后一行
+							lastRowNum = sheet.getLastRowNum();
 						}
+						else 
+							break;
 						
+						count ++;
 					}
 					
 					// a-zA-Z0-9_\\.\\s\\+\\-\\>\\<≥≤
@@ -213,22 +171,41 @@ public class ExcelTemplate implements Template {
 					}
 
 					// 写入单元格内容
-//					cell.setCellType(Cell.CELL_TYPE_STRING);
-					if (isBlock) 
-						continue;
-					else 
-						cell.setCellValue(replaceCell(value, tmp, mainMap));
-				}
-			}
+					cell.setCellValue(replaceCell(value, tmp, mainMap));
+				} // end 遍历当前行中的每一个（可用）的单元格
+			} // end 遍历每一行数据
 			
-			if (!ObjectUtils.isEmpty(blockStartCellList) 
-					&& !ObjectUtils.isEmpty(blockEndCellList)
-					&& blockStartCellList.size() == blockEndCellList.size()) {
-				for (int i = 0; i < blockStartCellList.size(); i ++) {
-					sheet = replaceBlock(book, sheet, blockStartCellList.get(i), blockEndCellList.get(i), list.get(i));
-				}
-			}
-		}
+			// 替换未知变量
+			for (int r = 0; r <= lastRowNum; r++) {
+				// 获取指定数据行
+				Row row = sheet.getRow(r);
+				// 允许为空
+				if (null == row)
+					continue;
+
+				// 可用的第一个单元格的序号
+				int firstDataNum = row.getFirstCellNum();
+				// 可用的最后一个单元格的序号
+				int lastDataNum = row.getLastCellNum();
+				// 遍历当前行中的每一个（可用）的单元格
+				for (int c = firstDataNum; c < lastDataNum; c++) {
+					// 获取单元各以及所在列的信息
+					Cell cell = row.getCell(c);
+					// 允许为空
+					if (cell == null || cell.getCellType() != Cell.CELL_TYPE_STRING
+							|| StringUtils.isTrimEmpty(cell.getStringCellValue())) {
+						continue;
+					}
+					// 替换单元格内容
+					String value = cell.getStringCellValue();
+					// 写入单元格内容
+					cell.setCellValue(clearUnknownVariables(value));
+				} // end 遍历当前行中的每一个（可用）的单元格
+			} // end 遍历每一行数据
+			
+			// 合并单元格
+//			changeCombineCell(sheet);
+		} // end 遍历每个一个工作表
 
 		try {
 			book.write(target);
@@ -237,60 +214,168 @@ public class ExcelTemplate implements Template {
 		}
 	}
 	
-	private String replaceCell(String value, Map<String, String> tmp, Map<String, String> map) {
-		for (String key : tmp.keySet()) {
-			String variable = tmp.get(key);
-			String replace = "";
-			// if (contractMain.containsKey(variable)) {
-			// replace = contractMain.get(variable);
-			// }
-			if (map.containsKey(key)) {
-				replace = map.get(key);
-			}
-			Matcher m = Pattern.compile("\\$\\{" + variable + "\\}").matcher(value);
-			value = m.replaceAll(replace);
+	private String replaceIterator(Workbook book, Sheet sheet, int rowStart, int oldLastRowNum,
+			int currentColumn, String iteratorName, List<Map<String, String>> iteratorList) {
+		if (sheet == null || StringUtils.isTrimEmpty(iteratorName)) {
+			return "";
 		}
 		
-		// 替换未知变量 a-zA-Z0-9_\\.\\s\\+\\-\\>\\<≥≤
-		Matcher matcher = Pattern.compile("\\$\\{[^\\$\\{]+\\}").matcher(value);
-		value = matcher.replaceAll("");
+		if (iteratorList == null) {
+			iteratorList = new ArrayList<Map<String, String>>();
+		}
 		
-		return value;
+		String currentValue = "";
+		
+		Cell entryStartCell = null;
+		Cell entryEndCell = null;
+		boolean isEntry = false;
+
+		// 可用的最后一行
+		int lastRowNum = sheet.getLastRowNum();
+		// 可用的最后一Cell
+		Cell lastCell = null;
+		// 遍历每一行数据
+		for (int r = rowStart; r <= lastRowNum; r++) {
+			// 获取指定数据行
+			Row row = sheet.getRow(r);
+			// 允许为空
+			if (null == row)
+				continue;
+
+			// 可用的第一个单元格的序号
+			int firstDataNum = row.getFirstCellNum();
+			// 可用的最后一个单元格的序号
+			int lastDataNum = row.getLastCellNum();
+			// 遍历当前行中的每一个（可用）的单元格
+			for (int c = firstDataNum; c < lastDataNum; c++) {
+				// 获取单元各以及所在列的信息
+				Cell cell = row.getCell(c);
+				
+				// 获取Sheet的可用的最后一Cell
+				lastCell = cell;
+				// 允许为空
+				if (cell == null || cell.getCellType() != Cell.CELL_TYPE_STRING
+						|| StringUtils.isTrimEmpty(cell.getStringCellValue())) {
+					continue;
+				}
+
+				// 替换单元格内容
+				String value = cell.getStringCellValue();
+				
+				boolean mark = false;
+				
+				Matcher matcherStrat = Pattern.compile("#iterator_start#"+iteratorName+"#").matcher(value);
+				int count = 0;
+				while (matcherStrat.find()) {
+					if (count == 0) {
+						mark = true;
+					}
+					else 
+						break;
+					
+					count ++;
+				}
+				
+				if (!isEntry && mark) {
+					isEntry = true;
+					
+					value = matcherStrat.replaceAll("");
+					cell.setCellValue(value);
+					
+					entryStartCell = cell;
+					
+					mark = false;
+				}
+				
+				Matcher matcherEnd = Pattern.compile("#iterator_end#" + iteratorName + "#").matcher(value);
+				count = 0;
+				while (matcherEnd.find()) {
+					if (count == 0) {
+						mark = true;
+					}
+					else 
+						break;
+					
+					count ++;
+				}
+				
+				if (isEntry && mark) {
+					isEntry = false;
+					
+					value = matcherEnd.replaceAll("");
+					cell.setCellValue(value);
+					
+					entryEndCell = cell;
+					mark = false;
+				}
+				
+				if (r == rowStart && c == currentColumn) {
+					currentValue = value;
+				}
+			}
+		}
+		
+		if (entryStartCell != null) {
+			if (entryEndCell != null) {
+				return replaceEntry(book, sheet, entryStartCell, entryEndCell, iteratorList, iteratorName, rowStart, currentColumn);
+			} else {
+				Map<String, String> sourceMap = ObjectUtils.isEmpty(iteratorList) ? new HashMap<String, String>() : iteratorList.get(0);
+				
+				// 解析source
+				return replaceSource(sheet, entryStartCell, lastCell, sourceMap, iteratorName, rowStart, currentColumn);
+			}
+		} 
+		
+		return currentValue;
 	}
-
-
-	private Sheet replaceBlock(Workbook book, Sheet sheet, Cell blockStartCell, Cell blockEndCell, List<Map<String, String>> listMap) {
+	
+	private String replaceEntry(Workbook book, Sheet sheet, Cell blockStartCell, Cell blockEndCell,
+			List<Map<String, String>> listMap, String superName, int currentRow, int currentColumn) {
 		if (sheet == null 
 				|| blockStartCell == null || blockEndCell == null) {
-			return sheet;
+			return "";
 		}
 		
 		Map<String, String> sourceMap = ObjectUtils.isEmpty(listMap) ? new HashMap<String, String>() : listMap.get(0);
 		
+		if ( ObjectUtils.isEmpty(listMap) || listMap.size() == 1) {
+			// 解析source
+			return replaceSource(sheet, blockStartCell, blockEndCell, sourceMap, superName, currentRow, currentColumn);
+		}
+
 		// 可用的第一行
 		int stratRowNum = blockStartCell.getRowIndex();
 		// 可用的最后一行
 		int lastRowNum = blockEndCell.getRowIndex();
 		
+		// 复制source，解析target
 		if (!ObjectUtils.isEmpty(listMap) && listMap.size() > 1) {
 			listMap.remove(0);
-			
-			// 获取合并单元格集合
-			List<CellRangeAddress> combineCellList = getCombineCellList(sheet);
-			
+
 			int iteratorIndex = 2;
 			int iteratorRowNum = blockEndCell.getRowIndex() + 1;
-						
+			
+			boolean hasSpaceRow = false;
+			// 复制同行,不必添加空行
+			if(stratRowNum < lastRowNum) {
+				hasSpaceRow = true;
+			}
+			
+			// 子循环标识name
+			String subiterator_name = "";
+					
 			for (Map<String, String> map : listMap) {
-				
 				// 复制同行,不必添加空行
-				if(stratRowNum < lastRowNum) {
+				if(hasSpaceRow) {
 					// 空行
 					sheet.shiftRows(iteratorRowNum, sheet.getLastRowNum(), 1);
 					sheet.createRow(iteratorRowNum);
 					iteratorRowNum ++;
 				}
 				
+				subiterator_name = map.get("subiterator_name");
+				
+				// 遍历每一行
 				for (int r = stratRowNum; r <= lastRowNum; r++) {
 					// 获取指定数据行
 					Row sourceRow = sheet.getRow(r);
@@ -309,11 +394,6 @@ public class ExcelTemplate implements Template {
 					}
 					// 可用的最后一个单元格的序号
 					int lastDataNum = sourceRow.getLastCellNum();
-					
-					// 存储合并单元格
-					List<CellRangeAddress> cellRangeAddressList = new ArrayList<CellRangeAddress>();
-					// 属于存储合并单元格的Cell
-					List<Cell> cellList = new ArrayList<Cell>();
 					
 					// 遍历当前行中的每一个（可用）的单元格
 					for (int c = firstDataNum; c < lastDataNum; c++) {
@@ -336,6 +416,10 @@ public class ExcelTemplate implements Template {
 						value = iMmatcher.replaceAll(iteratorIndex + "");
 						newCell.setCellValue(value);
 						
+						// 设置自循环名称
+						value = setSubIteratorName(superName, subiterator_name, value);
+						newCell.setCellValue(value);
+						
 						Map<String, String> tmp = new HashMap<String, String>();
 						Matcher matcher = Pattern.compile("\\$\\{[^\\$\\{]+\\}").matcher(value);
 						while (matcher.find()) {
@@ -347,48 +431,37 @@ public class ExcelTemplate implements Template {
 						}
 
 						// 写入单元格内容
-//						newCell.setCellType(Cell.CELL_TYPE_STRING);
 						newCell.setCellValue(replaceCell(value, tmp, map));
-						
-						// 当前sourceCell所在CellRangeAddress
-						CellRangeAddress cellRangeAddress = getCellRangeAddress(sourceCell, combineCellList);
-						if (cellRangeAddress != null) {
-							cellRangeAddressList.add(cellRangeAddress);
-							cellList.add(newCell);
-						}
 							
-					}// for (int c = firstDataNum; c < lastDataNum; c++)
+					}// end 遍历当前行中的每一个（可用）的单元格 for (int c = firstDataNum; c < lastDataNum; c++)
 					
-					// 复制单元格合并
-					if (!ObjectUtils.isEmpty(cellRangeAddressList) && !ObjectUtils.isEmpty(cellList)
-							&& cellRangeAddressList.size() == cellList.size()) {
-						int firstC = 0;
-						int lastC = 0;
-						int firstR = 0;
-						int lastR = 0;
-						
-						int index = 0;
-						for (CellRangeAddress cra : cellRangeAddressList) {
-							Cell cell = cellList.get(index);
-							
-							firstC = cra.getFirstColumn();
-							lastC = cra.getLastColumn();
-							
-							firstR = cell.getRowIndex();
-							lastR = cell.getRowIndex() + (cra.getLastRow() - cra.getFirstRow());
-							
-							sheet.addMergedRegion(new CellRangeAddress(firstR, lastR, firstC, lastC));
-							
-							index ++;
-						}
-					}
-					
-				} // for (int r = stratRowNum; r <= lastRowNum; r++)
+				} // end 遍历每一行 for (int r = stratRowNum; r <= lastRowNum; r++)
 				
 				iteratorIndex ++;
 			} // end for (Map<String, String> map : listMap)
+			
+			// 复制合并单元格Range
+			copyCombineCellRangeList(stratRowNum, lastRowNum, hasSpaceRow, listMap.size(), lastRowNum + 1);
+		} // end 复制source，解析target
+		
+		// 解析source
+		return replaceSource(sheet, blockStartCell, blockEndCell, sourceMap, superName, currentRow, currentColumn);
+	}
+	
+	private String replaceSource(Sheet sheet, Cell blockStartCell, Cell blockEndCell,
+			Map<String, String> sourceMap, String superName, int currentRow, int currentColumn) {
+		if (sheet == null 
+				|| blockStartCell == null || blockEndCell == null) {
+			return "";
 		}
 		
+		String currentValue = "";
+		
+		// 可用的第一行
+		int stratRowNum = blockStartCell.getRowIndex();
+		// 可用的最后一行
+		int lastRowNum = blockEndCell.getRowIndex();
+		// 遍历每一行
 		for (int r = stratRowNum; r <= lastRowNum; r++) {
 			// 获取指定数据行
 			Row sourceRow = sheet.getRow(r);
@@ -403,6 +476,9 @@ public class ExcelTemplate implements Template {
 			}
 			// 可用的最后一个单元格的序号
 			int lastDataNum = sourceRow.getLastCellNum();
+			
+			// 子循环标识name
+			String subiterator_name = sourceMap.get("subiterator_name");
 			
 			// 遍历当前行中的每一个（可用）的单元格
 			for (int c = firstDataNum; c < lastDataNum; c++) {
@@ -422,6 +498,10 @@ public class ExcelTemplate implements Template {
 				value = iMmatcher.replaceAll("1");
 				sourceCell.setCellValue(value);
 				
+				// 设置自循环名称
+				value = setSubIteratorName(superName, subiterator_name, value);
+				sourceCell.setCellValue(value);
+				
 				Map<String, String> tmp = new HashMap<String, String>();
 				Matcher matcher = Pattern.compile("\\$\\{[^\\$\\{]+\\}").matcher(value);
 				while (matcher.find()) {
@@ -432,13 +512,97 @@ public class ExcelTemplate implements Template {
 					continue;
 				}
 
+				value = replaceCell(value, tmp, sourceMap);
+				
 				// 写入单元格内容
-//				sourceCell.setCellType(Cell.CELL_TYPE_STRING);
-				sourceCell.setCellValue(replaceCell(value, tmp, sourceMap));
-			}// for (int c = firstDataNum; c < lastDataNum; c++)
-		} // for (int r = stratRowNum; r <= lastRowNum; r++)
+				sourceCell.setCellValue(value);
+				
+				if (r == currentRow && c == currentColumn) {
+					currentValue = value;
+				}
+			}// end 遍历当前行中的每一个（可用）的单元格 for (int c = firstDataNum; c < lastDataNum; c++)
+		} // end 遍历每一行 for (int r = stratRowNum; r <= lastRowNum; r++)
 		
-		return sheet;
+		return currentValue;
+	}
+	
+	// 设置自循环名称
+	private String setSubIteratorName(String superName, String subiterator_name, String sourceValue) {
+		if (StringUtils.isTrimEmpty(sourceValue) 
+				|| StringUtils.isTrimEmpty(superName) || StringUtils.isTrimEmpty(subiterator_name)) {
+			return sourceValue;
+		}
+
+		Matcher matcherStrat = Pattern.compile("#iterator_start#[a-zA-Z0-9_]+#").matcher(sourceValue);
+		int count = 0;
+		String iteratorName = "";
+		while (matcherStrat.find()) {
+			if (count == 0) {
+				iteratorName = matcherStrat.group().split("#")[2];
+			}
+			else 
+				break;
+			
+			count ++;
+		}
+		
+		if (!StringUtils.isTrimEmpty(iteratorName)) {
+			return matcherStrat.replaceAll("#iterator_start#"+ superName + "_" + iteratorName + "_" + subiterator_name +"#");
+		}
+		
+		Matcher matcherEnd = Pattern.compile("#iterator_end#[a-zA-Z0-9_]+#").matcher(sourceValue);
+		count = 0;
+		iteratorName = "";
+		while (matcherEnd.find()) {
+			if (count == 0) {
+				iteratorName = matcherEnd.group().split("#")[2];
+			}
+			else 
+				break;
+			
+			count ++;
+		}
+		
+		if (!StringUtils.isTrimEmpty(iteratorName)) {
+			return matcherEnd.replaceAll("#iterator_end#"+ superName + "_" + iteratorName + "_" + subiterator_name +"#");
+		}
+		
+		return sourceValue;
+	}
+	
+	private String replaceCell(String value, Map<String, String> variables, Map<String, String> map) {
+		for (String key : variables.keySet()) {
+			if (map.containsKey(key)) {
+				String replace = "";
+				if (map.containsKey(key)) {
+					replace = map.get(key);
+				}
+				
+				String variable = variables.get(key);
+				Matcher m = Pattern.compile("\\$\\{" + variable + "\\}").matcher(value);
+				value = m.replaceAll(replace);
+			}
+		}
+		
+		return value;
+	}
+	
+	/**
+	 * 替换未知变量
+	 * @param value
+	 * @return
+	 */
+	private String clearUnknownVariables(String value) {
+		Matcher matcher = Pattern.compile("\\$\\{[^\\$\\{]+\\}").matcher(value);
+		value = matcher.replaceAll("");
+		matcher = Pattern.compile("#iterator_start#[a-zA-Z0-9_]+#").matcher(value);
+		value = matcher.replaceAll("");
+		matcher = Pattern.compile("iterator_index").matcher(value);
+		value = matcher.replaceAll("");
+		matcher = Pattern.compile("#iterator_end#[a-zA-Z0-9_]+#").matcher(value);
+		value = matcher.replaceAll("");
+		
+		return value;
 	}
 	
 	/**
@@ -518,9 +682,9 @@ public class ExcelTemplate implements Template {
 		
 		return toStyle;
 	}
-	
+
 	/**
-	 * 合并单元格集合
+	 * 获取初始合并单元格集合
 	 * @param sheet
 	 * @param list
 	 */
@@ -537,6 +701,214 @@ public class ExcelTemplate implements Template {
 		}
 		
 		return list;
+	}
+	
+	/**
+	 * 获取初始合并单元格Range
+	 * @param sheet
+	 * @param combineCellList
+	 */
+	private void initCombineCellRangeList(Sheet sheet) {
+		// 获取合并单元格集合
+		List<CellRangeAddress> combineCellList = getCombineCellList(sheet);
+		
+		if (ObjectUtils.isEmpty(combineCellList))
+			return ;
+		
+		// 可用的最后一行
+		int lastRowNum = sheet.getLastRowNum();
+		// 可用的最后一列
+		int lastColumnNum = 0;
+		// 遍历每一行数据, 初始化rowForCombineCellList
+		for (int r = 0; r <= lastRowNum; r ++) {
+			List<Integer[]> rangeCellList = new ArrayList<Integer[]>();
+			
+			rowForCombineCellList.add(rangeCellList);
+			
+			// 获取指定数据行
+			Row row = sheet.getRow(r);
+			// 允许为空
+			if (null == row)
+				continue;
+			
+			// 可用的最后一个单元格的序号
+			int lastDataNum = row.getLastCellNum();
+			if (lastDataNum > lastColumnNum) {
+				lastColumnNum = lastDataNum;
+			}
+		}
+		
+		// 初始化columnForCombineCellList
+		for (int c = 0; c <= lastColumnNum; c ++) {
+			List<Integer[]> rangeCellList = new ArrayList<Integer[]>();
+			
+			columnForCombineCellList.add(rangeCellList);
+		}
+		
+		int firstC = 0;
+		int lastC = 0;
+		int firstR = 0;
+		int lastR = 0;
+
+		for (CellRangeAddress cra : combineCellList) {
+			// 获得合并单元格的起始行, 结束行, 起始列, 结束列
+			firstR = cra.getFirstRow();
+			lastR = cra.getLastRow();
+			firstC = cra.getFirstColumn();
+			lastC = cra.getLastColumn();
+
+			int r = firstR;
+			for (;r <= lastR; r ++) {
+				List<Integer[]> rangeCellList = rowForCombineCellList.get(r);
+				
+				Integer[] range = new Integer[]{firstC, lastC};
+				rangeCellList.add(range);
+			}
+			
+			int c = firstC;
+			for (;c <= lastC; c ++) {
+				List<Integer[]> rangeCellList = columnForCombineCellList.get(c);
+				
+				Integer[] range = new Integer[]{firstR, lastR};
+				rangeCellList.add(range);
+			}
+		}
+	}
+	
+	/**
+	 * 复制合并单元格Range
+	 * @param copyRowStrat
+	 * @param copyRowEnd
+	 * @param copyNum
+	 * @param rowStart
+	 */
+	private void copyCombineCellRangeList(int copyRowStrat, int copyRowEnd, boolean hasSpaceRow, int copyNum, int changeRowStart) {
+		// 移动间隔
+		int interval = copyRowEnd - copyRowStrat + 1;
+		if (hasSpaceRow)
+			interval += 1;
+		
+		/****************************行变更开始**************************************/
+		// 被复制行
+		List<List<Integer[]>> copy = new ArrayList<List<Integer[]>>();
+		for (int r = copyRowStrat; r <= copyRowEnd; r ++) {
+			copy.add(rowForCombineCellList.get(r));
+		}
+		
+		// 被移动行
+		List<List<Integer[]>> move = new ArrayList<List<Integer[]>>();
+		for (int r = changeRowStart; r < rowForCombineCellList.size(); r ++) {
+			move.add(rowForCombineCellList.get(r));
+		}
+		
+		// 暂时删除 被移动行
+		rowForCombineCellList.removeAll(move);
+		
+		// 插入复制行
+		for (int i = 0; i<= copyNum; i ++) {
+			if (hasSpaceRow)
+				rowForCombineCellList.add(new ArrayList<Integer[]>());
+			rowForCombineCellList.addAll(copy);
+			
+			// 记录复制中 和并行
+			for (List<Integer[]> rangeCellList : columnForCombineCellList) {
+				if (ObjectUtils.isEmpty(rangeCellList)) {
+					continue ;
+				}
+				
+				for (Integer[] rangeRow : rangeCellList) {
+					if (rangeRow.length < 2) {
+						continue ;
+					}
+					
+					if (rangeRow[0] < copyRowStrat || rangeRow[1] > copyRowEnd) {
+						rangeRow[1] += interval;
+					} else {
+						Integer[] copyRangeRow = new Integer[2];
+						
+						copyRangeRow[0] = rangeRow[0] + interval;
+						copyRangeRow[1] = rangeRow[1] + interval;
+					}
+				}
+			}
+		}
+		
+		// 插入被移动行
+		rowForCombineCellList.addAll(move);
+		/****************************行变更结束**************************************/
+		
+		/****************************列变更开始**************************************/
+		// 新增行数
+		int moveRowNum = interval * copyNum;
+		for (List<Integer[]> rangeCellList : columnForCombineCellList) {
+			if (ObjectUtils.isEmpty(rangeCellList)) {
+				continue ;
+			}
+			
+			for (Integer[] rangeRow : rangeCellList) {
+				if (rangeRow.length < 2) {
+					continue ;
+				}
+				
+				if (rangeRow[0] < changeRowStart) {
+					rangeRow[0] += moveRowNum;
+					rangeRow[1] += moveRowNum;
+				}
+			}
+		}
+		/****************************列变更结束**************************************/
+	}
+	
+	/**
+	 * 合并单元格
+	 * @param sheet
+	 * @param changeRowStart
+	 */
+	private void changeCombineCell(Sheet sheet) {
+		// 获取合并单元格集合
+		List<CellRangeAddress> combineCellList = getCombineCellList(sheet);
+		
+		if (ObjectUtils.isEmpty(combineCellList))
+			return ;
+		
+		// 拆分合并单元格
+		for (int i = 0; i < combineCellList.size(); i ++) {
+			 sheet.removeMergedRegion(i) ;
+		}
+		
+		// 合并单元格
+		for (int r = 0; r < rowForCombineCellList.size(); r ++) {
+			List<Integer[]> rangeColumnList = rowForCombineCellList.get(r);
+			if (ObjectUtils.isEmpty(rangeColumnList)) {
+				continue ;
+			}
+			
+			for (Integer[] rangeColumn : rangeColumnList) {
+				if (rangeColumn.length < 2) {
+					continue ;
+				}
+				
+				int firstC = rangeColumn[0];
+				int lastC = rangeColumn[1];
+				
+				List<Integer[]> rangeRowList = columnForCombineCellList.get(firstC);
+				if (ObjectUtils.isEmpty(rangeColumnList)) {
+					continue ;
+				}
+				
+				for (Integer[] rangeRow : rangeRowList) {
+					if (rangeRow.length < 2) {
+						continue ;
+					}
+					
+					int firstR = rangeRow[0];
+					int lastR = rangeRow[1];
+					
+					sheet.addMergedRegion(new CellRangeAddress(firstR, lastR, firstC, lastC));
+				}
+			}
+			
+		}
 	}
 	
 	/**
