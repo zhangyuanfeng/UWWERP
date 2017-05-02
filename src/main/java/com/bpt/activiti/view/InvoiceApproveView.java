@@ -6,11 +6,9 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
@@ -20,42 +18,32 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.entity.Contractresource;
-import com.bpt.entity.Item;
-import com.bpt.entity.ItemGroup;
-import com.bpt.entity.User;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ItemService;
+import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.Invoice.LinkInvoiceSelect;
 import com.bpt.util.NumberUtils;
-import com.constant.ItemConstants;
-import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
-import com.vaadin.data.validator.RegexpValidator;
-import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
-import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Button.ClickEvent;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
-import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -115,7 +103,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
-		//mainLayout.setMargin(true);
+		
 		HorizontalLayout headerLayout = new HorizontalLayout();
 		headerLayout.setSizeFull();
 		Label PriceDetailLayer = new Label("Detail");
@@ -126,7 +114,15 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		headerLayout.setComponentAlignment(PriceDetailLayer, Alignment.MIDDLE_LEFT);
 		headerLayout.setComponentAlignment(btnChain, Alignment.MIDDLE_RIGHT);
 		mainLayout.addComponent(headerLayout);
-		
+		// 查看合同
+		btnChain.addClickListener(e->{
+			BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+			List<ContractInvoiceDetail> contractInvoiceDetailList = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
+			ContractInvoiceDetail detail =contractInvoiceDetailList.get(0);
+			window.initBrowseData(detail.getContractCost().getContract());
+			window.setWidth("1200px");
+			UI.getCurrent().addWindow(window);
+		});
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 4);
 		gridLayout.addStyleName("erp-form-view");

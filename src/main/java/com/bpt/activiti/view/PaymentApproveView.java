@@ -3,18 +3,19 @@ package com.bpt.activiti.view;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
 import com.bpt.activiti.view.template.PaymentContactTTTemplate;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.util.NumberUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -29,6 +30,7 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
 
@@ -54,9 +56,15 @@ public class PaymentApproveView extends CustomComponent {
 	private Table table;
 	private Button downloadFile;
 	private Table attachmentTable;
+	private Button btnChain;
+	
+	private ContractPayment contractPayment;
+	
 	private BeanItemContainer <ContractEventFile> paymentEventFileContainer;
 
 	private ContractPaymentDetailService contractPaymentDetailService;
+	
+	private ContractInvoiceDetailService contractInvoiceDetailService;
 	
 	private ContractEventFileService contractEventFileService;
 	@Autowired
@@ -66,11 +74,35 @@ public class PaymentApproveView extends CustomComponent {
 		super(); // Set window caption
 
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
+		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
+		// 头部布局
+		HorizontalLayout headerLayout = new HorizontalLayout();
+		headerLayout.setSizeFull();
+		Label PriceDetailLayer = new Label("Detail");
+		btnChain = new Button("Contract Information");
+		btnChain.addStyleName("erp-btn erp-primary");
+		btnChain.setIcon(FontAwesome.CHAIN);
+		headerLayout.addComponents(PriceDetailLayer,btnChain);
+		headerLayout.setComponentAlignment(PriceDetailLayer, Alignment.MIDDLE_LEFT);
+		headerLayout.setComponentAlignment(btnChain, Alignment.MIDDLE_RIGHT);
+		mainLayout.addComponent(headerLayout);
+		// 查看合同
+		btnChain.addClickListener(e->{
+			BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+			List<ContractPaymentDetail> detailList = contractPaymentDetailService.findByPayment(contractPayment);
+			ContractPaymentDetail contractPaymentDetail = detailList.get(0);
+			
+			List<ContractInvoiceDetail> contractInvoiceDetailList = contractInvoiceDetailService.findByContractInvoice(contractPaymentDetail.getContractInvoice());
+			ContractInvoiceDetail contractInvoiceDetail =contractInvoiceDetailList.get(0);
+			window.initBrowseData(contractInvoiceDetail.getContractCost().getContract());
+			window.setWidth("1200px");
+			UI.getCurrent().addWindow(window);
+		});
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 6);
 		gridLayout.addStyleName("erp-form-view");
@@ -282,6 +314,8 @@ public class PaymentApproveView extends CustomComponent {
 	}
 
 	public void initData(ContractPayment contractPayment) {
+		this.contractPayment = contractPayment;
+		
 		DecimalFormat df = new DecimalFormat("##.###");
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
