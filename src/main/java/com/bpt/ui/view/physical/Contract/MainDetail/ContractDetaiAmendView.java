@@ -589,53 +589,6 @@ public class ContractDetaiAmendView extends CustomComponent {
 
 	}
 
-	public void ContactCancelMessagBox() {
-		// 消息提示框
-		MessageBox box = new MessageBox();
-		box.setBtnConfirmIcon();
-		box.setInfo("Do You Want to Cancel this Contract?");
-		box.setYesBtnEvent(e -> {
-			// 保存的提示确认框
-			box.close();
-
-			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
-					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
-			for (Task task : taskList) {
-				Map<String, String> processInsteanceVariables = new HashMap<>();
-				processInsteanceVariables.put("RejectedAction", "Delete");
-				taskService.setVariables(task.getId(), processInsteanceVariables);
-				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
-				taskService.complete(task.getId());
-			}
-
-			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-					.processDefinitionKey("ContractConfirm").latestVersion().singleResult();
-			if (taskList.size() == 0) {
-				Map<String, String> variables = new HashMap<String, String>();
-				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
-				variables.put("eventType", "Contract");
-				variables.put("eventAction", "Delete");
-				variables.put("eventUser", getCurrentUser().getUserid());
-				variables.put("eventId", new Integer(contract.getId()).toString());
-
-				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
-						variables);
-			}
-
-			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
-			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
-			ContractStatus cs = new ContractStatus();
-			cs.setId(8);
-			cs.setStatusName("Contract Cancel");
-			view.updateData(cs);
-
-		});
-		box.setNoBtnEvent(e -> {
-			box.close();
-		});
-		UI.getCurrent().addWindow(box);
-	}
-
 	// 编辑合同主信息
 	private void buildEditMainInfo() {
 

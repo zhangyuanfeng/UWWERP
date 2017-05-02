@@ -87,7 +87,9 @@ public class BLParameter extends CustomComponent {
 		// 保存
 		save.addClickListener(e -> {
 			for (ResourceComponent resourceComponent : resourceComponents) {
-				resourceComponentService.save(resourceComponent);
+				if(resourceComponent.getValue()!=null){
+					resourceComponentService.save(resourceComponent);
+				}
 			}
 			NotificationUtil.success("BL Parameter has saved!");
 		});
