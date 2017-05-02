@@ -6,8 +6,12 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
+import com.bpt.entity.Item;
 import com.bpt.service.ContractPaymentService;
+import com.bpt.service.ItemService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.MessageBox;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
@@ -18,6 +22,8 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
@@ -32,6 +38,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 	private Table table;
 
 	private ContractPaymentService contractPaymentService;
+	private ItemService itemService;
 
 	private BeanItemContainer<ContractPayment> container;
 
@@ -45,7 +52,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 		setCaption("Payment");
 
 		contractPaymentService = context.getBean(ContractPaymentService.class);
-
+		itemService=context.getBean(ItemService.class);
 		//
 		setSizeFull();
 
@@ -222,6 +229,51 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 					UI.getCurrent().addWindow(browsePaymentWindow);
 				});
 				browseButton.setStyleName("link");
+				if (elementData.getPaymentStatus() != null
+						&& elementData.getPaymentStatus().getId() == ItemConstants.ITEM_APPROVED
+						&& elementData.getPayRole().getId()==ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
+					Button cancelButton = new Button("Cancel");
+					cancelButton.addClickListener(e -> {
+						// Cancel消息提示框
+						MessageBox box = new MessageBox();
+						box.setBtnConfirmIcon();
+						box.setInfo("Do You Want to Cancel this Payment?");
+						box.setYesBtnEvent(new ClickListener() {
+							@Override
+							public void buttonClick(ClickEvent event) {
+								// 保存的提示确认框
+								box.close();
+								if(elementData.getId()==null){
+									NotificationUtil
+									.error("PaymentId is null.");
+									return;
+								}
+								ContractPayment payment = contractPaymentService.findById(elementData.getId());
+								if(payment==null){
+									NotificationUtil
+									.error("The Payment is null or not find.");
+									return;
+								}else{
+									Item item = itemService.findById(ItemConstants.ITEM_PAYMENT_CANCEL);
+									ContractPayment p = contractPaymentService.findById(elementData.getId());
+									p.setPaymentStatus(item);
+									contractPaymentService.save(p);
+									
+									refresh();
+								}
+							}
+						});
+						box.setNoBtnEvent(new ClickListener() {
+							@Override
+							public void buttonClick(ClickEvent event) {
+								box.close();
+							}
+						});
+						UI.getCurrent().addWindow(box);
+					});
+					cancelButton.setStyleName("link erp-txt-blue");
+					operationLayout.addComponents(cancelButton);
+				}
 				return operationLayout;
 			}
 		});
