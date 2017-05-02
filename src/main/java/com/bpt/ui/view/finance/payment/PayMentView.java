@@ -1,5 +1,8 @@
 package com.bpt.ui.view.finance.payment;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -38,6 +41,8 @@ public class PayMentView extends CustomComponent implements BaseView {
 	@Autowired
 	private ContractPaymentService contractPaymentService;
 	private ApplicationContext context;
+	
+	private List<ContractPayment> paymentList = new ArrayList<>();
 
 	public PayMentView(@Autowired ApplicationContext context) {
 		this.context=context;
@@ -73,7 +78,14 @@ public class PayMentView extends CustomComponent implements BaseView {
 	public void initData(){
 		Item status = itemService.findById(ItemConstants.ITEM_APPROVED);
 		container.removeAllItems();
-		container.addAll(contractPaymentService.findByPaymentStatus(status));
+		// 只显示 Payment Role 为 AP 的 Payment
+		List<ContractPayment> contractPaymentList = contractPaymentService.findByPaymentStatus(status);
+		for(ContractPayment contractPayment:contractPaymentList){
+			if(contractPayment.getPayRole().getId()==ItemConstants.ITEM_COST_AP){
+				paymentList.add(contractPayment);
+			}
+		}
+		container.addAll(paymentList);
 	}
 
 	public Table buildTable(){
@@ -222,7 +234,14 @@ public class PayMentView extends CustomComponent implements BaseView {
 	public void refresh(){
 		Item status = itemService.findById(ItemConstants.ITEM_APPROVED);
 		container.removeAllItems();
-		container.addAll(contractPaymentService.findByPaymentStatus(status));
+		// 只显示 Payment Role 为 AP 的 Payment
+		List<ContractPayment> contractPaymentList = contractPaymentService.findByPaymentStatus(status);
+		for(ContractPayment contractPayment:contractPaymentList){
+			if(contractPayment.getPayRole().getId()==ItemConstants.ITEM_COST_AP){
+				paymentList.add(contractPayment);
+			}
+		}
+		container.addAll(paymentList);
 	}
 
 }
