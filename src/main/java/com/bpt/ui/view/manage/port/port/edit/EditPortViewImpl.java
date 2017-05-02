@@ -10,11 +10,11 @@ import com.bpt.entity.Port;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.port.PortManageView;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.shared.ui.combobox.FilteringMode;
@@ -22,14 +22,11 @@ import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -143,7 +140,7 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 				portName.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				portName.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -154,7 +151,7 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 				portDesc.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				portDesc.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -240,7 +237,7 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 
 	@Override
 	public void showInfo(String info) {
-		Notification.show(info);
+		NotificationUtil.show(info);
 	}
 
 	@Override

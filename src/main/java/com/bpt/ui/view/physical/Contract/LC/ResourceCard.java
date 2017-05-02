@@ -49,7 +49,6 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -330,7 +329,7 @@ public class ResourceCard extends CustomComponent {
 					}
 				}
 			} catch (InvalidValueException e2) {
-				Notification.show(e2.getMessage());
+				NotificationUtil.show(e2.getMessage());
 				qtyValue.setValidationVisible(true);
 			}
 		});
@@ -340,7 +339,7 @@ public class ResourceCard extends CustomComponent {
 				positive.validate();
 
 			} catch (InvalidValueException e2) {
-				Notification.show(e2.getMessage());
+				NotificationUtil.show(e2.getMessage());
 				positive.setValidationVisible(true);
 			}
 		});
@@ -350,7 +349,7 @@ public class ResourceCard extends CustomComponent {
 				negative.validate();
 
 			} catch (InvalidValueException e2) {
-				Notification.show(e2.getMessage());
+				NotificationUtil.show(e2.getMessage());
 				negative.setValidationVisible(true);
 			}
 		});
@@ -360,7 +359,7 @@ public class ResourceCard extends CustomComponent {
 				ppCalculationValue.validate();
 
 			} catch (InvalidValueException e2) {
-				Notification.show(e2.getMessage());
+				NotificationUtil.show(e2.getMessage());
 				ppCalculationValue.setValidationVisible(true);
 			}
 		});

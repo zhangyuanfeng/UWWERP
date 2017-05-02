@@ -24,6 +24,7 @@ import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.util.KeyDecodeUtil;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -34,7 +35,6 @@ import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
@@ -163,7 +163,7 @@ public class SelectTreamWindow extends Window {
 				
 				after.afterSelected(userMemebers);
 			} catch (Exception se) {
-				Notification.show("Something is wrong!");
+				NotificationUtil.show("Something is wrong!");
 				 System.out.println(se.getMessage());
 				submit.setEnabled(true);
 			}

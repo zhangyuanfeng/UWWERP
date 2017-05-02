@@ -12,6 +12,7 @@ import com.bpt.entity.Province;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
@@ -29,7 +30,6 @@ import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -203,7 +203,7 @@ public class EditPlaceViewImpl extends CustomComponent implements BaseView, Edit
 				name.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				name.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -214,7 +214,7 @@ public class EditPlaceViewImpl extends CustomComponent implements BaseView, Edit
 				desc.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				desc.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -317,7 +317,7 @@ public class EditPlaceViewImpl extends CustomComponent implements BaseView, Edit
 
 	@Override
 	public void showInfo(String info) {
-		Notification.show(info);
+		NotificationUtil.show(info);
 	}
 
 	@Override

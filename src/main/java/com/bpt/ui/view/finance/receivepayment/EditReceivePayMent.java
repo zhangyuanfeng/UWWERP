@@ -31,7 +31,6 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
@@ -247,7 +246,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 				amount.validate();
 				submitBtn.setEnabled(true);
 			} catch (InvalidValueException e2) {
-				Notification.show(e2.getMessage());
+				NotificationUtil.error(e2.getMessage());
 				amount.setValidationVisible(true);
 				submitBtn.setEnabled(false);
 			}

@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 import org.tepi.filtertable.FilterGenerator;
 
+import com.bpt.util.NotificationUtil;
 import com.vaadin.data.Container.Filter;
 import com.vaadin.data.util.filter.Compare;
 import com.vaadin.data.util.filter.Or;
@@ -67,19 +68,15 @@ public class OperationFilterGenerator implements FilterGenerator, Serializable {
 
     @Override
     public void filterRemoved(Object propertyId) {
-        Notification n = new Notification("Filter removed from: " + propertyId,
+    	NotificationUtil.show("Filter removed from: " + propertyId,
                 Notification.Type.TRAY_NOTIFICATION);
-        n.setDelayMsec(800);
-        n.show(Page.getCurrent());
     }
 
     @Override
     public void filterAdded(Object propertyId,
             Class<? extends Filter> filterType, Object value) {
-        Notification n = new Notification("Filter added to: " + propertyId,
+    	NotificationUtil.show("Filter added to: " + propertyId,
                 Notification.Type.TRAY_NOTIFICATION);
-        n.setDelayMsec(800);
-        n.show(Page.getCurrent());
     }
 
     @Override

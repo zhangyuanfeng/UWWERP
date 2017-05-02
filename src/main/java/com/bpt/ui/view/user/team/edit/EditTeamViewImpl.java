@@ -11,6 +11,7 @@ import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.user.team.query.QueryTeamView;
 import com.bpt.ui.view.user.team.query.QueryTeamViewImpl;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.Property.ValueChangeEvent;
@@ -20,18 +21,14 @@ import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
-import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -165,7 +162,7 @@ public class EditTeamViewImpl extends CustomComponent implements BaseView, EditT
 				departmentComboBox.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				departmentComboBox.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -176,7 +173,7 @@ public class EditTeamViewImpl extends CustomComponent implements BaseView, EditT
 				name.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				name.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -261,7 +258,7 @@ public class EditTeamViewImpl extends CustomComponent implements BaseView, EditT
 
 	@Override
 	public void showInfo(String info) {
-		Notification.show(info);
+		NotificationUtil.show(info);
 	}
 
 	@Override

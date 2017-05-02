@@ -23,7 +23,6 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -188,7 +187,7 @@ public class AddBankAccountWindow extends Window {
 				SwiftCodeValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				SwiftCodeValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Country;
 import com.bpt.ui.view.manage.place.PlaceManageView;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.StringLengthValidator;
@@ -14,7 +15,6 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -46,7 +46,7 @@ public class CreateCountryWindowImpl extends Window implements CreateCountryWind
 				name.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				name.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -57,7 +57,7 @@ public class CreateCountryWindowImpl extends Window implements CreateCountryWind
 				code.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				code.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -68,7 +68,7 @@ public class CreateCountryWindowImpl extends Window implements CreateCountryWind
 				desc.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				desc.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -78,7 +78,7 @@ public class CreateCountryWindowImpl extends Window implements CreateCountryWind
 			submit.setEnabled(false);
 			
 			if (name.getValue().isEmpty()) {
-				Notification.show(StringConstants.COUNTRY_NAME_CANNOT_BE_NULL);
+				NotificationUtil.error(StringConstants.COUNTRY_NAME_CANNOT_BE_NULL);
 			} else {
 				Country country = presenter.getCountry();
 				country.setName(name.getValue());
@@ -151,7 +151,7 @@ public class CreateCountryWindowImpl extends Window implements CreateCountryWind
 
 	@Override
 	public void showError(String info) {
-		Notification.show(info);
+		NotificationUtil.error(info);
 	}
 
 	@Override

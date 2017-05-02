@@ -21,6 +21,7 @@ import com.bpt.entity.ContractInvoiceOffset;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
@@ -31,7 +32,6 @@ import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
@@ -138,7 +138,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 
 							if (!StringUtils.equals(companyName, tmp)) {
 								submit.setEnabled(true);
-								Notification.show("Please select the same Company, error in line " + line + ".");
+								NotificationUtil.show("Please select the same Company, error in line " + line + ".");
 								return ;
 							}
 						}
@@ -152,7 +152,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 				if (!StringUtils.isTrimEmpty(companyName) && counterparty != null && counterparty.getId() != null
 						&& !StringUtils.equals(companyName, counterparty.getCompanyCode())) {
 					submit.setEnabled(true);
-					Notification.show("The selected company is not the same as the invoice Counterparty.");
+					NotificationUtil.show("The selected company is not the same as the invoice Counterparty.");
 					return ;
 				}
 
@@ -177,7 +177,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 				linkInvoiceSelect.initLinkInvoiceData(contractInvoiceOffsets);
 			} catch (Exception se) {
 				se.printStackTrace();
-				Notification.show("Something is wrong!");
+				NotificationUtil.show("Something is wrong!");
 			} finally {
 				submit.setEnabled(true);
 			}

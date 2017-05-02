@@ -3,6 +3,7 @@ package com.bpt.util;
 import com.vaadin.server.Page;
 import com.vaadin.shared.Position;
 import com.vaadin.ui.Notification;
+import com.vaadin.ui.Notification.Type;
 
 /**
  * @author 周昌旭    提示信息
@@ -27,6 +28,22 @@ public class NotificationUtil {
 		error.setStyleName("bar error small");
 		error.setPosition(Position.BOTTOM_CENTER);
 		error.show(Page.getCurrent());
+	}
+	
+	/* 一般提示*/
+	public static void show(String msg) {
+		Notification show = new Notification(msg);
+		show.setDelayMsec(800);
+		show.setPosition(Position.MIDDLE_CENTER);
+		show.show(Page.getCurrent());
+	}
+	/* 一般提示带类型*/
+	public static void show(String msg, Type type) {
+		Notification show = new Notification(msg,type);
+		show.setDelayMsec(1000);
+		show.setPosition(Position.MIDDLE_CENTER);
+		show.show(Page.getCurrent());
+		
 	}
 	
 	/*  白色

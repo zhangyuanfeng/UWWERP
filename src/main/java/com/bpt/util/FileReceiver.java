@@ -65,7 +65,7 @@ public class FileReceiver implements Receiver {
 			}
 			fos = new FileOutputStream(file);
 		} catch (IOException e) {
-			new Notification("创建临时文件失败", e.getMessage(), Notification.Type.ERROR_MESSAGE).show(Page.getCurrent());
+			NotificationUtil.show("创建临时文件失败"+e.getMessage(), Notification.Type.ERROR_MESSAGE);
 		}
 		return fos;
 	}

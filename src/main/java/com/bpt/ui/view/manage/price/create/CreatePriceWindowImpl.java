@@ -11,6 +11,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.PriceComponentDetail;
 import com.bpt.ui.view.manage.price.PriceManageView;
 import com.bpt.ui.view.manage.price.priceFormula.PriceFormulaWindow;
+import com.bpt.util.NotificationUtil;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
@@ -20,7 +21,6 @@ import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -123,12 +123,12 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 		submit.addClickListener(e->{
 			
 			if(componentTypeBox.getValue()==null){
-				Notification.show("componentType cannot be null");
+				NotificationUtil.error("componentType cannot be null");
 				return;
 			}
 			
 			if(componentName.getValue().isEmpty()){
-				Notification.show("componentName cannot be null");
+				NotificationUtil.error("componentName cannot be null");
 				return;
 			}
 							
@@ -150,7 +150,7 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 
 	@Override
 	public void showError(String info) {
-		Notification.show(info);
+		NotificationUtil.error(info);
 		
 	}
 

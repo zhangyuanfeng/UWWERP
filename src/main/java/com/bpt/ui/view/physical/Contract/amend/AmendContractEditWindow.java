@@ -37,12 +37,10 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextArea;
 import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -616,7 +614,7 @@ public class AmendContractEditWindow extends Window{
 			try {
 				ContractRefValue.validate();
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				ContractRefValue.setValidationVisible(true);
 			}
 		});
@@ -625,7 +623,7 @@ public class AmendContractEditWindow extends Window{
 			try {
 				roleValue.validate();
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				roleValue.setValidationVisible(true);
 			}
 		});
@@ -634,7 +632,7 @@ public class AmendContractEditWindow extends Window{
 			try {
 				contractTypeValue.validate();
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				contractTypeValue.setValidationVisible(true);
 			}
 		});
@@ -673,7 +671,7 @@ public class AmendContractEditWindow extends Window{
 					TeamValue.validate();
 				}
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				TeamValue.setValidationVisible(true);
 			}
 		});
@@ -682,7 +680,7 @@ public class AmendContractEditWindow extends Window{
 			try {
 				CounterpartyRefValue.validate();
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				CounterpartyRefValue.setValidationVisible(true);
 			}
 		});

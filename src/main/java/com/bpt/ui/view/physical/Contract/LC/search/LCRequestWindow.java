@@ -1,6 +1,5 @@
 package com.bpt.ui.view.physical.Contract.LC.search;
 
-import java.awt.Container;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -19,7 +18,6 @@ import com.bpt.service.CompanyService;
 import com.bpt.service.CompanyTeamService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserService;
-import com.bpt.ui.view.physical.Contract.LC.search.LCPanel.SearchCommand;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;

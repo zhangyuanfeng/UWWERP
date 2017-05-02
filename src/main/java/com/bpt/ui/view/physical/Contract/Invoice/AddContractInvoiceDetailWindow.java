@@ -28,7 +28,6 @@ import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
@@ -124,7 +123,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 
 		search.addClickListener(e -> {
 			if (companyComboBox.getValue() == null && StringUtils.isTrimEmpty(contractRefValue.getValue())) {
-				Notification.show("Please enter a query condition.");
+				NotificationUtil.show("Please enter a query condition.");
 				return;
 			}
 
@@ -211,7 +210,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 
 						if (!StringUtils.equals(companyName, tmp)) {
 							submit.setEnabled(true);
-							Notification.show("Please select the same Company, error in line " + line + ".");
+							NotificationUtil.show("Please select the same Company, error in line " + line + ".");
 							return;
 						}
 					}
@@ -225,7 +224,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 
 						if (!StringUtils.equals(resourceRef, tmp)) {
 							submit.setEnabled(true);
-							Notification.show("Please select the same Resource, error in line " + line + ".");
+							NotificationUtil.show("Please select the same Resource, error in line " + line + ".");
 							return;
 						}
 					}
@@ -258,7 +257,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 			if (!StringUtils.isTrimEmpty(companyName) && counterparty != null && counterparty.getId() != null
 					&& !StringUtils.equals(companyName, counterparty.getCompanyCode())) {
 				submit.setEnabled(true);
-				Notification.show("The selected company is not the same as the invoice Counterparty.");
+				NotificationUtil.show("The selected company is not the same as the invoice Counterparty.");
 				return;
 			}
 

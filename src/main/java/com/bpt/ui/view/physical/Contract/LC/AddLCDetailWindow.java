@@ -1,54 +1,31 @@
 package com.bpt.ui.view.physical.Contract.LC;
 
-import java.math.BigDecimal;
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.Vector;
-import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Contract;
-import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
-import com.bpt.entity.Item;
 import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
-import com.bpt.entity.PriceIndex;
-import com.bpt.entity.ResourceComponent;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
-import com.bpt.ui.component.MessageBox;
-import com.bpt.ui.view.physical.Contract.Event.disportDeclaration.DisportDeclarationCard;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
-import com.constant.ItemConstants;
-import com.constant.StringConstants;
-import com.vaadin.data.Validator.InvalidValueException;
-import com.vaadin.data.validator.RegexpValidator;
-import com.vaadin.data.validator.StringLengthValidator;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.Component;
-import com.vaadin.ui.DateField;
-import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -173,7 +150,7 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
  
                     if (!StringUtils.equals(contract, tmp)) {
                         count += 1;
-                        Notification.show("Please select the same Contract, error in line "+count+".");
+                        NotificationUtil.show("Please select the same Contract, error in line "+count+".");
                         return;
                     }
                 }

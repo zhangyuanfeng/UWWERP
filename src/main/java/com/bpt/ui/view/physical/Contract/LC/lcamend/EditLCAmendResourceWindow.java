@@ -26,6 +26,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
@@ -39,7 +40,6 @@ import com.vaadin.ui.Component;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
@@ -149,7 +149,7 @@ public class EditLCAmendResourceWindow extends Window {
 
 					if (!StringUtils.equals(contract, tmp)) {
 						count += 1;
-						Notification.show("Please select the same Contract, error in line " + count + ".");
+						NotificationUtil.show("Please select the same Contract, error in line " + count + ".");
 						return;
 					}
 				}
@@ -368,7 +368,7 @@ public class EditLCAmendResourceWindow extends Window {
 					submit.setEnabled(true);
 
 				} catch (InvalidValueException e2) {
-					Notification.show(e2.getMessage());
+					NotificationUtil.show(e2.getMessage());
 					price.setValidationVisible(true);
 					submit.setEnabled(false);
 				}
@@ -394,7 +394,7 @@ public class EditLCAmendResourceWindow extends Window {
 					submit.setEnabled(true);
 
 				} catch (InvalidValueException e2) {
-					Notification.show(e2.getMessage());
+					NotificationUtil.show(e2.getMessage());
 					allquantity.setValidationVisible(true);
 					submit.setEnabled(false);
 				}
@@ -414,7 +414,7 @@ public class EditLCAmendResourceWindow extends Window {
 					submit.setEnabled(true);
 
 				} catch (InvalidValueException e2) {
-					Notification.show(e2.getMessage());
+					NotificationUtil.show(e2.getMessage());
 					positive.setValidationVisible(true);
 					submit.setEnabled(false);
 				}
@@ -433,7 +433,7 @@ public class EditLCAmendResourceWindow extends Window {
 					submit.setEnabled(true);
 
 				} catch (InvalidValueException e2) {
-					Notification.show(e2.getMessage());
+					NotificationUtil.show(e2.getMessage());
 					negative.setValidationVisible(true);
 					submit.setEnabled(false);
 				}
@@ -445,7 +445,7 @@ public class EditLCAmendResourceWindow extends Window {
 					submit.setEnabled(true);
 
 				} catch (InvalidValueException e2) {
-					Notification.show(e2.getMessage());
+					NotificationUtil.show(e2.getMessage());
 					ppCalculation.setValidationVisible(true);
 					submit.setEnabled(false);
 				}
@@ -457,7 +457,7 @@ public class EditLCAmendResourceWindow extends Window {
 					submit.setEnabled(true);
 
 				} catch (InvalidValueException e2) {
-					Notification.show(e2.getMessage());
+					NotificationUtil.show(e2.getMessage());
 					latestShipmentDate.setValidationVisible(true);
 					submit.setEnabled(false);
 				}
@@ -591,7 +591,7 @@ public class EditLCAmendResourceWindow extends Window {
 				submit.setEnabled(true);
 
 			} catch (InvalidValueException e2) {
-				Notification.show(e2.getMessage());
+				NotificationUtil.show(e2.getMessage());
 				allquantity.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -618,7 +618,7 @@ public class EditLCAmendResourceWindow extends Window {
 				submit.setEnabled(true);
 
 			} catch (InvalidValueException e2) {
-				Notification.show(e2.getMessage());
+				NotificationUtil.show(e2.getMessage());
 				allquantity.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -638,7 +638,7 @@ public class EditLCAmendResourceWindow extends Window {
 				submit.setEnabled(true);
 
 			} catch (InvalidValueException e2) {
-				Notification.show(e2.getMessage());
+				NotificationUtil.show(e2.getMessage());
 				positive.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -658,7 +658,7 @@ public class EditLCAmendResourceWindow extends Window {
 				submit.setEnabled(true);
 
 			} catch (InvalidValueException e2) {
-				Notification.show(e2.getMessage());
+				NotificationUtil.show(e2.getMessage());
 				negative.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -670,7 +670,7 @@ public class EditLCAmendResourceWindow extends Window {
 				submit.setEnabled(true);
 
 			} catch (InvalidValueException e2) {
-				Notification.show(e2.getMessage());
+				NotificationUtil.show(e2.getMessage());
 				ppCalculation.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -682,7 +682,7 @@ public class EditLCAmendResourceWindow extends Window {
 				submit.setEnabled(true);
 
 			} catch (InvalidValueException e2) {
-				Notification.show(e2.getMessage());
+				NotificationUtil.show(e2.getMessage());
 				latestShipmentDate.setValidationVisible(true);
 				submit.setEnabled(false);
 			}

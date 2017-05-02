@@ -30,6 +30,7 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.Invoice.LinkInvoiceSelect;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -180,7 +181,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				AmountValue.validate();
 				
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				AmountValue.setValidationVisible(true);
 			}
 		});

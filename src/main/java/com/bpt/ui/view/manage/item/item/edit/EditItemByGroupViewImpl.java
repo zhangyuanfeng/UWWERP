@@ -10,24 +10,19 @@ import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
-import com.bpt.ui.view.manage.item.ItemManageView;
 import com.bpt.ui.view.manage.item.item.ItemView;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
-import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -195,7 +190,7 @@ public class EditItemByGroupViewImpl extends CustomComponent implements BaseView
 				itemName.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				itemName.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -206,7 +201,7 @@ public class EditItemByGroupViewImpl extends CustomComponent implements BaseView
 				itemDesc.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				itemDesc.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -310,7 +305,7 @@ public class EditItemByGroupViewImpl extends CustomComponent implements BaseView
 
 	@Override
 	public void showInfo(String info) {
-		Notification.show(info);
+		NotificationUtil.show(info);
 	}
 
 	@Override

@@ -10,6 +10,7 @@ import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.price.PriceManageView;
 import com.bpt.ui.view.manage.price.priceFormula.PriceFormulaWindow;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -23,7 +24,6 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -141,12 +141,12 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 
 		submit.addClickListener(e->{
 			if(componentTypeBox.getValue()==null){
-				Notification.show("componentType cannot be null");
+				NotificationUtil.error("componentType cannot be null");
 				return;
 			}
 			
 			if(componentName.getValue().isEmpty()){
-				Notification.show("componentName cannot be null");
+				NotificationUtil.error("componentName cannot be null");
 				return;
 			}
 			
@@ -183,7 +183,7 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 	}
 	@Override
 	public void showError(String info) {
-		Notification.show(info);
+		NotificationUtil.error(info);
 		
 	}
 

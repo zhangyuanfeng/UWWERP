@@ -39,7 +39,6 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextArea;
 import com.vaadin.ui.TextField;
@@ -403,7 +402,7 @@ public class AddIntentionCommodityWindow extends Window {
 			if (laycanStartDateValue.getValue() != null) {
 				if (laycanEndDateValue.getValue() != null) {
 					if (laycanStartDateValue.getValue().compareTo(laycanEndDateValue.getValue()) > 0) {
-						Notification.show("Laycan Start Date must be less than Laycan End Date.");
+						NotificationUtil.show("Laycan Start Date must be less than Laycan End Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -418,7 +417,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 				if (latestShipmentDateValue.getValue() != null) {
 					if (laycanStartDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
-						Notification.show("Laycan Start Date must be less than Latest shipment Date.");
+						NotificationUtil.show("Laycan Start Date must be less than Latest shipment Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -428,7 +427,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 				if (latestArrivalPeriodDateValue.getValue() != null) {
 					if (laycanStartDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
-						Notification.show("Laycan Start Date must be less than Latest Arrival Date.");
+						NotificationUtil.show("Laycan Start Date must be less than Latest Arrival Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -452,7 +451,7 @@ public class AddIntentionCommodityWindow extends Window {
 			if (laycanEndDateValue.getValue() != null) {
 				if (laycanStartDateValue.getValue() != null) {
 					if (laycanStartDateValue.getValue().compareTo(laycanEndDateValue.getValue()) > 0) {
-						Notification.show("Laycan End Date must be greater than Laycan Start Date.");
+						NotificationUtil.show("Laycan End Date must be greater than Laycan Start Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -462,7 +461,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 				if (latestShipmentDateValue.getValue() != null) {
 					if (laycanEndDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
-						Notification.show("Laycan End Date must be less than Latest shipment Date.");
+						NotificationUtil.show("Laycan End Date must be less than Latest shipment Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -472,7 +471,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 				if (latestArrivalPeriodDateValue.getValue() != null) {
 					if (laycanEndDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
-						Notification.show("Laycan End Date must be less than Latest Arrival Date.");
+						NotificationUtil.show("Laycan End Date must be less than Latest Arrival Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -497,7 +496,7 @@ public class AddIntentionCommodityWindow extends Window {
 			if (latestShipmentDateValue.getValue() != null) {
 				if (laycanStartDateValue.getValue() != null) {
 					if (laycanStartDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
-						Notification.show("Latest Shipment Date must be greater than Laycan Start Date.");
+						NotificationUtil.show("Latest Shipment Date must be greater than Laycan Start Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -507,7 +506,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 				if (laycanEndDateValue.getValue() != null) {
 					if (laycanEndDateValue.getValue().compareTo(latestShipmentDateValue.getValue()) > 0) {
-						Notification.show("Latest Shipment Date must be greater than Laycan End Date.");
+						NotificationUtil.show("Latest Shipment Date must be greater than Laycan End Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -517,7 +516,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 				if (latestArrivalPeriodDateValue.getValue() != null) {
 					if (latestShipmentDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
-						Notification.show("Latest Shipment Date must be less than Latest Arrival Date.");
+						NotificationUtil.show("Latest Shipment Date must be less than Latest Arrival Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -542,7 +541,7 @@ public class AddIntentionCommodityWindow extends Window {
 			if (latestArrivalPeriodDateValue.getValue() != null) {
 				if (laycanStartDateValue.getValue() != null) {
 					if (laycanStartDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
-						Notification.show("Latest Arrival Date must be greater than Laycan Start Date.");
+						NotificationUtil.show("Latest Arrival Date must be greater than Laycan Start Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -552,7 +551,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 				if (laycanEndDateValue.getValue() != null) {
 					if (laycanEndDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
-						Notification.show("Latest Arrival Date must be greater than Laycan End Date.");
+						NotificationUtil.show("Latest Arrival Date must be greater than Laycan End Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -562,7 +561,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 				if (latestShipmentDateValue.getValue() != null) {
 					if (latestShipmentDateValue.getValue().compareTo(latestArrivalPeriodDateValue.getValue()) > 0) {
-						Notification.show("Latest Arrival Date must be greater than Latest Shipment Date.");
+						NotificationUtil.show("Latest Arrival Date must be greater than Latest Shipment Date.");
 						submit.setEnabled(false);
 						return;
 					} else {
@@ -692,7 +691,7 @@ public class AddIntentionCommodityWindow extends Window {
 	private void initEvent() {
 		EdidCounterparty.addClickListener(e -> {
 			if (BrandValue.getValue() == null || BrandValue.getValue().equals("")) {
-				Notification.show("Please select a Brand ");
+				NotificationUtil.show("Please select a Brand ");
 				return;
 			}
 			EditIntentionCounterpartyResourceWindow editIntentionCounterpartyResourceWindow = new EditIntentionCounterpartyResourceWindow(
@@ -715,7 +714,7 @@ public class AddIntentionCommodityWindow extends Window {
 				AllcateAmountValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				AllcateAmountValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -733,7 +732,7 @@ public class AddIntentionCommodityWindow extends Window {
 				QuantityValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				QuantityValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -751,7 +750,7 @@ public class AddIntentionCommodityWindow extends Window {
 				TolerPlusValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				TolerPlusValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -769,7 +768,7 @@ public class AddIntentionCommodityWindow extends Window {
 				TolerMinusValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				TolerMinusValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -780,7 +779,7 @@ public class AddIntentionCommodityWindow extends Window {
 				PriceShortFormValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				PriceShortFormValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -789,7 +788,7 @@ public class AddIntentionCommodityWindow extends Window {
 		submit.addClickListener(e -> {
 			String msg = checkDate();
 			if (!StringUtils.isTrimEmpty(msg)) {
-				Notification.show(msg);
+				NotificationUtil.show(msg);
 				submit.setEnabled(true);
 				return;
 			}
@@ -820,7 +819,7 @@ public class AddIntentionCommodityWindow extends Window {
 			Double amount = new Double(QuantityValue.getValue() == null || QuantityValue.getValue().equals("")
 					? "0" : QuantityValue.getValue());
 			if (allocateValue > amount) {
-				Notification.show("Allocate Amount Cannot Greater Than Batch Amount");
+				NotificationUtil.show("Allocate Amount Cannot Greater Than Batch Amount");
 			} else if (allocateValue < amount) {
 				Notification
 						.show("Allocate Amount Less Than Batch Amount, Balance Amount will create a new Batch");

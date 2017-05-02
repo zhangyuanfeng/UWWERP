@@ -5,6 +5,7 @@ import java.util.List;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.PriceIndex;
 import com.bpt.ui.view.manage.commodity.commodity.edit.info.CommodityInfoView;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -106,7 +107,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 				priceComponentComboBox.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				priceComponentComboBox.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -125,7 +126,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 				standardValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				standardValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -164,7 +165,7 @@ public class SaveOrUpdateTypicalValueWindow extends Window {
 	}
 
 	public void showInfo(String info){
-		Notification.show(info);
+		NotificationUtil.show(info);
 	}
 	
 	public void submitAfter(){

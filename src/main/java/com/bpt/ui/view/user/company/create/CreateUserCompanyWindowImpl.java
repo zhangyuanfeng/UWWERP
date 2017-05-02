@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.UserCompany;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.user.company.query.QueryUserCompanyViewImpl;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -19,7 +20,6 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
@@ -237,7 +237,7 @@ public class CreateUserCompanyWindowImpl extends Window implements CreateUserCom
 
 	@Override
 	public void showInfo(String info) {
-		Notification.show(info);
+		NotificationUtil.show(info);
 	}
 
 	@Override

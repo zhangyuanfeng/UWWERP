@@ -68,12 +68,7 @@ public class ResourceView extends CustomComponent implements BaseView {
 	/**
 	 * 列名
 	 */
-	// private List<String> tabs = null;
 	private Map<String, Object> tabsMap = new LinkedHashMap<String, Object>();
-	/**
-	 * 需要传给filterTable.setVisibleColumns的数组
-	 */
-	private String[] stringTabs = null;
 
 	/**
 	 * 数据集合
@@ -110,39 +105,21 @@ public class ResourceView extends CustomComponent implements BaseView {
 	/**
 	 * 查询和处理数据
 	 */
-	@SuppressWarnings("rawtypes")
 	private void ProcessingData(String fileName) {
 		// 获取所需数据
 		datas = reportService.findMapObj(fileName);
-		// 处理数据 获得所有列名
-		// tabs = new ArrayList<String>();
-		// if (datas != null) {
-		// for (Map<String, Object> map : datas) {
-		// Iterator<?> iter = map.entrySet().iterator();
-		// while (iter.hasNext()) {
-		// Map.Entry entry = (Map.Entry) iter.next();
-		// Object key = entry.getKey();
-		// Object val = entry.getValue();
-		// tabs.add(key.toString());
-		// }
-		// break;
-		// }
-		// }
-		// 需要传给filterTable.setVisibleColumns的数组
-		// if (tabs != null && tabs.size() > 0) {
-		// stringTabs = (String[]) tabs.toArray(new String[tabs.size()]);
-		// }
 		tabsMap.put("BUYER", String.class.getName());
 		tabsMap.put("SCTRREF", String.class.getName());
 		tabsMap.put("GRADE", String.class.getName());
 		tabsMap.put("IMPORT_QTY", Double.class.getName());
 		tabsMap.put("VESSEL_NAME", String.class.getName());
-		tabsMap.put("DMT", Double.class.getName());
-		tabsMap.put("LOAD_DATE", Date.class.getName());
+		tabsMap.put("DWT", String.class.getName());
+		tabsMap.put("ISSUE_DATE", Date.class.getName());
 		tabsMap.put("BUY_PRICE_SHORT_FORM", String.class.getName());
+		tabsMap.put("BUY_Adjustment_Unit_Price", String.class.getName());
 		tabsMap.put("SELLER", String.class.getName());
 		tabsMap.put("EXPORT_QTY", Double.class.getName());
-		tabsMap.put("UNLOAD_DATE", Date.class.getName());
+		tabsMap.put("SELL_Laycan_Date", String.class.getName());
 		tabsMap.put("SELL_PRICE_SHORT_FORM", String.class.getName());
 		tabsMap.put("DISPORT", String.class.getName());
 		tabsMap.put("FE", Double.class.getName());
@@ -494,67 +471,6 @@ public class ResourceView extends CustomComponent implements BaseView {
 				i++;
 			}
 		}
-
-		// if (datas != null && datas.size() > 0) {
-		// int i = 0;
-		// for (Map dMap : datas) {
-		// cont.addItem(i);
-		// if (tabs != null && tabs.size() > 0) {
-		// for (String cp : tabs) {
-		// if (dMap.get(cp) != null) {
-		// if("FE".equals(cp)){
-		// //元素指标数为空值时排序
-		// if (cont.getContainerProperty(0, "FE") == null) {
-		// cont.addContainerProperty("FE", Double.class, null);
-		// }
-		// if (cont.getContainerProperty(0, "SI") == null) {
-		// cont.addContainerProperty("SI", Double.class, null);
-		// }
-		// if (cont.getContainerProperty(0, "AL") == null) {
-		// cont.addContainerProperty("AL", Double.class, null);
-		// }
-		// if (cont.getContainerProperty(0, "P") == null) {
-		// cont.addContainerProperty("P", Double.class, null);
-		// }
-		// if (cont.getContainerProperty(0, "S") == null) {
-		// cont.addContainerProperty("S", Double.class, null);
-		// }
-		// if (cont.getContainerProperty(0, "H2O") == null) {
-		// cont.addContainerProperty("H2O", Double.class, null);
-		// }
-		// }
-		// if (dMap.get(cp) instanceof Long || dMap.get(cp) instanceof
-		// BigDecimal|| dMap.get(cp) instanceof Double) {
-		// if (cont.getContainerProperty(0, cp) == null) {
-		// cont.addContainerProperty(cp, Double.class, null);
-		// cont.getContainerProperty(i,
-		// cp).setValue(Double.valueOf(dMap.get(cp).toString()));
-		// } else {
-		// cont.getContainerProperty(i,
-		// cp).setValue(Double.valueOf(dMap.get(cp).toString()));
-		// }
-		// } else if (dMap.get(cp) instanceof Timestamp || dMap.get(cp)
-		// instanceof java.sql.Date) {
-		// if (cont.getContainerProperty(0, cp) == null) {
-		// cont.addContainerProperty(cp, Date.class, null);
-		// cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-		// } else {
-		// cont.getContainerProperty(i, cp).setValue(dMap.get(cp));
-		// }
-		// } else {
-		// if (cont.getContainerProperty(0, cp) == null) {
-		// cont.addContainerProperty(cp, String.class, null);
-		// cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-		// } else {
-		// cont.getContainerProperty(i, cp).setValue(dMap.get(cp).toString());
-		// }
-		// }
-		// }
-		// }
-		// }
-		// i++;
-		// }
-		// }
 		return cont;
 	}
 

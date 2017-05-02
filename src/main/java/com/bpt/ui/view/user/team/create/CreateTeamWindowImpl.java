@@ -10,6 +10,7 @@ import com.bpt.entity.CompanyDepartment;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.UserCompany;
 import com.bpt.ui.view.user.team.query.QueryTeamViewImpl;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.Property.ValueChangeEvent;
@@ -23,7 +24,6 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -141,7 +141,7 @@ public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
 				departmentComboBox.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				departmentComboBox.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -152,7 +152,7 @@ public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
 				name.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				name.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -199,7 +199,7 @@ public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
 
 	@Override
 	public void showInfo(String info) {
-		Notification.show(info);
+		NotificationUtil.show(info);
 	}
 
 	@Override

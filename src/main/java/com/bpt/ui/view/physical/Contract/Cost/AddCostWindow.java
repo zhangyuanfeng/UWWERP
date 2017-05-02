@@ -37,6 +37,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.util.FtpFileReceiver;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
@@ -57,7 +58,6 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
@@ -206,7 +206,7 @@ public class AddCostWindow extends Window {
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				contractValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
@@ -225,7 +225,7 @@ public class AddCostWindow extends Window {
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				costCenterValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
@@ -250,7 +250,7 @@ public class AddCostWindow extends Window {
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				costTypeValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
@@ -275,7 +275,7 @@ public class AddCostWindow extends Window {
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				counterpartyValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
@@ -296,7 +296,7 @@ public class AddCostWindow extends Window {
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				costDateValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
@@ -328,7 +328,7 @@ public class AddCostWindow extends Window {
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				unitPriceValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
@@ -360,7 +360,7 @@ public class AddCostWindow extends Window {
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				quantityValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
@@ -388,7 +388,7 @@ public class AddCostWindow extends Window {
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				amountValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
@@ -415,7 +415,7 @@ public class AddCostWindow extends Window {
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				currencyValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
@@ -432,7 +432,7 @@ public class AddCostWindow extends Window {
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				detailValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
@@ -457,7 +457,7 @@ public class AddCostWindow extends Window {
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				paymentTermValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
@@ -483,7 +483,7 @@ public class AddCostWindow extends Window {
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				paymentRoleValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
@@ -672,7 +672,7 @@ public class AddCostWindow extends Window {
 				paymentTermValue.validate();
 				paymentRoleValue.validate();
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				contractValue.setValidationVisible(true);
 				costCenterValue.setValidationVisible(true);
 				costTypeValue.setValidationVisible(true);
@@ -714,7 +714,7 @@ public class AddCostWindow extends Window {
 				paymentTermValue.validate();
 				paymentRoleValue.validate();
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				contractValue.setValidationVisible(true);
 				costCenterValue.setValidationVisible(true);
 				costTypeValue.setValidationVisible(true);

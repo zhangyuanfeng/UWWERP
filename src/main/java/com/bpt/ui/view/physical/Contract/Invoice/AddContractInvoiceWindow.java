@@ -68,7 +68,6 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
@@ -213,7 +212,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				CounterpartyRefValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
@@ -241,7 +240,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				InvoiceTypeValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
@@ -260,7 +259,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				AmountValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
@@ -297,7 +296,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				detailValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(false);
@@ -433,7 +432,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			try {
 				InvoiceTypeValue.validate();
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				InvoiceTypeValue.setValidationVisible(true);
 				save.setEnabled(true);
 				return;
@@ -449,7 +448,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			String msg = checkDetailTable(contractInvoiceDetails);
 			if (!StringUtils.isTrimEmpty(msg)) {
-				Notification.show(msg);
+				NotificationUtil.show(msg);
 				return;
 			}
 
@@ -577,7 +576,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			try {
 				InvoiceTypeValue.validate();
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				InvoiceTypeValue.setValidationVisible(true);
 				submit.setEnabled(true);
 				return;
@@ -590,7 +589,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			String msg = checkDetailTable(contractInvoiceDetails);
 			if (!StringUtils.isTrimEmpty(msg)) {
-				Notification.show(msg);
+				NotificationUtil.show(msg);
 				return;
 			}
 			if (contractInvoiceDetails.size() == 0) {
@@ -1124,7 +1123,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					save.setEnabled(true);
 					submit.setEnabled(true);
 				} catch (InvalidValueException e2) {
-					Notification.show(e2.getMessage());
+					NotificationUtil.show(e2.getMessage());
 					percentage.setValidationVisible(true);
 					save.setEnabled(false);
 					submit.setEnabled(false);
@@ -1144,7 +1143,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					
 					payAmountTmp = new Double(payAmount.getValue());
 					if (payAmountTmp.doubleValue() > bal.doubleValue()) {
-						Notification.show("Pay Amount can not exceed Bal. Amount.");
+						NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 						payAmount.setValidationVisible(true);
 						save.setEnabled(false);
 						submit.setEnabled(false);
@@ -1170,7 +1169,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					save.setEnabled(true);
 					submit.setEnabled(true);
 				} catch (InvalidValueException e2) {
-					Notification.show(e2.getMessage());
+					NotificationUtil.show(e2.getMessage());
 					payAmount.setValidationVisible(true);
 					save.setEnabled(false);
 					submit.setEnabled(false);
@@ -1486,7 +1485,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					save.setEnabled(true);
 					submit.setEnabled(true);
 				} catch (InvalidValueException e2) {
-					Notification.show(e2.getMessage());
+					NotificationUtil.show(e2.getMessage());
 					percentage.setValidationVisible(true);
 					save.setEnabled(false);
 					submit.setEnabled(false);
@@ -1506,7 +1505,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					
 					payAmountValue = new Double(payAmount.getValue());
 					if (payAmountValue.doubleValue() > bal.doubleValue()) {
-						Notification.show("Pay Amount can not exceed Bal. Amount.");
+						NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 						payAmount.setValidationVisible(true);
 						save.setEnabled(false);
 						submit.setEnabled(false);
@@ -1532,7 +1531,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 					save.setEnabled(true);
 					submit.setEnabled(true);
 				} catch (InvalidValueException e2) {
-					Notification.show(e2.getMessage());
+					NotificationUtil.show(e2.getMessage());
 					payAmount.setValidationVisible(true);
 					save.setEnabled(false);
 					submit.setEnabled(false);

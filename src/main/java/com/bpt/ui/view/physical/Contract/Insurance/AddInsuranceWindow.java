@@ -7,8 +7,6 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.Scope;
-import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Company;
@@ -25,6 +23,7 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.InsuranceService;
 import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -41,7 +40,6 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
@@ -71,8 +69,6 @@ public class AddInsuranceWindow extends Window {
 	private CompanyService companyService;
 	private ContractresourceService contractresourceService;
 	private ContractCostService contractCostService;
-	
-	private ApplicationContext context;
 
 	private Contract contract;
 	
@@ -108,7 +104,7 @@ public class AddInsuranceWindow extends Window {
 				insuranceRefValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				insuranceRefValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -240,7 +236,7 @@ public class AddInsuranceWindow extends Window {
 				
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				ratioValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
