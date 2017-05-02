@@ -9,7 +9,6 @@ import org.activiti.engine.RepositoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
@@ -25,10 +24,12 @@ import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ViewPriceComponentDetailWindow;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
+import com.vaadin.server.FontAwesome;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -70,8 +71,12 @@ public class ComodityCostConfirmView extends CustomComponent {
 	private Label TotalPrice;
 
 	private Button apply;
+	
+	private Button btnChain;
 
 	private Double amount;
+	
+	private ContractCost contractCost;
 
 	private ContractresourceService contractresourceService;
 
@@ -138,15 +143,28 @@ public class ComodityCostConfirmView extends CustomComponent {
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 
+		HorizontalLayout headerLayout = new HorizontalLayout();
+		headerLayout.setSizeFull();
 		PriceDetailLayer = new Label("Commodity Cost Detail");
-		mainLayout.addComponent(PriceDetailLayer);
-		mainLayout.setComponentAlignment(PriceDetailLayer, Alignment.BOTTOM_CENTER);
-
+		btnChain = new Button("Contract Information");
+		btnChain.addStyleName("erp-btn erp-primary");
+		btnChain.setIcon(FontAwesome.CHAIN);
+		headerLayout.addComponents(PriceDetailLayer,btnChain);
+		headerLayout.setComponentAlignment(PriceDetailLayer, Alignment.MIDDLE_LEFT);
+		headerLayout.setComponentAlignment(btnChain, Alignment.MIDDLE_RIGHT);
+		mainLayout.addComponent(headerLayout);
+		// 查看合同
+		btnChain.addClickListener(e->{
+			BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+			window.initBrowseData(contractCost.getContract());
+			window.setWidth("1200px");
+			UI.getCurrent().addWindow(window);
+		});
 		// 表单布局放在垂直布局中
 		GridLayout gridLayout = new GridLayout(4, 5);
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setSpacing(false);
-		gridLayout.setWidth("90%");
+		gridLayout.setWidth("100%");
 		mainLayout.addComponent(gridLayout);
 
 		Label CostCenter = new Label("Commodity Ref");
@@ -190,7 +208,6 @@ public class ComodityCostConfirmView extends CustomComponent {
 		CurrencyLabel = new Label();
 		CurrencyLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(CurrencyLabel, 3, 2);
-
 		
 		Label unitPrice = new Label("Unit Price");
 		unitPrice.addStyleName("erp-control-label");
@@ -206,8 +223,6 @@ public class ComodityCostConfirmView extends CustomComponent {
 		quantityLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(quantityLabel, 3, 3);
 		
-		
-		
 		Label detail = new Label("Detail");
 		detail.addStyleName("erp-control-label");
 		gridLayout.addComponent(detail, 0, 4);
@@ -221,9 +236,6 @@ public class ComodityCostConfirmView extends CustomComponent {
 		paymentModeLabel = new Label();
 		paymentModeLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(paymentModeLabel, 3, 4);
-		
-		
-		
 		
 		HorizontalLayout periodLayout = new HorizontalLayout();
 		periodLayout.setWidth("100%");
@@ -271,6 +283,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 	}
 
 	public void initData(ContractCost contractCost) {
+		this.contractCost = contractCost;
 
 		DecimalFormat df = new DecimalFormat("##,###.00");
 		if (contractCost.getContractresource() != null)

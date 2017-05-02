@@ -3,18 +3,19 @@ package com.bpt.activiti.view;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
-
 import com.bpt.activiti.view.template.PaymentContactTTTemplate;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
+import com.bpt.entity.ContractInvoiceDetail;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.service.ContractEventFileService;
+import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
+import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.util.NumberUtils;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
@@ -29,6 +30,7 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Table.ColumnGenerator;
 
@@ -54,9 +56,15 @@ public class PaymentApproveView extends CustomComponent {
 	private Table table;
 	private Button downloadFile;
 	private Table attachmentTable;
+	private Button btnChain;
+	
+	private ContractPayment contractPayment;
+	
 	private BeanItemContainer <ContractEventFile> paymentEventFileContainer;
 
 	private ContractPaymentDetailService contractPaymentDetailService;
+	
+	private ContractInvoiceDetailService contractInvoiceDetailService;
 	
 	private ContractEventFileService contractEventFileService;
 	@Autowired
@@ -66,106 +74,138 @@ public class PaymentApproveView extends CustomComponent {
 		super(); // Set window caption
 
 		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
+		contractInvoiceDetailService = context.getBean(ContractInvoiceDetailService.class);
 		contractEventFileService = context.getBean(ContractEventFileService.class);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
-		// 表单布局
+		// 头部布局
+		HorizontalLayout headerLayout = new HorizontalLayout();
+		headerLayout.setSizeFull();
+		Label PriceDetailLayer = new Label("Detail");
+		btnChain = new Button("Contract Information");
+		btnChain.addStyleName("erp-btn erp-primary");
+		btnChain.setIcon(FontAwesome.CHAIN);
+		headerLayout.addComponents(PriceDetailLayer,btnChain);
+		headerLayout.setComponentAlignment(PriceDetailLayer, Alignment.MIDDLE_LEFT);
+		headerLayout.setComponentAlignment(btnChain, Alignment.MIDDLE_RIGHT);
+		mainLayout.addComponent(headerLayout);
+		// 查看合同
+		btnChain.addClickListener(e->{
+			BrowContractDetailWindow window = context.getBean(BrowContractDetailWindow.class);
+			List<ContractPaymentDetail> detailList = contractPaymentDetailService.findByPayment(contractPayment);
+			ContractPaymentDetail contractPaymentDetail = detailList.get(0);
+			
+			List<ContractInvoiceDetail> contractInvoiceDetailList = contractInvoiceDetailService.findByContractInvoice(contractPaymentDetail.getContractInvoice());
+			ContractInvoiceDetail contractInvoiceDetail =contractInvoiceDetailList.get(0);
+			window.initBrowseData(contractInvoiceDetail.getContractCost().getContract());
+			window.setWidth("1200px");
+			UI.getCurrent().addWindow(window);
+		});
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(6, 6);
-		gridLayout.setSpacing(true);
+		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 
 		Label PaymentRef = new Label("Payment Ref");
-		PaymentRef.addStyleName("erp-form-label");
+		PaymentRef.addStyleName("erp-control-label");
 		gridLayout.addComponent(PaymentRef, 0, 0);
-
 		PaymentRefValue = new Label();
+		PaymentRefValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(PaymentRefValue, 1, 0);
 
 		Label CounterParty = new Label("Counter Party");
-		CounterParty.addStyleName("erp-form-label");
+		CounterParty.addStyleName("erp-control-label");
 		gridLayout.addComponent(CounterParty, 2, 0);
-
 		CounterpartyValue = new Label();
+		CounterpartyValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(CounterpartyValue, 3, 0);
 
 		Label Requestor = new Label("Requestor");
-		Requestor.addStyleName("erp-form-label");
+		Requestor.addStyleName("erp-control-label");
 		gridLayout.addComponent(Requestor, 4, 0);
 		OperationUserValue = new Label();
+		OperationUserValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(OperationUserValue, 5, 0);
 
 		Label Amount = new Label("Amount");
-		Amount.addStyleName("erp-form-label");
+		Amount.addStyleName("erp-control-label");
 		gridLayout.addComponent(Amount, 0, 1);
 		AmountValue = new Label();
+		AmountValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(AmountValue, 1, 1);
 
 		Label Currency = new Label("Currency");
 		gridLayout.addComponent(Currency, 2, 1);
-		Currency.addStyleName("erp-form-label");
+		Currency.addStyleName("erp-control-label");
 		CurrencyValue = new Label();
+		CurrencyValue.addStyleName("erp-form-control");
 		CurrencyValue.setEnabled(false);
 		gridLayout.addComponent(CurrencyValue, 3, 1);
 
 		Label PaymentTerms = new Label("Payment Terms");
-		PaymentTerms.addStyleName("erp-form-label");
+		PaymentTerms.addStyleName("erp-control-label");
 		PaymentTermsValue = new Label();
+		PaymentTermsValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(PaymentTerms, 4, 1);
 		gridLayout.addComponent(PaymentTermsValue, 5, 1);
 
 		Label Bank = new Label("Bank:");
 		gridLayout.addComponent(Bank, 0, 2);
-		Bank.addStyleName("erp-form-label");
+		Bank.addStyleName("erp-control-label");
 		BankValue = new Label();
+		BankValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(BankValue, 1, 2);
 
 		Label Account = new Label("Account:");
-		Account.addStyleName("erp-form-label");
+		Account.addStyleName("erp-control-label");
 		gridLayout.addComponent(Account, 2, 2);
 		AccountValue = new Label();
+		AccountValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(AccountValue, 3, 2);
 
 		Label Status = new Label("Status:");
-		Status.addStyleName("erp-form-label");
+		Status.addStyleName("erp-control-label");
 		gridLayout.addComponent(Status, 4, 2);
 		StatusValue = new Label();
+		StatusValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(StatusValue, 5, 2);
 
 		Label estimatePaymentDate = new Label("Est Payment Date:");
-		estimatePaymentDate.addStyleName("erp-form-label");
+		estimatePaymentDate.addStyleName("erp-control-label");
 		estimatePaymentDateValue = new Label();
+		estimatePaymentDateValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(estimatePaymentDate, 0, 3);
 		gridLayout.addComponent(estimatePaymentDateValue, 1, 3);
 
 		Label PaymentDate = new Label("Payment Date:");
-		PaymentDate.addStyleName("erp-form-label");
+		PaymentDate.addStyleName("erp-control-label");
 		PaymentDateValue = new Label();
+		PaymentDateValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(PaymentDate, 2, 3);
 		gridLayout.addComponent(PaymentDateValue, 3, 3);
 
 		Label RequestDate = new Label("Request Date:");
-		RequestDate.addStyleName("erp-form-label");
+		RequestDate.addStyleName("erp-control-label");
 		requestDateValue = new Label();
+		requestDateValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(RequestDate, 4, 3);
 		gridLayout.addComponent(requestDateValue, 5, 3);
 
 		Label LCNo = new Label("L/C No:");
-		LCNo.addStyleName("erp-form-label");
+		LCNo.addStyleName("erp-control-label");
 		LCValue = new Label();
+		LCValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(LCNo, 0, 4);
 		gridLayout.addComponent(LCValue, 1, 4);
 
 		Label detail = new Label("Detail");
-		detail.addStyleName("erp-form-label");
+		detail.addStyleName("erp-control-label");
 		gridLayout.addComponent(detail, 2, 4);
 		detailValue = new Label();
+		detailValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(detailValue, 3, 4, 5, 4);
-
-		Label invoiceDetail = new Label("Invoice Detail:");
-		gridLayout.addComponent(invoiceDetail, 0, 5);
 
 		mainLayout.addComponents(gridLayout);
 
@@ -192,7 +232,7 @@ public class PaymentApproveView extends CustomComponent {
 		table.addContainerProperty("payAmount", Label.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("invoiceId", Label.class, null);
-		table.setWidth("90%");
+		table.setWidth("100%");
 		table.setVisibleColumns("invoiceId", "invoiceRef", "invoiceType", "counterParty", "invoiceDetail", "amount",
 				"payAmount", "currency");
 		mainLayout.addComponent(table);
@@ -208,7 +248,7 @@ public class PaymentApproveView extends CustomComponent {
 		 */
 		attachmentTable = new Table();
 		attachmentTable.addStyleName("erp-table erp-table-striped");
-		attachmentTable.setWidth("90%");
+		attachmentTable.setWidth("100%");
 		attachmentTable.setPageLength(3);
 		attachmentTable.setCaption("Payment attachments");
 
@@ -274,6 +314,8 @@ public class PaymentApproveView extends CustomComponent {
 	}
 
 	public void initData(ContractPayment contractPayment) {
+		this.contractPayment = contractPayment;
+		
 		DecimalFormat df = new DecimalFormat("##.###");
 		List<ContractPaymentDetail> PaymentDetailList = contractPaymentDetailService.findByPayment(contractPayment);
 		table.removeAllItems();
