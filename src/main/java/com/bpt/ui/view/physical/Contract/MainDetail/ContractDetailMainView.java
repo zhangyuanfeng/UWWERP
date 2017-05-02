@@ -1690,6 +1690,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 			mainInfoPanel.addHeaderComponents(ConCancel);
 			mainInfoPanel.addHeaderComponents(StatusSigned);
+			mainInfoPanel.addHeaderComponents(StatusFulfilled);
 			mainInfoPanel.addBottomComponents(commAdd, "left");
 		});
 
@@ -2360,8 +2361,9 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 
 		}
+		
 		//根据paymentterm的值来定义label的值sj
-		if (!paymentTerm.getValue().equals("")) {
+		if (paymentTerm.getValue()!=null&&!paymentTerm.getValue().equals("")) {
 			if (paymentTerm.getValue().equals("L/C")) {
 				PaymentDueDate.setValue("latest LC issue date:");
 			} else {
@@ -2419,7 +2421,7 @@ public class ContractDetailMainView extends CustomComponent {
 			overRide.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
 			Edit.setVisible(true);
-			amend.setVisible(true);
+			amend.setVisible(false);
 			amendPost.setVisible(false);
 			upload.setEnabled(true);
 			StatusSigned.setVisible(true);
@@ -2431,7 +2433,7 @@ public class ContractDetailMainView extends CustomComponent {
 			overRide.setVisible(false);
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractSigned) {
 			Edit.setVisible(false);
-			amend.setVisible(true);
+			amend.setVisible(false);
 			amendPost.setVisible(false);
 			upload.setEnabled(true);
 			StatusSigned.setVisible(false);

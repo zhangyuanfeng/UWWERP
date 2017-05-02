@@ -549,9 +549,11 @@ public class IntentionDetailView extends CustomComponent {
 		infoGrid.addComponent(paymentTermLabel, 4, 2);
 		paymentTermBox = new ComboBox();
 		paymentTermBox.addStyleName("erp-form-control");
-		List<Item> paymentTermList = itemService.findAll();
+		ItemGroup PaymentTermsValueGroup = new ItemGroup();
+		PaymentTermsValueGroup.setId(ItemConstants.GROUP_PAYMENT_TERM);
+		List<Item> PaymentTermsValueList = itemService.findByItemGroup(PaymentTermsValueGroup);
 		BeanItemContainer<Item> paymentTermContainer = new BeanItemContainer<Item>(Item.class);
-		paymentTermContainer.addAll(paymentTermList);
+		paymentTermContainer.addAll(PaymentTermsValueList);
 		paymentTermBox.setContainerDataSource(paymentTermContainer);
 		paymentTermBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		paymentTermBox.setItemCaptionPropertyId("name");

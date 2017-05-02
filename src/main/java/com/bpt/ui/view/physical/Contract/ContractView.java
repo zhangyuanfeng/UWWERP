@@ -262,7 +262,8 @@ public class ContractView extends CustomComponent implements BaseView {
 					UI.getCurrent().addWindow(window);
 				});
 				
-				if (contractRespond.getStatusId()==ItemConstants.CONTRACT_STATUS_ContractConfirmed||contractRespond.getStatusId()==ItemConstants.CONTRACT_STATUS_ContractSigned){
+				if (contractRespond.getStatusId()==ItemConstants.CONTRACT_STATUS_ContractConfirmed||contractRespond.getStatusId()==ItemConstants.CONTRACT_STATUS_ContractSigned
+						||contractRespond.getStatusId()==ItemConstants.CONTRACT_STATUS_ContractFulfill){
 
 					Button AmendBtn=new Button("Amend");
 					horLayout.addComponent(AmendBtn);
