@@ -1,10 +1,7 @@
 package com.bpt.ui.view.activiti;
 
 import java.io.InputStream;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-
 import org.activiti.engine.FormService;
 import org.activiti.engine.HistoryService;
 import org.activiti.engine.ManagementService;
@@ -80,8 +77,6 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 	@Autowired
 	private TaskService taskService;
 	@Autowired
-	private FormService formService;
-	@Autowired
 	public ContractService contractService;
 	@Autowired
 	public ContractCostService contractCostService;
@@ -114,7 +109,7 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 		historyService = context.getBean(HistoryService.class);
 		managementService = context.getBean(ManagementService.class);
 		taskService = context.getBean(TaskService.class);
-		formService = context.getBean(FormService.class);
+		context.getBean(FormService.class);
 		contractService = context.getBean(ContractService.class);
 		contractCostService = context.getBean(ContractCostService.class);
 		lcService = context.getBean(LCService.class);
@@ -122,6 +117,7 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		initUI();
+		initEvent();
 	}
 
 	private void initUI() {
@@ -182,13 +178,59 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 		return mainLayout;
 	}
 
+	private void initEvent() {
+		// 操作
+		noticeBtn.addClickListener(e -> {
+			taskService.claim(task.getId(), getCurrentUser().getUserid());
+			taskService.complete(task.getId());
+
+			// 根据costType进行处理
+			if (costType.equals("Event")) {
+				// 查询绑定事件
+				ContractShipmentEvent payment = contractShipmentEventService.findById(NumberUtils.parseInt(costId));
+
+				ContractPayment contractPayment = new ContractPayment();
+				contractPayment.setPaymentRef(contractPaymentService.findPaymentRef());
+				contractPayment.setContractId(payment.getContract());
+				contractPayment.setCounterparty(payment.getContract().getCounterpartyId());
+				contractPayment.setRequester(payment.getContract().getOperationUserId());
+				// payment的状态
+				Item item = itemService.findById(ItemConstants.ITEM_PAYMENT_DRAFT);
+				contractPayment.setPaymentStatus(item);
+				// 截取LCNO
+				String lcNo = payment.getEventName().substring(22);
+				Letterofcredit lc = lcService.findByLcReference(lcNo);
+				contractPayment.setLc(lc);
+				// 进口合同paymentrole 进口默认为AP 出口默认是AR
+				if (payment.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
+					Item it = itemService.findById(ItemConstants.ITEM_COST_AP);
+					contractPayment.setPayRole(it);
+				} else {
+					Item it = itemService.findById(ItemConstants.ITEM_COST_AR);
+					contractPayment.setPayRole(it);
+				}
+				contractPaymentService.save(contractPayment);
+
+				UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
+				ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
+				view.initData(payment.getContract());
+				view.setSelectedTab(view.getContractPaymentView());
+
+			} else {
+				UI.getCurrent().getNavigator().navigateTo(HomeView.HOME_VIEW);
+				HomeView view = (HomeView) UI.getCurrent().getNavigator().getCurrentView();
+				view.getPendingApproveSheet().refreshPendingList();
+			}
+		});
+	}
+
 	/**
 	 * 初始化数据
 	 * 
 	 * @param task
 	 */
-	public void initData(Task task) {
-		this.task = task;
+	public void initData(Task myTask) {
+		this.task = myTask;
 		String processInstanceId = task.getProcessInstanceId();
 		// 表单信息
 		VerticalLayout documentInfo = buildDocumentInfo(processInstanceId);
@@ -200,49 +242,7 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 		approvalInfoLayout.addComponent(approvalInfo);
 
 		tabSheet.setSelectedTab(documentInfoLayout);
-		// 操作
-		noticeBtn.addClickListener(e -> {
-			taskService.claim(task.getId(), getCurrentUser().getUserid());
-			taskService.complete(task.getId());
 
-			// 根据costType进行处理
-			if (costType.equals("Event")) {
-				//查询绑定事件
-				ContractShipmentEvent payment = contractShipmentEventService.findById(NumberUtils.parseInt(costId));
-				
-				ContractPayment contractPayment = new ContractPayment();
-				contractPayment.setPaymentRef(contractPaymentService.findPaymentRef());
-				contractPayment.setContractId(payment.getContract());
-				contractPayment.setCounterparty(payment.getContract().getCounterpartyId());
-				contractPayment.setRequester(payment.getContract().getOperationUserId());
-				//payment的状态
-				Item item = itemService.findById(ItemConstants.ITEM_PAYMENT_DRAFT);
-				contractPayment.setPaymentStatus(item);
-				//截取LCNO
-				String lcNo = payment.getEventName().substring(22);
-				Letterofcredit lc = lcService.findByLcReference(lcNo);
-				contractPayment.setLc(lc);
-				//进口合同paymentrole 进口默认为AP   出口默认是AR
-				if(payment.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER){
-					Item it = itemService.findById(ItemConstants.ITEM_COST_AP);
-					contractPayment.setPayRole(it);
-				}else{
-					Item it = itemService.findById(ItemConstants.ITEM_COST_AR);
-					contractPayment.setPayRole(it);
-				}
-				contractPaymentService.save(contractPayment);
-				
-				UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
-				ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
-				view.initData(payment.getContract());
-				view.setSelectedTab(view.getContractPaymentView());
-				
-			} else {
-				UI.getCurrent().getNavigator().navigateTo(HomeView.HOME_VIEW);
-				HomeView view = (HomeView) UI.getCurrent().getNavigator().getCurrentView();
-				view.getPendingApproveSheet().refreshPendingList();
-			}
-		});
 	}
 
 	private CustomComponent buildOperationLayout() {

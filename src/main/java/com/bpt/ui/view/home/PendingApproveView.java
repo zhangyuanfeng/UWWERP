@@ -1,6 +1,5 @@
 package com.bpt.ui.view.home;
 
-
 import java.util.List;
 import java.util.Vector;
 import org.activiti.engine.FormService;
@@ -47,101 +46,101 @@ import com.vaadin.ui.CustomTable.RowHeaderMode;
 @SuppressWarnings("serial")
 @Component
 @UIScope
-public class PendingApproveView extends CustomComponent implements BaseView,LCFinanceRefresh {
+public class PendingApproveView extends CustomComponent implements BaseView, LCFinanceRefresh {
 
 	public final static String HOME_VIEW = "homeView";
-	
-    @Autowired
-    TaskService taskService;
-    
-    @Autowired
-    IdentityService identityService;
-    
-    @Autowired
-    FormService formService;
-    
-    @Autowired
-    RepositoryService repositoryService ;
 
-    @Autowired
+	@Autowired
+	TaskService taskService;
+
+	@Autowired
+	IdentityService identityService;
+
+	@Autowired
+	FormService formService;
+
+	@Autowired
+	RepositoryService repositoryService;
+
+	@Autowired
 	public ContractService contractService;
-    @Autowired
+	@Autowired
 	public ContractCostService contractCostService;
-    @Autowired
-    public LCService lcService;
-    @Autowired
-    public ContractInvoiceService contractInvoiceService;
-    @Autowired
-    public ContractPaymentService contractPaymentService;
+	@Autowired
+	public LCService lcService;
+	@Autowired
+	public ContractInvoiceService contractInvoiceService;
+	@Autowired
+	public ContractPaymentService contractPaymentService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
-    
-    private BeanItemContainer<TaskRespond> container;
-    
-    //private Table table;
-    private PagedFilterTable<IndexedContainer> table ;
-    
-    private User user;
-    
-    private ApplicationContext context;
-    
+
+	private BeanItemContainer<TaskRespond> container;
+
+	// private Table table;
+	private PagedFilterTable<IndexedContainer> table;
+
+	private User user;
+
+	private ApplicationContext context;
+
 	public PendingApproveView(@Autowired ApplicationContext context) {
 		this.context = context;
 		setCaption("Pending Task");
-		
+
 		taskService = context.getBean(TaskService.class);
 		identityService = context.getBean(IdentityService.class);
 		formService = context.getBean(FormService.class);
 		repositoryService = context.getBean(RepositoryService.class);
-		contractService =  context.getBean(ContractService.class);
-		contractCostService =  context.getBean(ContractCostService.class);
-		lcService =  context.getBean(LCService.class);
+		contractService = context.getBean(ContractService.class);
+		contractCostService = context.getBean(ContractCostService.class);
+		lcService = context.getBean(LCService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		init();
 	}
-    
+
 	public void init() {
 		setSizeFull();
-		
+
 		container = new BeanItemContainer<TaskRespond>(TaskRespond.class);
-		
+
 		user = getCurrentUser();
-		
+
 		// 主布局
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-box-block");
 		setCompositionRoot(mainLayout);
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
-		
-		//mainLayout.addComponent(new Label("MainPage"));
-		
+
+		// mainLayout.addComponent(new Label("MainPage"));
+
 		mainLayout.addComponent(new Label("Pending Action List"));
-		
-		//表格数据布局
+
+		// 表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
 		contentLayout.setSpacing(true);
 		contentLayout.setSizeFull();
 		mainLayout.addComponent(contentLayout);
-		mainLayout.setExpandRatio(contentLayout,1f);
-		//筛选功能的表格布局
-		VerticalLayout table = buildTable(); 
+		mainLayout.setExpandRatio(contentLayout, 1f);
+		// 筛选功能的表格布局
+		VerticalLayout table = buildTable();
 		table.setSizeFull();
-		
-     	contentLayout.addComponent(table);
-		contentLayout.setExpandRatio(table,1f);
+
+		contentLayout.addComponent(table);
+		contentLayout.setExpandRatio(table, 1f);
 		// 添加主菜单
 
 	}
-	
+
 	private VerticalLayout buildTable() {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
-		
+
 		PagedFilterTable<IndexedContainer> pagedFilterTable = buildPagedFilterTable();
-		mainLayout.addComponent(pagedFilterTable);		
+		mainLayout.addComponent(pagedFilterTable);
 		return mainLayout;
 	}
 
@@ -150,92 +149,93 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 		table.setSizeFull();
 		table.setFilterBarVisible(true);
 		table.addStyleName("erp-table erp-table-striped");
- 
+
 		table.setSelectable(true);
 		table.setImmediate(true);
 		table.setMultiSelect(true);
- 
+
 		table.setRowHeaderMode(RowHeaderMode.INDEX);
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
-		
-		List<Task> taskList=taskService.createTaskQuery().list();
-		//将task转换成taskRespond
-		//getTaskRespond(taskList);
+
+		List<Task> taskList = taskService.createTaskQuery().list();
+		// 将task转换成taskRespond
+		// getTaskRespond(taskList);
 		table.setContainerDataSource(container);
-				
-		table.setColumnHeader("taskId","Task Id");
-		table.setColumnHeader("processName","Process Name");
-		table.setColumnHeader("taskName","Task Name");
-		table.setColumnHeader("taskRef","Task Reference");
-		table.setColumnHeader("taskTime","Task Time");
-		table.setColumnHeader("eventUser","Submit By");
-		table.setColumnHeader("action","Action");
-		
-		table.addGeneratedColumn("action", new ColumnGenerator(){ 
+
+		table.setColumnHeader("taskId", "Task Id");
+		table.setColumnHeader("processName", "Process Name");
+		table.setColumnHeader("taskName", "Task Name");
+		table.setColumnHeader("taskRef", "Task Reference");
+		table.setColumnHeader("taskTime", "Task Time");
+		table.setColumnHeader("eventUser", "Submit By");
+		table.setColumnHeader("action", "Action");
+
+		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
-				TaskRespond taskRespond = (TaskRespond) itemId;	    	
-		    	Button Approve = new Button("Action"); 
-		    	Approve.addStyleName("link erp-txt-blue");
-		    	Approve.addClickListener(e->{
-		    		Task elementData=taskService.createTaskQuery().taskId(taskRespond.getTaskId()).orderByTaskId().desc().singleResult();
-					if(elementData.getTaskDefinitionKey().startsWith("Approve")){
-			    		UI.getCurrent().getNavigator().navigateTo(ApprovalView.APPROVAL_VIEW);
-			    		ApprovalView view = (ApprovalView) UI.getCurrent().getNavigator().getCurrentView();
-			    		view.initData(elementData);
+				TaskRespond taskRespond = (TaskRespond) itemId;
+				Button Approve = new Button("Action");
+				Approve.addStyleName("link erp-txt-blue");
+				Approve.addClickListener(e -> {
+					Task elementData = taskService.createTaskQuery().taskId(taskRespond.getTaskId()).orderByTaskId()
+							.desc().singleResult();
+					if (elementData.getTaskDefinitionKey().startsWith("Approve")) {
+						UI.getCurrent().getNavigator().navigateTo(ApprovalView.APPROVAL_VIEW);
+						ApprovalView view = (ApprovalView) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(elementData);
 					}
-					if(elementData.getTaskDefinitionKey().startsWith("Update")){
-						EditLCWindow editLCWindow = new EditLCWindow(context,PendingApproveView.this);
-						String costId = (String) taskService.getVariable(elementData.getId(), "eventId"); 	
+					if (elementData.getTaskDefinitionKey().startsWith("Update")) {
+						EditLCWindow editLCWindow = new EditLCWindow(context, PendingApproveView.this);
+						String costId = (String) taskService.getVariable(elementData.getId(), "eventId");
 						editLCWindow.initEditLCData(lcService.findById(NumberUtils.parseInt(costId)));
 						editLCWindow.setWidth("1200");
 						UI.getCurrent().addWindow(editLCWindow);
 					}
-					if(elementData.getTaskDefinitionKey().startsWith("Notice")){
-			    		UI.getCurrent().getNavigator().navigateTo(NoticeView.NOTICE_VIEW);
-			    		NoticeView view = (NoticeView) UI.getCurrent().getNavigator().getCurrentView();
-			    		view.initData(elementData);
+					if (elementData.getTaskDefinitionKey().startsWith("Notice")) {
+						UI.getCurrent().getNavigator().navigateTo(NoticeView.NOTICE_VIEW);
+						NoticeView view = (NoticeView) UI.getCurrent().getNavigator().getCurrentView();
+						view.initData(elementData);
 					}
-		    	});
-		    	return Approve;
+				});
+				return Approve;
 			}
 		});
 
-		table.setVisibleColumns("taskId","processName","taskName","taskRef","taskTime","eventUser","action");
+		table.setVisibleColumns("taskId", "processName", "taskName", "taskRef", "taskTime", "eventUser", "action");
 		table.setWidth("100%");
 
 		return table;
 	}
-	
+
 	@Override
 	public void enter(ViewChangeEvent event) {
 		refreshPendingList();
 	}
-	
-	public void refreshPendingList(){
+
+	public void refreshPendingList() {
 		TaskQuery usertask = taskService.createTaskQuery().taskCandidateUser((String) user.getUserid());
 		List<Task> listApproveTask = new Vector<Task>();
-		for(Task task:usertask.list()){
-			if(task.getTaskDefinitionKey().startsWith("Approve")){
+		for (Task task : usertask.list()) {
+			if (task.getTaskDefinitionKey().startsWith("Approve")) {
 				listApproveTask.add(task);
 			}
-			if(task.getTaskDefinitionKey().startsWith("Update")){
+			if (task.getTaskDefinitionKey().startsWith("Update")) {
 				listApproveTask.add(task);
 			}
-			if(task.getTaskDefinitionKey().startsWith("Notice")){
+			if (task.getTaskDefinitionKey().startsWith("Notice")) {
 				listApproveTask.add(task);
 			}
 		}
 		TaskQuery userAssiggntask = taskService.createTaskQuery().taskAssignee((String) user.getUserid());
-		for(Task task:userAssiggntask.list()){
-			if(task.getTaskDefinitionKey().startsWith("Approve")){
+		for (Task task : userAssiggntask.list()) {
+			if (task.getTaskDefinitionKey().startsWith("Approve")) {
 				listApproveTask.add(task);
 			}
-			if(task.getTaskDefinitionKey().startsWith("Update")){
+			if (task.getTaskDefinitionKey().startsWith("Update")) {
 				listApproveTask.add(task);
 			}
-			if(task.getTaskDefinitionKey().startsWith("Notice")){
+			if (task.getTaskDefinitionKey().startsWith("Notice")) {
 				listApproveTask.add(task);
 			}
 		}
@@ -248,57 +248,58 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
-	public void getTaskRespond(List<Task>  taskList){
-		List<TaskRespond> taskRespondList=new Vector<TaskRespond>(); 
+	public void getTaskRespond(List<Task> taskList) {
+		List<TaskRespond> taskRespondList = new Vector<TaskRespond>();
 
-		for(Task task:taskList){
-			//taskId
-			TaskRespond taskRespond =new TaskRespond();
+		for (Task task : taskList) {
+			// taskId
+			TaskRespond taskRespond = new TaskRespond();
 			taskRespond.setTaskId(task.getId());
-			//taskProcessName
-	    	String processId = task.getProcessDefinitionId();
-	    	ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery().processDefinitionId(processId).singleResult();		    	
+			// taskProcessName
+			String processId = task.getProcessDefinitionId();
+			ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionId(processId).singleResult();
 			taskRespond.setProcessName(processDefinition.getName());
-			//taskName
+			// taskName
 			taskRespond.setTaskName(task.getName());
-			
+
 			/*-------task Reference-----------------------------------------------*/
-	    	String refNo = "";
-	    	String costId = (String) taskService.getVariable(task.getId(), "eventId"); 	
-	    	String costType = (String) taskService.getVariable(task.getId(), "eventType");  	    	
-	    	if(costType.equals("Contract")){  		    		
-		        refNo = contractService.findContractIdById(NumberUtils.parseInt(costId));		        
-	    	}else if(costType.equals("ComodityCost")||costType.equals("Cost")){	    		
-	    		ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
-		        if(contractCost !=null){
-		        	refNo = contractCost.getContract().getContractId();
-		        }	    		
-	    	}else if(costType.equals("LC")){
-	    		//refNo = lcService.findLcReferenceById(NumberUtils.parseInt(costId));
-	    		refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
-	    	}else if(costType.equals("Payment")){
-	    		refNo = contractPaymentService
-						.findPaymentRefById(NumberUtils.parseInt(costId));
-	    	}else if(costType.equals("Invoice")){
-	    		refNo= contractInvoiceService
-						.findInvoiceRefById(NumberUtils.parseInt(costId));
-	    	}else if(costType.equals("Event")){
-	    		refNo= contractShipmentEventService.findById(NumberUtils.parseInt(costId)).getContract().getContractId();
-	    	}	    	
+			String refNo = "";
+			String costId = (String) taskService.getVariable(task.getId(), "eventId");
+			String costType = (String) taskService.getVariable(task.getId(), "eventType");
+			if (costType.equals("Contract")) {
+				refNo = contractService.findContractIdById(NumberUtils.parseInt(costId));
+			} else if (costType.equals("ComodityCost") || costType.equals("Cost")) {
+				ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
+				if (contractCost != null) {
+					refNo = contractCost.getContract().getContractId();
+				}
+			} else if (costType.equals("LC")) {
+				// refNo =
+				// lcService.findLcReferenceById(NumberUtils.parseInt(costId));
+				refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
+			} else if (costType.equals("Payment")) {
+				refNo = contractPaymentService.findPaymentRefById(NumberUtils.parseInt(costId));
+			} else if (costType.equals("Invoice")) {
+				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
+			} else if (costType.equals("Event")) {
+				refNo = contractShipmentEventService.findById(NumberUtils.parseInt(costId)).getContract()
+						.getContractId();
+			}
 			taskRespond.setTaskRef(refNo);
 			/*-----------------------------------------------------------------------*/
-			
-			//taskTime
+
+			// taskTime
 			taskRespond.setTaskTime(task.getCreateTime());
-			//submitBy
-	    	String user = (String) taskService.getVariable(task.getId(), "eventUser");
-	    	taskRespond.setEventUser(user);
-	    	
-	    	taskRespondList.add(taskRespond);			
+			// submitBy
+			String user = (String) taskService.getVariable(task.getId(), "eventUser");
+			taskRespond.setEventUser(user);
+
+			taskRespondList.add(taskRespond);
 		}
-        container.addAll(taskRespondList);
+		container.addAll(taskRespondList);
 	}
-	
+
 	@Override
 	public String getPathName() {
 		return "Home Page";
