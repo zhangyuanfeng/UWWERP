@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.ui.view.BaseView;
+import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -63,7 +64,7 @@ public class HomeView extends TabSheet implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Home Page";
+		return StringConstants.Home_Page;
 	}
 
 	@Override

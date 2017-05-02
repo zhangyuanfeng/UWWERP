@@ -213,7 +213,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
 		
-		Button export = new Button("Export");
+		Button export = new Button(StringConstants.Export);
 		ActionLayout.addComponent(export);
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
@@ -235,7 +235,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		pagedFilterTableBuy.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 			
-			Button exportBT = new Button("Export");
+			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
@@ -258,7 +258,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		pagedFilterTableSell.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 			
-			Button exportBT = new Button("Export");
+			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
@@ -314,7 +314,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		buttonLayout.setWidth("100%");
 		buttonLayout.setSpacing(true);
 
-		Label hideFilters = new Label("Show Filters:");
+		Label hideFilters = new Label(StringConstants.Show_Filters);
 		hideFilters.setSizeUndefined();
 		buttonLayout.addComponent(hideFilters);
 		buttonLayout.setComponentAlignment(hideFilters, Alignment.MIDDLE_LEFT);
@@ -325,7 +325,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 			buttonLayout.setComponentAlignment(t, Alignment.MIDDLE_LEFT);
 		}
 
-		CheckBox showFilters = new CheckBox("Toggle Filter Bar visibility");
+		CheckBox showFilters = new CheckBox(StringConstants.TFBV);
 		showFilters.setValue(relatedFilterTable.isFilterBarVisible());
 		showFilters.setImmediate(true);
 		showFilters.addValueChangeListener(new Property.ValueChangeListener() {
@@ -340,7 +340,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		buttonLayout.setComponentAlignment(showFilters, Alignment.MIDDLE_RIGHT);
 		buttonLayout.setExpandRatio(showFilters, 1);
 
-		CheckBox wrapFilters = new CheckBox("Wrap Filter Fields");
+		CheckBox wrapFilters = new CheckBox(StringConstants.Wrap_Filter_Fields);
 		wrapFilters.setValue(relatedFilterTable.isWrapFilters());
 		wrapFilters.setImmediate(true);
 		wrapFilters.addValueChangeListener(new Property.ValueChangeListener() {
@@ -353,7 +353,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		buttonLayout.addComponent(wrapFilters);
 		buttonLayout.setComponentAlignment(wrapFilters, Alignment.MIDDLE_RIGHT);
 
-		final Button runNow = new Button("Filter now");
+		final Button runNow = new Button(StringConstants.Filter_now);
 		runNow.addClickListener(new Button.ClickListener() {
 
 			@Override
@@ -362,7 +362,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 			}
 		});
 
-		CheckBox runOnDemand = new CheckBox("Filter lazily");
+		CheckBox runOnDemand = new CheckBox(StringConstants.Filter_lazily);
 		runOnDemand.setValue(relatedFilterTable.isFilterOnDemand());
 		runNow.setEnabled(relatedFilterTable.isFilterOnDemand());
 		runOnDemand.setImmediate(true);
@@ -379,7 +379,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		buttonLayout.setComponentAlignment(runOnDemand, Alignment.MIDDLE_RIGHT);
 		buttonLayout.addComponent(runNow);
 
-		Button setVal = new Button("Set the State filter to 'Processed'");
+		Button setVal = new Button(StringConstants.Set_the_State);
 		setVal.addClickListener(new Button.ClickListener() {
 
 			@Override
@@ -390,7 +390,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		});
 		buttonLayout.addComponent(setVal);
 
-		Button reset = new Button("Reset");
+		Button reset = new Button(StringConstants.Reset);
 		reset.addClickListener(new Button.ClickListener() {
 
 			@Override
@@ -400,7 +400,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		});
 		buttonLayout.addComponent(reset);
 
-		Button clear = new Button("Clear");
+		Button clear = new Button(StringConstants.Clear);
 		clear.addClickListener(new Button.ClickListener() {
 
 			@Override
@@ -419,7 +419,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		buttonLayout.setWidth("100%");
 		buttonLayout.setSpacing(true);
 
-		Label hideFilters = new Label("Show Filters:");
+		Label hideFilters = new Label(StringConstants.Show_Filters);
 		hideFilters.setSizeUndefined();
 		buttonLayout.addComponent(hideFilters);
 		buttonLayout.setComponentAlignment(hideFilters, Alignment.MIDDLE_LEFT);
@@ -430,7 +430,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 			buttonLayout.setComponentAlignment(t, Alignment.MIDDLE_LEFT);
 		}
 
-		CheckBox showFilters = new CheckBox("Toggle Filter Bar visibility");
+		CheckBox showFilters = new CheckBox(StringConstants.TFBV);
 		showFilters.setValue(relatedFilterTable.isFilterBarVisible());
 		showFilters.setImmediate(true);
 		showFilters.addValueChangeListener(new Property.ValueChangeListener() {
@@ -444,7 +444,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		buttonLayout.setComponentAlignment(showFilters, Alignment.MIDDLE_RIGHT);
 		buttonLayout.setExpandRatio(showFilters, 1);
 
-		CheckBox wrapFilters = new CheckBox("Wrap Filter Fields");
+		CheckBox wrapFilters = new CheckBox(StringConstants.Wrap_Filter_Fields);
 		wrapFilters.setValue(relatedFilterTable.isWrapFilters());
 		wrapFilters.setImmediate(true);
 		wrapFilters.addValueChangeListener(new Property.ValueChangeListener() {
@@ -457,7 +457,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		buttonLayout.addComponent(wrapFilters);
 		buttonLayout.setComponentAlignment(wrapFilters, Alignment.MIDDLE_RIGHT);
 
-		final Button runNow = new Button("Filter now");
+		final Button runNow = new Button(StringConstants.Filter_now);
 		runNow.addClickListener(new Button.ClickListener() {
 
 			@Override
@@ -466,7 +466,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 			}
 		});
 
-		CheckBox runOnDemand = new CheckBox("Filter lazily");
+		CheckBox runOnDemand = new CheckBox(StringConstants.Filter_lazily);
 		runOnDemand.setValue(relatedFilterTable.isFilterOnDemand());
 		runNow.setEnabled(relatedFilterTable.isFilterOnDemand());
 		runOnDemand.setImmediate(true);
@@ -483,7 +483,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		buttonLayout.setComponentAlignment(runOnDemand, Alignment.MIDDLE_RIGHT);
 		buttonLayout.addComponent(runNow);
 
-		Button setVal = new Button("Set the State filter to 'Processed'");
+		Button setVal = new Button(StringConstants.Set_the_State);
 		setVal.addClickListener(new Button.ClickListener() {
 
 			@Override
@@ -494,7 +494,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		});
 		buttonLayout.addComponent(setVal);
 
-		Button reset = new Button("Reset");
+		Button reset = new Button(StringConstants.Reset);
 		reset.addClickListener(new Button.ClickListener() {
 
 			@Override
@@ -504,7 +504,7 @@ public class WeeklySummaryView extends CustomComponent implements BaseView{
 		});
 		buttonLayout.addComponent(reset);
 
-		Button clear = new Button("Clear");
+		Button clear = new Button(StringConstants.Clear);
 		clear.addClickListener(new Button.ClickListener() {
 
 			@Override

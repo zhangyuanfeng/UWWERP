@@ -9,6 +9,7 @@ import com.bpt.entity.ContractPayment;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.ui.component.ERPPanel;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -57,7 +58,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 
 		// 自定义容器
 		panel = new ERPPanel();
-		panel.setHeader("Contract Reference:");
+		panel.setHeader(StringConstants.CONTRACT_REFERENCE);
 		mainLayout.addComponent(panel);
 
 		// 表格
@@ -66,7 +67,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 		panel.addBodyContent(table);
 
 		// 按钮
-		Button addContract = new Button("New Payment");
+		Button addContract = new Button(StringConstants.New_Payment);
 		addContract.addStyleName("erp-btn erp-primary");
 		addContract.addClickListener(e -> {
 			addContractPaymentWindow = new AddContractPaymentWindow(context, this);
@@ -81,19 +82,19 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 		container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("paymentRef", "Payment Ref");
-		table.setColumnHeader("counterParty", "Counterparty");
+		table.setColumnHeader("paymentRef", StringConstants.Payment_Ref);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
 		//table.setColumnHeader("paymentTerm", "Payment Term");
-		table.setColumnHeader("amount", "Amount");
-		table.setColumnHeader("currency", "Currency");
-		table.setColumnHeader("status", "Status");
-		table.setColumnHeader("payRole", "Payment Role");
-		table.setColumnHeader("estPaymentDate", "Payment Due Date");
-		table.setColumnHeader("paymentDate", "Payment Date");
-		table.setColumnHeader("requestPaymentDate", "Request Date");
-		table.setColumnHeader("requestBy", "Request By");
-		table.setColumnHeader("detail", "Detail");
-		table.setColumnHeader("Action", "Action");
+		table.setColumnHeader("amount", StringConstants.AMOUNT);
+		table.setColumnHeader("currency", StringConstants.Currency);
+		table.setColumnHeader("status", StringConstants.STATUS);
+		table.setColumnHeader("payRole", StringConstants.Payment_Role);
+		table.setColumnHeader("estPaymentDate", StringConstants.Payment_Due_Date);
+		table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
+		table.setColumnHeader("requestPaymentDate", StringConstants.Request_Date);
+		table.setColumnHeader("requestBy", StringConstants.Request_By);
+		table.setColumnHeader("detail", StringConstants.Detail);
+		table.setColumnHeader("Action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("counterParty", new ColumnGenerator() { // or
 																			// instead

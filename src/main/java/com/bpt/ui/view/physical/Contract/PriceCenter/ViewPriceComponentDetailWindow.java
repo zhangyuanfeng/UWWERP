@@ -29,6 +29,7 @@ import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -85,7 +86,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 		table.addStyleName("erp-table erp-table-striped");
 		mainLayout.addComponent(table);
 
-		close = new Button("Close");
+		close = new Button(StringConstants.Close);
 		close.addClickListener(e -> {
 			close();
 		});
@@ -104,10 +105,10 @@ public class ViewPriceComponentDetailWindow extends Window {
 
 		DecimalFormat decimalFormat = new DecimalFormat("#,##0.000");
 
-		table.setColumnHeader("IndexName", "Index Name");
-		table.setColumnHeader("IndexType", "Index Type");
-		table.setColumnHeader("IndexValue", "Index Value");
-		table.setColumnHeader("Detail", "Detail");
+		table.setColumnHeader("IndexName", StringConstants.Index_Name);
+		table.setColumnHeader("IndexType", StringConstants.Index_Type);
+		table.setColumnHeader("IndexValue", StringConstants.Index_Value);
+		table.setColumnHeader("Detail", StringConstants.Detail);
 
 		table.addContainerProperty("IndexName", Label.class, null);
 		table.addContainerProperty("IndexType", Label.class, null);
@@ -208,7 +209,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 
 			Label IndexValueLabel = new Label(NumberUtils.doubleToString(new Double(value.getRealValue())));
 
-			Button detail = new Button("Detail");
+			Button detail = new Button(StringConstants.Detail);
 
 			Object[] linesTypical = new Object[4];
 			linesTypical[0] = IndexNameLabel;

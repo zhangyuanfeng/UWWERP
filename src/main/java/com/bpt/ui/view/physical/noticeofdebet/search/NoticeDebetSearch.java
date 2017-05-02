@@ -17,6 +17,7 @@ import com.bpt.ui.view.physical.noticeofdebet.AddNoticeDebetWindow;
 import com.bpt.ui.view.physical.noticeofdebet.BrowseNoicedebetWindow;
 import com.bpt.ui.view.physical.noticeofdebet.NoticeDebetDecorator;
 import com.bpt.ui.view.physical.noticeofdebet.NoticeDebetView;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.server.FontAwesome;
@@ -97,7 +98,7 @@ public class NoticeDebetSearch extends CustomComponent {
 		CssLayout mainLayout = new CssLayout();
 		mainLayout.setWidth("100%");
 		
-		addDebitNotice = new Button("Add Debet Notice");
+		addDebitNotice = new Button(StringConstants.Add_Debet_Notice);
 		addDebitNotice.setIcon(FontAwesome.PLUS);
 		addDebitNotice.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(addDebitNotice);
@@ -126,7 +127,7 @@ public class NoticeDebetSearch extends CustomComponent {
 			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
 				NoticeDebetResponse noticeDebetResponse = (NoticeDebetResponse) itemId;
                 HorizontalLayout btnLayout=new HorizontalLayout();
-                Button browseBtn=new Button("Browse");
+                Button browseBtn=new Button(StringConstants.Browse);
                 browseBtn.addStyleName("link erp-txt-blue");
                 btnLayout.addComponent(browseBtn);
                 browseBtn.addClickListener(e->{
@@ -144,13 +145,13 @@ public class NoticeDebetSearch extends CustomComponent {
 		table.setContainerDataSource(container);
 
 		// 控制标题
-		table.setColumnHeader("debetNoticeRef", "Debet Notice Ref");
-		table.setColumnHeader("noticeType", "Notice Type");
-		table.setColumnHeader("counterParty", "Counter Party");
-		table.setColumnHeader("amount", "Amount");
-		table.setColumnHeader("creatBy", "Creat By");
-		table.setColumnHeader("noticeDate", "Notice Date");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("debetNoticeRef", StringConstants.Debet_Notice_Ref);
+		table.setColumnHeader("noticeType", StringConstants.Notice_Type);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("amount", StringConstants.AMOUNT);
+		table.setColumnHeader("creatBy", StringConstants.Creat_By);
+		table.setColumnHeader("noticeDate", StringConstants.NOTICE_DATE);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序和字段
 		table.setVisibleColumns("debetNoticeRef", "noticeType", "counterParty", "amount", "creatBy", "noticeDate",

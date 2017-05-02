@@ -98,7 +98,7 @@ public class AddNoticeDebetWindow extends Window{
 	}
 
 	public void initUI(){
-		setCaption("Add Debet");
+		setCaption(StringConstants.Add_Debet_Notice);
 		setWidth("800px");
 		center();
 		setModal(true);
@@ -127,13 +127,13 @@ public class AddNoticeDebetWindow extends Window{
 		infoTable.setWidth("100%");
 		infoTable.addStyleName("erp-table erp-table-striped");
 		infoTable.setPageLength(5);
-		infoTable.setColumnHeader("invoiceRef", "Invoice Ref");
-		infoTable.setColumnHeader("invoiceType", "Invoice Type");
-		infoTable.setColumnHeader("counterParty", "Counter Party");
-		infoTable.setColumnHeader("invoiceDetail", "Invoice Detail");
-		infoTable.setColumnHeader("amount", "Total Amount");
-		infoTable.setColumnHeader("currency", "Currency");
-		infoTable.setColumnHeader("action", "Action");
+		infoTable.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
+		infoTable.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
+		infoTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		infoTable.setColumnHeader("invoiceDetail",StringConstants.Invoice_Detail);
+		infoTable.setColumnHeader("amount", StringConstants.Total_Amount);
+		infoTable.setColumnHeader("currency", StringConstants.CURRENCY);
+		infoTable.setColumnHeader("action", StringConstants.ACTION);
 
 		infoTable.addContainerProperty("invoiceRef", Label.class, null);
 		infoTable.addContainerProperty("invoiceType", Label.class, null);
@@ -215,7 +215,7 @@ public class AddNoticeDebetWindow extends Window{
 			Label amount = new Label(NumberUtils.doubleToString(noticeDebetDetail.getContractInvoice().getAmount()));
 			Label currency = new Label(noticeDebetDetail.getContractInvoice().getCurrency().getName());
 
-			Button remove = new Button("Remove");
+			Button remove = new Button(StringConstants.Remove);
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
 			Object[] linesTypical = new Object[7];

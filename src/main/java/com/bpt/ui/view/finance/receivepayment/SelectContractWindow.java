@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.service.LCResourceService;
 import com.bpt.util.NotificationUtil;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.HorizontalLayout;
@@ -51,7 +52,7 @@ public class SelectContractWindow extends Window {
 		setWidth("760px");
 		center();
 		setModal(true);
-		setCaption("Select contract");
+		setCaption(StringConstants.Select_contract);
 		Panel panel = new Panel();
 
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -65,19 +66,19 @@ public class SelectContractWindow extends Window {
 
 		condictionText = new TextField();
 		condictionText.addStyleName("erp-form-control");
-		searchBtn = new Button("Search");
+		searchBtn = new Button(StringConstants.Search);
 		searchBtn.addStyleName("erp-btn erp-primary");
 		horLayout.addComponents(condictionText, searchBtn);
 
 		table = new Table();
 		contractContainer = new BeanItemContainer<Contract>(Contract.class);
 		table.addStyleName("erp-table erp-table-striped");
-		table.setColumnHeader("contractId", "Contract Ref");
-		table.setColumnHeader("counterpartyId", "Counter Party");
-		table.setColumnHeader("contractTypeId", "Contract Type");
-		table.setColumnHeader("currencyId", "Currency");
-		table.setColumnHeader("operationUserId", "Operation User");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("contractId", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("counterpartyId", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("contractTypeId", StringConstants.Contract_Type);
+		table.setColumnHeader("currencyId", StringConstants.CURRENCY);
+		table.setColumnHeader("operationUserId", StringConstants.OPERATION_USER);
+		table.setColumnHeader("action", StringConstants.ACTION);
 		table.setContainerDataSource(contractContainer);
 		table.setPageLength(3);
 

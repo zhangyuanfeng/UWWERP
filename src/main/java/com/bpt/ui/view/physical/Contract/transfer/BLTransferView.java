@@ -65,7 +65,7 @@ public class BLTransferView extends CustomComponent {
 	}
 
 	private void initUI() {
-		setCaption("B/L Transfer");
+		setCaption(StringConstants.BL_Transfer);
 		setSizeFull();
 
 		// 主布局
@@ -80,7 +80,7 @@ public class BLTransferView extends CustomComponent {
 		panel.setHeader("Contract Reference");
 
 		// 按钮
-		addBLTransfer = new Button("New BLTransfer");
+		addBLTransfer = new Button(StringConstants.New_BLTransfer);
 		panel.addHeaderBtns(addBLTransfer);
 		addBLTransfer.addStyleName("erp-btn erp-primary");
 
@@ -203,7 +203,7 @@ public class BLTransferView extends CustomComponent {
 				BLTransfer bLTransfer = (BLTransfer) itemId;
 
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				Button editButton = new Button("Edit");
+				Button editButton = new Button(StringConstants.EDIT);
 				editButton.setStyleName("link");
 				editButton.addClickListener(e -> {
 					AddBLTransferWindow window = context.getBean(AddBLTransferWindow.class);
@@ -211,7 +211,7 @@ public class BLTransferView extends CustomComponent {
 					UI.getCurrent().addWindow(window);
 				});
 
-				Button BrowseBtn = new Button("Browse");
+				Button BrowseBtn = new Button(StringConstants.Browse);
 				BrowseBtn.setStyleName("link");
 				BrowseBtn.addClickListener(e -> {
 					BrowseBLTransferWindow window = context.getBean(BrowseBLTransferWindow.class);

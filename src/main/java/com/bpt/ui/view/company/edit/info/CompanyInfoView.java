@@ -202,7 +202,7 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Company details";
+		return StringConstants.Company_details;
 	}
 
 	@Override

@@ -21,6 +21,7 @@ import com.bpt.ui.view.physical.intention.detail.IntentionDetailAddView;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferRequest;
 import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
 import com.bpt.ui.view.physical.intention.queryrespond.SearchOfferWindow;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.ItemClickEvent;
@@ -158,16 +159,16 @@ public class IntentionView extends CustomComponent implements BaseView {
 		container.addAll(respondOfferList);
 		filterTable.setContainerDataSource(container);
 
-		filterTable.setColumnHeader("contractRef", "Ref #");
-		filterTable.setColumnHeader("statusName", "Status");
-		filterTable.setColumnHeader("roleName", "Contract Role");
-		filterTable.setColumnHeader("offerCounterparty", "Offer Counterparty");
-		filterTable.setColumnHeader("contractResourceRef", "Contract Resource Ref");
-		filterTable.setColumnHeader("commodity", "Commodity");
-		filterTable.setColumnHeader("quantity", "Quantity");
-		filterTable.setColumnHeader("price", "Price");
-		filterTable.setColumnHeader("offerDate", "OfferDate");
-		filterTable.setColumnHeader("operationUser", "OperatorUser");
+		filterTable.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		filterTable.setColumnHeader("statusName", StringConstants.STATUS);
+		filterTable.setColumnHeader("roleName", StringConstants.Contract_Role);
+		filterTable.setColumnHeader("offerCounterparty", StringConstants.Offer_Counterparty);
+		filterTable.setColumnHeader("contractResourceRef", StringConstants.RESOURCE_REF);
+		filterTable.setColumnHeader("commodity",StringConstants.COMMODITY);
+		filterTable.setColumnHeader("quantity", StringConstants.QUANTITY);
+		filterTable.setColumnHeader("price", StringConstants.PRICE);
+		filterTable.setColumnHeader("offerDate", StringConstants.OFFER_DATE);
+		filterTable.setColumnHeader("operationUser",StringConstants.OPERATION_USER);
 
 		filterTable.addGeneratedColumn("offerDate", new ColumnGenerator() {
 

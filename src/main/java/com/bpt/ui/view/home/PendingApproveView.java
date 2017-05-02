@@ -29,6 +29,7 @@ import com.bpt.ui.view.activiti.NoticeView;
 import com.bpt.ui.view.finance.LC.EditLCWindow;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
 import com.bpt.util.NumberUtils;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -118,7 +119,7 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 		
 		//mainLayout.addComponent(new Label("MainPage"));
 		
-		mainLayout.addComponent(new Label("Pending Action List"));
+		mainLayout.addComponent(new Label(StringConstants.Pending_Action_List));
 		
 		//表格数据布局
 		VerticalLayout contentLayout = new VerticalLayout();
@@ -164,13 +165,13 @@ public class PendingApproveView extends CustomComponent implements BaseView,LCFi
 		//getTaskRespond(taskList);
 		table.setContainerDataSource(container);
 				
-		table.setColumnHeader("taskId","Task Id");
-		table.setColumnHeader("processName","Process Name");
-		table.setColumnHeader("taskName","Task Name");
-		table.setColumnHeader("taskRef","Task Reference");
-		table.setColumnHeader("taskTime","Task Time");
-		table.setColumnHeader("eventUser","Submit By");
-		table.setColumnHeader("action","Action");
+		table.setColumnHeader("taskId",StringConstants.Task_Id);
+		table.setColumnHeader("processName",StringConstants.Process_Name);
+		table.setColumnHeader("taskName",StringConstants.Task_Name);
+		table.setColumnHeader("taskRef",StringConstants.Task_Reference);
+		table.setColumnHeader("taskTime",StringConstants.Task_Time);	
+		table.setColumnHeader("eventUser",StringConstants.Submit_By);
+		table.setColumnHeader("action",StringConstants.ACTION);
 		
 		table.addGeneratedColumn("action", new ColumnGenerator(){ 
 			@Override

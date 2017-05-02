@@ -21,6 +21,7 @@ import com.bpt.service.ItemService;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -85,7 +86,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 	public void initUI() {
 	    setWidth("1200px");
 		center();
-		setCaption("Edit  receive payment");
+		setCaption(StringConstants.Edit_receive_payment);
 		setModal(true);
 		Panel panel = new Panel();
 
@@ -101,7 +102,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		// 按钮
 		HorizontalLayout btnLayout = new HorizontalLayout();
 		btnLayout.setWidth("100%");
-		submitBtn = new Button("Submit");
+		submitBtn = new Button(StringConstants.SUBMIT);
 		submitBtn.addStyleName("erp-btn erp-primary");
 		btnLayout.addComponent(submitBtn);
 		btnLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_CENTER);
@@ -116,14 +117,14 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		editGrid.setSpacing(true);
 		editGrid.setWidth("100%");
 
-		Label paymentRefLabel = new Label("Payment Ref");
+		Label paymentRefLabel = new Label(StringConstants.Payment_Ref);
 		paymentRefLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(paymentRefLabel, 0, 0);
 		paymentRef = new TextField();
 		paymentRef.addStyleName("erp-form-control");
 		editGrid.addComponent(paymentRef, 1, 0);
 
-		Label counterPartyLabel = new Label("Counter Party");
+		Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
 		counterPartyLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(counterPartyLabel, 2, 0);
 		counterPartyBox = new ComboBox();
@@ -137,7 +138,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		counterPartyBox.addStyleName("erp-form-control");
 		editGrid.addComponent(counterPartyBox, 3, 0);
 
-		Label amountLabel = new Label("Amount");
+		Label amountLabel = new Label(StringConstants.AMOUNT);
 		amountLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(amountLabel, 4, 0);
 		amount = new TextField();
@@ -147,7 +148,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		amount.setRequired(true);
 		editGrid.addComponent(amount, 5, 0);
 
-		Label currencyLabel = new Label("Currency");
+		Label currencyLabel = new Label(StringConstants.Currency);
 		currencyLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(currencyLabel, 0, 1);
 		currencyBox = new ComboBox();
@@ -161,7 +162,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		currencyBox.addStyleName("erp-form-control");
 		editGrid.addComponent(currencyBox, 1, 1);
 
-		Label bankLabel = new Label("Bank");
+		Label bankLabel = new Label(StringConstants.Bank);
 		bankLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(bankLabel, 2, 1);
 		bankBox = new ComboBox();
@@ -180,7 +181,7 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		bankBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		bankBox.setItemCaptionPropertyId("companyCode");
 
-		Label accountLabel = new Label("Account");
+		Label accountLabel = new Label(StringConstants.USER_ACCOUNT);
 		accountLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(accountLabel, 4, 1);
 		accountBox = new ComboBox();
@@ -192,14 +193,14 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		accountBox.addStyleName("erp-form-control");
 		editGrid.addComponent(accountBox, 5, 1);
 
-		Label paymentDateLabel = new Label("Payment Date");
+		Label paymentDateLabel = new Label(StringConstants.Payment_Date);
 		paymentDateLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(paymentDateLabel, 0, 2);
 		paymentDate = new DateField();
 		paymentDate.addStyleName("erp-form-control");
 		editGrid.addComponent(paymentDate, 1, 2);
 
-		Label contractIdLabel = new Label("Contract Ref ");
+		Label contractIdLabel = new Label(StringConstants.CONTRACT_REFERENCE);
 		contractIdLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(contractIdLabel, 2, 2);
 
@@ -212,13 +213,13 @@ public class EditReceivePayMent extends Window implements SelectContractAfter{
 		contractIdBox.setItemCaptionPropertyId("contractId");
 		contractIdBox.setEnabled(false);
 		contractIdBox.setRequired(true);
-		selectBtn = new Button("Select");
+		selectBtn = new Button(StringConstants.Select);
 		contractIdBox.addStyleName("erp-form-control");
 		selectBtn.addStyleName("erp-btn erp-primary");
 		selectLayout.addComponents(contractIdBox, selectBtn);
 		editGrid.addComponent(selectLayout, 3, 2, 5, 2);
 
-		Label modeLabel = new Label("Mode");
+		Label modeLabel = new Label(StringConstants.Mode);
 		modeLabel.addStyleName("erp-form-label");
 		editGrid.addComponent(modeLabel, 0, 3);
 		modeBox = new ComboBox();

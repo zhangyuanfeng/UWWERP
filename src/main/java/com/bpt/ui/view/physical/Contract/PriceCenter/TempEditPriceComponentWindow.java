@@ -16,6 +16,7 @@ import com.bpt.entity.ResourcePriceQp;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentDetailService;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.ui.Button;
@@ -95,7 +96,7 @@ public class TempEditPriceComponentWindow extends Window {
 	}
 
 	private void initUI() {
-		setCaption("Temp edit price compnent");
+		setCaption(StringConstants.Temp_edit_price_compnent);
 		setHeight("500px");
 		setWidth("1600px");
 		center();
@@ -119,19 +120,19 @@ public class TempEditPriceComponentWindow extends Window {
 
 	private Table buildTable() {
 		Table table = new Table();
-		table.setCaption("QP Detail");
+		table.setCaption(StringConstants.QP_Detail);
 		table.setWidth("100%");
 		table.addStyleName("erp-table erp-table-striped");
 		table.addStyleName("components-inside");
 
-		table.setColumnHeader("priceIndexName", "Index Name");
-		table.setColumnHeader("precision", "Index Precision");
-		table.setColumnHeader("periodType", "QP Type");
-		table.setColumnHeader("referenceEvent", "QP Event");
-		table.setColumnHeader("daysBefore", "Before Days");
-		table.setColumnHeader("daysAfter", "After Days");
-		table.setColumnHeader("dateStart", "Start Date");
-		table.setColumnHeader("dateEnd", "End Date");
+		table.setColumnHeader("priceIndexName", StringConstants.Index_Name);
+		table.setColumnHeader("precision",StringConstants.Index_Precision);
+		table.setColumnHeader("periodType", StringConstants.QP_Type);
+		table.setColumnHeader("referenceEvent", StringConstants.QP_Event);
+		table.setColumnHeader("daysBefore",StringConstants.Before_Days);
+		table.setColumnHeader("daysAfter", StringConstants.After_Days);
+		table.setColumnHeader("dateStart", StringConstants.Start_Date);
+		table.setColumnHeader("dateEnd", StringConstants.End_Date);
 
 		table.addGeneratedColumn("priceIndexName", new ColumnGenerator() {
 
@@ -379,7 +380,7 @@ public class TempEditPriceComponentWindow extends Window {
 		gridLayout.setSpacing(true);
 
 		// Component Name
-		Label componentNameLabel = new Label("Component Name");
+		Label componentNameLabel = new Label(StringConstants.COMPONENT_NAME);
 		gridLayout.addComponent(componentNameLabel, 0, 0);
 
 		componentNameValueContainer = new BeanItemContainer<PriceComponentDetail>(PriceComponentDetail.class);
@@ -392,7 +393,7 @@ public class TempEditPriceComponentWindow extends Window {
 		gridLayout.addComponent(componentNameValue, 1, 0);
 
 		// Component Detail
-		Label componentDetailLabel = new Label("Component Detail");
+		Label componentDetailLabel = new Label(StringConstants.COMPONENT_NAME);
 		gridLayout.addComponent(componentDetailLabel, 0, 1);
 
 		componentDetailValue = new TextField();
@@ -401,7 +402,7 @@ public class TempEditPriceComponentWindow extends Window {
 		gridLayout.addComponent(componentDetailValue, 1, 1);
 
 		// UOM Type
-		Label uomTypeLabel = new Label("UOM Type");
+		Label uomTypeLabel = new Label(StringConstants.UOM_TYPE);
 		gridLayout.addComponent(uomTypeLabel, 0, 2);
 		uomTypeValue = new ComboBox();
 		uomTypeValue.setEnabled(false);
@@ -413,7 +414,7 @@ public class TempEditPriceComponentWindow extends Window {
 		gridLayout.addComponent(uomTypeValue, 1, 2);
 
 		// Precision
-		Label precisionLabel = new Label("Precision");
+		Label precisionLabel = new Label(StringConstants.PRECISION);
 		gridLayout.addComponent(precisionLabel, 0, 3);
 		precisionValue = new TextField();
 		precisionValue.addValidator(new RegexpValidator("^\\d{1,10}$", "The Precision is a positive integer."));
@@ -423,7 +424,7 @@ public class TempEditPriceComponentWindow extends Window {
 	}
 
 	private Button buildCloseBtn() {
-		Button submit = new Button("Close");
+		Button submit = new Button(StringConstants.Close);
 		submit.addStyleName("erp-btn erp-dark");
 		submit.addClickListener(e -> {
 			priceTable.refreshRowCache();

@@ -27,6 +27,7 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.ui.view.physical.Contract.Payment.search.InvoiceSearchFiled;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
@@ -113,7 +114,7 @@ public class AddContractPaymentDetailWindow extends Window {
 		 *  by zcx
 		 *  根据ComboBox的值改变 搜索同一个CounterParty的待付款
 		 */
-		Label Counterparty = new Label("Counterparty　");
+		Label Counterparty = new Label(StringConstants.COUNTER_PARTY);
 		CounterpartyValue = new ComboBox();
 		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
@@ -122,16 +123,16 @@ public class AddContractPaymentDetailWindow extends Window {
 		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
 		
-		Label invoiceRef = new Label("Invoice Ref　");
+		Label invoiceRef = new Label(StringConstants.Invoice_Ref);
 		invoiceRefValue = new TextField();
 		
-		Label contractRef = new Label("Contract Ref　");
+		Label contractRef = new Label(StringConstants.CONTRACT_REFERENCE);
 		contractRefValue = new TextField();
 		
-		Label resourceRef = new Label("Resource Ref　");
+		Label resourceRef = new Label(StringConstants.RESOURCE_REF);
 		resourceRefValue = new TextField();
 		
-		Button search = new Button("Search");
+		Button search = new Button(StringConstants.Search);
 		search.addStyleName("erp-btn erp-primary");
 		
 		GridLayout gridLayout = new GridLayout(4, 2);
@@ -210,13 +211,13 @@ public class AddContractPaymentDetailWindow extends Window {
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("select", " ");
-		table.setColumnHeader("id", "id");
-		table.setColumnHeader("invoiceType", "Invoice Type");
-		table.setColumnHeader("counterParty", "Counterparty");
-		table.setColumnHeader("invoiceDetail", "Invoice Detail");
-		table.setColumnHeader("amount", "Total Amount");
-		table.setColumnHeader("balAmount", "Bal. Amount");
-		table.setColumnHeader("currency", "Currency");
+		table.setColumnHeader("id", StringConstants.Id);
+		table.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
+		table.setColumnHeader("amount", StringConstants.Total_Amount);
+		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
+		table.setColumnHeader("currency", StringConstants.Currency);
 		
 		table.setPageLength(3);
 
@@ -271,7 +272,7 @@ public class AddContractPaymentDetailWindow extends Window {
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 		
-		setCaption("Select Invoice");
+		setCaption(StringConstants.Select_Invoice);
 		center();
 		setModal(true);
 		setContent(mainLayout);

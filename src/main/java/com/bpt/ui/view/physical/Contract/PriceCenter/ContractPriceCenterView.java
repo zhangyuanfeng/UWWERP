@@ -36,6 +36,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
@@ -109,7 +110,7 @@ public class ContractPriceCenterView extends CustomComponent {
 
 		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
 
-		setCaption("Price Center");
+		setCaption(StringConstants.Price_Center);
 		setSizeFull();
 
 		// 涓诲竷灞€
@@ -150,14 +151,14 @@ public class ContractPriceCenterView extends CustomComponent {
 		Table forecasPriceTable = new Table();
 		forcastpanel.addBodyContent(forecasPriceTable);
 		forecasPriceTable.addStyleName("erp-table erp-table-striped erp-mb-10");
-		forecasPriceTable.setColumnHeader("blRef", "B/L No");
-		forecasPriceTable.setColumnHeader("resource", "Resource Id");
-		forecasPriceTable.setColumnHeader("proUnit", "Provisional Unit");
-		forecasPriceTable.setColumnHeader("proTotal", "Provisional Total");
-		forecasPriceTable.setColumnHeader("finalUnit", "Final Unit");
-		forecasPriceTable.setColumnHeader("finalTotal", "Final Total");
-		forecasPriceTable.setColumnHeader("MTDUnit", "MTD Unit");
-		forecasPriceTable.setColumnHeader("MTDTotal", "MTD Total");
+		forecasPriceTable.setColumnHeader("blRef", StringConstants.BL_No);
+		forecasPriceTable.setColumnHeader("resource", StringConstants.Resource_Id);
+		forecasPriceTable.setColumnHeader("proUnit", StringConstants.Provisional_Unit);
+		forecasPriceTable.setColumnHeader("proTotal", StringConstants.Provisional_Total);
+		forecasPriceTable.setColumnHeader("finalUnit", StringConstants.Final_Unit);
+		forecasPriceTable.setColumnHeader("finalTotal", StringConstants.Final_Total);
+		forecasPriceTable.setColumnHeader("MTDUnit", StringConstants.MTD_Unit);
+		forecasPriceTable.setColumnHeader("MTDTotal",StringConstants.MTD_Total );
 
 		forecasPriceTable.addStyleName("components-inside");
 
@@ -337,7 +338,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			provisionaltotalValueLabel.setWidth("");
 			provisionaltotalValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
 			ptsLayout.addComponent(provisionaltotalValueLabel);
-			Label provisionaltotalLabel = new Label("Total Price: ");
+			Label provisionaltotalLabel = new Label(StringConstants.Total_Price);
 			provisionaltotalLabel.setWidth("");
 			provisionaltotalLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 			ptsLayout.addComponent(provisionaltotalLabel);
@@ -346,7 +347,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			provisionalunitValueLabel.setWidth("");
 			provisionalunitValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
 			ptsLayout.addComponent(provisionalunitValueLabel);
-			Label provisionalunitLabel = new Label("Unit Price: ");
+			Label provisionalunitLabel = new Label(StringConstants.Unit_Price);
 			provisionalunitLabel.setWidth("");
 			provisionalunitLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 			ptsLayout.addComponent(provisionalunitLabel);
@@ -357,7 +358,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			provisionalUOMValueLabel.setWidth("");
 			provisionalUOMValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
 			ptsLayout.addComponent(provisionalUOMValueLabel);
-			Label provisionalUOMLabel = new Label("UOM: ");
+			Label provisionalUOMLabel = new Label(StringConstants.UOM);
 			provisionalUOMLabel.setWidth("");
 			provisionalUOMLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 			ptsLayout.addComponent(provisionalUOMLabel);
@@ -368,12 +369,12 @@ public class ContractPriceCenterView extends CustomComponent {
 			provisionalsummaryLayout.addComponent(paLayout);
 			provisionalsummaryLayout.setComponentAlignment(paLayout, Alignment.MIDDLE_RIGHT);
 			// 淇濆瓨鎸夐挳
-			Button provisionalSave = new Button("Save the changes");
+			Button provisionalSave = new Button(StringConstants.Save_the_changes);
 			provisionalSave.addStyleName("erp-btn erp-primary");
 			paLayout.addComponent(provisionalSave);
 
 			// 璐圭敤鎸夐挳
-			Button provisionalapprove = new Button("Approve Price");
+			Button provisionalapprove = new Button(StringConstants.Approve_Price);
 			provisionalapprove.addStyleName("erp-btn erp-primary");
 			paLayout.addComponent(provisionalapprove);
 
@@ -454,7 +455,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			mainLayout.addComponent(Fppanel);
 
 			// 鏈€缁堜环鏍�
-			Label finalPrice = new Label("Final Price");
+			Label finalPrice = new Label(StringConstants.Final_Price);
 			Fppanel.addBodyContent(finalPrice);
 
 			// 閫夋嫨
@@ -494,7 +495,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			finalunitValueLabel.setWidth("");
 			finalunitValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
 			fptsLayout.addComponent(finalunitValueLabel);
-			Label finalunitLabel = new Label("Unit Price: ");
+			Label finalunitLabel = new Label(StringConstants.Unit_Price);
 			finalunitLabel.setWidth("");
 			finalunitLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 			fptsLayout.addComponent(finalunitLabel);
@@ -503,7 +504,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			finalUOMValueLabel.setWidth("");
 			finalUOMValueLabel.addStyleName("erp-fs-14 erp-txt-red erp-pull-right");
 			fptsLayout.addComponent(finalUOMValueLabel);
-			Label finalUOMLabel = new Label("UOM: ");
+			Label finalUOMLabel = new Label(StringConstants.UOM);
 			finalUOMLabel.setWidth("");
 			finalUOMLabel.addStyleName("erp-fs-14 erp-pull-right erp-mr-10");
 			fptsLayout.addComponent(finalUOMLabel);
@@ -515,7 +516,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			finalsummaryLayout.setComponentAlignment(faLayout, Alignment.MIDDLE_RIGHT);
 
 			// 淇濆瓨鎸夐挳
-			Button finalSave = new Button("Save the changes");
+			Button finalSave = new Button(StringConstants.Save_the_changes);
 			finalSave.addStyleName("erp-btn erp-primary");
 			faLayout.addComponent(finalSave);
 
@@ -553,7 +554,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			});
 
 			// 璐圭敤 鎸夐挳
-			Button finalapprove = new Button("Approve Price");
+			Button finalapprove = new Button(StringConstants.Approve_Price);
 			finalapprove.addStyleName("erp-btn erp-primary");
 			faLayout.addComponent(finalapprove);
 
@@ -600,14 +601,14 @@ public class ContractPriceCenterView extends CustomComponent {
 		table.addStyleName("erp-table erp-table-striped erp-mb-10");
 		table.addStyleName("components-inside");
 
-		table.setColumnHeader("componentName", "Component Name");
-		table.setColumnHeader("componentDetail", "Formula");
-		table.setColumnHeader("precision", "Precision");
-		table.setColumnHeader("uom", "UOM");
-		table.setColumnHeader("calculate", "Calculate");
-		table.setColumnHeader("value", "Unit Value");
-		table.setColumnHeader("totalValue", "Total Value");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("componentName", StringConstants.COMPONENT_NAME);
+		table.setColumnHeader("componentDetail", StringConstants.Formula);
+		table.setColumnHeader("precision", StringConstants.PRECISION);
+		table.setColumnHeader("uom", StringConstants.UOM);
+		table.setColumnHeader("calculate", StringConstants.Calculate);
+		table.setColumnHeader("value", StringConstants.Unit_Value);
+		table.setColumnHeader("totalValue", StringConstants.Total_Value);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		BeanItemContainer<ContractResourcePrice> container = new BeanItemContainer<>(ContractResourcePrice.class);
 		table.setContainerDataSource(container);

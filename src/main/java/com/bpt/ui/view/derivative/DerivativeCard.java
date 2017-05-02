@@ -1,6 +1,5 @@
 package com.bpt.ui.view.derivative;
 
-import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;

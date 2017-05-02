@@ -32,6 +32,7 @@ import com.bpt.ui.view.physical.insurance.requestrespond.InsuranceSearch;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -98,7 +99,7 @@ public class AddInsuranceMainWindow extends Window {
 
 	public void initUI() {
 		setWidth("400px");
-		setCaption("Add Insurance");
+		setCaption(StringConstants.ADD_INSURANCE);
 		center();
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -112,7 +113,7 @@ public class AddInsuranceMainWindow extends Window {
 		gridLayout.setSpacing(true);
 
 		// 提交
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-primary");
 
 		mainLayout.addComponents(gridLayout, submit);
@@ -129,14 +130,14 @@ public class AddInsuranceMainWindow extends Window {
 		// 表单布局
 		GridLayout gridLayout = new GridLayout(2, 9);
 		gridLayout.setWidth("100%");
-		Label insuranceRef = new Label("Insurance Ref.");
+		Label insuranceRef = new Label(StringConstants.Insurance_Ref);
 		insuranceRefValue = new TextField();
 		insuranceRefValue.setRequired(true);
 		insuranceRefValue.setRequiredError("Insurance Ref. can not be null.");
 		insuranceRefValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 1-50 characters.", 0, 250, false));
 
-		Label resource = new Label("Resource");
+		Label resource = new Label(StringConstants.RESOURCE_REF);
 		resourceValue = new ComboBox();
 		resourceContainer = new BeanItemContainer<Contractresource>(Contractresource.class);
 		resourceValue.setContainerDataSource(resourceContainer);
@@ -144,10 +145,10 @@ public class AddInsuranceMainWindow extends Window {
 		resourceValue.setItemCaptionPropertyId("resourceRef");
 		resourceValue.setNullSelectionAllowed(false);
 
-		Label issueDate = new Label("Issue Date");
+		Label issueDate = new Label(StringConstants.ISSUE_DATE);
 		issueDateValue = new DateField();
 
-		Label company = new Label("Company");
+		Label company = new Label(StringConstants.DEPARTMENT_COMPANY);
 		companyValue = new ComboBox();
 		BeanItemContainer<Company> companyContainer = new BeanItemContainer<Company>(Company.class);
 		companyContainer.addAll(companyService.findByCompanyTypeId(ItemConstants.ITEM_INSURANCE, null).getContent());
@@ -156,7 +157,7 @@ public class AddInsuranceMainWindow extends Window {
 		companyValue.setItemCaptionPropertyId("companyCode");
 		companyValue.setNullSelectionAllowed(false);
 
-		Label resourceCost = new Label("Resource Cost");
+		Label resourceCost = new Label(StringConstants.Resource_Cost);
 		resourceCostValue = new ComboBox();
 		resourceCostContainer = new BeanItemContainer<ContractCostVo>(ContractCostVo.class);
 		resourceCostValue.setContainerDataSource(resourceCostContainer);
@@ -164,7 +165,7 @@ public class AddInsuranceMainWindow extends Window {
 		resourceCostValue.setItemCaptionPropertyId("desc");
 		resourceCostValue.setNullSelectionAllowed(false);
 
-		Label ratio = new Label("Ratio");
+		Label ratio = new Label(StringConstants.Ratio);
 
 		HorizontalLayout ratioLayout = new HorizontalLayout();
 		ratioValue = new TextField();
@@ -178,14 +179,14 @@ public class AddInsuranceMainWindow extends Window {
 		ratioLayout.addComponent(symbol);
 		ratioLayout.setComponentAlignment(symbol, Alignment.MIDDLE_LEFT);
 
-		Label fee = new Label("Fee");
+		Label fee = new Label(StringConstants.Fee);
 		feeValue = new TextField();
 		feeValue.setEnabled(false);
 
-		Label paymentDate = new Label("Payment Date");
+		Label paymentDate = new Label(StringConstants.Payment_Date);
 		paymentDateValue = new DateField();
 
-		Label status = new Label("Insurance Status");
+		Label status = new Label(StringConstants.Insurance_Status);
 		statusValue = new ComboBox();
 		ItemGroup itemGroup = new ItemGroup();
 		itemGroup.setId(ItemConstants.GROUP_INSURANCE_STATUS);
@@ -221,7 +222,7 @@ public class AddInsuranceMainWindow extends Window {
 
 	public HorizontalLayout buildSearch() {
 		HorizontalLayout btnLayout = new HorizontalLayout();
-		Label contractLabel = new Label("Contract Ref");
+		Label contractLabel = new Label(StringConstants.CONTRACT_REFERENCE);
 		searchBOx = new ComboBox();
 		// 查询出口合同
 		Item roleId = new Item();
@@ -232,7 +233,7 @@ public class AddInsuranceMainWindow extends Window {
 		searchBOx.setContainerDataSource(contractContainer);
 		searchBOx.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		searchBOx.setItemCaptionPropertyId("contractId");
-		Button searchBtn = new Button("Search");
+		Button searchBtn = new Button(StringConstants.Search);
 		searchBtn.setVisible(false);
 		searchBtn.addStyleName("erp-btn erp-primary");
 		btnLayout.addComponents(contractLabel, searchBOx, searchBtn);

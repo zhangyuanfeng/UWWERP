@@ -35,6 +35,7 @@ import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -114,16 +115,16 @@ public class ViewPriceComponentQPWindow extends Window {
 		QPcontainer = new BeanItemContainer<ResourcePriceQp>(ResourcePriceQp.class);
 		QPtable.setContainerDataSource(QPcontainer);
 		
-		QPtable.setCaption("QP Detail");
+		QPtable.setCaption(StringConstants.QP_Detail);
 		
-		QPtable.setColumnHeader("priceIndexName","Index Name");
-		QPtable.setColumnHeader("periodType","QP Type");
-		QPtable.setColumnHeader("referenceEvent","QP Event");
-		QPtable.setColumnHeader("referenceEventDate","Event Date");
-		QPtable.setColumnHeader("daysBefore","Before Days");
-		QPtable.setColumnHeader("daysAfter","After Days");
-		QPtable.setColumnHeader("dateStart", "Start Date");
-		QPtable.setColumnHeader("dateEnd", "End Date");
+		QPtable.setColumnHeader("priceIndexName",StringConstants.Index_Name);
+		QPtable.setColumnHeader("periodType",StringConstants.QP_Type);
+		QPtable.setColumnHeader("referenceEvent",StringConstants.QP_Event);
+		QPtable.setColumnHeader("referenceEventDate",StringConstants.Event_Date);
+		QPtable.setColumnHeader("daysBefore",StringConstants.Before_Days);
+		QPtable.setColumnHeader("daysAfter",StringConstants.After_Days);
+		QPtable.setColumnHeader("dateStart", StringConstants.Start_Date);
+		QPtable.setColumnHeader("dateEnd", StringConstants.End_Date);
 		
 		QPtable.addGeneratedColumn("periodType", new ColumnGenerator() {
 			@Override
@@ -321,7 +322,7 @@ public class ViewPriceComponentQPWindow extends Window {
 		QPValuecontainer = new BeanItemContainer<MarketElement>(MarketElement.class);
 		QPValuetable.setContainerDataSource(QPValuecontainer);
 		
-		QPValuetable.setCaption("Index Value");
+		QPValuetable.setCaption(StringConstants.Index_Value);
 		
 		QPValuetable.setColumnHeader("date","date");
 		QPValuetable.setColumnHeader("value","value");

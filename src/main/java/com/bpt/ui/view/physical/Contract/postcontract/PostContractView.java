@@ -99,13 +99,13 @@ public class PostContractView extends CustomComponent implements BaseView{
 		contractContrainer=new BeanItemContainer<Contract>(Contract.class);
 		contractContrainer.addAll(contractList);
 		table.setContainerDataSource(contractContrainer);
-		table.setColumnHeader("contractId", "CTR No.");
-		table.setColumnHeader("statusId", "Contract Status");
-		table.setColumnHeader("roleId", "Contract Role");
-		table.setColumnHeader("counterpartyId","Counter Party");
-		table.setColumnHeader("currencyId","Currency");
-		table.setColumnHeader("broker","Broker");
-		table.setColumnHeader("operationUserId","Operation User");
+		table.setColumnHeader("contractId", StringConstants.CONTRACT_REF);
+		table.setColumnHeader("statusId",StringConstants.STATUS);
+		table.setColumnHeader("roleId", StringConstants.Contract_Role);
+		table.setColumnHeader("counterpartyId",StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("currencyId",StringConstants.Currency);
+		table.setColumnHeader("broker",StringConstants.Broker);
+		table.setColumnHeader("operationUserId",StringConstants.OPERATION_USER);
 		
 		table.addGeneratedColumn("contractId", new ColumnGenerator() {
 			

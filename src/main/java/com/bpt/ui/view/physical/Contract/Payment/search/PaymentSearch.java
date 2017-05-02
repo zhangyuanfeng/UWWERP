@@ -29,6 +29,7 @@ import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentView;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.ItemClickEvent;
@@ -166,7 +167,7 @@ public class PaymentSearch extends CustomComponent {
 				PaymentResponse paymentResponse = (PaymentResponse) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
 
-				Button browseButton = new Button("Browse");
+				Button browseButton = new Button(StringConstants.Browse);
 				browseButton.addStyleName("link erp-txt-blue");
 				operationLayout.addComponents(browseButton);
 				browseButton.addClickListener(e -> {
@@ -180,7 +181,7 @@ public class PaymentSearch extends CustomComponent {
 				if (paymentResponse.getStatusId() != null
 						&& (paymentResponse.getStatusId() == ItemConstants.ITEM_PAYMENT_DRAFT
 						|| paymentResponse.getStatusId() == ItemConstants.ITEM_PAYMENT_REJECT)) {
-					Button editButton = new Button("Edit");
+					Button editButton = new Button(StringConstants.EDIT);
 					editButton.addClickListener(e -> {
 						ContractPayment contractPayment = contractPaymentService
 								.findById(paymentResponse.getPaymentId());
@@ -198,7 +199,7 @@ public class PaymentSearch extends CustomComponent {
 				if (paymentResponse.getStatusId() != null
 						&& paymentResponse.getStatusId() == ItemConstants.ITEM_APPROVED
 						&& paymentResponse.getPaymentRoleId()==ItemConstants.ITEM_PAYMENT_ROLE_CREDIT) {
-					Button cancelButton = new Button("Cancel");
+					Button cancelButton = new Button(StringConstants.Cancel);
 					cancelButton.addClickListener(e -> {
 						// Cancel消息提示框
 						MessageBox box = new MessageBox();
@@ -249,35 +250,35 @@ public class PaymentSearch extends CustomComponent {
 
 		// 控制标题
 
-		table.setColumnHeader("dnRef", "DN No.");
-		table.setColumnHeader("statusName", "Status");
-		table.setColumnHeader("resourceRef", "Resource reference");
-		table.setColumnHeader("contractRef", "Ctr NO.");
-		table.setColumnHeader("roleName", "ROLE");
-		table.setColumnHeader("counterCompanyCode", "Countparty");
-		table.setColumnHeader("settlementCompanyCode", "Settlememt party");
-		table.setColumnHeader("amount", "Amount");
-		table.setColumnHeader("operationUserName", "Operation user");
-		table.setColumnHeader("paymentTermsName", "Payment terms");
-		table.setColumnHeader("inputDate", "Key-in date");
-		table.setColumnHeader("inputUserName", "Key-in person");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("dnRef", StringConstants.DN_No);
+		table.setColumnHeader("statusName", StringConstants.STATUS);
+		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REF);
+		table.setColumnHeader("roleName", StringConstants.USER_ROLE);
+		table.setColumnHeader("counterCompanyCode", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("settlementCompanyCode", StringConstants.Settlement_Counterparty);
+		table.setColumnHeader("amount", StringConstants.AMOUNT);
+		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
+		table.setColumnHeader("paymentTermsName", StringConstants.Payment_Terms);
+		table.setColumnHeader("inputDate", StringConstants.Keyin_Date);
+		table.setColumnHeader("inputUserName", StringConstants.INPUT_USER);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序，与字段
 		if (paymentRequest.getPaymentRole().getId() == ItemConstants.ITEM_PAYMENT_ROLE_DEBET) {
-			table.setColumnHeader("paymentRef", "Receiving No.");
-			table.setColumnHeader("bankCompanyCode", "Receiving bank");
-			table.setColumnHeader("account", "Receiving account");
-			table.setColumnHeader("paymentDate", "Date of receive");
+			table.setColumnHeader("paymentRef", StringConstants.Receiving_No);
+			table.setColumnHeader("bankCompanyCode", StringConstants.Receiving_bank);
+			table.setColumnHeader("account", StringConstants.Receiving_account);
+			table.setColumnHeader("paymentDate", StringConstants.Date_of_receive);
 
 			table.setVisibleColumns("paymentRef", "dnRef", "statusName", "resourceRef", "contractRef", "roleName",
 					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
 					"bankCompanyCode", "account", "paymentDate", "inputDate", "inputUserName", "action");
 		} else {
-			table.setColumnHeader("paymentRef", "Payment No.");
-			table.setColumnHeader("bankCompanyCode", "Payment bank");
-			table.setColumnHeader("account", "Payment account");
-			table.setColumnHeader("paymentDate", "Payment Date");
+			table.setColumnHeader("paymentRef", StringConstants.Payment_Ref);
+			table.setColumnHeader("bankCompanyCode", StringConstants.Payment_bank);
+			table.setColumnHeader("account", StringConstants.Payment_account);
+			table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
 
 			table.setVisibleColumns("paymentRef", "statusName", "resourceRef", "contractRef", "roleName",
 					"counterCompanyCode", "settlementCompanyCode", "amount", "operationUserName", "paymentTermsName",
@@ -300,12 +301,12 @@ public class PaymentSearch extends CustomComponent {
 		}
 
 		// 按钮
-		addPayment = new Button("New Payment");
+		addPayment = new Button(StringConstants.New_Payment);
 		addPayment.setIcon(FontAwesome.PLUS);
 		addPayment.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(addPayment);
 
-		setPaymentRequest = new Button("Set Condition");
+		setPaymentRequest = new Button(StringConstants.Set_Condition);
 		setPaymentRequest.setIcon(FontAwesome.SEARCH);
 		setPaymentRequest.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(setPaymentRequest);

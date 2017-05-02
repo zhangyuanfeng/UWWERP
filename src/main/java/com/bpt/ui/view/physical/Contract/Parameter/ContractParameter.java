@@ -20,6 +20,7 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -85,7 +86,7 @@ public class ContractParameter extends CustomComponent {
 		// 新增
 		addOneRow.addClickListener(e -> {
 			ResourceComponent resourceComponent = new ResourceComponent();
-			resourceComponent.setComponentName("Contract Value");
+			resourceComponent.setComponentName(StringConstants.Contract_Value);
 			resourceComponent.setEvent(contractShipEvent);
 			resourceComponent.setContractresource(resource);
 			resourceComponent.setValue(0D);
@@ -118,12 +119,12 @@ public class ContractParameter extends CustomComponent {
 		panel.addBodyContent(table);
 
 		// save按钮
-		save = new Button("Save");
+		save = new Button(StringConstants.SAVE);
 		save.addStyleName("erp-btn erp-dark erp-mr-5");
 		panel.addHeaderComponents(save);
 
 		// add按钮
-		addOneRow = new Button("Add Component");
+		addOneRow = new Button(StringConstants.ADD_COMPANY);
 		addOneRow.addStyleName("erp-btn erp-primary");
 		panel.addBottomComponents(addOneRow, null);
 
@@ -139,10 +140,10 @@ public class ContractParameter extends CustomComponent {
 		container = new BeanItemContainer<ResourceComponent>(ResourceComponent.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("priceIndex", "Parameter Name");
-		table.setColumnHeader("value", "Contract Value");
-		table.setColumnHeader("minValue", "Mix Value");
-		table.setColumnHeader("maxValue", "Max Value");
+		table.setColumnHeader("priceIndex", StringConstants.Parameter_Name);
+		table.setColumnHeader("value", StringConstants.Contract_Value);
+		table.setColumnHeader("minValue", StringConstants.Mix_Value);
+		table.setColumnHeader("maxValue", StringConstants.Max_Value);
 
 		table.addGeneratedColumn("priceIndex", new ColumnGenerator() {
 

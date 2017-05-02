@@ -46,6 +46,7 @@ import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailView;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -138,7 +139,7 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 
 		operationInfoLayout = new VerticalLayout();
 		operationInfoLayout.addStyleName("erp-componentAutoWidth txt-center");
-		noticeBtn = new Button("Noticed");
+		noticeBtn = new Button(StringConstants.Noticed);
 		noticeBtn.addStyleName("erp-btn erp-primary erp-mr-5");
 		operationInfoLayout.addComponent(noticeBtn);
 		mainLayout.addComponent(operationInfoLayout);
@@ -155,14 +156,14 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 		documentInfoLayout = new VerticalLayout();
 		documentInfoLayout
 				.addStyleName("123 erp-box-block erp-scrollable-y erp-p-0 erp-nobackground erp-noshadow erp-noborder");
-		documentInfoLayout.setCaption("Document Info");
+		documentInfoLayout.setCaption(StringConstants.Document_Info);
 		documentInfoLayout.setSizeFull();
 		tabSheet.addTab(documentInfoLayout);
 
 		// 审批信息
 		approvalInfoLayout = new VerticalLayout();
 		approvalInfoLayout.addStyleName("456 erp-box-block erp-scrollable-y  erp-noshadow erp-noborder");
-		approvalInfoLayout.setCaption("Approval Info");
+		approvalInfoLayout.setCaption(StringConstants.Approval_Info);
 		approvalInfoLayout.setSizeFull();
 		tabSheet.addTab(approvalInfoLayout);
 		return mainLayout;
@@ -172,7 +173,7 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setMargin(new MarginInfo(true, false));
 		// 标题
-		titleLabel = new Label("Document Approval");
+		titleLabel = new Label(StringConstants.Document_Approval);
 		titleLabel.setWidthUndefined();
 		mainLayout.addComponent(titleLabel);
 		mainLayout.setComponentAlignment(titleLabel, Alignment.MIDDLE_CENTER);
@@ -390,12 +391,12 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setWidth("100%");
 		table.setContainerDataSource(container);
-		table.setColumnHeader("taskId", "Task ID");
-		table.setColumnHeader("taskName", "Task Name");
-		table.setColumnHeader("result", "Result");
-		table.setColumnHeader("memo", "Comment");
-		table.setColumnHeader("userName", "User Name");
-		table.setColumnHeader("operationDate", "Date");
+		table.setColumnHeader("taskId", StringConstants.Task_ID);
+		table.setColumnHeader("taskName", StringConstants.Task_Name);
+		table.setColumnHeader("result", StringConstants.Result);
+		table.setColumnHeader("memo", StringConstants.Comment);
+		table.setColumnHeader("userName", StringConstants.User_Name);
+		table.setColumnHeader("operationDate", StringConstants.DATE);
 
 		table.setVisibleColumns("taskId", "taskName", "result", "memo", "userName", "operationDate");
 		table.setPageLength(5);

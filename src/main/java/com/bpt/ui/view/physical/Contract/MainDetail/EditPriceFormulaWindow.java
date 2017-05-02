@@ -11,6 +11,7 @@ import com.bpt.repository.PriceIndexRepository;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -69,7 +70,7 @@ public class EditPriceFormulaWindow extends Window  {
 		mainLayout.setMargin(true);
 		
 		
-		priceExpressionLabel = new Label("Price Formula: ");
+		priceExpressionLabel = new Label(StringConstants.Price_Formula);
 		mainLayout.addComponent(priceExpressionLabel);
 		
 		newExpression = new TextField();
@@ -143,7 +144,7 @@ public class EditPriceFormulaWindow extends Window  {
 		});
 		calLayout.addComponent(right);
 		
-		Button round = new Button("Round");
+		Button round = new Button(StringConstants.Round);
 		round.setWidth("10%");;
 		round.addClickListener(e -> {
 			expressionAdd("Round");	
@@ -177,7 +178,7 @@ public class EditPriceFormulaWindow extends Window  {
 		elementNameBox.setItemCaptionPropertyId("componentCode");
 	
 		
-		Button addElement = new Button("Add");
+		Button addElement = new Button(StringConstants.ADD);
 		elementLayout.addComponent(addElement);
 		
 
@@ -187,7 +188,7 @@ public class EditPriceFormulaWindow extends Window  {
 		});
 				
 		// 提交
-		submitButton = new Button("Submit");
+		submitButton = new Button(StringConstants.SUBMIT);
 		submitButton.addStyleName("erp-btn erp-dark");
 		//submitButton.setWidth("100px");
 		

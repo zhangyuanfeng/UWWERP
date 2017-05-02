@@ -10,6 +10,7 @@ import com.bpt.service.ItemService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -82,19 +83,19 @@ public class PayMentView extends CustomComponent implements BaseView {
 		container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("paymentRef", "Payment Ref");
-		table.setColumnHeader("counterParty", "Counterparty");
-		table.setColumnHeader("paymentTerm", "Payment Term");
-		table.setColumnHeader("amount", "Amount");
-		table.setColumnHeader("currency", "Currency");
-		table.setColumnHeader("status", "Status");
-		table.setColumnHeader("payRole", "Payment Role");
-		table.setColumnHeader("paymentDueDate", "Payment Due Date");
-		table.setColumnHeader("paymentDate", "Payment Date");
-		table.setColumnHeader("requestPaymentDate", "Request Date");
-		table.setColumnHeader("requestBy", "Request By");
-		table.setColumnHeader("detail", "Detail");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("paymentRef", StringConstants.Payment_Ref);
+		table.setColumnHeader("counterParty",  StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("paymentTerm",  StringConstants.Payment_Terms);
+		table.setColumnHeader("amount",  StringConstants.AMOUNT);
+		table.setColumnHeader("currency",  StringConstants.Currency);
+		table.setColumnHeader("status",  StringConstants.STATUS);
+		table.setColumnHeader("payRole",  StringConstants.Payment_Role);
+		table.setColumnHeader("paymentDueDate",  StringConstants.Payment_Due_Date);
+		table.setColumnHeader("paymentDate",  StringConstants.Payment_Date);
+		table.setColumnHeader("requestPaymentDate", StringConstants.Request_Date);
+		table.setColumnHeader("requestBy",  StringConstants.Request_By);
+		table.setColumnHeader("detail",  StringConstants.Detail);
+		table.setColumnHeader("action",  StringConstants.ACTION);
 
 		table.addGeneratedColumn("paymentRef", new ColumnGenerator() { 
 			@Override
@@ -201,7 +202,7 @@ public class PayMentView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Make Payment";
+		return  StringConstants.Make_Payment;
 	}
 
 	@Override

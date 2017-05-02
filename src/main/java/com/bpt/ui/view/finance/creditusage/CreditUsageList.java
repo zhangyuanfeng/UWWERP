@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.service.CreditUsageService;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.ui.CustomComponent;
@@ -72,12 +73,12 @@ public class CreditUsageList extends CustomComponent {
 		table.setContainerDataSource(container);
 
 		// 控制标题
-		table.setColumnHeader("accountNo", "Account No");
-		table.setColumnHeader("bank", "Bank");
-		table.setColumnHeader("creditType", "Bank Credit Type");
-		table.setColumnHeader("totalAmount", "Total Amount");
-		table.setColumnHeader("utilizedAmount", "Utilized Amount");
-		table.setColumnHeader("currencyName", "Currency");
+		table.setColumnHeader("accountNo", StringConstants.Account_No);
+		table.setColumnHeader("bank", StringConstants.Bank);
+		table.setColumnHeader("creditType", StringConstants.Bank_Credit_Type);
+		table.setColumnHeader("totalAmount", StringConstants.Total_Amount);
+		table.setColumnHeader("utilizedAmount", StringConstants.Utilized_Amount);
+		table.setColumnHeader("currencyName", StringConstants.Currency);
 
 		// 控制排序和字段
 		table.setVisibleColumns("accountNo", "bank", "creditType", "totalAmount", "utilizedAmount", "currencyName");

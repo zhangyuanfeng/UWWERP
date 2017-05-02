@@ -6,6 +6,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.Contract;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailView;
+import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -47,7 +48,7 @@ public class IntentionDetail extends TabSheet  implements BaseView{
 
 	@Override
 	public String getPathName() {
-		return "Offer Detail";
+		return StringConstants.Offer_Detail;
 	}
 
 	@Override

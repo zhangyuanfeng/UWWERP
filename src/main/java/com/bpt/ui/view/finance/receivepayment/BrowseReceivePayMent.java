@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.ContractPayment;
 import com.bpt.util.NumberUtils;
+import com.constant.StringConstants;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
@@ -39,7 +40,7 @@ public class BrowseReceivePayMent extends Window{
 	public void initUI(){
 		setWidth("760px");
 		center();
-		setCaption("Browse  receive payment");
+		setCaption(StringConstants.Browse_receive_payment);
 		setModal(true);
 		Panel panel = new Panel();
 
@@ -61,56 +62,56 @@ public class BrowseReceivePayMent extends Window{
 		editGrid.addStyleName("erp-form-view");
 		editGrid.setWidth("100%");
 		
-		Label paymentRefLabel = new Label("Payment Ref:");
+		Label paymentRefLabel = new Label(StringConstants.Payment_Ref);
 		paymentRefLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(paymentRefLabel, 0, 0);
 		paymentRefValue = new Label();
 		paymentRefValue.addStyleName("erp-form-control");
 		editGrid.addComponent(paymentRefValue, 1, 0);
 
-		Label counterPartyLabel = new Label("Counter Party:");
+		Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
 		counterPartyLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(counterPartyLabel, 2, 0);
 		counterPartyValue = new Label();
 		counterPartyValue.addStyleName("erp-form-control");
 		editGrid.addComponent(counterPartyValue, 3, 0);
 
-		Label amountLabel = new Label("Amount:");
+		Label amountLabel = new Label(StringConstants.AMOUNT);
 		amountLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(amountLabel, 4, 0);
 		amountValue = new Label();
 		amountValue.addStyleName("erp-form-control");
 		editGrid.addComponent(amountValue, 5, 0);
 
-		Label currencyLabel = new Label("Currency:");
+		Label currencyLabel = new Label(StringConstants.Currency);
 		currencyLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(currencyLabel, 0, 1);
 		currencyValue = new Label();
 		currencyValue.addStyleName("erp-form-control");
 		editGrid.addComponent(currencyValue, 1, 1);
 
-		Label bankLabel = new Label("Bank:");
+		Label bankLabel = new Label(StringConstants.Bank);
 		bankLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(bankLabel, 2, 1);
 		bankValue= new Label();
 		bankValue.addStyleName("erp-form-control");
 		editGrid.addComponent(bankValue, 3, 1);
 
-		Label accountLabel = new Label("Account:");
+		Label accountLabel = new Label(StringConstants.USER_ACCOUNT);
 		accountLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(accountLabel, 4, 1);
 		accountValue = new Label();
 		accountValue.addStyleName("erp-form-control");
 		editGrid.addComponent(accountValue, 5, 1);
 
-		Label paymentDateLabel = new Label("Payment Date:");
+		Label paymentDateLabel = new Label(StringConstants.Payment_Date);
 		paymentDateLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(paymentDateLabel, 0, 2);
 		paymentDateValue = new Label();
 		paymentDateValue.addStyleName("erp-form-control");
 		editGrid.addComponent(paymentDateValue, 1, 2);
 
-		Label contractIdLabel = new Label("Contract Ref:");
+		Label contractIdLabel = new Label(StringConstants.CONTRACT_REFERENCE);
 		contractIdLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(contractIdLabel, 2, 2);
 		contractIdValue = new Label();

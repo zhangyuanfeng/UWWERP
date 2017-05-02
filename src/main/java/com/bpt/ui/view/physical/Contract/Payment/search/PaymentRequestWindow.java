@@ -134,7 +134,7 @@ public class PaymentRequestWindow extends Window {
 		setModal(true);
 		center();
 		setWidth("800px");
-		setCaption("Set Condition");
+		setCaption(StringConstants.Set_Condition);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);

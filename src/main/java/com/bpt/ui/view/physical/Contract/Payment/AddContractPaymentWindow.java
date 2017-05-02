@@ -55,6 +55,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -206,18 +207,18 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
-		save = new Button("Save Draft");
+		save = new Button(StringConstants.Save_Draft);
 		save.addStyleName("erp-btn erp-primary erp-mr-5");
 		submit = new Button("Submit Payment");
 		submit.addStyleName("erp-btn erp-dark erp-mr-5");
 
-		resubmit = new Button("Submit Payment");
+		resubmit = new Button(StringConstants.Submit_Payment);
 		resubmit.addStyleName("erp-btn erp-dark erp-mr-5");
 
-		cancel = new Button("Delete Payment");
+		cancel = new Button(StringConstants.Delete_Payment);
 		cancel.addStyleName("erp-btn erp-secondary");
 
-		Label PaymentRef = new Label("Payment Ref");
+		Label PaymentRef = new Label(StringConstants.Payment_Ref);
 		gridLayout.addComponent(PaymentRef, 0, 0);
 
 		PaymentRefValue = new TextField();
@@ -242,7 +243,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			}
 		});
 		 */
-		Label CounterParty = new Label("Counter Party");
+		Label CounterParty = new Label(StringConstants.COUNTER_PARTY);
 		gridLayout.addComponent(CounterParty, 2, 0);
 
 		CounterpartyValue = new ComboBox();
@@ -254,7 +255,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
 		gridLayout.addComponent(CounterpartyValue, 3, 0);
 
-		Label Requestor = new Label("Requestor");
+		Label Requestor = new Label(StringConstants.Requestor);
 		gridLayout.addComponent(Requestor, 4, 0);
 		OperationUserValue = new ComboBox();
 		List<User> OperationUserValueList = userService.findAll();
@@ -265,7 +266,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		OperationUserValue.setItemCaptionPropertyId("userid");
 		gridLayout.addComponent(OperationUserValue, 5, 0);
 
-		Label Amount = new Label("Amount");
+		Label Amount = new Label(StringConstants.AMOUNT);
 		gridLayout.addComponent(Amount, 0, 1);
 		AmountValue = new TextField();
 		AmountValue.addValidator(
@@ -293,7 +294,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			}
 		});
 
-		Label Currency = new Label("Currency");
+		Label Currency = new Label(StringConstants.Currency);
 		gridLayout.addComponent(Currency, 2, 1);
 		CurrencyValue = new ComboBox();
 		ItemGroup currencyValueGroup = new ItemGroup();
@@ -308,7 +309,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(CurrencyValue, 3, 1);
 
 		
-		Label PaymentTerms = new Label("Payment Terms");
+		Label PaymentTerms = new Label(StringConstants.Payment_Terms);
 		PaymentTerms.setVisible(false);
 		PaymentTermsValue = new ComboBox();
 		PaymentTermsValue.setVisible(false);
@@ -323,7 +324,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(PaymentTerms, 4, 1);
 		gridLayout.addComponent(PaymentTermsValue, 5, 1);
 
-		Label Bank = new Label("Bank:");
+		Label Bank = new Label(StringConstants.Bank);
 		gridLayout.addComponent(Bank, 0, 2);
 		BankValue = new ComboBox();
 		gridLayout.addComponent(BankValue, 1, 2);
@@ -337,7 +338,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			BankValue.setItemCaptionPropertyId("companyCode");
 		});
 
-		Label Account = new Label("Account:");
+		Label Account = new Label(StringConstants.USER_ACCOUNT);
 		gridLayout.addComponent(Account, 2, 2);
 		AccountValue = new ComboBox();
 		gridLayout.addComponent(AccountValue, 3, 2);
@@ -353,41 +354,41 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			AccountValue.setItemCaptionPropertyId("accountNo");
 		});
 
-		Label Status = new Label("Status:");
+		Label Status = new Label(StringConstants.STATUS);
 		gridLayout.addComponent(Status, 4, 2);
 		StatusValue = new Label();
 		gridLayout.addComponent(StatusValue, 5, 2);
 
-		Label estimatePaymentDate = new Label("Payment Due Date:");
+		Label estimatePaymentDate = new Label(StringConstants.Payment_Due_Date);
 		estimatePaymentDateValue = new DateField();
 		estimatePaymentDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(estimatePaymentDate, 0, 3);
 		gridLayout.addComponent(estimatePaymentDateValue, 1, 3);
 
-		Label PaymentDate = new Label("Payment Date:");
+		Label PaymentDate = new Label(StringConstants.Payment_Date);
 		PaymentDateValue = new DateField();
 		PaymentDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(PaymentDate, 2, 3);
 		gridLayout.addComponent(PaymentDateValue, 3, 3);
 
-		Label RequestDate = new Label("Request Date:");
+		Label RequestDate = new Label(StringConstants.Request_Date);
 		requestDateValue = new Label();
 		gridLayout.addComponent(RequestDate, 4, 3);
 		gridLayout.addComponent(requestDateValue, 5, 3);
 
-		Label LCNo = new Label("L/C No:");
+		Label LCNo = new Label(StringConstants.LC_No);
 		LCValue = new ComboBox();
 		gridLayout.addComponent(LCNo, 0, 4);
 		gridLayout.addComponent(LCValue, 1, 4);
 
-		Label detail = new Label("Detail");
+		Label detail = new Label(StringConstants.Detail);
 		gridLayout.addComponent(detail, 2, 4);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-500 characters.", 0, 500, true));
 		gridLayout.addComponent(detailValue, 3, 4);
 
-		Label payRole = new Label("Payment Role:");
+		Label payRole = new Label(StringConstants.Payment_Role);
 		gridLayout.addComponent(payRole, 4, 4);
 		payRoleBox = new ComboBox();
 		payRoleBox.setRequired(true);
@@ -408,10 +409,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			// 重新结算费用
 			calculateAmount();
 		});
-		Label invoiceDetail = new Label("Invoice Detail:");
+		Label invoiceDetail = new Label(StringConstants.Invoice_Detail);
 		gridLayout.addComponent(invoiceDetail, 0, 5);
 
-		Button Add = new Button("Add Invoice");
+		Button Add = new Button(StringConstants.ADD_INVOICE);
 		gridLayout.addComponent(Add, 3, 5);
 
 		Add.addClickListener(e -> {
@@ -434,16 +435,16 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setColumnHeader("invoiceId", "Invoice ID");
-		table.setColumnHeader("invoiceRef", "Invoice Ref");
-		table.setColumnHeader("invoiceType", "Invoice Type");
-		table.setColumnHeader("counterParty", "Counter Party");
-		table.setColumnHeader("invoiceDetail", "Invoice Detail");
-		table.setColumnHeader("amount", "Total Amount");
-		table.setColumnHeader("balAmount", "Bal. Amount");
-		table.setColumnHeader("payAmount", "Pay Amount");
-		table.setColumnHeader("currency", "Currency");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("invoiceId", StringConstants.Invoice_ID);
+		table.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
+		table.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
+		table.setColumnHeader("amount", StringConstants.Total_Amount);
+		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
+		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
+		table.setColumnHeader("currency", StringConstants.Currency);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setPageLength(3);
 
@@ -469,7 +470,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		VerticalLayout attachmentLayout = new VerticalLayout();
 		attachmentLayout.setSpacing(true);
 
-		Label name = new Label("Attachment upload");
+		Label name = new Label(StringConstants.Attachment_upload);
 
 		FtpFileReceiver receiver = new FtpFileReceiver();
 
@@ -487,10 +488,10 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		// 配置文件列表
 		paymentEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		attachmentTable.setContainerDataSource(paymentEventFileContainer);
-		attachmentTable.setColumnHeader("fileName", "File Name");
-		attachmentTable.setColumnHeader("upLoadUser", "UpLoad User");
-		attachmentTable.setColumnHeader("uploadTime", "File Upload Time");
-		attachmentTable.setColumnHeader("action", "Action");
+		attachmentTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		attachmentTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
+		attachmentTable.setColumnHeader("action", StringConstants.ACTION);
 
 		// 文件列表
 		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {

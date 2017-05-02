@@ -108,7 +108,7 @@ public class EditPostContractWindow extends Window{
 		GridLayout gridInfo=buildGrid();
 		mainLayout.addComponent(gridInfo);	
 		
-		saveBtn=new Button("Save");
+		saveBtn=new Button(StringConstants.SAVE);
 		saveBtn.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(saveBtn);	
 		mainLayout.setComponentAlignment(saveBtn, Alignment.MIDDLE_CENTER);
@@ -246,13 +246,13 @@ public class EditPostContractWindow extends Window{
 		grid.addStyleName("erp-form");
 		// ****************************** Line 1 *****************************
 		// Contract Reference
-		Label ContractReference = new Label("Contract Reference:");
+		Label ContractReference = new Label(StringConstants.CONTRACT_REFERENCE);
 		ContractReference.addStyleName("erp-form-label");
 		ContractRefValue = new TextField();
 		ContractRefValue.addStyleName("erp-form-control");
 
 		// Role
-		Label Role = new Label("Buy/Sell");
+		Label Role = new Label(StringConstants.BUY_SELL);
 		Role.addStyleName("erp-form-label");
 		roleValue = new OptionGroup();
 		roleValue.addStyleName("erp-radio");
@@ -269,7 +269,7 @@ public class EditPostContractWindow extends Window{
 		roleValue.setItemCaptionPropertyId("name");
 
 		// Status
-		Label statusLabel = new Label("Status:");
+		Label statusLabel = new Label(StringConstants.STATUS);
 		statusLabel.addStyleName("erp-form-label");
 		statusValue = new TextField();
 		statusValue.setEnabled(false);
@@ -277,7 +277,7 @@ public class EditPostContractWindow extends Window{
 
 		// ****************************** Line 2 *****************************
 		// Offer Counterparty
-		Label offerCounterparty = new Label("Offer Counterparty:");
+		Label offerCounterparty = new Label(StringConstants.Offer_Counterparty);
 		offerCounterparty.addStyleName("erp-form-label");
 		offerCounterpartyValue = new ComboBox();
 		offerCounterpartyValue.addStyleName("erp-form-control");
@@ -289,7 +289,7 @@ public class EditPostContractWindow extends Window{
 		offerCounterpartyValue.setItemCaptionPropertyId("companyCode");
 
 		// Contract Counterparty
-		Label Counterparty = new Label("Contract Counterparty:");
+		Label Counterparty = new Label(StringConstants.Contract_Counterparty);
 		Counterparty.addStyleName("erp-form-label");
 		CounterpartyValue = new ComboBox();
 		CounterpartyValue.addStyleName("erp-form-control");
@@ -303,7 +303,7 @@ public class EditPostContractWindow extends Window{
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
 
 		// LC issuer
-		Label Scounterparty = new Label("LC Counterparty:");
+		Label Scounterparty = new Label(StringConstants.LC_Counterparty);
 		Scounterparty.addStyleName("erp-form-label");
 		SCounterpartyValue = new ComboBox();
 		SCounterpartyValue.addStyleName("erp-form-control");
@@ -316,7 +316,7 @@ public class EditPostContractWindow extends Window{
 
 		// ****************************** Line 3 *****************************
 		// Settlement Counterparty
-		Label Icounterparty = new Label("Settlement Counterparty:");
+		Label Icounterparty = new Label(StringConstants.Settlement_Counterparty);
 		Icounterparty.addStyleName("erp-form-label");
 		ICounterpartyValue = new ComboBox();
 		ICounterpartyValue.addStyleName("erp-form-control");
@@ -328,7 +328,7 @@ public class EditPostContractWindow extends Window{
 		ICounterpartyValue.setItemCaptionPropertyId("companyCode");
 
 		// Regard as Counterparty
-		Label regardCounterparty = new Label("Regard as Counterparty:");
+		Label regardCounterparty = new Label(StringConstants.Regard_as_Counterpart);
 		regardCounterparty.addStyleName("erp-form-label");
 		regardCounterpartyValue = new ComboBox();
 		regardCounterpartyValue.addStyleName("erp-form-control");
@@ -348,7 +348,7 @@ public class EditPostContractWindow extends Window{
 		}
 
 		// Broker
-		Label Broker = new Label("Broker:");
+		Label Broker = new Label(StringConstants.Broker);
 		Broker.addStyleName("erp-form-label");
 		BrokerValue = new ComboBox();
 		BrokerValue.addStyleName("erp-form-control");
@@ -361,21 +361,21 @@ public class EditPostContractWindow extends Window{
 
 		// ****************************** Line 4 *****************************
 		// Contract Date:
-		Label ContractDate = new Label("Contract Date:");
+		Label ContractDate = new Label(StringConstants.Contract_Date);
 		ContractDate.addStyleName("erp-form-label");
 		contractDateValue = new DateField();
 		contractDateValue.addStyleName("erp-form-control");
 		contractDateValue.setDateFormat("yyyy-MM-dd");
 
 		// Offer Confirmation Date
-		Label offerConfirmationDate = new Label("Offer Confirmation Date:");
+		Label offerConfirmationDate = new Label(StringConstants.Offer_Confirmation_Date);
 		offerConfirmationDate.addStyleName("erp-form-label");
 		offerConfirmationDateValue = new DateField();
 		offerConfirmationDateValue.addStyleName("erp-form-control");
 		offerConfirmationDateValue.setDateFormat("yyyy-MM-dd");
 
 		// Contract Type
-		Label ContractType = new Label("Contract Type:");
+		Label ContractType = new Label(StringConstants.Contract_Type);
 		ContractType.addStyleName("erp-form-label");
 		contractTypeValue = new ComboBox();
 		contractTypeValue.addStyleName("erp-form-control");
@@ -392,7 +392,7 @@ public class EditPostContractWindow extends Window{
 
 		// ****************************** Line 5 *****************************
 		// Counterparty Ref
-		Label CounterpartyRef = new Label("Counterparty Ref:");
+		Label CounterpartyRef = new Label(StringConstants.Counterparty_Ref);
 		CounterpartyRef.addStyleName("erp-form-label");
 		CounterpartyRefValue = new TextField();
 		CounterpartyRefValue.addStyleName("erp-form-control");
@@ -401,7 +401,7 @@ public class EditPostContractWindow extends Window{
 				.addValidator(new StringLengthValidator("The Counterparty Ref must be 0-50 characters.", 0, 50, true));
 
 		// CIQ Due Date
-		Label ciqDueDateLabel = new Label("CIQ Due Date(After NOR):");
+		Label ciqDueDateLabel = new Label(StringConstants.CIQ_Due_Date);
 		ciqDueDateLabel.addStyleName("erp-form-label");
 		ciqDueDateValue = new TextField();
 		ciqDueDateValue.addValidator(new RegexpValidator("^\\d{1,10}$", "The CIQ Due Date is a positive Integer."));
@@ -409,7 +409,7 @@ public class EditPostContractWindow extends Window{
 
 		// ****************************** Line 6 *****************************
 		// Trader
-		Label Trader = new Label("Trader:");
+		Label Trader = new Label(StringConstants.Trader);
 		Trader.addStyleName("erp-form-label");
 
 		TraderValue = new ComboBox();
@@ -424,7 +424,7 @@ public class EditPostContractWindow extends Window{
 		TraderValue.setItemCaptionPropertyId("userid");
 
 		// Cost Center
-		Label CostCenter = new Label("Int. BU:");
+		Label CostCenter = new Label(StringConstants.Int_BU);
 		CostCenter.addStyleName("erp-form-label");
 		TeamValue = new ComboBox();
 		TeamValue.addStyleName("erp-form-control");
@@ -435,7 +435,7 @@ public class EditPostContractWindow extends Window{
 		TeamValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 
 		// Operation User
-		Label OperationUser = new Label("Operation User:");
+		Label OperationUser = new Label(StringConstants.OPERATION_USER);
 		OperationUser.addStyleName("erp-form-label");
 		OperationUserValue = new ComboBox();
 		OperationUserValue.addStyleName("erp-form-control");
@@ -452,7 +452,7 @@ public class EditPostContractWindow extends Window{
 
 		// ****************************** Line 7 *****************************
 		// PaymentDueDate
-		Label paymentDueDate = new Label("Payment Due Date:");
+		Label paymentDueDate = new Label(StringConstants.Payment_Due_Date);
 		HorizontalLayout paymentDueDateLayout = new HorizontalLayout();
 		paymentDueDateLayout.setWidth("200px");
 		paymentDueDatePre = new ComboBox();
@@ -462,18 +462,18 @@ public class EditPostContractWindow extends Window{
 		paymentDueDatePre.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 		// 设置标题
 		paymentDueDatePre.addItem("LD");
-		paymentDueDatePre.setItemCaption("LD", "after B/L Issue Date");
+		paymentDueDatePre.setItemCaption("LD", StringConstants.LD);
 		paymentDueDatePre.addItem("CD");
-		paymentDueDatePre.setItemCaption("CD", "after Contract Date");
+		paymentDueDatePre.setItemCaption("CD", StringConstants.CD);
 		paymentDueDatePre.addItem("DD");
-		paymentDueDatePre.setItemCaption("DD", "Determine the date");
+		paymentDueDatePre.setItemCaption("DD", StringConstants.DD);
 		
 		paymentDueDateTxt = new TextField();
 		paymentDueDateTxt.setWidth("100px");
 		paymentDueDateLayout.addComponents(paymentDueDatePre, paymentDueDateTxt);
 
 		// Payment Terms
-		Label PaymentTerms = new Label("Payment Terms:");
+		Label PaymentTerms = new Label(StringConstants.Payment_Terms);
 		PaymentTerms.addStyleName("erp-form-label");
 
 		PaymentTermsValue = new ComboBox();
@@ -491,7 +491,7 @@ public class EditPostContractWindow extends Window{
 
 		// ****************************** Line 8 *****************************
 		// Payment Terms Remarks
-		Label paymentTermsRemarksLabel = new Label("Payment Terms Remarks:");
+		Label paymentTermsRemarksLabel = new Label(StringConstants.Payment_Terms_Remarks);
 		paymentTermsRemarksLabel.addStyleName("erp-form-label");
 		paymentTermsRemarksValue = new TextArea();
 		paymentTermsRemarksValue.setHeight("60px");
@@ -500,7 +500,7 @@ public class EditPostContractWindow extends Window{
 
 		// ****************************** Line 9 *****************************
 		// Strategy
-		Label strategyLabel = new Label("Strategy:");
+		Label strategyLabel = new Label(StringConstants.Strategy);
 		strategyLabel.addStyleName("erp-form-label");
 		strategyValue = new TextArea();
 		strategyValue.setHeight("60px");
@@ -509,7 +509,7 @@ public class EditPostContractWindow extends Window{
 
 		// ****************************** Line 10 *****************************
 		// Additional Remarks
-		Label additionalRemarksLabel = new Label("Additional Remarks:");
+		Label additionalRemarksLabel = new Label(StringConstants.Additional_Remarks);
 		additionalRemarksLabel.addStyleName("erp-form-label");
 		additionalRemarksValue = new TextArea();
 		additionalRemarksValue.setHeight("60px");

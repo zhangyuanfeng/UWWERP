@@ -68,7 +68,7 @@ public class SelectDebetInvoiceWindow extends Window {
 	}
 
 	public void initUI() {
-		setCaption("Select Invoice Window");
+		setCaption(StringConstants.Select_Invoice_Window);
 		center();
 		setModal(true);
 
@@ -82,7 +82,7 @@ public class SelectDebetInvoiceWindow extends Window {
 		HorizontalLayout serachLayout = new HorizontalLayout();
 		mainLayout.addComponent(serachLayout);
 		// 查询条件(选择公司)
-		Label Counterparty = new Label("Counterparty　");
+		Label Counterparty = new Label(StringConstants.COUNTER_PARTY);
 		CounterpartyValue = new ComboBox();
 		List<Company> CounterpartyValueList = companyService.findByCompanyTypeId(10);
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
@@ -94,13 +94,13 @@ public class SelectDebetInvoiceWindow extends Window {
 		Label space1 = new Label("");
 		space1.setWidth("10px");
 
-		Label invoiceRef = new Label("Invoice Ref　");
+		Label invoiceRef = new Label(StringConstants.Invoice_Ref);
 		invoiceRefValue = new TextField();
 
 		Label space2 = new Label("");
 		space2.setWidth("10px");
 		// 查询按钮
-		search = new Button("Search");
+		search = new Button(StringConstants.Search);
 		search.addStyleName("erp-btn erp-primary");
 
 		serachLayout.addComponent(Counterparty);
@@ -133,12 +133,12 @@ public class SelectDebetInvoiceWindow extends Window {
 		infoTable = new Table();
 		infoTable.addStyleName("erp-table erp-table-striped");
 		infoTable.setColumnHeader("select", " ");
-		infoTable.setColumnHeader("id", "id");
-		infoTable.setColumnHeader("invoiceType", "Invoice Type");
-		infoTable.setColumnHeader("counterParty", "Counterparty");
-		infoTable.setColumnHeader("invoiceDetail", "Invoice Detail");
-		infoTable.setColumnHeader("amount", "Total Amount");
-		infoTable.setColumnHeader("currency", "Currency");
+		infoTable.setColumnHeader("id", StringConstants.Id);
+		infoTable.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
+		infoTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		infoTable.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
+		infoTable.setColumnHeader("amount", StringConstants.Total_Amount);
+		infoTable.setColumnHeader("currency", StringConstants.Currency);
 
 		infoTable.setPageLength(10);
 

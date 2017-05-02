@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Item;
 import com.bpt.ui.view.BaseView;
+import com.constant.StringConstants;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -85,7 +86,7 @@ public class CompanyTypeView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Company List";
+		return StringConstants.Company_List;
 	}
 
 	@Override

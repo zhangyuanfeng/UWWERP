@@ -26,6 +26,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -105,7 +106,7 @@ public class AddIntentionCommodityWindow extends Window {
 	}
 
 	private void initUI() {
-		setCaption("Add Commodity");
+		setCaption(StringConstants.ADD_COMMODITY);
 		center();
 		setModal(true);
 		setWidth("1100px");
@@ -134,7 +135,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 		// ******************** Line 1 ****************
 		// 商品大类
-		Label Commodity = new Label("Commodity");
+		Label Commodity = new Label(StringConstants.COMMODITY);
 		Commodity.addStyleName("erp-control-label");
 		gridLayout.addComponent(Commodity, 0, 0);
 		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
@@ -154,7 +155,7 @@ public class AddIntentionCommodityWindow extends Window {
 		gridLayout.addComponent(CommodityValue, 1, 0);
 
 		// 商品
-		Label Brand = new Label("Brand");
+		Label Brand = new Label(StringConstants.Brand);
 		Brand.addStyleName("erp-control-label");
 		gridLayout.addComponent(Brand, 2, 0);
 		gridLayout.setComponentAlignment(Brand, Alignment.MIDDLE_CENTER);
@@ -167,7 +168,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 		// ******************** Line 2 ****************
 		// 关联资源号
-		CounterParty = new Label("Resource:");
+		CounterParty = new Label(StringConstants.RESOURCE_REF);
 		CounterParty.addStyleName("erp-control-label");
 		gridLayout.addComponent(CounterParty, 0, 1);
 		gridLayout.setComponentAlignment(Commodity, Alignment.MIDDLE_CENTER);
@@ -181,11 +182,11 @@ public class AddIntentionCommodityWindow extends Window {
 		CounterpartyResourceValue.setEnabled(false);
 		resouceLayout.addComponent(CounterpartyResourceValue);
 
-		EdidCounterparty = new Button("Allocate");
+		EdidCounterparty = new Button(StringConstants.Allocate);
 		EdidCounterparty.addStyleName("erp-btn erp-primary");
 		resouceLayout.addComponent(EdidCounterparty);
 
-		CloneCounterparty = new Button("Copy Data");
+		CloneCounterparty = new Button(StringConstants.Copy_Data);
 		CloneCounterparty.addStyleName("erp-btn erp-secondary");
 		resouceLayout.addComponent(CloneCounterparty);
 
@@ -223,7 +224,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 		
 		//资源中文名
-		Label commodityNameCn = new Label("Commodity(CN)");
+		Label commodityNameCn = new Label(StringConstants.Commodity_CN);
 		commodityNameCn.addStyleName("erp-control-label");
 		gridLayout.addComponent(commodityNameCn, 0, 2);
 		gridLayout.setComponentAlignment(commodityNameCn, Alignment.MIDDLE_CENTER);
@@ -235,7 +236,7 @@ public class AddIntentionCommodityWindow extends Window {
 		
 		// ******************** Line 3 ****************
 		// 数量
-		Label Quantity = new Label("Quantity");
+		Label Quantity = new Label(StringConstants.QUANTITY);
 		Quantity.addStyleName("erp-control-label");
 		gridLayout.addComponent(Quantity, 0, 3);
 		gridLayout.setComponentAlignment(Quantity, Alignment.MIDDLE_CENTER);
@@ -284,7 +285,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 		// ******************** Line 4 ****************
 		// 重量单位
-		Label unitForm = new Label("Unit");
+		Label unitForm = new Label(StringConstants.Unit);
 		unitForm.addStyleName("erp-control-label");
 		gridLayout.addComponent(unitForm, 0, 4);
 		gridLayout.setComponentAlignment(unitForm, Alignment.MIDDLE_CENTER);
@@ -306,7 +307,7 @@ public class AddIntentionCommodityWindow extends Window {
 		
 
 		// Currency
-		Label Currency = new Label("Currency");
+		Label Currency = new Label(StringConstants.Currency);
 		Currency.addStyleName("erp-control-label");
 		gridLayout.addComponent(Currency, 2, 4);
 		gridLayout.setComponentAlignment(Currency, Alignment.MIDDLE_CENTER);
@@ -328,7 +329,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 		// ******************** Line 5 ****************
 		// Price Short
-		Label PriceShortForm = new Label("Price Short Form:");
+		Label PriceShortForm = new Label(StringConstants.Price_Short_Form);
 		PriceShortForm.addStyleName("erp-control-label");
 		gridLayout.addComponent(PriceShortForm, 0, 5);
 		gridLayout.setComponentAlignment(PriceShortForm, Alignment.MIDDLE_CENTER);
@@ -342,7 +343,7 @@ public class AddIntentionCommodityWindow extends Window {
 
 		// ******************** Line 6 ****************
 		// Price Details
-		Label priceFormulaLabel = new Label("Price Details");
+		Label priceFormulaLabel = new Label(StringConstants.Price_Details);
 		priceFormulaLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(priceFormulaLabel, 0, 6);
 		gridLayout.setComponentAlignment(priceFormulaLabel, Alignment.MIDDLE_CENTER);
@@ -354,7 +355,7 @@ public class AddIntentionCommodityWindow extends Window {
 		gridLayout.addComponent(priceFormulaValue, 1, 6, 3, 6);
 
 		// Load Port
-		Label loadPortLabel = new Label("Load Port");
+		Label loadPortLabel = new Label(StringConstants.Load_Port);
 		loadPortLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(loadPortLabel, 0, 7);
 		gridLayout.setComponentAlignment(loadPortLabel, Alignment.MIDDLE_CENTER);
@@ -372,7 +373,7 @@ public class AddIntentionCommodityWindow extends Window {
 		gridLayout.addComponent(loadPortValue, 1, 7);
 
 		// Discharging Port
-		Label dischargingPortLabel = new Label("Discharging Port");
+		Label dischargingPortLabel = new Label(StringConstants.Discharging_Port);
 		dischargingPortLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(dischargingPortLabel, 2, 7);
 		gridLayout.setComponentAlignment(dischargingPortLabel, Alignment.MIDDLE_CENTER);
@@ -390,7 +391,7 @@ public class AddIntentionCommodityWindow extends Window {
 		gridLayout.addComponent(dischargingPortValue, 3, 7);
 
 		// Load port Laycan Start
-		Label laycanStartDateLabel = new Label("Laycan Start Date");
+		Label laycanStartDateLabel = new Label(StringConstants.Laycan_Start_Date);
 		laycanStartDateLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(laycanStartDateLabel, 0, 8);
 		gridLayout.setComponentAlignment(laycanStartDateLabel, Alignment.MIDDLE_CENTER);
@@ -439,7 +440,7 @@ public class AddIntentionCommodityWindow extends Window {
 		});
 
 		// Load port Laycan End
-		Label laycanEndDateLabel = new Label("Laycan End Date");
+		Label laycanEndDateLabel = new Label(StringConstants.Laycan_End_Date);
 		laycanEndDateLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(laycanEndDateLabel, 2, 8);
 		gridLayout.setComponentAlignment(laycanEndDateLabel, Alignment.MIDDLE_CENTER);
@@ -484,7 +485,7 @@ public class AddIntentionCommodityWindow extends Window {
 		});
 
 		// Latest shipment Date
-		Label latestShipmentDateLabel = new Label("Latest Shipment Date");
+		Label latestShipmentDateLabel = new Label(StringConstants.Latest_shipment_Date);
 		latestShipmentDateLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(latestShipmentDateLabel, 0, 9);
 		gridLayout.setComponentAlignment(latestShipmentDateLabel, Alignment.MIDDLE_CENTER);
@@ -529,7 +530,7 @@ public class AddIntentionCommodityWindow extends Window {
 		});
 
 		// Latest Arrival Date
-		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Date");
+		Label latestArrivalPeriodDateLabel = new Label(StringConstants.Latest_Arrival_Date);
 		latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(latestArrivalPeriodDateLabel, 2, 9);
 		gridLayout.setComponentAlignment(latestArrivalPeriodDateLabel, Alignment.MIDDLE_CENTER);
@@ -574,7 +575,7 @@ public class AddIntentionCommodityWindow extends Window {
 		});
 
 		// Incoterms
-		Label incotermsLabel = new Label("Incoterms");
+		Label incotermsLabel = new Label(StringConstants.Incoterms);
 		incotermsLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(incotermsLabel, 0, 10);
 		gridLayout.setComponentAlignment(incotermsLabel, Alignment.MIDDLE_CENTER);
@@ -594,7 +595,7 @@ public class AddIntentionCommodityWindow extends Window {
 		gridLayout.addComponent(incotermsValue, 1, 10);
 
 		// Notes
-		Label memoLabel = new Label("Notes");
+		Label memoLabel = new Label(StringConstants.Notes);
 		memoLabel.addStyleName("erp-control-label");
 		gridLayout.addComponent(memoLabel, 0, 11);
 		gridLayout.setComponentAlignment(memoLabel, Alignment.MIDDLE_CENTER);
@@ -604,7 +605,7 @@ public class AddIntentionCommodityWindow extends Window {
 		gridLayout.addComponent(memoValue, 1, 11, 3, 11);
 
 		// 提交
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-primary");
 		// submit.setWidth("100px");
 

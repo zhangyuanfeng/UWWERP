@@ -10,6 +10,7 @@ import com.bpt.service.NoticeDebetService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
 import com.bpt.ui.view.physical.noticeofdebet.search.NoticeDebetSearch;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -75,7 +76,7 @@ public class NoticeDebetView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Notice Debet Book";
+		return StringConstants.Notice_Debet_Book;
 	}
 
 	@Override

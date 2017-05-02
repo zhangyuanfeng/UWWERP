@@ -26,6 +26,7 @@ import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -158,7 +159,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 
 		//自定义容器
 		ERPPanel infoPanel = new ERPPanel();
-		infoPanel.setHeader("New Offer");
+		infoPanel.setHeader(StringConstants.New_Offer);
 		mainLayout.addComponent(infoPanel);
 				
 		GridLayout infoGrid = buildGridLayout();
@@ -176,7 +177,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addStyleName("erp-form");
 
 		// 意向号
-		Label ContractReference = new Label("Offer Reference");
+		Label ContractReference = new Label(StringConstants.OFFER_REF);
 		infoGrid.addComponent(ContractReference, 0, 0);
 		intentionRef = new TextField();
 		intentionRef.setEnabled(false);
@@ -185,7 +186,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addComponent(intentionRef, 1, 0);
 
 		// 合同角色
-		Label roleLabel = new Label("Buy/Sell");
+		Label roleLabel = new Label(StringConstants.BUY_SELL);
 		ContractReference.addStyleName("erp-form-label");
 		infoGrid.addComponent(roleLabel, 2, 0);
 		roleValue = new OptionGroup();
@@ -204,7 +205,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addComponent(roleValue, 3, 0);
 
 		// Status
-		Label status = new Label("Status");
+		Label status = new Label(StringConstants.STATUS);
 		status.addStyleName("erp-form-label");
 		infoGrid.addComponent(status, 4, 0);
 		statusValue = new TextField();
@@ -213,7 +214,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addComponent(statusValue, 5, 0);
 
 		// Counterparty
-		Label counterpartyLabel = new Label("Offer Counterparty");
+		Label counterpartyLabel = new Label(StringConstants.Offer_Counterparty);
 		counterpartyLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(counterpartyLabel, 0, 1);
 		counterpartyBox = new ComboBox();
@@ -229,7 +230,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addComponent(counterpartyBox, 1, 1);
 
 		// Trader
-		Label traderLabel = new Label("Trader");
+		Label traderLabel = new Label(StringConstants.Trader);
 		infoGrid.addComponent(traderLabel, 2, 1);
 		traderLabel.addStyleName("erp-form-label");
 		traderBox = new ComboBox();
@@ -245,7 +246,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addComponent(traderBox, 3, 1);
 		
 		// Cost Center
-		Label costCenter = new Label("Int. BU");
+		Label costCenter = new Label(StringConstants.Int_BU);
 		infoGrid.addComponent(costCenter, 4, 1);
 		costCenter.addStyleName("erp-form-label");
 		costCenterBox = new ComboBox();
@@ -313,7 +314,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 
 
 		// Offer Date
-		Label offerDateLabel = new Label("Offer Date");
+		Label offerDateLabel = new Label(StringConstants.OFFER_DATE);
 		offerDateLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(offerDateLabel, 2, 2);
 		offerDateDateField = new DateField();
@@ -324,7 +325,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addComponent(offerDateDateField, 3, 2);
 
 		// Operation User
-		Label operationUserLabel = new Label("Operation User");
+		Label operationUserLabel = new Label(StringConstants.OPERATION_USER);
 		infoGrid.addComponent(operationUserLabel, 4, 2);
 		operationUserLabel.addStyleName("erp-form-label");
 		/*operationUserBox = new ComboBox();
@@ -348,7 +349,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		
 
 		// Payment Type
-		Label paymentTermLabel = new Label("Payment Type");
+		Label paymentTermLabel = new Label(StringConstants.Payment_Type);
 		paymentTermLabel.addStyleName("erp-form-label");
 		infoGrid.addComponent(paymentTermLabel, 0, 3);
 		paymentTermBox = new ComboBox();
@@ -364,7 +365,7 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		infoGrid.addComponent(paymentTermBox, 1, 3);
 
 		// Broker
-		Label brokerLabel = new Label("Broker");
+		Label brokerLabel = new Label(StringConstants.Broker);
 		infoGrid.addComponent(brokerLabel, 2, 3);
 		brokerLabel.addStyleName("erp-form-label");
 		brokerBox = new ComboBox();
@@ -383,12 +384,12 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 	private HorizontalLayout buildBtnLayout() {
 		HorizontalLayout btnLayout = new HorizontalLayout();
 		btnLayout.setWidth("100%");
-		submitBtn = new Button("Submit");
+		submitBtn = new Button(StringConstants.SUBMIT);
 		submitBtn.addStyleName("erp-btn erp-dark erp-mr-5");
 		btnLayout.addComponent(submitBtn);
 		btnLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_RIGHT);
 
-		cancelBtn = new Button("Cancel");
+		cancelBtn = new Button(StringConstants.Cancel);
 		cancelBtn.addStyleName("erp-btn erp-secondary");
 		btnLayout.addComponent(cancelBtn);
 		btnLayout.setComponentAlignment(cancelBtn, Alignment.MIDDLE_LEFT);

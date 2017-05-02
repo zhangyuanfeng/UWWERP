@@ -1,6 +1,7 @@
 package com.bpt.ui.view.derivative;
 
 import com.bpt.ui.view.BaseView;
+import com.constant.StringConstants;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -68,7 +69,7 @@ public class DerivativeView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Derivative";
+		return StringConstants.Derivative;
 	}
 
 	@Override

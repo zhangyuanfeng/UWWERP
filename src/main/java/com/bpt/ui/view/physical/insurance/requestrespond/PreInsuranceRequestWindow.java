@@ -167,7 +167,7 @@ public class PreInsuranceRequestWindow extends Window {
 		setModal(true);
 		center();
 		setWidth("1000px");
-		setCaption("Set Search Condition");
+		setCaption(StringConstants.Set_Condition);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -190,12 +190,12 @@ public class PreInsuranceRequestWindow extends Window {
 		gridLayout.addStyleName("erp-form");
 
 		// 资源号
-		Label resourceRefLabel = new Label("Resource Ref.");
+		Label resourceRefLabel = new Label(StringConstants.RESOURCE_REF);
 		gridLayout.addComponent(resourceRefLabel, 0, 0);
 		resourceRefValue = new TextField();
 		gridLayout.addComponent(resourceRefValue, 1, 0);
 
-		Label vesselLabel = new Label("Vessel");
+		Label vesselLabel = new Label(StringConstants.NAMEA_OF_VESSEL);
 		gridLayout.addComponent(vesselLabel, 2, 0);
 		vesselValue = new ComboBox();
 		vesselContainer = new BeanItemContainer<Ship>(Ship.class);
@@ -204,7 +204,7 @@ public class PreInsuranceRequestWindow extends Window {
 		vesselValue.setItemCaptionPropertyId("name");
 		gridLayout.addComponent(vesselValue, 3, 0);
 
-		Label insuranceCoverLabel = new Label("Insurance Cover");
+		Label insuranceCoverLabel = new Label(StringConstants.Insurance_Cover);
 		gridLayout.addComponent(insuranceCoverLabel, 0, 1);
 		insuranceCoverValue = new ComboBox();
 		insuranceCoverContainer = new BeanItemContainer<Item>(Item.class);
@@ -213,7 +213,7 @@ public class PreInsuranceRequestWindow extends Window {
 		insuranceCoverValue.setItemCaptionPropertyId("name");
 		gridLayout.addComponent(insuranceCoverValue, 1, 1);
 
-		Label insuredAmountLabel = new Label("Insured Amount");
+		Label insuredAmountLabel = new Label(StringConstants.Insured_Amount);
 		gridLayout.addComponent(insuredAmountLabel, 2, 1);
 		HorizontalLayout insuredAmountLayout = new HorizontalLayout();
 		gridLayout.addComponent(insuredAmountLayout, 3, 1, 4, 1);
@@ -230,7 +230,7 @@ public class PreInsuranceRequestWindow extends Window {
 		insuredAmountToValue.addValidator(new RegexpValidator("^[-+]?[0-10]+(.\\d{0,2})?$", "Insured Amount must be a decimal up to two places precision"));
 		insuredAmountLayout.addComponent(insuredAmountToValue);
 
-		Label preInsurancedLabel = new Label("Pre-Insuranced");
+		Label preInsurancedLabel = new Label(StringConstants.Pre_Insuranced);
 		gridLayout.addComponent(preInsurancedLabel, 0, 2);
 		preInsurancedValue = new ComboBox();
 		gridLayout.addComponent(preInsurancedValue, 1, 2);
@@ -238,7 +238,7 @@ public class PreInsuranceRequestWindow extends Window {
 		preInsurancedValue.addItem("Yes");
 		preInsurancedValue.addItem("NULL");
 
-		Label createDateLabel = new Label("Create Date");
+		Label createDateLabel = new Label(StringConstants.CREATE_DATE);
 		gridLayout.addComponent(createDateLabel, 2, 2);
 		HorizontalLayout createDateLayout = new HorizontalLayout();
 		gridLayout.addComponent(createDateLayout, 3, 2, 4, 2);

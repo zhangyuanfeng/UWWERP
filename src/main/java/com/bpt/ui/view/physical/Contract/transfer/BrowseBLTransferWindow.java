@@ -102,7 +102,7 @@ public class BrowseBLTransferWindow extends Window {
 	private void initUI() {
 		setModal(true);
 		center();
-		setCaption("Browse BLTransfer");
+		setCaption(StringConstants.Browse_BLTransfer);
 
 		Panel panel = new Panel();
 		setContent(panel);
@@ -376,11 +376,11 @@ public class BrowseBLTransferWindow extends Window {
 			}
 		});
 		
-		lbTable.setColumnHeader("ladingBillRef", "LadingBill Ref.");
-		lbTable.setColumnHeader("issueDate", "Issue Date");
-		lbTable.setColumnHeader("weight", "Weight");
-		lbTable.setColumnHeader("dischargePort", "Discharge Port");
-		lbTable.setColumnHeader("loadingPort", "Loading Port");
+		lbTable.setColumnHeader("ladingBillRef", StringConstants.LADING_BILL_REF);
+		lbTable.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
+		lbTable.setColumnHeader("weight", StringConstants.BL_WEIGHT);
+		lbTable.setColumnHeader("dischargePort", StringConstants.BL_DISCHARGE_PORT);
+		lbTable.setColumnHeader("loadingPort", StringConstants.LOADING_PORT);
 		lbTable.setColumnHeader("action", StringConstants.ACTION);
 
 

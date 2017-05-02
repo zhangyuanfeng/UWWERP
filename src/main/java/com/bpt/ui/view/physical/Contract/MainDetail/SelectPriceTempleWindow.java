@@ -17,6 +17,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.PriceTemplate;
 import com.bpt.service.PriceTemplateService;
 import com.bpt.util.NotificationUtil;
+import com.constant.StringConstants;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
 import com.vaadin.data.util.BeanItemContainer;
@@ -134,11 +135,11 @@ public class SelectPriceTempleWindow extends Window {
 		Table table = buildTable();
 		mainLayout.addComponent(table);
 
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 
-		setCaption("Select Price Template");
+		setCaption(StringConstants.Select_Price_Temple);
 		center();
 		setModal(true);
 		setContent(mainLayout);
@@ -152,13 +153,13 @@ public class SelectPriceTempleWindow extends Window {
 		templeTable.setContainerDataSource(templeContainer);
 
 		templeTable.setColumnHeader("select", "");
-		templeTable.setColumnHeader("id", "Id");
-		templeTable.setColumnHeader("templateName", "Template Name");
-		templeTable.setColumnHeader("priceType", "Price Type");
-		templeTable.setColumnHeader("componentName", "Component Name");
-		templeTable.setColumnHeader("componentDetail", "Component Detail");
-		templeTable.setColumnHeader("uomType", "Uom Type");
-		templeTable.setColumnHeader("accuracy", "Precision");
+		templeTable.setColumnHeader("id", StringConstants.Id);
+		templeTable.setColumnHeader("templateName", StringConstants.TEMPLATE_NAME);
+		templeTable.setColumnHeader("priceType", StringConstants.PRICE_TYPE);
+		templeTable.setColumnHeader("componentName", StringConstants.COMPONENT_NAME);
+		templeTable.setColumnHeader("componentDetail", StringConstants.COMPONENT_DETAIL);
+		templeTable.setColumnHeader("uomType", StringConstants.UOM_TYPE);
+		templeTable.setColumnHeader("accuracy", StringConstants.PRECISION);
 		templeTable.setPageLength(3);
 
 		templeTable.addGeneratedColumn("select", new ColumnGenerator() {
@@ -232,7 +233,7 @@ public class SelectPriceTempleWindow extends Window {
 		HorizontalLayout searchLayout = new HorizontalLayout();
 		searchLayout.setSpacing(true);
 
-		Label title = new Label("Temple Name:");
+		Label title = new Label(StringConstants.TEMPLATE_NAME);
 		searchLayout.addComponent(title);
 
 		searchTextField = new ComboBox();
@@ -248,7 +249,7 @@ public class SelectPriceTempleWindow extends Window {
 		searchTextField.setNullSelectionAllowed(false);
 		searchLayout.addComponent(searchTextField);
 
-		searchBtn = new Button("Search");
+		searchBtn = new Button(StringConstants.Search);
 		searchLayout.addComponent(searchBtn);
 		return searchLayout;
 	}
