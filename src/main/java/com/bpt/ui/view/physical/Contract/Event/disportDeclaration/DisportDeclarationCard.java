@@ -45,7 +45,6 @@ import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
@@ -256,7 +255,7 @@ public class DisportDeclarationCard extends CustomComponent {
 				// 处理前后的值相等的情况下，再验证。
 				QtyDeclaredValue.validate();
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				QtyDeclaredValue.setValidationVisible(true);
 			}
 		});

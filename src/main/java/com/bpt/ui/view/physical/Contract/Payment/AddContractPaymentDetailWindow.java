@@ -25,6 +25,7 @@ import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.ui.view.physical.Contract.Payment.search.InvoiceSearchFiled;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.vaadin.data.util.BeanItemContainer;
@@ -36,7 +37,6 @@ import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
@@ -176,7 +176,7 @@ public class AddContractPaymentDetailWindow extends Window {
 					&& StringUtils.isTrimEmpty(contractRefValue.getValue())
 					&& StringUtils.isTrimEmpty(invoiceRefValue.getValue())
 					&& StringUtils.isTrimEmpty(resourceRefValue.getValue())) {
-				Notification.show("Please enter a query condition.");
+				NotificationUtil.show("Please enter a query condition.");
 				return ;
 			}
 			

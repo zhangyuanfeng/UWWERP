@@ -183,7 +183,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 					box.close();
 
 					if (ObjectUtils.isEmpty(selectedMap)) {
-						Notification.show("Please select the Index data.");
+						NotificationUtil.error("Please select the Index data.");
 						return;
 					}
 
@@ -235,7 +235,7 @@ public class MarketElementTmpSearch extends CustomComponent {
 					box.close();
 
 					if (ObjectUtils.isEmpty(selectedMap)) {
-						Notification.show("Please select the Index data.");
+						NotificationUtil.error("Please select the Index data.");
 						return;
 					}
 

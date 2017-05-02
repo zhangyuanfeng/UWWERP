@@ -12,6 +12,7 @@ import com.bpt.entity.Country;
 import com.bpt.entity.Place;
 import com.bpt.entity.Province;
 import com.bpt.ui.view.manage.place.PlaceManageView;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Property.ValueChangeListener;
@@ -24,7 +25,6 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -78,7 +78,7 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 				name.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				name.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -89,7 +89,7 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 				desc.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				desc.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -217,7 +217,7 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 
 	@Override
 	public void showInfo(String info) {
-		Notification.show(info);
+		NotificationUtil.show(info);
 	}
 
 	@Override

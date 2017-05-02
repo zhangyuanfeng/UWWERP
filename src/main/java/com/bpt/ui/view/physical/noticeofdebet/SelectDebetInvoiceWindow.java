@@ -13,6 +13,7 @@ import com.bpt.entity.NoticeDebetDetail;
 import com.bpt.service.CompanyService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceService;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
@@ -24,7 +25,6 @@ import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
@@ -160,7 +160,7 @@ public class SelectDebetInvoiceWindow extends Window {
 		// 搜索按钮
 		search.addClickListener(e -> {
 			if (CounterpartyValue.getValue() == null && StringUtils.isTrimEmpty(invoiceRefValue.getValue())) {
-				Notification.show("Please enter a query condition.");
+				NotificationUtil.show("Please enter a query condition.");
 				return;
 			}
 			contractInvoiceList.clear();

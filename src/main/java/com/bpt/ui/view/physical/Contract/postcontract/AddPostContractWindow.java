@@ -45,7 +45,6 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextArea;
@@ -363,7 +362,7 @@ public class AddPostContractWindow extends Window {
 			try {
 				ContractRefValue.validate();
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				ContractRefValue.setValidationVisible(true);
 			}
 		});
@@ -372,7 +371,7 @@ public class AddPostContractWindow extends Window {
 			try {
 				roleValue.validate();
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				roleValue.setValidationVisible(true);
 			}
 		});
@@ -381,7 +380,7 @@ public class AddPostContractWindow extends Window {
 			try {
 				contractTypeValue.validate();
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				contractTypeValue.setValidationVisible(true);
 			}
 		});
@@ -392,7 +391,7 @@ public class AddPostContractWindow extends Window {
 					TeamValue.validate();
 				}
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				TeamValue.setValidationVisible(true);
 			}
 		});
@@ -401,7 +400,7 @@ public class AddPostContractWindow extends Window {
 			try {
 				CounterpartyRefValue.validate();
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				CounterpartyRefValue.setValidationVisible(true);
 			}
 		});

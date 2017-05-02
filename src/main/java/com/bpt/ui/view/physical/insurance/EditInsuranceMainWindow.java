@@ -46,7 +46,6 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
@@ -248,7 +247,7 @@ public class EditInsuranceMainWindow extends Window {
 				insuranceRefValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				insuranceRefValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -276,7 +275,7 @@ public class EditInsuranceMainWindow extends Window {
 
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				ratioValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}

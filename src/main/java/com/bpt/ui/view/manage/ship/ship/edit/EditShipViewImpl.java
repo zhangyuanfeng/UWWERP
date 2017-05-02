@@ -11,6 +11,7 @@ import com.bpt.entity.Ship;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.ship.ShipManageView;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -23,7 +24,6 @@ import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
@@ -32,8 +32,6 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -495,7 +493,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				name.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				name.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -506,7 +504,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				imo.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				imo.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -517,7 +515,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				mmsi.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				mmsi.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -528,7 +526,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				parameters.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				parameters.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -546,7 +544,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				dwt.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				dwt.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -565,7 +563,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				keelHeight.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				keelHeight.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -576,7 +574,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				previousName.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				previousName.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -587,7 +585,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				buildDate.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				buildDate.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -598,7 +596,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				flag.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				flag.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -616,7 +614,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				draught.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				draught.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -634,7 +632,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				loa.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				loa.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -652,7 +650,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				beam.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				beam.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -670,7 +668,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				mouldedDepth.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				mouldedDepth.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -689,7 +687,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				keelToHatchCoamingDistance.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				keelToHatchCoamingDistance.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -708,7 +706,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				tpc.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				tpc.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -726,7 +724,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				grt.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				grt.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -745,7 +743,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				nrt.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				nrt.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -763,7 +761,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				wlthcNormal.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				wlthcNormal.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -781,7 +779,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				wlthcFully.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				wlthcFully.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -792,7 +790,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				piClub.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				piClub.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -810,7 +808,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				hullMachineryValue.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				hullMachineryValue.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -821,7 +819,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 				insurersDetail.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				insurersDetail.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -831,12 +829,12 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 			// commit.setEnabled(false);
 
 			if (shipOwnerComboBox.getValue() == null) {
-				Notification.show(StringConstants.SHIP_OWNER_CAN_NOT_BE_NULL);
+				NotificationUtil.error(StringConstants.SHIP_OWNER_CAN_NOT_BE_NULL);
 				return;
 			}
 
 			if (shipTypeComboBox.getValue() == null) {
-				Notification.show(StringConstants.SHIP_TYPE_CAN_NOT_BE_NULL);
+				NotificationUtil.error(StringConstants.SHIP_TYPE_CAN_NOT_BE_NULL);
 				return;
 			}
 
@@ -1102,7 +1100,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 
 	@Override
 	public void showInfo(String info) {
-		Notification.show(info);
+		NotificationUtil.show(info);
 	}
 
 	@Override

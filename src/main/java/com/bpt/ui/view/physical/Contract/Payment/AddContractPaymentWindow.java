@@ -72,7 +72,6 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
@@ -235,7 +234,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException e2) {
-				Notification.show(e2.getMessage());
+				NotificationUtil.show(e2.getMessage());
 				PaymentRefValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(true);
@@ -286,7 +285,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				save.setEnabled(true);
 				submit.setEnabled(true);
 			} catch (InvalidValueException e2) {
-				Notification.show(e2.getMessage());
+				NotificationUtil.show(e2.getMessage());
 				AmountValue.setValidationVisible(true);
 				save.setEnabled(false);
 				submit.setEnabled(true);
@@ -614,7 +613,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				}
 
 				if (contractPaymentDetail.getAmount() > bal) {
-					Notification.show("Pay Amount can not exceed Bal. Amount.");
+					NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 					submit.setEnabled(true);
 					return;
 				}
@@ -756,7 +755,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				}
 
 				if (contractPaymentDetail.getAmount() > bal) {
-					Notification.show("Pay Amount can not exceed Bal. Amount.");
+					NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 					submit.setEnabled(true);
 					return;
 				}
@@ -1142,7 +1141,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					}
 
 					if (payAmountTmp.doubleValue() > balAmountTmp.doubleValue()) {
-						Notification.show("Pay Amount can not exceed Bal. Amount.");
+						NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 						save.setEnabled(false);
 						submit.setEnabled(false);
 						return;
@@ -1160,7 +1159,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 					submit.setEnabled(true);
 
 				} catch (InvalidValueException e2) {
-					Notification.show(e2.getMessage());
+					NotificationUtil.show(e2.getMessage());
 					payAmount.setValidationVisible(true);
 					save.setEnabled(false);
 					submit.setEnabled(false);
@@ -1288,7 +1287,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						}
 
 						if (payAmountTmp.doubleValue() > balAmountTmp.doubleValue()) {
-							Notification.show("Pay Amount can not exceed Bal. Amount.");
+							NotificationUtil.show("Pay Amount can not exceed Bal. Amount.");
 							save.setEnabled(false);
 							submit.setEnabled(false);
 							return;
@@ -1306,7 +1305,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 						submit.setEnabled(true);
 
 					} catch (InvalidValueException e2) {
-						Notification.show(e2.getMessage());
+						NotificationUtil.show(e2.getMessage());
 						payAmount.setValidationVisible(true);
 						save.setEnabled(false);
 						submit.setEnabled(false);

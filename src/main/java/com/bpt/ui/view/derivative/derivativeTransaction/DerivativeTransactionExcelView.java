@@ -13,22 +13,19 @@ import com.bpt.ui.component.ExcelBuilder;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.derivative.DerivativeView;
 import com.bpt.util.FileReceiver;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.TemplateDownload;
-import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
-import com.vaadin.server.Page;
 import com.vaadin.server.StreamResource;
-import com.vaadin.shared.Position;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.Upload.FinishedEvent;
@@ -201,30 +198,18 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		
 		save.addClickListener(e -> {
 			if (ObjectUtils.isEmpty(derivativeTransactionList)) {
-				Notification success = new Notification("列表为空,数据导入失败！");
+				NotificationUtil.error("列表为空,数据导入失败！");
 				
 				if (derivativeTransactionList != null && derivativeTransactionList.size() == 0) {
-					success = new Notification("列表数据不全,数据导入失败！");
+					NotificationUtil.error("列表数据不全,数据导入失败！");
 				}
 				
-				success.setDelayMsec(1000);
-				success.setStyleName("bar error small");
-				success.setPosition(Position.BOTTOM_CENTER);
-				success.show(Page.getCurrent());
 			} else {
 				try{
 					derivativeTransactionService.save(derivativeTransactionList);
-					Notification success = new Notification("数据导入成功！");
-					success.setDelayMsec(1000);
-					success.setStyleName("bar success small");
-					success.setPosition(Position.BOTTOM_CENTER);
-					success.show(Page.getCurrent());
+					NotificationUtil.success("数据导入成功！");
 				}catch (Exception er) {
-					Notification success = new Notification("数据导入失败！");
-					success.setDelayMsec(1000);
-					success.setStyleName("bar error small");
-					success.setPosition(Position.BOTTOM_CENTER);
-					success.show(Page.getCurrent());
+					NotificationUtil.error("数据导入失败！");
 					er.printStackTrace();
 				}
 			}

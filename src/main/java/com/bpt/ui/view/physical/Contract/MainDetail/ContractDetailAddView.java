@@ -43,7 +43,6 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.TextArea;
 import com.vaadin.ui.TextField;
@@ -215,7 +214,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 				ContractRefValue.validate();
 				Edit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				ContractRefValue.setValidationVisible(true);
 				Edit.setEnabled(false);
 			}
@@ -226,7 +225,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 				roleValue.validate();
 				Edit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				roleValue.setValidationVisible(true);
 				Edit.setEnabled(false);
 			}
@@ -237,7 +236,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 				contractTypeValue.validate();
 				Edit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				contractTypeValue.setValidationVisible(true);
 				Edit.setEnabled(false);
 			}
@@ -278,7 +277,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 					Edit.setEnabled(true);
 				}
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				TeamValue.setValidationVisible(true);
 				Edit.setEnabled(false);
 			}
@@ -289,7 +288,7 @@ public class ContractDetailAddView extends CustomComponent implements BaseView {
 				CounterpartyRefValue.validate();
 				Edit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				CounterpartyRefValue.setValidationVisible(true);
 				Edit.setEnabled(false);
 			}

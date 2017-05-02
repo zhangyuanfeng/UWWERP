@@ -42,7 +42,6 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
@@ -431,7 +430,7 @@ public class AddNoticeDebetWindow extends Window{
 				noticeDebetRefValue.validate();
 				submitBtn.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				noticeDebetRefValue.setValidationVisible(true);
 				submitBtn.setEnabled(false);
 			}
@@ -495,7 +494,7 @@ public class AddNoticeDebetWindow extends Window{
 				amountValue.validate();
 				// updateAmount();
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				amountValue.setValidationVisible(true);
 			}
 		});

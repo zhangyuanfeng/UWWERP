@@ -34,7 +34,6 @@ import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
@@ -104,7 +103,7 @@ public class EditPriceWindowForPostContract extends Window{
 				ComponentNameValue.validate();
 				submitButton.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				ComponentNameValue.setValidationVisible(true);
 				submitButton.setEnabled(false);
 			}
@@ -124,7 +123,7 @@ public class EditPriceWindowForPostContract extends Window{
 				PriceFormulaValue.validate();
 				submitButton.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				PriceFormulaValue.setValidationVisible(true);
 				submitButton.setEnabled(false);
 			}
@@ -176,7 +175,7 @@ public class EditPriceWindowForPostContract extends Window{
 				PrecisionValue.validate();
 				submitButton.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				PrecisionValue.setValidationVisible(true);
 				submitButton.setEnabled(false);
 			}
@@ -409,7 +408,7 @@ public class EditPriceWindowForPostContract extends Window{
 					precision.validate();
 					submitButton.setEnabled(true);
 				} catch (InvalidValueException invalidValueException) {
-					Notification.show(invalidValueException.getMessage());
+					NotificationUtil.show(invalidValueException.getMessage());
 					precision.setValidationVisible(true);
 					submitButton.setEnabled(false);
 				}
@@ -446,7 +445,7 @@ public class EditPriceWindowForPostContract extends Window{
 					submitButton.setEnabled(true);
 
 				} catch (InvalidValueException e2) {
-					Notification.show(e2.getMessage());
+					NotificationUtil.show(e2.getMessage());
 					daysBefore.setValidationVisible(true);
 					submitButton.setEnabled(false);
 				}
@@ -460,7 +459,7 @@ public class EditPriceWindowForPostContract extends Window{
 					daysAfter.validate();
 					submitButton.setEnabled(true);
 				} catch (InvalidValueException e2) {
-					Notification.show(e2.getMessage());
+					NotificationUtil.show(e2.getMessage());
 					daysAfter.setValidationVisible(true);
 					submitButton.setEnabled(false);
 				}

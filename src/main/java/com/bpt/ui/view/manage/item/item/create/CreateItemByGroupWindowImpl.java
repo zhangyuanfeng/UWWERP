@@ -10,16 +10,14 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.ui.view.manage.item.item.ItemView;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -52,7 +50,7 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 				name.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				name.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -63,7 +61,7 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 				desc.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				desc.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -171,7 +169,7 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 
 	@Override
 	public void showError(String info) {
-		Notification.show(info);
+		NotificationUtil.error(info);
 	}
 
 	@Override

@@ -18,6 +18,7 @@ import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ladingbill;
 import com.bpt.service.BLResourceMappingService;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -25,7 +26,6 @@ import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
@@ -139,7 +139,7 @@ public class SelectBLDDMappingWindow extends Window {
 				
 				after.afterSelected(blDDMappings, assignedQtyBill);
 			} catch (Exception se) {
-				Notification.show("Something is wrong!");
+				NotificationUtil.error("Something is wrong!");
 				submit.setEnabled(true);
 //				se.printStackTrace();
 			}
@@ -262,13 +262,13 @@ public class SelectBLDDMappingWindow extends Window {
 				String Qty = amount.getValue();
 				
 				if (new BigDecimal(Qty).compareTo(new BigDecimal(0)) <= 0) {
-					Notification.show("Qty is greater than 0.");
+					NotificationUtil.error("Qty is greater than 0.");
 					 amount.setValidationVisible(true);
 					submit.setEnabled(false);
 					return false;
 				} else {
 					if (new BigDecimal(Qty).compareTo(new BigDecimal(balance)) > 0) {
-						Notification.show(blRef + " Bill excess allocation. Qty can not be greater than Balance Qty.");
+						NotificationUtil.error(blRef + " Bill excess allocation. Qty can not be greater than Balance Qty.");
 						 amount.setValidationVisible(true);
 						submit.setEnabled(false);
 						return false;
@@ -279,7 +279,7 @@ public class SelectBLDDMappingWindow extends Window {
         	submit.setEnabled(true);
         	
         } catch (InvalidValueException e2) {
-            Notification.show(e2.getMessage());
+        	NotificationUtil.error(e2.getMessage());
             amount.setValidationVisible(true);
             submit.setEnabled(false);
             

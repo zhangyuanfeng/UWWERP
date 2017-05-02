@@ -11,6 +11,7 @@ import com.bpt.entity.Commodity;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.PriceIndex;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -60,7 +61,7 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 				commodityComboBox.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				commodityComboBox.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -71,7 +72,7 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 				priceComponentComboBox.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				priceComponentComboBox.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -90,7 +91,7 @@ public class CreateTypicalValueWindowImpl extends Window implements CreateTypica
 				standardValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				standardValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}

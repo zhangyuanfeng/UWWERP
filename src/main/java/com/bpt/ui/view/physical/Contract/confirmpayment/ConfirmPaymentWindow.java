@@ -33,7 +33,6 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
@@ -312,7 +311,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 							totalAmount += NumberUtils.parseDouble(payAmountSelect.getValue());
 						}
 					} catch (InvalidValueException e2) {
-						Notification.show(e2.getMessage());
+						NotificationUtil.error(e2.getMessage());
 						payAmount.setValidationVisible(true);						
 					}
 				});

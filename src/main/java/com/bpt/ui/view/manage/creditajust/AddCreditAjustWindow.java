@@ -32,7 +32,6 @@ import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -187,7 +186,7 @@ public class AddCreditAjustWindow extends Window {
 				bankValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				bankValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -212,7 +211,7 @@ public class AddCreditAjustWindow extends Window {
 				bankAccountValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				bankAccountValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -239,7 +238,7 @@ public class AddCreditAjustWindow extends Window {
 				BankCreditTypeValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				BankCreditTypeValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -267,7 +266,7 @@ public class AddCreditAjustWindow extends Window {
 				AmountValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				AmountValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -294,7 +293,7 @@ public class AddCreditAjustWindow extends Window {
 				CurrencyValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				CurrencyValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -314,7 +313,7 @@ public class AddCreditAjustWindow extends Window {
 				effectiveStartTimeValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				effectiveStartTimeValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -337,7 +336,7 @@ public class AddCreditAjustWindow extends Window {
 				effectiveEndTimeValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				effectiveEndTimeValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}

@@ -25,7 +25,6 @@ import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.VerticalLayout;
@@ -116,7 +115,7 @@ public class SelectPriceTempleWindow extends Window {
 				// contractresourcePriceService.save(contractResourcePrices);
 				after.afterSelected(contractResourcePrices);
 			} catch (Exception se) {
-				Notification.show("Something is wrong!");
+				NotificationUtil.show("Something is wrong!");
 				submit.setEnabled(true);
 			}
 			close();
@@ -179,12 +178,12 @@ public class SelectPriceTempleWindow extends Window {
 					public void valueChange(ValueChangeEvent event) {
 						if (checkBox.getValue()) {
 							if (priceSet.contains(priceTemplate.getComponentName())) {
-								Notification.show(priceTemplate.getComponentName() + " already exists.");
+								NotificationUtil.show(priceTemplate.getComponentName() + " already exists.");
 								return;
 							}
 
 							if (selectedSet.contains(priceTemplate.getComponentName())) {
-								Notification.show(priceTemplate.getComponentName() + " can only choose one.");
+								NotificationUtil.show(priceTemplate.getComponentName() + " can only choose one.");
 								checkBox.setValue(false);
 								return;
 							}

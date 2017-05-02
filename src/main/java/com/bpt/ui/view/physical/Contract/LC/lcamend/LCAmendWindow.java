@@ -51,7 +51,6 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
@@ -201,7 +200,7 @@ public class LCAmendWindow extends Window {
 				ApplicantValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				ApplicantValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -212,7 +211,7 @@ public class LCAmendWindow extends Window {
 				BeneficiaryValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				BeneficiaryValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -240,7 +239,7 @@ public class LCAmendWindow extends Window {
 				AdvisingBankValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				AdvisingBankValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -251,7 +250,7 @@ public class LCAmendWindow extends Window {
 				ExpiryDateDte.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				ExpiryDateDte.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -261,7 +260,7 @@ public class LCAmendWindow extends Window {
 				ExpiryDateTxt.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				ExpiryDateTxt.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -272,7 +271,7 @@ public class LCAmendWindow extends Window {
 				PlaceOfExpiryValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				PlaceOfExpiryValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -290,7 +289,7 @@ public class LCAmendWindow extends Window {
 				LCAmountValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				LCAmountValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -308,7 +307,7 @@ public class LCAmendWindow extends Window {
 				PositiveToleranceValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				PositiveToleranceValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -327,7 +326,7 @@ public class LCAmendWindow extends Window {
 				NegativeToleranceValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				NegativeToleranceValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -338,7 +337,7 @@ public class LCAmendWindow extends Window {
 				LCAmountCalculationValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				LCAmountCalculationValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -349,7 +348,7 @@ public class LCAmendWindow extends Window {
 				LCCurrencyValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				LCCurrencyValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -360,7 +359,7 @@ public class LCAmendWindow extends Window {
 				UsanceDaysValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				UsanceDaysValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -378,7 +377,7 @@ public class LCAmendWindow extends Window {
 				AnnualInterestRateValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				AnnualInterestRateValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -388,7 +387,7 @@ public class LCAmendWindow extends Window {
 				DocPresentationDaysValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				DocPresentationDaysValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -399,7 +398,7 @@ public class LCAmendWindow extends Window {
 				LatestShipmentDateValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				LatestShipmentDateValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -410,7 +409,7 @@ public class LCAmendWindow extends Window {
 				LCReferenceValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				LCReferenceValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -420,7 +419,7 @@ public class LCAmendWindow extends Window {
 				LCDescValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				LCDescValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -471,7 +470,7 @@ public class LCAmendWindow extends Window {
 				ImportedValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				ImportedValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}

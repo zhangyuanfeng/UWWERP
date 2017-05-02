@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
 import com.bpt.ui.view.company.edit.info.CompanyInfoView;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -178,7 +179,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 				companyCode.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				companyCode.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -189,7 +190,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 				companyName.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				companyName.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -200,7 +201,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 				companyNameCn.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				companyNameCn.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -211,7 +212,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 				companyAddress.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				companyAddress.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -222,7 +223,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 				companyPhone.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				companyPhone.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -233,7 +234,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 				companyFax.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				companyFax.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -244,7 +245,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 				companyEmail.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				companyEmail.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -342,11 +343,7 @@ public class EditCompanyWindowImpl extends Window implements EditCompanyWindow {
 
 	@Override
 	public void showInfo(String info) {
-//		Notification.show(info);
-		Notification note = new Notification(info);
-		note.setDelayMsec(800);
-		note.setPosition(Position.MIDDLE_CENTER);
-		note.show(Page.getCurrent());
+		NotificationUtil.show(info);
 	}
 	
 	@Override

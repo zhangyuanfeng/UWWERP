@@ -37,6 +37,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.Property;
@@ -436,7 +437,7 @@ public class ContractParameterView extends CustomComponent {
 						save.setEnabled(true);
 
 					} catch (InvalidValueException e2) {
-						Notification.show(e2.getMessage());
+						NotificationUtil.error(e2.getMessage());
 						TypicalValueTypical.setValidationVisible(true);
 						save.setEnabled(false);
 					}
@@ -459,7 +460,7 @@ public class ContractParameterView extends CustomComponent {
 						save.setEnabled(true);
 
 					} catch (InvalidValueException e2) {
-						Notification.show(e2.getMessage());
+						NotificationUtil.error(e2.getMessage());
 						MaxValueTypical.setValidationVisible(true);
 						save.setEnabled(false);
 					}
@@ -485,7 +486,7 @@ public class ContractParameterView extends CustomComponent {
 						save.setEnabled(true);
 
 					} catch (InvalidValueException e2) {
-						Notification.show(e2.getMessage());
+						NotificationUtil.error(e2.getMessage());
 						MinValueTypical.setValidationVisible(true);
 						save.setEnabled(false);
 					}
@@ -715,7 +716,7 @@ public class ContractParameterView extends CustomComponent {
 							save.setEnabled(true);
 
 						} catch (InvalidValueException e2) {
-							Notification.show(e2.getMessage());
+							NotificationUtil.error(e2.getMessage());
 							MaxValueTypical.setValidationVisible(true);
 							save.setEnabled(false);
 						}
@@ -740,7 +741,7 @@ public class ContractParameterView extends CustomComponent {
 							save.setEnabled(true);
 
 						} catch (InvalidValueException e2) {
-							Notification.show(e2.getMessage());
+							NotificationUtil.error(e2.getMessage());
 							MinValueTypical.setValidationVisible(true);
 							save.setEnabled(false);
 						}

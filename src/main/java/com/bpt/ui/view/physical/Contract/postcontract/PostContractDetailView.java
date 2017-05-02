@@ -49,7 +49,6 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
@@ -1478,7 +1477,7 @@ public class PostContractDetailView extends CustomComponent implements BaseView{
 		Double useAmount = contractresourceService
 				.findCounterPartyAmnout(resourceItem.getCounterpartyResource());
 		if (useAmount != null) {
-			Notification.show("This Resouce has been allocated, Cannot be delete!");
+			NotificationUtil.show("This Resouce has been allocated, Cannot be delete!");
 		} else {
 			resourcePriceQPService.deleteByContractresource(resourceItem);
 			resourceComponentService.deleteByContractresource(resourceItem);

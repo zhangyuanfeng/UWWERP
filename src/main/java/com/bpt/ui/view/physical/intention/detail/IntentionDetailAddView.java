@@ -24,6 +24,7 @@ import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.intention.IntentionDetail;
 import com.bpt.ui.view.physical.intention.IntentionView;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -40,7 +41,6 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.OptionGroup;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
@@ -405,35 +405,35 @@ public class IntentionDetailAddView extends CustomComponent implements BaseView 
 		// 提交按钮的点击事件
 		submitBtn.addClickListener(e -> {
 			if (roleValue.getValue() == null || roleValue.getValue().equals("")) {
-				Notification.show("Role can not be null");
+				NotificationUtil.show("Role can not be null");
 				return;
 			}
 			if (counterpartyBox.getValue() == null) {
-				Notification.show("Offer Counterparty can not be null");
+				NotificationUtil.show("Offer Counterparty can not be null");
 				return;
 			}
 
 			if (costCenterBox.getValue() == null) {
-				Notification.show("Int. BU can not be null");
+				NotificationUtil.show("Int. BU can not be null");
 				return;
 			}
 
 			if (traderBox.getValue() == null) {
-				Notification.show("Trader can not be null");
+				NotificationUtil.show("Trader can not be null");
 				return;
 			}
 
 			if (offerDateDateField.getValue() == null) {
-				Notification.show("OfferDate can not be null");
+				NotificationUtil.show("OfferDate can not be null");
 				return;
 			}
 			/*if (operationUserBox.getValue() == null) {
-				Notification.show("Operation User can not be null");
+				NotificationUtil.show("Operation User can not be null");
 				return;
 			}*/
 			
 			if (operationUserValue.getValue() == null) {
-				Notification.show("Operation User can not be null");
+				NotificationUtil.show("Operation User can not be null");
 				return;
 			}
 			

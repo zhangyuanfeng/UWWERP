@@ -60,10 +60,10 @@ public class LCPanel extends CustomComponent {
 
 	public LCPanel(Item lcRole, LCView lcView) {
 		if (lcRole != null) {
-			if (lcRole.getId() == 272) {
+			if (lcRole.getId() == ItemConstants.ITEM_LC_IMPORT) {
 				lcRequest.setLcstatus("Import");
 			}
-			if (lcRole.getId() == 273) {
+			if (lcRole.getId() == ItemConstants.ITEM_LC_EXPORT) {
 				lcRequest.setLcstatus("Export");
 			}
 		}
@@ -77,13 +77,6 @@ public class LCPanel extends CustomComponent {
 
 	public void updateData() {
 		List<LCResponse> lcResponses = lcService.findLCBySql(lcRequest);
-		// if(lcRequest.getStatus()!=null){
-		// lcResponses = lcService.findByStatus(lcRequest.getStatus());
-		// }else{
-		// lcResponses =
-		// lcService.findByImported(lcRequest.getLcRole().getName());
-		// }
-
 		container.removeAllItems();
 		container.addAll(lcResponses);
 		table.setPageLength(container.size());
@@ -277,8 +270,6 @@ public class LCPanel extends CustomComponent {
 				selectedItem.setChecked(true);
 				lcRequest.setStatus(lcStatus);
 			}
-			// selectedItem.setChecked(true);
-			// lcRequest.setStatus(lcStatus);
 			updateData();
 		}
 

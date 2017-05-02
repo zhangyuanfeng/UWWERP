@@ -18,13 +18,13 @@ import com.bpt.entity.Company;
 import com.bpt.entity.UserCompany;
 import com.bpt.service.CompanyService;
 import com.bpt.util.KeyDecodeUtil;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.VerticalLayout;
@@ -123,7 +123,7 @@ public class SelectCompanyWindow extends Window {
 				
 				after.afterSelected(userCompanys);
 			} catch (Exception se) {
-				Notification.show("Something is wrong!");
+				NotificationUtil.show("Something is wrong!");
 				submit.setEnabled(true);
 //				se.printStackTrace();
 			}

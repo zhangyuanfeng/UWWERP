@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.User;
 import com.bpt.ui.view.user.user.edit.info.UserInfoView;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -18,7 +19,6 @@ import com.vaadin.ui.CheckBox;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -155,7 +155,7 @@ public class EditUserViewImpl extends Window implements EditUserView {
 				userid.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				userid.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -166,7 +166,7 @@ public class EditUserViewImpl extends Window implements EditUserView {
 				password.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				password.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -177,7 +177,7 @@ public class EditUserViewImpl extends Window implements EditUserView {
 				firstname.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				firstname.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -188,7 +188,7 @@ public class EditUserViewImpl extends Window implements EditUserView {
 				lastname.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				lastname.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -199,7 +199,7 @@ public class EditUserViewImpl extends Window implements EditUserView {
 				mobile.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				mobile.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -210,7 +210,7 @@ public class EditUserViewImpl extends Window implements EditUserView {
 				email.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.show(invalidValueException.getMessage());
 				email.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -316,7 +316,7 @@ public class EditUserViewImpl extends Window implements EditUserView {
 
 	@Override
 	public void showInfo(String info) {
-		Notification.show(info);
+		NotificationUtil.show(info);
 	}
 
 	@Override

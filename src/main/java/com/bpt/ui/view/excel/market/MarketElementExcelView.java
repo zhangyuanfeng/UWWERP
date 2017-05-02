@@ -20,6 +20,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
@@ -35,7 +36,6 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.Upload.FinishedEvent;
@@ -171,30 +171,17 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 
 		save.addClickListener(e -> {
 			if (ObjectUtils.isEmpty(marketElementList)) {
-				Notification success = new Notification("列表为空,数据导入失败！");
+				NotificationUtil.error("列表为空,数据导入失败！");
 
 				if (marketElementList != null && marketElementList.size() == 0) {
-					success = new Notification("列表数据不全,数据导入失败！");
+					NotificationUtil.error("列表数据不全,数据导入失败！");
 				}
-
-				success.setDelayMsec(1000);
-				success.setStyleName("bar error small");
-				success.setPosition(Position.BOTTOM_CENTER);
-				success.show(Page.getCurrent());
 			} else {
 				try {
 					marketElementTmpService.save(marketElementList);
-					Notification success = new Notification("数据导入成功！");
-					success.setDelayMsec(1000);
-					success.setStyleName("bar success small");
-					success.setPosition(Position.BOTTOM_CENTER);
-					success.show(Page.getCurrent());
+					NotificationUtil.success("数据导入成功！");
 				} catch (Exception er) {
-					Notification success = new Notification("数据导入失败！");
-					success.setDelayMsec(1000);
-					success.setStyleName("bar error small");
-					success.setPosition(Position.BOTTOM_CENTER);
-					success.show(Page.getCurrent());
+					NotificationUtil.error("数据导入失败");
 				}
 			}
 		});

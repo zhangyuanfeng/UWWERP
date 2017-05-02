@@ -12,13 +12,12 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Company;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ship;
-import com.bpt.ui.view.manage.ship.ShipManageView;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
-import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -27,10 +26,7 @@ import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
-import com.vaadin.ui.Panel;
 import com.vaadin.ui.TextField;
-import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -94,7 +90,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				name.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				name.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -105,7 +101,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				imo.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				imo.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -116,7 +112,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				mmsi.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				mmsi.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -127,7 +123,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				parameters.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				parameters.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -146,7 +142,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				dwt.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				dwt.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -165,7 +161,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				keelHeight.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				keelHeight.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -176,7 +172,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				previousName.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				previousName.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -187,7 +183,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				buildDate.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				buildDate.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -198,7 +194,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				flag.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				flag.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -217,7 +213,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				draught.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				draught.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -236,7 +232,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				loa.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				loa.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -254,7 +250,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				beam.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				beam.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -272,7 +268,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				mouldedDepth.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				mouldedDepth.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -291,7 +287,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				keelToHatchCoamingDistance.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				keelToHatchCoamingDistance.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -310,7 +306,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				tpc.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				tpc.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -329,7 +325,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				grt.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				grt.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -348,7 +344,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				nrt.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				nrt.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -366,7 +362,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				wlthcNormal.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				wlthcNormal.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -384,7 +380,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				wlthcFully.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				wlthcFully.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -395,7 +391,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				piClub.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				piClub.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -414,7 +410,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				hullMachineryValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				hullMachineryValue.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -425,7 +421,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 				insurersDetail.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				insurersDetail.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -877,7 +873,7 @@ public class CreateShipWindowImpl extends Window implements CreateShipWindow {
 
 	@Override
 	public void showError(String info) {
-		Notification.show(info);
+		NotificationUtil.error(info);
 	}
 
 	@Override

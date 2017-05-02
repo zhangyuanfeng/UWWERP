@@ -22,6 +22,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.util.EnumUtil;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
 import com.constant.LCStatus;
@@ -37,7 +38,6 @@ import com.vaadin.ui.DateField;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
@@ -386,7 +386,7 @@ public class EditLCWindow extends Window {
 				LCReferenceValue.validate();
 				save.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				LCReferenceValue.setValidationVisible(true);
 				save.setEnabled(false);
 			}
@@ -403,7 +403,7 @@ public class EditLCWindow extends Window {
 				LCDescValue.validate();
 				save.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				LCDescValue.setValidationVisible(true);
 				save.setEnabled(false);
 			}

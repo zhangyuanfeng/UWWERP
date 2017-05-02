@@ -8,6 +8,7 @@ import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.place.PlaceManageView;
+import com.bpt.util.NotificationUtil;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.StringLengthValidator;
@@ -19,7 +20,6 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -126,7 +126,7 @@ public class EditCountryViewImpl extends CustomComponent implements BaseView, Ed
 				name.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				name.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -137,7 +137,7 @@ public class EditCountryViewImpl extends CustomComponent implements BaseView, Ed
 				code.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				code.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -148,7 +148,7 @@ public class EditCountryViewImpl extends CustomComponent implements BaseView, Ed
 				desc.validate();
 				commit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				desc.setValidationVisible(true);
 				commit.setEnabled(false);
 			}
@@ -228,7 +228,7 @@ public class EditCountryViewImpl extends CustomComponent implements BaseView, Ed
 
 	@Override
 	public void showInfo(String info) {
-		Notification.show(info);
+		NotificationUtil.show(info);
 	}
 
 	@Override

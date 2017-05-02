@@ -18,6 +18,7 @@ import com.bpt.ui.component.CustomTextField;
 import com.bpt.ui.event.UpdateUserEvent;
 import com.bpt.util.FileUtil;
 import com.bpt.util.ImageReceiver;
+import com.bpt.util.NotificationUtil;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.server.Page;
@@ -77,7 +78,7 @@ public class UpdateUserWindow extends Window {
 				mobileField.getField().validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				mobileField.getField().setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -85,11 +86,7 @@ public class UpdateUserWindow extends Window {
 
 		upload.addFailedListener(e -> {
 			this.loadFalg = false;
-			Notification notification = new Notification("上传图片失败！");
-			notification.setDelayMsec(1000);
-			notification.setStyleName("bar success small");
-			notification.setPosition(Position.BOTTOM_CENTER);
-			notification.show(Page.getCurrent());
+			NotificationUtil.error("上传图片失败！");
 		});
 
 		upload.addSucceededListener(e -> {
@@ -131,11 +128,7 @@ public class UpdateUserWindow extends Window {
 			presenter.submit();
 			close();
 
-			Notification success = new Notification("更新成功！");
-			success.setDelayMsec(1000);
-			success.setStyleName("bar success small");
-			success.setPosition(Position.BOTTOM_CENTER);
-			success.show(Page.getCurrent());
+			NotificationUtil.success("更新成功！");
 
 			MainUI.getEventBus().post(new UpdateUserEvent());
 		});

@@ -12,6 +12,7 @@ import com.bpt.entity.Company;
 import com.bpt.entity.Country;
 import com.bpt.entity.Item;
 import com.bpt.ui.view.manage.commodity.CommodityManageView;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -65,7 +66,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 				name.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				name.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -76,7 +77,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 				shortName.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				shortName.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -87,7 +88,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 				cnName.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				cnName.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -98,7 +99,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 				grade.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				grade.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -109,7 +110,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 				description.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				description.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -321,7 +322,7 @@ public class CreateCommodityWindowImpl extends Window implements CreateCommodity
 
 	@Override
 	public void showInfo(String info) {
-		Notification.show(info);
+		NotificationUtil.show(info);
 	}
 
 	@Override

@@ -11,6 +11,7 @@ import com.bpt.entity.Company;
 import com.bpt.entity.Country;
 import com.bpt.entity.Item;
 import com.bpt.ui.view.manage.commodity.commodity.edit.info.CommodityInfoView;
+import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -21,7 +22,6 @@ import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.Notification;
 import com.vaadin.ui.TextField;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
@@ -213,7 +213,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 				name.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				name.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -224,7 +224,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 				shortName.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				shortName.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -235,7 +235,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 				cnName.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				cnName.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -246,7 +246,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 				grade.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				grade.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -257,7 +257,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 				description.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
-				Notification.show(invalidValueException.getMessage());
+				NotificationUtil.error(invalidValueException.getMessage());
 				description.setValidationVisible(true);
 				submit.setEnabled(false);
 			}
@@ -310,7 +310,7 @@ public class EditCommodityViewImpl extends Window implements EditCommodityView {
 
 	@Override
 	public void showInfo(String info) {
-		Notification.show(info);
+		NotificationUtil.show(info);
 	}
 
 	@Override
