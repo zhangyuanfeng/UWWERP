@@ -53,14 +53,20 @@ public class CertOfAnalysis extends CertFile {
 		if (ObjectUtils.isEmpty(map))
 			return ;
 		
-		List<Map<String, String>> analysisList = new ArrayList<>();
+		String currentName = "";
+		Map<String, List<Map<String, String>>> analysisList = new HashMap<>();
+		List<Map<String, String>> analysisTmpList = new ArrayList<>();
 		
 		switch (componentType) {
 		case ItemConstants.ITEM_COMMODITY_COMPONENT :
-			map.put("chemicalAnalysisList", analysisList);
+			currentName = "chemicalAnalysisList";
+			map.put(currentName, analysisList);
+			analysisList.put(currentName, analysisTmpList);
 			break;
 		case ItemConstants.ITEM_PHYSICAL_COMPONENT :
-			map.put("physicalAnalysisList", analysisList);
+			currentName = "physicalAnalysisList";
+			map.put(currentName, analysisList);
+			analysisList.put(currentName, analysisTmpList);
 			break;
 		case ItemConstants.ITEM_QUANTITY_COMPONENT :
 			break;
@@ -136,8 +142,9 @@ public class CertOfAnalysis extends CertFile {
 			
 			BigDecimal value = average(arr);
 			
+			List<Map<String, String>> list = analysisList.get(currentName);
 			Map<String, String> tmp = new HashMap<String, String>();
-			analysisList.add(tmp);
+			list.add(tmp);
 			
 			switch (componentType) {
 			case ItemConstants.ITEM_COMMODITY_COMPONENT :

@@ -863,11 +863,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				InvoiceDetail.setCurrency(contractCost.getCurrency());
 				
 				InvoiceDetail.setAmount(new Double(payAmount.getValue()));
-				InvoiceDetail.setPercentage(new Double(percentage.getValue()));
+				InvoiceDetail.setPercentage(StringUtils.isTrimEmpty(percentage.getValue()) ? null : new Double(percentage.getValue()));
 			} else {
 				InvoiceDetail = new ContractInvoiceDetail();
 				InvoiceDetail.setAmount(new Double(payAmount.getValue()));
-				InvoiceDetail.setPercentage(new Double(percentage.getValue()));
+				InvoiceDetail.setPercentage(StringUtils.isTrimEmpty(percentage.getValue()) ? null : new Double(percentage.getValue()));
 				InvoiceDetail.setContractCost(contractCost);
 				InvoiceDetail.setContractInvoice(contractInvoice);
 				InvoiceDetail.setCurrency(contractCost.getCurrency());
@@ -1083,8 +1083,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			// Table中百分比值改变
 			TextField percentage = new TextField();
 			Double percentageValue = invoiceDetail.getPercentage() == null ? null : invoiceDetail.getPercentage();
-			percentage.setRequired(true);
-			percentage.setRequiredError("The Percentage can not be null.");
+//			percentage.setRequired(true);
+//			percentage.setRequiredError("The Percentage can not be null.");
 			percentage.setValue(NumberUtils.doubleToString(percentageValue));
 			percentage.addValidator(new RegexpValidator("^([1-9][0-9]?|0)(.\\d{0,1})?$|100$",
 					"The Percentage Value is a positive Double and has 0-1 decimal places, and is less than 100."));
@@ -1103,24 +1103,26 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				try {
 					percentage.validate();
 					
-					percentageTmp = new Double(percentage.getValue());
-					invoiceDetail.setPercentage(percentageTmp);
-					
-					if (flag.isReadOnly()) {
-						flag.setReadOnly(false);
-					} else {
-						flag.setReadOnly(true);
+					if (!StringUtils.isTrimEmpty(percentage.getValue())) {
+						percentageTmp = new Double(percentage.getValue());
+						invoiceDetail.setPercentage(percentageTmp);
 						
-						BigDecimal payAmountTmp = new BigDecimal(amountValue).multiply(new BigDecimal(percentageTmp))
-								.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
-						
-						// 将值取出放入invoiceDetail对象中
-						invoiceDetail.setAmount(payAmountTmp.doubleValue());
-						
-						// 调用结算
-						calculateAmount();
-						
-						payAmount.setValue(payAmountTmp.toString()) ;
+						if (flag.isReadOnly()) {
+							flag.setReadOnly(false);
+						} else {
+							flag.setReadOnly(true);
+							
+							BigDecimal payAmountTmp = new BigDecimal(amountValue).multiply(new BigDecimal(percentageTmp))
+									.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+							
+							// 将值取出放入invoiceDetail对象中
+							invoiceDetail.setAmount(payAmountTmp.doubleValue());
+							
+							// 调用结算
+							calculateAmount();
+							
+							payAmount.setValue(payAmountTmp.toString()) ;
+						}
 					}
 
 					save.setEnabled(true);
@@ -1449,8 +1451,8 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			// Table中百分比值改变
 			TextField percentage = new TextField();
 			Double percentageValue = invoiceDetail.getPercentage() == null ? null : invoiceDetail.getPercentage();
-			percentage.setRequired(true);
-			percentage.setRequiredError("The Percentage can not be null.");
+//			percentage.setRequired(true);
+//			percentage.setRequiredError("The Percentage can not be null.");
 			percentage.setValue(NumberUtils.doubleToString(percentageValue));
 			percentage.addValidator(new RegexpValidator("^([1-9][0-9]?|0)(.\\d{0,1})?$|100$",
 					"The Percentage Value is a positive Double and has 0-1 decimal places, and is less than 100."));
@@ -1465,24 +1467,26 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				try {
 					percentage.validate();
 					
-					percentageTmp = new Double(percentage.getValue());
-					invoiceDetail.setPercentage(percentageTmp);
-					
-					if (flag.isReadOnly()) {
-						flag.setReadOnly(false);
-					} else {
-						flag.setReadOnly(true);
+					if (!StringUtils.isTrimEmpty(percentage.getValue())) {
+						percentageTmp = new Double(percentage.getValue());
+						invoiceDetail.setPercentage(percentageTmp);
 						
-						BigDecimal payAmountTmp = new BigDecimal(amountValue).multiply(new BigDecimal(percentageTmp))
-								.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
-						
-						// 将值取出放入invoiceDetail对象中
-						invoiceDetail.setAmount(payAmountTmp.doubleValue());
-						
-						// 调用结算
-						calculateAmount();
-						
-						payAmount.setValue(payAmountTmp.toString());
+						if (flag.isReadOnly()) {
+							flag.setReadOnly(false);
+						} else {
+							flag.setReadOnly(true);
+							
+							BigDecimal payAmountTmp = new BigDecimal(amountValue).multiply(new BigDecimal(percentageTmp))
+									.divide(new BigDecimal(100), 2, BigDecimal.ROUND_HALF_UP);
+							
+							// 将值取出放入invoiceDetail对象中
+							invoiceDetail.setAmount(payAmountTmp.doubleValue());
+							
+							// 调用结算
+							calculateAmount();
+							
+							payAmount.setValue(payAmountTmp.toString());
+						}
 					}
 
 					save.setEnabled(true);

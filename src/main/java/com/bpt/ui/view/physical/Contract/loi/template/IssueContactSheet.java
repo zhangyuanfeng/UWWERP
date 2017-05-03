@@ -43,9 +43,12 @@ public class IssueContactSheet {
 		loiMap.put("main", loiMain);
 		
 		// 资源
-		List<Map<String, String>> resourceMapList = new ArrayList<>();
+		Map<String, List<Map<String, String>>> resourceMapList = new HashMap<>();
 		loiMap.put("resourceList", resourceMapList);
-
+		
+		List<Map<String, String>> resourceTmpList = new ArrayList<>();
+		resourceMapList.put("resourceList", resourceTmpList);
+		
 		if (ObjectUtils.isEmpty(resourceList)) 
 		{
 			return loiMap;
@@ -76,7 +79,7 @@ public class IssueContactSheet {
 		for (Contractresource resource : resourceList) {
 			
 			Map<String, String> map = new HashMap<>();
-			resourceMapList.add(map);
+			resourceTmpList.add(map);
 			
 			if (resource.getCommodity() != null) {
 				commodityName = resource.getCommodity().getShortName();
