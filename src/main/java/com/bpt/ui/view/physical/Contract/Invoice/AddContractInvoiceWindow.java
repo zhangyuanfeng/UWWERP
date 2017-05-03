@@ -860,11 +860,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				InvoiceDetail.setCurrency(contractCost.getCurrency());
 				
 				InvoiceDetail.setAmount(new Double(payAmount.getValue()));
-				InvoiceDetail.setPercentage(percentage.getValue() == null ? null : new Double(percentage.getValue()));
+				InvoiceDetail.setPercentage(StringUtils.isTrimEmpty(percentage.getValue()) ? null : new Double(percentage.getValue()));
 			} else {
 				InvoiceDetail = new ContractInvoiceDetail();
 				InvoiceDetail.setAmount(new Double(payAmount.getValue()));
-				InvoiceDetail.setPercentage(percentage.getValue() == null ? null : new Double(percentage.getValue()));
+				InvoiceDetail.setPercentage(StringUtils.isTrimEmpty(percentage.getValue()) ? null : new Double(percentage.getValue()));
 				InvoiceDetail.setContractCost(contractCost);
 				InvoiceDetail.setContractInvoice(contractInvoice);
 				InvoiceDetail.setCurrency(contractCost.getCurrency());
