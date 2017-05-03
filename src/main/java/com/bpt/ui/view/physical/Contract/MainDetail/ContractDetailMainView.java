@@ -1423,6 +1423,9 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 		VerticalLayout varyLayout = new VerticalLayout();
 		Label dayLabel = new Label("days");
+		if(paymentDueDatePre.getValue().equals("DD")){
+			dayLabel.setVisible(false);
+		}
 		paymentDueDateLayout.addComponents(paymentDueDatePre, varyLayout, dayLabel);
 
 		paymentDueDateTxt = new TextField();
