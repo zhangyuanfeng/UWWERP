@@ -10,6 +10,7 @@ import com.bpt.entity.Country;
 import com.bpt.ui.view.manage.place.PlaceRefresh;
 import com.bpt.ui.view.manage.place.country.create.CreateCountryWindow;
 import com.constant.DisplayConstants;
+import com.constant.StringConstants;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
 import com.vaadin.server.FontAwesome;
@@ -97,7 +98,7 @@ public class QueryCountrySheetImpl extends CustomComponent implements QueryCount
 		headerLayout.addComponent(grouplayout);
 		
 		// 添加
-		add = new Button("Add Country");
+		add = new Button(StringConstants.Add_Country);
 		add.setIcon(FontAwesome.PLUS);
 		add.addStyleName("erp-btn erp-primary erp-pull-right");
 		headerLayout.addComponent(add);

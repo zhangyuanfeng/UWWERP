@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.UserCompany;
 import com.bpt.service.UserCompanyService;
+import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.HorizontalLayout;
@@ -53,14 +54,14 @@ public class DeleteUserCompanyWindow extends Window {
 		mainLayout.addComponent(operateLayout);
 		operateLayout.setWidth("100%");
 
-		confirm = new Button("Confirm");
-		cancel = new Button("Cancel");
+		confirm = new Button(StringConstants.Confirm);
+		cancel = new Button(StringConstants.Cancel);
 		
 		operateLayout.addComponents(confirm, cancel);
 		operateLayout.setComponentAlignment(confirm, Alignment.MIDDLE_CENTER);
 		operateLayout.setComponentAlignment(cancel, Alignment.MIDDLE_CENTER);
 
-		setCaption("Delete Company");
+		setCaption(StringConstants.Delete_Company);
 		center();
 		setModal(true);
 		setContent(mainLayout);

@@ -16,6 +16,7 @@ import com.bpt.service.ItemService;
 import com.bpt.ui.view.manage.bankaccount.BankAccountManageView;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
@@ -144,7 +145,7 @@ public class AddBankAccountWindow extends Window {
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 		// 公司
-		Label bankLabel = new Label("Company");
+		Label bankLabel = new Label(StringConstants.DEPARTMENT_COMPANY);
 		bankLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(bankLabel, 0, 0);
 		companyValue = new ComboBox();
@@ -156,7 +157,7 @@ public class AddBankAccountWindow extends Window {
 		companyValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(companyValue, 1, 0);
 		// 银行
-		Label BankAccount = new Label("Bank");
+		Label BankAccount = new Label(StringConstants.Bank);
 		BankAccount.addStyleName("erp-form-label");
 		gridLayout.addComponent(BankAccount, 0, 1);
 		bankValue = new ComboBox();
@@ -168,7 +169,7 @@ public class AddBankAccountWindow extends Window {
 		bankValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(bankValue, 1, 1);
 		// 账号
-		Label accountNo = new Label("Account No");
+		Label accountNo = new Label(StringConstants.Account_No);
 		accountNo.addStyleName("erp-form-label");
 		gridLayout.addComponent(accountNo, 0, 2);
 		AccountValue = new TextField();
@@ -176,7 +177,7 @@ public class AddBankAccountWindow extends Window {
 		gridLayout.addComponent(AccountValue, 1, 2);
 
 		// SwiftCode
-		Label swiftCode = new Label("SwiftCode");
+		Label swiftCode = new Label(StringConstants.SwiftCode);
 		swiftCode.addStyleName("erp-form-label");
 		gridLayout.addComponent(swiftCode, 0, 3);
 		SwiftCodeValue = new TextField();
@@ -194,7 +195,7 @@ public class AddBankAccountWindow extends Window {
 			}
 		});
 		// 账户类型
-		Label accountType = new Label("Account Type");
+		Label accountType = new Label(StringConstants.Account_Type);
 		accountType.addStyleName("erp-form-label");
 		gridLayout.addComponent(accountType, 0, 4);
 		AccountTypeValue = new ComboBox();
@@ -211,7 +212,7 @@ public class AddBankAccountWindow extends Window {
 		AccountTypeValue.setNullSelectionAllowed(false);
 
 		// 提交
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);

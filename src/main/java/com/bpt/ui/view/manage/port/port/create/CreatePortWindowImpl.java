@@ -100,7 +100,7 @@ public class CreatePortWindowImpl extends Window implements CreatePortWindow {
 
 	private void initUI() {
 		
-		setCaption("Add Port");
+		setCaption(StringConstants.Add_Port);
 		center();
 		setModal(true);
 		

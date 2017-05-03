@@ -20,6 +20,7 @@ import com.bpt.service.ItemService;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -130,7 +131,7 @@ public class AddCreditWindow extends Window {
 		setModal(true);
 		center();
 		setWidth("500");
-		setCaption("Bank Credit Limit ");
+		setCaption(StringConstants.Bank_Credit_Limit);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
@@ -144,7 +145,7 @@ public class AddCreditWindow extends Window {
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
-		Label bankLabel = new Label("Bank");
+		Label bankLabel = new Label(StringConstants.Bank);
 		bankLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(bankLabel, 0, 0);
 		bankValue = new ComboBox();
@@ -167,7 +168,7 @@ public class AddCreditWindow extends Window {
 			}
 		});
 
-		Label BankAccount = new Label("Account No");
+		Label BankAccount = new Label(StringConstants.Account_No);
 		BankAccount.addStyleName("erp-form-label");
 		gridLayout.addComponent(BankAccount, 0, 1);
 		bankAccountValue = new ComboBox();
@@ -192,7 +193,7 @@ public class AddCreditWindow extends Window {
 			}
 		});
 
-		Label BankCreditType = new Label("Bank Credit Type");
+		Label BankCreditType = new Label(StringConstants.Bank_Credit_Type);
 		BankCreditType.addStyleName("erp-form-label");
 		gridLayout.addComponent(BankCreditType, 0, 2);
 		BankCreditTypeValue = new ComboBox();
@@ -219,7 +220,7 @@ public class AddCreditWindow extends Window {
 			}
 		});
 
-		Label Amount = new Label("Amount");
+		Label Amount = new Label(StringConstants.AMOUNT);
 		Amount.addStyleName("erp-form-label");
 		gridLayout.addComponent(Amount, 0, 3);
 		AmountValue = new TextField();
@@ -247,7 +248,7 @@ public class AddCreditWindow extends Window {
 			}
 		});
 
-		Label Currency = new Label("Currency");
+		Label Currency = new Label(StringConstants.Currency);
 		Currency.addStyleName("erp-form-label");
 		gridLayout.addComponent(Currency, 0, 4);
 		CurrencyValue = new ComboBox();
@@ -274,7 +275,7 @@ public class AddCreditWindow extends Window {
 		});
 
 		// 提交
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);

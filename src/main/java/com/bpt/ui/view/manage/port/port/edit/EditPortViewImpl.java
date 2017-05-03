@@ -250,7 +250,7 @@ public class EditPortViewImpl extends CustomComponent implements BaseView, EditP
 
 	@Override
 	public String getPathName() {
-		return "Port deteils";
+		return StringConstants.Port_deteils;
 	}
 
 	@Override

@@ -332,7 +332,7 @@ public class EditCityViewImpl extends CustomComponent implements BaseView, EditC
 
 	@Override
 	public String getPathName() {
-		return "City details";
+		return StringConstants.City_details;
 	}
 
 	@Override

@@ -11,6 +11,7 @@ import com.bpt.ui.view.user.UserMemberView;
 import com.bpt.ui.view.user.department.create.CreateDepartmentWindow;
 import com.bpt.ui.view.user.department.edit.EditDepartmentView;
 import com.bpt.ui.view.user.department.edit.EditDepartmentViewImpl;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
@@ -112,7 +113,7 @@ public class QueryDepartmentViewImpl extends CustomComponent implements BaseView
 		headerLayout.addComponent(grouplayout);
 		
 		// 添加
-		add = new Button("Add Department");
+		add = new Button(StringConstants.ADD_DEPARTMENT);
 		add.setIcon(FontAwesome.PLUS);
 		add.addStyleName("erp-btn erp-primary erp-pull-right");
 		headerLayout.addComponent(add);
@@ -131,9 +132,9 @@ public class QueryDepartmentViewImpl extends CustomComponent implements BaseView
 		table.setContainerDataSource(container);
 		
         // 加入基础字段的列标题
-		table.setColumnHeader("name", "name");
-		table.setColumnHeader("company", "company");
-		table.setColumnHeader("Action", "Action");
+		table.setColumnHeader("name", StringConstants.COMMODITY_NAME);
+		table.setColumnHeader("company", StringConstants.DEPARTMENT_COMPANY);
+		table.setColumnHeader("Action", StringConstants.ACTION);
 		
 		table.addGeneratedColumn("company", new ColumnGenerator()
 		{
@@ -152,7 +153,7 @@ public class QueryDepartmentViewImpl extends CustomComponent implements BaseView
 		    	
 		    	HorizontalLayout operationLayout = new HorizontalLayout();
 		    	
-				Button editButton = new Button("Edit");
+				Button editButton = new Button(StringConstants.EDIT);
 				editButton.setStyleName("link");
 				editButton.addClickListener(e -> {
 					UI.getCurrent().getNavigator().navigateTo(EditDepartmentViewImpl.EDITDEPARTMENT_VIEW);
@@ -223,7 +224,7 @@ public class QueryDepartmentViewImpl extends CustomComponent implements BaseView
 
 	@Override
 	public String getPathName() {
-		return "Department";
+		return StringConstants.TEAM_DEPARTMENT;
 	}
 
 	@Override

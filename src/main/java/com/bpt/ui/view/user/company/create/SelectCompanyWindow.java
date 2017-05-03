@@ -19,6 +19,7 @@ import com.bpt.entity.UserCompany;
 import com.bpt.service.CompanyService;
 import com.bpt.util.KeyDecodeUtil;
 import com.bpt.util.ObjectUtils;
+import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CheckBox;
@@ -77,12 +78,12 @@ public class SelectCompanyWindow extends Window {
 		Table table = buildTable();
 		mainLayout.addComponent(table);
 
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
 
-		setCaption("Select Company");
+		setCaption(StringConstants.TEAM_COMPANY);
 		center();
 		setModal(true);
 		setContent(mainLayout);
@@ -138,11 +139,11 @@ public class SelectCompanyWindow extends Window {
 		table.setWidth("100%");
 
 		table.setColumnHeader("select", "");
-		table.setColumnHeader("id", "Id");
-		table.setColumnHeader("companyName", "Name");
-		table.setColumnHeader("companyCode", "Code");
-		table.setColumnHeader("companyType", "Type");
-		table.setColumnHeader("companyNameCn", "Name Cn");
+		table.setColumnHeader("id", StringConstants.Id);
+		table.setColumnHeader("companyName", StringConstants.COMPANY_NAME);
+		table.setColumnHeader("companyCode", StringConstants.COMPANY_CODE);
+		table.setColumnHeader("companyType", StringConstants.COMPANY_TYPE);
+		table.setColumnHeader("companyNameCn",StringConstants.COMPANY_NAME_CN);
 		table.setPageLength(3);
 
 		table.addContainerProperty("select", CheckBox.class, null);
@@ -178,7 +179,7 @@ public class SelectCompanyWindow extends Window {
 		searchTextField.addStyleName("erp-form-control");
 		searchLayout.addComponent(searchTextField);
 
-		searchBtn = new Button("Search");
+		searchBtn = new Button(StringConstants.Search);
 		searchBtn.addStyleName("erp-btn erp-primary");
 		searchLayout.addComponent(searchBtn);
 		return searchLayout;

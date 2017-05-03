@@ -10,6 +10,7 @@ import com.bpt.entity.Place;
 import com.bpt.ui.view.manage.place.PlaceRefresh;
 import com.bpt.ui.view.manage.place.place.create.CreatePlaceWindow;
 import com.constant.DisplayConstants;
+import com.constant.StringConstants;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
 import com.vaadin.server.FontAwesome;
@@ -101,7 +102,7 @@ public class QueryPlaceSheetImpl extends CustomComponent implements QueryPlaceSh
 		headerLayout.addComponent(grouplayout);
 
 		// 添加
-		add = new Button("Add Place");
+		add = new Button(StringConstants.Add_Place);
 		add.setIcon(FontAwesome.PLUS);
 		add.addStyleName("erp-btn erp-primary erp-pull-right");
 		headerLayout.addComponent(add);

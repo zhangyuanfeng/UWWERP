@@ -103,7 +103,7 @@ public class CreateDepartmentWindowImpl extends Window implements CreateDepartme
 
 	
 
-		setCaption("Add Department");
+		setCaption(StringConstants.ADD_DEPARTMENT);
 		center();
 		setModal(true);
 	}

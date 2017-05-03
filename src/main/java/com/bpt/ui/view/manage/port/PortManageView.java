@@ -6,6 +6,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.ManageView;
 import com.bpt.ui.view.manage.port.port.query.QueryPortSheetImpl;
+import com.constant.StringConstants;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -47,7 +48,7 @@ public class PortManageView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Port";
+		return StringConstants.Port;
 	}
 
 	@Override

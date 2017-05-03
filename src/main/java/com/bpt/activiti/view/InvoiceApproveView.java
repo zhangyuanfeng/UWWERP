@@ -32,6 +32,7 @@ import com.bpt.service.ItemService;
 import com.bpt.ui.view.physical.Contract.Invoice.LinkInvoiceSelect;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -123,7 +124,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
-		Label InvoiceRef = new Label("Invoice Ref");
+		Label InvoiceRef = new Label(StringConstants.INVOICE_REF);
 		gridLayout.addComponent(InvoiceRef, 0, 0);
 
 		InvoiceRefValue = new TextField();
@@ -132,7 +133,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				.addValidator(new StringLengthValidator("The Invoice Ref must be 0-100 characters.", 0, 100, true));
 		gridLayout.addComponent(InvoiceRefValue, 1, 0);
 
-		Label CounterParty = new Label("Counter Party");
+		Label CounterParty = new Label(StringConstants.COUNTER_PARTY);
 		gridLayout.addComponent(CounterParty, 2, 0);
 
 		CounterpartyValue = new ComboBox();
@@ -144,7 +145,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
 		gridLayout.addComponent(CounterpartyValue, 3, 0);
 
-		Label InvoiceType = new Label("Invoice Type");
+		Label InvoiceType = new Label(StringConstants.Invoice_Type);
 		InvoiceTypeValue = new ComboBox();
 		InvoiceTypeValue.setEnabled(false);
 		ItemGroup InvoiceTypeValueGroup = new ItemGroup();
@@ -158,7 +159,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		gridLayout.addComponent(InvoiceType, 4, 0);
 		gridLayout.addComponent(InvoiceTypeValue, 5, 0);
 
-		Label Amount = new Label("Amount");
+		Label Amount = new Label(StringConstants.AMOUNT);
 		gridLayout.addComponent(Amount, 0, 1);
 		AmountValue = new TextField();
 		AmountValue.setEnabled(false);
@@ -187,7 +188,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		
 
 
-		Label Currency = new Label("Currency");
+		Label Currency = new Label(StringConstants.Currency);
 		gridLayout.addComponent(Currency, 2, 1);
 		CurrencyValue = new ComboBox();
 		ItemGroup currencyValueGroup = new ItemGroup();
@@ -202,19 +203,19 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 		gridLayout.addComponent(CurrencyValue, 3, 1);
 
-		Label Status = new Label("Status");
+		Label Status = new Label(StringConstants.STATUS);
 		gridLayout.addComponent(Status, 4, 1);
 		StatusValue = new Label();
 		gridLayout.addComponent(StatusValue, 5, 1);
 
-		Label InvoiceDate = new Label("Invoice Date");
+		Label InvoiceDate = new Label(StringConstants.INVOICE_DATE);
 		InvoiceDateValue = new DateField();
 		InvoiceDateValue.setEnabled(false);
 		InvoiceDateValue.setDateFormat("yyyy-MM-dd");
 		gridLayout.addComponent(InvoiceDate, 0, 2);
 		gridLayout.addComponent(InvoiceDateValue, 1, 2);
 
-		Label detail = new Label("Detail");
+		Label detail = new Label(StringConstants.Detail);
 		gridLayout.addComponent(detail, 2, 2);
 		gridLayout.setComponentAlignment(detail, Alignment.MIDDLE_CENTER);
 		detailValue = new TextField();
@@ -222,7 +223,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 characters.", 0, 255, true));
 		gridLayout.addComponent(detailValue, 3, 2, 5, 2);
 
-		Label costDetail = new Label("Cost Detail:");
+		Label costDetail = new Label(StringConstants.Cost_Detail);
 		gridLayout.addComponent(costDetail, 0, 3);
 
 /*		Button edit = new Button("Add Cost");
@@ -232,16 +233,16 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 
 		table = new Table();
         table.addStyleName("erp-table erp-table-striped");
-		table.setColumnHeader("contractRef", "Contract Id");
-		table.setColumnHeader("resrouceRef", "Resource Ref");
-		table.setColumnHeader("costId", "Cost Id");
-		table.setColumnHeader("costType", "Cost Type");
-		table.setColumnHeader("counterParty", "Counter Party");
-		table.setColumnHeader("costDetail", "Cost Detail");
-		table.setColumnHeader("amount", "Total Amount");
-		table.setColumnHeader("balAmount", "Bal. Amount");
-		table.setColumnHeader("payAmount", "Pay Amount");
-		table.setColumnHeader("currency", "Currency");
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("resrouceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("costId", StringConstants.Cost_ID);
+		table.setColumnHeader("costType", StringConstants.Cost_Type);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("costDetail", StringConstants.Cost_Detail);
+		table.setColumnHeader("amount", StringConstants.Total_Amount);
+		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
+		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
+		table.setColumnHeader("currency", StringConstants.Currency);
 
 		table.addContainerProperty("contractRef", Label.class, null);
 		table.addContainerProperty("resrouceRef", Label.class, null);
@@ -265,7 +266,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		linkInvoiceGridLayout.setSpacing(true);
 		linkInvoiceGridLayout.setWidth("100%");
 
-		Label linkVoice = new Label("Link Invoice:");
+		Label linkVoice = new Label(StringConstants.Link_Invoice);
 		linkInvoiceGridLayout.addComponent(linkVoice, 0, 0);
 
 		// 关联发票的表格
@@ -297,13 +298,13 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		linkInvoiceTable.setContainerDataSource(linkInvoiceContainer);
 		linkInvoiceTable.setPageLength(linkInvoiceTable.size());
 
-		linkInvoiceTable.setColumnHeader("invoiceRef", "Invoice Ref");
-		linkInvoiceTable.setColumnHeader("counterParty", "Counter Party");
-		linkInvoiceTable.setColumnHeader("status", "Status");
-		linkInvoiceTable.setColumnHeader("amount", "Amount");
-		linkInvoiceTable.setColumnHeader("offsetamount", "Amount");
-		linkInvoiceTable.setColumnHeader("currency", "Currency");
-		linkInvoiceTable.setColumnHeader("detail", "Detail");
+		linkInvoiceTable.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
+		linkInvoiceTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		linkInvoiceTable.setColumnHeader("status", StringConstants.STATUS);
+		linkInvoiceTable.setColumnHeader("amount", StringConstants.AMOUNT);
+		linkInvoiceTable.setColumnHeader("offsetamount", StringConstants.AMOUNT);
+		linkInvoiceTable.setColumnHeader("currency", StringConstants.Currency);
+		linkInvoiceTable.setColumnHeader("detail", StringConstants.Detail);
 
 		linkInvoiceTable.addGeneratedColumn("invoiceRef", new ColumnGenerator() {
 
@@ -672,7 +673,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 	
 	private VerticalLayout buildFileTable(){
 		VerticalLayout fileLayout=new VerticalLayout();
-		Label name = new Label("Attachment Upload:");
+		Label name = new Label(StringConstants.Attachment_upload);
 
 		upLoadTable=new Table();
 		upLoadTable.addStyleName("erp-table erp-table-striped");
@@ -681,10 +682,10 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		upLoadTable.setContainerDataSource(contractEventFileContainer);
-		upLoadTable.setColumnHeader("fileName", "File Name");
-		upLoadTable.setColumnHeader("upLoadUser", "UpLoad User");
-		upLoadTable.setColumnHeader("uploadTime", "File Upload Time");		
-		upLoadTable.setColumnHeader("action", "Action");
+		upLoadTable.setColumnHeader("fileName",StringConstants.FILE_NAME);
+		upLoadTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		upLoadTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		upLoadTable.setColumnHeader("action",StringConstants.ACTION);
 		
 		upLoadTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
 			@Override

@@ -11,6 +11,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.PriceComponentDetail;
 import com.bpt.ui.view.manage.price.PriceManageView;
 import com.bpt.ui.view.manage.price.priceFormula.PriceFormulaWindow;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
@@ -50,7 +51,7 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 	}
 	
 	private void initUI(){
-		setCaption("Add Price Component Detail");
+		setCaption(StringConstants.Add_Price_Component_Detail);
 		center();
 		setModal(true);
 		
@@ -65,7 +66,7 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 		HorizontalLayout componentTypeLayout = new HorizontalLayout();
 		componentTypeLayout.addStyleName("erp-form-group");
 		mainLayout.addComponent(componentTypeLayout);
-		Label componentType=new Label("Component Type");
+		Label componentType=new Label(StringConstants.Component_Type);
 		componentType.setWidth("130px");
 		componentType.addStyleName("erp-form-label");
 		componentTypeLayout.addComponent(componentType);
@@ -81,7 +82,7 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 		HorizontalLayout componentNameLayout = new HorizontalLayout();
 		componentNameLayout.addStyleName("erp-form-group");
 		mainLayout.addComponent(componentNameLayout);
-		Label componentNameLabel=new Label("Component Name");
+		Label componentNameLabel=new Label(StringConstants.COMPONENT_NAME);
 		componentNameLabel.setWidth("130px");
 		componentNameLabel.addStyleName("erp-form-label");
 		componentNameLayout.addComponent(componentNameLabel);
@@ -93,7 +94,7 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 		HorizontalLayout componentDetailLayout = new HorizontalLayout();
 		componentDetailLayout.addStyleName("erp-form-group");
 		mainLayout.addComponent(componentDetailLayout);
-		Label componentDetailLabel=new Label("Component Detail");
+		Label componentDetailLabel=new Label(StringConstants.COMPONENT_DETAIL);
 		componentDetailLabel.setWidth("130px");
 		componentDetailLabel.addStyleName("erp-form-label");
 		componentDetailLayout.addComponent(componentDetailLabel);
@@ -111,7 +112,7 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 		componentDetailLayout.addComponent(grouplayout);
 		
 		
-		submit=new Button("submit");
+		submit=new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);

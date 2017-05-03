@@ -8,6 +8,7 @@ import com.bpt.service.BankAccountService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.ManageView;
 import com.bpt.ui.view.manage.bankaccount.create.AddBankAccountWindow;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -58,7 +59,7 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(barlayout);
 
 		// 添加
-		Button addBCL = new Button("New Bank Account");
+		Button addBCL = new Button(StringConstants.New_Bank_Account);
 		addBCL.setIcon(FontAwesome.PLUS);
 		addBCL.addStyleName("erp-btn erp-primary erp-pull-right");
 		addBCL.addClickListener(e -> {
@@ -91,13 +92,13 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 		table.setStyleName("erp-table erp-table-striped");
 		table.setSelectable(true);
 
-		table.setColumnHeader("id", "ID");
-		table.setColumnHeader("company", "Company");
-		table.setColumnHeader("bank", "Bank");
-		table.setColumnHeader("accountNo", "AccountNo");
-		table.setColumnHeader("swiftCode", "SwiftCode");
-		table.setColumnHeader("accountType", "AccountType");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("id", StringConstants.Id);
+		table.setColumnHeader("company", StringConstants.DEPARTMENT_COMPANY);
+		table.setColumnHeader("bank", StringConstants.Bank);
+		table.setColumnHeader("accountNo", StringConstants.Account_No);
+		table.setColumnHeader("swiftCode", StringConstants.SwiftCode);
+		table.setColumnHeader("accountType", StringConstants.Account_Type);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("id", new ColumnGenerator() {
 			@Override
@@ -170,7 +171,7 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 				BankAccount bankAccount = (BankAccount) itemId;
 				HorizontalLayout horLayout = new HorizontalLayout();
 				// 预览
-				Button BrowseBtn = new Button("Browse");
+				Button BrowseBtn = new Button(StringConstants.Browse);
 				horLayout.addComponent(BrowseBtn);
 				BrowseBtn.addStyleName("link erp-txt-blue");
 				BrowseBtn.addClickListener(e -> {
@@ -179,13 +180,13 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 					UI.getCurrent().addWindow(window);
 				});
 				// 编辑
-				Button EditBtn = new Button("Edit");
+				Button EditBtn = new Button(StringConstants.EDIT);
 				horLayout.addComponents(EditBtn);
 				EditBtn.addStyleName("link erp-txt-blue");
 				EditBtn.addClickListener(e -> {
 					AddBankAccountWindow window = context.getBean(AddBankAccountWindow.class);
 					window.initEditBankAccount(bankAccount);
-					window.setCaption("Edit Bank Account");
+					window.setCaption(StringConstants.Edit_Bank_Account);
 					UI.getCurrent().addWindow(window);
 				});
 
@@ -204,7 +205,7 @@ public class BankAccountManageView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Bank Account";
+		return StringConstants.Bank_Account;
 	}
 
 	@Override

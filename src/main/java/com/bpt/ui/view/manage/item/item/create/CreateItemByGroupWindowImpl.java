@@ -96,7 +96,7 @@ public class CreateItemByGroupWindowImpl extends Window implements CreateItemByG
 
 	private void initUI() {
 		
-		setCaption("Add Item");
+		setCaption(StringConstants.Add_Item);
 		center();
 		setModal(true);
 		

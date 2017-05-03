@@ -57,7 +57,7 @@ public class CreateCommodityPresenterImpl implements CreateCommodityPresenter {
 		commodity = new Commodity();
 		view.setCommodity(commodity);
 		
-		ItemGroup gourpid = itemGroupService.findByName("Commodity Type");
+		ItemGroup gourpid = itemGroupService.findByName(StringConstants.Commodity_Type);
 		view.initGroupComboBox(itemService.findByItemGroup(gourpid));
 		view.initCountryComboBox(countryService.findAll());
 		view.initManufactoryComboBox(companyService.findAll());

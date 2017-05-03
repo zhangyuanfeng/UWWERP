@@ -238,7 +238,7 @@ public class EditCountryViewImpl extends CustomComponent implements BaseView, Ed
 
 	@Override
 	public String getPathName() {
-		return "Country details";
+		return StringConstants.Country_details;
 	}
 
 	@Override

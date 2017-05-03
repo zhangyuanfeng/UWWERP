@@ -12,6 +12,7 @@ import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.User;
 import com.bpt.service.ContractEventFileService;
 import com.bpt.util.NumberUtils;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -59,7 +60,7 @@ public class CostConfirmView  extends CustomComponent{
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 
-		PriceDetailLayer = new Label("Commodity Cost Detail");
+		PriceDetailLayer = new Label(StringConstants.Commodity_Cost_Detail);
 		mainLayout.addComponent(PriceDetailLayer);
 		mainLayout.setComponentAlignment(PriceDetailLayer, Alignment.BOTTOM_CENTER);
 
@@ -69,42 +70,42 @@ public class CostConfirmView  extends CustomComponent{
 		gridLayout.setWidth("90%");
 		mainLayout.addComponent(gridLayout);
 
-		Label CostCenter = new Label("Commodity Ref");
+		Label CostCenter = new Label(StringConstants.Commodity_Ref);
 		CostCenter.addStyleName("erp-form-label");
 		gridLayout.addComponent(CostCenter, 0, 0);
 		CostCenterLabel=new Label();
 		CostCenterLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(CostCenterLabel, 1, 0);
 
-		Label Commodity = new Label("Cost Type");
+		Label Commodity = new Label(StringConstants.Cost_Type);
 		Commodity.addStyleName("erp-form-label");
 		gridLayout.addComponent(Commodity, 2, 0);
 		CommodityLabel=new Label();
 		CommodityLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(CommodityLabel, 3, 0);
 
-		Label Counterparty = new Label("Counterparty");
+		Label Counterparty = new Label(StringConstants.COUNTER_PARTY);
 		gridLayout.addComponent(Counterparty, 0, 1);
 		Counterparty.addStyleName("erp-form-label");
 		CounterpartyLabel = new Label();
 		CounterpartyLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(CounterpartyLabel, 1, 1);
 
-		Label ChargeTime = new Label("Charge Time");
+		Label ChargeTime = new Label(StringConstants.Charge_Time);
 		gridLayout.addComponent(ChargeTime, 2, 1);
 		ChargeTimeLabel = new Label();
 		ChargeTime.addStyleName("erp-form-label");
 		ChargeTimeLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(ChargeTimeLabel, 3, 1);
 
-		Label Amount = new Label("Amount"); 
+		Label Amount = new Label(StringConstants.AMOUNT); 
 		gridLayout.addComponent(Amount, 0, 2);
 		AmountLabel = new Label(); 
 		Amount.addStyleName("erp-form-label");
 		AmountLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(AmountLabel, 1, 2);
 
-		Label Currency = new Label("Currency"); 
+		Label Currency = new Label(StringConstants.Currency); 
 		gridLayout.addComponent(Currency, 2, 2);
 		CurrencyLabel = new Label(); 
 		Currency.addStyleName("erp-form-label");
@@ -112,14 +113,14 @@ public class CostConfirmView  extends CustomComponent{
 		gridLayout.addComponent(CurrencyLabel, 3, 2);
 
 		
-		Label unitPrice = new Label("Unit Price");
+		Label unitPrice = new Label(StringConstants.Unit_Price);
 		gridLayout.addComponent(unitPrice, 0, 3);
 		unitPriceLabel = new Label();
 		unitPrice.addStyleName("erp-form-label");
 		unitPriceLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(unitPriceLabel, 1, 3);
 
-		Label quantity = new Label("Quantity");
+		Label quantity = new Label(StringConstants.QUANTITY);
 		gridLayout.addComponent(quantity, 2, 3);
 		quantityLabel = new Label();
 		quantity.addStyleName("erp-form-label");
@@ -128,14 +129,14 @@ public class CostConfirmView  extends CustomComponent{
 		
 		
 		
-		Label detail = new Label("Detail");
+		Label detail = new Label(StringConstants.Detail);
 		gridLayout.addComponent(detail, 0, 4);
 		detailLabel = new Label();
 		detail.addStyleName("erp-form-label");
 		detailLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(detailLabel, 1, 4);		
 
-		Label paymentMode = new Label("Payment Mode");
+		Label paymentMode = new Label(StringConstants.Payment_Mode);
 		gridLayout.addComponent(paymentMode, 2, 4);
 		paymentModeLabel = new Label();
 		paymentModeLabel.addStyleName("erp-form-label");
@@ -146,7 +147,7 @@ public class CostConfirmView  extends CustomComponent{
 		VerticalLayout attachmentLayout = new VerticalLayout();
 		attachmentLayout.setSpacing(true);
 
-		Label name = new Label("Attachment");
+		Label name = new Label(StringConstants.Attachment_File);
 
 		/**
 		 * 文件表格展示
@@ -159,10 +160,10 @@ public class CostConfirmView  extends CustomComponent{
 		// 配置文件列表
 		paymentEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		attachmentTable.setContainerDataSource(paymentEventFileContainer);
-		attachmentTable.setColumnHeader("fileName", "File Name");
-		attachmentTable.setColumnHeader("upLoadUser", "UpLoad User");
-		attachmentTable.setColumnHeader("uploadTime", "File Upload Time");		
-		attachmentTable.setColumnHeader("action", "Action");
+		attachmentTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		attachmentTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		attachmentTable.setColumnHeader("action", StringConstants.ACTION);
 
 		// 文件列表
 		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			

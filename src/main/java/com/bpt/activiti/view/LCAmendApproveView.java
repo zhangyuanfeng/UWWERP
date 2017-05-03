@@ -16,6 +16,7 @@ import com.bpt.service.LCResourceHistService;
 import com.bpt.service.LCResourceService;
 import com.bpt.service.LetterofcreditHistoryService;
 import com.bpt.util.NumberUtils;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -138,7 +139,7 @@ public class LCAmendApproveView extends CustomComponent {
 		mainLayout.addComponents(gridLayout);
 		// gridLayout.setSpacing(true);
 
-		Label Imported = new Label("Import/Export");
+		Label Imported = new Label(StringConstants.Import_Export);
 		Imported.addStyleName("erp-control-label");
 		ImportedLabel = new Label();
 		HorizontalLayout ImportedLabelLayout = new HorizontalLayout();
@@ -146,7 +147,7 @@ public class LCAmendApproveView extends CustomComponent {
 		importedLabelOld = new Label();
 		ImportedLabelLayout.addComponents(importedLabelOld, ImportedLabel);
 
-		Label RequestDate = new Label("Request Date");
+		Label RequestDate = new Label(StringConstants.Request_Date);
 		RequestDate.addStyleName("erp-control-label");
 		RequestDateLabel = new Label();
 		HorizontalLayout RequestDateLabelLayout = new HorizontalLayout();
@@ -154,7 +155,7 @@ public class LCAmendApproveView extends CustomComponent {
 		requestDateLabelOld = new Label();
 		RequestDateLabelLayout.addComponents(requestDateLabelOld, RequestDateLabel);
 
-		Label Status = new Label("L/C Status");
+		Label Status = new Label(StringConstants.Lc_status);
 		Status.addStyleName("erp-control-label");
 		StatusLabel = new Label();
 		HorizontalLayout StatusLabelLayout = new HorizontalLayout();
@@ -162,7 +163,7 @@ public class LCAmendApproveView extends CustomComponent {
 		statuslabelOld = new Label();
 		StatusLabelLayout.addComponents(statuslabelOld, StatusLabel);
 
-		Label SightUsance = new Label("Sight/Usance");
+		Label SightUsance = new Label(StringConstants.Sight_Usance);
 		SightUsance.addStyleName("erp-control-label");
 		SightUsanceLabel = new Label();
 		HorizontalLayout SightUsanceLabelLayout = new HorizontalLayout();
@@ -170,7 +171,7 @@ public class LCAmendApproveView extends CustomComponent {
 		sightUsanceLabelOld = new Label();
 		SightUsanceLabelLayout.addComponents(sightUsanceLabelOld, SightUsanceLabel);
 
-		Label ApplicationRule = new Label("Applicable Rule");
+		Label ApplicationRule = new Label(StringConstants.Applicable_Rule);
 		ApplicationRule.addStyleName("erp-control-label");
 		ApplicationRuleLabel = new Label();
 		HorizontalLayout ApplicationRuleLabelLayout = new HorizontalLayout();
@@ -178,7 +179,7 @@ public class LCAmendApproveView extends CustomComponent {
 		applicationRuleLabelOld = new Label();
 		ApplicationRuleLabelLayout.addComponents(applicationRuleLabelOld, ApplicationRuleLabel);
 
-		Label Applicant = new Label("Applicant");
+		Label Applicant = new Label(StringConstants.Applicant);
 		Applicant.addStyleName("erp-control-label");
 		ApplicantLabel = new Label();
 		HorizontalLayout ApplicantLabelLayout = new HorizontalLayout();
@@ -186,7 +187,7 @@ public class LCAmendApproveView extends CustomComponent {
 		applicantLabelOld = new Label();
 		ApplicantLabelLayout.addComponents(applicantLabelOld, ApplicantLabel);
 
-		Label Beneficiary = new Label("Beneficiary");
+		Label Beneficiary = new Label(StringConstants.Beneficiary);
 		Beneficiary.addStyleName("erp-control-label");
 		BeneficiaryLabel = new Label();
 		HorizontalLayout BeneficiaryLabelLayout = new HorizontalLayout();
@@ -194,7 +195,7 @@ public class LCAmendApproveView extends CustomComponent {
 		beneficiaryLabelOld = new Label();
 		BeneficiaryLabelLayout.addComponents(beneficiaryLabelOld, BeneficiaryLabel);
 
-		Label ReImbursement = new Label("TT Reimbursement Allowed");
+		Label ReImbursement = new Label(StringConstants.TT_Reimbursement_Allowed);
 		ReImbursement.addStyleName("erp-control-label");
 		ReImbursementLabel = new Label();
 		HorizontalLayout ReImbursementLabelLayout = new HorizontalLayout();
@@ -202,7 +203,7 @@ public class LCAmendApproveView extends CustomComponent {
 		reimbursementLabelOld = new Label();
 		ReImbursementLabelLayout.addComponents(reimbursementLabelOld, ReImbursementLabel);
 
-		Label AdvisingBank = new Label("Advising Bank");
+		Label AdvisingBank = new Label(StringConstants.Advising_Bank);
 		AdvisingBank.addStyleName("erp-control-label");
 		AdvisingBankLabel = new Label();
 		HorizontalLayout AdvisingBankLabelLayout = new HorizontalLayout();
@@ -210,7 +211,7 @@ public class LCAmendApproveView extends CustomComponent {
 		advisingbankLabelOld = new Label();
 		AdvisingBankLabelLayout.addComponents(advisingbankLabelOld, AdvisingBankLabel);
 
-		Label NegotiatingBank = new Label("Negotiating Bank");
+		Label NegotiatingBank = new Label(StringConstants.Negotiating_Bank);
 		NegotiatingBank.addStyleName("erp-control-label");
 		NegotiatingBankLabel = new Label();
 		HorizontalLayout NegotiatingBankLabelLayout = new HorizontalLayout();
@@ -218,7 +219,7 @@ public class LCAmendApproveView extends CustomComponent {
 		negotiatingBankLabelOld = new Label();
 		NegotiatingBankLabelLayout.addComponents(negotiatingBankLabelOld, NegotiatingBankLabel);
 
-		Label AvailableBy = new Label("Available By");
+		Label AvailableBy = new Label(StringConstants.Available_By);
 		AvailableBy.addStyleName("erp-control-label");
 		AvailableByLabel = new Label();
 		HorizontalLayout AvailableByLabelLayout = new HorizontalLayout();
@@ -226,7 +227,7 @@ public class LCAmendApproveView extends CustomComponent {
 		availableByLabelOld = new Label();
 		AvailableByLabelLayout.addComponents(availableByLabelOld, AvailableByLabel);
 
-		Label ExpiryDate = new Label("Date of Expiry");
+		Label ExpiryDate = new Label(StringConstants.Date_of_Expiry);
 		ExpiryDate.addStyleName("erp-control-label");
 		ExpiryDateLabel = new Label();
 		HorizontalLayout ExpiryDateLabelLayout = new HorizontalLayout();
@@ -234,7 +235,7 @@ public class LCAmendApproveView extends CustomComponent {
 		expiryDateLabelOld = new Label();
 		ExpiryDateLabelLayout.addComponents(expiryDateLabelOld, ExpiryDateLabel);
 
-		Label PlaceOfExpiry = new Label("Place of Expiry");
+		Label PlaceOfExpiry = new Label(StringConstants.Place_of_Expiry);
 		PlaceOfExpiry.addStyleName("erp-control-label");
 		PlaceOfExpiryLabel = new Label();
 		HorizontalLayout PlaceOfExpiryLabelLayout = new HorizontalLayout();
@@ -245,7 +246,7 @@ public class LCAmendApproveView extends CustomComponent {
 		/** ------------存放LC当前LCAmount--------------------------- **/
 		HorizontalLayout LCAmountLayout = new HorizontalLayout();
 		// LCAmountLayout.addStyleName("erp-form-control");
-		Label LCAmount = new Label("L/C Amount");
+		Label LCAmount = new Label(StringConstants.LC_Amount);
 		LCAmount.addStyleName("erp-control-label");
 		LCAmountLabel = new Label();
 		// Label PositiveTolerance = new Label("Amount Positive Tolerance %");
@@ -289,7 +290,7 @@ public class LCAmendApproveView extends CustomComponent {
 		lcAmounttLayout.addStyleName("erp-form-control");
 		lcAmounttLayout.addComponents(LCAmountLayoutOld, LCAmountLayout);
 
-		Label LCAmountCalculation = new Label("L/C Amount Calculation");
+		Label LCAmountCalculation = new Label(StringConstants.LC_Amount_Calculation);
 		LCAmountCalculation.addStyleName("erp-control-label");
 		LCAmountCalculationLabel = new Label();
 		HorizontalLayout LCAmountCalculationLabelLayout = new HorizontalLayout();
@@ -297,7 +298,7 @@ public class LCAmendApproveView extends CustomComponent {
 		lcAmountCalculationLabelOld = new Label();
 		LCAmountCalculationLabelLayout.addComponents(lcAmountCalculationLabelOld, LCAmountCalculationLabel);
 
-		Label LCCurrency = new Label("L/C Currency");
+		Label LCCurrency = new Label(StringConstants.LC_Currency);
 		LCCurrency.addStyleName("erp-control-label");
 		LCCurrencyLabel = new Label();
 		HorizontalLayout LCCurrencyLabelLayout = new HorizontalLayout();
@@ -305,7 +306,7 @@ public class LCAmendApproveView extends CustomComponent {
 		lcCurrencyLabelOld = new Label();
 		LCCurrencyLabelLayout.addComponents(lcCurrencyLabelOld, LCCurrencyLabel);
 
-		Label UsanceDays = new Label("Usance Days");
+		Label UsanceDays = new Label(StringConstants.Usance_Days);
 		UsanceDays.addStyleName("erp-control-label");
 		UsanceDaysLabel = new Label();
 		HorizontalLayout UsanceDaysLabelLayout = new HorizontalLayout();
@@ -313,7 +314,7 @@ public class LCAmendApproveView extends CustomComponent {
 		usancedaysLabelOld = new Label();
 		UsanceDaysLabelLayout.addComponents(usancedaysLabelOld, UsanceDaysLabel);
 
-		Label AnnualInterestRate = new Label("Usance interest rate per annum");
+		Label AnnualInterestRate = new Label(StringConstants.UIRPA);
 		AnnualInterestRate.addStyleName("erp-control-label");
 		AnnualInterestRateLabel = new Label();
 		HorizontalLayout AnnualInterestRateLabelLayout = new HorizontalLayout();
@@ -321,7 +322,7 @@ public class LCAmendApproveView extends CustomComponent {
 		annualInterestRateLabelOld = new Label();
 		AnnualInterestRateLabelLayout.addComponents(annualInterestRateLabelOld, AnnualInterestRateLabel);
 
-		Label DocPresentationDays = new Label("Presentation");
+		Label DocPresentationDays = new Label(StringConstants.Presentation);
 		DocPresentationDays.addStyleName("erp-control-label");
 		DocPresentationDaysLabel = new Label();
 		HorizontalLayout DocPresentationDaysLabelLayout = new HorizontalLayout();
@@ -329,7 +330,7 @@ public class LCAmendApproveView extends CustomComponent {
 		docPresentationDaysLabelOld = new Label();
 		DocPresentationDaysLabelLayout.addComponents(docPresentationDaysLabelOld, DocPresentationDaysLabel);
 
-		Label Presentation = new Label("Presentation Days");
+		Label Presentation = new Label(StringConstants.Presentation_Days);
 		Presentation.addStyleName("erp-control-label");
 		PresentationLabel = new Label();
 		HorizontalLayout PresentationLabelLayout = new HorizontalLayout();
@@ -337,7 +338,7 @@ public class LCAmendApproveView extends CustomComponent {
 		presentationLabelOld = new Label();
 		PresentationLabelLayout.addComponents(presentationLabelOld, PresentationLabel);
 
-		Label PresentationBasis = new Label("Presentation Basis");
+		Label PresentationBasis = new Label(StringConstants.Presentation_Basis);
 		PresentationBasis.addStyleName("erp-control-label");
 		PresentationBasisLabel = new Label();
 		HorizontalLayout PresentationBasisLabelLayout = new HorizontalLayout();
@@ -345,7 +346,7 @@ public class LCAmendApproveView extends CustomComponent {
 		presentationBasisLabelOld = new Label();
 		PresentationBasisLabelLayout.addComponents(presentationBasisLabelOld, PresentationBasisLabel);
 
-		Label PartialShipmentAllowed = new Label("Partial Shipment Allowed");
+		Label PartialShipmentAllowed = new Label(StringConstants.Partial_Shipment_Allowed);
 		PartialShipmentAllowed.addStyleName("erp-control-label");
 		PartialShipmentAllowedLabel = new Label();
 		HorizontalLayout PartialShipmentAllowedLabelLayout = new HorizontalLayout();
@@ -353,7 +354,7 @@ public class LCAmendApproveView extends CustomComponent {
 		partialShipmentAllowedLabelOld = new Label();
 		PartialShipmentAllowedLabelLayout.addComponents(partialShipmentAllowedLabelOld, PartialShipmentAllowedLabel);
 
-		Label TranshipmentAllowed = new Label("Transhipment Allowed");
+		Label TranshipmentAllowed = new Label(StringConstants.Transhipment_Allowed);
 		TranshipmentAllowed.addStyleName("erp-control-label");
 		TranshipmentAllowedLabel = new Label();
 		HorizontalLayout TranshipmentAllowedLabelLayout = new HorizontalLayout();
@@ -361,7 +362,7 @@ public class LCAmendApproveView extends CustomComponent {
 		transhipmentAllowedLabelOld = new Label();
 		TranshipmentAllowedLabelLayout.addComponents(transhipmentAllowedLabelOld, TranshipmentAllowedLabel);
 
-		Label LatestShipmentDate = new Label("Latest Shipment Date");
+		Label LatestShipmentDate = new Label(StringConstants.Latest_Shipment_Date);
 		LatestShipmentDate.addStyleName("erp-control-label");
 		LatestShipmentDateLabel = new Label();
 		HorizontalLayout LatestShipmentDateLabelLayout = new HorizontalLayout();
@@ -436,7 +437,7 @@ public class LCAmendApproveView extends CustomComponent {
 		HorizontalLayout detailsLayout = new HorizontalLayout();
 		mainLayout.addComponents(detailsLayout);
 
-		Label detailLabel = new Label("L/C Resource Detail:");
+		Label detailLabel = new Label(StringConstants.LC_Resource_Detail);
 		detailsLayout.addComponent(detailLabel);
 		detailsLayout.setExpandRatio(detailLabel, 1.0f);
 		detailsLayout.setComponentAlignment(detailLabel, Alignment.MIDDLE_LEFT);
@@ -446,7 +447,7 @@ public class LCAmendApproveView extends CustomComponent {
 		HorizontalLayout detailsOldLayout = new HorizontalLayout();
 		mainLayout.addComponents(detailsOldLayout);
 
-		Label detailOldLabel = new Label("The Last History of the L/C Resource Detail:");
+		Label detailOldLabel = new Label(StringConstants.LC_HISTORY);
 		detailsOldLayout.addComponent(detailOldLabel);
 		detailsOldLayout.setExpandRatio(detailOldLabel, 1.0f);
 		detailsOldLayout.setComponentAlignment(detailOldLabel, Alignment.MIDDLE_LEFT);
@@ -457,7 +458,7 @@ public class LCAmendApproveView extends CustomComponent {
 		HorizontalLayout financeLayout = new HorizontalLayout();
 		mainLayout.addComponents(financeLayout);
 
-		Label financeLabel = new Label("Finance:");
+		Label financeLabel = new Label(StringConstants.Finance);
 		financeLayout.addComponent(financeLabel);
 		financeLayout.setExpandRatio(financeLabel, 1.0f);
 		financeLayout.setComponentAlignment(financeLabel, Alignment.MIDDLE_LEFT);
@@ -469,7 +470,7 @@ public class LCAmendApproveView extends CustomComponent {
 		// financeGrid.setSpacing(true);
 		financeGrid.setWidth("100%");
 
-		Label LCReference = new Label("L/C Ref.");
+		Label LCReference = new Label(StringConstants.LC_Reference);
 		LCReference.addStyleName("erp-control-label");
 		LCReferenceLabel = new Label();
 		HorizontalLayout LCReferenceLabelLayout = new HorizontalLayout();
@@ -477,7 +478,7 @@ public class LCAmendApproveView extends CustomComponent {
 		lcReferenceLabelOld = new Label();
 		LCReferenceLabelLayout.addComponents(lcReferenceLabelOld, LCReferenceLabel);
 
-		Label LCDesc = new Label("L/C Short Desc.");
+		Label LCDesc = new Label(StringConstants.LC_SHORT_DESC);
 		LCDesc.addStyleName("erp-control-label");
 		LCDescLabel = new Label();
 		HorizontalLayout LCDescLabelLayout = new HorizontalLayout();
@@ -485,7 +486,7 @@ public class LCAmendApproveView extends CustomComponent {
 		lcDescLabelOld = new Label();
 		LCDescLabelLayout.addComponents(lcDescLabelOld, LCDescLabel);
 
-		Label LCType = new Label("L/C Type");
+		Label LCType = new Label(StringConstants.LC_Type);
 		LCType.addStyleName("erp-control-label");
 		LCTypeLabel = new Label();
 		HorizontalLayout LCTypeLabelLayout = new HorizontalLayout();
@@ -493,7 +494,7 @@ public class LCAmendApproveView extends CustomComponent {
 		lcTypeLabelOld = new Label();
 		LCTypeLabelLayout.addComponents(lcTypeLabelOld, LCTypeLabel);
 
-		Label IssuingBank = new Label("Issuing Bank");
+		Label IssuingBank = new Label(StringConstants.Issuing_Bank);
 		IssuingBank.addStyleName("erp-control-label");
 		IssuingBankLabel = new Label();
 		HorizontalLayout IssuingBankLabelLayout = new HorizontalLayout();
@@ -501,7 +502,7 @@ public class LCAmendApproveView extends CustomComponent {
 		issuingBankLabelOld = new Label();
 		IssuingBankLabelLayout.addComponents(issuingBankLabelOld, IssuingBankLabel);
 
-		Label LCDate = new Label("Date of Issue");
+		Label LCDate = new Label(StringConstants.Date_of_Issue);
 		LCDate.addStyleName("erp-control-label");
 		LCDateLabel = new Label();
 		HorizontalLayout LCDateLabelLayout = new HorizontalLayout();
@@ -529,12 +530,12 @@ public class LCAmendApproveView extends CustomComponent {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-		table.setColumnHeader("contractRef", "Contract Ref");
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
 		// table.setColumnHeader("resourceRef","Resource Ref");
-		table.setColumnHeader("quantity", "Total Quantity");
-		table.setColumnHeader("allquantity", "Quantity");
-		table.setColumnHeader("price", "Provisional Price");
-		table.setColumnHeader("ppCalculation", "Provisional Price Calculation");
+		table.setColumnHeader("quantity", StringConstants.Total_Quantity);
+		table.setColumnHeader("allquantity", StringConstants.QUANTITY);
+		table.setColumnHeader("price", StringConstants.Provisional_Price);
+		table.setColumnHeader("ppCalculation", StringConstants.PPC);
 		// table.setColumnHeader("totalamount","Total Amount");
 		// table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 

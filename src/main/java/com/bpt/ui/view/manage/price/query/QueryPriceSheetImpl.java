@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.PriceComponentDetail;
 import com.bpt.ui.view.manage.price.PriceRefresh;
 import com.bpt.ui.view.manage.price.create.CreatePriceWindow;
+import com.constant.StringConstants;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
 import com.vaadin.server.FontAwesome;
@@ -106,7 +107,7 @@ public class QueryPriceSheetImpl extends CustomComponent implements QueryPriceSh
 		headerLayout.addComponent(grouplayout);
 		
 		// 添加
-		add = new Button("Add Price Component Detail");
+		add = new Button(StringConstants.Add_Price_Component_Detail);
 		add.setIcon(FontAwesome.PLUS);
 		add.addStyleName("erp-btn erp-primary erp-pull-right");
 		headerLayout.addComponent(add);

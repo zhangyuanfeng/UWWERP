@@ -271,7 +271,7 @@ public class EditTeamViewImpl extends CustomComponent implements BaseView, EditT
 
 	@Override
 	public String getPathName() {
-		return "Team details";
+		return StringConstants.Team_details;
 	}
 
 	@Override

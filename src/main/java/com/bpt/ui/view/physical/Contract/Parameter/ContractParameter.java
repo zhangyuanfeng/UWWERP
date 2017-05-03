@@ -142,7 +142,7 @@ public class ContractParameter extends CustomComponent {
 
 		table.setColumnHeader("priceIndex", StringConstants.Parameter_Name);
 		table.setColumnHeader("value", StringConstants.Contract_Value);
-		table.setColumnHeader("minValue", StringConstants.Mix_Value);
+		table.setColumnHeader("minValue", StringConstants.Min_Value);
 		table.setColumnHeader("maxValue", StringConstants.Max_Value);
 
 		table.addGeneratedColumn("priceIndex", new ColumnGenerator() {

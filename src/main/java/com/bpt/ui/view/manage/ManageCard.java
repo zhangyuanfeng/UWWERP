@@ -1,5 +1,6 @@
 package com.bpt.ui.view.manage;
 
+import com.constant.StringConstants;
 import com.vaadin.event.LayoutEvents.LayoutClickEvent;
 import com.vaadin.event.LayoutEvents.LayoutClickListener;
 import com.vaadin.ui.Alignment;
@@ -71,7 +72,7 @@ public class ManageCard extends CustomComponent {
 		mainLayout.addComponent(descriptionLabel);
 
 		//按钮
-		Button moduleBtn = new Button("点击查看");
+		Button moduleBtn = new Button(StringConstants.click_to_view);
 		moduleBtn.addStyleName("erp-btn erp-dark erp-radius-circle-22");
 		moduleBtn.addClickListener(new ClickListener(){
 			@Override

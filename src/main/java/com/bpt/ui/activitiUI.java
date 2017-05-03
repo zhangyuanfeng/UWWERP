@@ -48,7 +48,7 @@ public class activitiUI extends UI {
 			userName.addItem(people.getId());
 		}
 
-		Button search = new Button("search");
+		Button search = new Button(StringConstants.Search);
 		actionLayout.addComponent(userName);
 		actionLayout.addComponent(search);
 
@@ -141,7 +141,7 @@ public class activitiUI extends UI {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Task elementData = (Task) itemId;
-				Button Compeleted = new Button("Completed");
+				Button Compeleted = new Button(StringConstants.Complete);
 				Compeleted.addClickListener(e -> {
 					taskService.claim(elementData.getId(), (String) userName.getValue());
 					taskService.complete(elementData.getId());

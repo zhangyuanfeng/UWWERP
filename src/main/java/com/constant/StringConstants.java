@@ -1023,7 +1023,7 @@ public class StringConstants {
 	public static final String Parameter = "Parameter";
 	public static final String Contract_Value = "Contract Value";
 	public static final String Parameter_Name = "Parameter Name";
-	public static final String Mix_Value = "Mix Value";
+	public static final String Min_Value = "Min Value";
 	public static final String Max_Value = "Max Value";
 	public static final String New_Payment = "New Payment";
 	public static final String DN_No = "DN No.";
@@ -1175,5 +1175,73 @@ public class StringConstants {
 	public static final String FORGET_PWD = "Forgot your Password?";
 	public static final String Sign_in = "Sign in";
 	public static final String Remember_Me = "Remember Me";
+	public static final String Account_Type = "Account Type";
+	public static final String SwiftCode = "SwiftCode";
+	public static final String Bank_Account = "Bank Account";
+	public static final String Edit_Bank_Account ="Edit Bank Account";
+	public static final String New_Bank_Account = "New Bank Account";
+	public static final String Bank_Account_Detail = "Bank Account Detail";
+	public static final String Commodity_Type ="Commodity Type";
+	public static final String Commodity_details = "Commodity details";
+	public static final String Typical_Value_details = "Typical Value details";
+	public static final String Bank_Credit_Limit = "Bank Credit Limit";
+	public static final String Bank_Credit_Limit_Detail = "Bank Credit Limit Detail";
+	public static final String New_Bank_Credit_Limit = "New Bank Credit Limit";
+	public static final String Bank_Credit_Limit_Ajust = "Bank Credit Limit Ajust";
+	public static final String Effective_End_Time = "Effective End Time";
+	public static final String Effective_Start_Time = "Effective Start Time";
+	public static final String Bank_Credit_Limit_Ajust_Detail = "Bank Credit Limit Ajust Detail";
+	public static final String New_Bank_Credit_Limit_Ajust = "New Bank Credit Limit Ajust";
+	public static final String Add_Item_Group = "Add Item Group";
+	public static final String Group_details = "Group details";
+	public static final String Add_Item = "Add Item";
+	public static final String Item_details = "Item details";
+	public static final String update_time = "Update time";
+	public static final String update_by = "Update by";
+	public static final String Item_List = "Item List";
+	public static final String Item_Manage = "Item Manage";
+	public static final String Add_City = "Add City";
+	public static final String City_details = "City details";
+	public static final String Add_Country = "Add Country";
+	public static final String Country_details = "Country details";
+	public static final String Add_Place = "Add Place";
+	public static final String Place_details = "Place details";
+	public static final String Add_Province = "Add Province";
+	public static final String Province_details = "Province details";
+	public static final String Place = "Place";
+	public static final String Add_Port = "Add Port";
+	public static final String Port_deteils = "Port deteils";
+	public static final String Port = "Port";
+	public static final String Add_Price_Component_Detail = "Add Price Component Detail";
+	public static final String Component_Type = "Component Type";
+	public static final String Price_Template = "Price Template";
+	public static final String Ship_details = "Ship details";
+	public static final String Ship = "Ship";
+	public static final String Data_Manage = "Data Manage";
+	public static final String Delete_Company = "Delete Company";
+	public static final String Department_details = "Department details";
+	public static final String Team_details = "Team details";
+	public static final String Select_Team = "Select Team";
+	public static final String Users = "Users";
+	public static final String Click_to_view = "Click to view";
+	public static final String Edit_User_Member = "Edit User Member";
+	public static final String Select_Role = "Select Role";
+	public static final String click_to_view = "点击查看";
+	public static final String User_Manage = "User Manage";
+	public static final String Add_Component = "Add Component";
+	public static final String View = "View";
+	public static final String Offer = "Offer";
+	public static final String Offer_Type = "Offer Type";
+	public static final String Add_Commodity = "Add Commodity";
+	public static final String Generate_Contract = "Generate Contract";
+	public static final String Post = "Post";
+	public static final String LC_HISTORY = "The Last History of the L/C Resource Detail:";
+	public static final String Download_File = "Download File";
+	public static final String Est_Payment_Date = "Est Payment Date:";
+	
+	
+	
+	
+	
 	
 }

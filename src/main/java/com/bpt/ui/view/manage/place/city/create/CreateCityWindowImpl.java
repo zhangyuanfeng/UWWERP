@@ -54,7 +54,7 @@ public class CreateCityWindowImpl extends Window implements CreateCityWindow {
 	}
 
 	public void initUI() {
-		setCaption("Add City");
+		setCaption(StringConstants.Add_City);
 		center();
 		
 		setModal(true);

@@ -9,6 +9,7 @@ import com.bpt.entity.UserMemeber;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.bpt.service.UserMemeberService;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
@@ -45,7 +46,7 @@ public class EditUserMemeberWindow extends Window {
 		itemGroupService = context.getBean(ItemGroupService.class);
 		itemService = context.getBean(ItemService.class);
 
-		setCaption("Edit User Member");
+		setCaption(StringConstants.Edit_User_Member);
 		center();
 		setModal(true);
 
@@ -65,22 +66,22 @@ public class EditUserMemeberWindow extends Window {
 		// gridLayout.setColumnExpandRatio(0, 1.0F);
 		// gridLayout.setColumnExpandRatio(1, 3.0F);
 
-		Label companyLabel = new Label("Company");
+		Label companyLabel = new Label(StringConstants.DEPARTMENT_COMPANY);
 		gridLayout.addComponent(companyLabel, 0, 0);
 		company = new Label();
 		gridLayout.addComponent(company, 1, 0);
 
-		Label departmentLabel = new Label("Department");
+		Label departmentLabel = new Label(StringConstants.TEAM_DEPARTMENT);
 		gridLayout.addComponent(departmentLabel, 0, 1);
 		department = new Label();
 		gridLayout.addComponent(department, 1, 1);
 
-		Label teamLabel = new Label("Team");
+		Label teamLabel = new Label(StringConstants.USER_TEAM);
 		gridLayout.addComponent(teamLabel, 0, 2);
 		team = new Label();
 		gridLayout.addComponent(team, 1, 2);
 
-		Label rolelabel = new Label("Select Role");
+		Label rolelabel = new Label(StringConstants.Select_Role);
 		gridLayout.addComponent(rolelabel, 0, 3);
 		roleComboBox = new ComboBox();
 		gridLayout.addComponent(roleComboBox, 1, 3);
@@ -90,7 +91,7 @@ public class EditUserMemeberWindow extends Window {
 		roleComboBox.setItemCaptionPropertyId("name");
 
 		// 提交
-		submitButton = new Button("Submit");
+		submitButton = new Button(StringConstants.SUBMIT);
 		// submitButton.setWidth("100px");
 		submitButton.addStyleName("erp-btn erp-dark");
 		submitButton.addClickListener(e -> {

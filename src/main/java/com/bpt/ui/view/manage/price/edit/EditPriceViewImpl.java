@@ -74,7 +74,7 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 		delete.addStyleName("erp-btn erp-danger");
 		panel.addHeaderComponents(delete);
 		//保存
-		submit=new Button("submit");
+		submit=new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
 		panel.addHeaderComponents(submit);
 		
@@ -86,7 +86,7 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 		HorizontalLayout componentTypeLayout = new HorizontalLayout();
 		componentTypeLayout.addStyleName("erp-form-group");
 		formLayout.addComponent(componentTypeLayout);
-		Label componentType=new Label("Component Type");
+		Label componentType=new Label(StringConstants.Component_Type);
 		componentType.setWidth("120");
 		componentType.addStyleName("erp-form-label");
 		componentTypeLayout.addComponent(componentType);
@@ -101,7 +101,7 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 		HorizontalLayout componentNameLayout = new HorizontalLayout();
 		componentNameLayout.addStyleName("erp-form-group");
 		formLayout.addComponent(componentNameLayout);
-		Label componentNameLabel=new Label("Component Name");
+		Label componentNameLabel=new Label(StringConstants.COMPONENT_NAME);
 		componentNameLabel.setWidth("120");
 		componentNameLabel.addStyleName("erp-form-label");
 		componentName =new TextField();
@@ -112,7 +112,7 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 		HorizontalLayout componentDetailLayout = new HorizontalLayout();
 		componentDetailLayout.addStyleName("erp-form-group");
 		formLayout.addComponent(componentDetailLayout);
-		Label componentDetailLabel=new Label("Component Detail");
+		Label componentDetailLabel=new Label(StringConstants.COMPONENT_DETAIL);
 		componentDetailLabel.setWidth("120");
 		componentDetailLabel.addStyleName("erp-form-label");
 		componentDetailLayout.addComponent(componentDetailLabel);

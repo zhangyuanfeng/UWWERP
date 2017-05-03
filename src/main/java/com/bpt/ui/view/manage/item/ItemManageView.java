@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.bpt.entity.ItemGroup;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.ManageView;
+import com.constant.StringConstants;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -74,7 +75,7 @@ public class ItemManageView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Item Manage";
+		return StringConstants.Item_Manage;
 	}
 
 	@Override

@@ -240,7 +240,7 @@ public class QueryUserViewImpl extends CustomComponent implements BaseView, Quer
 
 	@Override
 	public String getPathName() {
-		return "Users";
+		return StringConstants.Users;
 	}
 
 	@Override

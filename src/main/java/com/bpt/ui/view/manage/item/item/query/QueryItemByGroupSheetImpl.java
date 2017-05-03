@@ -13,6 +13,7 @@ import com.bpt.ui.view.manage.item.item.create.CreateItemByGroupWindowImpl;
 import com.bpt.ui.view.manage.item.item.edit.EditItemByGroupView;
 import com.bpt.ui.view.manage.item.item.edit.EditItemByGroupViewImpl;
 import com.constant.DisplayConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
@@ -100,7 +101,7 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 		headerLayout.addComponent(grouplayout);
 		
 		// 添加
-		add = new Button("Add Item");
+		add = new Button(StringConstants.Add_Item);
 		add.setIcon(FontAwesome.PLUS);
 		add.addStyleName("erp-btn erp-primary erp-pull-right");
 		headerLayout.addComponent(add);
@@ -118,13 +119,13 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 		table.setContainerDataSource(container);
 		
         // 加入基础字段的列标题
-		table.setColumnHeader("name", "name");
-		table.setColumnHeader("group", "group");
-		table.setColumnHeader("createBy", "create by");
-		table.setColumnHeader("createTime", "create time");
-		table.setColumnHeader("updateBy", "update by");
-		table.setColumnHeader("updateTime", "update time");
-		table.setColumnHeader("Action", "Action");
+		table.setColumnHeader("name", StringConstants.COMPANY_NAME);
+		table.setColumnHeader("group", StringConstants.Group);
+		table.setColumnHeader("createBy", StringConstants.Creat_By);
+		table.setColumnHeader("createTime", StringConstants.Create_Time);
+		table.setColumnHeader("updateBy", StringConstants.update_by);
+		table.setColumnHeader("updateTime", StringConstants.update_time);
+		table.setColumnHeader("Action", StringConstants.ACTION);
 		
 		table.addGeneratedColumn("group", new ColumnGenerator()
 		{
@@ -167,7 +168,7 @@ public class QueryItemByGroupSheetImpl extends CustomComponent implements QueryI
 		    	
 		    	HorizontalLayout operationLayout = new HorizontalLayout();
 		    	
-				Button editButton = new Button("Edit");
+				Button editButton = new Button(StringConstants.EDIT);
 				editButton.setStyleName("link");
 				editButton.addClickListener(e -> {
 					UI.getCurrent().getNavigator().navigateTo(EditItemByGroupViewImpl.EDITITEMBYGROUP_VIEW);

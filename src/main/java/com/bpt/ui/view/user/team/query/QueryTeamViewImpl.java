@@ -2,6 +2,7 @@ package com.bpt.ui.view.user.team.query;
 
 import java.util.List;
 
+import org.apache.activemq.shiro.authz.Action;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -12,6 +13,7 @@ import com.bpt.ui.view.user.team.create.CreateTeamWindow;
 import com.bpt.ui.view.user.team.edit.EditTeamView;
 import com.bpt.ui.view.user.team.edit.EditTeamViewImpl;
 import com.constant.DisplayConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
@@ -112,7 +114,7 @@ public class QueryTeamViewImpl extends CustomComponent implements BaseView, Quer
 		headerLayout.addComponent(grouplayout);
 		
 		// 添加
-		add = new Button("Add Team");
+		add = new Button(StringConstants.ADD_TEAM);
 		add.setIcon(FontAwesome.PLUS);
 		add.addStyleName("erp-btn erp-primary erp-pull-right");
 		headerLayout.addComponent(add);
@@ -131,10 +133,10 @@ public class QueryTeamViewImpl extends CustomComponent implements BaseView, Quer
 		table.setContainerDataSource(container);
 		
         // 加入基础字段的列标题
-		table.setColumnHeader("name", "name");
-		table.setColumnHeader("department", "department");
-		table.setColumnHeader("company", "company");
-		table.setColumnHeader("Action", "Action");
+		table.setColumnHeader("name", StringConstants.COMPANY_NAME);
+		table.setColumnHeader("department", StringConstants.TEAM_DEPARTMENT);
+		table.setColumnHeader("company", StringConstants.DEPARTMENT_COMPANY);
+		table.setColumnHeader("Action", StringConstants.ACTION);
 		
 		table.addGeneratedColumn("department", new ColumnGenerator()
 		{
@@ -162,7 +164,7 @@ public class QueryTeamViewImpl extends CustomComponent implements BaseView, Quer
 		    	
 		    	HorizontalLayout operationLayout = new HorizontalLayout();
 		    	
-				Button editButton = new Button("Edit");
+				Button editButton = new Button(StringConstants.EDIT);
 				editButton.setStyleName("link");
 				editButton.addClickListener(e -> {
 					UI.getCurrent().getNavigator().navigateTo(EditTeamViewImpl.EDITTEAM_VIEW);

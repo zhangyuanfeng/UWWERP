@@ -29,6 +29,7 @@ import com.bpt.ui.view.physical.Contract.PriceCenter.ViewPriceComponentDetailWin
 import com.bpt.util.NumberUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -138,7 +139,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 
-		PriceDetailLayer = new Label("Commodity Cost Detail");
+		PriceDetailLayer = new Label(StringConstants.Commodity_Cost_Detail);
 		mainLayout.addComponent(PriceDetailLayer);
 		mainLayout.setComponentAlignment(PriceDetailLayer, Alignment.BOTTOM_CENTER);
 
@@ -149,42 +150,42 @@ public class ComodityCostConfirmView extends CustomComponent {
 		gridLayout.setWidth("90%");
 		mainLayout.addComponent(gridLayout);
 
-		Label CostCenter = new Label("Commodity Ref");
+		Label CostCenter = new Label(StringConstants.Commodity_Ref);
 		CostCenter.addStyleName("erp-control-label");
 		gridLayout.addComponent(CostCenter, 0, 0);
 		CostCenterLabel = new Label();
 		CostCenterLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(CostCenterLabel, 1, 0);
 
-		Label Commodity = new Label("Cost Type");
+		Label Commodity = new Label(StringConstants.Cost_Type);
 		Commodity.addStyleName("erp-control-label");
 		gridLayout.addComponent(Commodity, 2, 0);
 		CommodityLabel = new Label();
 		CommodityLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(CommodityLabel, 3, 0);
 
-		Label Counterparty = new Label("Counterparty");
+		Label Counterparty = new Label(StringConstants.COUNTER_PARTY);
 		gridLayout.addComponent(Counterparty, 0, 1);
 		Counterparty.addStyleName("erp-control-label");
 		CounterpartyLabel = new Label();
 		CounterpartyLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(CounterpartyLabel, 1, 1);
 
-		Label ChargeTime = new Label("Charge Time");
+		Label ChargeTime = new Label(StringConstants.Charge_Time);
 		ChargeTime.addStyleName("erp-control-label");
 		gridLayout.addComponent(ChargeTime, 2, 1);
 		ChargeTimeLabel = new Label();
 		ChargeTimeLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(ChargeTimeLabel, 3, 1);
 
-		Label Amount = new Label("Amount");
+		Label Amount = new Label(StringConstants.AMOUNT);
 		Amount.addStyleName("erp-control-label");
 		gridLayout.addComponent(Amount, 0, 2);
 		AmountLabel = new Label();
 		AmountLabel.addStyleName("erp-form-control");
 		gridLayout.addComponent(AmountLabel, 1, 2);
 
-		Label Currency = new Label("Currency");
+		Label Currency = new Label(StringConstants.Currency);
 		Currency.addStyleName("erp-control-label");
 		gridLayout.addComponent(Currency, 2, 2);
 		CurrencyLabel = new Label();
@@ -241,12 +242,12 @@ public class ComodityCostConfirmView extends CustomComponent {
 		pricetable.setWidth("100%");
 		pricetable.setCaption("Price Detail");
 		pricetable.addStyleName("erp-table erp-table-striped erp-mb-10");
-		pricetable.setColumnHeader("componentName", "Component Name");
-		pricetable.setColumnHeader("componentDetail", "Formula");
-		pricetable.setColumnHeader("uom", "UOM");
-		pricetable.setColumnHeader("precision", "Precision");
-		pricetable.setColumnHeader("value", "Unit Value");
-		pricetable.setColumnHeader("totalValue", "Total Value");
+		pricetable.setColumnHeader("componentName", StringConstants.COMPONENT_NAME);
+		pricetable.setColumnHeader("componentDetail", StringConstants.Formula);
+		pricetable.setColumnHeader("uom", StringConstants.UOM);
+		pricetable.setColumnHeader("precision", StringConstants.PRECISION);
+		pricetable.setColumnHeader("value", StringConstants.Unit_Value);
+		pricetable.setColumnHeader("totalValue", StringConstants.Total_Value);
 
 		pricetable.addStyleName("components-inside");
 
@@ -332,7 +333,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 			linesTypical[3] = new Label(typicalValue.getPrecision().toString());
 			linesTypical[4] = new Label();
 			linesTypical[5] = new Label();
-			Button componentDetail = new Button("Detail");
+			Button componentDetail = new Button(StringConstants.Detail);
 			componentDetail.addStyleName("erp-txt-blue link");
 			componentDetail.setEnabled(false);
 			componentDetail.addClickListener(e -> {

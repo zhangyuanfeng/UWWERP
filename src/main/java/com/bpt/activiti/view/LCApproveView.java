@@ -12,6 +12,7 @@ import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.LCResourceService;
 import com.bpt.util.NumberUtils;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -88,57 +89,57 @@ public class LCApproveView extends CustomComponent {
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
-		Label Imported = new Label("Import/Export");
+		Label Imported = new Label(StringConstants.Import_Export);
 		ImportedLabel = new Label();
 
-		Label RequestDate = new Label("Request Date");
+		Label RequestDate = new Label(StringConstants.Request_Date);
 		RequestDateLabel = new Label();
 
-		Label Status = new Label("L/C Status");
+		Label Status = new Label(StringConstants.Lc_status);
 		StatusLabel = new Label();
 
-		Label SightUsance = new Label("Sight/Usance");
+		Label SightUsance = new Label(StringConstants.Sight_Usance);
 		SightUsanceLabel = new Label();
 
-		Label ApplicationRule = new Label("Applicable Rule");
+		Label ApplicationRule = new Label(StringConstants.Applicable_Rule);
 		ApplicationRuleLabel = new Label();
 
-		Label settlementTimes = new Label("Settlement Times");
+		Label settlementTimes = new Label(StringConstants.Settlement_Times);
 		settlementTimesLabel = new Label();
 
-		Label Applicant = new Label("Applicant");
+		Label Applicant = new Label(StringConstants.Applicant);
 		ApplicantLabel = new Label();
 
-		Label Beneficiary = new Label("Beneficiary");
+		Label Beneficiary = new Label(StringConstants.Beneficiary);
 		BeneficiaryLabel = new Label();
 
-		Label ReImbursement = new Label("TT Reimbursement Allowed");
+		Label ReImbursement = new Label(StringConstants.TT_Reimbursement_Allowed);
 		ReImbursementLabel = new Label();
 
-		Label AdvisingBank = new Label("Advising Bank");
+		Label AdvisingBank = new Label(StringConstants.Advising_Bank);
 		AdvisingBankLabel = new Label();
 
-		Label NegotiatingBank = new Label("Negotiating Bank");
+		Label NegotiatingBank = new Label(StringConstants.Negotiating_Bank);
 		NegotiatingBankLabel = new Label();
 
-		Label AvailableBy = new Label("Available By");
+		Label AvailableBy = new Label(StringConstants.Available_By);
 		AvailableByLabel = new Label();
 
-		Label ExpiryDate = new Label("Date of Expiry");
+		Label ExpiryDate = new Label(StringConstants.Date_of_Expiry);
 		ExpiryDateLabel = new Label();
 
-		Label PlaceOfExpiry = new Label("Place of Expiry");
+		Label PlaceOfExpiry = new Label(StringConstants.Place_of_Expiry);
 		PlaceOfExpiryLabel = new Label();
 
 		HorizontalLayout LCAmountLayout = new HorizontalLayout();
 
-		Label LCAmount = new Label("L/C Amount");
+		Label LCAmount = new Label(StringConstants.LC_Amount);
 		LCAmountLabel = new Label();
 
-		Label PositiveTolerance = new Label("Amount Positive Tolerance %");
+		Label PositiveTolerance = new Label(StringConstants.APT);
 		PositiveToleranceLabel = new Label();
 
-		Label NegativeTolerance = new Label("Amount Negative Tolerance %");
+		Label NegativeTolerance = new Label(StringConstants.ANT);
 		NegativeToleranceLabel = new Label();
 
 		LCAmountLayout.addComponent(LCAmountLabel);
@@ -151,34 +152,34 @@ public class LCApproveView extends CustomComponent {
 		Label percent = new Label("%");
 		LCAmountLayout.addComponent(percent);
 
-		Label LCAmountCalculation = new Label("L/C Amount Calculation");
+		Label LCAmountCalculation = new Label(StringConstants.LC_Amount_Calculation);
 		LCAmountCalculationLabel = new Label();
 
-		Label LCCurrency = new Label("L/C Currency");
+		Label LCCurrency = new Label(StringConstants.LC_Currency);
 		LCCurrencyLabel = new Label();
 
-		Label UsanceDays = new Label("Usance Days");
+		Label UsanceDays = new Label(StringConstants.Usance_Days);
 		UsanceDaysLabel = new Label();
 
-		Label AnnualInterestRate = new Label("Usance interest rate per annum");
+		Label AnnualInterestRate = new Label(StringConstants.UIRPA);
 		AnnualInterestRateLabel = new Label();
 
-		Label DocPresentationDays = new Label("Presentation");
+		Label DocPresentationDays = new Label(StringConstants.Presentation);
 		DocPresentationDaysLabel = new Label();
 
-		Label Presentation = new Label("Presentation Days");
+		Label Presentation = new Label(StringConstants.Presentation_Days);
 		PresentationLabel = new Label();
 
-		Label PresentationBasis = new Label("Presentation Basis");
+		Label PresentationBasis = new Label(StringConstants.Presentation_Basis);
 		PresentationBasisLabel = new Label();
 
-		Label PartialShipmentAllowed = new Label("Partial Shipment Allowed");
+		Label PartialShipmentAllowed = new Label(StringConstants.Partial_Shipment_Allowed);
 		PartialShipmentAllowedLabel = new Label();
 
-		Label TranshipmentAllowed = new Label("Transhipment Allowed");
+		Label TranshipmentAllowed = new Label(StringConstants.Transhipment_Allowed);
 		TranshipmentAllowedLabel = new Label();
 
-		Label LatestShipmentDate = new Label("Latest Shipment Date");
+		Label LatestShipmentDate = new Label(StringConstants.Latest_Shipment_Date);
 		LatestShipmentDateLabel = new Label();
 
 		gridLayout.addComponent(Imported, 0, 0);
@@ -244,7 +245,7 @@ public class LCApproveView extends CustomComponent {
 		HorizontalLayout detailsLayout = new HorizontalLayout();
 		mainLayout.addComponents(detailsLayout);
 
-		Label detailLabel = new Label("L/C Resource Detail:");
+		Label detailLabel = new Label(StringConstants.LC_Resource_Detail);
 		detailsLayout.addComponent(detailLabel);
 		detailsLayout.setExpandRatio(detailLabel, 1.0f);
 		detailsLayout.setComponentAlignment(detailLabel, Alignment.MIDDLE_LEFT);
@@ -254,7 +255,7 @@ public class LCApproveView extends CustomComponent {
 		HorizontalLayout financeLayout = new HorizontalLayout();
 		mainLayout.addComponents(financeLayout);
 
-		Label financeLabel = new Label("Finance:");
+		Label financeLabel = new Label(StringConstants.Finance);
 		financeLayout.addComponent(financeLabel);
 		financeLayout.setExpandRatio(financeLabel, 1.0f);
 		financeLayout.setComponentAlignment(financeLabel, Alignment.MIDDLE_LEFT);
@@ -265,19 +266,19 @@ public class LCApproveView extends CustomComponent {
 		financeGrid.setSpacing(true);
 		financeGrid.setWidth("100%");
 
-		Label LCReference = new Label("L/C Ref.");
+		Label LCReference = new Label(StringConstants.LC_Reference);
 		LCReferenceLabel = new Label();
 
-		Label LCDesc = new Label("L/C Short Desc.");
+		Label LCDesc = new Label(StringConstants.LC_SHORT_DESC);
 		LCDescLabel = new Label();
 
-		Label LCType = new Label("L/C Type");
+		Label LCType = new Label(StringConstants.LC_Type);
 		LCTypeLabel = new Label();
 
-		Label IssuingBank = new Label("Issuing Bank");
+		Label IssuingBank = new Label(StringConstants.Issuing_Bank);
 		IssuingBankLabel = new Label();
 
-		Label LCDate = new Label("Date of Issue");
+		Label LCDate = new Label(StringConstants.Date_of_Issue);
 		LCDateLabel = new Label();
 
 		financeGrid.addComponent(LCReference, 0, 0);
@@ -299,12 +300,12 @@ public class LCApproveView extends CustomComponent {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-		table.setColumnHeader("contractRef","Contract Ref");
+		table.setColumnHeader("contractRef",StringConstants.CONTRACT_REFERENCE);
 		//		table.setColumnHeader("resourceRef","Resource Ref");
-		table.setColumnHeader("quantity","Total Quantity");
-		table.setColumnHeader("allquantity","Quantity");
-		table.setColumnHeader("price","Provisional Price");
-		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
+		table.setColumnHeader("quantity",StringConstants.Total_Quantity);
+		table.setColumnHeader("allquantity",StringConstants.QUANTITY);
+		table.setColumnHeader("price",StringConstants.Provisional_Price);
+		table.setColumnHeader("ppCalculation",StringConstants.PPC);
 		//		table.setColumnHeader("totalamount","Total Amount");
 		//		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 
