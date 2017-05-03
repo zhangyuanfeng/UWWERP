@@ -189,6 +189,7 @@ public class AddContractInvoiceOffsetWindow extends Window {
 	private void initUI() {
 
 		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout.setWidth("1000px");
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 
