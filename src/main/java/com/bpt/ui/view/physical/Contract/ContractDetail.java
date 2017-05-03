@@ -17,6 +17,7 @@ import com.bpt.ui.view.physical.Contract.Parameter.ContractDetailParameterView;
 import com.bpt.ui.view.physical.Contract.Payment.ContractPaymentView;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ContractPriceCenterView;
 import com.bpt.ui.view.physical.Contract.loi.LoiView;
+import com.bpt.ui.view.physical.Contract.process.ProcessView;
 import com.bpt.ui.view.physical.Contract.transfer.BLTransferView;
 import com.constant.ItemConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -61,11 +62,14 @@ public class ContractDetail extends TabSheet implements BaseView {
 
 	private BLTransferView transferView;
 
+	private ProcessView processView;
+
 	public ContractDetail(@Autowired ApplicationContext context) {
 		setSizeFull();
-		// setCaption("Contract Book");
 		addStyleName("erp-tabs2");
 
+		processView = context.getBean(ProcessView.class);
+		addTab(processView);
 		mainSheet = context.getBean(ContractDetailMainView.class);
 		addTab(mainSheet);
 		contractDetailEventView = context.getBean(ContractDetailEventView.class);
@@ -92,6 +96,7 @@ public class ContractDetail extends TabSheet implements BaseView {
 		addTab(contractDetailLandBillingView);
 		transferView = context.getBean(BLTransferView.class);
 		addTab(transferView);
+
 	}
 
 	private void setTabVisible(boolean isVisible) {
@@ -130,6 +135,9 @@ public class ContractDetail extends TabSheet implements BaseView {
 
 				TabSheet tabsheet = event.getTabSheet();
 				String caption = tabsheet.getSelectedTab().getCaption();
+				if (caption.equals("Process")) {
+					processView.initData(contractItem);
+				}
 				if (caption.equals("Main")) {
 					mainSheet.initDate(contractItem);
 				}
@@ -253,6 +261,14 @@ public class ContractDetail extends TabSheet implements BaseView {
 
 	public void setContractPriceCenterView(ContractPriceCenterView contractPriceCenterView) {
 		this.contractPriceCenterView = contractPriceCenterView;
+	}
+
+	public ProcessView getProcessView() {
+		return processView;
+	}
+
+	public void setProcessView(ProcessView processView) {
+		this.processView = processView;
 	}
 
 	@Override
