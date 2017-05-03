@@ -64,7 +64,7 @@ public class NoticeDebetFile {
 		map.put("invoiceList", invoiceList);
 		
 		List<Map<String, String>> invoiceTmpList = new ArrayList<>();
-		invoiceList.put("resourceList", invoiceTmpList);
+		invoiceList.put("invoiceList", invoiceTmpList);
 		
 		String currency = "";
 		List<NoticeDebetDetail> detailList = noticeDebetDetailService.findByNoticeDebet(noticeDebet);
