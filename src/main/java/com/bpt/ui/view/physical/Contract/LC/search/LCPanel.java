@@ -96,6 +96,7 @@ public class LCPanel extends CustomComponent {
 		});
 		addLC.addClickListener(e -> {
 			AddLCWindow addLCWindow = new AddLCWindow(context, lcView);
+			addLCWindow.initDate(null);
 			addLCWindow.setWidth("1200");
 			UI.getCurrent().addWindow(addLCWindow);
 		});
