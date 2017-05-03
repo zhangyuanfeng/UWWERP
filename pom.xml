@@ -226,11 +226,13 @@
 			<artifactId>opensaml-saml-api</artifactId>
 			<version>3.1.1</version>
 		</dependency>
+		<!-- 
 		<dependency>
 			<groupId>io.searchbox</groupId>
 			<artifactId>jest-common</artifactId>
 			<version>2.0.3</version>
 		</dependency>
+		-->
 		<dependency>
 			<groupId>org.seleniumhq.selenium</groupId>
 			<artifactId>selenium-leg-rc</artifactId>

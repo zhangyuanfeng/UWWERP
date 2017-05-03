@@ -1425,9 +1425,7 @@ public class ContractApproveView extends CustomComponent {
 				provisionalPriceTable.addGeneratedColumn("action", new ColumnGenerator() {
 					@Override
 					public Object generateCell(final Table source, final Object itemId, Object columnId) {
-						
-						
-						
+
 						ContractResourcePrice elementData = (ContractResourcePrice) itemId;
 						
 						HorizontalLayout operationLayout = new HorizontalLayout();
@@ -1441,8 +1439,8 @@ public class ContractApproveView extends CustomComponent {
 							UI.getCurrent().addWindow(editPriceComponentWindow);
 						});
 
-						viewButton.setStyleName("link");
-						operationLayout.addComponents(viewButton);
+						editButton.setStyleName("link");
+						operationLayout.addComponents(editButton);
 
 						return operationLayout;
 					}

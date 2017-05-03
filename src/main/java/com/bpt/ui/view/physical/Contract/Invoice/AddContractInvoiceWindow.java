@@ -79,7 +79,7 @@ import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
-import io.searchbox.action.Action;
+//import io.searchbox.action.Action;
 
 @SuppressWarnings("serial")
 public class AddContractInvoiceWindow extends Window implements InvoiceSelect, LinkInvoiceSelect {
