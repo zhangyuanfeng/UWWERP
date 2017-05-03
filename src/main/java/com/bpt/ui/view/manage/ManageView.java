@@ -5,6 +5,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.user.UserMemberType;
+import com.constant.StringConstants;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -70,7 +71,7 @@ public class ManageView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Data Manage";
+		return StringConstants.Data_Manage;
 	}
 
 	@Override

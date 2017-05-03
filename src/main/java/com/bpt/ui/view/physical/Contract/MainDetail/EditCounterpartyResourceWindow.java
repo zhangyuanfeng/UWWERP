@@ -12,6 +12,7 @@ import com.bpt.entity.Item;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.HorizontalLayout;
@@ -48,9 +49,9 @@ public class EditCounterpartyResourceWindow extends Window {
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 
-		Commodity = new Label("Commodity:");
+		Commodity = new Label(StringConstants.COMMODITY);
 		mainLayout.addComponent(Commodity);
-		Barnd = new Label("Brand:");
+		Barnd = new Label(StringConstants.Brand);
 		mainLayout.addComponent(Barnd);
 
 		table = new Table();
@@ -58,13 +59,13 @@ public class EditCounterpartyResourceWindow extends Window {
 		container = new BeanItemContainer<Contractresource>(Contractresource.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("resourceRef", "Resource #");
-		table.setColumnHeader("counterParty", "Counter Party");
-		table.setColumnHeader("loadPeriod", "Laycan Period");
-		table.setColumnHeader("unloadDate", "Latest Arrival Date");
-		table.setColumnHeader("quantity", "Qty");
-		table.setColumnHeader("balQty", "Bal Qty");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("loadPeriod", StringConstants.Laycan_Period);
+		table.setColumnHeader("unloadDate", StringConstants.Latest_Arrival_Date);
+		table.setColumnHeader("quantity", StringConstants.Qty);
+		table.setColumnHeader("balQty", StringConstants.BAL_Quantity);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 

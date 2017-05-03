@@ -146,14 +146,14 @@ public class ApprovePriceViewWindow extends Window {
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 
-		PriceDetailLayer = new Label("Commodity Cost Detail: ");
+		PriceDetailLayer = new Label(StringConstants.Commodity_Cost_Detail);
 		mainLayout.addComponent(PriceDetailLayer);
 		mainLayout.setComponentAlignment(PriceDetailLayer, Alignment.BOTTOM_CENTER);
 
 		HorizontalLayout actionLayout = new HorizontalLayout();
 		mainLayout.addComponent(actionLayout);
 
-		Label newCost = new Label("Create a new: ");
+		Label newCost = new Label(StringConstants.Create_a_new);
 		newCost.addStyleName("erp-form-label");
 		
 		actionLayout.addComponent(newCost);
@@ -175,7 +175,7 @@ public class ApprovePriceViewWindow extends Window {
 		HorizontalLayout paymentModeLayout = new HorizontalLayout();
 		mainLayout.addComponent(paymentModeLayout);
 
-		Label paymentMode = new Label("Payment Mode: ");
+		Label paymentMode = new Label(StringConstants.Payment_Mode);
 		paymentMode.addStyleName("erp-form-label");
 		paymentModeLayout.addComponent(paymentMode);
 
@@ -207,15 +207,15 @@ public class ApprovePriceViewWindow extends Window {
 
 		pricetable = new Table();
 		pricetable.setWidth("100%");
-		pricetable.setCaption("Price Detail");
+		pricetable.setCaption(StringConstants.Price_Detail);
 
 		pricetable.addStyleName("erp-table erp-table-striped erp-mb-10");
-		pricetable.setColumnHeader("componentName", "Component Name");
-		pricetable.setColumnHeader("componentDetail", "Formula");
-		pricetable.setColumnHeader("uom", "UOM");
-		pricetable.setColumnHeader("precision", "Precision");
-		pricetable.setColumnHeader("value", "Unit Value");
-		pricetable.setColumnHeader("totalValue", "Total Value");
+		pricetable.setColumnHeader("componentName", StringConstants.COMPONENT_NAME);
+		pricetable.setColumnHeader("componentDetail", StringConstants.Formula);
+		pricetable.setColumnHeader("uom", StringConstants.UOM);
+		pricetable.setColumnHeader("precision", StringConstants.PRECISION);
+		pricetable.setColumnHeader("value", StringConstants.Unit_Value);
+		pricetable.setColumnHeader("totalValue", StringConstants.Total_Value);
 
 		pricetable.addStyleName("components-inside");
 
@@ -232,7 +232,7 @@ public class ApprovePriceViewWindow extends Window {
 		TotalPrice = new Label();
 		mainLayout.addComponent(TotalPrice);
 
-		apply = new Button("Apply");
+		apply = new Button(StringConstants.Apply);
 		apply.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(apply);
 		mainLayout.setComponentAlignment(apply, Alignment.MIDDLE_CENTER);
@@ -265,7 +265,7 @@ public class ApprovePriceViewWindow extends Window {
 			linesTypical[3] = new Label(typicalValue.getPrecision().toString());
 			linesTypical[4] = new Label();
 			linesTypical[5] = new Label();
-			Button componentDetail = new Button("Detail");
+			Button componentDetail = new Button(StringConstants.Detail);
 			componentDetail.setEnabled(false);
 			componentDetail.addClickListener(e -> {
 				ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(

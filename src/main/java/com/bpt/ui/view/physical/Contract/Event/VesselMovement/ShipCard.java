@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Event.VesselMovement;
 
 import com.bpt.entity.Ship;
+import com.constant.StringConstants;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
@@ -50,14 +51,14 @@ public class ShipCard extends CustomComponent {
 		commodityInfo.setWidth("100%");
 
 		// ************* Line 1 *****************		
-		Label shipLabel = new Label("Ship:");
+		Label shipLabel = new Label(StringConstants.SHIP_NAME);
 		shipLabel.addStyleName("erp-control-label");
 		shipValue = new Label();
 		shipValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(shipLabel, 0, 0);
 		commodityInfo.addComponent(shipValue, 1, 0);
 		
-		Label imoLabel = new Label("IMO Number:");
+		Label imoLabel = new Label(StringConstants.SHIP_IMO);
 		imoLabel.addStyleName("erp-control-label");
 		imoValue = new Label();
 		imoValue.addStyleName("erp-form-control");
@@ -65,14 +66,14 @@ public class ShipCard extends CustomComponent {
 		commodityInfo.addComponent(imoValue, 3, 0);
 
 		// ************* Line 2 *****************
-		Label dwtLabel = new Label("DWT:");
+		Label dwtLabel = new Label(StringConstants.DWT);
 		dwtLabel.addStyleName("erp-control-label");
 		dwtValue = new Label();
 		dwtValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(dwtLabel, 0, 1);
 		commodityInfo.addComponent(dwtValue, 1, 1);
 
-		Label kellHeightLabel = new Label("keel height:");
+		Label kellHeightLabel = new Label(StringConstants.KEEL_HEIGHT);
 		kellHeightLabel.addStyleName("erp-control-label");
 		kellHeightValue = new Label();
 		kellHeightValue.addStyleName("erp-form-control");

@@ -21,6 +21,8 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
+import com.thoughtworks.selenium.webdriven.commands.Submit;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -78,7 +80,7 @@ public class AddLCAmendResourceWindow  extends Window{
 		HorizontalLayout serachLayout = new HorizontalLayout();
 		mainLayout.addComponent(serachLayout);	
 		
-		Label contractRef = new Label("Contract Ref　");
+		Label contractRef = new Label(StringConstants.CONTRACT_REFERENCE);
 		contractComboBox = new ComboBox();
 		BeanItemContainer<Contract> contractContainer = new BeanItemContainer<Contract>(Contract.class);
 		List<Contract> list = contractService.findAll();
@@ -97,7 +99,7 @@ public class AddLCAmendResourceWindow  extends Window{
 		Label space1 = new Label("");
 		space1.setWidth("20px");
 		
-		Label resourceRef = new Label("Resource Ref　");
+		Label resourceRef = new Label(StringConstants.RESOURCE_REF);
 		TextField resourceRefValue = new TextField();
 		Button search = new Button("Search");
 		search.addStyleName("erp-btn erp-primary");
@@ -139,12 +141,12 @@ public class AddLCAmendResourceWindow  extends Window{
 		
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setColumnHeader("select","Select");	
-		table.setColumnHeader("contractRef","Contract Ref");
-		table.setColumnHeader("resourceRef","Resource Ref");
-		table.setColumnHeader("band","Commodity");
-		table.setColumnHeader("quantity","Total Quantity");
-		table.setColumnHeader("balquantity","Balance Quantity");
+		table.setColumnHeader("select",StringConstants.Select);	
+		table.setColumnHeader("contractRef",StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("resourceRef",StringConstants.RESOURCE_REF);
+		table.setColumnHeader("band",StringConstants.Commodity_Ref);
+		table.setColumnHeader("quantity",StringConstants.Total_Quantity);
+		table.setColumnHeader("balquantity",StringConstants.BAL_Quantity);
 		
 		table.setPageLength(3);
 		
@@ -159,7 +161,7 @@ public class AddLCAmendResourceWindow  extends Window{
 		
 		mainLayout.addComponent(table);	
 		// 提交
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-primary");
 		submit.setWidth("100px");
 		

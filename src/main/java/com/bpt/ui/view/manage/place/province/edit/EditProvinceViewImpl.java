@@ -293,7 +293,7 @@ public class EditProvinceViewImpl extends CustomComponent implements BaseView, E
 
 	@Override
 	public String getPathName() {
-		return "Province details";
+		return StringConstants.Province_details;
 	}
 
 	@Override

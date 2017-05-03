@@ -64,7 +64,7 @@ public class CreatePriceTemplateWindowImpl extends Window implements CreatePrice
 
 	public void initUI() {
 
-		setCaption("Add Price Template");
+		setCaption(StringConstants.ADD_PRICE_TEMPLATE);
 		center();
 		setModal(true);
 
@@ -168,7 +168,7 @@ public class CreatePriceTemplateWindowImpl extends Window implements CreatePrice
 		precisionLayout.addComponent(precision);
 
 		//
-		submit = new Button("submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
@@ -290,7 +290,6 @@ public class CreatePriceTemplateWindowImpl extends Window implements CreatePrice
 
 	public void refreshPriceFormula(String formula) {
 		componentDetail.setValue(formula);
-		;
 	}
 
 }

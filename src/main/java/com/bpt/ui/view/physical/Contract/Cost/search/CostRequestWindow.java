@@ -167,7 +167,7 @@ public class CostRequestWindow extends Window {
 		setModal(true);
 		center();
 		setWidth("1000px");
-		setCaption("Set Condition");
+		setCaption(StringConstants.Set_Condition);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -197,19 +197,19 @@ public class CostRequestWindow extends Window {
 		gridLayout.addComponent(resourceRefValue, 1, 0);
 
 		// 合同号
-		Label contractRefLabel = new Label("Contract Ref");
+		Label contractRefLabel = new Label(StringConstants.CONTRACT_REFERENCE);
 		gridLayout.addComponent(contractRefLabel, 2, 0);
 		contractRefValue = new TextField();
 		gridLayout.addComponent(contractRefValue, 3, 0);
 
 		// 发票号
-		Label invoiceRefLabel = new Label("Invoice Ref");
+		Label invoiceRefLabel = new Label(StringConstants.Invoice_Ref);
 		gridLayout.addComponent(invoiceRefLabel, 4, 0);
 		invoiceRefValue = new TextField();
 		gridLayout.addComponent(invoiceRefValue, 5, 0);
 
 		// 结算方
-		Label settlementPartyLabel = new Label("settlement party");
+		Label settlementPartyLabel = new Label(StringConstants.SETTLEMENT_PARTY);
 		gridLayout.addComponent(settlementPartyLabel, 0, 1);
 		settlementPartyValue = new ComboBox();
 		settlementPartyContainer = new BeanItemContainer<Company>(Company.class);
@@ -219,7 +219,7 @@ public class CostRequestWindow extends Window {
 		gridLayout.addComponent(settlementPartyValue, 1, 1);
 
 		// 业务员
-		Label operationUserLabel = new Label("Operation user");
+		Label operationUserLabel = new Label(StringConstants.OPERATION_USER);
 		gridLayout.addComponent(operationUserLabel, 2, 1);
 		operationUserValue = new ComboBox();
 		operationUserContainer = new BeanItemContainer<User>(User.class);
@@ -228,7 +228,7 @@ public class CostRequestWindow extends Window {
 		gridLayout.addComponent(operationUserValue, 3, 1);
 
 		// 费用状态
-		Label costTypeLabel = new Label("Cost type");
+		Label costTypeLabel = new Label(StringConstants.Cost_Type);
 		gridLayout.addComponent(costTypeLabel, 4, 1);
 		costTypeValue = new ComboBox();
 		costTypeContainer = new BeanItemContainer<Item>(Item.class);
@@ -238,18 +238,18 @@ public class CostRequestWindow extends Window {
 		gridLayout.addComponent(costTypeValue, 5, 1);
 
 		// 申请时间段
-		Label applyFromDateLabel = new Label("Apply from date");
+		Label applyFromDateLabel = new Label(StringConstants.Apply_From_Date);
 		gridLayout.addComponent(applyFromDateLabel, 0, 2);
 		applyFromDateValue = new DateField();
 		gridLayout.addComponent(applyFromDateValue, 1, 2);
 
-		Label applyToDateLabel = new Label("Apply to date");
+		Label applyToDateLabel = new Label(StringConstants.Apply_To_Date);
 		gridLayout.addComponent(applyToDateLabel, 2, 2);
 		applyToDateValue = new DateField();
 		gridLayout.addComponent(applyToDateValue, 3, 2);
 
 		// 船名
-		Label vesselNameLabel = new Label("Name of vessel");
+		Label vesselNameLabel = new Label(StringConstants.NAMEA_OF_VESSEL);
 		gridLayout.addComponent(vesselNameLabel, 4, 2);
 		vesselNameValue = new ComboBox();
 		shipContainer = new BeanItemContainer<Ship>(Ship.class);

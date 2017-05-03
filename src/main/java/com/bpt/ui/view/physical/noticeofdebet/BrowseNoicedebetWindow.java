@@ -59,7 +59,7 @@ public class BrowseNoicedebetWindow extends Window{
 	}
 	
 	public void initUI(){
-		setCaption("Browse Debet");
+		setCaption(StringConstants.Browse_Debet);
 		setWidth("800px");
 		center();
 		setModal(true);

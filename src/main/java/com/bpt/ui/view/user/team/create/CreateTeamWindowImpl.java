@@ -121,7 +121,7 @@ public class CreateTeamWindowImpl extends Window implements CreateTeamWindow {
 
 		setContent(mainLayout);
 
-		setCaption("Add Team");
+		setCaption(StringConstants.ADD_TEAM);
 		center();
 		setModal(true);
 	}

@@ -111,7 +111,7 @@ public class PreInsuranceSearch extends CustomComponent {
 
 				if (StringUtils.isTrimEmpty(response.getPreInsuranced())) {
 					// 按钮
-					Button confirmButton = new Button("Confirm");
+					Button confirmButton = new Button(StringConstants.Confirm);
 					confirmButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(confirmButton);
 
@@ -145,12 +145,12 @@ public class PreInsuranceSearch extends CustomComponent {
 		container = new BeanItemContainer<>(PreInsuranceResponse.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("resourceRef", "Resource Ref.");
-		table.setColumnHeader("vesselName", "Vessel Name");
-		table.setColumnHeader("insuranceCover", "Insurance Cover");
-		table.setColumnHeader("insuredAmount", "Insured Amount");
-		table.setColumnHeader("preInsuranced", "Pre-Insuranced");
-		table.setColumnHeader("createDate", "Create Date");
+		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("vesselName", StringConstants.NAMEA_OF_VESSEL);
+		table.setColumnHeader("insuranceCover", StringConstants.Insurance_Cover);
+		table.setColumnHeader("insuredAmount", StringConstants.Insurance_Amount);
+		table.setColumnHeader("preInsuranced", StringConstants.Pre_Insuranced);
+		table.setColumnHeader("createDate", StringConstants.Creat_Date);
 		table.setColumnHeader("action", StringConstants.ACTION);
 
 		// 控制排序，与字段

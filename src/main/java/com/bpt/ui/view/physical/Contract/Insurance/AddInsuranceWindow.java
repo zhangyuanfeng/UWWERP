@@ -27,6 +27,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -93,7 +94,7 @@ public class AddInsuranceWindow extends Window {
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("80%");
 		
-		Label insuranceRef = new Label("Insurance Ref."); 
+		Label insuranceRef = new Label(StringConstants.INSURANCE_REF); 
 		insuranceRefValue = new TextField();
 		insuranceRefValue.setRequired(true);
 		insuranceRefValue.setRequiredError("Insurance Ref. can not be null.");
@@ -110,7 +111,7 @@ public class AddInsuranceWindow extends Window {
 			}
 		});
 
-		Label resource = new Label("Resource");
+		Label resource = new Label(StringConstants.RESOURCE_REF);
 		resourceValue = new ComboBox();
 		resourceContainer = new BeanItemContainer<Contractresource>(Contractresource.class);
 		resourceValue.setContainerDataSource(resourceContainer);
@@ -118,10 +119,10 @@ public class AddInsuranceWindow extends Window {
 		resourceValue.setItemCaptionPropertyId("resourceRef");
 		resourceValue.setNullSelectionAllowed(false);
 		
-		Label issueDate = new Label("Issue Date");
+		Label issueDate = new Label(StringConstants.ISSUE_DATE);
 		issueDateValue = new DateField();
 		
-		Label company = new Label("Company");
+		Label company = new Label(StringConstants.DEPARTMENT_COMPANY);
 		companyValue = new ComboBox();
 		BeanItemContainer<Company> companyContainer = new BeanItemContainer<Company>(Company.class);
 		companyContainer.addAll(companyService.findByCompanyTypeId(ItemConstants.ITEM_INSURANCE, null).getContent());
@@ -130,7 +131,7 @@ public class AddInsuranceWindow extends Window {
 		companyValue.setItemCaptionPropertyId("companyCode");
 		companyValue.setNullSelectionAllowed(false);
 		
-		Label resourceCost = new Label("Resource Cost");
+		Label resourceCost = new Label(StringConstants.Resource_Cost);
 		resourceCostValue = new ComboBox();
 		resourceCostContainer = new BeanItemContainer<ContractCostVo>(ContractCostVo.class);
 		resourceCostValue.setContainerDataSource(resourceCostContainer);
@@ -144,7 +145,7 @@ public class AddInsuranceWindow extends Window {
 //		insuranceCostValue.setNullSelectionAllowed(false);
 //		gridLayout.addComponent(insuranceCostValue, 1, 6);
 
-		Label ratio = new Label("Ratio"); 
+		Label ratio = new Label(StringConstants.Ratio); 
 		
 		HorizontalLayout ratioLayout = new HorizontalLayout();
 		ratioValue = new TextField();
@@ -157,14 +158,14 @@ public class AddInsuranceWindow extends Window {
 		ratioLayout.addComponent(symbol);
 		ratioLayout.setComponentAlignment(symbol, Alignment.MIDDLE_LEFT);
 		
-		Label fee = new Label("Fee"); 
+		Label fee = new Label(StringConstants.Fee); 
 		feeValue = new TextField();
 		feeValue.setEnabled(false);
 		
-		Label paymentDate = new Label("Payment Date");
+		Label paymentDate = new Label(StringConstants.Payment_Date);
 		paymentDateValue = new DateField();
 		
-		Label status = new Label("Insurance Status");
+		Label status = new Label(StringConstants.Insurance_Status);
 		statusValue = new ComboBox();
 		ItemGroup itemGroup = new ItemGroup();
 		itemGroup.setId(ItemConstants.GROUP_INSURANCE_STATUS);
@@ -196,7 +197,7 @@ public class AddInsuranceWindow extends Window {
 		gridLayout.addComponent(statusValue, 1, 8);
 		
 		// 提交
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
 		//submit.setWidth("100px");
 

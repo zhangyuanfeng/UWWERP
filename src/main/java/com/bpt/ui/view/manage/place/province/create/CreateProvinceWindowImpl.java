@@ -135,7 +135,7 @@ public class CreateProvinceWindowImpl extends Window implements CreateProvinceWi
 	}
 
 	private void initUI() {
-		setCaption("Add Province");
+		setCaption(StringConstants.Add_Province);
 		center();
 		setModal(true);
 		

@@ -231,7 +231,7 @@ public class EditDepartmentViewImpl extends CustomComponent implements BaseView,
 
 	@Override
 	public String getPathName() {
-		return "Department details";
+		return StringConstants.Department_details;
 	}
 
 	@Override

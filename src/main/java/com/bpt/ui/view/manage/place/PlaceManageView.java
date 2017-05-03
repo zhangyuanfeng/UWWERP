@@ -9,6 +9,7 @@ import com.bpt.ui.view.manage.place.city.query.QueryCitySheetImpl;
 import com.bpt.ui.view.manage.place.country.query.QueryCountrySheetImpl;
 import com.bpt.ui.view.manage.place.place.query.QueryPlaceSheetImpl;
 import com.bpt.ui.view.manage.place.province.query.QueryProvinceSheetImpl;
+import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -57,7 +58,7 @@ public class PlaceManageView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Place";
+		return StringConstants.Place;
 	}
 
 	@Override

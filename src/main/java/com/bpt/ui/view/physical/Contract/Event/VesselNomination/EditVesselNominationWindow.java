@@ -12,6 +12,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.service.ContractresourceService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Event.ContractDetailEventView;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -54,7 +55,7 @@ public class EditVesselNominationWindow  extends Window{
 		mainLayout.addComponent(cardLayout);
 		//mainLayout.setExpandRatio(cardLayout, 1f);
 		
-		submit=new Button("Submit");
+		submit=new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);

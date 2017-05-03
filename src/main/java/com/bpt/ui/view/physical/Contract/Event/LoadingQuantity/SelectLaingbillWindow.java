@@ -18,6 +18,7 @@ import com.bpt.entity.Ladingbill;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.util.NotificationUtil;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.ui.Button;
@@ -137,7 +138,7 @@ public class SelectLaingbillWindow extends Window {
 		HorizontalLayout totalWeightLayout = new HorizontalLayout();
 		mainLayout.addComponent(totalWeightLayout);
 
-		Label totalWeightLabel = new Label("Resource Total Weight:");
+		Label totalWeightLabel = new Label(StringConstants.Resource_Total_Weight);
 		totalWeightLayout.addComponent(totalWeightLabel);
 		totalWeigth = new Label();
 		totalWeightLayout.addComponent(totalWeigth);
@@ -146,11 +147,11 @@ public class SelectLaingbillWindow extends Window {
 		Table table = buildTable();
 		mainLayout.addComponent(table);
 
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 
-		setCaption("Select Ladingbill");
+		setCaption(StringConstants.Select_Ladingbill);
 		center();
 		setModal(true);
 		setContent(mainLayout);
@@ -166,11 +167,11 @@ public class SelectLaingbillWindow extends Window {
 		templeTable.setContainerDataSource(ladingbillContainer);
 
 		templeTable.setColumnHeader("select", "");
-		templeTable.setColumnHeader("blRef", "BL NO");
-		templeTable.setColumnHeader("issueDate", "BL Date");
-		templeTable.setColumnHeader("weight", "Load Qty");
-		templeTable.setColumnHeader("remainingWeight", "Remaining Weight");
-		templeTable.setColumnHeader("selectWeight", "Select Weight");
+		templeTable.setColumnHeader("blRef", StringConstants.BL_NO);
+		templeTable.setColumnHeader("issueDate", StringConstants.BL_Date);
+		templeTable.setColumnHeader("weight", StringConstants.Load_Qty);
+		templeTable.setColumnHeader("remainingWeight", StringConstants.Remaining_Weight);
+		templeTable.setColumnHeader("selectWeight", StringConstants.Select_Weight);
 		templeTable.setPageLength(5);
 
 		templeTable.addGeneratedColumn("select", new ColumnGenerator() {

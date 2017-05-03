@@ -50,7 +50,7 @@ public class QueryPriceTemplateSheetImpl extends CustomComponent implements Quer
 	}
 	
 	private void initUI(){
-		setCaption("Price Template");
+		setCaption(StringConstants.Price_Template);
 		setSizeFull();
 		
 		// 主布局
@@ -72,13 +72,13 @@ public class QueryPriceTemplateSheetImpl extends CustomComponent implements Quer
 		
 		priceTemplateContainer=new BeanItemContainer<PriceTemplate>(PriceTemplate.class);
 		table.setContainerDataSource(priceTemplateContainer);
-		table.setColumnHeader("templateName","Template Name");
-		table.setColumnHeader("priceType","Price Type");
-		table.setColumnHeader("componentName","Component Name");
-		table.setColumnHeader("componentDetail","Component Detail");
-		table.setColumnHeader("uomType","Uom Type");
-		table.setColumnHeader("precision","Precision");
-		table.setColumnHeader("action","Action");
+		table.setColumnHeader("templateName",StringConstants.TEMPLATE_NAME);
+		table.setColumnHeader("priceType",StringConstants.PRICE_TYPE);
+		table.setColumnHeader("componentName",StringConstants.COMPONENT_NAME);
+		table.setColumnHeader("componentDetail",StringConstants.COMPONENT_DETAIL);
+		table.setColumnHeader("uomType",StringConstants.UOM_TYPE);
+		table.setColumnHeader("precision",StringConstants.PRECISION);
+		table.setColumnHeader("action",StringConstants.ACTION);
 		
 		table.addGeneratedColumn("templateName", new ColumnGenerator() {
 			
@@ -147,7 +147,7 @@ public class QueryPriceTemplateSheetImpl extends CustomComponent implements Quer
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				PriceTemplate priceTemplate=(PriceTemplate) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				Button editButton = new Button("Edit");
+				Button editButton = new Button(StringConstants.EDIT);
 				editButton.addClickListener(e->{
 					UI.getCurrent().getNavigator().navigateTo(EditPriceTemplateViewImpl.EDITPRICETEMPLATE_VIEW);
 					EditPriceTemplateViewImpl view = (EditPriceTemplateViewImpl) UI.getCurrent().getNavigator().getCurrentView();

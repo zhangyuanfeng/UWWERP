@@ -30,6 +30,7 @@ import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -106,7 +107,7 @@ public class BLParameter extends CustomComponent {
 		panel.addBodyContent(table);
 
 		// save按钮
-		save = new Button("Save");
+		save = new Button(StringConstants.SAVE);
 		save.addStyleName("erp-btn erp-dark erp-mr-5");
 		panel.addHeaderComponents(save);
 

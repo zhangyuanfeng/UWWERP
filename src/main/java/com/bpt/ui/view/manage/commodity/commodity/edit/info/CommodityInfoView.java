@@ -188,7 +188,7 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 		typicalValueList.addStyleName("erp-table erp-table-striped");
 		panel.addComponent(typicalValueList);
 		
-		typicalValueList.setColumnHeader("id", "ID");
+		typicalValueList.setColumnHeader("id", StringConstants.Id);
 		typicalValueList.setColumnHeader("commodity", StringConstants.TYPICALVALUE_COMMODITY);
 		typicalValueList.setColumnHeader("priceComponent", StringConstants.TYPICALVALUE_PARAMETERCODE);
 		typicalValueList.setColumnHeader("standardValue", StringConstants.TYPICALVALUE_STANDARDVALUE);
@@ -354,7 +354,7 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Commodity details";
+		return StringConstants.Commodity_details;
 	}
 
 	@Override

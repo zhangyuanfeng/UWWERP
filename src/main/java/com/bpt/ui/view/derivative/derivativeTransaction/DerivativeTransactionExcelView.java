@@ -16,6 +16,8 @@ import com.bpt.util.FileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.TemplateDownload;
+import com.constant.StringConstants;
+import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -85,16 +87,16 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped erp-table-hover");
         // 加入基础字段的列标题
-		table.setColumnHeader("account", "account");
-		table.setColumnHeader("tradeDate", "trade date");
-		table.setColumnHeader("brokerCode", "broker code");
-		table.setColumnHeader("productCode", "product code");
-		table.setColumnHeader("positionType", "position type");
-		table.setColumnHeader("lot", "lot");
-		table.setColumnHeader("price", "price");
-		table.setColumnHeader("tradeType", "trade type");
-		table.setColumnHeader("commission", "commission");
-		table.setColumnHeader("clearingFee", "clearing fee");
+		table.setColumnHeader("account", StringConstants.USER_ACCOUNT);
+		table.setColumnHeader("tradeDate", StringConstants.trade_date);
+		table.setColumnHeader("brokerCode", StringConstants.broker_code);
+		table.setColumnHeader("productCode", StringConstants.product_code);
+		table.setColumnHeader("positionType", StringConstants.position_type);
+		table.setColumnHeader("lot", StringConstants.Lot_No);
+		table.setColumnHeader("price", StringConstants.PRICE);
+		table.setColumnHeader("tradeType", StringConstants.trade_type);
+		table.setColumnHeader("commission", StringConstants.commission);
+		table.setColumnHeader("clearingFee", StringConstants.clearing_fee);
 		
 		table.addContainerProperty("account", Label.class, null);
 		table.addContainerProperty("tradeDate", Label.class, null);
@@ -254,7 +256,7 @@ public class DerivativeTransactionExcelView extends CustomComponent implements B
 
 	@Override
 	public String getPathName() {
-		return "Daily futures trading ";
+		return StringConstants.Daily_futures_trading;
 	}
 
 	@Override

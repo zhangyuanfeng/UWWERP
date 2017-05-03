@@ -9,6 +9,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractresourceService;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.TabSheet;
@@ -34,7 +35,7 @@ public class ContractDetailParameterView extends CustomComponent {
 		contractresourceService = context.getBean(ContractresourceService.class);
 		context.getBean(CommodityTypicalValueService.class);
 
-		setCaption("Parameter");
+		setCaption(StringConstants.Parameter);
 		setSizeFull();
 
 		// 主布局

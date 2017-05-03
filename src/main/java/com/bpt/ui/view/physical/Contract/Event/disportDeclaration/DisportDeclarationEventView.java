@@ -16,6 +16,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.ui.view.physical.Contract.Event.AbstractEventView;
 import com.bpt.util.NotificationUtil;
+import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -83,7 +84,7 @@ public class DisportDeclarationEventView extends AbstractEventView implements Ba
 		setCompositionRoot(mainLayout);
 
 		// 提交
-		submtit = new Button("Sumbit");
+		submtit = new Button(StringConstants.SUBMIT);
 		submtit.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(submtit);
 
@@ -118,7 +119,7 @@ public class DisportDeclarationEventView extends AbstractEventView implements Ba
 
 	@Override
 	public String getPathName() {
-		return "Vessel Nomination";
+		return StringConstants.Vessel_Nomination;
 	}
 
 	@Override

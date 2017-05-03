@@ -165,7 +165,7 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		panel.setHeader(StringConstants.USER_TEAM);
 
 		// 添加团队信息
-		Button selectTeam = new Button("Select Team");
+		Button selectTeam = new Button(StringConstants.Select_Team);
 		selectTeam.addStyleName("erp-btn erp-primary");
 		selectTeam.setIcon(FontAwesome.PLUS);
 		panel.addHeaderBtns(selectTeam);
@@ -193,11 +193,11 @@ public class UserInfoView extends CustomComponent implements BaseView {
 		teamsContainer = new BeanItemContainer<UserMemeber>(UserMemeber.class);
 		teamsTable.setContainerDataSource(teamsContainer);
 
-		teamsTable.setColumnHeader("company", "Company");
-		teamsTable.setColumnHeader("department", "Department");
-		teamsTable.setColumnHeader("team", "Team");
-		teamsTable.setColumnHeader("role", "Role");
-		teamsTable.setColumnHeader("action", "Action");
+		teamsTable.setColumnHeader("company", StringConstants.DEPARTMENT_COMPANY);
+		teamsTable.setColumnHeader("department",  StringConstants.TEAM_DEPARTMENT);
+		teamsTable.setColumnHeader("team",  StringConstants.TEAM);
+		teamsTable.setColumnHeader("role",  StringConstants.USER_ROLE);
+		teamsTable.setColumnHeader("action",  StringConstants.ACTION);
 		teamsTable.setPageLength(3);
 
 		teamsTable.setColumnExpandRatio("company", 2.5F);
@@ -254,7 +254,7 @@ public class UserInfoView extends CustomComponent implements BaseView {
 
 				HorizontalLayout operationLayout = new HorizontalLayout();
 
-				Button editButton = new Button("Edit");
+				Button editButton = new Button(StringConstants.EDIT);
 				operationLayout.addComponents(editButton);
 				editButton.setStyleName("link");
 				editButton.addClickListener(e -> {
@@ -272,7 +272,7 @@ public class UserInfoView extends CustomComponent implements BaseView {
 					UI.getCurrent().addWindow(editUserMemeberWindow);
 				});
                 // 删除所属的Team
-				Button deleteButton = new Button("Delete");
+				Button deleteButton = new Button(StringConstants.DELETE);
 				operationLayout.addComponents(deleteButton);
 				deleteButton.setStyleName("link");
 				deleteButton.addClickListener(e -> {

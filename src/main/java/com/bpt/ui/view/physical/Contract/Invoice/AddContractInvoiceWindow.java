@@ -51,6 +51,7 @@ import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -77,6 +78,8 @@ import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
+
+import io.searchbox.action.Action;
 
 @SuppressWarnings("serial")
 public class AddContractInvoiceWindow extends Window implements InvoiceSelect, LinkInvoiceSelect {
@@ -188,11 +191,11 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
-		Label InvoiceRef = new Label("Invoice Ref.");
+		Label InvoiceRef = new Label(StringConstants.Invoice_Ref);
 		InvoiceRefValue = new TextField();
 		InvoiceRefValue.setEnabled(false);
 
-		Label CounterParty = new Label("Counterparty");
+		Label CounterParty = new Label(StringConstants.COUNTER_PARTY);
 		CounterpartyValue = new ComboBox();
 		List<Company> CounterpartyValueList = companyService.findAll();
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
@@ -201,7 +204,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		CounterpartyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
 
-		Label CounterpartyRef = new Label("Counterparty Ref.");
+		Label CounterpartyRef = new Label(StringConstants.Counterparty_Ref);
 		CounterpartyRefValue = new TextField();
 		CounterpartyRefValue.addValidator(
 				new StringLengthValidator("The Counterparty Ref must be 0-100 characters.", 0, 100, true));
@@ -219,7 +222,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 		});
 
-		Label InvoiceType = new Label("Invoice Type");
+		Label InvoiceType = new Label(StringConstants.Invoice_Type);
 		InvoiceTypeValue = new ComboBox();
 		InvoiceTypeValue.setRequired(true);
 		InvoiceTypeValue.setRequiredError("The Invoice Type can not be null.");
@@ -247,7 +250,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 		});
 
-		Label Amount = new Label("Amount");
+		Label Amount = new Label(StringConstants.AMOUNT);
 		AmountValue = new TextField();
 		AmountValue.setEnabled(false);
 		AmountValue.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
@@ -266,7 +269,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 		});
 
-		Label Currency = new Label("Currency");
+		Label Currency = new Label(StringConstants.Currency);
 		CurrencyValue = new ComboBox();
 		ItemGroup currencyValueGroup = new ItemGroup();
 		currencyValueGroup.setId(ItemConstants.GROUP_CURRENCY_TYPE);
@@ -278,15 +281,15 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		CurrencyValue.setEnabled(false);
 		CurrencyValue.setItemCaptionPropertyId("name");
 
-		Label Status = new Label("Status");
+		Label Status = new Label(StringConstants.STATUS);
 		StatusValue = new Label();
 
-		Label InvoiceDate = new Label("Invoice Date");
+		Label InvoiceDate = new Label(StringConstants.INVOICE_DATE);
 		InvoiceDateValue = new DateField();
 		InvoiceDateValue.setDateFormat("yyyy-MM-dd");
 		InvoiceDateValue.setValue(new Date());
 
-		Label detail = new Label("Detail");
+		Label detail = new Label(StringConstants.Detail);
 		detailValue = new TextField();
 		detailValue.addValidator(new StringLengthValidator("The Detail must be 0-255 characters.", 0, 255, true));
 
@@ -303,7 +306,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			}
 		});
 
-		Label paymentRole = new Label("Payment Role");
+		Label paymentRole = new Label(StringConstants.Payment_Role);
 		paymentRoleValue = new ComboBox();
 		ItemGroup Group = new ItemGroup();
 		Group.setId(ItemConstants.GROUP_PAYMENT_ROLE);
@@ -348,7 +351,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		gridLayout.addComponent(paymentRole, 4, 3);
 		gridLayout.addComponent(paymentRoleValue, 5, 3);
 
-		Label LCNo = new Label("L/C No:");
+		Label LCNo = new Label(StringConstants.LC_No);
 		LCValue = new ComboBox();
 		gridLayout.addComponent(LCNo, 4, 2);
 		LCValue.setNullSelectionItemId("");
@@ -360,10 +363,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		costDetailGridLayout.setSpacing(true);
 		costDetailGridLayout.setWidth("100%");
 
-		Label costDetail = new Label("Cost Detail:");
+		Label costDetail = new Label(StringConstants.Cost_Detail);
 		costDetailGridLayout.addComponent(costDetail, 0, 0);
 
-		Button addCost = new Button("Add Cost");
+		Button addCost = new Button(StringConstants.Add_Cost);
 		addCost.setIcon(FontAwesome.PLUS);
 		addCost.addStyleName("erp-btn erp-primary erp-pull-left");
 		costDetailGridLayout.addComponent(addCost, 3, 0);
@@ -391,10 +394,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		linkInvoiceGridLayout.setSpacing(true);
 		linkInvoiceGridLayout.setWidth("100%");
 
-		Label linkVoice = new Label("Offset Invoice:");
+		Label linkVoice = new Label(StringConstants.Offset_Invoice);
 		linkInvoiceGridLayout.addComponent(linkVoice, 0, 0);
 
-		Button addLinkVoice = new Button("Add Offset Invoice");
+		Button addLinkVoice = new Button(StringConstants.Add_Offset_Invoice);
 		addLinkVoice.setIcon(FontAwesome.PLUS);
 		addLinkVoice.addStyleName("erp-btn erp-primary erp-pull-left");
 		linkInvoiceGridLayout.addComponent(addLinkVoice, 3, 0);
@@ -424,7 +427,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		mainLayout.addComponent(ActionLayout);
 		mainLayout.setComponentAlignment(ActionLayout, Alignment.MIDDLE_CENTER);
 
-		save = new Button("Save Draft");
+		save = new Button(StringConstants.Save_Draft);
 		save.addStyleName("erp-btn erp-primary erp-mr-5");
 		save.addClickListener(e -> {
 			save.setEnabled(false);
@@ -566,7 +569,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			commitAfter();
 		});
 
-		submit = new Button("Submit to Approve");
+		submit = new Button(StringConstants.Submit_to_Approve);
 		submit.addStyleName("erp-btn erp-dark");
 		// submit.setWidth("100px");
 
@@ -747,25 +750,25 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		// panel.setContent(mainLayout);
 		setContent(mainLayout);
 		setModal(true);
-		setCaption("Browse");
+		setCaption(StringConstants.Browse);
 	}
 
 	private Table buildAddCostTable() {
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setColumnHeader("contractRef", "Contract Id");
-		table.setColumnHeader("resrouceRef", "Resource Ref");
-		table.setColumnHeader("costId", "Cost Id");
-		table.setColumnHeader("costType", "Cost Type");
-		table.setColumnHeader("paymentRole", "Payment Role");
-		table.setColumnHeader("counterParty", "Counterparty");
-		table.setColumnHeader("costDetail", "Cost Detail");
-		table.setColumnHeader("amount", "Total Amount");
-		table.setColumnHeader("balAmount", "Bal. Amount");
-		table.setColumnHeader("percentage", "Percentage(%)");
-		table.setColumnHeader("payAmount", "Pay Amount");
-		table.setColumnHeader("currency", "Currency");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("resrouceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("costId", StringConstants.Cost_ID);
+		table.setColumnHeader("costType", StringConstants.Cost_Type);
+		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("costDetail", StringConstants.Cost_Detail);
+		table.setColumnHeader("amount", StringConstants.Total_Amount);
+		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
+		table.setColumnHeader("percentage", StringConstants.Percentage);
+		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
+		table.setColumnHeader("currency",StringConstants.Currency);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addContainerProperty("contractRef", Label.class, null);
 		table.addContainerProperty("resrouceRef", Label.class, null);
@@ -796,14 +799,14 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 		linkInvoiceTable.addStyleName("erp-table erp-table-striped");
 		linkInvoiceTable.setWidth("100%");
 
-		linkInvoiceTable.setColumnHeader("invoiceRef", "Invoice Ref");
-		linkInvoiceTable.setColumnHeader("counterParty", "Counterparty");
-		linkInvoiceTable.setColumnHeader("status", "Status");
-		linkInvoiceTable.setColumnHeader("amount", "Amount");
-		linkInvoiceTable.setColumnHeader("offsetAmount", "Offset Amount");
-		linkInvoiceTable.setColumnHeader("currency", "Currency");
-		linkInvoiceTable.setColumnHeader("detail", "Detail");
-		linkInvoiceTable.setColumnHeader("remove", "Remove");
+		linkInvoiceTable.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
+		linkInvoiceTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		linkInvoiceTable.setColumnHeader("status", StringConstants.STATUS);
+		linkInvoiceTable.setColumnHeader("amount", StringConstants.AMOUNT);
+		linkInvoiceTable.setColumnHeader("offsetAmount", StringConstants.Offset_Amount);
+		linkInvoiceTable.setColumnHeader("currency", StringConstants.Currency);
+		linkInvoiceTable.setColumnHeader("detail", StringConstants.Detail);
+		linkInvoiceTable.setColumnHeader("remove", StringConstants.Remove);
 
 		linkInvoiceTable.addContainerProperty("invoiceRef", Label.class, null);
 		linkInvoiceTable.addContainerProperty("counterParty", Label.class, null);
@@ -1007,7 +1010,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 				calculateAmount();
 			});
 			// 关联发票的删除
-			Button remove = new Button("Remove");
+			Button remove = new Button(StringConstants.Remove);
 			remove.addClickListener(new offsetRowDeleteListener(new Integer(k)));
 
 			Object[] linesTypical = new Object[8];
@@ -1178,7 +1181,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 			
 			Label costId = new Label(contractCost.getId().toString());
 
-			Button remove = new Button("Remove");
+			Button remove = new Button(StringConstants.Remove);
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
 			Object[] linesTypical = new Object[13];
@@ -1540,7 +1543,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 			Label costId = new Label(contractCost.getId().toString());
 
-			Button remove = new Button("Remove");
+			Button remove = new Button(StringConstants.Remove);
 			Integer itemId = new Integer(j);
 			remove.addClickListener(new RowDeleteListener(itemId));
 
@@ -1750,7 +1753,7 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 	private VerticalLayout buildFileTable(){
 		VerticalLayout fileLayout=new VerticalLayout();
-		Label name = new Label("Attachment Upload");
+		Label name = new Label(StringConstants.Attachment_upload);
 
 		receiver = new FtpFileReceiver();
 
@@ -1763,10 +1766,10 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		upLoadTable.setContainerDataSource(contractEventFileContainer);
-		upLoadTable.setColumnHeader("fileName", "File Name");
-		upLoadTable.setColumnHeader("upLoadUser", "UpLoad User");
-		upLoadTable.setColumnHeader("uploadTime", "File Upload Time");		
-		upLoadTable.setColumnHeader("action", "Action");
+		upLoadTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		upLoadTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		upLoadTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		upLoadTable.setColumnHeader("action", StringConstants.ACTION);
 
 		upLoadTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
 			@Override

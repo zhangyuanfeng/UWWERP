@@ -92,7 +92,7 @@ public class CreateCountryWindowImpl extends Window implements CreateCountryWind
 
 	private void initUI() {
 		center();
-		setCaption("Add Country");
+		setCaption(StringConstants.Add_Country);
 		setModal(true);
 
 		

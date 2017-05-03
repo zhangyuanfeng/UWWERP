@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Event.LoadingQuantity;
 
 import com.bpt.entity.Ship;
+import com.constant.StringConstants;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
@@ -30,7 +31,7 @@ public class ShipInfoCard extends CustomComponent {
 		commodityInfo.setWidth("100%");
 
 		// ************* Line 1 *****************
-		Label shipNameLabel = new Label("Vessel:");
+		Label shipNameLabel = new Label(StringConstants.Vessel);
 		shipNameLabel.addStyleName("erp-control-label");
 		commodityInfo.addComponent(shipNameLabel, 0, 0);
 

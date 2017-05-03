@@ -11,7 +11,7 @@ public class StringConstants {
 	public static final String LATEST_CIQ_DATE = "Latest CIQ Date";
 	// 最后CIQ日期描述
 	public static final String LATEST_CIQ_DATE_DESC = "Latest CIQ Date Desc";
-	
+
 	public static final String PRE_INSURANCE = "Pre Insurance";
 	// 日期
 	public static final String DATE = "Date";
@@ -19,6 +19,10 @@ public class StringConstants {
 	public static final String DESCRIPTION = "Description";
 	// 文件名
 	public static final String FILE_NAME = "File Name";
+	// 上传人
+	public static final String UpLoad_User = "UpLoad User";
+	// 文件上传时间
+	public static final String File_Upload_Time = "File Upload Time";
 	// 下载
 	public static final String DOWNLOAD = "Download";
 	// 选择文件
@@ -50,8 +54,6 @@ public class StringConstants {
 
 	// 发票方
 	public static final String INVOICE_TO = "Invoice To";
-	// 发票类型
-	public static final String INVOICE_TYPE = "Invocie type";
 	// 船名
 	public static final String NAMEA_OF_VESSEL = "Name of vessel";
 	// 数量
@@ -87,7 +89,7 @@ public class StringConstants {
 	// 发票号
 	public static final String INVOICE_REF = "Invoice No.";
 	// 资源号
-	public static final String RESOURCE_REF = "Resource reference";
+	public static final String RESOURCE_REF = "Resource Ref";
 	// 录入人员
 	public static final String INPUT_USER = "Key-in Person";
 
@@ -119,17 +121,17 @@ public class StringConstants {
 	public static final String CREATE_DATE = "Create Date";
 	public static final String TEAM = "Team";
 	public static final String LAYCAN = "Laycan";
-	public static final String ADD_POST_CONTRACT="Add Post Contract";
-	public static final String SAVE_CONTRACT="Save Contract";
-	public static final String SUBMIT_CONTRACT="Submit Contract";
-	public static final String EDIT_CONTRACT="Edit Contract";
+	public static final String ADD_POST_CONTRACT = "Add Post Contract";
+	public static final String SAVE_CONTRACT = "Save Contract";
+	public static final String SUBMIT_CONTRACT = "Submit Contract";
+	public static final String EDIT_CONTRACT = "Edit Contract";
 
 	// 意向
-	public static final String REVOKE="Revoke";     //撤销
+	public static final String REVOKE = "Revoke"; // 撤销
 	public static final String FINACE_USER = "Finance User";
 	public static final String Contract_Role = "Contract Role";
-	public static final String PLEASE_REFRESH_FIRST="Please refresh first";
-	
+	public static final String PLEASE_REFRESH_FIRST = "Please refresh first";
+
 	// 催款单
 	public static final String NOTICE_DEBET_REF = "Notice Debet Ref.";
 	public static final String NOTICE_TYPE = "Notice Debet Type";
@@ -140,31 +142,27 @@ public class StringConstants {
 	public static final String NOTICE_DEBET_TYPE_CAN_NOT_BE_NULL = "Notice Debet Type can not be null";
 	public static final String NOTICE_DEBET_REF_CAN_NOT_BE_NULL = "Notice debet Ref. can not be null";
 	public static final String INFORMATION_OF_INVOICE = "Information of invoice:";
-	public static final String AMOUNT_CAN_NOT_BE_NULL="Amount can not be null.Please select a invoice";
-	public static final String NOTICE_DATE_CAN_NOT_BE_NULL="Notice date can not be null";
+	public static final String AMOUNT_CAN_NOT_BE_NULL = "Amount can not be null.Please select a invoice";
+	public static final String NOTICE_DATE_CAN_NOT_BE_NULL = "Notice date can not be null";
 
-	//保险
+	// 保险
 	public static final String INSURANCE_LIST = "Insurance List";
 	public static final String PRE_INSURANCE_LIST = "Pre-Insurance List";
-	public static final String ADD_INSURANCE="Add Insurance";
-	public static final String SRAHCR_BY_CONDITION="Search by condition";
-	public static final String SALES_CONTRACT_REF="Sales Contract Ref.";
-	public static final String TRADE_TERMS="Trade terms";
-	public static final String ISSUING_DATE="Issuing date";
-	public static final String PRE_INSURANCE_STATUS="Pre Insurance status";
-    public static final String INSURANCE_REF="Insurance ref";
-    
-    
-    //bl transfer
-    public static final String LADING_BILL_REF="LadingBill Ref.";
-    public static final String ISSUE_DATE="Issue Date";
-    public static final String BL_DISCHARGE_PORT="Discharge Port";
-    public static final String LOADING_PORT="Loading Port";
-    public static final String BL_WEIGHT="Weight";
-    
-    
-	
-	
+	public static final String ADD_INSURANCE = "Add Insurance";
+	public static final String SRAHCR_BY_CONDITION = "Search by condition";
+	public static final String SALES_CONTRACT_REF = "Sales Contract Ref.";
+	public static final String TRADE_TERMS = "Trade terms";
+	public static final String ISSUING_DATE = "Issuing date";
+	public static final String PRE_INSURANCE_STATUS = "Pre Insurance status";
+	public static final String INSURANCE_REF = "Insurance ref";
+
+	// bl transfer
+	public static final String LADING_BILL_REF = "LadingBill Ref.";
+	public static final String ISSUE_DATE = "Issue Date";
+	public static final String BL_DISCHARGE_PORT = "Discharge Port";
+	public static final String LOADING_PORT = "Loading Port";
+	public static final String BL_WEIGHT = "Weight";
+
 	// 历史
 	public static final String TRANSACTION_DETAIL_INFO = "业务详细信息";
 	public static final String FORGET_PASSWORD = "忘记密码";
@@ -715,10 +713,536 @@ public class StringConstants {
 	public static final String BALANCE_PAYMENT_SUMMARY_Query = "reportSql" + File.separator
 			+ "BALANCE_PAYMENT_SUMMARY.sql";
 	public static final String WEEKLY_PAYMENT_Query = "reportSql" + File.separator + "WEEKLY_PAYMENT.sql";
-	
+
 	public static final String WMT = "WMT";
 	public static final String DMT = "DMT";
 	public static final String WATER = "Moisture";
+
+	// AmendContractEditWindow
+	public static final String CONTRACT_REFERENCE = "Contract Ref";
+	public static final String BUY_SELL = "Buy/Sell";
+	public static final String Offer_Counterparty = "Offer Counterparty";
+	public static final String Contract_Counterparty = "Contract Counterparty";
+	public static final String LC_Counterparty = "LC Counterparty";
+	public static final String Settlement_Counterparty = "Settlement Counterparty";
+	public static final String Regard_as_Counterpart = "Regard as Counterparty";
+	public static final String Broker = "Broker";
+	public static final String Contract_Date = "Contract Date";
+	public static final String Offer_Confirmation_Date = "Offer Confirmation Date";
+	public static final String Contract_Type = "Contract Type";
+	public static final String Counterparty_Ref = "Counterparty Ref";
+	public static final String CIQ_Due_Date = "CIQ Due Date(After NOR)";
+	public static final String Trader = "Trader";
+	public static final String Int_BU = "Int. BU";
+	public static final String Payment_Due_Date = "Payment Due Date";
+	public static final String Payment_Terms = "Payment Terms";
+	public static final String Payment_Terms_Remarks = "Payment Terms Remarks";
+	public static final String Strategy = "Strategy";
+	public static final String Additional_Remarks = "Additional Remarks";
+	public static final String LD = "after B/L Issue Date";
+	public static final String CD = "after Contract Date";
+	public static final String DD = "Determine the date";
+	// BrowseCenterView
+	public static final String Attachment_Center = "Attachment Center";
+	// ConfirmPaymentSearch
+	public static final String Confirm = "Confirm";
+	public static final String Payment_Ref = "Payment Ref";
+	public static final String Currency = "Currency";
+	public static final String Payment_Role = "Payment Role";
+	public static final String Bank = "Bank";
+	public static final String Payment_Date = "Payment Date";
+	public static final String Creat_Date = "Creat Date";
+	public static final String Creat_By = "Creat By";
+	// ConfirmPaymentView
+	public static final String Confirm_Payment_Book = "Confirm Payment Book";
+	// ConfirmPaymentWindow
+	public static final String Browse_Receive_Payment = "Browse Receive Payment";
+	public static final String Invoice_ID = "Invoice ID";
+	public static final String Invoice_Ref = "Invoice Ref";
+	public static final String Invoice_Type = "Invoice Type";
+	public static final String Invoice_Detail = "Invoice Detail";
+	public static final String Total_Amount = "Total Amount";
+	public static final String Bal_Amount = "Bal. Amount";
+	public static final String Pay_Amount = "Pay Amount";
+	public static final String Remove = "Remove";
+	// SelectInvoiceWindow
+	public static final String Search = "Search";
+	public static final String Id = "Id";
+	public static final String Select_Invoice = "Select Invoice";
+	// CostRequestWindow
+	public static final String Set_Condition = "Set Condition";
+	public static final String Cost_Type = "Cost type";
+	public static final String Apply_From_Date = "Apply from date";
+	public static final String Apply_To_Date = "Apply to date";
+	// CostSearch
+	public static final String Cancel = "Cancel";
+	public static final String Cost_status = "Cost status";
+	public static final String Ctr_No = "Ctr No.";
+	public static final String Apply_date = "Apply date";
+	public static final String New_Cost = "New Cost";
+	// AddContractCostWindow
+	public static final String Cost_Center = "Cost Center";
+	public static final String Charge_Time = "Charge Time";
+	public static final String Unit_Price = "Unit Price";
+	public static final String Detail = "Detail";
+	public static final String Cost_Stage = "Cost Stage";
+	public static final String Attachment_upload = "Attachment upload";
+	public static final String Cost = "Cost";
+	// AddCostWindow
+	public static final String Contract = "Contract";
+	// ComodityCostWindows
+	public static final String Commodity_Cost_Detail = "Commodity Cost Detail";
+	public static final String Commodity_Ref = "Commodity Ref";
+	public static final String Payment_Mode = "Payment Mode";
+	public static final String Price_Detail = "Price Detail";
+	public static final String Formula = "Formula";
+	public static final String UOM = "UOM";
+	public static final String Unit_Value = "Unit Value";
+	public static final String Total_Value = "Total Value";
+	// ContractDetailCostView
+	public static final String Contract_Cost = "Contract Cost";
+	public static final String Commodity_Cost = "Commodity Cost";
+	public static final String Other_Cost = "Other Cost";
+	public static final String Browse = "Browse";
+	// CostView
+	public static final String Cost_Book = "Cost Book";
+	public static final String Import_Cost_List = "Import Cost List";
+	public static final String Export_Cost_List = "Export Cost List";
+	// AttachmentCard
+	public static final String File_Description = "File Description";
+	// BrowseDisportDeclarationCard
+	public static final String Disport_Declaration = "Disport Declaration";
+	public static final String Disport_Agent = "Disport Agent";
+	public static final String Agent_Nominator = "Agent Nominator";
+	public static final String Qty_Declared = "Qty Declared";
+	public static final String Bill_ID = "Bill ID";
+	public static final String Bill_Ref = "Bill Ref.";
+	public static final String Bill_Qty = "Bill Qty";
+	public static final String Qty = "Qty";
+	public static final String BAL_Qty = "Bal Qty";
+	// BrowseDisportDeclarationEventView
+	public static final String Event_Info = "Event Info";
+	public static final String ResourceLayout_Info = "ResourceLayout Info";
+	public static final String Attachment_Info = "Attachment Info";
+	// DisportDeclarationCard
+	public static final String PSU = "PSU";
+	public static final String Select_Bill = "Select Bill";
+	// DisportDeclarationEventCard
+	public static final String New_Disport_Declaration = "New Disport Declaration";
+	public static final String Create_Template_File = "Create Template File";
+	// DisportDeclarationEventView
+	public static final String Vessel_Nomination = "Vessel Nomination";
+	// EventInfoCard
+	public static final String Event_Type = "Event Type:";
+	public static final String Event_Name = "Event Name:";
+	public static final String Event_Time = "Event Time:";
+	// ResourceInfoCard
+	public static final String Brand = "Brand";
+	public static final String Vessel = "Vessel";
+	public static final String Load_Total_Qty = "Load Total Qty";
+	// BrowseLoadingQuantityWindow
+	public static final String Source_BL_NO = "Source BL NO";
+	public static final String BL_NO = "BL NO";
+	public static final String BL_Date = "BL Date";
+	public static final String Load_Qty = "Load Qty";
+	public static final String Port_of_Loading = "Port of Loading";
+	public static final String Port_of_Discharge = "Port of Discharge";
+	// EditLoadingQuantityWindow
+	public static final String Add_BillLading = "Add BillLading";
+	public static final String Lot_No = "Lot No";
+	// LoadingQuantityCard
+	public static final String Loading_Quantity = "Loading Quantity";
+	// SelectLaingbillWindow
+	public static final String Resource_Total_Weight = "Resource Total Weight";
+	public static final String Select_Ladingbill = "Select Ladingbill";
+	public static final String Remaining_Weight = "Remaining Weight";
+	public static final String Select_Weight = "Select Weight";
+	public static final String Close = "Close";
+	public static final String Movement_Type = "Movement Type";
+	public static final String Movement_Time = "Movement Time";
+	// ShipCard
+	public static final String Vessel_Movement = "Vessel Movement";
+	public static final String Demurrage_Rate = "Demurrage Rate";
+	public static final String Insured_Amount = "Insured Amount";
+	public static final String Insurance_Cover = "Insurance Cover";
+	public static final String Upon_OBL = "Upon OBL";
+	// EditVesselNominationCard
+	public static final String Add_Ship = "Add Ship";
+	// EditVesselNominationWindow
+	public static final String Generate_Template_File = "Generate Template File";
+	// ContractDetailEventView
+	public static final String New_Event = "New Event";
+	public static final String Contract_Event = "Contract Event";
+	public static final String Location = "Location";
+	public static final String Edit_VesselNomination_Event = "Edit VesselNomination Event";
+	public static final String Edit_VesselMoveMent_Event = "Edit VesselMoveMent Event";
+	public static final String Edit_Disport_Declaration_Event = "Edit Disport Declaration Event";
+	public static final String Edit_Event = "Edit Event";
+	public static final String Laycan_Start_Date = "Laycan Start Date";
+	public static final String Laycan_End_Date = "Laycan End Date";
+	public static final String Latest_shipment_Date = "Latest shipment Date";
+	public static final String Latest_Arrival_Date = "Latest Arrival Date";
+	public static final String Resource_Cost = "Resource Cost";
+	public static final String Ratio = "Ratio";
+	public static final String Fee = "Fee";
+	public static final String Insurance_Status = "Insurance Status";
+	public static final String Insurance_Ref = "Insurance Ref.";
+	public static final String Insurance = "Insurance";
+	public static final String New_Insurance = "New Insurance";
+	public static final String Complete = "Complete";
+	public static final String New_Invoice = "New Invoice";
+	public static final String Cost_ID = "Cost ID";
+	public static final String Add_Offset_Invoice = "Add Offset Invoice";
+	public static final String Cost_Detail = "Cost Detail";
+	public static final String Add_Cost = "Add Cost";
+	public static final String LC_No = "L/C No";
+	public static final String Offset_Invoice = "Offset Invoice";
+	public static final String Save_Draft = "Save Draft";
+	public static final String Submit_to_Approve = "Submit to Approve";
+	public static final String Percentage = "Percentage(%)";
+	public static final String Offset_Amount = "Offset Amount";
+	public static final String Link_Invoice = "Link Invoice";
+	public static final String Invoice = "Invoice";
+	public static final String BL_Ref = "BL Ref.";
+	public static final String Select = "Select";
+	public static final String Total_Quantity = "Total Quantity";
+	public static final String BAL_Quantity = "Balance Quantity";
+	public static final String Add_New_Resource = "Add New Resource";
+	public static final String Provisional_Price = "Provisional Price";
+	public static final String PPC = "Provisional Price Calculation";
+	public static final String Edit_LC = "Edit LC.";
+	public static final String Request_Date = "Request Date";
+	public static final String Lc_status = "L/C Status";
+	public static final String Sight_Usance = "Sight/Usance";
+	public static final String Applicable_Rule = "Applicable Rule";
+	public static final String Settlement_Times = "Settlement Times";
+	public static final String Applicant = "Applicant";
+	public static final String Beneficiary = "Beneficiary";
+	public static final String TT_Reimbursement_Allowed = "TT Reimbursement Allowed";
+	public static final String Advising_Bank = "Advising Bank";
+	public static final String Negotiating_Bank = "Negotiating Bank";
+	public static final String Available_By = "Available By";
+	public static final String Date_of_Expiry = "Date of Expiry";
+	public static final String Place_of_Expiry = "Place of Expiry";
+	public static final String LC_Amount = "L/C Amount";
+	public static final String APT = "Amount Positive Tolerance %";
+	public static final String ANT = "Amount Negative Tolerance %";
+	public static final String LC_Amount_Calculation = "L/C Amount Calculation";
+	public static final String LC_Currency = "L/C Currency";
+	public static final String Usance_Days = "Usance Days";
+	public static final String UIRPA = "Usance interest rate per annum";
+	public static final String Presentation = "Presentation";
+	public static final String Presentation_Days = "Presentation Days";
+	public static final String Presentation_Basis = "Presentation Basis";
+	public static final String Partial_Shipment_Allowed = "Partial Shipment Allowed";
+	public static final String Transhipment_Allowed = "Transhipment Allowed";
+	public static final String Latest_Shipment_Date = "Latest Shipment Date";
+	public static final String Import_Export = "Import/Export";
+	public static final String LC_Resource_Detail = "L/C Resource Detail";
+	public static final String Edit_Details = "Edit Details";
+	public static final String Finance = "Finance";
+	public static final String LC_SHORT_DESC = "L/C Short Desc.";
+	public static final String LC_Type = "L/C Type";
+	public static final String Issuing_Bank = "Issuing Bank";
+	public static final String Date_of_Issue = "Date of Issue";
+	// LCPanel
+	public static final String Amend = "Amend";
+	public static final String LC_Date = "L/C Date";
+	public static final String LC_Price = "L/C Price";
+	public static final String LC_Quantity = "L/C Quantity";
+	public static final String Expiry_Date = "Expiry Date";
+	public static final String Due_Date = "Due Date";
+	public static final String Documents_presentation_date = "Documents presentation date";
+	public static final String FinanceOperater = "FinanceOperater";
+	public static final String Group = "Group";
+	public static final String New_LC = "New L/C";
+	public static final String Documents_presentation_status = "Documents presentation status";
+	public static final String Keyin_Date_From = "Key-in Date From";
+	public static final String Keyin_Date = "Key-in date";
+	public static final String Finance_Operater = "Finance Operater";
+	public static final String Select_Resource = "Select Resource";
+	public static final String Browse_view = "Browse view";
+	public static final String LC_Amount_Remark = "L/C Amount Remark";
+	public static final String Submit_LC = "Submit LC";
+	public static final String Resubmit_LC = "Resubmit LC";
+	public static final String Delete_LC = "Delete LC";
+	public static final String Provisional_Price_Remark = "Provisional Price Remark";
+	public static final String Uint_Settlement = "Uint Settlement";
+	public static final String Actual_LC_Expiry_Date = "Actual LC Expiry Date";
+	public static final String LC = "LC";
+	public static final String ATCC = "Allocation to Curr Contract";
+	public static final String Request_Issue = "Request Issue";
+	public static final String Request_Issue_LC = "Request Issue LC";
+	public static final String Agent = "Agent";
+	public static final String Remark = "Remark";
+	public static final String Deliver = "Deliver";
+	// LoiView
+	public static final String New_LOI = "New LOI";
+	public static final String Allocate = "Allocate";
+	public static final String Copy_Data = "Copy Data";
+	public static final String Unit = "Unit";
+	public static final String Commodity_CN = "Commodity(CN)";
+	public static final String Price_Short_Form = "Price Short Form";
+	public static final String Price_Details = "Price Details";
+	public static final String Incoterms = "Incoterms";
+	public static final String Weight_Settlement = "Weight Settlement";
+	public static final String Unit_Settlement = "Unit Settlement";
+	public static final String Fe_Settlement = "Fe Settlement";
+	public static final String Chemical_Settlement = "Chemical Settlement";
+	public static final String Floor_Price_Applicable = "Floor Price Applicable";
+	public static final String Floor_Price_Details = "Floor Price Details";
+	public static final String Provisional_QP_Remarks = "Provisional QP Remarks";
+	public static final String Final_QP_Remarks = "Final QP Remarks";
+	public static final String Notes = "Notes";
+	public static final String Turntime = "Turntime";
+	public static final String Select_Price_Temple = "Select Price Temple";
+	public static final String Add_New_Component = "Add New Component";
+	public static final String Final_Price = "Final Price";
+	public static final String QP_Detail = "QP Detail";
+	public static final String Index_Name = "Index Name";
+	public static final String Index_Precision = "Index Precision";
+	public static final String QP_Type = "QP Type";
+	public static final String QP_Event = "QP Event";
+	public static final String Before_Days = "Before Days";
+	public static final String After_Days = "After Days";
+	public static final String Start_Date = "Start Date";
+	public static final String End_Date = "End Date";
+	public static final String Main_Detail = "Main Detail";
+	public static final String Main = "Main";
+	public static final String Contract_Close = "Contract Close";
+	public static final String Attachment_Type = "Attachment Type";
+	public static final String Recover_Contract = "Recover Contract";
+	public static final String Contract_Sign = "Contract Sign";
+	public static final String Contract_Deliver = "Contract Deliver";
+	public static final String Contract_Cancel = "Contract Cancel";
+	public static final String OverRide_Contract = "OverRide Contract";
+	public static final String Amend_Contract_Detail = "Amend Contract Detail";
+	public static final String Laycan_Period = "Laycan Period";
+	public static final String Price_Formula = "Price Formula";
+	public static final String Round = "Round";
+	public static final String Parameter = "Parameter";
+	public static final String Contract_Value = "Contract Value";
+	public static final String Parameter_Name = "Parameter Name";
+	public static final String Min_Value = "Min Value";
+	public static final String Max_Value = "Max Value";
+	public static final String New_Payment = "New Payment";
+	public static final String DN_No = "DN No.";
+	public static final String Receiving_No = "Receiving No.";
+	public static final String Receiving_bank = "Receiving bank";
+	public static final String Receiving_account = "Receiving account";
+	public static final String Date_of_receive = "Date of receive";
+	public static final String Payment_bank = "Payment bank";
+	public static final String Payment_account = "Payment account";
+	public static final String Submit_Payment = "Submit Payment";
+	public static final String Delete_Payment = "Delete Payment";
+	public static final String Requestor = "Requestor";
+	public static final String Payment_attachments = "Payment attachments";
+	public static final String Request_By = "Request By";
+	public static final String Load_Port = "Load Port";
+	public static final String Discharging_Port = "Discharging Port";
+	public static final String Post_Contract_Detail = "Post Contract Detail";
+	public static final String LC_issuer = "LC issuer";
+	public static final String Clone = "Clone";
+	public static final String Apply = "Apply";
+	public static final String Create_a_new = "Create a new";
+	public static final String Calculate = "Calculate";
+	public static final String Approve_Price = "Approve Price";
+	public static final String Save_the_changes = "Save the changes";
+	public static final String Total_Price = "Total Price";
+	public static final String MTD_Total = "MTD Total";
+	public static final String MTD_Unit = "MTD Unit";
+	public static final String Final_Total = "Final Total";
+	public static final String Final_Unit = "Final Unit";
+	public static final String Provisional_Total = "Provisional Total";
+	public static final String Provisional_Unit = "Provisional Unit";
+	public static final String Resource_Id = "Resource Id";
+	public static final String BL_No = "B/L No";
+	public static final String Price_Center = "Price Center";
+	public static final String Temp_edit_price_compnent = "Temp edit price compnent";
+	public static final String Index_Value = "Index Value";
+	public static final String Index_Type = "Index Type";
+	public static final String Event_Date = "Event Date";
+	public static final String BLTransfer = "BLTransfer";
+	public static final String Select_LadingBill = "Select LadingBill";
+	public static final String BL_Transfer = "B/L Transfer";
+	public static final String New_BLTransfer = "New BLTransfer";
+	public static final String Browse_BLTransfer = "Browse BLTransfer";
+	public static final String BLTransferFile = "BLTransferFile";
+	public static final String Settlement = "Settlement";
+	public static final String Discharge_End_Date = "Discharge End Date";
+	public static final String Load_Start_Date = "Load Start Date";
+	public static final String Load_End_Date = "Load End Date";
+	public static final String Attachment_File = "Attachment File";
+	public static final String Bussiness_Team = "Bussiness Team";
+	public static final String Contract_Detail = "Contract Detail";
+	public static final String Contract_Status = "Contract Status";
+	public static final String Contract_Status_id = "Contract Status id";
+	public static final String compensateRecord = "compensateRecord";
+	public static final String Insurance_Amount = "Insurance Amount";
+	public static final String Insurance_Fee = "Insurance Fee";
+	public static final String InsuranceRatio = "InsuranceRatio";
+	public static final String Trader_Terms = "Trader Terms";
+	public static final String Insurance_Coverage = "Insurance Coverage";
+	public static final String PreInsurance = "PreInsurance";
+	public static final String Pre_Insuranced = "Pre-Insuranced";
+	public static final String Payment_Type = "Payment Type";
+	public static final String New_Offer = "New Offer";
+	public static final String Offer_Detail = "Offer Detail";
+	public static final String Add_Debet_Notice = "Add Debet Notice";
+	public static final String Debet_Notice_Ref = "Debet Notice Ref";
+	public static final String Notice_Type = "Notice Type";
+	public static final String Browse_Debet = "Browse Debet";
+	public static final String Notice_Debet_Book = "Notice Debet Book";
+	public static final String Select_Invoice_Window = "Select Invoice Window";
+	public static final String Physical_Book = "Physical Book";
+	public static final String Reject = "Reject";
+	public static final String Agree = "Agree";
+	public static final String Comment = "Comment:";
+	public static final String ReSubmit = "ReSubmit";
+	public static final String Document_Info = "Document Info";
+	public static final String Pending_Task_Detail = "Pending Task Detail";
+	public static final String Document_Approval = "Document Approval";
+	public static final String Task_ID = "Task ID";
+	public static final String Task_Name = "Task Name";
+	public static final String Result = "Result";
+	public static final String User_Name = "User Name";
+	public static final String Approval_Info = "Approval Info";
+	public static final String Noticed = "Noticed";
+	public static final String My_Task_Detail = "My Task Detail";
+	public static final String Company_details = "Company details";
+	public static final String Company_List = "Company List";
+	public static final String trade_date = "trade date";
+	public static final String broker_code = "broker code";
+	public static final String product_code = "product code";
+	public static final String position_type = "position type";
+	public static final String trade_type = "trade type";
+	public static final String commission = "commission";
+	public static final String clearing_fee = "clearing fee";
+	public static final String Daily_futures_trading = "Daily futures trading";
+	public static final String Derivative = "Derivative";
+	public static final String Account_No = "Account No";
+	public static final String Bank_Credit_Type = "Bank Credit Type";
+	public static final String Utilized_Amount = "Utilized Amount";
+	public static final String Credit_Usage = "Credit Usage";
+	public static final String Bank_Rejected = "Bank Rejected";
+	public static final String UPDATE = "Update";
+	public static final String LC_Pending_Update = "LC Pending Update";
+	public static final String LC_Reference = "L/C Reference";
+	public static final String Notice_of_arrival = "Notice of arrival";
+	public static final String Make_Payment = "Make Payment";
+	public static final String TR_Mix = "TR Mix";
+	public static final String TR_Expried_Date = "TR Expried Date";
+	public static final String downloadFile = "downloadFile";
+	public static final String Update_PayMent = "Update PayMent";
+	public static final String Browse_receive_payment = "Browse receive payment";
+	public static final String Edit_receive_payment = "Edit receive payment";
+	public static final String Mode = "Mode";
+	public static final String Receive_PayMent = "Receive PayMent";
+	public static final String Create_Time = "Create Time";
+	public static final String Add_Payment = "Add Payment";
+	public static final String Add_receive_payment = "Add receive payment";
+	public static final String Select_contract = "Select contract";
+	public static final String Update_User = "Update User";
+	public static final String Create_User = "Create User";
+	public static final String Expire_Date = "Expire Date";
+	public static final String Usage_Date = "Usage Date";
+	public static final String Home_Page = "Home Page";
+	public static final String My_Reject_Task = "My Reject Task";
+	public static final String Submit_By = "Submit By";
+	public static final String Task_Time = "Task Time";
+	public static final String Task_Reference = "Task Reference";
+	public static final String Process_Name = "Process Name";
+	public static final String Task_Id = "Task Id";
+	public static final String My_Submit_Task = "My Submit Task";
+	public static final String Pending_Action_List = "Pending Action List";
+	public static final String Export = "Export";
+	public static final String BalancePayment_Report = "BalancePayment Report";
+	public static final String Clear = "Clear";
+	public static final String Reset = "Reset";
+	public static final String Filter_lazily = "Filter lazily";
+	public static final String Filter_now = "Filter now";
+	public static final String Wrap_Filter_Fields = "Wrap Filter Fields";
+	public static final String TFBV = "Toggle Filter Bar visibility";
+	public static final String Show_Filters = "Show Filters";
+	public static final String BalancePaymentSummary_Report = "BalancePaymentSummary Report";
+	public static final String Offer_Report = "Offer Report";
+	public static final String Operation_Report = "Operation Report";
+	public static final String Set_the_State = "Set the State filter to 'Processed'";
+	public static final String Report = "Report";
+	public static final String Start = "start";
+	public static final String Task_Candidate = "Task Candidate";
+	// loginPage
+	public static final String FORGET_PWD = "Forgot your Password?";
+	public static final String Sign_in = "Sign in";
+	public static final String Remember_Me = "Remember Me";
+	public static final String Account_Type = "Account Type";
+	public static final String SwiftCode = "SwiftCode";
+	public static final String Bank_Account = "Bank Account";
+	public static final String Edit_Bank_Account ="Edit Bank Account";
+	public static final String New_Bank_Account = "New Bank Account";
+	public static final String Bank_Account_Detail = "Bank Account Detail";
+	public static final String Commodity_Type ="Commodity Type";
+	public static final String Commodity_details = "Commodity details";
+	public static final String Typical_Value_details = "Typical Value details";
+	public static final String Bank_Credit_Limit = "Bank Credit Limit";
+	public static final String Bank_Credit_Limit_Detail = "Bank Credit Limit Detail";
+	public static final String New_Bank_Credit_Limit = "New Bank Credit Limit";
+	public static final String Bank_Credit_Limit_Ajust = "Bank Credit Limit Ajust";
+	public static final String Effective_End_Time = "Effective End Time";
+	public static final String Effective_Start_Time = "Effective Start Time";
+	public static final String Bank_Credit_Limit_Ajust_Detail = "Bank Credit Limit Ajust Detail";
+	public static final String New_Bank_Credit_Limit_Ajust = "New Bank Credit Limit Ajust";
+	public static final String Add_Item_Group = "Add Item Group";
+	public static final String Group_details = "Group details";
+	public static final String Add_Item = "Add Item";
+	public static final String Item_details = "Item details";
+	public static final String update_time = "Update time";
+	public static final String update_by = "Update by";
+	public static final String Item_List = "Item List";
+	public static final String Item_Manage = "Item Manage";
+	public static final String Add_City = "Add City";
+	public static final String City_details = "City details";
+	public static final String Add_Country = "Add Country";
+	public static final String Country_details = "Country details";
+	public static final String Add_Place = "Add Place";
+	public static final String Place_details = "Place details";
+	public static final String Add_Province = "Add Province";
+	public static final String Province_details = "Province details";
+	public static final String Place = "Place";
+	public static final String Add_Port = "Add Port";
+	public static final String Port_deteils = "Port deteils";
+	public static final String Port = "Port";
+	public static final String Add_Price_Component_Detail = "Add Price Component Detail";
+	public static final String Component_Type = "Component Type";
+	public static final String Price_Template = "Price Template";
+	public static final String Ship_details = "Ship details";
+	public static final String Ship = "Ship";
+	public static final String Data_Manage = "Data Manage";
+	public static final String Delete_Company = "Delete Company";
+	public static final String Department_details = "Department details";
+	public static final String Team_details = "Team details";
+	public static final String Select_Team = "Select Team";
+	public static final String Users = "Users";
+	public static final String Click_to_view = "Click to view";
+	public static final String Edit_User_Member = "Edit User Member";
+	public static final String Select_Role = "Select Role";
+	public static final String click_to_view = "点击查看";
+	public static final String User_Manage = "User Manage";
+	public static final String Add_Component = "Add Component";
+	public static final String View = "View";
+	public static final String Offer = "Offer";
+	public static final String Offer_Type = "Offer Type";
+	public static final String Add_Commodity = "Add Commodity";
+	public static final String Generate_Contract = "Generate Contract";
+	public static final String Post = "Post";
+	public static final String LC_HISTORY = "The Last History of the L/C Resource Detail:";
+	public static final String Download_File = "Download File";
+	public static final String Est_Payment_Date = "Est Payment Date:";
+	
+	
+	
+	
+	
 	
 	public static final String CONTRACT_CREATE = "Contract Value";
 	

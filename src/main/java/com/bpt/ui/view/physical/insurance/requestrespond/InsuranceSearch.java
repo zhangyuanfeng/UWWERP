@@ -131,21 +131,21 @@ public class InsuranceSearch extends CustomComponent {
 		insuranceRespondContainer.addAll(insuranceList);
 		filterTable.setContainerDataSource(insuranceRespondContainer);
 
-		filterTable.setColumnHeader("resourceRef", "Resource Ref.");
-		filterTable.setColumnHeader("preInsurance", "PreInsurance");
-		filterTable.setColumnHeader("insuranceOver", "Insurance Coverage");
-		filterTable.setColumnHeader("userName", "Operation User");
-		filterTable.setColumnHeader("shipName", "Name of vessel");
-		filterTable.setColumnHeader("traderTerms", "Trader Terms");
-		filterTable.setColumnHeader("counteryParty", "Countery Party");
-		filterTable.setColumnHeader("issueDate", "Issue Date");
-		filterTable.setColumnHeader("insuranceRef", "Insurance Ref.");
-		filterTable.setColumnHeader("insuranceRatio", "InsuranceRatio");
-		filterTable.setColumnHeader("insuranceFee", "Insurance Fee");		
-		filterTable.setColumnHeader("amount", "Insurance Amount");
-		filterTable.setColumnHeader("payDate", "Payment Date");
-		filterTable.setColumnHeader("compensateRecord", "compensateRecord");
-		filterTable.setColumnHeader("action", "Action");
+		filterTable.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		filterTable.setColumnHeader("preInsurance", StringConstants.PreInsurance);
+		filterTable.setColumnHeader("insuranceOver", StringConstants.Insurance_Coverage);
+		filterTable.setColumnHeader("userName", StringConstants.OPERATION_USER);
+		filterTable.setColumnHeader("shipName", StringConstants.NAMEA_OF_VESSEL);
+		filterTable.setColumnHeader("traderTerms", StringConstants.Trader_Terms);
+		filterTable.setColumnHeader("counteryParty", StringConstants.COUNTER_PARTY);
+		filterTable.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
+		filterTable.setColumnHeader("insuranceRef", StringConstants.INSURANCE_REF);
+		filterTable.setColumnHeader("insuranceRatio",StringConstants.InsuranceRatio );
+		filterTable.setColumnHeader("insuranceFee", StringConstants.Insurance_Fee);		
+		filterTable.setColumnHeader("amount", StringConstants.Insurance_Amount);
+		filterTable.setColumnHeader("payDate", StringConstants.Payment_Date);
+		filterTable.setColumnHeader("compensateRecord", StringConstants.compensateRecord);
+		filterTable.setColumnHeader("action", StringConstants.ACTION);
 		
 		filterTable.addGeneratedColumn("action", new ColumnGenerator() {
 			

@@ -11,6 +11,7 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -55,7 +56,7 @@ public class ReceivePayMent extends CustomComponent implements BaseView{
 		
 		HorizontalLayout btnLayout=new HorizontalLayout();
 		btnLayout.setWidth("100%");
-		addBtn=new Button("Add PayMent");
+		addBtn=new Button(StringConstants.Add_Payment);
 		addBtn.addStyleName("erp-btn erp-primary");
 		btnLayout.addComponent(addBtn);
 		btnLayout.setComponentAlignment(addBtn, Alignment.MIDDLE_RIGHT);
@@ -85,20 +86,20 @@ public class ReceivePayMent extends CustomComponent implements BaseView{
     	container = new BeanItemContainer<ContractPayment>(ContractPayment.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("paymentRef", "Payment Ref");
-		table.setColumnHeader("counterParty", "Counterparty");
-		table.setColumnHeader("paymentTerm", "Payment Term");
-		table.setColumnHeader("amount", "Amount");
-		table.setColumnHeader("currency", "Currency");
-		table.setColumnHeader("paymentStatus", "Status");
-		table.setColumnHeader("payRole", "Payment Role");
-		table.setColumnHeader("bank", "Bank");
-		table.setColumnHeader("bankAccount", "Account");
-		table.setColumnHeader("contractId", "Contract Ref");
-		table.setColumnHeader("paymentDate", "Payment Date");
-		table.setColumnHeader("createTime", "Create Time");
-		table.setColumnHeader("createBy", "Create By");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("paymentRef", StringConstants.Payment_Ref);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("paymentTerm", StringConstants.Payment_Terms);
+		table.setColumnHeader("amount", StringConstants.AMOUNT);
+		table.setColumnHeader("currency", StringConstants.Currency);
+		table.setColumnHeader("paymentStatus", StringConstants.STATUS);
+		table.setColumnHeader("payRole", StringConstants.Payment_Role);
+		table.setColumnHeader("bank", StringConstants.Bank);
+		table.setColumnHeader("bankAccount", StringConstants.USER_ACCOUNT);
+		table.setColumnHeader("contractId", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
+		table.setColumnHeader("createTime", StringConstants.Create_Time);
+		table.setColumnHeader("createBy", StringConstants.Creat_By);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("paymentRef", new ColumnGenerator() { 
 			@Override
@@ -287,7 +288,7 @@ public class ReceivePayMent extends CustomComponent implements BaseView{
 
 	@Override
 	public String getPathName() {
-		return "Receive PayMent";
+		return StringConstants.Receive_PayMent;
 	}
 
 	@Override

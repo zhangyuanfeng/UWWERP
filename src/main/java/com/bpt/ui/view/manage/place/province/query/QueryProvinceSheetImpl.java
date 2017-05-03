@@ -10,6 +10,7 @@ import com.bpt.entity.Province;
 import com.bpt.ui.view.manage.place.PlaceRefresh;
 import com.bpt.ui.view.manage.place.province.create.CreateProvinceWindow;
 import com.constant.DisplayConstants;
+import com.constant.StringConstants;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
 import com.vaadin.server.FontAwesome;
@@ -101,7 +102,7 @@ public class QueryProvinceSheetImpl extends CustomComponent implements QueryProv
 		headerLayout.addComponent(grouplayout);
 		
 		// 添加	
-		add = new Button("Add Province");
+		add = new Button(StringConstants.Add_Province);
 		add.setIcon(FontAwesome.PLUS);
 		add.addStyleName("erp-btn erp-primary erp-pull-right");
 		headerLayout.addComponent(add);

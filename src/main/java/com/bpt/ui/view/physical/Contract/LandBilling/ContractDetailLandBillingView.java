@@ -13,6 +13,7 @@ import com.bpt.entity.Ladingbill;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.util.ERPPanel;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -59,7 +60,7 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		// 自定义容器
 		panel = new ERPPanel();
 		mainLayout.addComponent(panel);
-		panel.setHeader("Contract Reference");
+		panel.setHeader(StringConstants.CONTRACT_REFERENCE);
 		
 		// 表格
 		table = new Table();
@@ -70,12 +71,12 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 		container = new BeanItemContainer<Ladingbill>(Ladingbill.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("blRef", "BL Ref.");
-		table.setColumnHeader("weight", "Weight");
-		table.setColumnHeader("issueDate", "Issue Date");
-		table.setColumnHeader("loadingPort", "Loading Port");
-		table.setColumnHeader("dischargePort", "Discharge Port");
-		table.setColumnHeader("Action", "Action");
+		table.setColumnHeader("blRef", StringConstants.BL_Ref);
+		table.setColumnHeader("weight", StringConstants.BL_WEIGHT);
+		table.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
+		table.setColumnHeader("loadingPort", StringConstants.LOADING_PORT);
+		table.setColumnHeader("dischargePort", StringConstants.DISCHARGE_PORT);
+		table.setColumnHeader("Action", StringConstants.ACTION);
 
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		DecimalFormat df = new DecimalFormat("##,###,###.00");
@@ -136,7 +137,7 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 
 				HorizontalLayout operationLayout = new HorizontalLayout();
 
-				Button BrowseBtn = new Button("Browse");
+				Button BrowseBtn = new Button(StringConstants.Browse);
 				operationLayout.addComponent(BrowseBtn);
 				BrowseBtn.setStyleName("link");
 				BrowseBtn.addClickListener(e -> {

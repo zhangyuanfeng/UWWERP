@@ -20,6 +20,7 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Alignment;
@@ -91,7 +92,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 		HorizontalLayout serachLayout = new HorizontalLayout();
 		mainLayout.addComponent(serachLayout);
 
-		Label company = new Label("Company");
+		Label company = new Label(StringConstants.DEPARTMENT_COMPANY);
 		companyComboBox = new ComboBox();
 		companyComboBox.setWidth("200px");
 		BeanItemContainer<Company> companyContainer = new BeanItemContainer<Company>(Company.class);
@@ -103,13 +104,13 @@ public class AddContractInvoiceDetailWindow extends Window {
 		Label space1 = new Label("");
 		space1.setWidth("20px");
 
-		Label contractRef = new Label("Contract Ref　");
+		Label contractRef = new Label(StringConstants.CONTRACT_REFERENCE);
 		contractRefValue = new TextField();
 
 		Label space2 = new Label("");
 		space2.setWidth("20px");
 
-		Button search = new Button("Search");
+		Button search = new Button(StringConstants.Search);
 		search.addStyleName("erp-btn erp-secondary");
 		serachLayout.addComponent(company);
 		serachLayout.setComponentAlignment(company, Alignment.MIDDLE_RIGHT);
@@ -153,14 +154,14 @@ public class AddContractInvoiceDetailWindow extends Window {
 		table.setWidth("100%");
 		table.addStyleName("erp-table erp-table-striped");
 		table.setColumnHeader("select", " ");
-		table.setColumnHeader("id", "Cost ID");
-		table.setColumnHeader("contractresource", "Cost Center");
-		table.setColumnHeader("costType", "Cost Type");
-		table.setColumnHeader("counterParty", "Counterparty");
-		table.setColumnHeader("costDetail", "Cost Detail");
-		table.setColumnHeader("amount", "Total Amount");
-		table.setColumnHeader("balAmount", "Bal. Amount");
-		table.setColumnHeader("currency", "Currency");
+		table.setColumnHeader("id", StringConstants.Cost_ID);
+		table.setColumnHeader("contractresource", StringConstants.Cost_Center);
+		table.setColumnHeader("costType", StringConstants.Cost_Type);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("costDetail", StringConstants.Detail);
+		table.setColumnHeader("amount", StringConstants.Total_Amount);
+		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
+		table.setColumnHeader("currency", StringConstants.Currency);
 
 		table.setPageLength(3);
 
@@ -178,7 +179,7 @@ public class AddContractInvoiceDetailWindow extends Window {
 				"balAmount", "currency");
 		mainLayout.addComponent(table);
 		// 提交
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
 		// submit.setWidth("100px");
 

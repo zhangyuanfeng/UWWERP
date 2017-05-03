@@ -12,6 +12,7 @@ import com.bpt.entity.LcResourceMapping;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.LCResourceService;
 import com.bpt.util.NumberUtils;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -88,89 +89,89 @@ public class LCApproveView extends CustomComponent {
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 
-		Label Imported = new Label("Import/Export");
+		Label Imported = new Label(StringConstants.Import_Export);
 		Imported.addStyleName("erp-control-label");
 		ImportedLabel = new Label();
 		ImportedLabel.addStyleName("erp-form-control");
 		
-		Label RequestDate = new Label("Request Date");
+		Label RequestDate = new Label(StringConstants.Request_Date);
 		RequestDate.addStyleName("erp-control-label");
 		RequestDateLabel = new Label();
 		RequestDateLabel.addStyleName("erp-form-control");
 
-		Label Status = new Label("L/C Status");
+		Label Status = new Label(StringConstants.Lc_status);
 		Status.addStyleName("erp-control-label");
 		StatusLabel = new Label();
 		StatusLabel.addStyleName("erp-form-control");
 
-		Label SightUsance = new Label("Sight/Usance");
+		Label SightUsance = new Label(StringConstants.Sight_Usance);
 		SightUsance.addStyleName("erp-control-label");
 		SightUsanceLabel = new Label();
 		SightUsanceLabel.addStyleName("erp-form-control");
 
-		Label ApplicationRule = new Label("Applicable Rule");
+		Label ApplicationRule = new Label(StringConstants.Applicable_Rule);
 		ApplicationRule.addStyleName("erp-control-label");
 		ApplicationRuleLabel = new Label();
 		ApplicationRuleLabel.addStyleName("erp-form-control");
 
-		Label settlementTimes = new Label("Settlement Times");
+		Label settlementTimes = new Label(StringConstants.Settlement_Times);
 		settlementTimes.addStyleName("erp-control-label");
 		settlementTimesLabel = new Label();
 		settlementTimesLabel.addStyleName("erp-form-control");
 
-		Label Applicant = new Label("Applicant");
+		Label Applicant = new Label(StringConstants.Applicant);
 		Applicant.addStyleName("erp-control-label");
 		ApplicantLabel = new Label();
 		ApplicantLabel.addStyleName("erp-form-control");
 
-		Label Beneficiary = new Label("Beneficiary");
+		Label Beneficiary = new Label(StringConstants.Beneficiary);
 		Beneficiary.addStyleName("erp-control-label");
 		BeneficiaryLabel = new Label();
 		BeneficiaryLabel.addStyleName("erp-form-control");
 
-		Label ReImbursement = new Label("TT Reimbursement Allowed");
+		Label ReImbursement = new Label(StringConstants.TT_Reimbursement_Allowed);
 		ReImbursement.addStyleName("erp-control-label");
 		ReImbursementLabel = new Label();
 		ReImbursementLabel.addStyleName("erp-form-control");
 
-		Label AdvisingBank = new Label("Advising Bank");
+		Label AdvisingBank = new Label(StringConstants.Advising_Bank);
 		AdvisingBank.addStyleName("erp-control-label");
 		AdvisingBankLabel = new Label();
 		AdvisingBankLabel.addStyleName("erp-form-control");
 
-		Label NegotiatingBank = new Label("Negotiating Bank");
+		Label NegotiatingBank = new Label(StringConstants.Negotiating_Bank);
 		NegotiatingBank.addStyleName("erp-control-label");
 		NegotiatingBankLabel = new Label();
 		NegotiatingBankLabel.addStyleName("erp-form-control");
 
-		Label AvailableBy = new Label("Available By");
+		Label AvailableBy = new Label(StringConstants.Available_By);
 		AvailableBy.addStyleName("erp-control-label");
 		AvailableByLabel = new Label();
 		AvailableByLabel.addStyleName("erp-form-control");
 
-		Label ExpiryDate = new Label("Date of Expiry");
+		Label ExpiryDate = new Label(StringConstants.Date_of_Expiry);
 		ExpiryDate.addStyleName("erp-control-label");
 		ExpiryDateLabel = new Label();
 		ExpiryDateLabel.addStyleName("erp-form-control");
 
-		Label PlaceOfExpiry = new Label("Place of Expiry");
+		Label PlaceOfExpiry = new Label(StringConstants.Place_of_Expiry);
 		PlaceOfExpiry.addStyleName("erp-control-label");
 		PlaceOfExpiryLabel = new Label();
 		PlaceOfExpiryLabel.addStyleName("erp-form-control");
 
 		HorizontalLayout LCAmountLayout = new HorizontalLayout();
 
-		Label LCAmount = new Label("L/C Amount");
+		Label LCAmount = new Label(StringConstants.LC_Amount);
 		LCAmount.addStyleName("erp-control-label");
 		LCAmountLabel = new Label();
 		LCAmountLabel.addStyleName("erp-form-control");
 
-		Label PositiveTolerance = new Label("Amount Positive Tolerance %");
+		Label PositiveTolerance = new Label(StringConstants.APT);
 		PositiveTolerance.addStyleName("erp-control-label");
 		PositiveToleranceLabel = new Label();
 		PositiveToleranceLabel.addStyleName("erp-form-control");
 
-		Label NegativeTolerance = new Label("Amount Negative Tolerance %");
+		Label NegativeTolerance = new Label(StringConstants.ANT);
 		NegativeTolerance.addStyleName("erp-control-label");
 		NegativeToleranceLabel = new Label();
 		NegativeToleranceLabel.addStyleName("erp-form-control");
@@ -188,52 +189,52 @@ public class LCApproveView extends CustomComponent {
 		percent.addStyleName("erp-form-control");
 		LCAmountLayout.addComponent(percent);
 
-		Label LCAmountCalculation = new Label("L/C Amount Calculation");
+		Label LCAmountCalculation = new Label(StringConstants.LC_Amount_Calculation);
 		LCAmountCalculation.addStyleName("erp-control-label");
 		LCAmountCalculationLabel = new Label();
 		LCAmountCalculationLabel.addStyleName("erp-form-control");
 
-		Label LCCurrency = new Label("L/C Currency");
+		Label LCCurrency = new Label(StringConstants.LC_Currency);
 		LCCurrency.addStyleName("erp-control-label");
 		LCCurrencyLabel = new Label();
 		LCCurrencyLabel.addStyleName("erp-form-control");
 
-		Label UsanceDays = new Label("Usance Days");
+		Label UsanceDays = new Label(StringConstants.Usance_Days);
 		UsanceDays.addStyleName("erp-control-label");
 		UsanceDaysLabel = new Label();
 		UsanceDaysLabel.addStyleName("erp-form-control");
 
-		Label AnnualInterestRate = new Label("Usance interest rate per annum");
+		Label AnnualInterestRate = new Label(StringConstants.UIRPA);
 		AnnualInterestRate.addStyleName("erp-control-label");
 		AnnualInterestRateLabel = new Label();
 		AnnualInterestRateLabel.addStyleName("erp-form-control");
 
-		Label DocPresentationDays = new Label("Presentation");
+		Label DocPresentationDays = new Label(StringConstants.Presentation);
 		DocPresentationDays.addStyleName("erp-control-label");
 		DocPresentationDaysLabel = new Label();
 		DocPresentationDaysLabel.addStyleName("erp-form-control");
 
-		Label Presentation = new Label("Presentation Days");
+		Label Presentation = new Label(StringConstants.Presentation_Days);
 		Presentation.addStyleName("erp-control-label");
 		PresentationLabel = new Label();
 		PresentationLabel.addStyleName("erp-form-control");
 
-		Label PresentationBasis = new Label("Presentation Basis");
+		Label PresentationBasis = new Label(StringConstants.Presentation_Basis);
 		PresentationBasis.addStyleName("erp-control-label");
 		PresentationBasisLabel = new Label();
 		PresentationBasisLabel.addStyleName("erp-form-control");
 
-		Label PartialShipmentAllowed = new Label("Partial Shipment Allowed");
+		Label PartialShipmentAllowed = new Label(StringConstants.Partial_Shipment_Allowed);
 		PartialShipmentAllowed.addStyleName("erp-control-label");
 		PartialShipmentAllowedLabel = new Label();
 		PartialShipmentAllowedLabel.addStyleName("erp-form-control");
 
-		Label TranshipmentAllowed = new Label("Transhipment Allowed");
+		Label TranshipmentAllowed = new Label(StringConstants.Transhipment_Allowed);
 		TranshipmentAllowed.addStyleName("erp-control-label");
 		TranshipmentAllowedLabel = new Label();
 		TranshipmentAllowedLabel.addStyleName("erp-form-control");
 
-		Label LatestShipmentDate = new Label("Latest Shipment Date");
+		Label LatestShipmentDate = new Label(StringConstants.Latest_Shipment_Date);
 		LatestShipmentDate.addStyleName("erp-control-label");
 		LatestShipmentDateLabel = new Label();
 		LatestShipmentDateLabel.addStyleName("erp-form-control");
@@ -300,7 +301,7 @@ public class LCApproveView extends CustomComponent {
 		HorizontalLayout detailsLayout = new HorizontalLayout();
 		mainLayout.addComponents(detailsLayout);
 
-		Label detailLabel = new Label("L/C Resource Detail:");
+		Label detailLabel = new Label(StringConstants.LC_Resource_Detail);
 		detailsLayout.addComponent(detailLabel);
 		detailsLayout.setExpandRatio(detailLabel, 1.0f);
 		detailsLayout.setComponentAlignment(detailLabel, Alignment.MIDDLE_LEFT);
@@ -310,7 +311,7 @@ public class LCApproveView extends CustomComponent {
 		HorizontalLayout financeLayout = new HorizontalLayout();
 		mainLayout.addComponents(financeLayout);
 
-		Label financeLabel = new Label("Finance:");
+		Label financeLabel = new Label(StringConstants.Finance);
 		financeLayout.addComponent(financeLabel);
 		financeLayout.setExpandRatio(financeLabel, 1.0f);
 		financeLayout.setComponentAlignment(financeLabel, Alignment.MIDDLE_LEFT);
@@ -321,27 +322,27 @@ public class LCApproveView extends CustomComponent {
 		mainLayout.addComponents(financeGrid);
 		financeGrid.setWidth("100%");
 
-		Label LCReference = new Label("L/C Ref.");
+		Label LCReference = new Label(StringConstants.LC_Reference);
 		LCReference.addStyleName("erp-control-label");
 		LCReferenceLabel = new Label();
 		LCReferenceLabel.addStyleName("erp-form-control");
 		
-		Label LCDesc = new Label("L/C Short Desc.");
+		Label LCDesc = new Label(StringConstants.LC_SHORT_DESC);
 		LCDesc.addStyleName("erp-control-label");
 		LCDescLabel = new Label();
 		LCDescLabel.addStyleName("erp-form-control");
 
-		Label LCType = new Label("L/C Type");
+		Label LCType = new Label(StringConstants.LC_Type);
 		LCType.addStyleName("erp-control-label");
 		LCTypeLabel = new Label();
 		LCTypeLabel.addStyleName("erp-form-control");
 		
-		Label IssuingBank = new Label("Issuing Bank");
+		Label IssuingBank = new Label(StringConstants.Issuing_Bank);
 		IssuingBank.addStyleName("erp-control-label");
 		IssuingBankLabel = new Label();
 		IssuingBankLabel.addStyleName("erp-form-control");
 
-		Label LCDate = new Label("Date of Issue");
+		Label LCDate = new Label(StringConstants.Date_of_Issue);
 		LCDate.addStyleName("erp-control-label");
 		LCDateLabel = new Label();
 		LCDateLabel.addStyleName("erp-form-control");
@@ -366,12 +367,12 @@ public class LCApproveView extends CustomComponent {
 		LcResourceMappingContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(LcResourceMappingContainer);
 
-		table.setColumnHeader("contractRef","Contract Ref");
+		table.setColumnHeader("contractRef",StringConstants.CONTRACT_REFERENCE);
 		//		table.setColumnHeader("resourceRef","Resource Ref");
-		table.setColumnHeader("quantity","Total Quantity");
-		table.setColumnHeader("allquantity","Quantity");
-		table.setColumnHeader("price","Provisional Price");
-		table.setColumnHeader("ppCalculation","Provisional Price Calculation");
+		table.setColumnHeader("quantity",StringConstants.Total_Quantity);
+		table.setColumnHeader("allquantity",StringConstants.QUANTITY);
+		table.setColumnHeader("price",StringConstants.Provisional_Price);
+		table.setColumnHeader("ppCalculation",StringConstants.PPC);
 		//		table.setColumnHeader("totalamount","Total Amount");
 		//		table.setColumnHeader("latestShipmentDate","Latest Shipment Date");
 

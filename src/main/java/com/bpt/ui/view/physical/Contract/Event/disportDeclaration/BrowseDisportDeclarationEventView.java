@@ -15,6 +15,7 @@ import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.DisportDeclarationService;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Panel;
@@ -109,11 +110,11 @@ public class BrowseDisportDeclarationEventView extends Window {
 		
 		eventInfoCard = new EventInfoCard();
 		leftLayout.addComponent(eventInfoCard);
-		eventInfoCard.setCaption("Event Info");
+		eventInfoCard.setCaption(StringConstants.Event_Info);
 		
 		resoruceInfoCard = new ResourceInfoCard();
 		leftLayout.addComponent(resoruceInfoCard);
-		resoruceInfoCard.setCaption("ResourceLayout Info");
+		resoruceInfoCard.setCaption(StringConstants.ResourceLayout_Info);
 
 		// 右侧附件信息
 		VerticalLayout attachmentLayout = new VerticalLayout();
@@ -123,7 +124,7 @@ public class BrowseDisportDeclarationEventView extends Window {
 		attachmentCard = new AttachmentCard(context);
 		attachmentLayout.addComponent(attachmentCard);
 		attachmentLayout.setComponentAlignment(attachmentCard, Alignment.TOP_RIGHT);
-		attachmentCard.setCaption("Attachment Info");
+		attachmentCard.setCaption(StringConstants.Attachment_Info);
 		attachmentCard.setWidth("90%");
 		
 		VerticalLayout listLayout = new VerticalLayout();

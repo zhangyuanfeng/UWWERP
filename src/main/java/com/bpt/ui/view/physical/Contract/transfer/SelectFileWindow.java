@@ -77,7 +77,7 @@ public class SelectFileWindow extends Window {
 		setModal(true);
 		center();
 		setWidth("800px");
-		setCaption("BLTransferFile");
+		setCaption(StringConstants.BLTransferFile);
 
 		Panel panel = new Panel();
 		setContent(panel);
@@ -92,7 +92,7 @@ public class SelectFileWindow extends Window {
 		mainLayout.addComponent(table);
 
 		// 提交
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponents(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);

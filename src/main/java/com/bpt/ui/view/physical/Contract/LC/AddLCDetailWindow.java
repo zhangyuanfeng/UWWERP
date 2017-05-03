@@ -23,6 +23,7 @@ import com.bpt.service.ResourceComponentService;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.bpt.util.calculate.ExpressionCalculateService;
+import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Label;
@@ -88,7 +89,7 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
 
-		Button add = new Button("Add New Resource");
+		Button add = new Button(StringConstants.Add_New_Resource);
 		add.addStyleName("erp-btn erp-primary");
 		add.addClickListener(e -> {
 			Set<Integer> existSet = new HashSet<Integer>();
@@ -119,7 +120,7 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 		cardLayout.setSpacing(true);
 
 		// 提交
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-primary");
 		submit.setWidth("100px");
 
@@ -175,7 +176,7 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 		 * Panel panel = new Panel(); panel.setContent(mainLayout);
 		 * setContent(panel);
 		 */
-		setCaption("Select Resource");
+		setCaption(StringConstants.Select_Resource);
 		setContent(mainLayout);
 		setModal(true);
 	}

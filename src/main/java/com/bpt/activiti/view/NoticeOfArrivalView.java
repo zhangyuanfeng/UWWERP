@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.ContractShipmentEvent;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -67,7 +68,7 @@ public class NoticeOfArrivalView extends CustomComponent {
 		gridLayout.setWidth("100%");
 		mainLayout.addComponent(gridLayout);
 
-		Label eventType = new Label("Event Type");
+		Label eventType = new Label(StringConstants.Event_Type);
 		eventType.addStyleName("crm-control-label");
 		gridLayout.addComponent(eventType, 0, 0);
 		gridLayout.setComponentAlignment(eventType, Alignment.MIDDLE_CENTER);
@@ -75,7 +76,7 @@ public class NoticeOfArrivalView extends CustomComponent {
 		eventTypeLabel.addStyleName("crm-form-control");
 		gridLayout.addComponent(eventTypeLabel, 1, 0);
 
-		Label EventName = new Label("Event Name");
+		Label EventName = new Label(StringConstants.Event_Name);
 		EventName.addStyleName("crm-control-label");
 		gridLayout.addComponent(EventName, 0, 1);
 		gridLayout.setComponentAlignment(EventName, Alignment.MIDDLE_CENTER);
@@ -83,7 +84,7 @@ public class NoticeOfArrivalView extends CustomComponent {
 		EventNameLabel.addStyleName("crm-form-control");
 		gridLayout.addComponent(EventNameLabel, 1, 1);
 
-		Label EventTime = new Label("Event Time");
+		Label EventTime = new Label(StringConstants.Event_Time);
 		EventTime.addStyleName("crm-control-label");
 		gridLayout.addComponent(EventTime, 0, 2);
 		gridLayout.setComponentAlignment(EventTime, Alignment.MIDDLE_CENTER);
@@ -91,7 +92,7 @@ public class NoticeOfArrivalView extends CustomComponent {
 		EventTimeLabel.addStyleName("crm-form-control");
 		gridLayout.addComponent(EventTimeLabel, 1, 2);
 
-		Label resource = new Label("Contract");
+		Label resource = new Label(StringConstants.Contract);
 		resource.addStyleName("crm-control-label");
 		gridLayout.addComponent(resource, 0, 3);
 		gridLayout.setComponentAlignment(resource, Alignment.MIDDLE_CENTER);
@@ -107,9 +108,9 @@ public class NoticeOfArrivalView extends CustomComponent {
 		mainLayout.addComponent(table);
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
-		table.setColumnHeader("fileName", "File Name");
-		table.setColumnHeader("fileDescription", "File Description");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setWidth("100%");
 		table.addGeneratedColumn("action", new ColumnGenerator() {

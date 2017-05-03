@@ -12,6 +12,7 @@ import com.bpt.ui.view.finance.LC.EditLCWindow;
 import com.bpt.ui.view.finance.LC.LCFinanceView;
 import com.bpt.ui.view.physical.Contract.LC.lcamend.LCAmendWindow;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
@@ -44,7 +45,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 	public ContractDetailLCView(@Autowired ApplicationContext context) {
 		contract = new Contract();
 		setSizeFull();
-		setCaption("LC");
+		setCaption(StringConstants.LC);
 
 		lcResourceService = context.getBean(LCResourceService.class);
 
@@ -60,7 +61,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		mainLayout.addComponent(panel);
 
 		// 按钮
-		Button newLC = new Button("New L/C");
+		Button newLC = new Button(StringConstants.New_LC);
 		newLC.addStyleName("erp-btn erp-primary");
 		newLC.addClickListener(e -> {
 			addLCWindow = new AddLCWindow(context, ContractDetailLCView.this);
@@ -78,18 +79,18 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 		container = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("lcReference", "L/C Reference");
-		table.setColumnHeader("lcShortDesc", "L/C Short Desc.");
-		table.setColumnHeader("lcDate", "L/C Date");
-		table.setColumnHeader("imported", "Import/Export");
-		table.setColumnHeader("status", "Status");
-		table.setColumnHeader("issuingBank", "Issuing Bank");
-		table.setColumnHeader("lcAmount", "L/C Amount");
-		table.setColumnHeader("currency", "L/C Currency");
-		table.setColumnHeader("type", "L/C Type");
-		table.setColumnHeader("expiryDateDesc", "Expiry Date");
-		table.setColumnHeader("allocatedCurrValue", "Allocation to Curr Contract");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("lcReference", StringConstants.LC_No);
+		table.setColumnHeader("lcShortDesc", StringConstants.LC_SHORT_DESC);
+		table.setColumnHeader("lcDate", StringConstants.LC_Date);
+		table.setColumnHeader("imported", StringConstants.Import_Export);
+		table.setColumnHeader("status", StringConstants.STATUS);
+		table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
+		table.setColumnHeader("lcAmount", StringConstants.LC_Amount);
+		table.setColumnHeader("currency", StringConstants.LC_Currency);
+		table.setColumnHeader("type", StringConstants.LC_Type);
+		table.setColumnHeader("expiryDateDesc", StringConstants.Expiry_Date);
+		table.setColumnHeader("allocatedCurrValue", StringConstants.ATCC);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead of "Action" you can add ""
 			@Override
@@ -178,7 +179,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 
 				HorizontalLayout horLayout = new HorizontalLayout();
 
-				Button BrowseBtn = new Button("Browse");
+				Button BrowseBtn = new Button(StringConstants.Browse);
 				horLayout.addComponents(BrowseBtn);
 				BrowseBtn.addStyleName("link erp-txt-blue");
 				BrowseBtn.addClickListener(e -> {
@@ -188,7 +189,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
 				if(elementData.getStatus()==null || elementData.getStatus().getId() == ItemConstants.ITEM_LC_DRAFT||elementData.getStatus().getId() == ItemConstants.ITEM_LC_Rejected){
-					Button EditBtn = new Button("Edit");
+					Button EditBtn = new Button(StringConstants.EDIT);
 					horLayout.addComponents(EditBtn);
 					EditBtn.addStyleName("link erp-txt-blue");
 					EditBtn.addClickListener(e -> {
@@ -198,7 +199,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 						UI.getCurrent().addWindow(addLCWindow);
 					});
 				}else if(elementData.getStatus().getId() == ItemConstants.ITEM_Bank_Issued){
-					Button amendBtn=new Button("Amend");				
+					Button amendBtn=new Button(StringConstants.Amend);				
 					amendBtn.addStyleName("link erp-txt-blue");
 					horLayout.addComponents(amendBtn);
 					if(elementData.getStatus()!=null){
@@ -215,7 +216,7 @@ public class ContractDetailLCView extends CustomComponent implements LCRefresh {
 						UI.getCurrent().addWindow(window);
 					});				
 				}else if(elementData.getStatus().getId() == ItemConstants.ITEM_LC_Approved){
-					Button EditBtn=new Button("Request Issue");
+					Button EditBtn=new Button(StringConstants.Request_Issue);
 					horLayout.addComponents(EditBtn);
 					EditBtn.addStyleName("link");
 					EditBtn.addClickListener(e->{

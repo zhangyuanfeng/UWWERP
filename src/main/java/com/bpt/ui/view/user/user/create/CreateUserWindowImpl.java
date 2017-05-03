@@ -2,6 +2,8 @@ package com.bpt.ui.view.user.user.create;
 
 import java.util.List;
 
+import javax.print.DocFlavor.STRING;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -251,7 +253,7 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 		btnLayout.setSpacing(true);
 		mainLayout.setComponentAlignment(btnLayout, Alignment.TOP_RIGHT);
 
-		Button selectTeam = new Button("Select Team");
+		Button selectTeam = new Button(StringConstants.Select_Team);
 		selectTeam.setIcon(FontAwesome.PLUS);
 		btnLayout.addComponent(selectTeam);
 		selectTeam.addClickListener(e -> {
@@ -337,11 +339,11 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 		teamsContainer = new BeanItemContainer<UserMemeber>(UserMemeber.class);
 		teamsTable.setContainerDataSource(teamsContainer);
 		
-		teamsTable.setColumnHeader("company", "Company");
-		teamsTable.setColumnHeader("department", "Department");
-		teamsTable.setColumnHeader("team", "Team");
-		teamsTable.setColumnHeader("role", "Role");
-		teamsTable.setColumnHeader("action", "Action");
+		teamsTable.setColumnHeader("company", StringConstants.DEPARTMENT_COMPANY);
+		teamsTable.setColumnHeader("department",  StringConstants.TEAM_DEPARTMENT);
+		teamsTable.setColumnHeader("team",  StringConstants.TEAM);
+		teamsTable.setColumnHeader("role",  StringConstants.USER_ROLE);
+		teamsTable.setColumnHeader("action",  StringConstants.ACTION);
 		teamsTable.setPageLength(3);
 		
 		teamsTable.setColumnExpandRatio("company", 2.5F);
@@ -400,7 +402,7 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 				
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				
-				Button editButton = new Button("Edit");
+				Button editButton = new Button( StringConstants.EDIT);
 				operationLayout.addComponents(editButton);
 				editButton.setStyleName("link");
 				editButton.addClickListener(e -> {
@@ -418,7 +420,7 @@ public class CreateUserWindowImpl extends Window implements CreateUserWindow {
 					UI.getCurrent().addWindow(editUserMemeberWindow);
 				});
 
-				Button deleteButton = new Button("Delete");
+				Button deleteButton = new Button(StringConstants.DELETE);
 				operationLayout.addComponents(deleteButton);
 				deleteButton.setStyleName("link");
 				deleteButton.addClickListener(e -> {

@@ -10,6 +10,7 @@ import com.bpt.entity.ItemGroup;
 import com.bpt.ui.view.manage.group.GroupRefresh;
 import com.bpt.ui.view.manage.group.group.create.CreateItemGroupWindow;
 import com.constant.DisplayConstants;
+import com.constant.StringConstants;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
 import com.vaadin.server.FontAwesome;
@@ -105,7 +106,7 @@ public class QueryItemGroupSheetImpl extends CustomComponent implements QueryIte
 		headerLayout.addComponent(grouplayout);
 
 		// 添加
-		add = new Button("Add Item Group");
+		add = new Button(StringConstants.Add_Item_Group);
 		add.setIcon(FontAwesome.PLUS);
 		add.addStyleName("erp-btn erp-primary erp-pull-right");
 		headerLayout.addComponent(add);

@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.entity.PriceIndex;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentService;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -56,7 +57,7 @@ public class EditPriceFormulaWindow extends Window  {
 		mainLayout.setMargin(true);
 		
 		
-		priceExpressionLabel = new Label("Price Formula: ");
+		priceExpressionLabel = new Label(StringConstants.Price_Formula);
 		mainLayout.addComponent(priceExpressionLabel);
 		
 		newExpression = new TextField();
@@ -130,7 +131,7 @@ public class EditPriceFormulaWindow extends Window  {
 		});
 		calLayout.addComponent(right);
 		
-		Button round = new Button("Round");
+		Button round = new Button(StringConstants.Round);
 		round.setWidth("10%");;
 		round.addClickListener(e -> {
 			expressionAdd("Round");	
@@ -164,7 +165,7 @@ public class EditPriceFormulaWindow extends Window  {
 		elementNameBox.setItemCaptionPropertyId("componentCode");
 	
 		
-		Button addElement = new Button("Add");
+		Button addElement = new Button(StringConstants.ADD);
 		elementLayout.addComponent(addElement);
 		
 
@@ -174,7 +175,7 @@ public class EditPriceFormulaWindow extends Window  {
 		});
 				
 		// 提交
-		submitButton = new Button("Submit");
+		submitButton = new Button(StringConstants.SUBMIT);
 		submitButton.addStyleName("erp-btn erp-dark");
 		//submitButton.setWidth("100px");
 		

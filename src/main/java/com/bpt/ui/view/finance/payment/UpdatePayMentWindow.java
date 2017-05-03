@@ -29,6 +29,7 @@ import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentWordTem
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -36,6 +37,9 @@ import com.vaadin.server.FileDownloader;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
+
+import io.undertow.security.idm.Account;
+
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -98,7 +102,7 @@ public class UpdatePayMentWindow extends Window {
 	public UpdatePayMentWindow(@Autowired ApplicationContext context) {
 		super();
 		center();
-		setCaption("Update PayMent");
+		setCaption(StringConstants.Update_PayMent);
 		itemService = context.getBean(ItemService.class);
 		bankAccountService = context.getBean(BankAccountService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
@@ -133,7 +137,7 @@ public class UpdatePayMentWindow extends Window {
 		//关联的发票信息table及下载按钮
 		table = buildTable();
 		infoLayout.addComponent(table);
-		downloadFile = new Button("downloadFile");
+		downloadFile = new Button(StringConstants.downloadFile);
 		downloadFile.addStyleName("erp-btn erp-primary");
 		infoLayout.addComponent(downloadFile);
 
@@ -144,7 +148,7 @@ public class UpdatePayMentWindow extends Window {
 		mainLayout.addComponent(editLayout);
 
 		// 按钮
-		submitBtn = new Button("Submit");
+		submitBtn = new Button(StringConstants.SUBMIT);
 		submitBtn.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(submitBtn);
 		mainLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_CENTER);
@@ -157,7 +161,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addStyleName("erp-form-view");
 
 		// Payment Ref
-		Label PaymentRef = new Label("Payment Ref:");
+		Label PaymentRef = new Label(StringConstants.Payment_Ref);
 		PaymentRef.addStyleName("erp-control-label");
 		gridLayout.addComponent(PaymentRef, 0, 0);
 		PaymentRefValue = new Label();
@@ -165,7 +169,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(PaymentRefValue, 1, 0);
 
 		// Counter Party
-		Label CounterParty = new Label("Counter Party:");
+		Label CounterParty = new Label(StringConstants.COUNTER_PARTY);
 		CounterParty.addStyleName("erp-control-label");
 		gridLayout.addComponent(CounterParty, 2, 0);
 		CounterpartyValue = new Label();
@@ -173,7 +177,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(CounterpartyValue, 3, 0);
 
 		// Requestor
-		Label Requestor = new Label("Requestor:");
+		Label Requestor = new Label(StringConstants.Requestor);
 		Requestor.addStyleName("erp-control-label");
 		gridLayout.addComponent(Requestor, 4, 0);
 		OperationUserValue = new Label();
@@ -181,7 +185,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(OperationUserValue, 5, 0);
 
 		// Amount
-		Label Amount = new Label("Amount");
+		Label Amount = new Label(StringConstants.USER_ACCOUNT);
 		Amount.addStyleName("erp-control-label");
 		gridLayout.addComponent(Amount, 0, 1);
 		AmountValue = new Label();
@@ -189,7 +193,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(AmountValue, 1, 1);
 
 		// Currency
-		Label Currency = new Label("Currency:");
+		Label Currency = new Label(StringConstants.Currency);
 		Currency.addStyleName("erp-control-label");
 		gridLayout.addComponent(Currency, 2, 1);
 		CurrencyValue = new Label();
@@ -197,7 +201,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(CurrencyValue, 3, 1);
 
 		// Payment Terms
-		Label PaymentTerms = new Label("Payment Terms:");
+		Label PaymentTerms = new Label(StringConstants.Payment_Terms);
 		PaymentTerms.addStyleName("erp-control-label");
 		PaymentTermsValue = new Label();
 		PaymentTermsValue.addStyleName("erp-form-control");
@@ -205,7 +209,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(PaymentTermsValue, 5, 1);
 
 		// Bank
-		Label Bank = new Label("Bank:");
+		Label Bank = new Label(StringConstants.Bank);
 		Bank.addStyleName("erp-control-label");
 		gridLayout.addComponent(Bank, 0, 2);
 		BankValue = new Label();
@@ -213,7 +217,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(BankValue, 1, 2);
 
 		// Account
-		Label Account = new Label("Account:");
+		Label Account = new Label(StringConstants.USER_ACCOUNT);
 		Account.addStyleName("erp-control-label");
 		gridLayout.addComponent(Account, 2, 2);
 		AccountValue = new Label();
@@ -221,7 +225,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(AccountValue, 3, 2);
 
 		// Status
-		Label Status = new Label("Status:");
+		Label Status = new Label(StringConstants.STATUS);
 		Status.addStyleName("erp-control-label");
 		gridLayout.addComponent(Status, 4, 2);
 		StatusValue = new Label();
@@ -229,7 +233,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(StatusValue, 5, 2);
 
 		// Est Payment Date
-		Label estimatePaymentDate = new Label("Payment Due Date:");
+		Label estimatePaymentDate = new Label(StringConstants.Payment_Due_Date);
 		estimatePaymentDate.addStyleName("erp-control-label");
 		estimatePaymentDateValue = new Label();
 		estimatePaymentDateValue.addStyleName("erp-form-control");
@@ -237,7 +241,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(estimatePaymentDateValue, 1, 3);
 
 		// Payment Date
-		Label PaymentDate = new Label("Payment Date:");
+		Label PaymentDate = new Label(StringConstants.Payment_Date);
 		PaymentDate.addStyleName("erp-control-label");
 		PaymentDateValue = new Label();
 		PaymentDateValue.addStyleName("erp-form-control");
@@ -245,7 +249,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(PaymentDateValue, 3, 3);
 
 		// Request Date
-		Label RequestDate = new Label("Request Date:");
+		Label RequestDate = new Label(StringConstants.Request_Date);
 		RequestDate.addStyleName("erp-control-label");
 		gridLayout.addComponent(RequestDate, 4, 3);
 		requestDateValue = new Label();
@@ -253,7 +257,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(requestDateValue, 5, 3);
 
 		// L/C No
-		Label LCNo = new Label("L/C No:");
+		Label LCNo = new Label(StringConstants.LC_No);
 		LCNo.addStyleName("erp-control-label");
 		gridLayout.addComponent(LCNo, 0, 4);
 		LCValue = new Label();
@@ -261,7 +265,7 @@ public class UpdatePayMentWindow extends Window {
 		gridLayout.addComponent(LCValue, 1, 4);
 
 		// Detail
-		Label detail = new Label("Detail:");
+		Label detail = new Label(StringConstants.Detail);
 		detail.addStyleName("erp-control-label");
 		detailValue = new Label();
 		detailValue.addStyleName("erp-form-control");
@@ -276,15 +280,15 @@ public class UpdatePayMentWindow extends Window {
 		table = new Table();
 		table.setWidth("100%");
 		table.addStyleName("erp-table erp-table-striped");
-		table.setColumnHeader("invoiceId", "Invoice ID");
-		table.setColumnHeader("invoiceRef", "Invoice Ref");
-		table.setColumnHeader("invoiceType", "Invoice Type");
-		table.setColumnHeader("counterParty", "Counter Party");
-		table.setColumnHeader("invoiceDetail", "Invoice Detail");
-		table.setColumnHeader("amount", "Total Amount");
-		table.setColumnHeader("balAmount", "Bal. Amount");
-		table.setColumnHeader("payAmount", "Pay Amount");
-		table.setColumnHeader("currency", "Currency");
+		table.setColumnHeader("invoiceId", StringConstants.Invoice_ID);
+		table.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
+		table.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
+		table.setColumnHeader("amount", StringConstants.Total_Amount);
+		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
+		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
+		table.setColumnHeader("currency", StringConstants.Currency);
 
 		table.setPageLength(3);
 
@@ -309,7 +313,7 @@ public class UpdatePayMentWindow extends Window {
 		grid.addStyleName("erp-form");
 		grid.setSpacing(true);
 
-		Label paymentTermsLabel = new Label("Payment Terms:");
+		Label paymentTermsLabel = new Label(StringConstants.Payment_Terms);
 		paymentTermsLabel.addStyleName("erp-form-label");
 		grid.addComponent(paymentTermsLabel, 0, 0);
 		
@@ -345,7 +349,7 @@ public class UpdatePayMentWindow extends Window {
 			daysBox.setItemCaption(day, day.toString() + "days");
 		}
 
-		Label bankLabel = new Label("Bank:");
+		Label bankLabel = new Label(StringConstants.Bank);
 		bankLabel.addStyleName("erp-form-label");
 		grid.addComponent(bankLabel, 2, 0);
 		BankBox = new ComboBox();
@@ -360,21 +364,21 @@ public class UpdatePayMentWindow extends Window {
 		BankBox.setItemCaptionPropertyId("companyCode");
 		grid.addComponent(BankBox, 3, 0);
 
-		Label Amount = new Label("Account:");
+		Label Amount = new Label(StringConstants.USER_ACCOUNT);
 		Amount.addStyleName("erp-form-label");
 		grid.addComponent(Amount, 4, 0);
 		accountBox = new ComboBox();
 		accountBox.addStyleName("erp-form-control");
 		grid.addComponent(accountBox, 5, 0);
 
-		Label PaymentDate = new Label("Payment Date:");
+		Label PaymentDate = new Label(StringConstants.Payment_Date);
 		PaymentDate.addStyleName("erp-form-label");
 		paymentDateField = new DateField();
 		paymentDateField.addStyleName("erp-form-control");
 		grid.addComponent(PaymentDate, 0, 1);
 		grid.addComponent(paymentDateField, 1, 1);
 
-		trExpriedDateLabel = new Label("TR Expried Date:");
+		trExpriedDateLabel = new Label(StringConstants.TR_Expried_Date);
 		trExpriedDateLabel.addStyleName("erp-form-label");
 		trExpriedDateLabel.setVisible(false);
 		grid.addComponent(trExpriedDateLabel, 2, 1);
@@ -383,7 +387,7 @@ public class UpdatePayMentWindow extends Window {
 		trExpriedDate.setVisible(false);
 		grid.addComponent(trExpriedDate, 3, 1);
 		
-		trMixLabel=new Label("TR Mix:");
+		trMixLabel=new Label(StringConstants.TR_Mix);
 		trMixLabel.addStyleName("erp-form-label");
 		trMixLabel.setVisible(false);
 		grid.addComponent(trMixLabel, 4, 1);

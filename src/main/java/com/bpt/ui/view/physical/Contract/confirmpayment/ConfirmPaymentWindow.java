@@ -25,6 +25,8 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractPaymentService;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
+import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.server.VaadinSession;
@@ -86,7 +88,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 
 		setWidth("1100px");
 		center();
-		setCaption("Browse  receive payment");
+		setCaption(StringConstants.Browse_Receive_Payment);
 		setModal(true);
 		//主布局
 		Panel panel = new Panel();
@@ -102,7 +104,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
         //添加发票的按钮
 		HorizontalLayout btnLayout = new HorizontalLayout();
 		btnLayout.setWidth("100%");
-		addinvoiceBtn = new Button("Add Invoice");
+		addinvoiceBtn = new Button(StringConstants.ADD_INVOICE);
 		addinvoiceBtn.addStyleName("erp-btn erp-primary");
 		btnLayout.addComponent(addinvoiceBtn);
 		btnLayout.setComponentAlignment(addinvoiceBtn, Alignment.MIDDLE_CENTER);
@@ -111,7 +113,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		Table table = buildTable();
 		mainLayout.addComponent(table);
         //提交按钮
-		submitBtn=new Button("Submit");
+		submitBtn=new Button(StringConstants.SUBMIT);
 		submitBtn.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(submitBtn);
 		mainLayout.setComponentAlignment(submitBtn, Alignment.MIDDLE_CENTER);
@@ -124,56 +126,56 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		editGrid.addStyleName("erp-form-view");
 		editGrid.setWidth("100%");
 
-		Label paymentRefLabel = new Label("Payment Ref:");
+		Label paymentRefLabel = new Label(StringConstants.Payment_Ref);
 		paymentRefLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(paymentRefLabel, 0, 0);
 		paymentRefValue = new Label();
 		paymentRefValue.addStyleName("erp-form-control");
 		editGrid.addComponent(paymentRefValue, 1, 0);
 
-		Label counterPartyLabel = new Label("Counter Party:");
+		Label counterPartyLabel = new Label(StringConstants.COUNTER_PARTY);
 		counterPartyLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(counterPartyLabel, 2, 0);
 		counterPartyValue = new Label();
 		counterPartyValue.addStyleName("erp-form-control");
 		editGrid.addComponent(counterPartyValue, 3, 0);
 
-		Label amountLabel = new Label("Amount:");
+		Label amountLabel = new Label(StringConstants.AMOUNT);
 		amountLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(amountLabel, 4, 0);
 		amountValue = new Label();
 		amountValue.addStyleName("erp-form-control");
 		editGrid.addComponent(amountValue, 5, 0);
 
-		Label currencyLabel = new Label("Currency:");
+		Label currencyLabel = new Label(StringConstants.Currency);
 		currencyLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(currencyLabel, 0, 1);
 		currencyValue = new Label();
 		currencyValue.addStyleName("erp-form-control");
 		editGrid.addComponent(currencyValue, 1, 1);
 
-		Label bankLabel = new Label("Bank:");
+		Label bankLabel = new Label(StringConstants.Bank);
 		bankLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(bankLabel, 2, 1);
 		bankValue = new Label();
 		bankValue.addStyleName("erp-form-control");
 		editGrid.addComponent(bankValue, 3, 1);
 
-		Label accountLabel = new Label("Account:");
+		Label accountLabel = new Label(StringConstants.USER_ACCOUNT);
 		accountLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(accountLabel, 4, 1);
 		accountValue = new Label();
 		accountValue.addStyleName("erp-form-control");
 		editGrid.addComponent(accountValue, 5, 1);
 
-		Label paymentDateLabel = new Label("Payment Date:");
+		Label paymentDateLabel = new Label(StringConstants.Payment_Date);
 		paymentDateLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(paymentDateLabel, 0, 2);
 		paymentDateValue = new Label();
 		paymentDateValue.addStyleName("erp-form-control");
 		editGrid.addComponent(paymentDateValue, 1, 2);
 
-		Label contractIdLabel = new Label("Contract Ref:");
+		Label contractIdLabel = new Label(StringConstants.CONTRACT_REFERENCE);
 		contractIdLabel.addStyleName("erp-control-label");
 		editGrid.addComponent(contractIdLabel, 2, 2);
 		contractIdValue = new Label();
@@ -187,16 +189,16 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 		infoTable = new Table();
 		infoTable.setWidth("100%");
 		infoTable.addStyleName("erp-table erp-table-striped");
-		infoTable.setColumnHeader("invoiceId", "Invoice ID");
-		infoTable.setColumnHeader("invoiceRef", "Invoice Ref");
-		infoTable.setColumnHeader("invoiceType", "Invoice Type");
-		infoTable.setColumnHeader("counterParty", "Counter Party");
-		infoTable.setColumnHeader("invoiceDetail", "Invoice Detail");
-		infoTable.setColumnHeader("amount", "Total Amount");
-		infoTable.setColumnHeader("balAmount", "Bal. Amount");
-		infoTable.setColumnHeader("payAmount", "Pay Amount");
-		infoTable.setColumnHeader("currency", "Currency");
-		infoTable.setColumnHeader("action", "Action");
+		infoTable.setColumnHeader("invoiceId", StringConstants.Invoice_ID);
+		infoTable.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
+		infoTable.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
+		infoTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		infoTable.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
+		infoTable.setColumnHeader("amount",StringConstants.Total_Amount);
+		infoTable.setColumnHeader("balAmount", StringConstants.Bal_Amount);
+		infoTable.setColumnHeader("payAmount", StringConstants.Pay_Amount);
+		infoTable.setColumnHeader("currency", StringConstants.Currency);
+		infoTable.setColumnHeader("action", StringConstants.ACTION);
 		
 		infoTable.setPageLength(3);
 
@@ -234,7 +236,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 			    return;
 			}
 			Item statusd=new Item();
-			statusd.setId(38);
+			statusd.setId(ItemConstants.ITEM_PAYMENT_COMPLETED);
 			contractPayment.setPaymentStatus(statusd);
 			contractPaymentService.save(contractPayment);
 			for (ContractPaymentDetail tmp : contractPaymentDetails) {
@@ -317,7 +319,7 @@ public class ConfirmPaymentWindow extends Window implements InvoiceSelect{
 				});
 				Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
 
-				Button remove = new Button("Remove");
+				Button remove = new Button(StringConstants.Remove);
 				remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
 				Object[] linesTypical = new Object[10];

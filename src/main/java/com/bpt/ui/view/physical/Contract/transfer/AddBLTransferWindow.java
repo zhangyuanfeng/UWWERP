@@ -305,7 +305,7 @@ public class AddBLTransferWindow extends Window {
 		setModal(true);
 		center();
 		setWidth("800px");
-		setCaption("BLTransfer");
+		setCaption(StringConstants.BLTransfer);
 
 		Panel panel = new Panel();
 		setContent(panel);
@@ -319,7 +319,7 @@ public class AddBLTransferWindow extends Window {
 		GridLayout gridLayout = buildGridLayout();
 		mainLayout.addComponent(gridLayout);
 		//选择提单按钮
-		selectLBBtn=new Button("Select LadingBill");
+		selectLBBtn=new Button(StringConstants.Select_LadingBill);
 		selectLBBtn.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponents(selectLBBtn);
 		//提单信息table

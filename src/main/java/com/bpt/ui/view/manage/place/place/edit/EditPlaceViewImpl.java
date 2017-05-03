@@ -345,7 +345,7 @@ public class EditPlaceViewImpl extends CustomComponent implements BaseView, Edit
 
 	@Override
 	public String getPathName() {
-		return "Place details";
+		return StringConstants.Place_details;
 	}
 
 	@Override

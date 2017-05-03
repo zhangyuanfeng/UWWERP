@@ -61,7 +61,7 @@ public class SelectLBwindow extends Window {
 		setModal(true);
 		center();
 		setWidth("800px");
-		setCaption("Select LBLading");
+		setCaption(StringConstants.Select_LadingBill);
 
 		Panel panel = new Panel();
 		setContent(panel);
@@ -75,7 +75,7 @@ public class SelectLBwindow extends Window {
 		mainLayout.addComponent(table);
 
 		// 提交
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponents(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);

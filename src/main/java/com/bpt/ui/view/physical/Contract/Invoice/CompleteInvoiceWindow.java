@@ -32,6 +32,7 @@ import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -106,7 +107,7 @@ public class CompleteInvoiceWindow extends Window {
 		// Panel panel = new Panel();
 		// setContent(panel);
 		setModal(true);
-		setCaption("Browse");
+		setCaption(StringConstants.Browse);
 
 		// 垂直布局放在Panel中
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -124,42 +125,42 @@ public class CompleteInvoiceWindow extends Window {
 		// gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
-		Label InvoiceRef = new Label("Invoice Ref");
+		Label InvoiceRef = new Label(StringConstants.Invoice_Ref);
 		InvoiceRef.addStyleName("erp-control-label");
 		InvoiceRefValue = new Label();
 		InvoiceRefValue.addStyleName("erp-form-control");
 
-		Label CounterParty = new Label("Counter Party");
+		Label CounterParty = new Label(StringConstants.COUNTER_PARTY);
 		CounterParty.addStyleName("erp-control-label");
 		CounterpartyValue = new Label();
 		CounterpartyValue.addStyleName("erp-form-control");
 
-		Label InvoiceType = new Label("Invoice Type");
+		Label InvoiceType = new Label(StringConstants.Invoice_Type);
 		InvoiceType.addStyleName("erp-control-label");
 		InvoiceTypeValue = new Label();
 		InvoiceTypeValue.addStyleName("erp-form-control");
 
-		Label Amount = new Label("Amount");
+		Label Amount = new Label(StringConstants.AMOUNT);
 		Amount.addStyleName("erp-control-label");
 		AmountValue = new Label();
 		AmountValue.addStyleName("erp-form-control");
 
-		Label Currency = new Label("Currency");
+		Label Currency = new Label(StringConstants.Currency);
 		Currency.addStyleName("erp-control-label");
 		CurrencyValue = new Label();
 		CurrencyValue.addStyleName("erp-form-control");
 
-		Label Status = new Label("Status");
+		Label Status = new Label(StringConstants.STATUS);
 		Status.addStyleName("erp-control-label");
 		StatusValue = new Label();
 		StatusValue.addStyleName("erp-form-control");
 
-		Label InvoiceDate = new Label("Invoice Date");
+		Label InvoiceDate = new Label(StringConstants.INVOICE_DATE);
 		InvoiceDate.addStyleName("erp-control-label");
 		InvoiceDateValue = new Label();
 		InvoiceDateValue.addStyleName("erp-form-control");
 
-		Label detail = new Label("Detail");
+		Label detail = new Label(StringConstants.Detail);
 		detail.addStyleName("erp-control-label");
 		detailValue = new Label();
 		detailValue.addStyleName("erp-form-control");
@@ -187,22 +188,22 @@ public class CompleteInvoiceWindow extends Window {
 		costGridLayout.setSpacing(true);
 		costGridLayout.setWidth("100%");
 
-		Label costDetail = new Label("Cost Detail:");
+		Label costDetail = new Label(StringConstants.Cost_Detail);
 		costGridLayout.addComponent(costDetail, 0, 0);
 
 		table = new Table();
 		table.setWidth("100%");
 		table.addStyleName("erp-table erp-table-striped");
-		table.setColumnHeader("contractRef", "Contract Id");
-		table.setColumnHeader("resrouceRef", "Resource Ref");
-		table.setColumnHeader("costId", "Cost Id");
-		table.setColumnHeader("costType", "Cost Type");
-		table.setColumnHeader("counterParty", "Counter Party");
-		table.setColumnHeader("costDetail", "Cost Detail");
-		table.setColumnHeader("amount", "Total Amount");
-		table.setColumnHeader("balAmount", "Bal. Amount");
-		table.setColumnHeader("payAmount", "Pay Amount");
-		table.setColumnHeader("currency", "Currency");
+		table.setColumnHeader("contractRef", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("resrouceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("costId", StringConstants.Cost_ID);
+		table.setColumnHeader("costType", StringConstants.Cost_Type);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("costDetail", StringConstants.Cost_Detail);
+		table.setColumnHeader("amount", StringConstants.Total_Amount);
+		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
+		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
+		table.setColumnHeader("currency", StringConstants.Currency);
 
 		table.addContainerProperty("contractRef", Label.class, null);
 		table.addContainerProperty("resrouceRef", Label.class, null);
@@ -225,7 +226,7 @@ public class CompleteInvoiceWindow extends Window {
 		linkInvoiceGridLayout.setSpacing(true);
 		linkInvoiceGridLayout.setWidth("100%");
 
-		Label linkVoice = new Label("Link Invoice:");
+		Label linkVoice = new Label(StringConstants.Link_Invoice);
 		linkInvoiceGridLayout.addComponent(linkVoice, 0, 0);
 
 		// 关联发票的表格
@@ -235,7 +236,7 @@ public class CompleteInvoiceWindow extends Window {
 		VerticalLayout rightlayout = new VerticalLayout();
 		rightlayout.setSpacing(true);
 
-		Label name = new Label("Attachment Upload");
+		Label name = new Label(StringConstants.Attachment_upload);
 
 		receiver = new FtpFileReceiver();
 
@@ -255,10 +256,10 @@ public class CompleteInvoiceWindow extends Window {
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
-		table.setColumnHeader("fileName", "File Name");
-		table.setColumnHeader("upLoadUser", "UpLoad User");
-		table.setColumnHeader("uploadTime", "File Upload Time");		
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		table.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setWidth("100%");
 		table.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
@@ -357,12 +358,12 @@ public class CompleteInvoiceWindow extends Window {
 		linkInvoiceTable.setContainerDataSource(linkInvoiceContainer);
 		linkInvoiceTable.setPageLength(linkInvoiceTable.size());
 
-		linkInvoiceTable.setColumnHeader("invoiceRef", "Invoice Ref");
-		linkInvoiceTable.setColumnHeader("counterParty", "Counter Party");
-		linkInvoiceTable.setColumnHeader("status", "Status");
-		linkInvoiceTable.setColumnHeader("amount", "Amount");
-		linkInvoiceTable.setColumnHeader("currency", "Currency");
-		linkInvoiceTable.setColumnHeader("detail", "Detail");
+		linkInvoiceTable.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
+		linkInvoiceTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		linkInvoiceTable.setColumnHeader("status", StringConstants.STATUS);
+		linkInvoiceTable.setColumnHeader("amount", StringConstants.AMOUNT);
+		linkInvoiceTable.setColumnHeader("currency", StringConstants.Currency);
+		linkInvoiceTable.setColumnHeader("detail", StringConstants.Detail);
 
 		linkInvoiceTable.addGeneratedColumn("invoiceRef", new ColumnGenerator() {
 

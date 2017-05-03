@@ -13,6 +13,7 @@ import com.bpt.ui.view.manage.ship.ShipRefresh;
 import com.bpt.ui.view.manage.ship.ship.create.CreateShipWindow;
 import com.bpt.ui.view.manage.ship.ship.create.ShipSubmitAfter;
 import com.constant.DisplayConstants;
+import com.constant.StringConstants;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
 import com.vaadin.server.FontAwesome;
@@ -102,7 +103,7 @@ public class QueryShipSheetImpl extends CustomComponent implements QueryShipShee
 		headerLayout.addComponent(grouplayout);
 
 		// 添加
-		add = new Button("Add Ship");
+		add = new Button(StringConstants.Add_Ship);
 		add.setIcon(FontAwesome.PLUS);
 		add.addStyleName("erp-btn erp-primary erp-pull-right");
 		headerLayout.addComponent(add);

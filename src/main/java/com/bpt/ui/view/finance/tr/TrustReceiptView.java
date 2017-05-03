@@ -13,6 +13,7 @@ import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -107,19 +108,19 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 		table.setContainerDataSource(container);
 		table.setSelectable(true);
 
-		table.setColumnHeader("id", "ID");
-		table.setColumnHeader("lcRef", "LC Ref");
-		table.setColumnHeader("status", "Status");
-		table.setColumnHeader("account", "Account");
-		table.setColumnHeader("amount", "Amount");
-		table.setColumnHeader("currency", "Currency");
-		table.setColumnHeader("usageDate", "Usage Date");
-		table.setColumnHeader("expireDate", "Expire Date");
-		table.setColumnHeader("createUser", "Create User");
-		table.setColumnHeader("createDate", "Create Date");
-		table.setColumnHeader("updateUser", "Update User");
-		table.setColumnHeader("updateDate", "Update Date");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("id", StringConstants.Id);
+		table.setColumnHeader("lcRef", StringConstants.LC_Reference);
+		table.setColumnHeader("status", StringConstants.STATUS);
+		table.setColumnHeader("account", StringConstants.USER_ACCOUNT);
+		table.setColumnHeader("amount", StringConstants.AMOUNT);
+		table.setColumnHeader("currency", StringConstants.Currency);
+		table.setColumnHeader("usageDate", StringConstants.Usage_Date);
+		table.setColumnHeader("expireDate", StringConstants.Expire_Date);
+		table.setColumnHeader("createUser", StringConstants.Create_User);
+		table.setColumnHeader("createDate", StringConstants.Creat_Date);
+		table.setColumnHeader("updateUser", StringConstants.Update_User);
+		table.setColumnHeader("updateDate", StringConstants.UPDATE_DATE);
+		table.setColumnHeader("action", StringConstants.ACTION);
 		// 信用证编号
 		table.addGeneratedColumn("lcRef", new ColumnGenerator() {
 			@Override

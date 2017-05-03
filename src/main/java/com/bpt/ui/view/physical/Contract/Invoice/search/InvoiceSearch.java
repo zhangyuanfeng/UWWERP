@@ -159,7 +159,7 @@ public class InvoiceSearch extends CustomComponent {
 				InvoiceResponse invoiceResponse = (InvoiceResponse) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				// 浏览按钮
-				Button browseButton = new Button("Browse");
+				Button browseButton = new Button(StringConstants.Browse);
 				browseButton.addStyleName("link erp-txt-blue");
 				operationLayout.addComponents(browseButton);
 				browseButton.addClickListener(e -> {
@@ -172,7 +172,7 @@ public class InvoiceSearch extends CustomComponent {
 
 				// 编辑按钮
 				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_DRAFT) {
-					Button editButton = new Button("Edit");
+					Button editButton = new Button(StringConstants.EDIT);
 					editButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(editButton);
 					editButton.addClickListener(e -> {
@@ -186,7 +186,7 @@ public class InvoiceSearch extends CustomComponent {
 					});
 					
 					//cancle按钮
-					Button cancelButton = new Button("Cancel");
+					Button cancelButton = new Button(StringConstants.Cancel);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
 
@@ -207,11 +207,11 @@ public class InvoiceSearch extends CustomComponent {
 				// complete按钮及cancel按钮
 				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_APPROVED) {
 					// complete按钮
-					Button completeButton = new Button("Complete");
+					Button completeButton = new Button(StringConstants.Complete);
 					completeButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(completeButton);
 					// cancel按钮
-					Button cancelButton = new Button("Cancel");
+					Button cancelButton = new Button(StringConstants.Cancel);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
 
@@ -231,7 +231,7 @@ public class InvoiceSearch extends CustomComponent {
 				// cancel按钮
 				if (invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_COMPLETED || 
 						invoiceResponse.getStatusId() == ItemConstants.ITEM_INVOICE_REJECTED) {
-					Button cancelButton = new Button("Cancel");
+					Button cancelButton = new Button(StringConstants.Cancel);
 					cancelButton.addStyleName("link erp-txt-blue");
 					operationLayout.addComponents(cancelButton);
 					cancelButton.addClickListener(e -> {
@@ -249,7 +249,7 @@ public class InvoiceSearch extends CustomComponent {
 		table.setColumnHeader("statusName", StringConstants.INVOICE_STATUS);
 		table.setColumnHeader("invoiceRef", StringConstants.INVOICE_REF);
 		table.setColumnHeader("invoicePartyCode", StringConstants.INVOICE_TO);
-		table.setColumnHeader("typeName", StringConstants.INVOICE_TYPE);
+		table.setColumnHeader("typeName", StringConstants.Invoice_Type);
 		table.setColumnHeader("counterPartyCode", StringConstants.COUNTER_PARTY);
 		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
 		table.setColumnHeader("commodityName", StringConstants.COMMODITY);
@@ -308,12 +308,12 @@ public class InvoiceSearch extends CustomComponent {
 			statusMenuBar.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
 		}
 
-		addInvoice = new Button("New Invoice");
+		addInvoice = new Button(StringConstants.New_Invoice);
 		addInvoice.setIcon(FontAwesome.PLUS);
 		addInvoice.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(addInvoice);
 
-		setRequest = new Button("Set Condition");
+		setRequest = new Button(StringConstants.Set_Condition);
 		setRequest.setIcon(FontAwesome.SEARCH);
 		setRequest.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(setRequest);

@@ -159,7 +159,7 @@ public class InvoiceRequestWindow extends Window {
 		setModal(true);
 		center();
 		setWidth("1000px");
-		setCaption("Set Search Condition");
+		setCaption(StringConstants.Set_Condition);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);

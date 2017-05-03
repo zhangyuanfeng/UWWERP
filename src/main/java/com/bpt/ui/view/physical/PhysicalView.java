@@ -1,6 +1,7 @@
 package com.bpt.ui.view.physical;
 
 import com.bpt.ui.view.BaseView;
+import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -63,7 +64,7 @@ public class PhysicalView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Physical Book";
+		return StringConstants.Physical_Book;
 	}
 
 	@Override

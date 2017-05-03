@@ -35,6 +35,7 @@ import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -150,7 +151,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		}
 		
 		// PSU
-		Company PSU = companyService.findByCode("PSU");
+		Company PSU = companyService.findByCode(StringConstants.PSU);
 		nominators.add(PSU);
 		
 		AgentNominatorContainer.removeAllItems();
@@ -185,7 +186,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		setCompositionRoot(panel);
 		
 		// 按钮
-		RemoveButton = new Button("Remove");
+		RemoveButton = new Button(StringConstants.Remove);
 		panel.addHeaderComponents(RemoveButton);
 		RemoveButton.addStyleName("erp-btn erp-primary");
 		RemoveButton.addClickListener(e -> {
@@ -201,7 +202,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		mainInfo.setSpacing(true);
 
 		// ****************************** Line 1 *****************************
-		Label DisportDeclaration = new Label("Disport Declaration");
+		Label DisportDeclaration = new Label(StringConstants.Disport_Declaration);
 		DisportDeclaration.addStyleName("erp-control-label");
 		DisportDeclarationValue = new ComboBox();
 		DisportDeclarationValue.addStyleName("erp-form-control");
@@ -213,7 +214,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		DisportDeclarationValue.setNewItemsAllowed(true);
 		DisportDeclarationValue.setItemCaptionPropertyId("name");
 		
-		Label DisportAgent = new Label("Disport Agent");
+		Label DisportAgent = new Label(StringConstants.Disport_Agent);
 		DisportAgent.addStyleName("erp-control-label");
 		DisportAgentValue = new ComboBox();
 		DisportAgentValue.addStyleName("erp-form-control");
@@ -223,7 +224,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		DisportAgentValue.setNewItemsAllowed(true);
 //		DisportAgentValue.setItemCaptionPropertyId("companyNameCn");
 		
-		Label AgentNominator = new Label("Agent Nominator");
+		Label AgentNominator = new Label(StringConstants.Agent_Nominator);
 		AgentNominator.addStyleName("erp-control-label");
 		AgentNominatorValue = new ComboBox();
 		AgentNominatorValue.addStyleName("erp-form-control");
@@ -235,7 +236,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		
 
 		// ****************************** Line 2 *****************************
-		Label QtyDeclared = new Label("Qty Declared");
+		Label QtyDeclared = new Label(StringConstants.Qty_Declared);
 		QtyDeclared.addStyleName("erp-control-label");
 		QtyDeclaredValue = new TextField();
 		QtyDeclaredValue.setEnabled(false);
@@ -261,7 +262,7 @@ public class DisportDeclarationCard extends CustomComponent {
 		});
 		
 		
-		Button SelectBill = new Button("Select Bill");
+		Button SelectBill = new Button(StringConstants.Select_Bill);
 		SelectBill.addStyleName("erp-btn erp-primary");
 		
 		mainInfo.addComponent(DisportDeclaration, 0, 0);
@@ -348,10 +349,10 @@ public class DisportDeclarationCard extends CustomComponent {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(3);
 		table.setWidth("100%");
-		table.setColumnHeader("blId", "Bill ID");
-		table.setColumnHeader("blRef", "Bill Ref.");
-		table.setColumnHeader("weight", "Bill Qty");
-		table.setColumnHeader("amount", "Qty");
+		table.setColumnHeader("blId", StringConstants.Bill_ID);
+		table.setColumnHeader("blRef", StringConstants.Bill_Ref);
+		table.setColumnHeader("weight", StringConstants.Bill_Qty);
+		table.setColumnHeader("amount", StringConstants.Qty);
 
 		table.setContainerDataSource(blDDMappingContainer);
 		

@@ -127,15 +127,15 @@ public class QueryUserCompanyViewImpl extends CustomComponent implements BaseVie
 		table.setContainerDataSource(container);
 		
         // 加入基础字段的列标题
-		table.setColumnHeader("companyName", "Name");
-		table.setColumnHeader("companyCode", "Code");
-		table.setColumnHeader("companyType", "Type");
-		table.setColumnHeader("companyNameCn", "Name Cn");
-		table.setColumnHeader("companyAddress", "Address");
-		table.setColumnHeader("companyPhone", "Phone");
-		table.setColumnHeader("companyFax", "Fax");
-		table.setColumnHeader("companyEmail", "Email");
-		table.setColumnHeader("Action", "Action");
+		table.setColumnHeader("companyName", StringConstants.COMPANY_NAME);
+		table.setColumnHeader("companyCode", StringConstants.COMPANY_CODE);
+		table.setColumnHeader("companyType", StringConstants.COMPANY_TYPE);
+		table.setColumnHeader("companyNameCn", StringConstants.COMPANY_NAME_CN);
+		table.setColumnHeader("companyAddress", StringConstants.COMPANY_ADDRESS);
+		table.setColumnHeader("companyPhone", StringConstants.COMPANY_PHONE);
+		table.setColumnHeader("companyFax", StringConstants.COMPANY_FAX);
+		table.setColumnHeader("companyEmail", StringConstants.COMPANY_EMAIL);
+		table.setColumnHeader("Action", StringConstants.ACTION);
 		
 		table.addGeneratedColumn("companyName", new ColumnGenerator()
 		{
@@ -208,7 +208,7 @@ public class QueryUserCompanyViewImpl extends CustomComponent implements BaseVie
 		    	
 		    	HorizontalLayout operationLayout = new HorizontalLayout();
 		    	
-				Button deleteButton = new Button("Delete");
+				Button deleteButton = new Button(StringConstants.DELETE);
 				deleteButton.setStyleName("link");
 				deleteButton.addClickListener(e -> {
 					UI.getCurrent().addWindow(buildDeleteCompanyMessageBox(elementData));
@@ -292,7 +292,7 @@ public class QueryUserCompanyViewImpl extends CustomComponent implements BaseVie
 
 	@Override
 	public String getPathName() {
-		return "Company";
+		return StringConstants.DEPARTMENT_COMPANY;
 	}
 
 	@Override

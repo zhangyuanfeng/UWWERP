@@ -40,6 +40,7 @@ import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Property;
 import com.vaadin.data.Property.ValueChangeEvent;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -120,7 +121,7 @@ public class ContractParameterView extends CustomComponent {
 		
 		disportDeclarationService = context.getBean(DisportDeclarationService.class);
 
-		setCaption("Parameter");
+		setCaption(StringConstants.Parameter);
 		setSizeFull();
 
 		// 主布局
@@ -198,12 +199,12 @@ public class ContractParameterView extends CustomComponent {
 			}
 
 			// save按钮
-			Button save = new Button("Save");
+			Button save = new Button(StringConstants.SAVE);
 			save.addStyleName("erp-btn erp-dark erp-mr-5");
 			panel.addHeaderComponents(save);
 			
 			// add按钮
-			Button addOneRow = new Button("Add Component");
+			Button addOneRow = new Button(StringConstants.Add_Component);
 			addOneRow.addStyleName("erp-btn erp-primary");
 			panel.addBottomComponents(addOneRow, null);
 
@@ -216,10 +217,10 @@ public class ContractParameterView extends CustomComponent {
 			// 表格
 			Table table = new Table();
 			table.addStyleName("erp-table erp-table-striped erp-mb-10");
-			table.setColumnHeader("ParameterName", "Parameter Name");
-			table.setColumnHeader("TypicalValue", "Contract Value");
-			table.setColumnHeader("MaxValue", "Max Value");
-			table.setColumnHeader("MinValue", "Min Value");
+			table.setColumnHeader("ParameterName", StringConstants.Parameter_Name);
+			table.setColumnHeader("TypicalValue", StringConstants.Contract_Value);
+			table.setColumnHeader("MaxValue", StringConstants.Max_Value);
+			table.setColumnHeader("MinValue", StringConstants.Min_Value);
 
 			// 指标元素
 			List<PriceIndex> elementNameList = new Vector();

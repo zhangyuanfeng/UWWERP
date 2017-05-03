@@ -10,6 +10,7 @@ import com.bpt.service.BankCreditLimitAjustService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.ManageView;
 import com.bpt.util.NumberUtils;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -60,7 +61,7 @@ public class CreditAjustManageView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(barlayout);
 
 		// 添加
-		Button addBCL = new Button("New Bank Credit Limit Ajust");
+		Button addBCL = new Button(StringConstants.New_Bank_Credit_Limit_Ajust);
 		addBCL.setIcon(FontAwesome.PLUS);
 		addBCL.addStyleName("erp-btn erp-primary erp-pull-right");
 		addBCL.addClickListener(e -> {
@@ -93,15 +94,15 @@ public class CreditAjustManageView extends CustomComponent implements BaseView {
 		table.setStyleName("erp-table erp-table-striped");
 		table.setSelectable(true);
 
-		table.setColumnHeader("id", "ID");
-		table.setColumnHeader("account_no", "Account No");
-		table.setColumnHeader("bank", "Bank");
-		table.setColumnHeader("bank_credit_type", "Bank Credit Type");
-		table.setColumnHeader("amount", "Amount");
-		table.setColumnHeader("currency", "Currency");
-		table.setColumnHeader("effective_start_time", "Effective Start Time");
-		table.setColumnHeader("effective_end_time", "Effective End Time");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("id", StringConstants.Id);
+		table.setColumnHeader("account_no", StringConstants.Account_No);
+		table.setColumnHeader("bank", StringConstants.Bank);
+		table.setColumnHeader("bank_credit_type", StringConstants.Bank_Credit_Type);
+		table.setColumnHeader("amount", StringConstants.AMOUNT);
+		table.setColumnHeader("currency", StringConstants.Currency);
+		table.setColumnHeader("effective_start_time", StringConstants.Effective_Start_Time);
+		table.setColumnHeader("effective_end_time", StringConstants.Effective_End_Time);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("id", new ColumnGenerator() {
 			@Override
@@ -199,7 +200,7 @@ public class CreditAjustManageView extends CustomComponent implements BaseView {
 
 				HorizontalLayout horLayout = new HorizontalLayout();
 
-				Button BrowseBtn = new Button("Browse");
+				Button BrowseBtn = new Button(StringConstants.Browse);
 				horLayout.addComponent(BrowseBtn);
 				BrowseBtn.addStyleName("link erp-txt-blue");
 				BrowseBtn.addClickListener(e -> {
@@ -208,7 +209,7 @@ public class CreditAjustManageView extends CustomComponent implements BaseView {
 					UI.getCurrent().addWindow(window);
 				});
 
-				Button EditBtn = new Button("Edit");
+				Button EditBtn = new Button(StringConstants.EDIT);
 				horLayout.addComponents(EditBtn);
 				EditBtn.addStyleName("link erp-txt-blue");
 				EditBtn.addClickListener(e -> {
@@ -233,7 +234,7 @@ public class CreditAjustManageView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Bank Credit Limit Ajust";
+		return StringConstants.Bank_Credit_Limit_Ajust;
 	}
 
 	@Override

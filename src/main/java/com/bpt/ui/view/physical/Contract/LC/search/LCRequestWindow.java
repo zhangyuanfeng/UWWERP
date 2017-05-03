@@ -268,7 +268,7 @@ public class LCRequestWindow extends Window {
 		setModal(true);
 		center();
 		setWidth("1000px");
-		setCaption("Set Search Condition");
+		setCaption(StringConstants.Set_Condition);
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -313,7 +313,7 @@ public class LCRequestWindow extends Window {
 		operationUserValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 		gridLayout.addComponent(operationUserValue, 1, 1);
 		// 客户
-		Label counterLabel = new Label("counterCompanyCode");
+		Label counterLabel = new Label(StringConstants.COUNTER_PARTY);
 		counterLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(counterLabel, 2, 1);
 		counterPartyValue = new ComboBox();
@@ -323,7 +323,7 @@ public class LCRequestWindow extends Window {
 		counterPartyValue.setItemCaptionPropertyId("companyCode");
 		gridLayout.addComponent(counterPartyValue, 3, 1);
 		// 制单日期从Key-in Date From To
-		Label keyInDateFrom =new Label("Key-in Date From");
+		Label keyInDateFrom =new Label(StringConstants.Keyin_Date_From);
 		keyInDateFrom.addStyleName("erp-form-label");
 		gridLayout.addComponent(keyInDateFrom,0,2);
 		keyInDateFromValue=new DateField();
@@ -340,7 +340,7 @@ public class LCRequestWindow extends Window {
 		dueDateValue = new DateField();
 		gridLayout.addComponent(dueDateValue, 1, 3);
 		// 到单状态 Documents presentation status
-		Label docPresentationStatusLabel = new Label("Documents presentation status");
+		Label docPresentationStatusLabel = new Label(StringConstants.Documents_presentation_status);
 		docPresentationStatusLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(docPresentationStatusLabel, 2, 3);
 		docPresentationStatusValue=new ComboBox();
@@ -349,7 +349,7 @@ public class LCRequestWindow extends Window {
         docPresentationStatusValue.addItem("N");
 		gridLayout.addComponent(docPresentationStatusValue,3,3);
 		// 信用证状态 L/C Status
-		Label lcStatusLabel=new Label("L/C Status");
+		Label lcStatusLabel=new Label(StringConstants.Lc_status);
 		lcStatusLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(lcStatusLabel,0,4);
 		lcStatusValue=new ComboBox();
@@ -358,7 +358,7 @@ public class LCRequestWindow extends Window {
 		lcStatusValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 		gridLayout.addComponent(lcStatusValue,1,4);
 		// lc No.
-		Label lcNoLabel = new Label("L/C NO.");
+		Label lcNoLabel = new Label(StringConstants.LC_No);
 		lcNoLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(lcNoLabel, 2, 4);
 		lcNoValue = new TextField();
@@ -375,7 +375,7 @@ public class LCRequestWindow extends Window {
 		issuingDateToValue = new DateField();
 		gridLayout.addComponent(issuingDateToValue, 3, 5);
 		// 开证银行 Issuing bank
-		Label issuingBankLabel=new Label("Issuing bank");
+		Label issuingBankLabel=new Label(StringConstants.Issuing_Bank);
 		issuingBankLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(issuingBankLabel,0,6);
 		issuingBankValue=new ComboBox();
@@ -385,7 +385,7 @@ public class LCRequestWindow extends Window {
 		issuingBankValue.setItemCaptionPropertyId("companyCode");
 		gridLayout.addComponent(issuingBankValue, 1, 6);
 		// 财务经办 finace operater
-		Label finaceOperaterLabel=new Label("Finance Operater");
+		Label finaceOperaterLabel=new Label(StringConstants.Finance_Operater);
 		finaceOperaterLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(finaceOperaterLabel,2,6);
 		finaceOperaterValue=new ComboBox();
@@ -394,7 +394,7 @@ public class LCRequestWindow extends Window {
 		finaceOperaterValue.setItemCaptionMode(ItemCaptionMode.EXPLICIT);
 		gridLayout.addComponent(finaceOperaterValue, 3, 6);
 		// 部门Group
-		Label groupLabel = new Label("Group");
+		Label groupLabel = new Label(StringConstants.Group);
 		groupLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(groupLabel, 0, 7);
 		groupValue = new ComboBox();
@@ -404,7 +404,7 @@ public class LCRequestWindow extends Window {
 		groupValue.setItemCaptionPropertyId("name");
 		gridLayout.addComponent(groupValue, 1, 7);
 		// 品名
-		Label commodityLabel = new Label("Commodity");
+		Label commodityLabel = new Label(StringConstants.COMMODITY);
 		commodityLabel.addStyleName("erp-form-label");
 		gridLayout.addComponent(commodityLabel, 2, 7);
 		commodityValue = new ComboBox();

@@ -3,6 +3,7 @@ package com.bpt.ui.view.physical.Contract.Event.disportDeclaration;
 import java.text.DecimalFormat;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Ship;
+import com.constant.StringConstants;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
@@ -27,14 +28,14 @@ public class ResourceInfoCard extends CustomComponent {
 		commodityInfo.setColumnExpandRatio(1, 2 * 1.0f);
 
 		// ************* Line 1 *****************
-		Label contractRef = new Label("Contract Ref:");
+		Label contractRef = new Label(StringConstants.CONTRACT_REFERENCE);
 		contractRef.addStyleName("erp-control-label");
 		contractRefValue = new Label();
 		contractRefValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(contractRef, 0, 0);
 		commodityInfo.addComponent(contractRefValue, 1, 0);
 
-		Label resourceRef = new Label("Resource Ref:");
+		Label resourceRef = new Label(StringConstants.RESOURCE_REF);
 		resourceRef.addStyleName("erp-control-label");
 		resourceRefValue = new Label();
 		resourceRefValue.addStyleName("erp-form-control");
@@ -42,14 +43,14 @@ public class ResourceInfoCard extends CustomComponent {
 		commodityInfo.addComponent(resourceRefValue, 1, 1);
 
 		// ************* Line 2 *****************
-		Label Commodity = new Label("Commodity:");
+		Label Commodity = new Label(StringConstants.COMMODITY);
 		Commodity.addStyleName("erp-control-label");
 		CommodityValue = new Label();
 		CommodityValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(Commodity, 0, 2);
 		commodityInfo.addComponent(CommodityValue, 1, 2);
 
-		Label Brand = new Label("Brand:");
+		Label Brand = new Label(StringConstants.Brand);
 		Brand.addStyleName("erp-control-label");
 		BrandValue = new Label();
 		BrandValue.addStyleName("erp-form-control");
@@ -57,14 +58,14 @@ public class ResourceInfoCard extends CustomComponent {
 		commodityInfo.addComponent(BrandValue, 1, 3);
 
 		// ************* Line 3 *****************
-		Label Vessel = new Label("Vessel:");
+		Label Vessel = new Label(StringConstants.Vessel);
 		Vessel.addStyleName("erp-control-label");
 		VesselValue = new Label();
 		VesselValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(Vessel, 0, 4);
 		commodityInfo.addComponent(VesselValue, 1, 4);
 
-		Label Quantity = new Label("Load Total Qty:");
+		Label Quantity = new Label(StringConstants.Load_Total_Qty);
 		Quantity.addStyleName("erp-control-label");
 		QuantityValue = new Label();
 		QuantityValue.addStyleName("erp-form-control");

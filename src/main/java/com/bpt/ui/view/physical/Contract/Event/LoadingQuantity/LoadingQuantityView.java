@@ -14,6 +14,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.Contract.ContractView;
 import com.bpt.ui.view.physical.Contract.Event.AbstractEventView;
 import com.bpt.util.NotificationUtil;
+import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -50,7 +51,7 @@ public class LoadingQuantityView extends AbstractEventView implements BaseView {
 		setCompositionRoot(mainLayout);
 
 		// 提交
-		submtit = new Button("Sumbit");
+		submtit = new Button(StringConstants.SUBMIT);
 		submtit.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(submtit);
 
@@ -109,7 +110,7 @@ public class LoadingQuantityView extends AbstractEventView implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Loading Quantity";
+		return StringConstants.Loading_Quantity;
 	}
 
 	@Override

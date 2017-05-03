@@ -19,6 +19,7 @@ import com.bpt.ui.component.MessageBox;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -65,7 +66,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 		contractCostService = context.getBean(ContractCostService.class);
 
-		setCaption("Contract Cost");
+		setCaption(StringConstants.Contract_Cost);
 		setSizeFull();
 
 		// 主布局
@@ -84,10 +85,10 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		panel = new ERPPanel();
 		//mainLayout.addComponent(panel);
 		panel.setHeight("");
-		panel.setHeader("Contract Reference");
+		panel.setHeader(StringConstants.CONTRACT_REFERENCE);
 		
 		// 按钮-新增其他费用
-		addCost = new Button("New Cost");
+		addCost = new Button(StringConstants.New_Cost);
 		panel.addHeaderBtns(addCost);
 		addCost.addStyleName("erp-btn erp-primary");
 		addCost.addClickListener(e -> {
@@ -99,7 +100,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		});
 
 		// Commodity Cost
-		Label commodityCost = new Label("Commodity Cost");
+		Label commodityCost = new Label(StringConstants.Commodity_Cost);
 		panel.addBodyContent(commodityCost);
 
 		// 表格
@@ -111,19 +112,19 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		container = new BeanItemContainer<ContractCost>(ContractCost.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("contractResource", "Cost Center");
-		table.setColumnHeader("costType", "Cost Type");
-		table.setColumnHeader("counterparty", "Counterparty");
-		table.setColumnHeader("date", "Charge Time");
-		table.setColumnHeader("unit_price", "Unit Price");
-		table.setColumnHeader("quantity", "Quantity");
-		table.setColumnHeader("amount", "Amount");
-		table.setColumnHeader("currency", "Currency");
-		table.setColumnHeader("detail", "Detail");
-		table.setColumnHeader("paymentTerm", "Payment Term");
-		table.setColumnHeader("paymentRole", "Payment Role");
-		table.setColumnHeader("status", "Status");
-		table.setColumnHeader("Action", "Action");
+		table.setColumnHeader("contractResource", StringConstants.Cost_Center);
+		table.setColumnHeader("costType", StringConstants.Cost_Type);
+		table.setColumnHeader("counterparty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("date", StringConstants.Charge_Time);
+		table.setColumnHeader("unit_price", StringConstants.Unit_Price);
+		table.setColumnHeader("quantity", StringConstants.QUANTITY);
+		table.setColumnHeader("amount", StringConstants.AMOUNT);
+		table.setColumnHeader("currency", StringConstants.Currency);
+		table.setColumnHeader("detail", StringConstants.Detail);
+		table.setColumnHeader("paymentTerm", StringConstants.Payment_Terms);
+		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
+		table.setColumnHeader("status", StringConstants.STATUS);
+		table.setColumnHeader("Action", StringConstants.ACTION);
 
 		table.addStyleName("components-inside");
 
@@ -213,7 +214,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 				if (!(elementData.getStatus() != null
 						&& elementData.getStatus().getId() == ItemConstants.ITEM_COST_CANCEL)) {
-					costCancel = new Button("Cancel");
+					costCancel = new Button(StringConstants.Cancel);
 					costCancel.addStyleName("link erp-txt-blue");
 					operationLayout.addComponent(costCancel);
 					costCancel.addClickListener(e -> {
@@ -292,7 +293,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		// 自定义容器
 		otherPanel = new ERPPanel();
 		otherPanel.setHeight("");
-		otherPanel.setHeader("Contract Reference");
+		otherPanel.setHeader(StringConstants.CONTRACT_REFERENCE);
 
 		// 按钮-新增其他费用
 		addOtherCost = new Button("New Cost");
@@ -307,7 +308,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		});
 
 		// Other Cost
-		Label otherCost = new Label("Other Cost");
+		Label otherCost = new Label(StringConstants.Other_Cost);
 		otherPanel.addBodyContent(otherCost);
 
 		// 表格
@@ -319,19 +320,19 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherContainer = new BeanItemContainer<ContractCost>(ContractCost.class);
 		otherTable.setContainerDataSource(otherContainer);
 
-		otherTable.setColumnHeader("contractResource", "Cost Center");
-		otherTable.setColumnHeader("costType", "Cost Type");
-		otherTable.setColumnHeader("counterparty", "Counterparty");
-		otherTable.setColumnHeader("date", "Charge Time");
-		otherTable.setColumnHeader("unit_price", "Unit Price");
-		otherTable.setColumnHeader("quantity", "Quantity");
-		otherTable.setColumnHeader("amount", "Amount");
-		otherTable.setColumnHeader("currency", "Currency");
-		otherTable.setColumnHeader("detail", "Detail");
-		otherTable.setColumnHeader("paymentTerm", "Payment Term");
-		otherTable.setColumnHeader("paymentRole", "Payment Role");
-		table.setColumnHeader("status", "Status");
-		otherTable.setColumnHeader("Action", "Action");
+		otherTable.setColumnHeader("contractResource", StringConstants.Cost_Center);
+		otherTable.setColumnHeader("costType", StringConstants.Cost_Type);
+		otherTable.setColumnHeader("counterparty", StringConstants.COUNTER_PARTY);
+		otherTable.setColumnHeader("date", StringConstants.Charge_Time);
+		otherTable.setColumnHeader("unit_price", StringConstants.Unit_Price);
+		otherTable.setColumnHeader("quantity", StringConstants.QUANTITY);
+		otherTable.setColumnHeader("amount", StringConstants.AMOUNT);
+		otherTable.setColumnHeader("currency", StringConstants.CURRENCY);
+		otherTable.setColumnHeader("detail", StringConstants.Detail);
+		otherTable.setColumnHeader("paymentTerm", StringConstants.Payment_Terms);
+		otherTable.setColumnHeader("paymentRole", StringConstants.Payment_Role);
+		table.setColumnHeader("status", StringConstants.STATUS);
+		otherTable.setColumnHeader("Action", StringConstants.ACTION);
 		otherTable.addStyleName("components-inside");
 
 		otherTable.addGeneratedColumn("contractResource", new ColumnGenerator() {
@@ -412,7 +413,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				ContractCost elementData = (ContractCost) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
 
-				Button BrowseBtn = new Button("Browse");
+				Button BrowseBtn = new Button(StringConstants.Browse);
 				operationLayout.addComponents(BrowseBtn);
 				BrowseBtn.setStyleName("erp-txt-blue link");
 				BrowseBtn.addClickListener(e -> {
@@ -424,7 +425,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 				if (elementData.getStatus() != null
 						&& elementData.getStatus().getId() == ItemConstants.ITEM_COST_DRAFT) {
-					Button editButton = new Button("Edit");
+					Button editButton = new Button(StringConstants.EDIT);
 					operationLayout.addComponent(editButton);
 					editButton.addStyleName("link erp-txt-blue");
 					editButton.addClickListener(e -> {
@@ -438,7 +439,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 				// 不是cancel状态的显示cancel按钮
 				if (!(elementData.getStatus() != null
 						&& elementData.getStatus().getId() == ItemConstants.ITEM_COST_CANCEL)) {
-					costCancel = new Button("Cancel");
+					costCancel = new Button(StringConstants.Cancel);
 					costCancel.addStyleName("link erp-txt-blue");
 					operationLayout.addComponent(costCancel);
 					costCancel.addClickListener(e -> {
@@ -518,8 +519,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherTable.setVisibleColumns("contractResource", "costType", "counterparty", "date", "unit_price", "quantity",
 				"amount", "currency", "detail", "paymentTerm","paymentRole", "status", "Action");
 		
-		tabSheet.addTab(panel).setCaption("Commodity Cost");
-		tabSheet.addTab(otherPanel).setCaption("Other Cost");
+		tabSheet.addTab(panel).setCaption(StringConstants.Commodity_Cost);
+		tabSheet.addTab(otherPanel).setCaption(StringConstants.Other_Cost);
 	}
 
 	public void initDate(Contract contract) {

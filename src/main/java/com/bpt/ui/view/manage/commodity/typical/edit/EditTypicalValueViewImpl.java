@@ -280,7 +280,7 @@ public class EditTypicalValueViewImpl extends CustomComponent implements BaseVie
 
 	@Override
 	public String getPathName() {
-		return "Typical Value details";
+		return StringConstants.Typical_Value_details;
 	}
 
 	@Override

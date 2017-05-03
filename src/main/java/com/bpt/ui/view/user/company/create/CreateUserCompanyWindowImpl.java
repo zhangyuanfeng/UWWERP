@@ -148,11 +148,11 @@ public class CreateUserCompanyWindowImpl extends Window implements CreateUserCom
 		container = new BeanItemContainer<UserCompany>(UserCompany.class);
 		table.setContainerDataSource(container);
 		
-		table.setColumnHeader("companyName", "Name");
-		table.setColumnHeader("companyCode", "Code");
-		table.setColumnHeader("companyType", "Type");
-		table.setColumnHeader("companyNameCn", "Name Cn");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("companyName", StringConstants.COMPANY_NAME);
+		table.setColumnHeader("companyCode", StringConstants.COMPANY_CODE);
+		table.setColumnHeader("companyType", StringConstants.COMPANY_TYPE);
+		table.setColumnHeader("companyNameCn",StringConstants.COMPANY_NAME_CN);
+		table.setColumnHeader("action", StringConstants.ACTION);
 		table.setPageLength(3);
 		
 		table.setColumnExpandRatio("companyName", 2.5F);
@@ -195,7 +195,7 @@ public class CreateUserCompanyWindowImpl extends Window implements CreateUserCom
 				
 				HorizontalLayout operationLayout = new HorizontalLayout();
 				
-				Button deleteButton = new Button("Delete");
+				Button deleteButton = new Button(StringConstants.DELETE);
 				operationLayout.addComponents(deleteButton);
 				deleteButton.setStyleName("link");
 				deleteButton.addClickListener(e -> {

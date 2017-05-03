@@ -52,7 +52,7 @@ public class CreatePriceFormulaWindowImpl extends Window {
 		mainLayout.setMargin(true);
 		
 		
-		priceExpressionLabel = new Label("Price Formula: ");
+		priceExpressionLabel = new Label(StringConstants.Price_Formula);
 		mainLayout.addComponent(priceExpressionLabel);
 		
 		newExpression = new TextField();
@@ -126,7 +126,7 @@ public class CreatePriceFormulaWindowImpl extends Window {
 		});
 		calLayout.addComponent(right);
 		
-		Button round = new Button("Round");
+		Button round = new Button(StringConstants.Round);
 		round.setWidth("10%");;
 		round.addClickListener(e -> {
 			expressionAdd("Round");	
@@ -153,7 +153,7 @@ public class CreatePriceFormulaWindowImpl extends Window {
 		elementNameBox.setItemCaptionPropertyId("componentCode");
 	
 		
-		Button addElement = new Button("Add");
+		Button addElement = new Button(StringConstants.ADD);
 		addElement.addStyleName("erp-txt-blue");
 		elementLayout.addComponent(addElement);
 		addElement.addClickListener(e -> {

@@ -17,6 +17,7 @@ import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.util.NumberUtils;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -108,35 +109,35 @@ public class PaymentApproveView extends CustomComponent {
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 
-		Label PaymentRef = new Label("Payment Ref");
+		Label PaymentRef = new Label(StringConstants.Payment_Ref);
 		PaymentRef.addStyleName("erp-control-label");
 		gridLayout.addComponent(PaymentRef, 0, 0);
 		PaymentRefValue = new Label();
 		PaymentRefValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(PaymentRefValue, 1, 0);
 
-		Label CounterParty = new Label("Counter Party");
+		Label CounterParty = new Label(StringConstants.COUNTER_PARTY);
 		CounterParty.addStyleName("erp-control-label");
 		gridLayout.addComponent(CounterParty, 2, 0);
 		CounterpartyValue = new Label();
 		CounterpartyValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(CounterpartyValue, 3, 0);
 
-		Label Requestor = new Label("Requestor");
+		Label Requestor = new Label(StringConstants.Requestor);
 		Requestor.addStyleName("erp-control-label");
 		gridLayout.addComponent(Requestor, 4, 0);
 		OperationUserValue = new Label();
 		OperationUserValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(OperationUserValue, 5, 0);
 
-		Label Amount = new Label("Amount");
+		Label Amount = new Label(StringConstants.AMOUNT);
 		Amount.addStyleName("erp-control-label");
 		gridLayout.addComponent(Amount, 0, 1);
 		AmountValue = new Label();
 		AmountValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(AmountValue, 1, 1);
 
-		Label Currency = new Label("Currency");
+		Label Currency = new Label(StringConstants.Currency);
 		gridLayout.addComponent(Currency, 2, 1);
 		Currency.addStyleName("erp-control-label");
 		CurrencyValue = new Label();
@@ -144,82 +145,85 @@ public class PaymentApproveView extends CustomComponent {
 		CurrencyValue.setEnabled(false);
 		gridLayout.addComponent(CurrencyValue, 3, 1);
 
-		Label PaymentTerms = new Label("Payment Terms");
+		Label PaymentTerms = new Label(StringConstants.Payment_Terms);
 		PaymentTerms.addStyleName("erp-control-label");
 		PaymentTermsValue = new Label();
 		PaymentTermsValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(PaymentTerms, 4, 1);
 		gridLayout.addComponent(PaymentTermsValue, 5, 1);
 
-		Label Bank = new Label("Bank:");
+		Label Bank = new Label(StringConstants.Bank);
 		gridLayout.addComponent(Bank, 0, 2);
 		Bank.addStyleName("erp-control-label");
 		BankValue = new Label();
 		BankValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(BankValue, 1, 2);
 
-		Label Account = new Label("Account:");
+		Label Account = new Label(StringConstants.USER_ACCOUNT);
 		Account.addStyleName("erp-control-label");
 		gridLayout.addComponent(Account, 2, 2);
 		AccountValue = new Label();
 		AccountValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(AccountValue, 3, 2);
 
-		Label Status = new Label("Status:");
+		Label Status = new Label(StringConstants.STATUS);
 		Status.addStyleName("erp-control-label");
 		gridLayout.addComponent(Status, 4, 2);
 		StatusValue = new Label();
 		StatusValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(StatusValue, 5, 2);
 
-		Label estimatePaymentDate = new Label("Est Payment Date:");
+		Label estimatePaymentDate = new Label(StringConstants.Est_Payment_Date);
 		estimatePaymentDate.addStyleName("erp-control-label");
 		estimatePaymentDateValue = new Label();
 		estimatePaymentDateValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(estimatePaymentDate, 0, 3);
 		gridLayout.addComponent(estimatePaymentDateValue, 1, 3);
 
-		Label PaymentDate = new Label("Payment Date:");
+		Label PaymentDate = new Label(StringConstants.Payment_Date);
 		PaymentDate.addStyleName("erp-control-label");
 		PaymentDateValue = new Label();
 		PaymentDateValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(PaymentDate, 2, 3);
 		gridLayout.addComponent(PaymentDateValue, 3, 3);
 
-		Label RequestDate = new Label("Request Date:");
+		Label RequestDate = new Label(StringConstants.Request_Date);
 		RequestDate.addStyleName("erp-control-label");
 		requestDateValue = new Label();
 		requestDateValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(RequestDate, 4, 3);
 		gridLayout.addComponent(requestDateValue, 5, 3);
 
-		Label LCNo = new Label("L/C No:");
+		Label LCNo = new Label(StringConstants.LC_No);
 		LCNo.addStyleName("erp-control-label");
 		LCValue = new Label();
 		LCValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(LCNo, 0, 4);
 		gridLayout.addComponent(LCValue, 1, 4);
 
-		Label detail = new Label("Detail");
+		Label detail = new Label(StringConstants.Detail);
 		detail.addStyleName("erp-control-label");
 		gridLayout.addComponent(detail, 2, 4);
 		detailValue = new Label();
 		detailValue.addStyleName("erp-form-control");
 		gridLayout.addComponent(detailValue, 3, 4, 5, 4);
 
+		Label invoiceDetail = new Label(StringConstants.Invoice_Detail);
+		gridLayout.addComponent(invoiceDetail, 0, 5);
+
 		mainLayout.addComponents(gridLayout);
 
 		table = new Table();
 		table.addStyleName("erp-table erp-table-striped");
-		table.setColumnHeader("invoiceId", "Invoice ID");
-		table.setColumnHeader("invoiceRef", "Invoice Ref");
-		table.setColumnHeader("invoiceType", "Invoice Type");
-		table.setColumnHeader("counterParty", "Counter Party");
-		table.setColumnHeader("invoiceDetail", "Invoice Detail");
-		table.setColumnHeader("amount", "Total Amount");
-		table.setColumnHeader("balAmount", "Bal. Amount");
-		table.setColumnHeader("payAmount", "Pay Amount");
-		table.setColumnHeader("currency", "Currency");
+		table.setColumnHeader("invoiceId", StringConstants.Invoice_ID);
+		table.setColumnHeader("invoiceRef", StringConstants.Invoice_Ref);
+		table.setColumnHeader("invoiceType", StringConstants.Invoice_Type);
+		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("invoiceDetail", StringConstants.Invoice_Detail);
+		table.setColumnHeader("amount", StringConstants.Total_Amount);
+		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
+		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
+		table.setColumnHeader("currency", StringConstants.Currency);
 
 		table.setPageLength(3);
 
@@ -238,7 +242,7 @@ public class PaymentApproveView extends CustomComponent {
 		mainLayout.addComponent(table);
 
 		// Download File
-		downloadFile = new Button("Download File");
+		downloadFile = new Button(StringConstants.Download_File);
 		downloadFile.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(downloadFile);
 		mainLayout.setComponentAlignment(downloadFile, Alignment.MIDDLE_CENTER);
@@ -250,15 +254,15 @@ public class PaymentApproveView extends CustomComponent {
 		attachmentTable.addStyleName("erp-table erp-table-striped");
 		attachmentTable.setWidth("100%");
 		attachmentTable.setPageLength(3);
-		attachmentTable.setCaption("Payment attachments");
+		attachmentTable.setCaption(StringConstants.Payment_attachments);
 
 		// 配置文件列表
 		paymentEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		attachmentTable.setContainerDataSource(paymentEventFileContainer);
-		attachmentTable.setColumnHeader("fileName", "File Name");
-		attachmentTable.setColumnHeader("upLoadUser", "UpLoad User");
-		attachmentTable.setColumnHeader("uploadTime", "File Upload Time");		
-		attachmentTable.setColumnHeader("action", "Action");
+		attachmentTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		attachmentTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		attachmentTable.setColumnHeader("action", StringConstants.ACTION);
 
 		// 文件列表
 		

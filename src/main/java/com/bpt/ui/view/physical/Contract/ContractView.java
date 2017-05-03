@@ -22,6 +22,7 @@ import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.SearchContrac
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.amend.AmendContractEditWindow;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.ItemClickEvent;
@@ -170,23 +171,23 @@ public class ContractView extends CustomComponent implements BaseView {
 		filterTable.setPageLength(container.size());
 		filterTable.setContainerDataSource(container);
 
-		filterTable.setColumnHeader("contractRef", "Ctr NO.");
-		filterTable.setColumnHeader("statusName", "Contract Status");
-		filterTable.setColumnHeader("statusId", "Contract Status id");
-		filterTable.setColumnHeader("contractResourceRef", "Contract Resource Ref");
-		filterTable.setColumnHeader("roleName", "Contract Role");
-		filterTable.setColumnHeader("shipName", "Name of vessel");
-		filterTable.setColumnHeader("counterParty", "Counterparty");
-		filterTable.setColumnHeader("contractType", "Ctr Type");
-		filterTable.setColumnHeader("commodity", "Commodity");
-		filterTable.setColumnHeader("quantity", "Quantity");
-		filterTable.setColumnHeader("laycan", "Laycan");
-		filterTable.setColumnHeader("price", "Price");
-		filterTable.setColumnHeader("createDate", "Create Date");
-		filterTable.setColumnHeader("contractDate", "Contract Date");
-		filterTable.setColumnHeader("operationUser", "OperatorUser");
-		filterTable.setColumnHeader("teamName", "Team Name");
-		filterTable.setColumnHeader("action", "Action");
+		filterTable.setColumnHeader("contractRef", StringConstants.CONTRACT_REF);
+		filterTable.setColumnHeader("statusName", StringConstants.Contract_Status);
+		filterTable.setColumnHeader("statusId", StringConstants.Contract_Status_id);
+		filterTable.setColumnHeader("contractResourceRef", StringConstants.RESOURCE_REF);
+		filterTable.setColumnHeader("roleName", StringConstants.Contract_Role);
+		filterTable.setColumnHeader("shipName", StringConstants.NAMEA_OF_VESSEL);
+		filterTable.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
+		filterTable.setColumnHeader("contractType", StringConstants.Contract_Type);
+		filterTable.setColumnHeader("commodity", StringConstants.COMMODITY);
+		filterTable.setColumnHeader("quantity", StringConstants.QUANTITY);
+		filterTable.setColumnHeader("laycan", StringConstants.LAYCAN);
+		filterTable.setColumnHeader("price", StringConstants.PRICE);
+		filterTable.setColumnHeader("createDate", StringConstants.CREATE_DATE);
+		filterTable.setColumnHeader("contractDate", StringConstants.Contract_Date);
+		filterTable.setColumnHeader("operationUser", StringConstants.OPERATION_USER);
+		filterTable.setColumnHeader("teamName", StringConstants.TEAM_NAME);
+		filterTable.setColumnHeader("action", StringConstants.ACTION);
 
 		filterTable.addGeneratedColumn("contractRef", new ColumnGenerator() {
 			@Override

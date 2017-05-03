@@ -3,6 +3,7 @@ package com.bpt.ui.view.physical.Contract.Event;
 import java.text.SimpleDateFormat;
 
 import com.bpt.entity.Contractresource;
+import com.constant.StringConstants;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
@@ -30,14 +31,14 @@ public class ResourceInfoCard extends CustomComponent {
 		commodityInfo.setWidth("100%");
 
 		// ************* Line 1 *****************
-		Label contractRef = new Label("Contract Ref:");
+		Label contractRef = new Label(StringConstants.CONTRACT_REFERENCE);
 		contractRef.addStyleName("erp-control-label");
 		contractRefValue = new Label();
 		contractRefValue.addStyleName("erp-form-control");
 		commodityInfo.addComponent(contractRef, 0, 0);
 		commodityInfo.addComponent(contractRefValue, 1, 0);
 
-		Label resourceRef = new Label("Resource Ref:");
+		Label resourceRef = new Label(StringConstants.RESOURCE_REF);
 		resourceRef.addStyleName("erp-control-label");
 		resourceRefValue = new Label();
 		resourceRefValue.addStyleName("erp-form-control");
@@ -45,7 +46,7 @@ public class ResourceInfoCard extends CustomComponent {
 		commodityInfo.addComponent(resourceRefValue, 3, 0);
 
 		// ************* Line 2 *****************
-		Label Commodity = new Label("Commodity:");
+		Label Commodity = new Label(StringConstants.COMMODITY);
 		Commodity.addStyleName("erp-control-label");
 		CommodityValue = new Label();
 
@@ -53,7 +54,7 @@ public class ResourceInfoCard extends CustomComponent {
 		commodityInfo.addComponent(Commodity, 0, 1);
 		commodityInfo.addComponent(CommodityValue, 1, 1);
 
-		Label Brand = new Label("Brand:");
+		Label Brand = new Label(StringConstants.Brand);
 		Brand.addStyleName("erp-control-label");
 		BrandValue = new Label();
 		BrandValue.addStyleName("erp-form-control");
@@ -61,7 +62,7 @@ public class ResourceInfoCard extends CustomComponent {
 		commodityInfo.addComponent(BrandValue, 3, 1);
 
 		// ************* Line 3 *****************
-		Label Quantity = new Label("Quantity:");
+		Label Quantity = new Label(StringConstants.QUANTITY);
 		Quantity.addStyleName("erp-control-label");
 		QuantityValue = new Label();
 		QuantityValue.addStyleName("erp-form-control");
@@ -73,7 +74,7 @@ public class ResourceInfoCard extends CustomComponent {
 
 		// ************* Line 4 *****************
 		// Laycan Start Date
-		Label laycanStartDateLabel = new Label("Laycan Start Date:");
+		Label laycanStartDateLabel = new Label(StringConstants.Laycan_Start_Date);
 		laycanStartDateLabel.addStyleName("erp-control-label");
 		commodityInfo.addComponent(laycanStartDateLabel, 0, 3);
 
@@ -82,7 +83,7 @@ public class ResourceInfoCard extends CustomComponent {
 		commodityInfo.addComponent(laycanStartDateValue, 1, 3);
 
 		// Load Port
-		Label laycanEndDateLabel = new Label("Laycan End Date:");
+		Label laycanEndDateLabel = new Label(StringConstants.Laycan_End_Date);
 		laycanEndDateLabel.addStyleName("erp-control-label");
 		commodityInfo.addComponent(laycanEndDateLabel, 2, 3);
 		laycanEndDateValue = new Label();
@@ -90,7 +91,7 @@ public class ResourceInfoCard extends CustomComponent {
 		commodityInfo.addComponent(laycanEndDateValue, 3, 3);
 
 		// ************* Line 5 *****************
-		Label latestShipmentDateLabel = new Label("Latest shipment Date:");
+		Label latestShipmentDateLabel = new Label(StringConstants.Latest_shipment_Date);
 		latestShipmentDateLabel.addStyleName("erp-control-label");
 		commodityInfo.addComponent(latestShipmentDateLabel, 0, 4);
 		latestShipmentDateValue = new Label();
@@ -98,7 +99,7 @@ public class ResourceInfoCard extends CustomComponent {
 		commodityInfo.addComponent(latestShipmentDateValue, 1, 4);
 
 		// Latest Arrival Date
-		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Date:");
+		Label latestArrivalPeriodDateLabel = new Label(StringConstants.Latest_Arrival_Date);
 		latestArrivalPeriodDateLabel.addStyleName("erp-control-label");
 		commodityInfo.addComponent(latestArrivalPeriodDateLabel, 2, 4);
 		latestArrivalPeriodDateValue = new Label();

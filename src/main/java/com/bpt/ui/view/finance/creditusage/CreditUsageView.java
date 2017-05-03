@@ -7,6 +7,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
+import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -61,7 +62,7 @@ public class CreditUsageView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Credit Usage";
+		return StringConstants.Credit_Usage;
 	}
 
 	@Override

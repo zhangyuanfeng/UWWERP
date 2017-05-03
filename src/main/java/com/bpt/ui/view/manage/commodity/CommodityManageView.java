@@ -7,6 +7,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.ManageView;
 import com.bpt.ui.view.manage.commodity.commodity.query.QueryCommodityViewImpl;
 import com.bpt.ui.view.manage.commodity.typical.query.QueryTypicalValueViewImpl;
+import com.constant.StringConstants;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -51,7 +52,7 @@ public class CommodityManageView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Commodity";
+		return StringConstants.COMMODITY;
 	}
 
 	@Override

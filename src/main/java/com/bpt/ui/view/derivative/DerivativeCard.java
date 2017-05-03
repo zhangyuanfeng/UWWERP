@@ -1,6 +1,6 @@
 package com.bpt.ui.view.derivative;
 
-import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
+import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
@@ -50,7 +50,7 @@ public class DerivativeCard extends CustomComponent {
 		content.addComponent(descriptionLabel);
 		
 		//按钮
-		Button moduleBtn = new Button("点击查看");
+		Button moduleBtn = new Button(StringConstants.click_to_view);
 		moduleBtn.addStyleName("erp-btn erp-dark erp-radius-circle-22");
 		moduleBtn.addClickListener(new ClickListener(){
 			@Override

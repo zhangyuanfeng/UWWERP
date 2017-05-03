@@ -28,6 +28,7 @@ import com.bpt.ui.view.physical.Contract.Cost.CostView;
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespond;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.util.IndexedContainer;
 import com.vaadin.event.ItemClickEvent;
@@ -194,8 +195,8 @@ public class CostSearch extends CustomComponent {
 				}
 				
                 //不是cancel状态的显示cancel按钮
-				if(!costResponse.getStatusName().equals("Cancel")){
-				costCancel = new Button("Cancel");
+				if(!costResponse.getStatusName().equals(StringConstants.Cancel)){
+				costCancel = new Button(StringConstants.Cancel);
 				costCancel.addStyleName("link erp-txt-blue");
 				operationLayout.addComponent(costCancel);
 				costCancel.addClickListener(e -> {
@@ -270,20 +271,20 @@ public class CostSearch extends CustomComponent {
 		table.setContainerDataSource(container);
 
 		// 控制标题
-		table.setColumnHeader("statusName", "Cost status");
-		table.setColumnHeader("costTypeName", "Cost type");
-		table.setColumnHeader("settlementCompanyCode", "Settlement party");
-		table.setColumnHeader("price", "Price");
-		table.setColumnHeader("amount", "Amount");
-		table.setColumnHeader("resourceRef", "Resource Ref");
-		table.setColumnHeader("vesselName", "Name of vessel");
-		table.setColumnHeader("dischargePort", "Discharge port");
-		table.setColumnHeader("contractRef", "Ctr No.");
-		table.setColumnHeader("counterCompanyCode", "Counterparty");
-		table.setColumnHeader("applyDate", "Apply date");
-		table.setColumnHeader("operationUserName", "Operation user");
-		table.setColumnHeader("paymentRoleName", "Payment Role");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("statusName", StringConstants.Cost_status);
+		table.setColumnHeader("costTypeName", StringConstants.Cost_Type);
+		table.setColumnHeader("settlementCompanyCode", StringConstants.SETTLEMENT_PARTY);
+		table.setColumnHeader("price", StringConstants.PRICE);
+		table.setColumnHeader("amount", StringConstants.AMOUNT);
+		table.setColumnHeader("resourceRef", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("vesselName", StringConstants.NAMEA_OF_VESSEL);
+		table.setColumnHeader("dischargePort", StringConstants.BL_DISCHARGE_PORT);
+		table.setColumnHeader("contractRef", StringConstants.Ctr_No);
+		table.setColumnHeader("counterCompanyCode", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("applyDate", StringConstants.Apply_date);
+		table.setColumnHeader("operationUserName", StringConstants.OPERATION_USER);
+		table.setColumnHeader("paymentRoleName", StringConstants.Payment_Role);
+		table.setColumnHeader("action", StringConstants.ACTION);
 		
 		// 控制排序和字段
 		table.setVisibleColumns("statusName", "costTypeName", "settlementCompanyCode", "price", "amount", "resourceRef",
@@ -326,12 +327,12 @@ public class CostSearch extends CustomComponent {
 			statusMenuBar.addItem(item.getName(), new SearchCommand(item)).setCheckable(true);
 		}
 
-		addCost = new Button("New Cost");
+		addCost = new Button(StringConstants.New_Cost);
 		addCost.setIcon(FontAwesome.PLUS);
 		addCost.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(addCost);
 
-		setCostRequest = new Button("Set Condition");
+		setCostRequest = new Button(StringConstants.Set_Condition);
 		setCostRequest.setIcon(FontAwesome.SEARCH);
 		setCostRequest.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(setCostRequest);

@@ -7,6 +7,8 @@ import org.activiti.engine.task.Task;
 
 import org.activiti.engine.task.TaskQuery;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.VaadinRequest;
 import com.vaadin.spring.annotation.SpringUI;
@@ -46,7 +48,7 @@ public class activitiUI extends UI {
 			userName.addItem(people.getId());
 		}
 
-		Button search = new Button("search");
+		Button search = new Button(StringConstants.Search);
 		actionLayout.addComponent(userName);
 		actionLayout.addComponent(search);
 
@@ -56,7 +58,7 @@ public class activitiUI extends UI {
 			container.addAll(yuanfengtask.list());
 		});
 
-		Button start = new Button("start");
+		Button start = new Button(StringConstants.Start);
 
 		mainLayout.addComponent(actionLayout);
 
@@ -64,11 +66,11 @@ public class activitiUI extends UI {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("taskId", "Task Id");
-		table.setColumnHeader("taskName", "Task Name");
-		table.setColumnHeader("taskCandidate", "Task Candidate");
-		table.setColumnHeader("taskTime", "Task Time");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("taskId", StringConstants.Task_Id);
+		table.setColumnHeader("taskName", StringConstants.Task_Name);
+		table.setColumnHeader("taskCandidate", StringConstants.Task_Candidate);
+		table.setColumnHeader("taskTime", StringConstants.Task_Time);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("taskId", new ColumnGenerator() { // or instead
 																	// of
@@ -139,7 +141,7 @@ public class activitiUI extends UI {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Task elementData = (Task) itemId;
-				Button Compeleted = new Button("Completed");
+				Button Compeleted = new Button(StringConstants.Complete);
 				Compeleted.addClickListener(e -> {
 					taskService.claim(elementData.getId(), (String) userName.getValue());
 					taskService.complete(elementData.getId());

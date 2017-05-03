@@ -20,6 +20,7 @@ import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.ui.view.physical.Contract.Event.ResourceInfoCard;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
@@ -65,7 +66,7 @@ public class BrowseLoadingQuantityWindow extends Window {
 		setModal(true);
 		center();
 		setWidth("1200px");
-		setCaption("Browse");
+		setCaption(StringConstants.Browse);
 		Panel panel = new Panel();
 		setContent(panel);
 
@@ -109,9 +110,9 @@ public class BrowseLoadingQuantityWindow extends Window {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(5);
 		table.setWidth("100%");
-		table.setColumnHeader("fileName", "File Name");
-		table.setColumnHeader("fileDescription", "File Description");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
@@ -148,10 +149,10 @@ public class BrowseLoadingQuantityWindow extends Window {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(5);
 		table.setWidth("100%");
-		table.setColumnHeader("sourceBLRef", "Source BL NO");
-		table.setColumnHeader("blRef", "BL NO");
-		table.setColumnHeader("issueDate", "BL Date");
-		table.setColumnHeader("weight", "Load Qty");
+		table.setColumnHeader("sourceBLRef", StringConstants.Source_BL_NO);
+		table.setColumnHeader("blRef", StringConstants.BL_NO);
+		table.setColumnHeader("issueDate", StringConstants.BL_Date);
+		table.setColumnHeader("weight", StringConstants.Load_Qty);
 
 		mappingContainer = new BeanItemContainer<Ladingbill>(Ladingbill.class);
 		table.setContainerDataSource(mappingContainer);
@@ -218,7 +219,7 @@ public class BrowseLoadingQuantityWindow extends Window {
 		mainLayout.setWidth("100%");
 
 		// ************* Line 1 *****************
-		Label shipNameLabel = new Label("Vessel:");
+		Label shipNameLabel = new Label(StringConstants.Vessel);
 		shipNameLabel.addStyleName("erp-control-label");
 		mainLayout.addComponent(shipNameLabel, 0, 0);
 		shipNameValue = new Label();
@@ -226,7 +227,7 @@ public class BrowseLoadingQuantityWindow extends Window {
 		mainLayout.addComponent(shipNameValue, 1, 0);
 
 		// Port of Loading
-		Label portOfLoadingLabel = new Label("Port of Loading:");
+		Label portOfLoadingLabel = new Label(StringConstants.Port_of_Loading);
 		portOfLoadingLabel.addStyleName("erp-control-label");
 		mainLayout.addComponent(portOfLoadingLabel, 2, 0);
 		portOfLoadingValue = new Label();
@@ -235,7 +236,7 @@ public class BrowseLoadingQuantityWindow extends Window {
 
 		// ************* Line 2 *****************
 		// Port of Discharge
-		Label portOfDischargeLabel = new Label("Port of Discharge:");
+		Label portOfDischargeLabel = new Label(StringConstants.Port_of_Discharge);
 		portOfDischargeLabel.addStyleName("erp-control-label");
 		mainLayout.addComponent(portOfDischargeLabel, 0, 1);
 		portOfDischargeValue = new Label();

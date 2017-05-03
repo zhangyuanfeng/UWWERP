@@ -82,7 +82,7 @@ public class CreateItemGroupWindowImpl extends Window implements CreateItemGroup
 
 		
 		center();
-		setCaption("Add Item Group");
+		setCaption(StringConstants.Add_Item_Group);
 		setModal(true);
 		
 		// 主布局

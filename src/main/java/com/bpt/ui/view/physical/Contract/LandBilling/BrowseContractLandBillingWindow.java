@@ -4,6 +4,7 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 
 import com.bpt.entity.Ladingbill;
+import com.constant.StringConstants;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.VerticalLayout;
@@ -27,7 +28,7 @@ public class BrowseContractLandBillingWindow extends Window {
 	
 	private void initUI() {
 		setModal(true);
-		setCaption("Browse");
+		setCaption(StringConstants.Browse);
 		
 		// 垂直布局放在Panel中
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -41,27 +42,27 @@ public class BrowseContractLandBillingWindow extends Window {
 		gridLayout.addStyleName("erp-form-view");
 		gridLayout.setWidth("100%");
 
-		Label blRef = new Label("BL Ref.");
+		Label blRef = new Label(StringConstants.BL_NO);
 		blRef.addStyleName("erp-control-label");
 		blRefLabel = new Label();
 		blRefLabel.addStyleName("erp-form-control");
 
-		Label weight = new Label("Weight");
+		Label weight = new Label(StringConstants.BL_WEIGHT);
 		weight.addStyleName("erp-control-label");
 		weightLabel = new Label();
 		weightLabel.addStyleName("erp-form-control");
 
-		Label issueDate = new Label("Issue Date");
+		Label issueDate = new Label(StringConstants.ISSUE_DATE);
 		issueDate.addStyleName("erp-control-label");
 		issueDateLabel = new Label();
 		issueDateLabel.addStyleName("erp-form-control");
 
-		Label loadingPort = new Label("Loading Port");
+		Label loadingPort = new Label(StringConstants.LOADING_PORT);
 		loadingPortLabel = new Label();
 		loadingPort.addStyleName("erp-control-label");
 		loadingPortLabel.addStyleName("erp-form-control");
 
-		Label dischargePort = new Label("Discharge Port");
+		Label dischargePort = new Label(StringConstants.DISCHARGE_PORT);
 		dischargePortLabel = new Label();
 		dischargePort.addStyleName("erp-control-label");
 		dischargePortLabel.addStyleName("erp-form-control");

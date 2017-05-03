@@ -37,6 +37,7 @@ import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -128,7 +129,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(loadLayout);
 
 		// 提交按钮
-		submitBtn = new Button("Submit");
+		submitBtn = new Button(StringConstants.SUBMIT);
 		submitBtn.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(submitBtn);
 		mainLayout.setComponentAlignment(submitBtn, Alignment.BOTTOM_CENTER);
@@ -140,13 +141,13 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		GridLayout btnGrid = new GridLayout(3, 1);
 		btnGrid.setWidth("40%");
 		btnGrid.addStyleName("erp-form");
-		Label conditon = new Label("LC.Ref ");
+		Label conditon = new Label(StringConstants.LC_Reference);
 		conditon.addStyleName("erp-form-label");
 		btnGrid.addComponent(conditon, 0, 0);
 		searchText = new TextField();
 		searchText.addStyleName("erp-form-control");
 		btnGrid.addComponent(searchText, 1, 0);
-		searchBtn = new Button("Search");
+		searchBtn = new Button(StringConstants.Search);
 		searchBtn.addStyleName("erp-btn erp-primary");
 		btnGrid.addComponent(searchBtn, 2, 0);
 		return btnGrid;
@@ -160,13 +161,13 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		contractContainer = new BeanItemContainer<LcResourceMapping>(LcResourceMapping.class);
 		table.setContainerDataSource(contractContainer);
 
-		table.setColumnHeader("action", "Action");
-		table.setColumnHeader("LCRef", "LC Ref");
-		table.setColumnHeader("contractId", "Contract Ref");
-		table.setColumnHeader("counterpartyId", "Counter Party");
-		table.setColumnHeader("roleId", "Role");
-		table.setColumnHeader("paymentTermId", "Payment Term");
-		table.setColumnHeader("operationUserId", "Operation User");
+		table.setColumnHeader("action", StringConstants.ACTION);
+		table.setColumnHeader("LCRef", StringConstants.LC_Reference);
+		table.setColumnHeader("contractId", StringConstants.CONTRACT_REFERENCE);
+		table.setColumnHeader("counterpartyId", StringConstants.COUNTER_PARTY);
+		table.setColumnHeader("roleId", StringConstants.USER_ROLE);
+		table.setColumnHeader("paymentTermId", StringConstants.Payment_Terms);
+		table.setColumnHeader("operationUserId",StringConstants.OPERATION_USER);
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
@@ -258,7 +259,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		VerticalLayout fileLayout = new VerticalLayout();
 		fileLayout.setWidth("80%");
 		// 标题
-		Label caption = new Label("Attachment upload");
+		Label caption = new Label(StringConstants.Attachment_upload);
 		fileLayout.addComponent(caption);
 
 		// 上传附件
@@ -286,9 +287,9 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setPageLength(3);
 		table.setWidth("100%");
-		table.setColumnHeader("fileName", "File Name");
-		table.setColumnHeader("fileDescription", "File Description");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
@@ -504,7 +505,7 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "Notice of arrival";
+		return StringConstants.Notice_of_arrival;
 	}
 
 	@Override

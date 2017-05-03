@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.constant.StringConstants;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
@@ -36,11 +37,11 @@ public class RejectedOperation extends CustomComponent {
 
 	private void initEvent() {
 		agreeBtn.addClickListener(e -> {
-			completeTask("ReSubmit");
+			completeTask(StringConstants.ReSubmit);
 		});
 
 		rejectBtn.addClickListener(e -> {
-			completeTask("Cancle");
+			completeTask(StringConstants.Cancel);
 		});
 	}
 

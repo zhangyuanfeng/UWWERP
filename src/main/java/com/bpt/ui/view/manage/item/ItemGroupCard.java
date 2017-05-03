@@ -2,6 +2,7 @@ package com.bpt.ui.view.manage.item;
 
 import com.bpt.entity.ItemGroup;
 import com.bpt.ui.view.manage.item.item.ItemView;
+import com.constant.StringConstants;
 import com.vaadin.event.LayoutEvents.LayoutClickEvent;
 import com.vaadin.event.LayoutEvents.LayoutClickListener;
 import com.vaadin.ui.CustomComponent;
@@ -44,7 +45,7 @@ public class ItemGroupCard extends CustomComponent {
 
 		// 按钮
 		/*
-		 * Button moduleBtn = new Button("点击查看");
+		 * Button moduleBtn = new Button(StringConstants.click_to_view);
 		 * moduleBtn.addStyleName("crm-btn crm-primary");
 		 * moduleBtn.addClickListener(new ClickListener(){
 		 * 

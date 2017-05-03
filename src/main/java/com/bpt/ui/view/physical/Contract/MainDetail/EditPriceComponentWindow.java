@@ -26,6 +26,7 @@ import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
@@ -107,7 +108,7 @@ public class EditPriceComponentWindow extends Window {
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
-		Label ComponentName = new Label("Component Name");
+		Label ComponentName = new Label(StringConstants.COMPONENT_NAME);
 		gridLayout.addComponent(ComponentName, 0, 0);
 
 		ComponentNameValue = new ComboBox();
@@ -124,7 +125,7 @@ public class EditPriceComponentWindow extends Window {
 			}
 		});
 
-		Label PriceFormula = new Label("Component Detail");
+		Label PriceFormula = new Label(StringConstants.COMPONENT_DETAIL);
 		gridLayout.addComponent(PriceFormula, 0, 1);
 		PriceFormulaValue = new TextField();
 		PriceFormulaValue.setRequired(true);
@@ -149,7 +150,7 @@ public class EditPriceComponentWindow extends Window {
 				rebuildQPtable();
 		});
 
-		Button EdidFormula = new Button("Edit");
+		Button EdidFormula = new Button(StringConstants.EDIT);
 		EdidFormula.addStyleName("erp-btn erp-dark erp-mb-15");
 		gridLayout.addComponent(EdidFormula, 2, 1);
 
@@ -160,7 +161,7 @@ public class EditPriceComponentWindow extends Window {
 			UI.getCurrent().addWindow(addShipPartyWindow);
 		});
 
-		Label uomType = new Label("UOM Type");
+		Label uomType = new Label(StringConstants.UOM_TYPE);
 		gridLayout.addComponent(uomType, 0, 2);
 
 		uomTypeValue = new ComboBox();
@@ -178,7 +179,7 @@ public class EditPriceComponentWindow extends Window {
 		uomTypeValue.setRequiredError("UOM Type can not be null.");
 		gridLayout.addComponent(uomTypeValue, 1, 2);
 
-		Label precision = new Label("Precision");
+		Label precision = new Label(StringConstants.PRECISION);
 		gridLayout.addComponent(precision, 0, 3);
 		PrecisionValue = new TextField();
 		PrecisionValue.setRequired(true);
@@ -204,14 +205,14 @@ public class EditPriceComponentWindow extends Window {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setCaption("QP Detail");
 
-		table.setColumnHeader("priceIndexName", "Index Name");
-		table.setColumnHeader("precision", "Index Precision");
-		table.setColumnHeader("periodType", "QP Type");
-		table.setColumnHeader("referenceEvent", "QP Event");
-		table.setColumnHeader("daysBefore", "Before Days");
-		table.setColumnHeader("daysAfter", "After Days");
-		table.setColumnHeader("dateStart", "Start Date");
-		table.setColumnHeader("dateEnd", "End Date");
+		table.setColumnHeader("priceIndexName", StringConstants.Index_Name);
+		table.setColumnHeader("precision", StringConstants.Index_Precision);
+		table.setColumnHeader("periodType", StringConstants.QP_Type);
+		table.setColumnHeader("referenceEvent", StringConstants.QP_Event);
+		table.setColumnHeader("daysBefore", StringConstants.Before_Days);
+		table.setColumnHeader("daysAfter", StringConstants.After_Days);
+		table.setColumnHeader("dateStart", StringConstants.Start_Date);
+		table.setColumnHeader("dateEnd", StringConstants.End_Date);
 
 		table.addStyleName("components-inside");
 
@@ -229,7 +230,7 @@ public class EditPriceComponentWindow extends Window {
 		table.setPageLength(table.getItemIds().size());
 		mainLayout.addComponent(table);
 		// 提交
-		submitButton = new Button("Submit");
+		submitButton = new Button(StringConstants.SUBMIT);
 		submitButton.addStyleName("erp-btn erp-dark");
 		// submitButton.setWidth("100px");
 

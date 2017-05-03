@@ -19,6 +19,7 @@ import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
 import com.bpt.util.EnumUtil;
 import com.constant.ItemConstants;
 import com.constant.LCStatus;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -139,17 +140,17 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		container = new BeanItemContainer<Letterofcredit>(Letterofcredit.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("lcReference", "L/C Reference");
-		table.setColumnHeader("lcShortDesc", "L/C Short Desc.");
-		table.setColumnHeader("lcDate", "L/C Date");
-		table.setColumnHeader("imported", "Import/Export");
-		table.setColumnHeader("status", "Status");
-		table.setColumnHeader("issuingBank", "Issuing Bank");
-		table.setColumnHeader("lcAmount", "L/C Amount");
-		table.setColumnHeader("currency", "L/C Currency");
-		table.setColumnHeader("type", "L/C Type");
-		table.setColumnHeader("expiryDate", "Expiry Date");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("lcReference", StringConstants.LC_Reference);
+		table.setColumnHeader("lcShortDesc", StringConstants.LC_SHORT_DESC);
+		table.setColumnHeader("lcDate",StringConstants.LC_Date);
+		table.setColumnHeader("imported",StringConstants.Import_Export);
+		table.setColumnHeader("status", StringConstants.STATUS);
+		table.setColumnHeader("issuingBank", StringConstants.Issuing_Bank);
+		table.setColumnHeader("lcAmount", StringConstants.LC_Amount);
+		table.setColumnHeader("currency", StringConstants.LC_Currency);
+		table.setColumnHeader("type", StringConstants.LC_Type);
+		table.setColumnHeader("expiryDate", StringConstants.Expiry_Date);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead
 																	// of
@@ -247,7 +248,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 
 				HorizontalLayout horLayout = new HorizontalLayout();
 
-				Button BrowseBtn = new Button("Browse");
+				Button BrowseBtn = new Button(StringConstants.Browse);
 				horLayout.addComponents(BrowseBtn);
 				BrowseBtn.addStyleName("link");
 				BrowseBtn.addClickListener(e -> {
@@ -257,7 +258,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 					UI.getCurrent().addWindow(browseLCWindow);
 				});
 
-				Button EditBtn = new Button("Edit");
+				Button EditBtn = new Button(StringConstants.EDIT);
 				horLayout.addComponents(EditBtn);
 				EditBtn.addStyleName("link");
 				EditBtn.addClickListener(e -> {
@@ -320,7 +321,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 
 	@Override
 	public String getPathName() {
-		return "LC Pending Update";
+		return StringConstants.LC_Pending_Update;
 	}
 
 	@Override

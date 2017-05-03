@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.ui.view.BaseView;
+import com.constant.StringConstants;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -69,7 +70,7 @@ public class UserMemberView extends CustomComponent implements BaseView {
 
 	@Override
 	public String getPathName() {
-		return "User Manage";
+		return StringConstants.User_Manage;
 	}
 
 	@Override

@@ -11,6 +11,7 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractresourceService;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.HorizontalLayout;
@@ -51,7 +52,7 @@ public class EditIntentionCounterpartyResourceWindow extends Window{
 		mainLayout.setSpacing(true);
 		mainLayout.setMargin(true);
 		
-		Commodity = new Label("Commodity:");
+		Commodity = new Label(StringConstants.COMMODITY);
 		mainLayout.addComponent(Commodity);
 		Barnd = new Label("Brand:");
 		mainLayout.addComponent(Barnd);
@@ -61,13 +62,13 @@ public class EditIntentionCounterpartyResourceWindow extends Window{
 		container = new BeanItemContainer<Contractresource>(Contractresource.class);
 		table.setContainerDataSource(container);
 		
-		table.setColumnHeader("resourceRef","Resource #");
-		table.setColumnHeader("counterParty","Offer Counter Party");
-		table.setColumnHeader("loadPeriod","Laycan Period");
-		table.setColumnHeader("unloadDate","Latest Arrival Date");
-		table.setColumnHeader("quantity","Qty");
-		table.setColumnHeader("balQty","Bal Qty");
-		table.setColumnHeader("action","Action");
+		table.setColumnHeader("resourceRef",StringConstants.RESOURCE_REF);
+		table.setColumnHeader("counterParty",StringConstants.OFFER_COUNTERY_PARTY);
+		table.setColumnHeader("loadPeriod",StringConstants.Laycan_Period);
+		table.setColumnHeader("unloadDate",StringConstants.Latest_Arrival_Date);
+		table.setColumnHeader("quantity",StringConstants.Qty);
+		table.setColumnHeader("balQty",StringConstants.BAL_Qty);
+		table.setColumnHeader("action",StringConstants.ACTION);
 		
 		SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM-dd"); 
 		
@@ -114,7 +115,7 @@ public class EditIntentionCounterpartyResourceWindow extends Window{
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Contractresource elementData = (Contractresource) itemId;
 		    	HorizontalLayout operationLayout = new HorizontalLayout();
-				Button editButton = new Button("Select");
+				Button editButton = new Button(StringConstants.Select);
 				
 				editButton.addClickListener(e -> {					
 					getTextField(textField).setValue(elementData.getResourceRef());

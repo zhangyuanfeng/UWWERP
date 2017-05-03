@@ -34,6 +34,7 @@ import com.bpt.ui.view.activiti.image.ProcessInstanceImage;
 import com.bpt.ui.view.home.HomeView;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailView;
 import com.bpt.util.NumberUtils;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.View;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
@@ -116,14 +117,14 @@ public class TaskView extends CustomComponent implements BaseView, View {
 		documentInfoLayout = new VerticalLayout();
 		documentInfoLayout
 				.addStyleName("123 erp-box-block erp-scrollable-y erp-p-0 erp-nobackground erp-noshadow erp-noborder");
-		documentInfoLayout.setCaption("Document Info");
+		documentInfoLayout.setCaption(StringConstants.Document_Info);
 		documentInfoLayout.setSizeFull();
 		tabSheet.addTab(documentInfoLayout);
 
 		// 审批信息
 		approvalInfoLayout = new VerticalLayout();
 		approvalInfoLayout.addStyleName("456 erp-box-block erp-scrollable-y  erp-noshadow erp-noborder");
-		approvalInfoLayout.setCaption("Approval Info");
+		approvalInfoLayout.setCaption(StringConstants.Approval_Info);
 		approvalInfoLayout.setSizeFull();
 		tabSheet.addTab(approvalInfoLayout);
 		return mainLayout;
@@ -295,12 +296,12 @@ public class TaskView extends CustomComponent implements BaseView, View {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setWidth("100%");
 		table.setContainerDataSource(container);
-		table.setColumnHeader("taskId", "Task ID");
-		table.setColumnHeader("taskName", "Task Name");
-		table.setColumnHeader("result", "Result");
-		table.setColumnHeader("memo", "Comment");
-		table.setColumnHeader("userName", "User Name");
-		table.setColumnHeader("operationDate", "Date");
+		table.setColumnHeader("taskId", StringConstants.Task_ID);
+		table.setColumnHeader("taskName", StringConstants.Task_Name);
+		table.setColumnHeader("result", StringConstants.Result);
+		table.setColumnHeader("memo", StringConstants.Comment);
+		table.setColumnHeader("userName", StringConstants.User_Name);
+		table.setColumnHeader("operationDate", StringConstants.DATE);
 
 		table.setVisibleColumns("taskId", "taskName", "result", "memo", "userName", "operationDate");
 		table.setPageLength(5);
@@ -356,7 +357,7 @@ public class TaskView extends CustomComponent implements BaseView, View {
 
 	@Override
 	public String getPathName() {
-		return "My Task Detail";
+		return StringConstants.My_Task_Detail;
 	}
 
 	@Override

@@ -1110,7 +1110,7 @@ public class EditShipViewImpl extends CustomComponent implements BaseView, EditS
 
 	@Override
 	public String getPathName() {
-		return "Ship details";
+		return StringConstants.Ship_details;
 	}
 
 	@Override

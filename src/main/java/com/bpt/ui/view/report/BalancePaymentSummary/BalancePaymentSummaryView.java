@@ -145,7 +145,7 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 		ActionLayout.addStyleName("erp-mb-15");
 		ActionLayout.setWidth("100%");
 		
-		Button export = new Button("Export");
+		Button export = new Button(StringConstants.Export);
 		ActionLayout.addComponent(export);
 		ActionLayout.setComponentAlignment(export, Alignment.MIDDLE_RIGHT);
 		export.addStyleName("erp-btn erp-primary erp-mr-5");
@@ -159,7 +159,7 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 		pagedFilterTable.addValueChangeListener(e -> {
 			ActionLayout.removeAllComponents();
 			
-			Button exportBT = new Button("Export");
+			Button exportBT = new Button(StringConstants.Export);
 			ActionLayout.addComponent(exportBT);
 			ActionLayout.setComponentAlignment(exportBT, Alignment.MIDDLE_RIGHT);
 			exportBT.addStyleName("erp-btn erp-primary erp-mr-5");
@@ -262,7 +262,7 @@ public class BalancePaymentSummaryView extends CustomComponent implements BaseVi
 
 	@Override
 	public String getPathName() {
-		return "BalancePaymentSummary Report";
+		return StringConstants.BalancePaymentSummary_Report;
 	}
 
 	@Override

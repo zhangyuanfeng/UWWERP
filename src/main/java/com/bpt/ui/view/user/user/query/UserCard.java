@@ -4,6 +4,8 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 
+import javax.print.DocFlavor.STRING;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.configure.FtpHelper;
 import com.bpt.entity.User;
 import com.bpt.ui.view.user.user.edit.info.UserInfoView;
+import com.constant.StringConstants;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.ThemeResource;
 import com.vaadin.ui.Alignment;
@@ -68,7 +71,7 @@ public class UserCard extends CustomComponent {
 		}
 
 		// 按钮
-		Button moduleBtn = new Button("Click to view");
+		Button moduleBtn = new Button(StringConstants.Click_to_view);
 		moduleBtn.addStyleName("erp-btn erp-dark erp-radius-circle-22");
 		moduleBtn.addClickListener(e -> {
 			UI.getCurrent().getNavigator().navigateTo(UserInfoView.USER_INFO_VIEW);

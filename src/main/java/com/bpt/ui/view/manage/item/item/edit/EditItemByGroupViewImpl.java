@@ -315,7 +315,7 @@ public class EditItemByGroupViewImpl extends CustomComponent implements BaseView
 
 	@Override
 	public String getPathName() {
-		return "Item details";
+		return StringConstants.Item_details;
 	}
 
 	@Override

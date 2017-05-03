@@ -21,6 +21,7 @@ import com.bpt.service.BLResourceMappingService;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
+import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.ui.Button;
@@ -80,11 +81,11 @@ public class SelectBLDDMappingWindow extends Window {
 		Table table = buildTable();
 		mainLayout.addComponent(table);
 
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
 		mainLayout.addComponent(submit);
 
-		setCaption("Select Bill");
+		setCaption(StringConstants.Select_Bill);
 		center();
 		setModal(true);
 		setContent(mainLayout);
@@ -154,11 +155,11 @@ public class SelectBLDDMappingWindow extends Window {
 		table.setWidth("100%");
 
 		table.setColumnHeader("select", "");
-		table.setColumnHeader("blId", "Bill ID");
-		table.setColumnHeader("blRef", "Bill Ref.");
-		table.setColumnHeader("weight", "Bill Qty");
-		table.setColumnHeader("balance", "Balance Qty");
-		table.setColumnHeader("amount", "Qty");
+		table.setColumnHeader("blId", StringConstants.Bill_ID);
+		table.setColumnHeader("blRef", StringConstants.Bill_Ref);
+		table.setColumnHeader("weight", StringConstants.Bill_Qty);
+		table.setColumnHeader("balance", StringConstants.Bal_Amount);
+		table.setColumnHeader("amount", StringConstants.Qty);
 		table.setPageLength(3);
 		
 		table.addContainerProperty("select", CheckBox.class, null);

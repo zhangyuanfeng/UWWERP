@@ -160,7 +160,7 @@ public class AddPostContractResourceWindow extends Window{
 	
 	public void initUI(){
 		setWidth("1200px");
-        setCaption("Add commodity");
+        setCaption(StringConstants.ADD_COMMODITY);
 		center();
 		setModal(true);
 		Panel panel =new Panel();
@@ -207,11 +207,11 @@ public class AddPostContractResourceWindow extends Window{
 		provisionalPriceTable.setWidth("90%");
 		provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
 		provisionalPriceTable.setContainerDataSource(provisionalPriceContainer);
-		provisionalPriceTable.setColumnHeader("componentName", "Component Name");
-		provisionalPriceTable.setColumnHeader("componentDetail", "Detail");
-		provisionalPriceTable.setColumnHeader("uom", "UOM");
-		provisionalPriceTable.setColumnHeader("precision", "Precision");
-		provisionalPriceTable.setColumnHeader("action", "Action");
+		provisionalPriceTable.setColumnHeader("componentName", StringConstants.COMPONENT_NAME);
+		provisionalPriceTable.setColumnHeader("componentDetail", StringConstants.Detail);
+		provisionalPriceTable.setColumnHeader("uom", StringConstants.UOM);
+		provisionalPriceTable.setColumnHeader("precision", StringConstants.PRECISION);
+		provisionalPriceTable.setColumnHeader("action", StringConstants.ACTION);
 		provisionalPriceTable.addGeneratedColumn("uom", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
@@ -1476,7 +1476,7 @@ public class AddPostContractResourceWindow extends Window{
 		
 		// ******************** Line 1 ****************
 		// Commodity
-		Label Commodity = new Label("Commodity");
+		Label Commodity = new Label(StringConstants.COMMODITY);
 		CommodityValue = new ComboBox();
 		CommodityValue.setRequired(true);
 		CommodityValue.setRequiredError("Commodity can not be null.");
@@ -1491,18 +1491,18 @@ public class AddPostContractResourceWindow extends Window{
 		CommodityValue.setNullSelectionAllowed(false);
 
 		// Brand
-		Label Brand = new Label("Brand");
+		Label Brand = new Label(StringConstants.Brand);
 		BrandValue = new ComboBox();
 		BrandValue.setRequired(true);
 		BrandValue.setRequiredError("Brand can not be null.");
 		BrandValue.setNullSelectionAllowed(false);
 
 		// ******************** Line 2 ****************
-		CounterParty = new Label("Resource:");
+		CounterParty = new Label(StringConstants.RESOURCE_REF);
 		CounterpartyResourceValue = new TextField();
 		CounterpartyResourceValue.setEnabled(false);
 
-		EdidCounterparty = new Button("Allocate");
+		EdidCounterparty = new Button(StringConstants.Allocate);
 		HorizontalLayout resouceLayout = new HorizontalLayout();
 		resouceLayout.addComponent(CounterpartyResourceValue);
 		resouceLayout.addComponent(EdidCounterparty);
@@ -1513,7 +1513,7 @@ public class AddPostContractResourceWindow extends Window{
 
 
 		// ******************** Line 3 ****************
-		Label Quantity = new Label("Quantity");
+		Label Quantity = new Label(StringConstants.QUANTITY);
 		QuantityValue = new TextField();
 		QuantityValue.setRequired(true);
 		QuantityValue.setRequiredError("Quantity can not be null.");
@@ -1550,7 +1550,7 @@ public class AddPostContractResourceWindow extends Window{
 
 		// ******************** Line 4 ****************
 		// Unit
-		Label unitForm = new Label("Unit");
+		Label unitForm = new Label(StringConstants.UNIT);
 		unitValue = new ComboBox();
 		unitValue.setRequired(true);
 		unitValue.setRequiredError("Unit can not be null.");
@@ -1571,7 +1571,7 @@ public class AddPostContractResourceWindow extends Window{
 		unitValue.setValue(WMTItem);
 
 		// Currency
-		Label Currency = new Label("Currency");
+		Label Currency = new Label(StringConstants.CURRENCY);
 		currencyValue = new ComboBox();
 		currencyValue.setRequired(true);
 		currencyValue.setRequiredError("Currency can not be null.");
@@ -1589,7 +1589,7 @@ public class AddPostContractResourceWindow extends Window{
 
 
 		// ******************** Line 5 ****************
-		Label PriceShortForm = new Label("Price Short Form:");
+		Label PriceShortForm = new Label(StringConstants.Price_Short_Form);
 		PriceShortFormValue = new TextField();
 		PriceShortFormValue.addValidator(
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
@@ -1598,7 +1598,7 @@ public class AddPostContractResourceWindow extends Window{
 
 		// ******************** Line 6 ****************
 		// Price Details
-		Label priceFormulaLabel = new Label("Price Details");
+		Label priceFormulaLabel = new Label(StringConstants.Price_Details);
 		priceFormulaValue = new TextArea();
 		priceFormulaValue.setWidth("100%");
 		priceFormulaValue.setHeight("60px");
@@ -1606,17 +1606,17 @@ public class AddPostContractResourceWindow extends Window{
 				new StringLengthValidator("The Price Short Form must be 0-250 characters.", 0, 250, true));
 
 		// Load port Laycan Start
-		Label laycanStartDateLabel = new Label("Laycan Start Date");
+		Label laycanStartDateLabel = new Label(StringConstants.Laycan_Start_Date);
 		laycanStartDateValue = new DateField();
 		laycanStartDateValue.setDateFormat("yyyy-MM-dd");
 
 		// Load port Laycan End
-		Label laycanEndDateLabel = new Label("Laycan End Date");
+		Label laycanEndDateLabel = new Label(StringConstants.Laycan_End_Date);
 		laycanEndDateValue = new DateField();
 		laycanEndDateValue.setDateFormat("yyyy-MM-dd");
 
 		// Load Port
-		Label loadPortLabel = new Label("Load Port");
+		Label loadPortLabel = new Label(StringConstants.Load_Port);
 		loadPortValue = new ComboBox();
 		loadPortValue.setRequired(true);
 		loadPortValue.setRequiredError("Load Port can not be null.");
@@ -1630,7 +1630,7 @@ public class AddPostContractResourceWindow extends Window{
 
 
 		// Discharging Port
-		Label dischargingPortLabel = new Label("Discharging Port");
+		Label dischargingPortLabel = new Label(StringConstants.Discharging_Port);
 		dischargingPortValue = new ComboBox();
 		dischargingPortValue.setRequired(true);
 		dischargingPortValue.setRequiredError("Discharging Port can not be null.");
@@ -1644,7 +1644,7 @@ public class AddPostContractResourceWindow extends Window{
 
 
 		// Incoterms
-		Label incotermsLabel = new Label("Incoterms");
+		Label incotermsLabel = new Label(StringConstants.Incoterms);
 		incotermsValue = new ComboBox();
 		incotermsValue.setRequired(true);
 		incotermsValue.setRequiredError("Incoterms can not be null.");
@@ -1659,7 +1659,7 @@ public class AddPostContractResourceWindow extends Window{
 		incotermsValue.setNullSelectionAllowed(false);
 
 		// Settlement
-		Label settlementLabel = new Label("Weight Settlement");
+		Label settlementLabel = new Label(StringConstants.Weight_Settlement);
 		settlementValue = new ComboBox();
 		settlementValue.setRequired(true);
 		settlementValue.setRequiredError("Weight Settlement can not be null.");
@@ -1674,7 +1674,7 @@ public class AddPostContractResourceWindow extends Window{
 		settlementValue.setNullSelectionAllowed(false);
 
 		// Unit Settlement
-		Label priceUintLabel = new Label("Unit Settlement");
+		Label priceUintLabel = new Label(StringConstants.Unit_Settlement);
 		priceUintValue = new ComboBox();
 		priceUintValue.setRequired(true);
 		priceUintValue.setRequiredError("Unit Settlement can not be null.");
@@ -1689,7 +1689,7 @@ public class AddPostContractResourceWindow extends Window{
 		priceUintValue.setNullSelectionAllowed(false);
 
 		//Fe Settlement
-		Label feSettlementLabel = new Label("Fe Settlement");
+		Label feSettlementLabel = new Label(StringConstants.Fe_Settlement);
 		feSettlementValue = new ComboBox();
 		ItemGroup feSettlementValueGroup = new ItemGroup();
 		feSettlementValueGroup.setId(ItemConstants.GROUP_FE_SETTLEMENT);
@@ -1702,7 +1702,7 @@ public class AddPostContractResourceWindow extends Window{
 		feSettlementValue.setNullSelectionAllowed(false);
 
 		//Chemical Settlement
-		Label chemicalSettlementLabel = new Label("Chemical Settlement");
+		Label chemicalSettlementLabel = new Label(StringConstants.Chemical_Settlement);
 		chemicalSettlementValue = new ComboBox();
 		ItemGroup chemicalSettlementValueGroup = new ItemGroup();
 		chemicalSettlementValueGroup.setId(ItemConstants.GROUP_CHEMICAL_SETTLEMENT);
@@ -1715,44 +1715,44 @@ public class AddPostContractResourceWindow extends Window{
 		chemicalSettlementValue.setNullSelectionAllowed(false);
 
 		// Floor Price Applicable
-		Label isFloorPriceLabel = new Label("Floor Price Applicable:");
+		Label isFloorPriceLabel = new Label(StringConstants.Floor_Price_Applicable);
 		isFloorPriceLabel.addStyleName("erp-form-label");
 		isFloorPriceValue = new CheckBox();
 		isFloorPriceValue.addStyleName("erp-checkbox");
 
 		// Floor Price Details
-		Label floorPriceDetailsLabel = new Label("Floor Price Details");
+		Label floorPriceDetailsLabel = new Label(StringConstants.Floor_Price_Details);
 		floorPriceDetailsValue = new TextArea();
 		floorPriceDetailsValue.setWidth("100%");
 		floorPriceDetailsValue.setHeight("60px");
 
 		// 2017-02-12 BE-63
-		Label ProvisionalQPRemarks = new Label("Provisional QP Remarks:");
+		Label ProvisionalQPRemarks = new Label(StringConstants.Provisional_QP_Remarks);
 		ProvisionalQPRemarksValue = new TextField();
 		ProvisionalQPRemarksValue.addValidator(
 				new StringLengthValidator("The Provisional QP Remarks must be 0-250 characters.", 0, 250, true));
 		ProvisionalQPRemarksValue.setWidth("250px");
 
 		// 2017-02-12 BE-63
-		Label FinalQPRemarks = new Label("Final QP Remarks:");
+		Label FinalQPRemarks = new Label(StringConstants.Final_QP_Remarks);
 		FinalQPRemarksValue = new TextField();
 		FinalQPRemarksValue.addValidator(
 				new StringLengthValidator("The Final QP Remarks must be 0-250 characters.", 0, 250, true));
 		FinalQPRemarksValue.setWidth("250px");
 
 		// Notes
-		Label memoLabel = new Label("Notes");
+		Label memoLabel = new Label(StringConstants.Notes);
 		memoValue = new TextArea();
 		memoValue.setWidth("100%");
 		memoValue.setHeight("60px");
 
-		Label turntimeLabel = new Label("Turntime");
+		Label turntimeLabel = new Label(StringConstants.Turntime);
 		turntimeLabel.addStyleName("erp-form-label");
 		turntimeValue = new TextField();
 		turntimeValue.addStyleName("erp-form-control");
 
 		// Demurrage Rate
-		Label demurrageRateLabel = new Label("Demurrage Rate");
+		Label demurrageRateLabel = new Label(StringConstants.Demurrage_Rate);
 		demurrageRateLabel.addStyleName("erp-form-label");
 		demurrageRateValue = new TextField();
 		/*demurrageRateValue.setRequired(true);
@@ -1762,13 +1762,13 @@ public class AddPostContractResourceWindow extends Window{
 		.addValidator(new StringLengthValidator("The Demurrage Rate must be 1-250 characters.", 1, 250, false));*/
 
 		// Latest shipment Date
-		Label latestShipmentDateLabel = new Label("Latest Shipment Date");
+		Label latestShipmentDateLabel = new Label(StringConstants.Latest_Shipment_Date);
 		latestShipmentDateValue = new DateField();
 		latestShipmentDateValue.setDateFormat("yyyy-MM-dd");
 
 
 		// Latest Arrival Date
-		Label latestArrivalPeriodDateLabel = new Label("Latest Arrival Date");
+		Label latestArrivalPeriodDateLabel = new Label(StringConstants.Latest_Arrival_Date);
 		latestArrivalPeriodDateValue = new DateField();
 		latestArrivalPeriodDateValue.setDateFormat("yyyy-MM-dd");
 

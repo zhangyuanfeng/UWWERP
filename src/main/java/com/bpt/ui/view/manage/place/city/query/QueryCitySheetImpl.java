@@ -10,6 +10,7 @@ import com.bpt.entity.City;
 import com.bpt.ui.view.manage.place.PlaceRefresh;
 import com.bpt.ui.view.manage.place.city.create.CreateCityWindow;
 import com.constant.DisplayConstants;
+import com.constant.StringConstants;
 import com.vaadin.event.FieldEvents.TextChangeEvent;
 import com.vaadin.event.FieldEvents.TextChangeListener;
 import com.vaadin.server.FontAwesome;
@@ -105,7 +106,7 @@ public class QueryCitySheetImpl extends CustomComponent implements QueryCityShee
 		headerLayout.addComponent(grouplayout);
 		
 		// 添加
-		add = new Button("Add City");
+		add = new Button(StringConstants.Add_City);
 		add.setIcon(FontAwesome.PLUS);
 		add.addStyleName("erp-btn erp-primary erp-pull-right");
 		headerLayout.addComponent(add);

@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Scope;
 import com.bpt.ui.MainUI;
 import com.bpt.ui.event.LoginEvent;
 import com.bpt.util.RSAUtils;
+import com.constant.StringConstants;
 import com.vaadin.event.ShortcutAction.KeyCode;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.ui.Alignment;
@@ -84,7 +85,7 @@ public class LoginPage extends CustomComponent {
 		loginPanel.addComponent(forgetLayout);
 		loginPanel.setComponentAlignment(forgetLayout, Alignment.TOP_CENTER);
 
-		Button forget = new Button("Forgot your Password?");
+		Button forget = new Button(StringConstants.FORGET_PWD);
 		forgetLayout.addComponent(forget);
 
 		return loginPanel;
@@ -97,14 +98,14 @@ public class LoginPage extends CustomComponent {
 		signlay.setWidth("100%");
 
 		// 记住我
-		keep = new CheckBox("Remember Me");
+		keep = new CheckBox(StringConstants.Remember_Me);
 		keep.addStyleName("erp-checkbox");
 		keep.setValue(false);
 		signlay.addComponents(keep);
 		signlay.setComponentAlignment(keep, Alignment.MIDDLE_LEFT);
 
 		// 登录按钮
-		final Button signin = new Button("Sign in");
+		final Button signin = new Button(StringConstants.Sign_in);
 		signin.setWidth("");
 		// signin.addStyleName(ValoTheme.BUTTON_PRIMARY);
 		signin.addStyleName("erp-btn erp-primary");

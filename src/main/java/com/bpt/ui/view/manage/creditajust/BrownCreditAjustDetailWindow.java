@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.BankCreditLimitAjust;
 import com.bpt.util.NumberUtils;
+import com.constant.StringConstants;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.VerticalLayout;
@@ -31,7 +32,7 @@ public class BrownCreditAjustDetailWindow extends Window {
 
 	private void initUI() {
 		setModal(true);
-		setCaption("Bank Credit Limit Ajust Detail");
+		setCaption(StringConstants.Bank_Credit_Limit_Ajust_Detail);
 		setWidth("500");
 
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -45,42 +46,42 @@ public class BrownCreditAjustDetailWindow extends Window {
 		mainLayout.addComponents(gridLayout);
 		gridLayout.setWidth("100%");
 
-		Label Bank = new Label("Bank");
+		Label Bank = new Label(StringConstants.Bank);
 		gridLayout.addComponent(Bank, 0, 0);
 		Bank.addStyleName("erp-control-label");
 		BankLabel = new Label();
 		gridLayout.addComponent(BankLabel, 1, 0);
 		BankLabel.addStyleName("erp-form-control");
 
-		Label BankAccount = new Label("Account No");
+		Label BankAccount = new Label(StringConstants.Account_No);
 		gridLayout.addComponent(BankAccount, 0, 1);
 		BankAccount.addStyleName("erp-control-label");
 		BankAccountLabel = new Label();
 		gridLayout.addComponent(BankAccountLabel, 1, 1);
 		BankAccountLabel.addStyleName("erp-form-control");
 
-		Label BankCreditType = new Label("Bank Credit Type");
+		Label BankCreditType = new Label(StringConstants.Bank_Credit_Type);
 		gridLayout.addComponent(BankCreditType, 0, 2);
 		BankCreditType.addStyleName("erp-control-label");
 		BankCreditTypeLabel = new Label();
 		gridLayout.addComponent(BankCreditTypeLabel, 1, 2);
 		BankCreditTypeLabel.addStyleName("erp-form-control");
 
-		Label Amount = new Label("Amount");
+		Label Amount = new Label(StringConstants.AMOUNT);
 		gridLayout.addComponent(Amount, 0, 3);
 		Amount.addStyleName("erp-control-label");
 		AmountLabel = new Label();
 		gridLayout.addComponent(AmountLabel, 1, 3);
 		AmountLabel.addStyleName("erp-form-control");
 
-		Label Currency = new Label("Currency");
+		Label Currency = new Label(StringConstants.Currency);
 		gridLayout.addComponent(Currency, 0, 4);
 		Currency.addStyleName("erp-control-label");
 		CurrencyLabel = new Label();
 		gridLayout.addComponent(CurrencyLabel, 1, 4);
 		CurrencyLabel.addStyleName("erp-form-control");
 		
-		Label StartTime = new Label("Effective Start Time");
+		Label StartTime = new Label(StringConstants.Effective_Start_Time);
 		gridLayout.addComponent(StartTime, 0, 5);
 		StartTime.addStyleName("erp-control-label");
 		StartTimeLabel = new Label();
@@ -88,7 +89,7 @@ public class BrownCreditAjustDetailWindow extends Window {
 		StartTimeLabel.addStyleName("erp-form-control");
 		
 		
-		Label EndTime = new Label("Effective Start Time");
+		Label EndTime = new Label(StringConstants.Effective_End_Time);
 		gridLayout.addComponent(EndTime, 0, 6);
 		EndTime.addStyleName("erp-control-label");
 		EndTimeLabel = new Label();

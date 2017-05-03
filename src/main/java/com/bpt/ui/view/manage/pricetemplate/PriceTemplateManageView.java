@@ -6,6 +6,7 @@ import org.springframework.context.ApplicationContext;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.manage.ManageView;
 import com.bpt.ui.view.manage.pricetemplate.query.QueryPriceTemplateSheetImpl;
+import com.constant.StringConstants;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
@@ -53,7 +54,7 @@ public class PriceTemplateManageView extends CustomComponent implements BaseView
 
 	@Override
 	public String getPathName() {
-		return "Price Template";
+		return StringConstants.Price_Template;
 	}
 
 	@Override

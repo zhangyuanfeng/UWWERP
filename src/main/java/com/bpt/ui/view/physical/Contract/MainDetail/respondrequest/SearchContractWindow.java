@@ -88,7 +88,7 @@ public class SearchContractWindow extends Window {
 	}
 
 	public void initUI() {
-		setCaption("Search");
+		setCaption(StringConstants.Search);
 		setWidth("750px");
 		center();
 		setModal(true);
@@ -103,7 +103,7 @@ public class SearchContractWindow extends Window {
 		GridLayout grid = buildGrid();
 		mainLayout.addComponent(grid);
 
-		ensurebtn = new Button("Submit");
+		ensurebtn = new Button(StringConstants.SUBMIT);
 		ensurebtn.addStyleName("erp-btn erp-primary");
 		mainLayout.addComponent(ensurebtn);
 		mainLayout.setComponentAlignment(ensurebtn, Alignment.MIDDLE_CENTER);

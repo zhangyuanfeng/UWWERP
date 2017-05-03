@@ -140,7 +140,7 @@ public class AddContractEventWindow extends Window {
 		gridLayout.setWidth("400px");
 
 		// Event Type
-		Label Commodity = new Label("Event Type");
+		Label Commodity = new Label(StringConstants.Event_Type);
 		gridLayout.addComponent(Commodity, 0, 0);
 
 		eventTypeValue = new ComboBox();
@@ -179,11 +179,11 @@ public class AddContractEventWindow extends Window {
 				}
 			}
 
-			submit.setCaption("Submit");
+			submit.setCaption(StringConstants.SUBMIT);
 		});
 
 		// Event Name
-		Label EventName = new Label("Event Name");
+		Label EventName = new Label(StringConstants.Event_Name);
 		gridLayout.addComponent(EventName, 0, 1);
 		gridLayout.setComponentAlignment(EventName, Alignment.MIDDLE_CENTER);
 		eventNameValue = new TextField();
@@ -201,14 +201,14 @@ public class AddContractEventWindow extends Window {
 		});
 
 		// Event Time
-		Label EventTime = new Label("Event Time");
+		Label EventTime = new Label(StringConstants.Event_Time);
 		gridLayout.addComponent(EventTime, 0, 2);
 		gridLayout.setComponentAlignment(EventTime, Alignment.MIDDLE_CENTER);
 		EventDateValue = new DateField();
 		gridLayout.addComponent(EventDateValue, 1, 2);
 
 		// 资源
-		Label resource = new Label("Contract Resource");
+		Label resource = new Label(StringConstants.CONTRACT_REF);
 		gridLayout.addComponent(resource, 0, 3);
 		resourceValue = new ComboBox();
 		List<Contractresource> resourceList = contractresourceService.findAll();
@@ -224,7 +224,7 @@ public class AddContractEventWindow extends Window {
 		VerticalLayout rightlayout = new VerticalLayout();
 		rightlayout.setSpacing(true);
 
-		Label name = new Label("Attachment upload");
+		Label name = new Label(StringConstants.Attachment_upload);
 
 		receiver = new FtpFileReceiver();
 
@@ -246,7 +246,7 @@ public class AddContractEventWindow extends Window {
 		fileTemplateLayout.addComponent(fileTemplateComboBox);
 
 		// 生成模版文件
-		Button createFileBtn = new Button("Generate Template File");
+		Button createFileBtn = new Button(StringConstants.Generate_Template_File);
 		createFileBtn.addStyleName("erp-btn erp-primary");
 		fileTemplateLayout.addComponent(createFileBtn);
 		createFileBtn.addClickListener(e -> {
@@ -379,9 +379,9 @@ public class AddContractEventWindow extends Window {
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
-		table.setColumnHeader("fileName", "File Name");
-		table.setColumnHeader("fileDescription", "File Description");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("fileDescription", StringConstants.File_Description);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.setWidth("100%");
 		// 附件 描述
@@ -454,7 +454,7 @@ public class AddContractEventWindow extends Window {
 			}
 		});
 		// submit
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
 
 		// save

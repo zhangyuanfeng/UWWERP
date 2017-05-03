@@ -118,7 +118,7 @@ public class CreatePlaceWindowImpl extends Window implements CreatePlaceWindow {
 	}
 
 	private void initUI() {
-		setCaption("Add Place");
+		setCaption(StringConstants.Add_Place);
 		center();
 		setModal(true);
 		

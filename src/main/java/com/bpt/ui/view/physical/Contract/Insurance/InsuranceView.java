@@ -8,6 +8,7 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.Insurance;
 import com.bpt.service.InsuranceService;
 import com.bpt.util.ERPPanel;
+import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -40,7 +41,7 @@ public class InsuranceView extends CustomComponent {
 
 		insuranceService = context.getBean(InsuranceService.class);
 
-		setCaption("Insurance");
+		setCaption(StringConstants.Insurance);
 		setSizeFull();
 
 		// 主布局
@@ -53,10 +54,10 @@ public class InsuranceView extends CustomComponent {
 		panel = new ERPPanel();
 		mainLayout.addComponent(panel);
 		panel.setHeight("");
-		panel.setHeader("Contract Reference");
+		panel.setHeader(StringConstants.CONTRACT_REFERENCE);
 
 		// 按钮
-		Button addContract = new Button("New Insurance");
+		Button addContract = new Button(StringConstants.New_Insurance);
 		panel.addHeaderBtns(addContract);
 		addContract.addStyleName("erp-btn erp-primary");
 		addContract.addClickListener(e -> {
@@ -75,16 +76,16 @@ public class InsuranceView extends CustomComponent {
 		container = new BeanItemContainer<Insurance>(Insurance.class);
 		table.setContainerDataSource(container);
 
-		table.setColumnHeader("insuranceRef", "Insurance Ref.");
-		table.setColumnHeader("resource", "Resource");
-		table.setColumnHeader("issueDate", "Issue Date");
-		table.setColumnHeader("company", "Company");
-		table.setColumnHeader("resourceCost", "Resource Cost");
-		table.setColumnHeader("ratio", "Ratio");
-		table.setColumnHeader("fee", "Fee");
-		table.setColumnHeader("paymentDate", "Payment Date");
-		table.setColumnHeader("status", "Detail");
-		table.setColumnHeader("Action", "Action");
+		table.setColumnHeader("insuranceRef", StringConstants.Insurance_Ref);
+		table.setColumnHeader("resource", StringConstants.RESOURCE_REF);
+		table.setColumnHeader("issueDate", StringConstants.ISSUE_DATE);
+		table.setColumnHeader("company", StringConstants.DEPARTMENT_COMPANY);
+		table.setColumnHeader("resourceCost", StringConstants.Resource_Cost);
+		table.setColumnHeader("ratio", StringConstants.Ratio);
+		table.setColumnHeader("fee", StringConstants.Fee);
+		table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
+		table.setColumnHeader("status", StringConstants.Detail);
+		table.setColumnHeader("Action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("resource", new ColumnGenerator() {
 			@Override
@@ -137,7 +138,7 @@ public class InsuranceView extends CustomComponent {
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				Insurance elementData = (Insurance) itemId;
 				HorizontalLayout operationLayout = new HorizontalLayout();
-				Button editButton = new Button("Edit");
+				Button editButton = new Button(StringConstants.EDIT);
 
 				editButton.addClickListener(e -> {
 					AddInsuranceWindow addInsuranceWindow = new AddInsuranceWindow(context);
@@ -147,7 +148,7 @@ public class InsuranceView extends CustomComponent {
 				});
 				editButton.setStyleName("link");
 
-				Button BrowseBtn = new Button("Browse");
+				Button BrowseBtn = new Button(StringConstants.Browse);
 				BrowseBtn.setStyleName("link");
 				BrowseBtn.addClickListener(e -> {
 					BrowseInsuranceWindow browseInsuranceWindow = new BrowseInsuranceWindow();

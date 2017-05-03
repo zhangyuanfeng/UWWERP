@@ -286,7 +286,7 @@ public class ContractDetailMainView extends CustomComponent {
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 
-		setCaption("Main");
+		setCaption(StringConstants.Main);
 
 		Panel panel = new Panel();
 		panel.addStyleName("erp-p-0 erp-nobackground erp-noshadow erp-noborder");
@@ -309,7 +309,7 @@ public class ContractDetailMainView extends CustomComponent {
 		mainLayout.addComponent(operation);
 
 		// 恢复合同
-		restoreSubmit = new Button("Recover Contract");
+		restoreSubmit = new Button(StringConstants.Recover_Contract);
 		restoreSubmit.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(restoreSubmit);
 
@@ -319,7 +319,7 @@ public class ContractDetailMainView extends CustomComponent {
 		VerticalLayout rightlayout = new VerticalLayout();
 		rightlayout.setSpacing(true);
 
-		Label filename = new Label("Attachment upload");
+		Label filename = new Label(StringConstants.Attachment_upload);
 
 		FtpFileReceiver receiver = new FtpFileReceiver();
 
@@ -338,11 +338,11 @@ public class ContractDetailMainView extends CustomComponent {
 		// 配置文件列表
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		table.setContainerDataSource(contractEventFileContainer);
-		table.setColumnHeader("fileName", "File Name");
-		table.setColumnHeader("attachmentType", "Attachment Type");
-		table.setColumnHeader("upLoadUser", "UpLoad User");
-		table.setColumnHeader("uploadTime", "File Upload Time");
-		table.setColumnHeader("action", "Action");
+		table.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		table.setColumnHeader("attachmentType", StringConstants.Attachment_Type);
+		table.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		table.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		table.setColumnHeader("action", StringConstants.ACTION);
 		// 附件类型
 		table.addGeneratedColumn("attachmentType", new ColumnGenerator() {
 			@Override
@@ -480,14 +480,14 @@ public class ContractDetailMainView extends CustomComponent {
 		footLayout.setHeight("5%");
 
 		// 编辑主信息
-		Edit = new Button("Edit Contract Detail");
+		Edit = new Button(StringConstants.EDIT_CONTRACT);
 		Edit.addStyleName("erp-btn erp-primary");
 		// operation.addComponent(Edit);
 		// operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
 		mainInfoPanel.addHeaderComponents(Edit);
 
 		// Amend主信息
-		amend = new Button("Amend Contract Detail");
+		amend = new Button(StringConstants.Amend_Contract_Detail);
 		amend.addStyleName("erp-btn erp-primary");
 		// operation.addComponent(Edit);
 		// operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
@@ -499,25 +499,25 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addHeaderComponents(amendPost);
 		
 		// 提交主信息
-		ConSubmit = new Button("Submit Contract");
+		ConSubmit = new Button(StringConstants.SUBMIT_CONTRACT);
 		ConSubmit.addStyleName("erp-btn erp-primary");
 		// operation.addComponent(ConSubmit);
 		// operation.setComponentAlignment(ConSubmit, Alignment.MIDDLE_CENTER);
 		mainInfoPanel.addHeaderComponents(ConSubmit);
 
-		ConCancel = new Button("Contract Cancel");
+		ConCancel = new Button(StringConstants.Contract_Cancel);
 		ConCancel.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(ConCancel);
 
-		StatusSigned = new Button("Contract Sign");
+		StatusSigned = new Button(StringConstants.Contract_Sign);
 		StatusSigned.addStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(StatusSigned);
 
-		StatusFulfilled = new Button("Contract Deliver");
+		StatusFulfilled = new Button(StringConstants.Contract_Deliver);
 		StatusFulfilled.setStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(StatusFulfilled);
 
-		StatusClosed = new Button("Contract Close");
+		StatusClosed = new Button(StringConstants.Contract_Close);
 		StatusClosed.setStyleName("erp-btn erp-primary");
 		mainInfoPanel.addHeaderComponents(StatusClosed);
 
@@ -849,7 +849,7 @@ public class ContractDetailMainView extends CustomComponent {
 		});
 
 		// 添加商品
-		commAdd = new Button("Add Commodity");
+		commAdd = new Button(StringConstants.ADD_COMMODITY);
 		commAdd.addStyleName("erp-btn erp-primary");
 		commAdd.addClickListener(e -> {
 			addShipPartyWindow = new AddCommodityWindow(context);

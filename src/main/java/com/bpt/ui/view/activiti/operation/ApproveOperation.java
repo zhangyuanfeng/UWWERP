@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.User;
 import com.bpt.ui.view.home.HomeView;
+import com.constant.StringConstants;
 import com.vaadin.server.VaadinSession;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
@@ -75,7 +76,7 @@ public class ApproveOperation extends CustomComponent {
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 
-		Label memoLabel = new Label("Comment:");
+		Label memoLabel = new Label(StringConstants.Comment);
 		memoLabel.addStyleName("erp-form-label");
 
 		memoTextField = new TextArea();
@@ -87,11 +88,11 @@ public class ApproveOperation extends CustomComponent {
 		btnLayout.setWidth("100%");
 		mainLayout.addComponents(memoLabel,memoTextField,btnLayout);
 
-		agreeBtn = new Button("Agree");
+		agreeBtn = new Button(StringConstants.Agree);
 		agreeBtn.addStyleName("erp-btn erp-primary erp-mr-5");
 		btnLayout.addComponent(agreeBtn);
 
-		rejectBtn = new Button("Reject");
+		rejectBtn = new Button(StringConstants.Reject);
 		rejectBtn.addStyleName("erp-btn erp-secondary");
 		btnLayout.addComponent(rejectBtn);
 	}

@@ -22,6 +22,8 @@ import com.bpt.service.PriceComponentDetailService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.data.validator.StringLengthValidator;
@@ -99,13 +101,13 @@ public class ViewPriceComponentWindow extends Window {
 		gridLayout.setSpacing(true);
 		gridLayout.setWidth("100%");
 
-		Label ComponentName = new Label("Component Name");
+		Label ComponentName = new Label(StringConstants.COMPONENT_NAME);
 		gridLayout.addComponent(ComponentName, 0, 0);
 
 		ComponentNameValue = new ComboBox();
 		gridLayout.addComponent(ComponentNameValue, 1, 0);
 
-		Label PriceFormula = new Label("Component Detail");
+		Label PriceFormula = new Label(StringConstants.COMPONENT_DETAIL);
 		gridLayout.addComponent(PriceFormula, 0, 1);
 		PriceFormulaValue = new TextField();
 		PriceFormulaValue.addValidator(
@@ -114,7 +116,7 @@ public class ViewPriceComponentWindow extends Window {
 		PriceFormulaValue.setWidth("500");
 		gridLayout.addComponent(PriceFormulaValue, 1, 1);
 
-		Label uomType = new Label("UOM Type");
+		Label uomType = new Label(StringConstants.UOM_TYPE);
 		gridLayout.addComponent(uomType, 0, 2);
 
 		uomTypeValue = new ComboBox();
@@ -129,7 +131,7 @@ public class ViewPriceComponentWindow extends Window {
 		uomTypeValue.setNullSelectionAllowed(false);
 		gridLayout.addComponent(uomTypeValue, 1, 2);
 
-		Label precision = new Label("Precision");
+		Label precision = new Label(StringConstants.PRECISION);
 		gridLayout.addComponent(precision, 0, 3);
 		PrecisionValue = new TextField();
 		PrecisionValue.addValidator(new RegexpValidator("^\\d{1,10}$", "The Precision is a positive integer."));
@@ -142,14 +144,14 @@ public class ViewPriceComponentWindow extends Window {
 		table.addStyleName("erp-table erp-table-striped");
 		table.setCaption("QP Detail");
 
-		table.setColumnHeader("priceIndexName", "Index Name");
-		table.setColumnHeader("precision", "Index Precision");
-		table.setColumnHeader("periodType", "QP Type");
-		table.setColumnHeader("referenceEvent", "QP Event");
-		table.setColumnHeader("daysBefore", "Before Days");
-		table.setColumnHeader("daysAfter", "After Days");
-		table.setColumnHeader("dateStart", "Start Date");
-		table.setColumnHeader("dateEnd", "End Date");
+		table.setColumnHeader("priceIndexName", StringConstants.Index_Name);
+		table.setColumnHeader("precision", StringConstants.Index_Precision);
+		table.setColumnHeader("periodType", StringConstants.QP_Type);
+		table.setColumnHeader("referenceEvent", StringConstants.QP_Event);
+		table.setColumnHeader("daysBefore", StringConstants.Before_Days);
+		table.setColumnHeader("daysAfter", StringConstants.After_Days);
+		table.setColumnHeader("dateStart", StringConstants.Start_Date);
+		table.setColumnHeader("dateEnd", StringConstants.End_Date);
 
 		table.addStyleName("components-inside");
 
