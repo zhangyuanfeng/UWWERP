@@ -31,7 +31,6 @@ import com.bpt.service.ContractService;
 import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.image.ProcessInstanceImage;
-import com.bpt.ui.view.activiti.operation.ApproveOperation;
 import com.bpt.ui.view.home.HomeView;
 import com.bpt.ui.view.physical.intention.detail.IntentionDetailView;
 import com.bpt.util.NumberUtils;
@@ -41,15 +40,11 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
 import com.vaadin.server.StreamResource.StreamSource;
-import com.vaadin.shared.ui.MarginInfo;
-import com.vaadin.shared.ui.label.ContentMode;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Image;
-import com.vaadin.ui.Label;
 import com.vaadin.ui.TabSheet;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.VerticalLayout;
@@ -57,7 +52,7 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = TaskView.TASK_VIEW)
-public class TaskView extends CustomComponent implements BaseView,View {
+public class TaskView extends CustomComponent implements BaseView, View {
 	public final static String TASK_VIEW = "myTaskView";
 	@Autowired
 	private HistoryService historyService;
@@ -65,8 +60,6 @@ public class TaskView extends CustomComponent implements BaseView,View {
 	private ManagementService managementService;
 	@Autowired
 	private TaskService taskService;
-	@Autowired
-	private FormService formService;
 	@Autowired
 	public ContractService contractService;
 	@Autowired
@@ -79,7 +72,6 @@ public class TaskView extends CustomComponent implements BaseView,View {
 	public ContractPaymentService contractPaymentService;
 	@Autowired
 	private ApplicationContext context;
-	private Label titleLabel;
 
 	private VerticalLayout documentInfoLayout;
 	private VerticalLayout approvalInfoLayout;
@@ -87,21 +79,19 @@ public class TaskView extends CustomComponent implements BaseView,View {
 	// 当前的任务
 	private Task task;
 
-
 	public TaskView(@Autowired ApplicationContext context) {
 		this.context = context;
 		historyService = context.getBean(HistoryService.class);
 		managementService = context.getBean(ManagementService.class);
 		taskService = context.getBean(TaskService.class);
-		formService = context.getBean(FormService.class);
-		contractService =  context.getBean(ContractService.class);
-		contractCostService =  context.getBean(ContractCostService.class);
-		lcService =  context.getBean(LCService.class);
+		context.getBean(FormService.class);
+		contractService = context.getBean(ContractService.class);
+		contractCostService = context.getBean(ContractCostService.class);
+		lcService = context.getBean(LCService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		initUI();
 	}
-
 
 	private void initUI() {
 		setSizeFull();
@@ -124,7 +114,8 @@ public class TaskView extends CustomComponent implements BaseView,View {
 		mainLayout.addComponent(tabSheet);
 		// 文档信息
 		documentInfoLayout = new VerticalLayout();
-		documentInfoLayout.addStyleName("123 erp-box-block erp-scrollable-y erp-p-0 erp-nobackground erp-noshadow erp-noborder");
+		documentInfoLayout
+				.addStyleName("123 erp-box-block erp-scrollable-y erp-p-0 erp-nobackground erp-noshadow erp-noborder");
 		documentInfoLayout.setCaption("Document Info");
 		documentInfoLayout.setSizeFull();
 		tabSheet.addTab(documentInfoLayout);
@@ -138,20 +129,17 @@ public class TaskView extends CustomComponent implements BaseView,View {
 		return mainLayout;
 	}
 
-	private VerticalLayout buildTitleLayout() {
-		VerticalLayout mainLayout = new VerticalLayout();
-		mainLayout.setMargin(new MarginInfo(true, false));
-		// 标题
-		titleLabel = new Label("Document Approval");
-		titleLabel.setWidthUndefined();
-		mainLayout.addComponent(titleLabel);
-		mainLayout.setComponentAlignment(titleLabel, Alignment.MIDDLE_CENTER);
-
-		Label line = new Label("<HR style=\"height:1px;border:none;border-top:1px solid #BFBFBF;\">", ContentMode.HTML);
-		mainLayout.addComponent(line);
-		return mainLayout;
-	}
-
+	/*
+	 * private VerticalLayout buildTitleLayout() { VerticalLayout mainLayout =
+	 * new VerticalLayout(); mainLayout.setMargin(new MarginInfo(true, false));
+	 * // 标题 titleLabel = new Label("Document Approval");
+	 * titleLabel.setWidthUndefined(); mainLayout.addComponent(titleLabel);
+	 * mainLayout.setComponentAlignment(titleLabel, Alignment.MIDDLE_CENTER);
+	 * 
+	 * Label line = new
+	 * Label("<HR style=\"height:1px;border:none;border-top:1px solid #BFBFBF;\">"
+	 * , ContentMode.HTML); mainLayout.addComponent(line); return mainLayout; }
+	 */
 	/**
 	 * 初始化数据
 	 * 
@@ -173,105 +161,97 @@ public class TaskView extends CustomComponent implements BaseView,View {
 
 	}
 
-	private CustomComponent buildOperationLayout() {
-		//VerticalLayout mainLayout = new VerticalLayout();
-
-		//Label line = new Label("<HR style=\"height:1px;border:none;border-top:1px solid #BFBFBF;\">", ContentMode.HTML);
-		//mainLayout.addComponent(line);
-		CustomComponent component = null;
-		/*
-		String formKey = formService.getTaskFormData(task.getId()).getFormKey();
-		switch (formKey) {
-		case "approve":
-			component = (CustomComponent) context.getBean(ApproveOperation.class, task);
-			break;
-		case "rejected":
-			component = (CustomComponent) context.getBean(RejectedOperation.class, task);
-			break;
-		default:
-			break;
-		}
-		 */
-		component = (CustomComponent) context.getBean(ApproveOperation.class, task);
-		//mainLayout.addComponent(component);
-
-		return component;
-	}
-
+	/*
+	 * private CustomComponent buildOperationLayout() { //VerticalLayout
+	 * mainLayout = new VerticalLayout();
+	 * 
+	 * //Label line = new
+	 * Label("<HR style=\"height:1px;border:none;border-top:1px solid #BFBFBF;\">"
+	 * , ContentMode.HTML); //mainLayout.addComponent(line); CustomComponent
+	 * component = null;
+	 * 
+	 * String formKey = formService.getTaskFormData(task.getId()).getFormKey();
+	 * switch (formKey) { case "approve": component = (CustomComponent)
+	 * context.getBean(ApproveOperation.class, task); break; case "rejected":
+	 * component = (CustomComponent) context.getBean(RejectedOperation.class,
+	 * task); break; default: break; }
+	 * 
+	 * component = (CustomComponent) context.getBean(ApproveOperation.class,
+	 * task); //mainLayout.addComponent(component);
+	 * 
+	 * return component; }
+	 */
 	private VerticalLayout buildDocumentInfo(String processInstanceId) {
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSizeFull();
 		mainLayout.removeAllComponents();
 		String costId = (String) taskService.getVariable(task.getId(), "eventId");
 
-		String costType = (String) taskService.getVariable(task.getId(), "eventType");    	
-		if(costType.equals("Contract")){
+		String costType = (String) taskService.getVariable(task.getId(), "eventType");
+		if (costType.equals("Contract")) {
 
 			Contract contract = contractService.findById(NumberUtils.parseInt(costId));
-			if(contract !=null){
-				if(contract.getStatusId().getStatusName().startsWith("Offer")){
-					IntentionDetailView mainView =context.getBean(IntentionDetailView.class);
+			if (contract != null) {
+				if (contract.getStatusId().getStatusName().startsWith("Offer")) {
+					IntentionDetailView mainView = context.getBean(IntentionDetailView.class);
 					mainView.initDate(contract);
 					mainLayout.addComponent(mainView);
-				}else{
-					ContractApproveView mainView =context.getBean(ContractApproveView.class);
+				} else {
+					ContractApproveView mainView = context.getBean(ContractApproveView.class);
 					mainView.initBrowseData(contract);
 					mainLayout.addComponent(mainView);
 				}
 			}
 		}
 
-		if(costType.equals("ComodityCost")){
+		if (costType.equals("ComodityCost")) {
 
 			ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
-			if(contractCost !=null){
-				ComodityCostConfirmView mainView =context.getBean(ComodityCostConfirmView.class);
+			if (contractCost != null) {
+				ComodityCostConfirmView mainView = context.getBean(ComodityCostConfirmView.class);
 				mainView.initData(contractCost);
 				mainLayout.addComponent(mainView);
 			}
 		}
 
-		if(costType.equals("Invoice")){
+		if (costType.equals("Invoice")) {
 
 			ContractInvoice contractInvoice = contractInvoiceService.findById(NumberUtils.parseInt(costId));
-			if(contractInvoice !=null){
-				InvoiceApproveView mainView =context.getBean(InvoiceApproveView.class);
+			if (contractInvoice != null) {
+				InvoiceApproveView mainView = context.getBean(InvoiceApproveView.class);
 				mainView.initEditData(contractInvoice);
 				mainLayout.addComponent(mainView);
 			}
 		}
 
-
-		if(costType.equals("Cost")){
+		if (costType.equals("Cost")) {
 
 			ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
-			if(contractCost !=null){
-				CostConfirmView mainView =context.getBean(CostConfirmView.class);
+			if (contractCost != null) {
+				CostConfirmView mainView = context.getBean(CostConfirmView.class);
 				mainView.initData(contractCost);
 				mainLayout.addComponent(mainView);
 			}
 		}
 
-		if(costType.equals("LC")){
+		if (costType.equals("LC")) {
 
 			Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
-			if(contractCost !=null){
-				LCApproveView mainView =context.getBean(LCApproveView.class);
+			if (contractCost != null) {
+				LCApproveView mainView = context.getBean(LCApproveView.class);
 				mainView.initBrowseData(contractCost);
 				mainLayout.addComponent(mainView);
 			}
 		}
 
-		if(costType.equals("Payment")){
-			ContractPayment payment = contractPaymentService
-					.findById(NumberUtils.parseInt(costId));
-			if(payment !=null){
-				PaymentApproveView mainView =context.getBean(PaymentApproveView.class);
+		if (costType.equals("Payment")) {
+			ContractPayment payment = contractPaymentService.findById(NumberUtils.parseInt(costId));
+			if (payment != null) {
+				PaymentApproveView mainView = context.getBean(PaymentApproveView.class);
 				mainView.initData(payment);
 				mainLayout.addComponent(mainView);
 			}
 		}
-
 
 		return mainLayout;
 	}
@@ -279,15 +259,15 @@ public class TaskView extends CustomComponent implements BaseView,View {
 	// 审批历史
 	private HorizontalLayout buildApprovalInfo(String processInstanceId) {
 		HorizontalLayout mainLayout = new HorizontalLayout();
-		//mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
+		// mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
 		mainLayout.setSizeFull();
 		mainLayout.setSpacing(true);
 		mainLayout.removeAllComponents();
 		// 执行流程图
 		VerticalLayout imageContainer = new VerticalLayout();
 		imageContainer.setWidth("600");
-		//imageContainer.setHeight("500");
-		//imageContainer.addStyleName("erp-scrollable-y");
+		// imageContainer.setHeight("500");
+		// imageContainer.addStyleName("erp-scrollable-y");
 		mainLayout.addComponent(imageContainer);
 		Image image = buildProcessInstanceImage(processInstanceId);
 		image.setWidth("100%");
@@ -369,30 +349,25 @@ public class TaskView extends CustomComponent implements BaseView,View {
 		return image;
 	}
 
-
 	@Override
 	public void enter(ViewChangeEvent event) {
 
 	}
-
 
 	@Override
 	public String getPathName() {
 		return "My Task Detail";
 	}
 
-
 	@Override
 	public FontAwesome getPathIcon() {
 		return FontAwesome.FILE_WORD_O;
 	}
 
-
 	@Override
 	public String getViewName() {
 		return TASK_VIEW;
 	}
-
 
 	@Override
 	public String getParentViewName() {
