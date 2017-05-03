@@ -60,8 +60,11 @@ public class NoticeDebetFile {
 			main.put("${noticeDate}", sdf.format(noticeDebet.getNoticeDate()));
 		
 		// Invoice
-		List<Map<String, String>> invoiceList = new ArrayList<>();
+		Map<String, List<Map<String, String>>> invoiceList = new HashMap<>();
 		map.put("invoiceList", invoiceList);
+		
+		List<Map<String, String>> invoiceTmpList = new ArrayList<>();
+		invoiceList.put("resourceList", invoiceTmpList);
 		
 		String currency = "";
 		List<NoticeDebetDetail> detailList = noticeDebetDetailService.findByNoticeDebet(noticeDebet);
@@ -76,7 +79,7 @@ public class NoticeDebetFile {
 					continue;
 				
 				Map<String, String> tmp = new HashMap<String, String>();
-				invoiceList.add(tmp);
+				invoiceTmpList.add(tmp);
 				
 				tmp.put("${invoiceRef}", StringUtils.ObjectToString(invoice.getInvoiceRef()));
 				

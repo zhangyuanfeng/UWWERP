@@ -59,9 +59,12 @@ public class InvoiceDNpprove {
 		if (invoice.getCurrency() != null)
 			main.put("${currency}", invoice.getCurrency().getName());
 		
-		// Offset Invoice
-		List<Map<String, String>> costList = new ArrayList<>();
+		// Cost
+		Map<String, List<Map<String, String>>> costList = new HashMap<>();
 		map.put("costList", costList);
+		
+		List<Map<String, String>> costTmpList = new ArrayList<>();
+		costList.put("costList", costTmpList);
 				
 		List<ContractInvoiceDetail> detailList = contractInvoiceDetailService.findByContractInvoice(invoice);
 		if (!ObjectUtils.isEmpty(detailList)) {
@@ -75,7 +78,7 @@ public class InvoiceDNpprove {
 					continue;
 				
 				Map<String, String> tmp = new HashMap<String, String>();
-				costList.add(tmp);
+				costTmpList.add(tmp);
 				
 				String costRef = "";
 				Ship ship = new Ship();
