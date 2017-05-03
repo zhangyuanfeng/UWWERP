@@ -340,7 +340,8 @@ public class ContractView extends CustomComponent implements BaseView {
 		mainLayout.addComponent(status);
 		List<ContractStatus> contractStatusList = contractStatusService.findStatusName("Contract");
 		for (ContractStatus contractStatus : contractStatusList) {
-			status.addItem(contractStatus.getStatusName(), new SearchCommand(contractStatus)).setCheckable(true);
+			String newName = contractStatus.getStatusName().substring(9);
+			status.addItem(newName, new SearchCommand(contractStatus)).setCheckable(true);
 		}
 
 		searchBtn = new Button("Set Condition");
@@ -396,7 +397,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		List<MenuItem> items = status.getItems();
 		// 遍历菜单，设置默认状态，找出要被选择的菜单
 		for (MenuItem item : items) {
-			if (item.getText().equals(contractStatus.getStatusName())) {
+			if (item.getText().equals(contractStatus.getStatusName().substring(9))) {
 				selectedItem = item;
 			}
 			item.setChecked(false);

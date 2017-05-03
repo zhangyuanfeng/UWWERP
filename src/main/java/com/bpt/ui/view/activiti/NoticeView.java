@@ -447,32 +447,27 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 
 	@Override
 	public void enter(ViewChangeEvent event) {
-		// TODO Auto-generated method stub
 
 	}
 
 	@Override
 	public String getPathName() {
-		// TODO Auto-generated method stub
-		return null;
+		return "Notice of Arrival Detail";
 	}
 
 	@Override
 	public FontAwesome getPathIcon() {
-		// TODO Auto-generated method stub
-		return null;
+		return FontAwesome.FILE_WORD_O;
 	}
 
 	@Override
 	public String getViewName() {
-		// TODO Auto-generated method stub
-		return null;
+		return NOTICE_VIEW;
 	}
 
 	@Override
 	public String getParentViewName() {
-		// TODO Auto-generated method stub
-		return null;
+		return HomeView.HOME_VIEW;
 	}
 
 	private User getCurrentUser() {
