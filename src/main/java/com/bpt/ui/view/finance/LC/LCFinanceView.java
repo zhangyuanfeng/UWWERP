@@ -8,15 +8,16 @@ import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
-import com.bpt.entity.Contract;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCService;
-import com.bpt.ui.view.BaseView;
+import com.bpt.ui.component.ListView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
 import com.bpt.util.EnumUtil;
+import com.bpt.util.ListViewAnnotation;
 import com.constant.ItemConstants;
 import com.constant.LCStatus;
 import com.vaadin.data.util.BeanItemContainer;
@@ -25,7 +26,6 @@ import com.vaadin.server.FontAwesome;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
-import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
@@ -39,7 +39,10 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = LCFinanceView.FINANCE_LC_VIEW)
-public class LCFinanceView extends CustomComponent implements BaseView, LCFinanceRefresh {
+@ListViewAnnotation(pathName="LC Pending Update",parentViewName=FinanceView.FINANCE_VIEW , viewName =LCFinanceView.FINANCE_LC_VIEW)
+//public class LCFinanceView extends CustomComponent implements BaseView, LCFinanceRefresh {
+public class LCFinanceView extends ListView implements LCFinanceRefresh {
+	
 	public final static String FINANCE_LC_VIEW = "finance_LCView";
 
 	private BeanItemContainer<Letterofcredit> container;
@@ -54,8 +57,6 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 	private LCService lcService;
 
 	private TaskService taskService;
-	
-
 	private EnumUtil eu;
 	
 	public LCFinanceView(@Autowired ApplicationContext context) {
@@ -78,6 +79,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		VerticalLayout contentLayout = new VerticalLayout();
 		contentLayout.setSpacing(true);
 		contentLayout.setSizeFull();
+		contentLayout.addComponent(buildMenuBar());
 		mainLayout.addComponent(contentLayout);
 		mainLayout.setExpandRatio(contentLayout, 1f);
 
@@ -87,6 +89,8 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1.0f);
 
+		
+		
 		initDate();
 	}
 
@@ -318,29 +322,42 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 
 	}
 
-	@Override
-	public String getPathName() {
-		return "LC Pending Update";
-	}
+//	@Override
+//	public String getPathName() {
+//		return "LC Pending Update";
+//	}
 
 	@Override
 	public FontAwesome getPathIcon() {
 		return null;
 	}
 
-	@Override
-	public String getViewName() {
-		return FINANCE_LC_VIEW;
-	}
+//	@Override
+//	public String getViewName() {
+//		return FINANCE_LC_VIEW;
+//	}
 
-	@Override
-	public String getParentViewName() {
-		return FinanceView.FINANCE_VIEW;
-	}
+//	@Override
+//	public String getParentViewName() {
+//		return FinanceView.FINANCE_VIEW;
+//	}
 
 	@Override
 	public void refresh() {
 		initDate();
+	}
+
+	@Override
+	protected void addItem(Object s) {
+		// TODO Auto-generated method stub
+		ContractStatus obj = (ContractStatus)s;
+		status.addItem("", new SearchCommand(s)).setCheckable(true);
+	}
+
+	@Override
+	protected List<?> getMenuList() {
+		// TODO Auto-generated method stub
+		return null;
 	}
 
 }

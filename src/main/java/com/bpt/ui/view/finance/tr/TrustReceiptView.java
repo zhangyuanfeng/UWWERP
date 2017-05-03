@@ -1,8 +1,11 @@
 package com.bpt.ui.view.finance.tr;
 
 import java.util.List;
+
 import javax.annotation.PostConstruct;
+
 import org.springframework.beans.factory.annotation.Autowired;
+
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.TrustReceipt;
@@ -12,7 +15,10 @@ import com.bpt.service.TrustReceiptService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
+import com.bpt.util.EnumUtil;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
+import com.constant.TRStatus;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FontAwesome;
@@ -23,12 +29,12 @@ import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.MenuBar;
-import com.vaadin.ui.Table;
-import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.MenuBar.Command;
 import com.vaadin.ui.MenuBar.MenuItem;
+import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -41,7 +47,9 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 	@Autowired
 	private TrustReceiptService trustReceiptService;
 	private BeanItemContainer<TrustReceipt> container;
-
+	private Table table;
+	@Autowired
+	private EnumUtil eu;
 	@Override
 	public void enter(ViewChangeEvent event) {
 	}
@@ -90,7 +98,7 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 		mainLayout.setExpandRatio(contentLayout, 1f);
 
 		// 数据表
-		Table table = buildTable();
+		table = buildTable();
 		table.setSizeFull();
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1.0f);
@@ -111,7 +119,8 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 		table.setColumnHeader("lcRef", "LC Ref");
 		table.setColumnHeader("status", "Status");
 		table.setColumnHeader("account", "Account");
-		table.setColumnHeader("amount", "Amount");
+		table.setColumnHeader("amt", "Amount");
+		table.setColumnHeader("remainingAmt", "Remaining Amount");
 		table.setColumnHeader("currency", "Currency");
 		table.setColumnHeader("usageDate", "Usage Date");
 		table.setColumnHeader("expireDate", "Expire Date");
@@ -119,6 +128,7 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 		table.setColumnHeader("createDate", "Create Date");
 		table.setColumnHeader("updateUser", "Update User");
 		table.setColumnHeader("updateDate", "Update Date");
+		table.setColumnHeader("settlingAmt", "Settling Amt");
 		table.setColumnHeader("action", "Action");
 		// 信用证编号
 		table.addGeneratedColumn("lcRef", new ColumnGenerator() {
@@ -134,7 +144,24 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 				return null;
 			}
 		});
-
+		table.addGeneratedColumn("amt", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+				Double total = trustReceipt.getAmount();
+				return total;
+			}
+		});
+		table.addGeneratedColumn("remainingAmt", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+				Double settled = trustReceipt.getSettledAmt();
+				Double total = trustReceipt.getAmount();
+				return total - settled;
+			}
+		});
+		
 		// 状态
 		table.addGeneratedColumn("status", new ColumnGenerator() {
 			@Override
@@ -165,6 +192,24 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 				return null;
 			}
 		});
+		table.addGeneratedColumn("usageDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+				if (trustReceipt.getUsageDate() != null)
+					return new Label(trustReceipt.getUsageDate().toString());
+				return null;
+			}
+		});
+		table.addGeneratedColumn("expireDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+				if (trustReceipt.getExpireDate() != null)
+					return new Label(trustReceipt.getExpireDate().toString());
+				return null;
+			}
+		});
 		// 创建者
 		table.addGeneratedColumn("createUser", new ColumnGenerator() {
 			@Override
@@ -188,11 +233,21 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 				return null;
 			}
 		});
+		
+//		table.addGeneratedColumn("settlingAmt", new ColumnGenerator() {
+//			@Override
+//			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+//				TrustReceipt trustReceipt = (TrustReceipt) itemId;
+//				Double initAmt = trustReceipt.getAmount()-(trustReceipt.getSettledAmt()==null?0:trustReceipt.getSettledAmt());
+//				DoubleField<TrustReceipt> tf = new DoubleField<TrustReceipt>(trustReceipt,initAmt.toString());
+//				return tf;
+//			}
+//		});
+		
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				TrustReceipt trustReceipt = (TrustReceipt) itemId;
-
 				Button editBtn=new Button("settle");		
 				editBtn.addStyleName("link");
 				if(trustReceipt.getStatus().getId()==ItemConstants.ITEM_TR_STATUS_ACTIVE){
@@ -201,21 +256,33 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 					editBtn.setVisible(false);
 				}
 				editBtn.addClickListener(e->{
-					UI.getCurrent().addWindow(buildCommitMessageBox(trustReceipt));
+					
+					String input = table.getItem(trustReceipt).getItemProperty("settlingAmt").getValue().toString();
+					try{
+						Double d = Double.parseDouble(input);
+					
+						UI.getCurrent().addWindow(buildCommitMessageBox(trustReceipt,d));
+						
+					}catch(NumberFormatException nfe){
+						NotificationUtil.errorRedCenter("Format Error : "+ input);
+					}
 				});				
+				
 				return editBtn; 
-
 			}
-
 		});
-		table.setVisibleColumns("id", "lcRef", "status", "account", "amount", "currency", "usageDate", "expireDate","action");
+		
+		table.setVisibleColumns("lcRef", "status", "account", "amt","remainingAmt", "currency", "usageDate", "expireDate", "settlingAmt","action");
+		table.setEditable(true);
+		
 		return table;
 	}
-	public MessageBox buildCommitMessageBox( TrustReceipt trustReceipt){
+	public MessageBox buildCommitMessageBox( TrustReceipt trustReceipt,Double d){
+		
 		// 消息提示框
 		MessageBox box = new MessageBox();
 		box.setBtnConfirmIcon();
-		box.setInfo("Are you sure you want to modify？");
+		box.setInfo("Are you settling : "+d + " ?");
 		box.setYesBtnEvent(e ->{
 			box.close();
 			updateStatus(trustReceipt);
@@ -224,18 +291,40 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 			box.close();
 		});
 		return box;
-
 	}
 	// 更新状态
 	private void updateStatus(TrustReceipt trustReceipt) {
 
+		//settled, partial settled
 		if(trustReceipt.getStatus().getId()==ItemConstants.ITEM_TR_STATUS_ACTIVE){
-			trustReceipt.getStatus().setId(ItemConstants.ITEM_TR_STATUS_SETTLED);
-			trustReceiptService.save(trustReceipt);
+			trustReceipt.setSettledAmt(trustReceipt.getSettledAmt()+trustReceipt.getSettlingAmt());
+			
+			if(validate(trustReceipt)){
+
+				if(trustReceipt.getAmount().equals(trustReceipt.getSettledAmt())){
+					trustReceipt.getStatus().setId(eu.getId(TRStatus.settled));
+				}
+				
+				trustReceiptService.save(trustReceipt);
+			}else{
+				NotificationUtil.errorRedCenter("Settling Amount More Than Remaining Amount");
+			}
 			updateTable();
 		} 
 
 	}
+	
+	private boolean validate(TrustReceipt tr){
+		boolean valid = false;
+		
+		//settled cannot be greater that amount
+		if(tr.getSettledAmt().compareTo(tr.getAmount())<=0){
+			valid = true;
+		}
+	
+		return valid;
+	}
+	
 	// 刷新Table
 	private void updateTable() {
 		Item status = itemService.findById(ItemConstants.ITEM_TR_STATUS_ACTIVE);
@@ -254,6 +343,7 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 		return statusBar;
 	}
 
+	
 	class SearchCommand implements Command {
 
 		private Item status;
@@ -268,7 +358,14 @@ public class TrustReceiptView extends CustomComponent implements BaseView {
 			for (MenuItem item : statusBar.getItems()) {
 				item.setChecked(false);
 			}
+			
 			selectedItem.setChecked(true);
+			if(status.getName().equals(TRStatus.settled.getName())){
+				table.setVisibleColumns("lcRef", "status", "account", "amt", "currency", "usageDate", "expireDate");
+			}else if(status.getName().equals(TRStatus.active.getName())){
+				table.setVisibleColumns("lcRef", "status", "account", "amt","remainingAmt", "currency", "usageDate", "expireDate", "settlingAmt","action");
+			}
+			
 			container.removeAllItems();
 			container.addAll(trustReceiptService.findByStatus(status));
 		}

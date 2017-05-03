@@ -215,6 +215,30 @@ public class Letterofcredit implements Serializable, BaseEntity {
 	@JoinColumn(name = "settlement_times")
 	private Item settlementTimes;
 	
+	@Column(name = "settled_amt")
+	private Double settledAmt;
+	
+	@Transient
+	private Double settlingAmt;
+	
+	public Double getSettlingAmt() {
+		return (settlingAmt==null)?getLcAmount()-getSettledAmt():settlingAmt;
+//		return settlingAmt;
+	}
+
+	public void setSettlingAmt(Double settlingAmt) {
+		this.settlingAmt = settlingAmt;
+	}
+
+	public Double getSettledAmt() {
+		
+		return settledAmt;
+	}
+
+	public void setSettledAmt(Double settledAmt) {
+		this.settledAmt = settledAmt;
+	}
+
 	public Letterofcredit() {
 	}
 
