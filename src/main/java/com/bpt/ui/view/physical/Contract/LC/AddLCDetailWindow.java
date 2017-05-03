@@ -26,6 +26,7 @@ import com.bpt.util.calculate.ExpressionCalculateService;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.Label;
+import com.vaadin.ui.Notification;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
@@ -167,48 +168,6 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
  
             close();
         });
-
-			if (cards.size() < 1) {
-				NotificationUtil.error("Please select a resource at least");
-				submit.setEnabled(true);
-				return;
-			}
-
-			for (ResourceCard card : cards) {
-				if (!card.checkCard()) {
-					submit.setEnabled(true);
-					return;
-				}
-			}
-
-			int count = 0;
-			String contract = "";
-
-			for (ResourceCard card : cards) {
-				if (count == 0) {
-					contract = card.getResource().getContract().getContractId();
-				} else {
-					String tmp = card.getResource().getContract().getContractId();
-
-					if (!StringUtils.equals(contract, tmp)) {
-						count += 1;
-						Notification.show("Please select the same Contract, error in line " + count + ".");
-						return;
-					}
-				}
-
-				LCDetailList.add(card.getLcResourceMapping());
-
-				count++;
-			}
-
-			if (window != null) {
-				window.setLcResourceMappingList(LCDetailList);
-				window.refreshEditData();
-			}
-
-			close();
-		});
 
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);

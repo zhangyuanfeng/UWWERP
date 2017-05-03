@@ -220,7 +220,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 				
 				PriceIndex priceDMTU = priceComponentService.findByCode("FOB_NB_DMTU");
-				PriceIndex priceDMTAC = priceComponentService.findByCode("DMTAC");
+				PriceIndex priceDMTAC = priceComponentService.findByCode("NB_AU_PMI");
 
 				marketElementList = new ArrayList<MarketElementTmp>();
 
