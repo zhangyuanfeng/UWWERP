@@ -576,6 +576,8 @@ public class BrowseLCWindow extends Window {
 			LatestOpenDateLabel.setValue(sdf.format(letterofcredit.getLatestOpenDate()));
 		if (letterofcredit.getLcDate() != null)
 		LCDateLabel.setValue(sdf.format(letterofcredit.getLcDate()));
+		if (letterofcredit.getLcCurrency() != null)
+			LCCurrencyLabel.setValue(letterofcredit.getLcCurrency().getName());
 //		if (letterofcredit.getExpiryDate() != null) {
 //		ExpiryDateLabel.setValue(sdf.format(letterofcredit.getExpiryDate()));
 		if (!StringUtils.isTrimEmpty(letterofcredit.getExpiryDateDesc()))

@@ -200,7 +200,6 @@ public class AddLCWindow extends Window {
 		ImportedValue.setRequiredError("Import/Export can not be null.");
 		ImportedValue.addItem("Import");
 		ImportedValue.addItem("Export");
-		ImportedValue.setValue("Import");
 		ImportedValue.addStyleName("horizontal");
 
 		Label RequestDate = new Label("Request Date");
@@ -707,7 +706,7 @@ public class AddLCWindow extends Window {
 		DocPresentationDaysValue = new TextField();
 		DocPresentationDaysValue.addStyleName("erp-form-control");
 		DocPresentationDaysValue
-				.addValidator(new RegexpValidator("^\\d{1,10}$", "The Presentation Days is a positive integer."));
+		.addValidator(new RegexpValidator("^\\d{1,10}$", "The Presentation Days is a positive integer."));
 
 		DocPresentationDaysValue.addValueChangeListener(e -> {
 			try {
@@ -1044,96 +1043,96 @@ public class AddLCWindow extends Window {
 			 * save.setEnabled(true); return; }
 			 */ SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
-			if (lc == null) {
-				lc = new Letterofcredit();
-			}
+			 if (lc == null) {
+				 lc = new Letterofcredit();
+			 }
 
-			// 2017-02-14 BE-31
-			if (lc.getId() == null) {
-				lc.setCreateBy(getCurrentUser());
-				lc.setCreateTime(new Date());
-			}
+			 // 2017-02-14 BE-31
+			 if (lc.getId() == null) {
+				 lc.setCreateBy(getCurrentUser());
+				 lc.setCreateTime(new Date());
+			 }
 
-			lc.setUpdateBy(getCurrentUser());
-			lc.setUpdateTime(new Date());
+			 lc.setUpdateBy(getCurrentUser());
+			 lc.setUpdateTime(new Date());
 
-			Item lcstatus = new Item();
-			lcstatus.setId(ItemConstants.ITEM_LC_DRAFT);
-			lc.setStatus(lcstatus);
+			 Item lcstatus = new Item();
+			 lcstatus.setId(ItemConstants.ITEM_LC_DRAFT);
+			 lc.setStatus(lcstatus);
 
-			Item usdCurreny = new Item();
-			usdCurreny.setId(ItemConstants.ITEM_USD);
+			 Item usdCurreny = new Item();
+			 usdCurreny.setId(ItemConstants.ITEM_USD);
 
-			lc.setLcCurrency(usdCurreny);
+			 lc.setLcCurrency(usdCurreny);
 
-			lc.setImported((String) ImportedValue.getValue());
-			lc.setRequestDate(RequestDateValue.getValue());
-			lc.setSightUsance((String) SightUsanceValue.getValue());
-			lc.setLcType((Item) LCTypeValue.getValue());
-			lc.setApplicationRule((Item) ApplicationRuleValue.getValue());
-			lc.setSettlementTimes((Item) SettlementTimesValue.getValue());
-			lc.setApplicant((Company) ApplicantValue.getValue());
-			lc.setCounterparty((Company) BeneficiaryValue.getValue());
-			lc.setReImbursement((String) ReImbursementValue.getValue());
-			lc.setIssueBank((Company) IssuingBankValue.getValue());
-			lc.setAdvisingBank((Company) AdvisingBankValue.getValue());
-			lc.setNegotiatingBank((Company) NegotiatingBankValue.getValue());
-			// lc.setAvailableBy((Item) AvailableByValue.getValue());
-			lc.setLcDate(LCDateValue.getValue());
-			// lc.setExpiryDate(ExpiryDateValue.getValue());
+			 lc.setImported((String) ImportedValue.getValue());
+			 lc.setRequestDate(RequestDateValue.getValue());
+			 lc.setSightUsance((String) SightUsanceValue.getValue());
+			 lc.setLcType((Item) LCTypeValue.getValue());
+			 lc.setApplicationRule((Item) ApplicationRuleValue.getValue());
+			 lc.setSettlementTimes((Item) SettlementTimesValue.getValue());
+			 lc.setApplicant((Company) ApplicantValue.getValue());
+			 lc.setCounterparty((Company) BeneficiaryValue.getValue());
+			 lc.setReImbursement((String) ReImbursementValue.getValue());
+			 lc.setIssueBank((Company) IssuingBankValue.getValue());
+			 lc.setAdvisingBank((Company) AdvisingBankValue.getValue());
+			 lc.setNegotiatingBank((Company) NegotiatingBankValue.getValue());
+			 // lc.setAvailableBy((Item) AvailableByValue.getValue());
+			 lc.setLcDate(LCDateValue.getValue());
+			 // lc.setExpiryDate(ExpiryDateValue.getValue());
 
-			if (ExpiryDatePre.getValue() == null && ExpiryDatePre.getValue().equals(""))
-				lc.setExpiryDateDesc(null);
-			else {
-				if (ExpiryDatePre.getValue().equals("DD")) {
-					String d = "";
-					if (ExpiryDateDte.getValue() != null)
-						d = sdf.format(ExpiryDateDte.getValue());
-					lc.setExpiryDateDesc(ExpiryDatePre.getValue() + d);
-				} else {
-					lc.setExpiryDateDesc(ExpiryDatePre.getValue() + ExpiryDateTxt.getValue());
-				}
-			}
+			 if (ExpiryDatePre.getValue() == null && ExpiryDatePre.getValue().equals(""))
+				 lc.setExpiryDateDesc(null);
+			 else {
+				 if (ExpiryDatePre.getValue().equals("DD")) {
+					 String d = "";
+					 if (ExpiryDateDte.getValue() != null)
+						 d = sdf.format(ExpiryDateDte.getValue());
+					 lc.setExpiryDateDesc(ExpiryDatePre.getValue() + d);
+				 } else {
+					 lc.setExpiryDateDesc(ExpiryDatePre.getValue() + ExpiryDateTxt.getValue());
+				 }
+			 }
 
-			lc.setPlaceOfExpiry((Place) PlaceOfExpiryValue.getValue());
-			if (LCAmountValue != null && !LCAmountValue.isEmpty())
-				lc.setLcAmount(new Double(LCAmountValue.getValue()));
-			if (UsanceDaysValue != null && !UsanceDaysValue.isEmpty())
-				lc.setUsanceDays(new Integer(UsanceDaysValue.getValue()));
-			if (PositiveToleranceValue != null && !PositiveToleranceValue.isEmpty())
-				lc.setPositiveTolerance(new Double(PositiveToleranceValue.getValue()));
-			if (NegativeToleranceValue != null && !NegativeToleranceValue.isEmpty())
-				lc.setNegativeTolerance(new Double(NegativeToleranceValue.getValue()));
-			if (DocPresentationDaysValue != null && !DocPresentationDaysValue.isEmpty())
-				lc.setDocPresentationDays(new Integer(DocPresentationDaysValue.getValue()));
-			lc.setPresentation((String) PresentationValue.getValue());
-			lc.setPresentationBasis((Item) PresentationBasisValue.getValue());
-			lc.setPartialShipmentAllowed((String) PartialShipmentAllowedValue.getValue());
-			lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());
-			lc.setLcAmountCalculation(LCAmountCalculationValue.getValue());
-			if (AnnualInterestRateValue.getValue() != null)
-				lc.setAnnualInterestRate(NumberUtils.parseDouble(AnnualInterestRateValue.getValue()));
-			lc.setLcReference(LCReferenceValue.getValue());
-			lc.setLcShortDesc(LCDescValue.getValue());
-			lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
-			lc.setLatestOpenDate(LatestOpenDateValue.getValue());
+			 lc.setPlaceOfExpiry((Place) PlaceOfExpiryValue.getValue());
+			 if (LCAmountValue != null && !LCAmountValue.isEmpty())
+				 lc.setLcAmount(new Double(LCAmountValue.getValue()));
+			 if (UsanceDaysValue != null && !UsanceDaysValue.isEmpty())
+				 lc.setUsanceDays(new Integer(UsanceDaysValue.getValue()));
+			 if (PositiveToleranceValue != null && !PositiveToleranceValue.isEmpty())
+				 lc.setPositiveTolerance(new Double(PositiveToleranceValue.getValue()));
+			 if (NegativeToleranceValue != null && !NegativeToleranceValue.isEmpty())
+				 lc.setNegativeTolerance(new Double(NegativeToleranceValue.getValue()));
+			 if (DocPresentationDaysValue != null && !DocPresentationDaysValue.isEmpty())
+				 lc.setDocPresentationDays(new Integer(DocPresentationDaysValue.getValue()));
+			 lc.setPresentation((String) PresentationValue.getValue());
+			 lc.setPresentationBasis((Item) PresentationBasisValue.getValue());
+			 lc.setPartialShipmentAllowed((String) PartialShipmentAllowedValue.getValue());
+			 lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());
+			 lc.setLcAmountCalculation(LCAmountCalculationValue.getValue());
+			 if (AnnualInterestRateValue.getValue() != null)
+				 lc.setAnnualInterestRate(NumberUtils.parseDouble(AnnualInterestRateValue.getValue()));
+			 lc.setLcReference(LCReferenceValue.getValue());
+			 lc.setLcShortDesc(LCDescValue.getValue());
+			 lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
+			 lc.setLatestOpenDate(LatestOpenDateValue.getValue());
 
-			lc = lcService.save(lc);
+			 lc = lcService.save(lc);
 
-			List<LcResourceMapping> LcOldResourceMappingList = lcResourceService.findByLetterofcredit(lc);
+			 List<LcResourceMapping> LcOldResourceMappingList = lcResourceService.findByLetterofcredit(lc);
 
-			for (LcResourceMapping lcresource : LcOldResourceMappingList) {
-				if (!LcResourceMappingList.contains(lcresource)) {
-					lcResourceService.delete(lcresource);
-				}
-			}
+			 for (LcResourceMapping lcresource : LcOldResourceMappingList) {
+				 if (!LcResourceMappingList.contains(lcresource)) {
+					 lcResourceService.delete(lcresource);
+				 }
+			 }
 
-			for (LcResourceMapping lcresource : LcResourceMappingList) {
-				lcresource.setLetterofcredit(lc);
-				lcResourceService.save(lcresource);
-			}
+			 for (LcResourceMapping lcresource : LcResourceMappingList) {
+				 lcresource.setLetterofcredit(lc);
+				 lcResourceService.save(lcresource);
+			 }
 
-			commitAfter();
+			 commitAfter();
 		});
 		// 提交
 		submit.addClickListener(e -> {
@@ -1258,6 +1257,100 @@ public class AddLCWindow extends Window {
 		});
 
 		resubmit.addClickListener(e -> {
+			// 判断必输项
+			if (!judgment()) {
+				save.setEnabled(true);
+				return;
+			}
+
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+
+			if (lc == null) {
+				lc = new Letterofcredit();
+			}
+
+			// 2017-02-14 BE-31
+			if (lc.getId() == null) {
+				lc.setCreateBy(getCurrentUser());
+				lc.setCreateTime(new Date());
+			}
+
+			lc.setUpdateBy(getCurrentUser());
+			lc.setUpdateTime(new Date());
+
+			Item usdCurreny = new Item();
+			usdCurreny.setId(ItemConstants.ITEM_USD);
+
+			lc.setLcCurrency((Item) LCCurrencyValue.getValue());
+			lc.setImported((String) ImportedValue.getValue());
+			lc.setRequestDate(RequestDateValue.getValue());
+			lc.setSightUsance((String) SightUsanceValue.getValue());
+			lc.setLcType((Item) LCTypeValue.getValue());
+			lc.setApplicationRule((Item) ApplicationRuleValue.getValue());
+			lc.setSettlementTimes((Item) SettlementTimesValue.getValue());
+			lc.setApplicant((Company) ApplicantValue.getValue());
+			lc.setCounterparty((Company) BeneficiaryValue.getValue());
+			lc.setReImbursement((String) ReImbursementValue.getValue());
+			lc.setIssueBank((Company) IssuingBankValue.getValue());
+			lc.setAdvisingBank((Company) AdvisingBankValue.getValue());
+			lc.setNegotiatingBank((Company) NegotiatingBankValue.getValue());
+			// lc.setAvailableBy((Item) AvailableByValue.getValue());
+			lc.setLcDate(LCDateValue.getValue());
+			// lc.setExpiryDate(ExpiryDateValue.getValue());
+			if (ExpiryDatePre.getValue() == null && ExpiryDatePre.getValue().equals(""))
+				lc.setExpiryDateDesc(null);
+			else {
+				if (ExpiryDatePre.getValue().equals("DD")) {
+					String d = "";
+					if (ExpiryDateDte.getValue() != null)
+						d = sdf.format(ExpiryDateDte.getValue());
+					lc.setExpiryDateDesc(ExpiryDatePre.getValue() + d);
+				} else {
+					lc.setExpiryDateDesc(ExpiryDatePre.getValue() + ExpiryDateTxt.getValue());
+				}
+			}
+			lc.setPlaceOfExpiry((Place) PlaceOfExpiryValue.getValue());
+			if (LCAmountValue != null && !LCAmountValue.isEmpty())
+				lc.setLcAmount(new Double(LCAmountValue.getValue()));
+			if (UsanceDaysValue != null && !UsanceDaysValue.isEmpty())
+				lc.setUsanceDays(new Integer(UsanceDaysValue.getValue()));
+			if (PositiveToleranceValue != null && !PositiveToleranceValue.isEmpty())
+				lc.setPositiveTolerance(new Double(PositiveToleranceValue.getValue()));
+			if (NegativeToleranceValue != null && !NegativeToleranceValue.isEmpty())
+				lc.setNegativeTolerance(new Double(NegativeToleranceValue.getValue()));
+			if (DocPresentationDaysValue != null && !DocPresentationDaysValue.isEmpty())
+				lc.setDocPresentationDays(new Integer(DocPresentationDaysValue.getValue()));
+			lc.setPresentation((String) PresentationValue.getValue());
+			lc.setPresentationBasis((Item) PresentationBasisValue.getValue());
+			lc.setPartialShipmentAllowed((String) PartialShipmentAllowedValue.getValue());
+			lc.setTranshipmentAllowed((String) TranshipmentAllowedValue.getValue());
+			lc.setLcAmountCalculation(LCAmountCalculationValue.getValue());
+			if (AnnualInterestRateValue.getValue() != null)
+				lc.setAnnualInterestRate(NumberUtils.parseDouble(AnnualInterestRateValue.getValue()));
+			lc.setLcReference(LCReferenceValue.getValue());
+			lc.setLcShortDesc(LCDescValue.getValue());
+			lc.setLatestShipmentDate(LatestShipmentDateValue.getValue());
+			lc.setLatestOpenDate(LatestOpenDateValue.getValue());
+
+			lc = lcService.save(lc);
+
+			List<LcResourceMapping> LcOldResourceMappingList = lcResourceService.findByLetterofcredit(lc);
+
+			for (LcResourceMapping lcresource : LcOldResourceMappingList) {
+				if (!LcResourceMappingList.contains(lcresource)) {
+					lcResourceService.delete(lcresource);
+				}
+			}
+
+			for (LcResourceMapping lcresource : LcResourceMappingList) {
+				lcresource.setLetterofcredit(lc);
+				lcResourceService.save(lcresource);
+
+				if (contract == null && lcresource.getResource() != null
+						&& lcresource.getResource().getContract() != null)
+					contract = lcresource.getResource().getContract();
+			}
+
 			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "LC")
 					.processVariableValueEquals("eventId", new Integer(lc.getId()).toString()).list();
 			for (Task task : taskList) {
@@ -1333,13 +1426,13 @@ public class AddLCWindow extends Window {
 		table.setColumnHeader("priceUint", "Uint Settlement");
 
 		table.addGeneratedColumn("resourceRef", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+			// instead
+			// of
+			// "Action"
+			// you
+			// can
+			// add
+			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1349,13 +1442,13 @@ public class AddLCWindow extends Window {
 		});
 
 		table.addGeneratedColumn("quantity", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+			// instead
+			// of
+			// "Action"
+			// you
+			// can
+			// add
+			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1365,13 +1458,13 @@ public class AddLCWindow extends Window {
 		});
 
 		table.addGeneratedColumn("allquantity", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+			// instead
+			// of
+			// "Action"
+			// you
+			// can
+			// add
+			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1380,10 +1473,10 @@ public class AddLCWindow extends Window {
 				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
 					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
-							.append("%");
+					.append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
-							.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
+					.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
 
 				return new Label(sb.toString());
 
@@ -1391,10 +1484,10 @@ public class AddLCWindow extends Window {
 		});
 
 		table.addGeneratedColumn("price", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+			// of
+			// "Action"
+			// you can
+			// add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1404,13 +1497,13 @@ public class AddLCWindow extends Window {
 		});
 
 		table.addGeneratedColumn("ppCalculation", new ColumnGenerator() { // or
-																			// instead
-																			// of
-																			// "Action"
-																			// you
-																			// can
-																			// add
-																			// ""
+			// instead
+			// of
+			// "Action"
+			// you
+			// can
+			// add
+			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1420,13 +1513,13 @@ public class AddLCWindow extends Window {
 		});
 
 		table.addGeneratedColumn("priceUint", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+			// instead
+			// of
+			// "Action"
+			// you
+			// can
+			// add
+			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1493,11 +1586,14 @@ public class AddLCWindow extends Window {
 		resubmit.setVisible(false);
 		cancel.setVisible(true);
 		// Buyer=>Import,Seller=>Export
-		if (contract.getRoleId().getId() == ItemConstants.ITEM_BUYER) {
-			ImportedValue.setValue("Import");
-		} else if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) {
-			ImportedValue.setValue("Export");
+		if(contract!=null){
+			if (contract.getRoleId().getId() == ItemConstants.ITEM_BUYER) {
+				ImportedValue.setValue("Import");
+			} else if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) {
+				ImportedValue.setValue("Export");
+			}
 		}
+
 	}
 
 	public void initEditLCData(Letterofcredit lc, Contract contract) {
