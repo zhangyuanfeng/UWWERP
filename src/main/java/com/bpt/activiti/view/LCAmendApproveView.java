@@ -406,12 +406,12 @@ public class LCAmendApproveView extends CustomComponent {
 		gridLayout.addComponent(LCAmountCalculation, 0, 6);
 		gridLayout.addComponent(LCAmountCalculationLabelLayout, 1, 6);
 		gridLayout.addComponent(LCCurrency, 2, 6);
-		gridLayout.addComponent(LCCurrencyLabelLayout, 3, 6);
+		gridLayout.addComponent(LCCurrencyLabelLayout, 3, 6, 5, 6);
 
 		gridLayout.addComponent(UsanceDays, 0, 7);
 		gridLayout.addComponent(UsanceDaysLabelLayout, 1, 7);
 		gridLayout.addComponent(AnnualInterestRate, 2, 7);
-		gridLayout.addComponent(AnnualInterestRateLabelLayout, 3, 7);
+		gridLayout.addComponent(AnnualInterestRateLabelLayout, 3, 7, 5, 7);
 
 		gridLayout.addComponent(DocPresentationDays, 0, 8);
 		gridLayout.addComponent(DocPresentationDaysLabelLayout, 1, 8);

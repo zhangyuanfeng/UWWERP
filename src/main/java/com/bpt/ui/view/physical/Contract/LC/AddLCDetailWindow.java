@@ -43,12 +43,12 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 	private ExpressionCalculateService expressionCalculateService;
 	private PriceComponentService priceComponentService;
 	private ResourceComponentService resourceComponentService;
-	
+
 	private ApplicationContext context;
 
 	private Label ResourceRef;
 
-//	private Table table;
+	// private Table table;
 	private VerticalLayout cardLayout;
 	private List<ResourceCard> cards = new ArrayList<>();
 
@@ -56,15 +56,15 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 
 	private List<LcResourceMapping> LCDetailList;
 
-	private Letterofcredit lc; 
+	private Letterofcredit lc;
 
 	// 2017-02-21 BE-49
 	private Contract contract;
 
-	private AddLCWindow window ;
+	private AddLC window;
 
-	public AddLCDetailWindow(@Autowired ApplicationContext context,AddLCWindow window )  {  
-		super(); // Set window caption			
+	public AddLCDetailWindow(@Autowired ApplicationContext context, AddLC window) {
+		super(); // Set window caption
 		center();
 
 		this.window = window;
@@ -81,19 +81,19 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 		LCDetailList = new Vector();
 
 		VerticalLayout mainLayout = new VerticalLayout();
-//		mainLayout.setSpacing(true);
-//		mainLayout.setMargin(true);
-//		mainLayout.setHeight("600px");
+		// mainLayout.setSpacing(true);
+		// mainLayout.setMargin(true);
+		// mainLayout.setHeight("600px");
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
 
 		Button add = new Button("Add New Resource");
 		add.addStyleName("erp-btn erp-primary");
-		add.addClickListener(e ->{
+		add.addClickListener(e -> {
 			Set<Integer> existSet = new HashSet<Integer>();
 
 			int count = 0;
-			for (ResourceCard card :cards) {
+			for (ResourceCard card : cards) {
 				Contractresource resource = card.getResource();
 				existSet.add(resource.getId());
 
@@ -101,10 +101,10 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 					contract = resource.getContract();
 				}
 
-				count ++;
+				count++;
 			}
 
-			AddLCResourceWindow addLCResourceWindow = new AddLCResourceWindow(context, contract,this);
+			AddLCResourceWindow addLCResourceWindow = new AddLCResourceWindow(context, contract, this);
 			addLCResourceWindow.setData(lc, existSet);
 			addLCResourceWindow.setWidth("800px");
 			UI.getCurrent().addWindow(addLCResourceWindow);
@@ -113,10 +113,10 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 		mainLayout.addComponent(add);
 
 		cardLayout = new VerticalLayout();
-        mainLayout.addComponent(cardLayout);
-        cardLayout.setWidth("100%");
-        cardLayout.setSpacing(true);
-        
+		mainLayout.addComponent(cardLayout);
+		cardLayout.setWidth("100%");
+		cardLayout.setSpacing(true);
+
 		// 提交
 		submit = new Button("Submit");
 		submit.addStyleName("erp-btn erp-primary");
@@ -168,12 +168,54 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
             close();
         });
 
+			if (cards.size() < 1) {
+				NotificationUtil.error("Please select a resource at least");
+				submit.setEnabled(true);
+				return;
+			}
+
+			for (ResourceCard card : cards) {
+				if (!card.checkCard()) {
+					submit.setEnabled(true);
+					return;
+				}
+			}
+
+			int count = 0;
+			String contract = "";
+
+			for (ResourceCard card : cards) {
+				if (count == 0) {
+					contract = card.getResource().getContract().getContractId();
+				} else {
+					String tmp = card.getResource().getContract().getContractId();
+
+					if (!StringUtils.equals(contract, tmp)) {
+						count += 1;
+						Notification.show("Please select the same Contract, error in line " + count + ".");
+						return;
+					}
+				}
+
+				LCDetailList.add(card.getLcResourceMapping());
+
+				count++;
+			}
+
+			if (window != null) {
+				window.setLcResourceMappingList(LCDetailList);
+				window.refreshEditData();
+			}
+
+			close();
+		});
+
 		mainLayout.addComponent(submit);
 		mainLayout.setComponentAlignment(submit, Alignment.MIDDLE_CENTER);
-/*		Panel panel = new Panel();
-		panel.setContent(mainLayout);
-		setContent(panel);
-*/		
+		/*
+		 * Panel panel = new Panel(); panel.setContent(mainLayout);
+		 * setContent(panel);
+		 */
 		setCaption("Select Resource");
 		setContent(mainLayout);
 		setModal(true);
@@ -182,42 +224,42 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 	public void initData(List<LcResourceMapping> LCDetailList) {
 		cards.clear();
 		cardLayout.removeAllComponents();
-		
+
 		if (!ObjectUtils.isEmpty(LCDetailList)) {
-            for (LcResourceMapping lcResourceMapping : LCDetailList) {
-            	if (lcResourceMapping.getResource() == null) {
-            		continue;
-            	}
-            	
-            	lcResourceMapping.setLetterofcredit(lc);
-            	
-            	ResourceCard card = context.getBean(ResourceCard.class);
-                card.init(lcResourceMapping, AddLCDetailWindow.this);
-                
-                cards.add(card);
-                cardLayout.addComponent(card);
-            }
-        }
+			for (LcResourceMapping lcResourceMapping : LCDetailList) {
+				if (lcResourceMapping.getResource() == null) {
+					continue;
+				}
+
+				lcResourceMapping.setLetterofcredit(lc);
+
+				ResourceCard card = context.getBean(ResourceCard.class);
+				card.init(lcResourceMapping, AddLCDetailWindow.this);
+
+				cards.add(card);
+				cardLayout.addComponent(card);
+			}
+		}
 	}
-	
-	public void addOneRow(String resourceRef){
+
+	public void addOneRow(String resourceRef) {
 		Contractresource contractResource = contractResourceService.findByResourceRef(resourceRef);
-		
+
 		if (contractResource == null) {
 			NotificationUtil.error("The Resource does not exist.");
-			
-    		return ;
-    	}
-		
+
+			return;
+		}
+
 		LcResourceMapping LCDetail = new LcResourceMapping();
 		LCDetail.setResource(contractResource);
 		LCDetail.setLetterofcredit(lc);
-		
+
 		ResourceCard card = context.getBean(ResourceCard.class);
-        card.init(LCDetail, AddLCDetailWindow.this);
-        
-        cards.add(card);
-        cardLayout.addComponent(card);
+		card.init(LCDetail, AddLCDetailWindow.this);
+
+		cards.add(card);
+		cardLayout.addComponent(card);
 
 		if (contract == null) {
 			contract = contractResource.getContract();
@@ -228,7 +270,6 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 		return LCDetailList;
 	}
 
-
 	public void setLCDetailList(List<LcResourceMapping> lCDetailList) {
 		LCDetailList = lCDetailList;
 	}
@@ -236,7 +277,6 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 	public Letterofcredit getLc() {
 		return lc;
 	}
-
 
 	public void setLc(Letterofcredit lc, Contract contract) {
 		this.lc = lc;
@@ -249,4 +289,3 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 		cardLayout.removeComponent(card);
 	}
 }
-

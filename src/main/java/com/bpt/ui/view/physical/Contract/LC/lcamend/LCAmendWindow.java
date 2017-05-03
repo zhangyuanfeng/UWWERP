@@ -34,6 +34,8 @@ import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.service.LetterofcreditHistoryService;
 import com.bpt.service.PlaceService;
+import com.bpt.ui.view.physical.Contract.LC.AddLC;
+import com.bpt.ui.view.physical.Contract.LC.AddLCDetailWindow;
 import com.bpt.ui.view.physical.Contract.LC.LCRefresh;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -63,7 +65,7 @@ import com.vaadin.ui.Table.ColumnGenerator;
 @SuppressWarnings("serial")
 @Component
 @Scope("prototype")
-public class LCAmendWindow extends Window {
+public class LCAmendWindow extends Window implements AddLC {
 
 	private OptionGroup ImportedValue;
 	private DateField RequestDateValue;
@@ -160,7 +162,6 @@ public class LCAmendWindow extends Window {
 	@PostConstruct
 	private void init() {
 		LcResourceMappingList = new Vector<>();
-		LcResourceMappingList = new Vector<>();
 
 		initUI();
 		initEvent();
@@ -178,16 +179,20 @@ public class LCAmendWindow extends Window {
 		mainLayout.setSpacing(true);
 		setContent(mainLayout);
 		// 信用证信息编辑布局
-		GridLayout grid = buildGrid();
-		mainLayout.addComponent(grid);
+		GridLayout gridUp = buildGridUp();
+		mainLayout.addComponent(gridUp);
 		// 信用证资源编辑按钮
 		HorizontalLayout horLayout = buildHor();
 		mainLayout.addComponent(horLayout);
 		// 信用证资源显示table
 		Table tableLCRes = buildTable();
 		mainLayout.addComponent(tableLCRes);
+		// 信用证信息编辑布局
+		GridLayout gridDown = buildGridDown();
+		mainLayout.addComponent(gridDown);
+
 		// 信用证银行信息编辑布局
-		HorizontalLayout financeLayout = buildFince();
+		VerticalLayout financeLayout = buildFince();
 		mainLayout.addComponent(financeLayout);
 		// 提交按钮
 		HorizontalLayout actionLayout = buildBtn();
@@ -285,7 +290,7 @@ public class LCAmendWindow extends Window {
 					LCAmountValue.setValue(newstr);
 					return;
 				}
-				
+
 				LCAmountValue.validate();
 				submit.setEnabled(true);
 			} catch (InvalidValueException invalidValueException) {
@@ -489,10 +494,19 @@ public class LCAmendWindow extends Window {
 		});
 
 		editButton.addClickListener(e -> {
-			EditLCAmendResourceWindow addLCDetailWindow = new EditLCAmendResourceWindow(context, this);
+			/*
+			 * EditLCAmendResourceWindow addLCDetailWindow = new
+			 * EditLCAmendResourceWindow(context, this);
+			 * addLCDetailWindow.setLc(lc, contract);
+			 * addLCDetailWindow.initData(LcResourceMappingList);
+			 * addLCDetailWindow.setWidth("1500px");
+			 * UI.getCurrent().addWindow(addLCDetailWindow);
+			 */
+
+			AddLCDetailWindow addLCDetailWindow = new AddLCDetailWindow(context, this);
 			addLCDetailWindow.setLc(lc, contract);
 			addLCDetailWindow.initData(LcResourceMappingList);
-			addLCDetailWindow.setWidth("1500px");
+			addLCDetailWindow.setWidth("1500");
 			UI.getCurrent().addWindow(addLCDetailWindow);
 
 		});
@@ -595,6 +609,10 @@ public class LCAmendWindow extends Window {
 			for (LcResourceMapping lcresource : LcResourceMappingList) {
 				lcresource.setLetterofcredit(lc);
 				lcResourceService.save(lcresource);
+
+				if (contract == null && lcresource.getResource() != null
+						&& lcresource.getResource().getContract() != null)
+					contract = lcresource.getResource().getContract();
 			}
 
 			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
@@ -740,8 +758,188 @@ public class LCAmendWindow extends Window {
 		}
 	}
 
-	public GridLayout buildGrid() {
-		GridLayout gridLayout = new GridLayout(6, 11);
+	private GridLayout buildGridDown() {
+		GridLayout gridLayout = new GridLayout(6, 5);
+		gridLayout.setWidth("100%");
+		gridLayout.setSpacing(true);
+		gridLayout.addStyleName("erp-form");
+
+		HorizontalLayout LCAmountLayout = new HorizontalLayout();
+
+		Label LCAmount = new Label("L/C Amount");
+		LCAmount.addStyleName("erp-form-label");
+		LCAmountValue = new TextField();
+		LCAmountValue.addStyleName("erp-form-control");
+		LCAmountValue.setRequired(true);
+		LCAmountValue.setRequiredError("L/C Amount can not be null.");
+		LCAmountValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The L/C Amount is a Double and has 1-3 decimal places."));
+		LCAmountValue.setEnabled(false);
+		LCAmountValue.setValue("0");
+
+		LCAmountLayout.addComponent(LCAmountValue);
+
+		Label PositiveTolerance = new Label("Amount Positive Tolerance %");
+		PositiveTolerance.addStyleName("erp-form-label");
+		PositiveToleranceValue = new TextField();
+		PositiveToleranceValue.addStyleName("erp-form-control");
+		PositiveToleranceValue.setRequired(true);
+		PositiveToleranceValue.setRequiredError("Amount Positive Tolerance can not be null.");
+		PositiveToleranceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The Positive Tolerance is a Double and has 1-3 decimal places."));
+		PositiveToleranceValue.setWidth("50px");
+
+		Label NegativeTolerance = new Label("Amount Negative Tolerance %");
+		NegativeTolerance.addStyleName("erp-form-label");
+		NegativeToleranceValue = new TextField();
+		NegativeToleranceValue.addStyleName("erp-form-control");
+		NegativeToleranceValue.setRequired(true);
+		NegativeToleranceValue.setRequiredError("Amount Negative Tolerance can not be null.");
+		NegativeToleranceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
+				"The Negative Tolerance is a Double and has 1-3 decimal places."));
+		NegativeToleranceValue.setWidth("50px");
+
+		Label plus = new Label("+");
+		plus.addStyleName("erp-form-label");
+		LCAmountLayout.addComponent(plus);
+		LCAmountLayout.setComponentAlignment(plus, Alignment.MIDDLE_RIGHT);
+		LCAmountLayout.addComponent(PositiveToleranceValue);
+		Label symbol = new Label("% / -");
+		symbol.addStyleName("erp-form-label");
+		LCAmountLayout.addComponent(symbol);
+		LCAmountLayout.setComponentAlignment(symbol, Alignment.MIDDLE_CENTER);
+		LCAmountLayout.addComponent(NegativeToleranceValue);
+		Label percent = new Label("%");
+		percent.addStyleName("erp-form-label");
+		LCAmountLayout.addComponent(percent);
+		LCAmountLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
+
+		Label LCAmountCalculation = new Label("L/C Amount Calculation");
+		LCAmountCalculation.addStyleName("erp-form-label");
+		LCAmountCalculationValue = new TextField();
+		LCAmountCalculationValue.addStyleName("erp-form-control");
+		LCAmountCalculationValue.setRequired(true);
+		LCAmountCalculationValue.setRequiredError("L/C Amount Calculation can not be null.");
+		LCAmountCalculationValue.addValidator(
+				new StringLengthValidator("The L/C Amount Calculation must be 1-255 characters.", 1, 255, false));
+
+		Label LCCurrency = new Label("L/C Currency");
+		LCCurrency.addStyleName("erp-form-label");
+		LCCurrencyValue = new ComboBox();
+		LCCurrencyValue.addStyleName("erp-form-control");
+		LCCurrencyValue.setRequired(true);
+		LCCurrencyValue.setRequiredError("Place of Expiry can not be null.");
+		List<Item> LCCurrencyList = itemService.findByGroup(ItemConstants.GROUP_CURRENCY_TYPE);
+		BeanItemContainer<Item> LCCurrencyValueValueContainer = new BeanItemContainer<Item>(Item.class);
+		LCCurrencyValueValueContainer.addAll(LCCurrencyList);
+		LCCurrencyValue.setContainerDataSource(LCCurrencyValueValueContainer);
+		LCCurrencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		LCCurrencyValue.setItemCaptionPropertyId("name");
+		ItemGroup group = new ItemGroup();
+		group.setId(ItemConstants.GROUP_CURRENCY_TYPE);
+		LCCurrencyValue.setValue(itemService.findByItemGroupAndName(group, "USD"));
+
+		Label UsanceDays = new Label("Usance Days");
+		UsanceDays.addStyleName("erp-form-label");
+		UsanceDaysValue = new TextField();
+		UsanceDaysValue.addStyleName("erp-form-control");
+		UsanceDaysValue.setRequiredError("Usance Days can not be null.");
+		UsanceDaysValue.addValidator(new RegexpValidator("^\\d{1,10}$", "The Usance Days is a positive Integer."));
+
+		Label AnnualInterestRate = new Label("Usance interest rate per annum");
+		AnnualInterestRate.addStyleName("erp-form-label");
+		AnnualInterestRateValue = new TextField();
+		AnnualInterestRateValue.addStyleName("erp-form-control");
+		AnnualInterestRateValue.setRequiredError("Usance interest rate per annum can not be null.");
+		AnnualInterestRateValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+				"The Usance interest rate per annum is a Double and has 1-3 decimal places."));
+
+		Label DocPresentationDays = new Label("Presentation");
+		DocPresentationDays.addStyleName("erp-form-label");
+		DocPresentationDaysValue = new TextField();
+		DocPresentationDaysValue.addStyleName("erp-form-control");
+		DocPresentationDaysValue
+				.addValidator(new RegexpValidator("^\\d{1,10}$", "The Presentation Days is a positive integer."));
+
+		Label Presentation = new Label("Presentation Days");
+		Presentation.addStyleName("erp-form-label");
+		PresentationValue = new OptionGroup();
+		PresentationValue.addStyleName("erp-radio");
+		PresentationValue.addItem("Before");
+		PresentationValue.addItem("After");
+		PresentationValue.addStyleName("horizontal");
+
+		Label PresentationBasis = new Label("Presentation Basis");
+		PresentationBasis.addStyleName("erp-form-label");
+		PresentationBasisValue = new ComboBox();
+		PresentationBasisValue.addStyleName("erp-form-control");
+		ItemGroup PresentationBasisValueGroup = new ItemGroup();
+		PresentationBasisValueGroup.setId(ItemConstants.GROUP_LC_PRESENTATION_BASIS);
+		List<Item> PresentationBasisValueList = itemService.findByItemGroup(PresentationBasisValueGroup);
+		BeanItemContainer<Item> PresentationBasisContainer = new BeanItemContainer<Item>(Item.class);
+		PresentationBasisContainer.addAll(PresentationBasisValueList);
+		PresentationBasisValue.setContainerDataSource(PresentationBasisContainer);
+		PresentationBasisValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
+		PresentationBasisValue.setItemCaptionPropertyId("name");
+
+		Label PartialShipmentAllowed = new Label("Partial Shipment Allowed");
+		PartialShipmentAllowed.addStyleName("erp-form-label");
+		PartialShipmentAllowedValue = new OptionGroup();
+		PartialShipmentAllowedValue.addStyleName("erp-radio");
+		PartialShipmentAllowedValue.addItem("Yes");
+		PartialShipmentAllowedValue.addItem("No");
+		PartialShipmentAllowedValue.setValue("No");
+		PartialShipmentAllowedValue.addStyleName("horizontal");
+
+		Label TranshipmentAllowed = new Label("Transhipment Allowed");
+		TranshipmentAllowed.addStyleName("erp-form-label");
+		TranshipmentAllowedValue = new OptionGroup();
+		TranshipmentAllowedValue.addStyleName("erp-radio");
+		TranshipmentAllowedValue.addItem("Yes");
+		TranshipmentAllowedValue.addItem("No");
+		TranshipmentAllowedValue.setValue("No");
+		TranshipmentAllowedValue.addStyleName("horizontal");
+
+		Label LatestShipmentDate = new Label("Latest Shipment Date");
+		LatestShipmentDate.addStyleName("erp-form-label");
+		LatestShipmentDateValue = new DateField();
+		LatestShipmentDateValue.addStyleName("erp-form-control");
+		LatestShipmentDateValue.setRequired(true);
+		LatestShipmentDateValue.setRequiredError("Latest Shipment Date can not be null.");
+		LatestShipmentDateValue.setDateFormat("yyyy-MM-dd");
+
+		gridLayout.addComponent(LCAmount, 0, 0);
+		gridLayout.addComponent(LCAmountLayout, 1, 0, 3, 0);
+
+		gridLayout.addComponent(LCAmountCalculation, 0, 1);
+		gridLayout.addComponent(LCAmountCalculationValue, 1, 1);
+		gridLayout.addComponent(LCCurrency, 2, 1);
+		gridLayout.addComponent(LCCurrencyValue, 3, 1);
+
+		gridLayout.addComponent(UsanceDays, 0, 2);
+		gridLayout.addComponent(UsanceDaysValue, 1, 2);
+		gridLayout.addComponent(AnnualInterestRate, 2, 2);
+		gridLayout.addComponent(AnnualInterestRateValue, 3, 2);
+
+		gridLayout.addComponent(DocPresentationDays, 0, 3);
+		gridLayout.addComponent(DocPresentationDaysValue, 1, 3);
+		gridLayout.addComponent(Presentation, 2, 3);
+		gridLayout.addComponent(PresentationValue, 3, 3);
+		gridLayout.addComponent(PresentationBasis, 4, 3);
+		gridLayout.addComponent(PresentationBasisValue, 5, 3);
+
+		gridLayout.addComponent(PartialShipmentAllowed, 0, 4);
+		gridLayout.addComponent(PartialShipmentAllowedValue, 1, 4);
+		gridLayout.addComponent(TranshipmentAllowed, 2, 4);
+		gridLayout.addComponent(TranshipmentAllowedValue, 3, 4);
+		gridLayout.addComponent(LatestShipmentDate, 4, 4);
+		gridLayout.addComponent(LatestShipmentDateValue, 5, 4);
+
+		return gridLayout;
+	}
+
+	public GridLayout buildGridUp() {
+		GridLayout gridLayout = new GridLayout(6, 5);
 		gridLayout.setWidth("100%");
 		gridLayout.setSpacing(true);
 		gridLayout.addStyleName("erp-form");
@@ -805,7 +1003,7 @@ public class LCAmendWindow extends Window {
 		settlementTimesValueContainer.addAll(settlementTimesList);
 		SettlementTimesValue.setContainerDataSource(settlementTimesValueContainer);
 		SettlementTimesValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		SettlementTimesValue.setItemCaptionPropertyId("name");	
+		SettlementTimesValue.setItemCaptionPropertyId("name");
 		SettlementTimesValue.setNullSelectionItemId("");
 
 		Label Applicant = new Label("Applicant");
@@ -911,150 +1109,6 @@ public class LCAmendWindow extends Window {
 		PlaceOfExpiryValue.setItemCaptionPropertyId("name");
 		PlaceOfExpiryValue.setValue(placeService.findByName("Negotiations Bank's counter"));
 
-		HorizontalLayout LCAmountLayout = new HorizontalLayout();
-
-		Label LCAmount = new Label("L/C Amount");
-		LCAmount.addStyleName("erp-form-label");
-		LCAmountValue = new TextField();
-		LCAmountValue.addStyleName("erp-form-control");
-		LCAmountValue.setRequired(true);
-		LCAmountValue.setRequiredError("L/C Amount can not be null.");
-		LCAmountValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The L/C Amount is a Double and has 1-3 decimal places."));
-		LCAmountValue.setEnabled(false);
-		LCAmountValue.setValue("0");
-
-		LCAmountLayout.addComponent(LCAmountValue);
-
-		Label PositiveTolerance = new Label("Amount Positive Tolerance %");
-		PositiveTolerance.addStyleName("erp-form-label");
-		PositiveToleranceValue = new TextField();
-		PositiveToleranceValue.addStyleName("erp-form-control");
-		PositiveToleranceValue.setRequired(true);
-		PositiveToleranceValue.setRequiredError("Amount Positive Tolerance can not be null.");
-		PositiveToleranceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Positive Tolerance is a Double and has 1-3 decimal places."));
-		PositiveToleranceValue.setWidth("50px");
-
-		Label NegativeTolerance = new Label("Amount Negative Tolerance %");
-		NegativeTolerance.addStyleName("erp-form-label");
-		NegativeToleranceValue = new TextField();
-		NegativeToleranceValue.addStyleName("erp-form-control");
-		NegativeToleranceValue.setRequired(true);
-		NegativeToleranceValue.setRequiredError("Amount Negative Tolerance can not be null.");
-		NegativeToleranceValue.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$",
-				"The Negative Tolerance is a Double and has 1-3 decimal places."));
-		NegativeToleranceValue.setWidth("50px");
-
-		Label plus = new Label("+");
-		plus.addStyleName("erp-form-label");
-		LCAmountLayout.addComponent(plus);
-		LCAmountLayout.setComponentAlignment(plus, Alignment.MIDDLE_RIGHT);
-		LCAmountLayout.addComponent(PositiveToleranceValue);
-		Label symbol = new Label("% / -");
-		symbol.addStyleName("erp-form-label");
-		LCAmountLayout.addComponent(symbol);
-		LCAmountLayout.setComponentAlignment(symbol, Alignment.MIDDLE_CENTER);
-		LCAmountLayout.addComponent(NegativeToleranceValue);
-		Label percent = new Label("%");
-		percent.addStyleName("erp-form-label");
-		LCAmountLayout.addComponent(percent);
-		LCAmountLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
-
-		Label LCAmountCalculation = new Label("L/C Amount Calculation");
-		LCAmountCalculation.addStyleName("erp-form-label");
-		LCAmountCalculationValue = new TextField();
-		LCAmountCalculationValue.addStyleName("erp-form-control");
-		LCAmountCalculationValue.setRequired(true);
-		LCAmountCalculationValue.setRequiredError("L/C Amount Calculation can not be null.");
-		LCAmountCalculationValue.addValidator(
-				new StringLengthValidator("The L/C Amount Calculation must be 1-255 characters.", 1, 255, false));
-
-		Label LCCurrency = new Label("L/C Currency");
-		LCCurrency.addStyleName("erp-form-label");
-		LCCurrencyValue = new ComboBox();
-		LCCurrencyValue.addStyleName("erp-form-control");
-		LCCurrencyValue.setRequired(true);
-		LCCurrencyValue.setRequiredError("Place of Expiry can not be null.");
-		List<Item> LCCurrencyList = itemService.findByGroup(ItemConstants.GROUP_CURRENCY_TYPE);
-		BeanItemContainer<Item> LCCurrencyValueValueContainer = new BeanItemContainer<Item>(Item.class);
-		LCCurrencyValueValueContainer.addAll(LCCurrencyList);
-		LCCurrencyValue.setContainerDataSource(LCCurrencyValueValueContainer);
-		LCCurrencyValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		LCCurrencyValue.setItemCaptionPropertyId("name");
-		ItemGroup group = new ItemGroup();
-		group.setId(ItemConstants.GROUP_CURRENCY_TYPE);
-		LCCurrencyValue.setValue(itemService.findByItemGroupAndName(group, "USD"));
-
-		Label UsanceDays = new Label("Usance Days");
-		UsanceDays.addStyleName("erp-form-label");
-		UsanceDaysValue = new TextField();
-		UsanceDaysValue.addStyleName("erp-form-control");
-		UsanceDaysValue.setRequiredError("Usance Days can not be null.");
-		UsanceDaysValue.addValidator(new RegexpValidator("^\\d{1,10}$", "The Usance Days is a positive Integer."));
-
-		Label AnnualInterestRate = new Label("Usance interest rate per annum");
-		AnnualInterestRate.addStyleName("erp-form-label");
-		AnnualInterestRateValue = new TextField();
-		AnnualInterestRateValue.addStyleName("erp-form-control");
-		AnnualInterestRateValue.setRequiredError("Usance interest rate per annum can not be null.");
-		AnnualInterestRateValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
-				"The Usance interest rate per annum is a Double and has 1-3 decimal places."));
-
-		Label DocPresentationDays = new Label("Presentation");
-		DocPresentationDays.addStyleName("erp-form-label");
-		DocPresentationDaysValue = new TextField();
-		DocPresentationDaysValue.addStyleName("erp-form-control");
-		DocPresentationDaysValue
-		.addValidator(new RegexpValidator("^\\d{1,10}$", "The Presentation Days is a positive integer."));
-
-		Label Presentation = new Label("Presentation Days");
-		Presentation.addStyleName("erp-form-label");
-		PresentationValue = new OptionGroup();
-		PresentationValue.addStyleName("erp-radio");
-		PresentationValue.addItem("Before");
-		PresentationValue.addItem("After");
-		PresentationValue.addStyleName("horizontal");
-
-		Label PresentationBasis = new Label("Presentation Basis");
-		PresentationBasis.addStyleName("erp-form-label");
-		PresentationBasisValue = new ComboBox();
-		PresentationBasisValue.addStyleName("erp-form-control");
-		ItemGroup PresentationBasisValueGroup = new ItemGroup();
-		PresentationBasisValueGroup.setId(ItemConstants.GROUP_LC_PRESENTATION_BASIS);
-		List<Item> PresentationBasisValueList = itemService.findByItemGroup(PresentationBasisValueGroup);
-		BeanItemContainer<Item> PresentationBasisContainer = new BeanItemContainer<Item>(Item.class);
-		PresentationBasisContainer.addAll(PresentationBasisValueList);
-		PresentationBasisValue.setContainerDataSource(PresentationBasisContainer);
-		PresentationBasisValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
-		PresentationBasisValue.setItemCaptionPropertyId("name");
-
-		Label PartialShipmentAllowed = new Label("Partial Shipment Allowed");
-		PartialShipmentAllowed.addStyleName("erp-form-label");
-		PartialShipmentAllowedValue = new OptionGroup();
-		PartialShipmentAllowedValue.addStyleName("erp-radio");
-		PartialShipmentAllowedValue.addItem("Yes");
-		PartialShipmentAllowedValue.addItem("No");
-		PartialShipmentAllowedValue.setValue("No");
-		PartialShipmentAllowedValue.addStyleName("horizontal");
-
-		Label TranshipmentAllowed = new Label("Transhipment Allowed");
-		TranshipmentAllowed.addStyleName("erp-form-label");
-		TranshipmentAllowedValue = new OptionGroup();
-		TranshipmentAllowedValue.addStyleName("erp-radio");
-		TranshipmentAllowedValue.addItem("Yes");
-		TranshipmentAllowedValue.addItem("No");
-		TranshipmentAllowedValue.setValue("No");
-		TranshipmentAllowedValue.addStyleName("horizontal");
-
-		Label LatestShipmentDate = new Label("Latest Shipment Date");
-		LatestShipmentDate.addStyleName("erp-form-label");
-		LatestShipmentDateValue = new DateField();
-		LatestShipmentDateValue.addStyleName("erp-form-control");
-		LatestShipmentDateValue.setRequired(true);
-		LatestShipmentDateValue.setRequiredError("Latest Shipment Date can not be null.");
-		LatestShipmentDateValue.setDateFormat("yyyy-MM-dd");
-
 		gridLayout.addComponent(Imported, 0, 0);
 		gridLayout.addComponent(ImportedValue, 1, 0);
 		gridLayout.addComponent(RequestDate, 2, 0);
@@ -1068,7 +1122,7 @@ public class LCAmendWindow extends Window {
 		gridLayout.addComponent(ApplicationRuleValue, 3, 1);
 		gridLayout.addComponent(settlementTimes, 4, 1);
 		gridLayout.addComponent(SettlementTimesValue, 5, 1);
-		
+
 		gridLayout.addComponent(Applicant, 0, 2);
 		gridLayout.addComponent(ApplicantValue, 1, 2);
 		gridLayout.addComponent(Beneficiary, 2, 2);
@@ -1087,33 +1141,6 @@ public class LCAmendWindow extends Window {
 		gridLayout.addComponent(ExpiryDateLayout, 1, 4);
 		gridLayout.addComponent(PlaceOfExpiry, 2, 4);
 		gridLayout.addComponent(PlaceOfExpiryValue, 3, 4);
-
-		gridLayout.addComponent(LCAmount, 0, 5);
-		gridLayout.addComponent(LCAmountLayout, 1, 5, 3, 5);
-
-		gridLayout.addComponent(LCAmountCalculation, 0, 6);
-		gridLayout.addComponent(LCAmountCalculationValue, 1, 6);
-		gridLayout.addComponent(LCCurrency, 2, 6);
-		gridLayout.addComponent(LCCurrencyValue, 3, 6);
-
-		gridLayout.addComponent(UsanceDays, 0, 7);
-		gridLayout.addComponent(UsanceDaysValue, 1, 7);
-		gridLayout.addComponent(AnnualInterestRate, 2, 7);
-		gridLayout.addComponent(AnnualInterestRateValue, 3, 7);
-
-		gridLayout.addComponent(DocPresentationDays, 0, 8);
-		gridLayout.addComponent(DocPresentationDaysValue, 1, 8);
-		gridLayout.addComponent(Presentation, 2, 8);
-		gridLayout.addComponent(PresentationValue, 3, 8);
-		gridLayout.addComponent(PresentationBasis, 4, 8);
-		gridLayout.addComponent(PresentationBasisValue, 5, 8);
-
-		gridLayout.addComponent(PartialShipmentAllowed, 0, 9);
-		gridLayout.addComponent(PartialShipmentAllowedValue, 1, 9);
-		gridLayout.addComponent(TranshipmentAllowed, 2, 9);
-		gridLayout.addComponent(TranshipmentAllowedValue, 3, 9);
-		gridLayout.addComponent(LatestShipmentDate, 4, 9);
-		gridLayout.addComponent(LatestShipmentDateValue, 5, 9);
 
 		return gridLayout;
 
@@ -1172,10 +1199,11 @@ public class LCAmendWindow extends Window {
 				StringBuffer sb = new StringBuffer();
 				sb.append(NumberUtils.doubleToString(elementData.getQunatity()));
 				if (elementData.getPositiveTolerance() != null)
-					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance())).append("%");
+					sb.append(" ").append("+").append(NumberUtils.doubleToString(elementData.getPositiveTolerance()))
+							.append("%");
 				if (elementData.getNegativeTolerance() != null)
 					sb.append(elementData.getPositiveTolerance() == null ? " " : "/").append("-")
-					.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
+							.append(NumberUtils.doubleToString(elementData.getNegativeTolerance())).append("%");
 
 				return new Label(sb.toString());
 
@@ -1206,8 +1234,9 @@ public class LCAmendWindow extends Window {
 
 	}
 
-	public HorizontalLayout buildFince() {
-		HorizontalLayout finceLayout = new HorizontalLayout();
+	public VerticalLayout buildFince() {
+		VerticalLayout finceLayout = new VerticalLayout();
+		finceLayout.setSpacing(true);
 		Label financeLabel = new Label("Finance:");
 		finceLayout.addComponent(financeLabel);
 		finceLayout.setExpandRatio(financeLabel, 1.0f);
