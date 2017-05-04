@@ -251,6 +251,7 @@ public class ApproveFile {
 		List<Map<String, String>> costTmpList = new ArrayList<>();
 		costList.put("costList", costTmpList);
 		
+		BigDecimal totalShipmentValue = new BigDecimal(0);
 		BigDecimal costAmount = new BigDecimal(0);
 		if (!ObjectUtils.isEmpty(contractCostList)) {
 			
@@ -274,7 +275,7 @@ public class ApproveFile {
 						&& (contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Provisional_Price_Cost
 						|| contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Adjustment_Price_Cost
 						|| contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Final_Price_Cost)) {
-					main.put("${totalShipmentValue}", df.format(amountOdd));
+					totalShipmentValue = costAmount.add(new BigDecimal(amountOdd));
 				} else {
 					Map<String, String> tmp = new HashMap<String, String>();
 					costTmpList.add(tmp);
@@ -293,6 +294,7 @@ public class ApproveFile {
 		costTmp.put("${costCenter}", "Cost Total Amount");
 		costTmp.put("${costAmount}", df.format(costAmount));
 			
+		main.put("${totalShipmentValue}", df.format(totalShipmentValue));
 		
 		// Offset Invoice
 		Map<String, List<Map<String, String>>> offsetInvoiceList = new HashMap<>();
