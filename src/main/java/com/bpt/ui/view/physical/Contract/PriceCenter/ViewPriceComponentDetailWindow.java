@@ -84,17 +84,16 @@ public class ViewPriceComponentDetailWindow extends Window {
 			List<ContractCostPriceDetail> list = new ArrayList<ContractCostPriceDetail>();
 			for(Iterator<?> iterator = table.getItemIds().iterator(); iterator.hasNext();) {
 				
-				Integer itemId = (Integer) iterator.next();
+				int itemId = (Integer) iterator.next();
 				
 				Item item = table.getItem(itemId);
 				
-				Label IndexValue = (Label) item.getItemProperty("IndexValue");
+				Label IndexType = (Label) item.getItemProperty("IndexType").getValue();
 				
-				if (StringUtils.equals(IndexValue.getValue(), "Commodity Component")
-						|| StringUtils.equals(IndexValue.getValue(), "Fe"))
+				if (StringUtils.equals(IndexType.getValue(), "Commodity Component"))
 					continue;
 				
-				TextField ActualValue = (TextField) item.getItemProperty("ActualValue");
+				TextField ActualValue = (TextField) item.getItemProperty("ActualValue").getValue();
 				try {
 		        	ActualValue.validate();
 				} catch (InvalidValueException e2) {
@@ -107,7 +106,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 				if (StringUtils.isTrimEmpty(ActualValue.getValue()))
 					continue;
 				
-				Label IndexName = (Label) item.getItemProperty("IndexName");
+				Label IndexName = (Label) item.getItemProperty("IndexName").getValue();
 				String componentCode = com.bpt.util.StringUtils.trimSpaces(IndexName.getValue());
 				PriceIndex priceIndex = priceComponentService.findByComponentCode(componentCode);
 				if (priceIndex == null) {
@@ -182,7 +181,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 			WMT = resourceComponent.getValue();
 		}
 
-		Object[] linesTypicalWMT = new Object[4];
+		Object[] linesTypicalWMT = new Object[5];
 		linesTypicalWMT[0] = new Label("WMT");
 		linesTypicalWMT[1] = new Label("Commodity Component");
 		linesTypicalWMT[2] = new Label(decimalFormat.format(WMT));
@@ -217,7 +216,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 		
 		Double Fe = FeComponent==null?0:FeComponent.getValue();
 
-		Object[] linesTypicalFe = new Object[4];
+		Object[] linesTypicalFe = new Object[5];
 		linesTypicalFe[0] = new Label("Fe");
 		linesTypicalFe[1] = new Label("Commodity Component");
 		linesTypicalFe[2] = new Label(decimalFormat.format(Fe));
@@ -284,7 +283,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 
 			Button detail = new Button(StringConstants.Detail);
 
-			Object[] linesTypical = new Object[4];
+			Object[] linesTypical = new Object[5];
 			linesTypical[0] = IndexNameLabel;
 			linesTypical[1] = IndexTypeLabel;
 			linesTypical[2] = IndexValueLabel;
