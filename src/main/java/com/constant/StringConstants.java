@@ -1214,6 +1214,8 @@ public class StringConstants {
 	public static final String Port = "Port";
 	public static final String Add_Price_Component_Detail = "Add Price Component Detail";
 	public static final String Component_Type = "Component Type";
+	public static final String Uom_Type = "Uom Type";
+	public static final String precision = "Precision";
 	public static final String Price_Template = "Price Template";
 	public static final String Ship_details = "Ship details";
 	public static final String Ship = "Ship";

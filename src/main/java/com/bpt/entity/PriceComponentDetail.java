@@ -28,6 +28,13 @@ public class PriceComponentDetail implements Serializable, BaseEntity {
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "component_type")
 	private Item componentType;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "uom_id")
+	private Item uom;
+	
+	@Column(name = "precision_value")
+	private Integer precisionValue;
 
 	public PriceComponentDetail() {
 	}
@@ -62,6 +69,22 @@ public class PriceComponentDetail implements Serializable, BaseEntity {
 
 	public void setComponentType(Item componentType) {
 		this.componentType = componentType;
+	}
+
+	public Item getUom() {
+		return uom;
+	}
+
+	public void setUom(Item uom) {
+		this.uom = uom;
+	}
+
+	public Integer getPrecisionValue() {
+		return precisionValue;
+	}
+
+	public void setPrecisionValue(Integer precisionValue) {
+		this.precisionValue = precisionValue;
 	}
 
 	@Override

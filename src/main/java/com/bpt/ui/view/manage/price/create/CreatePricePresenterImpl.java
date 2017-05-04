@@ -25,6 +25,7 @@ public class CreatePricePresenterImpl implements CreatePricePresenter{
 	@Override
 	public void init() {
 		createPriceWindow.setPriceComponentTypeList(priceComponentDetialService.find(34));
+		createPriceWindow.setUomTypeList(priceComponentDetialService.find(36));
 		priceComponentDetail=new PriceComponentDetail();
 		createPriceWindow.setPrice(priceComponentDetail);
 	}

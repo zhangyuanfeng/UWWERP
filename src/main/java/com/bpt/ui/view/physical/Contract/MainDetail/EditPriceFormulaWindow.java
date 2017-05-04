@@ -1,9 +1,6 @@
 package com.bpt.ui.view.physical.Contract.MainDetail;
-
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
 import com.bpt.entity.PriceIndex;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentService;
@@ -31,10 +28,8 @@ public class EditPriceFormulaWindow extends Window  {
 	private Label priceExpressionLabel;
 	
 	private TextField newExpression;
-	
 	// 提交
 	private Button submitButton;
-	
 	// 返回
 	private Button back;
 	
