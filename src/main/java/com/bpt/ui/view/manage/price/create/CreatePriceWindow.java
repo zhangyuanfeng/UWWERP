@@ -15,5 +15,7 @@ public interface CreatePriceWindow {
 	public void submitAfter();
 	
 	public void setPriceComponentTypeList(List<Item>  ItemList);
+	
+	public void setUomTypeList(List<Item>  ItemList);
 
 }

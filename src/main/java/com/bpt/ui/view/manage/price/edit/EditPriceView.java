@@ -16,4 +16,6 @@ public interface EditPriceView {
 	public void setPriceComponentDetail(PriceComponentDetail priceComponentDetail);
 	
 	public void setItemList(List<Item> ItemList);
+	
+	public void setUomTypeList(List<Item> ItemList);
 }

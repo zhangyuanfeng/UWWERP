@@ -5,11 +5,9 @@ import java.util.List;
 import java.util.StringTokenizer;
 import java.util.Vector;
 import java.util.regex.Pattern;
-
 import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
@@ -24,7 +22,6 @@ import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
-import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.Validator.InvalidValueException;
@@ -174,7 +171,6 @@ public class EditPriceComponentWindow extends Window {
 		uomTypeValue.setContainerDataSource(uomTypeValueContainer);
 		uomTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		uomTypeValue.setItemCaptionPropertyId("name");
-		/* uomTypeValue.setNullSelectionAllowed(false); */
 		uomTypeValue.setRequired(true);
 		uomTypeValue.setRequiredError("UOM Type can not be null.");
 		gridLayout.addComponent(uomTypeValue, 1, 2);
@@ -232,7 +228,6 @@ public class EditPriceComponentWindow extends Window {
 		// 提交
 		submitButton = new Button(StringConstants.SUBMIT);
 		submitButton.addStyleName("erp-btn erp-dark");
-		// submitButton.setWidth("100px");
 
 		mainLayout.addComponents(submitButton);
 		mainLayout.setComponentAlignment(submitButton, Alignment.MIDDLE_CENTER);

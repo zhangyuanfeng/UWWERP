@@ -25,6 +25,7 @@ public class EditPricePresenterImpl implements EditPricePresenter{
 	@Override
 	public void init(Integer id) {
 		editPriceView.setItemList(priceComponentDetialService.find(34));
+		editPriceView.setUomTypeList(priceComponentDetialService.find(36));
 		priceComponentDetail=priceComponentDetialService.findOne(id);
 		editPriceView.setPriceComponentDetail(priceComponentDetail);
 	}
