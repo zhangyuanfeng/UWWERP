@@ -132,8 +132,8 @@ public class ViewPriceComponentDetailWindow extends Window {
 				ContractCostPriceDetail contractCostPriceDetail = new ContractCostPriceDetail();
 				contractCostPriceDetail.setResourcePrice(contractResourcePrice);
 				contractCostPriceDetail.setPriceIndex(priceIndex);
-				contractCostPriceDetail.setPriceIndexValue(NumberUtils.parseDouble(IndexValue.getValue()));
-				contractCostPriceDetail.setPriceIndexCalValue(NumberUtils.parseDouble(ActualValue.getValue()));
+				contractCostPriceDetail.setPriceIndexValue(NumberUtils.parseDouble(ActualValue.getValue()));
+				contractCostPriceDetail.setPriceIndexCalValue(NumberUtils.parseDouble(IndexValue.getValue()));
 				
 				list.add(contractCostPriceDetail);
 			}
@@ -294,7 +294,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 			
 			ResourcePriceQp resourcePriceQp = resourcePriceQPService.findByContractResourcePriceAndPriceIndexName(contractResourcePrice,priceIndex.getComponentCode());
 			
-			int precision = resourcePriceQp.getPrecisionValue();
+			int precision = resourcePriceQp==null?2:resourcePriceQp.getPrecisionValue();
 			
 			TextField ActualValue = new TextField();
 			

@@ -13,7 +13,7 @@ import com.bpt.entity.PriceComponentDetail;
 import com.bpt.entity.PriceComponentIndex;
 import com.bpt.entity.PriceIndex;
 import com.bpt.service.PriceComponentIndexService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.ui.view.manage.price.PriceManageView;
 import com.bpt.ui.view.manage.price.priceFormula.PriceFormulaWindow;
 import com.constant.StringConstants;
@@ -53,7 +53,7 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 	private ApplicationContext context;
 	private PriceComponentDetail priceComponentDetail;
 	@Autowired
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 	@Autowired
 	private PriceComponentIndexService priceComponentIndexService;
 	private List<PriceComponentIndex> priceComponentIndexs  = new Vector();

@@ -13,7 +13,7 @@ import com.bpt.entity.PriceComponentIndex;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.service.PriceComponentIndexService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
@@ -61,7 +61,7 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 	private Table table;
 	private PriceComponentDetail priceComponentDetail;
 	@Autowired
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 	@Autowired
 	private PriceComponentIndexService priceComponentIndexService;
 	private List<ResourcePriceQp> container;

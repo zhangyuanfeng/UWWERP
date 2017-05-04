@@ -495,8 +495,8 @@ public class ContractDetailMainView extends CustomComponent {
 		mainInfoPanel.addHeaderComponents(amend);
 		
 		amendCancel = new Button(StringConstants.Amend_Cancel);
-		amend.addStyleName("erp-btn erp-primary");
-		mainInfoPanel.addHeaderComponents(amend);			
+		amendCancel.addStyleName("erp-btn erp-primary");
+		mainInfoPanel.addHeaderComponents(amendCancel);			
 				
 		//Amend合同提交审批
 		amendPost = new Button("Amend Post");
@@ -1700,6 +1700,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(Edit);
 			mainInfoPanel.addHeaderComponents(amend);	
 			mainInfoPanel.addHeaderComponents(amendPost);
+			mainInfoPanel.addHeaderComponents(amendCancel);
 			mainInfoPanel.addHeaderComponents(ConSubmit);
 			mainInfoPanel.addHeaderComponents(ConCancel);
 			mainInfoPanel.addHeaderComponents(StatusSigned);
@@ -1715,6 +1716,7 @@ public class ContractDetailMainView extends CustomComponent {
 			mainInfoPanel.addHeaderComponents(Edit);
 			mainInfoPanel.addHeaderComponents(amend);
 			mainInfoPanel.addHeaderComponents(amendPost);
+			mainInfoPanel.addHeaderComponents(amendCancel);
 			mainInfoPanel.addHeaderComponents(ConSubmit);
 			mainInfoPanel.addHeaderComponents(ConCancel);
 			mainInfoPanel.addHeaderComponents(StatusSigned);
@@ -2448,6 +2450,7 @@ public class ContractDetailMainView extends CustomComponent {
 				|| contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractRejected) {
 			Edit.setVisible(true);
 			amend.setVisible(false);
+			amendCancel.setVisible(false);
 			amendPost.setVisible(false);
 			ConSubmit.setVisible(true);
 			commAdd.setVisible(true);
@@ -2459,6 +2462,7 @@ public class ContractDetailMainView extends CustomComponent {
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed) {
 			Edit.setVisible(true);
 			amend.setVisible(true);
+			amendCancel.setVisible(false);
 			amendPost.setVisible(false);
 			upload.setEnabled(true);
 			StatusSigned.setVisible(true);
@@ -2470,6 +2474,7 @@ public class ContractDetailMainView extends CustomComponent {
 		} else if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractSigned) {
 			Edit.setVisible(false);
 			amend.setVisible(true);
+			amendCancel.setVisible(false);
 			amendPost.setVisible(false);
 			upload.setEnabled(true);
 			StatusSigned.setVisible(false);
@@ -2482,6 +2487,7 @@ public class ContractDetailMainView extends CustomComponent {
 			StatusClosed.setVisible(false);
 			amend.setVisible(false);
 			amendPost.setVisible(true);
+			amendCancel.setVisible(true);
 			Edit.setVisible(true);
 			upload.setEnabled(true);
 			commAdd.setVisible(true);
@@ -2494,6 +2500,7 @@ public class ContractDetailMainView extends CustomComponent {
 			upload.setEnabled(false);
 			StatusSigned.setVisible(false);
 			ConCancel.setVisible(false);
+			amendCancel.setVisible(false);
 			ConSubmit.setVisible(false);
 			commAdd.setVisible(false);
 			StatusFulfilled.setVisible(false);
@@ -2509,6 +2516,7 @@ public class ContractDetailMainView extends CustomComponent {
 			upload.setEnabled(false);
 			ConCancel.setVisible(false);
 			StatusSigned.setVisible(false);
+			amendCancel.setVisible(false);
 			StatusFulfilled.setVisible(false);
 			StatusClosed.setVisible(false);
 		}

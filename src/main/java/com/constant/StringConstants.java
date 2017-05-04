@@ -1243,12 +1243,7 @@ public class StringConstants {
 	public static final String Est_Payment_Date = "Est Payment Date:";
 	public static final String CONTRACT_CREATE = "Contract Value";
 	public static final String BL = "B/L";
-	
-	
 	public static final String LP_MOISTURE = "LP_Moisture";
 	
-	
-	
-	public static final String CONTRACT_CREATE = "Contract Value";
 	
 }
