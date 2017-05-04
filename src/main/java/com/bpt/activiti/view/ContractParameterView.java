@@ -34,7 +34,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.DisportDeclarationService;
 import com.bpt.service.ItemService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
@@ -73,7 +73,7 @@ public class ContractParameterView extends CustomComponent {
 
 	private ResourceComponentService resourceComponentService;
 
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 
 	private BLResourceMappingService blResourceMappingService;
 
@@ -105,7 +105,7 @@ public class ContractParameterView extends CustomComponent {
 
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 
-		priceComponentService = context.getBean(PriceComponentService.class);
+		priceComponentService = context.getBean(PriceIndexService.class);
 
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 

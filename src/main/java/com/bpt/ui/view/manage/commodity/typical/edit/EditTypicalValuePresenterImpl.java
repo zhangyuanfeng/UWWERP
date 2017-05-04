@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.service.CommodityService;
 import com.bpt.service.CommodityTypicalValueService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.constant.StringConstants;
 
 @Component
@@ -23,7 +23,7 @@ public class EditTypicalValuePresenterImpl implements EditTypicalValuePresenter 
 	@Autowired
 	private CommodityService commodityService;
 	@Autowired
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 	
 	public EditTypicalValuePresenterImpl(EditTypicalValueView view) {
 		this.view = view;

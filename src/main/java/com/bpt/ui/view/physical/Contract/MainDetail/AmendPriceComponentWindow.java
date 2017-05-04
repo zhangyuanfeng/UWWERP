@@ -21,7 +21,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentDetailService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.NotificationUtil;
@@ -52,7 +52,7 @@ public class AmendPriceComponentWindow extends Window {
 
 	private PriceComponentDetailService priceComponentDetailService;
 
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 	
 	private ContractresourcePriceService contractresourcePriceService;
 
@@ -101,7 +101,7 @@ public class AmendPriceComponentWindow extends Window {
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		itemService = context.getBean(ItemService.class);
 		contractresourcePriceService = context.getBean(ContractresourcePriceService.class); 
-		priceComponentService = context.getBean(PriceComponentService.class);
+		priceComponentService = context.getBean(PriceIndexService.class);
 
 		Panel panel = new Panel();
 		VerticalLayout mainLayout = new VerticalLayout();

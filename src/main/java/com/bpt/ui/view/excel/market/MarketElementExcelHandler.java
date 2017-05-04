@@ -29,7 +29,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.BPTSettings;
 import com.bpt.entity.MarketElementTmp;
 import com.bpt.entity.PriceIndex;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.util.FileUtil;
 import com.bpt.util.FtpFileReceiver;
 import com.bpt.util.StringUtils;
@@ -39,7 +39,7 @@ import com.bpt.util.StringUtils;
 public class MarketElementExcelHandler {
 
 	@Autowired
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 	@Autowired
 	BPTSettings bptSettings;
 

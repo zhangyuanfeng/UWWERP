@@ -24,7 +24,7 @@ import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLMappingService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
@@ -50,7 +50,7 @@ public class BLParameter extends CustomComponent {
 	private Table table;
 
 	@Autowired
-	private PriceComponentService priceIndexService;
+	private PriceIndexService priceIndexService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired

@@ -15,7 +15,7 @@ import com.bpt.configure.FtpSource;
 import com.bpt.entity.MarketElementTmp;
 import com.bpt.entity.PriceIndex;
 import com.bpt.service.MarketElementTmpService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.util.FileUtil;
@@ -54,7 +54,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 	@Autowired
 	private MarketElementTmpService marketElementTmpService;
 	@Autowired
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 	@Autowired
 	private ApplicationContext context;
 

@@ -19,7 +19,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentDetailService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourcePriceQPService;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -45,7 +45,7 @@ public class ViewPriceComponentWindow extends Window {
 
 	private PriceComponentDetailService priceComponentDetailService;
 
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 
 	private ContractresourcePriceService contractresourcePriceService;
 
@@ -86,7 +86,7 @@ public class ViewPriceComponentWindow extends Window {
 
 		this.context = context;
 		priceComponentDetailService = context.getBean(PriceComponentDetailService.class);
-		priceComponentService = context.getBean(PriceComponentService.class);
+		priceComponentService = context.getBean(PriceIndexService.class);
 		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
 		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);

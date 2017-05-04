@@ -18,7 +18,7 @@ import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
@@ -43,7 +43,7 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 	private ItemService itemService;
 	private ContractresourcePriceService contractresourcePriceService;
 	private ExpressionCalculateService expressionCalculateService;
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 	private ResourceComponentService resourceComponentService;
 
 	private ApplicationContext context;
@@ -76,7 +76,7 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 
 		contractresourcePriceService = context.getBean(ContractresourcePriceService.class);
 		expressionCalculateService = context.getBean(ExpressionCalculateService.class);
-		priceComponentService = context.getBean(PriceComponentService.class);
+		priceComponentService = context.getBean(PriceIndexService.class);
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 		itemService = context.getBean(ItemService.class);
 

@@ -6,7 +6,7 @@ import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.PriceIndex;
 import com.bpt.service.ItemService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
@@ -24,7 +24,7 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 public class EditPriceFormulaWindow extends Window  {
 	public final static String ADD_TradePrice_VIEW = "addTradePrice";
 	
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 	
 	private ItemService itemService;
 	
@@ -48,7 +48,7 @@ public class EditPriceFormulaWindow extends Window  {
 		
 		this.PriceFormula = PriceFormula;
 		this.context = context;
-		priceComponentService = context.getBean(PriceComponentService.class);
+		priceComponentService = context.getBean(PriceIndexService.class);
 		itemService =  context.getBean(ItemService.class);
 
 		Panel panel = new Panel();

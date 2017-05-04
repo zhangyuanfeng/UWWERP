@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.MarketElementTmp;
 import com.bpt.entity.PriceIndex;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.util.FtpFileReceiver;
 
 @Component
@@ -30,7 +30,7 @@ import com.bpt.util.FtpFileReceiver;
 public class MarketElementPdfHandler {
 
 	@Autowired
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 
 	public Map<String, List<?>> decodePDFFile(FtpFileReceiver receiver) throws Exception {
 

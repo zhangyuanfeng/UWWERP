@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.service.CommodityTypicalValueService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.constant.StringConstants;
 
 @Component
@@ -14,7 +14,7 @@ import com.constant.StringConstants;
 public class SaveTypicalValuePresenter {
 
 	@Autowired
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 	@Autowired
 	private CommodityTypicalValueService typicalValueService;
 

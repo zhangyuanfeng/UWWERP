@@ -28,7 +28,7 @@ import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.LCResourceService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.util.NotificationUtil;
@@ -86,7 +86,7 @@ public class ResourceCard extends CustomComponent {
 	@Autowired
 	private ContractresourcePriceService contractresourcePriceService;
 	@Autowired
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 	@Autowired
 	private ExpressionCalculateService expressionCalculateService;
 	@Autowired

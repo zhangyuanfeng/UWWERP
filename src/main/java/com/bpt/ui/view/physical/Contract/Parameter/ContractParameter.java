@@ -21,7 +21,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
@@ -49,7 +49,7 @@ public class ContractParameter extends CustomComponent {
 	private ResourceParameter resourceParameter;
 
 	@Autowired
-	private PriceComponentService priceIndexService;
+	private PriceIndexService priceIndexService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired

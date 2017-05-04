@@ -29,7 +29,7 @@ import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.MessageBox;
@@ -144,7 +144,7 @@ public class AddPostContractResourceWindow extends Window{
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 	@Autowired
 	private ContractresourcePriceService contractresourcePriceService;
 	@Autowired

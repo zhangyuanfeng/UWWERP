@@ -22,7 +22,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
 import com.bpt.ui.view.physical.Contract.PriceCenter.ViewPriceComponentDetailWindow;
@@ -87,7 +87,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 	private ResourceComponentService resourceComponentService;
 
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 
 	private ContractresourcePriceService contractresourcePriceService;
 
@@ -122,7 +122,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 
-		priceComponentService = context.getBean(PriceComponentService.class);
+		priceComponentService = context.getBean(PriceIndexService.class);
 
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 

@@ -348,7 +348,7 @@ public class ContractApproveView extends CustomComponent {
 
 		// *********************** Line 7 **************************************
 		// PaymentDueDate
-		Label PaymentDueDate = new Label(StringConstants.Payment_Due_Date);
+		PaymentDueDate = new Label(StringConstants.Payment_Due_Date);
 		PaymentDueDate.addStyleName("erp-control-label");
 		paymentDueDate = new Label();
 		paymentDueDate.addStyleName("erp-form-control");
@@ -427,7 +427,9 @@ public class ContractApproveView extends CustomComponent {
 				return operationLayout;
 			}
 		});
-		table.setVisibleColumns("fileName", StringConstants.ACTION);
+		
+		table.setVisibleColumns("fileName", "action");
+		
 		rightlayout.addComponents(filename, table);
 
 		mainLayout.addComponent(rightlayout);
@@ -699,7 +701,7 @@ public class ContractApproveView extends CustomComponent {
 			}
 			
 			// 根据paymentterm的值来定义label的值sj
-			if (!paymentTerm.getValue().equals("")) {
+			if (paymentTerm.getValue()!=null&&!paymentTerm.getValue().equals("")) {
 				if (paymentTerm.getValue().equals("L/C")) {
 					PaymentDueDate.setValue("latest LC issue date:");
 				} else {
@@ -708,11 +710,11 @@ public class ContractApproveView extends CustomComponent {
 			} else {
 				PaymentDueDate.setValue("latest LC issue date:");
 			}
-//			paymentTerm.setValue(contract.getPaymentTermId().getName());		
 		}
 		
 		paymentTermsRemarksLabel.setValue(null);
 		paymentTermsRemarksLabel.setContentMode(ContentMode.HTML);
+		
 		if (contract.getPaymentTermsRemarks() != null){
 			txt = contract.getPaymentTermsRemarks();
 		}

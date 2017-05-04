@@ -31,7 +31,7 @@ import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractStatusService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.UserMemeberService;
 import com.bpt.service.UserService;
@@ -112,7 +112,7 @@ public class IntentionApproveView extends CustomComponent {
 
 	private CommodityTypicalValueService commodityTypicalValueService;
 
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 
 	private Button generateBtn;
 
@@ -156,7 +156,7 @@ public class IntentionApproveView extends CustomComponent {
 				
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		
-		priceComponentService  = context.getBean(PriceComponentService.class);
+		priceComponentService  = context.getBean(PriceIndexService.class);
 		
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 		

@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.PriceIndex;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.ui.Alignment;
@@ -24,7 +24,7 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 public class CreatePriceFormulaWindowImpl extends Window {
 	
 	private TextField newExpression;
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 
 	private Label priceExpressionLabel;
 	// 提交
@@ -35,7 +35,7 @@ public class CreatePriceFormulaWindowImpl extends Window {
 		super(); // Set window caption			
 		center();
 		
-		priceComponentService = context.getBean(PriceComponentService.class);
+		priceComponentService = context.getBean(PriceIndexService.class);
 
 		initUI();
 		initEvent();

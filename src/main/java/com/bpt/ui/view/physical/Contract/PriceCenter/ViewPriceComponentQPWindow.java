@@ -30,7 +30,7 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.MarketElementService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
 import com.bpt.util.calculate.ExpressionCalculateService;
@@ -72,7 +72,7 @@ public class ViewPriceComponentQPWindow extends Window {
 	
 	private BeanItemContainer<MarketElement> QPValuecontainer;
 	
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 	
 	private ResourcePriceQPService resourcePriceQPService;
 	
@@ -94,7 +94,7 @@ public class ViewPriceComponentQPWindow extends Window {
 		
 		resourcePriceQPService = context.getBean(ResourcePriceQPService.class);
 		
-		priceComponentService = context.getBean(PriceComponentService.class);
+		priceComponentService = context.getBean(PriceIndexService.class);
 		
 		marketElementService = context.getBean(MarketElementService.class);
 		

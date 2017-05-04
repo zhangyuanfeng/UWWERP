@@ -19,7 +19,7 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentDetailService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.ui.view.physical.Contract.MainDetail.EditPriceFormulaWindow;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.StringUtils;
@@ -48,7 +48,7 @@ public class EditPriceWindowForPostContract extends Window{
 
 	private PriceComponentDetailService priceComponentDetailService;
 
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 
 	private boolean newItem;
 
@@ -82,7 +82,7 @@ public class EditPriceWindowForPostContract extends Window{
 		center();
 		priceComponentDetailService = context.getBean(PriceComponentDetailService.class);
 		itemService = context.getBean(ItemService.class);
-		priceComponentService = context.getBean(PriceComponentService.class);
+		priceComponentService = context.getBean(PriceIndexService.class);
 
 		Panel panel = new Panel();
 		VerticalLayout mainLayout = new VerticalLayout();

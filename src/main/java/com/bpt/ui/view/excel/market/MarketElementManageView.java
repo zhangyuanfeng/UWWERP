@@ -10,7 +10,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.MarketElement;
 import com.bpt.entity.PriceIndex;
 import com.bpt.service.MarketElementService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.excel.ExcelView;
 import com.bpt.util.NotificationUtil;
@@ -55,7 +55,7 @@ public class MarketElementManageView extends CustomComponent implements BaseView
 	@Autowired
 	private MarketElementService marketElementService;
 	@Autowired
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 
 	
 	@PostConstruct

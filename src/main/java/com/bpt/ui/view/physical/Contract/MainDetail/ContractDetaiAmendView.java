@@ -60,7 +60,7 @@ import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PortService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.service.ResourcePriceQpAmendService;
@@ -156,7 +156,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 
 	private ContractShipmentEventService contractShipmentEventService;
 
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 
 	private VerticalLayout commodityLayout;
 
@@ -280,7 +280,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 		contractResourcePriceAmendService = context.getBean(ContractResourcePriceAmendService.class);
 
 		resourcePriceQpAmendService = context.getBean(ResourcePriceQpAmendService.class);
-		priceComponentService = context.getBean(PriceComponentService.class);
+		priceComponentService = context.getBean(PriceIndexService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 

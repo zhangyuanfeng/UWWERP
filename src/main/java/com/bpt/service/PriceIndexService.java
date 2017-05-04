@@ -11,37 +11,37 @@ import com.bpt.repository.PriceIndexRepository;
 import com.bpt.util.StringUtils;
 
 @Service
-public class PriceComponentService {
+public class PriceIndexService {
 
 	@Autowired
-	private PriceIndexRepository priceComponentRepository;
+	private PriceIndexRepository priceIndexRepository;
 
 	public List<PriceIndex> findByComponentDesc(String componentDesc) {
-		return priceComponentRepository.findByComponentDesc(componentDesc);
+		return priceIndexRepository.findByComponentDesc(componentDesc);
 	}
 
 	public PriceIndex findById(int id) {
-		return priceComponentRepository.findById(id);
+		return priceIndexRepository.findById(id);
 	}
 
 	public List<PriceIndex> findByComponentType(Item gourpid) {
-		return priceComponentRepository.findByComponentType(gourpid);
+		return priceIndexRepository.findByComponentType(gourpid);
 	}
 
 	public PriceIndex save(PriceIndex contract) {
-		return priceComponentRepository.save(contract);
+		return priceIndexRepository.save(contract);
 	}
 
 	public void delete(PriceIndex contract) {
-		priceComponentRepository.delete(contract);
+		priceIndexRepository.delete(contract);
 	}
 
 	public List<PriceIndex> findAll() {
-		return priceComponentRepository.findAllOrderByComponentCode();
+		return priceIndexRepository.findAllOrderByComponentCode();
 	}
 
 	public PriceIndex findByComponentCode(String componentCode) {
-		return priceComponentRepository.findByComponentCode(componentCode);
+		return priceIndexRepository.findByComponentCode(componentCode);
 	}
 
 	public PriceIndex findByCode(String code) {
@@ -49,6 +49,6 @@ public class PriceComponentService {
 			return null;
 		}
 
-		return priceComponentRepository.findByCode(code);
+		return priceIndexRepository.findByCode(code);
 	}
 }

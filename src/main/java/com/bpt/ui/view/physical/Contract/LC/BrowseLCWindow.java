@@ -13,7 +13,7 @@ import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.service.LCResourceService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.view.physical.Contract.LC.template.ImportApproval;
 import com.bpt.ui.view.physical.Contract.LC.template.LCApplication;
@@ -79,7 +79,7 @@ public class BrowseLCWindow extends Window {
 	@Autowired
 	private LCResourceService lcResourceService;
 	@Autowired
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 	@Autowired
 	private ResourceComponentService resourceComponentService;
 	
@@ -89,7 +89,7 @@ public class BrowseLCWindow extends Window {
 		super(); // Set window caption
 		center();
 		lcResourceService=context.getBean(LCResourceService.class);
-		priceComponentService=context.getBean(PriceComponentService.class);
+		priceComponentService=context.getBean(PriceIndexService.class);
 		resourceComponentService=context.getBean(ResourceComponentService.class);
 		this.context = context;
         initUI();

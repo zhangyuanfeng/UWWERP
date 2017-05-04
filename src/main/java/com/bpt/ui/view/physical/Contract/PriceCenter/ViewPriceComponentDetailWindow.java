@@ -17,7 +17,7 @@ import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.service.ContractCostPriceDetailService;
-import com.bpt.service.PriceComponentService;
+import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
@@ -49,7 +49,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 
 	private Table table;
 
-	private PriceComponentService priceComponentService;
+	private PriceIndexService priceComponentService;
 
 	private ExpressionCalculateService expressionCalculateService;
 
@@ -65,7 +65,7 @@ public class ViewPriceComponentDetailWindow extends Window {
 		setWidth("800px");
 		this.context = context;
 		expressionCalculateService = context.getBean(ExpressionCalculateService.class);
-		priceComponentService = context.getBean(PriceComponentService.class);
+		priceComponentService = context.getBean(PriceIndexService.class);
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 
@@ -258,6 +258,8 @@ public class ViewPriceComponentDetailWindow extends Window {
 			
 			ContractCostPriceDetail contractCostPriceDetail = 
 					contractCostPriceDetailService.findByResourcePriceAndPriceIndex(contractResourcePrice, priceIndex);
+			
+			
 			
 			TextField ActualValue = new TextField();
 			if (precision == 0)
