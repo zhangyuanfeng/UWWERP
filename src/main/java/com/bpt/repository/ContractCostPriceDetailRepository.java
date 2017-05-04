@@ -1,0 +1,20 @@
+package com.bpt.repository;
+
+import java.util.List;
+
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.stereotype.Repository;
+
+import com.bpt.entity.ContractCostPriceDetail;
+import com.bpt.entity.ContractResourcePrice;
+import com.bpt.entity.PriceIndex;
+
+@Repository
+public interface ContractCostPriceDetailRepository extends CrudRepository<ContractCostPriceDetail, Integer> {
+
+	public ContractCostPriceDetail findById(Integer id);
+	
+	public ContractCostPriceDetail findByResourcePriceAndPriceIndex(ContractResourcePrice resourcePrice, PriceIndex priceIndex);
+	
+	public List<ContractCostPriceDetail> findByResourcePrice(ContractResourcePrice resourcePrice);
+}
