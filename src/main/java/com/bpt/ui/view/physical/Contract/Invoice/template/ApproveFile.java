@@ -66,7 +66,7 @@ public class ApproveFile {
 		Map<String, Object> map = new HashMap<>();
 		
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/d");
-		DecimalFormat df = new DecimalFormat("#########.00####");
+		DecimalFormat df = new DecimalFormat("#########.00");
 
 		// 主项
 		Map<String, String> main = new HashMap<>();
@@ -110,6 +110,7 @@ public class ApproveFile {
 				
 				ContractCost contractCost = detail.getContractCost();
 				contractCostList.add(contractCost);
+				contractCost.setAmount(detail.getAmount());
 				
 				if (contractresource.getId() == null
 						&& contractCost.getContractresource() != null)
@@ -212,11 +213,11 @@ public class ApproveFile {
 				break;
 			case "CFR" :
 				if (!StringUtils.isTrimEmpty(contractresource.getIncoterms().getName()))
-					main.put("${incoterms}", contractresource.getIncoterms().getName() + " " + StringUtils.ObjectToString(map.get("${dischargePort}")));
+					main.put("${incoterms}", contractresource.getIncoterms().getName() + " " + StringUtils.ObjectToString(BL.getDischargePort().getName()));
 				break;
 			case "CIF" :
 				if (!StringUtils.isTrimEmpty(contractresource.getIncoterms().getName()))
-					main.put("${incoterms}", contractresource.getIncoterms().getName() + " " + StringUtils.ObjectToString(map.get("${dischargePort}")));
+					main.put("${incoterms}", contractresource.getIncoterms().getName() + " " + StringUtils.ObjectToString(BL.getDischargePort().getName()));
 				break;
 			default :
 				break ;
@@ -226,7 +227,7 @@ public class ApproveFile {
 		Double amount = invoice.getAmount() == null ? 0D : invoice.getAmount();
 		main.put("${grossValue}", df.format(amount));
 		
-		String quantity = StringUtils.ObjectToString(main.get("${quantityLP}"));
+		String quantity = StringUtils.ObjectToString(main.get("${quantity}"));
 		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDry}"));
 		String uint = StringUtils.ObjectToString(main.get("${uint}"));
 		if (uint.toLowerCase().equals("dmt") && quantityDry.matches("^\\d+(.\\d*)?$")) {
@@ -256,7 +257,10 @@ public class ApproveFile {
 			for (ContractCost contractCost: contractCostList) {
 				String type = "";
 				if (contractCost.getCostType() != null && contractCost.getCostType().getName() != null)
-					type = contractCost.getCostType().getName();
+					type = StringUtils.ObjectToString(contractCost.getCostType().getName());
+				
+				if (type.equals("Others"))
+					type += " Cost";
 				
 				String costCenter = "";
 				if (contractCost.getContractresource() != null)
@@ -266,11 +270,18 @@ public class ApproveFile {
 				
 				Double amountOdd = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
 				
-				Map<String, String> tmp = new HashMap<String, String>();
-				costTmpList.add(tmp);
-				
-				tmp.put("${costCenter}", type + " " + costCenter);
-				tmp.put("${costAmount}", df.format(amountOdd));
+				if (contractCost.getCostType() != null 
+						&& (contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Provisional_Price_Cost
+						|| contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Adjustment_Price_Cost
+						|| contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Final_Price_Cost)) {
+					main.put("${totalShipmentValue}", df.format(amountOdd));
+				} else {
+					Map<String, String> tmp = new HashMap<String, String>();
+					costTmpList.add(tmp);
+					
+					tmp.put("${costCenter}", type + " " + costCenter);
+					tmp.put("${costAmount}", df.format(amountOdd));
+				}
 				
 				costAmount = costAmount.add(new BigDecimal(amountOdd));
 			}
@@ -281,6 +292,7 @@ public class ApproveFile {
 		
 		costTmp.put("${costCenter}", "Cost Total Amount");
 		costTmp.put("${costAmount}", df.format(costAmount));
+			
 		
 		// Offset Invoice
 		Map<String, List<Map<String, String>>> offsetInvoiceList = new HashMap<>();
@@ -323,7 +335,7 @@ public class ApproveFile {
 		offsetTmp.put("${offsetInvoiceValue}", df.format(offsetAmount));
 		
 		balanceAmount = costAmount.subtract(offsetAmount);
-		main.put("${balanceAmount}", balanceAmount.toString());
+		main.put("${balanceAmount}", df.format(balanceAmount.doubleValue()));
 		
 		return map;
 	}
@@ -486,8 +498,12 @@ public class ApproveFile {
 				tmp.put("${chemicalValueCIQ}", value[1].toString());
 				tmp.put("${chemicalValueStt}", value[2].toString());
 				tmp.put("${chemicalValue}", value[3].toString());
-				if (componentCode.toLowerCase().equals("moisture"))
+				if (componentCode.toLowerCase().equals("moisture")) {
+					main.put("${MoistureLP}", value[0].toString());
+					main.put("${MoistureCIQ}", value[1].toString());
+					main.put("${MoistureStt}", value[2].toString());
 					main.put("${Moisture}", value[3].toString());
+				}
 				break;
 			case ItemConstants.ITEM_PHYSICAL_COMPONENT :
 				tmp.put("${physicalParam}", componentCode);
@@ -502,6 +518,9 @@ public class ApproveFile {
 					main.put("${quantityStt}", value[2].toString());
 					main.put("${quantity}", value[3].toString());
 				} else if (componentCode.toLowerCase().equals("dmt")) {
+					main.put("${quantityDryLP}", value[0].toString());
+					main.put("${quantityDryCIQ}", value[1].toString());
+					main.put("${quantityDryStt}", value[2].toString());
 					main.put("${quantityDry}", value[3].toString());
 				} 
 				break;
