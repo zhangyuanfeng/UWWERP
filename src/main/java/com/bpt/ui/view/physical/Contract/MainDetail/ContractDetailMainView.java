@@ -1021,7 +1021,8 @@ public class ContractDetailMainView extends CustomComponent {
 		Contract tmpContract = new Contract();
 		BeanUtils.copyProperties(this.contract, tmpContract);
 
-		if (this.contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
+		if (this.contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend ||
+				this.contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject ) {
 			amendContract = contractAmendService.findOne(this.contract.getId());
 			if (amendContract != null) {
 				BeanUtils.copyProperties(amendContract, contract);
@@ -1871,9 +1872,17 @@ public class ContractDetailMainView extends CustomComponent {
 		}
 
 		// 如果合同在标注状态 则合同修改时 保存到合同表的amendxml字段中
-		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend) {
-			ContractAmend contractAmend = new ContractAmend();
+		if (contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmend||
+				contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractAmendReject	) {
+			ContractAmend contractAmend = contractAmendService.findOne(this.contract.getId());
+			ContractStatus Amendstatus = new ContractStatus();
+			if(contractAmend != null){
+				Amendstatus = contractAmend.getStatusId();
+			}else{
+				Amendstatus.setId(ItemConstants.CONTRACT_STATUS_ContractConfirmed);
+			}
 			BeanUtils.copyProperties(contract, contractAmend);
+			contractAmend.setStatusId(Amendstatus);
 			contractAmendService.save(contractAmend);
 		} else {
 			contractService.save(contract);
