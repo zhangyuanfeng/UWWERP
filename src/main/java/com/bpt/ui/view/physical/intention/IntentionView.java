@@ -275,12 +275,12 @@ public class IntentionView extends CustomComponent implements BaseView {
 		}
 
 		// 按钮
-		addIntention = new Button("New Offer");
+		addIntention = new Button(StringConstants.New_Offer);
 		addIntention.setIcon(FontAwesome.PLUS);
 		addIntention.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(addIntention);
 
-		searchBtn = new Button("Set Condition");
+		searchBtn = new Button(StringConstants.Set_Condition);
 		searchBtn.setIcon(FontAwesome.SEARCH);
 		searchBtn.addStyleName("erp-btn erp-primary erp-pull-right");
 		mainLayout.addComponent(searchBtn);
