@@ -84,7 +84,7 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
     private User user;
        
 	public MyRejectTaskView(@Autowired ApplicationContext context) {
-		setCaption("My Reject Task");
+		setCaption(StringConstants.My_Reject_Task);
 		
 		runtimeService = context.getBean(RuntimeService.class);
 		taskService = context.getBean(TaskService.class);

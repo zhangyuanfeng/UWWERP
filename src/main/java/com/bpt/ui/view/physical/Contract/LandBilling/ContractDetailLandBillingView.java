@@ -47,7 +47,7 @@ public class ContractDetailLandBillingView extends CustomComponent implements La
 
 		blResourceMappingService = context.getBean(BLResourceMappingService.class);
 
-		setCaption("BillLading");
+		setCaption(StringConstants.BL);
 		setSizeFull();
 
 		// 主布局

@@ -84,7 +84,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
     private User user;
        
 	public MySubmitTaskView(@Autowired ApplicationContext context) {
-		setCaption("My Submit Task");
+		setCaption(StringConstants.My_Submit_Task);
 		
 		taskService = context.getBean(TaskService.class);
 		identityService = context.getBean(IdentityService.class);

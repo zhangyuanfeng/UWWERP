@@ -1147,13 +1147,13 @@ public class StringConstants {
 	public static final String Expire_Date = "Expire Date";
 	public static final String Usage_Date = "Usage Date";
 	public static final String Home_Page = "Home Page";
-	public static final String My_Reject_Task = "My Reject Task";
+	public static final String My_Reject_Task = "My Rejected Task";
 	public static final String Submit_By = "Submit By";
 	public static final String Task_Time = "Task Time";
 	public static final String Task_Reference = "Task Reference";
 	public static final String Process_Name = "Process Name";
 	public static final String Task_Id = "Task Id";
-	public static final String My_Submit_Task = "My Submit Task";
+	public static final String My_Submit_Task = "My Submitted Task";
 	public static final String Pending_Action_List = "Pending Action List";
 	public static final String Export = "Export";
 	public static final String BalancePayment_Report = "BalancePayment Report";
@@ -1238,12 +1238,9 @@ public class StringConstants {
 	public static final String LC_HISTORY = "The Last History of the L/C Resource Detail:";
 	public static final String Download_File = "Download File";
 	public static final String Est_Payment_Date = "Est Payment Date:";
-	
-	
-	
-	
-	
-	
 	public static final String CONTRACT_CREATE = "Contract Value";
+	public static final String BL = "B/L";
+	
+	
 	
 }
