@@ -63,8 +63,13 @@ public class ContractPaymentDetailService {
 	public List<ContractPaymentDetail> save(List<ContractPaymentDetail> contractPaymentDetails) {
 		return (List<ContractPaymentDetail>) contractPaymentDetailRepository.save(contractPaymentDetails);
 	}
-	public List<ContractPaymentDetail> findByContractInvoice(ContractInvoice contractInvoice){
+
+	public List<ContractPaymentDetail> findByContractInvoice(ContractInvoice contractInvoice) {
 		return contractPaymentDetailRepository.findByContractInvoice(contractInvoice);
-		
+
+	}
+
+	public List<ContractPayment> findContractPaymentByInvoice(ContractInvoice contractInvoice) {
+		return contractPaymentDetailRepository.findPaymentByContractInvoice(contractInvoice);
 	}
 }
