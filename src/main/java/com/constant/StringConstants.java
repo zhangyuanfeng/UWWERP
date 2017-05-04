@@ -1240,7 +1240,7 @@ public class StringConstants {
 	public static final String Est_Payment_Date = "Est Payment Date:";
 	
 	
-	
+	public static final String LP_MOISTURE = "LP_Moisture";
 	
 	
 	

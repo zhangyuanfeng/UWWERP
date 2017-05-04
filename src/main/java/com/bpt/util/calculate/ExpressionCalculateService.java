@@ -36,6 +36,7 @@ import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.constant.ItemConstants;
+import com.constant.StringConstants;
 
 import fr.expression4j.basic.MathematicalElement;
 import fr.expression4j.basic.Operator;
@@ -240,12 +241,34 @@ public class ExpressionCalculateService {
 			MathematicalElement me = NumberFactory.createReal(value);
 			return me;
 		}
+		
 		if (priceIndex.getComponentType().getId() == 15) {
-				List<ResourceComponent> resourceComponentlist = resourceComponentRepository
-						.findByContractresourceAndComponentNameAndPriceComponent(
-								contractResourcePrice.getContractResource(), ParameterPeriod, priceIndex);
-				if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
-					value = resourceComponentlist.get(0).getValue();
+				//装港水分需要特殊计算
+				if(priceIndex.getComponentCode().equalsIgnoreCase(StringConstants.LP_MOISTURE)){
+					if(ParameterPeriod.equalsIgnoreCase(StringConstants.CONTRACT_CREATE)){
+						List<ResourceComponent> resourceComponentlist = resourceComponentRepository
+								.findByContractresourceAndComponentNameAndPriceComponent(
+										contractResourcePrice.getContractResource(), ParameterPeriod, priceIndex);
+						if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
+							value = resourceComponentlist.get(0).getValue();
+						}
+					}else{
+						List<ResourceComponent> resourceComponentlist = resourceComponentRepository
+								.findByContractresourceAndComponentNameAndPriceComponent(
+										contractResourcePrice.getContractResource(), ParameterPeriod, priceIndex);
+						if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
+							ResourceComponent LPMComponentlist = resourceComponentRepository.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent
+									(contractResourcePrice.getContractResource(), null, resourceComponentlist.get(0).getBl(), null, priceIndex);
+							value = LPMComponentlist.getValue();
+						}
+					}
+				}else{
+					List<ResourceComponent> resourceComponentlist = resourceComponentRepository
+							.findByContractresourceAndComponentNameAndPriceComponent(
+									contractResourcePrice.getContractResource(), ParameterPeriod, priceIndex);
+					if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
+						value = resourceComponentlist.get(0).getValue();
+					}
 				}
 		} else if(priceIndex.getComponentType().getId() == 14) {
 			Date startDay = new Date();

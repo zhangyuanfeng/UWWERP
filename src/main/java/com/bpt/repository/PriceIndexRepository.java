@@ -22,6 +22,8 @@ public interface PriceIndexRepository extends CrudRepository<PriceIndex, Integer
 
 	public List<PriceIndex> findByComponentType(Item type);
 
+	public List<PriceIndex> findAllOrderByComponentCode();
+	
 	public List<PriceIndex> findAll();
 
 	public List<PriceIndex> findByComponentDesc(String componentDesc);

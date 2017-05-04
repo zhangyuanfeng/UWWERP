@@ -37,7 +37,7 @@ public class PriceComponentService {
 	}
 
 	public List<PriceIndex> findAll() {
-		return priceComponentRepository.findAll();
+		return priceComponentRepository.findAllOrderByComponentCode();
 	}
 
 	public PriceIndex findByComponentCode(String componentCode) {
