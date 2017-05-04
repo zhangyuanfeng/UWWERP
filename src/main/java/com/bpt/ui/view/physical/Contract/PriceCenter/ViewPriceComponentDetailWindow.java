@@ -16,9 +16,11 @@ import com.bpt.entity.ContractCostPriceDetail;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
+import com.bpt.entity.ResourcePriceQp;
 import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.service.ResourcePriceQPService;
 import com.bpt.util.NotificationUtil;
 import com.bpt.util.NumberUtils;
 import com.bpt.util.StringUtils;
@@ -30,6 +32,7 @@ import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
@@ -58,16 +61,22 @@ public class ViewPriceComponentDetailWindow extends Window {
 	private ContractCostPriceDetailService contractCostPriceDetailService;
 	
 	private ContractResourcePrice contractResourcePrice;
-
-	public ViewPriceComponentDetailWindow(@Autowired ApplicationContext context) {
+	
+	private ResourcePriceQPService resourcePriceQPService;
+	
+	private Boolean editable;
+	
+	public ViewPriceComponentDetailWindow(@Autowired ApplicationContext context, Boolean editable) {
 		super(); // Set window caption
 		center();
 		setWidth("800px");
 		this.context = context;
+		this.editable = editable;
 		expressionCalculateService = context.getBean(ExpressionCalculateService.class);
 		priceComponentService = context.getBean(PriceIndexService.class);
 		resourceComponentService = context.getBean(ResourceComponentService.class);
 		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
+		resourcePriceQPService = context.getBean(ResourcePriceQPService.class); 
 
 		VerticalLayout mainLayout = new VerticalLayout();
 		mainLayout.setSpacing(true);
@@ -94,6 +103,8 @@ public class ViewPriceComponentDetailWindow extends Window {
 					continue;
 				
 				TextField ActualValue = (TextField) item.getItemProperty("ActualValue").getValue();
+				
+				Label IndexValue = (Label) item.getItemProperty("IndexValue").getValue();
 				try {
 		        	ActualValue.validate();
 				} catch (InvalidValueException e2) {
@@ -121,7 +132,8 @@ public class ViewPriceComponentDetailWindow extends Window {
 				ContractCostPriceDetail contractCostPriceDetail = new ContractCostPriceDetail();
 				contractCostPriceDetail.setResourcePrice(contractResourcePrice);
 				contractCostPriceDetail.setPriceIndex(priceIndex);
-				contractCostPriceDetail.setPriceIndexValue(NumberUtils.parseDouble(ActualValue.getValue()));
+				contractCostPriceDetail.setPriceIndexValue(NumberUtils.parseDouble(IndexValue.getValue()));
+				contractCostPriceDetail.setPriceIndexCalValue(NumberUtils.parseDouble(ActualValue.getValue()));
 				
 				list.add(contractCostPriceDetail);
 			}
@@ -133,7 +145,23 @@ public class ViewPriceComponentDetailWindow extends Window {
 			close();
 		});
 
+		
+		Button closebtn = new Button(StringConstants.Close);
+
+		closebtn.addClickListener(e->{
+			close();
+		});
+		
+		if(editable){
+			Save.setVisible(true);
+			closebtn.setVisible(false);
+		}else{
+			Save.setVisible(false);
+			closebtn.setVisible(true);
+		}
+		
 		mainLayout.addComponent(Save);
+		mainLayout.addComponent(closebtn);
 		mainLayout.setComponentAlignment(Save, Alignment.MIDDLE_CENTER);
 
 		Panel panel = new Panel();
@@ -145,7 +173,6 @@ public class ViewPriceComponentDetailWindow extends Window {
 	public void initData(ContractResourcePrice contractResourcePrice, String ParameterPeriod, String QuantityPeriod) {
 		this.contractResourcePrice = contractResourcePrice;
 		
-		int precision = NumberUtils.parseInt(contractResourcePrice.getPrecision());
 		int j = 1;
 
 		DecimalFormat decimalFormat = new DecimalFormat("#,##0.000");
@@ -244,8 +271,14 @@ public class ViewPriceComponentDetailWindow extends Window {
 			PriceIndex priceIndex = priceComponentService.findByComponentCode(element);
 
 			if(priceIndex == null){
-				break;
+				continue;
 			}
+			
+			if (priceIndex.getComponentType().getId() == ItemConstants.ITEM_COMMODITY_COMPONENT || priceIndex.getComponentType().getId() == ItemConstants.ITEM_PHYSICAL_COMPONENT)
+			{
+				continue;
+			}
+			
 			
 			Label IndexNameLabel = new Label(priceIndex.getComponentCode());
 			
@@ -259,17 +292,21 @@ public class ViewPriceComponentDetailWindow extends Window {
 			ContractCostPriceDetail contractCostPriceDetail = 
 					contractCostPriceDetailService.findByResourcePriceAndPriceIndex(contractResourcePrice, priceIndex);
 			
+			ResourcePriceQp resourcePriceQp = resourcePriceQPService.findByContractResourcePriceAndPriceIndexName(contractResourcePrice,priceIndex.getComponentCode());
 			
+			int precision = resourcePriceQp.getPrecisionValue();
 			
 			TextField ActualValue = new TextField();
+			
 			if (precision == 0)
 				ActualValue.addValidator(new RegexpValidator("^[-+]?[0-9]+$", "Actual Value must be an Integer."));
 			else
 				ActualValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,"+ precision +"})?$", "Actual Value must be a decimal up to "+ precision +" places precision"));
 			
-			ActualValue.setValue(NumberUtils.doubleToString(new Double(value.getRealValue())));
 			if (contractCostPriceDetail != null)
 				ActualValue.setValue(NumberUtils.doubleToString(contractCostPriceDetail.getPriceIndexValue()));
+			else
+				ActualValue.setValue(NumberUtils.doubleToString(new Double(value.getRealValue())));
 			
 			ActualValue.addValueChangeListener(e -> {
 		        try {
@@ -290,8 +327,13 @@ public class ViewPriceComponentDetailWindow extends Window {
 			linesTypical[1] = IndexTypeLabel;
 			linesTypical[2] = IndexValueLabel;
 
-			if (priceIndex.getComponentType().getId() != ItemConstants.ITEM_COMMODITY_COMPONENT) {
+			if (priceIndex.getComponentType().getId() != ItemConstants.ITEM_COMMODITY_COMPONENT && priceIndex.getComponentType().getId() != ItemConstants.ITEM_PHYSICAL_COMPONENT) {
 				linesTypical[3] = ActualValue;
+				if(!editable){
+					ActualValue.setEnabled(false);
+				}else{
+					ActualValue.setEnabled(true);
+				}
 				linesTypical[4] = detail;
 			}
 

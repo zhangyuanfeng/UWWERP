@@ -786,11 +786,17 @@ public class ContractPriceCenterView extends CustomComponent {
 					if (parameterPeriod.getValue() == null || quantityPeriod.getValue() == null) {
 						return;
 					}
-					ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
-							context);
+					ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(context,true);
 					viewPriceComponentDetailWindow.initData(contractResourcePrice,
 							parameterPeriod.getValue().toString(), quantityPeriod.getValue().toString());
 					UI.getCurrent().addWindow(viewPriceComponentDetailWindow);
+					viewPriceComponentDetailWindow.addCloseListener(new CloseListener() {
+						@Override
+						public void windowClose(CloseEvent e) {
+							UpdatePirce(quantityPeriod, container, contractResourcePrices, resource, parameterPeriod,
+									totalValueLabel, unitValueLabel, priceType);
+						}
+					});
 				});
 				Button editButton = new Button("Temp Edit");
 				editButton.addStyleName("link");

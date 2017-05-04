@@ -269,7 +269,7 @@ public class ApprovePriceViewWindow extends Window {
 			componentDetail.setEnabled(false);
 			componentDetail.addClickListener(e -> {
 				ViewPriceComponentDetailWindow viewPriceComponentDetailWindow = new ViewPriceComponentDetailWindow(
-						context);
+						context,false);
 				viewPriceComponentDetailWindow.setWidth("1000");
 				viewPriceComponentDetailWindow.initData(typicalValue, ParameterPeriod, QuantityPeriod);
 				UI.getCurrent().addWindow(viewPriceComponentDetailWindow);

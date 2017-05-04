@@ -35,6 +35,9 @@ public class ContractCostPriceDetail implements Serializable, BaseEntity {
 	
 	@Column(name = "price_index_value")
 	private Double priceIndexValue;
+	
+	@Column(name = "price_index_cal_value")
+	private Double priceIndexCalValue;
 
 	public Integer getId() {
 		return id;
@@ -68,6 +71,15 @@ public class ContractCostPriceDetail implements Serializable, BaseEntity {
 		this.priceIndexValue = priceIndexValue;
 	}
 	
+	
+	public Double getPriceIndexCalValue() {
+		return priceIndexCalValue;
+	}
+
+	public void setPriceIndexCalValue(Double priceIndexCalValue) {
+		this.priceIndexCalValue = priceIndexCalValue;
+	}
+
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -112,16 +124,7 @@ public class ContractCostPriceDetail implements Serializable, BaseEntity {
 				return false;
 		} else if (!priceIndex.equals(other.priceIndex))
 			return false;
-		if (id == null) {
-			if (other.id != null)
-				return false;
-		} else if (!id.equals(other.id))
-			return false;
-		if (priceIndexValue == null) {
-			if (other.priceIndexValue != null)
-				return false;
-		} else if (!priceIndexValue.equals(other.priceIndexValue))
-			return false;
+
 		return true;
 	}
 }

@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.CommodityTypicalValue;
+import com.bpt.entity.ContractCostPriceDetail;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Ladingbill;
@@ -26,6 +27,7 @@ import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.repository.BillLadingRepository;
 import com.bpt.repository.CommodityTypicalValueRepository;
+import com.bpt.repository.ContractCostPriceDetailRepository;
 import com.bpt.repository.ContractShipmentEventRepository;
 import com.bpt.repository.ItemRepository;
 import com.bpt.repository.MarketElementRepository;
@@ -87,6 +89,9 @@ public class ExpressionCalculateService {
 	@Autowired
 	private BillLadingRepository billLadingService;
 	
+	@Autowired
+	private ContractCostPriceDetailRepository contractCostPriceDetailRepository;
+	
 	public String getCalculateExpreession(ContractResourcePrice contractResourcePrice, String ParameterPeriod) {
 		
 		String userexpression = contractResourcePrice.getComponentDetail();
@@ -120,7 +125,13 @@ public class ExpressionCalculateService {
 		
 		String calculateExpreession =  contractResourcePrice.getComponentDetail().toUpperCase();
 		for (int i = 0; i < elements.size(); i++) {
-			MathematicalElement elementValue = getValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());	
+			Double elementCostValue = getCostPriceDetailValue(contractResourcePrice,elements.get(i).toString());
+			MathematicalElement elementValue ;
+			if(elementCostValue!=null){
+				elementValue = NumberFactory.createReal(elementCostValue);
+			}else{
+				elementValue = getValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
+			}	
 			calculateExpreession = calculateExpreession.replace(elements.get(i).toString(), elementValue.toString());
 		}
 		
@@ -191,10 +202,7 @@ public class ExpressionCalculateService {
 					}
 				}
 			}
-			
-			
-			String calculateExpreession =  contractResourcePrice.getComponentDetail();
-			
+							
 			String expreessionString = "f(";
 			Parameters parameters = ExpressionFactory.createParameters();
 
@@ -204,11 +212,16 @@ public class ExpressionCalculateService {
 				} else {
 					expreessionString = expreessionString + "," + elements.get(i);
 				}
-
-				MathematicalElement elementValue = getValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
+				
+				Double elementCostValue = getCostPriceDetailValue(contractResourcePrice,elements.get(i).toString());
+				MathematicalElement elementValue ;
+				if(elementCostValue!=null){
+					elementValue = NumberFactory.createReal(elementCostValue);
+				}else{
+					elementValue = getValue(contractResourcePrice, ParameterPeriod, elements.get(i).toString());
+				}
 				parameters.addParameter((String) elements.get(i),elementValue);
 				
-				calculateExpreession.replaceAll((String) elements.get(i), elementValue.toString());
 			}
 
 			expreessionString = expreessionString + ")=" + userexpression;
@@ -231,6 +244,19 @@ public class ExpressionCalculateService {
 		return 0.0;
 	}
 
+	public Double getCostPriceDetailValue(ContractResourcePrice contractResourcePrice,String indexName){
+		
+		PriceIndex priceIndex = priceComponentRepository.findByCode(indexName);
+		
+		ContractCostPriceDetail costPriceDetailValue =contractCostPriceDetailRepository.findByResourcePriceAndPriceIndex(contractResourcePrice, priceIndex);
+		
+		if(costPriceDetailValue == null){
+			return null;
+		}else{
+			return costPriceDetailValue.getPriceIndexValue();
+		}
+		
+	}
 	public MathematicalElement getValue(ContractResourcePrice contractResourcePrice, String ParameterPeriod,
 			String indexName) {
 		Double value = 0.0;

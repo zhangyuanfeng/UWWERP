@@ -187,6 +187,7 @@ public class ContractDetailMainView extends CustomComponent {
 	private Button Edit;
 
 	private Button amend;
+	private Button amendCancel;
 	//提交amend以后的合同
 	private Button amendPost;
 	private Button Cancel;
@@ -493,6 +494,10 @@ public class ContractDetailMainView extends CustomComponent {
 		// operation.setComponentAlignment(Edit, Alignment.MIDDLE_LEFT);
 		mainInfoPanel.addHeaderComponents(amend);
 		
+		amendCancel = new Button(StringConstants.Amend_Cancel);
+		amend.addStyleName("erp-btn erp-primary");
+		mainInfoPanel.addHeaderComponents(amend);			
+				
 		//Amend合同提交审批
 		amendPost = new Button("Amend Post");
 		amendPost.addStyleName("erp-btn erp-primary");
@@ -535,6 +540,10 @@ public class ContractDetailMainView extends CustomComponent {
 			contract.setStatusId(status);
 			contractService.save(contract);
 			buildEditMainInfo();
+		});
+		
+		amendCancel.addClickListener(e->{
+			ContactAmendCancelMessagBox();
 		});
 		
 		//amendPost操作处理 启动审批流程
@@ -957,6 +966,53 @@ public class ContractDetailMainView extends CustomComponent {
 		UI.getCurrent().addWindow(box);
 	}
 
+	public void ContactAmendCancelMessagBox() {
+		// 消息提示框
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Do You Want to Cancel Amend this Contract?");
+		box.setYesBtnEvent(e -> {
+			// 保存的提示确认框
+			box.close();
+
+			List<Task> taskList = taskService.createTaskQuery().processVariableValueEquals("eventType", "Contract")
+					.processVariableValueEquals("eventId", new Integer(contract.getId()).toString()).list();
+			for (Task task : taskList) {
+				Map<String, String> processInsteanceVariables = new HashMap<>();
+				processInsteanceVariables.put("RejectedAction", "Delete");
+				taskService.setVariables(task.getId(), processInsteanceVariables);
+				taskService.setAssignee(task.getId(), getCurrentUser().getUserid());
+				taskService.complete(task.getId());
+			}
+
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("ContractAmend").latestVersion().singleResult();
+			if (taskList.size() == 0) {
+				Map<String, String> variables = new HashMap<String, String>();
+				variables.put("costCenter", contract.getCostCenter().getCostCenterCode());
+				variables.put("eventType", "Contract");
+				variables.put("eventAction", "Delete");
+				variables.put("eventUser", getCurrentUser().getUserid());
+				variables.put("eventId", new Integer(contract.getId()).toString());
+
+				ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(),
+						variables);
+			}
+
+			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+			ContractStatus cs = new ContractStatus();
+			cs.setId(8);
+			cs.setStatusName("Contract Cancel");
+			view.updateData(cs);
+
+		});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
+		UI.getCurrent().addWindow(box);
+	}
+	
 	// 编辑合同主信息
 	private void buildEditMainInfo() {
 
