@@ -610,45 +610,39 @@ public class IntentionApproveView extends CustomComponent {
 		traderLLabel.addStyleName("erp-form-control");
 		infoGrid.addComponent(traderLLabel, 5, 1);
 
-		// Offer Type
-		Label offerTypeLabel = new Label(StringConstants.Offer_Type);
-		offerTypeLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(offerTypeLabel, 0, 2);
-		offerTypeLLabel = new Label();
-		offerTypeLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(offerTypeLLabel, 1, 2);
 
 		// Offer Date
 		Label offerDateLabel = new Label(StringConstants.OFFER_DATE);
 		offerDateLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(offerDateLabel, 2, 2);
+		infoGrid.addComponent(offerDateLabel, 0, 2);
 		offerDateLLabel = new Label();
 		offerDateLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(offerDateLLabel, 3, 2);
+		infoGrid.addComponent(offerDateLLabel, 1, 2);
 
 		// Operation User
 		Label operationUserLabel = new Label(StringConstants.OPERATION_USER);
 		operationUserLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(operationUserLabel, 4, 2);
+		infoGrid.addComponent(operationUserLabel, 2, 2);
 		operationUserLLabel = new Label();
 		operationUserLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(operationUserLLabel, 5, 2);
+		infoGrid.addComponent(operationUserLLabel, 3, 2);
+		
 
 		// Payment Type
 		Label paymentTermLabel = new Label(StringConstants.Payment_Type);
 		paymentTermLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(paymentTermLabel, 0, 3);
+		infoGrid.addComponent(paymentTermLabel, 4, 2);
 		paymentTermLLabel = new Label();
 		paymentTermLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(paymentTermLLabel, 1, 3);
+		infoGrid.addComponent(paymentTermLLabel, 5, 2);
 
 		// Broker
 		Label brokerLabel = new Label(StringConstants.Broker);
 		brokerLabel.addStyleName("erp-control-label");
-		infoGrid.addComponent(brokerLabel, 2, 3);
+		infoGrid.addComponent(brokerLabel, 0, 3);
 		brokerLLabel = new Label();
 		brokerLLabel.addStyleName("erp-form-control");
-		infoGrid.addComponent(brokerLLabel, 3, 3);
+		infoGrid.addComponent(brokerLLabel, 1, 3,5,3);
 
 	}
 
