@@ -163,7 +163,7 @@ public class MainUI extends UI {
 				  return;
 			   }			
 			VaadinSession.getCurrent().setAttribute(User.class.getName(), user);
-			
+					
 			UserLogin userLogin = new UserLogin();
 			userLogin.setUser(user);
 			userLogin.setLogtime(new Date());

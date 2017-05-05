@@ -33,4 +33,6 @@ public interface PriceComponentDetailRepository
 	public PriceComponentDetail findByComponentNameAndComponentType(@Param("name") String name,@Param("item") Item item);
 
 	public Integer countByComponentType(Item priceType);
+
+	public List<PriceComponentDetail> findByComponentDetail(String componentDetail);
 }

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.bpt.entity.PriceComponentDetail;
 import com.bpt.entity.PriceComponentIndex;
+import com.bpt.entity.PriceIndex;
 import com.bpt.repository.PriceComponentIndexRepository;
 
 @Service
@@ -18,11 +19,14 @@ public class PriceComponentIndexService {
 	public void save(PriceComponentIndex index){
 		priceComponentIndexRepository.save(index);
 	}
-	
+
 	public List<PriceComponentIndex> findByPriceComponent(PriceComponentDetail deteil){
 		return priceComponentIndexRepository.findByPriceComponent(deteil);
 	}
 	public void delte(PriceComponentIndex index){
 		priceComponentIndexRepository.delete(index.getId());
 	}
+	public List<PriceComponentIndex> findByPriceComponentAndPriceIndex(PriceComponentDetail priceComponent,PriceIndex priceIndex){
+		return priceComponentIndexRepository.findByPriceComponentAndPriceIndex(priceComponent,priceIndex);
 	}
+}

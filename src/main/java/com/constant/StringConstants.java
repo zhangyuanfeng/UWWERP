@@ -1155,6 +1155,7 @@ public class StringConstants {
 	public static final String Process_Name = "Process Name";
 	public static final String Task_Id = "Task Id";
 	public static final String My_Submit_Task = "My Submitted Task";
+	public static final String Pending_Task = "Pending Task";
 	public static final String Pending_Action_List = "Pending Action List";
 	public static final String Export = "Export";
 	public static final String BalancePayment_Report = "BalancePayment Report";

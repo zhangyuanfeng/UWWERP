@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
+import com.bpt.entity.Contract;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
@@ -23,6 +24,8 @@ public interface ContractPaymentRepository extends CrudRepository<ContractPaymen
 	public String findPaymentRefById(Integer id);
 
 	public List<ContractPayment> findByPaymentStatus(Item status);
+	
+	public List<ContractPayment> findByContractId(Contract contract);
 
 	@Query("select SUM(amount) from ContractPayment o where o.lc = ?1")
 	public Double findTotalAmountByLC(Letterofcredit lc);

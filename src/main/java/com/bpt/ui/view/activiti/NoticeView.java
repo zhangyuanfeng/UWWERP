@@ -1,6 +1,7 @@
 package com.bpt.ui.view.activiti;
 
 import java.io.InputStream;
+import java.util.Date;
 import java.util.List;
 import org.activiti.engine.FormService;
 import org.activiti.engine.HistoryService;
@@ -34,6 +35,7 @@ import com.bpt.service.ContractPaymentService;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
+import com.bpt.service.LCResourceService;
 import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.image.ProcessInstanceImage;
@@ -92,6 +94,8 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 	@Autowired
 	private ItemService itemService;
 	@Autowired
+	private LCResourceService lcResourceService;
+	@Autowired
 	private ApplicationContext context;
 	private Label titleLabel;
 	private Button noticeBtn;
@@ -117,6 +121,7 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		lcResourceService = context.getBean(LCResourceService.class); 
 		initUI();
 		initEvent();
 	}
@@ -195,13 +200,22 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 				contractPayment.setContractId(payment.getContract());
 				contractPayment.setCounterparty(payment.getContract().getCounterpartyId());
 				contractPayment.setRequester(payment.getContract().getOperationUserId());
+				contractPayment.setCreateTime(new Date());
+				contractPayment.setCreateBy(payment.getContract().getOperationUserId());
+				contractPayment.setUpdateTime(new Date());
+				contractPayment.setUpdateBy(payment.getContract().getOperationUserId());
+				
 				// payment的状态
 				Item item = itemService.findById(ItemConstants.ITEM_PAYMENT_DRAFT);
 				contractPayment.setPaymentStatus(item);
 				// 截取LCNO
-				String lcNo = payment.getEventName().substring(22);
-				Letterofcredit lc = lcService.findByLcReference(lcNo);
-				contractPayment.setLc(lc);
+				List<Letterofcredit> LCValueList = lcResourceService.findLCByContract(payment.getContract());
+				
+				for(Letterofcredit lc:LCValueList){
+					if(payment.getEventName().contains(lc.getLcReference())){
+						contractPayment.setLc(lc);
+					}
+				}
 				// 进口合同paymentrole 进口默认为AP 出口默认是AR
 				if (payment.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
 					Item it = itemService.findById(ItemConstants.ITEM_COST_AP);
@@ -237,13 +251,7 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 		VerticalLayout documentInfo = buildDocumentInfo(processInstanceId);
 		documentInfoLayout.removeAllComponents();
 		documentInfoLayout.addComponent(documentInfo);
-		// 审批信息
-		HorizontalLayout approvalInfo = buildApprovalInfo(processInstanceId);
-		approvalInfoLayout.removeAllComponents();
-		approvalInfoLayout.addComponent(approvalInfo);
-
 		tabSheet.setSelectedTab(documentInfoLayout);
-
 	}
 
 	private CustomComponent buildOperationLayout() {
@@ -353,97 +361,6 @@ public class NoticeView extends CustomComponent implements BaseView, View {
 		return mainLayout;
 	}
 
-	// 审批历史
-	private HorizontalLayout buildApprovalInfo(String processInstanceId) {
-		HorizontalLayout mainLayout = new HorizontalLayout();
-		// mainLayout.addStyleName("erp-box-block erp-componentAutoHeight");
-		mainLayout.setSizeFull();
-		mainLayout.setSpacing(true);
-		mainLayout.removeAllComponents();
-		// 执行流程图
-		VerticalLayout imageContainer = new VerticalLayout();
-		imageContainer.setWidth("600");
-		// imageContainer.setHeight("500");
-		// imageContainer.addStyleName("erp-scrollable-y");
-		mainLayout.addComponent(imageContainer);
-		Image image = buildProcessInstanceImage(processInstanceId);
-		image.setWidth("100%");
-		imageContainer.addComponent(image);
-
-		// 审批信息
-		VerticalLayout tableContainer = new VerticalLayout();
-		tableContainer.setSizeFull();
-		mainLayout.addComponent(tableContainer);
-		mainLayout.setExpandRatio(tableContainer, 1.0f);
-		Table table = buildApprovalTable(processInstanceId);
-		tableContainer.addComponent(table);
-		tableContainer.setExpandRatio(table, 1.0f);
-		return mainLayout;
-	}
-
-	private Table buildApprovalTable(String processInstanceId) {
-
-		BeanItemContainer<ApprovalInfo> container = new BeanItemContainer<>(ApprovalInfo.class);
-
-		Table table = new Table();
-		table.removeAllItems();
-		table.setSizeFull();
-		table.addStyleName("erp-table erp-table-striped");
-		table.setWidth("100%");
-		table.setContainerDataSource(container);
-		table.setColumnHeader("taskId", StringConstants.Task_ID);
-		table.setColumnHeader("taskName", StringConstants.Task_Name);
-		table.setColumnHeader("result", StringConstants.Result);
-		table.setColumnHeader("memo", StringConstants.Comment);
-		table.setColumnHeader("userName", StringConstants.User_Name);
-		table.setColumnHeader("operationDate", StringConstants.DATE);
-
-		table.setVisibleColumns("taskId", "taskName", "result", "memo", "userName", "operationDate");
-		table.setPageLength(5);
-
-		List<HistoricTaskInstance> tasks = historyService.createHistoricTaskInstanceQuery()
-				.processInstanceId(processInstanceId).orderByExecutionId().asc().finished().list();
-		for (HistoricTaskInstance task : tasks) {
-
-			ApprovalInfo approvalInfo = new ApprovalInfo();
-			approvalInfo.setTaskId(task.getId());
-			approvalInfo.setTaskName(task.getName());
-			approvalInfo.setOperationDate(task.getEndTime());
-			approvalInfo.setUserName(task.getAssignee());
-
-			List<HistoricVariableInstance> variables = historyService.createHistoricVariableInstanceQuery()
-					.taskId(task.getId()).list();
-			for (HistoricVariableInstance historicVariableInstance : variables) {
-				String value = historicVariableInstance.getValue().toString();
-
-				switch (historicVariableInstance.getVariableName()) {
-				case "result":
-					approvalInfo.setResult(value);
-					break;
-				case "memo":
-					approvalInfo.setMemo(value);
-				default:
-					break;
-				}
-			}
-			container.addBean(approvalInfo);
-		}
-
-		return table;
-	}
-
-	// 生成流程图
-	private Image buildProcessInstanceImage(String processInstanceId) {
-		Command<InputStream> cmd = context.getBean(ProcessInstanceImage.class, processInstanceId);
-
-		Image image = new Image("", new StreamResource(new StreamSource() {
-			@Override
-			public InputStream getStream() {
-				return managementService.executeCommand(cmd);
-			}
-		}, ""));
-		return image;
-	}
 
 	@Override
 	public void enter(ViewChangeEvent event) {

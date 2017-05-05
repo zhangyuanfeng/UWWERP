@@ -1,6 +1,8 @@
 package com.bpt.ui.view.home;
 
 
+import java.util.Date;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -31,24 +33,29 @@ public class HomeView extends TabSheet implements BaseView {
 	public HomeView(@Autowired ApplicationContext context) {
 		//this.context = context;
 		setSizeFull();
-		
-		
+				
 		addStyleName("erp-tabs2");
 		PendingApproveSheet = context.getBean(PendingApproveView.class);
 		addTab(PendingApproveSheet);
 		
 		mySubmitTaskView = context.getBean(MySubmitTaskView.class);
 		addTab(mySubmitTaskView);
-
+		
 		myRejectTaskView = context.getBean(MyRejectTaskView.class);
 		addTab(myRejectTaskView);
 
-
+		
 		this.addSelectedTabChangeListener(new TabSheet.SelectedTabChangeListener() {
 			public void selectedTabChange(SelectedTabChangeEvent event) {
-				//TabSheet tabsheet = event.getTabSheet();
-				PendingApproveSheet.refresh();
-				mySubmitTaskView.refresh();
+				TabSheet tabsheet = event.getTabSheet();
+				String caption = tabsheet.getSelectedTab().getCaption();
+				if(caption.equalsIgnoreCase(StringConstants.Pending_Task)){
+					PendingApproveSheet.refresh();
+				}else if(caption.equalsIgnoreCase(StringConstants.My_Submit_Task)){
+					mySubmitTaskView.refresh();
+				}else if(caption.equalsIgnoreCase(StringConstants.My_Reject_Task)){
+					myRejectTaskView.refresh();
+				}
 			}
 		});
 		
@@ -57,8 +64,6 @@ public class HomeView extends TabSheet implements BaseView {
 	public void init() {
 		setSizeFull();	
 		addStyleName("erp-tabs2");
-		
-
 	}
 	
 

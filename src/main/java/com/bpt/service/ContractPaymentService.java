@@ -38,7 +38,9 @@ public class ContractPaymentService {
 	}
 
 	public List<ContractPayment> findByContract(Contract contract) {
-		return contractPaymentDetailRepository.findContractPaymentByContract(contract);
+		List<ContractPayment> list = contractPaymentDetailRepository.findContractPaymentByContract(contract);
+		list.addAll(contractPaymentRepository.findByContractId(contract));
+		return list;
 	}
 
 	public List<ContractPayment> findByPaymentStatus(Item status) {

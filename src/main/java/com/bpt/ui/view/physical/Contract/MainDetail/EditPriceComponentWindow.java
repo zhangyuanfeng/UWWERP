@@ -13,11 +13,13 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.entity.PriceComponentDetail;
+import com.bpt.entity.PriceComponentIndex;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourcePriceQp;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
 import com.bpt.service.PriceComponentDetailService;
+import com.bpt.service.PriceComponentIndexService;
 import com.bpt.service.PriceIndexService;
 import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.view.physical.Contract.ContractDetail;
@@ -49,6 +51,8 @@ public class EditPriceComponentWindow extends Window {
 	private PriceComponentDetailService priceComponentDetailService;
 
 	private PriceIndexService priceComponentService;
+
+	private PriceComponentIndexService priceComponentIndexService;
 
 	private boolean newItem;
 
@@ -95,6 +99,7 @@ public class EditPriceComponentWindow extends Window {
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
 		itemService = context.getBean(ItemService.class);
 		priceComponentService = context.getBean(PriceIndexService.class);
+		priceComponentIndexService = context.getBean(PriceComponentIndexService.class);
 
 		Panel panel = new Panel();
 		VerticalLayout mainLayout = new VerticalLayout();
@@ -132,7 +137,7 @@ public class EditPriceComponentWindow extends Window {
 		PriceFormulaValue.setEnabled(false);
 		PriceFormulaValue.setWidth("500");
 		gridLayout.addComponent(PriceFormulaValue, 1, 1);
-
+		// 价格公式的值改变事件
 		PriceFormulaValue.addValueChangeListener(e -> {
 			try {
 				PriceFormulaValue.validate();
@@ -143,8 +148,12 @@ public class EditPriceComponentWindow extends Window {
 				submitButton.setEnabled(false);
 			}
 
-			if (PriceFormulaValue.getValue() != null)
+			if (PriceFormulaValue.getValue() != null){
+
+				// 1.解析价格公式。
 				rebuildQPtable();
+
+			}
 		});
 
 		Button EdidFormula = new Button(StringConstants.EDIT);
@@ -235,7 +244,7 @@ public class EditPriceComponentWindow extends Window {
 		submitButton.addClickListener(e -> {
 
 			submitButton.setEnabled(false);
-			
+
 			try {
 				ComponentNameValue.validate();
 				PriceFormulaValue.validate();
@@ -247,9 +256,9 @@ public class EditPriceComponentWindow extends Window {
 				PriceFormulaValue.setValidationVisible(true);
 				uomTypeValue.setValidationVisible(true);
 				PrecisionValue.setValidationVisible(true);
-				
+
 				submitButton.setEnabled(true);
-				
+
 				return ;
 			}
 
@@ -261,9 +270,9 @@ public class EditPriceComponentWindow extends Window {
 
 			if(uomTypeValue.getValue() != null)
 				contractResourcePrice.setUomType((Item) uomTypeValue.getValue());
-			
+
 			contractResourcePrice.setPrecision(new Integer(PrecisionValue.getValue()));
-			
+
 			// if(contractResourcePrice.getContractResource().getId()==null){
 			// contractResourcePrice.setContractResource(null);
 			// }
@@ -290,7 +299,7 @@ public class EditPriceComponentWindow extends Window {
 				DateField startDate = (DateField) (item.getItemProperty("dateStart").getValue());
 				DateField endDate = (DateField) (item.getItemProperty("dateEnd").getValue());
 				TextField precisionValue = (TextField) (item.getItemProperty("precision").getValue());
-				
+
 				try {
 					periodTypeValue.validate();
 					precisionValue.validate();
@@ -298,9 +307,9 @@ public class EditPriceComponentWindow extends Window {
 					NotificationUtil.show(invalidValueException.getMessage());
 					periodTypeValue.setValidationVisible(true);
 					precisionValue.setValidationVisible(true);
-					
+
 					submitButton.setEnabled(true);
-					
+
 					return ;
 				}
 
@@ -342,12 +351,12 @@ public class EditPriceComponentWindow extends Window {
 
 			if (contractResourcePrice.getPriceType().getName().equals("Provisional Price")) {
 				view.getMainSheet().getAddShipPartyWindow()
-						.refreshProvisionalPriceTable(contractResource.getContractResourcePrices());
+				.refreshProvisionalPriceTable(contractResource.getContractResourcePrices());
 			}
 			//
 			if (contractResourcePrice.getPriceType().getName().equals("Final Price")) {
 				view.getMainSheet().getAddShipPartyWindow()
-						.refreshFinalPriceTable(contractResource.getContractResourcePrices());
+				.refreshFinalPriceTable(contractResource.getContractResourcePrices());
 			}
 
 			close();
@@ -433,7 +442,7 @@ public class EditPriceComponentWindow extends Window {
 			Label priceIndexName = new Label(elementData.getPriceIndexNameId().getComponentCode());
 			TextField precision = new TextField();
 			precision.setRequired(true);
-	        precision.setRequiredError("The Precision can not be null.");
+			precision.setRequiredError("The Precision can not be null.");
 			precision.addValidator(new RegexpValidator("^\\d{1,10}$", "The Precision is a positive integer."));
 			if (elementData.getPrecisionValue() != null)
 				precision.setValue(elementData.getPrecisionValue().toString());
@@ -450,7 +459,7 @@ public class EditPriceComponentWindow extends Window {
 
 			ComboBox periodTypeValue = new ComboBox();
 			periodTypeValue.setRequired(true);
-	        periodTypeValue.setRequiredError("The QP Type can not be null.");
+			periodTypeValue.setRequiredError("The QP Type can not be null.");
 			ItemGroup periodTypeValueGroup = new ItemGroup();
 			periodTypeValueGroup.setId(ItemConstants.GROUP_QUOTATION_PERIOD_TYPE);
 			List<Item> periodTypeValueList = itemService.findByItemGroup(periodTypeValueGroup);
@@ -460,17 +469,17 @@ public class EditPriceComponentWindow extends Window {
 			periodTypeValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 			periodTypeValue.setItemCaptionPropertyId("name");
 			periodTypeValue.setValue(elementData.getPeriodTypeId());
-			
+
 			periodTypeValue.addValueChangeListener(e -> {
-	            try {
-	               periodTypeValue.validate();
-	               submitButton.setEnabled(true);
-	            } catch (InvalidValueException invalidValueException) {
-	               NotificationUtil.show(invalidValueException.getMessage());
-	               periodTypeValue.setValidationVisible(true);
-	               submitButton.setEnabled(false);
-	            }
-	         });
+				try {
+					periodTypeValue.validate();
+					submitButton.setEnabled(true);
+				} catch (InvalidValueException invalidValueException) {
+					NotificationUtil.show(invalidValueException.getMessage());
+					periodTypeValue.setValidationVisible(true);
+					submitButton.setEnabled(false);
+				}
+			});
 
 			ComboBox referenceEventValue = new ComboBox();
 			ItemGroup referenceEventValueGroup = new ItemGroup();
@@ -675,6 +684,33 @@ public class EditPriceComponentWindow extends Window {
 		container.clear();
 		container.addAll(newContainer);
 
+		/*  BE-654
+		 *  给 UOM 和 Precision 以及每一个Price Index的 Precision 赋默认值。
+		 */
+		List<PriceComponentDetail> list = priceComponentDetailService.findByComponentDetail(PriceFormulaValue.getValue());
+
+		if(list.size()>0){
+			PriceComponentDetail detail = list.get(0);
+			// 给 UOM 和 Precision 赋默认值
+			if(detail.getUom()!=null){
+				uomTypeValue.setValue(detail.getUom());
+			}
+			if(detail.getPrecisionValue()!=null){
+				PrecisionValue.setValue(detail.getPrecisionValue().toString());
+			}
+			// 给Price Index的 Precision 赋默认值
+			for(ResourcePriceQp qp :container){
+				if(qp.getPrecisionValue()==null || qp.getPrecisionValue().equals("")){
+					List<PriceComponentIndex> Indexlist = priceComponentIndexService.findByPriceComponentAndPriceIndex(detail, qp.getPriceIndexNameId());
+					if(Indexlist.size()>0){
+						PriceComponentIndex index = Indexlist.get(0);
+						qp.setPrecisionValue(index.getPrecisionValue());
+					}
+					
+				}
+			}
+		}
+        
 		if (tableupdate) {
 			updatePriceQP = true;
 			refreshQPTable();

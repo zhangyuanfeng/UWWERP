@@ -1,6 +1,7 @@
 package com.bpt.ui.view.home;
 
 
+import java.util.Date;
 import java.util.List;
 import java.util.Vector;
 import org.activiti.engine.FormService;
@@ -99,6 +100,9 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 	}
     
 	public void init() {
+		
+		System.out.println("Start Submit Task Page"+new Date());
+		
 		setSizeFull();
 		
 		container = new BeanItemContainer<TaskRespond>(TaskRespond.class);
@@ -120,14 +124,14 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 		contentLayout.setSizeFull();
 		mainLayout.addComponent(contentLayout);
 		mainLayout.setExpandRatio(contentLayout,1f);
-		
+
 		//筛选功能的表格布局
 		PagedFilterTable<IndexedContainer> table = buildPagedFilterTable();
 		table.setSizeFull();
 
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table,1f);
-		refreshPendingList();
+		//refreshPendingList();
 		// 添加主菜单
 
 	}
@@ -147,7 +151,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 		table.setColumnCollapsingAllowed(true);
 		
 		List<Task> taskList=taskService.createTaskQuery().list();	
-		getTaskRespondList(taskList);
+		//getTaskRespondList(taskList);
 		table.setContainerDataSource(container);
 		
 		table.setColumnHeader("taskId",StringConstants.Task_Id);
@@ -166,7 +170,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 		    	Button approve = new Button("View"); 
 		    	approve.addStyleName("erp-txt-blue link");
 		    	approve.addClickListener(e->{
-		    		Task elementData=taskService.createTaskQuery().taskId(taskRespond.getTaskId()).orderByTaskId().desc().singleResult();
+		    			Task elementData=taskService.createTaskQuery().taskId(taskRespond.getTaskId()).orderByTaskId().desc().singleResult();
 			    		UI.getCurrent().getNavigator().navigateTo(TaskView.TASK_VIEW);
 			    		TaskView view = (TaskView) UI.getCurrent().getNavigator().getCurrentView();
 			    		view.initData(elementData);
@@ -184,6 +188,7 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 	
 	@Override
 	public void enter(ViewChangeEvent event) {
+		System.out.println("Enter Submit Task");
 		refreshPendingList();
 	}
 	
@@ -216,45 +221,21 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 	    	String costType = (String) taskService.getVariable(task.getId(), "eventType");  	    	
 	    	String refNo = "";
 	    	
-	    	if(costType.equals("Contract")){  		
-	    		Contract contract = contractService.findById(NumberUtils.parseInt(costId));
-		        if(contract !=null){
-		        	refNo = contract.getContractId();
-		        }
-	    	}
-	    	
-	    	if(costType.equals("ComodityCost")||costType.equals("Cost")){
-	    		
-	    		ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
-		        if(contractCost !=null){
-		        	refNo = contractCost.getContract().getContractId();
-		        }
-	    	}
-	    	
-	    	if(costType.equals("LC")){
-	    		
-	    		/*Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
-		        if(contractCost !=null){
-		        	refNo = contractCost.getLcReference();
-		        }*/
-	    		refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
-	    	}
-
-	    	if(costType.equals("Payment")){
-	    		ContractPayment payment = contractPaymentService
-						.findById(NumberUtils.parseInt(costId));
-		        if(payment !=null){
-		        	refNo = payment.getPaymentRef();
-		        }
-	    	}
-	    	
-	    	if(costType.equals("Invoice")){
-	    		ContractInvoice invoice = contractInvoiceService
-						.findById(NumberUtils.parseInt(costId));
-		        if(invoice !=null){
-		        	refNo = invoice.getInvoiceRef();
-		        }
-	    	}
+			if (costType.equals("Contract")) {
+				refNo = contractService.findContractIdById(NumberUtils.parseInt(costId));
+			} else if (costType.equals("ComodityCost") || costType.equals("Cost")) {
+				ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
+				if (contractCost != null) {
+					refNo = contractCost.getContract().getContractId();
+				}
+			} else if (costType.equals("LC")) {
+				refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
+			} else if (costType.equals("Payment")) {
+				refNo = contractPaymentService.findPaymentRefById(NumberUtils.parseInt(costId));
+			} else if (costType.equals("Invoice")) {
+				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
+			} 
+			taskRespond.setTaskRef(refNo);
 			taskRespond.setTaskRef(refNo);
 			
 			//taskTime

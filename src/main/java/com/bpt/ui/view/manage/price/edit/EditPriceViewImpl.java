@@ -201,7 +201,6 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 				PriceComponentIndex elementData = (PriceComponentIndex) itemId;
 				TextField precisionTxtValue = new TextField();
 				if(elementData.getPrecisionValue()!=null && !elementData.getPrecisionValue().equals("")){
-				System.out.println("不为空");
 					precisionTxtValue.setValue(elementData.getPrecisionValue().toString());
 				}
 				// 精确度的 
@@ -368,7 +367,13 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 			precisionName.setValue(priceComponentDetail.getPrecisionValue().toString());
 		if(priceComponentDetail.getUom()!=null)
 			uomBox.setValue(priceComponentDetail.getUom());
-
+		
+		
+		List<PriceComponentIndex> list= priceComponentIndexService.findByPriceComponent(priceComponentDetail);
+		priceComponentIndexs.clear();
+		priceComponentIndexs.addAll(list);
+		indexContainer.removeAllItems();
+		indexContainer.addAll(priceComponentIndexs);
 	}
 
 	@Override

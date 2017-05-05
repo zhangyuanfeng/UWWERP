@@ -210,45 +210,21 @@ public class MyRejectTaskView extends CustomComponent implements BaseView,LCFina
 	    	String costType = (String) runtimeService.getVariable(execEntity.getId(), "eventType");  	    	
 	    	String refNo = "";
 	    	
-	    	if(costType.equals("Contract")){  		
-	    		Contract contract = contractService.findById(NumberUtils.parseInt(costId));
-		        if(contract !=null){
-		        	refNo = contract.getContractId();
-		        }
-	    	}
-	    	
-	    	if(costType.equals("ComodityCost")||costType.equals("Cost")){
-	    		
-	    		ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
-		        if(contractCost !=null){
-		        	refNo = contractCost.getContract().getContractId();
-		        }
-	    	}
-	    	
-	    	if(costType.equals("LC")){
-	    		
-	    		/*Letterofcredit contractCost = lcService.findById(NumberUtils.parseInt(costId));
-		        if(contractCost !=null){
-		        	refNo = contractCost.getLcReference();
-		        }*/
-	    		refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
-	    	}
-
-	    	if(costType.equals("Payment")){
-	    		ContractPayment payment = contractPaymentService
-						.findById(NumberUtils.parseInt(costId));
-		        if(payment !=null){
-		        	refNo = payment.getPaymentRef();
-		        }
-	    	}
-	    	
-	    	if(costType.equals("Invoice")){
-	    		ContractInvoice invoice = contractInvoiceService
-						.findById(NumberUtils.parseInt(costId));
-		        if(invoice !=null){
-		        	refNo = invoice.getInvoiceRef();
-		        }
-	    	}
+			if (costType.equals("Contract")) {
+				refNo = contractService.findContractIdById(NumberUtils.parseInt(costId));
+			} else if (costType.equals("ComodityCost") || costType.equals("Cost")) {
+				ContractCost contractCost = contractCostService.findById(NumberUtils.parseInt(costId));
+				if (contractCost != null) {
+					refNo = contractCost.getContract().getContractId();
+				}
+			} else if (costType.equals("LC")) {
+				refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
+			} else if (costType.equals("Payment")) {
+				refNo = contractPaymentService.findPaymentRefById(NumberUtils.parseInt(costId));
+			} else if (costType.equals("Invoice")) {
+				refNo = contractInvoiceService.findInvoiceRefById(NumberUtils.parseInt(costId));
+			} 
+			
 			taskRespond.setTaskRef(refNo);
 			
 			taskRespond.setTaskTime(task.getCreateTime());

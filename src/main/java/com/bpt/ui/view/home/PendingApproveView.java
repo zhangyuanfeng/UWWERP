@@ -1,5 +1,6 @@
 package com.bpt.ui.view.home;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Vector;
 import org.activiti.engine.FormService;
@@ -276,8 +277,6 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 					refNo = contractCost.getContract().getContractId();
 				}
 			} else if (costType.equals("LC")) {
-				// refNo =
-				// lcService.findLcReferenceById(NumberUtils.parseInt(costId));
 				refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
 			} else if (costType.equals("Payment")) {
 				refNo = contractPaymentService.findPaymentRefById(NumberUtils.parseInt(costId));
@@ -289,7 +288,6 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			}
 			taskRespond.setTaskRef(refNo);
 			/*-----------------------------------------------------------------------*/
-
 			// taskTime
 			taskRespond.setTaskTime(task.getCreateTime());
 			// submitBy
