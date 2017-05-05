@@ -106,4 +106,5 @@ public class ResourceComponentService {
 	public void deleteByBl(Ladingbill bl){
 		resourceComponentRepository.deleteByBl(bl);
 	}
+	
 }

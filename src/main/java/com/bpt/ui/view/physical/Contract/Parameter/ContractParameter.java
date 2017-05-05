@@ -14,16 +14,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
+import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.PriceComponentService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
+import com.bpt.ui.component.MessageBox;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
@@ -35,6 +38,7 @@ import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
+import com.vaadin.ui.UI;
 
 @SuppressWarnings("serial")
 @Component
@@ -54,6 +58,8 @@ public class ContractParameter extends CustomComponent {
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private ResourceComponentService resourceComponentService;
+	@Autowired
+	private CommodityTypicalValueService commodityTypicalValueService;
 
 	private BeanItemContainer<ResourceComponent> container;
 	// 资源组成
@@ -140,7 +146,7 @@ public class ContractParameter extends CustomComponent {
 		panel.addHeaderComponents(save);
 
 		// add按钮
-		addOneRow = new Button(StringConstants.ADD_COMPANY);
+		addOneRow = new Button(StringConstants.Add_Component);
 		addOneRow.addStyleName("erp-btn erp-primary");
 		panel.addBottomComponents(addOneRow, null);
 
@@ -199,6 +205,7 @@ public class ContractParameter extends CustomComponent {
 		table.setColumnHeader("value", StringConstants.Contract_Value);
 		table.setColumnHeader("minValue", StringConstants.Min_Value);
 		table.setColumnHeader("maxValue", StringConstants.Max_Value);
+		table.setColumnHeader("action", StringConstants.ACTION);
 
 		table.addGeneratedColumn("priceIndex", new ColumnGenerator() {
 
@@ -309,11 +316,72 @@ public class ContractParameter extends CustomComponent {
 			}
 		});
 
-		table.setVisibleColumns("priceIndex", "value", "minValue", "maxValue");
+		table.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ResourceComponent resourceComponent = (ResourceComponent) itemId;
+				Button deleteBtn = new Button(StringConstants.DELETE);
+				deleteBtn.addStyleName("erp-btn erp-dark");
+				deleteBtn.addClickListener(e -> {
+					UI.getCurrent().addWindow(buildDeleteMessageBox(resourceComponent));
+				});
+
+				return deleteBtn;
+			}
+
+			private MessageBox buildDeleteMessageBox(ResourceComponent resourceComponent) {
+				MessageBox box = new MessageBox();
+				box.setBtnConfirmIcon();
+				box.setInfo("Are you sure you want to delete ?");
+				box.setYesBtnEvent(e -> {
+					deleteParameter(resourceComponent,box);
+				});
+				box.setNoBtnEvent(e -> {
+					box.close();
+				});
+				return box;
+			}
+
+			
+		});
+
+		table.setVisibleColumns("priceIndex", "value", "minValue", "maxValue", "action");
 
 		return table;
 	}
 
+	public void deleteParameter(ResourceComponent resourceComponent,MessageBox box) {
+		/* 删除记录 */
+		if (resourceComponent.getPriceComponent() != null) {
+			String cpName = resourceComponent.getPriceComponent().getComponentName();
+			if (resourceComponent.getId() != null) {
+				//判断此删除对象在典型值表中有无数据，存在即不能被删除
+				CommodityTypicalValue commodityTypicalValue = commodityTypicalValueService
+						.findByCommodityAndPriceComponent(resourceComponent.getContractresource().getCommodity(), resourceComponent.getPriceComponent());
+				if (commodityTypicalValue != null || cpName.equals("WMT") || cpName.equals("MT")
+						|| cpName.equals("DMT")) {
+					NotificationUtil.error("Contract initial value cannot be deleted");
+					box.close();
+					return;
+				} else {
+					resourceComponentService.delete(resourceComponent);
+					resourceParameter.initData(resource);
+					box.close();
+				}
+			} else {
+				resourceParameter.initData(resource);
+				box.close();
+			}
+
+		} else {
+			resourceParameter.initData(resource);
+			box.close();
+		}
+
+	}
+	
+	
 	public void initData(Contractresource resource) {
 		this.resource = resource;
 		setPanelCaption(resource);

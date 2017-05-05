@@ -237,7 +237,7 @@ public class AddContractPaymentDetailWindow extends Window {
 
 		mainLayout.addComponent(table);
 		// 提交
-		submit = new Button("Submit");
+		submit = new Button(StringConstants.SUBMIT);
 		submit.addStyleName("erp-btn erp-dark");
 		//submit.setWidth("100px");
 
