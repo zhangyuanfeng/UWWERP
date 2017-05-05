@@ -67,11 +67,13 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 	private List<ResourcePriceQp> container;
 	private BeanItemContainer<PriceComponentIndex> indexContainer;
 	private List<PriceComponentIndex> priceComponentIndexs  = new Vector();
+	
 	public EditPriceViewImpl(@Autowired ApplicationContext context){
 		this.context=context;
 		initUI();
 		initEvent();
-		presenter=context.getBean(EditPricePresenter.class,this);			
+		presenter=context.getBean(EditPricePresenter.class,this);	
+		this.priceComponentDetail =presenter.getPriceComponentDetail();
 	}
 
 	private void initUI(){
@@ -215,15 +217,19 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 		table.setPageLength(table.getItemIds().size());
 		formLayout.addComponent(table);
 
+		rebuildQPtable();
+		
 		setCompositionRoot(mainLayout);
 
 	}
 
 	private void initEvent(){
+		
 		componentDetail.addValueChangeListener(e ->{
 			if (componentDetail.getValue() != null)
 				rebuildQPtable();
 		});
+		
 		// 返回
 		back.addClickListener(e -> {
 			back();
@@ -240,7 +246,7 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 				return;
 			}
 
-			PriceComponentDetail priceComponentDetail=presenter.getPriceComponentDetail();
+			priceComponentDetail =presenter.getPriceComponentDetail();
 			priceComponentDetail.setComponentType((Item) componentTypeBox.getValue());
 			priceComponentDetail.setComponentName(componentName.getValue());
 			priceComponentDetail.setComponentDetail(componentDetail.getValue());
@@ -283,6 +289,7 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 			UI.getCurrent().addWindow(window);
 		});
 	}
+	
 	private void rebuildQPtable() {
 
 		StringTokenizer st = new StringTokenizer(componentDetail.getValue(), "(,)+-*/");
@@ -307,10 +314,16 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 		}
 
 		priceComponentIndexs.clear();
-		for (PriceIndex component : PriceComponentList) {			
+		
+		for (PriceIndex component : PriceComponentList) {		
 			PriceComponentIndex newIndex = new PriceComponentIndex();
 			newIndex.setPriceIndex(component);
+			priceComponentDetail =presenter.getPriceComponentDetail();
 			newIndex.setPriceComponent(priceComponentDetail);
+			List<PriceComponentIndex> oldIndexs = priceComponentIndexService.findByPriceComponentAndPriceIndex(priceComponentDetail, component);
+			if(oldIndexs.size() > 0){
+				newIndex.setPrecisionValue(oldIndexs.get(0).getPrecisionValue());
+			}
 			priceComponentIndexs.add(newIndex);
 		}
 

@@ -283,6 +283,7 @@ public class CreatePriceWindowImpl  extends Window implements CreatePriceWindow{
 		}
 
 		priceComponentIndexs.clear();
+		
 		for (PriceIndex component : PriceComponentList) {			
 			PriceComponentIndex newIndex = new PriceComponentIndex();
 			newIndex.setPriceIndex(component);
