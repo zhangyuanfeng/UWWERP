@@ -8,16 +8,18 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 public class NodeCard extends CustomComponent {
 
-	public NodeCard(String... strings) {
+	public NodeCard(boolean isShow, String... strings) {
 		VerticalLayout mainLayout = new VerticalLayout();
 
 		for (String string : strings) {
 			Label label = new Label();
 			label.setValue(string);
 			mainLayout.addComponent(label);
-			mainLayout.setComponentAlignment(label, Alignment.TOP_CENTER);
+			mainLayout.setComponentAlignment(label, Alignment.MIDDLE_CENTER);
 		}
-
+		if (isShow) {
+			addStyleName("erp-customCardView-item erp-process-card");
+		}
 		setCompositionRoot(mainLayout);
 	}
 }
