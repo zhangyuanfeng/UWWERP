@@ -27,7 +27,9 @@ import com.bpt.ui.component.ERPPanel;
 import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
+import com.vaadin.data.Validator.InvalidValueException;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.data.validator.RegexpValidator;
 import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -85,6 +87,7 @@ public class ContractParameter extends CustomComponent {
 	private void initEvent() {
 		// 保存
 		save.addClickListener(e -> {
+			
 			for (ResourceComponent rresourceComponent : resourceComponents) {
 				if (rresourceComponent.getValue() == null) {
 					rresourceComponent.setValue(0D);
@@ -257,13 +260,23 @@ public class ContractParameter extends CustomComponent {
 				if (resourceComponent.getValue() != null) {
 					valueTextField.setValue(resourceComponent.getValue().toString());
 				}
+				valueTextField.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+						"The Contract Value is a Double and has 1-3 decimal places."));
 				valueTextField.addValueChangeListener(e -> {
-					String text = valueTextField.getValue().trim();
-					if (text.isEmpty()) {
-						resourceComponent.setValue(0D);
-					} else {
-						resourceComponent.setValue(Double.parseDouble(text));
+					try {
+						valueTextField.validate();
+						String text = valueTextField.getValue().trim();
+						if (text.isEmpty()) {
+							resourceComponent.setValue(0D);
+						} else {
+							resourceComponent.setValue(Double.parseDouble(text));
+						}
+						save.setEnabled(true);
+					} catch (InvalidValueException invalidValueException) {
+						NotificationUtil.error(invalidValueException.getMessage());
+						save.setEnabled(false);
 					}
+
 				});
 				return valueTextField;
 			}
@@ -277,12 +290,22 @@ public class ContractParameter extends CustomComponent {
 				if (resourceComponent.getMinValue() != null) {
 					minValueTextField.setValue(resourceComponent.getMinValue().toString());
 				}
+				minValueTextField.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+						"The Min Value is a Double and has 1-3 decimal places."));
+
 				minValueTextField.addValueChangeListener(e -> {
-					String text = minValueTextField.getValue().trim();
-					if (text.isEmpty()) {
-						resourceComponent.setMinValue(null);
-					} else {
-						resourceComponent.setMinValue(Double.parseDouble(text));
+					try {
+						minValueTextField.validate();
+						String text = minValueTextField.getValue().trim();
+						if (text.isEmpty()) {
+							resourceComponent.setMinValue(null);
+						} else {
+							resourceComponent.setMinValue(Double.parseDouble(text));
+						}
+						save.setEnabled(true);
+					} catch (InvalidValueException invalidValueException) {
+						NotificationUtil.error(invalidValueException.getMessage());
+						save.setEnabled(false);
 					}
 				});
 				return minValueTextField;
@@ -297,16 +320,27 @@ public class ContractParameter extends CustomComponent {
 				if (resourceComponent.getMaxValue() != null) {
 					maxValueTextField.setValue(resourceComponent.getMaxValue().toString());
 				}
+				maxValueTextField.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
+						"The Max Value is a Double and has 1-3 decimal places."));
+
 				maxValueTextField.addValueChangeListener(e -> {
-					String text = maxValueTextField.getValue().trim();
-					if (text.isEmpty()) {
-						resourceComponent.setMaxValue(null);
-					} else {
-						resourceComponent.setMaxValue(Double.parseDouble(text));
+					try {
+						maxValueTextField.validate();
+						String text = maxValueTextField.getValue().trim();
+						if (text.isEmpty()) {
+							resourceComponent.setMaxValue(null);
+						} else {
+							resourceComponent.setMaxValue(Double.parseDouble(text));
+						}
+						save.setEnabled(true);
+					} catch (InvalidValueException invalidValueException) {
+						NotificationUtil.error(invalidValueException.getMessage());
+						save.setEnabled(false);
 					}
 				});
 				return maxValueTextField;
 			}
+
 		});
 
 		table.setVisibleColumns("priceIndex", "value", "minValue", "maxValue");
