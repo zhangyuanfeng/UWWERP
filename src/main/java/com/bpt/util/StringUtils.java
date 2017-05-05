@@ -155,16 +155,16 @@ public abstract class StringUtils {
 		Pattern pr = Pattern.compile("[：、，；。:,;]");
 		Matcher m = pr.matcher(sinput);
 
-		String stemp = m.replaceAll(" ");
+		String stemp = m.replaceAll(",");
 
 		// 移除开头、结尾空白字符，如空格、制表符、换行符、中文全角空格等
-		Pattern ps = Pattern.compile("(^\\s+)|(\\s+$)");
+		Pattern ps = Pattern.compile("(^,+)|(,+$)");
 		m = ps.matcher(stemp);
 
 		stemp = m.replaceAll("");
 
 		// 间隔符以单角,代替
-		Pattern p = Pattern.compile("\\s+");
+		Pattern p = Pattern.compile(",+");
 		m = p.matcher(stemp);
 
 		stemp = m.replaceAll(",");

@@ -213,11 +213,11 @@ public class ApproveFile {
 				break;
 			case "CFR" :
 				if (!StringUtils.isTrimEmpty(contractresource.getIncoterms().getName()))
-					main.put("${incoterms}", contractresource.getIncoterms().getName() + " " + StringUtils.ObjectToString(BL.getDischargePort().getName()));
+					main.put("${incoterms}", contractresource.getIncoterms().getName() + " " + StringUtils.ObjectToString(main.get("${dischargePort}")));
 				break;
 			case "CIF" :
 				if (!StringUtils.isTrimEmpty(contractresource.getIncoterms().getName()))
-					main.put("${incoterms}", contractresource.getIncoterms().getName() + " " + StringUtils.ObjectToString(BL.getDischargePort().getName()));
+					main.put("${incoterms}", contractresource.getIncoterms().getName() + " " + StringUtils.ObjectToString(main.get("${dischargePort}")));
 				break;
 			default :
 				break ;
