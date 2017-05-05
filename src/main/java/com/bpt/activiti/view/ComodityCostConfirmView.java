@@ -4,12 +4,17 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.util.Iterator;
 import java.util.List;
+import java.util.StringTokenizer;
+import java.util.Vector;
+import java.util.regex.Pattern;
+
 import org.activiti.engine.FormService;
 import org.activiti.engine.RepositoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import com.bpt.entity.ContractCost;
+import com.bpt.entity.ContractCostPriceDetail;
 import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
@@ -17,6 +22,7 @@ import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.User;
 import com.bpt.service.CommodityTypicalValueService;
+import com.bpt.service.ContractCostPriceDetailService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
@@ -64,6 +70,7 @@ public class ComodityCostConfirmView extends CustomComponent {
 	private Table componenttable;
 
 	private Table pricetable;
+	private Table changedValueTable;
 
 	private Label QuantityPeriodLabel;
 
@@ -78,6 +85,8 @@ public class ComodityCostConfirmView extends CustomComponent {
 	private Double amount;
 	
 	private ContractCost contractCost;
+	
+	private ContractCostPriceDetailService contractCostPriceDetailService;
 
 	private ContractresourceService contractresourceService;
 
@@ -131,6 +140,8 @@ public class ComodityCostConfirmView extends CustomComponent {
 		expressionCalculateService = context.getBean(ExpressionCalculateService.class);
 
 		contractCostService = context.getBean(ContractCostService.class);
+		
+		contractCostPriceDetailService = context.getBean(ContractCostPriceDetailService.class);
 
 		repositoryService = context.getBean(RepositoryService.class);
 
@@ -272,6 +283,28 @@ public class ComodityCostConfirmView extends CustomComponent {
 		pricetable.addContainerProperty("action", Button.class, null);
 
 		mainLayout.addComponent(pricetable);
+		
+		changedValueTable = new Table();
+		changedValueTable.setWidth("100%");
+		changedValueTable.setCaption("The changed value of Price Index");
+		
+		changedValueTable.addStyleName("erp-table erp-table-striped erp-mb-10");
+		
+		changedValueTable.setColumnHeader("ComponentName", StringConstants.COMPONENT_NAME);
+		changedValueTable.setColumnHeader("IndexName", StringConstants.Index_Name);
+		changedValueTable.setColumnHeader("IndexValue", "Cal. Value");
+		changedValueTable.setColumnHeader("ActualValue", "Actual Value");
+		
+		changedValueTable.addStyleName("components-inside");
+
+		changedValueTable.addContainerProperty("ComponentName", Label.class, null);
+		changedValueTable.addContainerProperty("IndexName", Label.class, null);
+		changedValueTable.addContainerProperty("IndexValue", Label.class, null);
+		changedValueTable.addContainerProperty("ActualValue", Label.class, null);
+		
+		changedValueTable.setVisibleColumns("ComponentName", "IndexName", "IndexValue", "ActualValue");
+		
+		mainLayout.addComponent(changedValueTable);
 
 		TotalPrice = new Label();
 		TotalPrice.setWidth("100%");
@@ -366,6 +399,68 @@ public class ComodityCostConfirmView extends CustomComponent {
 		UpdatePirce(QuantityPeriod, pricetable, contractResource, ParameterPeriod, TotalPrice, PriceType);
 
 		pricetable.setPageLength(pricetable.getItemIds().size());
+		
+		int j = 0;
+		for (ContractResourcePrice typicalValue : provisionaltypicalValueList) {
+			
+			String userexpression = typicalValue.getComponentDetail();
+			StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
+			
+			Vector<String> elements = new Vector<String>();
+			while (st.hasMoreElements()) {
+				String element = st.nextToken().trim();
+				if (!element.equals("Round")) {
+					Pattern pattern = Pattern.compile("^(-?\\d+)(\\.\\d+)?");
+					if (!pattern.matcher(element).matches()) {
+						if (!elements.contains(element) && !elements.equals("WMT") && !elements.equals("DMT")
+								&& !elements.equals("Fe")) {
+							elements.addElement(element);
+						}
+					}
+				}
+			}
+			
+			for (String element : elements) {
+				PriceIndex priceIndex = priceComponentService.findByComponentCode(element);
+
+				if(priceIndex == null){
+					continue;
+				}
+				
+				if (priceIndex.getComponentType().getId() == ItemConstants.ITEM_COMMODITY_COMPONENT
+						|| priceIndex.getComponentType().getId() == ItemConstants.ITEM_PHYSICAL_COMPONENT)
+				{
+					continue;
+				}
+				
+				ContractCostPriceDetail contractCostPriceDetail = 
+						contractCostPriceDetailService.findByResourcePriceAndPriceIndex(typicalValue, priceIndex);
+				
+				if (contractCostPriceDetail == null) {
+					continue;
+				}
+				
+				Double calValue = contractCostPriceDetail.getPriceIndexCalValue();
+				
+				Double actualValue = contractCostPriceDetail.getPriceIndexValue();
+				
+				if (calValue.equals(actualValue)) {
+					continue;
+				}
+				
+				Object[] linesTypical = new Object[4];
+				
+				linesTypical[0] = new Label(typicalValue.getComponentName());
+				linesTypical[1] = new Label(priceIndex.getComponentCode());
+				linesTypical[2] = new Label(NumberUtils.doubleToString(calValue));
+				linesTypical[3] = new Label(NumberUtils.doubleToString(actualValue));
+				
+				changedValueTable.addItem(linesTypical, new Integer(j));
+				j ++;
+			}
+		}
+		
+		changedValueTable.setPageLength(changedValueTable.getItemIds().size());
 	}
 
 	private void UpdatePirce(String provisionalQuantityPeriod, Table provisionalPriceTable,
