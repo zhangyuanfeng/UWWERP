@@ -37,6 +37,7 @@ import com.bpt.repository.ResourcePriceQpRepository;
 import com.bpt.service.BillLadingService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ItemService;
+import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 
@@ -183,6 +184,10 @@ public class ExpressionCalculateService {
 					customOperatorExpressionModel);
 
 			String userexpression = contractResourcePrice.getComponentDetail();
+			
+			if (StringUtils.isTrimEmpty(userexpression)) {
+				return 0D;
+			}
 
 			if (userexpression != null && userexpression.startsWith("-")) {
 				userexpression = "0" + userexpression;
@@ -192,7 +197,7 @@ public class ExpressionCalculateService {
 
 			StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
 
-			Vector elements = new Vector();
+			Vector<String> elements = new Vector<String>();
 			while (st.hasMoreElements()) {
 				String element = st.nextToken().trim();
 				if (!element.equals("ROUND") && !element.equals("MAX")) {

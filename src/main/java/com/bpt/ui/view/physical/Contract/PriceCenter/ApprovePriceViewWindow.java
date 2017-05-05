@@ -467,7 +467,8 @@ public class ApprovePriceViewWindow extends Window {
 		
 		amount = totalValue;
 		
-		unitPrice = (new BigDecimal(totalValue/unitAmount)).setScale(4, BigDecimal.ROUND_HALF_UP).doubleValue();
+		if (unitAmount > 0)
+			unitPrice = (new BigDecimal(totalValue/unitAmount)).setScale(4, BigDecimal.ROUND_HALF_UP).doubleValue();
 		
 		provisionaltotalValueLabel.setValue("Total Cost: " + decimalFormat.format(totalValue));
 		
