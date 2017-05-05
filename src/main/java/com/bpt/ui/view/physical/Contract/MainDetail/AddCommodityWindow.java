@@ -990,7 +990,7 @@ public class AddCommodityWindow extends Window {
 		gridLayout.addComponent(latestCiqDateValue, 1, 19);*/
 		gridLayout.addComponent(latestCiqDateDescLabel, 0, 19);
 		gridLayout.addComponent(latestCiqDateDescValue, 1, 19, 3, 19);
-
+        // 首款价
 		provisionalPriceTable = new Table();
 		provisionalPriceTable.addStyleName("erp-table erp-table-striped");
 		provisionalPriceTable.setCaption("Provisional Price");
@@ -1109,7 +1109,7 @@ public class AddCommodityWindow extends Window {
 
 		mainLayout.addComponents(gridLayout, provisionalPriceTable);
 		mainLayout.addComponent(proBtnLayout);
-
+        // 尾款价
 		finalPriceTable = new Table();
 		finalPriceTable.addStyleName("erp-table erp-table-striped");
 		finalPriceTable.setCaption(StringConstants.Final_Price);

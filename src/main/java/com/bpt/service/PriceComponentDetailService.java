@@ -48,7 +48,9 @@ public class PriceComponentDetailService {
 	public List<PriceComponentDetail> findByPriceType(Item priceType){
 		return priceComponentDetailRepository.findByComponentType(priceType);
 	}
-
+	public List<PriceComponentDetail> findByComponentDetail(String componentDetail){
+		return priceComponentDetailRepository.findByComponentDetail(componentDetail);
+	}
 
 	public PriceComponentDetail save(PriceComponentDetail contract) {
 		return priceComponentDetailRepository.save(contract);

@@ -111,7 +111,6 @@ public class AddContractPaymentDetailWindow extends Window {
 		mainLayout.addComponent(serachLayout);
 		
 		/**
-		 *  by zcx
 		 *  根据ComboBox的值改变 搜索同一个CounterParty的待付款
 		 */
 		Label Counterparty = new Label(StringConstants.COUNTER_PARTY);
@@ -239,7 +238,6 @@ public class AddContractPaymentDetailWindow extends Window {
 		// 提交
 		submit = new Button("Submit");
 		submit.addStyleName("erp-btn erp-dark");
-		//submit.setWidth("100px");
 
 		submit.addClickListener(e -> {
 			submit.setEnabled(false);
