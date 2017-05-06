@@ -310,8 +310,7 @@ public class BrowsePaymentWindow extends Window {
 		ContractPaymentTemplate template = (ContractPaymentTemplate) context.getBean(ContractPaymentWordTemplate.class);
 		template.initData(contractPayment, templateName);
 		// 下载源
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
-		StreamResource contractPaymentResource = new StreamResource(template, "PaymentWord"+ sdf.format(new Date()) +".docx");
+		StreamResource contractPaymentResource = new StreamResource(template, contractPayment.getPaymentRef() + "付款联系单.docx");
 		FileDownloader downloader = new FileDownloader(contractPaymentResource);
 		downloader.extend(downloadFile);
 	}

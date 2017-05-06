@@ -217,8 +217,6 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 		table.setPageLength(table.getItemIds().size());
 		formLayout.addComponent(table);
 
-		rebuildQPtable();
-		
 		setCompositionRoot(mainLayout);
 
 	}
@@ -291,7 +289,9 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 	}
 	
 	private void rebuildQPtable() {
-
+		
+		priceComponentDetail =presenter.getPriceComponentDetail();
+		
 		StringTokenizer st = new StringTokenizer(componentDetail.getValue(), "(,)+-*/");
 		Vector elements = new Vector();
 		List<PriceIndex> PriceComponentList = new Vector();
@@ -381,12 +381,14 @@ public class EditPriceViewImpl extends CustomComponent implements BaseView , Edi
 		if(priceComponentDetail.getUom()!=null)
 			uomBox.setValue(priceComponentDetail.getUom());
 		
-		
+		rebuildQPtable();
+		/*
 		List<PriceComponentIndex> list= priceComponentIndexService.findByPriceComponent(priceComponentDetail);
 		priceComponentIndexs.clear();
 		priceComponentIndexs.addAll(list);
 		indexContainer.removeAllItems();
 		indexContainer.addAll(priceComponentIndexs);
+		*/
 	}
 
 	@Override

@@ -16,6 +16,8 @@ import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.ui.view.physical.Contract.BrowContractDetailWindow;
+import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentTemplate;
+import com.bpt.ui.view.physical.Contract.Payment.template.ContractPaymentWordTemplate;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -387,14 +389,14 @@ public class PaymentApproveView extends CustomComponent {
 		table.setPageLength(table.getItemIds().size());
 
 		// 初始化模版下载
-		PaymentContactTTTemplate template = context.getBean(PaymentContactTTTemplate.class);
-		template.initData(contractPayment, "PaymentContactTT.docx");
+		ContractPaymentTemplate template = (ContractPaymentTemplate) context.getBean(ContractPaymentWordTemplate.class);
+		template.initData(contractPayment, "PaymentWord20170501.docx");
 
 		String counterPartyCode = "";
 		if (contractPayment.getCounterparty() != null)
 			counterPartyCode = contractPayment.getCounterparty().getCompanyCode();
 		FileDownloader fileDownloader = new FileDownloader(
-				new StreamResource(template, counterPartyCode + "付款联系单TT.docx"));
+				new StreamResource(template, contractPayment.getPaymentRef() + "付款联系单.docx"));
 		fileDownloader.extend(downloadFile);
 		
 		// // 查询该显示该payment的附件 可下载。

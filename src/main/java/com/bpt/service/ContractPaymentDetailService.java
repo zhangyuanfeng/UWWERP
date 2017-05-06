@@ -1,5 +1,6 @@
 package com.bpt.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,7 @@ import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.entity.Item;
 import com.bpt.repository.ContractPaymentDetailRepository;
+import com.constant.ItemConstants;
 
 @Service
 public class ContractPaymentDetailService {
@@ -57,7 +59,18 @@ public class ContractPaymentDetailService {
 	}
 
 	public Double findTotalAmountByContractInvoice(ContractInvoice contractInvoice) {
-		return contractPaymentDetailRepository.findTotalAmountByContractInvoice(contractInvoice);
+		List<Item> statusList = new ArrayList<Item>();
+		Item requestStatus = new Item();
+		requestStatus.setId(ItemConstants.ITEM_PAYMENT_REQUEST);
+		statusList.add(requestStatus);
+		Item approveStatus = new Item();
+		approveStatus.setId(ItemConstants.ITEM_APPROVED);
+		statusList.add(approveStatus);
+		Item completedStatus = new Item();
+		completedStatus.setId(ItemConstants.ITEM_PAYMENT_COMPLETED);
+		statusList.add(completedStatus);
+		
+		return contractPaymentDetailRepository.findTotalAmountByContractInvoice(contractInvoice,statusList);
 	}
 
 	public List<ContractPaymentDetail> save(List<ContractPaymentDetail> contractPaymentDetails) {
