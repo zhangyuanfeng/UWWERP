@@ -638,7 +638,7 @@ public class AddIntentionCommodityWindow extends Window {
 		}
 		if (resourceItem.getCommodity() != null)
 			CommodityValue.setValue(resourceItem.getCommodity().getGroup());
-			commodityNameCnValue.setValue(resourceItem.getCommodity().getGroup().getDescription());
+			commodityNameCnValue.setValue(resourceItem.getCommodity().getCnName());
 		if (resourceItem.getResourceRef() != null) {
 			ResourceRef.setValue(ResourceOrBatch + resourceItem.getResourceRef());
 		} else {
@@ -685,6 +685,7 @@ public class AddIntentionCommodityWindow extends Window {
 				resourceId = contractresourceService.findResourceRef(resourceItem.getContract(),
 						(Commodity) BrandValue.getValue());
 				ResourceRef.setValue(ResourceOrBatch + resourceId);
+				commodityNameCnValue.setValue(((Commodity)BrandValue.getValue()).getCnName());
 			}
 		});
 	}
@@ -878,7 +879,7 @@ public class AddIntentionCommodityWindow extends Window {
 			BrandValue.setItemCaptionPropertyId("name");
 			
 		});
-
+		
 	}
 
 	private String checkDate() {

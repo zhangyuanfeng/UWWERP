@@ -968,7 +968,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			PriceIndex unitIndex = priceComponentService.findByComponentCode("Moisture");
 			ResourceComponent unitComponent = resourceComponentService
 					.findByContractresourceAndComponentNameAndPriceComponent(resourceItem, parameterPeriod, unitIndex);
-			if (unitComponent != null) {
+			if (unitComponent != null && unitComponent.getValue() != null) {
 				BigDecimal moisture = new BigDecimal(100 - unitComponent.getValue());
 				DMTamount = moisture.multiply(WMTamount).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
 			}
