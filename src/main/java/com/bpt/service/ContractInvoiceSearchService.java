@@ -12,6 +12,7 @@ import com.bpt.repository.ContractInvoiceRepository;
 import com.bpt.ui.view.physical.Contract.Payment.search.InvoiceSearchFiled;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 
 @Service
 public class ContractInvoiceSearchService {
@@ -35,7 +36,8 @@ public class ContractInvoiceSearchService {
 		for (Integer id : ids) {
 			ContractInvoice invoice = contractInvoiceRepository.findById(id);
 			
-			if (invoice != null) {
+			if (invoice != null &&(invoice.getInvoiceStatusId().getId()==ItemConstants.ITEM_INVOICE_APPROVED || 
+					invoice.getInvoiceStatusId().getId()==ItemConstants.ITEM_INVOICE_COMPLETED)){
 				list.add(invoice);
 			}
 		}
