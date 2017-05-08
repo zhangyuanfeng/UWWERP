@@ -110,7 +110,7 @@ public class ApproveFile {
 				
 				ContractCost contractCost = detail.getContractCost();
 				contractCostList.add(contractCost);
-				contractCost.setAmount(detail.getAmount());
+				contractCost.setPayedAmount(detail.getAmount());
 				
 				if (contractresource.getId() == null
 						&& contractCost.getContractresource() != null)
@@ -227,23 +227,6 @@ public class ApproveFile {
 		Double amount = invoice.getAmount() == null ? 0D : invoice.getAmount();
 		main.put("${grossValue}", df.format(amount));
 		
-		String quantity = StringUtils.ObjectToString(main.get("${quantity}"));
-		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDry}"));
-		String uint = StringUtils.ObjectToString(main.get("${uint}"));
-		if (uint.toLowerCase().equals("dmt") && quantityDry.matches("^\\d+(.\\d*)?$")) {
-			BigDecimal price = new BigDecimal(amount);
-			price = price.divide(new BigDecimal(quantityDry), 2, BigDecimal.ROUND_HALF_UP);
-			
-			main.put("${provisionalPrice}", price.toString());
-		} else {
-			if (quantity.matches("^\\d+(.\\d*)?$")) {
-				BigDecimal price = new BigDecimal(amount);
-				price = price.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
-				
-				main.put("${provisionalPrice}", price.toString());
-			}
-		}
-		
 		// Cost
 		Map<String, List<Map<String, String>>> costList = new HashMap<>();
 		map.put("costList", costList);
@@ -252,6 +235,7 @@ public class ApproveFile {
 		costList.put("costList", costTmpList);
 		
 		BigDecimal totalShipmentValue = new BigDecimal(0);
+		BigDecimal totalAmountValue = new BigDecimal(0);
 		BigDecimal costAmount = new BigDecimal(0);
 		if (!ObjectUtils.isEmpty(contractCostList)) {
 			
@@ -269,13 +253,16 @@ public class ApproveFile {
 				else if (contractCost.getContract() != null)
 					costCenter = StringUtils.ObjectToString(contractCost.getContract().getContractId());
 				
-				Double amountOdd = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
+				Double amountOdd = contractCost.getPayedAmount() == null ? 0D : contractCost.getPayedAmount();
 				
 				if (contractCost.getCostType() != null 
 						&& (contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Provisional_Price_Cost
 						|| contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Adjustment_Price_Cost
 						|| contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Final_Price_Cost)) {
-					totalShipmentValue = costAmount.add(new BigDecimal(amountOdd));
+					totalShipmentValue = totalShipmentValue.add(new BigDecimal(amountOdd));
+					
+					Double amountTmp = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
+					totalAmountValue = totalAmountValue.add(new BigDecimal(amountTmp));
 				} else {
 					Map<String, String> tmp = new HashMap<String, String>();
 					costTmpList.add(tmp);
@@ -295,6 +282,21 @@ public class ApproveFile {
 		costTmp.put("${costAmount}", df.format(costAmount));
 			
 		main.put("${totalShipmentValue}", df.format(totalShipmentValue));
+		
+		String quantity = StringUtils.ObjectToString(main.get("${quantity}"));
+		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDry}"));
+		String uint = StringUtils.ObjectToString(main.get("${uint}"));
+		if (uint.toLowerCase().equals("dmt") && quantityDry.matches("^\\d+(.\\d*)?$")) {
+			BigDecimal price = totalAmountValue.divide(new BigDecimal(quantityDry), 2, BigDecimal.ROUND_HALF_UP);
+			
+			main.put("${provisionalPrice}", price.toString());
+		} else {
+			if (quantity.matches("^\\d+(.\\d*)?$")) {
+				BigDecimal price = totalAmountValue.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
+				
+				main.put("${provisionalPrice}", price.toString());
+			}
+		}
 		
 		// Offset Invoice
 		Map<String, List<Map<String, String>>> offsetInvoiceList = new HashMap<>();
@@ -559,7 +561,7 @@ public class ApproveFile {
 		BigDecimal ave = new BigDecimal(0);
 		
 		if (ObjectUtils.isEmpty(arr) || ObjectUtils.isEmpty(mrk) || arr.size() != mrk.size())
-			return new BigDecimal[]{aveLP, aveCIQ, aveStt};
+			return new BigDecimal[]{aveLP, aveCIQ, aveStt, ave};
 		
 		BigDecimal sumLP = new BigDecimal(0);
 		int countLP  = 0;

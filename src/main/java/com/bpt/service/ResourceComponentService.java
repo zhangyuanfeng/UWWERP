@@ -107,4 +107,7 @@ public class ResourceComponentService {
 		resourceComponentRepository.deleteByBl(bl);
 	}
 	
+	public List<ResourceComponent> findByContractresource(Contractresource contractresource) {
+		return resourceComponentRepository.findByContractresource(contractresource);
+	}
 }
