@@ -26,8 +26,11 @@ public interface ContractInvoiceDetailRepository extends CrudRepository<Contract
 	public ContractInvoiceDetail findById(Integer id);
 
 	public List<ContractInvoiceDetail> findByContractCostContract(Contract type);
-	
+
 	public List<ContractInvoiceDetail> findByContractCost(ContractCost contractCost);
+
+	@Query("select d.contractInvoice from ContractInvoiceDetail d where d.contractCost = ?1")
+	public List<ContractInvoice> findContractInvoiceByContractCost(ContractCost contractCost);
 
 	public List<ContractInvoiceDetail> findByContractInvoice(ContractInvoice contractInvoice);
 
@@ -52,10 +55,10 @@ public interface ContractInvoiceDetailRepository extends CrudRepository<Contract
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t where t.contractInvoice.counterpartyId.id= :counterpartyId and lower(t.contractCost.contract.contractId) like %:contractId%")
 	public List<ContractInvoice> findByCounterpartyAndContract(@Param("counterpartyId") int counterpartyId,
 			@Param("contractId") String contractId);
-	
+
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t where lower(t.contractCost.contract.contractId) like %:contractId%")
 	public List<ContractInvoice> findByContract(@Param("contractId") String contractId);
-	
+
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t "
 			+ "where lower(t.contractCost.contract.contractId) like %?1% "
 			+ "and t.contractInvoice.invoiceStatusId.id not in (?2)")
@@ -67,64 +70,66 @@ public interface ContractInvoiceDetailRepository extends CrudRepository<Contract
 	public List<ContractInvoice> findByInvoiceAndNotStatus(String invoiceRef, Set<Integer> statusIds);
 
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t "
-			+ "where t.contractInvoice.counterpartyId.id= ?1 "
-			+ "and t.contractInvoice.invoiceStatusId.id not in (?2)")
+			+ "where t.contractInvoice.counterpartyId.id= ?1 " + "and t.contractInvoice.invoiceStatusId.id not in (?2)")
 	public List<ContractInvoice> findByCounterpartyAndNotStatus(int counterpartyId, Set<Integer> statusIds);
-	
+
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t "
 			+ "where t.contractInvoice.counterpartyId.id= ?1 "
 			+ "and lower(t.contractCost.contract.contractId) like %?2% "
 			+ "and t.contractInvoice.invoiceStatusId.id not in (?3)")
-	public List<ContractInvoice> findByCounterpartyAndContractAndNotStatus(int counterpartyId, String contractId, Set<Integer> statusIds);
+	public List<ContractInvoice> findByCounterpartyAndContractAndNotStatus(int counterpartyId, String contractId,
+			Set<Integer> statusIds);
 
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t "
-			+ "where t.contractInvoice.counterpartyId.id= ?1 "
-			+ "and lower(t.contractInvoice.invoiceRef) like %?2% "
+			+ "where t.contractInvoice.counterpartyId.id= ?1 " + "and lower(t.contractInvoice.invoiceRef) like %?2% "
 			+ "and t.contractInvoice.invoiceStatusId.id not in (?3)")
-	public List<ContractInvoice> findByCounterpartyAndInvoiceAndNotStatus(int counterpartyId, String invoiceRef, Set<Integer> statusIds);
+	public List<ContractInvoice> findByCounterpartyAndInvoiceAndNotStatus(int counterpartyId, String invoiceRef,
+			Set<Integer> statusIds);
 
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t "
 			+ "where lower(t.contractCost.contract.contractId) like %?1% "
 			+ "and lower(t.contractInvoice.invoiceRef) like %?2% "
 			+ "and t.contractInvoice.invoiceStatusId.id not in (?3)")
-	public List<ContractInvoice> findByContractAndInvoiceAndNotStatus(String contractId, String invoiceRef, Set<Integer> statusIds);
+	public List<ContractInvoice> findByContractAndInvoiceAndNotStatus(String contractId, String invoiceRef,
+			Set<Integer> statusIds);
 
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t "
 			+ "where t.contractInvoice.counterpartyId.id= ?1 "
 			+ "and lower(t.contractCost.contract.contractId) like %?2% "
 			+ "and lower(t.contractInvoice.invoiceRef) like %?3% "
 			+ "and t.contractInvoice.invoiceStatusId.id not in (?4)")
-	public List<ContractInvoice> findByCounterpartyAndContractAndInvoiceAndNotStatus(int counterpartyId, String contractId, String invoiceRef, Set<Integer> statusIds);
+	public List<ContractInvoice> findByCounterpartyAndContractAndInvoiceAndNotStatus(int counterpartyId,
+			String contractId, String invoiceRef, Set<Integer> statusIds);
 
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t, NoticeDebetDetail l "
-			+ "where t.contractInvoice = l.contractInvoice "
-			+ "and t.contractInvoice.counterpartyId.id= ?1 "
+			+ "where t.contractInvoice = l.contractInvoice " + "and t.contractInvoice.counterpartyId.id= ?1 "
 			+ "and lower(t.contractInvoice.invoiceRef) like %?2% "
 			+ "and lower(l.noticeDebet.debetNoticeRef) like %?3% "
 			+ "and t.contractInvoice.invoiceStatusId.id not in (?4)")
-	public List<ContractInvoice> findByCounterpartyAndInvoiceAndNoticeDebetAndNotStatus(Integer companyId, String invoiceRef, String noticeDebetRef, Set<Integer> statusIds);
-	
+	public List<ContractInvoice> findByCounterpartyAndInvoiceAndNoticeDebetAndNotStatus(Integer companyId,
+			String invoiceRef, String noticeDebetRef, Set<Integer> statusIds);
+
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t, NoticeDebetDetail l "
-			+ "where t.contractInvoice = l.contractInvoice "
-			+ "and t.contractInvoice.counterpartyId.id= ?1 "
+			+ "where t.contractInvoice = l.contractInvoice " + "and t.contractInvoice.counterpartyId.id= ?1 "
 			+ "and lower(l.noticeDebet.debetNoticeRef) like %?2% "
 			+ "and t.contractInvoice.invoiceStatusId.id not in (?3)")
-	public List<ContractInvoice> findByCounterpartyAndNoticeDebetAndNotStatus(int counterpartyId, String noticeDebetRef, Set<Integer> statusIds);
+	public List<ContractInvoice> findByCounterpartyAndNoticeDebetAndNotStatus(int counterpartyId, String noticeDebetRef,
+			Set<Integer> statusIds);
 
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t, NoticeDebetDetail l  "
-			+ "where t.contractInvoice = l.contractInvoice "
-			+ "and lower(t.contractInvoice.invoiceRef) like %?1% "
+			+ "where t.contractInvoice = l.contractInvoice " + "and lower(t.contractInvoice.invoiceRef) like %?1% "
 			+ "and lower(l.noticeDebet.debetNoticeRef) like %?2% "
 			+ "and t.contractInvoice.invoiceStatusId.id not in (?3)")
-	public List<ContractInvoice> findByInvoiceAndNoticeDebetAndNotStatus(String invoiceRef, String noticeDebetRef, Set<Integer> statusIds);
+	public List<ContractInvoice> findByInvoiceAndNoticeDebetAndNotStatus(String invoiceRef, String noticeDebetRef,
+			Set<Integer> statusIds);
 
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t, NoticeDebetDetail l "
-			+ "where t.contractInvoice = l.contractInvoice "
-			+ "and lower(l.noticeDebet.debetNoticeRef) like %?1% "
+			+ "where t.contractInvoice = l.contractInvoice " + "and lower(l.noticeDebet.debetNoticeRef) like %?1% "
 			+ "and t.contractInvoice.invoiceStatusId.id not in (?2)")
 	public List<ContractInvoice> findByNoticeDebetAndNotStatus(String noticeDebetRef, Set<Integer> statusIds);
-	
+
 	@Query("select distinct t.contractInvoice from ContractInvoiceDetail t where t.contractInvoice.counterpartyId.id= ?1 and t.contractInvoice.invoiceStatusId.id not in (?2) and  t.contractInvoice.invoiceType.id in (?3)")
-    public List<ContractInvoice>  findByCounterpartyAndNotStatusAndType(int counterpartyId,Set<Integer> statusIds,Set<Integer> TypeIds);
-	
+	public List<ContractInvoice> findByCounterpartyAndNotStatusAndType(int counterpartyId, Set<Integer> statusIds,
+			Set<Integer> TypeIds);
+
 }

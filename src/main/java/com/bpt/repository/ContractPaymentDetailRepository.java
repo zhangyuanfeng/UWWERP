@@ -28,22 +28,25 @@ public interface ContractPaymentDetailRepository extends CrudRepository<Contract
 
 	@Transactional
 	public void deleteByPayment(ContractPayment payment);
-	
+
 	@Query("select SUM(amount) from ContractPaymentDetail o where o.payment = ?1")
 	public Double findTotalAmountByPayment(ContractPayment payment_id);
 
 	@Query("select SUM(o.amount) from ContractPaymentDetail o, ContractInvoiceDetail t where o.contractInvoice = t.contractInvoice and t.contractCost = ?1 and o.payment.paymentStatus = ?2")
 	public Double findTotalAmountByContractCostAndPaymentStatus(ContractCost type, Item Status);
-	
+
 	@Query("select distinct o.payment from ContractPaymentDetail o, ContractInvoiceDetail t where o.contractInvoice = t.contractInvoice and t.contractCost.contract = ?1 ")
 	public List<ContractPayment> findContractPaymentByContract(Contract contract);
-	
-	public ContractPaymentDetail findByContractInvoiceAndPayment(ContractInvoice contractInvoice, ContractPayment contractPayment);
-	
+
+	public ContractPaymentDetail findByContractInvoiceAndPayment(ContractInvoice contractInvoice,
+			ContractPayment contractPayment);
+
 	@Query("select SUM(amount) from ContractPaymentDetail o where o.contractInvoice = ?1 AND o.payment.paymentStatus in ?2 ")
 	public Double findTotalAmountByContractInvoice(ContractInvoice contractInvoice,List<Item> status);
-	
+
 	public List<ContractPaymentDetail> findByContractInvoice(ContractInvoice contractInvoice);
-	
-	
+
+	@Query("select d.payment from ContractPaymentDetail d where d.contractInvoice = ?1")
+	public List<ContractPayment> findPaymentByContractInvoice(ContractInvoice contractInvoice);
+
 }
