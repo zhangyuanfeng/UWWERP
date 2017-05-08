@@ -149,7 +149,8 @@ public class MySubmitTaskView extends CustomComponent implements BaseView,LCFina
 		table.setRowHeaderMode(RowHeaderMode.INDEX);
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
-		
+		table.setFilterDecorator(new PendingApproveDecorator());
+
 		List<Task> taskList=taskService.createTaskQuery().list();	
 		//getTaskRespondList(taskList);
 		table.setContainerDataSource(container);
