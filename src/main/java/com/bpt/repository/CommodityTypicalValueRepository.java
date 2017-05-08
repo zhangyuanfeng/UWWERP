@@ -28,4 +28,5 @@ public interface CommodityTypicalValueRepository extends CrudRepository<Commodit
 	public List<CommodityTypicalValue> findByPriceComponent(PriceIndex priceComponent);
 
 	public List<CommodityTypicalValue> findAll();
+	
 }

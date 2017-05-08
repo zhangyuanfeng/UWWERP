@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bpt.entity.Commodity;
+import com.bpt.entity.CommodityTypicalValue;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
 import com.bpt.entity.DisportDeclaration;
@@ -73,4 +74,6 @@ public interface ResourceComponentRepository extends CrudRepository<ResourceComp
 	
 	@Query("select r FROM ResourceComponent r WHERE r.contractresource=?1 and r.priceComponent.componentType=?2")
 	public List<ResourceComponent> findByContractresourceAndComponentType(Contractresource contractresource, Item componentType);
+
+	
 }

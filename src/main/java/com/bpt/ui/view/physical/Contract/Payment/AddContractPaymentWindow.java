@@ -1169,7 +1169,8 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 			});
 			Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
 
-			Button remove = new Button("Remove");
+			/*..*/
+			Button remove = new Button(StringConstants.Remove);
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
 			Object[] linesTypical = new Object[10];
@@ -1315,7 +1316,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 				});
 				Label invoiceId = new Label(paymentDetail.getContractInvoice().getId().toString());
 
-				Button remove = new Button("Remove");
+				Button remove = new Button(StringConstants.Remove);
 				remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
 				Object[] linesTypical = new Object[10];
