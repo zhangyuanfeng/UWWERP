@@ -12731,6 +12731,18 @@ div.v-layout.v-horizontal.v-widget {
 	position: relative;
 }
 
+.steward .erp-sidebar2 {
+	background: #20B9AE;
+	background-position: 0 bottom;
+	background-size: cover;
+	font-size: 13px;
+	border: none;
+	height: 100%;
+	line-height: 30px;
+	overflow: hidden;
+	position: relative;
+}
+
 .steward .erp-sidebar-header {
 	color: #fff;
 	display: inline-block;

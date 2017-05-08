@@ -13,6 +13,16 @@ public class FtpConfiguration {
 	private String username;
 	// FTP服务器密码
 	private String password;
+	// Server Stage
+	private String stage;
+
+	public String getStage() {
+		return stage;
+	}
+
+	public void setStage(String stage) {
+		this.stage = stage;
+	}
 
 	public String getAddress() {
 		return address;

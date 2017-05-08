@@ -5,9 +5,12 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.util.ObjectUtils;
+
+import com.bpt.configuration.FtpConfiguration;
 import com.bpt.configure.FtpHelper;
 import com.bpt.entity.CompanyTeam;
 import com.bpt.entity.User;
@@ -22,6 +25,7 @@ import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.physical.PhysicalType;
 import com.bpt.ui.view.user.UserMemberView;
 import com.bpt.util.StringUtils;
+import com.constant.StringConstants;
 import com.google.common.eventbus.Subscribe;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
@@ -58,6 +62,9 @@ public final class MainMenu extends CustomComponent {
 	private Button action;
 	private VerticalLayout left;
 	private CssLayout mainLayout;
+	
+	@Autowired
+	private FtpConfiguration ftpConfiguration;
 
 	// 当前选中菜单
 	private MenuItemButton selectedButton;
@@ -70,11 +77,18 @@ public final class MainMenu extends CustomComponent {
 		this.context = context;
 
 		userMemeberService = context.getBean(UserMemeberService.class);
-
+		ftpConfiguration = context.getBean(FtpConfiguration.class);
+		
+		
 		// 设置菜单样式
 		setPrimaryStyleName("valo-menu");
 		// 添加样式
-		setStyleName("erp-sidebar");
+		if(ftpConfiguration.getStage()!=null&&ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_UAT)){
+			setStyleName("erp-sidebar2");
+		}else{
+			setStyleName("erp-sidebar");
+		}
+		System.out.println(ftpConfiguration.getStage());
 		setSizeUndefined();
 		// 为菜单页添加内容
 		setCompositionRoot(buildMenuContent());
@@ -99,7 +113,12 @@ public final class MainMenu extends CustomComponent {
 		
 		mainLayout.addStyleName("erp-sidebar-show");
 		mainLayout.setHeight("100%");
-		mainLayout.addStyleName("erp-sidebar");
+		// 添加样式
+		if(ftpConfiguration.getStage()!=null&&ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_UAT)){
+			setStyleName("erp-sidebar2");
+		}else{
+			setStyleName("erp-sidebar");
+		}
 		left = buildMenuLeft();
 		mainLayout.addComponent(left);
 
@@ -165,7 +184,12 @@ public final class MainMenu extends CustomComponent {
 	 * 创建系统标题 logo栏,展示当前系统名称logo
 	 */
 	private Component buildSidebarHeader() {
-		final Label title = new Label("ERP");
+		final Label title = new Label();
+		if(ftpConfiguration.getStage()!=null&&ftpConfiguration.getStage().equalsIgnoreCase(StringConstants.SERVER_UAT)){
+			title.setValue("ERP-UAT");
+		}else{
+			title.setValue("ERP");
+		}
 		title.addStyleName("erp-sidebar-header");
 		return title;
 	}
@@ -402,4 +426,5 @@ public final class MainMenu extends CustomComponent {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
 
+	
 }
