@@ -584,7 +584,7 @@ public class AddContractEventWindow extends Window {
 					}
 
 					if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
-						contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
+						contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 					
 					if (eventType.getId().intValue() == ItemConstants.ITEM_ACTUAL_RESULTS) {
 						List<ResourceComponent> resourceComponentList = getActualResultsParameter(contractresource, contractShipmentEvent);
@@ -644,6 +644,7 @@ public class AddContractEventWindow extends Window {
 					}
 				}
 			
+				
 				contractShipmentEvent.setEventId((Item) eventTypeValue.getValue());
 				contractShipmentEvent.setEventTime(EventDateValue.getValue());
 				if (eventNameValue.getValue() != null && !eventNameValue.getValue().equals(""))
@@ -658,15 +659,6 @@ public class AddContractEventWindow extends Window {
 
 				if (eventType.getId().intValue() != ItemConstants.ITEM_DISPORT_DECLARATION)
 					contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
-				
-				if (eventType.getId().intValue() == ItemConstants.ITEM_ACTUAL_RESULTS) {
-					List<ResourceComponent> resourceComponentList = getActualResultsParameter((Contractresource) resourceValue.getValue(), contractShipmentEvent);
-					if (!ObjectUtils.isEmpty(CommodityValueList)) {
-						for (ResourceComponent component : resourceComponentList) {
-							resourceComponentService.save(component);
-						}
-					}
-				}
 				
 				contractShipmentEvents.add(contractShipmentEvent);
 			}
@@ -904,7 +896,8 @@ public class AddContractEventWindow extends Window {
 	private List<ResourceComponent> getActualResultsParameter(Contractresource contractresource, ContractShipmentEvent event) {
 		List<ResourceComponent> list = new ArrayList<ResourceComponent>();
 		
-		if (contractresource == null || contractresource.getId() == null) 
+		if (contractresource == null || contractresource.getId() == null
+				|| event == null || event.getId() == null) 
 			return list;
 		
 		List<ResourceComponent> resourceComponentList = 
@@ -1023,7 +1016,7 @@ public class AddContractEventWindow extends Window {
 			
 			int componentType = 0;
 			if (component.getPriceComponent() != null && component.getPriceComponent().getComponentType() != null)
-				component.getPriceComponent().getComponentType().getId().intValue();
+				componentType = component.getPriceComponent().getComponentType().getId().intValue();
 			
 			if (componentType == 0)
 				continue;
@@ -1031,7 +1024,12 @@ public class AddContractEventWindow extends Window {
 			ResourceComponent tmp = new ResourceComponent();
 			list.add(tmp);
 			
-			tmp.setComponentName(component.getComponentName());
+			String componentName = component.getComponentName();
+			componentName = componentName.replace("Load", "Actual Results");
+			componentName = componentName.replace("Disport", "Actual Results");
+			componentName = componentName.replace("SGS Results", "Actual Results");
+			
+			tmp.setComponentName(componentName);
 			tmp.setContractresource(contractresource);
 			tmp.setDisportDeclaration(component.getDisportDeclaration());
 			tmp.setBl(component.getBl());
