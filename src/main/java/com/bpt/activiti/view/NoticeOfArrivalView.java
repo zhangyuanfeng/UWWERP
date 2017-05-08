@@ -7,7 +7,6 @@ import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.configure.FtpSource;
@@ -28,7 +27,6 @@ import com.vaadin.ui.Label;
 import com.vaadin.ui.Panel;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Window;
 import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
@@ -148,6 +146,9 @@ public class NoticeOfArrivalView extends CustomComponent {
 			EventTimeLabel.setValue(contractShipmentEvent.getEventTime().toString());
 		if (contractShipmentEvent.getContract() != null)
 			resourceLabel.setValue(contractShipmentEvent.getContract().getContractId());
+		
+		//清除list之前的值
+		contractEventFileList.clear();
 		// 附件
 		if (contractShipmentEvent.getContractEventFileList() != null) {
 			for (ContractEventFile contractEventFile : contractShipmentEvent.getContractEventFileList()) {

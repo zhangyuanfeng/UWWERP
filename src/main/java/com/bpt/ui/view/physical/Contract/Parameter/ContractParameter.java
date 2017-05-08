@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Parameter;
 
+import java.text.DecimalFormat;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -266,7 +267,8 @@ public class ContractParameter extends CustomComponent {
 				ResourceComponent resourceComponent = (ResourceComponent) itemId;
 				TextField valueTextField = new TextField();
 				if (resourceComponent.getValue() != null) {
-					valueTextField.setValue(resourceComponent.getValue().toString());
+					DecimalFormat formater = new DecimalFormat("##0.###");
+					valueTextField.setValue(formater.format(resourceComponent.getValue()));
 				}
 				valueTextField.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 						"The Contract Value is a Double and has 1-3 decimal places."));
@@ -297,7 +299,8 @@ public class ContractParameter extends CustomComponent {
 				ResourceComponent resourceComponent = (ResourceComponent) itemId;
 				TextField minValueTextField = new TextField();
 				if (resourceComponent.getMinValue() != null) {
-					minValueTextField.setValue(resourceComponent.getMinValue().toString());
+					DecimalFormat formater = new DecimalFormat("##0.###");
+					minValueTextField.setValue(formater.format(resourceComponent.getMinValue()));
 				}
 				minValueTextField.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 						"The Min Value is a Double and has 1-3 decimal places."));
@@ -328,7 +331,8 @@ public class ContractParameter extends CustomComponent {
 				ResourceComponent resourceComponent = (ResourceComponent) itemId;
 				TextField maxValueTextField = new TextField();
 				if (resourceComponent.getMaxValue() != null) {
-					maxValueTextField.setValue(resourceComponent.getMaxValue().toString());
+					DecimalFormat formater = new DecimalFormat("##0.###");
+					maxValueTextField.setValue(formater.format(resourceComponent.getMaxValue()));
 				}
 				maxValueTextField.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,3})?$",
 						"The Max Value is a Double and has 1-3 decimal places."));

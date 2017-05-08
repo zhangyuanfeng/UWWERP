@@ -28,6 +28,7 @@ import com.bpt.ui.view.activiti.ApprovalView;
 import com.bpt.ui.view.activiti.NoticeView;
 import com.bpt.ui.view.finance.LC.EditLCWindow;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
+import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.util.NumberUtils;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -159,8 +160,8 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		table.setRowHeaderMode(RowHeaderMode.INDEX);
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
+		table.setFilterDecorator(new PendingApproveDecorator());
 
-		List<Task> taskList = taskService.createTaskQuery().list();
 		// 将task转换成taskRespond
 		// getTaskRespond(taskList);
 		table.setContainerDataSource(container);
