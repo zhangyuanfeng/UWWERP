@@ -438,6 +438,8 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				contractShipmentEvent.setEventId(eventId);
 
 				contractShipmentEvent.setContract(lcResourceMapping.getResource().getContract());
+				// 加入资源
+				contractShipmentEvent.setContractresource(lcResourceMapping.getResource());
 
 				contractShipmentEvent.setEventTime(new Date());
 
@@ -456,6 +458,8 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 					String oldName = contractEventFile.getFileName();
 					String newName = UUID.randomUUID().toString() + "." + FileUtil.getExtensionName(oldName);
 					contractEventFile.setFileLocation(newName);
+					contractEventFile.setEventLinkId(ItemConstants.ITEM_NOTICE_OF_ARRIVAL);
+					contractEventFile.setEventLinkType("Notice of Arrival");
 					// 保存
 					ftpHelper.storeFile(newName, new ByteArrayInputStream(map.get(contractEventFile)));
 				}
