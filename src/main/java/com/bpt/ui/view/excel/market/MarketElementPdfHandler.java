@@ -74,7 +74,8 @@ public class MarketElementPdfHandler {
 		for (PdfPathDescription pdfPathDescription : pdfPathDescriptions) {
 			// 声明临时变量
 			String temp = text;
-
+			System.out.println(pdfPathDescription.getPriceIndex().getComponentName());
+			
 			String[] nodes = pdfPathDescription.getNodes();
 
 			for (int i = 0; i < nodes.length; i++) {
