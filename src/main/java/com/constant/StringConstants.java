@@ -657,7 +657,7 @@ public class StringConstants {
 	public static final String COMMODITY_MANUFACTORY = "Manufactory";
 	public static final String COMMODITY_GRADE = "Grade";
 	public static final String COMMODITY_DESC = "Description";
-	public static final String ADD_COMMODITY = "Add Comodity";
+	public static final String ADD_COMMODITY = "Add Commodity";
 	public static final String EDIT_COMMODITY = "Edit Comodity Details";
 	public static final String COMMODITY_NAME_CANNOT_BE_NULL = "Comodity Name can not be null.";
 	public static final String COMMODITY_NAME_ALREADY_EXISTS = "Comodity Name already exists.";
