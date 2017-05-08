@@ -1166,12 +1166,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						flag.setReadOnly(true);
 						
 						BigDecimal percentageTmp = new BigDecimal(payAmountTmp).multiply(new BigDecimal(100))
-								.divide(new BigDecimal(amountValue), 2, BigDecimal.ROUND_UP);
+								.divide(new BigDecimal(amountValue), 2, BigDecimal.ROUND_HALF_UP);
 						
 						if (percentageTmp.compareTo(new BigDecimal(0.1)) < 0)
 							percentage.setValue("") ;
 						else {
-							percentageTmp = percentageTmp.setScale(1, BigDecimal.ROUND_UP);
+							percentageTmp = percentageTmp.setScale(1, BigDecimal.ROUND_HALF_UP);
 							percentage.setValue(percentageTmp.toString());
 						}
 					}
@@ -1535,12 +1535,12 @@ public class AddContractInvoiceWindow extends Window implements InvoiceSelect, L
 						flag.setReadOnly(true);
 						
 						BigDecimal percentageTmp = new BigDecimal(payAmountValue).multiply(new BigDecimal(100))
-								.divide(new BigDecimal(amountValue), 2, BigDecimal.ROUND_UP);
+								.divide(new BigDecimal(amountValue), 2, BigDecimal.ROUND_HALF_UP);
 						
 						if (percentageTmp.compareTo(new BigDecimal(0.1)) < 0)
 							percentage.setValue("") ;
 						else {
-							percentageTmp = percentageTmp.setScale(1, BigDecimal.ROUND_UP);
+							percentageTmp = percentageTmp.setScale(1, BigDecimal.ROUND_HALF_UP);
 							percentage.setValue(percentageTmp.toString());
 						}
 					}
