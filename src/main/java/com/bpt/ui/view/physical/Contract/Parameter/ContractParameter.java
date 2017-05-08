@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Parameter;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -87,7 +88,7 @@ public class ContractParameter extends CustomComponent {
 	private void initEvent() {
 		// 保存
 		save.addClickListener(e -> {
-			
+
 			for (ResourceComponent rresourceComponent : resourceComponents) {
 				if (rresourceComponent.getValue() == null) {
 					rresourceComponent.setValue(0D);
@@ -272,6 +273,7 @@ public class ContractParameter extends CustomComponent {
 							resourceComponent.setValue(Double.parseDouble(text));
 						}
 						save.setEnabled(true);
+						updateDmt("value");
 					} catch (InvalidValueException invalidValueException) {
 						NotificationUtil.error(invalidValueException.getMessage());
 						save.setEnabled(false);
@@ -303,6 +305,7 @@ public class ContractParameter extends CustomComponent {
 							resourceComponent.setMinValue(Double.parseDouble(text));
 						}
 						save.setEnabled(true);
+						updateDmt("minValue");
 					} catch (InvalidValueException invalidValueException) {
 						NotificationUtil.error(invalidValueException.getMessage());
 						save.setEnabled(false);
@@ -333,6 +336,7 @@ public class ContractParameter extends CustomComponent {
 							resourceComponent.setMaxValue(Double.parseDouble(text));
 						}
 						save.setEnabled(true);
+						updateDmt("maxValue");
 					} catch (InvalidValueException invalidValueException) {
 						NotificationUtil.error(invalidValueException.getMessage());
 						save.setEnabled(false);
@@ -405,6 +409,73 @@ public class ContractParameter extends CustomComponent {
 			caption = " Resource Id:" + resource.getResourceRef();
 		}
 		panel.setHeader(caption);
+	}
+
+	// 当湿吨、水份发生变化时，动态计算干吨；而干吨发生变化时，不会反过来影响湿吨、水份
+	private void updateDmt(String columnId) {
+		ResourceComponent wmtResourceComponent = null;
+		ResourceComponent dmtResourceComponent = null;
+		ResourceComponent moistureResourceComponent = null;
+		for (ResourceComponent resourceComponent : resourceComponents) {
+			PriceIndex priceIndex = resourceComponent.getPriceComponent();
+			switch (priceIndex.getId()) {
+			case ItemConstants.PRICE_INDEX_WMT:
+				wmtResourceComponent = resourceComponent;
+				break;
+			case ItemConstants.PRICE_INDEX_DMT:
+				dmtResourceComponent = resourceComponent;
+				break;
+			case ItemConstants.PRICE_INDEX_Moisture:
+				moistureResourceComponent = resourceComponent;
+				break;
+			default:
+				break;
+			}
+		}
+
+		// 水份可能没有
+		if (moistureResourceComponent == null)
+			return;
+
+		BigDecimal moistureValue = new BigDecimal(0);
+		BigDecimal wmtValue = new BigDecimal(0);
+		BigDecimal dmtValue = new BigDecimal(0);
+		if (columnId.equals("value")) {
+			if (moistureResourceComponent.getValue() != null) {
+				moistureValue = new BigDecimal(moistureResourceComponent.getValue());
+			}
+			if (wmtResourceComponent.getValue() != null) {
+				wmtValue = new BigDecimal(wmtResourceComponent.getValue());
+			}
+			dmtValue = new BigDecimal(100).subtract(moistureValue);
+			dmtValue = wmtValue.multiply(dmtValue).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+
+			dmtResourceComponent.setValue(dmtValue.doubleValue());
+		} else if (columnId.equals("minValue")) {
+			if (moistureResourceComponent.getMinValue() != null) {
+				moistureValue = new BigDecimal(moistureResourceComponent.getMinValue());
+			}
+			if (wmtResourceComponent.getMinValue() != null) {
+				wmtValue = new BigDecimal(wmtResourceComponent.getMinValue());
+			}
+			dmtValue = new BigDecimal(100).subtract(moistureValue);
+			dmtValue = wmtValue.multiply(dmtValue).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+
+			dmtResourceComponent.setMinValue(dmtValue.doubleValue());
+		} else if (columnId.equals("maxValue")) {
+			if (moistureResourceComponent.getMaxValue() != null) {
+				moistureValue = new BigDecimal(moistureResourceComponent.getMaxValue());
+			}
+			if (wmtResourceComponent.getMaxValue() != null) {
+				wmtValue = new BigDecimal(wmtResourceComponent.getMaxValue());
+			}
+			dmtValue = new BigDecimal(100).subtract(moistureValue);
+			dmtValue = wmtValue.multiply(dmtValue).divide(new BigDecimal(100), 3, BigDecimal.ROUND_HALF_UP);
+
+			dmtResourceComponent.setMaxValue(dmtValue.doubleValue());
+		}
+
+		table.refreshRowCache();
 	}
 
 }

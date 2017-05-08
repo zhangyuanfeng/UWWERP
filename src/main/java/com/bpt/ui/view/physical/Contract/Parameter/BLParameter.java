@@ -2,7 +2,6 @@ package com.bpt.ui.view.physical.Contract.Parameter;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -88,7 +87,7 @@ public class BLParameter extends CustomComponent {
 		// 保存
 		save.addClickListener(e -> {
 			for (ResourceComponent resourceComponent : resourceComponents) {
-				if(resourceComponent.getValue()!=null){
+				if (resourceComponent.getValue() != null) {
 					resourceComponentService.save(resourceComponent);
 				}
 			}
