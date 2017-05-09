@@ -1,31 +1,35 @@
 package com.bpt.ui.view.company.edit.info;
 
+import java.text.SimpleDateFormat;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import com.bpt.configure.FtpSource;
 import com.bpt.entity.Company;
-import com.bpt.entity.Item;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.company.edit.EditCompanyWindowImpl;
 import com.bpt.ui.view.company.query.QueryCompanyViewImpl;
 import com.bpt.util.ERPPanel;
-import com.constant.DisplayConstants;
 import com.constant.StringConstants;
-import com.vaadin.navigator.View;
+import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
+import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
+import com.vaadin.server.StreamResource;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
-import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
-import com.vaadin.ui.Panel;
+import com.vaadin.ui.Table;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.themes.ValoTheme;
+import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -49,6 +53,10 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 	private Label companyEmail;
 	
 	private Button editComapny;
+	
+	private Table upLoadTable ;
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
+	private List<ContractEventFile> contractEventFileeList;
 
 	private GridLayout parytInfo;
 	
@@ -70,11 +78,19 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		mainLayout.setSpacing(true);
 		setCompositionRoot(mainLayout);
 		
+	    HorizontalLayout infoLayout=new HorizontalLayout();
+	    infoLayout.setWidth("100%");
+	    infoLayout.setSpacing(true);
+	    mainLayout.addComponent(infoLayout);
 		
 		// 客户信息布局
 		ERPPanel partyInfoLayout = buildPartyInfo();
-		mainLayout.addComponent(partyInfoLayout);
-
+		infoLayout.addComponent(partyInfoLayout);
+		
+		//附件的表格
+		VerticalLayout filelayout=buildFileTable();
+		infoLayout.addComponent(filelayout);
+		infoLayout.setExpandRatio(filelayout, 1.0f);
 	}
 
 	private ERPPanel buildPartyInfo() {
@@ -83,10 +99,9 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		infoPanel.setSizeUndefined();
 		infoPanel.setHeader(StringConstants.COMPANY_INFO);
 
-
 		// 编辑
 		editComapny = new Button(StringConstants.EDIT_COMPANY);
-		editComapny.addStyleName("erp-btn erp-dark");
+		editComapny.addStyleName("erp-btn erp-primary");
 		infoPanel.addHeaderBtns(editComapny);
 
 		// 客户基本信息
@@ -182,6 +197,10 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		if (company.getCompanyEmail()!= null)
 			companyEmail.setValue(company.getCompanyEmail());
 		
+		contractEventFileContainer.removeAllItems();
+		contractEventFileeList=presenter.findByTypeAndId(company, "Company");
+		contractEventFileContainer.addAll(contractEventFileeList);
+		
 	}
 
 	private void initEvent() {
@@ -191,6 +210,71 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 			UI.getCurrent().addWindow(window);
 		});
 	}
+	
+	private VerticalLayout buildFileTable(){
+		VerticalLayout fileLayout=new VerticalLayout();
+		Label name = new Label(StringConstants.Attachment_upload);
+
+
+		upLoadTable=new Table();
+		upLoadTable.addStyleName("erp-table erp-table-striped");
+		//upLoadTable.setPageLength(3);
+		upLoadTable.setWidth("100%");
+		upLoadTable.setHeight("314px");
+
+		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
+		upLoadTable.setContainerDataSource(contractEventFileContainer);
+		upLoadTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
+		upLoadTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
+		upLoadTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		upLoadTable.setColumnHeader("action", StringConstants.ACTION);
+
+		upLoadTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUpLoadUser()==null)
+					return null;
+				else
+					return new Label(contractEventFile.getUpLoadUser().getUserid());
+			}
+		});
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		upLoadTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {			
+			@Override
+			public Object generateCell(Table source, Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				if(contractEventFile.getUploadTime()==null)
+					return null;
+				else
+					return new Label(sdf.format(contractEventFile.getUploadTime()));
+			}
+		});
+		upLoadTable.addGeneratedColumn("action", new ColumnGenerator() {
+
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractEventFile contractEventFile = (ContractEventFile) itemId;
+				HorizontalLayout operationLayout = new HorizontalLayout();
+				// Download Button
+				Button downloadButton = new Button(FontAwesome.DOWNLOAD);
+				String oldname = contractEventFile.getFileName();
+				String newName = contractEventFile.getFileLocation();
+				FileDownloader fileDownloader = new FileDownloader(
+						new StreamResource(context.getBean(FtpSource.class, newName), oldname));
+				fileDownloader.extend(downloadButton);
+
+				operationLayout.addComponent(downloadButton);
+				return operationLayout;
+			}
+		});
+		upLoadTable.setVisibleColumns("fileName","upLoadUser", "uploadTime","action");
+		fileLayout.addComponents(name, upLoadTable);
+
+		return fileLayout;		
+	}	
+
+	
 
 	public CompanyInfoViewPresenter getPresenter() {
 		return presenter;

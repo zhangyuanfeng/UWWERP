@@ -1,6 +1,10 @@
 package com.bpt.ui.view.company.edit;
 
+import java.util.List;
+import java.util.Set;
+
 import com.bpt.entity.Company;
+import com.bpt.entity.ContractEventFile;
 
 public interface EditCompanyWindowPresenter {
 
@@ -8,11 +12,13 @@ public interface EditCompanyWindowPresenter {
 
 	public void initCompany(Integer id);
 
-	public void save();
+	public void save(Set<ContractEventFile> contractEventFileList);
 
 	public Company getCompany();
 
 	public Company findByCompanyName(String companyName);
 
 	public Company findByCompanyCode(String companyCode);
+	
+	public List<ContractEventFile> findByTypeAndId(Company company,String type);
 }

@@ -13,5 +13,6 @@ public interface QueryCompanyViewPresneter {
 	public void delete(Integer companyId);
 	
 	public void search(String condition);
+	
 
 }
