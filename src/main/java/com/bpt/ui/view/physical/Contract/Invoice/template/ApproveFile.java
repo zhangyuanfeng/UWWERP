@@ -298,7 +298,7 @@ public class ApproveFile {
 		}
 		
 		if (contractresource.getIncoterms() != null)
-			main.put("${incotermsValue}", StringUtils.ObjectToString(contractresource.getIncoterms().getName()));
+			main.put("${incotermsShipment}", StringUtils.ObjectToString(contractresource.getIncoterms().getName()));
 		
 		String quantity = StringUtils.ObjectToString(main.get("${quantity}"));
 		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDry}"));
