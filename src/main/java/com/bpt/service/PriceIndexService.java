@@ -9,6 +9,7 @@ import com.bpt.entity.Item;
 import com.bpt.entity.PriceIndex;
 import com.bpt.repository.PriceIndexRepository;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 
 @Service
 public class PriceIndexService {
@@ -50,5 +51,12 @@ public class PriceIndexService {
 		}
 
 		return priceIndexRepository.findByCode(code);
+	}
+	
+	public List<PriceIndex> findAllExcludePhysics() {
+		Item physics = new Item();
+		physics.setId(ItemConstants.ITEM_PHYSICAL_COMPONENT);
+		
+		return priceIndexRepository.findAllExcludePhysicsOrderByComponentCode(physics);
 	}
 }

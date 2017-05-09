@@ -6,6 +6,7 @@ import com.bpt.service.ItemService;
 import com.bpt.service.PriceIndexService;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
+import com.vaadin.shared.ui.combobox.FilteringMode;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
@@ -154,11 +155,11 @@ public class EditPriceFormulaWindow extends Window  {
 		elementLayout.addComponent(elementNameBox);
 
 		BeanItemContainer<PriceIndex> elementName = new BeanItemContainer<PriceIndex>(PriceIndex.class);
-		elementName.addAll(priceComponentService.findAll());
+		elementName.addAll(priceComponentService.findAllExcludePhysics());
 		elementNameBox.setContainerDataSource(elementName);
 		elementNameBox.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		elementNameBox.setItemCaptionPropertyId("componentCode");
-	
+		elementNameBox.setFilteringMode(FilteringMode.CONTAINS);
 		
 		Button addElement = new Button(StringConstants.ADD);
 		elementLayout.addComponent(addElement);

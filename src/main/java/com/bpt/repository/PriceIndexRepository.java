@@ -28,4 +28,7 @@ public interface PriceIndexRepository extends CrudRepository<PriceIndex, Integer
 	public List<PriceIndex> findAll();
 
 	public List<PriceIndex> findByComponentDesc(String componentDesc);
+	
+	@Query("select t from PriceIndex t where t.componentType != ?1 order by t.componentCode ")
+	public List<PriceIndex> findAllExcludePhysicsOrderByComponentCode(Item physics);
 }
