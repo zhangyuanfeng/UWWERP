@@ -40,12 +40,18 @@ public class VesselNominationView extends AbstractEventView implements BaseView 
 		initEvent();
 	}
 
+	public void refreshShip() {
+		for (VesselNominationCard card : cards) {
+			card.initShip();
+		}
+	}
+
 	private void initEvent() {
 		submtit.addClickListener(e -> {
 			// 保存
 			for (VesselNominationCard card : cards) {
 				card.submit();
-			}			
+			}
 			submitAfter();
 			NotificationUtil.success("Sumbit success!");
 		});
@@ -78,7 +84,7 @@ public class VesselNominationView extends AbstractEventView implements BaseView 
 
 		int index = 1;
 		for (ContractShipmentEvent contractShipmentEvent : contractShipmentEvents) {
-			VesselNominationCard card = context.getBean(VesselNominationCard.class);
+			VesselNominationCard card = context.getBean(VesselNominationCard.class, this);
 			card.init(contractShipmentEvent, index);
 			cardLayout.addComponent(card);
 			cards.add(card);
