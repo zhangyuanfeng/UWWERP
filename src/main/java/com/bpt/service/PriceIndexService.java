@@ -59,4 +59,16 @@ public class PriceIndexService {
 		
 		return priceIndexRepository.findAllExcludePhysicsOrderByComponentCode(physics);
 	}
+	
+	public List<PriceIndex> findByComponentCodeExcludePhysics(String componentCode) {
+		Item physics = new Item();
+		physics.setId(ItemConstants.ITEM_PHYSICAL_COMPONENT);
+		
+		if (StringUtils.isTrimEmpty(componentCode))
+			return priceIndexRepository.findAllExcludePhysicsOrderByComponentCode(physics);
+		
+		componentCode = StringUtils.trimSpaces(componentCode.toLowerCase());
+		
+		return priceIndexRepository.findByComponentCodeExcludePhysicsOrderByComponentCode(componentCode, physics);
+	}
 }
