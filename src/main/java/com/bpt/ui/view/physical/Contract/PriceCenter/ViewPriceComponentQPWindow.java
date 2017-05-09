@@ -441,7 +441,7 @@ public class ViewPriceComponentQPWindow extends Window {
 			Date eventDate = getEventDate(resourcePriceQp);
 			GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 			gcLast.setTime(eventDate);
-			gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() + 1);
+			gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + 1);
 			
 			List<MarketElement> elementLists = new Vector();
 			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
