@@ -20,4 +20,6 @@ public interface MarketElementTmpRepository extends CrudRepository<MarketElement
 	
 	@Query("SELECT p FROM MarketElementTmp p where DATE_FORMAT(p.date, '%Y-%m-%d') = ?1 AND p.element = ?2")
 	public MarketElementTmp findByDateAndAlement(String date, PriceIndex element);
+	
+	
 }
