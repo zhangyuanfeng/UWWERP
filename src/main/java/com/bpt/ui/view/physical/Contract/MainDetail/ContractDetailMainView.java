@@ -188,7 +188,7 @@ public class ContractDetailMainView extends CustomComponent {
 
 	private Button amend;
 	private Button amendCancel;
-	//提交amend以后的合同
+	// 提交amend以后的合同
 	private Button amendPost;
 	private Button Cancel;
 	private Button ConSubmit;
@@ -358,6 +358,14 @@ public class ContractDetailMainView extends CustomComponent {
 				typeBox.setItemCaptionPropertyId("name");
 				// 如果数据库该附件类型已存入，则取出
 				typeBox.setValue(contractEventFile.getAttachmentType());
+				//附件类型为contract draft 的不允许修改，防止操作员直接将draft改为sign(合同由comfirm转为sign时,必须有sign类型附件)
+				if(contractEventFile.getAttachmentType()!=null){
+                      if(contractEventFile.getAttachmentType().getId()==ItemConstants.ITWM_ATTACHMENT_Contract_Draft){
+                	     typeBox.setEnabled(false);
+                         }else{
+                	    typeBox.setEnabled(true);
+                    }
+				}					
 				// ComboBox的值改变时间
 				typeBox.addValueChangeListener(e -> {
 					contractEventFile.setAttachmentType((Item) typeBox.getValue());
@@ -596,7 +604,7 @@ public class ContractDetailMainView extends CustomComponent {
 				return;
 			}
 			
-			// 最近上传附件时间
+/*			// 最近上传附件时间
 			Date lastDate = contractEventFileService.findLastUploadTimeByContract(contract);
 
 			if (lastDate != null) {
@@ -618,8 +626,15 @@ public class ContractDetailMainView extends CustomComponent {
 			} else {
 				NotificationUtil.error("Please upload the file.");
 				return;
-			}
-			
+			}                      */
+			ContractStatus status = contractStatusService
+					.findById(ItemConstants.CONTRACT_STATUS_ContractSigned);
+			contract.setStatusId(status);
+			contractService.save(contract);
+
+			UI.getCurrent().getNavigator().navigateTo(ContractView.CONTRACT_VIEW);
+			ContractView view = (ContractView) UI.getCurrent().getNavigator().getCurrentView();
+			view.updateData(status);
 			
 		});
 
