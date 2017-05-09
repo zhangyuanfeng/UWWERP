@@ -5,7 +5,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.util.ObjectUtils;
@@ -136,14 +135,12 @@ public final class MainMenu extends CustomComponent {
 		action.setIcon(FontAwesome.ANGLE_DOUBLE_LEFT);
 		action.addStyleName("erp-btn erp-dark erp-sidebar-toggle");
 		action.addClickListener(e ->{
-			if(mainLayout.getStyleName().equals("erp-sidebar-show erp-sidebar") 
-					|| mainLayout.getStyleName().equals("erp-sidebar erp-sidebar-show")){
+			if(mainLayout.getStyleName().equals("erp-sidebar-show")){
 				mainLayout.removeStyleName("erp-sidebar-show");
 				mainLayout.addStyleName("erp-sidebar-hide");
 				
 				action.setIcon(FontAwesome.ANGLE_DOUBLE_RIGHT);	
-			}else if(mainLayout.getStyleName().equals("erp-sidebar erp-sidebar-hide") 
-					|| mainLayout.getStyleName().equals("erp-sidebar-hide erp-sidebar")){
+			}else if(mainLayout.getStyleName().equals("erp-sidebar-hide")){
 				mainLayout.removeStyleName("erp-sidebar-hide");
 				mainLayout.addStyleName("erp-sidebar-show");
 				action.setIcon(FontAwesome.ANGLE_DOUBLE_LEFT);
