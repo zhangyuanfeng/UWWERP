@@ -235,7 +235,7 @@ public class ApproveFile {
 		costList.put("costList", costTmpList);
 		
 		BigDecimal totalShipmentValue = new BigDecimal(0);
-		BigDecimal totalAmountValue = new BigDecimal(0);
+		BigDecimal partShipmentValue = new BigDecimal(0);
 		BigDecimal costAmount = new BigDecimal(0);
 		if (!ObjectUtils.isEmpty(contractCostList)) {
 			
@@ -259,10 +259,10 @@ public class ApproveFile {
 						&& (contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Provisional_Price_Cost
 						|| contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Adjustment_Price_Cost
 						|| contractCost.getCostType().getId().intValue() == ItemConstants.ITEM_Final_Price_Cost)) {
-					totalShipmentValue = totalShipmentValue.add(new BigDecimal(amountOdd));
+					partShipmentValue = partShipmentValue.add(new BigDecimal(amountOdd));
 					
 					Double amountTmp = contractCost.getAmount() == null ? 0D : contractCost.getAmount();
-					totalAmountValue = totalAmountValue.add(new BigDecimal(amountTmp));
+					totalShipmentValue = totalShipmentValue.add(new BigDecimal(amountTmp));
 				} else {
 					Map<String, String> tmp = new HashMap<String, String>();
 					costTmpList.add(tmp);
@@ -281,18 +281,35 @@ public class ApproveFile {
 		costTmp.put("${costCenter}", "Cost Total Amount");
 		costTmp.put("${costAmount}", df.format(costAmount));
 			
+		main.put("${partShipmentValue}", df.format(partShipmentValue));
 		main.put("${totalShipmentValue}", df.format(totalShipmentValue));
+		
+		BigDecimal partShipmentPCT = new BigDecimal(0);
+		if (totalShipmentValue.compareTo(new BigDecimal(0)) > 0) {
+			partShipmentPCT = partShipmentValue.multiply(new BigDecimal(100))
+					.divide(totalShipmentValue, 1, BigDecimal.ROUND_HALF_UP);
+			if (partShipmentPCT.compareTo(new BigDecimal(1)) > 0) {
+				partShipmentPCT = partShipmentPCT.setScale(0, BigDecimal.ROUND_HALF_UP);
+				main.put("${partShipmentPCT}", partShipmentPCT.intValue() + "");
+			}
+			else {
+				main.put("${partShipmentPCT}", partShipmentPCT.toString());
+			}
+		}
+		
+		if (contractresource.getIncoterms() != null)
+			main.put("${incotermsShipment}", StringUtils.ObjectToString(contractresource.getIncoterms().getName()));
 		
 		String quantity = StringUtils.ObjectToString(main.get("${quantity}"));
 		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDry}"));
 		String uint = StringUtils.ObjectToString(main.get("${uint}"));
 		if (uint.toLowerCase().equals("dmt") && quantityDry.matches("^\\d+(.\\d*)?$")) {
-			BigDecimal price = totalAmountValue.divide(new BigDecimal(quantityDry), 2, BigDecimal.ROUND_HALF_UP);
+			BigDecimal price = totalShipmentValue.divide(new BigDecimal(quantityDry), 2, BigDecimal.ROUND_HALF_UP);
 			
 			main.put("${provisionalPrice}", price.toString());
 		} else {
 			if (quantity.matches("^\\d+(.\\d*)?$")) {
-				BigDecimal price = totalAmountValue.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
+				BigDecimal price = totalShipmentValue.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
 				
 				main.put("${provisionalPrice}", price.toString());
 			}

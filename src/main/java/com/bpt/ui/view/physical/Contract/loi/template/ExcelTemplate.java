@@ -206,7 +206,7 @@ public class ExcelTemplate implements Template {
 			} // end 遍历每一行数据
 			
 			// 合并单元格
-//			changeCombineCell(sheet);
+			changeCombineCell(sheet);
 		} // end 遍历每个一个工作表
 
 		try {
@@ -443,7 +443,7 @@ public class ExcelTemplate implements Template {
 			} // end for (Map<String, String> map : listMap)
 			
 			// 复制合并单元格Range
-			copyCombineCellRangeList(stratRowNum, lastRowNum, hasSpaceRow, listMap.size(), lastRowNum + 1);
+//			copyCombineCellRangeList(stratRowNum, lastRowNum, hasSpaceRow, listMap.size(), lastRowNum + 1);
 		} // end 复制source，解析target
 		
 		// 解析source
@@ -775,8 +775,9 @@ public class ExcelTemplate implements Template {
 	 * 复制合并单元格Range
 	 * @param copyRowStrat
 	 * @param copyRowEnd
+	 * @param hasSpaceRow
 	 * @param copyNum
-	 * @param rowStart
+	 * @param changeRowStart
 	 */
 	private void copyCombineCellRangeList(int copyRowStrat, int copyRowEnd, boolean hasSpaceRow, int copyNum, int changeRowStart) {
 		// 移动间隔
@@ -824,43 +825,23 @@ public class ExcelTemplate implements Template {
 					}
 					
 					if (rangeRow[0] >= copyRowStrat && rangeRow[1] <= copyRowEnd) {
-						Integer[] copyRangeRow = new Integer[2];
-						rangeCellList.add(copyRangeRow);
-						
-						copyRangeRow[0] = rangeRow[0] + interval * (i + 1);
-						copyRangeRow[1] = rangeRow[1] + interval * (i + 1);
-						
-						if (rangeRow[0] == copyRowStrat && rangeRow[1] == copyRowEnd) {
-							Integer[] rangeRowTmp = rangeCellList.get(r);
-							rangeRowTmp[1] += interval;
-						}
-					} else {
-						Integer[] rangeRowTmp = rangeCellList.get(r);
-						
-						if (rangeRow[0] == copyRowStrat) {
-							if (rangeRow[1] > copyRowEnd) {
-								rangeRowTmp[1] += interval;
-							}
-						} else 
-						if (rangeRow[0] < copyRowStrat) {
-							if (rangeRow[1] <= copyRowStrat) {
-								// 保持不变
-							} else 
-							if (rangeRow[1] < copyRowEnd) {
-								rangeRowTmp[0] = -1;
-								rangeRowTmp[1] += -1;
-							} else {
-								rangeRowTmp[1] += interval;
-							}
-						} else 
-						if (rangeRow[0] >= copyRowEnd) {
-							if (rangeRow[0] == rangeRow[1])
-								rangeRowTmp[0] += interval;
-								
-							rangeRowTmp[1] += interval;
+						if (copyRowStrat == copyRowEnd) {
+							Integer[] copyRangeRow = new Integer[2];
+							rangeCellList.add(copyRangeRow);
+							
+							copyRangeRow[0] = rangeRow[0] + interval * (i + 1);
+							copyRangeRow[1] = rangeRow[1] + interval * (i + 1);
 						} else {
-							rangeRowTmp[0] = -1;
-							rangeRowTmp[1] += -1;
+							if (rangeRow[0] == copyRowStrat && rangeRow[1] == (copyRowEnd + interval * i)) {
+								Integer[] rangeRowTmp = rangeCellList.get(r);
+								rangeRowTmp[1] += interval;
+							} else {
+								Integer[] copyRangeRow = new Integer[2];
+								rangeCellList.add(copyRangeRow);
+								
+								copyRangeRow[0] = rangeRow[0] + interval * (i + 1);
+								copyRangeRow[1] = rangeRow[1] + interval * (i + 1);
+							}
 						}
 					}
 					
@@ -871,6 +852,30 @@ public class ExcelTemplate implements Template {
 		
 		// 插入被移动行
 		rowForCombineCellList.addAll(move);
+		// 移动行数
+		int moveNum = interval * copyNum;
+		for (List<Integer[]> rangeCellList : columnForCombineCellList) {
+			if (ObjectUtils.isEmpty(rangeCellList)) {
+				continue ;
+			}
+			
+			for (Integer[] rangeRow : rangeCellList) {
+				if (rangeRow.length < 2) {
+					continue ;
+				}
+				
+				if (!(rangeRow[0] >= copyRowStrat && rangeRow[1] <= copyRowEnd)) {
+					
+					if (rangeRow[1] > copyRowStrat) {
+						if (rangeRow[0] >= copyRowEnd) {
+							rangeRow[0] += moveNum;
+						}
+						
+						rangeRow[1] += moveNum;
+					}
+				}
+			}
+		}
 	}
 	
 	/**
