@@ -297,26 +297,7 @@ public class ExpressionCalculateService {
 							value = LPMComponentlist.getValue();
 						}
 					}
-				}else{
-					List<ResourceComponent> resourceComponentlist = resourceComponentRepository
-							.findByContractresourceAndComponentNameAndPriceComponent(
-									contractResourcePrice.getContractResource(), ParameterPeriod, priceIndex);
-					if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
-						value = resourceComponentlist.get(0).getValue();
-					}
 				} else {
-					List<ResourceComponent> resourceComponentlist = resourceComponentRepository
-							.findByContractresourceAndComponentNameAndPriceComponent(
-									contractResourcePrice.getContractResource(), ParameterPeriod, priceIndex);
-					if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
-						ResourceComponent LPMComponentlist = resourceComponentRepository
-								.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent(
-										contractResourcePrice.getContractResource(), null,
-										resourceComponentlist.get(0).getBl(), null, priceIndex);
-						value = LPMComponentlist.getValue();
-					}
-				}
-			} else {
 				List<ResourceComponent> resourceComponentlist = resourceComponentRepository
 						.findByContractresourceAndComponentNameAndPriceComponent(
 								contractResourcePrice.getContractResource(), ParameterPeriod, priceIndex);
