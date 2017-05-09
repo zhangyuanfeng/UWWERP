@@ -64,6 +64,8 @@ import com.vaadin.ui.UI;
 import com.vaadin.ui.Upload;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
+import com.vaadin.ui.Window.CloseEvent;
+import com.vaadin.ui.Window.CloseListener;
 import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.Window;
 
@@ -113,8 +115,11 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 	private Button createFileBtn;
 	private ComboBox fileTemplateComboBox;
 
-	public VesselNominationCard() {
+	// 当前所在的View，用来调用船刷新方法
+	private VesselNominationView view;
 
+	public VesselNominationCard(VesselNominationView view) {
+		this.view = view;
 	}
 
 	// 初始化数据
@@ -131,12 +136,11 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		Contractresource resource = contractShipmentEvent.getContractresource();
 		resoruceInfoCard.init(resource);
 
-		if(resource.getDemurrageRate()!=null){
+		if (resource.getDemurrageRate() != null) {
 			demurrageRateValue.setValue(resource.getDemurrageRate());
-		}else{
+		} else {
 			demurrageRateValue.setValue("");
 		}
-
 
 		// 设置附件信息
 		// 初始化附件
@@ -165,7 +169,7 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		ftpHelper = context.getBean(FtpHelper.class, "/ERP/EventFile/");
 	}
 
-	private void initShip() {
+	public void initShip() {
 		shipContainer.removeAllItems();
 		shipContainer.addAll(shipService.findAll());
 	}
@@ -234,6 +238,12 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		addShip.addClickListener(e -> {
 			Window window = (Window) context.getBean(CreateShipWindow.class, VesselNominationCard.this);
 			UI.getCurrent().addWindow(window);
+			window.addCloseListener(new CloseListener() {
+				@Override
+				public void windowClose(CloseEvent e) {
+					view.refreshShip();
+				}
+			});
 		});
 
 		// 根据选择的船只展示其信息
@@ -531,30 +541,29 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 		Contractresource resource = contractShipmentEvent.getContractresource();
 		resource.setDemurrageRate(demurrageRateValue.getValue());
 		contractresourceService.save(resource);
-		
+
 		// BE-596 phyiscal项目下insurance增加一个pre-insurance的sheet
 		Item insuranceCover = contractShipmentEvent.getInsuranceCover();
 		Double insuredAmount = contractShipmentEvent.getInsuredAmount();
-		
-		if ((insuranceCover != null && insuranceCover.getId() != null)
-				|| insuredAmount != null) {
-			PreInsurance preInsurance = 
-					preInsuranceService.findByResourceAndVessel(resource, contractShipmentEvent.getVessel());
-			
+
+		if ((insuranceCover != null && insuranceCover.getId() != null) || insuredAmount != null) {
+			PreInsurance preInsurance = preInsuranceService.findByResourceAndVessel(resource,
+					contractShipmentEvent.getVessel());
+
 			if (preInsurance == null) {
 				preInsurance = new PreInsurance();
-				
+
 				preInsurance.setResource(resource);
 				preInsurance.setVessel(contractShipmentEvent.getVessel());
 				preInsurance.setCreateBy(getCurrentUser());
 				preInsurance.setCreateDate(new Date());
 			}
-			
+
 			preInsurance.setInsuranceCover(insuranceCover);
 			preInsurance.setInsuredAmount(insuredAmount);
 			preInsurance.setUpdateBy(getCurrentUser());
 			preInsurance.setUpdateDate(new Date());
-			
+
 			preInsuranceService.save(preInsurance);
 		}
 
@@ -569,23 +578,24 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 	}
 
 	/**
-	 *  进口合同报船信息新增和修改后，自动检索所有CounterParty是该资源的出口资源，新增和修改对应的报船信息
-	 *  ZCX
+	 * 进口合同报船信息新增和修改后，自动检索所有CounterParty是该资源的出口资源，新增和修改对应的报船信息 ZCX
 	 */
-	public void updateEvent(ContractShipmentEvent contractShipmentEvent){
-		if(contractShipmentEvent.getContract().getRoleId().getId()==ItemConstants.ITEM_ROLE_BUYER){ // 进口
+	public void updateEvent(ContractShipmentEvent contractShipmentEvent) {
+		if (contractShipmentEvent.getContract().getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) { // 进口
 			// 报船
 			Item item = itemService.findById(ItemConstants.ITEM_VESSEL_NOMINATION);
-			List<Contractresource> ContractresourceList = contractresourceService.findByCounterpartyResource(contractShipmentEvent.getContractresource());
-			for(Contractresource resource:ContractresourceList){
-				List<ContractShipmentEvent> eventList = contractShipmentEventService.findByContractresourceAndEventId(resource, item);
+			List<Contractresource> ContractresourceList = contractresourceService
+					.findByCounterpartyResource(contractShipmentEvent.getContractresource());
+			for (Contractresource resource : ContractresourceList) {
+				List<ContractShipmentEvent> eventList = contractShipmentEventService
+						.findByContractresourceAndEventId(resource, item);
 				ContractShipmentEvent event;
 				// 对手的Event
-				if(eventList.size() == 0){
+				if (eventList.size() == 0) {
 					event = new ContractShipmentEvent();
-					
-				}else{
-					event= eventList.get(0);
+
+				} else {
+					event = eventList.get(0);
 				}
 				event.setContract(resource.getContract());
 				event.setContractresource(resource);
@@ -599,17 +609,18 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 				event.setInsuredAmount(contractShipmentEvent.getInsuredAmount());
 				event.setInsuranceCover(contractShipmentEvent.getInsuranceCover());
 				event.setUponObl(contractShipmentEvent.getUponObl());
-				
+
 				contractShipmentEventService.save(event);
-				/** 
-				 *  处理附件
+				/**
+				 * 处理附件
 				 */
 				// 清空出口资源事件的所有附件
 				Set<ContractEventFile> sellList = contractEventFileService.findByContractShipmentEvent(event);
 				sellList.clear();
 				// 当前进口资源事件的所有附件
-				Set<ContractEventFile> buyList = contractEventFileService.findByContractShipmentEvent(contractShipmentEvent);
-				for(ContractEventFile oneFile:buyList){
+				Set<ContractEventFile> buyList = contractEventFileService
+						.findByContractShipmentEvent(contractShipmentEvent);
+				for (ContractEventFile oneFile : buyList) {
 					ContractEventFile copyFile = new ContractEventFile();
 					copyFile.setAttachmentType(oneFile.getAttachmentType());
 					copyFile.setEventLinkId(oneFile.getEventLinkId());
@@ -620,18 +631,19 @@ public class VesselNominationCard extends CustomComponent implements ShipSubmitA
 					copyFile.setUploadTime(oneFile.getUploadTime());
 					copyFile.setUpLoadUser(oneFile.getUpLoadUser());
 					copyFile.setContractShipmentEvent(event);
-					
+
 					contractEventFileService.save(oneFile);
 				}
-				
+
 			}
 
-		}else{// 出口
-			
+		} else {// 出口
+
 		}
 	}
 
 	private User getCurrentUser() {
 		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
 	}
+
 }
