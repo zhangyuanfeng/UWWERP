@@ -878,7 +878,7 @@ public class ContractPriceCenterView extends CustomComponent {
 			// 鏍规嵁浠锋牸鍏紡璁＄畻value
 			Double unitvalue = expressionCalculateService.getPrice(contractResourcePrice,
 					provisionalparameterPeriod.getValue().toString());
-
+			System.out.println(unitvalue);
 			BigDecimal b = new BigDecimal(unitvalue);
 			unitvalue = b.setScale(contractResourcePrice.getPrecision(), BigDecimal.ROUND_HALF_UP).doubleValue();
 			// 璁剧疆value
