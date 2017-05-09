@@ -1,13 +1,17 @@
 package com.bpt.ui.view.company.create;
 
+import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractEventFileService;
 import com.bpt.service.ItemGroupService;
 import com.bpt.service.ItemService;
 import com.constant.StringConstants;
@@ -22,6 +26,8 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 	private ItemGroupService itemGroupService;
 	@Autowired
 	private ItemService itemService;
+	@Autowired
+	private ContractEventFileService contractEventFileService;
 	
 	private CreateCompanyWindowImpl newCompanyWindow;
 
@@ -50,7 +56,7 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 		newCompanyWindow.initCompanyTypeComboBox(itemService.findByItemGroup(gourpid));
 	}
 
-	public void newCompany(Company company) {
+	public void newCompany(Company company,Set<ContractEventFile> contractEventFileList) {
 		if (company.getCompanyCode().isEmpty()) {
 			newCompanyWindow.showInfo(StringConstants.COMPANY_CODE_CANNOT_BE_NULL);
 			newCompanyWindow.submitEnable();
@@ -77,7 +83,13 @@ public class CreateCompanyWindowPresenterImpl implements CreateCompanyWindowPres
 			return;
 		}
 
-		companyService.save(company);
+		company=companyService.save(company);
+		
+		for(ContractEventFile contractEventFile:contractEventFileList){
+			contractEventFile.setEventLinkId(company.getId());
+			contractEventFileService.save(contractEventFile);
+		}
+		
 		newCompanyWindow.submitAfter();
 	}
 	

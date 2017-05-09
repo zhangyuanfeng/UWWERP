@@ -1,12 +1,16 @@
 package com.bpt.ui.view.company.edit.info;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.ContractEventFile;
 import com.bpt.entity.Item;
 import com.bpt.service.CompanyService;
+import com.bpt.service.ContractEventFileService;
 
 @Component
 @Scope("prototype")
@@ -14,7 +18,9 @@ public class CompanyInfoViewPresenter {
 
 	@Autowired
 	private CompanyService companyService;
-
+	@Autowired
+	private ContractEventFileService contractEventFileService;
+	
 	private CompanyInfoView companyInfoView;
 
 	private Company company;
@@ -50,4 +56,10 @@ public class CompanyInfoViewPresenter {
 		
 		companyInfoView.initCompanyInfo(company);
 	}
+	
+	public List<ContractEventFile> findByTypeAndId(Company company,String type){
+		return contractEventFileService.findByEventLinkTypeAndEventLinkId(type, company.getId());
+		
+	}
+
 }
