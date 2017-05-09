@@ -78,4 +78,8 @@ public class MarketElementService {
 	public MarketElement findByDateAndAlement(String date, PriceIndex element) {
 		return marketElementRepository.findByDateAndAlement(date, element);
 	}
+	public List<MarketElement> findByDate(Date before,Date now, int eId){
+		return marketElementRepository.findByDate(before, now, eId);
+		
+	}
 }

@@ -139,7 +139,7 @@ public class IntentionView extends CustomComponent implements BaseView {
 					UI.getCurrent().getNavigator().navigateTo(IntentionDetail.INTENTION_DETAIL);
 					IntentionDetail view = (IntentionDetail) UI.getCurrent().getNavigator().getCurrentView();
 					view.initData(contractService.findByContractId(contractRespond.getContractRef()));
-					
+
 				}
 			}
 		});
