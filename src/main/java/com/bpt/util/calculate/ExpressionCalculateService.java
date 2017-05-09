@@ -276,20 +276,22 @@ public class ExpressionCalculateService {
 		if (priceIndex.getComponentType().getId() == 15) {
 				//装港水分需要特殊计算
 				if(priceIndex.getComponentCode().equalsIgnoreCase(StringConstants.LP_MOISTURE)){
+					PriceIndex priceWaterIndex = new PriceIndex();
+					priceWaterIndex.setId(ItemConstants.PRICE_INDEX_Moisture);
 					if(ParameterPeriod.equalsIgnoreCase(StringConstants.CONTRACT_CREATE)){
 						List<ResourceComponent> resourceComponentlist = resourceComponentRepository
 								.findByContractresourceAndComponentNameAndPriceComponent(
-										contractResourcePrice.getContractResource(), ParameterPeriod, priceIndex);
+										contractResourcePrice.getContractResource(), ParameterPeriod, priceWaterIndex);
 						if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
 							value = resourceComponentlist.get(0).getValue();
 						}
 					}else{
 						List<ResourceComponent> resourceComponentlist = resourceComponentRepository
 								.findByContractresourceAndComponentNameAndPriceComponent(
-										contractResourcePrice.getContractResource(), ParameterPeriod, priceIndex);
+										contractResourcePrice.getContractResource(), ParameterPeriod, priceWaterIndex);
 						if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
 							ResourceComponent LPMComponentlist = resourceComponentRepository.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent
-									(contractResourcePrice.getContractResource(), null, resourceComponentlist.get(0).getBl(), null, priceIndex);
+									(contractResourcePrice.getContractResource(), null, resourceComponentlist.get(0).getBl(), null, priceWaterIndex);
 							value = LPMComponentlist.getValue();
 						}
 					}
@@ -389,7 +391,7 @@ public class ExpressionCalculateService {
 					}
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
-					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() + 1);
+					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + 1);
 
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 					List<MarketElement> elementLists = new Vector();
@@ -413,7 +415,7 @@ public class ExpressionCalculateService {
 					}
 					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
 					gcLast.setTime(eventDate);
-					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + resourcePriceQp.getDayAfter() + 1);
+					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) + 1);
 
 					List<MarketElement> elementLists = new Vector();
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
