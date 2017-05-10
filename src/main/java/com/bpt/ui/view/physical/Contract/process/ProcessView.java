@@ -28,14 +28,11 @@ import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
 import com.bpt.service.LCResourceService;
-import com.bpt.util.ERPPanel;
 import com.constant.ItemConstants;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Alignment;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.Label;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -57,8 +54,11 @@ public class ProcessView extends CustomComponent {
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 
-	// 表格的单元格数
+	// 总列数
+	private int allColumns = 70;
+	// 数据列数
 	private int columns = 60;
+
 	// 所在的行数
 	private int contractRow = 0;
 	private int lcRow = 1;
@@ -68,17 +68,19 @@ public class ProcessView extends CustomComponent {
 	private int costRow = 5;
 	private int invoiceRow = 6;
 	private int paymentRow = 7;
+
+	private String[] titles = { "Contract", "LC", "Vessel", "Resource", "Lading", "Cost", "Invoice", "Payment" };
 	// 合同
 	private Contract contract;
 
-	private ERPPanel panel;
+	private VerticalLayout mainLayout;
 
 	public void initData(Contract contract) {
 		this.contract = contract;
 		//
-		panel.removeBodyContent();
+		mainLayout.removeAllComponents();
 		VerticalLayout processLayout = buildProcess(contract);
-		panel.addBodyContent(processLayout);
+		mainLayout.addComponent(processLayout);
 	}
 
 	public void refresh() {
@@ -95,26 +97,59 @@ public class ProcessView extends CustomComponent {
 		setSizeFull();
 
 		// 主布局
-		VerticalLayout mainLayout = new VerticalLayout();
+		mainLayout = new VerticalLayout();
 		mainLayout.addStyleName("erp-box-block erp-gridLayout v-scrollable erp-componentAutoHeight");
 		mainLayout.setSizeFull();
 		setCompositionRoot(mainLayout);
 
-		// 自定义容器
-		panel = new ERPPanel();
-		mainLayout.addComponent(panel);
-		panel.setHeader("Contract Process");
-
 	}
 
 	private GridLayout buildData() {
-		GridLayout gridLayout = new GridLayout(columns, 8);
+		// 第9列用来显示标题
+		GridLayout gridLayout = new GridLayout(allColumns, 9);
 		gridLayout.setSpacing(true);
 
+		// 设置标题
+		int startColumn = columns;
+		int endColumn = allColumns - 1;
+		TitleCard contractTitle = new TitleCard(titles[contractRow]);
+		gridLayout.addComponent(contractTitle, startColumn, contractRow, endColumn, contractRow);
+		gridLayout.setComponentAlignment(contractTitle, Alignment.MIDDLE_CENTER);
+
+		TitleCard lcTitle = new TitleCard(titles[lcRow]);
+		gridLayout.addComponent(lcTitle, startColumn, lcRow, endColumn, lcRow);
+		gridLayout.setComponentAlignment(lcTitle, Alignment.MIDDLE_CENTER);
+
+		TitleCard vesselTitle = new TitleCard(titles[vesselRow]);
+		gridLayout.addComponent(vesselTitle, startColumn, vesselRow, endColumn, vesselRow);
+		gridLayout.setComponentAlignment(vesselTitle, Alignment.MIDDLE_CENTER);
+
+		TitleCard resourceTitle = new TitleCard(titles[resourceRow]);
+		gridLayout.addComponent(resourceTitle, startColumn, resourceRow, endColumn, resourceRow);
+		gridLayout.setComponentAlignment(resourceTitle, Alignment.MIDDLE_CENTER);
+
+		TitleCard ladingBillTitle = new TitleCard(titles[ladingBillRow]);
+		gridLayout.addComponent(ladingBillTitle, startColumn, ladingBillRow, endColumn, ladingBillRow);
+		gridLayout.setComponentAlignment(ladingBillTitle, Alignment.MIDDLE_CENTER);
+
+		TitleCard costTitle = new TitleCard(titles[costRow]);
+		gridLayout.addComponent(costTitle, startColumn, costRow, endColumn, costRow);
+		gridLayout.setComponentAlignment(costTitle, Alignment.MIDDLE_CENTER);
+
+		TitleCard invoiceTitle = new TitleCard(titles[invoiceRow]);
+		gridLayout.addComponent(invoiceTitle, startColumn, invoiceRow, endColumn, invoiceRow);
+		gridLayout.setComponentAlignment(invoiceTitle, Alignment.MIDDLE_CENTER);
+
+		TitleCard paymentTitle = new TitleCard(titles[paymentRow]);
+		gridLayout.addComponent(paymentTitle, startColumn, paymentRow, endColumn, paymentRow);
+		gridLayout.setComponentAlignment(paymentTitle, Alignment.MIDDLE_CENTER);
+
+		// 数据
 		// 合同
 		int contractSize = columns / 1;
 		NodeCard contractNodeCard = buildContractNodeCard(contract);
 		gridLayout.addComponent(contractNodeCard, 0, contractRow, contractSize - 1, contractRow);
+		gridLayout.setComponentAlignment(contractNodeCard, Alignment.MIDDLE_CENTER);
 
 		// LC
 		List<Letterofcredit> lcs = new ArrayList<>();
@@ -125,6 +160,7 @@ public class ProcessView extends CustomComponent {
 				Letterofcredit lc = lcs.get(a);
 				NodeCard lcNodeCard = buildLCNodeCard(lc);
 				gridLayout.addComponent(lcNodeCard, a * lcSize, lcRow, (a + 1) * lcSize - 1, lcRow);
+				gridLayout.setComponentAlignment(lcNodeCard, Alignment.MIDDLE_CENTER);
 			}
 		}
 
@@ -171,6 +207,7 @@ public class ProcessView extends CustomComponent {
 					NodeCard vesselNodeCard = buildVesselNodeCard(ship, loadingPort, dischargePort);
 					gridLayout.addComponent(vesselNodeCard, b * eventSize, vesselRow, (b + 1) * eventSize - 1,
 							vesselRow);
+					gridLayout.setComponentAlignment(vesselNodeCard, Alignment.MIDDLE_CENTER);
 				}
 			}
 		}
@@ -183,6 +220,7 @@ public class ProcessView extends CustomComponent {
 				NodeCard resourceNodeCard = buildResourceNodeCard(resource);
 				gridLayout.addComponent(resourceNodeCard, i * resourceSize, resourceRow, (i + 1) * resourceSize - 1,
 						resourceRow);
+				gridLayout.setComponentAlignment(resourceNodeCard, Alignment.MIDDLE_CENTER);
 
 				// 提单
 				List<Ladingbill> ladingBills = new ArrayList<>();
@@ -197,8 +235,9 @@ public class ProcessView extends CustomComponent {
 						NodeCard ladingBillNodeCard = buildLadingBillNodeCard(ladingBill);
 						gridLayout.addComponent(ladingBillNodeCard, (i * resourceSize) + (j * ladingBillSize),
 								ladingBillRow, (i * resourceSize) + (j + 1) * ladingBillSize - 1, ladingBillRow);
+						gridLayout.setComponentAlignment(ladingBillNodeCard, Alignment.MIDDLE_CENTER);
 
-						//
+						// 费用
 						List<ContractCost> costs = new ArrayList<>();
 						costs.addAll(contractCostService.findByBl(ladingBill));
 						// if (ladingBill.getId() != null) {
@@ -207,6 +246,7 @@ public class ProcessView extends CustomComponent {
 						// costs.addAll(contractCostService.findByContractresourceAndBl(resource,
 						// null));
 						// }
+
 						if (costs.size() > 0) {
 							int costSize = ladingBillSize / costs.size();
 							for (int x = 0; x < costs.size(); x++) {
@@ -215,6 +255,7 @@ public class ProcessView extends CustomComponent {
 								gridLayout.addComponent(costNodeCard,
 										(i * resourceSize) + (j * ladingBillSize) + (x * costSize), costRow,
 										(i * resourceSize) + (j * ladingBillSize) + (x + 1) * costSize - 1, costRow);
+								gridLayout.setComponentAlignment(costNodeCard, Alignment.MIDDLE_CENTER);
 
 								// 发票
 								List<ContractInvoice> invoices = new ArrayList<>();
@@ -230,6 +271,7 @@ public class ProcessView extends CustomComponent {
 												invoiceRow, (i * resourceSize) + (j * ladingBillSize) + (x * costSize)
 														+ (y + 1) * invoiceSize - 1,
 												invoiceRow);
+										gridLayout.setComponentAlignment(invoiceNodeCard, Alignment.MIDDLE_CENTER);
 
 										// 付款
 										List<ContractPayment> payments = new ArrayList<>();
@@ -247,6 +289,8 @@ public class ProcessView extends CustomComponent {
 														(i * resourceSize) + (j * ladingBillSize) + (x * costSize)
 																+ (y * invoiceSize) + (z + 1) * paymentSize - 1,
 														paymentRow);
+												gridLayout.setComponentAlignment(paymentNodeCard,
+														Alignment.MIDDLE_CENTER);
 											}
 										}
 									}
@@ -261,38 +305,13 @@ public class ProcessView extends CustomComponent {
 		return gridLayout;
 	}
 
-	private GridLayout buidlTitle() {
-		GridLayout gridLayout = new GridLayout(1, 8);
-		gridLayout.setSpacing(true);
-
-		String[] titles = { "Contract", "LC", "Vessel", "Resource", "Lading", "Cost", "Invoice", "Payment" };
-
-		for (String title : titles) {
-			TitleCard titleCard = new TitleCard(title);
-			gridLayout.addComponent(titleCard);
-			gridLayout.setComponentAlignment(titleCard, Alignment.MIDDLE_CENTER);
-		}
-
-		return gridLayout;
-	}
-
 	// 创建合同进程
 	private VerticalLayout buildProcess(Contract contract) {
 		VerticalLayout verticalLayout = new VerticalLayout();
 
-		HorizontalLayout horizontalLayout = new HorizontalLayout();
-		horizontalLayout.setWidth("100%");
-		verticalLayout.addComponent(horizontalLayout);
-
-		GridLayout titleLayout = buidlTitle();
-		horizontalLayout.addComponent(titleLayout);
-
 		GridLayout dataLayout = buildData();
 		dataLayout.setWidth("100%");
-		horizontalLayout.addComponent(dataLayout);
-		horizontalLayout.setExpandRatio(dataLayout, 1.0f);
-
-		titleLayout.setHeight(String.valueOf(dataLayout.getHeight()));
+		verticalLayout.addComponent(dataLayout);
 
 		return verticalLayout;
 	}

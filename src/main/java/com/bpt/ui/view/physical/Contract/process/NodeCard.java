@@ -10,7 +10,8 @@ public class NodeCard extends CustomComponent {
 
 	public NodeCard(boolean isShow, String... strings) {
 		VerticalLayout mainLayout = new VerticalLayout();
-
+		//mainLayout.setSpacing(true);
+		setWidth("250px");
 		for (String string : strings) {
 			Label label = new Label();
 			label.setValue(string);

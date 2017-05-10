@@ -1292,20 +1292,28 @@
   
   /*--------------------------------------------------*/
   .erp-process-card {
+  
+  	font-size: 18px;
+    font-weight: bold;
+    color: #414B56;
+    word-break: break-all;
+    
    	float: left;
     margin: 0 5px 5px;
     cursor: pointer;
     height: 100px;
     background: #fff;
     border-radius: 6px;
-    box-shadow: 0px 3px 3px rgba(0, 0, 0, 0.16), 1px 0 5px rgba(0, 0, 0, 0.16);
+    //box-shadow: 0px 3px 3px rgba(0, 0, 0, 0.16), 1px 0 5px rgba(0, 0, 0, 0.16);
   }
   
   .erp-process-title{
-    margin: 0 5px 5px;
-    padding:auto;
     height: 100px;
     weight:200px;
+    font-size: 24px;
+    font-weight: bold;
+    color: #414B56;
+    word-break: break-all;
   }
 
   /*------------------------------------------------------------------------------------*/

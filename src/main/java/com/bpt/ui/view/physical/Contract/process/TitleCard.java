@@ -14,8 +14,7 @@ public class TitleCard extends CustomComponent {
 
 		Label titleLabel = new Label(title);
 		mainLayout.addComponent(titleLabel);
-		mainLayout.setComponentAlignment(titleLabel, Alignment.MIDDLE_CENTER);
-
+		
 		setCompositionRoot(mainLayout);
 	}
 }
