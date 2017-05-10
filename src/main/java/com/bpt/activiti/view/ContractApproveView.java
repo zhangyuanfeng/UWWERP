@@ -560,9 +560,14 @@ public class ContractApproveView extends CustomComponent {
 		String amendTxt="";
 		if (contract.getContractDate() != null){
 			txt = sdf.format(contract.getContractDate());
+		}else{
+			txt = "";
 		}
+		
 		if (amendContract != null && amendContract.getContractDate()!=null){
 			amendTxt = sdf.format(amendContract.getContractDate());
+		}else{
+			amendTxt = "";
 		}
 		contractDate.setValue(getAmend(txt,amendTxt));
 
@@ -571,10 +576,16 @@ public class ContractApproveView extends CustomComponent {
 		
 		if (contract.getOfferConfirmationDate() != null){
 			txt = sdf.format(contract.getOfferConfirmationDate());
+		}else{
+			txt = "";
 		}
+		
 		if (amendContract != null && amendContract.getOfferConfirmationDate()!=null){
 			amendTxt = sdf.format(amendContract.getOfferConfirmationDate());
+		}else{
+			amendTxt = "";
 		}
+		
 		offerConfirmationDate.setValue(getAmend(txt,amendTxt));
 		
 	
@@ -599,16 +610,20 @@ public class ContractApproveView extends CustomComponent {
 
 		ciqDueDateLabel.setContentMode(ContentMode.HTML);
 		ciqDueDateLabel.setValue(null);
-		
-		if (contract.getCiqDueDate() != null){
+
+		if (contract.getCiqDueDate() != null) {
 			txt = contract.getCiqDueDate().toString();
-//			ciqDueDateLabel.setValue(contract.getCiqDueDate().toString());
+			// ciqDueDateLabel.setValue(contract.getCiqDueDate().toString());
+		}else{
+			txt = "";
 		}
-		
-		if (amendContract != null && amendContract.getCiqDueDate()!=null){
+
+		if (amendContract != null && amendContract.getCiqDueDate() != null) {
 			amendTxt = amendContract.getCiqDueDate().toString();
+		}else{
+			amendTxt = "";
 		}
-		ciqDueDateLabel.setValue(this.getAmend(txt, amendTxt));
+		ciqDueDateLabel.setValue(this.getAmend(txt, amendTxt)+" Days");
 		
 		trader.setValue(null);
 		trader.setContentMode(ContentMode.HTML);

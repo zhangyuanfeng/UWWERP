@@ -160,22 +160,24 @@ public class ProcessView extends CustomComponent {
 					// 获取提单事件中资源的报船事件
 					List<ContractShipmentEvent> vesselEvents = contractShipmentEventService
 							.findByContractresourceAndEventId(event.getContractresource(), vesselNominaTionType);
-					ContractShipmentEvent vesselEvent = vesselEvents.get(0);
-					Ship ship = null;
-					if (vesselEvent != null)
-						ship = vesselEvent.getVessel();
-					Port loadingPort = event.getLoadingPort();
-					Port dischargePort = null;
-					// 获取提单事件中资源的提单
-					List<BLResourceMapping> bLResourceMappings = bLResourceMappingService
-							.findByContractResource(event.getContractresource());
-					if (bLResourceMappings.size() > 0) {
-						dischargePort = bLResourceMappings.get(0).getBl().getDischargePort();
+					if(vesselEvents.size()>0){
+						ContractShipmentEvent vesselEvent = vesselEvents.get(0);
+						Ship ship = null;
+						if (vesselEvent != null)
+							ship = vesselEvent.getVessel();
+						Port loadingPort = event.getLoadingPort();
+						Port dischargePort = null;
+						// 获取提单事件中资源的提单
+						List<BLResourceMapping> bLResourceMappings = bLResourceMappingService
+								.findByContractResource(event.getContractresource());
+						if (bLResourceMappings.size() > 0) {
+							dischargePort = bLResourceMappings.get(0).getBl().getDischargePort();
+						}
+	
+						NodeCard vesselNodeCard = buildVesselNodeCard(ship, loadingPort, dischargePort);
+						gridLayout.addComponent(vesselNodeCard, b * eventSize, vesselRow, (b + 1) * eventSize - 1,
+								vesselRow);
 					}
-
-					NodeCard vesselNodeCard = buildVesselNodeCard(ship, loadingPort, dischargePort);
-					gridLayout.addComponent(vesselNodeCard, b * eventSize, vesselRow, (b + 1) * eventSize - 1,
-							vesselRow);
 				}
 			}
 		}

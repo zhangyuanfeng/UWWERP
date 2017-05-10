@@ -292,9 +292,11 @@ public class ExpressionCalculateService {
 								.findByContractresourceAndComponentNameAndPriceComponent(
 										contractResourcePrice.getContractResource(), ParameterPeriod, priceWaterIndex);
 						if (resourceComponentlist != null && resourceComponentlist.size() > 0) {
-							ResourceComponent LPMComponentlist = resourceComponentRepository.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent
+							List<ResourceComponent> LPMComponentlists = 
+									resourceComponentRepository.findByContractresourceAndEventAndBlAndDisportDeclarationAndPriceComponent
 									(contractResourcePrice.getContractResource(), null, resourceComponentlist.get(0).getBl(), null, priceWaterIndex);
-							value = LPMComponentlist.getValue();
+							if(LPMComponentlists!=null&&LPMComponentlists.size()>0)
+								value = LPMComponentlists.get(0).getValue();
 						}
 					}
 				} else {
