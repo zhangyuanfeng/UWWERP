@@ -66,7 +66,7 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 		initUI();
 		initEvent();
 	}
-
+ 
 	private void initUI() {
 		setSizeFull();
 		// 主布局
@@ -182,7 +182,7 @@ public class CommodityInfoView extends CustomComponent implements BaseView {
 		addTypicalValue.addStyleName("erp-btn erp-primary erp-pull-right");
 		toolbar.addComponent(addTypicalValue);
 		
-		//内容
+		// 内容
 		// 关联客户
 		typicalValueList = new Table();
 		typicalValueList.addStyleName("erp-table erp-table-striped");
