@@ -149,4 +149,21 @@ public class OfferRespond {
 		this.createBy = createBy;
 	}
 
+	public void clear() {
+		this.contractId = null;
+		this.contractResourceRef = null;
+		this.roleName = null;
+		this.contractRef = null;
+		this.operationUser = null;
+		this.offerCounterparty = null;
+		this.commodity = null;
+		this.quantity = null;
+		this.price = null;
+		this.offerDate = null;
+		this.statusName = null;
+		this.formdate = null;
+		this.toDate = null;
+		this.createBy = null;
+	}
+
 }

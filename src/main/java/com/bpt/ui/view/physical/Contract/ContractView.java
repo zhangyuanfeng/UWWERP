@@ -1,16 +1,23 @@
 package com.bpt.ui.view.physical.Contract;
 
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.tepi.filtertable.paged.PagedFilterTable;
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractResourcePrice;
 import com.bpt.entity.ContractStatus;
+import com.bpt.entity.Contractresource;
+import com.bpt.entity.ResourcePriceQp;
 import com.bpt.entity.User;
 import com.bpt.service.ContractService;
 import com.bpt.service.ContractStatusService;
+import com.bpt.service.ContractresourcePriceService;
+import com.bpt.service.ContractresourceService;
+import com.bpt.service.ResourcePriceQPService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.physical.PhysicalView;
@@ -19,6 +26,9 @@ import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.ContractRespo
 import com.bpt.ui.view.physical.Contract.MainDetail.respondrequest.SearchContractWindow;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
 import com.bpt.ui.view.physical.Contract.amend.AmendContractEditWindow;
+import com.bpt.ui.view.physical.intention.IntentionView;
+import com.bpt.ui.view.physical.intention.queryrespond.OfferRespond;
+import com.bpt.util.NotificationUtil;
 import com.constant.ItemConstants;
 import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
@@ -57,6 +67,12 @@ public class ContractView extends CustomComponent implements BaseView {
 	private ContractService contractService;
 
 	private ContractStatusService contractStatusService;
+	@Autowired
+	private ContractresourceService contractresourceService;
+	@Autowired
+	private ContractresourcePriceService contractresourcePriceService;
+	@Autowired
+	private ResourcePriceQPService resourcePriceQPService;
 
 	private MenuBar status;
 
@@ -135,23 +151,22 @@ public class ContractView extends CustomComponent implements BaseView {
 		filterTable.setSizeFull();
 		filterTable.setFilterBarVisible(true);
 		filterTable.addStyleName("erp-table erp-table-striped");
-		
+
 		filterTable.addItemClickListener(new ItemClickListener() {
-			
+
 			@Override
 			public void itemClick(ItemClickEvent event) {
-				if(event.isDoubleClick()){
-					ContractRespond contractRespond = (ContractRespond)event.getItemId();
-					
+				if (event.isDoubleClick()) {
+					ContractRespond contractRespond = (ContractRespond) event.getItemId();
+
 					UI.getCurrent().getNavigator().navigateTo(ContractDetail.CONTRACT_DETAIL);
 					ContractDetail view = (ContractDetail) UI.getCurrent().getNavigator().getCurrentView();
 					view.initData(contractService.findByContractId(contractRespond.getContractRef()));
-					
+
 				}
-				
+
 			}
 		});
-		
 
 		filterTable.setSelectable(true);
 		filterTable.setImmediate(true);
@@ -260,25 +275,32 @@ public class ContractView extends CustomComponent implements BaseView {
 					window.setWidth("1200px");
 					UI.getCurrent().addWindow(window);
 				});
-				
-				if (contractRespond.getStatusId()==ItemConstants.CONTRACT_STATUS_ContractConfirmed||contractRespond.getStatusId()==ItemConstants.CONTRACT_STATUS_ContractSigned
-						||contractRespond.getStatusId()==ItemConstants.CONTRACT_STATUS_ContractFulfill){
 
-					Button AmendBtn=new Button("Amend");
+				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractConfirmed
+						|| contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractSigned
+						|| contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
+
+					Button AmendBtn = new Button("Amend");
 					horLayout.addComponent(AmendBtn);
 					AmendBtn.addStyleName("link erp-txt-blue");
-					AmendBtn.addClickListener(e->{
+					AmendBtn.addClickListener(e -> {
 						AmendContractEditWindow window = context.getBean(AmendContractEditWindow.class);
-						
+
 						Contract contract = contractService.findById(contractRespond.getContractId());
 						window.initData(contract);
 						window.setWidth("1200px");
 						UI.getCurrent().addWindow(window);
 					});
-					
+
 				}
-				
-				
+				/* 复制合同 */
+				Button copyBtn = new Button("Copy");
+				horLayout.addComponent(copyBtn);
+				copyBtn.addStyleName("link erp-txt-blue");
+				copyBtn.addClickListener(e -> {
+					UI.getCurrent().addWindow(buildCopyMessageBox(contractRespond));
+				});
+				/* 取消合同 */
 				if (contractRespond.getStatusId() == ItemConstants.CONTRACT_STATUS_ContractFulfill) {
 					// 消息提示框
 					MessageBox box = new MessageBox();
@@ -289,8 +311,6 @@ public class ContractView extends CustomComponent implements BaseView {
 						public void buttonClick(ClickEvent event) {
 							// 保存的提示确认框
 							box.close();
-							
-							
 						}
 					});
 				}
@@ -300,10 +320,10 @@ public class ContractView extends CustomComponent implements BaseView {
 				 * getStatusId()==ItemConstants.CONTRACT_STATUS_ContractSigned){
 				 * 
 				 * Button AmendBtn=new Button("Amend");
-				 * horLayout.addComponent(AmendBtn);
-				 * AmendBtn.addStyleName("link erp-txt-blue");
-				 * AmendBtn.addClickListener(e->{ AddAmendContractWindow window
-				 * = context.getBean(AddAmendContractWindow.class);
+				 * horLayout.addComponent(AmendBtn); AmendBtn.addStyleName(
+				 * "link erp-txt-blue"); AmendBtn.addClickListener(e->{
+				 * AddAmendContractWindow window =
+				 * context.getBean(AddAmendContractWindow.class);
 				 * window.setWidth("1200px"); UI.getCurrent().addWindow(window);
 				 * });
 				 * 
@@ -318,6 +338,279 @@ public class ContractView extends CustomComponent implements BaseView {
 				"contractDate", "operationUser", "teamName", "action");
 
 		return filterTable;
+	}
+
+	// 复制合同信息提示框
+	public MessageBox buildCopyMessageBox(ContractRespond contractRespond) {
+		MessageBox box = new MessageBox();
+		box.setBtnConfirmIcon();
+		box.setInfo("Are you sure you want to copy the current contract?");
+		box.setYesBtnEvent(e -> {
+			copyContract(contractRespond);
+			box.close();
+			NotificationUtil.success("Cloning success!");
+			UI.getCurrent().getNavigator().navigateTo(IntentionView.INTENTION_VIEW);
+			IntentionView view = (IntentionView) UI.getCurrent().getNavigator().getCurrentView();
+			
+			ContractStatus contractStatus = contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft);
+			view.searchOfferDraft(contractStatus);
+		});
+		box.setNoBtnEvent(e -> {
+			box.close();
+		});
+
+		return box;
+	}
+
+	/* 复制合同创建草稿意向2222 */
+	private void copyContract(ContractRespond contractRespond) {
+		Contract contract = contractService.findById(contractRespond.getContractId());
+		/* 创建新草稿意向 */
+		Contract newContract = new Contract();
+		newContract.setContractId(contractService.findContractSequeue());
+		newContract.setRoleId(contract.getRoleId());
+		newContract.setStatusId(contractStatusService.findById(ItemConstants.CONTRACT_STATUS_IntentionDraft));
+		if (contract.getContractTypeId() != null) {
+			newContract.setContractTypeId(contract.getContractTypeId());
+		}
+		newContract.setCostCenter(contract.getCostCenter());
+		if (contract.getCounterpartyId() != null) {
+			newContract.setCounterpartyId(contract.getCounterpartyId());
+		}
+		if (contract.getTraderId() != null) {
+			newContract.setTraderId(contract.getTraderId());
+		}
+		if (contract.getOperationUserId() != null) {
+			newContract.setOperationUserId(contract.getOperationUserId());
+		}
+		if (contract.getPaymentTermId() != null) {
+			newContract.setPaymentTermId(contract.getPaymentTermId());
+		}
+		if (contract.getIncorterms() != null) {
+			newContract.setIncorterms(contract.getIncorterms());
+		}
+		if (contract.getShipCounterpartyId() != null) {
+			newContract.setShipCounterpartyId(contract.getShipCounterpartyId());
+		}
+		if (contract.getInvoiceCounterpartyId() != null) {
+			newContract.setInvoiceCounterpartyId(contract.getInvoiceCounterpartyId());
+		}
+		if (contract.getCounterpartyRef() != null) {
+			newContract.setCounterpartyRef(contract.getCounterpartyRef());
+		}
+		if (contract.getBroker() != null) {
+			newContract.setBroker(contract.getBroker());
+		}
+		if (contract.getCurrencyId() != null) {
+			newContract.setCurrencyId(contract.getCurrencyId());
+		}
+		if (contract.getLoadLocation() != null) {
+			newContract.setLoadLocation(contract.getLoadLocation());
+		}
+		if (contract.getUnloadLocation() != null) {
+			newContract.setUnloadLocation(contract.getUnloadLocation());
+		}
+		if (contract.getLoadStartDate() != null) {
+			newContract.setLoadStartDate(contract.getLoadStartDate());
+		}
+		if (contract.getLoadEndDate() != null) {
+			newContract.setLoadEndDate(contract.getLoadEndDate());
+		}
+		if (contract.getLatestUnloadDate() != null) {
+			newContract.setLatestUnloadDate(contract.getLatestUnloadDate());
+		}
+
+		newContract.setCreateBy(getCurrentUser());
+		newContract.setCreateTime(new Date());
+
+		if (contract.getRegardCounterpartyId() != null) {
+			newContract.setRegardCounterpartyId(contract.getRegardCounterpartyId());
+		}
+		if (contract.getPaymentDueDate() != null) {
+			newContract.setPaymentDueDate(contract.getPaymentDueDate());
+		}
+		if (contract.getOfferType() != null) {
+			newContract.setOfferType(contract.getOfferType());
+		}
+		newContract.setOfferDate(new Date());
+		newContract.setOfferCounterparty(contract.getOfferCounterparty());
+		if (contract.getStrategy() != null) {
+			newContract.setStrategy(contract.getStrategy());
+		}
+		if (contract.getPaymentTermsRemarks() != null) {
+			newContract.setPaymentTermsRemarks(contract.getPaymentTermsRemarks());
+		}
+		if (contract.getCiqDueDate() != null) {
+			newContract.setCiqDueDate(contract.getCiqDueDate());
+		}
+		if (contract.getTurntime() != null) {
+			newContract.setTurntime(contract.getTurntime());
+		}
+		if (contract.getDemurrageRate() != null) {
+			newContract.setDemurrageRate(contract.getDemurrageRate());
+		}
+		if (contract.getAdditionalRemarks() != null) {
+			newContract.setAdditionalRemarks(contract.getAdditionalRemarks());
+		}
+		newContract = contractService.save(newContract);
+
+		// 复制resource
+		List<Contractresource> resourceList = contractresourceService.findByContract(contract);
+		if (resourceList.size() > 0) {
+			for (Contractresource cr : resourceList) {
+				Contractresource contractResource = new Contractresource();
+				contractResource.setContract(newContract);
+				contractResource.setCommodity(cr.getCommodity());
+				contractResource
+						.setResourceRef(contractresourceService.findResourceRef(newContract, cr.getCommodity()));
+				contractResource.setQuantity(cr.getQuantity());
+				if (cr.getPriceUint() != null) {
+					contractResource.setPriceUint(cr.getPriceUint());
+				}
+				contractResource.setUint(cr.getUint());
+				contractResource.setBalQty(cr.getBalQty());
+				contractResource.setTolerancePlus(cr.getTolerancePlus());
+				contractResource.setToleranceMinus(cr.getToleranceMinus());
+				if (cr.getPriceDetail() != null) {
+					contractResource.setPriceDetail(cr.getPriceDetail());
+				}
+				if (cr.getPriceFormula() != null) {
+					contractResource.setPriceFormula(cr.getPriceFormula());
+				}
+				contractResource.setCurrency(cr.getCurrency());
+				if (cr.getProvisionalQPRemarks() != null) {
+					contractResource.setProvisionalQPRemarks(cr.getProvisionalQPRemarks());
+				}
+				if (cr.getFinalQPRemarks() != null) {
+					contractResource.setFinalQPRemarks(cr.getFinalQPRemarks());
+				}
+				if (cr.getMemo() != null) {
+					contractResource.setMemo(cr.getMemo());
+				}
+				if (cr.getLaycanStartDate() != null) {
+					contractResource.setLaycanStartDate(cr.getLaycanStartDate());
+				}
+				if (cr.getLaycanEndDate() != null) {
+					contractResource.setLaycanEndDate(cr.getLaycanEndDate());
+				}
+				if (cr.getLatestShipmentDate() != null) {
+					contractResource.setLatestShipmentDate(cr.getLatestShipmentDate());
+				}
+				if (cr.getLatestArrivalPeriodDate() != null) {
+					contractResource.setLatestArrivalPeriodDate(cr.getLatestArrivalPeriodDate());
+				}
+				if (cr.getLoadPort() != null) {
+					contractResource.setLoadPort(cr.getLoadPort());
+				}
+				if (cr.getDischargingPort() != null) {
+					contractResource.setDischargingPort(cr.getDischargingPort());
+				}
+				if (cr.getIncoterms() != null) {
+					contractResource.setIncoterms(cr.getIncoterms());
+				}
+				if (cr.getLoadDateStart() != null) {
+					contractResource.setLoadDateStart(cr.getLoadDateStart());
+				}
+				if (cr.getLoadDateEnd() != null) {
+					contractResource.setLoadDateEnd(cr.getLoadDateEnd());
+				}
+				if (cr.getUnloadDateEnd() != null) {
+					contractResource.setUnloadDateEnd(cr.getUnloadDateEnd());
+				}
+				if (cr.getIsFloorPrice() != null) {
+					contractResource.setIsFloorPrice(cr.getIsFloorPrice());
+				}
+				if (cr.getFloorPriceDetails() != null) {
+					contractResource.setFloorPriceDetails(cr.getFloorPriceDetails());
+				}
+				if (cr.getSettlement() != null) {
+					contractResource.setSettlement(cr.getSettlement());
+				}
+				if (cr.getFeSettlement() != null) {
+					contractResource.setFeSettlement(cr.getFeSettlement());
+				}
+				if (cr.getChemicalSettlement() != null) {
+					contractResource.setChemicalSettlement(cr.getChemicalSettlement());
+				}
+				if (cr.getTurntime() != null && cr.getTurntime().equals("")) {
+					contractResource.setTurntime(cr.getTurntime());
+				}
+				if (cr.getDemurrageRate() != null) {
+					contractResource.setDemurrageRate(cr.getDemurrageRate());
+				}
+				if (cr.getLatestLcDate() != null) {
+					contractResource.setLatestLcDate(cr.getLatestLcDate());
+				}
+				if (cr.getLatestLcDate() != null) {
+					contractResource.setLatestLcDate(cr.getLatestLcDate());
+				}
+				if (cr.getLatestLcDateDesc() != null) {
+					contractResource.setLatestLcDateDesc(cr.getLatestLcDateDesc());
+				}
+				if (cr.getLatestCiqDate() != null) {
+					contractResource.setLatestCiqDate(cr.getLatestCiqDate());
+				}
+				if (cr.getLatestCiqDateDesc() != null) {
+					contractResource.setLatestCiqDateDesc(cr.getLatestCiqDateDesc());
+				}
+				if (cr.getPreInsurance() != null) {
+					contractResource.setPreInsurance(cr.getPreInsurance());
+				}
+
+				contractresourceService.save(contractResource);
+
+				// 得到遍历resource的price
+				List<ContractResourcePrice> resourcePriceList = contractresourcePriceService.findByContractRresource(cr);
+				if (resourcePriceList.size() > 0) {
+					for (ContractResourcePrice crp : resourcePriceList) {
+						ContractResourcePrice contractResourcePrice = new ContractResourcePrice();
+						contractResourcePrice.setContractResource(contractResource);
+						contractResourcePrice.setPriceType(crp.getPriceType());
+						contractResourcePrice.setComponentName(crp.getComponentName());
+						contractResourcePrice.setComponentDetail(crp.getComponentDetail());
+						contractResourcePrice.setUomType(crp.getUomType());
+						contractResourcePrice.setPrecision(crp.getPrecision());
+
+						contractresourcePriceService.save(contractResourcePrice);
+
+						// 得到遍历的price的QP
+						List<ResourcePriceQp> resourcePriceQpList = resourcePriceQPService.findByContractResourcePrice(crp);
+						if (resourcePriceQpList.size() > 0) {
+							for (ResourcePriceQp rqp : resourcePriceQpList) {
+								ResourcePriceQp resourcePriceQp = new ResourcePriceQp();
+								resourcePriceQp.setContractResourcePrice(contractResourcePrice);
+								if (rqp.getDayAfter() != null) {
+									resourcePriceQp.setDayAfter(rqp.getDayAfter());
+								}
+								if (rqp.getDayBefore() != null) {
+									resourcePriceQp.setDayBefore(rqp.getDayBefore());
+								}
+								resourcePriceQp.setPriceIndexName(rqp.getPriceIndexName());
+								resourcePriceQp.setPeriodTypeId(rqp.getPeriodTypeId());
+								resourcePriceQp.setPriceIndexNameId(rqp.getPriceIndexNameId());
+								if (rqp.getEndDay() != null) {
+									resourcePriceQp.setEndDay(rqp.getEndDay());
+								}
+								if (rqp.getStartDay() != null) {
+									resourcePriceQp.setStartDay(rqp.getStartDay());
+								}
+								if (rqp.getReferenceEventId() != null) {
+									resourcePriceQp.setReferenceEventId(rqp.getReferenceEventId());
+								}
+								if (rqp.getPrecisionValue() != null) {
+									resourcePriceQp.setPrecisionValue(rqp.getPrecisionValue());
+								}
+
+								resourcePriceQPService.save(resourcePriceQp);
+							}
+						}
+
+					}
+				}
+
+			}
+		}
+
 	}
 
 	@Override
