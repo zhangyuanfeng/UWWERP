@@ -47,10 +47,16 @@ public class SaveTypicalValuePresenter {
 			typicalValueWindow.setCaption(StringConstants.EDIT_TYPICALVALUE);
 			typicalValueWindow.setPriceComponent(typicalValue.getPriceComponent());
 			typicalValueWindow.setStandardValue(typicalValue.getStandardValue().toString());
+			typicalValueWindow.setMaxVal(typicalValue.getMaxValue().toString());
+			typicalValueWindow.setMinVal(typicalValue.getMinValue().toString());
 		}
 	}
 
 	public void submit(CommodityTypicalValue typicalValue) {
+		if(typicalValue.getId()!=null){ // 编辑
+			
+			
+		}
 		if (typicalValueService.findByTypicalValue(typicalValue) == null) {
 			typicalValueService.save(typicalValue);
 			typicalValueWindow.submitAfter();
@@ -59,7 +65,10 @@ public class SaveTypicalValuePresenter {
 			typicalValueWindow.submitAfter();
 		}
 	}
-
+	public void save(CommodityTypicalValue typicalValue) {
+			typicalValueService.save(typicalValue);
+			typicalValueWindow.submitAfter();
+	}
 	public void updatePriceComponentList() {
 		typicalValueWindow.updatePriceComponentList(priceComponentService.findAll());;
 	}

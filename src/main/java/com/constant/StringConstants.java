@@ -697,6 +697,8 @@ public class StringConstants {
 	public static final String TYPICALVALUE_COMMODITY = "Commodity";
 	public static final String TYPICALVALUE_PARAMETERCODE = "Parameter Code";
 	public static final String TYPICALVALUE_STANDARDVALUE = "Standard Value";
+	public static final String MAX_VALUE = "max value";
+	public static final String MIN_VALUE = "min value";
 	public static final String ADD_TYPICALVALUE = "Add Typical Value";
 	public static final String EDIT_TYPICALVALUE = "Edit Typical Value";
 	public static final String TYPICALVALUE_COMMODITY_CANNOT_BE_NULL = "Commodity can not be null.";
