@@ -100,6 +100,7 @@ public class AmendContractEditWindow extends Window{
 		setContent(panel);
 		
 		VerticalLayout mainLayout=new VerticalLayout();
+		mainLayout.setMargin(true);
 		panel.setContent(mainLayout);
 		
 		GridLayout gridInfo=buildGrid();
@@ -297,7 +298,7 @@ public class AmendContractEditWindow extends Window{
 		CounterpartyValue.setItemCaptionPropertyId("companyCode");
 
 		// LC issuer
-		Label Scounterparty = new Label(StringConstants.LC_Counterparty);
+		Label Scounterparty = new Label(StringConstants.LC_BENEFICIARY);
 		Scounterparty.addStyleName("erp-form-label");
 		SCounterpartyValue = new ComboBox();
 		SCounterpartyValue.addStyleName("erp-form-control");

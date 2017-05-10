@@ -79,7 +79,7 @@ public class BrowContractDetailWindow extends Window {
 	
 	private Button restoreSubmit;
 	
-	private Contract contract;
+	//private Contract contract;
 	
 	// 主信息容器
 	private ERPPanel mainInfoPanel;
@@ -88,7 +88,7 @@ public class BrowContractDetailWindow extends Window {
 	
 	private Table table;
 	
-	private BeanItemContainer contractEventFileContainer;
+	private BeanItemContainer<ContractEventFile> contractEventFileContainer;
 
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	
@@ -189,7 +189,7 @@ public class BrowContractDetailWindow extends Window {
 				mainInfo.addComponent(counterparty, 3, 1);
 
 				// LC issuer
-				Label Scounterparty = new Label(StringConstants.LC_issuer);
+				Label Scounterparty = new Label(StringConstants.LC_BENEFICIARY);
 				Scounterparty.addStyleName("erp-control-label");
 				scounterparty = new Label();
 				scounterparty.addStyleName("erp-form-control");
@@ -206,7 +206,7 @@ public class BrowContractDetailWindow extends Window {
 				mainInfo.addComponent(icounterparty, 1, 2);
 
 				// Regard as Counterparty
-				Label RegardCounterparty = new Label(StringConstants.Regard_as_Counterpart);
+				Label RegardCounterparty = new Label(StringConstants.REGARD_AS_COUNTERPARY);
 				RegardCounterparty.addStyleName("erp-control-label");
 				regardCounterparty = new Label();
 				regardCounterparty.addStyleName("erp-form-control");
@@ -239,7 +239,7 @@ public class BrowContractDetailWindow extends Window {
 				//mainInfo.addComponent(offerConfirmationDate, 3, 3);
 				
 				//createDate
-				Label createDateLabel=new Label(StringConstants.Contract_Date);
+				Label createDateLabel=new Label(StringConstants.CREATE_DATE);
 				createDateLabel.addStyleName("erp-control-label");
 				mainInfo.addComponent(createDateLabel, 2, 3);
 				createDate=new Label();
@@ -394,7 +394,7 @@ public class BrowContractDetailWindow extends Window {
 	public void initBrowseData(Contract contract){
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		
-		this.contract = contract;
+		//this.contract = contract;
 		
 		if(contract.getStatusId().getId() == ItemConstants.CONTRACT_STATUS_ContractCancel){
 			restoreSubmit.setVisible(true);
@@ -804,7 +804,7 @@ public class BrowContractDetailWindow extends Window {
 						provisionalPriceTable.addStyleName("erp-table erp-table-striped");
 						provisionalPriceTable.setCaption(StringConstants.Provisional_Price);
 						provisionalPriceTable.setWidth("90%");
-						BeanItemContainer provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
+						BeanItemContainer<ContractResourcePrice> provisionalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
 						provisionalPriceTable.setContainerDataSource(provisionalPriceContainer);
 						
 						Item provisionalPriceType = new Item();
@@ -855,7 +855,7 @@ public class BrowContractDetailWindow extends Window {
 						finalPriceTable.addStyleName("erp-table erp-table-striped");
 						finalPriceTable.setCaption("Final Price");
 						finalPriceTable.setWidth("90%");
-						BeanItemContainer finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
+						BeanItemContainer<ContractResourcePrice> finalPriceContainer = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
 						finalPriceTable.setContainerDataSource(finalPriceContainer);
 						finalPriceTable.setColumnHeader("componentName", "Component Name");
 						finalPriceTable.setColumnHeader("componentDetail", "Detail");
