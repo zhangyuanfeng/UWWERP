@@ -170,6 +170,9 @@ public class Contract implements Serializable, BaseEntity {
 
 	@Column(name = "offer_confirmation_date")
 	private Date offerConfirmationDate;
+	
+	@Column(name = "long_term_amount")
+	private Double longTermAmount;
 
 	public Contract() {
 	}
@@ -492,6 +495,14 @@ public class Contract implements Serializable, BaseEntity {
 
 	public void setOfferConfirmationDate(Date offerConfirmationDate) {
 		this.offerConfirmationDate = offerConfirmationDate;
+	}
+
+	public Double getLongTermAmount() {
+		return longTermAmount;
+	}
+
+	public void setLongTermAmount(Double longTermAmount) {
+		this.longTermAmount = longTermAmount;
 	}
 
 	@Override
