@@ -5,6 +5,7 @@ import java.text.DecimalFormat;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
@@ -30,7 +31,7 @@ public class InvoiceFApprove extends ApproveFile {
 		// 主项
 		Map<String, String> main = (Map<String, String>) map.get("main");
 		
-		Double amount = invoice.getAmount() == null ? 0D : invoice.getAmount();
+		Double amount = NumberUtils.createDouble(main.get("${totalShipmentValue}"));
 		
 		String quantity = StringUtils.ObjectToString(main.get("${quantityStt}"));
 		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDryStt}"));
