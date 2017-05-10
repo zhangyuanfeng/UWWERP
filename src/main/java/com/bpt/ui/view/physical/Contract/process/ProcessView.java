@@ -208,8 +208,8 @@ public class ProcessView extends CustomComponent {
 						NodeCard vesselNodeCard = buildVesselNodeCard(ship, loadingPort, dischargePort);
 						gridLayout.addComponent(vesselNodeCard, b * eventSize, vesselRow, (b + 1) * eventSize - 1,
 								vesselRow);
+						gridLayout.setComponentAlignment(vesselNodeCard, Alignment.MIDDLE_CENTER);
 					}
-					gridLayout.setComponentAlignment(vesselNodeCard, Alignment.MIDDLE_CENTER);
 				}
 			}
 		}
