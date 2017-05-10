@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Event;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Component;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
+import com.bpt.entity.Insurance;
 import com.bpt.entity.Item;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourceService;
@@ -129,22 +131,26 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 
 			}
 		});
-
-		table.addGeneratedColumn("Detail", new ColumnGenerator() {
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
-				return new Label(elementData.getDetail());
-
-			}
-		});
-
+		
 		table.addGeneratedColumn("eventName", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
 				return new Label(elementData.getEventName());
 
+			}
+		});
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		table.addGeneratedColumn("eventTime", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
+				if (elementData.getEventTime() != null) {
+					return new Label(sdf.format(elementData.getEventTime()));
+				} else {
+					return new Label();
+				}
 			}
 		});
 
@@ -181,6 +187,15 @@ public class ContractDetailEventView extends CustomComponent implements Contract
 					return new Label(elementData.getContractresource().getResourceRef());
 				else
 					return new Label();
+
+			}
+		});
+		
+		table.addGeneratedColumn("Detail", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractShipmentEvent elementData = (ContractShipmentEvent) itemId;
+				return new Label(elementData.getDetail());
 
 			}
 		});

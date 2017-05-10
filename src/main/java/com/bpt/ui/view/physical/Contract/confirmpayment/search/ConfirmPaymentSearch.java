@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.confirmpayment.search;
 
+import java.text.SimpleDateFormat;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -25,6 +26,7 @@ import com.vaadin.ui.CustomTable;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
 import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
 
@@ -95,6 +97,19 @@ public class ConfirmPaymentSearch extends CustomComponent {
 		table.setColumnReorderingAllowed(true);
 		table.setColumnCollapsingAllowed(true);
 		table.setFilterDecorator(new PaymentDecorator());
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		table.addGeneratedColumn("paymentDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				ConfirmPaymentResponse confirmPaymentResponse = (ConfirmPaymentResponse) itemId;
+				if (confirmPaymentResponse.getPaymentDate() != null) {
+					return new Label(sdf.format(confirmPaymentResponse.getPaymentDate()));
+				} else {
+					return new Label();
+				}
+			}
+		});
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override

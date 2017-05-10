@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.noticeofdebet.search;
 
+import java.text.SimpleDateFormat;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -25,11 +26,12 @@ import com.vaadin.ui.Button;
 import com.vaadin.ui.CssLayout;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.CustomTable;
-import com.vaadin.ui.HorizontalLayout;
-import com.vaadin.ui.UI;
-import com.vaadin.ui.VerticalLayout;
 import com.vaadin.ui.CustomTable.ColumnGenerator;
 import com.vaadin.ui.CustomTable.RowHeaderMode;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
+import com.vaadin.ui.UI;
+import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
 @Component
@@ -121,6 +123,19 @@ public class NoticeDebetSearch extends CustomComponent {
 		table.setColumnCollapsingAllowed(true);
 
 		table.setFilterDecorator(new NoticeDebetDecorator());
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		table.addGeneratedColumn("noticeDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(CustomTable source, Object itemId, Object columnId) {
+				NoticeDebetResponse noticeDebetResponse = (NoticeDebetResponse) itemId;
+				if (noticeDebetResponse.getNoticeDate() != null) {
+					return new Label(sdf.format(noticeDebetResponse.getNoticeDate()));
+				} else {
+					return new Label();
+				}
+			}
+		});
 
 		table.addGeneratedColumn("action", new ColumnGenerator() {
 			@Override

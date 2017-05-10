@@ -1,5 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Payment;
 
+import java.text.SimpleDateFormat;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -17,15 +19,15 @@ import com.constant.StringConstants;
 import com.vaadin.data.util.BeanItemContainer;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
+import com.vaadin.ui.Button.ClickEvent;
+import com.vaadin.ui.Button.ClickListener;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
+import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
-import com.vaadin.ui.Button.ClickEvent;
-import com.vaadin.ui.Button.ClickListener;
-import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @Component
@@ -91,26 +93,18 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 
 		table.setColumnHeader("paymentRef", StringConstants.Payment_Ref);
 		table.setColumnHeader("counterParty", StringConstants.COUNTER_PARTY);
-		//table.setColumnHeader("paymentTerm", "Payment Term");
 		table.setColumnHeader("amount", StringConstants.AMOUNT);
 		table.setColumnHeader("currency", StringConstants.Currency);
 		table.setColumnHeader("status", StringConstants.STATUS);
 		table.setColumnHeader("payRole", StringConstants.Payment_Role);
-		table.setColumnHeader("estPaymentDate", StringConstants.Payment_Due_Date);
+		table.setColumnHeader("paymentDueDate", StringConstants.Payment_Due_Date);
 		table.setColumnHeader("paymentDate", StringConstants.Payment_Date);
 		table.setColumnHeader("requestPaymentDate", StringConstants.Request_Date);
 		table.setColumnHeader("requestBy", StringConstants.Request_By);
 		table.setColumnHeader("detail", StringConstants.Detail);
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
-		table.addGeneratedColumn("counterParty", new ColumnGenerator() { // or
-																			// instead
-																			// of
-																			// "Action"
-																			// you
-																			// can
-																			// add
-																			// ""
+		table.addGeneratedColumn("counterParty", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
@@ -119,30 +113,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			}
 		});
 
-/*		table.addGeneratedColumn("paymentTerm", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
-			@Override
-			public Object generateCell(final Table source, final Object itemId, Object columnId) {
-				ContractPayment elementData = (ContractPayment) itemId;
-				if(elementData.getPaymentTerm()!=null)
-					return new Label(elementData.getPaymentTerm().getName());
-				else
-					return new Label();
-
-			}
-		});
-*/
-		table.addGeneratedColumn("status", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("status", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
@@ -160,15 +131,31 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 
 			}
 		});
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		table.addGeneratedColumn("paymentDueDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				if (elementData.getPaymentDueDate() == null)
+					return new Label();
+				return new Label(sdf.format(elementData.getPaymentDueDate()));
 
-		table.addGeneratedColumn("currency", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+			}
+		});
+		
+		table.addGeneratedColumn("paymentDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractPayment elementData = (ContractPayment) itemId;
+				if (elementData.getPaymentDate() == null)
+					return new Label();
+				return new Label(sdf.format(elementData.getPaymentDate()));
+
+			}
+		});
+
+		table.addGeneratedColumn("currency", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
@@ -179,14 +166,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			}
 		});
 
-		table.addGeneratedColumn("requestBy", new ColumnGenerator() { // or
-																		// instead
-																		// of
-																		// "Action"
-																		// you
-																		// can
-																		// add
-																		// ""
+		table.addGeneratedColumn("requestBy", new ColumnGenerator() { 
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
@@ -198,11 +178,7 @@ public class ContractPaymentView extends CustomComponent implements PaymentRefre
 			}
 		});
 
-		table.addGeneratedColumn("Action", new ColumnGenerator() { // or instead
-																	// of
-																	// "Action"
-																	// you can
-																	// add ""
+		table.addGeneratedColumn("Action", new ColumnGenerator() {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractPayment elementData = (ContractPayment) itemId;
