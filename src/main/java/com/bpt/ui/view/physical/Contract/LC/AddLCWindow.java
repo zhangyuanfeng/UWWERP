@@ -849,6 +849,7 @@ public class AddLCWindow extends Window implements AddLC {
 		HorizontalLayout financeLayout = new HorizontalLayout();
 		mainLayout.addComponents(financeLayout);
 
+		//新增LC时，finance下方的内容不允许修改，BE-659
 		Label financeLabel = new Label(StringConstants.Finance);
 		financeLayout.addComponent(financeLabel);
 		financeLayout.setExpandRatio(financeLabel, 1.0f);
@@ -864,6 +865,7 @@ public class AddLCWindow extends Window implements AddLC {
 		Label LCReference = new Label(StringConstants.LC_No);
 		LCReference.addStyleName("erp-form-label");
 		LCReferenceValue = new TextField();
+		LCReferenceValue.setEnabled(false);
 		LCReferenceValue.addStyleName("erp-form-control");
 		LCReferenceValue.addValidator(new StringLengthValidator("L/C Ref. must be 0-50 characters.", 0, 50, true));
 
@@ -883,6 +885,7 @@ public class AddLCWindow extends Window implements AddLC {
 		Label LCDesc = new Label(StringConstants.LC_SHORT_DESC);
 		LCDesc.addStyleName("erp-form-label");
 		LCDescValue = new TextField();
+		LCDescValue.setEnabled(false);
 		LCDescValue.addStyleName("erp-form-control");
 		LCDescValue.addValidator(new StringLengthValidator("L/C Short Desc. must be 0-255 characters.", 0, 255, true));
 
@@ -902,6 +905,7 @@ public class AddLCWindow extends Window implements AddLC {
 		Label LCType = new Label(StringConstants.LC_Type);
 		LCType.addStyleName("erp-form-label");
 		LCTypeValue = new ComboBox();
+		LCTypeValue.setEnabled(false);
 		LCTypeValue.addStyleName("erp-form-control");
 		ItemGroup LCTypeValueGroup = new ItemGroup();
 		LCTypeValueGroup.setId(ItemConstants.GROUP_LC_TYPE);
@@ -915,6 +919,7 @@ public class AddLCWindow extends Window implements AddLC {
 		Label IssuingBank = new Label(StringConstants.Issuing_Bank);
 		IssuingBank.addStyleName("erp-form-label");
 		IssuingBankValue = new ComboBox();
+		IssuingBankValue.setEnabled(false);
 		IssuingBankValue.addStyleName("erp-form-control");
 		List<Company> IssuingBankValueList = companyService.findByCompanyTypeId(34);
 		BeanItemContainer<Company> IssuingBankValueContainer = new BeanItemContainer<Company>(Company.class);
@@ -926,6 +931,7 @@ public class AddLCWindow extends Window implements AddLC {
 		Label LCDate = new Label(StringConstants.Date_of_Issue);
 		LCDate.addStyleName("erp-form-label");
 		LCDateValue = new DateField();
+		LCDateValue.setEnabled(false);
 		LCDateValue.addStyleName("erp-form-control");
 		LCDateValue.setDateFormat("yyyy-MM-dd");
 
