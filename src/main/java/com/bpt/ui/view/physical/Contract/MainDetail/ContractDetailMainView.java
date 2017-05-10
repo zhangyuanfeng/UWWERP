@@ -2075,7 +2075,7 @@ public class ContractDetailMainView extends CustomComponent {
 		contractType = new Label();
 		contractType.addStyleName("erp-form-control");
 		
-		LongTermAmount = new Label("");
+		LongTermAmount = new Label();
 		LongTermAmount.addStyleName("erp-control-label");
 		longTermAmount = new Label();
 		longTermAmount.addStyleName("erp-form-control");
@@ -2381,7 +2381,7 @@ public class ContractDetailMainView extends CustomComponent {
 			}
 			
 			if (txt.startsWith("LTC")) {
-				LongTermAmount.setCaption("Long Term Amount:");
+				LongTermAmount.setValue("Long Term Amount:");
 				longTermAmount.setValue(NumberUtils.doubleToString(contract.getLongTermAmount()));
 			}
 		}
