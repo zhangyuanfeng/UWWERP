@@ -13480,8 +13480,14 @@ div.v-layout.v-horizontal.v-widget {
 	height: 100px;
 	background: #fff;
 	border-radius: 6px;
-	margin: 3px 2px 2px 3px;
 	box-shadow: 0px 3px 3px rgba(0, 0, 0, 0.16), 1px 0 5px rgba(0, 0, 0, 0.16);
+}
+
+.steward .erp-process-title {
+	margin: 0 5px 5px;
+	padding: auto;
+	height: 100px;
+	weight: 200px;
 }
 
 .steward .erp-companyView-item {

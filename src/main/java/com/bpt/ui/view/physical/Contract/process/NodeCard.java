@@ -18,7 +18,7 @@ public class NodeCard extends CustomComponent {
 			mainLayout.setComponentAlignment(label, Alignment.MIDDLE_CENTER);
 		}
 		if (isShow) {
-			addStyleName("erp-customCardView-item erp-process-card");
+			addStyleName("erp-process-card");
 		}
 		setCompositionRoot(mainLayout);
 	}

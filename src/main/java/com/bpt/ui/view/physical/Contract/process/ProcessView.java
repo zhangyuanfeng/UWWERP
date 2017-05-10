@@ -9,7 +9,6 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.bpt.entity.BLDDMapping;
 import com.bpt.entity.BLResourceMapping;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
@@ -17,13 +16,11 @@ import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractShipmentEvent;
 import com.bpt.entity.Contractresource;
-import com.bpt.entity.DisportDeclaration;
 import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.Port;
 import com.bpt.entity.Ship;
-import com.bpt.service.BLDDMappingService;
 import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
@@ -34,8 +31,11 @@ import com.bpt.service.LCResourceService;
 import com.bpt.util.ERPPanel;
 import com.constant.ItemConstants;
 import com.vaadin.spring.annotation.UIScope;
+import com.vaadin.ui.Alignment;
 import com.vaadin.ui.CustomComponent;
 import com.vaadin.ui.GridLayout;
+import com.vaadin.ui.HorizontalLayout;
+import com.vaadin.ui.Label;
 import com.vaadin.ui.VerticalLayout;
 
 @SuppressWarnings("serial")
@@ -107,14 +107,9 @@ public class ProcessView extends CustomComponent {
 
 	}
 
-	// 创建合同进程
-	private VerticalLayout buildProcess(Contract contract) {
-		VerticalLayout mainLayout = new VerticalLayout();
-
+	private GridLayout buildData() {
 		GridLayout gridLayout = new GridLayout(columns, 8);
-		gridLayout.setWidth("100%");
 		gridLayout.setSpacing(true);
-		mainLayout.addComponent(gridLayout);
 
 		// 合同
 		int contractSize = columns / 1;
@@ -263,7 +258,43 @@ public class ProcessView extends CustomComponent {
 			}
 		}
 
-		return mainLayout;
+		return gridLayout;
+	}
+
+	private GridLayout buidlTitle() {
+		GridLayout gridLayout = new GridLayout(1, 8);
+		gridLayout.setSpacing(true);
+
+		String[] titles = { "Contract", "LC", "Vessel", "Resource", "Lading", "Cost", "Invoice", "Payment" };
+
+		for (String title : titles) {
+			TitleCard titleCard = new TitleCard(title);
+			gridLayout.addComponent(titleCard);
+			gridLayout.setComponentAlignment(titleCard, Alignment.MIDDLE_CENTER);
+		}
+
+		return gridLayout;
+	}
+
+	// 创建合同进程
+	private VerticalLayout buildProcess(Contract contract) {
+		VerticalLayout verticalLayout = new VerticalLayout();
+
+		HorizontalLayout horizontalLayout = new HorizontalLayout();
+		horizontalLayout.setWidth("100%");
+		verticalLayout.addComponent(horizontalLayout);
+
+		GridLayout titleLayout = buidlTitle();
+		horizontalLayout.addComponent(titleLayout);
+
+		GridLayout dataLayout = buildData();
+		dataLayout.setWidth("100%");
+		horizontalLayout.addComponent(dataLayout);
+		horizontalLayout.setExpandRatio(dataLayout, 1.0f);
+
+		titleLayout.setHeight(String.valueOf(dataLayout.getHeight()));
+
+		return verticalLayout;
 	}
 
 	private NodeCard buildVesselNodeCard(Ship ship, Port loadingPort, Port dischargePort) {
@@ -340,5 +371,4 @@ public class ProcessView extends CustomComponent {
 		String statusName = contract.getStatusId().getStatusName();
 		return new NodeCard(true, contractRef, roleName, statusName);
 	}
-
 }
