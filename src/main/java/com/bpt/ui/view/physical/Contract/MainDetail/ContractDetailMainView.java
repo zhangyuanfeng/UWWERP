@@ -1263,6 +1263,7 @@ public class ContractDetailMainView extends CustomComponent {
 		longTermAmountTxt = new TextField();
 		longTermAmountTxt.addStyleName("erp-form-control");
 		longTermAmountTxt.setVisible(typeValue.startsWith("LTC"));
+		longTermAmountTxt.setRequired(typeValue.startsWith("LTC"));
 		longTermAmountTxt.setRequiredError("Long Term Amount can not be null.");
 		longTermAmountTxt.addValidator(new RegexpValidator("^\\d{1,10}(.\\d{0,3})?$", "The Long Term Amount is a Double and has 1-3 decimal places."));
 		longTermAmountTxt.setValue(NumberUtils.doubleToString(contract.getLongTermAmount()));
@@ -2075,7 +2076,7 @@ public class ContractDetailMainView extends CustomComponent {
 		contractType = new Label();
 		contractType.addStyleName("erp-form-control");
 		
-		LongTermAmount = new Label();
+		LongTermAmount = new Label("　");
 		LongTermAmount.addStyleName("erp-control-label");
 		longTermAmount = new Label();
 		longTermAmount.addStyleName("erp-form-control");

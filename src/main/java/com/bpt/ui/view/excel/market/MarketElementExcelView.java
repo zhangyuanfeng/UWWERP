@@ -11,6 +11,7 @@ import javax.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.configure.FtpSource;
+import com.bpt.entity.Letterofcredit;
 import com.bpt.entity.MarketElement;
 import com.bpt.entity.MarketElementTmp;
 import com.bpt.entity.PriceIndex;
@@ -43,6 +44,7 @@ import com.vaadin.ui.Upload.FinishedListener;
 import com.vaadin.ui.Upload.SucceededEvent;
 import com.vaadin.ui.Upload.SucceededListener;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Table.ColumnGenerator;
 
 @SuppressWarnings("serial")
 @UIScope
@@ -109,7 +111,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		table.addContainerProperty("element", Label.class, null);
 		table.addContainerProperty("value", Label.class, null);
 		table.addContainerProperty("prompt", VerticalLayout.class, null);
-
+		
 		table.setVisibleColumns("date", "element", "value", "prompt");
 
 		return table;
@@ -255,14 +257,14 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 	@SuppressWarnings("unchecked")
 	private void initTable(Map<String, List<?>> map) {
 		table.removeAllItems();
+		
 		try {
-
 			List<MarketElementTmp> datdList = (List<MarketElementTmp>) map.get("marketElementList");
 			List<String> promptList = (List<String>) map.get("promptList");
 
 			if (!ObjectUtils.isEmpty(datdList) && !ObjectUtils.isEmpty(promptList)
 					&& datdList.size() == promptList.size()) {
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 				PriceIndex priceDMTU = priceComponentService.findByCode("FOB_NB_DMTU");
 				PriceIndex priceDMTAC = priceComponentService.findByCode("NB_AU_PMI");
