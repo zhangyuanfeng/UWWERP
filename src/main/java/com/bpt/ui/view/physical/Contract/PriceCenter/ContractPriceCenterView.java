@@ -5,6 +5,7 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,13 +54,10 @@ import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Label;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
-import com.vaadin.ui.Window.CloseEvent;
-import com.vaadin.ui.Window.CloseListener;
-
-import antlr.collections.impl.Vector;
-
 import com.vaadin.ui.UI;
 import com.vaadin.ui.VerticalLayout;
+import com.vaadin.ui.Window.CloseEvent;
+import com.vaadin.ui.Window.CloseListener;
 
 @SuppressWarnings("serial")
 @Component
@@ -438,10 +436,22 @@ public class ContractPriceCenterView extends CustomComponent {
 					NotificationUtil.errorrYellowCenter("Please select a  quantity period");
 					return;
 				}
+				
+				List<ContractResourcePrice> typicalValueList = new ArrayList<ContractResourcePrice>();
+				
+				for (Iterator<?> iterator = provisionalPriceTable.getItemIds().iterator(); iterator.hasNext(); ) {
+					ContractResourcePrice contractResourcePrice = (ContractResourcePrice) iterator.next();
+					typicalValueList.add(contractResourcePrice);
+				}
+				
+				if (typicalValueList.size() == 0) {
+					NotificationUtil.errorrYellowCenter("There is no data in this Provisional Price.");
+					return;
+				}
 
 				ApprovePriceViewWindow approvePriceViewWindow = new ApprovePriceViewWindow(context);
 				approvePriceViewWindow.initData(resourceItem, provisionalparameterPeriod.getValue().toString(),
-						provisionalQuantityPeriod.getValue().toString(), ItemConstants.ITEM_PROVISIONAL_PRICE);
+						provisionalQuantityPeriod.getValue().toString(), typicalValueList);
 				approvePriceViewWindow.setWidth("800px");
 				UI.getCurrent().addWindow(approvePriceViewWindow);
 
@@ -582,9 +592,22 @@ public class ContractPriceCenterView extends CustomComponent {
 					NotificationUtil.errorrYellowCenter("Please select a  quantity period");
 					return;
 				}
+				
+				List<ContractResourcePrice> typicalValueList = new ArrayList<ContractResourcePrice>();
+				
+				for (Iterator<?> iterator = finalPriceTable.getItemIds().iterator(); iterator.hasNext(); ) {
+					ContractResourcePrice contractResourcePrice = (ContractResourcePrice) iterator.next();
+					typicalValueList.add(contractResourcePrice);
+				}
+				
+				if (typicalValueList.size() == 0) {
+					NotificationUtil.errorrYellowCenter("There is no data in this "+ StringConstants.Final_Price +".");
+					return;
+				}
+				
 				ApprovePriceViewWindow approvePriceViewWindow = new ApprovePriceViewWindow(context);
 				approvePriceViewWindow.initData(resourceItem, finalparameterPeriod.getValue().toString(),
-						finalQuantityPeriod.getValue().toString(), ItemConstants.ITEM_FINAL_PRICE);
+						finalQuantityPeriod.getValue().toString(), typicalValueList);
 				approvePriceViewWindow.setWidth("800px");
 				UI.getCurrent().addWindow(approvePriceViewWindow);
 

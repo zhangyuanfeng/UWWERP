@@ -31,6 +31,9 @@ public class ContractCostPriceDetailHistory implements BaseEntityHistory {
 	
 	@Column(name = "price_index_value")
 	private Double priceIndexValue;
+	
+	@Column(name = "price_index_cal_value")
+	private Double priceIndexCalValue;
 
 	private Integer version;
 
@@ -75,6 +78,14 @@ public class ContractCostPriceDetailHistory implements BaseEntityHistory {
 		this.priceIndexValue = priceIndexValue;
 	}
 
+	public Double getPriceIndexCalValue() {
+		return priceIndexCalValue;
+	}
+
+	public void setPriceIndexCalValue(Double priceIndexCalValue) {
+		this.priceIndexCalValue = priceIndexCalValue;
+	}
+
 	public Integer getVersion() {
 		return version;
 	}
@@ -116,5 +127,6 @@ public class ContractCostPriceDetailHistory implements BaseEntityHistory {
 		if (detail.getPriceIndex() != null)
 			this.priceIndexId = detail.getPriceIndex().getId();
 		this.priceIndexValue = detail.getPriceIndexValue();
+		this.priceIndexCalValue = detail.getPriceIndexCalValue();
 	}
 }
