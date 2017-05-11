@@ -652,6 +652,7 @@ public class StringConstants {
 	public static final String COMPANY_INFO = "Information";
 	public static final String COMPANY_CODE = "Code";
 	public static final String COMPANY_TYPE = "Type";
+	public static final String COMPANY_STATUS="Status";
 	public static final String COMPANY_NAME = "Name";
 	public static final String COMPANY_NAME_CN = "Name CN";
 	public static final String COMPANY_ADDRESS = "Address";
