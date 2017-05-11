@@ -43,6 +43,10 @@ public class Company implements Serializable, BaseEntity {
 
 	@Column(name = "company_email")
 	private String companyEmail;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "compnay_status")	
+	private Item companyStatus;
 
 	public Company() {
 	}
@@ -117,6 +121,14 @@ public class Company implements Serializable, BaseEntity {
 
 	public void setCompanyEmail(String companyEmail) {
 		this.companyEmail = companyEmail;
+	}	
+	
+	public Item getCompanyStatus() {
+		return companyStatus;
+	}
+
+	public void setCompanyStatus(Item companyStatus) {
+		this.companyStatus = companyStatus;
 	}
 
 	@Override
@@ -197,6 +209,11 @@ public class Company implements Serializable, BaseEntity {
 			if (other.id != null)
 				return false;
 		} else if (!id.equals(other.id))
+			return false;
+		if (companyStatus == null) {
+			if (other.companyStatus != null)
+				return false;
+		} else if (!companyStatus.equals(other.companyStatus))
 			return false;
 		return true;
 	}

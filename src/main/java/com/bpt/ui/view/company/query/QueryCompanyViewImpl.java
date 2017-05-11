@@ -183,6 +183,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		table.setColumnHeader("companyName", "Name");
 		table.setColumnHeader("companyCode", "Code");
 		table.setColumnHeader("companyType", "Type");
+		table.setColumnHeader("companyStatus", "Status");
 		table.setColumnHeader("companyNameCn", "Name Cn");
 		table.setColumnHeader("companyAddress", "Address");
 		table.setColumnHeader("companyPhone", "Phone");
@@ -196,6 +197,18 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
 		    	Company elementData = (Company) itemId;
 		    	return new Label(elementData.getCompanyType().getName());
+		    }
+		});
+		
+		table.addGeneratedColumn("companyStatus", new ColumnGenerator()
+		{
+		    @Override
+		    public Object generateCell(final Table source, final Object itemId, Object columnId) {
+		    	Company elementData = (Company) itemId;
+		    	if(elementData.getCompanyStatus()!=null)
+		    	    return new Label(elementData.getCompanyStatus().getName());
+		    	else
+		    		return new Label("");
 		    }
 		});
 		
@@ -229,7 +242,7 @@ public class QueryCompanyViewImpl extends CustomComponent implements BaseView, Q
 		    }
 		});
 		
-		table.setVisibleColumns("companyName", "companyCode", "companyType", "companyNameCn", "companyAddress", "companyPhone", "companyFax", "companyEmail", "Action");
+		table.setVisibleColumns("companyName", "companyCode", "companyType", "companyStatus", "companyNameCn", "companyAddress", "companyPhone", "companyFax", "companyEmail", "Action");
 		
 		return table;
 	}

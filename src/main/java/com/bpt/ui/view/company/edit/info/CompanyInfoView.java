@@ -44,6 +44,7 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 
 	private Label companyCode;
 	private Label companyType;
+	private Label companyStatus;
 	private Label companyName;
 	
 	private Label companyNameCn;
@@ -86,7 +87,7 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		// 客户信息布局
 		ERPPanel partyInfoLayout = buildPartyInfo();
 		infoLayout.addComponent(partyInfoLayout);
-		
+
 		//附件的表格
 		VerticalLayout filelayout=buildFileTable();
 		infoLayout.addComponent(filelayout);
@@ -105,7 +106,7 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		infoPanel.addHeaderBtns(editComapny);
 
 		// 客户基本信息
-		parytInfo = new GridLayout(2, 8);
+		parytInfo = new GridLayout(2, 9);
 		parytInfo.setSizeUndefined();
 		parytInfo.addStyleName("erp-form-view");
 		infoPanel.addBodyContent(parytInfo);
@@ -123,48 +124,55 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		companyType.addStyleName("erp-form-control");
 		parytInfo.addComponent(typeLabel, 0, 1);
 		parytInfo.addComponent(companyType, 1, 1);
+		
+		Label companyStatusLabel=new Label(StringConstants.COMPANY_STATUS+":");
+		companyStatusLabel.addStyleName("erp-control-label");
+		companyStatus=new Label();
+		companyStatus.addStyleName("erp-form-control");	
+		parytInfo.addComponent(companyStatusLabel, 0, 2);
+		parytInfo.addComponent(companyStatus, 1, 2);
 
 		Label nameLabel = new Label(StringConstants.COMPANY_NAME+":");
 		nameLabel.addStyleName("erp-control-label");
 		companyName = new Label();
 		companyName.addStyleName("erp-form-control");
-		parytInfo.addComponent(nameLabel, 0, 2);
-		parytInfo.addComponent(companyName, 1, 2);
+		parytInfo.addComponent(nameLabel, 0, 3);
+		parytInfo.addComponent(companyName, 1, 3);
 
 		Label nameCnLabel = new Label(StringConstants.COMPANY_NAME_CN+":");
 		nameCnLabel.addStyleName("erp-control-label");
 		companyNameCn = new Label();
 		companyNameCn.addStyleName("erp-form-control");
-		parytInfo.addComponent(nameCnLabel, 0, 3);
-		parytInfo.addComponent(companyNameCn, 1, 3);
+		parytInfo.addComponent(nameCnLabel, 0, 4);
+		parytInfo.addComponent(companyNameCn, 1, 4);
 		
 		Label addressLabel = new Label(StringConstants.COMPANY_ADDRESS+":");
 		addressLabel.addStyleName("erp-control-label");
 		companyAddress = new Label();
 		companyAddress.addStyleName("erp-form-control");
-		parytInfo.addComponent(addressLabel, 0, 4);
-		parytInfo.addComponent(companyAddress, 1, 4);
+		parytInfo.addComponent(addressLabel, 0, 5);
+		parytInfo.addComponent(companyAddress, 1, 5);
 
 		Label phoneLabel = new Label(StringConstants.COMPANY_PHONE+":");
 		phoneLabel.addStyleName("erp-control-label");
 		companyPhone = new Label();
 		companyPhone.addStyleName("erp-form-control");
-		parytInfo.addComponent(phoneLabel, 0, 5);
-		parytInfo.addComponent(companyPhone, 1, 5);
+		parytInfo.addComponent(phoneLabel, 0, 6);
+		parytInfo.addComponent(companyPhone, 1, 6);
 		
 		Label faxLabel = new Label(StringConstants.COMPANY_FAX+":");
 		faxLabel.addStyleName("erp-control-label");
 		companyFax = new Label();
 		companyFax.addStyleName("erp-form-control");
-		parytInfo.addComponent(faxLabel, 0, 6);
-		parytInfo.addComponent(companyFax, 1, 6);
+		parytInfo.addComponent(faxLabel, 0, 7);
+		parytInfo.addComponent(companyFax, 1, 7);
 		
 		Label emailLabel = new Label(StringConstants.COMPANY_EMAIL+":");
 		emailLabel.addStyleName("erp-control-label");
 		companyEmail = new Label();
 		companyEmail.addStyleName("erp-form-control");
-		parytInfo.addComponent(emailLabel, 0, 7);
-		parytInfo.addComponent(companyEmail, 1, 7);
+		parytInfo.addComponent(emailLabel, 0, 8);
+		parytInfo.addComponent(companyEmail, 1, 8);
 		
 		return infoPanel;
 	}
@@ -179,6 +187,11 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		else
 			companyType.setValue("");
 		
+		if (company.getCompanyStatus()!= null)
+			companyStatus.setValue(company.getCompanyStatus().getName());
+		else
+			companyStatus.setValue("");
+			
 		if (company.getCompanyName() != null)
 			companyName.setValue(company.getCompanyName());
 		
@@ -215,12 +228,11 @@ public class CompanyInfoView extends CustomComponent implements BaseView {
 		VerticalLayout fileLayout=new VerticalLayout();
 		Label name = new Label(StringConstants.Attachment_upload);
 
-
 		upLoadTable=new Table();
 		upLoadTable.addStyleName("erp-table erp-table-striped");
 		//upLoadTable.setPageLength(3);
 		upLoadTable.setWidth("100%");
-		upLoadTable.setHeight("314px");
+		upLoadTable.setHeight("320px");
 
 		contractEventFileContainer = new BeanItemContainer<ContractEventFile>(ContractEventFile.class);
 		upLoadTable.setContainerDataSource(contractEventFileContainer);
