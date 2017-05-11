@@ -194,6 +194,7 @@ public class ApprovePriceViewWindow extends Window {
 		pricetable.setColumnHeader("precision", StringConstants.PRECISION);
 		pricetable.setColumnHeader("value", "Cal." + StringConstants.Unit_Value);
 		pricetable.setColumnHeader("totalValue", "Cal." + StringConstants.Total_Value);
+		pricetable.setColumnHeader("action", StringConstants.ACTION);
 		
 		container = new BeanItemContainer<ContractResourcePrice>(ContractResourcePrice.class);
 		pricetable.setContainerDataSource(container);
@@ -475,7 +476,10 @@ public class ApprovePriceViewWindow extends Window {
 			List<ContractCostDetail> detailList = new ArrayList<ContractCostDetail>();
 			for (ContractResourcePrice contractResourcePrice : typicalValueList) {
 				ContractCostDetail detail = new ContractCostDetail();
+				detailList.add(detail);
+				
 				detail.setCost(contractCost);
+				detail.setResourcePrice(contractResourcePrice);
 				detail.setComponentName(contractResourcePrice.getComponentName());
 				detail.setComponentDetail(contractResourcePrice.getComponentDetail());
 				detail.setCalculateFormula(contractResourcePrice.getCalculateExpress());

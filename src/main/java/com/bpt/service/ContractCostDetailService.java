@@ -9,8 +9,8 @@ import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractCostDetail;
+import com.bpt.entity.ContractResourcePrice;
 import com.bpt.repository.ContractCostDetailRepository;
-import com.bpt.util.StringUtils;
 
 @Service
 public class ContractCostDetailService {
@@ -22,12 +22,12 @@ public class ContractCostDetailService {
 		return contractCostDetailRepository.findById(id);
 	}
 	
-	public ContractCostDetail findByCostAndComponentName(ContractCost cost, String componentName) {
+	public ContractCostDetail findByCostAndResourcePrice(ContractCost cost, ContractResourcePrice resourcePrice) {
 		if (cost == null || cost.getId() == null
-				|| StringUtils.isTrimEmpty(componentName))
+				|| resourcePrice == null || resourcePrice.getId() == null)
 			return null;
 		
-		return contractCostDetailRepository.findByCostAndComponentName(cost, componentName);
+		return contractCostDetailRepository.findByCostAndResourcePrice(cost, resourcePrice);
 	}
 	
 	public List<ContractCostDetail> findByCost(ContractCost cost) {
@@ -40,12 +40,12 @@ public class ContractCostDetailService {
 	public ContractCostDetail save(ContractCostDetail contractCostDetail) {
 		if (contractCostDetail == null
 				|| contractCostDetail.getCost() == null || contractCostDetail.getCost().getId() == null
-				|| StringUtils.isTrimEmpty(contractCostDetail.getComponentName()))
+				|| contractCostDetail.getResourcePrice() == null || contractCostDetail.getResourcePrice().getId() == null)
 			return null;
 		
 		ContractCostDetail tmp = 
-				contractCostDetailRepository.findByCostAndComponentName(
-						contractCostDetail.getCost(), contractCostDetail.getComponentName());
+				contractCostDetailRepository.findByCostAndResourcePrice(
+						contractCostDetail.getCost(), contractCostDetail.getResourcePrice());
 		
 		if (tmp != null)
 			contractCostDetail.setId(tmp.getId());

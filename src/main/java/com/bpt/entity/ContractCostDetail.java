@@ -29,6 +29,10 @@ public class ContractCostDetail implements Serializable, BaseEntity {
 	@JoinColumn(name = "cost_id")
 	private ContractCost cost;
 	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "resource_price_id")
+	private ContractResourcePrice resourcePrice;
+	
 	@Column(name = "price_component_name")
 	private String componentName;
 	
@@ -58,6 +62,14 @@ public class ContractCostDetail implements Serializable, BaseEntity {
 
 	public void setCost(ContractCost cost) {
 		this.cost = cost;
+	}
+
+	public ContractResourcePrice getResourcePrice() {
+		return resourcePrice;
+	}
+
+	public void setResourcePrice(ContractResourcePrice resourcePrice) {
+		this.resourcePrice = resourcePrice;
 	}
 
 	public String getComponentName() {
@@ -139,15 +151,10 @@ public class ContractCostDetail implements Serializable, BaseEntity {
 				return false;
 		} else if (!cost.equals(other.cost))
 			return false;
-		if (componentName == null) {
-			if (other.componentName != null)
+		if (resourcePrice == null) {
+			if (other.resourcePrice != null)
 				return false;
-		} else if (!componentName.equals(other.componentName))
-			return false;
-		if (componentDetail == null) {
-			if (other.componentDetail != null)
-				return false;
-		} else if (!componentDetail.equals(other.componentDetail))
+		} else if (!resourcePrice.equals(other.resourcePrice))
 			return false;
 		return true;
 	}
