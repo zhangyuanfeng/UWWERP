@@ -182,10 +182,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 				Button Approve = new Button("Action");
 				Approve.addStyleName("link erp-txt-blue");
 				Approve.addClickListener(e -> {
-
-					Task elementData = taskService.createTaskQuery().taskId(taskRespond.getTaskId()).orderByTaskId()
-							.desc().singleResult();
-					System.out.println("NoticeApporve"+elementData.getTaskDefinitionKey());
+					Task elementData = taskRespond.getTask();
 					if (elementData.getTaskDefinitionKey().startsWith("Approve")) {
 						UI.getCurrent().getNavigator().navigateTo(ApprovalView.APPROVAL_VIEW);
 						ApprovalView view = (ApprovalView) UI.getCurrent().getNavigator().getCurrentView();
@@ -196,12 +193,11 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 						editLCWindow.initEditLCData(lcService.findById(NumberUtils.parseInt(costId)));
 						editLCWindow.setWidth("1200");
 						UI.getCurrent().addWindow(editLCWindow);
-					}else if (elementData.getTaskDefinitionKey().startsWith("NoticeOfArrival")) {
+					}else if (taskRespond.getProcessName().startsWith("Notice Of Arrival")) {
 						UI.getCurrent().getNavigator().navigateTo(NoticeView.NOTICE_VIEW);
 						NoticeView view = (NoticeView) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(elementData);
-					}else if (elementData.getTaskDefinitionKey().startsWith("NoticeOfApprove")) {
-						System.out.println("NoticeApporve");
+					}else if (taskRespond.getProcessName().startsWith("Notice of Approve")) {
 						taskService.claim(taskRespond.getTaskId(), getCurrentUser().getUserid());
 						taskService.complete(taskRespond.getTaskId());
 						UI.getCurrent().getNavigator().navigateTo(MarketElementTmpApproval.MARK_ETELEMENT_TMP_APPROVAL);
@@ -263,6 +259,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		for (Task task : taskList) {
 			// taskId
 			TaskRespond taskRespond = new TaskRespond();
+			taskRespond.setTask(task);
 			taskRespond.setTaskId(task.getId());
 			// taskProcessName
 			String processId = task.getProcessDefinitionId();

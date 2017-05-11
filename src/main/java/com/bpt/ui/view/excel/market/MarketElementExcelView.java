@@ -204,16 +204,16 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 					 */
 					Calendar c = Calendar.getInstance();
 					List<MarketElementTmp> marketElementTmpList = marketElementTmpService.findAll();
-
+					Date elementDate = new Date();
 					for(MarketElementTmp marketElementTmp:marketElementTmpList){
 						c.setTime(marketElementTmp.getDate());
+						elementDate = marketElementTmp.getDate();
 						// 如果当前临时表中存在LP_D 且日期为周三，即 需要计算LP_W的值
 						if(marketElementTmp.getElement().getComponentCode().equals("LP_D") && c.get(Calendar.DAY_OF_WEEK)==4){
 							Date beforeTime=new Date();  
 							// 获取上周四的日期
 							beforeTime.setTime(marketElementTmp.getDate().getTime() - 6 * 24 * 60 * 60 * 1000);
 							List<MarketElement> list = marketElementService.findByDate(beforeTime, marketElementTmp.getDate(), ItemConstants.LP_D);
-							
 							Double valueNum=0.0;
 							int count=0;
 							for(MarketElement marketElement:list){
@@ -246,7 +246,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 					variables.put("eventType", "MarketIndex");
 					variables.put("eventUser", getCurrentUser().getUserid());
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-					variables.put("eventId", sdf.format(new Date()));
+					variables.put("eventId", sdf.format(elementDate));
 					ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
 				} catch (Exception er) {
 					NotificationUtil.error("数据导入失败");
