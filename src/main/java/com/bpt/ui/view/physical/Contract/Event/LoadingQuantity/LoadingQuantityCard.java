@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -131,11 +130,32 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 	// 记录父级资源-占用量
 	private Map<Ladingbill, Double> sourceMap = new HashMap<>();
 
+	// 所属视图
+	private LoadingQuantityView view;
+
+	public LoadingQuantityCard(LoadingQuantityView view) {
+		this.view = view;
+	}
+
 	@PostConstruct
 	private void init() {
 		initUI();
 		initEvent();
 		initData();
+	}
+
+	// 当两笔卖盘资源的提单指向同一个资源的提单时，要同步修改另一笔资源的提单可提量。
+	public void update(Map<Ladingbill, Double> map) {
+		sourceMap.clear();
+		sourceMap.putAll(map);
+	}
+
+	public Map<Ladingbill, Double> getSourceMap() {
+		return this.sourceMap;
+	}
+
+	public List<BLMapping> getAllBLMappings() {
+		return this.allBLMappings;
 	}
 
 	private Set<Ladingbill> currentLadingbill = new HashSet<>();
@@ -155,7 +175,8 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				UI.getCurrent().addWindow(window);
 			} else {
 				// 买盘
-				if(bLResourceMappings.size() > 0){ // 如果之前有提单 则取出第一次提单的日期赋值给当前提单
+				if (bLResourceMappings.size() > 0) { // 如果之前有提单
+														// 则取出第一次提单的日期赋值给当前提单
 					BLResourceMapping bm = bLResourceMappings.get(0);
 
 					BLResourceMapping mapping = new BLResourceMapping();
@@ -166,7 +187,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 					mapping.setContractResource(resource);
 					bLResourceMappings.add(mapping);
 
-				}else{ // 如果之前没有提单 则取出第一次提单的日期赋值给当前提单
+				} else { // 如果之前没有提单 则取出第一次提单的日期赋值给当前提单
 					BLResourceMapping mapping = new BLResourceMapping();
 					Ladingbill ladingbill = new Ladingbill();
 					ladingbill.setIssueDate(new Date());
@@ -333,7 +354,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 		mappingContainer = new BeanItemContainer<BLResourceMapping>(BLResourceMapping.class);
 		table.setContainerDataSource(mappingContainer);
-		
+
 		DecimalFormat df = new DecimalFormat("######################.###");
 
 		// 在表格中的序列号，从1开始
@@ -342,15 +363,15 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				BLResourceMapping mapping = (BLResourceMapping) itemId;
-				int index =0;
-				for(BLResourceMapping bLResourceMapping:bLResourceMappings){
-					if(mapping==bLResourceMapping){
+				int index = 0;
+				for (BLResourceMapping bLResourceMapping : bLResourceMappings) {
+					if (mapping == bLResourceMapping) {
 						break;
 					}
 					index++;
 				}
-				
-				return new Label("" + (index+1));
+
+				return new Label("" + (index + 1));
 			}
 		});
 
@@ -434,13 +455,14 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 						return;
 					}
 					weightValue.validate();
-					
+
 					Double value = (double) 0;
 					if (!weightValue.getValue().equals(""))
 						value = Double.valueOf(weightValue.getValue());
 					actionValue(mapping, value);
-					
+
 					weightValue.setValue(df.format(value));
+					view.updateLadingbill();
 				});
 
 				return weightValue;
@@ -492,21 +514,19 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 
 	private void deleteLadingbill(BLResourceMapping mapping) {
 		// 删除提单资源
-		/*for(Iterator<BLResourceMapping> it=bLResourceMappings.iterator();it.hasNext();){
-			BLResourceMapping ii=it.next();
-			if(ii==mapping){
-				it.remove();
-			}
-		}*/
+		/*
+		 * for(Iterator<BLResourceMapping>
+		 * it=bLResourceMappings.iterator();it.hasNext();){ BLResourceMapping
+		 * ii=it.next(); if(ii==mapping){ it.remove(); } }
+		 */
 		int index = 0;
-		for(BLResourceMapping bLResourceMapping :bLResourceMappings){			
-			if(bLResourceMapping==mapping){
+		for (BLResourceMapping bLResourceMapping : bLResourceMappings) {
+			if (bLResourceMapping == mapping) {
 				break;
 			}
 			index++;
 		}
 		bLResourceMappings.remove(index);
-		
 
 		// 删除提单提单-----针对与卖盘
 		Ladingbill child = mapping.getBl();
@@ -517,14 +537,14 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 				deleteBLMapping = bLMapping;
 				break;
 			}
-			index ++;
+			index++;
 		}
 		if (deleteBLMapping != null) {
 			Ladingbill parent = deleteBLMapping.getParentBL();
 			Double tempValue = sourceMap.get(parent);
 			sourceMap.put(parent, tempValue - child.getWeight());
 			allBLMappings.remove(index);
-			
+
 			System.out.println(parent.getBlRef());
 			System.out.println(sourceMap.get(parent));
 		}
@@ -532,6 +552,7 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		// 直接从容器中删除，是否也行？能同步吗？
 		mappingContainer.removeAllItems();
 		mappingContainer.addAll(bLResourceMappings);
+		view.updateLadingbill();
 	}
 
 	private GridLayout buildFormLayout() {
@@ -796,12 +817,12 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			// 新建
 			Ladingbill newChild = new Ladingbill();
 			newChild.setWeight(value);
-//			newChild.setIssueDate(new Date());
+			// newChild.setIssueDate(new Date());
 			// BE-518 出口合同 分提单界面 提单日期 可以从进口提单代出
-			if(bLResourceMappings.size() > 0){ // 如果之前有提单 则取出第一次提单的日期赋值给当前提单
+			if (bLResourceMappings.size() > 0) { // 如果之前有提单 则取出第一次提单的日期赋值给当前提单
 				BLResourceMapping bm = bLResourceMappings.get(0);
 				newChild.setIssueDate(bm.getBl().getIssueDate());
-			}else{
+			} else {
 				newChild.setIssueDate(parent.getIssueDate());
 			}
 
@@ -819,10 +840,11 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 			if (sourceMap.containsKey(parent))
 				tempValue = sourceMap.get(parent);
 			sourceMap.put(parent, tempValue + value);
-			
+
 		}
 		mappingContainer.removeAllItems();
 		mappingContainer.addAll(bLResourceMappings);
+		view.updateLadingbill();
 	}
 
 	public boolean checkPortOfLoading() {
@@ -837,44 +859,48 @@ public class LoadingQuantityCard extends CustomComponent implements LadingbillSe
 		else
 			return true;
 	}
-	
+
 	public boolean checkSubmit() {
-		if (ObjectUtils.isEmpty(bLResourceMappings)) 
+		if (ObjectUtils.isEmpty(bLResourceMappings))
 			return false;
-		
+
 		BigDecimal quantityTotal = new BigDecimal(0);
 		for (BLResourceMapping mapping : bLResourceMappings) {
 			if (mapping.getBl() == null)
 				continue;
-			
+
 			Double weight = 0D;
 			if (mapping.getBl().getWeight() != null)
 				weight = mapping.getBl().getWeight();
-			
+
 			quantityTotal = quantityTotal.add(new BigDecimal(weight));
 		}
-		
+
 		Double quantity = resource.getQuantity() == null ? 0D : resource.getQuantity();
-		
+
 		Double toleranceMinus = resource.getToleranceMinus() == null ? 0D : resource.getToleranceMinus();
-		toleranceMinus =  new BigDecimal(100).subtract(new BigDecimal(toleranceMinus)).doubleValue();
-		
+		toleranceMinus = new BigDecimal(100).subtract(new BigDecimal(toleranceMinus)).doubleValue();
+
 		Double tolerancePlus = resource.getTolerancePlus() == null ? 0D : resource.getTolerancePlus();
-		tolerancePlus =  new BigDecimal(100).add(new BigDecimal(tolerancePlus)).doubleValue();
-		
-		BigDecimal quantityMinus = new BigDecimal(quantity).multiply(new BigDecimal(toleranceMinus)).divide(new BigDecimal(100));
-		BigDecimal quantityPlus = new BigDecimal(quantity).multiply(new BigDecimal(tolerancePlus)).divide(new BigDecimal(100));
-		
+		tolerancePlus = new BigDecimal(100).add(new BigDecimal(tolerancePlus)).doubleValue();
+
+		BigDecimal quantityMinus = new BigDecimal(quantity).multiply(new BigDecimal(toleranceMinus))
+				.divide(new BigDecimal(100));
+		BigDecimal quantityPlus = new BigDecimal(quantity).multiply(new BigDecimal(tolerancePlus))
+				.divide(new BigDecimal(100));
+
 		if (quantityMinus.compareTo(quantityTotal) > 0) {
-			NotificationUtil.error("The total Qty must be greater than " + toleranceMinus + "% of the " + resource.getResourceRef() + "'s Qty.");
+			NotificationUtil.error("The total Qty must be greater than " + toleranceMinus + "% of the "
+					+ resource.getResourceRef() + "'s Qty.");
 			return false;
 		}
-		
+
 		if (quantityTotal.compareTo(quantityPlus) > 0) {
-			NotificationUtil.error("The total Qty must be less than " + tolerancePlus + "% of the " + resource.getResourceRef() + "'s Qty.");
+			NotificationUtil.error("The total Qty must be less than " + tolerancePlus + "% of the "
+					+ resource.getResourceRef() + "'s Qty.");
 			return false;
 		}
-		
+
 		return true;
 	}
 }
