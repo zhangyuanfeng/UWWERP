@@ -35,6 +35,7 @@ import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -303,12 +304,12 @@ public class ApproveFile {
 		String quantity = StringUtils.ObjectToString(main.get("${quantity}"));
 		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDry}"));
 		String uint = StringUtils.ObjectToString(main.get("${uint}"));
-		if (uint.toLowerCase().equals("dmt") && quantityDry.matches("^\\d+(.\\d*)?$")) {
+		if (uint.toLowerCase().equals("dmt") && NumberUtils.parseDouble(quantityDry) != 0) {
 			BigDecimal price = totalShipmentValue.divide(new BigDecimal(quantityDry), 2, BigDecimal.ROUND_HALF_UP);
 			
 			main.put("${provisionalPrice}", price.toString());
 		} else {
-			if (quantity.matches("^\\d+(.\\d*)?$")) {
+			if (NumberUtils.parseDouble(quantity) != 0) {
 				BigDecimal price = totalShipmentValue.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
 				
 				main.put("${provisionalPrice}", price.toString());
