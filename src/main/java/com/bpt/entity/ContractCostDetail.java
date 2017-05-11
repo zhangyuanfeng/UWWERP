@@ -1,0 +1,154 @@
+package com.bpt.entity;
+
+import java.io.Serializable;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.NamedQuery;
+import javax.persistence.Table;
+
+import com.bpt.aop.history.BaseEntity;
+
+@Entity
+@Table(name = "contract_cost_detail")
+@NamedQuery(name = "ContractCostDetail.findAll", query = "SELECT c FROM ContractCostDetail c")
+public class ContractCostDetail implements Serializable, BaseEntity {
+	private static final long serialVersionUID = 1L;
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	private Integer id;
+	
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "cost_id")
+	private ContractCost cost;
+	
+	@Column(name = "price_component_name")
+	private String componentName;
+	
+	@Column(name = "price_component_detail")
+	private String componentDetail;
+	
+	@Column(name = "price_cal_formula")
+	private String calculateFormula;
+	
+	@Column(name = "price_cal_value")
+	private Double calculateUnitValue;
+	
+	@Column(name = "price_cal_total_value")
+	private Double calculateTotalValue;
+
+	public Integer getId() {
+		return id;
+	}
+
+	public void setId(Integer id) {
+		this.id = id;
+	}
+
+	public ContractCost getCost() {
+		return cost;
+	}
+
+	public void setCost(ContractCost cost) {
+		this.cost = cost;
+	}
+
+	public String getComponentName() {
+		return componentName;
+	}
+
+	public void setComponentName(String componentName) {
+		this.componentName = componentName;
+	}
+
+	public String getComponentDetail() {
+		return componentDetail;
+	}
+
+	public void setComponentDetail(String componentDetail) {
+		this.componentDetail = componentDetail;
+	}
+
+	public String getCalculateFormula() {
+		return calculateFormula;
+	}
+
+	public void setCalculateFormula(String calculateFormula) {
+		this.calculateFormula = calculateFormula;
+	}
+
+	public Double getCalculateUnitValue() {
+		return calculateUnitValue;
+	}
+
+	public void setCalculateUnitValue(Double calculateUnitValue) {
+		this.calculateUnitValue = calculateUnitValue;
+	}
+
+	public Double getCalculateTotalValue() {
+		return calculateTotalValue;
+	}
+
+	public void setCalculateTotalValue(Double calculateTotalValue) {
+		this.calculateTotalValue = calculateTotalValue;
+	}
+	
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + ((id == null) ? 0 : id.hashCode());
+		return result;
+	}
+	
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		ContractCostDetail other = (ContractCostDetail) obj;
+		if (id == null) {
+			if (other.id != null)
+				return false;
+		} else if (!id.equals(other.id))
+			return false;
+		return true;
+	}
+
+	@Override
+	public boolean entityEqual(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		ContractCostDetail other = (ContractCostDetail) obj;
+		if (cost == null) {
+			if (other.cost != null)
+				return false;
+		} else if (!cost.equals(other.cost))
+			return false;
+		if (componentName == null) {
+			if (other.componentName != null)
+				return false;
+		} else if (!componentName.equals(other.componentName))
+			return false;
+		if (componentDetail == null) {
+			if (other.componentDetail != null)
+				return false;
+		} else if (!componentDetail.equals(other.componentDetail))
+			return false;
+		return true;
+	}
+}

@@ -38,6 +38,11 @@ public class ContractCostPriceDetailService {
 	}
 	
 	public ContractCostPriceDetail save(ContractCostPriceDetail contractCostPriceDetail) {
+		if (contractCostPriceDetail == null
+				|| contractCostPriceDetail.getResourcePrice() == null || contractCostPriceDetail.getResourcePrice().getId() == null
+				|| contractCostPriceDetail.getPriceIndex() == null || contractCostPriceDetail.getPriceIndex().getId() == null)
+			return null;
+		
 		ContractCostPriceDetail tmp = 
 				contractCostPriceDetailRepository.findByResourcePriceAndPriceIndex(
 						contractCostPriceDetail.getResourcePrice(), contractCostPriceDetail.getPriceIndex());
@@ -54,7 +59,9 @@ public class ContractCostPriceDetailService {
 		
 		List<ContractCostPriceDetail> details = new ArrayList<ContractCostPriceDetail>();
 		for (ContractCostPriceDetail detail : list) {
-			details.add(save(detail));
+			detail = save(detail);
+			if (detail != null)
+				details.add(save(detail));
 		}
 		
 		return details;
