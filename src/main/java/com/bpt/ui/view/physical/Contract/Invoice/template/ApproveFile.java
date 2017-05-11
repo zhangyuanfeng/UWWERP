@@ -29,12 +29,11 @@ import com.bpt.entity.Item;
 import com.bpt.entity.Ladingbill;
 import com.bpt.entity.ResourceComponent;
 import com.bpt.entity.Ship;
-import com.bpt.service.BLResourceMappingService;
 import com.bpt.service.ContractInvoiceDetailService;
 import com.bpt.service.ContractInvoiceOffsetService;
 import com.bpt.service.ContractShipmentEventService;
-import com.bpt.service.ContractresourcePriceService;
 import com.bpt.service.ResourceComponentService;
+import com.bpt.util.NumberUtils;
 import com.bpt.util.ObjectUtils;
 import com.bpt.util.StringUtils;
 import com.constant.ItemConstants;
@@ -45,17 +44,17 @@ public class ApproveFile {
 	
 	@Autowired
 	private ContractInvoiceDetailService contractInvoiceDetailService;
-	@Autowired
-	private BLResourceMappingService blResourceMappingService;
+//	@Autowired
+//	private BLResourceMappingService blResourceMappingService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
 	@Autowired
 	private ResourceComponentService resourceComponentService;
 	@Autowired
 	private ContractInvoiceOffsetService contractInvoiceOffsetService;
-	@Autowired
-	private ContractresourcePriceService contractresourcePriceService;
 /*	@Autowired
+	private ContractresourcePriceService contractresourcePriceService;
+	@Autowired
 	private ExpressionCalculateService expressionCalculateService;
 	@Autowired
 	private PriceComponentService priceComponentService;
@@ -303,14 +302,14 @@ public class ApproveFile {
 		String quantity = StringUtils.ObjectToString(main.get("${quantity}"));
 		String quantityDry = StringUtils.ObjectToString(main.get("${quantityDry}"));
 		String uint = StringUtils.ObjectToString(main.get("${uint}"));
-		if (uint.toLowerCase().equals("dmt") && quantityDry.matches("^\\d+(.\\d*)?$")) {
+		if (uint.toLowerCase().equals("dmt") && quantityDry.matches("^\\d+(.\\d*)?$") && NumberUtils.parseFloat(quantityDry)!=0) {
 			BigDecimal price = totalShipmentValue.divide(new BigDecimal(quantityDry), 2, BigDecimal.ROUND_HALF_UP);
 			
 			main.put("${provisionalPrice}", price.toString());
 		} else {
-			if (quantity.matches("^\\d+(.\\d*)?$")) {
+			if (quantity.matches("^\\d+(.\\d*)?$") && NumberUtils.parseFloat(quantity)!=0) {
 				BigDecimal price = totalShipmentValue.divide(new BigDecimal(quantity), 2, BigDecimal.ROUND_HALF_UP);
-				
+
 				main.put("${provisionalPrice}", price.toString());
 			}
 		}
@@ -390,7 +389,7 @@ public class ApproveFile {
 		type.setId(componentType);
 		List<ResourceComponent> resourceComponentList = 
 				resourceComponentService.findByContractresourceAndComponentType(contractresource, type);
-		
+
 		if (ObjectUtils.isEmpty(resourceComponentList))
 			return ;
 		
@@ -442,6 +441,7 @@ public class ApproveFile {
 				analysisList.put(listName, new ArrayList<Map<String, String>>());
 			
 			String code =  listName + "#" + component.getPriceComponent().getComponentCode();
+
 			double value = component.getValue() == null ? 0D : component.getValue().doubleValue();
 			
 			List<Double> arr = null;
@@ -463,8 +463,9 @@ public class ApproveFile {
 			
 			arr.add(value);
 			mrk.add(mark);
+
 		}
-		
+	
 		if (ObjectUtils.isEmpty(arrList) || ObjectUtils.isEmpty(mrkList) || arrList.size() != mrkList.size())
 			return ;
 		
@@ -492,6 +493,7 @@ public class ApproveFile {
 			contractIndex = count.get(contractCode);
 			
 			if (contractIndex != index) {
+
 				contractArr = arrList.get(contractIndex);
 				contractMrk = mrkList.get(contractIndex);
 				
