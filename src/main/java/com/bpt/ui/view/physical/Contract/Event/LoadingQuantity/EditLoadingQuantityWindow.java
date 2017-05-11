@@ -900,8 +900,8 @@ public class EditLoadingQuantityWindow extends Window implements LadingbillSelec
 			PriceIndex priceComponent = new PriceIndex();
 					priceComponent.setId(ItemConstants.PRICE_INDEX_WMT);
 			
-			ResourceComponent resourcecomponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponent
-					(mapping.getContractResource(), bill, null, priceComponent);
+			ResourceComponent resourcecomponent = resourceComponentService.findByContractresourceAndBlAndDisportDeclarationAndPriceComponentAndEvent(
+					 mapping.getContractResource(), bill, null, priceComponent,null);
 			
 			if(resourcecomponent!=null){
 				resourcecomponent.setComponentName(bill.getBlRef()+"|Load|"+bill.getLoadingPort().getName());

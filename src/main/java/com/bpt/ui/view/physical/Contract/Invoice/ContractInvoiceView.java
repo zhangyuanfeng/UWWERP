@@ -1,5 +1,6 @@
 package com.bpt.ui.view.physical.Contract.Invoice;
 
+import java.text.SimpleDateFormat;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -155,6 +156,20 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 				ContractInvoice elementData = (ContractInvoice) itemId;
 				if(elementData.getInvoiceStatusId()!=null)
 					return new Label(elementData.getInvoiceStatusId().getName());
+				else 
+					return new Label();
+
+			}
+		});
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		table.addGeneratedColumn("createDate", new ColumnGenerator()
+		{ // or instead of "Action" you can add ""
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				if(elementData.getCreateDate()!=null)
+					return new Label(sdf.format(elementData.getCreateDate()));
 				else 
 					return new Label();
 

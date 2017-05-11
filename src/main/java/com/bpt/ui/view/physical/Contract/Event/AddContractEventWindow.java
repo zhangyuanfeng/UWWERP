@@ -491,6 +491,7 @@ public class AddContractEventWindow extends Window {
 			if (contractShipmentEvent == null) {
 
 				List<Contractresource> contractresources = new ArrayList<>();
+				
 				if (resourceValue.getValue() == null) {
 					// 将合同所有的资源都添加进去
 					contractresources.addAll(resourceValueContainer.getItemIds());

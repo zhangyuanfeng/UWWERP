@@ -35,7 +35,6 @@ public class CommodityCard extends CustomComponent {
 		mainlay.setSpacing(true);
 		mainlay.setSizeFull();
 		
-
 		// 模块
 		Label modluleLabel = new Label(commodity.getName());
 		modluleLabel.addStyleName("erp-manage-card-name");

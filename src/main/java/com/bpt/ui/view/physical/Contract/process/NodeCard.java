@@ -10,7 +10,8 @@ public class NodeCard extends CustomComponent {
 
 	public NodeCard(boolean isShow, String... strings) {
 		VerticalLayout mainLayout = new VerticalLayout();
-
+		//mainLayout.setSpacing(true);
+		setWidth("250px");
 		for (String string : strings) {
 			Label label = new Label();
 			label.setValue(string);
@@ -18,7 +19,7 @@ public class NodeCard extends CustomComponent {
 			mainLayout.setComponentAlignment(label, Alignment.MIDDLE_CENTER);
 		}
 		if (isShow) {
-			addStyleName("erp-customCardView-item erp-process-card");
+			addStyleName("erp-process-card");
 		}
 		setCompositionRoot(mainLayout);
 	}

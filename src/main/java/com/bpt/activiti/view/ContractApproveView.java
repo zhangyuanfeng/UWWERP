@@ -184,7 +184,7 @@ public class ContractApproveView extends CustomComponent {
 		mainInfoPanel.addBodyContent(mainInfo);
 		// *********************** Line 1 **************************************
 		// Contract Reference
-		Label ContractReference = new Label(StringConstants.CONTRACT_REFERENCE);
+		Label ContractReference = new Label(StringConstants.CONTRACT_REFERENCEE);
 		ContractReference.addStyleName("erp-control-label");
 		refName = new Label();
 		refName.addStyleName("erp-form-control");
@@ -192,7 +192,7 @@ public class ContractApproveView extends CustomComponent {
 		mainInfo.addComponent(refName, 1, 0);
 
 		// Role
-		Label Role = new Label(StringConstants.USER_ROLE);
+		Label Role = new Label(StringConstants.CONTRACT_ROLE);
 		Role.addStyleName("erp-control-label");
 		role = new Label();
 		role.addStyleName("erp-form-control");
@@ -200,7 +200,7 @@ public class ContractApproveView extends CustomComponent {
 		mainInfo.addComponent(role, 3, 0);
 
 		// Status
-		Label Status = new Label(StringConstants.STATUS);
+		Label Status = new Label(StringConstants.CONTRACT_STATUS);
 		Status.addStyleName("erp-control-label");
 		status = new Label();
 		status.addStyleName("erp-form-control");
@@ -210,7 +210,7 @@ public class ContractApproveView extends CustomComponent {
 		// *********************** Line 2 **************************************
 
 		// Offer Counterparty
-		Label OfferCounterparty = new Label(StringConstants.Offer_Counterparty);
+		Label OfferCounterparty = new Label(StringConstants.CONTRACT_OFFER_COUNTERPARTY);
 		OfferCounterparty.addStyleName("erp-control-label");
 		mainInfo.addComponent(OfferCounterparty, 0, 1);
 		offerCounterparty = new Label();
@@ -218,7 +218,7 @@ public class ContractApproveView extends CustomComponent {
 		mainInfo.addComponent(offerCounterparty, 1, 1);
 
 		// Contract Counterparty
-		Label Counterparty = new Label(StringConstants.Contract_Counterparty);
+		Label Counterparty = new Label(StringConstants.CONTRACT_COUNTERPARTY);
 		Counterparty.addStyleName("erp-control-label");
 		counterparty = new Label();
 		counterparty.addStyleName("erp-form-control");
@@ -226,7 +226,7 @@ public class ContractApproveView extends CustomComponent {
 		mainInfo.addComponent(counterparty, 3, 1);
 
 		// LC issuer
-		Label Scounterparty = new Label(StringConstants.LC_issuer);
+		Label Scounterparty = new Label(StringConstants.LC_BENEFICIARY);
 		Scounterparty.addStyleName("erp-control-label");
 		scounterparty = new Label();
 		scounterparty.addStyleName("erp-form-control");
@@ -235,7 +235,7 @@ public class ContractApproveView extends CustomComponent {
 
 		// *********************** Line 3 **************************************
 		// Settlement Counterparty
-		Label Icounterparty = new Label(StringConstants.Settlement_Counterparty);
+		Label Icounterparty = new Label(StringConstants.SETTLEMENT_COUNTERPARTY);
 		Icounterparty.addStyleName("erp-control-label");
 		icounterparty = new Label();
 		icounterparty.addStyleName("erp-form-control");
@@ -243,7 +243,7 @@ public class ContractApproveView extends CustomComponent {
 		mainInfo.addComponent(icounterparty, 1, 2);
 
 		// Regard as Counterparty
-		Label RegardCounterparty = new Label(StringConstants.Regard_as_Counterpart);
+		Label RegardCounterparty = new Label(StringConstants.REGARD_AS_COUNTERPARY);
 		RegardCounterparty.addStyleName("erp-control-label");
 		regardCounterparty = new Label();
 		regardCounterparty.addStyleName("erp-form-control");
@@ -251,7 +251,7 @@ public class ContractApproveView extends CustomComponent {
 		mainInfo.addComponent(regardCounterparty, 3, 2);
 
 		// Broker
-		Label Broker = new Label(StringConstants.Broker);
+		Label Broker = new Label(StringConstants.BROKER);
 		Broker.addStyleName("erp-control-label");
 		broker = new Label();
 		broker.addStyleName("erp-form-control");
@@ -260,14 +260,14 @@ public class ContractApproveView extends CustomComponent {
 
 		// *********************** Line 4 **************************************
 		// Contract Date
-		Label ContractDate = new Label(StringConstants.Contract_Date);
+		Label ContractDate = new Label(StringConstants.CONTRACT_DATE);
 		ContractDate.addStyleName("erp-control-label");
 		contractDate = new Label();
 		contractDate.addStyleName("erp-form-control");
 		mainInfo.addComponent(ContractDate, 0, 3);
 		mainInfo.addComponent(contractDate, 1, 3);
 
-		Label OfferConfirmationDate = new Label(StringConstants.Offer_Confirmation_Date);
+		Label OfferConfirmationDate = new Label(StringConstants.OFFER_CONFIRMATION_DATE);
 		//		OfferConfirmationDate.setVisible(false);
 		OfferConfirmationDate.addStyleName("erp-control-label");
 		mainInfo.addComponent(OfferConfirmationDate, 2, 3);
@@ -283,7 +283,7 @@ public class ContractApproveView extends CustomComponent {
 
 		
 		//录入日期，BE-482
-		Label createDateLabel=new Label("Create Date:");		
+		Label createDateLabel=new Label(StringConstants.CREATE_DATE);		
 		createDateLabel.addStyleName("erp-control-label");
 		mainInfo.addComponent(createDateLabel, 4, 3);
 		createDate=new Label();
@@ -292,7 +292,7 @@ public class ContractApproveView extends CustomComponent {
 
 		// *********************** Line 5 **************************************
 		// Contract Type
-		Label ContractType = new Label(StringConstants.Contract_Type);
+		Label ContractType = new Label(StringConstants.CONTRACT_TYPE);
 		ContractType.addStyleName("erp-control-label");
 		contractType = new Label();
 		contractType.addStyleName("erp-form-control");
@@ -300,7 +300,7 @@ public class ContractApproveView extends CustomComponent {
 		mainInfo.addComponent(contractType, 1, 4);
 
 		// Counterparty Ref
-		Label CounterpartyRef = new Label(StringConstants.Counterparty_Ref);
+		Label CounterpartyRef = new Label(StringConstants.COUNTERPARY_REF);
 		CounterpartyRef.addStyleName("erp-control-label");
 		counterpartyRef = new Label();
 		counterpartyRef.addStyleName("erp-form-control");
@@ -308,7 +308,7 @@ public class ContractApproveView extends CustomComponent {
 		mainInfo.addComponent(counterpartyRef, 3, 4);
 
 		// CIQ Due Date
-		Label CiqDueDateLabel = new Label(StringConstants.CIQ_Due_Date);
+		Label CiqDueDateLabel = new Label(StringConstants.CIQ_DUE_DATE_AFTER_NOR);
 		CiqDueDateLabel.addStyleName("erp-control-label");
 		mainInfo.addComponent(CiqDueDateLabel, 4, 4);
 		
@@ -323,7 +323,7 @@ public class ContractApproveView extends CustomComponent {
 
 		// *********************** Line 6 **************************************
 		// Trader
-		Label Trader = new Label(StringConstants.Trader);
+		Label Trader = new Label(StringConstants.TRADER);
 		Trader.addStyleName("erp-control-label");
 		trader = new Label();
 		trader.addStyleName("erp-form-control");
@@ -331,7 +331,7 @@ public class ContractApproveView extends CustomComponent {
 		mainInfo.addComponent(trader, 1, 5);
 
 		// Cost Center
-		Label CostCenter = new Label(StringConstants.Bussiness_Team);
+		Label CostCenter = new Label(StringConstants.BUSSINESS_TEAM);
 		CostCenter.addStyleName("erp-control-label");
 		costCenter = new Label();
 		costCenter.addStyleName("erp-form-control");
@@ -348,7 +348,7 @@ public class ContractApproveView extends CustomComponent {
 
 		// *********************** Line 7 **************************************
 		// PaymentDueDate
-		PaymentDueDate = new Label(StringConstants.Payment_Due_Date);
+		PaymentDueDate = new Label(StringConstants.PAYMENT_DUE_DATE);
 		PaymentDueDate.addStyleName("erp-control-label");
 		paymentDueDate = new Label();
 		paymentDueDate.addStyleName("erp-form-control");
@@ -357,7 +357,7 @@ public class ContractApproveView extends CustomComponent {
 		mainInfo.addComponent(paymentDueDate, 1, 6);
 
 		// Payment Terms
-		Label PaymentTerms = new Label(StringConstants.Payment_Terms);
+		Label PaymentTerms = new Label(StringConstants.PAYMENT_TERMS);
 		PaymentTerms.addStyleName("erp-control-label");
 		paymentTerm = new Label();
 		paymentTerm.addStyleName("erp-form-control");
@@ -366,7 +366,7 @@ public class ContractApproveView extends CustomComponent {
 
 		// *********************** Line 8 **************************************
 		// Payment Terms Remarks
-		Label PaymentTermsRemarksLabel = new Label(StringConstants.Payment_Terms_Remarks);
+		Label PaymentTermsRemarksLabel = new Label(StringConstants.PAYMENT_TERMS_REMARKS);
 		PaymentTermsRemarksLabel.addStyleName("erp-control-label");
 		mainInfo.addComponent(PaymentTermsRemarksLabel, 0, 7);
 		paymentTermsRemarksLabel = new Label();
@@ -375,7 +375,7 @@ public class ContractApproveView extends CustomComponent {
 
 		// *********************** Line 9 **************************************
 		// Strategy
-		Label StrategyLabel = new Label(StringConstants.Strategy);
+		Label StrategyLabel = new Label(StringConstants.STRATEGYY);
 		StrategyLabel.addStyleName("erp-control-label");
 		mainInfo.addComponent(StrategyLabel, 0, 8);
 		strategyLabel = new Label();
@@ -384,7 +384,7 @@ public class ContractApproveView extends CustomComponent {
 
 		// *********************** Line 10 ************************************
 		// Additional Remarks
-		Label AdditionalRemarksLabel = new Label(StringConstants.Additional_Remarks);
+		Label AdditionalRemarksLabel = new Label(StringConstants.ADDITIONAL_REMARKS);
 		AdditionalRemarksLabel.addStyleName("erp-control-label");
 		mainInfo.addComponent(AdditionalRemarksLabel, 0, 9);
 		additionalRemarksLabel = new Label("Additional Remarks:");
@@ -560,9 +560,14 @@ public class ContractApproveView extends CustomComponent {
 		String amendTxt="";
 		if (contract.getContractDate() != null){
 			txt = sdf.format(contract.getContractDate());
+		}else{
+			txt = "";
 		}
+		
 		if (amendContract != null && amendContract.getContractDate()!=null){
 			amendTxt = sdf.format(amendContract.getContractDate());
+		}else{
+			amendTxt = "";
 		}
 		contractDate.setValue(getAmend(txt,amendTxt));
 
@@ -571,10 +576,16 @@ public class ContractApproveView extends CustomComponent {
 		
 		if (contract.getOfferConfirmationDate() != null){
 			txt = sdf.format(contract.getOfferConfirmationDate());
+		}else{
+			txt = "";
 		}
+		
 		if (amendContract != null && amendContract.getOfferConfirmationDate()!=null){
 			amendTxt = sdf.format(amendContract.getOfferConfirmationDate());
+		}else{
+			amendTxt = "";
 		}
+		
 		offerConfirmationDate.setValue(getAmend(txt,amendTxt));
 		
 	
@@ -599,16 +610,20 @@ public class ContractApproveView extends CustomComponent {
 
 		ciqDueDateLabel.setContentMode(ContentMode.HTML);
 		ciqDueDateLabel.setValue(null);
-		
-		if (contract.getCiqDueDate() != null){
+
+		if (contract.getCiqDueDate() != null) {
 			txt = contract.getCiqDueDate().toString();
-//			ciqDueDateLabel.setValue(contract.getCiqDueDate().toString());
+			// ciqDueDateLabel.setValue(contract.getCiqDueDate().toString());
+		}else{
+			txt = "";
 		}
-		
-		if (amendContract != null && amendContract.getCiqDueDate()!=null){
+
+		if (amendContract != null && amendContract.getCiqDueDate() != null) {
 			amendTxt = amendContract.getCiqDueDate().toString();
+		}else{
+			amendTxt = "";
 		}
-		ciqDueDateLabel.setValue(this.getAmend(txt, amendTxt));
+		ciqDueDateLabel.setValue(this.getAmend(txt, amendTxt)+" Days");
 		
 		trader.setValue(null);
 		trader.setContentMode(ContentMode.HTML);

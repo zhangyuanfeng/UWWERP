@@ -1,5 +1,7 @@
 package com.bpt.ui.view.physical.Contract.Insurance;
 
+import java.text.SimpleDateFormat;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -98,6 +100,19 @@ public class InsuranceView extends CustomComponent {
 				}
 			}
 		});
+		
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		table.addGeneratedColumn("issueDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Insurance elementData = (Insurance) itemId;
+				if (elementData.getIssueDate() != null) {
+					return new Label(sdf.format(elementData.getIssueDate()));
+				} else {
+					return new Label();
+				}
+			}
+		});
 
 		table.addGeneratedColumn("company", new ColumnGenerator() {
 			@Override
@@ -118,6 +133,18 @@ public class InsuranceView extends CustomComponent {
 				if (elementData.getResourceCost() != null) {
 					ContractCostVo vo = new ContractCostVo(elementData.getResourceCost());
 					return new Label(vo.getDesc());
+				} else {
+					return new Label();
+				}
+			}
+		});
+		
+		table.addGeneratedColumn("paymentDate", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				Insurance elementData = (Insurance) itemId;
+				if (elementData.getPaymentDate() != null) {
+					return new Label(sdf.format(elementData.getPaymentDate()));
 				} else {
 					return new Label();
 				}
