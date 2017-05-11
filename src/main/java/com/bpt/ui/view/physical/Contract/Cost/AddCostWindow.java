@@ -672,6 +672,7 @@ public class AddCostWindow extends Window {
 				detailValue.validate();
 				paymentTermValue.validate();
 				paymentRoleValue.validate();
+				costStageValue.validate();
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.error(invalidValueException.getMessage());
 				contractValue.setValidationVisible(true);
@@ -684,6 +685,7 @@ public class AddCostWindow extends Window {
 				detailValue.setValidationVisible(true);
 				paymentTermValue.setValidationVisible(true);
 				paymentRoleValue.setValidationVisible(true);
+				costStageValue.setValidationVisible(true);
 				save.setEnabled(true);
 				return ;
 			}
@@ -714,6 +716,7 @@ public class AddCostWindow extends Window {
 				detailValue.validate();
 				paymentTermValue.validate();
 				paymentRoleValue.validate();
+				costStageValue.validate();
 			} catch (InvalidValueException invalidValueException) {
 				NotificationUtil.error(invalidValueException.getMessage());
 				contractValue.setValidationVisible(true);
@@ -726,6 +729,7 @@ public class AddCostWindow extends Window {
 				detailValue.setValidationVisible(true);
 				paymentTermValue.setValidationVisible(true);
 				paymentRoleValue.setValidationVisible(true);
+				costStageValue.setValidationVisible(true);
 				submit.setEnabled(true);
 				return ;
 			}
