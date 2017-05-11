@@ -467,14 +467,14 @@ public class QueryContractByLCView extends CustomComponent implements BaseView {
 				contractShipmentEvent = contractShipmentEventService.save(contractShipmentEvent, contractEventFileList);
 
 				ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
-						.processDefinitionKey("NoticeOfArrival").latestVersion().singleResult();
+						.processDefinitionKey("NoticeOfApprove").latestVersion().singleResult();
 
 				Map<String, String> variables = new HashMap<String, String>();
-				if (lcResourceMapping.getResource().getContract() == null || lcResourceMapping.getResource().getContract().getCostCenter() == null)
-					variables.put("costCenter", "");
-				else
-					variables.put("costCenter", lcResourceMapping.getResource().getContract().getCostCenter().getCostCenterCode());
-				variables.put("eventType", "Event");
+                if (lcResourceMapping.getResource().getContract() == null || lcResourceMapping.getResource().getContract().getCostCenter() == null)
+                    variables.put("costCenter", "");
+                else
+                    variables.put("costCenter", lcResourceMapping.getResource().getContract().getCostCenter().getCostCenterCode());
+				variables.put("eventType", "MarketIndex");
 				variables.put("eventUser", getCurrentUser().getUserid());
 				variables.put("operaterUser", lcResourceMapping.getResource().getContract().getOperationUserId().getUserid());
 				variables.put("eventId", new Integer(contractShipmentEvent.getId()).toString());

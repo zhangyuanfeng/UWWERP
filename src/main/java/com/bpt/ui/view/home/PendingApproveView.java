@@ -26,6 +26,7 @@ import com.bpt.service.LCService;
 import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.activiti.ApprovalView;
 import com.bpt.ui.view.activiti.NoticeView;
+import com.bpt.ui.view.excel.market.approval.MarketElementTmpApproval;
 import com.bpt.ui.view.finance.LC.EditLCWindow;
 import com.bpt.ui.view.finance.LC.LCFinanceRefresh;
 import com.bpt.ui.view.physical.Contract.Payment.PaymentDecorator;
@@ -181,24 +182,29 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 				Button Approve = new Button("Action");
 				Approve.addStyleName("link erp-txt-blue");
 				Approve.addClickListener(e -> {
+
 					Task elementData = taskService.createTaskQuery().taskId(taskRespond.getTaskId()).orderByTaskId()
 							.desc().singleResult();
+					System.out.println("NoticeApporve"+elementData.getTaskDefinitionKey());
 					if (elementData.getTaskDefinitionKey().startsWith("Approve")) {
 						UI.getCurrent().getNavigator().navigateTo(ApprovalView.APPROVAL_VIEW);
 						ApprovalView view = (ApprovalView) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(elementData);
-					}
-					if (elementData.getTaskDefinitionKey().startsWith("Update")) {
+					}else if (elementData.getTaskDefinitionKey().startsWith("Update")) {
 						EditLCWindow editLCWindow = new EditLCWindow(context, PendingApproveView.this);
 						String costId = (String) taskService.getVariable(elementData.getId(), "eventId");
 						editLCWindow.initEditLCData(lcService.findById(NumberUtils.parseInt(costId)));
 						editLCWindow.setWidth("1200");
 						UI.getCurrent().addWindow(editLCWindow);
-					}
-					if (elementData.getTaskDefinitionKey().startsWith("Notice")) {
+					}else if (elementData.getTaskDefinitionKey().startsWith("NoticeOfArrival")) {
 						UI.getCurrent().getNavigator().navigateTo(NoticeView.NOTICE_VIEW);
 						NoticeView view = (NoticeView) UI.getCurrent().getNavigator().getCurrentView();
 						view.initData(elementData);
+					}else if (elementData.getTaskDefinitionKey().startsWith("NoticeOfApprove")) {
+						System.out.println("NoticeApporve");
+						taskService.claim(taskRespond.getTaskId(), getCurrentUser().getUserid());
+						taskService.complete(taskRespond.getTaskId());
+						UI.getCurrent().getNavigator().navigateTo(MarketElementTmpApproval.MARK_ETELEMENT_TMP_APPROVAL);
 					}
 				});
 				return Approve;
@@ -286,6 +292,8 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 			} else if (costType.equals("Event")) {
 				refNo = contractShipmentEventService.findById(NumberUtils.parseInt(costId)).getContract()
 						.getContractId();
+			}else if (costType.equals("MarketIndex")) {
+				refNo = costId;
 			}
 			taskRespond.setTaskRef(refNo);
 			/*-----------------------------------------------------------------------*/

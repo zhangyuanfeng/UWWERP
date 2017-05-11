@@ -5,15 +5,23 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.PostConstruct;
+
+import org.activiti.engine.FormService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.configure.FtpSource;
 import com.bpt.entity.MarketElement;
 import com.bpt.entity.MarketElementTmp;
 import com.bpt.entity.PriceIndex;
+import com.bpt.entity.User;
+import com.bpt.service.LCService;
 import com.bpt.service.MarketElementService;
 import com.bpt.service.MarketElementTmpService;
 import com.bpt.service.PriceIndexService;
@@ -30,6 +38,7 @@ import com.vaadin.navigator.ViewChangeListener.ViewChangeEvent;
 import com.vaadin.server.FileDownloader;
 import com.vaadin.server.FontAwesome;
 import com.vaadin.server.StreamResource;
+import com.vaadin.server.VaadinSession;
 import com.vaadin.spring.annotation.SpringView;
 import com.vaadin.spring.annotation.UIScope;
 import com.vaadin.ui.Button;
@@ -59,7 +68,10 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 	private PriceIndexService priceComponentService;
 	@Autowired
 	private ApplicationContext context;
-
+	@Autowired
+	private RepositoryService repositoryService;
+	@Autowired
+	private FormService formService;
 	private Table table;
 	private List<MarketElementTmp> marketElementList;
 
@@ -225,6 +237,15 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 							
 						}
 					}
+					
+					ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+							.processDefinitionKey("NoticeOfApprove").latestVersion().singleResult();
+					Map<String, String> variables = new HashMap<String, String>();
+					variables.put("eventType", "MarketIndex");
+					variables.put("eventUser", getCurrentUser().getUserid());
+					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+					variables.put("eventId", sdf.format(new Date()));
+					ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
 				} catch (Exception er) {
 					NotificationUtil.error("数据导入失败");
 				}
@@ -234,6 +255,10 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 		return mainLayout;
 	}
 
+	private User getCurrentUser() {
+		return (User) VaadinSession.getCurrent().getAttribute(User.class.getName());
+	}
+	
 	private void PDF(FtpFileReceiver receiver) {
 		MarketElementPdfHandler handler = context.getBean(MarketElementPdfHandler.class);
 		try {

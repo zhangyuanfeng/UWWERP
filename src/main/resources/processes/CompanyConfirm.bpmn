@@ -8,7 +8,7 @@
         <activiti:formProperty id="costCenter" name="costCenter" type="string" required="true"></activiti:formProperty>
       </extensionElements>
     </startEvent>
-    <userTask id="Approve" name="Risk Dept Member Approve" activiti:async="true">
+    <userTask id="Approve" name="Risk Dept Member Approve" activiti:async="true" activiti:candidateGroups="1010201,1010202">
       <extensionElements>
         <activiti:formProperty id="ApproveAction" name="ApproveAction" type="string" required="true"></activiti:formProperty>
         <activiti:formProperty id="ApproveCmnt" name="ApproveCmnt" type="string" required="true"></activiti:formProperty>
