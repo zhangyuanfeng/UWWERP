@@ -133,7 +133,7 @@ public class StringConstants {
 	public static final String CONTRACT_COUNTERPARTY="Contract Counterparty";
 	public static final String LC_BENEFICIARY="LC Beneficiary";
 	public static final String SETTLEMENT_COUNTERPARTY="Settlement Counterparty";
-	public static final String REGARD_AS_COUNTERPARY="Regard As Counterparty";
+	public static final String REGARD_AS_COUNTERPARY="Regard As";
 	public static final String BROKER="Broker";
 	public static final String CONTRACT_DATE="Contract Date";
 	public static final String OFFER_CONFIRMATION_DATE="Offer Confirmation Date";
@@ -758,7 +758,7 @@ public class StringConstants {
 	public static final String Contract_Counterparty = "Contract Counterparty";
 	public static final String LC_Counterparty = "LC Counterparty";
 	public static final String Settlement_Counterparty = "Settlement Counterparty";
-	public static final String Regard_as_Counterpart = "Regard As Counterparty";
+	public static final String Regard_as_Counterpart = "Regard As";
 	public static final String Broker = "Broker";
 	public static final String Contract_Date = "Contract Date";
 	public static final String Offer_Confirmation_Date = "Offer Confirmation Date";
