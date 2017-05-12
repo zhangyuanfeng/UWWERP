@@ -5,6 +5,7 @@ import java.util.List;
 
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
+import javax.persistence.criteria.JoinType;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
 
@@ -28,27 +29,28 @@ public class CommodityTypicalValueService {
 	public CommodityTypicalValue findById(int id) {
 		return commodityTypicalValueRepository.findById(id);
 	}
-	
+
 	public CommodityTypicalValue findByTypicalValue(CommodityTypicalValue typicalValue) {
 		if (typicalValue == null) {
 			return null;
 		}
-		
+
 		if (typicalValue.getCommodity() == null || typicalValue.getCommodity().getId() == null) {
 			return null;
 		}
-		
+
 		if (typicalValue.getPriceComponent() == null || typicalValue.getPriceComponent().getId() == null) {
 			return null;
 		}
-		
-		return commodityTypicalValueRepository.findByTypicalValue(typicalValue.getCommodity().getId(), typicalValue.getPriceComponent().getId());
+
+		return commodityTypicalValueRepository.findByTypicalValue(typicalValue.getCommodity().getId(),
+				typicalValue.getPriceComponent().getId());
 	}
 
 	public List<CommodityTypicalValue> findByCommodity(Commodity commodity) {
 		return commodityTypicalValueRepository.findByCommodity(commodity);
 	}
-	
+
 	public List<CommodityTypicalValue> findByPriceComponent(PriceIndex priceComponent) {
 		return commodityTypicalValueRepository.findByPriceComponent(priceComponent);
 	}
@@ -60,13 +62,13 @@ public class CommodityTypicalValueService {
 	public void delete(CommodityTypicalValue typicalValue) {
 		commodityTypicalValueRepository.delete(typicalValue);
 	}
-	
-	public List<CommodityTypicalValue> findAll(){
+
+	public List<CommodityTypicalValue> findAll() {
 		return commodityTypicalValueRepository.findAll();
 	}
-	
+
 	public List<CommodityTypicalValue> queryByCondition(List<Condition> conditionList) {
-		 return commodityTypicalValueRepository.findAll(new Specification<CommodityTypicalValue>(){
+		return commodityTypicalValueRepository.findAll(new Specification<CommodityTypicalValue>() {
 
 			@Override
 			public Predicate toPredicate(Root<CommodityTypicalValue> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
@@ -77,44 +79,54 @@ public class CommodityTypicalValueService {
 				for (Condition condition : conditionList) {
 					// 获取范围类型
 					int scopeType = condition.getScopeType();
-					if (scopeType == 4)  {// 4：等于（整形、浮点型）或者包含于（字符型）
+					if (scopeType == 4) {// 4：等于（整形、浮点型）或者包含于（字符型）
 						int dataType = condition.getDataType();
 						String str = condition.getStrList().get(0);
 						if (dataType == 1) {// 1：整形
 							Predicate standardValuePredicate = cb.equal(root.get("standardValue"), new Double(str));
 							predicateList.add(cb.or(standardValuePredicate));
 
-						} else if(dataType==3){// 3 字符
-							Predicate namePredicate = cb.like(cb.lower(root.get("commodity").get("name")),
+						} else if (dataType == 3) {// 3 字符
+							Predicate namePredicate = cb.like(
+									cb.lower(root.join("commodity", JoinType.LEFT).get("name")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							
-							Predicate componentCodePredicate = cb.like(cb.lower(root.get("priceComponent").get("componentCode")),
+
+							Predicate shortNamePredicate = cb.like(
+									cb.lower(root.join("commodity", JoinType.LEFT).get("shortName")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							
-							Predicate componentNamePredicate = cb.like(cb.lower(root.get("priceComponent").get("componentName")),
+
+							Predicate componentCodePredicate = cb.like(
+									cb.lower(root.join("priceComponent", JoinType.LEFT).get("componentCode")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							
-							Predicate manufactoryPredicate = cb.like(cb.lower(root.get("commodity").get("manufactory").get("companyName")),
+
+							Predicate componentNamePredicate = cb.like(
+									cb.lower(root.join("priceComponent", JoinType.LEFT).get("componentName")),
 									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
-							
-							predicateList.add(cb.or(namePredicate, componentCodePredicate, componentNamePredicate, manufactoryPredicate));
+
+							Predicate manufactoryPredicate = cb.like(
+									cb.lower(root.join("commodity", JoinType.LEFT).join("manufactory", JoinType.LEFT)
+											.get("companyName")),
+									"%" + StringUtils.trimSpaces(str).toLowerCase() + "%");
+
+							predicateList.add(cb.or(namePredicate, shortNamePredicate, componentCodePredicate,
+									componentNamePredicate, manufactoryPredicate));
 						}
 
 					}
-				}	
+				}
 				// 返回特殊条件组合
 				Predicate[] pre = new Predicate[predicateList.size()];
 				// 排序
-				//Order order = cb.desc(root.get("id"));
-				
+				// Order order = cb.desc(root.get("id"));
+
 				return query.where(predicateList.toArray(pre)).getRestriction();
 			}
-			 
-		 });
+
+		});
 	}
 
 	public CommodityTypicalValue findByCommodityAndPriceComponent(Commodity commodity, PriceIndex priceIndex) {
-		
+
 		return commodityTypicalValueRepository.findByCommodityAndPriceComponent(commodity, priceIndex);
 	}
 }
