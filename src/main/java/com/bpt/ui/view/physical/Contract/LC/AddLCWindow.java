@@ -1530,10 +1530,10 @@ public class AddLCWindow extends Window implements AddLC {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				if (elementData.getResource().getPriceUint() != null)
+				if (elementData.getUintSettlement() != null)
 					return new Label();
 				else
-					return new Label(elementData.getResource().getPriceUint().getName());
+					return new Label(elementData.getUintSettlement());
 			}
 		});
 
@@ -1555,8 +1555,8 @@ public class AddLCWindow extends Window implements AddLC {
 		if (!ObjectUtils.isEmpty(LcResourceMappingList)) {
 			for (LcResourceMapping lcresource : LcResourceMappingList) {
 				BigDecimal amount = new BigDecimal(0);
-				if (lcresource.getAmount() != null && lcresource.getQunatity() != null)
-					amount = new BigDecimal(lcresource.getAmount()).multiply(new BigDecimal(lcresource.getQunatity()));
+				if (lcresource.getCalculationTotal() != null)
+					amount = new BigDecimal(lcresource.getCalculationTotal());
 
 				totalAmount = totalAmount.add(amount);
 
