@@ -13,6 +13,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
@@ -23,9 +24,11 @@ import com.bpt.entity.Contractresource;
 import com.bpt.entity.Item;
 import com.bpt.entity.PriceIndex;
 import com.bpt.entity.ResourceComponent;
+import com.bpt.entity.ResourceComponentPenalty;
 import com.bpt.service.CommodityTypicalValueService;
 import com.bpt.service.ContractShipmentEventService;
 import com.bpt.service.PriceIndexService;
+import com.bpt.service.ResourceComponentPenaltyService;
 import com.bpt.service.ResourceComponentService;
 import com.bpt.ui.component.ERPPanel;
 import com.bpt.ui.component.MessageBox;
@@ -39,6 +42,7 @@ import com.vaadin.ui.AbstractSelect.ItemCaptionMode;
 import com.vaadin.ui.Button;
 import com.vaadin.ui.ComboBox;
 import com.vaadin.ui.CustomComponent;
+import com.vaadin.ui.HorizontalLayout;
 import com.vaadin.ui.Table;
 import com.vaadin.ui.Table.ColumnGenerator;
 import com.vaadin.ui.TextField;
@@ -64,6 +68,10 @@ public class ContractParameter extends CustomComponent {
 	private ResourceComponentService resourceComponentService;
 	@Autowired
 	private CommodityTypicalValueService commodityTypicalValueService;
+	@Autowired
+	private ResourceComponentPenaltyService resourceComponentPenaltyService;
+	@Autowired
+	private ApplicationContext context;
 
 	private BeanItemContainer<ResourceComponent> container;
 	// 资源组成
@@ -363,13 +371,33 @@ public class ContractParameter extends CustomComponent {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ResourceComponent resourceComponent = (ResourceComponent) itemId;
+				
+				HorizontalLayout btnLayout=new HorizontalLayout();			
+				btnLayout.setSpacing(true);
 				Button deleteBtn = new Button(StringConstants.DELETE);
 				deleteBtn.addStyleName("erp-btn erp-dark");
+				btnLayout.addComponent(deleteBtn);
 				deleteBtn.addClickListener(e -> {
 					UI.getCurrent().addWindow(buildDeleteMessageBox(resourceComponent));
 				});
-
-				return deleteBtn;
+				
+				//不是WMT和DMT的指标可以添加子项
+				Button addBtn=new Button(StringConstants.ADD);
+				addBtn.addStyleName("erp-btn erp-dark");
+				//未实例化的不添加按钮
+				if(resourceComponent.getId()!=null){
+					if((resourceComponent.getPriceComponent().getId()!=ItemConstants.PRICE_INDEX_WMT&&
+							resourceComponent.getPriceComponent().getId()!=ItemConstants.PRICE_INDEX_DMT)){					 
+						btnLayout.addComponent(addBtn);
+					}
+				}											
+				addBtn.addClickListener(e->{
+					BrowseResourceComponentPenaltyWindow window=context.getBean(BrowseResourceComponentPenaltyWindow.class);
+					window.initData(resourceComponent);
+					UI.getCurrent().addWindow(window);
+				});
+				
+				return btnLayout;
 			}
 
 			private MessageBox buildDeleteMessageBox(ResourceComponent resourceComponent) {
@@ -406,7 +434,14 @@ public class ContractParameter extends CustomComponent {
 					NotificationUtil.error("Contract initial value cannot be deleted");
 					box.close();
 					return;
-				} else {
+				} else {//删除前先删除该指标下的子项
+					List<ResourceComponentPenalty> resourceComponentPenaltyList =
+							resourceComponentPenaltyService.findByResourceComponent(resourceComponent);
+
+				    for(ResourceComponentPenalty resourceComponentPenalty:resourceComponentPenaltyList){	
+							 resourceComponentPenaltyService.delete(resourceComponentPenalty);
+					}
+
 					resourceComponentService.delete(resourceComponent);
 					resourceParameter.initData(resource);
 					box.close();
