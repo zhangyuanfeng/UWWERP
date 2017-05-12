@@ -61,9 +61,6 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 		LCDetailList = new Vector<>();
 
 		VerticalLayout mainLayout = new VerticalLayout();
-		// mainLayout.setSpacing(true);
-		// mainLayout.setMargin(true);
-		// mainLayout.setHeight("600px");
 		mainLayout.addStyleName("erp-p-15 erp-componentAutoHeight erp-scrollable-y");
 		mainLayout.setSpacing(true);
 
@@ -94,6 +91,7 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 
 		cardLayout = new VerticalLayout();
 		mainLayout.addComponent(cardLayout);
+		cardLayout.addStyleName("erp-componentAutoHeight erp-scrollable-y");
 		cardLayout.setWidth("100%");
 		cardLayout.setSpacing(true);
 
@@ -164,6 +162,8 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 		cardLayout.removeAllComponents();
 
 		if (!ObjectUtils.isEmpty(LCDetailList)) {
+			cardLayout.setHeight("510px");
+			
 			for (LcResourceMapping lcResourceMapping : LCDetailList) {
 				if (lcResourceMapping.getResource() == null) {
 					continue;
@@ -187,6 +187,10 @@ public class AddLCDetailWindow extends Window implements ResourceCardRefresh {
 			NotificationUtil.error("The Resource does not exist.");
 
 			return;
+		}
+		
+		if (cards.size() == 0) {
+			cardLayout.setHeight("510px");
 		}
 
 		LcResourceMapping LCDetail = new LcResourceMapping();
