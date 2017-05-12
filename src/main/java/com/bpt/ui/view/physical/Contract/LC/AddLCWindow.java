@@ -1530,7 +1530,7 @@ public class AddLCWindow extends Window implements AddLC {
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
-				if (elementData.getUintSettlement() != null)
+				if (elementData.getUintSettlement() == null)
 					return new Label();
 				else
 					return new Label(elementData.getUintSettlement());
