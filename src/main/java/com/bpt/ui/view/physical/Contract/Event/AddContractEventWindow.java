@@ -1154,14 +1154,20 @@ public class AddContractEventWindow extends Window {
 		for (int i = 0; i < arr.size(); i ++) {
 			switch (mrk.get(i)) {
 			case 1 :
+				if (countLP > 0)
+					break;
 				sumLP = sumLP.add(new BigDecimal(arr.get(i)));
 				countLP ++;
 				break;
 			case 2 :
+				if (countCIQ > 0)
+					break;
 				sumCIQ = sumCIQ.add(new BigDecimal(arr.get(i)));
 				countCIQ ++;
 				break;
 			case 3 :
+				if (countSGS > 0)
+					break;
 				sumSGS = sumSGS.add(new BigDecimal(arr.get(i)));
 				countSGS ++;
 				break;
