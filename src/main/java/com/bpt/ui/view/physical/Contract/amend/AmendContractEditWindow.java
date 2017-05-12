@@ -276,7 +276,7 @@ public class AmendContractEditWindow extends Window{
 		offerCounterparty.addStyleName("erp-form-label");
 		offerCounterpartyValue = new ComboBox();
 		offerCounterpartyValue.addStyleName("erp-form-control");
-		List<Company> offerCounterpartyValueList = companyService.findAll();
+		List<Company> offerCounterpartyValueList = companyService.findActiveAll();
 		BeanItemContainer<Company> offerCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		offerCounterpartyValueContainer.addAll(offerCounterpartyValueList);
 		offerCounterpartyValue.setContainerDataSource(offerCounterpartyValueContainer);
@@ -290,7 +290,7 @@ public class AmendContractEditWindow extends Window{
 		CounterpartyValue.addStyleName("erp-form-control");
 		CounterpartyValue.setRequired(true);
 		CounterpartyValue.setRequiredError("Contract Counterparty can not be null.");
-		List<Company> CounterpartyValueList = companyService.findAll();
+		List<Company> CounterpartyValueList = companyService.findActiveAll();
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);

@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.Item;
 
 @Repository
 public interface CompanyRepository extends CrudRepository<Company, Integer>, JpaSpecificationExecutor<Company> {
@@ -23,6 +24,9 @@ public interface CompanyRepository extends CrudRepository<Company, Integer>, Jpa
 	@Query("select t from Company t where t.companyType.id = ?1 order by companyCode")
 	public List<Company> findByCompanyTypeOrderByCompanyCode(int type);
 
+	@Query("select t from Company t where t.companyStatus = ?1 order by companyCode")
+	public List<Company> findAllActiveOrderByCompanyCode(Item Status);
+	
 	@Query("select t from Company t order by companyCode")
 	public List<Company> findAllOrderByCompanyCode();
 	

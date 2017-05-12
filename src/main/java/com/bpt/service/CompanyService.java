@@ -15,9 +15,11 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import com.bpt.entity.Company;
+import com.bpt.entity.Item;
 import com.bpt.repository.CompanyRepository;
 import com.bpt.util.Condition;
 import com.bpt.util.StringUtils;
+import com.constant.ItemConstants;
 
 @Service
 public class CompanyService {
@@ -44,6 +46,12 @@ public class CompanyService {
 	
 	public List<Company> findAll(){
 		return companyRepository.findAllOrderByCompanyCode();
+	}
+	
+	public List<Company> findActiveAll(){
+		Item status = new Item();
+		status.setId(ItemConstants.COMPANY_APPROVE);
+		return companyRepository.findAllActiveOrderByCompanyCode(status);
 	}
 	
 	public Page<Company> findAll(Pageable pageable) {

@@ -12,14 +12,6 @@
       <extensionElements>
         <activiti:formProperty id="ApproveAction" name="ApproveAction" type="string" required="true"></activiti:formProperty>
         <activiti:formProperty id="ApproveCmnt" name="ApproveCmnt" type="string" required="true"></activiti:formProperty>
-        <activiti:taskListener event="create" delegateExpression="${getCandidateListinerImpl}">
-          <activiti:field name="department">
-            <activiti:string><![CDATA[Risk Department]]></activiti:string>
-          </activiti:field>
-          <activiti:field name="role">
-            <activiti:string><![CDATA[01]]></activiti:string>
-          </activiti:field>
-        </activiti:taskListener>
         <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
             <activiti:string><![CDATA[Pending Approval]]></activiti:string>
@@ -40,10 +32,9 @@
     <userTask id="Rejected" name="Resubmit Company" activiti:formKey="rejected">
       <extensionElements>
         <activiti:formProperty id="RejectedAction" name="RejectedAction" type="string" required="true"></activiti:formProperty>
-        <activiti:taskListener event="create" class="com.bpt.activiti.listener.GetMemberByCostCenterListinerImpl"></activiti:taskListener>
         <activiti:taskListener event="create" delegateExpression="${updateStatusListinerImpl}">
           <activiti:field name="statusUpdate">
-            <activiti:string><![CDATA[Rejected]]></activiti:string>
+            <activiti:string><![CDATA[Reject]]></activiti:string>
           </activiti:field>
         </activiti:taskListener>
       </extensionElements>

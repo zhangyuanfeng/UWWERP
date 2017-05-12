@@ -668,7 +668,7 @@ public class ContractDetaiAmendView extends CustomComponent {
 
 		offerCounterpartyValue = new ComboBox();
 		offerCounterpartyValue.addStyleName("erp-form-control");
-		List<Company> offerCounterpartyValueList = companyService.findAll();
+		List<Company> offerCounterpartyValueList = companyService.findActiveAll();
 		BeanItemContainer<Company> offerCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		offerCounterpartyValueContainer.addAll(offerCounterpartyValueList);
 		offerCounterpartyValue.setContainerDataSource(offerCounterpartyValueContainer);

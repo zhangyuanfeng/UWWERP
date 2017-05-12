@@ -13,6 +13,7 @@ import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.NamedQuery;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import com.bpt.aop.history.BaseEntity;
 
@@ -54,6 +55,12 @@ public class LcResourceMapping implements Serializable, BaseEntity {
 
 	@Column(name = "latest_shipment_date")
 	private Date latestShipmentDate;
+	
+	@Transient
+	private Double calculationTotal;
+	
+	@Transient
+	private String uintSettlement;
 
 	public LcResourceMapping() {
 	}
@@ -128,6 +135,22 @@ public class LcResourceMapping implements Serializable, BaseEntity {
 
 	public void setLatestShipmentDate(Date latestShipmentDate) {
 		this.latestShipmentDate = latestShipmentDate;
+	}
+
+	public Double getCalculationTotal() {
+		return calculationTotal;
+	}
+
+	public void setCalculationTotal(Double calculationTotal) {
+		this.calculationTotal = calculationTotal;
+	}
+
+	public String getUintSettlement() {
+		return uintSettlement;
+	}
+
+	public void setUintSettlement(String uintSettlement) {
+		this.uintSettlement = uintSettlement;
 	}
 
 	@Override

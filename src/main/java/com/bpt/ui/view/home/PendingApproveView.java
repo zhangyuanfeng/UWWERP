@@ -17,6 +17,7 @@ import org.tepi.filtertable.paged.PagedFilterTable;
 
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.User;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
@@ -78,6 +79,8 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 	public ContractPaymentService contractPaymentService;
 	@Autowired
 	private ContractShipmentEventService contractShipmentEventService;
+	@Autowired
+	private CompanyService companyService;
 
 	private BeanItemContainer<TaskRespond> container;
 
@@ -102,6 +105,7 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
 		contractShipmentEventService = context.getBean(ContractShipmentEventService.class);
+		companyService = context.getBean(CompanyService.class); 
 		init();
 	}
 
@@ -280,7 +284,9 @@ public class PendingApproveView extends CustomComponent implements BaseView, LCF
 				if (contractCost != null) {
 					refNo = contractCost.getContract().getContractId();
 				}
-			} else if (costType.equals("LC")) {
+			} else if (costType.equals("Company")) {
+				refNo = companyService.findById(NumberUtils.parseInt(costId)).getCompanyName();
+			}else if (costType.equals("LC")) {
 				refNo = lcService.findResourceRefByLcId(NumberUtils.parseInt(costId));
 			} else if (costType.equals("Payment")) {
 				refNo = contractPaymentService.findPaymentRefById(NumberUtils.parseInt(costId));

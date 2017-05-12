@@ -246,7 +246,7 @@ public class AddContractPaymentWindow extends Window implements PaymentSelect {
 		gridLayout.addComponent(CounterParty, 2, 0);
 
 		CounterpartyValue = new ComboBox();
-		List<Company> CounterpartyValueList = companyService.findAll();
+		List<Company> CounterpartyValueList = companyService.findActiveAll();
 		BeanItemContainer<Company> CounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		CounterpartyValueContainer.addAll(CounterpartyValueList);
 		CounterpartyValue.setContainerDataSource(CounterpartyValueContainer);

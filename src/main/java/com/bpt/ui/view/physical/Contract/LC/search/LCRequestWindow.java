@@ -115,7 +115,7 @@ public class LCRequestWindow extends Window {
 		}
 		
 		// 客户Counter party
-		counterPartyContainer.addAll(companyService.findAll());
+		counterPartyContainer.addAll(companyService.findActiveAll());
 		
 		//// 信用证状态 L/C Status
 		 List<Item> lcStatusList = itemService.findByGroup(ItemConstants.GROUP_LC_STATUS);

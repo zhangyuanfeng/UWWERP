@@ -2,10 +2,16 @@ package com.bpt.ui.view.company.create;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
+import org.activiti.engine.FormService;
+import org.activiti.engine.RepositoryService;
+import org.activiti.engine.repository.ProcessDefinition;
+import org.activiti.engine.runtime.ProcessInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Scope;
@@ -73,6 +79,10 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
 	private ApplicationContext context;
 
+	@Autowired
+	private RepositoryService repositoryService;
+	@Autowired
+	private FormService formService;
 
 	private GridLayout grid;
 
@@ -84,6 +94,8 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 		initEvent();
 		
 		presenter = context.getBean(CreateCompanyWindowPresenterImpl.class, this);
+		repositoryService = context.getBean(RepositoryService.class);
+		formService = context.getBean(FormService.class);
 	}
 
 	public void initUI() {
@@ -331,6 +343,14 @@ public class CreateCompanyWindowImpl extends Window implements CreateCompanyWind
 			company.setCompanyEmail(companyEmail.getValue());
 			
 			presenter.newCompany(company,contractEventFileList);
+			
+			ProcessDefinition processDefintition = repositoryService.createProcessDefinitionQuery()
+					.processDefinitionKey("CompanyConfirm").latestVersion().singleResult();
+			Map<String, String> variables = new HashMap<String, String>();
+			variables.put("eventType", "Company");
+			variables.put("eventUser", getCurrentUser().getUserid());
+			variables.put("eventId", company.getId().toString() );
+			ProcessInstance processInstance = formService.submitStartFormData(processDefintition.getId(), variables);
 		});
 	}
 

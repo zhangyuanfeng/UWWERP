@@ -115,4 +115,8 @@ public class ResourceComponentService {
 	public List<ResourceComponent> findByContractresource(Contractresource contractresource) {
 		return resourceComponentRepository.findByContractresource(contractresource);
 	}
+	
+	public List<ResourceComponent> findByBl(Ladingbill bl) {
+		return resourceComponentRepository.findByBl(bl);
+	}
 }

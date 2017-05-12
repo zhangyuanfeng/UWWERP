@@ -738,6 +738,8 @@ public class ResourceCard extends CustomComponent {
 		LCDetail.setNegativeTolerance(new Double(negative.getValue()));
 		LCDetail.setResource(resource);
 		LCDetail.setProvisionalPriceCalculation(ppCalculationValue.getValue());
+		LCDetail.setCalculationTotal(new Double(totalamountValue.getValue()));
+		LCDetail.setUintSettlement(uintSettlement);
 		
 		return LCDetail;
 	}

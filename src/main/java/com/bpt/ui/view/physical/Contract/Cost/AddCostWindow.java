@@ -262,7 +262,7 @@ public class AddCostWindow extends Window {
 		counterpartyValue = new ComboBox();
 		counterpartyValue.setRequired(true);
 		counterpartyValue.setRequiredError("Counterparty can not be null.");
-		List<Company> counterpartyValueList = companyService.findAll();
+		List<Company> counterpartyValueList = companyService.findActiveAll();
 		BeanItemContainer<Company> counterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		counterpartyValueContainer.addAll(counterpartyValueList);
 		counterpartyValue.setContainerDataSource(counterpartyValueContainer);

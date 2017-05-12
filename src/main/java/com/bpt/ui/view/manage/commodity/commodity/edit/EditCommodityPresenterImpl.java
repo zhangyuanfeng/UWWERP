@@ -78,7 +78,7 @@ public class EditCommodityPresenterImpl implements EditCommodityPresenter {
 		ItemGroup gourpid = itemGroupService.findByName("Commodity Type");
 		view.initGroupComboBox(itemService.findByItemGroup(gourpid));
 		view.initCountryComboBox(countryService.findAll());
-		view.initManufactoryComboBox(companyService.findAll());
+		view.initManufactoryComboBox(companyService.findActiveAll());
 	}
 
 	@Override

@@ -13,6 +13,7 @@ import org.activiti.engine.task.Task;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import com.bpt.activiti.view.ComodityCostConfirmView;
+import com.bpt.activiti.view.CompanyConfirmView;
 import com.bpt.activiti.view.ContractApproveView;
 import com.bpt.activiti.view.CostConfirmView;
 import com.bpt.activiti.view.IntentionApproveView;
@@ -20,11 +21,13 @@ import com.bpt.activiti.view.InvoiceApproveView;
 import com.bpt.activiti.view.LCAmendApproveView;
 import com.bpt.activiti.view.LCApproveView;
 import com.bpt.activiti.view.PaymentApproveView;
+import com.bpt.entity.Company;
 import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Letterofcredit;
+import com.bpt.service.CompanyService;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentService;
@@ -81,6 +84,9 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
     public ContractPaymentService contractPaymentService;
 	@Autowired
 	private ApplicationContext context;
+	@Autowired
+	private CompanyService companyService;
+	
 	private Label titleLabel;
 
 	private VerticalLayout documentInfoLayout;
@@ -102,6 +108,7 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 		lcService =  context.getBean(LCService.class);
 		contractInvoiceService = context.getBean(ContractInvoiceService.class);
 		contractPaymentService = context.getBean(ContractPaymentService.class);
+		companyService = context.getBean(CompanyService.class); 
 		initUI();
 	}
 
@@ -232,6 +239,16 @@ public class ApprovalView extends CustomComponent implements BaseView,View {
 	        if(contractInvoice !=null){
 	        	InvoiceApproveView mainView =context.getBean(InvoiceApproveView.class);
 				mainView.initEditData(contractInvoice);
+				mainLayout.addComponent(mainView);
+	        }
+    	}
+    	
+    	if(costType.equals("Company")){
+    		
+    		Company company = companyService.findById(NumberUtils.parseInt(costId));
+	        if(company !=null){
+	        	CompanyConfirmView mainView =context.getBean(CompanyConfirmView.class);
+				mainView.initCompany(company);
 				mainLayout.addComponent(mainView);
 	        }
     	}

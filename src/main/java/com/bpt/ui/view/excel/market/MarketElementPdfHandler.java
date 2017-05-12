@@ -57,14 +57,15 @@ public class MarketElementPdfHandler {
 		String plattsTsi = "SBB STEEL MARKETS DAILY";
 		String baltic = "BALTIC EXCHANGE CAPES IZE INDEX";
 
-		if (text.contains(metalBulletin)) {
+		//全部转化为大写再比较
+		if (text.toUpperCase().contains(metalBulletin)) {
 			date = getMetalBulletinDate(text);
 			priceIndexs.addAll(priceComponentService.findByComponentDesc("Metal Bulletin"));
-		} else if (text.contains(plattsTsi)) {
+		} else if (text.toUpperCase().contains(plattsTsi)) {
 			date = getPlattsTsiDate(text);
 			priceIndexs.addAll(priceComponentService.findByComponentDesc("PLATTS"));
 			priceIndexs.addAll(priceComponentService.findByComponentDesc("TSI"));
-		} else if (text.contains(baltic)) {
+		} else if (text.toUpperCase().contains(baltic)) {
 			date = getBalticDate(text);
 			priceIndexs.addAll(priceComponentService.findByComponentDesc("BALTIC"));
 		}

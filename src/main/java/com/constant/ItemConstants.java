@@ -91,6 +91,8 @@ public class ItemConstants {
 	public static final int GROUP_Bank_Credit_Type = 60;
 
 	public static final int GROUP_SETTLEMENT_TIMES = 69;
+	
+	public static final int GROUP_COMPANY_STATUS_TYPE = 71;
 
 	// Movement Type
 	public static final int Movement_Type = 55;
@@ -395,5 +397,7 @@ public class ItemConstants {
 	// Price_Index
 	public static final int LP_D =26;
 	public static final int LP_W =27;
+	//Comapny_Status
+	public static final int COMPANY_APPROVE =317;
 	
 }

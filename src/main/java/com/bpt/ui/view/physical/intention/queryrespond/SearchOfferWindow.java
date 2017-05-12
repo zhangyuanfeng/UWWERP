@@ -187,7 +187,7 @@ public class SearchOfferWindow extends Window {
 		offerCounteryPartyLabel.addStyleName("erp-form-label");
 		grid.addComponent(offerCounteryPartyLabel, 2, 1);
 		offerCounteryPartyValue = new ComboBox();
-		List<Company> companyList = companyService.findAll();
+		List<Company> companyList = companyService.findActiveAll();
 		offerCounterpartyValueContainer = new BeanItemContainer<Company>(Company.class);
 		offerCounterpartyValueContainer.addAll(companyList);
 		offerCounteryPartyValue.setContainerDataSource(offerCounterpartyValueContainer);
