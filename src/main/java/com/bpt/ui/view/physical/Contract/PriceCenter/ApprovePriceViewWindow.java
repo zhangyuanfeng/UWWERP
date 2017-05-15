@@ -349,7 +349,10 @@ public class ApprovePriceViewWindow extends Window {
 			pricetable.setPageLength(pricetable.getItemIds().size());
 			
 			int j = 0;
+			amount = 0D;
 			for (ContractResourcePrice typicalValue : typicalValueList) {
+				
+				amount += typicalValue.getTotalValue(); 
 				
 				String userexpression = typicalValue.getComponentDetail();
 				StringTokenizer st = new StringTokenizer(userexpression, "(,)+-*/");
@@ -407,6 +410,8 @@ public class ApprovePriceViewWindow extends Window {
 					j ++;
 				}
 			}
+			DecimalFormat decimalFormat = new DecimalFormat("#,##0.00");
+			TotalPrice.setValue("Total Price :"+decimalFormat.format(amount));
 			
 			changedValueTable.setPageLength(changedValueTable.getItemIds().size());
 		}
