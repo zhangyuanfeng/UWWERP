@@ -54,6 +54,7 @@ import com.vaadin.ui.Table.ColumnGenerator;
 import fr.expression4j.basic.MathematicalElement;
 import fr.expression4j.core.Parameters;
 import fr.expression4j.factory.ExpressionFactory;
+import fr.expression4j.factory.NumberFactory;
 
 @SuppressWarnings("serial")
 public class ViewPriceComponentQPWindow extends Window {
@@ -224,6 +225,13 @@ public class ViewPriceComponentQPWindow extends Window {
 					gcLast.set(Calendar.DAY_OF_MONTH, 1);
 					Date startDay = gcLast.getTime();
 					return new Label(startDay.toString());
+				}else if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+					Date eventDate = getEventDate(elementData);
+					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+					gcLast.setTime(eventDate);
+					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - elementData.getDayBefore());
+					Date startDay = gcLast.getTime();
+					return new Label(startDay.toString());
 				}else{
 					return new Label();
 				}
@@ -289,6 +297,13 @@ public class ViewPriceComponentQPWindow extends Window {
 					gcLast.setTime(eventDate);
 					gcLast.add(Calendar.MONTH, 5);
 					gcLast.set(Calendar.DAY_OF_MONTH, 1);
+					Date startDay = gcLast.getTime();
+					return new Label(startDay.toString());
+				}else if (elementData.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+					Date eventDate = getEventDate(elementData);
+					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+					gcLast.setTime(eventDate);
+					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - elementData.getDayBefore());
 					Date startDay = gcLast.getTime();
 					return new Label(startDay.toString());
 				}else{
@@ -452,6 +467,18 @@ public class ViewPriceComponentQPWindow extends Window {
 			}
 			
 			
+			QPValuecontainer.addAll(elementLists);
+			
+		}else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+			Date eventDate = getEventDate(resourcePriceQp);
+			GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+			gcLast.setTime(eventDate);
+			gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore() + 1);
+
+			List<MarketElement> elementLists = new Vector();
+			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+			elementLists.addAll(marketElementService.findByElementAndBeforeIndex(priceIndex.getId(),
+					sdf.format(gcLast.getTime()), 1));			
 			QPValuecontainer.addAll(elementLists);
 			
 		}
