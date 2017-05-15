@@ -116,6 +116,8 @@ public class AmendPriceComponentWindow extends Window {
 		gridLayout.addComponent(ComponentName, 0, 0);
 
 		ComponentNameValue = new ComboBox();
+		ComponentNameValue.setRequired(true);
+		ComponentNameValue.setRequiredError("Component Name can not be null.");
 		gridLayout.addComponent(ComponentNameValue, 1, 0);
 
 		ComponentNameValue.addValueChangeListener(e -> {
