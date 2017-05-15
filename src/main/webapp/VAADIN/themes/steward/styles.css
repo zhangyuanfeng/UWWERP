@@ -11674,6 +11674,12 @@ div.v-layout.v-horizontal.v-widget {
 	border-color: transparent transparent #5198df !important;
 }
 
+.steward .erp-tabs3 .v-tabsheet-tabitemcell .v-tabsheet-tabitem-selected .v-caption.v-caption {
+	color: #55595c;
+	background-color: #F8F8FF;
+	border-color: transparent transparent #F59345 !important;
+}
+
 .steward .erp-table {
 	border-left: 1px solid #ddd;
 	border-right: 1px solid #ddd;

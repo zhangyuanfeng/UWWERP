@@ -12,10 +12,12 @@ import com.bpt.entity.Contract;
 import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
 import com.bpt.entity.ContractInvoiceDetail;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.Item;
 import com.bpt.entity.ItemGroup;
 import com.bpt.service.ContractCostService;
 import com.bpt.service.ContractInvoiceDetailService;
+import com.bpt.service.ContractPaymentDetailService;
 import com.bpt.ui.component.MessageBox;
 import com.bpt.util.ERPPanel;
 import com.bpt.util.NotificationUtil;
@@ -45,6 +47,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 	private Contract contract;
 
 	private ContractCostService contractCostService;
+	private ContractPaymentDetailService contractPaymentDetailService;
 
 	// 2017-02-24 BE-67
 	private ERPPanel panel;
@@ -66,6 +69,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		contract = new Contract();
 
 		contractCostService = context.getBean(ContractCostService.class);
+		contractPaymentDetailService = context.getBean(ContractPaymentDetailService.class);
 
 		setCaption(StringConstants.Contract_Cost);
 		setSizeFull();
@@ -80,6 +84,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		mainLayout.setSpacing(true);
 
 		tabSheet = new TabSheet();
+		tabSheet.addStyleName("erp-tabs3");
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
 		// 2017-02-24 BE-67
@@ -126,6 +131,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		table.setColumnHeader("paymentTerm", StringConstants.Payment_Terms);
 		table.setColumnHeader("paymentRole", StringConstants.Payment_Role);
 		table.setColumnHeader("status", StringConstants.STATUS);
+		table.setColumnHeader("InvoiceStatus", "Invoice" + StringConstants.STATUS);
+		table.setColumnHeader("PaymentStatus", "Payment" + StringConstants.STATUS);
 		table.setColumnHeader("Action", StringConstants.ACTION);
 
 		table.addStyleName("components-inside");
@@ -181,6 +188,15 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 			}
 		});
+		
+		table.addGeneratedColumn("detail", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				return new Label(elementData.getDetail());
+
+			}
+		});
 
 		table.addGeneratedColumn("paymentTerm", new ColumnGenerator() {
 			@Override
@@ -205,6 +221,62 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
 				return new Label(elementData.getStatus() == null ? "" : elementData.getStatus().getName());
+
+			}
+		});
+		
+		table.addGeneratedColumn("InvoiceStatus", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				
+				List<ContractInvoice> list = 
+						contractInvoiceDetailService.findContractInvoiceByContractCost(elementData);
+
+				StringBuffer sb = new StringBuffer();
+				if (ObjectUtils.isEmpty(list)) {
+					return new Label();
+				} else {
+					for (ContractInvoice tmp : list) {
+
+						if (tmp.getInvoiceStatusId() == null) {
+							continue;
+						} else {
+							sb.append(sb.toString().equals("") ? "" : "/ ")
+									.append(tmp.getInvoiceRef()).append(": ").append(tmp.getInvoiceStatusId().getName());
+						}
+					}
+				}
+				
+				return new Label(sb.toString());
+
+			}
+		});
+		
+		table.addGeneratedColumn("PaymentStatus", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				
+				List<ContractPayment> list = 
+						contractPaymentDetailService.findPaymentByContractCost(elementData);
+
+				StringBuffer sb = new StringBuffer();
+				if (ObjectUtils.isEmpty(list)) {
+					return new Label();
+				} else {
+					for (ContractPayment tmp : list) {
+
+						if (tmp.getPaymentStatus() == null) {
+							continue;
+						} else {
+							sb.append(sb.toString().equals("") ? "" : "/ ")
+									.append(tmp.getPaymentStatus()).append(": ").append(tmp.getPaymentStatus().getName());
+						}
+					}
+				}
+				
+				return new Label(sb.toString());
 
 			}
 		});
@@ -316,7 +388,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		});
 
 		table.setVisibleColumns("contractResource", "costType", "counterparty", "date", "unit_price", "quantity",
-				"amount", "currency", "detail", "paymentTerm", "paymentRole", "status", "Action");
+				"amount", "currency", "detail", "paymentTerm", "paymentRole", "status", "InvoiceStatus", "PaymentStatus", "Action");
 
 		// 2017-02-24 BE-67
 		// 自定义容器
@@ -360,7 +432,9 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherTable.setColumnHeader("detail", StringConstants.Detail);
 		otherTable.setColumnHeader("paymentTerm", StringConstants.Payment_Terms);
 		otherTable.setColumnHeader("paymentRole", StringConstants.Payment_Role);
-		table.setColumnHeader("status", StringConstants.STATUS);
+		otherTable.setColumnHeader("status", StringConstants.STATUS);
+		otherTable.setColumnHeader("InvoiceStatus", "Invoice" + StringConstants.STATUS);
+		otherTable.setColumnHeader("PaymentStatus", "Payment" + StringConstants.STATUS);
 		otherTable.setColumnHeader("Action", StringConstants.ACTION);
 		otherTable.addStyleName("components-inside");
 
@@ -409,6 +483,15 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 			}
 		});
+		
+		otherTable.addGeneratedColumn("detail", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				return new Label(elementData.getDetail());
+
+			}
+		});
 
 		otherTable.addGeneratedColumn("paymentTerm", new ColumnGenerator() {
 			@Override
@@ -432,6 +515,62 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				ContractCost elementData = (ContractCost) itemId;
 				return new Label(elementData.getStatus() == null ? "" : elementData.getStatus().getName());
+
+			}
+		});
+		
+		otherTable.addGeneratedColumn("InvoiceStatus", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				
+				List<ContractInvoice> list = 
+						contractInvoiceDetailService.findContractInvoiceByContractCost(elementData);
+
+				StringBuffer sb = new StringBuffer();
+				if (ObjectUtils.isEmpty(list)) {
+					return new Label();
+				} else {
+					for (ContractInvoice tmp : list) {
+
+						if (tmp.getInvoiceStatusId() == null) {
+							continue;
+						} else {
+							sb.append(sb.toString().equals("") ? "" : "/ ")
+									.append(tmp.getInvoiceRef()).append(": ").append(tmp.getInvoiceStatusId().getName());
+						}
+					}
+				}
+				
+				return new Label(sb.toString());
+
+			}
+		});
+		
+		otherTable.addGeneratedColumn("PaymentStatus", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractCost elementData = (ContractCost) itemId;
+				
+				List<ContractPayment> list = 
+						contractPaymentDetailService.findPaymentByContractCost(elementData);
+
+				StringBuffer sb = new StringBuffer();
+				if (ObjectUtils.isEmpty(list)) {
+					return new Label();
+				} else {
+					for (ContractPayment tmp : list) {
+
+						if (tmp.getPaymentStatus() == null) {
+							continue;
+						} else {
+							sb.append(sb.toString().equals("") ? "" : "/ ")
+									.append(tmp.getPaymentStatus()).append(": ").append(tmp.getPaymentStatus().getName());
+						}
+					}
+				}
+				
+				return new Label(sb.toString());
 
 			}
 		});
@@ -545,7 +684,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		});
 
 		otherTable.setVisibleColumns("contractResource", "costType", "counterparty", "date", "unit_price", "quantity",
-				"amount", "currency", "detail", "paymentTerm", "paymentRole", "status", "Action");
+				"amount", "currency", "detail", "paymentTerm", "paymentRole", "status", "InvoiceStatus", "PaymentStatus", "Action");
 
 		tabSheet.addTab(panel).setCaption(StringConstants.Commodity_Cost);
 		tabSheet.addTab(otherPanel).setCaption(StringConstants.Other_Cost);
