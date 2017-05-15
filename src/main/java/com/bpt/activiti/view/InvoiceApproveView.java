@@ -202,6 +202,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.setColumnHeader("costDetail", StringConstants.Cost_Detail);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
+		table.setColumnHeader("percentage", StringConstants.Percentage);
 		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
 		table.setColumnHeader("currency", StringConstants.Currency);
 
@@ -212,12 +213,13 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 		table.addContainerProperty("costDetail", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class, null);
 		table.addContainerProperty("amount", Label.class, null);
+		table.addContainerProperty("percentage", Label.class, null);
 		table.addContainerProperty("payAmount", TextField.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("costId", Label.class, null);
 
 		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "costDetail",
-				"amount", "balAmount", "payAmount", "currency");
+				"amount", "balAmount", "percentage","payAmount", "currency");
 		table.setWidth("100%");
 		mainLayout.addComponent(table);
 
@@ -420,7 +422,8 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			Double amountValue = invoiceDetail.getContractCost().getAmount() == null ? 0D
 					: invoiceDetail.getContractCost().getAmount();
 			Label amount = new Label(df.format(amountValue));
-
+			Double pg = invoiceDetail.getPercentage() == null ? 0D : invoiceDetail.getPercentage();
+			Label percentage = new Label(df.format(pg));
 			Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService
 					.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
 			Label balAmount = new Label(df.format(bal));
@@ -433,7 +436,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			Button remove = new Button("Remove");
 			remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
-			Object[] linesTypical = new Object[10];
+			Object[] linesTypical = new Object[11];
 			linesTypical[0] = contractRef;
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = costId;
@@ -442,8 +445,9 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 			linesTypical[4] = counterParty;
 			linesTypical[6] = amount;
 			linesTypical[7] = balAmount;
-			linesTypical[8] = payAmount;
-			linesTypical[9] = currency;
+			linesTypical[8] = percentage;
+			linesTypical[9] = payAmount;
+			linesTypical[10] = currency;
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
@@ -552,6 +556,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService
 						.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
 				Label balAmount = new Label(df.format(bal));
+				Label percentage = new Label(df.format(invoiceDetail.getPercentage()));
 				Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
 				CurrencyValue.setValue(invoiceDetail.getContractCost().getCurrency().getName());
 				//Label id = new Label(invoiceDetail.getContractCost().getId().toString());
@@ -560,7 +565,7 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				Button remove = new Button("Remove");
 				remove.addClickListener(new RowDeleteListener(new Integer(j)));
 
-				Object[] linesTypical = new Object[10];
+				Object[] linesTypical = new Object[11];
 				linesTypical[0] = contractRef;
 				linesTypical[1] = resourceRef;
 				linesTypical[2] = costId;
@@ -569,8 +574,9 @@ public class InvoiceApproveView extends CustomComponent implements LinkInvoiceSe
 				linesTypical[4] = counterParty;
 				linesTypical[6] = amount;
 				linesTypical[7] = balAmount;
-				linesTypical[8] = payAmount;
-				linesTypical[9] = currency;
+				linesTypical[8] = percentage;
+				linesTypical[9] = payAmount;
+				linesTypical[10] = currency;
 				table.addItem(linesTypical, new Integer(j));
 				j++;
 			}
