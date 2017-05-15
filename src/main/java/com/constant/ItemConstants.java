@@ -341,6 +341,8 @@ public class ItemConstants {
 	public static final int ITEM_QP_UnContinue_Period = 22;
 
 	public static final int ITEM_QP_Date_Range = 198;
+	
+	public static final int ITEM_QP_LAYCAN_BEFORE = 329;
 
 	public static final int ITEM_Load_Port_Nor_date = 199;
 

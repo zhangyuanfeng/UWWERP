@@ -564,6 +564,15 @@ public class AmendPriceComponentWindow extends Window {
 					daysAfter.setEnabled(false);
 					referenceEventValue.setValue(null);
 					referenceEventValue.setEnabled(false);
+				}else if (item.getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+					startDate.setEnabled(false);
+					EndDay.setEnabled(false);
+					daysBefore.setEnabled(true);
+					daysAfter.setEnabled(false);
+					if (elementData.getDayBefore() != null)
+						daysBefore.setValue(elementData.getDayBefore().toString());
+					referenceEventValue.setValue(null);
+					referenceEventValue.setEnabled(false);
 				}
 			});
 
@@ -604,6 +613,15 @@ public class AmendPriceComponentWindow extends Window {
 					EndDay.setValue(elementData.getEndDay());
 					daysBefore.setEnabled(false);
 					daysAfter.setEnabled(false);
+					referenceEventValue.setValue(null);
+					referenceEventValue.setEnabled(false);
+				}else if (elementData.getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+					startDate.setEnabled(false);
+					EndDay.setEnabled(false);
+					daysBefore.setEnabled(true);
+					daysAfter.setEnabled(false);
+					if (elementData.getDayBefore() != null)
+						daysBefore.setValue(elementData.getDayBefore().toString());
 					referenceEventValue.setValue(null);
 					referenceEventValue.setEnabled(false);
 				}

@@ -476,6 +476,27 @@ public class ExpressionCalculateService {
 
 					value = marketElementRepository.findByElementAndUnContinuePeriod(priceIndex, startDay, endDay,
 							eventDate, startDay2);
+				}else if (resourcePriceQp.getPeriodTypeId().getId() == ItemConstants.ITEM_QP_LAYCAN_BEFORE) {
+					if (eventDate == null) {
+						MathematicalElement me = NumberFactory.createReal(value);
+						return me;
+					}
+					GregorianCalendar gcLast = (GregorianCalendar) Calendar.getInstance();
+					gcLast.setTime(eventDate);
+					gcLast.set(Calendar.DATE, gcLast.get(Calendar.DATE) - resourcePriceQp.getDayBefore() + 1);
+
+					List<MarketElement> elementLists = new Vector();
+					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+					elementLists.addAll(marketElementRepository.findByElementAndBeforeIndex(priceIndex.getId(),
+							sdf.format(gcLast.getTime()), 1));
+
+					Double totalValue = 0.0;
+					for (MarketElement element : elementLists) {
+						totalValue = totalValue + element.getValue();
+					}
+					if (elementLists.size() > 0) {
+						value = totalValue / elementLists.size();
+					}
 				}
 				precisionValue = resourcePriceQp.getPrecisionValue();
 			}
