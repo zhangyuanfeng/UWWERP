@@ -89,7 +89,7 @@ public class ContractView extends CustomComponent implements BaseView {
 		contentLayout.setSpacing(true);
 		contentLayout.setSizeFull();
 		mainLayout.addComponent(contentLayout);
-		mainLayout.setExpandRatio(contentLayout, 1f);
+		mainLayout.setExpandRatio(contentLayout, 1f); 
 
 		// 数据表
 		VerticalLayout table = buildTable();
@@ -107,7 +107,6 @@ public class ContractView extends CustomComponent implements BaseView {
 			window.initData(contractRespond);
 			UI.getCurrent().addWindow(window);
 		});
-
 	}
 
 	private VerticalLayout buildTable() {

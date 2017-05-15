@@ -8,4 +8,5 @@ public @interface ListViewAnnotation {
 //	FontAwesome pathIcon() default FontAwesome;
 	String viewName() default "";
 	String parentViewName() default "";
+	Class rowEntityClass();
 }
