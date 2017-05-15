@@ -242,7 +242,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 							continue;
 						} else {
 							sb.append(sb.toString().equals("") ? "" : "/ ")
-									.append(tmp.getInvoiceRef()).append(":").append(tmp.getInvoiceStatusId().getName());
+									.append(tmp.getInvoiceRef()).append(": ").append(tmp.getInvoiceStatusId().getName());
 						}
 					}
 				}
@@ -270,7 +270,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 							continue;
 						} else {
 							sb.append(sb.toString().equals("") ? "" : "/ ")
-									.append(tmp.getPaymentStatus()).append(":").append(tmp.getPaymentStatus().getName());
+									.append(tmp.getPaymentStatus()).append(": ").append(tmp.getPaymentStatus().getName());
 						}
 					}
 				}
@@ -522,7 +522,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 							continue;
 						} else {
 							sb.append(sb.toString().equals("") ? "" : "/ ")
-									.append(tmp.getInvoiceRef()).append(":").append(tmp.getInvoiceStatusId().getName());
+									.append(tmp.getInvoiceRef()).append(": ").append(tmp.getInvoiceStatusId().getName());
 						}
 					}
 				}
@@ -550,7 +550,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 							continue;
 						} else {
 							sb.append(sb.toString().equals("") ? "" : "/ ")
-									.append(tmp.getPaymentStatus()).append(":").append(tmp.getPaymentStatus().getName());
+									.append(tmp.getPaymentStatus()).append(": ").append(tmp.getPaymentStatus().getName());
 						}
 					}
 				}
