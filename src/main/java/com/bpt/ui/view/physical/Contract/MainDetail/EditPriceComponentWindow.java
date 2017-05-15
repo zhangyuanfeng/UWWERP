@@ -114,6 +114,8 @@ public class EditPriceComponentWindow extends Window {
 		gridLayout.addComponent(ComponentName, 0, 0);
 
 		ComponentNameValue = new ComboBox();
+		ComponentNameValue.setRequired(true);
+		ComponentNameValue.setRequiredError("Component Name can not be null.");
 		gridLayout.addComponent(ComponentNameValue, 1, 0);
 
 		ComponentNameValue.addValueChangeListener(e -> {
@@ -380,7 +382,7 @@ public class EditPriceComponentWindow extends Window {
 		ComponentNameValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		ComponentNameValue.setItemCaptionPropertyId("componentName");
 		ComponentNameValue.setNullSelectionAllowed(false);
-		ComponentNameValue.setEnabled(false);
+		ComponentNameValue.setEnabled(true);
 
 		ComponentNameValue.addValueChangeListener(e -> {
 			PriceComponentDetail priceComponentDetail = (PriceComponentDetail) ComponentNameValue.getValue();

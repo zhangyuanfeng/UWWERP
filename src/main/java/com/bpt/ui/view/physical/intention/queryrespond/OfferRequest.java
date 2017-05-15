@@ -69,7 +69,7 @@ public class OfferRequest {
 			sql = sql + " and c.offer_date <='" + sdf.format(respondOffer.getToDate()) + "'";
 		}
 
-		// System.out.println(sql);
+		//System.out.println(sql);
 		RowMapper<OfferRespond> rm = new BeanPropertyRowMapper<OfferRespond>(OfferRespond.class);
 		return query.query(sql, rm);
 	}
