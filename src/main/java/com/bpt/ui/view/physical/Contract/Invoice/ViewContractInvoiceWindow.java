@@ -144,7 +144,7 @@ public class ViewContractInvoiceWindow extends Window {
 		detail.addStyleName("erp-control-label");
 		detailValue = new Label();
 		detailValue.addStyleName("erp-form-control");
-		
+
 		Label paymentRole = new Label(StringConstants.Payment_Role);
 		paymentRole.addStyleName("erp-control-label");
 		paymentRoleValue = new Label();
@@ -188,6 +188,7 @@ public class ViewContractInvoiceWindow extends Window {
 		table.setColumnHeader("costDetail", StringConstants.Cost_Detail);
 		table.setColumnHeader("amount", StringConstants.Total_Amount);
 		table.setColumnHeader("balAmount", StringConstants.Bal_Amount);
+		table.setColumnHeader("percentage", StringConstants.Percentage);
 		table.setColumnHeader("payAmount", StringConstants.Pay_Amount);
 		table.setColumnHeader("currency", StringConstants.Currency);
 
@@ -198,12 +199,13 @@ public class ViewContractInvoiceWindow extends Window {
 		table.addContainerProperty("costDetail", Label.class, null);
 		table.addContainerProperty("balAmount", Label.class, null);
 		table.addContainerProperty("amount", Label.class, null);
+		table.addContainerProperty("percentage", Label.class, null);
 		table.addContainerProperty("payAmount", Label.class, null);
 		table.addContainerProperty("currency", Label.class, null);
 		table.addContainerProperty("costId", Label.class, null);
 
 		table.setVisibleColumns("contractRef", "resrouceRef", "costId", "costType", "counterParty", "costDetail",
-				"amount", "balAmount", "payAmount", "currency");
+				"amount", "balAmount", "percentage", "payAmount", "currency");
 		mainLayout.addComponent(table);
 
 		// 关联发票
@@ -243,7 +245,7 @@ public class ViewContractInvoiceWindow extends Window {
 
 		fileTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
 		fileTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
-		fileTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		fileTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
 		fileTable.setColumnHeader("action", StringConstants.ACTION);
 
 		fileTable.setWidth("100%");
@@ -265,7 +267,7 @@ public class ViewContractInvoiceWindow extends Window {
 				return operationLayout;
 			}
 		});
-		fileTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+		fileTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "action");
 		return fileTable;
 	}
 
@@ -364,7 +366,8 @@ public class ViewContractInvoiceWindow extends Window {
 				"detail");
 		return linkInvoiceTable;
 	}
-    // liulan
+
+	// liulan
 	public void initEditData(ContractInvoice contractInvoice) {
 		InvoiceDetailList = contractInvoiceDetailService.findByContractInvoice(contractInvoice);
 		InvoiceOffsetList = contractInvoiceOffsetService.findByContractInvoice(contractInvoice);
@@ -395,14 +398,15 @@ public class ViewContractInvoiceWindow extends Window {
 			Double bal = invoiceDetail.getContractCost().getAmount() - contractInvoiceDetailService
 					.findTotalInvoiceAmountByContractCost(invoiceDetail.getContractCost());
 			Label balAmount = new Label(df.format(bal));
-
+			Double pg = invoiceDetail.getPercentage() == null ? 0D : invoiceDetail.getPercentage();
+			Label percentage = new Label(df.format(pg));
 			Label currency = new Label(invoiceDetail.getContractCost().getCurrency().getName());
 
 			Double payAmountValue = invoiceDetail.getAmount() == null ? 0D : invoiceDetail.getAmount();
 			Label payAmount = new Label(df.format(payAmountValue));
 			Label costId = new Label(invoiceDetail.getContractCost().getId().toString());
 
-			Object[] linesTypical = new Object[10];
+			Object[] linesTypical = new Object[11];
 			linesTypical[0] = contractRef;
 			linesTypical[1] = resourceRef;
 			linesTypical[2] = costId;
@@ -411,8 +415,9 @@ public class ViewContractInvoiceWindow extends Window {
 			linesTypical[4] = counterParty;
 			linesTypical[6] = amount;
 			linesTypical[7] = balAmount;
-			linesTypical[8] = payAmount;
-			linesTypical[9] = currency;
+			linesTypical[8] = percentage;
+			linesTypical[9] = payAmount;
+			linesTypical[10] = currency;
 			table.addItem(linesTypical, new Integer(j));
 			j++;
 		}
@@ -433,7 +438,7 @@ public class ViewContractInvoiceWindow extends Window {
 		if (contractInvoice.getDetail() != null) {
 			detailValue.setValue(contractInvoice.getDetail());
 		}
-		if(contractInvoice.getPaymentRole()!=null){
+		if (contractInvoice.getPaymentRole() != null) {
 			paymentRoleValue.setValue(contractInvoice.getPaymentRole().getName());
 		}
 
@@ -513,7 +518,7 @@ public class ViewContractInvoiceWindow extends Window {
 
 		}
 
-		if(contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED){
+		if (contractInvoice.getInvoiceStatusId().getId() == ItemConstants.ITEM_INVOICE_COMPLETED) {
 			fileTable.setVisible(true);
 			// 根据发票获取他的附件
 			List<ContractEventFile> files = contractEventFileService.findByEventLinkTypeAndEventLinkId("Invoice",
