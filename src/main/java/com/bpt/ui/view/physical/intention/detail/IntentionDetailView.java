@@ -996,10 +996,23 @@ public class IntentionDetailView extends CustomComponent {
 			for (Contractresource resourceItem : resourceList) {
 				// 容器
 				ERPPanel commodityPanel = new ERPPanel();
-				commodityPanel.addStyleName("erp-mr-10");
-				commodityPanel.setHeader("Resource" + i + ": " + resourceItem.getResourceRef());
-				commodityPanel.setWidth("");
 				commodityLayout.addComponent(commodityPanel);
+				
+				commodityPanel.addStyleName("erp-mr-10");
+				
+				if (contract.getRoleId() != null && contract.getRoleId().getId() != null
+						&& contract.getRoleId().getId().intValue() == ItemConstants.ITEM_ROLE_SELLER) {
+					StringBuffer sb = new StringBuffer();
+					sb.append("Batch").append(i).append(":").append(resourceItem.getResourceRef())
+							.append(" ResourceID: <").append(resourceItem.getCounterpartyResource() == null ? ""
+									: resourceItem.getCounterpartyResource().getResourceRef())
+							.append(">");
+
+					commodityPanel.setHeader(sb.toString());
+				} else
+					commodityPanel.setHeader("Resource" + i + ": " + resourceItem.getResourceRef());
+				
+				commodityPanel.setWidth("");
 
 				// gridview
 				GridLayout commodityInfo = new GridLayout(4, 11);
