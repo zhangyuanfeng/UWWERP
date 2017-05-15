@@ -122,7 +122,7 @@ public class AddCostWindow extends Window {
 	private Upload upload;
 
 	private Set<ContractEventFile> contractEventFileList = new HashSet<ContractEventFile>();
-	private Map<ContractEventFile,byte[]> contractEventFileMap = new HashMap<>();
+	private Map<ContractEventFile, byte[]> contractEventFileMap = new HashMap<>();
 
 	public AddCostWindow(@Autowired ApplicationContext context, CostRefresh costRefresh) {
 		super(); // Set window caption
@@ -163,10 +163,10 @@ public class AddCostWindow extends Window {
 		contractValue.setRequired(true);
 		contractValue.setRequiredError("Contract can not be null.");
 		// List<Contract> contractValueList = contractService.findAll();
-		//		List<Contract> contractValueList = contractService
-		//				.findByNotStatusId(ItemConstants.CONTRACT_STATUS_ContractPosted);
-		//可以新增Cost的合同状态
-		List<Integer> statusIds=new ArrayList<Integer>();
+		// List<Contract> contractValueList = contractService
+		// .findByNotStatusId(ItemConstants.CONTRACT_STATUS_ContractPosted);
+		// 可以新增Cost的合同状态
+		List<Integer> statusIds = new ArrayList<Integer>();
 		statusIds.add(ItemConstants.CONTRACT_STATUS_ContractConfirmed);
 		statusIds.add(ItemConstants.CONTRACT_STATUS_ContractSigned);
 		statusIds.add(ItemConstants.CONTRACT_STATUS_ContractFulfill);
@@ -186,17 +186,17 @@ public class AddCostWindow extends Window {
 				List<Contractresource> ContractresourceList = new ArrayList<>();
 				costCenterValue.removeAllItems();
 				ContractresourceList = contractresourceService.findByContract(contract);
-				//costCenterValue.addItem(contract.getContractId());
+				// costCenterValue.addItem(contract.getContractId());
 				for (Contractresource contractresource : ContractresourceList) {
 					costCenterValue.addItem(contractresource.getResourceRef());
 				}
 			}
 
-			if(contractValue.getValue() != null){
+			if (contractValue.getValue() != null) {
 				Contract contract = (Contract) contractValue.getValue();
-				if(contract.getRoleId().getId()== ItemConstants.ITEM_ROLE_BUYER){
+				if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_BUYER) {
 					paymentRoleValue.setValue(itemService.findById(ItemConstants.ITEM_COST_AP));
-				}else if(contract.getRoleId().getId()== ItemConstants.ITEM_ROLE_SELLER){
+				} else if (contract.getRoleId().getId() == ItemConstants.ITEM_ROLE_SELLER) {
 					paymentRoleValue.setValue(itemService.findById(ItemConstants.ITEM_COST_AR));
 				}
 
@@ -320,10 +320,10 @@ public class AddCostWindow extends Window {
 				}
 
 				unitPriceValue.validate();
-				if(!(unitPriceValue.getValue().equals("") || quantityValue.getValue().equals(""))){
+				if (!(unitPriceValue.getValue().equals("") || quantityValue.getValue().equals(""))) {
 					updateAmount();
 					amountValue.setEnabled(false);
-				}else{
+				} else {
 					amountValue.setEnabled(true);
 				}
 				save.setEnabled(true);
@@ -339,23 +339,23 @@ public class AddCostWindow extends Window {
 
 		Label Quantity = new Label(StringConstants.QUANTITY);
 		quantityValue = new TextField();
-		quantityValue.addValidator(
-				new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$", "The Quality is a Double and has 1-2 decimal places."));
+		quantityValue.addValidator(new RegexpValidator("^(\\-?)\\d{1,10}(.\\d{0,2})?$",
+				"The Quality is a Double and has 1-2 decimal places."));
 
 		quantityValue.addValueChangeListener(e -> {
 			try {
 				String str = quantityValue.getValue();
 				String newStr = quantityValue.getValue().trim().replaceAll(",", "");
 
-				if(!str.equals(newStr)){
+				if (!str.equals(newStr)) {
 					quantityValue.setValue(newStr);
 					return;
 				}
 				quantityValue.validate();
-				if(!(unitPriceValue.getValue().equals("") || quantityValue.getValue().equals(""))){
+				if (!(unitPriceValue.getValue().equals("") || quantityValue.getValue().equals(""))) {
 					updateAmount();
 					amountValue.setEnabled(false);
-				}else{
+				} else {
 					amountValue.setEnabled(true);
 				}
 				save.setEnabled(true);
@@ -381,7 +381,7 @@ public class AddCostWindow extends Window {
 				String str = amountValue.getValue();
 				String newStr = amountValue.getValue().trim().replaceAll(",", "");
 
-				if(!str.equals(newStr)){
+				if (!str.equals(newStr)) {
 					amountValue.setValue(newStr);
 					return;
 				}
@@ -465,7 +465,6 @@ public class AddCostWindow extends Window {
 			}
 		});
 
-
 		Label paymentRole = new Label(StringConstants.Payment_Role);
 		paymentRoleValue = new ComboBox();
 		paymentRoleValue.setRequired(true);
@@ -492,7 +491,7 @@ public class AddCostWindow extends Window {
 		});
 		// 费用阶段
 		Label costStage = new Label(StringConstants.Cost_Stage);
-		
+
 		costStageValue = new ComboBox();
 		costStageValue.setRequired(true);
 		costStageValue.setRequiredError("Cost Stage can not be null.");
@@ -503,7 +502,7 @@ public class AddCostWindow extends Window {
 		costStageValue.setItemCaptionMode(ItemCaptionMode.PROPERTY);
 		costStageValue.setItemCaptionPropertyId("name");
 		costStageValue.setNullSelectionItemId("");
-		
+
 		gridLayout.addComponent(Contract, 0, 0);
 		gridLayout.addComponent(contractValue, 1, 0);
 		gridLayout.addComponent(CostCenter, 2, 0);
@@ -530,8 +529,6 @@ public class AddCostWindow extends Window {
 		gridLayout.addComponent(paymentRoleValue, 5, 3);
 		gridLayout.addComponent(costStage, 0, 4);
 		gridLayout.addComponent(costStageValue, 1, 4);
-
-
 
 		/**
 		 * zcx 新增Payment时的文件上传功能
@@ -560,26 +557,26 @@ public class AddCostWindow extends Window {
 		attachmentTable.setContainerDataSource(paymentEventFileContainer);
 		attachmentTable.setColumnHeader("fileName", StringConstants.FILE_NAME);
 		attachmentTable.setColumnHeader("upLoadUser", StringConstants.UpLoad_User);
-		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);		
+		attachmentTable.setColumnHeader("uploadTime", StringConstants.File_Upload_Time);
 		attachmentTable.setColumnHeader("action", StringConstants.ACTION);
 
 		// 文件列表
-		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {			
+		attachmentTable.addGeneratedColumn("upLoadUser", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUpLoadUser()==null)
+				if (contractEventFile.getUpLoadUser() == null)
 					return null;
 				else
 					return new Label(contractEventFile.getUpLoadUser().getUserid());
 			}
 		});
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {			
+		attachmentTable.addGeneratedColumn("uploadTime", new ColumnGenerator() {
 			@Override
 			public Object generateCell(Table source, Object itemId, Object columnId) {
 				ContractEventFile contractEventFile = (ContractEventFile) itemId;
-				if(contractEventFile.getUploadTime()==null)
+				if (contractEventFile.getUploadTime() == null)
 					return null;
 				else
 					return new Label(sdf.format(contractEventFile.getUploadTime()));
@@ -597,15 +594,14 @@ public class AddCostWindow extends Window {
 
 				FileDownloader fileDownloader = null;
 				// 考虑到暂时可能还没有保存到FTP以及数据库中，所以先判断
-				if(contractEventFile.getId()==null){ // 未存到FTP及数据库
-					fileDownloader = new FileDownloader(
-							new StreamResource(new StreamResource.StreamSource() {
-								@Override
-								public InputStream getStream() {
-									return new ByteArrayInputStream(contractEventFileMap.get(contractEventFile));
-								}
-							}, oldname));
-				}else{ // 未存到FTP及数据库
+				if (contractEventFile.getId() == null) { // 未存到FTP及数据库
+					fileDownloader = new FileDownloader(new StreamResource(new StreamResource.StreamSource() {
+						@Override
+						public InputStream getStream() {
+							return new ByteArrayInputStream(contractEventFileMap.get(contractEventFile));
+						}
+					}, oldname));
+				} else { // 未存到FTP及数据库
 					fileDownloader = new FileDownloader(
 							new StreamResource(context.getBean(FtpSource.class, newName), oldname));
 				}
@@ -624,7 +620,7 @@ public class AddCostWindow extends Window {
 			}
 		});
 
-		attachmentTable.setVisibleColumns("fileName","upLoadUser", "uploadTime", "action");
+		attachmentTable.setVisibleColumns("fileName", "upLoadUser", "uploadTime", "action");
 
 		attachmentLayout.addComponents(name, upload, attachmentTable);
 
@@ -643,7 +639,7 @@ public class AddCostWindow extends Window {
 				// 添加到set中
 				contractEventFileList.add(contractEventFile);
 				// 添加到Map中
-				contractEventFileMap.put(contractEventFile,receiver.getFos().toByteArray());
+				contractEventFileMap.put(contractEventFile, receiver.getFos().toByteArray());
 
 				paymentEventFileContainer.removeAllItems();
 				paymentEventFileContainer.addAll(contractEventFileList);
@@ -687,7 +683,7 @@ public class AddCostWindow extends Window {
 				paymentRoleValue.setValidationVisible(true);
 				costStageValue.setValidationVisible(true);
 				save.setEnabled(true);
-				return ;
+				return;
 			}
 
 			// 存储Cost相关数据
@@ -731,7 +727,7 @@ public class AddCostWindow extends Window {
 				paymentRoleValue.setValidationVisible(true);
 				costStageValue.setValidationVisible(true);
 				submit.setEnabled(true);
-				return ;
+				return;
 			}
 
 			// 存储Cost相关数据
@@ -754,7 +750,7 @@ public class AddCostWindow extends Window {
 
 		actionLayout.addComponents(save, submit);
 
-		mainLayout.addComponents(gridLayout,attachmentLayout, actionLayout);
+		mainLayout.addComponents(gridLayout, attachmentLayout, actionLayout);
 		mainLayout.setComponentAlignment(actionLayout, Alignment.MIDDLE_CENTER);
 
 		setModal(true);
@@ -817,21 +813,21 @@ public class AddCostWindow extends Window {
 			contractCost.setContractresource(contractresource);
 		}
 
-		if(paymentRoleValue.getValue() !=null)
-			contractCost.setPaymentRole((Item)paymentRoleValue.getValue());
-		
-		if(costStageValue.getValue() !=null)
+		if (paymentRoleValue.getValue() != null)
+			contractCost.setPaymentRole((Item) paymentRoleValue.getValue());
+
+		if (costStageValue.getValue() != null)
 			contractCost.setCostStage((Item) costStageValue.getValue());
-		
+
 		// 1.保存Cost
 		contractCost = contractCostService.save(contractCost);
 
-		// 关联当时创建合同 时  事件的event_id
-		ContractShipmentEvent contractShipment = contractShipmentEventService.findByContractAndEventName(contractCost.getContract(), "Contract Create");
-
+		// 关联当时创建合同 时 事件的event_id
+		ContractShipmentEvent contractShipment = contractShipmentEventService
+				.findByContractAndEventName(contractCost.getContract(), "Contract Create");
 
 		// 3.保存付款及Event之后保存附件
-		for(ContractEventFile contractEventFile:contractEventFileList){
+		for (ContractEventFile contractEventFile : contractEventFileList) {
 			contractEventFile.setEventLinkId(contractCost.getId());
 			contractEventFile.setContractShipmentEvent(contractShipment);
 
@@ -842,23 +838,25 @@ public class AddCostWindow extends Window {
 			contractEventFileService.save(contractEventFile);
 		}
 	}
-	/*  ZCX
-	 *  删除按钮的提示框
+
+	/*
+	 * ZCX 删除按钮的提示框
 	 */
-	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile){
+	public MessageBox buildDeleteFileMessageBox(ContractEventFile contractEventFile) {
 		MessageBox box = new MessageBox();
 		box.setBtnDeleteIcon();
 		box.setInfo("Are you sure you want to delete ？");
-		box.setYesBtnEvent(e ->{
+		box.setYesBtnEvent(e -> {
 			box.close();
 			deleteFile(contractEventFile);
 		});
-		box.setNoBtnEvent(e ->{
+		box.setNoBtnEvent(e -> {
 			box.close();
-		});		
+		});
 		return box;
 
 	}
+
 	private void deleteFile(ContractEventFile contractEventFile) {
 		if (contractEventFile.getId() == null) {
 			// Delete this file from FTP
@@ -878,6 +876,7 @@ public class AddCostWindow extends Window {
 		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
 
 	}
+
 	private void updateAmount() {
 		Double unitPrice = (double) 0;
 		if (!unitPriceValue.getValue().equals("")) {
@@ -919,9 +918,16 @@ public class AddCostWindow extends Window {
 			costTypeValueList.add(type);
 		}
 
-		if (costTypeId == null || costTypeId.intValue() == ItemConstants.GROUP_OTHER_COST_TYPE){
+		if (costTypeId == null || costTypeId.intValue() == ItemConstants.GROUP_OTHER_COST_TYPE) {
 			ItemGroup CommodityValueGroup = new ItemGroup();
 			CommodityValueGroup.setId(ItemConstants.GROUP_OTHER_COST_TYPE);
+			List<Item> typeList = itemService.findByItemGroup(CommodityValueGroup);
+			if (!ObjectUtils.isEmpty(typeList)) {
+				costTypeValueList.addAll(typeList);
+			}
+		} else {
+			ItemGroup CommodityValueGroup = new ItemGroup();
+			CommodityValueGroup.setId(ItemConstants.GROUP_COMODITY_COST_TYPE);
 			List<Item> typeList = itemService.findByItemGroup(CommodityValueGroup);
 			if (!ObjectUtils.isEmpty(typeList)) {
 				costTypeValueList.addAll(typeList);
@@ -936,18 +942,19 @@ public class AddCostWindow extends Window {
 		contractValue.setReadOnly(true);
 
 		List<Contractresource> ContractresourceList = contractresourceService.findByContract(contract);
-		//costCenterValue.removeAllItems();
+		// costCenterValue.removeAllItems();
 		costCenterValue.addItem(contract.getContractId());
 		for (Contractresource contractresource : ContractresourceList) {
 			costCenterValue.addItem(contractresource.getResourceRef());
 		}
-		//if (contractCost.getContractresource() != null) {
+		// if (contractCost.getContractresource() != null) {
 		costCenterValue.setValue(contractCost.getContractresource().getResourceRef());
-		//		} else {
-		//			costCenterValue.setValue(contract.getContractId());
-		//		}
+		// } else {
+		// costCenterValue.setValue(contract.getContractId());
+		// }
 
 		costTypeValue.select(contractCost.getCostType());
+		costTypeValue.setReadOnly(true);
 		counterpartyValue.setValue(contractCost.getCompany());
 		costDateValue.setValue(contractCost.getDate());
 		detailValue.setValue(StringUtils.ObjectToString(contractCost.getDetail()));
@@ -968,14 +975,22 @@ public class AddCostWindow extends Window {
 				save.setVisible(false);
 			}
 		}
-		if (contractCost.getPaymentRole()!= null){
+		if (contractCost.getPaymentRole() != null) {
 			paymentRoleValue.setValue(contractCost.getPaymentRole());
 		}
-			
-		if(contractCost.getCostStage()!=null){
+
+		if (contractCost.getCostStage() != null) {
 			costStageValue.setValue(contractCost.getCostStage());
 		}
 
+		// 显示该payment的附件
+		attachmentTable.setPageLength(attachmentTable.getItemIds().size());
+		paymentEventFileContainer.removeAllItems();
+		// 查询该cost的附件
+		List<ContractEventFile> list = contractEventFileService.findByEventLinkTypeAndEventLinkId("Cost",
+				contractCost.getId());
+		contractEventFileList.addAll(list);
+		paymentEventFileContainer.addAll(contractEventFileList);
 
 	}
 
