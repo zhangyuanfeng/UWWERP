@@ -89,7 +89,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		panel.setHeight("");
 		panel.setHeader(StringConstants.CONTRACT_REFERENCE);
 
-		// 按钮-新增其他费用
+		// 按钮-新增其他费用 sj
 		addCost = new Button(StringConstants.New_Cost);
 		panel.addHeaderBtns(addCost);
 		addCost.addStyleName("erp-btn erp-primary");
@@ -160,7 +160,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 
 			}
 		});
-		
+
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
 		table.addGeneratedColumn("date", new ColumnGenerator() {
 			@Override
@@ -225,6 +225,20 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 					browseContractCostWindow.setWidth("800px");
 					UI.getCurrent().addWindow(browseContractCostWindow);
 				});
+				/** 编辑cost */
+				if (!(elementData.getCostType().getId() == ItemConstants.ITEM_Provisional_Price_Cost
+						|| elementData.getCostType().getId() == ItemConstants.ITEM_Adjustment_Price_Cost
+						|| elementData.getCostType().getId() == ItemConstants.ITEM_Final_Price_Cost)) {
+					Button editButton = new Button(StringConstants.EDIT);
+					operationLayout.addComponent(editButton);
+					editButton.addStyleName("link erp-txt-blue");
+					editButton.addClickListener(e -> {
+						AddCostWindow addCostWindow = new AddCostWindow(context, ContractDetailCostView.this);
+						addCostWindow.initEditData(elementData, ItemConstants.GROUP_COMODITY_COST_TYPE);
+						addCostWindow.setWidth("1200");
+						UI.getCurrent().addWindow(addCostWindow);
+					});
+				}
 
 				if (!(elementData.getStatus() != null
 						&& elementData.getStatus().getId() == ItemConstants.ITEM_COST_CANCEL)) {
@@ -310,8 +324,8 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		otherPanel.setHeight("");
 		otherPanel.setHeader(StringConstants.CONTRACT_REFERENCE);
 
-		// 按钮-新增其他费用
-		addOtherCost = new Button("New Cost");
+		// 按钮-新增其他费用 sj
+		addOtherCost = new Button(StringConstants.New_Cost);
 		otherPanel.addHeaderBtns(addOtherCost);
 		addOtherCost.addStyleName("erp-btn erp-primary");
 		addOtherCost.addClickListener(e -> {
