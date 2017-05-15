@@ -855,6 +855,11 @@
   background-color: #fff;
   border-color: transparent transparent $erp-primary !important;
 }
+.erp-tabs3 .v-tabsheet-tabitemcell .v-tabsheet-tabitem-selected .v-caption.v-caption {
+  color: #55595c;
+  background-color: #F8F8FF;
+  border-color: transparent transparent $erp-warning !important;
+}
 
 /*------------------------------------------------------------------------------------*/
 /*表格*/

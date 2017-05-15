@@ -84,6 +84,7 @@ public class ContractDetailCostView extends CustomComponent implements CostRefre
 		mainLayout.setSpacing(true);
 
 		tabSheet = new TabSheet();
+		tabSheet.addStyleName("erp-tabs3");
 		tabSheet.setSizeFull();
 		mainLayout.addComponent(tabSheet);
 		// 2017-02-24 BE-67
