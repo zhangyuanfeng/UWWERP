@@ -49,4 +49,6 @@ public interface ContractPaymentDetailRepository extends CrudRepository<Contract
 	@Query("select d.payment from ContractPaymentDetail d where d.contractInvoice = ?1")
 	public List<ContractPayment> findPaymentByContractInvoice(ContractInvoice contractInvoice);
 
+	@Query("select distinct o.payment from ContractPaymentDetail o, ContractInvoiceDetail t where o.contractInvoice = t.contractInvoice and t.contractCost = ?1 ")
+	public List<ContractPayment> findPaymentByContractCost(ContractCost cost);
 }
