@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractStatus;
 import com.bpt.entity.Item;
 import com.bpt.entity.Letterofcredit;
 import com.bpt.service.ItemService;
@@ -17,6 +18,7 @@ import com.bpt.ui.view.BaseView;
 import com.bpt.ui.view.finance.FinanceView;
 import com.bpt.ui.view.physical.Contract.LC.BrowseLCWindow;
 import com.bpt.util.EnumUtil;
+import com.bpt.util.ListViewAnnotation;
 import com.constant.ItemConstants;
 import com.constant.LCStatus;
 import com.constant.StringConstants;
@@ -40,7 +42,9 @@ import com.vaadin.ui.VerticalLayout;
 @SuppressWarnings("serial")
 @UIScope
 @SpringView(name = LCFinanceView.FINANCE_LC_VIEW)
+//@ListViewAnnotation(pathName="LC Pending Update",parentViewName=FinanceView.FINANCE_VIEW , viewName =LCFinanceView.FINANCE_LC_VIEW, rowEntityClass = Contract.class)
 public class LCFinanceView extends CustomComponent implements BaseView, LCFinanceRefresh {
+	
 	public final static String FINANCE_LC_VIEW = "finance_LCView";
 
 	private BeanItemContainer<Letterofcredit> container;
@@ -55,8 +59,6 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 	private LCService lcService;
 
 	private TaskService taskService;
-	
-
 	private EnumUtil eu;
 	
 	public LCFinanceView(@Autowired ApplicationContext context) {
@@ -79,6 +81,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		VerticalLayout contentLayout = new VerticalLayout();
 		contentLayout.setSpacing(true);
 		contentLayout.setSizeFull();
+		contentLayout.addComponent(buildMenuBar());
 		mainLayout.addComponent(contentLayout);
 		mainLayout.setExpandRatio(contentLayout, 1f);
 
@@ -88,6 +91,8 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 		contentLayout.addComponent(table);
 		contentLayout.setExpandRatio(table, 1.0f);
 
+		
+		
 		initDate();
 	}
 
@@ -343,5 +348,7 @@ public class LCFinanceView extends CustomComponent implements BaseView, LCFinanc
 	public void refresh() {
 		initDate();
 	}
+
+	
 
 }
