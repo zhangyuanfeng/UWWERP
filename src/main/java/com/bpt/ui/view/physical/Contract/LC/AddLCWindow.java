@@ -1431,15 +1431,9 @@ public class AddLCWindow extends Window implements AddLC {
 		table.setColumnHeader("price",StringConstants.Provisional_Price);
 		table.setColumnHeader("ppCalculation",StringConstants.Provisional_Price_Remark);
 		table.setColumnHeader("priceUint",StringConstants.Uint_Settlement);
+		table.setColumnHeader("calculationTotal",StringConstants.Total_Amount);
 
 		table.addGeneratedColumn("resourceRef", new ColumnGenerator() { // or
-			// instead
-			// of
-			// "Action"
-			// you
-			// can
-			// add
-			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1449,13 +1443,6 @@ public class AddLCWindow extends Window implements AddLC {
 		});
 
 		table.addGeneratedColumn("quantity", new ColumnGenerator() { // or
-			// instead
-			// of
-			// "Action"
-			// you
-			// can
-			// add
-			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1465,13 +1452,6 @@ public class AddLCWindow extends Window implements AddLC {
 		});
 
 		table.addGeneratedColumn("allquantity", new ColumnGenerator() { // or
-			// instead
-			// of
-			// "Action"
-			// you
-			// can
-			// add
-			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1491,10 +1471,6 @@ public class AddLCWindow extends Window implements AddLC {
 		});
 
 		table.addGeneratedColumn("price", new ColumnGenerator() { // or instead
-			// of
-			// "Action"
-			// you can
-			// add ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1504,13 +1480,6 @@ public class AddLCWindow extends Window implements AddLC {
 		});
 
 		table.addGeneratedColumn("ppCalculation", new ColumnGenerator() { // or
-			// instead
-			// of
-			// "Action"
-			// you
-			// can
-			// add
-			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1520,13 +1489,6 @@ public class AddLCWindow extends Window implements AddLC {
 		});
 
 		table.addGeneratedColumn("priceUint", new ColumnGenerator() { // or
-			// instead
-			// of
-			// "Action"
-			// you
-			// can
-			// add
-			// ""
 			@Override
 			public Object generateCell(final Table source, final Object itemId, Object columnId) {
 				LcResourceMapping elementData = (LcResourceMapping) itemId;
@@ -1536,8 +1498,17 @@ public class AddLCWindow extends Window implements AddLC {
 					return new Label(elementData.getUintSettlement());
 			}
 		});
+		
+		table.addGeneratedColumn("calculationTotal", new ColumnGenerator() { // or
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				LcResourceMapping elementData = (LcResourceMapping) itemId;
+				return new Label(NumberUtils.doubleToString(elementData.getCalculationTotal()));
 
-		table.setVisibleColumns("resourceRef", "quantity", "allquantity", "price", "ppCalculation", "priceUint");
+			}
+		});
+
+		table.setVisibleColumns("resourceRef", "quantity", "allquantity", "price", "ppCalculation", "priceUint", "calculationTotal");
 		table.setPageLength(table.getItemIds().size());
 
 		return table;

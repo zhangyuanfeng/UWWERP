@@ -241,38 +241,28 @@ public class ResourceCard extends CustomComponent {
 		quantityLayout.setComponentAlignment(percent, Alignment.MIDDLE_LEFT);
 		
 		Label ppCalculation = new Label(StringConstants.Provisional_Price_Remark);
-//		ppCalculation.addStyleName("erp-control-label");
 		ppCalculationValue = new TextField();
 		ppCalculationValue.setRequired(true);
 		ppCalculationValue.setRequiredError("Provisional Price Remark can not be null.");
 		ppCalculationValue.addValidator(new StringLengthValidator("Provisional Price Remark must be 1-250 characters.", 1, 250, false));
 
 		Label moistureLabel = new Label(StringConstants.WATER);
-//		moisture.addStyleName("erp-control-label");
 		moistureValue = new Label();
-//		moistureValue.addStyleName("erp-form-control");
 		
 		Label price = new Label(StringConstants.Provisional_Price);
-//		price.addStyleName("erp-control-label");
 		priceValue = new TextField();
 		priceValue.setRequired(true);
 		priceValue.setRequiredError("Provisional Price can not be null.");
 		priceValue.addValidator(new RegexpValidator("^[-+]?[0-9]+(.\\d{0,5})?$", "Provisional Price must be a decimal up to five places precision"));
 
 		Label contractRef = new Label(StringConstants.CONTRACT_REFERENCE);
-//		contractRef.addStyleName("erp-control-label");
 		contractRefValue = new Label();
-//		contractRefValue.addStyleName("erp-form-control");
 		
 		Label priceUint = new Label(StringConstants.Uint_Settlement);
-//		priceUint.addStyleName("erp-control-label");
 		priceUintValue = new Label();
-//		priceUintValue.addStyleName("erp-form-control");
 		
 		Label totalamount = new Label(StringConstants.Total_Amount);
-//		totalamount.addStyleName("erp-control-label");
 		totalamountValue = new Label();
-//		totalamountValue.addStyleName("erp-form-control");
 		
 		DecimalFormat qtyFormat = new DecimalFormat("############0.000");
 		DecimalFormat format = new DecimalFormat("############0.00");
