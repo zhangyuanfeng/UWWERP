@@ -150,6 +150,7 @@ public class MarketElementExcelView extends CustomComponent implements BaseView 
 
 				String fileName = receiver.getOldName();
 				String extensionName = FileUtil.getExtensionName(fileName).toUpperCase();
+				System.out.println(extensionName);
 				switch (extensionName) {
 				case "PDF":
 					PDF(receiver);
