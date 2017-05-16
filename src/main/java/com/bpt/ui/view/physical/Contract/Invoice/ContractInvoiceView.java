@@ -8,9 +8,12 @@ import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 
 import com.bpt.entity.Contract;
+import com.bpt.entity.ContractCost;
 import com.bpt.entity.ContractInvoice;
+import com.bpt.entity.ContractPayment;
 import com.bpt.entity.ContractPaymentDetail;
 import com.bpt.service.ContractInvoiceService;
 import com.bpt.service.ContractPaymentDetailService;
@@ -103,6 +106,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 		table.setColumnHeader("amount",StringConstants.AMOUNT);
 		table.setColumnHeader("currency",StringConstants.Currency);
 		table.setColumnHeader("status",StringConstants.STATUS);
+		table.setColumnHeader("PaymentStatus", "Payment" + StringConstants.STATUS);
 		table.setColumnHeader("createDate",StringConstants.INVOICE_DATE);
 		table.setColumnHeader("detail",StringConstants.Detail);
 		table.setColumnHeader("Action",StringConstants.ACTION);
@@ -158,6 +162,34 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 					return new Label(elementData.getInvoiceStatusId().getName());
 				else 
 					return new Label();
+
+			}
+		});
+		
+		table.addGeneratedColumn("PaymentStatus", new ColumnGenerator() {
+			@Override
+			public Object generateCell(final Table source, final Object itemId, Object columnId) {
+				ContractInvoice elementData = (ContractInvoice) itemId;
+				
+				List<ContractPayment> list = 
+						contractPaymentDetailService.findContractPaymentByInvoice(elementData);
+
+				StringBuffer sb = new StringBuffer();
+				if (ObjectUtils.isEmpty(list)) {
+					return new Label();
+				} else {
+					for (ContractPayment tmp : list) {
+
+						if (tmp.getPaymentStatus() == null) {
+							continue;
+						} else {
+							sb.append(sb.toString().equals("") ? "" : "/ ")
+									.append(tmp.getPaymentRef()).append(": ").append(tmp.getPaymentStatus().getName());
+						}
+					}
+				}
+				
+				return new Label(sb.toString());
 
 			}
 		});
@@ -255,7 +287,7 @@ public class ContractInvoiceView extends CustomComponent  implements View, Invoi
 			}
 		});
 
-		table.setVisibleColumns("invoiceRef","invoiceType","counterParty", "amount","currency","status","createDate","detail","Action");
+		table.setVisibleColumns("invoiceRef","invoiceType","counterParty", "amount","currency","status","PaymentStatus","createDate","detail","Action");
 		table.setWidth("100%");
 
 	}
